@@ -1,0 +1,219 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Quando vários sistemas leem e gravam as mesmas tabelas, a tabela vira um contrato que ninguém assinou. Conte quem usa cada uma, dê um dono e feche os outros acessos aos poucos."
+imagine = """
+No corredor da pousada há um quadro branco que todo mundo usa. A recepção anota “quarto 12 ocupado”. A limpeza termina a faxina, apaga e escreve “livre”.
+
+Ninguém errou o próprio trabalho. O quadro é que não diz quem pode escrever o quê, nem quem depende de cada linha.
+"""
+
+[preveja]
+intro = """
+**O caso.** A rede de pousadas Maré Mansa, fictícia, tem quatro sistemas ligados no mesmo banco. A equipe quer mudar a tabela `quartos` e não sabe quem vai quebrar. A restrição: as pousadas funcionam todos os dias, então nada de parar tudo.
+
+A lista de acessos veio do registro do banco, que mostra a conta usada em cada consulta. Aqui ela está pronta.
+"""
+codigo = '''
+acessos = [
+    ("reservas", "quartos", "grava"),
+    ("limpeza", "quartos", "grava"),
+    ("cobrança", "quartos", "lê"),
+    ("cobrança", "contas", "grava"),
+    ("relatórios", "contas", "lê"),
+]
+tabelas = {}
+for sistema, tabela, acao in acessos:
+    tabelas.setdefault(tabela, []).append((sistema, acao))
+for tabela, usos in tabelas.items():
+    gravam = [s for s, acao in usos if acao == "grava"]
+    print(f"{tabela}: gravam {gravam}, mudar envolve {len(usos)} sistemas")
+'''
+pergunta = "Qual tabela é o maior problema: `quartos` ou `contas`?"
+resposta = "`quartos`. Dois sistemas gravam nela, então ninguém responde sozinho pelo que está escrito. `contas` tem um só que grava e outro que lê, o que é bem mais tranquilo de separar."
+
+[rodar]
+intro = "Olhe a lista `gravam` de cada tabela. Um nome é um dono. Dois nomes são uma conversa que ainda não aconteceu."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de acessos."
+porque = "Sem ela, a discussão vira memória de quem está na sala."
+[[linhas]]
+n = 2
+faz = "Reservas grava em `quartos`."
+porque = "Marca quem está em cada quarto."
+[[linhas]]
+n = 3
+faz = "Limpeza também grava em `quartos`."
+porque = "Marca quando a faxina terminou."
+[[linhas]]
+n = 4
+faz = "Cobrança lê `quartos`."
+porque = "Precisa do valor da diária."
+[[linhas]]
+n = 5
+faz = "Cobrança grava em `contas`."
+porque = "É a única que grava ali."
+[[linhas]]
+n = 6
+faz = "Relatórios lê `contas`."
+porque = "Leitores também quebram quando uma coluna muda de nome."
+[[linhas]]
+n = 8
+faz = "Prepara o agrupamento."
+porque = "A pergunta é por tabela, não por sistema."
+[[linhas]]
+n = 9
+faz = "Percorre os acessos."
+porque = "Cada linha tem quem, onde e o quê."
+[[linhas]]
+n = 10
+faz = "Junta os usos de cada tabela."
+porque = "`setdefault` cria a lista na primeira vez."
+[[linhas]]
+n = 11
+faz = "Percorre as tabelas."
+porque = "Cada uma pode ter uma solução diferente."
+[[linhas]]
+n = 12
+faz = "Separa quem grava."
+porque = "Quem grava disputa o significado do dado. Quem lê só depende dele."
+[[linhas]]
+n = 13
+faz = "Mostra o tamanho da conversa."
+porque = "Mudar `quartos` envolve três equipes, e este é o acoplamento em um número."
+
+[arquitetura]
+decisao = "A Maré Mansa fica no banco compartilhado por enquanto e dá um dono a cada tabela. Outros sistemas leem por uma visão publicada pelo dono, e só ele grava. `contas` sai primeiro, porque já tem um único gravador. O preço: seis meses de convivência, credenciais separadas para administrar e trabalho em telas que hoje funcionam."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**Os sistemas forem um só, com uma equipe só.** Um banco dividido em módulos é uma escolha boa, não uma dívida.
+
+**Uma operação precisar mudar duas tabelas de uma vez.** Antes de separar, decida como desfazer pela metade.
+
+**A data passar sem redução de acessos.** Uma saída sem número caindo virou enfeite de plano.
+"""
+[[arquitetura.opcoes]]
+nome = "Dono por tabela e saída em etapas"
+ganha = "Risco baixo, e cada etapa já ajuda."
+custa = "Meses com regras novas e banco antigo ao mesmo tempo."
+motivo = "Escolhida: as pousadas não podem parar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Separar tudo em um mês"
+ganha = "A dívida acaba logo."
+custa = "Quatro sistemas mudando juntos, com dados para mover."
+motivo = "Recusada: é uma troca única com outro nome."
+[[arquitetura.opcoes]]
+nome = "Deixar como está"
+ganha = "Nenhum trabalho agora, e transações simples."
+custa = "Cada mudança de coluna envolve até três equipes."
+motivo = "Recusada: a última mudança parou a cobrança por um dia."
+
+[quebre]
+intro = "**Uma coluna, dois sentidos.** Reservas e limpeza usam a mesma coluna `situacao`. Uma família entrou no quarto 12. A limpeza passou de manhã e registrou o fim da faxina."
+codigo = '''
+quarto = {"numero": 12, "situacao": "livre"}
+
+def reservas_ocupa():
+    quarto["situacao"] = "ocupado"
+
+def limpeza_termina():
+    quarto["situacao"] = "livre"
+
+reservas_ocupa()
+limpeza_termina()
+print("pode vender o quarto 12?", quarto["situacao"] == "livre")
+'''
+ler = """
+`True`: o sistema vende um quarto com gente dentro. As duas funções fizeram o que prometiam.
+
+Para reservas, `livre` quer dizer sem hóspede. Para limpeza, quer dizer limpo. O último a gravar venceu, sem erro e sem aviso.
+"""
+conserto = '''
+quarto = {"numero": 12, "ocupado": False, "limpo": True}
+
+def reservas_ocupa():
+    quarto["ocupado"] = True
+
+def limpeza_termina():
+    quarto["limpo"] = True
+
+reservas_ocupa()
+limpeza_termina()
+print("pode vender o quarto 12?", quarto["limpo"] and not quarto["ocupado"])
+'''
+porque = "Cada coluna ganhou um dono e um significado. A decisão de vender junta as duas, e ela pertence a reservas. Trava ou transação não resolveria: as gravações aconteceram em ordem, o que faltava era sentido."
+
+[agora]
+pedido = """
+Defina a ordem da saída. Para cada tabela, some 3 pontos por sistema que grava, além do primeiro, e 1 ponto por sistema que lê.
+
+Mostre da mais tranquila para a mais difícil.
+"""
+dica = "`sorted(tabelas, key=pontos)` ordena usando o resultado da função `pontos`."
+solucao = '''
+tabelas = {
+    "quartos": {"gravam": 2, "leem": 1},
+    "contas": {"gravam": 1, "leem": 1},
+    "hospedes": {"gravam": 3, "leem": 4},
+    "tarifas": {"gravam": 1, "leem": 0},
+}
+
+def pontos(tabela):
+    uso = tabelas[tabela]
+    return (uso["gravam"] - 1) * 3 + uso["leem"]
+
+for tabela in sorted(tabelas, key=pontos):
+    print(tabela, pontos(tabela))
+'''
+explica = "`tarifas` já é de um sistema só e sai em uma tarde. `hospedes` fica por último, com 10 pontos. O peso 3 é uma escolha: disputar a gravação custa mais do que ler. Mude o peso e veja se a ordem se mantém antes de defender o plano."
+
+[lembrar]
+resumo = "Banco compartilhado sem dono é dívida: conte os acessos, nomeie o dono e feche uma porta por vez."
+[[lembrar.perguntas]]
+p = "Banco compartilhado é sempre errado?"
+r = "Não. Em um sistema só, ou durante uma transição com dono e data, ele é útil. O problema é dividir tabelas entre equipes que querem mudar em ritmos diferentes."
+[[lembrar.perguntas]]
+p = "O que é o acoplamento na execução?"
+r = "Um sistema atrapalha o outro com o programa rodando: uma consulta longa ou uma trava de um deixa o outro esperando."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: “como você sairia de um banco compartilhado?”"
+r = "Primeiro eu mediria quem acessa cada tabela. Depois, um dono por tabela, leitura por visão, acesso pelo serviço e só então separação física. Eu acompanharia o número de acessos diretos até chegar a zero."
+[[lembrar.perguntas]]
+p = "Por que começar pela tabela tranquila?"
+r = "Para a equipe aprender o caminho com risco baixo e provar que ele funciona antes de tocar em `hospedes`."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Chris Richardson, Shared database"
+url = "https://microservices.io/patterns/data/shared-database.html"
+apoia = "O que o banco compartilhado dá, e o acoplamento no desenvolvimento e na execução que ele cobra."
+[[fontes]]
+tipo = "cientifica"
+texto = "Taibi e Lenarduzzi (2018), On the Definition of Microservice Bad Smells"
+url = "https://doi.org/10.1109/MS.2018.2141031"
+apoia = "Um catálogo de 11 más práticas em microsserviços, feito com entrevistas a 72 pessoas. DOI 10.1109/MS.2018.2141031."
+[[fontes]]
+tipo = "cientifica"
+texto = "Laigner e outros (2021), Data management in microservices"
+url = "https://doi.org/10.14778/3484224.3484232"
+apoia = "Um retrato de como as equipes cuidam dos dados em microsserviços e do que dá trabalho. DOI 10.14778/3484224.3484232."
+
+[[visuais]]
+id = "quadro"
+secao = "imagine"
+titulo = "Um quadro só, três canetas e nenhuma assinatura"
+como = "Ilustração. Três equipes escrevem no mesmo quadro. A linha riscada foi apagada por quem não sabia que ela servia a outra equipe."
+alt = "Um quadro branco com três linhas, uma delas riscada, e três pessoas com canetas de cores diferentes apontadas para ele"
+svg = '''
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><rect x="60" y="16" width="280" height="126" rx="6" fill="#e6edf3" stroke="#94a3b8" stroke-width="6"/><text x="82" y="52" font-size="17" fill="#1b5fae">quarto 12: ocupado</text><text x="82" y="84" font-size="17" fill="#13704f">quarto 12: livre</text><text x="82" y="116" font-size="17" fill="#a3266f">quarto 12: diária 90</text><path class="move" d="M80 46h176" stroke="#b4432f" stroke-width="4"><animate attributeName="stroke-dasharray" values="176 0;176 0;0 176;176 0" dur="4s" repeatCount="indefinite"/></path><g fill="#6aaeff"><circle cx="82" cy="184" r="14"/><path d="M60 230c0-44 44-44 44 0z"/></g><path d="M98 200l14-46" stroke="#6aaeff" stroke-width="7" stroke-linecap="round"/><g fill="#34d399"><circle cx="196" cy="184" r="14"/><path d="M174 230c0-44 44-44 44 0z"/></g><path d="M212 200l10-46" stroke="#34d399" stroke-width="7" stroke-linecap="round"/><g fill="#f472b6"><circle cx="310" cy="184" r="14"/><path d="M288 230c0-44 44-44 44 0z"/></g><path d="M294 200l-10-46" stroke="#f472b6" stroke-width="7" stroke-linecap="round"/><text x="82" y="246" font-size="15" text-anchor="middle" fill="#6aaeff">reservas</text><text x="196" y="246" font-size="15" text-anchor="middle" fill="#34d399">limpeza</text><text x="310" y="246" font-size="15" text-anchor="middle" fill="#f472b6">cobrança</text></svg>
+'''
+[[visuais]]
+id = "saida"
+secao = "lembrar"
+titulo = "A saída começa por dar dono, não por separar servidor"
+como = "Escada. Suba da esquerda para a direita. Cada degrau já melhora a situação, mesmo que você pare nele."
+alt = "Escada com quatro degraus: um dono por tabela, leitura por visão, acesso pelo serviço e esquema próprio"
+spec = '''{"type": "staircase", "title": "", "represents": "a saída do banco compartilhado", "width": 640, "steps": [{"label": "Um dono"}, {"label": "Visão"}, {"label": "Serviço"}, {"label": "Esquema"}], "markers": [{"at": 0, "label": "comece aqui"}]}'''

@@ -1,0 +1,221 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "O gateway cuida do que é igual para todo pedido: quem é, quanto pode pedir e para onde vai. Regra de negócio fica no serviço, e o que só uma tela precisa fica no servidor daquela tela."
+imagine = """
+Na portaria de um prédio comercial, a pessoa mostra o crachá, passa pela catraca e ouve “terceiro andar”. A portaria faz isso igual para todo mundo.
+
+Ela não resolve o seu assunto. Se começasse a negociar a sua conta de luz ali mesmo, a fila daria a volta no quarteirão, e cada mudança de regra exigiria treinar a portaria.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Luz Comum, cooperativa fictícia de energia solar, tem dois serviços: consumo e faturas. O aplicativo dela e um sistema parceiro usam os dois. A restrição: o parceiro não pode, com um laço malfeito, deixar os cooperados sem aplicativo.
+
+Um **API gateway** é a entrada única dos pedidos. Aqui ele é uma função. Os números são inventados.
+"""
+codigo = '''
+limites = {"app": 3, "parceiro": 2}
+rotas = {"/consumo": "serviço de consumo", "/faturas": "serviço de faturas"}
+usos = {"app": 0, "parceiro": 0}
+
+def gateway(chave, caminho):
+    if chave not in limites:
+        return 401
+    if usos[chave] >= limites[chave]:
+        return 429
+    usos[chave] += 1
+    return rotas.get(caminho, 404)
+
+pedidos = [("parceiro", "/consumo"), ("parceiro", "/faturas"), ("parceiro", "/consumo"), ("app", "/faturas"), ("visita", "/consumo")]
+for chave, caminho in pedidos:
+    print(chave, caminho, gateway(chave, caminho))
+'''
+pergunta = "O que recebe o terceiro pedido do parceiro: o serviço de consumo, 401 ou 429?"
+resposta = "Recebe 429, que quer dizer pedidos demais. O parceiro é conhecido, então não é 401, mas já gastou os 2 pedidos dele. O pedido seguinte, do aplicativo, passa: cada chave tem a própria conta."
+
+[rodar]
+intro = "Olhe a última coluna da tela. Os serviços só trabalharam em três dos cinco pedidos."
+
+[[linhas]]
+n = 1
+faz = "Diz quantos pedidos cada chave pode fazer."
+porque = "O limite por cliente impede que um deles gaste a capacidade de todos."
+[[linhas]]
+n = 2
+faz = "Liga cada caminho a um serviço."
+porque = "O cliente conhece um endereço só. Se o serviço de faturas for dividido, muda esta linha, não o aplicativo."
+[[linhas]]
+n = 3
+faz = "Começa a conta de usos em zero."
+porque = "Em produção essa conta zera a cada minuto e é dividida entre as cópias do gateway."
+[[linhas]]
+n = 5
+faz = "Define o gateway, que recebe a chave e o caminho."
+porque = "Todo pedido passa por aqui antes de chegar a um serviço."
+[[linhas]]
+n = 6
+faz = "Confere se a chave existe."
+porque = "A pergunta “quem é você?” é igual para todos os serviços."
+[[linhas]]
+n = 7
+faz = "Devolve 401, que é falta de identificação válida."
+porque = "O serviço nem fica sabendo do pedido."
+[[linhas]]
+n = 8
+faz = "Compara os usos com o limite daquela chave."
+porque = "Este é o limite de pedidos, em inglês *rate limit*."
+[[linhas]]
+n = 9
+faz = "Devolve 429."
+porque = "O código avisa a quem chamou que o problema é o ritmo, não o pedido."
+[[linhas]]
+n = 10
+faz = "Conta o uso."
+porque = "Só conta quem passou nas duas conferências."
+[[linhas]]
+n = 11
+faz = "Devolve o destino, ou 404 se o caminho não existe."
+porque = "Encontrar a rota é a última tarefa da portaria."
+[[linhas]]
+n = 13
+faz = "Prepara cinco pedidos de três origens."
+porque = "Uma delas, `visita`, não tem chave cadastrada."
+[[linhas]]
+n = 14
+faz = "Percorre os pedidos em ordem."
+porque = "A ordem importa, porque o limite se gasta."
+[[linhas]]
+n = 15
+faz = "Mostra origem, caminho e resposta."
+porque = "A regra comum foi escrita uma vez, e não em cada serviço."
+
+[arquitetura]
+decisao = "A Luz Comum põe um gateway na entrada com três tarefas: identificar, limitar e encaminhar. O cálculo da fatura e a permissão de ver a conta de outra pessoa ficam nos serviços. O preço é mais uma peça no caminho de todo pedido, que precisa de cópias, de teste no horário de pico e de configuração guardada no Git."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**Houver um serviço e um cliente.** O próprio serviço, ou uma biblioteca, resolve com menos peças.
+
+**O gateway começar a conhecer o negócio.** Quando a lista de regras dele cita fatura, plano ou desconto, ele virou um serviço que todos disputam.
+
+**Toda mudança de rota esperar um só time.** Dê a cada time o arquivo das próprias rotas, com revisão.
+"""
+[[arquitetura.opcoes]]
+nome = "Gateway com o que é comum"
+ganha = "Identidade, limite e rota escritos uma vez."
+custa = "Uma peça a mais, que não pode cair nem ser pequena demais."
+motivo = "Escolhida: há dois serviços, dois tipos de cliente e um parceiro que pode exagerar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Cada serviço cuida de si"
+ganha = "Nenhuma peça nova no caminho."
+custa = "A mesma conferência escrita e corrigida em cada serviço."
+motivo = "Recusada: um serviço esquecido fica aberto."
+[[arquitetura.opcoes]]
+nome = "Gateway que também calcula"
+ganha = "Uma resposta pronta, sem chamar tanta gente."
+custa = "A regra fica longe de quem a entende, e tudo depende de um só lugar."
+motivo = "Recusada: quem chama o serviço por dentro recebe outro resultado."
+
+[quebre]
+intro = "**A regra na portaria.** A cooperativa criou um desconto de 10% para cooperados. Era mais rápido somar a regra no gateway. O aplicativo passa por ele. O envio de faturas por e-mail chama o serviço direto, por dentro."
+codigo = '''
+def servico_faturas():
+    return 200
+
+def gateway(chave):
+    valor = servico_faturas()
+    return valor * 90 // 100 if chave == "app" else valor
+
+print("aplicativo mostra:", gateway("app"))
+print("e-mail cobra:", servico_faturas())
+'''
+ler = """
+O programa roda, e a mesma fatura tem dois valores: 180 no aplicativo e 200 no e-mail. A pessoa vai pagar um e reclamar do outro.
+
+A regra foi escrita em um lugar pelo qual nem todo mundo passa. Só o serviço de faturas é visitado por todos os caminhos.
+"""
+conserto = '''
+def servico_faturas(cooperado):
+    valor = 200
+    return valor * 90 // 100 if cooperado else valor
+
+def gateway(chave):
+    return servico_faturas(cooperado=True)
+
+print("aplicativo mostra:", gateway("app"))
+print("e-mail cobra:", servico_faturas(cooperado=True))
+'''
+porque = "O desconto depende de quem é a pessoa, e o serviço de faturas responde por esse valor. O gateway voltou a encaminhar. Pelo mesmo motivo, o serviço ainda confere se a pessoa pode ver aquela fatura: a portaria sabe quem entrou, mas não sabe de quem é cada conta."
+
+[agora]
+pedido = """
+Um 429 seco deixa o parceiro sem saber quando voltar. Muitos tentam de novo na hora e pioram a fila.
+
+Escreva um gateway com limite de 2 pedidos por minuto que devolva também quantos segundos esperar. Teste com pedidos nos segundos 5, 20, 50 e 61.
+"""
+dica = "`segundo // 60` diz em que minuto o pedido caiu. O tempo que falta para o próximo minuto é `60 - segundo % 60`."
+solucao = '''
+usos = {}
+
+def gateway(segundo):
+    minuto = segundo // 60
+    if usos.get(minuto, 0) >= 2:
+        return 429, f"Retry-After: {60 - segundo % 60}"
+    usos[minuto] = usos.get(minuto, 0) + 1
+    return 200, "ok"
+
+for segundo in [5, 20, 50, 61]:
+    print(segundo, gateway(segundo))
+'''
+explica = "No segundo 50, o parceiro recebe 429 e a orientação de esperar 10 segundos. No 61, começa outro minuto e ele passa. O cabeçalho `Retry-After` é opcional no RFC 6585. Contar por minuto fixo tem um defeito conhecido: 2 pedidos no fim de um minuto e 2 no começo do outro passam juntos."
+
+[lembrar]
+resumo = "Na entrada, só o que vale para todo pedido; o negócio fica com quem responde por ele."
+[[lembrar.perguntas]]
+p = "Quais tarefas cabem bem em um gateway?"
+r = "Identificar quem pede, limitar o ritmo, encaminhar, cuidar do certificado e registrar. São iguais para todos os serviços."
+[[lembrar.perguntas]]
+p = "Por que o serviço ainda confere permissão se o gateway já identificou a pessoa?"
+r = "Porque o gateway não sabe de quem é cada fatura, e porque nem toda chamada passa por ele."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: “o gateway não vira um ponto único de falha?”"
+r = "Pode virar. Rode várias cópias em zonas diferentes, dimensione para o pico, limite o tempo de cada rota e volte a configuração por versão."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 6585 (2012), Additional HTTP Status Codes"
+url = "https://www.rfc-editor.org/rfc/rfc6585.html"
+apoia = "O código 429 para excesso de pedidos e o cabeçalho opcional Retry-After, que diz quanto esperar."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Gateway Offloading"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-offloading"
+apoia = "Tirar dos serviços as tarefas comuns, e o cuidado com capacidade e ponto único de falha."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Gateway Routing"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-routing"
+apoia = "Um endereço para vários serviços: o cliente não muda quando um serviço é dividido ou trocado."
+[[fontes]]
+tipo = "cientifica"
+texto = "Taibi, Lenarduzzi e Pahl (2018), Architectural Patterns for Microservices: A Systematic Mapping Study"
+url = "https://doi.org/10.5220/0006798302210232"
+apoia = "Um catálogo de padrões relatados em estudos de caso, com vantagens e desvantagens de cada um. DOI 10.5220/0006798302210232."
+
+[[visuais]]
+id = "portaria"
+secao = "imagine"
+titulo = "A portaria confere o crachá; quem resolve o assunto é a sala"
+como = "Ilustração. A pessoa passa pela catraca e segue para o andar certo. Quem não tem crachá fica fora."
+alt = "Prédio de três andares com uma catraca na entrada; uma pessoa com crachá passa e outra, sem crachá, é parada"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="214" y="24" width="166" height="54" rx="9" fill="#17304d" stroke="#6aaeff" stroke-width="2"/><text x="297" y="46.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">consumo</text><text x="297" y="66.5" text-anchor="middle" font-size="15" fill="#c6d2de">3º andar</text><rect x="214" y="88" width="166" height="54" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="297" y="110.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">faturas</text><text x="297" y="130.5" text-anchor="middle" font-size="15" fill="#c6d2de">2º andar</text><rect x="214" y="152" width="166" height="54" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="297" y="174.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">obras</text><text x="297" y="194.5" text-anchor="middle" font-size="15" fill="#c6d2de">1º andar</text><path d="M206 12h182v232H206z" fill="none" stroke="#94a3b8" stroke-width="3"/><rect x="148" y="146" width="16" height="70" rx="4" fill="#facc15"/><path d="M156 156h-34" stroke="#facc15" stroke-width="7" stroke-linecap="round"/><circle cx="62" cy="58" r="15" fill="#d9a066"/><path d="M42 118c0-52 40-52 40 0z" fill="#34d399"/><rect x="54" y="92" width="17" height="13" rx="2" fill="#e6edf3"/><circle cx="62" cy="164" r="15" fill="#8a5a35"/><path d="M42 222c0-50 40-50 40 0z" fill="#fb8b8b"/><path d="M90 178l18 18M108 178l-18 18" stroke="#fb8b8b" stroke-width="4"/><path d="M88 96L186 96L186 115L203 115" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M212 115L203.0 121.0L203.0 109.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M88 96L186 96L186 115L212 115"/></circle><text x="62" y="24" font-size="15" text-anchor="middle" fill="#34d399">com crachá</text><text x="62" y="246" font-size="15" text-anchor="middle" fill="#fb8b8b">sem crachá</text><text x="156" y="238" font-size="15" text-anchor="middle" fill="#facc15">portaria</text></svg>
+'''
+[[visuais]]
+id = "lugar"
+secao = "lembrar"
+titulo = "Uma pergunta diz onde a regra mora"
+como = "Árvore. Siga a resposta que combina com a regra que você quer escrever."
+alt = "Árvore: a regra vale para todo pedido e vai ao gateway, atende uma tela e vai ao BFF, ou é do negócio e fica no serviço"
+spec = '''{"type": "tree", "title": "", "represents": "onde escrever uma regra", "width": 640, "tipos": {"decision": "Pergunta", "platform": "Todo pedido", "app": "Uma tela", "gold": "Negócio"}, "nodes": [{"id": "r", "label": "Para quem vale?", "kind": "decision"}, {"id": "g", "label": "Gateway", "parent": "r", "kind": "platform"}, {"id": "b", "label": "BFF", "parent": "r", "kind": "app"}, {"id": "s", "label": "Serviço", "parent": "r", "kind": "gold"}]}'''

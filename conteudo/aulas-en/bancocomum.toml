@@ -1,0 +1,219 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "When several systems read and write the same tables, the table becomes a contract nobody signed. Count who uses each one, give it an owner and close the other accesses little by little."
+imagine = """
+In the corridor of a guest house there is a whiteboard that everyone uses. Reception writes “room 12 taken”. Cleaning finishes the room, erases it and writes “free”.
+
+Nobody did their own job wrong. It is the board that does not say who may write what, nor who depends on each line.
+"""
+
+[preveja]
+intro = """
+**The case.** Maré Mansa, a fictional chain of guest houses, has four systems connected to the same database. The team wants to change the `rooms` table and does not know who will break. The constraint: the guest houses open every day, so stopping everything is out.
+
+The list of accesses came from the database log, which shows the account used in each query. Here it is ready-made.
+"""
+codigo = '''
+accesses = [
+    ("bookings", "rooms", "writes"),
+    ("cleaning", "rooms", "writes"),
+    ("billing", "rooms", "reads"),
+    ("billing", "bills", "writes"),
+    ("reports", "bills", "reads"),
+]
+tables = {}
+for system, table, action in accesses:
+    tables.setdefault(table, []).append((system, action))
+for table, uses in tables.items():
+    writers = [s for s, action in uses if action == "writes"]
+    print(f"{table}: written by {writers}, a change involves {len(uses)} systems")
+'''
+pergunta = "Which table is the bigger problem: `rooms` or `bills`?"
+resposta = "`rooms`. Two systems write to it, so nobody answers alone for what it says. `bills` has a single writer and one reader, which is much calmer to separate."
+
+[rodar]
+intro = "Look at the `writers` list of each table. One name is an owner. Two names are a conversation that has not happened yet."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of accesses."
+porque = "Without it, the discussion runs on the memory of whoever is in the room."
+[[linhas]]
+n = 2
+faz = "Bookings writes to `rooms`."
+porque = "It marks who is in each room."
+[[linhas]]
+n = 3
+faz = "Cleaning also writes to `rooms`."
+porque = "It marks when the cleaning is finished."
+[[linhas]]
+n = 4
+faz = "Billing reads `rooms`."
+porque = "It needs the nightly rate."
+[[linhas]]
+n = 5
+faz = "Billing writes to `bills`."
+porque = "It is the only one that writes there."
+[[linhas]]
+n = 6
+faz = "Reports reads `bills`."
+porque = "Readers also break when a column changes its name."
+[[linhas]]
+n = 8
+faz = "Prepares the grouping."
+porque = "The question is by table, not by system."
+[[linhas]]
+n = 9
+faz = "Goes through the accesses."
+porque = "Each row has who, where and what."
+[[linhas]]
+n = 10
+faz = "Gathers the uses of each table."
+porque = "`setdefault` creates the list the first time."
+[[linhas]]
+n = 11
+faz = "Goes through the tables."
+porque = "Each one may have a different solution."
+[[linhas]]
+n = 12
+faz = "Separates the writers."
+porque = "Writers compete over the meaning of the data. Readers only depend on it."
+[[linhas]]
+n = 13
+faz = "Shows the size of the conversation."
+porque = "Changing `rooms` involves three teams, and that is the coupling in one number."
+
+[arquitetura]
+decisao = "Maré Mansa stays on the shared database for now and gives each table an owner. Other systems read through a view published by the owner, and only the owner writes. `bills` leaves first, because it already has a single writer. The price: six months of living with both, separate credentials to manage and work on screens that function today."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The systems are really one, with one team.** A database divided into modules is a good choice, not a debt.
+
+**One operation needs to change two tables at once.** Before separating, decide how to undo half of it.
+
+**The date passes with no drop in accesses.** A way out without a falling number has become decoration in a plan.
+"""
+[[arquitetura.opcoes]]
+nome = "An owner per table and a staged way out"
+ganha = "Low risk, and each stage already helps."
+custa = "Months with new rules and an old database at the same time."
+motivo = "Chosen: the guest houses cannot stop."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Separate everything in a month"
+ganha = "The debt ends soon."
+custa = "Four systems changing together, with data to move."
+motivo = "Turned down: it is a single switch under another name."
+[[arquitetura.opcoes]]
+nome = "Leave it as it is"
+ganha = "No work now, and simple transactions."
+custa = "Each column change involves up to three teams."
+motivo = "Turned down: the last change stopped billing for a day."
+
+[quebre]
+intro = "**One column, two meanings.** Bookings and cleaning use the same `status` column. A family moved into room 12. Cleaning came by in the morning and recorded the end of the job."
+codigo = '''
+room = {"number": 12, "status": "free"}
+
+def bookings_occupies():
+    room["status"] = "taken"
+
+def cleaning_finishes():
+    room["status"] = "free"
+
+bookings_occupies()
+cleaning_finishes()
+print("can room 12 be sold?", room["status"] == "free")
+'''
+ler = """
+`True`: the system sells a room with people inside. Both functions did what they promised.
+
+For bookings, `free` means no guest. For cleaning, it means clean. The last one to write won, with no error and no warning.
+"""
+conserto = '''
+room = {"number": 12, "taken": False, "clean": True}
+
+def bookings_occupies():
+    room["taken"] = True
+
+def cleaning_finishes():
+    room["clean"] = True
+
+bookings_occupies()
+cleaning_finishes()
+print("can room 12 be sold?", room["clean"] and not room["taken"])
+'''
+porque = "Each column gained an owner and a meaning. The decision to sell combines both, and it belongs to bookings. A lock or a transaction would not solve it: the writes happened in order, and what was missing was meaning."
+
+[agora]
+pedido = """
+Set the order of the way out. For each table, add 3 points per system that writes, beyond the first, and 1 point per system that reads.
+
+Show them from the calmest to the hardest.
+"""
+dica = "`sorted(tables, key=points)` sorts by the result of the `points` function."
+solucao = '''
+tables = {
+    "rooms": {"writers": 2, "readers": 1},
+    "bills": {"writers": 1, "readers": 1},
+    "guests": {"writers": 3, "readers": 4},
+    "rates": {"writers": 1, "readers": 0},
+}
+
+def points(table):
+    use = tables[table]
+    return (use["writers"] - 1) * 3 + use["readers"]
+
+for table in sorted(tables, key=points):
+    print(table, points(table))
+'''
+explica = "`rates` already belongs to one system and leaves in an afternoon. `guests` stays until last, with 10 points. The weight of 3 is a choice: competing to write costs more than reading. Change the weight and see whether the order holds before you defend the plan."
+
+[lembrar]
+resumo = "A shared database without an owner is debt: count the accesses, name the owner and close one door at a time."
+[[lembrar.perguntas]]
+p = "Is a shared database always wrong?"
+r = "No. In a single system, or during a transition with an owner and a date, it is useful. The problem is sharing tables between teams that want to change at different speeds."
+[[lembrar.perguntas]]
+p = "What is run-time coupling?"
+r = "One system gets in the way of another while the program runs: a long query or a lock held by one leaves the other waiting."
+[[lembrar.perguntas]]
+p = "In an interview: “how would you get out of a shared database?”"
+r = "First I would measure who accesses each table. Then an owner per table, reading through a view, access through the service and only then physical separation. I would track the number of direct accesses until it reached zero."
+[[lembrar.perguntas]]
+p = "Why start with the calm table?"
+r = "So that the team learns the path at low risk and proves that it works before touching `guests`."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Chris Richardson, Shared database"
+url = "https://microservices.io/patterns/data/shared-database.html"
+apoia = "What a shared database gives, and the coupling it charges at development time and at run time."
+[[fontes]]
+tipo = "cientifica"
+texto = "Taibi and Lenarduzzi (2018), On the Definition of Microservice Bad Smells"
+url = "https://doi.org/10.1109/MS.2018.2141031"
+apoia = "A catalogue of 11 bad practices in microservices, built from interviews with 72 people. DOI 10.1109/MS.2018.2141031."
+[[fontes]]
+tipo = "cientifica"
+texto = "Laigner and others (2021), Data management in microservices"
+url = "https://doi.org/10.14778/3484224.3484232"
+apoia = "A picture of how teams look after data in microservices and of what is hard work. DOI 10.14778/3484224.3484232."
+
+[[visuais]]
+id = "quadro"
+secao = "imagine"
+titulo = "One board, three pens and no signature"
+como = "Illustration. Three teams write on the same board. The crossed-out line was erased by someone who did not know another team used it."
+alt = "A whiteboard with three lines, one crossed out, and three people with pens of different colours pointing at it"
+svg = '''
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><rect x="60" y="16" width="280" height="126" rx="6" fill="#e6edf3" stroke="#94a3b8" stroke-width="6"/><text x="82" y="52" font-size="17" fill="#1b5fae">room 12: taken</text><text x="82" y="84" font-size="17" fill="#13704f">room 12: free</text><text x="82" y="116" font-size="17" fill="#a3266f">room 12: rate 90</text><path class="move" d="M80 46h176" stroke="#b4432f" stroke-width="4"><animate attributeName="stroke-dasharray" values="176 0;176 0;0 176;176 0" dur="4s" repeatCount="indefinite"/></path><g fill="#6aaeff"><circle cx="82" cy="184" r="14"/><path d="M60 230c0-44 44-44 44 0z"/></g><path d="M98 200l14-46" stroke="#6aaeff" stroke-width="7" stroke-linecap="round"/><g fill="#34d399"><circle cx="196" cy="184" r="14"/><path d="M174 230c0-44 44-44 44 0z"/></g><path d="M212 200l10-46" stroke="#34d399" stroke-width="7" stroke-linecap="round"/><g fill="#f472b6"><circle cx="310" cy="184" r="14"/><path d="M288 230c0-44 44-44 44 0z"/></g><path d="M294 200l-10-46" stroke="#f472b6" stroke-width="7" stroke-linecap="round"/><text x="82" y="246" font-size="15" text-anchor="middle" fill="#6aaeff">bookings</text><text x="196" y="246" font-size="15" text-anchor="middle" fill="#34d399">cleaning</text><text x="310" y="246" font-size="15" text-anchor="middle" fill="#f472b6">billing</text></svg>
+'''
+[[visuais]]
+id = "saida"
+secao = "lembrar"
+titulo = "The way out starts with ownership, not with a separate server"
+como = "Staircase. Climb from left to right. Each step already improves things, even if you stop there."
+alt = "Staircase with four steps: one owner per table, reading through a view, access through the service and own schema"
+spec = '''{"type": "staircase", "title": "", "represents": "the way out of a shared database", "width": 640, "steps": [{"label": "One owner"}, {"label": "View"}, {"label": "Service"}, {"label": "Schema"}], "markers": [{"at": 0, "label": "start here"}]}'''

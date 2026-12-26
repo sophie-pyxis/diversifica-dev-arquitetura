@@ -1,0 +1,216 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um BFF é um servidor feito para uma experiência: ele escolhe campos, junta e arruma. A conta e a regra ficam no serviço, porque precisam dar o mesmo resultado em todo canal."
+imagine = """
+A cozinha de um hospital faz uma sopa só. Para o quarto, ela vai em uma bandeja com copo e colher. Para o passeio das crianças, vai em um pote com tampa.
+
+Quem monta a bandeja escolhe o recipiente. Não mexe no sal. Se cada bandeja salgasse por conta própria, alguém com pressão alta receberia a sopa errada.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Boa Folha, rede fictícia de farmácias, vende pelo celular e no balcão. O celular mostra pouco: o nome do pedido e quanto pagar. O balcão precisa da lista do que separar. A restrição: o valor cobrado tem de ser igual nos dois.
+
+A regra: compra de 100 ou mais tem frete grátis; abaixo disso, o frete custa 12. As funções imitam servidores que conversariam pela rede.
+"""
+codigo = '''
+def servico_pedido():
+    itens = [("soro", 30, 2), ("gaze", 8, 5)]
+    total = sum(preco * quantos for _, preco, quantos in itens)
+    return {"itens": itens, "total": total, "frete": 0 if total >= 100 else 12}
+
+def bff_celular():
+    p = servico_pedido()
+    return {"titulo": "Pedido 7", "pagar": p["total"] + p["frete"]}
+
+def bff_balcao():
+    p = servico_pedido()
+    return {"separar": [f"{quantos}x {nome}" for nome, _, quantos in p["itens"]], "frete": p["frete"]}
+
+print("celular:", bff_celular())
+print("balcão:", bff_balcao())
+'''
+pergunta = "A compra soma exatamente 100. O celular manda pagar 100 ou 112?"
+resposta = "Manda pagar 100. A regra diz “100 ou mais”, escrita com `>=` no serviço. Os dois canais recebem o frete pronto, e nenhum precisou conhecer a regra."
+
+[rodar]
+intro = "Compare os dois dicionários da tela. Quase nenhum campo se repete, e o frete é o mesmo."
+
+[[linhas]]
+n = 1
+faz = "Define o serviço dono do pedido."
+porque = "É o único lugar que conhece preço e regra de frete."
+[[linhas]]
+n = 2
+faz = "Lista os itens com preço e quantidade."
+porque = "Em um sistema real, viriam do banco do serviço."
+[[linhas]]
+n = 3
+faz = "Soma preço vezes quantidade."
+porque = "30 × 2 mais 8 × 5 dá 100."
+[[linhas]]
+n = 4
+faz = "Devolve itens, total e frete já decidido."
+porque = "O frete sai como um número, não como uma regra para o canal aplicar."
+[[linhas]]
+n = 6
+faz = "Define o BFF do celular."
+porque = "Ele pertence ao time do aplicativo e muda no ritmo da tela."
+[[linhas]]
+n = 7
+faz = "Pede o pedido ao serviço."
+porque = "O celular faz uma chamada, e o servidor conversa com quem precisar."
+[[linhas]]
+n = 8
+faz = "Monta um título e o valor a pagar."
+porque = "Tela pequena, poucos campos. Somar dois números prontos é apresentação."
+[[linhas]]
+n = 10
+faz = "Define o BFF do balcão."
+porque = "Quem trabalha no balcão tem outra tarefa: separar caixas."
+[[linhas]]
+n = 11
+faz = "Pede o mesmo pedido ao mesmo serviço."
+porque = "A fonte é uma só, então os números concordam."
+[[linhas]]
+n = 12
+faz = "Transforma os itens em textos e repassa o frete."
+porque = "Este formato só faz sentido no balcão, por isso mora aqui."
+[[linhas]]
+n = 14
+faz = "Mostra a resposta do celular."
+porque = "Título e valor."
+[[linhas]]
+n = 15
+faz = "Mostra a resposta do balcão."
+porque = "A lista para separar e o frete."
+
+[arquitetura]
+decisao = "A Boa Folha cria um BFF para o celular e outro para o balcão, cada um com o time daquela tela. Preço, desconto e frete ficam no serviço de pedidos. O preço da escolha: dois servidores a mais para publicar e vigiar, um salto a mais na rede e alguma repetição de código entre eles."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**As telas pedirem quase o mesmo.** Um servidor só atende as duas com menos trabalho.
+
+**Existir um único canal.** O serviço pode responder direto no formato da tela.
+
+**A mesma regra aparecer em dois BFFs.** Ela não é da tela. Leve para o serviço, ou crie um serviço para ela.
+"""
+[[arquitetura.opcoes]]
+nome = "Um BFF por experiência"
+ganha = "Cada tela recebe o que usa, e o time dela não espera outro time."
+custa = "Mais servidores e código parecido em dois lugares."
+motivo = "Escolhida: celular e balcão fazem tarefas diferentes, com times diferentes."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma API geral para todos"
+ganha = "Um servidor e um contrato."
+custa = "A resposta cresce para agradar a todos, e cada mudança é negociada."
+motivo = "Recusada: o celular baixaria a lista de separação que nunca mostra."
+[[arquitetura.opcoes]]
+nome = "A tela chama os serviços"
+ganha = "Nenhuma peça no meio."
+custa = "Várias viagens pela rede do celular, e a montagem repetida em cada aplicativo."
+motivo = "Recusada: a rede do cliente é a parte mais lenta do caminho."
+
+[quebre]
+intro = "**A regra copiada.** Para ganhar tempo, o serviço passou a devolver só o total, e cada BFF calculou o frete. Um time leu “acima de 100”. O outro leu “100 ou mais”."
+codigo = '''
+def bff_celular(total):
+    return total + (0 if total > 100 else 12)
+
+def bff_balcao(total):
+    return total + (0 if total >= 100 else 12)
+
+for total in [80, 100, 130]:
+    print(total, "celular", bff_celular(total), "balcão", bff_balcao(total))
+'''
+ler = """
+Em 80 e em 130 os canais concordam. Em 100, o celular cobra 112 e o balcão cobra 100. Um teste com “um pedido barato e um caro” passaria.
+
+A diferença é um sinal de igual. Ela nasceu quando a regra ganhou dois donos.
+"""
+conserto = '''
+def frete(total):
+    return 0 if total >= 100 else 12
+
+def bff_celular(total):
+    return total + frete(total)
+
+def bff_balcao(total):
+    return total + frete(total)
+
+for total in [80, 100, 130]:
+    print(total, "celular", bff_celular(total), "balcão", bff_balcao(total))
+'''
+porque = "`frete` representa o serviço de pedidos: um dono, uma leitura da regra. Em sistemas separados, prefira receber o resultado pronto a dividir uma biblioteca com a regra, porque a biblioteca pode estar em versões diferentes em cada BFF."
+
+[agora]
+pedido = """
+Chegou um terceiro canal: um totem na loja, que mostra o total e quanto falta para o frete grátis.
+
+O limite de 100 é regra do negócio. Faça o serviço devolver `falta` e escreva `bff_totem` sem o número 100 dentro dele. Teste com 80 e 130.
+"""
+dica = "`max(0, 100 - total)` evita um valor negativo quando a compra já passou do limite."
+solucao = '''
+def servico(total):
+    return {"total": total, "falta": max(0, 100 - total)}
+
+def bff_totem(total):
+    p = servico(total)
+    if p["falta"]:
+        return f"Total {p['total']}. Faltam {p['falta']} para o frete grátis."
+    return f"Total {p['total']}. Frete grátis!"
+
+print(bff_totem(80))
+print(bff_totem(130))
+'''
+explica = "A frase é do totem e a conta é do serviço. Se a rede mudar o limite para 150, só o serviço muda. Um jeito de vigiar isso é procurar números de regra dentro dos BFFs durante a revisão."
+
+[lembrar]
+resumo = "O BFF decide como mostrar; o serviço decide quanto é."
+[[lembrar.perguntas]]
+p = "O que pode morar em um BFF?"
+r = "Escolher campos, juntar respostas, montar textos e tratar o que falta em uma tela. Tudo o que só aquela experiência usa."
+[[lembrar.perguntas]]
+p = "Repetir código entre dois BFFs é sempre ruim?"
+r = "Não. Repetir um arranjo de tela costuma ser aceitável. Repetir uma regra que define dinheiro ou permissão cria duas verdades."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: “qual a diferença entre gateway e BFF?”"
+r = "O gateway aplica política igual para todos os clientes. O BFF adapta a resposta para uma experiência. Eles podem existir juntos, com o gateway na frente."
+[[lembrar.perguntas]]
+p = "Quando você juntaria dois BFFs?"
+r = "Quando as telas pedem os mesmos dados e mudam juntas. A separação só paga quando as necessidades são diferentes."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Sam Newman (2015), Backends For Frontends"
+url = "https://samnewman.io/patterns/architectural/bff/"
+apoia = "Um servidor por experiência, mantido pelo time da interface, e o que fazer com a repetição entre eles."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Backends for Frontends"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends"
+apoia = "O BFF fica só com a lógica da experiência; quando as telas pedem o mesmo, um só servidor pode atender."
+[[fontes]]
+tipo = "cientifica"
+texto = "Harms, Rogowski e Lo Iacono (2017), Guidelines for adopting frontend architectures and patterns in microservices-based systems"
+url = "https://doi.org/10.1145/3106237.3117775"
+apoia = "Uma comparação de jeitos de ligar interfaces a microsserviços, feita com protótipos da mesma aplicação. DOI 10.1145/3106237.3117775."
+
+[[visuais]]
+id = "cozinha"
+secao = "imagine"
+titulo = "A mesma receita sai em bandejas diferentes"
+como = "Ilustração. A panela é o serviço, com a receita e o sal. Cada bandeja é um BFF, montada para quem recebe."
+alt = "Uma panela grande no alto e duas bandejas embaixo: uma de quarto, com prato e copo, e outra de lanche em caixa"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M146 40h108v44c0 16-108 16-108 0z" fill="#94a3b8"/><path d="M138 40h124" stroke="#e6edf3" stroke-width="7" stroke-linecap="round"/><path class="move" d="M176 28c-6-8 6-12 0-20M200 28c-6-8 6-12 0-20M224 28c-6-8 6-12 0-20" fill="none" stroke="#a9b7c6" stroke-width="3"><animate attributeName="opacity" values="0.3;1;0.3" dur="3s" repeatCount="indefinite"/></path><text x="200" y="72" font-size="16" text-anchor="middle" fill="#1d2630">receita</text><path d="M176 98L111.3 144.7" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M104 150L107.8 139.9L114.8 149.6z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M176 98L104 150"/></circle><path d="M224 98L288.7 144.7" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M296 150L285.2 149.6L292.2 139.9z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M224 98L296 150"/></circle><rect x="24" y="170" width="150" height="54" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><ellipse cx="78" cy="197" rx="34" ry="17" fill="#e6edf3"/><ellipse cx="78" cy="196" rx="20" ry="9" fill="#d9a066"/><path d="M132 180h22l-4 34h-14z" fill="#6aaeff"/><rect x="226" y="170" width="150" height="54" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><path d="M262 184h78v30h-78z" fill="#d9a066"/><path d="M262 184l10-10h58l10 10z" fill="#8a5a35"/><path d="M288 199h26" stroke="#3d2738" stroke-width="3"/><text x="99" y="246" font-size="15" text-anchor="middle" fill="#34d399">quarto do hospital</text><text x="301" y="246" font-size="15" text-anchor="middle" fill="#f472b6">lanche do passeio</text></svg>
+'''
+[[visuais]]
+id = "campos"
+secao = "linhas"
+titulo = "Os canais mostram campos diferentes e o mesmo dinheiro"
+como = "Matriz. Cada linha é um canal. A marca diz de onde vem o que ele mostra."
+alt = "Matriz: o celular usa título e valor a pagar; o balcão usa itens e frete; valor e frete vêm do serviço"
+spec = '''{"type": "matrix", "title": "", "represents": "o que cada BFF entrega", "width": 640, "labelWidth": 120, "rows": ["Celular", "Balcão"], "cols": ["Texto", "Itens", "Frete", "Total"], "cells": {"Celular|Texto": "BFF", "Celular|Frete": "serviço", "Celular|Total": "serviço", "Balcão|Itens": "BFF", "Balcão|Frete": "serviço"}, "values": {"BFF": "consumer", "serviço": "gold"}, "legend": {"BFF": "arrumado pelo BFF", "serviço": "decidido no serviço"}}'''

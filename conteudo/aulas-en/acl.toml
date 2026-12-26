@@ -1,0 +1,212 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "The anti-corruption layer translates everything that crosses the border between two systems. On the inside, nobody knows the other one's codes. When a code turns up without a translation, it stops instead of guessing."
+imagine = """
+Grandma's recipe notebook measures in saucers, cups and “about this much”. The granddaughter who opened a cake shop makes a card for the cover: cup, 120 grams; saucer, 30.
+
+The kitchen works only in grams. If “a handful” turns up, nobody guesses: they ask, add it to the card and carry on. Grandma keeps her notebook.
+"""
+
+[preveja]
+intro = """
+**The case.** The health centres of Vila Serena, a fictional town, are getting a new appointments system. The appointments still live in an old system, with shortened names and statuses as numbers. The constraint: it cannot change before it is switched off.
+
+Look at the row that comes from there and the function that receives it.
+"""
+codigo = '''
+old = {"CD_PAC": "000417", "DT_CONS": "20270105", "SIT": "03"}
+STATUSES = {"01": "booked", "03": "rebook", "09": "cancelled"}
+
+def translate(row):
+    if row["SIT"] not in STATUSES:
+        raise ValueError(f"status without translation: {row['SIT']}")
+    d = row["DT_CONS"]
+    day = f"{d[:4]}-{d[4:6]}-{d[6:]}"
+    return {"patient": row["CD_PAC"], "day": day, "status": STATUSES[row["SIT"]]}
+
+appointment = translate(old)
+print(appointment)
+print("phone the patient" if appointment["status"] == "rebook" else "nothing to do")
+'''
+pergunta = "The last line decides whether someone phones. Does it need to know that the code is `03`: yes or no?"
+resposta = "No. It compares with the word `rebook`. The `03` appears only in the translation dictionary. If the old system is replaced, that line stays the same."
+
+[rodar]
+intro = "Compare the first line of the code with the first line on the screen. It is the same appointment in two models."
+
+[[linhas]]
+n = 1
+faz = "Brings the appointment as the old system keeps it."
+porque = "Short names and codes were common when space was expensive. They are not wrong, they belong to another model."
+[[linhas]]
+n = 2
+faz = "Links each code to a word in the new model."
+porque = "This table is the only place that knows the numbers. It deserves a review by someone who understands the old system."
+[[linhas]]
+n = 4
+faz = "Defines the translation."
+porque = "Everything that comes in goes through here."
+[[linhas]]
+n = 5
+faz = "Checks whether the code is known."
+porque = "A thirty-year-old system usually has codes nobody mentioned."
+[[linhas]]
+n = 6
+faz = "Stops with an error that shows the code."
+porque = "Finding out at the entrance costs less than finding out when a person misses an appointment."
+[[linhas]]
+n = 7
+faz = "Keeps the old date under a short name."
+porque = "It leaves the next line readable."
+[[linhas]]
+n = 8
+faz = "Builds the date with hyphens, in ISO 8601 format."
+porque = "The new model chose a single format for dates."
+[[linhas]]
+n = 9
+faz = "Returns the appointment with the new names."
+porque = "The patient number stays as text. Turning it into an `int` would erase the leading zeros, which are part of the code."
+[[linhas]]
+n = 11
+faz = "Translates the row received."
+porque = "From here down, only the new model exists."
+[[linhas]]
+n = 12
+faz = "Shows the appointment."
+porque = "Anyone at reception understands what is written."
+[[linhas]]
+n = 13
+faz = "Decides by the word."
+porque = "This is a rule of the new system, written in its own language."
+
+[arquitetura]
+decisao = "The town creates an anti-corruption layer as a module inside the new system. It translates names, dates and codes, refuses what it does not know and sends the row for review. The price is more code to maintain, a small delay per call and tests with real rows stripped of personal data. It has a leaving date: the day the old system is switched off."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The two models are already the same.** Translating equals only adds a place to go wrong.
+
+**More than one new system needs the same translation.** The module may become a service of its own, with capacity and someone on call.
+
+**The old system stays for ever.** The layer stops being temporary and gets an owner, a budget and versions like any other piece.
+"""
+[[arquitetura.opcoes]]
+nome = "A layer inside the new system"
+ganha = "The domain stays clean, and the translation is tested on its own."
+custa = "One more module, and a table of codes to maintain."
+motivo = "Chosen: only appointments use this data today."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Use the old codes directly"
+ganha = "Nothing to translate in the first month."
+custa = "The `03` spreads through screens, reports and tests."
+motivo = "Turned down: switching off the old system would mean rewriting the new one."
+[[arquitetura.opcoes]]
+nome = "Change the old system"
+ganha = "Both would speak the same language."
+custa = "Touching code that few people know, near the end of its life."
+motivo = "Turned down: the constraint is not to alter it."
+
+[quebre]
+intro = "**The default that hides.** Someone swapped the error for a default value, so that the screen would never break. Months later, the old system gained status `12`, which means doctor on leave."
+codigo = '''
+STATUSES = {"01": "booked", "03": "rebook", "09": "cancelled"}
+
+for code in ["01", "12"]:
+    print(code, "becomes", STATUSES.get(code, "booked"))
+'''
+ler = """
+`12 becomes booked`. The screen did not break, and the person will cross town for an appointment without a doctor.
+
+The `get` with a default turned “I do not know” into “all is well”. At the border, that is the most expensive swap.
+"""
+conserto = '''
+STATUSES = {"01": "booked", "03": "rebook", "09": "cancelled"}
+review = []
+
+for code in ["01", "12"]:
+    if code in STATUSES:
+        print(code, "becomes", STATUSES[code])
+    else:
+        review.append(code)
+print("to review:", review)
+'''
+porque = "The unknown became a list that someone looks at. The other appointments carry on. In production, that list needs an alarm and a person in charge, or it is only a hiding place with another name."
+
+[agora]
+pedido = """
+The new system also needs to tell the old one when an appointment is cancelled. Write `translate_back`, which does the return journey for the status and the date.
+
+Prove it with a round trip: translating a row and translating it back must return the original row.
+"""
+dica = "Invert the dictionary with `{word: code for code, word in STATUSES.items()}`. `replace(\"-\", \"\")` removes the hyphens from the date."
+solucao = '''
+STATUSES = {"01": "booked", "03": "rebook", "09": "cancelled"}
+CODES = {word: code for code, word in STATUSES.items()}
+
+def translate(row):
+    d = row["DT_CONS"]
+    return {"day": f"{d[:4]}-{d[4:6]}-{d[6:]}", "status": STATUSES[row["SIT"]]}
+
+def translate_back(appointment):
+    return {"DT_CONS": appointment["day"].replace("-", ""), "SIT": CODES[appointment["status"]]}
+
+original = {"DT_CONS": "20270105", "SIT": "09"}
+back = translate_back(translate(original))
+print(back)
+print("round trip matches:", back == original)
+'''
+explica = "The round trip is a cheap test that finds lost information. It would fail if two old codes became the same word, because the way back would not know which to choose. In that case, keep the original code inside the layer as well."
+
+[lembrar]
+resumo = "Translate at the border, with a single table, and treat the unknown as unknown."
+[[lembrar.perguntas]]
+p = "What should not live in the anti-corruption layer?"
+r = "Business rules. It changes names, formats and codes. Deciding who has priority for appointments belongs to the domain."
+[[lembrar.perguntas]]
+p = "How do you know the old model has leaked?"
+r = "Look for its codes and names outside the layer. An `if status == \"03\"` on a screen is already a leak."
+[[lembrar.perguntas]]
+p = "In an interview: “isn't this one more layer that slows everything down?”"
+r = "It costs latency and maintenance, and I would measure both. In return, the old system can leave without rewriting the new one. If the models were the same, I would not create it."
+[[lembrar.perguntas]]
+p = "Is the layer for ever?"
+r = "In a migration, no. It leaves with the old system, and the date is on record. With an external supplier, it usually stays as long as the contract."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Eric Evans (2015), Domain-Driven Design Reference"
+url = "https://www.domainlanguage.com/ddd/reference/"
+apoia = "The pattern named anti-corruption layer, among the ways to connect two models."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Prescriptive Guidance: anti-corruption layer"
+url = "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/acl.html"
+apoia = "Where to put the layer, the latency it adds and its removal when the migration ends."
+[[fontes]]
+tipo = "cientifica"
+texto = "Wiederhold (1992), Mediators in the architecture of future information systems"
+url = "https://doi.org/10.1109/2.121508"
+apoia = "A related and older idea: a module between databases and applications that deals with differences in representation. DOI 10.1109/2.121508."
+[[fontes]]
+tipo = "autora"
+texto = "Design de integração e o custo de uma fronteira ruim (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/design-de-integracao-e-o-custo-de-uma-fronteira-ruim-294l"
+apoia = "The same word can have one meaning in each system, and the contract must say which."
+
+[[visuais]]
+id = "medidas"
+secao = "imagine"
+titulo = "The conversion stays on the cover; the kitchen sees only grams"
+como = "Illustration. The old notebook measures in saucers and cups. The card in the middle converts. The scales know only grams."
+alt = "An old notebook with cup and saucer measures, a conversion card in the centre and scales showing 240 grams"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="16" y="40" width="104" height="140" rx="6" fill="#f3ead2"/><path d="M34 40v140" stroke="#d98686" stroke-width="2"/><path d="M50 66h44v14c0 14-44 14-44 0z" fill="#8a5a35"/><path d="M94 70c14 0 14 14 0 14" fill="none" stroke="#8a5a35" stroke-width="4"/><ellipse cx="74" cy="122" rx="28" ry="8" fill="#d9a066"/><text x="78" y="164" font-size="15" text-anchor="middle" fill="#1d2630">2 cups</text><rect x="150" y="78" width="104" height="64" rx="9" fill="#3a3414" stroke="#facc15" stroke-width="2"/><text x="202" y="105.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">translation</text><text x="202" y="125.5" text-anchor="middle" font-size="15" fill="#c6d2de">1 = 120 g</text><path d="M122 110L139 110" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M148 110L139.0 116.0L139.0 104.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M122 110L148 110"/></circle><path d="M256 110L273 110" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M282 110L273.0 116.0L273.0 104.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M256 110L282 110"/></circle><path d="M288 92h96l-10 14h-76z" fill="#e6edf3"/><path d="M336 106v12" stroke="#94a3b8" stroke-width="8"/><rect x="292" y="118" width="88" height="56" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M306 92c0-34 60-34 60 0z" fill="#f3ead2"/><text x="336" y="153" font-size="20" text-anchor="middle" fill="#34d399">240 g</text><text x="68" y="212" font-size="15" text-anchor="middle" fill="#e6edf3">old model</text><text x="336" y="212" font-size="15" text-anchor="middle" fill="#34d399">new model</text></svg>
+'''
+[[visuais]]
+id = "campos"
+secao = "linhas"
+titulo = "The old names and codes stop at the border"
+como = "Before and after the layer. On the left, what the old system sends. On the right, what the new system receives."
+alt = "On the left CD_PAC, DT_CONS and SIT 03; on the right patient, day in ISO format and status rebook"
+spec = '''{"type": "compare", "title": "", "represents": "the translation of an appointment", "columns": [{"title": "Old system", "items": ["CD_PAC 000417", "DT_CONS 20270105", "SIT 03"], "kind": "env"}, {"title": "New system", "items": ["patient 000417", "day 2027-01-05", "status: rebook"], "kind": "gold"}]}'''

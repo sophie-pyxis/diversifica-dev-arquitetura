@@ -1,0 +1,219 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Para mudar um banco de lugar sem parar o serviço, anote a posição do log, copie as linhas, aplique tudo o que mudou desde a posição anotada e compare os dois lados. A ordem desses passos decide se algo se perde."
+imagine = """
+Você vai copiar o caderno de uma colega enquanto a professora ainda escreve no quadro. Antes de começar, faz uma marca na página: “estava aqui”.
+
+Copia tudo até a marca, com calma. Depois volta e copia o que apareceu depois dela. Se a marca fosse feita no fim, as linhas escritas durante a cópia ficariam de fora, e o seu caderno pareceria completo.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Cartório Digital, empresa fictícia de registros, vai levar as contas de clientes para outro banco. As pessoas usam o sistema dia e noite, então não há janela para parar.
+
+O dicionário `origem` é o banco atual. A lista `log` guarda cada mudança, com um número de posição. O programa simula mudanças que chegam enquanto a cópia acontece.
+"""
+codigo = '''
+origem = {"A": 100, "B": 50}
+log = [(1, "A", 100), (2, "B", 50)]
+
+marca = log[-1][0]
+destino = dict(origem)
+
+for posicao, conta, saldo in [(3, "A", 70), (4, "C", 20), (5, "B", 55)]:
+    log.append((posicao, conta, saldo))
+    origem[conta] = saldo
+print("antes das mudanças:", destino == origem)
+
+for posicao, conta, saldo in log:
+    if posicao > marca:
+        destino[conta] = saldo
+print("depois das mudanças:", destino == origem, destino)
+'''
+pergunta = "Na primeira linha da tela, origem e destino são iguais: `True` ou `False`?"
+resposta = "`False`. A cópia ficou velha enquanto era feita: A mudou, C nasceu e B mudou. Depois de aplicar as posições 3, 4 e 5, os dois lados ficam iguais."
+
+[rodar]
+intro = "Acompanhe `marca`. Ela vale 2 do começo ao fim, e é ela que diz quais mudanças faltam."
+
+[[linhas]]
+n = 1
+faz = "Cria o banco atual, com duas contas."
+porque = "Ele continua sendo a verdade durante toda a migração."
+[[linhas]]
+n = 2
+faz = "Cria o log, com as mudanças que levaram a esse estado."
+porque = "Bancos escrevem um log para se recuperar de quedas. A migração aproveita isso."
+[[linhas]]
+n = 4
+faz = "Anota a última posição do log."
+porque = "Este passo vem antes da cópia. É a linha mais importante do programa."
+[[linhas]]
+n = 5
+faz = "Copia as linhas para o destino."
+porque = "Em um banco grande, isso leva horas ou dias, em lotes."
+[[linhas]]
+n = 7
+faz = "Simula três mudanças durante a cópia."
+porque = "O serviço não parou."
+[[linhas]]
+n = 8
+faz = "Cada mudança entra no log com a sua posição."
+porque = "As posições só crescem, e isso dá uma ordem."
+[[linhas]]
+n = 9
+faz = "A mudança também acontece na origem."
+porque = "O destino ainda não sabe."
+[[linhas]]
+n = 10
+faz = "Compara os dois lados."
+porque = "A resposta honesta agora é `False`."
+[[linhas]]
+n = 12
+faz = "Percorre o log em ordem."
+porque = "Fora de ordem, um saldo velho poderia vencer o novo."
+[[linhas]]
+n = 13
+faz = "Escolhe só o que veio depois da marca."
+porque = "Nada antes dela falta na cópia."
+[[linhas]]
+n = 14
+faz = "Aplica no destino."
+porque = "Gravar o valor final, e não a diferença, permite repetir sem estragar."
+[[linhas]]
+n = 15
+faz = "Compara de novo."
+porque = "Iguais. Na vida real, esta comparação só vale na mesma posição dos dois lados."
+
+[arquitetura]
+decisao = "O cartório faz a carga inicial em lotes com a posição do log anotada antes, aplica as mudanças de forma contínua e compara contagem, soma e linha a linha por faixa de contas. O sistema muda de banco quando houver uma semana sem diferença. O preço: dois bancos pagos, carga extra na origem por causa da cópia e da comparação, e o log guardado por mais tempo."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O serviço puder parar por algumas horas.** Uma cópia com o sistema parado é mais simples e tem menos lugares para errar.
+
+**O log não ficar guardado o bastante.** Se a carga leva três dias e o log dura dois, as mudanças do meio somem. Aumente a retenção antes.
+
+**A estrutura mudar no caminho.** Se uma coluna muda de tipo ou de regra, some a conversão ao plano e compare os valores convertidos.
+"""
+[[arquitetura.opcoes]]
+nome = "Carga inicial com captura de mudanças"
+ganha = "O serviço não para, e a prova é feita antes do corte."
+custa = "Duas peças a mais, atraso para medir e carga na origem."
+motivo = "Escolhida: não existe janela de parada."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Parar, copiar e religar"
+ganha = "Uma cópia só, sem mudanças no meio."
+custa = "Horas fora do ar, que crescem com o volume."
+motivo = "Recusada: a restrição é o uso contínuo."
+[[arquitetura.opcoes]]
+nome = "A aplicação grava nos dois bancos"
+ganha = "Nada para capturar do log."
+custa = "Uma gravação pode falhar e a ordem pode trocar entre os lados."
+motivo = "Recusada: é a escrita dupla, com divergência silenciosa."
+
+[quebre]
+intro = "**A marca no lugar errado.** A pessoa copiou primeiro e só depois anotou a posição do log. Durante a cópia, a conta A foi de 100 para 70."
+codigo = '''
+origem = {"A": 100, "B": 50}
+log = [(1, "A", 100), (2, "B", 50)]
+
+destino = dict(origem)
+origem["A"] = 70
+log.append((3, "A", 70))
+marca = log[-1][0]
+
+for posicao, conta, saldo in log:
+    if posicao > marca:
+        destino[conta] = saldo
+print("mesma quantidade de contas:", len(destino) == len(origem))
+print("mesma soma:", sum(destino.values()) == sum(origem.values()))
+'''
+ler = """
+A contagem diz `True` e a soma diz `False`. A mudança 3 aconteceu antes da marca, então ninguém a aplicou. O destino guarda 100 para uma conta que tem 70.
+
+Nada falhou. Uma equipe que confere só a contagem anunciaria sucesso.
+"""
+conserto = '''
+origem = {"A": 100, "B": 50}
+log = [(1, "A", 100), (2, "B", 50)]
+
+marca = log[-1][0]
+destino = dict(origem)
+origem["A"] = 70
+log.append((3, "A", 70))
+
+for posicao, conta, saldo in log:
+    if posicao > marca:
+        destino[conta] = saldo
+print("mesma quantidade de contas:", len(destino) == len(origem))
+print("mesma soma:", sum(destino.values()) == sum(origem.values()))
+'''
+porque = "Com a marca antes, a pior coisa que acontece é aplicar de novo uma mudança que a cópia já trazia. Gravar o mesmo valor duas vezes não estraga nada. Entre repetir e perder, escolha repetir."
+
+[agora]
+pedido = """
+Contagem e soma ainda deixam passar erros que se anulam. Aqui, a conta 11 tem 5 a mais e a 12 tem 5 a menos.
+
+Compare por faixa: primeiro a soma de cada faixa, depois as linhas. Mostre quais contas diferem.
+"""
+dica = "Guarde as contas diferentes com uma lista: `[c for c in origem if origem[c] != destino.get(c)]`."
+solucao = '''
+origem = {1: 100, 2: 40, 11: 60, 12: 80}
+destino = {1: 100, 2: 40, 11: 65, 12: 75}
+for faixa in [0, 1]:
+    contas = [c for c in origem if c // 10 == faixa]
+    soma_igual = sum(origem[c] for c in contas) == sum(destino[c] for c in contas)
+    diferentes = [c for c in contas if origem[c] != destino.get(c)]
+    print(f"faixa {faixa}: soma igual {soma_igual}, contas diferentes {diferentes}")
+'''
+explica = "Na faixa 1, a soma bate e duas contas estão erradas. Em um banco enorme, em vez de ler todas as linhas, calcula-se um resumo por faixa que depende de cada conta e do valor dela, um *hash*. Só as faixas com resumo diferente são lidas linha a linha. Falta ainda olhar o outro lado: contas que existem só no destino."
+
+[lembrar]
+resumo = "Marque a posição, copie, aplique desde a marca e prove com contagem, soma e linhas."
+[[lembrar.perguntas]]
+p = "Por que anotar a posição antes de copiar?"
+r = "Porque as mudanças feitas durante a cópia ficam depois da marca e serão aplicadas. Anotar no fim deixa um buraco que não dá erro."
+[[lembrar.perguntas]]
+p = "Por que aplicar a mesma mudança duas vezes não estraga?"
+r = "Porque o programa grava o valor final. Se gravasse “some 10”, a repetição somaria 20, e seria preciso guardar a posição já aplicada."
+[[lembrar.perguntas]]
+p = "Quando a comparação dá diferença sem haver defeito?"
+r = "Quando os lados são lidos em posições diferentes do log. Compare no mesmo ponto, ou repita só as faixas diferentes depois de alguns minutos."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: “a ferramenta diz que replicou tudo; você confia?”"
+r = "Eu confio e confiro. Replicar entrega mudanças, não prova igualdade. Eu mostraria contagem, soma e resumo por faixa, na mesma posição, durante um período combinado."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS DMS: replicação contínua (em inglês)"
+url = "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html"
+apoia = "Carga inicial seguida das mudanças lidas do log, e a falta de prazo garantido para o atraso."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS DMS: validação de dados (em inglês)"
+url = "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html"
+apoia = "A comparação linha a linha, a carga que ela soma nos dois bancos e o que ela não confere."
+[[fontes]]
+tipo = "cientifica"
+texto = "Andreakis e Papapanagiotou (2020), DBLog: a watermark based change-data-capture framework"
+url = "https://doi.org/10.48550/arxiv.2010.12597"
+apoia = "Por que o log não traz o histórico inteiro, e como combinar a cópia da tabela com as mudanças. DOI 10.48550/arxiv.2010.12597."
+
+[[visuais]]
+id = "caderno"
+secao = "imagine"
+titulo = "Anote onde começou antes de copiar"
+como = "Ilustração. A marca amarela é o ponto anotado. O que a professora escreveu depois dela chega pela segunda etapa."
+alt = "Dois cadernos; no primeiro, uma marca amarela separa as linhas antigas das novas; uma seta copia as antigas e outra leva as novas"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><rect x="16" y="22" width="130" height="190" rx="6" fill="#f3ead2"/><path d="M36 22v190" stroke="#d98686" stroke-width="2"/><g stroke="#1b5fae" stroke-width="5" stroke-linecap="round"><path d="M50 50h80M50 70h66M50 90h76"/></g><g stroke="#a3266f" stroke-width="5" stroke-linecap="round"><path d="M50 146h80M50 168h58M50 190h72"/></g><path d="M22 118h118" stroke="#d99a00" stroke-width="6"/><rect x="254" y="22" width="130" height="190" rx="6" fill="#f3ead2"/><path d="M274 22v190" stroke="#d98686" stroke-width="2"/><g stroke="#1b5fae" stroke-width="5" stroke-linecap="round"><path d="M288 50h80M288 70h66M288 90h76"/></g><g class="move" stroke="#a3266f" stroke-width="5" stroke-linecap="round"><path d="M288 146h80M288 168h58M288 190h72"/><animate attributeName="opacity" values="1;0.2;1;1" dur="5s" repeatCount="indefinite"/></g><path d="M150 70L241 70" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M250 70L241.0 76.0L241.0 64.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 70L250 70"/></circle><path d="M150 168L241 168" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M250 168L241.0 174.0L241.0 162.0z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 168L250 168"/></circle><text x="200" y="58" font-size="15" text-anchor="middle" fill="#6aaeff">1. cópia</text><text x="200" y="124" font-size="15" text-anchor="middle" fill="#facc15">ponto</text><text x="200" y="156" font-size="15" text-anchor="middle" fill="#f472b6">2. mudanças</text><text x="81" y="240" font-size="16" text-anchor="middle" fill="#e6edf3">origem</text><text x="319" y="240" font-size="16" text-anchor="middle" fill="#34d399">destino</text></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "linhas"
+titulo = "Marcar, copiar, aplicar e só depois comparar"
+como = "Sequência. Leia de cima para baixo. A marca vem antes da cópia, e a comparação usa a mesma posição nos dois lados."
+alt = "O migrador pergunta a posição do log, copia as linhas, lê as mudanças desde a marca e grava tudo no destino"
+spec = '''{"type": "sequence", "title": "", "represents": "a migração de um banco em serviço", "width": 640, "tipos": {"source": "Atende hoje", "app": "Copia", "gold": "Vai atender"}, "participants": [{"id": "o", "label": "Origem", "kind": "source"}, {"id": "m", "label": "Migrador", "kind": "app"}, {"id": "d", "label": "Destino", "kind": "gold"}], "messages": [{"from": "o", "to": "m", "label": "posição 2", "kind": "return"}, {"from": "o", "to": "m", "label": "todas as linhas", "kind": "return"}, {"from": "m", "to": "d", "label": "carga inicial", "kind": "sync"}, {"from": "o", "to": "m", "label": "mudanças 3, 4, 5", "kind": "return"}, {"from": "m", "to": "d", "label": "aplica em ordem", "kind": "sync"}]}'''

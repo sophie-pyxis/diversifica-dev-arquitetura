@@ -1,0 +1,229 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Para montar uma tela com dados de vários serviços, chame todos ao mesmo tempo, dê um prazo só e diga quais partes são obrigatórias. O que faltar aparece como falta, nunca como zero."
+imagine = """
+O jornal da vila fecha às cinco da tarde. Às cinco, a previsão do tempo não chegou. O jornal sai mesmo assim, com um aviso no espaço dela.
+
+Se a capa não chegasse, não haveria jornal. Alguém decidiu isso com calma, muito antes das cinco. E ninguém imprimiria “0 grau” para preencher o buraco.
+"""
+
+[preveja]
+intro = """
+**O caso.** A tela inicial do Banco Alameda, fictício, junta saldo, cartão e investimentos, de três serviços. A restrição: a tela responde em até 400 ms, e sem saldo ela não faz sentido.
+
+O programa recebe a duração de cada chamada pronta, em vez de esperar de verdade. As três saem ao mesmo tempo.
+"""
+codigo = '''
+prazo = 400
+partes = [
+    ("saldo", 120, True, "R$ 840"),
+    ("cartão", 260, False, "fatura aberta"),
+    ("investimentos", 900, False, "3 fundos"),
+]
+tela, faltou = {}, []
+for nome, ms, obrigatoria, valor in partes:
+    if ms <= prazo:
+        tela[nome] = valor
+    elif obrigatoria:
+        raise TimeoutError(f"sem {nome} não há tela")
+    else:
+        faltou.append(nome)
+espera = min(prazo, max(ms for _, ms, _, _ in partes))
+print(tela)
+print("não chegou:", faltou, "| espera:", espera, "ms")
+'''
+pergunta = "Quanto a pessoa espera: 400, 900 ou 1.280 milissegundos?"
+resposta = "Espera 400. As chamadas saem juntas, então os tempos não se somam em 1.280. A mais lenta levaria 900, mas o prazo corta em 400 e a tela sai com duas partes."
+
+[rodar]
+intro = "Veja em qual ramo do `if` cada parte cai. Investimentos vai para a lista `faltou`, e o programa segue."
+
+[[linhas]]
+n = 1
+faz = "Define um prazo para a tela inteira."
+porque = "A pessoa sente o total. Prazos separados por serviço podem somar mais do que ela aceita."
+[[linhas]]
+n = 2
+faz = "Abre a lista de partes."
+porque = "Cada uma vem de um serviço com o próprio banco."
+[[linhas]]
+n = 3
+faz = "Saldo: 120 ms e obrigatório."
+porque = "A tela existe por causa dele."
+[[linhas]]
+n = 4
+faz = "Cartão: 260 ms e opcional."
+porque = "Se faltar, o resto ainda ajuda."
+[[linhas]]
+n = 5
+faz = "Investimentos: 900 ms e opcional."
+porque = "Hoje este serviço está lento."
+[[linhas]]
+n = 7
+faz = "Prepara a tela e a lista do que faltou."
+porque = "As duas saem na resposta. A falta também é informação."
+[[linhas]]
+n = 8
+faz = "Percorre as partes."
+porque = "Em produção, as chamadas correriam em paralelo, com `asyncio` por exemplo."
+[[linhas]]
+n = 9
+faz = "Confere se a parte chegou no prazo."
+porque = "O relógio é um só para todas."
+[[linhas]]
+n = 10
+faz = "Coloca o valor na tela."
+porque = "Junta em memória o que antes seria um JOIN."
+[[linhas]]
+n = 11
+faz = "Se não chegou, confere se era obrigatória."
+porque = "Essa resposta foi decidida com o negócio, antes da falha."
+[[linhas]]
+n = 12
+faz = "Para com um erro claro."
+porque = "Uma tela sem saldo enganaria mais do que ajudaria."
+[[linhas]]
+n = 13
+faz = "Trata o caso opcional."
+porque = "É o caminho da resposta parcial."
+[[linhas]]
+n = 14
+faz = "Anota o nome do que faltou."
+porque = "A tela mostra “indisponível agora” no lugar certo."
+[[linhas]]
+n = 15
+faz = "Calcula a espera: a parte mais lenta, limitada pelo prazo."
+porque = "Em paralelo, conta o máximo, não a soma."
+[[linhas]]
+n = 16
+faz = "Mostra o que chegou."
+porque = "Duas partes das três."
+[[linhas]]
+n = 17
+faz = "Mostra a falta e a espera."
+porque = "Serve também para medir quantas telas saem incompletas."
+
+[arquitetura]
+decisao = "O servidor da tela inicial compõe a resposta com três chamadas em paralelo, prazo único de 400 ms e só o saldo como obrigatório. O preço: a tela precisa saber desenhar o que faltou, os três valores podem ser de instantes um pouco diferentes, e a chamada cortada talvez continue gastando máquina no outro serviço."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**As partes precisarem ser do mesmo instante.** Somar saldo e investimento em um documento oficial pede uma fonte única, não uma composição.
+
+**Os conjuntos forem grandes.** Juntar milhares de linhas em memória é lento. Use uma cópia de leitura ou a plataforma de dados.
+
+**A tela sair incompleta com frequência.** Se investimentos falta em uma de cada cinco vezes, o problema está no serviço.
+"""
+[[arquitetura.opcoes]]
+nome = "Compor com prazo e parte opcional"
+ganha = "A tela sai em até 400 ms mesmo com um serviço lento."
+custa = "Telas incompletas e mais casos para desenhar e testar."
+motivo = "Escolhida: só o saldo é indispensável."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Esperar todas as partes"
+ganha = "Tela sempre completa e simples de desenhar."
+custa = "A lentidão de um vira a lentidão de todos."
+motivo = "Recusada: hoje a tela levaria 900 ms."
+[[arquitetura.opcoes]]
+nome = "Manter uma cópia com tudo junto"
+ganha = "Uma consulta só, rápida."
+custa = "Dados atrasados e mais um leitor de eventos para operar."
+motivo = "Recusada agora. Vira a melhor opção se a tela juntar oito serviços."
+
+[quebre]
+intro = "**O buraco que virou zero.** Para a soma nunca falhar, alguém tratou a parte que não chegou como zero. A pessoa tem 840 no saldo e 5.000 investidos."
+codigo = '''
+partes = {"saldo": 840, "investimentos": None}
+total = sum(valor or 0 for valor in partes.values())
+print(f"Seu total: {total}")
+'''
+ler = """
+A tela afirma `Seu total: 840`. Nada caiu, e a pessoa pode achar que perdeu 5.000.
+
+O `or 0` trocou “não sei” por “não tem”. São informações opostas para quem está olhando.
+"""
+conserto = '''
+partes = {"saldo": 840, "investimentos": None}
+faltou = [nome for nome, valor in partes.items() if valor is None]
+if faltou:
+    print(f"Saldo: {partes['saldo']}. Total indisponível: falta {', '.join(faltou)}.")
+else:
+    print(f"Seu total: {sum(partes.values())}")
+'''
+porque = "A tela mostra o que sabe e recusa a conta que não pode fazer. Repare na ordem: a falta é conferida antes da soma. Um total parcial só serve se o texto disser que é parcial."
+
+[agora]
+pedido = """
+Calcule a chance de a tela abrir. O saldo funciona 99,9% do tempo, o cartão 99,5% e os investimentos 99%.
+
+Compare duas telas: uma que exige as três partes e outra que exige só o saldo. Mostre também os minutos sem tela em 30 dias.
+"""
+dica = "Para as três obrigatórias, multiplique. Trinta dias têm 30 × 24 × 60 minutos."
+solucao = '''
+saldo, cartao, investimentos = 0.999, 0.995, 0.99
+minutos = 30 * 24 * 60
+telas = {"três obrigatórias": saldo * cartao * investimentos, "só o saldo": saldo}
+for nome, chance in telas.items():
+    print(f"{nome}: {chance:.2%}, {minutos * (1 - chance):.0f} minutos fora")
+'''
+explica = "De 688 para 43 minutos por mês, sem melhorar serviço nenhum. A conta supõe falhas independentes e é uma estimativa grosseira. Se os três dependem da mesma rede ou do mesmo login, eles caem juntos e o ganho encolhe."
+
+[lembrar]
+resumo = "Paralelo, prazo único, partes opcionais e falta escrita como falta."
+[[lembrar.perguntas]]
+p = "Quem compõe a resposta?"
+r = "Pode ser o BFF, um gateway que agrega ou um serviço próprio. A regra de cada dado continua com o serviço dono."
+[[lembrar.perguntas]]
+p = "Por que um prazo só, e não um por serviço?"
+r = "Porque a pessoa espera o total. O prazo da tela é dividido entre as chamadas, e nenhuma pode passar do que resta."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: “quando a composição deixa de servir?”"
+r = "Quando junta muitos registros, quando depende de serviços demais ou quando os dados precisam ser do mesmo instante. Aí eu usaria uma cópia de leitura alimentada por eventos."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Chris Richardson, API Composition"
+url = "https://microservices.io/patterns/data/api-composition.html"
+apoia = "O compositor chama os donos dos dados e junta em memória, o que pesa quando os conjuntos são grandes."
+[[fontes]]
+tipo = "tecnica"
+texto = "Sam Newman (2015), Backends For Frontends"
+url = "https://samnewman.io/patterns/architectural/bff/"
+apoia = "Chamadas em paralelo, resposta parcial quando uma parte falha e a tela preparada para recebê-la."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: Availability with dependencies"
+url = "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-dependencies.html"
+apoia = "Dependência obrigatória e opcional, e o produto das disponibilidades como estimativa grosseira."
+[[fontes]]
+tipo = "cientifica"
+texto = "Dean e Barroso (2013), The tail at scale"
+url = "https://doi.org/10.1145/2408776.2408794"
+apoia = "Em serviços grandes, é preciso conviver com respostas de duração variável. DOI 10.1145/2408776.2408794."
+
+[[visuais]]
+id = "jornal"
+secao = "imagine"
+titulo = "O jornal sai na hora, e o espaço vazio diz por quê"
+como = "Ilustração. Três matérias tinham espaço reservado. A do tempo não chegou até o fechamento, e o jornal avisa."
+alt = "Página de jornal com duas matérias preenchidas e um quadro tracejado com o aviso de que a previsão não chegou, ao lado de um relógio"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="22" y="14" width="226" height="222" rx="4" fill="#f3ead2"/><path d="M38 62h194" stroke="#1d2630" stroke-width="3"/><text x="135" y="48" font-size="22" text-anchor="middle" fill="#1d2630">Folha da Vila</text><rect x="38" y="76" width="92" height="66" fill="#6aaeff"/><circle cx="66" cy="102" r="10" fill="#f3ead2"/><path d="M46 142l28-26 20 16 14-12 22 22z" fill="#17304d"/><g stroke="#8a7a58" stroke-width="5"><path d="M142 82h90M142 96h90M142 110h90M142 124h70M142 138h84"/></g><rect x="38" y="158" width="194" height="62" fill="none" stroke="#b4432f" stroke-width="2.5" stroke-dasharray="7 5"/><text x="135" y="184" font-size="15" text-anchor="middle" fill="#8f2f1f" font-weight="700">previsão do tempo</text><text x="135" y="206" font-size="15" text-anchor="middle" fill="#8f2f1f">não chegou às 17h</text><circle cx="322" cy="104" r="50" fill="#17202c" stroke="#facc15" stroke-width="4"/><path d="M322 104l17 30" stroke="#e6edf3" stroke-width="6" stroke-linecap="round"/><path class="move" d="M322 104V66" stroke="#facc15" stroke-width="4" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="-60 322 104;0 322 104;0 322 104" dur="4s" repeatCount="indefinite"/></path><text x="322" y="184" font-size="16" text-anchor="middle" fill="#facc15">fechamento</text></svg>
+'''
+[[visuais]]
+id = "tempos"
+secao = "linhas"
+titulo = "O prazo corta a parte lenta, não a tela inteira"
+como = "Linha do tempo. As três chamadas saem juntas. O que passa da linha amarela fica de fora."
+alt = "Barras de tempo: saldo termina em 120 ms, cartão em 260 e investimentos passaria de 900; a linha do prazo está em 400 ms"
+svg = '''
+<svg viewBox="0 0 400 218" font-family="system-ui"><rect width="400" height="218" fill="#0f1419"/><text x="20" y="44" font-size="16" text-anchor="start" fill="#e6edf3">saldo</text><rect x="20" y="52" width="48" height="22" rx="4" fill="#34d399"/><text x="78" y="69" font-size="15" text-anchor="start" fill="#34d399">120 ms</text><text x="20" y="102" font-size="16" text-anchor="start" fill="#e6edf3">cartão</text><rect x="20" y="110" width="104" height="22" rx="4" fill="#34d399"/><text x="134" y="127" font-size="15" text-anchor="start" fill="#34d399">260</text><text x="20" y="160" font-size="16" text-anchor="start" fill="#e6edf3">investimentos</text><rect x="20" y="168" width="160" height="22" rx="4" fill="#fb8b8b"/><path d="M180 179H380" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 6"/><text x="380" y="164" font-size="15" text-anchor="end" fill="#fb8b8b">900 ms</text><path d="M180 22V204" stroke="#facc15" stroke-width="3"/><text x="190" y="36" font-size="15" text-anchor="start" fill="#facc15">prazo: 400 ms</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M20 206H180"/></circle></svg>
+'''
+[[visuais]]
+id = "chance"
+secao = "agora"
+titulo = "Deixar duas partes opcionais recupera a tela"
+como = "Dois números grandes, da conta do desafio. São a chance de a tela abrir, com dados inventados."
+alt = "Tela com três partes obrigatórias funciona 98,41% do tempo; com só o saldo obrigatório, 99,90%"
+spec = '''{"type": "kpis", "title": "", "represents": "chance de a tela abrir", "items": [{"label": "Três obrigatórias", "value": "98,41", "unit": "%"}, {"label": "Só o saldo", "value": "99,90", "unit": "%"}]}'''

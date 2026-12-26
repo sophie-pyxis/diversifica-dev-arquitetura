@@ -1,0 +1,206 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Uma jornada só está migrada quando o antigo foi desligado. Do primeiro desvio até lá, cada etapa pede provas diferentes: resposta igual, dado em dia, rapidez e, no fim, ninguém usando o lado antigo."
+imagine = """
+Uma cidade muda os ônibus de terminal. Primeiro, eles fazem o trajeto novo vazios. Depois, uma linha leva passageiros. Um dia, todas saem do terminal novo.
+
+O antigo parece vazio, e alguém quer fechar o portão. Só que existe uma linha da madrugada que roda uma vez por mês. Ela ainda para lá.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda, fictício, já escolheu o strangler fig para o extrato. Agora a equipe acompanha a jornada inteira. O sistema novo lê uma cópia dos dados, que chega por captura de mudanças.
+
+Três medidas decidem cada etapa: respostas diferentes do antigo, atraso da cópia em segundos e **p95**, o tempo que 95% dos pedidos não passam. Os valores são inventados.
+"""
+codigo = '''
+limites = {"divergencias": 0, "atraso_s": 5, "p95_ms": 800}
+etapas = [
+    ("sombra", {"divergencias": 0, "atraso_s": 3, "p95_ms": 380}),
+    ("1%", {"divergencias": 0, "atraso_s": 4, "p95_ms": 390}),
+    ("25%", {"divergencias": 0, "atraso_s": 130, "p95_ms": 395}),
+    ("100%", {"divergencias": 0, "atraso_s": 4, "p95_ms": 410}),
+]
+for nome, medidas in etapas:
+    falhas = [m for m, valor in medidas.items() if valor > limites[m]]
+    if falhas:
+        print(f"{nome}: para, passou do limite em {falhas}")
+        break
+    print(f"{nome}: segue")
+'''
+pergunta = "Na etapa de 25%, o sistema novo é rápido e não errou nenhuma resposta comparada. A jornada segue ou para?"
+resposta = "Para. A cópia está 130 segundos atrasada. A pessoa faz uma compra, abre o extrato e não a encontra. A resposta chega depressa e está velha."
+
+[rodar]
+intro = "Avance até a terceira volta. Só uma das três medidas passou do limite, e uma é suficiente."
+
+[[linhas]]
+n = 1
+faz = "Escreve os limites antes de começar."
+porque = "`p95_ms` em 800 vem do sistema antigo: o novo não pode ser pior."
+[[linhas]]
+n = 2
+faz = "Abre as etapas em ordem."
+porque = "A ordem limita quantas pessoas sentem um problema."
+[[linhas]]
+n = 3
+faz = "Sombra: o novo responde e ninguém vê."
+porque = "Zero por cento das pessoas, cem por cento da carga."
+[[linhas]]
+n = 4
+faz = "Um por cento, começando por quem trabalha no banco."
+porque = "Quem reclama está no andar de cima."
+[[linhas]]
+n = 5
+faz = "Vinte e cinco por cento, em um dia de pagamento."
+porque = "O atraso cresceu porque o volume de mudanças cresceu."
+[[linhas]]
+n = 6
+faz = "Cem por cento."
+porque = "O código nem chega a olhar esta linha."
+[[linhas]]
+n = 8
+faz = "Percorre cada etapa com as medidas dela."
+porque = "Na vida real, os números vêm do monitoramento durante dias."
+[[linhas]]
+n = 9
+faz = "Junta os nomes das medidas que passaram do limite."
+porque = "O nome diz qual equipe chamar."
+[[linhas]]
+n = 10
+faz = "Confere se alguma passou."
+porque = "Todas precisam estar bem. Uma média esconderia o atraso."
+[[linhas]]
+n = 11
+faz = "Mostra a parada e o motivo."
+porque = "A fachada devolve o tráfego à etapa anterior."
+[[linhas]]
+n = 12
+faz = "Interrompe a jornada."
+porque = "Avançar com dado velho multiplicaria o problema por quatro."
+[[linhas]]
+n = 13
+faz = "Mostra que a etapa passou."
+porque = "Esse registro é a prova para a auditoria."
+
+[arquitetura]
+decisao = "A jornada tem quatro etapas com provas próprias, e o desligamento é uma delas, com data e dona. Se o atraso da cópia passa de 5 segundos, a fachada devolve o extrato ao antigo sozinha, e a tela mostra a hora da última atualização. O preço são meses com dois sistemas, medição nos dois lados e gente cuidando da captura de mudanças."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O atraso passar do limite em todo dia de pagamento.** O problema é de capacidade da captura, e voltar toda vez não o resolve.
+
+**O antigo já não aguentar a volta.** Depois de meses sem carga, teste se ele ainda recebe 100% dos pedidos. Se não recebe, a volta é uma promessa vazia.
+
+**Aparecer um consumidor desconhecido.** Ele reabre a contagem para desligar.
+"""
+[[arquitetura.opcoes]]
+nome = "Quatro etapas, até desligar"
+ganha = "Cada risco encontra a sua prova, e a conta dobrada tem fim."
+custa = "Meses de medição e disciplina para concluir a parte sem brilho."
+motivo = "Escolhida: a economia só chega no desligamento."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Declarar pronto em 100%"
+ganha = "Festa mais cedo."
+custa = "O antigo continua ligado, pago e com uso escondido."
+motivo = "Recusada: é a etapa em que muitos programas param."
+[[arquitetura.opcoes]]
+nome = "Ler direto do banco antigo"
+ganha = "Nenhuma cópia, nenhum atraso."
+custa = "O sistema novo aumenta a carga no antigo e nunca o deixa sair."
+motivo = "Recusada: resolve a tela e mantém a dependência."
+
+[quebre]
+intro = "**O portão fechado cedo.** O tráfego está em 100% no novo há dois meses. A equipe olhou os últimos 7 dias, não viu uso do sistema antigo e pediu para desligar."
+codigo = '''
+dias_sem_uso = {"aplicativo": 61, "ouvidoria": 40, "fechamento do mês": 12}
+janela = 7
+if min(dias_sem_uso.values()) > janela:
+    print("ninguém usou: pode desligar")
+'''
+ler = """
+O programa libera o desligamento. Olhe o `12`: o fechamento usou o antigo há doze dias e vai voltar no fim do mês. Descobriria o corte na pior noite possível.
+
+A janela de 7 dias é curta demais para enxergar uma rotina mensal.
+"""
+conserto = '''
+dias_sem_uso = {"aplicativo": 61, "ouvidoria": 40, "fechamento do mês": 12}
+janela = 35
+ainda_usam = [nome for nome, dias in dias_sem_uso.items() if dias <= janela]
+print("ainda usam:", ainda_usam)
+print("pode desligar:", not ainda_usam)
+'''
+porque = "A janela precisa ser maior do que o ciclo mais longo que você conhece. Com 35 dias, o mensal aparece. Rotinas de trimestre e de ano pedem outra busca: a agenda de tarefas e as perguntas às áreas. Antes de apagar, bloqueie o acesso por um tempo com volta rápida e veja quem telefona."
+
+[agora]
+pedido = """
+Dimensione o sistema novo. São 6 milhões de consultas por dia, e o pico é 5 vezes a média. Cada cópia aguenta 60 consultas por segundo.
+
+Calcule a média e o pico por segundo e quantas cópias o pico pede.
+"""
+dica = "Um dia tem 86.400 segundos. `math.ceil` arredonda para cima."
+solucao = '''
+import math
+
+por_dia = 6_000_000
+media = por_dia / 86_400
+pico = media * 5
+copias = math.ceil(pico / 60)
+print(f"média: {media:.0f} por segundo")
+print(f"pico: {pico:.0f} por segundo")
+print(f"cópias para o pico: {copias}")
+'''
+explica = "São 6 cópias, que aguentam 360 contra um pico de 347. Falta a folga para perder uma zona, que você calculou na aula da fachada. O fator 5 é uma suposição: troque pelo maior dia de pagamento que o monitoramento mostrar."
+
+[lembrar]
+resumo = "A jornada termina no desligamento, provado por um ciclo inteiro sem uso."
+[[lembrar.perguntas]]
+p = "Por que um sistema novo rápido e sem erro pode falhar na prova?"
+r = "Porque pode estar respondendo com dado velho. O atraso da cópia é uma medida própria, com limite próprio."
+[[lembrar.perguntas]]
+p = "Como você prova que ninguém usa mais o antigo?"
+r = "Com registro de acesso por consumidor em uma janela maior do que o ciclo mais longo, busca na agenda de tarefas e um bloqueio temporário antes de apagar."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: “quando a migração do extrato acabou?”"
+r = "Quando o antigo parou de receber pedidos, foi desligado e saiu da conta. Cem por cento do tráfego no novo é uma etapa, não o fim."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Li, Ma e Lu (2020), Microservice migration using strangler fig pattern: a case study on the Green Button system"
+url = "https://doi.org/10.1109/ICS51289.2020.00107"
+apoia = "Um processo de migração por partes, com strangler fig e DDD, aplicado a um sistema existente. DOI 10.1109/ICS51289.2020.00107."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Prescriptive Guidance: strangler fig"
+url = "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html"
+apoia = "O desvio de cada parte, a consistência entre os dois bancos e o desligamento no fim."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS DMS: replicação contínua (em inglês)"
+url = "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html"
+apoia = "A captura de mudanças não é em tempo real, e o serviço não promete um atraso máximo."
+
+[[visuais]]
+id = "terminal"
+secao = "imagine"
+titulo = "O terminal antigo só fecha depois da última linha que passa por ele"
+como = "Ilustração. A linha 7 já sai do terminal novo. A linha da madrugada, que roda uma vez por mês, ainda usa o antigo."
+alt = "Dois terminais; um ônibus verde anda até o novo e um ônibus cinza com uma lua ainda para no antigo"
+svg = '''
+<svg viewBox="0 0 400 244" font-family="system-ui"><rect width="400" height="244" fill="#0f1419"/><path d="M20 58h140v60H20z" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><path d="M12 58h156" stroke="#94a3b8" stroke-width="8"/><path d="M240 58h140v60H240z" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M232 58h156" stroke="#34d399" stroke-width="8"/><path d="M0 206h400" stroke="#4b5867" stroke-width="6"/><text x="90" y="94" font-size="16" text-anchor="middle" fill="#e6edf3">antigo</text><text x="310" y="94" font-size="16" text-anchor="middle" fill="#34d399">novo</text><g><rect x="40" y="154" width="92" height="42" rx="8" fill="#94a3b8"/><path d="M50 162h18v14H50zM74 162h18v14H74z" fill="#0f1419"/><circle cx="60" cy="198" r="9" fill="#e6edf3"/><circle cx="112" cy="198" r="9" fill="#e6edf3"/><path d="M118 160a9 9 0 1 0 6 16a11 11 0 0 1-6-16z" fill="#facc15"/></g><g class="move"><rect x="262" y="154" width="92" height="42" rx="8" fill="#34d399"/><path d="M272 162h18v14h-18zM296 162h18v14h-18z" fill="#0f1419"/><text x="334" y="181" font-size="20" font-weight="700" text-anchor="middle" fill="#0f1419">7</text><circle cx="282" cy="198" r="9" fill="#e6edf3"/><circle cx="334" cy="198" r="9" fill="#e6edf3"/><animateTransform attributeName="transform" type="translate" values="0 0;0 0;-90 0;0 0" dur="6s" repeatCount="indefinite"/></g><text x="86" y="232" font-size="15" text-anchor="middle" fill="#facc15">1 vez por mês</text><text x="310" y="232" font-size="15" text-anchor="middle" fill="#34d399">todo dia</text><text x="200" y="34" font-size="16" text-anchor="middle" fill="#a9b7c6">quando fechar o antigo?</text></svg>
+'''
+[[visuais]]
+id = "etapas"
+secao = "linhas"
+titulo = "Da sombra ao desligamento, cada etapa tem uma prova"
+como = "Etapas da esquerda para a direita. Embaixo de cada uma está a prova que ela pede."
+alt = "Quatro etapas: sombra, com zero divergência; parte do tráfego, com atraso até 5 segundos; todo o tráfego, com um mês completo; desligar, com zero uso"
+spec = '''{"type": "chevrons", "title": "", "represents": "a jornada do extrato", "steps": [{"label": "Sombra", "sub": "0 divergência"}, {"label": "Parte", "sub": "atraso até 5 s"}, {"label": "Tudo", "sub": "um mês inteiro"}, {"label": "Desligar", "sub": "0 uso"}]}'''
+[[visuais]]
+id = "atraso"
+secao = "quebre"
+titulo = "Quem usa pouco é quem segura o desligamento"
+como = "Barras. A altura é quantos dias faz que cada consumidor usou o sistema antigo. Desligar exige que todas passem de 35."
+alt = "Barras: aplicativo 61 dias, ouvidoria 40 dias e fechamento do mês 12 dias"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "dias desde o último uso", "x": ["App", "Ouvidoria", "Fechamento"], "series": [{"name": "Dias", "values": [61, 40, 12]}]}'''

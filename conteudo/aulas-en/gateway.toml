@@ -1,0 +1,221 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "The gateway looks after what is the same for every request: who is asking, how much they may ask for and where it goes. Business rules stay in the service, and whatever only one screen needs stays in that screen's server."
+imagine = """
+At the front desk of an office building, you show a badge, go through the gate and hear “third floor”. The desk does this the same way for everybody.
+
+It does not deal with your matter. If it started negotiating your electricity bill right there, the queue would go round the block, and every change in the rules would mean retraining the desk.
+"""
+
+[preveja]
+intro = """
+**The case.** Luz Comum, a fictional solar energy co-operative, has two services: usage and bills. Its own app and a partner system use both. The constraint: a badly written loop at the partner must not leave the members without their app.
+
+An **API gateway** is the single entrance for requests. Here it is a function. The numbers are invented.
+"""
+codigo = '''
+limits = {"app": 3, "partner": 2}
+routes = {"/usage": "usage service", "/bills": "bills service"}
+uses = {"app": 0, "partner": 0}
+
+def gateway(key, path):
+    if key not in limits:
+        return 401
+    if uses[key] >= limits[key]:
+        return 429
+    uses[key] += 1
+    return routes.get(path, 404)
+
+requests = [("partner", "/usage"), ("partner", "/bills"), ("partner", "/usage"), ("app", "/bills"), ("visitor", "/usage")]
+for key, path in requests:
+    print(key, path, gateway(key, path))
+'''
+pergunta = "What does the partner's third request receive: the usage service, 401 or 429?"
+resposta = "It receives 429, which means too many requests. The partner is known, so it is not 401, but it has spent its 2 requests. The next request, from the app, goes through: each key has its own count."
+
+[rodar]
+intro = "Look at the last column on the screen. The services worked on only three of the five requests."
+
+[[linhas]]
+n = 1
+faz = "Says how many requests each key may make."
+porque = "A limit per client stops one of them from spending everyone's capacity."
+[[linhas]]
+n = 2
+faz = "Links each path to a service."
+porque = "The client knows a single address. If the bills service is split, this line changes, not the app."
+[[linhas]]
+n = 3
+faz = "Starts the count of uses at zero."
+porque = "In production this count resets every minute and is shared between the copies of the gateway."
+[[linhas]]
+n = 5
+faz = "Defines the gateway, which receives the key and the path."
+porque = "Every request comes through here before reaching a service."
+[[linhas]]
+n = 6
+faz = "Checks whether the key exists."
+porque = "The question “who are you?” is the same for every service."
+[[linhas]]
+n = 7
+faz = "Returns 401, meaning no valid identification."
+porque = "The service never hears about the request."
+[[linhas]]
+n = 8
+faz = "Compares the uses with the limit for that key."
+porque = "This is the rate limit."
+[[linhas]]
+n = 9
+faz = "Returns 429."
+porque = "The code tells the caller that the problem is the pace, not the request."
+[[linhas]]
+n = 10
+faz = "Counts the use."
+porque = "Only requests that passed both checks are counted."
+[[linhas]]
+n = 11
+faz = "Returns the destination, or 404 if the path does not exist."
+porque = "Finding the route is the last job of the front desk."
+[[linhas]]
+n = 13
+faz = "Prepares five requests from three origins."
+porque = "One of them, `visitor`, has no registered key."
+[[linhas]]
+n = 14
+faz = "Goes through the requests in order."
+porque = "Order matters, because the limit runs out."
+[[linhas]]
+n = 15
+faz = "Shows origin, path and answer."
+porque = "The shared rule was written once, not in every service."
+
+[arquitetura]
+decisao = "Luz Comum puts a gateway at the entrance with three jobs: identify, limit and route. Working out the bill, and permission to see someone else's account, stay in the services. The price is one more piece on the path of every request, which needs several copies, a test at peak time and configuration kept in Git."
+validade = """
+Review the decision if one of these conditions appears:
+
+**There is one service and one client.** The service itself, or a library, does the job with fewer pieces.
+
+**The gateway starts to know the business.** When its list of rules mentions bills, plans or discounts, it has become a service that everyone competes for.
+
+**Every route change waits for a single team.** Give each team the file with its own routes, with a review.
+"""
+[[arquitetura.opcoes]]
+nome = "A gateway with what is shared"
+ganha = "Identity, limits and routes written once."
+custa = "One more piece, which cannot go down or be too small."
+motivo = "Chosen: there are two services, two kinds of client and a partner that may overdo it."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Each service looks after itself"
+ganha = "No new piece on the path."
+custa = "The same check written and fixed in every service."
+motivo = "Turned down: a forgotten service is left open."
+[[arquitetura.opcoes]]
+nome = "A gateway that also calculates"
+ganha = "One ready answer, without calling so many services."
+custa = "The rule sits far from those who understand it, and everything depends on one place."
+motivo = "Turned down: whoever calls the service from inside gets another result."
+
+[quebre]
+intro = "**The rule at the front desk.** The co-operative created a 10% discount for members. Adding the rule to the gateway was quicker. The app goes through it. The job that emails the bills calls the service directly, from inside."
+codigo = '''
+def bills_service():
+    return 200
+
+def gateway(key):
+    amount = bills_service()
+    return amount * 90 // 100 if key == "app" else amount
+
+print("app shows:", gateway("app"))
+print("email charges:", bills_service())
+'''
+ler = """
+The program runs, and the same bill has two amounts: 180 in the app and 200 in the email. The person will pay one and complain about the other.
+
+The rule was written in a place that not everyone goes through. Only the bills service is visited by every path.
+"""
+conserto = '''
+def bills_service(member):
+    amount = 200
+    return amount * 90 // 100 if member else amount
+
+def gateway(key):
+    return bills_service(member=True)
+
+print("app shows:", gateway("app"))
+print("email charges:", bills_service(member=True))
+'''
+porque = "The discount depends on who the person is, and the bills service answers for that amount. The gateway went back to routing. For the same reason, the service still checks whether the person may see that bill: the front desk knows who came in, but not whose account each one is."
+
+[agora]
+pedido = """
+A bare 429 leaves the partner without knowing when to come back. Many try again at once and make the queue worse.
+
+Write a gateway with a limit of 2 requests a minute that also returns how many seconds to wait. Test it with requests at seconds 5, 20, 50 and 61.
+"""
+dica = "`second // 60` says which minute the request fell in. The time left until the next minute is `60 - second % 60`."
+solucao = '''
+uses = {}
+
+def gateway(second):
+    minute = second // 60
+    if uses.get(minute, 0) >= 2:
+        return 429, f"Retry-After: {60 - second % 60}"
+    uses[minute] = uses.get(minute, 0) + 1
+    return 200, "ok"
+
+for second in [5, 20, 50, 61]:
+    print(second, gateway(second))
+'''
+explica = "At second 50, the partner receives 429 and the advice to wait 10 seconds. At 61 another minute starts and it goes through. The `Retry-After` header is optional in RFC 6585. Counting by fixed minutes has a known flaw: 2 requests at the end of one minute and 2 at the start of the next go through together."
+
+[lembrar]
+resumo = "At the entrance, only what holds for every request; the business stays with whoever answers for it."
+[[lembrar.perguntas]]
+p = "Which jobs fit well in a gateway?"
+r = "Identifying who is asking, limiting the pace, routing, handling the certificate and logging. They are the same for every service."
+[[lembrar.perguntas]]
+p = "Why does the service still check permission if the gateway has identified the person?"
+r = "Because the gateway does not know whose bill each one is, and because not every call goes through it."
+[[lembrar.perguntas]]
+p = "In an interview: “doesn't the gateway become a single point of failure?”"
+r = "It can. Run several copies in different zones, size it for the peak, limit the time of each route and roll configuration back by version."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 6585 (2012), Additional HTTP Status Codes"
+url = "https://www.rfc-editor.org/rfc/rfc6585.html"
+apoia = "The 429 code for too many requests and the optional Retry-After header, which says how long to wait."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Gateway Offloading"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-offloading"
+apoia = "Taking shared tasks out of the services, and the care needed with capacity and a single point of failure."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Gateway Routing"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-routing"
+apoia = "One address for several services: the client does not change when a service is split or replaced."
+[[fontes]]
+tipo = "cientifica"
+texto = "Taibi, Lenarduzzi and Pahl (2018), Architectural Patterns for Microservices: A Systematic Mapping Study"
+url = "https://doi.org/10.5220/0006798302210232"
+apoia = "A catalogue of patterns reported in case studies, with the advantages and disadvantages of each. DOI 10.5220/0006798302210232."
+
+[[visuais]]
+id = "portaria"
+secao = "imagine"
+titulo = "The front desk checks the badge; the office deals with the matter"
+como = "Illustration. The person goes through the gate and on to the right floor. Someone without a badge stays out."
+alt = "Three-storey building with a gate at the entrance; a person with a badge goes through and another, without one, is stopped"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="214" y="24" width="166" height="54" rx="9" fill="#17304d" stroke="#6aaeff" stroke-width="2"/><text x="297" y="46.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">usage</text><text x="297" y="66.5" text-anchor="middle" font-size="15" fill="#c6d2de">3rd floor</text><rect x="214" y="88" width="166" height="54" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="297" y="110.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">bills</text><text x="297" y="130.5" text-anchor="middle" font-size="15" fill="#c6d2de">2nd floor</text><rect x="214" y="152" width="166" height="54" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="297" y="174.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">works</text><text x="297" y="194.5" text-anchor="middle" font-size="15" fill="#c6d2de">1st floor</text><path d="M206 12h182v232H206z" fill="none" stroke="#94a3b8" stroke-width="3"/><rect x="148" y="146" width="16" height="70" rx="4" fill="#facc15"/><path d="M156 156h-34" stroke="#facc15" stroke-width="7" stroke-linecap="round"/><circle cx="62" cy="58" r="15" fill="#d9a066"/><path d="M42 118c0-52 40-52 40 0z" fill="#34d399"/><rect x="54" y="92" width="17" height="13" rx="2" fill="#e6edf3"/><circle cx="62" cy="164" r="15" fill="#8a5a35"/><path d="M42 222c0-50 40-50 40 0z" fill="#fb8b8b"/><path d="M90 178l18 18M108 178l-18 18" stroke="#fb8b8b" stroke-width="4"/><path d="M88 96L186 96L186 115L203 115" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M212 115L203.0 121.0L203.0 109.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M88 96L186 96L186 115L212 115"/></circle><text x="62" y="24" font-size="15" text-anchor="middle" fill="#34d399">with a badge</text><text x="62" y="246" font-size="15" text-anchor="middle" fill="#fb8b8b">no badge</text><text x="156" y="238" font-size="15" text-anchor="middle" fill="#facc15">gate</text></svg>
+'''
+[[visuais]]
+id = "lugar"
+secao = "lembrar"
+titulo = "One question says where a rule lives"
+como = "Tree. Follow the answer that matches the rule you want to write."
+alt = "Tree: the rule holds for every request and goes to the gateway, serves one screen and goes to the BFF, or belongs to the business and stays in the service"
+spec = '''{"type": "tree", "title": "", "represents": "where to write a rule", "width": 640, "tipos": {"decision": "Question", "platform": "Any request", "app": "One screen", "gold": "Business"}, "nodes": [{"id": "r", "label": "Who is it for?", "kind": "decision"}, {"id": "g", "label": "Gateway", "parent": "r", "kind": "platform"}, {"id": "b", "label": "BFF", "parent": "r", "kind": "app"}, {"id": "s", "label": "Service", "parent": "r", "kind": "gold"}]}'''

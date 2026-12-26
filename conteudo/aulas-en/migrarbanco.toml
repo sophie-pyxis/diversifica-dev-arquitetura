@@ -1,0 +1,219 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "To move a database without stopping the service, write down the log position, copy the rows, apply everything that changed since that position and compare both sides. The order of these steps decides whether something gets lost."
+imagine = """
+You are going to copy a classmate's notebook while the teacher is still writing on the board. Before you start, you make a mark on the page: “it was here”.
+
+You copy everything up to the mark, calmly. Then you go back and copy what appeared after it. If you made the mark at the end, the lines written during the copy would be left out, and your notebook would look complete.
+"""
+
+[preveja]
+intro = """
+**The case.** Cartório Digital, a fictional records company, will take its customer accounts to another database. People use the system day and night, so there is no window for stopping.
+
+The dictionary `source` is the current database. The list `log` keeps each change, with a position number. The program simulates changes that arrive while the copy is under way.
+"""
+codigo = '''
+source = {"A": 100, "B": 50}
+log = [(1, "A", 100), (2, "B", 50)]
+
+mark = log[-1][0]
+target = dict(source)
+
+for position, account, balance in [(3, "A", 70), (4, "C", 20), (5, "B", 55)]:
+    log.append((position, account, balance))
+    source[account] = balance
+print("before the changes:", target == source)
+
+for position, account, balance in log:
+    if position > mark:
+        target[account] = balance
+print("after the changes:", target == source, target)
+'''
+pergunta = "On the first line of the screen, are source and target equal: `True` or `False`?"
+resposta = "`False`. The copy grew old while it was being made: A changed, C was born and B changed. After applying positions 3, 4 and 5, the two sides are equal."
+
+[rodar]
+intro = "Follow `mark`. It is 2 from start to finish, and it says which changes are missing."
+
+[[linhas]]
+n = 1
+faz = "Creates the current database, with two accounts."
+porque = "It remains the truth throughout the migration."
+[[linhas]]
+n = 2
+faz = "Creates the log, with the changes that led to this state."
+porque = "Databases write a log to recover from crashes. The migration makes use of that."
+[[linhas]]
+n = 4
+faz = "Writes down the last position in the log."
+porque = "This step comes before the copy. It is the most important line in the program."
+[[linhas]]
+n = 5
+faz = "Copies the rows to the target."
+porque = "In a large database this takes hours or days, in batches."
+[[linhas]]
+n = 7
+faz = "Simulates three changes during the copy."
+porque = "The service did not stop."
+[[linhas]]
+n = 8
+faz = "Each change enters the log with its position."
+porque = "Positions only grow, and that gives an order."
+[[linhas]]
+n = 9
+faz = "The change also happens at the source."
+porque = "The target does not know yet."
+[[linhas]]
+n = 10
+faz = "Compares both sides."
+porque = "The honest answer now is `False`."
+[[linhas]]
+n = 12
+faz = "Goes through the log in order."
+porque = "Out of order, an old balance could beat the new one."
+[[linhas]]
+n = 13
+faz = "Picks only what came after the mark."
+porque = "Nothing before it is missing from the copy."
+[[linhas]]
+n = 14
+faz = "Applies it to the target."
+porque = "Writing the final value, not the difference, makes it safe to repeat."
+[[linhas]]
+n = 15
+faz = "Compares again."
+porque = "Equal. In real life, this comparison counts only at the same position on both sides."
+
+[arquitetura]
+decisao = "The company does the initial load in batches with the log position written down first, applies changes continuously and compares count, sum and row by row per range of accounts. The system changes database after a week without differences. The price: two databases paid for, extra load on the source from the copy and the comparison, and a log kept for longer."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The service can stop for a few hours.** A copy with the system stopped is simpler and has fewer places to go wrong.
+
+**The log is not kept for long enough.** If the load takes three days and the log lasts two, the changes in between disappear. Extend its retention first.
+
+**The structure changes along the way.** If a column changes type or rule, add the conversion to the plan and compare the converted values.
+"""
+[[arquitetura.opcoes]]
+nome = "Initial load with change capture"
+ganha = "The service does not stop, and the proof comes before the cut-over."
+custa = "Two more pieces, a delay to measure and load on the source."
+motivo = "Chosen: there is no window for stopping."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Stop, copy and switch back on"
+ganha = "A single copy, with no changes in between."
+custa = "Hours of downtime, which grow with the volume."
+motivo = "Turned down: the constraint is continuous use."
+[[arquitetura.opcoes]]
+nome = "The application writes to both databases"
+ganha = "Nothing to capture from the log."
+custa = "One write can fail and the order can differ between the sides."
+motivo = "Turned down: it is the dual write, with silent divergence."
+
+[quebre]
+intro = "**The mark in the wrong place.** Someone copied first and only then wrote down the log position. During the copy, account A went from 100 to 70."
+codigo = '''
+source = {"A": 100, "B": 50}
+log = [(1, "A", 100), (2, "B", 50)]
+
+target = dict(source)
+source["A"] = 70
+log.append((3, "A", 70))
+mark = log[-1][0]
+
+for position, account, balance in log:
+    if position > mark:
+        target[account] = balance
+print("same number of accounts:", len(target) == len(source))
+print("same sum:", sum(target.values()) == sum(source.values()))
+'''
+ler = """
+The count says `True` and the sum says `False`. Change 3 happened before the mark, so nobody applied it. The target holds 100 for an account that has 70.
+
+Nothing failed. A team that checks only the count would announce success.
+"""
+conserto = '''
+source = {"A": 100, "B": 50}
+log = [(1, "A", 100), (2, "B", 50)]
+
+mark = log[-1][0]
+target = dict(source)
+source["A"] = 70
+log.append((3, "A", 70))
+
+for position, account, balance in log:
+    if position > mark:
+        target[account] = balance
+print("same number of accounts:", len(target) == len(source))
+print("same sum:", sum(target.values()) == sum(source.values()))
+'''
+porque = "With the mark first, the worst that can happen is applying again a change the copy already had. Writing the same value twice does no harm. Between repeating and losing, choose repeating."
+
+[agora]
+pedido = """
+Count and sum still let through errors that cancel out. Here, account 11 has 5 too much and account 12 has 5 too little.
+
+Compare by range: first the sum of each range, then the rows. Show which accounts differ.
+"""
+dica = "Gather the accounts that differ in a list: `[a for a in source if source[a] != target.get(a)]`."
+solucao = '''
+source = {1: 100, 2: 40, 11: 60, 12: 80}
+target = {1: 100, 2: 40, 11: 65, 12: 75}
+for block in [0, 1]:
+    accounts = [a for a in source if a // 10 == block]
+    same_sum = sum(source[a] for a in accounts) == sum(target[a] for a in accounts)
+    different = [a for a in accounts if source[a] != target.get(a)]
+    print(f"range {block}: same sum {same_sum}, accounts that differ {different}")
+'''
+explica = "In range 1, the sum matches and two accounts are wrong. In a huge database, instead of reading every row, you work out a summary per range that depends on each account and its value, a *hash*. Only the ranges with a different summary are read row by row. The other side is still missing: accounts that exist only in the target."
+
+[lembrar]
+resumo = "Mark the position, copy, apply since the mark and prove it with count, sum and rows."
+[[lembrar.perguntas]]
+p = "Why write down the position before copying?"
+r = "Because changes made during the copy fall after the mark and will be applied. Writing it down at the end leaves a gap that raises no error."
+[[lembrar.perguntas]]
+p = "Why does applying the same change twice do no harm?"
+r = "Because the program writes the final value. If it wrote “add 10”, repeating would add 20, and you would have to keep the position already applied."
+[[lembrar.perguntas]]
+p = "When does the comparison show differences without a defect?"
+r = "When the sides are read at different positions in the log. Compare at the same point, or repeat only the ranges that differ after a few minutes."
+[[lembrar.perguntas]]
+p = "In an interview: “the tool says it replicated everything; do you trust it?”"
+r = "I trust it and I check. Replicating delivers changes, it does not prove equality. I would show count, sum and a summary per range, at the same position, for an agreed period."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS DMS: ongoing replication"
+url = "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html"
+apoia = "Initial load followed by changes read from the log, and no guaranteed limit for the delay."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS DMS: data validation"
+url = "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html"
+apoia = "Row-by-row comparison, the load it adds to both databases and what it does not check."
+[[fontes]]
+tipo = "cientifica"
+texto = "Andreakis and Papapanagiotou (2020), DBLog: a watermark based change-data-capture framework"
+url = "https://doi.org/10.48550/arxiv.2010.12597"
+apoia = "Why the log does not hold the whole history, and how to combine a copy of the table with the changes. DOI 10.48550/arxiv.2010.12597."
+
+[[visuais]]
+id = "caderno"
+secao = "imagine"
+titulo = "Write down where you started before copying"
+como = "Illustration. The yellow mark is the point written down. What the teacher wrote after it arrives in the second stage."
+alt = "Two notebooks; in the first, a yellow mark separates the old lines from the new ones; one arrow copies the old and another carries the new"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><rect x="16" y="22" width="130" height="190" rx="6" fill="#f3ead2"/><path d="M36 22v190" stroke="#d98686" stroke-width="2"/><g stroke="#1b5fae" stroke-width="5" stroke-linecap="round"><path d="M50 50h80M50 70h66M50 90h76"/></g><g stroke="#a3266f" stroke-width="5" stroke-linecap="round"><path d="M50 146h80M50 168h58M50 190h72"/></g><path d="M22 118h118" stroke="#d99a00" stroke-width="6"/><rect x="254" y="22" width="130" height="190" rx="6" fill="#f3ead2"/><path d="M274 22v190" stroke="#d98686" stroke-width="2"/><g stroke="#1b5fae" stroke-width="5" stroke-linecap="round"><path d="M288 50h80M288 70h66M288 90h76"/></g><g class="move" stroke="#a3266f" stroke-width="5" stroke-linecap="round"><path d="M288 146h80M288 168h58M288 190h72"/><animate attributeName="opacity" values="1;0.2;1;1" dur="5s" repeatCount="indefinite"/></g><path d="M150 70L241 70" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M250 70L241.0 76.0L241.0 64.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 70L250 70"/></circle><path d="M150 168L241 168" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M250 168L241.0 174.0L241.0 162.0z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 168L250 168"/></circle><text x="200" y="58" font-size="15" text-anchor="middle" fill="#6aaeff">1. copy</text><text x="200" y="124" font-size="15" text-anchor="middle" fill="#facc15">mark</text><text x="200" y="156" font-size="15" text-anchor="middle" fill="#f472b6">2. changes</text><text x="81" y="240" font-size="16" text-anchor="middle" fill="#e6edf3">source</text><text x="319" y="240" font-size="16" text-anchor="middle" fill="#34d399">target</text></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "linhas"
+titulo = "Mark, copy, apply and only then compare"
+como = "Sequence. Read from top to bottom. The mark comes before the copy, and the comparison uses the same position on both sides."
+alt = "The migrator asks for the log position, copies the rows, reads the changes since the mark and writes everything to the target"
+spec = '''{"type": "sequence", "title": "", "represents": "migrating a live database", "width": 640, "tipos": {"source": "Serves today", "app": "Copies", "gold": "Will serve"}, "participants": [{"id": "o", "label": "Source", "kind": "source"}, {"id": "m", "label": "Migrator", "kind": "app"}, {"id": "d", "label": "Target", "kind": "gold"}], "messages": [{"from": "o", "to": "m", "label": "position 2", "kind": "return"}, {"from": "o", "to": "m", "label": "all the rows", "kind": "return"}, {"from": "m", "to": "d", "label": "initial load", "kind": "sync"}, {"from": "o", "to": "m", "label": "changes 3, 4, 5", "kind": "return"}, {"from": "m", "to": "d", "label": "applies in order", "kind": "sync"}]}'''

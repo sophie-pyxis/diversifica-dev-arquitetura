@@ -1,0 +1,232 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A sidecar is a helper process that runs next to the program and lives as long as it does. When it looks after the calls that leave the program, it is called an ambassador."
+imagine = """
+Dona Zulmira has written letters the same way for forty years. Her granddaughter takes them to the post office. If it is closed, she goes back later. She takes the receipt, writes the date down and files it.
+
+The grandmother did not have to learn the new opening hours. And the granddaughter does not touch the text of the letter.
+"""
+
+[preveja]
+intro = """
+**The case.** Laboratório Vitória, a fictional laboratory, has a program from 2009 that asks a carrier for shipping labels. The supplier closed down, and nobody can change the code. The carrier has started failing now and then, and test samples cannot sit waiting.
+
+The helper answers at the same local address the program already called. The functions imitate the processes and the network.
+"""
+codigo = '''
+answers = ["no answer", "no answer", "label 88"]
+log = []
+
+def carrier(request):
+    return answers.pop(0)
+
+def ambassador(request):
+    for attempt in range(1, 4):
+        answer = carrier(request)
+        log.append((attempt, answer))
+        if answer != "no answer":
+            return answer
+    return "tell operations"
+
+def old_program(request):
+    return f"print {ambassador(request)}"
+
+print(old_program("test 12"))
+print(log)
+'''
+pergunta = "The carrier failed twice. Does the old program show one failure, two failures or the label?"
+resposta = "It shows the label. The two failures stayed in the helper's `log`. The program made one call and received one answer, as always."
+
+[rodar]
+intro = "Move forward to the third turn of the `for`. The log grows while the old program only waits."
+
+[[linhas]]
+n = 1
+faz = "Prepares the carrier's answers: two failures and a success."
+porque = "Agreeing the failures in advance keeps the result the same in every run."
+[[linhas]]
+n = 2
+faz = "Starts the log empty."
+porque = "The old program never wrote anything down. The helper starts doing so."
+[[linhas]]
+n = 4
+faz = "Defines the pretend carrier."
+porque = "In the real system, it would be a call over the internet."
+[[linhas]]
+n = 5
+faz = "Hands over the next answer in the list."
+porque = "`pop(0)` takes out the first one."
+[[linhas]]
+n = 7
+faz = "Defines the helper, which receives the request without changing it."
+porque = "It looks after the journey, not the contents."
+[[linhas]]
+n = 8
+faz = "Allows up to three attempts."
+porque = "Without a limit, a long outage would turn into a flood of requests."
+[[linhas]]
+n = 9
+faz = "Calls the carrier."
+porque = "Time limit, certificate and identification would also live here."
+[[linhas]]
+n = 10
+faz = "Writes down the attempt number and what happened."
+porque = "It is the first time anyone can see how often the carrier fails."
+[[linhas]]
+n = 11
+faz = "Checks whether a real answer came back."
+porque = "Only silence asks for another attempt."
+[[linhas]]
+n = 12
+faz = "Returns the label."
+porque = "The loop stops at the first good answer."
+[[linhas]]
+n = 13
+faz = "After three failures, returns an agreed text."
+porque = "Giving up clearly is part of the job."
+[[linhas]]
+n = 15
+faz = "Defines the old program."
+porque = "Its code has not changed. What changed is who answers at the other end."
+[[linhas]]
+n = 16
+faz = "Asks and prints."
+porque = "It still thinks it is talking directly to the carrier."
+[[linhas]]
+n = 18
+faz = "Shows what the person sees."
+porque = "A label."
+[[linhas]]
+n = 19
+faz = "Shows what operations sees."
+porque = "Three attempts, with the reason for each."
+
+[arquitetura]
+decisao = "The laboratory puts an ambassador next to each copy of the old program, with three attempts, a time limit and a log. The price is one more process per copy, a local hop on every call, one more version to update, and confirmation from the carrier that repeating a request does not create two labels."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The program can be changed and there is a single language.** A library does the same with fewer pieces.
+
+**The operation cannot be repeated.** Without a key that identifies the request, the helper must stop at the first failure and raise a warning.
+
+**The laboratory adopts a service mesh.** It already brings retries and encryption, and two levels retrying multiply the requests.
+"""
+[[arquitetura.opcoes]]
+nome = "Ambassador alongside"
+ganha = "The old program gains retries and a log without being touched."
+custa = "One more process per copy, to watch and update."
+motivo = "Chosen: the code cannot change, and that is the constraint that rules."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Network library"
+ganha = "No extra hop and more control inside the code."
+custa = "It requires compiling and releasing the program again."
+motivo = "Turned down: nobody has the code in a state to be changed."
+[[arquitetura.opcoes]]
+nome = "A central outbound piece"
+ganha = "One place to configure."
+custa = "If it goes down, every system stops shipping."
+motivo = "Turned down: one failure would become everyone's failure."
+
+[quebre]
+intro = "**Repeating without asking.** Silence misleads: on the first attempt, the carrier created the label, and the answer got lost on the way back. The helper tried again."
+codigo = '''
+labels = []
+
+def carrier(request, loses_answer):
+    labels.append(request)
+    return None if loses_answer else f"label {len(labels)}"
+
+def ambassador(request):
+    for loses in [True, False]:
+        answer = carrier(request, loses)
+        if answer:
+            return answer
+
+print(ambassador("test 12"))
+print("labels charged:", len(labels))
+'''
+ler = """
+The screen shows `label 2` and `labels charged: 2` for a single test. Nobody saw an error, and the charge doubled.
+
+The number 2 on the first line is the clue: a label already existed before this one.
+"""
+conserto = '''
+labels = []
+
+def carrier(key, loses_answer):
+    if key not in labels:
+        labels.append(key)
+    return None if loses_answer else f"label {labels.index(key) + 1}"
+
+def ambassador(request):
+    for loses in [True, False]:
+        answer = carrier(request, loses)
+        if answer:
+            return answer
+
+print(ambassador("test 12"))
+print("labels charged:", len(labels))
+'''
+porque = "Now the request carries a key, and the carrier recognises the repeat. That is idempotency, and it depends on the other side accepting the key. If it does not, the helper may repeat only enquiries, never creations."
+
+[agora]
+pedido = """
+The helper costs memory in each copy. The library costs hours of work per language.
+
+Take 50 MB per helper. Work out how many GB the helpers use with 12 and with 400 copies, taking 1 GB = 1,000 MB.
+"""
+dica = "Multiply the copies by 50 and divide by 1,000."
+solucao = '''
+memory_mb = 50
+for copies in [12, 400]:
+    total_gb = copies * memory_mb / 1000
+    print(f"{copies} copies: {total_gb:.1f} GB for helpers alone")
+'''
+explica = "With 12 copies it is 0.6 GB, which fits on any server. With 400 it is 20 GB, and the library comes back into the conversation. The 50 MB are invented: measure your helper under real load before deciding."
+
+[lembrar]
+resumo = "A sidecar is the process alongside; an ambassador is the sidecar that looks after what goes out."
+[[lembrar.perguntas]]
+p = "What is the difference between a sidecar and an ambassador?"
+r = "A sidecar is any helper process that accompanies the application, such as a log collector. An ambassador is the case in which it represents the application in outbound calls."
+[[lembrar.perguntas]]
+p = "When is a library better?"
+r = "When there is one language, the code can change and every millisecond counts. It avoids the conversation between two processes."
+[[lembrar.perguntas]]
+p = "In an interview: “what can go wrong with an ambassador that retries?”"
+r = "It can repeat an operation that has already happened, and it can hide a growing failure. So I ask for an idempotency key, a limit on attempts and an alarm on the retry rate."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Ambassador"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/ambassador"
+apoia = "The outbound helper for programs that are hard to change, the warning about repeating operations and when to prefer a library."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Sidecar"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/sidecar"
+apoia = "The process alongside starts and ends with the application and does not depend on its language."
+[[fontes]]
+tipo = "cientifica"
+texto = "Zhu and others (2023), Dissecting Overheads of Service Mesh Sidecars"
+url = "https://doi.org/10.1145/3620678.3624652"
+apoia = "A proxy next to the service costs latency and CPU, and the talk between the two processes is a relevant part of it. DOI 10.1145/3620678.3624652."
+
+[[visuais]]
+id = "neta"
+secao = "imagine"
+titulo = "The grandmother writes; the granddaughter faces the queue"
+como = "Illustration. The letter always leaves home the same way. The one who goes back when the post office is closed is the granddaughter."
+alt = "A house with a table and a letter; a person carries the letter along a path back and forth to the post office"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M16 104l64-54 64 54v106H16z" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><circle cx="52" cy="126" r="14" fill="#d9a066"/><path d="M40 118c2-16 24-16 24 0z" fill="#e6edf3"/><path d="M32 184c0-52 40-52 40 0z" fill="#c084fc"/><path d="M70 170h62M124 170v36" stroke="#d9a066" stroke-width="6"/><rect x="88" y="150" width="32" height="20" fill="#e6edf3"/><path d="M88 150l16 11 16-11" fill="none" stroke="#94a3b8" stroke-width="2"/><circle cx="196" cy="112" r="13" fill="#d9a066"/><path d="M184 106c0-18 24-18 24 0z" fill="#8a5a35"/><path d="M178 166c0-48 36-48 36 0z" fill="#34d399"/><path d="M188 166v28M204 166v28" stroke="#34d399" stroke-width="7"/><path d="M288 92h96v118h-96z" fill="#3a3414" stroke="#facc15" stroke-width="2"/><rect x="322" y="150" width="28" height="60" fill="#facc15"/><rect x="306" y="110" width="60" height="24" fill="#0f1419"/><path d="M314 116h44M314 126h30" stroke="#facc15" stroke-width="3"/><path d="M224 126L275 126" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M284 126L275.0 132.0L275.0 120.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M224 126L284 126"/></circle><path d="M284 176L233 176" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M224 176L233.0 170.0L233.0 182.0z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M284 176L224 176"/></circle><text x="80" y="234" font-size="15" text-anchor="middle" fill="#e6edf3">old system</text><text x="200" y="218" font-size="15" text-anchor="middle" fill="#34d399">helper</text><text x="336" y="234" font-size="15" text-anchor="middle" fill="#facc15">carrier</text><text x="254" y="112" font-size="15" text-anchor="middle" fill="#34d399">tries</text></svg>
+'''
+[[visuais]]
+id = "escolha"
+secao = "lembrar"
+titulo = "Whether you can change the code decides almost everything"
+como = "Two options side by side. The green one holds for the lesson's case, in which the old system cannot be changed."
+alt = "Board: the helper suits untouchable code and several languages; the library suits one language and little time to spare"
+spec = '''{"type": "options", "title": "", "represents": "helper process or library", "options": [{"title": "Helper alongside", "points": ["Untouchable code", "Several languages", "One more process"], "recommended": true}, {"title": "Library", "points": ["One language", "Little time to spare", "Release it all again"]}]}'''

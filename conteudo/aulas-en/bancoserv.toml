@@ -1,0 +1,244 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Each service is the only one that reads and writes its own tables. Whoever needs data from another asks for it, or keeps a copy that arrives through events and accepts the delay."
+imagine = """
+You need two eggs. You knock on your neighbour's door and ask. She can replace the fridge, move everything to another shelf or keep the eggs in the pantry: your request stays the same.
+
+If you had the key and walked in to take them, any change in her kitchen would become your problem. And she would never know why the eggs disappear.
+"""
+
+[preveja]
+intro = """
+**The case.** Pedal Livre, a fictional bike hire company, has a customers service and a trips service. Trips needs the person's plan in order to charge. The constraint: nobody goes without a ride because the customers service is down.
+
+So trips keeps a copy of the plan only. Each change arrives as an event. The dictionaries play the part of the two databases.
+"""
+codigo = '''
+customers = {7: "yearly", 9: "single"}
+copy_in_trips = {}
+events = []
+
+def change_plan(code, plan):
+    customers[code] = plan
+    events.append((code, plan))
+
+def apply_events():
+    while events:
+        code, plan = events.pop(0)
+        copy_in_trips[code] = plan
+
+change_plan(7, "yearly")
+change_plan(9, "single")
+apply_events()
+change_plan(9, "yearly")
+print("customers says:", customers[9], "| trips says:", copy_in_trips[9])
+apply_events()
+print("customers says:", customers[9], "| trips says:", copy_in_trips[9])
+'''
+pergunta = "On the first line of the screen, do the two services agree about person 9: yes or no?"
+resposta = "No. Customers already says `yearly`, and trips still says `single`. The event was in the queue. Once the queue moves, the two agree."
+
+[rodar]
+intro = "Compare the two lines on the screen. Only one thing happened between them: the queue moved."
+
+[[linhas]]
+n = 1
+faz = "Creates the customers service's database."
+porque = "It is the source: if there is doubt about the plan, what is here counts."
+[[linhas]]
+n = 2
+faz = "Creates the trips service's copy."
+porque = "Only the plan, because that is what trips uses. Name and address stay out."
+[[linhas]]
+n = 3
+faz = "Creates the queue of events."
+porque = "It stands for the channel between the two services."
+[[linhas]]
+n = 5
+faz = "Defines the change of plan, made only by the owner."
+porque = "Trips has no function to change a plan."
+[[linhas]]
+n = 6
+faz = "Writes to the owner's database."
+porque = "The truth changes here first."
+[[linhas]]
+n = 7
+faz = "Publishes the fact."
+porque = "In a real system, saving and publishing use the outbox so that the notice is not lost."
+[[linhas]]
+n = 9
+faz = "Defines how trips receives changes."
+porque = "This is the trips service's code."
+[[linhas]]
+n = 10
+faz = "Repeats while there are events."
+porque = "If trips is down, the events wait."
+[[linhas]]
+n = 11
+faz = "Takes the oldest event."
+porque = "Order matters: the last change must be the last to arrive."
+[[linhas]]
+n = 12
+faz = "Updates the copy."
+porque = "From here on, charging does not require calling the other service."
+[[linhas]]
+n = 14
+faz = "Registers person 7."
+porque = "One event joins the queue."
+[[linhas]]
+n = 15
+faz = "Registers person 9 with a single plan."
+porque = "Another event."
+[[linhas]]
+n = 16
+faz = "Trips reads the two events."
+porque = "The copy is up to date."
+[[linhas]]
+n = 17
+faz = "Person 9 moves to the yearly plan."
+porque = "The event joins the queue and has not been read yet."
+[[linhas]]
+n = 18
+faz = "Shows both sides before the queue moves."
+porque = "This gap is the price of independence, called eventual consistency."
+[[linhas]]
+n = 19
+faz = "The queue moves."
+porque = "In real life it takes milliseconds or, on a bad day, minutes."
+[[linhas]]
+n = 20
+faz = "Shows both sides again."
+porque = "Now they agree."
+
+[arquitetura]
+decisao = "Each Pedal Livre service has its own schema on the same database server, with credentials that open only its own tables. Trips keeps a copy of the plan, fed by events. The price: the copy may be late, someone measures that delay, reports that cross everything come from the data platform, and no transaction covers both services."
+validade = """
+Review the decision if one of these conditions appears:
+
+**Charging cannot get the plan wrong even for a minute.** At that moment, ask the owner instead of using the copy.
+
+**The two services always change together.** Perhaps they are one. Merging is cheaper than synchronising.
+
+**One service gets in the other's way on the same server.** Then physical separation, with another server, becomes worth the cost.
+"""
+[[arquitetura.opcoes]]
+nome = "Own schema and a copy by event"
+ganha = "Trips charges with customers down."
+custa = "Delay, more stored data and an event reader to maintain."
+motivo = "Chosen: the constraint is not to stop the rides."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ask the owner on every trip"
+ganha = "The plan is always current and nothing is duplicated."
+custa = "Trips goes down with customers."
+motivo = "Turned down as a rule. It stays for cases where the current value is mandatory."
+[[arquitetura.opcoes]]
+nome = "Both teams on the same schema"
+ganha = "A JOIN does it, with a single transaction."
+custa = "Changing a column means agreeing with everyone."
+motivo = "Turned down: it caused the last outage."
+
+[quebre]
+intro = "**The shortcut.** To save time, trips read the customers table directly. Months later, the customers team renamed one of its own columns. This code uses a real SQLite database, in memory."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE customers (code INTEGER, plan TEXT)")
+database.execute("INSERT INTO customers VALUES (9, 'yearly')")
+
+database.execute("ALTER TABLE customers RENAME COLUMN plan TO tariff")
+
+def charge_trip(code):
+    return database.execute("SELECT plan FROM customers WHERE code = ?", (code,)).fetchone()[0]
+
+print(charge_trip(9))
+'''
+ler = """
+The last line is `OperationalError: no such column: plan`. The customers team made a correct change to its own table and stopped another team's charging.
+
+Nobody gave a warning because nobody knew. The table had become a contract that was not written anywhere.
+"""
+conserto = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE customers (code INTEGER, tariff TEXT)")
+database.execute("INSERT INTO customers VALUES (9, 'yearly')")
+
+def customers_service_plan(code):
+    return database.execute("SELECT tariff FROM customers WHERE code = ?", (code,)).fetchone()[0]
+
+def charge_trip(code):
+    return customers_service_plan(code)
+
+print(charge_trip(9))
+'''
+porque = "The query lives with the owner of the table, who changes both things together. An agreement does not hold back a shortcut for long. What does is the credential: the trips service's account should not have permission to read `customers`. SQLite has no accounts, so that part is outside the simulation."
+
+[agora]
+pedido = """
+Finance wants the total minutes per plan. The plan is in one service, and the minutes are in another.
+
+Do the sum using the copy of the plan, without touching the customers database. Also handle a trip by someone whose plan has not arrived yet.
+"""
+dica = "`copy.get(code, \"unknown\")` avoids the error and leaves the gap visible."
+solucao = '''
+copy = {7: "yearly", 9: "single"}
+trips = [(7, 12), (9, 30), (7, 45), (15, 8)]
+minutes = {}
+for code, time in trips:
+    plan = copy.get(code, "unknown")
+    minutes[plan] = minutes.get(plan, 0) + time
+for plan in sorted(minutes):
+    print(plan, minutes[plan])
+'''
+explica = "Person 15's 8 minutes appear as `unknown`, instead of vanishing from the sum. For a small report, joining in memory does the job. For months of trips, take both sets to the data platform and join them there."
+
+[lembrar]
+resumo = "One owner per table: the others ask, or keep a copy that knows it is a copy."
+[[lembrar.perguntas]]
+p = "Does a database per service require a database server for each one?"
+r = "No. A schema and a credential per service already create the border. A separate server solves another problem, which is one service hurting the other's performance."
+[[lembrar.perguntas]]
+p = "How do you choose between asking and copying?"
+r = "If the value must be the current one, ask. If the service must work with the owner down and accepts a delay, copy."
+[[lembrar.perguntas]]
+p = "In an interview: “how do you do a JOIN between microservices?”"
+r = "It depends on size and urgency. Few records: compose the answers. A frequent query: a read copy fed by events. Large analysis: the data platform."
+[[lembrar.perguntas]]
+p = "What may the copy not do?"
+r = "Change the original data. If trips alters the plan in its own copy, there are now two truths."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Chris Richardson, Database per service"
+url = "https://microservices.io/patterns/data/database-per-service.html"
+apoia = "Data private to each service, with its own schema or credentials, and the cost of queries that join services."
+[[fontes]]
+tipo = "cientifica"
+texto = "Laigner and others (2021), Data management in microservices"
+url = "https://doi.org/10.14778/3484224.3484232"
+apoia = "A review, open-source projects and over 120 answers from practitioners about the difficulties with data in microservices. DOI 10.14778/3484224.3484232."
+[[fontes]]
+tipo = "autora"
+texto = "BIAN. O que fazer quando dois domínios precisam do mesmo dado (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/bian-o-que-fazer-quando-dois-dominios-precisam-do-mesmo-dado-j0o"
+apoia = "Deciding whether a consumer asks for current data, receives changes or keeps what it used in a decision."
+
+[[visuais]]
+id = "vizinhos"
+secao = "imagine"
+titulo = "Ask at the door; do not walk into the neighbour's kitchen"
+como = "Illustration. Each house has its own fridge. The request goes through the doorbell, and the crossed arrow is the forbidden shortcut."
+alt = "Two houses with a fridge in each; a green arrow goes to the neighbour's door and a crossed red arrow points at her fridge"
+svg = '''
+<svg viewBox="0 0 400 246" font-family="system-ui"><rect width="400" height="246" fill="#0f1419"/><path d="M14 92l68-52 68 52v114H14z" fill="#17304d" stroke="#6aaeff" stroke-width="2"/><path d="M250 92l68-52 68 52v114H250z" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="30" y="118" width="42" height="80" rx="5" fill="#e6edf3"/><path d="M30 146h42M64 126v12M64 154v18" stroke="#6b7a8a" stroke-width="3"/><rect x="330" y="118" width="42" height="80" rx="5" fill="#e6edf3"/><path d="M330 146h42M338 126v12M338 154v18" stroke="#6b7a8a" stroke-width="3"/><circle cx="112" cy="138" r="13" fill="#8a5a35"/><path d="M96 198c0-60 32-60 32 0z" fill="#facc15"/><rect x="258" y="146" width="34" height="60" fill="#0f1419" stroke="#34d399" stroke-width="2"/><circle cx="285" cy="178" r="3" fill="#facc15"/><path d="M132 182L245 182" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M254 182L245.0 188.0L245.0 176.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M132 182L254 182"/></circle><path d="M132 128L317 128" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M326 128L317.0 134.0L317.0 122.0z" fill="#fb8b8b"/><path d="M192 116l20 24M212 116l-20 24" stroke="#fb8b8b" stroke-width="5"/><text x="82" y="232" font-size="15" text-anchor="middle" fill="#6aaeff">trips</text><text x="318" y="232" font-size="15" text-anchor="middle" fill="#34d399">customers</text><text x="192" y="204" font-size="15" text-anchor="middle" fill="#34d399">asks</text></svg>
+'''
+[[visuais]]
+id = "donos"
+secao = "linhas"
+titulo = "Each table has one owner; the link is a code, not a JOIN"
+como = "Entities of two separate databases. The line shows that the code points to the other service. No database guarantees that link."
+alt = "Customers table with code and plan, in the customers service; trips table with customer code and minutes, in the trips service"
+spec = '''{"type": "er", "title": "", "represents": "two databases of two services", "tipos": {"silver": "Table"}, "entities": [{"id": "c", "kind": "silver", "label": "customers", "fields": [{"name": "code", "type": "int", "pk": true}, {"name": "plan", "type": "text"}]}, {"id": "v", "kind": "silver", "label": "trips", "fields": [{"name": "id", "type": "int", "pk": true}, {"name": "customer", "type": "int"}, {"name": "minutes", "type": "int"}]}], "rels": [{"from": "c", "to": "v", "card": "1:n", "label": "code"}]}'''

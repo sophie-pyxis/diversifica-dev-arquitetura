@@ -1,0 +1,229 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "To build a screen with data from several services, call them all at once, set a single deadline and say which parts are mandatory. Whatever is missing shows as missing, never as zero."
+imagine = """
+The village paper goes to print at five in the afternoon. At five, the weather forecast has not arrived. The paper goes out anyway, with a note in its place.
+
+If the front page had not arrived, there would be no paper. Someone decided that calmly, long before five. And nobody would print “0 degrees” to fill the gap.
+"""
+
+[preveja]
+intro = """
+**The case.** The home screen of Banco Alameda, a fictional bank, joins balance, card and investments, from three services. The constraint: the screen answers within 400 ms, and without a balance it makes no sense.
+
+The program receives the duration of each call ready-made, instead of really waiting. All three leave at the same time.
+"""
+codigo = '''
+deadline = 400
+parts = [
+    ("balance", 120, True, "£840"),
+    ("card", 260, False, "bill open"),
+    ("investments", 900, False, "3 funds"),
+]
+screen, missing = {}, []
+for name, ms, mandatory, value in parts:
+    if ms <= deadline:
+        screen[name] = value
+    elif mandatory:
+        raise TimeoutError(f"no screen without {name}")
+    else:
+        missing.append(name)
+wait = min(deadline, max(ms for _, ms, _, _ in parts))
+print(screen)
+print("did not arrive:", missing, "| wait:", wait, "ms")
+'''
+pergunta = "How long does the person wait: 400, 900 or 1,280 milliseconds?"
+resposta = "They wait 400. The calls leave together, so the times do not add up to 1,280. The slowest would take 900, but the deadline cuts at 400 and the screen comes out with two parts."
+
+[rodar]
+intro = "See which branch of the `if` each part falls into. Investments goes to the `missing` list, and the program carries on."
+
+[[linhas]]
+n = 1
+faz = "Sets one deadline for the whole screen."
+porque = "The person feels the total. Separate limits per service can add up to more than they accept."
+[[linhas]]
+n = 2
+faz = "Opens the list of parts."
+porque = "Each one comes from a service with its own database."
+[[linhas]]
+n = 3
+faz = "Balance: 120 ms and mandatory."
+porque = "The screen exists because of it."
+[[linhas]]
+n = 4
+faz = "Card: 260 ms and optional."
+porque = "If it is missing, the rest still helps."
+[[linhas]]
+n = 5
+faz = "Investments: 900 ms and optional."
+porque = "This service is slow today."
+[[linhas]]
+n = 7
+faz = "Prepares the screen and the list of what is missing."
+porque = "Both go into the answer. A gap is information too."
+[[linhas]]
+n = 8
+faz = "Goes through the parts."
+porque = "In production, the calls would run in parallel, with `asyncio` for example."
+[[linhas]]
+n = 9
+faz = "Checks whether the part arrived in time."
+porque = "There is one clock for all of them."
+[[linhas]]
+n = 10
+faz = "Puts the value on the screen."
+porque = "It joins in memory what used to be a JOIN."
+[[linhas]]
+n = 11
+faz = "If it did not arrive, checks whether it was mandatory."
+porque = "That answer was agreed with the business, before the failure."
+[[linhas]]
+n = 12
+faz = "Stops with a clear error."
+porque = "A screen without a balance would mislead more than it helped."
+[[linhas]]
+n = 13
+faz = "Handles the optional case."
+porque = "This is the path of the partial answer."
+[[linhas]]
+n = 14
+faz = "Writes down the name of what is missing."
+porque = "The screen shows “not available now” in the right place."
+[[linhas]]
+n = 15
+faz = "Works out the wait: the slowest part, capped by the deadline."
+porque = "In parallel, the maximum counts, not the sum."
+[[linhas]]
+n = 16
+faz = "Shows what arrived."
+porque = "Two of the three parts."
+[[linhas]]
+n = 17
+faz = "Shows the gap and the wait."
+porque = "It also serves to measure how many screens come out incomplete."
+
+[arquitetura]
+decisao = "The home screen's server composes the answer with three parallel calls, a single deadline of 400 ms and only the balance as mandatory. The price: the screen has to know how to draw what is missing, the three values may be from slightly different moments, and the call that was cut off may keep using capacity in the other service."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The parts must be from the same moment.** Adding balance and investments in an official document asks for a single source, not a composition.
+
+**The sets are large.** Joining thousands of rows in memory is slow. Use a read copy or the data platform.
+
+**The screen often comes out incomplete.** If investments is missing one time in five, the problem is in the service.
+"""
+[[arquitetura.opcoes]]
+nome = "Compose with a deadline and optional parts"
+ganha = "The screen comes out within 400 ms even with a slow service."
+custa = "Incomplete screens and more cases to draw and test."
+motivo = "Chosen: only the balance is indispensable."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Wait for every part"
+ganha = "A screen that is always complete and simple to draw."
+custa = "One slow service makes everything slow."
+motivo = "Turned down: today the screen would take 900 ms."
+[[arquitetura.opcoes]]
+nome = "Keep a copy with everything together"
+ganha = "One quick query."
+custa = "Late data and one more event reader to run."
+motivo = "Turned down now. It becomes the best option if the screen joins eight services."
+
+[quebre]
+intro = "**The gap that became zero.** So that the sum would never fail, someone treated the part that did not arrive as zero. The person has 840 in the balance and 5,000 invested."
+codigo = '''
+parts = {"balance": 840, "investments": None}
+total = sum(value or 0 for value in parts.values())
+print(f"Your total: {total}")
+'''
+ler = """
+The screen states `Your total: 840`. Nothing broke, and the person may think they have lost 5,000.
+
+The `or 0` swapped “I do not know” for “there is none”. Those are opposite messages for whoever is looking.
+"""
+conserto = '''
+parts = {"balance": 840, "investments": None}
+missing = [name for name, value in parts.items() if value is None]
+if missing:
+    print(f"Balance: {parts['balance']}. Total not available: {', '.join(missing)} missing.")
+else:
+    print(f"Your total: {sum(parts.values())}")
+'''
+porque = "The screen shows what it knows and refuses the sum it cannot do. Notice the order: the gap is checked before the sum. A partial total is useful only if the text says it is partial."
+
+[agora]
+pedido = """
+Work out the chance of the screen opening. The balance works 99.9% of the time, the card 99.5% and investments 99%.
+
+Compare two screens: one that demands all three parts and one that demands only the balance. Also show the minutes without a screen in 30 days.
+"""
+dica = "For the three mandatory parts, multiply. Thirty days have 30 × 24 × 60 minutes."
+solucao = '''
+balance, card, investments = 0.999, 0.995, 0.99
+minutes = 30 * 24 * 60
+screens = {"three mandatory": balance * card * investments, "balance only": balance}
+for name, chance in screens.items():
+    print(f"{name}: {chance:.2%}, {minutes * (1 - chance):.0f} minutes down")
+'''
+explica = "From 688 to 43 minutes a month, without improving any service. The sum assumes independent failures and is a rough estimate. If all three depend on the same network or the same login, they go down together and the gain shrinks."
+
+[lembrar]
+resumo = "Parallel calls, one deadline, optional parts and a gap written as a gap."
+[[lembrar.perguntas]]
+p = "Who composes the answer?"
+r = "It can be the BFF, a gateway that aggregates or a service of its own. The rule for each piece of data stays with the service that owns it."
+[[lembrar.perguntas]]
+p = "Why a single deadline and not one per service?"
+r = "Because the person waits for the total. The screen's deadline is shared between the calls, and none may go past what is left."
+[[lembrar.perguntas]]
+p = "In an interview: “when does composition stop working?”"
+r = "When it joins many records, when it depends on too many services or when the data must be from the same moment. Then I would use a read copy fed by events."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Chris Richardson, API Composition"
+url = "https://microservices.io/patterns/data/api-composition.html"
+apoia = "The composer calls the owners of the data and joins in memory, which is heavy when the sets are large."
+[[fontes]]
+tipo = "tecnica"
+texto = "Sam Newman (2015), Backends For Frontends"
+url = "https://samnewman.io/patterns/architectural/bff/"
+apoia = "Parallel calls, a partial answer when one part fails and a screen ready to receive it."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: Availability with dependencies"
+url = "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-dependencies.html"
+apoia = "Hard and soft dependencies, and the product of availabilities as a rough estimate."
+[[fontes]]
+tipo = "cientifica"
+texto = "Dean and Barroso (2013), The tail at scale"
+url = "https://doi.org/10.1145/2408776.2408794"
+apoia = "Large services have to live with replies of varying duration. DOI 10.1145/2408776.2408794."
+
+[[visuais]]
+id = "jornal"
+secao = "imagine"
+titulo = "The paper goes out on time, and the empty space says why"
+como = "Illustration. Three stories had a reserved space. The weather one did not arrive by the deadline, and the paper says so."
+alt = "Newspaper page with two stories filled in and a dashed box saying the forecast did not arrive, next to a clock"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="22" y="14" width="226" height="222" rx="4" fill="#f3ead2"/><path d="M38 62h194" stroke="#1d2630" stroke-width="3"/><text x="135" y="48" font-size="22" text-anchor="middle" fill="#1d2630">Village News</text><rect x="38" y="76" width="92" height="66" fill="#6aaeff"/><circle cx="66" cy="102" r="10" fill="#f3ead2"/><path d="M46 142l28-26 20 16 14-12 22 22z" fill="#17304d"/><g stroke="#8a7a58" stroke-width="5"><path d="M142 82h90M142 96h90M142 110h90M142 124h70M142 138h84"/></g><rect x="38" y="158" width="194" height="62" fill="none" stroke="#b4432f" stroke-width="2.5" stroke-dasharray="7 5"/><text x="135" y="184" font-size="15" text-anchor="middle" fill="#8f2f1f" font-weight="700">weather forecast</text><text x="135" y="206" font-size="15" text-anchor="middle" fill="#8f2f1f">not in by 17:00</text><circle cx="322" cy="104" r="50" fill="#17202c" stroke="#facc15" stroke-width="4"/><path d="M322 104l17 30" stroke="#e6edf3" stroke-width="6" stroke-linecap="round"/><path class="move" d="M322 104V66" stroke="#facc15" stroke-width="4" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="-60 322 104;0 322 104;0 322 104" dur="4s" repeatCount="indefinite"/></path><text x="322" y="184" font-size="16" text-anchor="middle" fill="#facc15">deadline</text></svg>
+'''
+[[visuais]]
+id = "tempos"
+secao = "linhas"
+titulo = "The deadline cuts off the slow part, not the whole screen"
+como = "Timeline. The three calls leave together. Whatever passes the yellow line stays out."
+alt = "Time bars: balance ends at 120 ms, card at 260 and investments would go past 900; the deadline line is at 400 ms"
+svg = '''
+<svg viewBox="0 0 400 218" font-family="system-ui"><rect width="400" height="218" fill="#0f1419"/><text x="20" y="44" font-size="16" text-anchor="start" fill="#e6edf3">balance</text><rect x="20" y="52" width="48" height="22" rx="4" fill="#34d399"/><text x="78" y="69" font-size="15" text-anchor="start" fill="#34d399">120 ms</text><text x="20" y="102" font-size="16" text-anchor="start" fill="#e6edf3">card</text><rect x="20" y="110" width="104" height="22" rx="4" fill="#34d399"/><text x="134" y="127" font-size="15" text-anchor="start" fill="#34d399">260</text><text x="20" y="160" font-size="16" text-anchor="start" fill="#e6edf3">investments</text><rect x="20" y="168" width="160" height="22" rx="4" fill="#fb8b8b"/><path d="M180 179H380" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 6"/><text x="380" y="164" font-size="15" text-anchor="end" fill="#fb8b8b">900 ms</text><path d="M180 22V204" stroke="#facc15" stroke-width="3"/><text x="190" y="36" font-size="15" text-anchor="start" fill="#facc15">deadline: 400 ms</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M20 206H180"/></circle></svg>
+'''
+[[visuais]]
+id = "chance"
+secao = "agora"
+titulo = "Making two parts optional brings the screen back"
+como = "Two big numbers, from the challenge. They are the chance of the screen opening, with invented data."
+alt = "A screen with three mandatory parts works 98.41% of the time; with only the balance mandatory, 99.90%"
+spec = '''{"type": "kpis", "title": "", "represents": "chance of the screen opening", "items": [{"label": "Three mandatory", "value": "98.41", "unit": "%"}, {"label": "Balance only", "value": "99.90", "unit": "%"}]}'''

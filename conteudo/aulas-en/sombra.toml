@@ -1,0 +1,218 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "With shadow traffic, the new system receives a copy of the real requests, and its answer goes to nobody. In a parallel run, that answer is compared with the old system's. The comparison is useful only if every difference gets a cause."
+imagine = """
+A market trader has bought new scales. Before trusting them, she puts every purchase on both. She charges by the old one's weight and writes the new one's in a notebook.
+
+At the end of the day, she reads the differences. Some were a bag she forgot to take off. Others really were the scales. And she knows that no customer paid the wrong amount because of the test.
+"""
+
+[preveja]
+intro = """
+**The case.** Seguradora Farol, a fictional insurer, will replace the calculation of its service fee, which is 5% of the amount. Both systems receive the same requests. Only the old one's answer reaches the person. The constraint: a difference of one penny counts.
+
+Amounts are in pence, as whole numbers. `//` divides and drops the remainder.
+"""
+codigo = '''
+requests = [(1, 1000), (2, 3335), (3, 8010)]
+COMPARE = ["id", "fee"]
+
+def old(number, amount):
+    return {"id": number, "fee": (amount * 5 + 50) // 100, "time": "10:00:01"}
+
+def new(number, amount):
+    return {"id": number, "fee": amount * 5 // 100, "time": "10:00:02"}
+
+different = []
+for number, amount in requests:
+    answer, shadow = old(number, amount), new(number, amount)
+    if any(answer[field] != shadow[field] for field in COMPARE):
+        different.append((number, answer["fee"], shadow["fee"]))
+print(f"{len(different)} of {len(requests)} different: {different}")
+'''
+pergunta = "How many of the three requests have a different fee: none, two or three?"
+resposta = "Two. The old system rounds, and the new one throws the fraction away. In request 1 the sum is exact, and both agree. If the comparison included the time, it would be three, and one of them would be a false alarm."
+
+[rodar]
+intro = "Look at the pairs of fees on the screen. The difference is always one penny and always in the same direction. That pattern already points to the cause."
+
+[[linhas]]
+n = 1
+faz = "Prepares three requests with the amount in pence."
+porque = "In the real system, a duplicator at the edge copies the production requests."
+[[linhas]]
+n = 2
+faz = "Chooses the fields to compare."
+porque = "The time changes on every call and would only create noise."
+[[linhas]]
+n = 4
+faz = "Defines the old system."
+porque = "It is the reference, and it can be wrong too."
+[[linhas]]
+n = 5
+faz = "Adds 50 before dividing, which rounds to the nearest penny."
+porque = "Rules like this are often not written down anywhere."
+[[linhas]]
+n = 7
+faz = "Defines the new system."
+porque = "It runs under the real load, without anyone seeing it."
+[[linhas]]
+n = 8
+faz = "Divides and drops the fraction."
+porque = "This is the defect the shadow will find."
+[[linhas]]
+n = 10
+faz = "Starts the list of differences."
+porque = "Keeping the case is more useful than counting alone."
+[[linhas]]
+n = 11
+faz = "Goes through the requests."
+porque = "Both receive exactly the same input."
+[[linhas]]
+n = 12
+faz = "Calls both."
+porque = "In production, the call to the shadow must not delay the answer to the person waiting."
+[[linhas]]
+n = 13
+faz = "Compares only the agreed fields."
+porque = "`any` says yes at the first difference."
+[[linhas]]
+n = 14
+faz = "Keeps the request and the two fees."
+porque = "With this, someone can redo the sum by hand."
+[[linhas]]
+n = 15
+faz = "Shows the result."
+porque = "Two cases in three, each with its proof."
+
+[arquitetura]
+decisao = "Farol runs the new calculation in shadow for one billing cycle, compares every request and moves forward only with zero money differences without a cause. The old system answers everyone. The price: load doubles on part of the path, someone sorts out differences every day, and personal data copied to the shadow needs the same protection as the original."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The new one is different on purpose.** If the rule has changed, matching the old system is wrong. Compare with cases worked out by hand.
+
+**The request depends on how the person reacts.** A shadow does not show whether anyone understands the new screen. That is what a canary is for.
+
+**The copy of the data is late.** Without the same state on both sides, the comparison measures the delay.
+"""
+[[arquitetura.opcoes]]
+nome = "Parallel run with sorting"
+ganha = "Finds hidden rules with real requests and without affecting anyone."
+custa = "Double load, a comparer and people to sort the differences."
+motivo = "Chosen: the calculation is about money and the old rule is not documented."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Straight to a canary"
+ganha = "Real results sooner."
+custa = "Some people would pay the wrong fee."
+motivo = "Turned down as the first step. It comes after the shadow."
+[[arquitetura.opcoes]]
+nome = "Written tests only"
+ganha = "Cheap and quick."
+custa = "They cover the rules someone remembered."
+motivo = "Turned down on its own: the rounding was not on the list."
+
+[quebre]
+intro = "**The shadow that shows.** Besides calculating, the new system sends the customer a message. Nobody turned that off in shadow mode."
+codigo = '''
+sent = []
+
+def process(system, request):
+    fee = 167
+    sent.append(f"{system}: request {request} cost {fee}")
+    return fee
+
+process("old", 2)
+process("new", 2)
+print("messages to the person:", len(sent))
+'''
+ler = """
+One purchase, two messages. The calculation is right, and the person thinks they paid twice.
+
+Discarding the answer does not discard what the program did along the way: a message sent, a row written, a charge created.
+"""
+conserto = '''
+sent = []
+noted = []
+
+def process(system, request, shadow):
+    fee = 167
+    output = noted if shadow else sent
+    output.append(f"{system}: request {request} cost {fee}")
+    return fee
+
+process("old", 2, shadow=False)
+process("new", 2, shadow=True)
+print("messages to the person:", len(sent))
+print("noted for checking:", len(noted))
+'''
+porque = "In shadow mode, the output goes to a checking list, which still lets you compare the text. An `if` can be forgotten. The stronger protection is a shadow without credentials to send messages or write to the real database."
+
+[agora]
+pedido = """
+Sort the differences out. Each one has a cause written down, or `None`. The rule for moving forward has two parts: no difference without a cause and a period that includes the month-end close.
+
+Show what is missing before moving forward.
+"""
+dica = "Gather the cases with `cause is None`. Use a `missing` list and add the reasons."
+solucao = '''
+differences = [(2, "time"), (7, "late copy"), (9, None), (12, "time"), (15, None)]
+covered_month_end = False
+no_cause = [request for request, cause in differences if cause is None]
+missing = []
+if no_cause:
+    missing.append(f"explain requests {no_cause}")
+if not covered_month_end:
+    missing.append("wait for the month-end close")
+print("move forward" if not missing else "do not move forward:", missing)
+'''
+explica = "The rule looks at what has no explanation, not at a low percentage. A 0.01% may be precisely the interest sum on the last day. And a cause written down still asks for action: `late copy` has to be solved before the comparison counts."
+
+[lembrar]
+resumo = "Compare with the same input, with no effects outside, and give every difference a cause."
+[[lembrar.perguntas]]
+p = "What is the difference between a shadow and a canary?"
+r = "In a shadow, nobody receives the new answer. In a canary, a share of the people do. The shadow asks whether it is right. The canary asks whether it works for real people."
+[[lembrar.perguntas]]
+p = "What makes the comparison misleading?"
+r = "Fields that always change, data in different states on each side and a sample that leaves out the difficult days."
+[[lembrar.perguntas]]
+p = "What if the old system is wrong?"
+r = "It happens. The difference goes to whoever answers for the rule, who decides between fixing and keeping. Record the decision, because the question comes back."
+[[lembrar.perguntas]]
+p = "In an interview: “when would you trust the new system?”"
+r = "With a full cycle compared, zero money differences without a cause, the real load handled and the way back rehearsed. Then I would go to a small canary."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2020), Dark Launching"
+url = "https://martinfowler.com/bliki/DarkLaunching.html"
+apoia = "Calling the new code without showing its result, and comparing the two answers."
+[[fontes]]
+tipo = "cientifica"
+texto = "Barr, Harman and others (2015), The Oracle Problem in Software Testing: A Survey"
+url = "https://doi.org/10.1109/TSE.2014.2372785"
+apoia = "The oracle problem: knowing which answer is right to compare against, a job often left to a person. DOI 10.1109/TSE.2014.2372785."
+[[fontes]]
+tipo = "tecnica"
+texto = "Cartwright, Horn and Lewis (2024), Event Interception"
+url = "https://martinfowler.com/articles/patterns-legacy-displacement/event-interception.html"
+apoia = "Where to copy or divert requests without changing the old system much."
+
+[[visuais]]
+id = "balancas"
+secao = "imagine"
+titulo = "Both scales weigh; only the old one charges"
+como = "Illustration. The same purchase goes on both scales. The new one's slip goes to the notebook, not to the customer."
+alt = "Two scales with the same bag of oranges, one showing 1.20 kg and the other 1.18 kg; the first leads to the receipt and the second to a notebook"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><g fill="#fb923c"><circle cx="84" cy="46" r="13"/><circle cx="108" cy="46" r="13"/><circle cx="96" cy="28" r="13"/></g><path d="M40 60h112l-12 14H52z" fill="#e6edf3"/><rect x="50" y="80" width="92" height="52" rx="8" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="96" y="113" font-size="19" text-anchor="middle" fill="#e6edf3">1.20 kg</text><g fill="#fb923c" opacity="0.55"><circle cx="292" cy="46" r="13"/><circle cx="316" cy="46" r="13"/><circle cx="304" cy="28" r="13"/></g><path d="M248 60h112l-12 14h-88z" fill="#e6edf3"/><rect x="258" y="80" width="92" height="52" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2" stroke-dasharray="7 5"/><text x="304" y="113" font-size="19" text-anchor="middle" fill="#34d399">1.18 kg</text><path d="M96 134L96 165" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M96 174L90.0 165.0L102.0 165.0z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M96 134L96 174"/></circle><path d="M304 134L304 165" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M304 174L298.0 165.0L310.0 165.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M304 134L304 174"/></circle><rect x="32" y="176" width="128" height="46" rx="9" fill="#3a3414" stroke="#facc15" stroke-width="2"/><text x="96" y="204.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">receipt</text><rect x="240" y="176" width="128" height="46" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="304" y="204.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">notebook</text><text x="96" y="246" font-size="15" text-anchor="middle" fill="#e6edf3">old: counts</text><text x="304" y="246" font-size="15" text-anchor="middle" fill="#34d399">new: in shadow</text></svg>
+'''
+[[visuais]]
+id = "triagem"
+secao = "lembrar"
+titulo = "Almost every difference vanishes once it has a cause"
+como = "Waterfall. It starts with every difference and removes those with an explanation. What is left is a defect. Invented numbers."
+alt = "Of 1,000 differences, 620 were about time, 310 about a late copy, and 70 were left from rounding"
+spec = '''{"type": "waterfall", "title": "", "represents": "sorting out the differences", "steps": [{"label": "All", "value": 1000, "total": true}, {"label": "Time", "value": -620}, {"label": "Late copy", "value": -310}, {"label": "Defect", "value": 70, "total": true}]}'''

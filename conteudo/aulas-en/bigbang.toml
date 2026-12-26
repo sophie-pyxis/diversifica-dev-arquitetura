@@ -1,0 +1,170 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Replacing a whole system in one night gathers every risk into the same moment. Gradual is something else: each step has a tested way back, lives alongside the old system and is measured."
+imagine = """
+A block of forty flats is going to change all its locks. If the locksmith changes them all in one night and the key mould has a defect, forty families sleep in the corridor.
+
+Changing one floor, the defect shows up with a few families, who still have the old key. The job takes longer and means carrying two sets of keys for a while.
+"""
+
+[preveja]
+intro = """
+**The case.** Companhia Nascente, a fictional water company, wants to replace its billing system. It has 40 parts: readings, rates, collection, duplicate bills and others. The constraint: water bills cannot be wrong or late.
+
+Suppose each part has a 97% chance of working on its first night, an invented and optimistic number, and that failures do not depend on each other.
+"""
+codigo = '''
+success = 0.97
+for parts in [1, 10, 40]:
+    no_failure = success ** parts
+    expected = parts * (1 - success)
+    print(f"{parts} parts: {no_failure:.0%} chance of a clean night, {expected:.2f} failures expected")
+'''
+pergunta = "With 40 parts in one night, is the chance that none fails close to 97%, 60% or 30%?"
+resposta = "Close to 30%. Each part has a high chance, but all of them must succeed together, and 0.97 multiplied by itself 40 times falls to 0.30."
+
+[rodar]
+intro = "Look at the last column too. The expected failures add up to 1.20 with 40 parts, in one night or in forty."
+
+[[linhas]]
+n = 1
+faz = "Sets the chance of one part working on its first night."
+porque = "In real life, this number comes from earlier launches, and it is usually worse than the team imagines."
+[[linhas]]
+n = 2
+faz = "Goes through three sizes of switch."
+porque = "Size is the choice in the planner's hands."
+[[linhas]]
+n = 3
+faz = "Works out the chance of everything going well."
+porque = "`**` multiplies the number by itself, once per part."
+[[linhas]]
+n = 4
+faz = "Works out how many failures to expect on average."
+porque = "Splitting the switch does not change this number. It changes how many happen together and how many people they reach."
+[[linhas]]
+n = 5
+faz = "Shows both sums."
+porque = "Gradual does not promise fewer defects. It promises to find them one at a time, with a way back."
+
+[arquitetura]
+decisao = "Nascente replaces the system in parts, and each step is accepted only with three proofs: a tested way back, coexistence with data checked between the two systems and a measure agreed beforehand. The price is high and shows up early: two systems running for about a year, a piece that splits the traffic, copied data and code that will be thrown away."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The system is small and can stop.** A rehearsed switch on a Sunday may cost less than building the coexistence.
+
+**An outside date forces it.** If the old system's contract ends in three months, compare the risk of a single switch with that of paying for an extension.
+
+**There is no way to divide it.** If the 40 parts work only together, the first job is to create the separations, still inside the old system.
+"""
+[[arquitetura.opcoes]]
+nome = "In parts, with three proofs"
+ganha = "Small failures, a known way back and value before the end."
+custa = "A year with two systems and temporary work."
+motivo = "Chosen: water bills cannot be late."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A single switch over a weekend"
+ganha = "One date, one effort and no temporary code."
+custa = "A 30% chance of a clean night, and a hard way back."
+motivo = "Turned down: with 40 parts, failure is the likely result."
+[[arquitetura.opcoes]]
+nome = "Rebuild it the same and switch at the end"
+ganha = "Nobody has to discuss what changes."
+custa = "Months discovering the old behaviour, even what nobody uses."
+motivo = "Turned down: it ends in the same single switch, two years later."
+
+[quebre]
+intro = "**Gradual in name only.** The plan has several phases, and the board was happy with the word. This code checks whether the plan is gradual the way many people check: by counting phases."
+codigo = '''
+phases = [
+    {"name": "readings", "way_back": False, "coexists": False, "measure": None},
+    {"name": "rates", "way_back": False, "coexists": False, "measure": None},
+    {"name": "collection", "way_back": False, "coexists": False, "measure": None},
+]
+print("gradual plan:", len(phases) > 1)
+'''
+ler = """
+`True`, and no phase has a way back, coexistence or a measure. The plan is a sequence of smaller single switches.
+
+Slicing the calendar does not reduce the risk if each slice turns the old system off on the same day.
+"""
+conserto = '''
+phases = [
+    {"name": "readings", "way_back": True, "coexists": True, "measure": "errors up to 0.1%"},
+    {"name": "rates", "way_back": False, "coexists": True, "measure": None},
+    {"name": "collection", "way_back": False, "coexists": False, "measure": None},
+]
+for phase in phases:
+    proofs = ["way_back", "coexists", "measure"]
+    missing = [proof for proof in proofs if not phase[proof]]
+    print(phase["name"], "ready" if not missing else f"missing {missing}")
+'''
+porque = "The question is no longer “how many phases?” but “which proof is missing in each one?”. Now the plan shows that only readings can start. `way_back: True` counts only if someone has really gone back in a rehearsal."
+
+[agora]
+pedido = """
+Compare the cost of the two paths in thousands. Gradual costs an extra 45 a month, for 12 months. The single switch has a 70% chance of failing, and a failure costs 900.
+
+Show the expected cost of each. Then find the cost of failure at which the two break even.
+"""
+dica = "Expected cost is the chance times the amount. At break-even, `0.7 * failure` equals the cost of gradual."
+solucao = '''
+gradual = 45 * 12
+single = 0.7 * 900
+print("gradual:", gradual)
+print(f"single switch: {single:.0f}")
+print(f"break-even at a failure of {gradual / 0.7:.0f}")
+'''
+explica = "The 540 for gradual is certain, and the 630 for the single switch is an average: it costs either zero or 900. If a failure costs less than 771, the single switch wins this sum. For a small system, that happens. The sum leaves out the trust lost through wrong bills."
+
+[lembrar]
+resumo = "Gradual means each step has a tested way back, coexistence and a measure, and that has a price."
+[[lembrar.perguntas]]
+p = "Does gradual have fewer defects than a single switch?"
+r = "Not necessarily. The expected number may be the same. What changes is that they appear one at a time, reach fewer people and have a way back."
+[[lembrar.perguntas]]
+p = "What is the “same as today” trap?"
+r = "Promising to rebuild everything the same. Discovering the old behaviour takes months, includes what nobody uses and pushes everything to a single switch at the end."
+[[lembrar.perguntas]]
+p = "In an interview: “isn't gradual more expensive?”"
+r = "It is, in the cash of the first months, and I would show how much. In return, it buys the possibility of going back. For a small system that can stop, I would recommend the rehearsed single switch."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Cartwright, Horn and Lewis (2021), Feature Parity"
+url = "https://martinfowler.com/articles/patterns-legacy-displacement/feature-parity.html"
+apoia = "Why promising “the same as today” costs more than it seems."
+[[fontes]]
+tipo = "tecnica"
+texto = "Cartwright, Horn and Lewis (2022), Transitional Architecture"
+url = "https://martinfowler.com/articles/patterns-legacy-displacement/transitional-architecture.html"
+apoia = "Temporary work, compared to scaffolding, that reduces risk and is then removed."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Prescriptive Guidance: strangler fig"
+url = "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html"
+apoia = "The risk of a single switch, and the note that a small system may be rewritten in one go."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bisbal, Lawless, Wu and Grimson (1999), Legacy information systems: issues and directions"
+url = "https://doi.org/10.1109/52.795108"
+apoia = "Old systems are a large investment, brittle and slow to change, and migrating them has been a research topic for decades. DOI 10.1109/52.795108."
+
+[[visuais]]
+id = "chaves"
+secao = "imagine"
+titulo = "Changing every lock together bets the building on one night"
+como = "Illustration. Each square is a flat. On the left, all change together. On the right, one floor at a time."
+alt = "Two four-storey buildings: the left one entirely red; the right one with a green floor and three grey ones"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><path d="M40 34h120v180H40z" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><path d="M240 34h120v180H240z" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><g fill="#fb8b8b"><path d="M54 48h26v28H54zM87 48h26v28H87zM120 48h26v28h-26zM54 90h26v28H54zM87 90h26v28H87zM120 90h26v28h-26zM54 132h26v28H54zM87 132h26v28H87zM120 132h26v28h-26zM54 174h26v28H54zM87 174h26v28H87zM120 174h26v28h-26z"/></g><g fill="#4b5867"><path d="M254 48h26v28h-26zM287 48h26v28h-26zM320 48h26v28h-26zM254 90h26v28h-26zM287 90h26v28h-26zM320 90h26v28h-26zM254 132h26v28h-26zM287 132h26v28h-26zM320 132h26v28h-26z"/></g><g fill="#34d399"><path d="M254 174h26v28h-26zM287 174h26v28h-26zM320 174h26v28h-26z"/></g><path d="M262 188l4 5 8-10M295 188l4 5 8-10M328 188l4 5 8-10" fill="none" stroke="#0f1419" stroke-width="3"/><rect class="move" x="248" y="168" width="104" height="40" fill="none" stroke="#facc15" stroke-width="3"><animate attributeName="y" values="168;168;126;84;42;168" dur="6s" repeatCount="indefinite"/></rect><text x="100" y="242" font-size="16" text-anchor="middle" fill="#fb8b8b">all in one night</text><text x="300" y="242" font-size="16" text-anchor="middle" fill="#34d399">one floor at a time</text></svg>
+'''
+[[visuais]]
+id = "queda"
+secao = "linhas"
+titulo = "The more parts in one night, the smaller the chance of a clean night"
+como = "Bars. The height is the chance that no part fails, in per cent, if each one succeeds 97% of the time."
+alt = "Bars: 1 part, 97 per cent; 10 parts, 74; 20 parts, 54; 40 parts, 30"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "chance that no part fails", "x": ["1", "10", "20", "40"], "series": [{"name": "Chance in %", "values": [97, 74, 54, 30]}]}'''

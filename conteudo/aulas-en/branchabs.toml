@@ -1,0 +1,215 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "To replace a part used in many places, create a single entrance, make everyone go through it and only then put the new part behind it. A flag chooses which one answers, and nobody works for months on a separate branch."
+imagine = """
+A building needs to replace its boiler in winter. Switching everything off for a month is not an option. The plumber installs a set of valves and connects every floor's pipes to it. Nothing changes in the shower.
+
+Then the new boiler is set up alongside. One floor moves to it with a turn. If the water goes cold, the valve turns back.
+"""
+
+[preveja]
+intro = """
+**The case.** Correio do Campo, a fictional carrier, works out delivery prices with a hand-made table. A new formula will replace it, with the same prices. The site and the counter use the calculation. The constraint: the team releases every day and does not want a three-month branch in Git.
+
+The **abstraction** is the function `delivery_price`. The **flag** is a configuration value that turns the new part on per channel.
+"""
+codigo = '''
+def old_table(weight):
+    return {1: 13, 5: 25, 9: 37}[weight]
+
+def new_formula(weight):
+    return 10 + 3 * weight
+
+switched_on = {"site": True, "counter": False}
+
+def delivery_price(channel, weight):
+    engine = new_formula if switched_on[channel] else old_table
+    return engine(weight), engine.__name__
+
+print("site:", delivery_price("site", 5))
+print("counter:", delivery_price("counter", 5))
+switched_on["site"] = False
+print("site:", delivery_price("site", 5))
+'''
+pergunta = "On the last line of the screen, which engine answers the site: the new formula or the old table?"
+resposta = "The old table. Going back meant changing one value, without releasing code or undoing a merge. The price is 25 in all three cases, which is what a replacement should give."
+
+[rodar]
+intro = "Look at the second item in each answer: the name of the engine. The program asking for the price does not know about the switch."
+
+[[linhas]]
+n = 1
+faz = "Defines the current calculation."
+porque = "It keeps working throughout the replacement."
+[[linhas]]
+n = 2
+faz = "Looks the weight up in the table."
+porque = "For a weight that is not there, it fails. The formula solves that."
+[[linhas]]
+n = 4
+faz = "Defines the new calculation."
+porque = "It joins the main code early, still switched off."
+[[linhas]]
+n = 5
+faz = "Works it out with the formula."
+porque = "The tests compare both results for the same weights."
+[[linhas]]
+n = 7
+faz = "Turns the new one on for the site only."
+porque = "In production, this value comes from configuration with a record of who changed it."
+[[linhas]]
+n = 9
+faz = "Defines the abstraction."
+porque = "This is the only name the rest of the system knows."
+[[linhas]]
+n = 10
+faz = "Chooses the engine by the flag."
+porque = "The decision is on one line. Spread over twenty `if`s, nobody would find it at the end."
+[[linhas]]
+n = 11
+faz = "Returns the price and the engine's name."
+porque = "The name is here for the lesson. In real life, it goes to the log."
+[[linhas]]
+n = 13
+faz = "Asks for the price from the site."
+porque = "The formula answers."
+[[linhas]]
+n = 14
+faz = "Asks for the price from the counter."
+porque = "The table answers."
+[[linhas]]
+n = 15
+faz = "Turns the new one off for the site."
+porque = "This is the rehearsal of going back. It should happen before a bad day."
+[[linhas]]
+n = 16
+faz = "Asks again from the site."
+porque = "Same price, another engine."
+
+[arquitetura]
+decisao = "Correio do Campo creates `delivery_price`, moves both channels to it and turns the formula on per channel, the site first. The flag is born with an owner and a removal date. The price: for a few weeks there are two calculations to maintain and test, and the last step, deleting, has to be in the plan with the same importance as the first."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The part has a single use.** Replace it directly, with tests. The abstraction would cost more than the replacement.
+
+**The two sides store different data.** The flag switches the calculation at once, but it does not bring back data written in the new place.
+
+**The flag's date passes.** An expired flag becomes this week's task, or a test in the pipeline starts to fail.
+"""
+[[arquitetura.opcoes]]
+nome = "Abstraction with a flag in the main code"
+ganha = "Daily releases, a way back in seconds and a switch per channel."
+custa = "Two calculations and a flag to remove."
+motivo = "Chosen: the team releases every day and has two channels."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A long branch in Git"
+ganha = "The main code sees nothing until the end."
+custa = "Three months of differences and one large merge."
+motivo = "Turned down: it gathers all the risk on merge day."
+[[arquitetura.opcoes]]
+nome = "Replace everything in one day"
+ganha = "No temporary code."
+custa = "Site and counter change together, and going back means another release."
+motivo = "Turned down: it would be good if only one place used the calculation."
+
+[quebre]
+intro = "**The forgotten shortcut.** The site and the counter use the abstraction. The monthly report called the table directly, and nobody remembered. The team deleted the old code."
+codigo = '''
+def new_formula(weight):
+    return 10 + 3 * weight
+
+def delivery_price(weight):
+    return new_formula(weight)
+
+def monthly_report(weights):
+    return sum(old_table(weight) for weight in weights)
+
+print("site:", delivery_price(5))
+print("report:", monthly_report([1, 5, 9]))
+'''
+ler = """
+The site works and the report stops with `NameError: name 'old_table' is not defined`. Python looks for the name only when the line runs, which is why the defect waited until the end of the month.
+
+The line quoted in the error shows who was still using the shortcut.
+"""
+conserto = '''
+def new_formula(weight):
+    return 10 + 3 * weight
+
+def delivery_price(weight):
+    return new_formula(weight)
+
+def monthly_report(weights):
+    return sum(delivery_price(weight) for weight in weights)
+
+print("site:", delivery_price(5))
+print("report:", monthly_report([1, 5, 9]))
+'''
+porque = "Moving every use is a step of the method, not a detail. Only after it can the old part leave. A code checker in the pipeline finds names that do not exist before the report runs."
+
+[agora]
+pedido = """
+Before deleting, look for whoever still calls `old_table` directly.
+
+The project is in a dictionary with each file's name and its text. Show the files still to be moved, without counting the abstraction's own file.
+"""
+dica = "`\"old_table(\" in text` tells whether the name is called in that file."
+solucao = '''
+project = {
+    "delivery.py": "engine = old_table(weight)",
+    "site.py": "price = delivery_price('site', weight)",
+    "report.py": "total = old_table(5)",
+    "counter.py": "price = delivery_price('counter', weight)",
+}
+left = [name for name, text in project.items() if "old_table(" in text and name != "delivery.py"]
+print("still to move:", left)
+print("can delete the old one:", not left)
+'''
+explica = "The search finds `report.py` before the end of the month. Searching text has limits: it does not see a name built at run time, nor a use in another project. For those, log the calls to the old part for a full cycle before deleting it."
+
+[lembrar]
+resumo = "One entrance, everyone through it, the new part behind and the old one deleted by a date."
+[[lembrar.perguntas]]
+p = "How is this different from the strangler fig?"
+r = "The strangler diverts requests at the edge of the system. Branch by abstraction replaces a part inside the code, at a point that people outside do not see. Both can be used together."
+[[lembrar.perguntas]]
+p = "The name says “branch”. Is there a branch in Git?"
+r = "Not a long one. The branching happens in the code, through the abstraction, and everything joins the main code every day."
+[[lembrar.perguntas]]
+p = "In an interview: “what is the risk of feature flags?”"
+r = "Each one multiplies the paths to test and becomes debt if it stays. I use an owner, a removal date, a limit on active flags and tests of both sides while they exist."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2014), Branch By Abstraction"
+url = "https://martinfowler.com/bliki/BranchByAbstraction.html"
+apoia = "The sequence: create the abstraction, move the users, build the new part behind it and delete the old one."
+[[fontes]]
+tipo = "tecnica"
+texto = "Pete Hodgson (2017), Feature Toggles"
+url = "https://martinfowler.com/articles/feature-toggles.html"
+apoia = "Kinds of flag, the cost of keeping them and the care to limit how many exist."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman, Querel, Rigby and Adams (2016), Feature toggles: practitioner practices and a case study"
+url = "https://doi.org/10.1145/2901739.2901745"
+apoia = "Across 39 releases of Chrome, flags give flexibility and also create technical debt. DOI 10.1145/2901739.2901745."
+
+[[visuais]]
+id = "registro"
+secao = "imagine"
+titulo = "The valves let you replace the boiler with the building warm"
+como = "Illustration. The central pipe is the abstraction. Each floor has a valve that chooses which boiler the water comes from."
+alt = "Two boilers, a grey one and a green one, connected to a central pipe with two valves feeding two floors"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="16" y="160" width="106" height="66" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="69" y="188.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">boiler</text><text x="69" y="208.5" text-anchor="middle" font-size="15" fill="#c6d2de">old</text><rect x="278" y="160" width="106" height="66" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="331" y="188.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">boiler</text><text x="331" y="208.5" text-anchor="middle" font-size="15" fill="#c6d2de">new</text><g fill="none" stroke-width="8" stroke-linecap="round"><path d="M69 158V126H160" stroke="#94a3b8"/><path d="M331 158V126H240" stroke="#34d399"/></g><rect x="156" y="104" width="88" height="44" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="3"/><text x="200" y="131" font-size="15" text-anchor="middle" fill="#e6edf3">valves</text><rect x="46" y="16" width="138" height="48" rx="9" fill="#17304d" stroke="#6aaeff" stroke-width="2"/><text x="115" y="35.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">counter</text><text x="115" y="55.5" text-anchor="middle" font-size="15" fill="#c6d2de">1st floor</text><rect x="216" y="16" width="138" height="48" rx="9" fill="#17304d" stroke="#6aaeff" stroke-width="2"/><text x="285" y="35.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">site</text><text x="285" y="55.5" text-anchor="middle" font-size="15" fill="#c6d2de">2nd floor</text><path d="M176 102L125.8 72.6" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M118 68L128.8 67.4L122.7 77.7z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M176 102L118 68"/></circle><path d="M224 102L274.2 72.6" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M282 68L277.3 77.7L271.2 67.4z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M224 102L282 68"/></circle><text x="200" y="250" font-size="16" text-anchor="middle" fill="#c084fc">one entrance, two versions</text></svg>
+'''
+[[visuais]]
+id = "passos"
+secao = "linhas"
+titulo = "The system works at the end of every step"
+como = "Stages from left to right. You can pause at any of them without leaving the system broken."
+alt = "Four stages: create the abstraction, move the users, turn the new one on by flag and delete the old one"
+spec = '''{"type": "chevrons", "title": "", "represents": "replacing one part", "steps": [{"label": "Create", "sub": "the abstraction"}, {"label": "Move", "sub": "the users"}, {"label": "Switch on", "sub": "the new, by flag"}, {"label": "Delete", "sub": "old and flag"}]}'''

@@ -1,0 +1,189 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A service mesh takes encryption, retries and measurements of the talk between services out of the code. It has a high fixed cost. It pays only when there are enough services and languages to share that cost."
+imagine = """
+In a village with four houses, each family carries its own letters. Hiring a postal service with an office, uniforms and a rulebook would cost more than the letters.
+
+With a thousand houses and people speaking five languages, each family would invent a way to seal and register. Then the postal service pays off: there is a porter at every door and a single rule for everyone.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda, a fictional bank, requires every conversation between services to be encrypted, with identity on both sides (**mTLS**). One option is a library in each language. The other is a **service mesh**: network helpers next to the services, commanded by a central panel.
+
+The sum compares hours of work a month. The constraint is the platform team, which has 160 hours. Every number is invented: replace them with yours.
+"""
+codigo = '''
+def library(services, languages):
+    return services * 2 + languages * 12
+
+def mesh(services):
+    return 80 + services * 0.4
+
+for services, languages in [(8, 1), (25, 3), (60, 4)]:
+    a, b = library(services, languages), mesh(services)
+    choice = "mesh" if b < a else "library"
+    print(f"{services} services: {a} h against {b:.0f} h, {choice}")
+'''
+pergunta = "With 25 services and 3 languages, which costs fewer hours: the library or the mesh?"
+resposta = "The library, by a little: 86 hours against 90. With 60 services the sum turns: 168 against 104, and the library would go over the team's 160 hours."
+
+[rodar]
+intro = "Watch how each number grows. The library's follows the services. The mesh's hardly moves, because most of it is fixed."
+
+[[linhas]]
+n = 1
+faz = "Defines the monthly cost of the library."
+porque = "Writing the sum down lets people discuss the numbers, not the fashion."
+[[linhas]]
+n = 2
+faz = "Adds 2 hours per service and 12 per language."
+porque = "Each service has to be updated and released. Each language has its own version of the library."
+[[linhas]]
+n = 4
+faz = "Defines the monthly cost of the mesh."
+porque = "It does not depend on the number of languages."
+[[linhas]]
+n = 5
+faz = "Adds 80 fixed hours and 0.4 per service."
+porque = "The fixed hours are updating the panel, testing versions and being on call for it."
+[[linhas]]
+n = 7
+faz = "Goes through three company sizes."
+porque = "The same question has different answers depending on size."
+[[linhas]]
+n = 8
+faz = "Works out both costs."
+porque = "`a` is the library and `b` is the mesh."
+[[linhas]]
+n = 9
+faz = "Picks the smaller one."
+porque = "Here there is a single criterion. In real life, delay, risk and who can operate it also weigh."
+[[linhas]]
+n = 10
+faz = "Shows the comparison."
+porque = "The number next to the choice keeps the reason on record."
+
+[arquitetura]
+decisao = "With 25 services and 3 languages, the bank stays with the library and sets a review for when it passes 30 services or 3 languages, with the cost of the machines in the sum. The price is repeating the configuration per language and relying on each team to update its own. A test in the pipeline refuses a service with an expired version."
+validade = """
+Review the decision if one of these conditions appears:
+
+**A service cannot be changed.** A bought product that does not accept the library needs someone outside the code to encrypt the conversation.
+
+**Someone offers to run the mesh for you.** A managed service cuts the fixed hours and pulls the break-even point towards fewer services.
+
+**The auditors ask for a single proof.** Showing the rule on one panel may be worth more than showing 25 configurations.
+"""
+[[arquitetura.opcoes]]
+nome = "A library per language"
+ganha = "No new piece on the network, and the team knows it."
+custa = "86 hours a month and versions that age at different speeds."
+motivo = "Chosen: it costs less with 25 services, and the team can already run it."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Service mesh"
+ganha = "A single rule, and the same measurements in every language."
+custa = "90 hours, plus delay per call and more memory."
+motivo = "Turned down for now: the gain in hours appears only near 30 services."
+[[arquitetura.opcoes]]
+nome = "Trust the internal network"
+ganha = "No cost in the first month."
+custa = "Whoever gets into the network reads everything."
+motivo = "Turned down: encryption between services is a requirement, not a preference."
+
+[quebre]
+intro = "**Half a sum.** With 60 services, someone compared only the hours and took the mesh for approval. One line was missing: in sidecar mode, each copy of each service gets a helper, and it uses machine capacity."
+codigo = '''
+hour = 60
+services, languages = 60, 4
+library = (services * 2 + languages * 12) * hour
+mesh = (80 + services * 0.4) * hour
+print(f"library {library:.0f}, mesh {mesh:.0f}")
+print("choice:", "mesh" if mesh < library else "library")
+'''
+ler = """
+The mesh looks 38% cheaper: 6240 against 10080. The sum shows no error because nobody said what was left out.
+
+Always ask who pays for the machine. That is 60 services with 4 copies each, or 240 helpers running all month.
+"""
+conserto = '''
+hour = 60
+services, languages = 60, 4
+helpers = services * 4 * 20
+library = (services * 2 + languages * 12) * hour
+mesh = (80 + services * 0.4) * hour + helpers
+print(f"library {library:.0f}, mesh {mesh:.0f}")
+print("choice:", "mesh" if mesh < library else "library")
+'''
+porque = "At 20 per helper, the mesh costs 11040 and the choice changes. Istio's *ambient* mode uses one helper per machine, not per copy, and its documentation describes it as consuming less. Whoever decides needs to know which mode is on the table and to measure with their own load."
+
+[agora]
+pedido = """
+The mesh also charges in time. Suppose 1.2 ms more per call, an invented number. The balance screen has 10 ms to spare.
+
+Work out the delay for paths with 3, 6 and 20 calls in a row and say which ones fit.
+"""
+dica = "Calls in a row add up their delay: `calls * 1.2`."
+solucao = '''
+spare = 10
+per_call = 1.2
+for calls in [3, 6, 20]:
+    delay = calls * per_call
+    status = "fits" if delay <= spare else "does not fit"
+    print(f"{calls} calls: {delay:.1f} ms, {status}")
+'''
+explica = "With 20 calls, the delay is 24 ms. The mesh did not create this problem, it made it visible: a request that goes through 20 services in a row is already fragile. The sum does not show the tail, the slowest requests of all, which you measure on your own network."
+
+[lembrar]
+resumo = "A mesh is infrastructure with a fixed cost: count services, languages, machines and who is on call."
+[[lembrar.perguntas]]
+p = "Which jobs does a mesh take out of the code?"
+r = "Encrypting and identifying both sides, retrying, limiting time, measuring and splitting traffic between services."
+[[lembrar.perguntas]]
+p = "What is the difference between a gateway and a mesh?"
+r = "The gateway receives whoever comes from outside. The mesh looks after the talk between the services inside. Both can exist together."
+[[lembrar.perguntas]]
+p = "In an interview: “would you adopt a service mesh here?”"
+r = "I would ask how many services and languages there are, whether mTLS is required and who will run it. With few services, a library does the job. I would write down the number that reopens the conversation."
+[[lembrar.perguntas]]
+p = "Does a mesh remove the need for authorisation in the service?"
+r = "No. It knows which service is calling. Only the service knows whether that person may see that account."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Istio: what a service mesh is"
+url = "https://istio.io/latest/about/service-mesh/"
+apoia = "A layer that provides encryption, access control, measurements and traffic splitting without code changes."
+[[fontes]]
+tipo = "oficial"
+texto = "Istio: sidecar or ambient mode"
+url = "https://istio.io/latest/docs/overview/dataplane-modes/"
+apoia = "The two ways to run the mesh, what each consumes and what changes in security."
+[[fontes]]
+tipo = "cientifica"
+texto = "Li, Lemieux, Gao and others (2019), Service Mesh: Challenges, State of the Art, and Future Research Opportunities"
+url = "https://doi.org/10.1109/SOSE.2019.00026"
+apoia = "A review of the field: the mesh appears to contain the complexity of running many services. DOI 10.1109/SOSE.2019.00026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Zhu and others (2023), Dissecting Overheads of Service Mesh Sidecars"
+url = "https://doi.org/10.1145/3620678.3624652"
+apoia = "In the paper's tests, the mesh added up to 269% latency and 163% CPU. The result depends on configuration and load. DOI 10.1145/3620678.3624652."
+
+[[visuais]]
+id = "correio"
+secao = "imagine"
+titulo = "The letters go through the porters, who follow one rulebook"
+como = "Illustration. The blue boxes are services. The shields are the mesh's helpers, and the shared rule comes from above."
+alt = "Two services, each with a shield-shaped helper; the conversation goes through both shields, and a panel at the top sends the rule to both"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><rect x="118" y="16" width="164" height="48" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="45.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">mesh rules</text><path d="M160 66L104.7 116" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M98 122L100.7 111.5L108.7 120.4z" fill="#c084fc"/><path d="M240 66L295.3 116" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M302 122L291.3 120.4L299.3 111.5z" fill="#c084fc"/><path d="M78 128h40v22c0 18-20 26-20 26s-20-8-20-26z" fill="#facc15"/><path d="M88 147l8 8 13-15" fill="none" stroke="#1d2630" stroke-width="4"/><path d="M282 128h40v22c0 18-20 26-20 26s-20-8-20-26z" fill="#facc15"/><path d="M292 147l8 8 13-15" fill="none" stroke="#1d2630" stroke-width="4"/><path d="M122 150L269 150" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M278 150L269.0 156.0L269.0 144.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M122 150L278 150"/></circle><text x="200" y="138" font-size="15" text-anchor="middle" fill="#34d399">encrypted</text><rect x="24" y="190" width="148" height="46" rx="9" fill="#17304d" stroke="#6aaeff" stroke-width="2"/><text x="98" y="218.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">payments</text><rect x="228" y="190" width="148" height="46" rx="9" fill="#17304d" stroke="#6aaeff" stroke-width="2"/><text x="302" y="218.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">limits</text></svg>
+'''
+[[visuais]]
+id = "cruzamento"
+secao = "linhas"
+titulo = "With three languages, the mesh breaks even between 20 and 30 services"
+como = "Line chart. The bottom axis is the number of services; the height is hours a month. Invented numbers, with three languages."
+alt = "Two lines: the library rises from 56 to 156 hours; the mesh starts at 84 and reaches 104; they cross between 20 and 30 services"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "hours a month for each option", "x": ["10", "20", "30", "40", "50", "60"], "series": [{"name": "Library", "values": [56, 76, 96, 116, 136, 156]}, {"name": "Mesh", "values": [84, 88, 92, 96, 100, 104]}]}'''

@@ -1,0 +1,196 @@
+minutos = 14
+conferido = "2026-12-26"
+ideia = "Polyglot persistence means using one kind of database for each kind of access. Every new technology brings backups, upgrades, security and on-call work. The measured gain has to pay for that package."
+imagine = """
+A small farm uses a tractor. The family thinks about buying a motorbike to run errands and a lorry for the market. Each one does its own job better.
+
+But each one asks for parts, oil, paperwork and someone who can fix it. With all three in the garage and one person who understands only tractors, half of them stand idle.
+"""
+
+[preveja]
+intro = """
+**The case.** The Public Archive of Vila Nova, which is fictional, keeps everything in a relational database. Three teams ask for three new databases. Two people run them all, and that is the constraint.
+
+The sum estimates 35 hours a month to run each technology, at 120 an hour. The gain is what each use saves a month. Every number is invented.
+"""
+codigo = '''
+hours, hourly_rate = 35, 120
+cost = hours * hourly_rate
+requests = [
+    ("text search", "search index", 9000),
+    ("visitor session", "key-value store", 1500),
+    ("family links", "graph", 3800),
+]
+for use, database, gain in requests:
+    decision = f"open {database}" if gain > cost else "stay relational"
+    print(f"{use}: gains {gain}, costs {cost}, {decision}")
+'''
+pergunta = "How many of the three new databases pay for themselves: none, one or all three?"
+resposta = "One. The search index gains 9,000 and costs 4,200. The graph comes close, with 3,800, and still stays in the relational database."
+
+[rodar]
+intro = "The cost is the same on all three lines of the screen. Look for where the gain passes it."
+
+[[linhas]]
+n = 1
+faz = "Sets the hours a month and the hourly rate."
+porque = "The hours include tested backups, upgrades, access and being on call."
+[[linhas]]
+n = 2
+faz = "Works out the monthly cost of one technology."
+porque = "35 × 120 makes 4,200. The machine and the licence come on top."
+[[linhas]]
+n = 3
+faz = "Opens the list of requests."
+porque = "Putting the three requests together shows the total that each team alone does not see."
+[[linhas]]
+n = 4
+faz = "Text search saves 9,000."
+porque = "Today someone spends days looking through long descriptions."
+[[linhas]]
+n = 5
+faz = "The visitor session saves 1,500."
+porque = "The current database already answers a lookup by key well."
+[[linhas]]
+n = 6
+faz = "Family links save 3,800."
+porque = "It is a good use for a graph, with few queries a month."
+[[linhas]]
+n = 8
+faz = "Goes through the requests."
+porque = "The same yardstick holds for all of them."
+[[linhas]]
+n = 9
+faz = "Opens one only if the gain passes the cost."
+porque = "The phrase “each database at what it does best” hides this comparison."
+[[linhas]]
+n = 10
+faz = "Shows the numbers and the decision."
+porque = "A request that is turned down leaves with a reason that can be worked out again later."
+
+[arquitetura]
+decisao = "The Archive opens one new technology: a search index, fed by the relational database. Sessions and family links stay relational, with a database index and a recursive query. The price is 35 hours a month, a delay between saving and finding, and the rule that the index is never the source: it can be deleted and rebuilt."
+validade = """
+Review the decision if one of these conditions appears:
+
+**A managed service cuts the hours.** At 20 hours a month, the graph would start to pay for itself.
+
+**Family links become the main product.** More queries raise the gain, and the sum changes sides.
+
+**The team changes size.** With one person fewer, even the search index has to be discussed.
+"""
+[[arquitetura.opcoes]]
+nome = "Relational plus a search index"
+ganha = "Solves the biggest pain with one new piece."
+custa = "35 hours a month and a delay to watch."
+motivo = "Chosen: it is the only one that passes the cost."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One database for each use"
+ganha = "Each query on the ideal engine."
+custa = "105 hours a month for two people."
+motivo = "Turned down: the on-call rota cannot cover three new technologies."
+[[arquitetura.opcoes]]
+nome = "Everything relational"
+ganha = "One technology, known by all."
+custa = "Text search stays slow and poor."
+motivo = "Turned down: the 9,000 a month is already a cost paid today."
+
+[quebre]
+intro = "**The copy that became the truth.** A document became confidential and left the archive. The search screen reads only the index, which has not heard about the change yet."
+codigo = '''
+archive = {1: "letter from 1901", 2: "medical record"}
+index = {"letter": [1], "medical": [2]}
+
+del archive[2]
+
+def search(word):
+    return [f"document {n}" for n in index.get(word, [])]
+
+print(search("medical"))
+'''
+ler = """
+The search still shows `document 2`. The archive no longer holds that document, and the index keeps announcing that it exists.
+
+The defect is using the index to answer a question that belongs to the archive: “may this document be shown?”.
+"""
+conserto = '''
+archive = {1: "letter from 1901", 2: "medical record"}
+index = {"letter": [1], "medical": [2]}
+
+del archive[2]
+
+def search(word):
+    return [f"document {n}" for n in index.get(word, []) if n in archive]
+
+print(search("medical"))
+print(search("letter"))
+'''
+porque = "The index suggests, and the archive confirms. The check costs one more lookup per search. It does not correct the index, it only stops the delay from becoming a leak."
+
+[agora]
+pedido = """
+Prove that the index is disposable: delete it and rebuild it from the archive.
+
+Write `rebuild`, which links the first word of each document to a list of numbers. Then compare the number of documents on both sides.
+"""
+dica = "`text.split()[0]` takes the first word. `index.setdefault(word, []).append(number)` creates the list the first time."
+solucao = '''
+archive = {1: "letter from 1901", 3: "map of the river", 4: "letter from 1920"}
+
+def rebuild(source):
+    index = {}
+    for number, text in source.items():
+        index.setdefault(text.split()[0], []).append(number)
+    return index
+
+index = rebuild(archive)
+print(index)
+print("complete:", sum(len(n) for n in index.values()) == len(archive))
+'''
+explica = "If the rebuild works, the index does not need the same protection as the archive, and a failure in it is a nuisance, not a loss. Measure how long it takes with the whole archive: that is the time without search on a bad day."
+
+[lembrar]
+resumo = "Open a new database when the measured gain pays for running it, and keep a single source of truth."
+[[lembrar.perguntas]]
+p = "What goes into the cost of a new data technology?"
+r = "Backups and tested restores, upgrades, security, monitoring, being on call, training people and synchronising with the source."
+[[lembrar.perguntas]]
+p = "When is the gain worth it?"
+r = "When an access is expensive or impossible in the current database, someone has measured it, and the value passes the cost of running it."
+[[lembrar.perguntas]]
+p = "In an interview: “why not use the best database for each case?”"
+r = "Because the best for the query can be the worst to operate. I would show the measured gain, the on-call hours and who can restore each one at three in the morning."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2011), Polyglot Persistence"
+url = "https://martinfowler.com/bliki/PolyglotPersistence.html"
+apoia = "The cost in complexity of each data technology, and the opinion that many projects are better off staying relational."
+[[fontes]]
+tipo = "cientifica"
+texto = "Stonebraker and Çetintemel (2005), \"One size fits all\": an idea whose time has come and gone"
+url = "https://doi.org/10.1109/ICDE.2005.1"
+apoia = "The argument in favour of specialised engines, with examples from data streams and analytics. DOI 10.1109/ICDE.2005.1."
+[[fontes]]
+tipo = "cientifica"
+texto = "Laigner and others (2021), Data management in microservices"
+url = "https://doi.org/10.14778/3484224.3484232"
+apoia = "Specialising the database for each service's workload is an attraction of the style, and managing that data brings difficulties. DOI 10.14778/3484224.3484232."
+
+[[visuais]]
+id = "garagem"
+secao = "imagine"
+titulo = "Each vehicle does one job and asks for a workshop"
+como = "Illustration. At the top, the vehicles. Below each one, the tools the farm has to keep for it."
+alt = "A tractor, a motorbike and a lorry, each above a shelf with a spanner, parts and a trained person"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><g fill="#34d399"><path d="M28 60h34V34h28v26h16v26H28z"/></g><circle cx="42" cy="92" r="19" fill="#2a3139" stroke="#e6edf3" stroke-width="5"/><circle cx="96" cy="100" r="11" fill="#2a3139" stroke="#e6edf3" stroke-width="4"/><path d="M166 96l22-32h28l20 32M188 64l-8-12M216 64l8-16h12" fill="none" stroke="#f472b6" stroke-width="6" stroke-linecap="round"/><path d="M182 74h36l-10 14h-18z" fill="#f472b6"/><circle cx="166" cy="98" r="13" fill="#2a3139" stroke="#e6edf3" stroke-width="4"/><circle cx="236" cy="98" r="13" fill="#2a3139" stroke="#e6edf3" stroke-width="4"/><path d="M278 42h64v50h-64z" fill="#6aaeff"/><path d="M346 58h24l14 18v16h-38z" fill="#6aaeff"/><circle cx="298" cy="100" r="11" fill="#2a3139" stroke="#e6edf3" stroke-width="4"/><circle cx="364" cy="100" r="11" fill="#2a3139" stroke="#e6edf3" stroke-width="4"/><text x="67" y="146" font-size="15" text-anchor="middle" fill="#34d399">records</text><text x="201" y="146" font-size="15" text-anchor="middle" fill="#f472b6">search</text><text x="330" y="146" font-size="15" text-anchor="middle" fill="#6aaeff">graph</text><rect x="16" y="160" width="104" height="62" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="68" y="186.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">backups</text><text x="68" y="206.5" text-anchor="middle" font-size="15" fill="#c6d2de">on call</text><rect x="148" y="160" width="104" height="62" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="186.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">backups</text><text x="200" y="206.5" text-anchor="middle" font-size="15" fill="#c6d2de">on call</text><rect x="280" y="160" width="104" height="62" rx="9" fill="#17304d" stroke="#6aaeff" stroke-width="2"/><text x="332" y="186.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">backups</text><text x="332" y="206.5" text-anchor="middle" font-size="15" fill="#c6d2de">on call</text></svg>
+'''
+[[visuais]]
+id = "ganho"
+secao = "linhas"
+titulo = "Only the text search passes the cost line, which is 4,200"
+como = "Bars. The height is the monthly gain from changing database for each use. Compare it with the cost of 4,200. Invented numbers."
+alt = "Bars of monthly gain: text search 9,000, visitor session 1,500 and family links 3,800"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "monthly gain for each use", "x": ["Search", "Session", "Family"], "series": [{"name": "Gain", "values": [9000, 1500, 3800]}]}'''

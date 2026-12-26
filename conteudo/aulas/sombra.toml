@@ -1,0 +1,218 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "No tráfego-sombra, o sistema novo recebe uma cópia dos pedidos reais, e a resposta dele não vai para ninguém. Na execução paralela, essa resposta é comparada com a do antigo. A comparação só serve se cada diferença ganhar uma causa."
+imagine = """
+A feirante comprou uma balança nova. Antes de confiar, põe cada compra nas duas. Cobra pelo peso da antiga e anota o da nova em um caderno.
+
+No fim do dia, lê as diferenças. Algumas eram o saco que ela esqueceu de tirar. Outras eram a balança mesmo. E ela sabe que nenhuma freguesa pagou errado por causa do teste.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Seguradora Farol, fictícia, vai trocar o cálculo da tarifa de serviço, que é 5% do valor. Os dois sistemas recebem os mesmos pedidos. Só a resposta do antigo chega à pessoa. A restrição: diferença de um centavo já conta.
+
+Os valores estão em centavos, em números inteiros. `//` divide e descarta o resto.
+"""
+codigo = '''
+pedidos = [(1, 1000), (2, 3335), (3, 8010)]
+COMPARAR = ["id", "tarifa"]
+
+def antigo(numero, valor):
+    return {"id": numero, "tarifa": (valor * 5 + 50) // 100, "hora": "10:00:01"}
+
+def novo(numero, valor):
+    return {"id": numero, "tarifa": valor * 5 // 100, "hora": "10:00:02"}
+
+diferentes = []
+for numero, valor in pedidos:
+    resposta, sombra = antigo(numero, valor), novo(numero, valor)
+    if any(resposta[campo] != sombra[campo] for campo in COMPARAR):
+        diferentes.append((numero, resposta["tarifa"], sombra["tarifa"]))
+print(f"{len(diferentes)} de {len(pedidos)} diferentes: {diferentes}")
+'''
+pergunta = "Quantos dos três pedidos têm tarifa diferente: nenhum, dois ou três?"
+resposta = "Dois. O antigo arredonda, e o novo joga fora a fração. No pedido 1 a conta é exata, e os dois concordam. Se a comparação incluísse a hora, daria três, e um deles seria alarme falso."
+
+[rodar]
+intro = "Olhe os pares de tarifa na tela. A diferença é sempre de um centavo e sempre para o mesmo lado. Esse padrão já aponta a causa."
+
+[[linhas]]
+n = 1
+faz = "Prepara três pedidos com o valor em centavos."
+porque = "No sistema real, um duplicador na borda copia os pedidos de produção."
+[[linhas]]
+n = 2
+faz = "Escolhe os campos comparados."
+porque = "A hora muda a cada chamada e só criaria ruído."
+[[linhas]]
+n = 4
+faz = "Define o sistema antigo."
+porque = "É a referência, e também pode estar errado."
+[[linhas]]
+n = 5
+faz = "Soma 50 antes de dividir, o que arredonda para o centavo mais próximo."
+porque = "Regras assim costumam não estar escritas em lugar nenhum."
+[[linhas]]
+n = 7
+faz = "Define o sistema novo."
+porque = "Ele roda com a carga real, sem que ninguém veja."
+[[linhas]]
+n = 8
+faz = "Divide e descarta a fração."
+porque = "Este é o defeito que a sombra vai encontrar."
+[[linhas]]
+n = 10
+faz = "Começa a lista de diferenças."
+porque = "Guardar o caso é mais útil do que só contar."
+[[linhas]]
+n = 11
+faz = "Percorre os pedidos."
+porque = "Os dois recebem exatamente a mesma entrada."
+[[linhas]]
+n = 12
+faz = "Chama os dois."
+porque = "Em produção, a chamada à sombra não pode atrasar a resposta de quem espera."
+[[linhas]]
+n = 13
+faz = "Compara só os campos combinados."
+porque = "`any` responde sim na primeira diferença."
+[[linhas]]
+n = 14
+faz = "Guarda o pedido e as duas tarifas."
+porque = "Com isso, alguém refaz a conta à mão."
+[[linhas]]
+n = 15
+faz = "Mostra o resultado."
+porque = "Dois casos em três, cada um com a prova."
+
+[arquitetura]
+decisao = "A Farol roda o cálculo novo em sombra por um ciclo de faturamento, compara todos os pedidos e só avança com zero diferença de dinheiro sem causa. O antigo responde a todo mundo. O preço: a carga dobra em parte do caminho, alguém tria diferenças todo dia, e os dados pessoais copiados para a sombra precisam da mesma proteção dos originais."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O novo for diferente de propósito.** Se a regra mudou, igual ao antigo está errado. Compare com casos calculados à mão.
+
+**O pedido depender da reação da pessoa.** A sombra não mostra se alguém entende a tela nova. Para isso existe o canário.
+
+**A cópia dos dados estiver atrasada.** Sem o mesmo estado nos dois lados, a comparação mede o atraso.
+"""
+[[arquitetura.opcoes]]
+nome = "Execução paralela com triagem"
+ganha = "Encontra regras escondidas com pedidos reais e sem afetar ninguém."
+custa = "Carga em dobro, comparador e gente para triar."
+motivo = "Escolhida: o cálculo é de dinheiro e a regra antiga não está documentada."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Canário direto"
+ganha = "Resultado real mais cedo."
+custa = "Parte das pessoas pagaria a tarifa errada."
+motivo = "Recusada como primeiro passo. Vem depois da sombra."
+[[arquitetura.opcoes]]
+nome = "Só testes escritos"
+ganha = "Baratos e rápidos."
+custa = "Cobrem as regras que alguém lembrou."
+motivo = "Recusada sozinha: o arredondamento não estava na lista."
+
+[quebre]
+intro = "**A sombra que aparece.** O sistema novo, além de calcular, avisa o cliente por mensagem. Ninguém desligou isso no modo sombra."
+codigo = '''
+enviadas = []
+
+def processar(sistema, pedido):
+    tarifa = 167
+    enviadas.append(f"{sistema}: pedido {pedido} custou {tarifa}")
+    return tarifa
+
+processar("antigo", 2)
+processar("novo", 2)
+print("mensagens para a pessoa:", len(enviadas))
+'''
+ler = """
+Uma compra, duas mensagens. O cálculo está certo, e a pessoa acha que pagou duas vezes.
+
+Descartar a resposta não descarta o que o programa fez no caminho: mensagem enviada, linha gravada, cobrança criada.
+"""
+conserto = '''
+enviadas = []
+anotadas = []
+
+def processar(sistema, pedido, sombra):
+    tarifa = 167
+    saida = anotadas if sombra else enviadas
+    saida.append(f"{sistema}: pedido {pedido} custou {tarifa}")
+    return tarifa
+
+processar("antigo", 2, sombra=False)
+processar("novo", 2, sombra=True)
+print("mensagens para a pessoa:", len(enviadas))
+print("anotadas para conferir:", len(anotadas))
+'''
+porque = "No modo sombra, a saída vai para uma lista de conferência, que ainda permite comparar o texto. Um `if` pode ser esquecido. A proteção mais forte é a sombra não ter credencial para enviar mensagem nem gravar no banco de verdade."
+
+[agora]
+pedido = """
+Faça a triagem. Cada diferença tem uma causa anotada, ou `None`. A regra para avançar tem duas partes: nenhuma diferença sem causa e um período que inclua o fechamento do mês.
+
+Mostre o que falta para avançar.
+"""
+dica = "Some os casos com `causa is None`. Use uma lista `falta` e junte os motivos."
+solucao = '''
+diferencas = [(2, "hora"), (7, "cópia atrasada"), (9, None), (12, "hora"), (15, None)]
+passou_pelo_fechamento = False
+sem_causa = [pedido for pedido, causa in diferencas if causa is None]
+falta = []
+if sem_causa:
+    falta.append(f"explicar os pedidos {sem_causa}")
+if not passou_pelo_fechamento:
+    falta.append("esperar o fechamento do mês")
+print("avança" if not falta else "não avança:", falta)
+'''
+explica = "A regra olha para o que não tem explicação, não para uma porcentagem baixa. Um 0,01% pode ser justamente a conta de juros do último dia. E uma causa anotada ainda pede ação: `cópia atrasada` precisa ser resolvida antes de a comparação valer."
+
+[lembrar]
+resumo = "Compare com a mesma entrada, sem efeitos para fora, e dê uma causa a cada diferença."
+[[lembrar.perguntas]]
+p = "Qual a diferença entre sombra e canário?"
+r = "Na sombra, ninguém recebe a resposta nova. No canário, uma parte das pessoas recebe. A sombra pergunta se está certo. O canário pergunta se funciona para gente de verdade."
+[[lembrar.perguntas]]
+p = "O que torna a comparação enganosa?"
+r = "Campos que mudam sempre, dados em estados diferentes nos dois lados e uma amostra que não inclui os dias difíceis."
+[[lembrar.perguntas]]
+p = "E se o antigo estiver errado?"
+r = "Acontece. A diferença vai para quem responde pela regra, que decide entre corrigir ou manter. Guarde a decisão, porque a pergunta volta."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: “quando você confiaria no sistema novo?”"
+r = "Com um ciclo completo comparado, zero diferença de dinheiro sem causa, carga real suportada e a volta ensaiada. Depois eu iria para um canário pequeno."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2020), Dark Launching"
+url = "https://martinfowler.com/bliki/DarkLaunching.html"
+apoia = "Chamar o código novo sem mostrar o resultado, e a comparação das duas respostas."
+[[fontes]]
+tipo = "cientifica"
+texto = "Barr, Harman e outros (2015), The Oracle Problem in Software Testing: A Survey"
+url = "https://doi.org/10.1109/TSE.2014.2372785"
+apoia = "O problema do oráculo: saber qual é a resposta certa para comparar, tarefa que muitas vezes sobra para uma pessoa. DOI 10.1109/TSE.2014.2372785."
+[[fontes]]
+tipo = "tecnica"
+texto = "Cartwright, Horn e Lewis (2024), Event Interception"
+url = "https://martinfowler.com/articles/patterns-legacy-displacement/event-interception.html"
+apoia = "Onde copiar ou desviar os pedidos sem mudar muito o sistema antigo."
+
+[[visuais]]
+id = "balancas"
+secao = "imagine"
+titulo = "As duas balanças pesam; só a antiga cobra"
+como = "Ilustração. A mesma compra passa pelas duas balanças. O bilhete da nova vai para o caderno, não para a freguesa."
+alt = "Duas balanças com o mesmo saco de laranjas, uma marcando 1,20 kg e outra 1,18 kg; a primeira leva ao recibo e a segunda a um caderno"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><g fill="#fb923c"><circle cx="84" cy="46" r="13"/><circle cx="108" cy="46" r="13"/><circle cx="96" cy="28" r="13"/></g><path d="M40 60h112l-12 14H52z" fill="#e6edf3"/><rect x="50" y="80" width="92" height="52" rx="8" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="96" y="113" font-size="19" text-anchor="middle" fill="#e6edf3">1,20 kg</text><g fill="#fb923c" opacity="0.55"><circle cx="292" cy="46" r="13"/><circle cx="316" cy="46" r="13"/><circle cx="304" cy="28" r="13"/></g><path d="M248 60h112l-12 14h-88z" fill="#e6edf3"/><rect x="258" y="80" width="92" height="52" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2" stroke-dasharray="7 5"/><text x="304" y="113" font-size="19" text-anchor="middle" fill="#34d399">1,18 kg</text><path d="M96 134L96 165" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M96 174L90.0 165.0L102.0 165.0z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M96 134L96 174"/></circle><path d="M304 134L304 165" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M304 174L298.0 165.0L310.0 165.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M304 134L304 174"/></circle><rect x="32" y="176" width="128" height="46" rx="9" fill="#3a3414" stroke="#facc15" stroke-width="2"/><text x="96" y="204.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">recibo</text><rect x="240" y="176" width="128" height="46" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="304" y="204.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">caderno</text><text x="96" y="246" font-size="15" text-anchor="middle" fill="#e6edf3">antiga: vale</text><text x="304" y="246" font-size="15" text-anchor="middle" fill="#34d399">nova: em sombra</text></svg>
+'''
+[[visuais]]
+id = "triagem"
+secao = "lembrar"
+titulo = "Quase toda diferença some quando ganha uma causa"
+como = "Cascata. Começa com todas as diferenças e retira as que têm explicação. O que sobra é defeito. Números inventados."
+alt = "De 1.000 diferenças, 620 eram de hora, 310 de cópia atrasada, e sobraram 70 de arredondamento"
+spec = '''{"type": "waterfall", "title": "", "represents": "a triagem das diferenças", "steps": [{"label": "Todas", "value": 1000, "total": true}, {"label": "Hora", "value": -620}, {"label": "Cópia velha", "value": -310}, {"label": "Defeito", "value": 70, "total": true}]}'''

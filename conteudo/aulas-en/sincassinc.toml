@@ -1,0 +1,218 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Call when the person cannot go on without the answer. Notify when the fact has already happened and others will react in their own time."
+imagine = """
+At the bakery, you ask whether there are any cheese rolls left and stay at the counter until you hear the answer. Without it, you do not know whether to pay or leave.
+
+When a batch comes out, someone rings the bell. Those who want bread come. Someone on the phone comes later. Whoever rang the bell is already back at the oven.
+"""
+
+[preveja]
+intro = """
+**The case.** Teatro Aurora, a fictional theatre, sells tickets online. A purchase has three steps: book the seat, email the ticket and add loyalty points. The constraint: the screen must answer within 1 second, and sales cannot stop because email stopped.
+
+Each step has a duration, the share of the time it works, and whether it decides the purchase. The numbers are invented for the lesson.
+"""
+codigo = '''
+steps = [
+    ("book seat", 120, 0.999, True),
+    ("send ticket", 400, 0.99, False),
+    ("add points", 250, 0.98, False),
+]
+for plan in ["call everything", "call only what decides"]:
+    wait, works = 0, 1.0
+    for name, ms, share, decides in steps:
+        if plan == "call everything" or decides:
+            wait += ms
+            works *= share
+    print(f"{plan}: {wait} ms, works {works:.1%}")
+'''
+pergunta = "Calling the three steps in a row, does the purchase work 99.9%, 98% or close to 97% of the time?"
+resposta = "Close to 97%: it is 96.9%. The purchase succeeds only if all three succeed, so the shares multiply. The result is worse than the worst step on its own."
+
+[rodar]
+intro = "Follow `wait` and `works`. In the first plan they change three times. In the second, only at the booking."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of steps in the purchase."
+porque = "Listing everything a purchase sets off is the first job in this decision."
+[[linhas]]
+n = 2
+faz = "Booking takes 120 ms, works 99.9% of the time and decides the purchase."
+porque = "Without a guaranteed seat there is no ticket to sell."
+[[linhas]]
+n = 3
+faz = "Sending the ticket takes 400 ms and decides nothing."
+porque = "The person has already bought it. The email can arrive a minute later."
+[[linhas]]
+n = 4
+faz = "The points take 250 ms and decide nothing."
+porque = "Nobody should lose a seat because the points system is down."
+[[linhas]]
+n = 6
+faz = "Repeats the sum for two plans."
+porque = "Comparing both with the same numbers avoids choosing by taste."
+[[linhas]]
+n = 7
+faz = "Resets the wait and starts the chance at 100%."
+porque = "`1.0` is the starting point of a multiplication."
+[[linhas]]
+n = 8
+faz = "Goes through the three steps."
+porque = "Each step enters the sum depending on the plan."
+[[linhas]]
+n = 9
+faz = "Includes the step if the plan calls everything or if the step decides the purchase."
+porque = "This `if` is the architecture decision written in one line."
+[[linhas]]
+n = 10
+faz = "Adds the duration of the step."
+porque = "The calls are made one after another, so the times add up."
+[[linhas]]
+n = 11
+faz = "Multiplies the chance of working."
+porque = "This holds when failures are independent. If they all depend on the same network, the sum changes."
+[[linhas]]
+n = 12
+faz = "Shows the result of the plan."
+porque = "From 770 ms and 96.9% to 120 ms and 99.9%."
+
+[arquitetura]
+decisao = "The theatre calls only the booking and publishes the fact `ticket sold` for delivery and points. Saving the sale and saving the notice happen in the same transaction, with an outbox. The price: the ticket and the points arrive later, someone has to watch the queue, each reader handles repeated notices, and the screen cannot promise what has not happened yet."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The step starts to decide.** If the theatre can sell only to people whose age was checked in another service, that check becomes a call.
+
+**The person needs the ticket on the spot.** At the box office on the door, printing is part of the answer.
+
+**Nobody looks after the queue.** A stuck notice without an alarm is worse than a call that fails in front of whoever asked.
+"""
+[[arquitetura.opcoes]]
+nome = "Call the booking and notify the rest"
+ganha = "A quick screen, and sales survive an email outage."
+custa = "Delay, a queue to watch and readers that handle repeats."
+motivo = "Chosen: only the booking changes the answer the person receives."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Call all three steps"
+ganha = "When the screen answers, everything is done. The flow is direct to read and to debug."
+custa = "770 ms and 96.9% with the lesson's numbers."
+motivo = "Turned down: sales would stop because of the points."
+[[arquitetura.opcoes]]
+nome = "Notify everything, even the booking"
+ganha = "Nothing waits for anything."
+custa = "The person leaves the screen without knowing whether they have a seat."
+motivo = "Turned down: two notices can compete for the same chair."
+
+[quebre]
+intro = "**The opposite excess.** Keen on events, the team replaced the booking with a notice. There is one seat and two requests almost together. The site says thank you before anyone looks at the chair."
+codigo = '''
+seats = 1
+queue = []
+for person in ["Ana", "Bruno"]:
+    queue.append(person)
+    print(f"{person}: purchase confirmed!")
+for person in queue:
+    if seats > 0:
+        seats -= 1
+        print(f"{person} has a seat")
+    else:
+        print(f"{person} has no seat")
+'''
+ler = """
+No error appears. Read Bruno's lines: first `purchase confirmed!`, then `has no seat`. The site stated a fact that only the booking could state.
+
+The defect is not in the queue. It is in answering “confirmed” when the only truth was “we have received your request”.
+"""
+conserto = '''
+seats = 1
+queue = []
+for person in ["Ana", "Bruno"]:
+    if seats > 0:
+        seats -= 1
+        queue.append(f"ticket sold: {person}")
+        print(f"{person}: purchase confirmed!")
+    else:
+        print(f"{person}: this seat has been taken")
+print(queue)
+'''
+porque = "The booking is a call again, and the notice goes out only after the fact. In a real system, checking and booking must happen together, in one transaction, because two requests can read `seats` at the same time. This simulation serves one at a time."
+
+[agora]
+pedido = """
+The theatre also produces a report that takes 40 seconds. Nobody waits that long at a screen, but whoever asked wants to know when it is ready.
+
+Write `ask`, which keeps the request as `queued` and returns the HTTP code 202 with an address to follow it. Write `check`, which tells the status. Then simulate the work finishing.
+"""
+dica = "Keep the statuses in a dictionary, with the request number as the key. A 202 means “accepted, not finished yet”."
+solucao = '''
+statuses = {}
+
+def ask(number):
+    statuses[number] = "queued"
+    return 202, f"/reports/{number}"
+
+def check(number):
+    return 200, statuses[number]
+
+print(ask(31))
+print(check(31))
+statuses[31] = "ready"
+print(check(31))
+'''
+explica = "There is a middle ground between calling and notifying: the person gets a receipt at once and comes back for the result. A 202 does not promise success, so the check must also be able to say `failed`. In production, the status lives in a database, not in memory."
+
+[lembrar]
+resumo = "Call whoever changes the answer now; notify whoever reacts to what has already happened."
+[[lembrar.perguntas]]
+p = "Which question separates a call from a notice?"
+r = "“Can the person go on without this answer?” If they cannot, call. If they can, notify."
+[[lembrar.perguntas]]
+p = "What does an event cost that a call does not?"
+r = "Delay, a queue to watch, notices that repeat or arrive out of order, and a flow nobody sees whole in one place."
+[[lembrar.perguntas]]
+p = "In an interview: “why not do everything with events?”"
+r = "Because someone may need the answer now. Asking by event and then polling for the reply is a call that is slower and harder to debug."
+[[lembrar.perguntas]]
+p = "What does a 202 code promise?"
+r = "Only that the request was accepted for processing. It can still fail, which is why the reply points to where you can follow it."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9110 (2022), HTTP Semantics"
+url = "https://www.rfc-editor.org/rfc/rfc9110.html"
+apoia = "The 202 code: the request was accepted, the work has not finished, and nothing guarantees that it will."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Asynchronous Request-Reply"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply"
+apoia = "Answering 202 with an address to follow progress, and checking the request before accepting it."
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, What do you mean by “Event-Driven”? (2017)"
+url = "https://martinfowler.com/articles/201701-event-driven.html"
+apoia = "An event loosens the tie between systems and makes the whole flow harder to see."
+[[fontes]]
+tipo = "autora"
+texto = "Design de integração e o custo de uma fronteira ruim (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/design-de-integracao-e-o-custo-de-uma-fronteira-ruim-294l"
+apoia = "Acceptance, processing and completion are different statements, each with someone who answers for it."
+
+[[visuais]]
+id = "padaria"
+secao = "imagine"
+titulo = "At the counter someone waits for an answer; the bell waits for nobody"
+como = "Illustration. On the left, the question goes and the answer comes back. On the right, the bell rings once and each person reacts on hearing it."
+alt = "Bakery counter where a person asks and gets an answer, next to a bell whose sound reaches three people"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><text x="98" y="28" font-size="17" text-anchor="middle" fill="#6aaeff">call</text><text x="300" y="28" font-size="17" text-anchor="middle" fill="#facc15">notify</text><path d="M200 14V248" stroke="#3b4856" stroke-dasharray="4 6"/><rect x="112" y="128" width="70" height="92" rx="6" fill="#8a5a35"/><path d="M112 128h70" stroke="#d9a066" stroke-width="8"/><circle cx="147" cy="82" r="17" fill="#d9a066"/><path d="M129 124c0-32 36-32 36 0z" fill="#6aaeff"/><circle cx="42" cy="104" r="17" fill="#8a5a35"/><path d="M20 196c0-90 44-90 44 0z" fill="#34d399"/><path d="M31 196v26M53 196v26" stroke="#34d399" stroke-width="9"/><path d="M64 92L113.3 78.4" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M122 76L114.9 84.2L111.7 72.6z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M64 92L122 76"/></circle><path d="M122 104L74.7 117.5" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M66 120L73.0 111.8L76.3 123.3z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M122 104L66 120"/></circle><text x="98" y="246" font-size="15" text-anchor="middle" fill="#e6edf3">“any bread?” “yes”</text><g><path d="M276 92c0-44 48-44 48 0l8 20h-64z" fill="#facc15"/><circle cx="300" cy="120" r="7" fill="#d9a066"/><path d="M300 46v12" stroke="#facc15" stroke-width="5"/></g><g class="move" fill="none" stroke="#facc15" stroke-width="3"><path d="M256 76c-8 12-8 26 0 38M344 76c8 12 8 26 0 38"/><animate attributeName="opacity" values="0.35;1;0.35" dur="2.4s" repeatCount="indefinite"/></g><g fill="#f472b6"><circle cx="234" cy="168" r="13"/><path d="M216 218c0-46 36-46 36 0z"/></g><g fill="#34d399"><circle cx="300" cy="168" r="13"/><path d="M282 218c0-46 36-46 36 0z"/></g><g fill="#c084fc"><circle cx="366" cy="168" r="13"/><path d="M348 218c0-46 36-46 36 0z"/></g><text x="300" y="246" font-size="15" text-anchor="middle" fill="#e6edf3">“fresh bread is out”</text></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "linhas"
+titulo = "The purchase waits for the seat; the rest reads the queue later"
+como = "Sequence. Read from top to bottom. A solid line is a request; a dashed one is an answer."
+alt = "The site asks for the seat, receives seat 14, publishes the notice to the queue, and only then does ticket delivery read it"
+spec = '''{"type": "sequence", "title": "", "represents": "the purchase of one ticket", "width": 640, "tipos": {"app": "Asks", "platform": "Decides", "ingestion": "Keeps"}, "participants": [{"id": "a", "label": "Site", "kind": "app"}, {"id": "b", "label": "Seats", "kind": "platform"}, {"id": "c", "label": "Queue", "kind": "ingestion"}], "messages": [{"from": "a", "to": "b", "label": "book seat 14", "kind": "sync"}, {"from": "b", "to": "a", "label": "it is yours", "kind": "return"}, {"from": "b", "to": "c", "label": "ticket sold", "kind": "async"}]}'''

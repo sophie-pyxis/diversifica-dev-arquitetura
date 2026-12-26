@@ -1,0 +1,196 @@
+minutos = 14
+conferido = "2026-12-26"
+ideia = "Persistência poliglota é usar um tipo de banco para cada tipo de acesso. Cada tecnologia nova traz cópia de segurança, atualização, segurança e plantão. O ganho medido precisa pagar esse pacote."
+imagine = """
+Um sítio usa um trator. A família pensa em comprar uma moto para levar recados e um caminhão para a feira. Cada um faz melhor o seu trabalho.
+
+Só que cada um pede peça, óleo, documento e alguém que saiba consertar. Com os três na garagem e uma pessoa que entende só de trator, metade fica parada.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Arquivo Público de Vila Nova, fictício, guarda tudo em um banco relacional. Três equipes pedem três bancos novos. Quem opera são duas pessoas, e essa é a restrição.
+
+A conta estima 35 horas por mês para operar cada tecnologia, a 120 por hora. O ganho é o que cada uso economiza por mês. Todos os números são inventados.
+"""
+codigo = '''
+horas, valor_hora = 35, 120
+custo = horas * valor_hora
+pedidos = [
+    ("busca por texto", "índice de busca", 9000),
+    ("sessão de visita", "chave e valor", 1500),
+    ("parentesco", "grafo", 3800),
+]
+for uso, banco, ganho in pedidos:
+    decisao = f"abrir {banco}" if ganho > custo else "ficar no relacional"
+    print(f"{uso}: ganha {ganho}, custa {custo}, {decisao}")
+'''
+pergunta = "Quantos dos três bancos novos se pagam: nenhum, um ou os três?"
+resposta = "Um. O índice de busca ganha 9.000 e custa 4.200. O grafo chega perto, com 3.800, e mesmo assim fica no relacional."
+
+[rodar]
+intro = "O custo é igual nas três linhas da tela. Procure onde o ganho passa dele."
+
+[[linhas]]
+n = 1
+faz = "Define as horas por mês e o valor da hora."
+porque = "As horas incluem cópia de segurança testada, atualização, acesso e plantão."
+[[linhas]]
+n = 2
+faz = "Calcula o custo mensal de uma tecnologia."
+porque = "35 × 120 dá 4.200. A máquina e a licença entram por fora."
+[[linhas]]
+n = 3
+faz = "Abre a lista de pedidos."
+porque = "Juntar os três pedidos mostra a soma que cada equipe sozinha não vê."
+[[linhas]]
+n = 4
+faz = "A busca por texto economiza 9.000."
+porque = "Hoje uma pessoa passa dias procurando em descrições longas."
+[[linhas]]
+n = 5
+faz = "A sessão de visita economiza 1.500."
+porque = "O banco atual já responde bem a uma consulta por chave."
+[[linhas]]
+n = 6
+faz = "O parentesco economiza 3.800."
+porque = "É um bom uso de grafo, com poucas consultas por mês."
+[[linhas]]
+n = 8
+faz = "Percorre os pedidos."
+porque = "A mesma régua vale para todos."
+[[linhas]]
+n = 9
+faz = "Abre só se o ganho passar do custo."
+porque = "A frase “cada banco no que faz melhor” esconde esta comparação."
+[[linhas]]
+n = 10
+faz = "Mostra os números e a decisão."
+porque = "O pedido recusado sai com um motivo que pode ser refeito depois."
+
+[arquitetura]
+decisao = "O Arquivo abre uma tecnologia nova: um índice de busca, alimentado pelo banco relacional. Sessões e parentesco ficam no relacional, com um índice de banco e uma consulta recursiva. O preço são 35 horas por mês, um atraso entre gravar e encontrar, e a regra de que o índice nunca é a fonte: ele pode ser apagado e refeito."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**Um serviço gerenciado baixar as horas.** Com 20 horas por mês, o grafo passaria a se pagar.
+
+**O parentesco virar o produto principal.** Mais consultas aumentam o ganho, e a conta muda de lado.
+
+**A equipe mudar de tamanho.** Com uma pessoa a menos, até o índice de busca precisa ser discutido.
+"""
+[[arquitetura.opcoes]]
+nome = "Relacional mais um índice de busca"
+ganha = "Resolve a dor maior com uma peça nova."
+custa = "35 horas por mês e um atraso para vigiar."
+motivo = "Escolhida: é a única que passa do custo."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um banco para cada uso"
+ganha = "Cada consulta no motor ideal."
+custa = "105 horas por mês para duas pessoas."
+motivo = "Recusada: o plantão não cobre três tecnologias novas."
+[[arquitetura.opcoes]]
+nome = "Tudo no relacional"
+ganha = "Uma tecnologia, conhecida por todos."
+custa = "A busca por texto continua lenta e pobre."
+motivo = "Recusada: os 9.000 por mês já são um custo pago hoje."
+
+[quebre]
+intro = "**A cópia que virou verdade.** Um documento passou a ser sigiloso e saiu do acervo. A tela de busca lê só o índice, que ainda não soube da mudança."
+codigo = '''
+acervo = {1: "carta de 1901", 2: "ficha médica"}
+indice = {"carta": [1], "ficha": [2]}
+
+del acervo[2]
+
+def buscar(palavra):
+    return [f"documento {n}" for n in indice.get(palavra, [])]
+
+print(buscar("ficha"))
+'''
+ler = """
+A busca ainda mostra `documento 2`. O acervo já não tem esse documento, e o índice continua anunciando que ele existe.
+
+O defeito é usar o índice para responder uma pergunta que é do acervo: “este documento pode ser mostrado?”.
+"""
+conserto = '''
+acervo = {1: "carta de 1901", 2: "ficha médica"}
+indice = {"carta": [1], "ficha": [2]}
+
+del acervo[2]
+
+def buscar(palavra):
+    return [f"documento {n}" for n in indice.get(palavra, []) if n in acervo]
+
+print(buscar("ficha"))
+print(buscar("carta"))
+'''
+porque = "O índice sugere, e o acervo confirma. A conferência custa uma consulta a mais por busca. Ela não corrige o índice, só impede que o atraso vire vazamento."
+
+[agora]
+pedido = """
+Prove que o índice é descartável: apague-o e reconstrua a partir do acervo.
+
+Escreva `reconstruir`, que liga a primeira palavra de cada documento à lista de números. Depois compare a quantidade de documentos nos dois lados.
+"""
+dica = "`texto.split()[0]` pega a primeira palavra. `indice.setdefault(palavra, []).append(numero)` cria a lista na primeira vez."
+solucao = '''
+acervo = {1: "carta de 1901", 3: "mapa do rio", 4: "carta de 1920"}
+
+def reconstruir(fonte):
+    indice = {}
+    for numero, texto in fonte.items():
+        indice.setdefault(texto.split()[0], []).append(numero)
+    return indice
+
+indice = reconstruir(acervo)
+print(indice)
+print("completo:", sum(len(n) for n in indice.values()) == len(acervo))
+'''
+explica = "Se a reconstrução funciona, o índice não precisa da mesma proteção que o acervo, e uma falha nele é incômodo, não perda. Meça quanto tempo ela leva com o acervo inteiro: esse é o tempo sem busca em um dia ruim."
+
+[lembrar]
+resumo = "Abra um banco novo quando o ganho medido pagar a operação, e mantenha uma só fonte da verdade."
+[[lembrar.perguntas]]
+p = "O que entra no custo de uma tecnologia de dados nova?"
+r = "Cópia de segurança e restauração testada, atualização, segurança, monitoramento, plantão, formação de pessoas e a sincronização com a fonte."
+[[lembrar.perguntas]]
+p = "Quando o ganho justifica?"
+r = "Quando um acesso é caro ou impossível no banco atual, alguém mediu isso, e o valor passa do custo de operar."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: “por que não usar o melhor banco para cada caso?”"
+r = "Porque o melhor para a consulta pode ser o pior para a operação. Eu mostraria o ganho medido, as horas de plantão e quem sabe restaurar cada um às três da manhã."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2011), Polyglot Persistence"
+url = "https://martinfowler.com/bliki/PolyglotPersistence.html"
+apoia = "O custo em complexidade de cada tecnologia de dados, e a opinião de que muitos projetos seguem bem no relacional."
+[[fontes]]
+tipo = "cientifica"
+texto = "Stonebraker e Çetintemel (2005), \"One size fits all\": an idea whose time has come and gone"
+url = "https://doi.org/10.1109/ICDE.2005.1"
+apoia = "O argumento a favor de motores especializados, com exemplos de fluxo de dados e de análise. DOI 10.1109/ICDE.2005.1."
+[[fontes]]
+tipo = "cientifica"
+texto = "Laigner e outros (2021), Data management in microservices"
+url = "https://doi.org/10.14778/3484224.3484232"
+apoia = "Especializar o banco conforme o uso de cada serviço é um atrativo do estilo, e a gestão desses dados traz dificuldades. DOI 10.14778/3484224.3484232."
+
+[[visuais]]
+id = "garagem"
+secao = "imagine"
+titulo = "Cada veículo resolve um trabalho e pede uma oficina"
+como = "Ilustração. Em cima, os veículos. Embaixo de cada um, as ferramentas que a fazenda precisa manter para ele."
+alt = "Um trator, uma moto e um caminhão, cada um sobre uma prateleira com chave inglesa, peças e uma pessoa treinada"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><g fill="#34d399"><path d="M28 60h34V34h28v26h16v26H28z"/></g><circle cx="42" cy="92" r="19" fill="#2a3139" stroke="#e6edf3" stroke-width="5"/><circle cx="96" cy="100" r="11" fill="#2a3139" stroke="#e6edf3" stroke-width="4"/><path d="M166 96l22-32h28l20 32M188 64l-8-12M216 64l8-16h12" fill="none" stroke="#f472b6" stroke-width="6" stroke-linecap="round"/><path d="M182 74h36l-10 14h-18z" fill="#f472b6"/><circle cx="166" cy="98" r="13" fill="#2a3139" stroke="#e6edf3" stroke-width="4"/><circle cx="236" cy="98" r="13" fill="#2a3139" stroke="#e6edf3" stroke-width="4"/><path d="M278 42h64v50h-64z" fill="#6aaeff"/><path d="M346 58h24l14 18v16h-38z" fill="#6aaeff"/><circle cx="298" cy="100" r="11" fill="#2a3139" stroke="#e6edf3" stroke-width="4"/><circle cx="364" cy="100" r="11" fill="#2a3139" stroke="#e6edf3" stroke-width="4"/><text x="67" y="146" font-size="15" text-anchor="middle" fill="#34d399">lançamento</text><text x="201" y="146" font-size="15" text-anchor="middle" fill="#f472b6">busca</text><text x="330" y="146" font-size="15" text-anchor="middle" fill="#6aaeff">grafo</text><rect x="16" y="160" width="104" height="62" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="68" y="186.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">cópias</text><text x="68" y="206.5" text-anchor="middle" font-size="15" fill="#c6d2de">plantão</text><rect x="148" y="160" width="104" height="62" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="186.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">cópias</text><text x="200" y="206.5" text-anchor="middle" font-size="15" fill="#c6d2de">plantão</text><rect x="280" y="160" width="104" height="62" rx="9" fill="#17304d" stroke="#6aaeff" stroke-width="2"/><text x="332" y="186.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">cópias</text><text x="332" y="206.5" text-anchor="middle" font-size="15" fill="#c6d2de">plantão</text></svg>
+'''
+[[visuais]]
+id = "ganho"
+secao = "linhas"
+titulo = "Só a busca por texto passa da linha de custo, que é 4.200"
+como = "Barras. A altura é o ganho por mês de trocar de banco em cada uso. Compare com o custo de 4.200. Números inventados."
+alt = "Barras de ganho mensal: busca por texto 9.000, sessão de visita 1.500 e parentesco 3.800"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "ganho por mês em cada uso", "x": ["Busca", "Sessão", "Parentesco"], "series": [{"name": "Ganho", "values": [9000, 1500, 3800]}]}'''

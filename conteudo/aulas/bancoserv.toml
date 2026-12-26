@@ -1,0 +1,244 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Cada serviço é o único que lê e grava as próprias tabelas. Quem precisa de um dado de outro pergunta a ele, ou guarda uma cópia que chega por eventos e aceita o atraso."
+imagine = """
+Você precisa de dois ovos. Bate na porta da vizinha e pede. Ela pode trocar a geladeira, mudar tudo de prateleira ou guardar os ovos na despensa: o seu pedido continua igual.
+
+Se você tivesse a chave e entrasse para pegar, qualquer mudança na cozinha dela viraria problema seu. E ela nunca saberia por que os ovos somem.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Pedal Livre, locadora fictícia de bicicletas, tem o serviço de clientes e o de viagens. Viagens precisa do plano da pessoa para cobrar. A restrição: ninguém fica sem pedalar porque o serviço de clientes caiu.
+
+Por isso, viagens guarda uma cópia só do plano. Cada mudança chega por evento. Os dicionários fazem o papel dos dois bancos.
+"""
+codigo = '''
+clientes = {7: "anual", 9: "avulso"}
+copia_em_viagens = {}
+eventos = []
+
+def mudar_plano(codigo, plano):
+    clientes[codigo] = plano
+    eventos.append((codigo, plano))
+
+def aplicar_eventos():
+    while eventos:
+        codigo, plano = eventos.pop(0)
+        copia_em_viagens[codigo] = plano
+
+mudar_plano(7, "anual")
+mudar_plano(9, "avulso")
+aplicar_eventos()
+mudar_plano(9, "anual")
+print("clientes diz:", clientes[9], "| viagens diz:", copia_em_viagens[9])
+aplicar_eventos()
+print("clientes diz:", clientes[9], "| viagens diz:", copia_em_viagens[9])
+'''
+pergunta = "Na primeira linha da tela, os dois serviços concordam sobre a pessoa 9: sim ou não?"
+resposta = "Não. Clientes já diz `anual`, e viagens ainda diz `avulso`. O evento estava na fila. Depois que ela anda, os dois concordam."
+
+[rodar]
+intro = "Compare as duas linhas da tela. Entre elas só aconteceu uma coisa: a fila andou."
+
+[[linhas]]
+n = 1
+faz = "Cria o banco do serviço de clientes."
+porque = "Ele é a fonte: se houver dúvida sobre o plano, vale o que está aqui."
+[[linhas]]
+n = 2
+faz = "Cria a cópia do serviço de viagens."
+porque = "Só o plano, porque é o que viagens usa. Nome e endereço ficam de fora."
+[[linhas]]
+n = 3
+faz = "Cria a fila de eventos."
+porque = "Ela representa o canal entre os dois serviços."
+[[linhas]]
+n = 5
+faz = "Define a mudança de plano, feita só pelo dono."
+porque = "Viagens não tem uma função para mudar plano."
+[[linhas]]
+n = 6
+faz = "Grava no banco do dono."
+porque = "A verdade muda primeiro aqui."
+[[linhas]]
+n = 7
+faz = "Publica o fato."
+porque = "Em um sistema real, gravar e publicar usam o outbox para não perder o aviso."
+[[linhas]]
+n = 9
+faz = "Define como viagens recebe as mudanças."
+porque = "É código do serviço de viagens."
+[[linhas]]
+n = 10
+faz = "Repete enquanto houver evento."
+porque = "Se viagens ficar fora do ar, os eventos esperam."
+[[linhas]]
+n = 11
+faz = "Tira o evento mais antigo."
+porque = "A ordem importa: a última mudança precisa ser a última a chegar."
+[[linhas]]
+n = 12
+faz = "Atualiza a cópia."
+porque = "Daqui em diante, cobrar não exige chamar o outro serviço."
+[[linhas]]
+n = 14
+faz = "Cadastra a pessoa 7."
+porque = "Um evento entra na fila."
+[[linhas]]
+n = 15
+faz = "Cadastra a pessoa 9 com plano avulso."
+porque = "Outro evento."
+[[linhas]]
+n = 16
+faz = "Viagens lê os dois eventos."
+porque = "A cópia fica em dia."
+[[linhas]]
+n = 17
+faz = "A pessoa 9 muda para o plano anual."
+porque = "O evento entra na fila e ainda não foi lido."
+[[linhas]]
+n = 18
+faz = "Mostra os dois lados antes da fila andar."
+porque = "Este intervalo é o preço da independência, chamado consistência eventual."
+[[linhas]]
+n = 19
+faz = "A fila anda."
+porque = "Na vida real, são milissegundos ou, em um dia ruim, minutos."
+[[linhas]]
+n = 20
+faz = "Mostra os dois lados de novo."
+porque = "Agora concordam."
+
+[arquitetura]
+decisao = "Cada serviço da Pedal Livre tem o próprio esquema no mesmo servidor de banco, com credencial que só abre as próprias tabelas. Viagens guarda uma cópia do plano, alimentada por eventos. O preço: a cópia pode estar atrasada, alguém mede esse atraso, relatórios que cruzam tudo saem da plataforma de dados, e nenhuma transação abrange os dois serviços."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**A cobrança não puder errar o plano nem por um minuto.** Nesse momento, pergunte ao dono em vez de usar a cópia.
+
+**Os dois serviços mudarem sempre juntos.** Talvez sejam um só. Juntar é mais barato do que sincronizar.
+
+**Um serviço atrapalhar o outro no mesmo servidor.** Aí a separação física, com outro servidor, passa a valer o custo.
+"""
+[[arquitetura.opcoes]]
+nome = "Esquema próprio e cópia por evento"
+ganha = "Viagens cobra com clientes fora do ar."
+custa = "Atraso, mais dados guardados e um leitor de eventos para manter."
+motivo = "Escolhida: a restrição é não parar as viagens."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Perguntar ao dono a cada viagem"
+ganha = "Plano sempre atual e nada duplicado."
+custa = "Viagens cai junto com clientes."
+motivo = "Recusada como regra. Fica para os casos em que o valor atual é obrigatório."
+[[arquitetura.opcoes]]
+nome = "As duas equipes no mesmo esquema"
+ganha = "Um JOIN resolve, com transação única."
+custa = "Mudar uma coluna exige combinar com todos."
+motivo = "Recusada: foi o motivo da última parada."
+
+[quebre]
+intro = "**O atalho.** Para ganhar tempo, viagens leu direto a tabela de clientes. Meses depois, a equipe de clientes trocou o nome de uma coluna dela. Este código usa um banco SQLite de verdade, em memória."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE clientes (codigo INTEGER, plano TEXT)")
+banco.execute("INSERT INTO clientes VALUES (9, 'anual')")
+
+banco.execute("ALTER TABLE clientes RENAME COLUMN plano TO modalidade")
+
+def cobrar_viagem(codigo):
+    return banco.execute("SELECT plano FROM clientes WHERE codigo = ?", (codigo,)).fetchone()[0]
+
+print(cobrar_viagem(9))
+'''
+ler = """
+A última linha é `OperationalError: no such column: plano`. A equipe de clientes fez uma mudança correta na própria tabela e parou a cobrança de outra equipe.
+
+Ninguém avisou porque ninguém sabia. A tabela tinha virado um contrato que não estava escrito em lugar nenhum.
+"""
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE clientes (codigo INTEGER, modalidade TEXT)")
+banco.execute("INSERT INTO clientes VALUES (9, 'anual')")
+
+def servico_clientes_plano(codigo):
+    return banco.execute("SELECT modalidade FROM clientes WHERE codigo = ?", (codigo,)).fetchone()[0]
+
+def cobrar_viagem(codigo):
+    return servico_clientes_plano(codigo)
+
+print(cobrar_viagem(9))
+'''
+porque = "A consulta mora com o dono da tabela, que muda as duas coisas juntas. Combinar não segura um atalho por muito tempo. O que segura é a credencial: a conta do serviço de viagens não deve ter permissão para ler `clientes`. O SQLite não tem contas, então isso fica fora da simulação."
+
+[agora]
+pedido = """
+O financeiro quer o total de minutos por plano. O plano está em um serviço, e os minutos estão em outro.
+
+Faça a soma usando a cópia do plano, sem tocar no banco de clientes. Trate também uma viagem de alguém cujo plano ainda não chegou.
+"""
+dica = "`copia.get(codigo, \"desconhecido\")` evita o erro e deixa a falta visível."
+solucao = '''
+copia = {7: "anual", 9: "avulso"}
+viagens = [(7, 12), (9, 30), (7, 45), (15, 8)]
+minutos = {}
+for codigo, tempo in viagens:
+    plano = copia.get(codigo, "desconhecido")
+    minutos[plano] = minutos.get(plano, 0) + tempo
+for plano in sorted(minutos):
+    print(plano, minutos[plano])
+'''
+explica = "Os 8 minutos da pessoa 15 aparecem como `desconhecido`, em vez de sumir da soma. Para um relatório pequeno, juntar em memória resolve. Para meses de viagens, leve os dois conjuntos para a plataforma de dados e junte lá."
+
+[lembrar]
+resumo = "Um dono por tabela: os outros perguntam ou guardam uma cópia que sabe ser cópia."
+[[lembrar.perguntas]]
+p = "Banco por serviço exige um servidor de banco para cada um?"
+r = "Não. Um esquema e uma credencial por serviço já criam a fronteira. Servidor separado resolve outro problema, que é um atrapalhar o desempenho do outro."
+[[lembrar.perguntas]]
+p = "Como escolher entre perguntar e copiar?"
+r = "Se o valor precisa ser o de agora, pergunte. Se o serviço precisa funcionar com o dono fora do ar e aceita atraso, copie."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: “como você faz um JOIN entre microsserviços?”"
+r = "Depende do tamanho e da pressa. Poucos registros: composição de respostas. Consulta frequente: uma cópia de leitura por eventos. Análise grande: a plataforma de dados."
+[[lembrar.perguntas]]
+p = "O que a cópia não pode fazer?"
+r = "Mudar o dado original. Se viagens altera o plano na própria cópia, passam a existir duas verdades."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Chris Richardson, Database per service"
+url = "https://microservices.io/patterns/data/database-per-service.html"
+apoia = "Dados privados de cada serviço, com esquema ou credencial próprios, e o custo das consultas que juntam serviços."
+[[fontes]]
+tipo = "cientifica"
+texto = "Laigner e outros (2021), Data management in microservices"
+url = "https://doi.org/10.14778/3484224.3484232"
+apoia = "Revisão, projetos de código aberto e mais de 120 respostas de profissionais sobre as dificuldades com dados em microsserviços. DOI 10.14778/3484224.3484232."
+[[fontes]]
+tipo = "autora"
+texto = "BIAN. O que fazer quando dois domínios precisam do mesmo dado"
+url = "https://dev.to/sophie-pyxis/bian-o-que-fazer-quando-dois-dominios-precisam-do-mesmo-dado-j0o"
+apoia = "Decidir se quem consome consulta o dado atual, recebe mudanças ou guarda o que usou em uma decisão."
+
+[[visuais]]
+id = "vizinhos"
+secao = "imagine"
+titulo = "Peça na porta; não entre na cozinha do vizinho"
+como = "Ilustração. Cada casa tem a própria geladeira. O pedido passa pela campainha, e a seta riscada é o atalho proibido."
+alt = "Duas casas com uma geladeira em cada; uma seta verde vai até a porta da vizinha e uma seta vermelha riscada aponta para a geladeira dela"
+svg = '''
+<svg viewBox="0 0 400 246" font-family="system-ui"><rect width="400" height="246" fill="#0f1419"/><path d="M14 92l68-52 68 52v114H14z" fill="#17304d" stroke="#6aaeff" stroke-width="2"/><path d="M250 92l68-52 68 52v114H250z" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="30" y="118" width="42" height="80" rx="5" fill="#e6edf3"/><path d="M30 146h42M64 126v12M64 154v18" stroke="#6b7a8a" stroke-width="3"/><rect x="330" y="118" width="42" height="80" rx="5" fill="#e6edf3"/><path d="M330 146h42M338 126v12M338 154v18" stroke="#6b7a8a" stroke-width="3"/><circle cx="112" cy="138" r="13" fill="#8a5a35"/><path d="M96 198c0-60 32-60 32 0z" fill="#facc15"/><rect x="258" y="146" width="34" height="60" fill="#0f1419" stroke="#34d399" stroke-width="2"/><circle cx="285" cy="178" r="3" fill="#facc15"/><path d="M132 182L245 182" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M254 182L245.0 188.0L245.0 176.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M132 182L254 182"/></circle><path d="M132 128L317 128" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M326 128L317.0 134.0L317.0 122.0z" fill="#fb8b8b"/><path d="M192 116l20 24M212 116l-20 24" stroke="#fb8b8b" stroke-width="5"/><text x="82" y="232" font-size="15" text-anchor="middle" fill="#6aaeff">viagens</text><text x="318" y="232" font-size="15" text-anchor="middle" fill="#34d399">clientes</text><text x="192" y="204" font-size="15" text-anchor="middle" fill="#34d399">pergunta</text></svg>
+'''
+[[visuais]]
+id = "donos"
+secao = "linhas"
+titulo = "Cada tabela tem um dono; a ligação é um código, não um JOIN"
+como = "Entidades de dois bancos separados. A linha mostra que o código aponta para o outro serviço. Nenhum banco garante essa ligação."
+alt = "Tabela clientes com código e plano, no serviço de clientes; tabela viagens com código do cliente e minutos, no serviço de viagens"
+spec = '''{"type": "er", "title": "", "represents": "dois bancos de dois serviços", "tipos": {"silver": "Tabela"}, "entities": [{"id": "c", "kind": "silver", "label": "clientes", "fields": [{"name": "codigo", "type": "int", "pk": true}, {"name": "plano", "type": "texto"}]}, {"id": "v", "kind": "silver", "label": "viagens", "fields": [{"name": "id", "type": "int", "pk": true}, {"name": "cliente", "type": "int"}, {"name": "minutos", "type": "int"}]}], "rels": [{"from": "c", "to": "v", "card": "1:n", "label": "código"}]}'''

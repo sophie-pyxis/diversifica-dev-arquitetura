@@ -1,0 +1,232 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Em uma jornada real, os padrões entram por causa de uma falha concreta. Cada um precisa dizer qual falha trata. O que não trata nenhuma fica de fora, e isso também se escreve."
+imagine = """
+Para uma travessia de barco, a tripulação leva coletes, rádio e um motor reserva. Cada item responde a uma pergunta: e se alguém cair, e se o tempo virar, e se o motor parar?
+
+Uma âncora de navio também é um ótimo equipamento. Neste barco, ela só afundaria a viagem.
+"""
+
+[preveja]
+intro = """
+**O caso.** Crédito consignado é um empréstimo cuja parcela é descontada direto do salário ou do benefício. A **margem** é a parte da renda que a regra permite comprometer. Esta aula trata do sistema, não aconselha a contratar.
+
+O Banco Alameda, fictício, vai oferecer o produto no aplicativo e por parceiros. O **birô**, serviço externo que informa o histórico de crédito, falha com frequência. A equipe tem cinco pessoas. A margem de 500 e as parcelas são inventadas.
+"""
+codigo = '''
+MARGEM, contratos, avisos = 500, {}, []
+
+def contratar(chave, parcela, biro):
+    if chave in contratos:
+        return contratos[chave]
+    if parcela > MARGEM:
+        situacao = "recusado"
+    elif biro is None:
+        situacao = "em análise"
+    else:
+        situacao = "contratado"
+        avisos.append(chave)
+    contratos[chave] = situacao
+    return situacao
+
+for pedido in [("c1", 180, "ok"), ("c1", 180, "ok"), ("c2", 180, None), ("c3", 900, "ok")]:
+    print(pedido[0], contratar(*pedido))
+print("avisos:", avisos)
+'''
+pergunta = "O pedido `c1` chegou duas vezes, porque a rede falhou e o aplicativo repetiu. Quantos avisos de contratação saem no fim: 1, 2 ou 3?"
+resposta = "Um. A segunda chegada de `c1` encontrou a chave e recebeu a mesma resposta, sem repetir o efeito. `c2` ficou em análise e `c3` foi recusado, e nenhum dos dois gera aviso."
+
+[rodar]
+intro = "Siga `c1` nas duas vezes. Na segunda, a função para na linha do primeiro `return`."
+
+[[linhas]]
+n = 1
+faz = "Define a margem e prepara contratos e avisos."
+porque = "`avisos` faz o papel do outbox, que em produção é uma tabela gravada na mesma transação."
+[[linhas]]
+n = 3
+faz = "Define a contratação, com uma chave por pedido."
+porque = "A chave nasce no aplicativo, antes do primeiro envio."
+[[linhas]]
+n = 4
+faz = "Confere se este pedido já foi tratado."
+porque = "Falha tratada: a resposta que se perde e o toque repetido na tela."
+[[linhas]]
+n = 5
+faz = "Devolve a mesma resposta de antes."
+porque = "Isto é idempotência: repetir não cria outro contrato."
+[[linhas]]
+n = 6
+faz = "Compara a parcela com a margem."
+porque = "A regra mora no módulo, e não no aplicativo nem no parceiro."
+[[linhas]]
+n = 7
+faz = "Marca como recusado."
+porque = "A pessoa recebe um motivo que não depende de outro sistema."
+[[linhas]]
+n = 8
+faz = "Confere se o birô respondeu."
+porque = "`None` representa o prazo esgotado ou o disjuntor aberto."
+[[linhas]]
+n = 9
+faz = "Marca como em análise."
+porque = "Falha tratada: a dependência fora do ar. Não saber não é aprovar nem recusar."
+[[linhas]]
+n = 10
+faz = "Se tudo está certo, segue para contratar."
+porque = "Aqui entraria também a resposta do birô, com a política de crédito."
+[[linhas]]
+n = 11
+faz = "Marca como contratado."
+porque = "O estado muda primeiro no dono do dado."
+[[linhas]]
+n = 12
+faz = "Prepara o aviso."
+porque = "E-mail, averbação do desconto e relatórios reagem depois."
+[[linhas]]
+n = 13
+faz = "Guarda a situação com a chave."
+porque = "É o que permite reconhecer a repetição."
+[[linhas]]
+n = 14
+faz = "Devolve a situação."
+porque = "Uma das três, sempre com nome."
+[[linhas]]
+n = 16
+faz = "Percorre quatro chegadas de três pedidos."
+porque = "Repetição e falha fazem parte do caso normal."
+[[linhas]]
+n = 17
+faz = "Chama a função com os três valores do pedido."
+porque = "O `*` entrega os itens da tupla como argumentos."
+[[linhas]]
+n = 18
+faz = "Mostra os avisos."
+porque = "Só um contrato novo existe."
+
+[arquitetura]
+decisao = "O banco constrói um módulo `contratação` dentro do sistema que já existe. Ele fica atrás do gateway, com chave por pedido, disjuntor no birô, tradução para o sistema central e outbox para os avisos. Ficam de fora microsserviços, malha e micro-frontends: há uma equipe e um módulo. O preço é publicar junto com o resto do sistema e manter o estado `em análise`, com alguém que resolva as pendências."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**A equipe virar três.** Com fronteiras firmes e gente esperando gente, extraia o módulo mais independente.
+
+**A regra mudar.** A lei e o regulamento do consignado mudam com frequência. A margem precisa ser um dado com data de vigência, não um número no código.
+
+**As análises pendentes crescerem.** Se um dia inteiro de birô fora do ar deixa a fila sem fim, o desenho precisa de outra fonte ou de outro prazo.
+"""
+[[arquitetura.opcoes]]
+nome = "Módulo com cinco proteções"
+ganha = "Uma publicação, uma transação e uma equipe que entende tudo."
+custa = "Escala e publicação junto com o resto."
+motivo = "Escolhida: cinco pessoas cuidam bem de um módulo."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Seis microsserviços"
+ganha = "Cada parte cresce e publica sozinha."
+custa = "Seis esteiras, seis bancos e transações entre eles."
+motivo = "Recusada: nenhuma falha do caso pede isso."
+[[arquitetura.opcoes]]
+nome = "Chamar tudo em sequência, sem proteção"
+ganha = "Pronto em poucas semanas."
+custa = "Cai com o birô e duplica contrato quando a rede falha."
+motivo = "Recusada: as duas falhas já aconteceram no canal atual."
+
+[quebre]
+intro = "**A margem conferida duas vezes.** A pessoa abre o aplicativo e, ao mesmo tempo, um parceiro. Cada canal leu a margem de 500 e calculou por conta própria."
+codigo = '''
+margem = 500
+lida_no_app = margem
+lida_no_parceiro = margem
+contratado = 0
+for canal, lida, parcela in [("app", lida_no_app, 300), ("parceiro", lida_no_parceiro, 300)]:
+    if parcela <= lida:
+        contratado += parcela
+        print(canal, "contratou")
+print("comprometido:", contratado, "de", margem)
+'''
+ler = """
+A última linha mostra `comprometido: 600 de 500`. Cada canal conferiu, e os dois estavam certos com o número que tinham lido.
+
+O número lido envelheceu entre a leitura e a decisão. Aqui o efeito é uma pessoa com mais desconto no salário do que a regra permite.
+"""
+conserto = '''
+disponivel = 500
+
+def reservar(parcela):
+    global disponivel
+    if parcela > disponivel:
+        return False
+    disponivel -= parcela
+    return True
+
+for canal, parcela in [("app", 300), ("parceiro", 300)]:
+    print(canal, "contratou" if reservar(parcela) else "sem margem")
+print("comprometido:", 500 - disponivel, "de 500")
+'''
+porque = "A margem tem um dono, e conferir e reservar viraram um passo só. No banco de dados, isso é uma transação que altera a linha somente se ainda houver saldo. Se o contrato não for adiante, a reserva precisa ser devolvida, que é a compensação de uma saga."
+
+[agora]
+pedido = """
+A pessoa espera no máximo 2.000 ms. O caminho gasta 100 ms no gateway e no módulo, 500 ms no sistema central e até 600 ms por tentativa no birô, com 100 ms de pausa entre tentativas.
+
+Calcule quantas tentativas cabem.
+"""
+dica = "Para `n` tentativas, o birô gasta `n * 600 + (n - 1) * 100`."
+solucao = '''
+limite = 2000
+fixo = 100 + 500
+for tentativas in [1, 2, 3]:
+    biro = tentativas * 600 + (tentativas - 1) * 100
+    total = fixo + biro
+    print(tentativas, total, "cabe" if total <= limite else "não cabe")
+'''
+explica = "Cabem duas, com 1.900 ms no pior caso. A terceira levaria 2.600. O orçamento de tempo decide a política de repetição, e não o contrário. Sobram 100 ms, então qualquer peça nova no caminho precisa dizer de onde tira o tempo dela."
+
+[lembrar]
+resumo = "Comece pelas falhas da jornada: cada padrão entra com o nome da falha que trata."
+[[lembrar.perguntas]]
+p = "Por que existe o estado “em análise”?"
+r = "Porque a falta de resposta do birô não é aprovação nem recusa. O estado guarda a dúvida e diz a quem usa que ainda haverá um desfecho."
+[[lembrar.perguntas]]
+p = "Quais falhas os padrões do caso tratam?"
+r = "Pedido repetido: chave de idempotência. Birô fora do ar: disjuntor e análise pendente. Códigos do sistema central: tradução. Aviso perdido: outbox. Parceiro que exagera: limite no gateway."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: “por que não microsserviços?”"
+r = "Porque há uma equipe de cinco pessoas e um módulo. Eu deixaria fronteiras testadas e o sinal que muda a decisão: equipes diferentes esperando a mesma publicação."
+[[lembrar.perguntas]]
+p = "O que fica fora de cache nesta jornada?"
+r = "A margem disponível no momento de contratar. Ela precisa ser lida e reservada no dono, em um passo só."
+
+[[fontes]]
+tipo = "norma"
+texto = "Brasil, Lei nº 10.820, de 17 de dezembro de 2003 (texto atualizado)"
+url = "https://www2.camara.leg.br/legin/fed/lei/2003/lei-10820-17-dezembro-2003-497441-normaatualizada-pl.html"
+apoia = "O empregado pode autorizar o desconto das parcelas em folha, e os limites ficam para o regulamento. Consulta em 26/12/2026."
+[[fontes]]
+tipo = "tecnica"
+texto = "Chris Richardson, Transactional outbox"
+url = "https://microservices.io/patterns/data/transactional-outbox.html"
+apoia = "Gravar o contrato e o aviso na mesma transação."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Anti-Corruption Layer"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer"
+apoia = "A tradução entre o módulo novo e um sistema que ele não controla."
+
+[[visuais]]
+id = "jornada"
+secao = "imagine"
+titulo = "Seis peças, cada uma com um motivo"
+como = "Fluxo. Leia de cima para baixo. A linha cheia é chamada, e a tracejada é aviso que chega depois."
+alt = "O aplicativo passa pela entrada e chega ao módulo de contratação, que chama o birô com disjuntor e o sistema central por uma tradução; o aviso sai por uma fila"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="110" y="12" width="180" height="46" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="40.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">app e parceiros</text><path d="M200 58L200 73" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M200 82L194.0 73.0L206.0 73.0z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 58L200 82"/></circle><rect x="110" y="84" width="180" height="46" rx="9" fill="#17304d" stroke="#6aaeff" stroke-width="2"/><text x="200" y="102.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">gateway</text><text x="200" y="122.5" text-anchor="middle" font-size="15" fill="#c6d2de">limite por chave</text><path d="M200 130L200 145" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M200 154L194.0 145.0L206.0 145.0z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 130L200 154"/></circle><rect x="90" y="156" width="220" height="50" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="176.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">contratação</text><text x="200" y="196.5" text-anchor="middle" font-size="15" fill="#c6d2de">módulo com regra</text><path d="M130 206L130 232L82 232L82 245" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M82 254L76.0 245.0L88.0 245.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 206L130 232L82 232L82 254"/></circle><rect x="14" y="256" width="136" height="58" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="82" y="280.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">birô</text><text x="82" y="300.5" text-anchor="middle" font-size="15" fill="#c6d2de">com disjuntor</text><path d="M200 206L200 245" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M200 254L194.0 245.0L206.0 245.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 206L200 254"/></circle><rect x="160" y="256" width="80" height="58" rx="9" fill="#3a3414" stroke="#facc15" stroke-width="2"/><text x="200" y="280.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">fila</text><text x="200" y="300.5" text-anchor="middle" font-size="15" fill="#c6d2de">avisos</text><path d="M270 206L270 232L318 232L318 245" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M318 254L312.0 245.0L324.0 245.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M270 206L270 232L318 232L318 254"/></circle><rect x="250" y="256" width="136" height="58" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="318" y="280.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">central</text><text x="318" y="300.5" text-anchor="middle" font-size="15" fill="#c6d2de">com tradução</text></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "linhas"
+titulo = "O contrato tem um estado para a dúvida"
+como = "Estados. Comece no círculo. “Em análise” existe para quando o birô não responde. A análise também pode acabar em recusa, seta que ficou de fora para não cruzar as outras."
+alt = "Pedido vai para contratado, em análise ou recusado; em análise vai depois para contratado"
+spec = '''{"type": "state", "title": "", "represents": "a vida de um pedido de crédito", "states": [{"id": "p", "label": "Pedido", "col": 0, "row": 0, "initial": true}, {"id": "c", "label": "Contratado", "col": 1, "row": 0, "final": true}, {"id": "a", "label": "Em análise", "col": 1, "row": 1}, {"id": "r", "label": "Recusado", "col": 0, "row": 1, "final": true}], "transitions": [{"from": "p", "to": "c", "label": "tudo certo"}, {"from": "p", "to": "r", "label": "sem margem"}, {"from": "a", "to": "c", "label": "birô volta"}, {"from": "p", "to": "a", "label": "sem resposta"}]}'''

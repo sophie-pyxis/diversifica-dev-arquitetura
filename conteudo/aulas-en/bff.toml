@@ -1,0 +1,216 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A BFF is a server made for one experience: it picks fields, combines and arranges. The sum and the rule stay in the service, because they must give the same result in every channel."
+imagine = """
+A hospital kitchen makes a single soup. For the ward, it goes on a tray with a glass and a spoon. For the children's outing, it goes in a pot with a lid.
+
+Whoever sets out the tray chooses the container. They do not touch the salt. If each tray were salted separately, someone with high blood pressure would get the wrong soup.
+"""
+
+[preveja]
+intro = """
+**The case.** Boa Folha, a fictional chain of pharmacies, sells through a phone app and at the counter. The phone shows little: the name of the order and how much to pay. The counter needs the list of what to pick. The constraint: the amount charged must be the same in both.
+
+The rule: orders of 100 or more have free delivery; below that, delivery costs 12. The functions imitate servers that would talk over the network.
+"""
+codigo = '''
+def order_service():
+    items = [("saline", 30, 2), ("gauze", 8, 5)]
+    total = sum(price * count for _, price, count in items)
+    return {"items": items, "total": total, "delivery": 0 if total >= 100 else 12}
+
+def phone_bff():
+    o = order_service()
+    return {"title": "Order 7", "to_pay": o["total"] + o["delivery"]}
+
+def counter_bff():
+    o = order_service()
+    return {"pick": [f"{count}x {name}" for name, _, count in o["items"]], "delivery": o["delivery"]}
+
+print("phone:", phone_bff())
+print("counter:", counter_bff())
+'''
+pergunta = "The order adds up to exactly 100. Does the phone ask for 100 or 112?"
+resposta = "It asks for 100. The rule says “100 or more”, written with `>=` in the service. Both channels receive the delivery charge ready, and neither had to know the rule."
+
+[rodar]
+intro = "Compare the two dictionaries on the screen. Almost no field repeats, and the delivery charge is the same."
+
+[[linhas]]
+n = 1
+faz = "Defines the service that owns the order."
+porque = "It is the only place that knows prices and the delivery rule."
+[[linhas]]
+n = 2
+faz = "Lists the items with price and quantity."
+porque = "In a real system they would come from the service's database."
+[[linhas]]
+n = 3
+faz = "Adds up price times quantity."
+porque = "30 × 2 plus 8 × 5 makes 100."
+[[linhas]]
+n = 4
+faz = "Returns items, total and a delivery charge already decided."
+porque = "Delivery leaves as a number, not as a rule for the channel to apply."
+[[linhas]]
+n = 6
+faz = "Defines the phone's BFF."
+porque = "It belongs to the app team and changes at the pace of the screen."
+[[linhas]]
+n = 7
+faz = "Asks the service for the order."
+porque = "The phone makes one call, and the server talks to whoever it needs."
+[[linhas]]
+n = 8
+faz = "Builds a title and the amount to pay."
+porque = "Small screen, few fields. Adding two ready numbers is presentation."
+[[linhas]]
+n = 10
+faz = "Defines the counter's BFF."
+porque = "People at the counter have a different job: picking boxes."
+[[linhas]]
+n = 11
+faz = "Asks the same service for the same order."
+porque = "There is one source, so the numbers agree."
+[[linhas]]
+n = 12
+faz = "Turns the items into texts and passes the delivery charge on."
+porque = "This format makes sense only at the counter, so it lives here."
+[[linhas]]
+n = 14
+faz = "Shows the phone's answer."
+porque = "Title and amount."
+[[linhas]]
+n = 15
+faz = "Shows the counter's answer."
+porque = "The picking list and the delivery charge."
+
+[arquitetura]
+decisao = "Boa Folha creates one BFF for the phone and another for the counter, each with the team that owns that screen. Prices, discounts and delivery stay in the order service. What the choice costs: two more servers to release and watch, one more hop on the network and some repeated code between them."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The screens ask for almost the same thing.** One server serves both with less work.
+
+**There is a single channel.** The service can answer directly in the format of the screen.
+
+**The same rule shows up in two BFFs.** It does not belong to the screen. Move it to the service, or create a service for it.
+"""
+[[arquitetura.opcoes]]
+nome = "One BFF per experience"
+ganha = "Each screen receives what it uses, and its team does not wait for another."
+custa = "More servers and similar code in two places."
+motivo = "Chosen: phone and counter do different jobs, with different teams."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One general API for everyone"
+ganha = "One server and one contract."
+custa = "The answer grows to please everybody, and each change is negotiated."
+motivo = "Turned down: the phone would download a picking list it never shows."
+[[arquitetura.opcoes]]
+nome = "The screen calls the services"
+ganha = "No piece in the middle."
+custa = "Several trips over the phone's network, and the assembly repeated in each app."
+motivo = "Turned down: the customer's network is the slowest part of the path."
+
+[quebre]
+intro = "**The copied rule.** To save time, the service started returning only the total, and each BFF worked out the delivery charge. One team read “above 100”. The other read “100 or more”."
+codigo = '''
+def phone_bff(total):
+    return total + (0 if total > 100 else 12)
+
+def counter_bff(total):
+    return total + (0 if total >= 100 else 12)
+
+for total in [80, 100, 130]:
+    print(total, "phone", phone_bff(total), "counter", counter_bff(total))
+'''
+ler = """
+At 80 and at 130 the channels agree. At 100, the phone charges 112 and the counter charges 100. A test with “one cheap order and one expensive order” would pass.
+
+The difference is one equals sign. It was born when the rule got two owners.
+"""
+conserto = '''
+def delivery(total):
+    return 0 if total >= 100 else 12
+
+def phone_bff(total):
+    return total + delivery(total)
+
+def counter_bff(total):
+    return total + delivery(total)
+
+for total in [80, 100, 130]:
+    print(total, "phone", phone_bff(total), "counter", counter_bff(total))
+'''
+porque = "`delivery` stands for the order service: one owner, one reading of the rule. In separate systems, prefer receiving the finished result to sharing a library with the rule, because the library may be at a different version in each BFF."
+
+[agora]
+pedido = """
+A third channel has arrived: a kiosk in the shop, which shows the total and how much is missing for free delivery.
+
+The limit of 100 is a business rule. Make the service return `missing` and write `kiosk_bff` without the number 100 inside it. Test it with 80 and 130.
+"""
+dica = "`max(0, 100 - total)` avoids a negative value when the order is already past the limit."
+solucao = '''
+def service(total):
+    return {"total": total, "missing": max(0, 100 - total)}
+
+def kiosk_bff(total):
+    o = service(total)
+    if o["missing"]:
+        return f"Total {o['total']}. {o['missing']} more for free delivery."
+    return f"Total {o['total']}. Free delivery!"
+
+print(kiosk_bff(80))
+print(kiosk_bff(130))
+'''
+explica = "The sentence belongs to the kiosk and the sum to the service. If the chain moves the limit to 150, only the service changes. One way to watch for this is to look for rule numbers inside the BFFs during review."
+
+[lembrar]
+resumo = "The BFF decides how to show it; the service decides how much it is."
+[[lembrar.perguntas]]
+p = "What may live in a BFF?"
+r = "Picking fields, combining answers, building texts and dealing with what is missing on a screen. Everything that only that experience uses."
+[[lembrar.perguntas]]
+p = "Is repeating code between two BFFs always bad?"
+r = "No. Repeating a screen layout is usually acceptable. Repeating a rule that defines money or permission creates two truths."
+[[lembrar.perguntas]]
+p = "In an interview: “what is the difference between a gateway and a BFF?”"
+r = "The gateway applies the same policy to every client. The BFF adapts the answer to one experience. They can exist together, with the gateway in front."
+[[lembrar.perguntas]]
+p = "When would you merge two BFFs?"
+r = "When the screens ask for the same data and change together. Separation pays only when the needs differ."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Sam Newman (2015), Backends For Frontends"
+url = "https://samnewman.io/patterns/architectural/bff/"
+apoia = "One server per experience, kept by the team that owns the interface, and what to do about duplication between them."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Backends for Frontends"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends"
+apoia = "The BFF keeps only the logic of the experience; when screens ask for the same thing, one server may be enough."
+[[fontes]]
+tipo = "cientifica"
+texto = "Harms, Rogowski and Lo Iacono (2017), Guidelines for adopting frontend architectures and patterns in microservices-based systems"
+url = "https://doi.org/10.1145/3106237.3117775"
+apoia = "A comparison of ways to connect interfaces to microservices, made with prototypes of the same application. DOI 10.1145/3106237.3117775."
+
+[[visuais]]
+id = "cozinha"
+secao = "imagine"
+titulo = "The same recipe goes out on different trays"
+como = "Illustration. The pot is the service, with the recipe and the salt. Each tray is a BFF, set out for whoever receives it."
+alt = "A large pot at the top and two trays below: one for a ward, with a plate and a glass, and one with a packed lunch box"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M146 40h108v44c0 16-108 16-108 0z" fill="#94a3b8"/><path d="M138 40h124" stroke="#e6edf3" stroke-width="7" stroke-linecap="round"/><path class="move" d="M176 28c-6-8 6-12 0-20M200 28c-6-8 6-12 0-20M224 28c-6-8 6-12 0-20" fill="none" stroke="#a9b7c6" stroke-width="3"><animate attributeName="opacity" values="0.3;1;0.3" dur="3s" repeatCount="indefinite"/></path><text x="200" y="72" font-size="16" text-anchor="middle" fill="#1d2630">recipe</text><path d="M176 98L111.3 144.7" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M104 150L107.8 139.9L114.8 149.6z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M176 98L104 150"/></circle><path d="M224 98L288.7 144.7" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M296 150L285.2 149.6L292.2 139.9z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M224 98L296 150"/></circle><rect x="24" y="170" width="150" height="54" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><ellipse cx="78" cy="197" rx="34" ry="17" fill="#e6edf3"/><ellipse cx="78" cy="196" rx="20" ry="9" fill="#d9a066"/><path d="M132 180h22l-4 34h-14z" fill="#6aaeff"/><rect x="226" y="170" width="150" height="54" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><path d="M262 184h78v30h-78z" fill="#d9a066"/><path d="M262 184l10-10h58l10 10z" fill="#8a5a35"/><path d="M288 199h26" stroke="#3d2738" stroke-width="3"/><text x="99" y="246" font-size="15" text-anchor="middle" fill="#34d399">hospital ward</text><text x="301" y="246" font-size="15" text-anchor="middle" fill="#f472b6">packed lunch</text></svg>
+'''
+[[visuais]]
+id = "campos"
+secao = "linhas"
+titulo = "The channels show different fields and the same money"
+como = "Matrix. Each row is a channel. The mark says where what it shows comes from."
+alt = "Matrix: the phone uses title and amount to pay; the counter uses items and delivery; amount and delivery come from the service"
+spec = '''{"type": "matrix", "title": "", "represents": "what each BFF delivers", "width": 640, "labelWidth": 120, "rows": ["Phone", "Counter"], "cols": ["Text", "Items", "Delivery", "Total"], "cells": {"Phone|Text": "BFF", "Phone|Delivery": "service", "Phone|Total": "service", "Counter|Items": "BFF", "Counter|Delivery": "service"}, "values": {"BFF": "consumer", "service": "gold"}, "legend": {"BFF": "arranged by the BFF", "service": "decided in the service"}}'''

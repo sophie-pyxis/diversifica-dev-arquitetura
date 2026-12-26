@@ -1,0 +1,186 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A fachada torna a migração possível porque todo pedido passa por ela. Pelo mesmo motivo, ela pode parar tudo. Planeje a capacidade, a falha e o dia em que ela sai antes de ligá-la."
+imagine = """
+Enquanto a ponte nova é construída, a cidade monta uma ponte provisória sobre boias. Ela salva a obra. E, de repente, ônibus, ambulância e caminhão de lixo dependem de algumas boias.
+
+Por isso há uma placa com o peso máximo, um guincho de plantão e uma data de retirada. Sem a placa, o primeiro caminhão pesado decide o limite.
+"""
+
+[preveja]
+intro = """
+**O caso.** A ViaSul, empresa fictícia de ônibus, está trocando o sistema de passagens. Uma fachada divide os pedidos entre o antigo e o novo. No feriado, chegam 1.400 pedidos por segundo. A restrição: a venda não pode parar se um centro de dados inteiro cair.
+
+As cópias da fachada ficam espalhadas por três zonas, com 250 pedidos por segundo cada. Os números são inventados.
+"""
+codigo = '''
+pico = 1400
+por_copia = 250
+for copias in [6, 9, 12]:
+    normal = copias * por_copia
+    sem_uma_zona = normal * 2 // 3
+    if sem_uma_zona >= pico:
+        situacao = "aguenta"
+    else:
+        situacao = "cai junto"
+    print(f"{copias} cópias: {normal} normal, {sem_uma_zona} sem uma zona, {situacao}")
+'''
+pergunta = "Seis cópias atendem 1.500 pedidos por segundo, mais do que o pico. Se uma zona cair no feriado, elas aguentam: sim ou não?"
+resposta = "Não. Sem uma das três zonas sobram quatro cópias e 1.000 pedidos por segundo, abaixo dos 1.400. São precisas nove para sobreviver, com 1.500."
+
+[rodar]
+intro = "Compare as duas colunas de números. A segunda é a que vale para decidir."
+
+[[linhas]]
+n = 1
+faz = "Define o pico do feriado."
+porque = "Use o pior dia do ano passado com folga, e não a média."
+[[linhas]]
+n = 2
+faz = "Define quanto cada cópia aguenta."
+porque = "Esse número sai de um teste de carga com as regras de rota ligadas."
+[[linhas]]
+n = 3
+faz = "Percorre três tamanhos."
+porque = "Comparar opções deixa claro o que cada cópia a mais compra."
+[[linhas]]
+n = 4
+faz = "Calcula a capacidade em um dia comum."
+porque = "Olhar só para ela é o engano mais comum."
+[[linhas]]
+n = 5
+faz = "Calcula a capacidade sem uma das três zonas."
+porque = "Com cópias iguais em cada zona, sobram dois terços."
+[[linhas]]
+n = 6
+faz = "Compara o que sobra com o pico."
+porque = "A falha não escolhe um dia calmo."
+[[linhas]]
+n = 7
+faz = "Marca que aguenta."
+porque = "A venda continua enquanto a zona volta."
+[[linhas]]
+n = 8
+faz = "Trata o caso em que falta capacidade."
+porque = "As cópias que sobram recebem mais do que podem e caem também."
+[[linhas]]
+n = 9
+faz = "Marca que cai junto."
+porque = "Uma peça criada para reduzir risco virou a causa da parada."
+[[linhas]]
+n = 10
+faz = "Mostra as três contas."
+porque = "O número de cópias fica com um motivo escrito."
+
+[arquitetura]
+decisao = "A ViaSul usa nove cópias em três zonas, um limite de tempo e de conexões para cada rota, e configuração por versão com volta ensaiada. A fachada só encaminha: não calcula tarifa. Ela tem dona, custo mensal visível e data para sair. O preço são três cópias que só servem no dia ruim, um salto a mais por pedido e um ensaio de falha por mês."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O pico mudar.** Uma promoção pode dobrar os pedidos. O número de cópias precisa ser refeito antes dela.
+
+**Uma jornada crítica entrar.** Se o embarque passar pela fachada, talvez mereça uma só para ele.
+
+**A data de saída passar.** Ou a fachada sai, ou vira peça permanente, com orçamento e outro nível de cuidado.
+"""
+[[arquitetura.opcoes]]
+nome = "Nove cópias, com limite por rota"
+ganha = "Aguenta a perda de uma zona, e uma rota lenta não leva as outras."
+custa = "Três cópias a mais e configuração para manter."
+motivo = "Escolhida: a venda não pode parar com uma zona fora."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Seis cópias"
+ganha = "Cobre o pico em dia comum e custa menos."
+custa = "Cai se uma zona cair no feriado."
+motivo = "Recusada: falha no único dia que importa."
+[[arquitetura.opcoes]]
+nome = "Sem fachada, com o aplicativo escolhendo"
+ganha = "Nenhuma peça no meio."
+custa = "A volta depende de todo mundo atualizar o aplicativo."
+motivo = "Recusada: a troca de destino precisa acontecer em minutos."
+
+[quebre]
+intro = "**Uma rota lenta leva todas.** A fachada tem 200 conexões, divididas entre as rotas sem reserva. O extrato do sistema antigo ficou lento: 8 segundos por pedido. A venda continua rápida."
+codigo = '''
+conexoes = 200
+rotas = [("extrato", 20, 8.0), ("venda", 100, 0.5)]
+ocupadas = sum(por_segundo * segundos for _, por_segundo, segundos in rotas)
+print("conexões necessárias:", ocupadas)
+print("a venda funciona?", ocupadas <= conexoes)
+'''
+ler = """
+São necessárias 210 conexões, e só existem 200. A venda está saudável e começa a recusar gente, porque o extrato segura 160 conexões paradas.
+
+A conta é a lei de Little: pedidos por segundo vezes o tempo de cada um dá quantos ficam abertos ao mesmo tempo.
+"""
+conserto = '''
+conexoes = 200
+limite = {"extrato": 2.0, "venda": 2.0}
+rotas = [("extrato", 20, 8.0), ("venda", 100, 0.5)]
+ocupadas = sum(por_segundo * min(segundos, limite[nome]) for nome, por_segundo, segundos in rotas)
+print("conexões necessárias:", ocupadas)
+print("a venda funciona?", ocupadas <= conexoes)
+'''
+porque = "Com 2 segundos de limite, o extrato usa 40 conexões, e o total cai para 90. Quem pede extrato recebe um aviso de que está indisponível. O extrato continua quebrado, mas agora sozinho. Um disjuntor evitaria até os 2 segundos de espera."
+
+[agora]
+pedido = "A fachada custa 8 mil por mês e devia sair no mês 10. Mostre o custo total se ela sair no mês 10, no 16 ou no 34, e quanto disso passou do planejado."
+dica = "O excesso é a diferença entre o mês em que saiu e o mês 10, vezes 8."
+solucao = '''
+por_mes = 8
+previsto = 10
+for saida in [10, 16, 34]:
+    total = saida * por_mes
+    excesso = (saida - previsto) * por_mes
+    print(f"sai no mês {saida}: {total} mil, {excesso} mil além do plano")
+'''
+explica = "No mês 34, 192 dos 272 mil foram gastos depois do prazo. O dinheiro é a parte visível. Também contam o salto a mais em cada pedido e as pessoas que ainda precisam entender aquela peça. Uma data com nome ao lado evita que ninguém se lembre dela."
+
+[lembrar]
+resumo = "Dimensione a fachada para o pior dia, isole cada rota e marque a data de saída."
+[[lembrar.perguntas]]
+p = "Por que não olhar só a capacidade normal?"
+r = "Porque a pergunta é se ela aguenta o pico com uma zona a menos. Em dia comum quase tudo aguenta."
+[[lembrar.perguntas]]
+p = "Como uma rota lenta derruba as outras?"
+r = "Ela segura conexões por mais tempo. Se todas as rotas dividem o mesmo conjunto, falta conexão para as que estão saudáveis."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: “a fachada não é só mais um ponto único de falha?”"
+r = "É um risco que eu assumo com quatro cuidados: cópias em zonas separadas, limite por rota, volta de configuração ensaiada e data para sair. Eu mediria a latência e a disponibilidade dela em separado."
+[[lembrar.perguntas]]
+p = "O que não deve entrar na fachada?"
+r = "Regra de negócio. Se ela passar a calcular tarifa, ninguém consegue retirá-la no fim."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Prescriptive Guidance: strangler fig"
+url = "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html"
+apoia = "A camada que desvia pedidos pode virar ponto único de falha ou gargalo."
+[[fontes]]
+tipo = "tecnica"
+texto = "Cartwright, Horn e Lewis (2022), Transitional Architecture"
+url = "https://martinfowler.com/articles/patterns-legacy-displacement/transitional-architecture.html"
+apoia = "Peças provisórias precisam ser retiradas quando a migração termina."
+[[fontes]]
+tipo = "cientifica"
+texto = "Treynor, Dahlin, Rau e Beyer (2017), The calculus of service availability"
+url = "https://doi.org/10.1145/3080202"
+apoia = "A disponibilidade de um serviço é limitada pelas dependências dele. DOI 10.1145/3080202."
+
+[[visuais]]
+id = "ponte"
+secao = "imagine"
+titulo = "A ponte provisória carrega todo mundo até o dia em que sai"
+como = "Ilustração. A balsa segura o caminho enquanto a obra acontece. A placa tem peso máximo e data de retirada."
+alt = "Carros atravessam uma ponte sobre boias, com uma placa que mostra o peso máximo de dez toneladas e a data de retirada em outubro"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 154h400v96H0z" fill="#17304d"/><path d="M0 128h70v122H0zM330 128h70v122h-70z" fill="#4a3a26"/><path d="M0 128h400" stroke="#94a3b8" stroke-width="10"/><g fill="#facc15"><path d="M86 140h52v24c0 14-52 14-52 0zM174 140h52v24c0 14-52 14-52 0zM262 140h52v24c0 14-52 14-52 0z"/></g><g class="move"><path d="M84 104h52v16H84zM94 90h30l8 14H86z" fill="#f472b6"/><circle cx="96" cy="120" r="6" fill="#e6edf3"/><circle cx="124" cy="120" r="6" fill="#e6edf3"/><animateTransform attributeName="transform" type="translate" values="0 0;190 0;190 0;0 0" keyTimes="0;0.8;0.99;1" dur="6s" repeatCount="indefinite"/></g><path d="M200 122V74" stroke="#94a3b8" stroke-width="5"/><rect x="122" y="14" width="156" height="62" rx="8" fill="#f3ead2" stroke="#fb8b8b" stroke-width="3"/><text x="200" y="40" font-size="17" text-anchor="middle" fill="#1d2630">máximo 10 t</text><text x="200" y="63" font-size="15" text-anchor="middle" fill="#1d2630">sai em outubro</text><text x="200" y="222" font-size="16" text-anchor="middle" fill="#e6edf3">todo o tráfego passa aqui</text></svg>
+'''
+[[visuais]]
+id = "causas"
+secao = "lembrar"
+titulo = "Quatro jeitos de a fachada derrubar o que protegia"
+como = "Espinha de peixe. Cada ramo é uma causa que o plano precisa cobrir antes da primeira onda."
+alt = "Causas para a fachada parar: poucas cópias, rota lenta, configuração errada e falta de data de saída"
+spec = '''{"type": "fishbone", "title": "", "represents": "causas de falha da fachada", "effect": "Fachada para", "categories": [{"label": "Capacidade", "causes": ["Poucas cópias"]}, {"label": "Rota", "causes": ["Sem prazo"]}, {"label": "Mudança", "causes": ["Sem volta"]}, {"label": "Prazo", "causes": ["Sem dono"]}]}'''

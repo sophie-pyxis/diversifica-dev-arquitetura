@@ -1,0 +1,215 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Para trocar uma peça usada em muitos lugares, crie uma entrada única, faça todos passarem por ela e só então coloque a peça nova atrás. Uma flag escolhe qual responde, e ninguém trabalha meses em um ramo separado."
+imagine = """
+Um prédio precisa trocar a caldeira no inverno. Desligar tudo por um mês não é opção. O encanador instala um conjunto de registros e liga os canos de todos os andares a ele. Nada muda no banho.
+
+Depois, a caldeira nova é montada ao lado. Um andar passa para ela com um giro. Se a água esfriar, o registro volta.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Correio do Campo, transportadora fictícia, calcula o frete em uma tabela feita à mão. Uma fórmula nova vai substituí-la, com os mesmos preços. O site e o balcão usam o cálculo. A restrição: o time publica todo dia e não quer um ramo de três meses no Git.
+
+A **abstração** é a função `calcular_frete`. A **flag** é um valor de configuração que liga o novo por canal.
+"""
+codigo = '''
+def tabela_antiga(peso):
+    return {1: 13, 5: 25, 9: 37}[peso]
+
+def formula_nova(peso):
+    return 10 + 3 * peso
+
+ligado = {"site": True, "balcão": False}
+
+def calcular_frete(canal, peso):
+    motor = formula_nova if ligado[canal] else tabela_antiga
+    return motor(peso), motor.__name__
+
+print("site:", calcular_frete("site", 5))
+print("balcão:", calcular_frete("balcão", 5))
+ligado["site"] = False
+print("site:", calcular_frete("site", 5))
+'''
+pergunta = "Na última linha da tela, qual motor responde ao site: a fórmula nova ou a tabela antiga?"
+resposta = "A tabela antiga. A volta foi mudar um valor, sem publicar código nem desfazer um merge. O preço é 25 nos três casos, que é o esperado de uma substituição."
+
+[rodar]
+intro = "Olhe o segundo item de cada resposta: o nome do motor. O programa que pede o frete não sabe dessa troca."
+
+[[linhas]]
+n = 1
+faz = "Define o cálculo atual."
+porque = "Ele continua funcionando durante toda a troca."
+[[linhas]]
+n = 2
+faz = "Procura o peso na tabela."
+porque = "Para um peso que não está nela, dá erro. A fórmula resolve isso."
+[[linhas]]
+n = 4
+faz = "Define o cálculo novo."
+porque = "Ele entra no código principal cedo, ainda desligado."
+[[linhas]]
+n = 5
+faz = "Calcula com a fórmula."
+porque = "Os testes comparam os dois resultados para os mesmos pesos."
+[[linhas]]
+n = 7
+faz = "Liga o novo só no site."
+porque = "Em produção, esse valor vem de uma configuração com registro de quem mudou."
+[[linhas]]
+n = 9
+faz = "Define a abstração."
+porque = "Este é o único nome que o resto do sistema conhece."
+[[linhas]]
+n = 10
+faz = "Escolhe o motor pela flag."
+porque = "A decisão está em uma linha. Espalhada em vinte `if`, ninguém a encontraria no fim."
+[[linhas]]
+n = 11
+faz = "Devolve o preço e o nome do motor."
+porque = "O nome entra aqui para a aula. Na vida real, ele vai para o registro."
+[[linhas]]
+n = 13
+faz = "Pede o frete pelo site."
+porque = "Responde a fórmula."
+[[linhas]]
+n = 14
+faz = "Pede o frete pelo balcão."
+porque = "Responde a tabela."
+[[linhas]]
+n = 15
+faz = "Desliga o novo no site."
+porque = "Este é o ensaio da volta. Ele deve acontecer antes de um dia ruim."
+[[linhas]]
+n = 16
+faz = "Pede de novo pelo site."
+porque = "Mesmo preço, outro motor."
+
+[arquitetura]
+decisao = "A Correio do Campo cria `calcular_frete`, move os dois canais para ela e liga a fórmula por canal, primeiro no site. A flag nasce com dona e data de remoção. O preço: por algumas semanas existem dois cálculos para manter e testar, e o último passo, apagar, precisa estar no plano com a mesma importância do primeiro."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**A peça tiver um uso só.** Troque direto, com testes. A abstração custaria mais do que a troca.
+
+**Os dois lados guardarem dados diferentes.** A flag troca o cálculo na hora, mas não devolve dados gravados no lugar novo.
+
+**A data da flag passar.** Flag vencida vira tarefa da semana, ou um teste na esteira começa a falhar.
+"""
+[[arquitetura.opcoes]]
+nome = "Abstração com flag no código principal"
+ganha = "Publicação diária, volta em segundos e troca por canal."
+custa = "Dois cálculos e uma flag para retirar."
+motivo = "Escolhida: o time publica todo dia e tem dois canais."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ramo longo no Git"
+ganha = "O código principal não vê nada até o fim."
+custa = "Três meses de diferenças e um merge grande."
+motivo = "Recusada: junta todo o risco no dia do merge."
+[[arquitetura.opcoes]]
+nome = "Trocar tudo em um dia"
+ganha = "Nenhum código temporário."
+custa = "Site e balcão mudam juntos, e voltar exige publicar de novo."
+motivo = "Recusada: seria boa se só um lugar usasse o cálculo."
+
+[quebre]
+intro = "**O atalho esquecido.** O site e o balcão usam a abstração. O relatório do mês chamava a tabela direto, e ninguém lembrou. A equipe apagou o código antigo."
+codigo = '''
+def formula_nova(peso):
+    return 10 + 3 * peso
+
+def calcular_frete(peso):
+    return formula_nova(peso)
+
+def relatorio_do_mes(pesos):
+    return sum(tabela_antiga(peso) for peso in pesos)
+
+print("site:", calcular_frete(5))
+print("relatório:", relatorio_do_mes([1, 5, 9]))
+'''
+ler = """
+O site funciona e o relatório para com `NameError: name 'tabela_antiga' is not defined`. O Python só procura o nome quando a linha roda, por isso o defeito esperou o fim do mês.
+
+A linha citada no erro mostra quem ainda usava o atalho.
+"""
+conserto = '''
+def formula_nova(peso):
+    return 10 + 3 * peso
+
+def calcular_frete(peso):
+    return formula_nova(peso)
+
+def relatorio_do_mes(pesos):
+    return sum(calcular_frete(peso) for peso in pesos)
+
+print("site:", calcular_frete(5))
+print("relatório:", relatorio_do_mes([1, 5, 9]))
+'''
+porque = "Mover todos os usos é um passo do método, não um detalhe. Só depois dele o antigo pode sair. Um verificador de código, na esteira, encontra nomes que não existem antes de o relatório rodar."
+
+[agora]
+pedido = """
+Antes de apagar, procure quem ainda chama `tabela_antiga` direto.
+
+O projeto está em um dicionário com o nome do arquivo e o texto dele. Mostre os arquivos que faltam mover, sem contar o arquivo da própria abstração.
+"""
+dica = "`\"tabela_antiga(\" in texto` responde se o nome é chamado naquele arquivo."
+solucao = '''
+projeto = {
+    "frete.py": "motor = tabela_antiga(peso)",
+    "site.py": "preco = calcular_frete('site', peso)",
+    "relatorio.py": "total = tabela_antiga(5)",
+    "balcao.py": "preco = calcular_frete('balcao', peso)",
+}
+faltam = [nome for nome, texto in projeto.items() if "tabela_antiga(" in texto and nome != "frete.py"]
+print("falta mover:", faltam)
+print("pode apagar o antigo:", not faltam)
+'''
+explica = "A busca acha `relatorio.py` antes do fim do mês. Procurar texto tem limite: não vê um nome montado durante a execução, nem um uso em outro projeto. Para esses, registre as chamadas ao antigo por um ciclo completo antes de apagar."
+
+[lembrar]
+resumo = "Uma entrada, todos por ela, o novo atrás e o antigo apagado com data."
+[[lembrar.perguntas]]
+p = "Qual a diferença para o strangler fig?"
+r = "O strangler desvia pedidos na borda do sistema. O branch by abstraction troca uma peça dentro do código, em um ponto que as pessoas de fora não veem. Os dois podem ser usados juntos."
+[[lembrar.perguntas]]
+p = "O nome fala em “branch”. Existe um ramo no Git?"
+r = "Não um ramo longo. O desvio é feito no código, pela abstração, e tudo entra no código principal todos os dias."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: “qual o risco das feature flags?”"
+r = "Cada uma multiplica os caminhos para testar e vira dívida se ficar. Eu uso dona, data de remoção, limite de flags ativas e teste dos dois lados enquanto existirem."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2014), Branch By Abstraction"
+url = "https://martinfowler.com/bliki/BranchByAbstraction.html"
+apoia = "A sequência: criar a abstração, mover quem usa, construir o novo atrás dela e apagar o antigo."
+[[fontes]]
+tipo = "tecnica"
+texto = "Pete Hodgson (2017), Feature Toggles"
+url = "https://martinfowler.com/articles/feature-toggles.html"
+apoia = "Tipos de flag, o custo de mantê-las e o cuidado de limitar quantas existem."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman, Querel, Rigby e Adams (2016), Feature toggles: practitioner practices and a case study"
+url = "https://doi.org/10.1145/2901739.2901745"
+apoia = "Em 39 versões do Chrome, as flags dão flexibilidade e também criam dívida técnica. DOI 10.1145/2901739.2901745."
+
+[[visuais]]
+id = "registro"
+secao = "imagine"
+titulo = "Os registros deixam trocar a caldeira com o prédio aquecido"
+como = "Ilustração. O cano central é a abstração. Cada andar tem um registro que escolhe de qual caldeira vem a água."
+alt = "Duas caldeiras, uma cinza e uma verde, ligadas a um cano central com dois registros que alimentam dois andares"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="16" y="160" width="106" height="66" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="69" y="188.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">caldeira</text><text x="69" y="208.5" text-anchor="middle" font-size="15" fill="#c6d2de">antiga</text><rect x="278" y="160" width="106" height="66" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="331" y="188.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">caldeira</text><text x="331" y="208.5" text-anchor="middle" font-size="15" fill="#c6d2de">nova</text><g fill="none" stroke-width="8" stroke-linecap="round"><path d="M69 158V126H160" stroke="#94a3b8"/><path d="M331 158V126H240" stroke="#34d399"/></g><rect x="156" y="104" width="88" height="44" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="3"/><text x="200" y="131" font-size="15" text-anchor="middle" fill="#e6edf3">registros</text><rect x="46" y="16" width="138" height="48" rx="9" fill="#17304d" stroke="#6aaeff" stroke-width="2"/><text x="115" y="35.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">balcão</text><text x="115" y="55.5" text-anchor="middle" font-size="15" fill="#c6d2de">1º andar</text><rect x="216" y="16" width="138" height="48" rx="9" fill="#17304d" stroke="#6aaeff" stroke-width="2"/><text x="285" y="35.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">site</text><text x="285" y="55.5" text-anchor="middle" font-size="15" fill="#c6d2de">2º andar</text><path d="M176 102L125.8 72.6" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M118 68L128.8 67.4L122.7 77.7z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M176 102L118 68"/></circle><path d="M224 102L274.2 72.6" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M282 68L277.3 77.7L271.2 67.4z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M224 102L282 68"/></circle><text x="200" y="250" font-size="16" text-anchor="middle" fill="#c084fc">uma entrada, duas implementações</text></svg>
+'''
+[[visuais]]
+id = "passos"
+secao = "linhas"
+titulo = "O sistema funciona no fim de cada passo"
+como = "Etapas da esquerda para a direita. Dá para parar em qualquer uma sem deixar o sistema quebrado."
+alt = "Quatro etapas: criar a abstração, mover quem usa, ligar o novo por flag e apagar o antigo"
+spec = '''{"type": "chevrons", "title": "", "represents": "a troca de uma peça", "steps": [{"label": "Criar", "sub": "a abstração"}, {"label": "Mover", "sub": "quem usa"}, {"label": "Ligar", "sub": "o novo, por flag"}, {"label": "Apagar", "sub": "antigo e flag"}]}'''

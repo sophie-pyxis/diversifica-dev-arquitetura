@@ -1,0 +1,232 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "On a real journey, patterns come in because of a concrete failure. Each one has to say which failure it handles. Whatever handles none stays out, and that gets written down too."
+imagine = """
+For a boat crossing, the crew takes life jackets, a radio and a spare engine. Each item answers a question: what if someone falls in, what if the weather turns, what if the engine stops?
+
+A ship's anchor is also a great piece of equipment. On this boat, it would only sink the trip.
+"""
+
+[preveja]
+intro = """
+**The case.** Crédito consignado, a payroll loan, is a loan whose instalment is taken directly from the person's salary or benefit. The **margin** is the share of income the rules allow to be committed. This lesson is about the system and does not advise anyone to take a loan.
+
+Banco Alameda, a fictional bank, will offer the product in its app and through partners. The **bureau**, an external service that reports credit history, often fails. The team has five people. The margin of 500 and the instalments are invented.
+"""
+codigo = '''
+MARGIN, contracts, notices = 500, {}, []
+
+def take_out(key, instalment, bureau):
+    if key in contracts:
+        return contracts[key]
+    if instalment > MARGIN:
+        status = "refused"
+    elif bureau is None:
+        status = "under review"
+    else:
+        status = "contracted"
+        notices.append(key)
+    contracts[key] = status
+    return status
+
+for request in [("c1", 180, "ok"), ("c1", 180, "ok"), ("c2", 180, None), ("c3", 900, "ok")]:
+    print(request[0], take_out(*request))
+print("notices:", notices)
+'''
+pergunta = "Request `c1` arrived twice, because the network failed and the app repeated it. How many contract notices go out in the end: 1, 2 or 3?"
+resposta = "One. The second arrival of `c1` found the key and received the same answer, without repeating the effect. `c2` stayed under review and `c3` was refused, and neither produces a notice."
+
+[rodar]
+intro = "Follow `c1` both times. The second time, the function stops at the line of the first `return`."
+
+[[linhas]]
+n = 1
+faz = "Sets the margin and prepares contracts and notices."
+porque = "`notices` plays the part of the outbox, which in production is a table written in the same transaction."
+[[linhas]]
+n = 3
+faz = "Defines taking out the loan, with one key per request."
+porque = "The key is born in the app, before the first send."
+[[linhas]]
+n = 4
+faz = "Checks whether this request has been handled."
+porque = "Failure handled: the lost answer and the repeated tap on the screen."
+[[linhas]]
+n = 5
+faz = "Returns the same answer as before."
+porque = "This is idempotency: repeating does not create another contract."
+[[linhas]]
+n = 6
+faz = "Compares the instalment with the margin."
+porque = "The rule lives in the module, not in the app or at the partner."
+[[linhas]]
+n = 7
+faz = "Marks it as refused."
+porque = "The person gets a reason that does not depend on another system."
+[[linhas]]
+n = 8
+faz = "Checks whether the bureau answered."
+porque = "`None` stands for a timeout or an open breaker."
+[[linhas]]
+n = 9
+faz = "Marks it as under review."
+porque = "Failure handled: the dependency is down. Not knowing is neither approving nor refusing."
+[[linhas]]
+n = 10
+faz = "If all is well, goes on to contract."
+porque = "The bureau's answer would also come in here, with the credit policy."
+[[linhas]]
+n = 11
+faz = "Marks it as contracted."
+porque = "The state changes first at the owner of the data."
+[[linhas]]
+n = 12
+faz = "Prepares the notice."
+porque = "Email, registering the deduction and reports react later."
+[[linhas]]
+n = 13
+faz = "Keeps the status with the key."
+porque = "This is what makes a repeat recognisable."
+[[linhas]]
+n = 14
+faz = "Returns the status."
+porque = "One of three, always with a name."
+[[linhas]]
+n = 16
+faz = "Goes through four arrivals of three requests."
+porque = "Repeats and failures are part of the normal case."
+[[linhas]]
+n = 17
+faz = "Calls the function with the request's three values."
+porque = "The `*` hands over the items of the tuple as arguments."
+[[linhas]]
+n = 18
+faz = "Shows the notices."
+porque = "Only one new contract exists."
+
+[arquitetura]
+decisao = "The bank builds a `contracting` module inside the system that already exists. It sits behind the gateway, with a key per request, a breaker on the bureau, a translation for the core system and an outbox for the notices. Microservices, a mesh and micro-frontends stay out: there is one team and one module. The price is releasing together with the rest of the system and maintaining the `under review` status, with someone to settle what is pending."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The team becomes three.** With firm borders and people waiting for people, extract the most independent module.
+
+**The rules change.** The law and regulations on payroll loans change often. The margin has to be data with an effective date, not a number in the code.
+
+**Pending reviews pile up.** If a whole day without the bureau leaves an endless queue, the design needs another source or another deadline.
+"""
+[[arquitetura.opcoes]]
+nome = "A module with five protections"
+ganha = "One release, one transaction and a team that understands it all."
+custa = "Scale and releases tied to the rest."
+motivo = "Chosen: five people can look after one module well."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Six microservices"
+ganha = "Each part grows and releases on its own."
+custa = "Six pipelines, six databases and transactions between them."
+motivo = "Turned down: no failure in the case asks for it."
+[[arquitetura.opcoes]]
+nome = "Call everything in sequence, unprotected"
+ganha = "Ready in a few weeks."
+custa = "Goes down with the bureau and duplicates contracts when the network fails."
+motivo = "Turned down: both failures have already happened in the current channel."
+
+[quebre]
+intro = "**The margin checked twice.** The person opens the app and, at the same time, a partner's site. Each channel read the margin of 500 and did its own sum."
+codigo = '''
+margin = 500
+read_in_app = margin
+read_at_partner = margin
+contracted = 0
+for channel, read, instalment in [("app", read_in_app, 300), ("partner", read_at_partner, 300)]:
+    if instalment <= read:
+        contracted += instalment
+        print(channel, "contracted")
+print("committed:", contracted, "of", margin)
+'''
+ler = """
+The last line shows `committed: 600 of 500`. Each channel checked, and both were right with the number they had read.
+
+The number grew old between the reading and the decision. Here the effect is a person with more taken from their salary than the rules allow.
+"""
+conserto = '''
+available = 500
+
+def reserve(instalment):
+    global available
+    if instalment > available:
+        return False
+    available -= instalment
+    return True
+
+for channel, instalment in [("app", 300), ("partner", 300)]:
+    print(channel, "contracted" if reserve(instalment) else "no margin")
+print("committed:", 500 - available, "of 500")
+'''
+porque = "The margin has an owner, and checking and reserving became a single step. In a database, this is a transaction that changes the row only if there is still enough left. If the contract does not go ahead, the reservation must be given back, which is the compensation of a saga."
+
+[agora]
+pedido = """
+The person waits at most 2,000 ms. The path spends 100 ms in the gateway and the module, 500 ms in the core system and up to 600 ms per attempt at the bureau, with a 100 ms pause between attempts.
+
+Work out how many attempts fit.
+"""
+dica = "For `n` attempts, the bureau takes `n * 600 + (n - 1) * 100`."
+solucao = '''
+limit = 2000
+fixed = 100 + 500
+for attempts in [1, 2, 3]:
+    bureau = attempts * 600 + (attempts - 1) * 100
+    total = fixed + bureau
+    print(attempts, total, "fits" if total <= limit else "does not fit")
+'''
+explica = "Two fit, with 1,900 ms in the worst case. The third would take 2,600. The time budget decides the retry policy, not the other way round. That leaves 100 ms, so any new piece on the path has to say where its time comes from."
+
+[lembrar]
+resumo = "Start from the failures of the journey: each pattern comes in with the name of the failure it handles."
+[[lembrar.perguntas]]
+p = "Why does the “under review” status exist?"
+r = "Because the bureau's silence is neither approval nor refusal. The status keeps the doubt and tells the user that an outcome is still to come."
+[[lembrar.perguntas]]
+p = "Which failures do the patterns in this case handle?"
+r = "Repeated request: idempotency key. Bureau down: breaker and pending review. Core system codes: translation. Lost notice: outbox. A partner that overdoes it: limit at the gateway."
+[[lembrar.perguntas]]
+p = "In an interview: “why not microservices?”"
+r = "Because there is one team of five people and one module. I would leave tested borders and the signal that changes the decision: different teams waiting for the same release."
+[[lembrar.perguntas]]
+p = "What stays out of the cache on this journey?"
+r = "The margin available at the moment of contracting. It has to be read and reserved at its owner, in a single step."
+
+[[fontes]]
+tipo = "norma"
+texto = "Brazil, Lei nº 10.820, of 17 December 2003 (law on payroll loans, updated text, in Portuguese)"
+url = "https://www2.camara.leg.br/legin/fed/lei/2003/lei-10820-17-dezembro-2003-497441-normaatualizada-pl.html"
+apoia = "Employees may authorise instalments to be deducted from their pay, and the limits are left to regulation. Read on 26 December 2026."
+[[fontes]]
+tipo = "tecnica"
+texto = "Chris Richardson, Transactional outbox"
+url = "https://microservices.io/patterns/data/transactional-outbox.html"
+apoia = "Saving the contract and the notice in the same transaction."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Anti-Corruption Layer"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer"
+apoia = "The translation between the new module and a system it does not control."
+
+[[visuais]]
+id = "jornada"
+secao = "imagine"
+titulo = "Six pieces, each with a reason"
+como = "Flow. Read from top to bottom. A solid line is a call, and a dashed one is a notice that arrives later."
+alt = "The app goes through the entrance to the contracting module, which calls the bureau with a breaker and the core system through a translation; the notice leaves through a queue"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="110" y="12" width="180" height="46" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="40.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">app and partners</text><path d="M200 58L200 73" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M200 82L194.0 73.0L206.0 73.0z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 58L200 82"/></circle><rect x="110" y="84" width="180" height="46" rx="9" fill="#17304d" stroke="#6aaeff" stroke-width="2"/><text x="200" y="102.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">gateway</text><text x="200" y="122.5" text-anchor="middle" font-size="15" fill="#c6d2de">limit per key</text><path d="M200 130L200 145" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M200 154L194.0 145.0L206.0 145.0z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 130L200 154"/></circle><rect x="90" y="156" width="220" height="50" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="176.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">contracting</text><text x="200" y="196.5" text-anchor="middle" font-size="15" fill="#c6d2de">module with rules</text><path d="M130 206L130 232L82 232L82 245" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M82 254L76.0 245.0L88.0 245.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 206L130 232L82 232L82 254"/></circle><rect x="14" y="256" width="136" height="58" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="82" y="280.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">bureau</text><text x="82" y="300.5" text-anchor="middle" font-size="15" fill="#c6d2de">with breaker</text><path d="M200 206L200 245" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M200 254L194.0 245.0L206.0 245.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 206L200 254"/></circle><rect x="160" y="256" width="80" height="58" rx="9" fill="#3a3414" stroke="#facc15" stroke-width="2"/><text x="200" y="280.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">queue</text><text x="200" y="300.5" text-anchor="middle" font-size="15" fill="#c6d2de">notices</text><path d="M270 206L270 232L318 232L318 245" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M318 254L312.0 245.0L324.0 245.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M270 206L270 232L318 232L318 254"/></circle><rect x="250" y="256" width="136" height="58" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="318" y="280.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">core</text><text x="318" y="300.5" text-anchor="middle" font-size="15" fill="#c6d2de">with translation</text></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "linhas"
+titulo = "The contract has a state for doubt"
+como = "States. Start at the circle. “Under review” exists for when the bureau does not answer. A review can also end in refusal, an arrow left out so as not to cross the others."
+alt = "A request goes to contracted, under review or refused; under review later goes to contracted"
+spec = '''{"type": "state", "title": "", "represents": "the life of a loan request", "states": [{"id": "p", "label": "Request", "col": 0, "row": 0, "initial": true}, {"id": "c", "label": "Contracted", "col": 1, "row": 0, "final": true}, {"id": "a", "label": "Under review", "col": 1, "row": 1}, {"id": "r", "label": "Refused", "col": 0, "row": 1, "final": true}], "transitions": [{"from": "p", "to": "c", "label": "all well"}, {"from": "p", "to": "r", "label": "no margin"}, {"from": "a", "to": "c", "label": "bureau back"}, {"from": "p", "to": "a", "label": "no answer"}]}'''

@@ -1,0 +1,206 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A journey has been migrated only when the old side is switched off. From the first diversion until then, each stage asks for different proof: the same answer, data up to date, speed and, at the end, nobody using the old side."
+imagine = """
+A town moves its buses to another terminal. First, they drive the new route empty. Then one route carries passengers. One day, all of them leave from the new terminal.
+
+The old one looks empty, and someone wants to lock the gate. But there is a night route that runs once a month. It still stops there.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda, a fictional bank, has already chosen the strangler fig for statements. Now the team follows the whole journey. The new system reads a copy of the data, which arrives through change capture.
+
+Three measures decide each stage: answers that differ from the old system, the copy's delay in seconds and **p95**, the time that 95% of requests do not exceed. The values are invented.
+"""
+codigo = '''
+limits = {"differences": 0, "delay_s": 5, "p95_ms": 800}
+stages = [
+    ("shadow", {"differences": 0, "delay_s": 3, "p95_ms": 380}),
+    ("1%", {"differences": 0, "delay_s": 4, "p95_ms": 390}),
+    ("25%", {"differences": 0, "delay_s": 130, "p95_ms": 395}),
+    ("100%", {"differences": 0, "delay_s": 4, "p95_ms": 410}),
+]
+for name, measures in stages:
+    failures = [m for m, value in measures.items() if value > limits[m]]
+    if failures:
+        print(f"{name}: stops, over the limit in {failures}")
+        break
+    print(f"{name}: carries on")
+'''
+pergunta = "At the 25% stage, the new system is quick and got none of the compared answers wrong. Does the journey carry on or stop?"
+resposta = "It stops. The copy is 130 seconds late. The person buys something, opens the statement and does not find it. The answer arrives quickly and is old."
+
+[rodar]
+intro = "Move forward to the third turn. Only one of the three measures went over its limit, and one is enough."
+
+[[linhas]]
+n = 1
+faz = "Writes the limits before starting."
+porque = "`p95_ms` at 800 comes from the old system: the new one cannot be worse."
+[[linhas]]
+n = 2
+faz = "Opens the stages in order."
+porque = "The order limits how many people feel a problem."
+[[linhas]]
+n = 3
+faz = "Shadow: the new system answers and nobody sees it."
+porque = "Zero per cent of the people, a hundred per cent of the load."
+[[linhas]]
+n = 4
+faz = "One per cent, starting with bank staff."
+porque = "Whoever complains is one floor up."
+[[linhas]]
+n = 5
+faz = "Twenty-five per cent, on a payday."
+porque = "The delay grew because the volume of changes grew."
+[[linhas]]
+n = 6
+faz = "A hundred per cent."
+porque = "The code never gets to look at this line."
+[[linhas]]
+n = 8
+faz = "Goes through each stage with its measures."
+porque = "In real life, the numbers come from days of monitoring."
+[[linhas]]
+n = 9
+faz = "Gathers the names of the measures that went over."
+porque = "The name says which team to call."
+[[linhas]]
+n = 10
+faz = "Checks whether any went over."
+porque = "All of them must be well. An average would hide the delay."
+[[linhas]]
+n = 11
+faz = "Shows the stop and the reason."
+porque = "The facade returns the traffic to the previous stage."
+[[linhas]]
+n = 12
+faz = "Interrupts the journey."
+porque = "Moving on with old data would multiply the problem by four."
+[[linhas]]
+n = 13
+faz = "Shows that the stage passed."
+porque = "That record is the proof for the auditors."
+
+[arquitetura]
+decisao = "The journey has four stages with their own proof, and switching off is one of them, with a date and an owner. If the copy's delay goes past 5 seconds, the facade returns statements to the old system on its own, and the screen shows the time of the last update. The price is months with two systems, measurements on both sides and people looking after change capture."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The delay goes over the limit every payday.** The problem is the capacity of the capture, and going back each time does not solve it.
+
+**The old system can no longer take the return.** After months without load, test whether it still handles 100% of the requests. If it does not, the way back is an empty promise.
+
+**An unknown consumer appears.** It restarts the count towards switching off.
+"""
+[[arquitetura.opcoes]]
+nome = "Four stages, up to switching off"
+ganha = "Each risk meets its proof, and paying twice has an end."
+custa = "Months of measuring and the discipline to finish the dull part."
+motivo = "Chosen: the savings arrive only at the switch-off."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Declare it done at 100%"
+ganha = "An earlier party."
+custa = "The old system stays on, paid for and with hidden use."
+motivo = "Turned down: it is the stage where many programmes stop."
+[[arquitetura.opcoes]]
+nome = "Read straight from the old database"
+ganha = "No copy, no delay."
+custa = "The new system adds load to the old one and never lets it leave."
+motivo = "Turned down: it solves the screen and keeps the dependency."
+
+[quebre]
+intro = "**The gate locked early.** Traffic has been at 100% on the new system for two months. The team looked at the last 7 days, saw no use of the old system and asked to switch it off."
+codigo = '''
+days_unused = {"app": 61, "complaints desk": 40, "month-end close": 12}
+window = 7
+if min(days_unused.values()) > window:
+    print("nobody used it: switch it off")
+'''
+ler = """
+The program approves the switch-off. Look at the `12`: the month-end close used the old system twelve days ago and will be back at the end of the month. It would find out about the cut on the worst possible night.
+
+A 7-day window is too short to see a monthly routine.
+"""
+conserto = '''
+days_unused = {"app": 61, "complaints desk": 40, "month-end close": 12}
+window = 35
+still_using = [name for name, days in days_unused.items() if days <= window]
+print("still using it:", still_using)
+print("can switch off:", not still_using)
+'''
+porque = "The window has to be longer than the longest cycle you know of. With 35 days, the monthly one shows up. Quarterly and yearly routines ask for another search: the job schedule and questions to each area. Before deleting, block access for a while with a quick way back and see who phones."
+
+[agora]
+pedido = """
+Size the new system. There are 6 million enquiries a day, and the peak is 5 times the average. Each copy handles 60 enquiries per second.
+
+Work out the average and the peak per second and how many copies the peak needs.
+"""
+dica = "A day has 86,400 seconds. `math.ceil` rounds up."
+solucao = '''
+import math
+
+per_day = 6_000_000
+average = per_day / 86_400
+peak = average * 5
+copies = math.ceil(peak / 60)
+print(f"average: {average:.0f} per second")
+print(f"peak: {peak:.0f} per second")
+print(f"copies for the peak: {copies}")
+'''
+explica = "It takes 6 copies, which handle 360 against a peak of 347. The room to lose a zone is still missing, and you worked that out in the facade lesson. The factor of 5 is an assumption: replace it with the biggest payday your monitoring shows."
+
+[lembrar]
+resumo = "The journey ends at the switch-off, proved by a whole cycle without use."
+[[lembrar.perguntas]]
+p = "Why can a new system that is quick and free of errors fail the test?"
+r = "Because it may be answering with old data. The copy's delay is a measure of its own, with its own limit."
+[[lembrar.perguntas]]
+p = "How do you prove that nobody uses the old system any more?"
+r = "With access logs per consumer over a window longer than the longest cycle, a search of the job schedule and a temporary block before deleting."
+[[lembrar.perguntas]]
+p = "In an interview: “when was the statement migration finished?”"
+r = "When the old system stopped receiving requests, was switched off and left the bill. A hundred per cent of traffic on the new one is a stage, not the end."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Li, Ma and Lu (2020), Microservice migration using strangler fig pattern: a case study on the Green Button system"
+url = "https://doi.org/10.1109/ICS51289.2020.00107"
+apoia = "A migration process in parts, with strangler fig and DDD, applied to an existing system. DOI 10.1109/ICS51289.2020.00107."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Prescriptive Guidance: strangler fig"
+url = "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html"
+apoia = "Diverting each part, consistency between the two databases and switching off at the end."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS DMS: ongoing replication"
+url = "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html"
+apoia = "Change capture is not real time, and the service does not promise a maximum delay."
+
+[[visuais]]
+id = "terminal"
+secao = "imagine"
+titulo = "The old terminal closes only after the last route that uses it"
+como = "Illustration. Route 7 already leaves from the new terminal. The night route, which runs once a month, still uses the old one."
+alt = "Two terminals; a green bus drives to the new one and a grey bus with a moon still stops at the old one"
+svg = '''
+<svg viewBox="0 0 400 244" font-family="system-ui"><rect width="400" height="244" fill="#0f1419"/><path d="M20 58h140v60H20z" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><path d="M12 58h156" stroke="#94a3b8" stroke-width="8"/><path d="M240 58h140v60H240z" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M232 58h156" stroke="#34d399" stroke-width="8"/><path d="M0 206h400" stroke="#4b5867" stroke-width="6"/><text x="90" y="94" font-size="16" text-anchor="middle" fill="#e6edf3">old</text><text x="310" y="94" font-size="16" text-anchor="middle" fill="#34d399">new</text><g><rect x="40" y="154" width="92" height="42" rx="8" fill="#94a3b8"/><path d="M50 162h18v14H50zM74 162h18v14H74z" fill="#0f1419"/><circle cx="60" cy="198" r="9" fill="#e6edf3"/><circle cx="112" cy="198" r="9" fill="#e6edf3"/><path d="M118 160a9 9 0 1 0 6 16a11 11 0 0 1-6-16z" fill="#facc15"/></g><g class="move"><rect x="262" y="154" width="92" height="42" rx="8" fill="#34d399"/><path d="M272 162h18v14h-18zM296 162h18v14h-18z" fill="#0f1419"/><text x="334" y="181" font-size="20" font-weight="700" text-anchor="middle" fill="#0f1419">7</text><circle cx="282" cy="198" r="9" fill="#e6edf3"/><circle cx="334" cy="198" r="9" fill="#e6edf3"/><animateTransform attributeName="transform" type="translate" values="0 0;0 0;-90 0;0 0" dur="6s" repeatCount="indefinite"/></g><text x="86" y="232" font-size="15" text-anchor="middle" fill="#facc15">once a month</text><text x="310" y="232" font-size="15" text-anchor="middle" fill="#34d399">every day</text><text x="200" y="34" font-size="16" text-anchor="middle" fill="#a9b7c6">when can the old one close?</text></svg>
+'''
+[[visuais]]
+id = "etapas"
+secao = "linhas"
+titulo = "From shadow to switch-off, each stage has a proof"
+como = "Stages from left to right. Below each one is the proof it asks for."
+alt = "Four stages: shadow, with zero differences; part of the traffic, with a delay of up to 5 seconds; all traffic, with a full month; switch off, with zero use"
+spec = '''{"type": "chevrons", "title": "", "represents": "the statement journey", "steps": [{"label": "Shadow", "sub": "0 differences"}, {"label": "Share", "sub": "delay up to 5 s"}, {"label": "All", "sub": "a full month"}, {"label": "Switch off", "sub": "0 use"}]}'''
+[[visuais]]
+id = "atraso"
+secao = "quebre"
+titulo = "The rare user is the one holding back the switch-off"
+como = "Bars. The height is how many days ago each consumer used the old system. Switching off requires all of them to pass 35."
+alt = "Bars: app 61 days, complaints desk 40 days and month-end close 12 days"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "days since last use", "x": ["App", "Complaints", "Month end"], "series": [{"name": "Days", "values": [61, 40, 12]}]}'''

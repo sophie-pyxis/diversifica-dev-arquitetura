@@ -1,0 +1,181 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A canonical model is a shared format for messages between systems. It saves translations when many systems talk about the same subject. It becomes a trap when it tries to serve the whole company."
+imagine = """
+On the radio, pilots and controllers use a small vocabulary that is the same everywhere. “Runway clear” means one thing only. Nobody orders dinner in that vocabulary.
+
+It works because it is short and because it covers one subject. If it also had to cover the kitchen, the cleaning and the car park, nobody would learn it by heart.
+"""
+
+[preveja]
+intro = """
+**The case.** Serra Clara, a fictional airport, has systems for the runway, baggage, displays, cleaning and others. Each one keeps a flight in its own way.
+
+One option is to translate directly between each pair. The other is for each system to translate to and from a shared format. The sum assumes that everyone sends to and receives from everyone.
+"""
+codigo = '''
+for systems in [2, 3, 6, 12]:
+    direct = systems * (systems - 1)
+    shared = systems * 2
+    fewer = "direct" if direct < shared else "shared" if shared < direct else "tie"
+    print(f"{systems} systems: {direct} direct, {shared} with a shared format: {fewer}")
+'''
+pergunta = "With 3 systems, which needs fewer translations: the direct path, the shared format, or is it a tie?"
+resposta = "It is a tie, with 6 translations either way. With 2 systems, the shared format is twice the work. With 6, it is 12 against 30."
+
+[rodar]
+intro = "Look at the second column of numbers. Doubling the systems from 6 to 12 takes the direct translations from 30 to 132."
+
+[[linhas]]
+n = 1
+faz = "Goes through four sizes."
+porque = "The decision changes with the number of systems, so that is the first question."
+[[linhas]]
+n = 2
+faz = "Counts the direct translations."
+porque = "Each system translates for all the others, except itself."
+[[linhas]]
+n = 3
+faz = "Counts the translations with the shared format."
+porque = "Each system needs two: one to send and one to receive."
+[[linhas]]
+n = 4
+faz = "Compares the two numbers, with room for a tie."
+porque = "Writing the tie down avoids pretending there is an advantage."
+[[linhas]]
+n = 5
+faz = "Shows the sum."
+porque = "It sees only quantity. The cost of agreeing the shared format does not appear here."
+
+[arquitetura]
+decisao = "The airport creates a shared format only for flight operations, with seven fields that the systems exchange: number, date, runway, gate, landing, arrival at the gate and status. Each system keeps its own model inside. The price is an owner for the format, versions, and a translation in each system. Staff and shops stay out."
+validade = """
+Review the decision if one of these conditions appears:
+
+**Only two or three systems talk.** Direct translation is the same work or less.
+
+**The industry has a standard for these messages.** Adopt the standard at the border and save your creativity for what is yours.
+
+**The format grows at every meeting.** A field that only one system uses is a sign that the subject is already another.
+"""
+[[arquitetura.opcoes]]
+nome = "One shared format per subject"
+ganha = "Few translations and an owner who understands the topic."
+custa = "Versions to agree and two formats where subjects touch."
+motivo = "Chosen: twelve systems exchange the same flight."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One model for the whole airport"
+ganha = "A single definition of everything, on paper."
+custa = "A committee for each field and months until the first message."
+motivo = "Turned down: “arrival” has two meanings, and neither is wrong."
+[[arquitetura.opcoes]]
+nome = "Direct translations"
+ganha = "Each pair agrees what it needs and starts soon."
+custa = "Up to 132 translations with twelve systems."
+motivo = "Turned down: each new system would ask for another 24."
+
+[quebre]
+intro = "**The word that joined too much.** The airport's single format had a field called `arrival`. For the runway, it is the landing time. For cleaning, it is the time the aircraft stops at the gate. The runway filled it in."
+codigo = '''
+flight = {"number": "SC 210", "arrival": 14 * 60 + 10}
+
+def cleaning_team(flight):
+    time = flight["arrival"]
+    return f"cleaning at the gate at {time // 60}:{time % 60:02}"
+
+real_stop = 14 * 60 + 28
+print(cleaning_team(flight))
+print("team waits:", real_stop - flight["arrival"], "minutes")
+'''
+ler = """
+The team went to the gate at 14:10 and waited 18 minutes. The message was complete, in the right format and with a true number.
+
+The shared format standardised the word and not the meaning. This mistake gets past any type validation.
+"""
+conserto = '''
+flight = {"number": "SC 210", "landing": 14 * 60 + 10, "at_gate": 14 * 60 + 28}
+
+def cleaning_team(flight):
+    time = flight["at_gate"]
+    return f"cleaning at the gate at {time // 60}:{time % 60:02}"
+
+real_stop = 14 * 60 + 28
+print(cleaning_team(flight))
+print("team waits:", real_stop - flight["at_gate"], "minutes")
+'''
+porque = "Two facts got two names. When two areas fight over the definition of a field, there are nearly always two fields. The argument that looked like a delay was the discovery of the model."
+
+[agora]
+pedido = """
+Someone proposes a single model with all the fields of three systems. Find out how much of it is really shared.
+
+For each field, count how many systems use it. Show the fields used by all three and how many are used by only one.
+"""
+dica = "Gather the fields in a list without repeats, in order of appearance. `sum(field in s for s in systems)` counts the uses."
+solucao = '''
+systems = [
+    ["number", "landing", "runway"],
+    ["number", "at_gate", "bags"],
+    ["number", "at_gate", "product", "shift"],
+]
+fields = []
+for system in systems:
+    for field in system:
+        if field not in fields:
+            fields.append(field)
+uses = {field: sum(field in s for s in systems) for field in fields}
+print("in all three:", [f for f in fields if uses[f] == 3])
+print("in only one:", len([f for f in fields if uses[f] == 1]), "of", len(fields))
+'''
+explica = "Only `number` belongs to all three, and 5 of the 7 fields belong to one system. The single model would be made almost entirely of optional fields. A small format, with `number` and `at_gate`, serves the conversations that exist."
+
+[lembrar]
+resumo = "Standardise the conversation about one subject, not the way the company thinks."
+[[lembrar.perguntas]]
+p = "When does a canonical model pay?"
+r = "When several systems exchange the same subject. By the lesson's sum, with two it does not pay, with three it is a tie, and from there on it wins."
+[[lembrar.perguntas]]
+p = "How does it relate to the anti-corruption layer?"
+r = "Each system uses its own layer to translate between its inner model and the shared format. The shared format does not enter the domain."
+[[lembrar.perguntas]]
+p = "In an interview: “why not a single data model for the company?”"
+r = "Because the same word has different legitimate meanings, and a model that covers them all becomes huge or vague. I prefer one per subject, with an owner and versions, and translation where they touch."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Hohpe and Woolf, Canonical Data Model"
+url = "https://www.enterpriseintegrationpatterns.com/patterns/messaging/CanonicalDataModel.html"
+apoia = "The count of translators with and without a shared model, and why it pays when there are more systems."
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2003), Multiple Canonical Models"
+url = "https://martinfowler.com/bliki/MultipleCanonicalModels.html"
+apoia = "Several small shared models, covering only what systems exchange, instead of one for the whole company."
+[[fontes]]
+tipo = "cientifica"
+texto = "Batini, Lenzerini and Navathe (1986), A comparative analysis of methodologies for database schema integration"
+url = "https://doi.org/10.1145/27633.27634"
+apoia = "Merging several schemas into one is a studied problem, with methods compared since the 1980s. DOI 10.1145/27633.27634."
+[[fontes]]
+tipo = "autora"
+texto = "BIAN e ISO 20022. Desenhe a responsabilidade interna e interprete a mensagem externa (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/bian-e-iso-20022-desenhe-a-responsabilidade-interna-e-interprete-a-mensagem-externa-4i1e"
+apoia = "An external message standard does not replace the decision of who answers for each state."
+
+[[visuais]]
+id = "torre"
+secao = "imagine"
+titulo = "The phrase is shared on the radio; at home people speak their own way"
+como = "Illustration. The tower and the aircraft exchange a standard phrase. The shared model holds only on that stretch."
+alt = "A control tower sends radio waves to an aircraft, with the phrase runway clear between them"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M46 214l10-104h36l10 104z" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><path d="M34 74h80l-12 38H46z" fill="#6aaeff"/><path d="M46 82h56l-5 18H51z" fill="#17304d"/><path d="M74 74V44" stroke="#e6edf3" stroke-width="4"/><circle cx="74" cy="40" r="6" fill="#fb8b8b"/><g class="move" fill="none" stroke="#facc15" stroke-width="4"><path d="M130 66c12 14 12 34 0 48M146 54c20 22 20 50 0 72"/><animate attributeName="opacity" values="0.35;1;0.35" dur="2.4s" repeatCount="indefinite"/></g><path d="M276 104l84-14c22-2 24 14 6 18l-84 14c-14 2-20-14-6-18z" fill="#e6edf3"/><path d="M320 106l-34 44 16-2 48-46z" fill="#94a3b8"/><path d="M280 106l-16-26 12-2 20 22z" fill="#f472b6"/><text x="226" y="40" font-size="17" text-anchor="middle" fill="#facc15">“runway clear”</text><text x="226" y="60" font-size="15" text-anchor="middle" fill="#a9b7c6">shared model</text><text x="74" y="234" font-size="15" text-anchor="middle" fill="#6aaeff">tower</text><text x="320" y="180" font-size="15" text-anchor="middle" fill="#f472b6">aircraft</text></svg>
+'''
+[[visuais]]
+id = "conta"
+secao = "rodar"
+titulo = "Direct translations shoot up; those of the shared model grow slowly"
+como = "Line chart. At the bottom, the number of systems. In height, how many translations someone maintains."
+alt = "Lines from 2 to 12 systems: direct translations go from 2 to 132; those with a shared model go from 4 to 24"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "translations to maintain", "x": ["2", "4", "6", "8", "10", "12"], "series": [{"name": "Direct", "values": [2, 12, 30, 56, 90, 132]}, {"name": "Shared", "values": [4, 8, 12, 16, 20, 24]}]}'''

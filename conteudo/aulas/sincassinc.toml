@@ -1,0 +1,218 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Chame quando a pessoa não pode seguir sem a resposta. Avise quando o fato já aconteceu e outros vão reagir no tempo deles."
+imagine = """
+Na padaria, você pergunta se ainda tem pão de queijo e fica no balcão até ouvir a resposta. Sem ela, você não sabe se paga ou vai embora.
+
+Quando sai uma fornada, alguém toca o sino. Quem quer pão vem. Quem está ao telefone vem depois. Quem tocou o sino já voltou ao forno.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Teatro Aurora, fictício, vende ingressos pela internet. Uma compra tem três passos: reservar o lugar, mandar o ingresso por e-mail e somar pontos de fidelidade. A restrição: a tela precisa responder em até 1 segundo, e a venda não pode parar porque o e-mail parou.
+
+Cada passo tem um tempo, a parte do tempo em que funciona e se ele decide a compra. Os números são inventados para a aula.
+"""
+codigo = '''
+passos = [
+    ("reservar lugar", 120, 0.999, True),
+    ("mandar ingresso", 400, 0.99, False),
+    ("somar pontos", 250, 0.98, False),
+]
+for plano in ["chamar tudo", "chamar só quem decide"]:
+    espera, funciona = 0, 1.0
+    for nome, ms, parte, decide in passos:
+        if plano == "chamar tudo" or decide:
+            espera += ms
+            funciona *= parte
+    print(f"{plano}: {espera} ms, funciona {funciona:.1%}")
+'''
+pergunta = "Chamando os três passos em fila, a compra funciona 99,9%, 98% ou perto de 97% das vezes?"
+resposta = "Perto de 97%: são 96,9%. A compra só dá certo se os três derem certo, então as partes se multiplicam. O resultado é pior do que o pior passo sozinho."
+
+[rodar]
+intro = "Acompanhe `espera` e `funciona`. No primeiro plano, elas mudam três vezes. No segundo, só na reserva."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de passos da compra."
+porque = "Listar tudo o que a compra dispara é o primeiro trabalho desta decisão."
+[[linhas]]
+n = 2
+faz = "A reserva leva 120 ms, funciona 99,9% do tempo e decide a compra."
+porque = "Sem lugar garantido não existe ingresso para vender."
+[[linhas]]
+n = 3
+faz = "O envio do ingresso leva 400 ms e não decide."
+porque = "A pessoa já comprou. O e-mail pode chegar um minuto depois."
+[[linhas]]
+n = 4
+faz = "Os pontos levam 250 ms e não decidem."
+porque = "Ninguém deveria perder um lugar porque o sistema de pontos caiu."
+[[linhas]]
+n = 6
+faz = "Repete a conta para dois planos."
+porque = "Comparar os dois com os mesmos números evita escolher por gosto."
+[[linhas]]
+n = 7
+faz = "Zera a espera e começa a chance em 100%."
+porque = "`1.0` é o ponto de partida de uma multiplicação."
+[[linhas]]
+n = 8
+faz = "Percorre os três passos."
+porque = "Cada passo entra na conta conforme o plano."
+[[linhas]]
+n = 9
+faz = "Inclui o passo se o plano chama tudo ou se o passo decide a compra."
+porque = "Este `if` é a decisão de arquitetura escrita em uma linha."
+[[linhas]]
+n = 10
+faz = "Soma o tempo do passo."
+porque = "As chamadas são feitas uma depois da outra, então os tempos se somam."
+[[linhas]]
+n = 11
+faz = "Multiplica a chance de funcionar."
+porque = "Vale quando as falhas são independentes. Se todos dependem da mesma rede, a conta muda."
+[[linhas]]
+n = 12
+faz = "Mostra o resultado do plano."
+porque = "De 770 ms e 96,9% para 120 ms e 99,9%."
+
+[arquitetura]
+decisao = "O teatro chama só a reserva e publica o fato `ingresso vendido` para o envio e os pontos. A gravação da venda e a do aviso acontecem na mesma transação, com outbox. O preço: o ingresso e os pontos chegam depois, alguém precisa vigiar a fila, cada leitor trata aviso repetido, e a tela não pode prometer o que ainda não aconteceu."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O passo passar a decidir.** Se o teatro só puder vender para quem tem idade conferida em outro serviço, essa conferência vira chamada.
+
+**A pessoa precisar do ingresso na hora.** Na bilheteria da porta, a impressão faz parte da resposta.
+
+**Ninguém cuidar da fila.** Um aviso parado sem alarme é pior do que uma chamada que falha na cara de quem pediu.
+"""
+[[arquitetura.opcoes]]
+nome = "Chamar a reserva e avisar o resto"
+ganha = "Tela rápida, e a venda sobrevive à queda do e-mail."
+custa = "Atraso, fila para vigiar e leitores que tratam repetição."
+motivo = "Escolhida: só a reserva muda a resposta que a pessoa recebe."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Chamar os três passos"
+ganha = "Quando a tela responde, tudo terminou. O fluxo é direto de ler e de depurar."
+custa = "770 ms e 96,9% com os números da aula."
+motivo = "Recusada: a venda pararia por causa dos pontos."
+[[arquitetura.opcoes]]
+nome = "Avisar tudo, até a reserva"
+ganha = "Nada espera por nada."
+custa = "A pessoa sai da tela sem saber se tem lugar."
+motivo = "Recusada: dois avisos podem disputar a mesma cadeira."
+
+[quebre]
+intro = "**O exagero contrário.** Empolgada com eventos, a equipe trocou a reserva por um aviso. Há um lugar e dois pedidos quase juntos. O site agradece a compra antes de alguém olhar a cadeira."
+codigo = '''
+lugares = 1
+fila = []
+for pessoa in ["Ana", "Bruno"]:
+    fila.append(pessoa)
+    print(f"{pessoa}: compra confirmada!")
+for pessoa in fila:
+    if lugares > 0:
+        lugares -= 1
+        print(f"{pessoa} tem lugar")
+    else:
+        print(f"{pessoa} ficou sem lugar")
+'''
+ler = """
+Nenhum erro aparece. Leia as linhas de Bruno: primeiro `compra confirmada!`, depois `ficou sem lugar`. O site afirmou um fato que só a reserva podia afirmar.
+
+O defeito não está na fila. Está em responder “confirmada” quando a única verdade era “recebemos o seu pedido”.
+"""
+conserto = '''
+lugares = 1
+fila = []
+for pessoa in ["Ana", "Bruno"]:
+    if lugares > 0:
+        lugares -= 1
+        fila.append(f"ingresso vendido: {pessoa}")
+        print(f"{pessoa}: compra confirmada!")
+    else:
+        print(f"{pessoa}: este lugar acabou de ser vendido")
+print(fila)
+'''
+porque = "A reserva voltou a ser uma chamada e o aviso só sai depois do fato. Em um sistema real, conferir e reservar precisam acontecer juntos, em uma transação, porque dois pedidos podem ler `lugares` ao mesmo tempo. Esta simulação atende um de cada vez."
+
+[agora]
+pedido = """
+O teatro também gera um relatório que leva 40 segundos. Ninguém espera tanto em uma tela, mas quem pediu quer saber quando ficou pronto.
+
+Escreva `pedir`, que guarda o pedido como `na fila` e devolve o código HTTP 202 com um endereço para acompanhar. Escreva `consultar`, que diz a situação. Depois simule o trabalho terminando.
+"""
+dica = "Guarde as situações em um dicionário, com o número do pedido como chave. O 202 quer dizer “aceitei, ainda não terminei”."
+solucao = '''
+situacoes = {}
+
+def pedir(numero):
+    situacoes[numero] = "na fila"
+    return 202, f"/relatorios/{numero}"
+
+def consultar(numero):
+    return 200, situacoes[numero]
+
+print(pedir(31))
+print(consultar(31))
+situacoes[31] = "pronto"
+print(consultar(31))
+'''
+explica = "Existe um meio-termo entre chamar e avisar: a pessoa recebe um recibo na hora e volta para buscar o resultado. O 202 não promete sucesso, então a consulta precisa saber dizer também `falhou`. Em produção, a situação fica em um banco, não na memória."
+
+[lembrar]
+resumo = "Chame quem muda a resposta de agora; avise quem reage ao que já aconteceu."
+[[lembrar.perguntas]]
+p = "Qual pergunta separa a chamada do aviso?"
+r = "“A pessoa consegue seguir sem esta resposta?” Se não consegue, chame. Se consegue, avise."
+[[lembrar.perguntas]]
+p = "O que um evento custa que uma chamada não custa?"
+r = "Atraso, fila para vigiar, avisos repetidos ou fora de ordem e um fluxo que ninguém vê inteiro em um só lugar."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: “por que não fazer tudo por eventos?”"
+r = "Porque alguém pode precisar da resposta agora. Pedir por evento e ficar perguntando se já respondeu é uma chamada mais lenta e mais difícil de depurar."
+[[lembrar.perguntas]]
+p = "O que o código 202 promete?"
+r = "Só que o pedido foi aceito para processar. Ele ainda pode falhar, e por isso a resposta aponta onde acompanhar."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9110 (2022), HTTP Semantics"
+url = "https://www.rfc-editor.org/rfc/rfc9110.html"
+apoia = "O código 202: o pedido foi aceito e o trabalho ainda não terminou, nem é garantido que termine."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Asynchronous Request-Reply"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply"
+apoia = "Responder 202 com um endereço para acompanhar, e conferir o pedido antes de aceitá-lo."
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, What do you mean by “Event-Driven”? (2017)"
+url = "https://martinfowler.com/articles/201701-event-driven.html"
+apoia = "O evento reduz a ligação entre sistemas e torna o fluxo inteiro mais difícil de enxergar."
+[[fontes]]
+tipo = "autora"
+texto = "Design de integração e o custo de uma fronteira ruim"
+url = "https://dev.to/sophie-pyxis/design-de-integracao-e-o-custo-de-uma-fronteira-ruim-294l"
+apoia = "Aceite, processamento e conclusão são afirmações diferentes, cada uma com quem responde por ela."
+
+[[visuais]]
+id = "padaria"
+secao = "imagine"
+titulo = "No balcão alguém espera a resposta; o sino não espera ninguém"
+como = "Ilustração. À esquerda, a pergunta vai e a resposta volta. À direita, o sino toca uma vez e cada pessoa reage quando ouve."
+alt = "Balcão de padaria com uma pessoa perguntando e recebendo resposta, ao lado de um sino cujo som chega a três pessoas"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><text x="98" y="28" font-size="17" text-anchor="middle" fill="#6aaeff">chamar</text><text x="300" y="28" font-size="17" text-anchor="middle" fill="#facc15">avisar</text><path d="M200 14V248" stroke="#3b4856" stroke-dasharray="4 6"/><rect x="112" y="128" width="70" height="92" rx="6" fill="#8a5a35"/><path d="M112 128h70" stroke="#d9a066" stroke-width="8"/><circle cx="147" cy="82" r="17" fill="#d9a066"/><path d="M129 124c0-32 36-32 36 0z" fill="#6aaeff"/><circle cx="42" cy="104" r="17" fill="#8a5a35"/><path d="M20 196c0-90 44-90 44 0z" fill="#34d399"/><path d="M31 196v26M53 196v26" stroke="#34d399" stroke-width="9"/><path d="M64 92L113.3 78.4" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M122 76L114.9 84.2L111.7 72.6z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M64 92L122 76"/></circle><path d="M122 104L74.7 117.5" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M66 120L73.0 111.8L76.3 123.3z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M122 104L66 120"/></circle><text x="98" y="246" font-size="15" text-anchor="middle" fill="#e6edf3">“tem pão?” “tem”</text><g><path d="M276 92c0-44 48-44 48 0l8 20h-64z" fill="#facc15"/><circle cx="300" cy="120" r="7" fill="#d9a066"/><path d="M300 46v12" stroke="#facc15" stroke-width="5"/></g><g class="move" fill="none" stroke="#facc15" stroke-width="3"><path d="M256 76c-8 12-8 26 0 38M344 76c8 12 8 26 0 38"/><animate attributeName="opacity" values="0.35;1;0.35" dur="2.4s" repeatCount="indefinite"/></g><g fill="#f472b6"><circle cx="234" cy="168" r="13"/><path d="M216 218c0-46 36-46 36 0z"/></g><g fill="#34d399"><circle cx="300" cy="168" r="13"/><path d="M282 218c0-46 36-46 36 0z"/></g><g fill="#c084fc"><circle cx="366" cy="168" r="13"/><path d="M348 218c0-46 36-46 36 0z"/></g><text x="300" y="246" font-size="15" text-anchor="middle" fill="#e6edf3">“saiu pão quente”</text></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "linhas"
+titulo = "A compra espera a reserva; o resto lê a fila depois"
+como = "Sequência. Leia de cima para baixo. Linha cheia é pedido; tracejada é resposta."
+alt = "O site pede a reserva, recebe o lugar 14, publica o aviso na fila e só depois o envio do ingresso lê a fila"
+spec = '''{"type": "sequence", "title": "", "represents": "a compra de um ingresso", "width": 640, "tipos": {"app": "Quem pede", "platform": "Quem decide", "ingestion": "Quem guarda"}, "participants": [{"id": "a", "label": "Site", "kind": "app"}, {"id": "b", "label": "Reservas", "kind": "platform"}, {"id": "c", "label": "Fila", "kind": "ingestion"}], "messages": [{"from": "a", "to": "b", "label": "reserve o 14", "kind": "sync"}, {"from": "b", "to": "a", "label": "é seu", "kind": "return"}, {"from": "b", "to": "c", "label": "ingresso vendido", "kind": "async"}]}'''

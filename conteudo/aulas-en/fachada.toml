@@ -1,0 +1,186 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "The facade makes the migration possible because every request goes through it. For the same reason, it can stop everything. Plan its capacity, its failure and the day it leaves before you turn it on."
+imagine = """
+While the new bridge is being built, the town sets up a temporary bridge on floats. It saves the project. And suddenly buses, ambulances and refuse lorries depend on a few floats.
+
+That is why there is a sign with the maximum weight, a tow truck on duty and a removal date. Without the sign, the first heavy lorry decides the limit.
+"""
+
+[preveja]
+intro = """
+**The case.** ViaSul, a fictional coach company, is replacing its ticketing system. A facade splits the requests between the old one and the new one. On a bank holiday, 1,400 requests arrive per second. The constraint: sales cannot stop if a whole data centre goes down.
+
+The facade's copies are spread over three zones, with 250 requests per second each. The numbers are invented.
+"""
+codigo = '''
+peak = 1400
+per_copy = 250
+for copies in [6, 9, 12]:
+    normal = copies * per_copy
+    minus_a_zone = normal * 2 // 3
+    if minus_a_zone >= peak:
+        status = "holds"
+    else:
+        status = "goes down too"
+    print(f"{copies} copies: {normal} normal, {minus_a_zone} without a zone, {status}")
+'''
+pergunta = "Six copies serve 1,500 requests per second, more than the peak. If a zone goes down on the bank holiday, do they hold: yes or no?"
+resposta = "No. Without one of the three zones, four copies and 1,000 requests per second are left, below the 1,400. It takes nine to survive, with 1,500."
+
+[rodar]
+intro = "Compare the two columns of numbers. The second is the one that counts for the decision."
+
+[[linhas]]
+n = 1
+faz = "Sets the bank holiday peak."
+porque = "Use last year's worst day with some room, not the average."
+[[linhas]]
+n = 2
+faz = "Sets how much each copy can take."
+porque = "That number comes from a load test with the routing rules switched on."
+[[linhas]]
+n = 3
+faz = "Goes through three sizes."
+porque = "Comparing options makes clear what each extra copy buys."
+[[linhas]]
+n = 4
+faz = "Works out the capacity on an ordinary day."
+porque = "Looking only at this one is the most common mistake."
+[[linhas]]
+n = 5
+faz = "Works out the capacity without one of the three zones."
+porque = "With equal copies in each zone, two thirds are left."
+[[linhas]]
+n = 6
+faz = "Compares what is left with the peak."
+porque = "Failure does not choose a quiet day."
+[[linhas]]
+n = 7
+faz = "Marks that it holds."
+porque = "Sales go on while the zone comes back."
+[[linhas]]
+n = 8
+faz = "Handles the case where capacity is short."
+porque = "The remaining copies receive more than they can take and go down as well."
+[[linhas]]
+n = 9
+faz = "Marks that it goes down too."
+porque = "A piece created to reduce risk became the cause of the outage."
+[[linhas]]
+n = 10
+faz = "Shows the three sums."
+porque = "The number of copies has a written reason."
+
+[arquitetura]
+decisao = "ViaSul uses nine copies in three zones, a limit on time and connections for each route, and versioned configuration with a rehearsed way back. The facade only routes: it does not work out fares. It has an owner, a visible monthly cost and a leaving date. The price is three copies that are useful only on the bad day, one more hop per request and a failure drill every month."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The peak changes.** A promotion can double the requests. The number of copies has to be worked out again before it.
+
+**A critical journey joins.** If boarding goes through the facade, it may deserve one of its own.
+
+**The leaving date passes.** Either the facade goes, or it becomes a permanent piece, with a budget and another level of care.
+"""
+[[arquitetura.opcoes]]
+nome = "Nine copies, with a limit per route"
+ganha = "Holds when a zone is lost, and a slow route does not take the others with it."
+custa = "Three more copies and configuration to maintain."
+motivo = "Chosen: sales cannot stop with a zone down."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Six copies"
+ganha = "Covers the peak on an ordinary day and costs less."
+custa = "Goes down if a zone fails on the bank holiday."
+motivo = "Turned down: it fails on the only day that matters."
+[[arquitetura.opcoes]]
+nome = "No facade, with the app choosing"
+ganha = "No piece in the middle."
+custa = "Going back depends on everyone updating the app."
+motivo = "Turned down: changing the destination has to happen in minutes."
+
+[quebre]
+intro = "**One slow route takes them all.** The facade has 200 connections, shared between the routes with nothing reserved. The old system's statements became slow: 8 seconds per request. Sales are still quick."
+codigo = '''
+connections = 200
+routes = [("statements", 20, 8.0), ("sales", 100, 0.5)]
+in_use = sum(per_second * seconds for _, per_second, seconds in routes)
+print("connections needed:", in_use)
+print("do sales work?", in_use <= connections)
+'''
+ler = """
+It takes 210 connections, and there are only 200. Sales are healthy and start turning people away, because statements hold 160 idle connections.
+
+The sum is Little's law: requests per second times the duration of each gives how many are open at the same time.
+"""
+conserto = '''
+connections = 200
+limit = {"statements": 2.0, "sales": 2.0}
+routes = [("statements", 20, 8.0), ("sales", 100, 0.5)]
+in_use = sum(per_second * min(seconds, limit[name]) for name, per_second, seconds in routes)
+print("connections needed:", in_use)
+print("do sales work?", in_use <= connections)
+'''
+porque = "With a 2-second limit, statements use 40 connections, and the total falls to 90. Whoever asks for a statement is told that it is not available. Statements are still broken, but now on their own. A circuit breaker would avoid even the 2-second wait."
+
+[agora]
+pedido = "The facade costs 8 thousand a month and should leave in month 10. Show the total cost if it leaves in month 10, 16 or 34, and how much of that went beyond the plan."
+dica = "The excess is the difference between the month it left and month 10, times 8."
+solucao = '''
+per_month = 8
+planned = 10
+for leaves in [10, 16, 34]:
+    total = leaves * per_month
+    excess = (leaves - planned) * per_month
+    print(f"leaves in month {leaves}: {total} thousand, {excess} thousand beyond the plan")
+'''
+explica = "At month 34, 192 of the 272 thousand were spent after the deadline. Money is the visible part. The extra hop on each request and the people who still have to understand that piece count as well. A date with a name next to it keeps it from being forgotten."
+
+[lembrar]
+resumo = "Size the facade for the worst day, isolate each route and set the leaving date."
+[[lembrar.perguntas]]
+p = "Why not look only at normal capacity?"
+r = "Because the question is whether it holds the peak with one zone fewer. On an ordinary day almost anything holds."
+[[lembrar.perguntas]]
+p = "How does a slow route bring down the others?"
+r = "It holds connections for longer. If all routes share the same set, the healthy ones run out of connections."
+[[lembrar.perguntas]]
+p = "In an interview: “isn't the facade one more single point of failure?”"
+r = "It is a risk I take with four precautions: copies in separate zones, a limit per route, a rehearsed configuration rollback and a leaving date. I would measure its latency and availability separately."
+[[lembrar.perguntas]]
+p = "What should not go into the facade?"
+r = "Business rules. If it starts working out fares, nobody can remove it at the end."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Prescriptive Guidance: strangler fig"
+url = "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html"
+apoia = "The layer that diverts requests can become a single point of failure or a bottleneck."
+[[fontes]]
+tipo = "tecnica"
+texto = "Cartwright, Horn and Lewis (2022), Transitional Architecture"
+url = "https://martinfowler.com/articles/patterns-legacy-displacement/transitional-architecture.html"
+apoia = "Temporary pieces have to be removed when the migration ends."
+[[fontes]]
+tipo = "cientifica"
+texto = "Treynor, Dahlin, Rau and Beyer (2017), The calculus of service availability"
+url = "https://doi.org/10.1145/3080202"
+apoia = "A service's availability is limited by its dependencies. DOI 10.1145/3080202."
+
+[[visuais]]
+id = "ponte"
+secao = "imagine"
+titulo = "The temporary bridge carries everyone until the day it leaves"
+como = "Illustration. The pontoon holds the road while the works go on. The sign has a maximum weight and a removal date."
+alt = "Cars cross a bridge on floats, with a sign showing a maximum weight of ten tonnes and a removal date in October"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 154h400v96H0z" fill="#17304d"/><path d="M0 128h70v122H0zM330 128h70v122h-70z" fill="#4a3a26"/><path d="M0 128h400" stroke="#94a3b8" stroke-width="10"/><g fill="#facc15"><path d="M86 140h52v24c0 14-52 14-52 0zM174 140h52v24c0 14-52 14-52 0zM262 140h52v24c0 14-52 14-52 0z"/></g><g class="move"><path d="M84 104h52v16H84zM94 90h30l8 14H86z" fill="#f472b6"/><circle cx="96" cy="120" r="6" fill="#e6edf3"/><circle cx="124" cy="120" r="6" fill="#e6edf3"/><animateTransform attributeName="transform" type="translate" values="0 0;190 0;190 0;0 0" keyTimes="0;0.8;0.99;1" dur="6s" repeatCount="indefinite"/></g><path d="M200 122V74" stroke="#94a3b8" stroke-width="5"/><rect x="122" y="14" width="156" height="62" rx="8" fill="#f3ead2" stroke="#fb8b8b" stroke-width="3"/><text x="200" y="40" font-size="17" text-anchor="middle" fill="#1d2630">maximum 10 t</text><text x="200" y="63" font-size="15" text-anchor="middle" fill="#1d2630">leaves in October</text><text x="200" y="222" font-size="16" text-anchor="middle" fill="#e6edf3">all traffic goes through here</text></svg>
+'''
+[[visuais]]
+id = "causas"
+secao = "lembrar"
+titulo = "Four ways the facade can bring down what it protected"
+como = "Fishbone. Each branch is a cause the plan has to cover before the first wave."
+alt = "Causes for the facade to stop: too few copies, slow route, wrong configuration and no leaving date"
+spec = '''{"type": "fishbone", "title": "", "represents": "causes of facade failure", "effect": "Facade stops", "categories": [{"label": "Capacity", "causes": ["Few copies"]}, {"label": "Route", "causes": ["No time limit"]}, {"label": "Change", "causes": ["No way back"]}, {"label": "Date", "causes": ["No owner"]}]}'''

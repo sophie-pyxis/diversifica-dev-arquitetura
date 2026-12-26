@@ -1,0 +1,212 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A camada anticorrupção traduz tudo o que cruza a fronteira entre dois sistemas. Do lado de dentro, ninguém conhece os códigos do outro. Quando um código aparece sem tradução, ela para em vez de adivinhar."
+imagine = """
+O caderno de receitas da avó mede em pires, xícaras e “um tanto assim”. A neta que abriu uma confeitaria faz uma ficha na capa: xícara, 120 gramas; pires, 30.
+
+A cozinha só trabalha em gramas. Se aparecer “uma mancheia”, ninguém chuta: pergunta, anota na ficha e segue. A avó continua com o caderno dela.
+"""
+
+[preveja]
+intro = """
+**O caso.** Os postos de saúde de Vila Serena, cidade fictícia, estão ganhando uma agenda nova. As consultas ainda moram em um sistema antigo, com nomes cortados e situações em número. A restrição: ele não pode mudar antes de ser desligado.
+
+Olhe a linha que vem de lá e a função que a recebe.
+"""
+codigo = '''
+antigo = {"CD_PAC": "000417", "DT_CONS": "20270105", "SIT": "03"}
+SITUACOES = {"01": "marcada", "03": "remarcar", "09": "cancelada"}
+
+def traduzir(linha):
+    if linha["SIT"] not in SITUACOES:
+        raise ValueError(f"situação sem tradução: {linha['SIT']}")
+    d = linha["DT_CONS"]
+    dia = f"{d[:4]}-{d[4:6]}-{d[6:]}"
+    return {"paciente": linha["CD_PAC"], "dia": dia, "situacao": SITUACOES[linha["SIT"]]}
+
+consulta = traduzir(antigo)
+print(consulta)
+print("ligar para o paciente" if consulta["situacao"] == "remarcar" else "nada a fazer")
+'''
+pergunta = "A última linha decide se alguém telefona. Ela precisa saber que o código é `03`: sim ou não?"
+resposta = "Não. Ela compara com a palavra `remarcar`. O `03` só aparece no dicionário da tradução. Se o sistema antigo for trocado, essa linha continua igual."
+
+[rodar]
+intro = "Compare a primeira linha do código com a primeira linha da tela. É a mesma consulta em dois modelos."
+
+[[linhas]]
+n = 1
+faz = "Traz a consulta como o sistema antigo a guarda."
+porque = "Nomes curtos e códigos eram comuns quando espaço custava caro. Eles não estão errados, são de outro modelo."
+[[linhas]]
+n = 2
+faz = "Liga cada código a uma palavra do modelo novo."
+porque = "Esta tabela é o único lugar que conhece os números. Ela merece revisão de quem entende o sistema antigo."
+[[linhas]]
+n = 4
+faz = "Define a tradução."
+porque = "Tudo o que entra passa por aqui."
+[[linhas]]
+n = 5
+faz = "Confere se o código é conhecido."
+porque = "Um sistema de trinta anos costuma ter códigos que ninguém contou."
+[[linhas]]
+n = 6
+faz = "Para com um erro que mostra o código."
+porque = "Descobrir na entrada custa menos do que descobrir quando uma pessoa perde a consulta."
+[[linhas]]
+n = 7
+faz = "Guarda a data antiga em um nome curto."
+porque = "Deixa a linha seguinte legível."
+[[linhas]]
+n = 8
+faz = "Monta a data com traços, no formato ISO 8601."
+porque = "O modelo novo escolheu um formato só para datas."
+[[linhas]]
+n = 9
+faz = "Devolve a consulta com os nomes novos."
+porque = "O número do paciente continua texto. Virar `int` apagaria os zeros da esquerda, que fazem parte do código."
+[[linhas]]
+n = 11
+faz = "Traduz a linha recebida."
+porque = "Daqui para baixo, só existe o modelo novo."
+[[linhas]]
+n = 12
+faz = "Mostra a consulta."
+porque = "Qualquer pessoa da recepção entende o que está escrito."
+[[linhas]]
+n = 13
+faz = "Decide pela palavra."
+porque = "Esta é uma regra do sistema novo, escrita na língua dele."
+
+[arquitetura]
+decisao = "A cidade cria uma camada anticorrupção como um módulo dentro da agenda nova. Ela traduz nomes, datas e códigos, recusa o que não conhece e manda a linha para revisão. O preço é um código a mais para manter, um pequeno atraso por chamada e testes com linhas reais sem dados pessoais. Ela tem data para sair: o dia do desligamento do sistema antigo."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**Os dois modelos já forem iguais.** Traduzir o igual só acrescenta lugar para errar.
+
+**Mais de um sistema novo precisar da mesma tradução.** O módulo pode virar um serviço próprio, com escala e plantão.
+
+**O sistema antigo ficar para sempre.** A camada deixa de ser provisória e passa a ter dono, orçamento e versão como qualquer peça.
+"""
+[[arquitetura.opcoes]]
+nome = "Camada dentro da agenda nova"
+ganha = "O domínio fica limpo, e a tradução é testada sozinha."
+custa = "Mais um módulo, e a tabela de códigos para manter."
+motivo = "Escolhida: só a agenda usa esses dados hoje."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Usar os códigos antigos direto"
+ganha = "Nada para traduzir no primeiro mês."
+custa = "O `03` se espalha por telas, relatórios e testes."
+motivo = "Recusada: desligar o antigo exigiria reescrever o novo."
+[[arquitetura.opcoes]]
+nome = "Mudar o sistema antigo"
+ganha = "Os dois falariam a mesma língua."
+custa = "Mexer em um código que poucos conhecem, perto do fim da vida dele."
+motivo = "Recusada: a restrição é não alterá-lo."
+
+[quebre]
+intro = "**O valor padrão que esconde.** Alguém trocou o erro por um valor padrão, para a tela nunca cair. Meses depois, o sistema antigo ganhou a situação `12`, que quer dizer médico afastado."
+codigo = '''
+SITUACOES = {"01": "marcada", "03": "remarcar", "09": "cancelada"}
+
+for codigo in ["01", "12"]:
+    print(codigo, "vira", SITUACOES.get(codigo, "marcada"))
+'''
+ler = """
+`12 vira marcada`. A tela não caiu, e a pessoa vai atravessar a cidade para uma consulta sem médico.
+
+O `get` com padrão transformou “não sei” em “está tudo certo”. Na fronteira, essa é a troca mais cara.
+"""
+conserto = '''
+SITUACOES = {"01": "marcada", "03": "remarcar", "09": "cancelada"}
+revisar = []
+
+for codigo in ["01", "12"]:
+    if codigo in SITUACOES:
+        print(codigo, "vira", SITUACOES[codigo])
+    else:
+        revisar.append(codigo)
+print("para revisar:", revisar)
+'''
+porque = "O desconhecido virou uma lista que alguém olha. As outras consultas seguem. Em produção, essa lista precisa de alarme e de uma pessoa responsável, senão é só um esconderijo com outro nome."
+
+[agora]
+pedido = """
+A agenda nova também precisa avisar o sistema antigo quando uma consulta é cancelada. Escreva `destraduzir`, que faz o caminho de volta da situação e da data.
+
+Prove com uma ida e volta: traduzir e destraduzir uma linha precisa devolver a linha original.
+"""
+dica = "Inverta o dicionário com `{palavra: codigo for codigo, palavra in SITUACOES.items()}`. `replace(\"-\", \"\")` tira os traços da data."
+solucao = '''
+SITUACOES = {"01": "marcada", "03": "remarcar", "09": "cancelada"}
+CODIGOS = {palavra: codigo for codigo, palavra in SITUACOES.items()}
+
+def traduzir(linha):
+    d = linha["DT_CONS"]
+    return {"dia": f"{d[:4]}-{d[4:6]}-{d[6:]}", "situacao": SITUACOES[linha["SIT"]]}
+
+def destraduzir(consulta):
+    return {"DT_CONS": consulta["dia"].replace("-", ""), "SIT": CODIGOS[consulta["situacao"]]}
+
+original = {"DT_CONS": "20270105", "SIT": "09"}
+volta = destraduzir(traduzir(original))
+print(volta)
+print("ida e volta iguais:", volta == original)
+'''
+explica = "A ida e volta é um teste barato que acha perda de informação. Ela falharia se dois códigos antigos virassem a mesma palavra, porque a volta não saberia qual escolher. Nesse caso, guarde também o código de origem na própria camada."
+
+[lembrar]
+resumo = "Traduza na fronteira, com uma tabela só, e trate o desconhecido como desconhecido."
+[[lembrar.perguntas]]
+p = "O que não deve morar na camada anticorrupção?"
+r = "Regra de negócio. Ela muda nomes, formatos e códigos. Decidir quem tem prioridade na agenda é do domínio."
+[[lembrar.perguntas]]
+p = "Como você sabe que o modelo antigo vazou?"
+r = "Procure os códigos e os nomes dele fora da camada. Um `if situacao == \"03\"` em uma tela já é vazamento."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: “isso não é só mais uma camada que atrasa tudo?”"
+r = "Ela custa latência e manutenção, e eu mediria as duas. Em troca, o sistema antigo pode sair sem reescrever o novo. Se os modelos fossem iguais, eu não a criaria."
+[[lembrar.perguntas]]
+p = "A camada é para sempre?"
+r = "Em uma migração, não. Ela sai com o sistema antigo, e a data fica registrada. Com um fornecedor externo, costuma ficar enquanto durar o contrato."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Eric Evans (2015), Domain-Driven Design Reference"
+url = "https://www.domainlanguage.com/ddd/reference/"
+apoia = "O padrão com o nome de camada anticorrupção, entre os modos de ligar dois modelos."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Prescriptive Guidance: anti-corruption layer"
+url = "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/acl.html"
+apoia = "Onde colocar a camada, a latência que ela soma e a retirada quando a migração termina."
+[[fontes]]
+tipo = "cientifica"
+texto = "Wiederhold (1992), Mediators in the architecture of future information systems"
+url = "https://doi.org/10.1109/2.121508"
+apoia = "Uma ideia próxima e mais antiga: um módulo entre bancos e aplicações que trata diferenças de representação. DOI 10.1109/2.121508."
+[[fontes]]
+tipo = "autora"
+texto = "Design de integração e o custo de uma fronteira ruim"
+url = "https://dev.to/sophie-pyxis/design-de-integracao-e-o-custo-de-uma-fronteira-ruim-294l"
+apoia = "A mesma palavra pode ter um significado em cada sistema, e o contrato precisa dizer qual."
+
+[[visuais]]
+id = "medidas"
+secao = "imagine"
+titulo = "A conversão fica na capa; a cozinha só vê gramas"
+como = "Ilustração. O caderno antigo mede em pires e xícaras. A ficha do meio converte. A balança só conhece gramas."
+alt = "Um caderno antigo com medidas de xícara e pires, uma ficha de conversão no centro e uma balança que mostra 240 gramas"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="16" y="40" width="104" height="140" rx="6" fill="#f3ead2"/><path d="M34 40v140" stroke="#d98686" stroke-width="2"/><path d="M50 66h44v14c0 14-44 14-44 0z" fill="#8a5a35"/><path d="M94 70c14 0 14 14 0 14" fill="none" stroke="#8a5a35" stroke-width="4"/><ellipse cx="74" cy="122" rx="28" ry="8" fill="#d9a066"/><text x="78" y="164" font-size="15" text-anchor="middle" fill="#1d2630">2 xícaras</text><rect x="150" y="78" width="104" height="64" rx="9" fill="#3a3414" stroke="#facc15" stroke-width="2"/><text x="202" y="105.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">tradução</text><text x="202" y="125.5" text-anchor="middle" font-size="15" fill="#c6d2de">1 = 120 g</text><path d="M122 110L139 110" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M148 110L139.0 116.0L139.0 104.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M122 110L148 110"/></circle><path d="M256 110L273 110" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M282 110L273.0 116.0L273.0 104.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M256 110L282 110"/></circle><path d="M288 92h96l-10 14h-76z" fill="#e6edf3"/><path d="M336 106v12" stroke="#94a3b8" stroke-width="8"/><rect x="292" y="118" width="88" height="56" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M306 92c0-34 60-34 60 0z" fill="#f3ead2"/><text x="336" y="153" font-size="20" text-anchor="middle" fill="#34d399">240 g</text><text x="68" y="212" font-size="15" text-anchor="middle" fill="#e6edf3">modelo antigo</text><text x="336" y="212" font-size="15" text-anchor="middle" fill="#34d399">modelo novo</text></svg>
+'''
+[[visuais]]
+id = "campos"
+secao = "linhas"
+titulo = "Os nomes e códigos antigos param na fronteira"
+como = "Antes e depois da camada. À esquerda, o que o sistema antigo envia. À direita, o que o sistema novo recebe."
+alt = "À esquerda CD_PAC, DT_CONS e SIT 03; à direita paciente, dia em formato ISO e situação remarcar"
+spec = '''{"type": "compare", "title": "", "represents": "a tradução de uma consulta", "columns": [{"title": "Sistema antigo", "items": ["CD_PAC 000417", "DT_CONS 20270105", "SIT 03"], "kind": "env"}, {"title": "Sistema novo", "items": ["paciente 000417", "dia 2027-01-05", "situação: remarcar"], "kind": "gold"}]}'''
