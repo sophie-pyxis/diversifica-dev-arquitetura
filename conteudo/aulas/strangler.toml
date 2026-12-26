@@ -1,0 +1,222 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "No strangler fig, o sistema novo cresce ao lado do antigo e assume uma parte por vez. Cada parte só avança se passar em um critério, e sempre pode voltar."
+imagine = """
+Uma cidade precisa trocar um viaduto antigo. Fechar tudo por um ano pararia a cidade. A equipe constrói o viaduto novo ao lado, desvia uma faixa, observa e só então desvia a próxima.
+
+O nome do padrão vem de uma figueira que cresce em volta de outra árvore, aos poucos, até ficar de pé sozinha.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda é fictício. A consulta de extrato roda em um sistema antigo e recebe 1 milhão de pedidos por dia. O banco não pode parar, e a equipe tem uma restrição: no máximo 0,5% de erro.
+
+Uma **fachada**, peça que recebe todos os pedidos, decide quantos vão para o sistema novo. O código simula as ondas da migração com medições inventadas para a aula.
+"""
+codigo = '''
+ondas = [5, 25, 50, 100]
+erros = [0.1, 0.2, 1.4, 0.1]
+limite = 0.5
+novo, antigo = 0, 100
+for onda, erro in zip(ondas, erros):
+    novo, antigo = onda, 100 - onda
+    if erro > limite:
+        novo, antigo = ultima_boa, 100 - ultima_boa
+        print(f"Onda de {onda}%: erro de {erro}%. Volta para {novo}%.")
+        break
+    ultima_boa = onda
+    print(f"Onda de {onda}%: erro de {erro}%. Avança.")
+'''
+pergunta = "Com quantos por cento dos pedidos o sistema novo termina: 25, 50 ou 100?"
+resposta = "Termina com 25%. A onda de 50% passou do limite, a fachada devolveu o tráfego para a última onda boa e o `break` impediu a onda de 100%."
+
+[rodar]
+intro = "Avance passo a passo e olhe os números do desenho. Eles vêm das variáveis `novo` e `antigo` do programa. Na terceira onda, o tráfego vai e volta."
+
+[[linhas]]
+n = 1
+faz = "Define as ondas: 5%, 25%, 50% e 100% dos pedidos."
+porque = "Começar pequeno limita quantas pessoas sentem uma falha."
+[[linhas]]
+n = 2
+faz = "Guarda o erro medido em cada onda."
+porque = "Na vida real, esse número vem do monitoramento. Aqui ele é inventado."
+[[linhas]]
+n = 3
+faz = "Define o limite de erro antes de começar."
+porque = "Um critério escolhido depois de ver o resultado vira desculpa."
+[[linhas]]
+n = 4
+faz = "O sistema novo começa sem pedidos, e o antigo começa com todos."
+porque = "O antigo continua de pé durante a convivência, porque é o caminho de volta."
+[[linhas]]
+n = 5
+faz = "Percorre cada onda junto com o erro dela."
+porque = "`zip` junta as duas listas, item com item."
+[[linhas]]
+n = 6
+faz = "A fachada manda a parte da onda para o novo e o resto para o antigo."
+porque = "É uma mudança de configuração. Os dois números somam 100, então nenhum pedido fica sem destino."
+[[linhas]]
+n = 7
+faz = "Compara o erro com o limite."
+porque = "Este é o critério de corte. Sem ele, a migração segue por calendário."
+[[linhas]]
+n = 8
+faz = "Volta para a última onda que funcionou."
+porque = "Voltar só é rápido porque o sistema antigo ainda está de pé e com os dados em dia."
+[[linhas]]
+n = 9
+faz = "Registra o motivo da volta."
+porque = "A causa precisa ser achada antes de uma nova tentativa."
+[[linhas]]
+n = 10
+faz = "Encerra a migração por enquanto."
+porque = "Avançar com um erro conhecido espalharia a falha."
+[[linhas]]
+n = 11
+faz = "Guarda esta onda como a última boa."
+porque = "Só chega aqui quem passou no critério."
+[[linhas]]
+n = 12
+faz = "Registra o avanço."
+porque = "O histórico mostra a quem audita por que cada passo foi dado."
+
+[arquitetura]
+decisao = "O banco escolheu o strangler fig com uma fachada só para o extrato, ondas com limite de erro e volta por configuração. O extrato vem primeiro porque só lê dados e já tem medição. O preço é manter dois sistemas, sincronizar dados e pagar uma peça a mais no caminho."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**Não há onde interceptar.** Se os pedidos não passam por um ponto comum, a fachada não consegue desviar nada.
+
+**O sistema é pequeno.** Manter dois caminhos pode custar mais do que uma troca curta e bem ensaiada.
+
+**A convivência não tem fim.** Sem data e pessoa responsável por retirar a fachada e o sistema antigo, o banco paga os dois para sempre.
+"""
+[[arquitetura.opcoes]]
+nome = "Strangler fig por jornada"
+ganha = "Falha pequena, volta rápida e aprendizado a cada onda."
+custa = "Dois sistemas de pé, dados sincronizados e uma fachada para operar."
+motivo = "Escolhida: o banco não pode parar e o extrato tem um ponto claro para interceptar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Troca única em um fim de semana"
+ganha = "Menos código temporário e um só sistema na segunda-feira."
+custa = "Todo o risco em uma noite, com volta difícil depois que há dados novos."
+motivo = "Recusada: uma falha de 1,4% atingiria todos os pedidos, não uma parte."
+[[arquitetura.opcoes]]
+nome = "Manter o antigo e só colocar uma API na frente"
+ganha = "Entrega rápida e pouco risco."
+custa = "O custo e a lentidão do sistema antigo continuam."
+motivo = "Recusada como destino. Serve como primeiro passo, porque cria o ponto de desvio."
+
+[quebre]
+intro = "**A decisão errada.** A diretoria pede para pular as ondas e virar 100% de uma vez, porque sai mais barato. Compare quantos pedidos falham em um dia com o mesmo defeito."
+codigo = '''
+pedidos_por_dia = 1_000_000
+erro = 1.4
+for onda in [100, 5]:
+    pedidos_no_novo = pedidos_por_dia * onda // 100
+    falhas = round(pedidos_no_novo * erro / 100)
+    print(f"Virada de {onda}%: {falhas} falhas por dia")
+'''
+ler = """
+O programa não mostra erro. O problema está na decisão, e aparece no número: 14.000 falhas por dia na virada única, contra 700 em uma onda de 5%.
+
+A segunda consequência não está na conta. Na virada única, ninguém ensaiou a volta, e o sistema antigo já perdeu os dados do dia.
+"""
+conserto = '''
+pedidos_por_dia = 1_000_000
+erro_medido = 1.4
+limite = 0.5
+onda = 5
+falhas = round(pedidos_por_dia * onda / 100 * erro_medido / 100)
+decisao = "avança" if erro_medido <= limite else "volta"
+print(f"Onda de {onda}%: {falhas} falhas em um dia. Decisão: {decisao}")
+'''
+porque = "O conserto não elimina o defeito. Ele faz o defeito aparecer cedo, atingir menos gente e ter uma resposta combinada."
+
+[agora]
+pedido = """
+A fachada fica no caminho de todos os pedidos e pode falhar também. Ela funciona 99,99% do tempo e o serviço novo, 99,9%. O pedido só dá certo se os dois funcionarem.
+
+Calcule a disponibilidade do caminho inteiro e os minutos fora do ar em 30 dias. A meta de 99,95% é possível?
+"""
+dica = "Quando um pedido depende das duas peças, multiplique as disponibilidades. Trinta dias têm 30 × 24 × 60 minutos."
+solucao = '''
+fachada = 0.9999
+servico = 0.999
+caminho = fachada * servico
+minutos = 30 * 24 * 60
+fora = minutos * (1 - caminho)
+print(f"Caminho: {caminho:.4%}")
+print(f"Fora do ar: {fora:.1f} minutos em 30 dias")
+print(f"Cumpre 99,95%? {caminho >= 0.9995}")
+'''
+explica = "O caminho fica em cerca de 99,89%, pior do que cada peça sozinha. A meta de 99,95% exige melhorar o serviço novo. A conta supõe que as falhas das duas peças são independentes."
+
+[lembrar]
+resumo = "Construa ao lado, desvie aos poucos, meça e retire o antigo no fim."
+[[lembrar.perguntas]]
+p = "Quais são as três fases do padrão na descrição da AWS?"
+r = "Transformar, coexistir e eliminar. Na coexistência, o sistema antigo fica de pé para permitir a volta."
+[[lembrar.perguntas]]
+p = "A fachada fica para sempre?"
+r = "Em geral, não. Ela é temporária e sai no fim. Pode ficar como adaptador para clientes antigos, se o custo valer."
+[[lembrar.perguntas]]
+p = "Como você responde a quem diz que a fachada vira um gargalo?"
+r = "O risco existe. Por isso ela precisa de redundância, limite de tempo por rota e configuração versionada, e a latência dela é medida em separado."
+[[lembrar.perguntas]]
+p = "Por que o extrato vem antes da autorização de pagamentos?"
+r = "O extrato só lê dados e uma falha pode ser desfeita. A autorização move dinheiro e exige conferência entre os dois sistemas antes do corte."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Strangler Fig Application"
+url = "https://martinfowler.com/bliki/StranglerFigApplication.html"
+apoia = "A origem do nome e o valor de construir uma arquitetura de transição."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Prescriptive Guidance: strangler fig pattern"
+url = "https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-decomposing-monoliths/strangler-fig.html"
+apoia = "As três fases, a volta por serviço e quando não usar."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Strangler Fig pattern"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+apoia = "A retirada da fachada e o risco de ponto único de falha."
+[[fontes]]
+tipo = "autora"
+texto = "Arquiteturas de Transição no TOGAF. Calcule quanto custa operar os dois caminhos"
+url = "https://dev.to/sophie-pyxis/arquiteturas-de-transicao-no-togaf-calcule-quanto-custa-operar-os-dois-caminhos-3n6c"
+apoia = "Quanto custa manter a convivência por mais tempo do que o planejado."
+
+[[visuais]]
+id = "viadutos"
+secao = "imagine"
+titulo = "Enquanto os dois caminhos convivem, o tempo e o dinheiro correm"
+como = "Ilustração. O caminho de pedra é o sistema antigo; o caminho rosa é o novo. A ampulheta e a balança lembram que a convivência tem prazo e custo."
+credito = "Imagem do artigo [Arquiteturas de Transição no TOGAF](https://dev.to/sophie-pyxis/arquiteturas-de-transicao-no-togaf-calcule-quanto-custa-operar-os-dois-caminhos-3n6c), de Sophie Pyxis."
+alt = "Dois viadutos, um de pedra e um rosa, se encontram em um salão de vidro apoiado em uma ampulheta, com uma balança cheia de moedas no alto"
+imagem = "devto/viadutos.jpeg"
+[[visuais]]
+id = "fachada"
+secao = "rodar"
+titulo = "A fachada divide os pedidos entre os dois sistemas"
+como = "Fluxo. Leia de cima para baixo. Os pontos são pedidos; os números mudam com o programa abaixo."
+alt = "O aplicativo envia pedidos à fachada, que os divide entre o sistema antigo e o novo; o banco de dados do antigo é copiado para o novo"
+svg = '''
+<svg viewBox="0 0 400 400" font-family="system-ui"><rect width="400" height="400" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M200 62V112"/><path d="M200 170V204H95V240"/><path d="M200 170V204H305V240"/></g><path d="M160 350H240" stroke="#2dd4bf" stroke-width="2.5" stroke-dasharray="6 5"/><g fill="#a9bdd3"><path d="M193 104h14l-7 12zM88 232h14l-7 12zM298 232h14l-7 12z"/></g><path d="M233 343v14l12-7z" fill="#2dd4bf"/><g stroke-width="2"><rect x="120" y="14" width="160" height="48" rx="10" fill="#3d2738" stroke="#f472b6"/><rect x="110" y="116" width="180" height="54" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="3"/><rect x="20" y="244" width="150" height="74" rx="10" fill="#2a3139" stroke="#94a3b8"/><rect x="230" y="244" width="150" height="74" rx="10" fill="#173a30" stroke="#34d399"/><rect x="30" y="328" width="130" height="44" rx="10" fill="#2a3139" stroke="#94a3b8"/><rect x="245" y="328" width="125" height="44" rx="10" fill="#173a30" stroke="#34d399"/></g><g fill="#e6edf3" text-anchor="middle" font-size="16"><text x="200" y="44">Aplicativo</text><text x="200" y="149" font-weight="700">Fachada</text><text x="95" y="268">Sistema antigo</text><text x="305" y="268">Sistema novo</text><text x="95" y="356">dados</text><text x="307" y="356">dados</text></g><g text-anchor="middle" font-size="28" font-weight="700"><text x="95" y="304" fill="#cbd5e1" data-valor="antigo" data-vazio="100%" data-depois="%">100%</text><text x="305" y="304" fill="#34d399" data-valor="novo" data-vazio="0%" data-depois="%">0%</text></g><text x="200" y="392" text-anchor="middle" font-size="18" fill="#5eead4">cópia contínua do antigo para o novo</text><g fill="#facc15"><circle class="pulso" r="5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 62V204H95V240"/></circle><circle class="pulso" r="5"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M200 62V204H305V240"/></circle></g><circle class="pulso" r="4" fill="#2dd4bf"><animateMotion dur="2.4s" repeatCount="indefinite" path="M160 350H240"/></circle></svg>
+'''
+[[visuais]]
+id = "ondas"
+secao = "quebre"
+titulo = "Cada degrau pede uma prova antes do próximo"
+como = "Escada. Suba da esquerda para a direita. A marca mostra onde o programa da aula parou."
+alt = "Escada com quatro degraus: 5, 25, 50 e 100 por cento; a marca está em 25 por cento"
+spec = '''{"type":"staircase","title":"","represents":"as ondas da migração do extrato","width":640,"steps":[{"label":"5%"},{"label":"25%"},{"label":"50%"},{"label":"100%"}],"markers":[{"at":1,"label":"última onda boa"}]}'''
+[[fontes]]
+tipo = "cientifica"
+texto = "Li, Ma e Lu (2020), Microservice migration using strangler fig pattern: a case study on the Green Button system"
+url = "https://doi.org/10.1109/ICS51289.2020.00107"
+apoia = "Um caso publicado de migração com este padrão. DOI 10.1109/ICS51289.2020.00107."

@@ -1,0 +1,205 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Uma tabela aberta é uma pasta com arquivos de dados e um log. O log diz quais arquivos valem em cada versão."
+imagine = """
+Pense em um caderno de ocorrências de um condomínio. Ninguém arranca páginas. Quando algo muda, alguém escreve uma linha nova: "a chave A saiu, a chave B entrou". Quem lê o caderno desde o início sabe quais chaves valem hoje, e também quais valiam ontem.
+
+Na tabela aberta, as chaves são arquivos Parquet e o caderno é a pasta `_delta_log`. Cada anotação completa é um **commit**, uma mudança que vale inteira ou não vale.
+"""
+
+[preveja]
+intro = "Leia o código. São três mudanças na mesma tabela: criar, acrescentar e apagar uma linha."
+codigo = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+caminho = "lago/pedidos"
+primeiros = pa.table({"id": [1, 2], "valor": [50, 30]})
+write_deltalake(caminho, primeiros)
+novos = pa.table({"id": [3], "valor": [20]})
+write_deltalake(caminho, novos, mode="append")
+tabela = DeltaTable(caminho)
+tabela.delete("id = 2")
+atuais = tabela.to_pyarrow_table(engine="datafusion").sort_by("id")
+soma = duckdb.sql("SELECT sum(valor) FROM atuais").fetchall()[0][0]
+print(f"Versão {tabela.version()}: {soma} reais")
+passado = DeltaTable(caminho, version=1)
+antiga = passado.to_pyarrow_table(engine="datafusion").sort_by("id")
+print(f"Versão 1: {antiga.num_rows} pedidos")
+'''
+pergunta = "O pedido 2 foi apagado. Quantos pedidos a versão 1 mostra: 2 ou 3?"
+resposta = "A versão 1 mostra 3 pedidos. O `delete` não mexeu no arquivo antigo: criou um arquivo novo sem o pedido 2 e anotou a troca no log. A versão 1 continua a apontar para os arquivos dela."
+
+[rodar]
+intro = "Avance até a linha 11 e olhe a caixa Disco. Um arquivo sai da tabela, mas não sai do disco. O nome real de cada arquivo tem um código sorteado; aqui usamos apelidos."
+
+[[linhas]]
+n = 1
+faz = "Traz o DuckDB, um banco que roda dentro do seu programa."
+porque = "Vamos fazer uma pergunta em SQL sem instalar um servidor."
+[[linhas]]
+n = 2
+faz = "Traz o PyArrow, que guarda tabelas na memória."
+porque = "É o formato que o `deltalake` recebe para gravar."
+[[linhas]]
+n = 3
+faz = "Traz as duas peças que leem e gravam tabelas Delta."
+porque = "O pacote `deltalake` faz isso sem Spark e sem Java."
+[[linhas]]
+n = 5
+faz = "Guarda o caminho da pasta da tabela."
+porque = "A tabela é a pasta inteira, não um arquivo só."
+[[linhas]]
+n = 6
+faz = "Monta dois pedidos na memória."
+porque = "Nada foi para o disco ainda."
+[[linhas]]
+n = 7
+faz = "Grava a versão 0."
+porque = "O pacote cria o arquivo de dados primeiro e o log depois. A tabela só existe quando o log existe."
+[[linhas]]
+n = 8
+faz = "Monta mais um pedido."
+porque = "Ele chega depois, como em um dia normal de vendas."
+[[linhas]]
+n = 9
+faz = "Acrescenta o pedido e cria a versão 1."
+porque = '`mode="append"` soma um arquivo novo. O arquivo da versão 0 não é aberto nem alterado.'
+[[linhas]]
+n = 10
+faz = "Abre a tabela na versão mais recente."
+porque = "Abrir uma tabela é ler o log para saber quais arquivos valem."
+[[linhas]]
+n = 11
+faz = "Apaga o pedido 2 e cria a versão 2."
+porque = "Arquivos de dados não mudam. O pacote grava um arquivo novo só com o pedido 1 e marca o antigo como removido."
+[[linhas]]
+n = 12
+faz = "Lê os pedidos que valem agora, em ordem de `id`."
+porque = "Os arquivos podem ser lidos em qualquer ordem. Ordenar deixa o resultado previsível."
+[[linhas]]
+n = 13
+faz = "Soma os valores com SQL."
+porque = "O DuckDB encontra a variável `atuais` pelo nome. `fetchall()` devolve uma lista de linhas; `[0][0]` pega o primeiro valor da primeira linha."
+[[linhas]]
+n = 14
+faz = "Mostra a versão atual e a soma."
+porque = "Sobraram os pedidos 1 e 3: 50 + 20."
+[[linhas]]
+n = 15
+faz = "Abre a tabela como ela era na versão 1."
+porque = "O log guarda a lista de arquivos de cada versão. Isso se chama **viagem no tempo**."
+[[linhas]]
+n = 16
+faz = "Lê os pedidos daquela versão, em ordem de `id`."
+porque = "O arquivo antigo ainda está no disco, por isso a leitura funciona."
+[[linhas]]
+n = 17
+faz = "Conta os pedidos da versão 1."
+porque = "Mostra que apagar na versão 2 não mudou o passado."
+
+[quebre]
+intro = "Alguém tenta gravar um valor escrito por extenso em uma coluna de números."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+caminho = "lago/pedidos"
+write_deltalake(caminho, pa.table({"id": [1], "valor": [50]}))
+errado = pa.table({"id": [2], "valor": ["vinte"]})
+write_deltalake(caminho, errado, mode="append")
+'''
+ler = """
+A última linha diz `Cannot cast string 'vinte' to value of Int64 type`: não dá para converter o texto em número inteiro.
+
+O primeiro commit gravou no log que `valor` é um número. A gravação nova foi comparada com essa regra e recusada **antes** de virar commit. A tabela continua na versão 0.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+caminho = "lago/pedidos"
+write_deltalake(caminho, pa.table({"id": [1], "valor": [50]}))
+certo = pa.table({"id": [2], "valor": [20]})
+write_deltalake(caminho, certo, mode="append")
+print(f"Versão {DeltaTable(caminho).version()}")
+'''
+porque = "Conserte o dado na origem. Mudar a coluna para texto faria a gravação passar, mas a soma pararia de funcionar para todo mundo."
+
+[agora]
+pedido = "Grave três pedidos em três commits. Depois mostre quantas linhas a tabela tinha em **cada** versão."
+dica = "Use um `for` com `range(3)`. `DeltaTable(caminho, version=v)` abre a versão `v`."
+solucao = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+caminho = "lago/pedidos"
+for numero in range(1, 4):
+    pedido = pa.table({"id": [numero], "valor": [numero * 10]})
+    write_deltalake(caminho, pedido, mode="append")
+for v in range(3):
+    linhas = DeltaTable(caminho, version=v).to_pyarrow_table(engine="datafusion").num_rows
+    print(f"Versão {v}: {linhas} linhas")
+'''
+explica = "A tabela não existia, e o primeiro `append` a criou. Cada volta fez um commit, por isso há três versões."
+
+[lab]
+pasta = "tabelaaberta"
+arquivo = "pedidos.py"
+nao_reproduz = "Aqui um só programa grava em um disco local. Em um armazenamento na nuvem, vários programas gravam ao mesmo tempo, e o log precisa de uma escrita que só funcione se o arquivo ainda não existir. Este laboratório não mostra esse conflito, nem permissões, custo ou latência de rede."
+
+[lembrar]
+resumo = "Os arquivos não mudam. O que muda é a lista de arquivos que valem."
+[[lembrar.perguntas]]
+p = "O que é um commit Delta?"
+r = "Um arquivo JSON numerado em `_delta_log`, com as ações daquela mudança. Ele existe inteiro ou não existe."
+[[lembrar.perguntas]]
+p = "O `remove` no log apaga o arquivo do disco?"
+r = "Não. Ele marca o arquivo como fora da tabela. O arquivo só some depois, com a limpeza chamada `VACUUM`."
+[[lembrar.perguntas]]
+p = "Uma tabela tem 12 arquivos na pasta e o log lista 9. Onde estão os outros 3?"
+r = "Estão no disco, mas fora da versão atual. Podem pertencer a versões antigas ou a uma gravação que nunca virou commit."
+[[lembrar.perguntas]]
+p = "Apagar uma linha resolve um pedido de exclusão de dados pessoais?"
+r = "Não sozinho. A linha continua no arquivo antigo e nas versões anteriores até a limpeza dos arquivos."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Protocolo do log de transações do Delta Lake"
+url = "https://github.com/delta-io/delta/blob/master/PROTOCOL.md"
+apoia = "Nome dos commits com 20 dígitos, ações `add` e `remove` e versões contíguas."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do delta-rs, o pacote deltalake"
+url = "https://delta-io.github.io/delta-rs/latest/"
+apoia = "O pacote que grava e lê a tabela sem Spark."
+[[fontes]]
+tipo = "cientifica"
+texto = "Armbrust e outros (2020), Delta Lake: high-performance ACID table storage over cloud object stores"
+url = "https://doi.org/10.14778/3415478.3415560"
+apoia = "O motivo de guardar o log junto dos dados. DOI 10.14778/3415478.3415560."
+
+[[visuais]]
+id = "caderno"
+secao = "imagine"
+titulo = "O caderno só cresce; a lista do que vale muda"
+como = "Ilustração. À esquerda, o log com três anotações. À direita, os arquivos: o apagado em vermelho saiu da tabela, mas ainda está na prateleira."
+alt = "Um caderno com três versões anotadas ao lado de uma prateleira com quatro arquivos A, B, C, um deles marcado como fora da tabela"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#10202a"/><rect x="22" y="24" width="176" height="212" rx="8" fill="#f3ead2"/><path d="M44 24v212" stroke="#d98686" stroke-width="2"/><g stroke="#8a6d3b" stroke-width="5" stroke-linecap="round"><path d="M16 56h14M16 100h14M16 144h14M16 188h14"/></g><g fill="#1d2630" font-size="16"><text x="54" y="64" font-weight="700">versão 0</text><text x="54" y="84">entra A</text><text x="54" y="122" font-weight="700">versão 1</text><text x="54" y="142">entra B</text><text x="54" y="180" font-weight="700">versão 2</text><text x="54" y="200">sai A, entra C</text></g><g stroke="#8a5a35" stroke-width="9"><path d="M222 118h164M222 222h164"/></g><g font-size="24" font-weight="700" text-anchor="middle"><rect x="236" y="46" width="60" height="66" rx="5" fill="#3a2226" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 4"/><text x="266" y="88" fill="#fb8b8b">A</text><rect x="312" y="46" width="60" height="66" rx="5" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="342" y="88" fill="#34d399">B</text><rect x="236" y="150" width="60" height="66" rx="5" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="266" y="192" fill="#34d399">C</text></g><path class="move" d="M54 208h104" stroke="#1d2630" stroke-width="3"><animate attributeName="stroke-dasharray" values="0 104;104 0;104 0" dur="4s" repeatCount="indefinite"/></path></svg>
+'''
+[[visuais]]
+id = "versoes"
+secao = "linhas"
+titulo = "Cada versão é uma lista de arquivos"
+como = "Matriz. Leia por linha: os arquivos que formam aquela versão. O arquivo A aparece até a versão 1."
+alt = "Matriz de versões por arquivos: versão 0 tem A, versão 1 tem A e B, versão 2 tem B e C"
+spec = '''{"type":"matrix","title":"","represents":"os arquivos que valem em cada versão","width":640,"labelWidth":190,"rows":["Versão 0: criar","Versão 1: acrescentar","Versão 2: apagar"],"cols":["Arquivo A","Arquivo B","Arquivo C"],"cells":{"Versão 0: criar|Arquivo A":"vale","Versão 1: acrescentar|Arquivo A":"vale","Versão 1: acrescentar|Arquivo B":"vale","Versão 2: apagar|Arquivo B":"vale","Versão 2: apagar|Arquivo C":"vale"},"values":{"vale":"consumer"},"legend":{"vale":"vale nesta versão"}}'''
+[[visuais]]
+id = "leitura"
+secao = "lembrar"
+titulo = "Quem lê passa primeiro pelo log"
+como = "Fluxo. Leia de cima para baixo. O ponto anda na direção da leitura."
+alt = "Fluxo de leitura: o programa pede a tabela, lê o log e só então abre os arquivos B e C"
+spec = '''{"title":"","represents":"o caminho de uma leitura da versão 2","layout":"flow","nodes":[{"id":"p","label":"Programa","sub":"pede a versão atual","kind":"app","col":0,"icon":false},{"id":"l","label":"_delta_log","sub":"lista os arquivos que valem","kind":"ingestion","col":1,"focus":true,"icon":false},{"id":"b","label":"Arquivo B","sub":"pedido 3","kind":"gold","col":2,"icon":false},{"id":"c","label":"Arquivo C","sub":"pedido 1","kind":"gold","col":2,"icon":false}],"edges":[{"from":"p","to":"l","label":"lê primeiro"},{"from":"l","to":"b","label":"aponta"},{"from":"l","to":"c","label":"aponta"}]}'''
