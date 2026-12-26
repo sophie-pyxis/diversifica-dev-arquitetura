@@ -65,6 +65,14 @@ def abrir(url: str) -> tuple[str, bytes]:
     raise RuntimeError("o serviço pediu para esperar; tente mais tarde")
 
 
+def sem_assinatura(url: str) -> str:
+    """Endereço temporário de download traz chave e assinatura na consulta. Nada disso é guardado."""
+    assinado = re.search(
+        r"[?&](AWSAccessKeyId|X-Amz-|X-Goog-|Signature|sig|token|access_token)", url, re.I
+    )
+    return url.split("?")[0] if assinado else url
+
+
 def banco() -> dict:
     return json.loads(BANCO.read_text(encoding="utf-8")) if BANCO.exists() else {}
 
@@ -140,7 +148,7 @@ def conferir_url(url: str) -> dict:
             raise SystemExit(f"A página não mostrou o conteúdo: {titulo!r}")
         ficha = {"titulo": titulo[:200], "tipo": "pagina"}
         if final.rstrip("/") != url.rstrip("/"):
-            ficha["final"] = final
+            ficha["final"] = sem_assinatura(final)
         guardar(url, ficha)
     return ficha
 
