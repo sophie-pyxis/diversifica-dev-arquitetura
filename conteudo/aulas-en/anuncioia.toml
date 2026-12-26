@@ -1,0 +1,210 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A press release, a news story and an independent evaluation answer different questions. If three texts repeat the same press release, you have one source, not three."
+imagine = """
+Three neighbours tell you the bakery will open on Sunday. It seems confirmed. You ask each one how she knows, and all three heard it from the baker.
+
+The baker may be right, and she is a single person. Someone who walked past the door on Sunday has another kind of information.
+"""
+
+[preveja]
+intro = """
+**The case.** The Varanda bookshop, fictional, launched Lia, an AI assistant that answers customers. The press release says it "solves 80% of conversations". The Jatobá schools, also fictional, are thinking of buying the same product.
+
+Each text in the list says where it got its information. The program follows that trail to the origin. Everything was invented for the lesson.
+"""
+codigo = '''
+came_from = {
+    "press release": None,
+    "local paper": "press release",
+    "technology site": "local paper",
+    "readers' test": None,
+}
+
+def origin(text):
+    while came_from[text]:
+        text = came_from[text]
+    return text
+
+origins = [origin(text) for text in came_from]
+for text, start in zip(came_from, origins):
+    print(f"{text}: starts at {start}")
+print(f"{len(came_from)} texts, {len(set(origins))} origins")
+'''
+pergunta = "There are four texts about Lia. How many different origins are there: four, three or two?"
+resposta = "Two. The paper read the press release, and the site read the paper. The readers' test is the only information that did not come through the bookshop."
+
+[rodar]
+intro = "Follow the technology site with your finger: site, paper, press release. It looks far from the bookshop and ends there."
+
+[[linhas]]
+n = 1
+faz = "Opens the map of who read whom."
+porque = "Each text points to its source."
+[[linhas]]
+n = 2
+faz = "The press release came from nobody."
+porque = "It is the company talking about itself."
+[[linhas]]
+n = 3
+faz = "The paper quotes the press release."
+porque = "It may have added questions, and the information is the same."
+[[linhas]]
+n = 4
+faz = "The site quotes the paper."
+porque = "It is two steps from the origin."
+[[linhas]]
+n = 5
+faz = "The test came from people who used it."
+porque = "It has another interest and another method."
+[[linhas]]
+n = 8
+faz = "Defines the search for the origin."
+porque = "The same rule works for any list."
+[[linhas]]
+n = 9
+faz = "Repeats while there is an earlier source."
+porque = "`None` ends the trail. If two texts quoted each other, the loop would never end."
+[[linhas]]
+n = 10
+faz = "Moves to the earlier source."
+porque = "It is one step back."
+[[linhas]]
+n = 11
+faz = "Returns the start."
+porque = "It is whoever claimed it first."
+[[linhas]]
+n = 13
+faz = "Finds the origin of the four texts."
+porque = "The order of the list is kept."
+[[linhas]]
+n = 14
+faz = "Pairs each text with its origin."
+porque = "It helps to show someone."
+[[linhas]]
+n = 15
+faz = "Shows the link."
+porque = "Whoever disagrees knows where to look."
+[[linhas]]
+n = 16
+faz = "Counts texts and origins."
+porque = "`set` removes repeats. The second number is the one that counts."
+
+[arquitetura]
+decisao = "The Jatobá schools run a six-week trial with real questions from families, with no student data, and count as solved only the conversation the person confirms. The price is six weeks, someone to read samples and the risk of concluding that it is not worth it."
+validade = """
+**The product changed version.** The trial is valid for the version tested. Repeat it with the same questions.
+
+**Student data came in.** That is another decision, with its own legal basis, access and retention period.
+
+**An independent evaluation came out.** Read the method. If the questions resemble yours, your trial can shrink.
+"""
+[[arquitetura.opcoes]]
+nome = "Its own six-week trial"
+ganha = "Measures with the school's questions and criterion."
+custa = "Six weeks and reading samples."
+motivo = "Chosen: the 80% does not say what it counts."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Buy on the strength of the press release"
+ganha = "Ready before enrolment."
+custa = "Signs without knowing what \"solves\" means."
+motivo = "Turned down: the number has a single origin."
+[[arquitetura.opcoes]]
+nome = "Wait for an independent study"
+ganha = "A decision with better evidence."
+custa = "It may never come out, or cover another use."
+motivo = "Turned down: a small trial answers sooner."
+
+[quebre]
+intro = "Varanda opened up one week's numbers: 1,000 conversations. The dashboard behind the 80% did this sum."
+codigo = '''
+conversations = {"confirmed it was solved": 500, "gave up": 300, "passed to a person": 200}
+total = sum(conversations.values())
+solved = total - conversations["passed to a person"]
+print(f"Solved: {100 * solved / total:.0f}%")
+'''
+ler = "It gives 80%, and the sum is right for another question: how many conversations did not reach a person. Whoever closed the window without an answer went in as solved. That is 300 people."
+conserto = '''
+conversations = {"confirmed it was solved": 500, "gave up": 300, "passed to a person": 200}
+total = sum(conversations.values())
+for outcome, count in conversations.items():
+    print(f"{outcome}: {100 * count / total:.0f}%")
+'''
+porque = "Split into three parts, the number tells another story: half were solved, and three in ten left. Giving up has more than one reason too: the person may have found the answer and gone without saying so. That is why the trial has to read a sample. Invented numbers."
+
+[agora]
+pedido = "The readers' test put 40 questions to Lia, and 31 answers were right. Before writing \"77.5%\", show the range the accuracy may be in. Use the Wilson interval, with z of 1.96."
+dica = "The centre is `(p + z²/2n) / (1 + z²/n)`. The margin is `z * root(p(1-p)/n + z²/4n²) / (1 + z²/n)`."
+solucao = '''
+from math import sqrt
+
+def interval(right, n, z=1.96):
+    p = right / n
+    base = 1 + z * z / n
+    middle = (p + z * z / (2 * n)) / base
+    margin = z * sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / base
+    return 100 * (middle - margin), 100 * (middle + margin)
+
+for right, n in [(31, 40), (310, 400)]:
+    low, high = interval(right, n)
+    print(f"{right} of {n}: between {low:.0f}% and {high:.0f}%")
+'''
+explica = "With 40 questions, the range goes from 62% to 88%: it holds a weak product and a good one. With 400, it tightens to 73% to 81%. The sum assumes questions drawn at random from the ones people really ask. If the readers chose hard questions, the range does not correct that."
+
+[lembrar]
+resumo = "Count origins rather than texts, and open the number up before repeating it."
+[[lembrar.perguntas]]
+p = "What does an AI press release prove?"
+r = "That the company claimed it on that date. It also shows what it wants people to know."
+[[lembrar.perguntas]]
+p = "What should you ask about \"solves 80%\"?"
+r = "Who decided it was solved, over how many conversations, in which period and what happened to the others."
+[[lembrar.perguntas]]
+p = "Does an independent evaluation settle the matter?"
+r = "It helps a great deal, and it has a method, a version and a sample too. Look for all three."
+[[lembrar.perguntas]]
+p = "In an interview: \"the competitor launched an AI. Do we do the same?\""
+r = "\"First I separate what was announced from what was measured. Then I test with our own questions and a success criterion agreed beforehand.\""
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sumner and others (2014), The association between exaggeration in health related science news and academic press releases: retrospective observational study"
+url = "https://doi.org/10.1136/bmj.g7015"
+apoia = "In health, in the United Kingdom, exaggeration in the news was far more frequent when the press release already exaggerated. It is a study of association, and it is not about AI. DOI 10.1136/bmj.g7015."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kapoor and Narayanan (2023), Leakage and the reproducibility crisis in machine-learning-based science"
+url = "https://doi.org/10.1016/j.patter.2023.100804"
+apoia = "Data leakage affected 294 papers in 17 fields and led, in some cases, to overoptimistic conclusions. DOI 10.1016/j.patter.2023.100804."
+[[fontes]]
+tipo = "norma"
+texto = "Tabassi (2023), NIST, Artificial Intelligence Risk Management Framework (AI RMF 1.0)"
+url = "https://doi.org/10.6028/NIST.AI.100-1"
+apoia = "A voluntary guide for those who develop, deploy or use AI to manage its risks, in organisations of any size. DOI 10.6028/NIST.AI.100-1."
+
+[[visuais]]
+id = "vizinhas"
+secao = "imagine"
+titulo = "Three voices, one origin"
+como = "Illustration. The arrows start from whoever spoke first. The three neighbours repeat the same sentence."
+alt = "A baker at the top and three neighbours below, each repeating that the bakery is open on Sunday"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><g transform="translate(200 44) scale(1)"><circle cx="0" cy="0" r="13" fill="#c98a5e"/><path d="M-20 44q0-28 20-28t20 28z" fill="#facc15"/></g><text x="200" y="26" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">the baker</text><g transform="translate(70 158) scale(1)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-20 44q0-28 20-28t20 28z" fill="#6aaeff"/></g><rect x="12" y="218" width="116" height="34" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="70" y="240" font-size="15" fill="#e6edf3" text-anchor="middle">"open Sunday"</text><path d="M200 94L80.5 132.6" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M70.0 136.0L78.6 126.9L82.3 138.3z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.0s" repeatCount="indefinite" path="M200 94L80.5 132.6"/></circle><g transform="translate(200 158) scale(1)"><circle cx="0" cy="0" r="13" fill="#f3c9a5"/><path d="M-20 44q0-28 20-28t20 28z" fill="#c084fc"/></g><rect x="142" y="218" width="116" height="34" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="240" font-size="15" fill="#e6edf3" text-anchor="middle">"open Sunday"</text><path d="M200 94L200.0 125.0" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M200.0 136.0L194.0 125.0L206.0 125.0z" fill="#c084fc"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.7s" repeatCount="indefinite" path="M200 94L200.0 125.0"/></circle><g transform="translate(330 158) scale(1)"><circle cx="0" cy="0" r="13" fill="#5f3b26"/><path d="M-20 44q0-28 20-28t20 28z" fill="#f472b6"/></g><rect x="272" y="218" width="116" height="34" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="330" y="240" font-size="15" fill="#e6edf3" text-anchor="middle">"open Sunday"</text><path d="M200 94L319.5 132.6" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M330.0 136.0L317.7 138.3L321.4 126.9z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.4s" repeatCount="indefinite" path="M200 94L319.5 132.6"/></circle></svg>
+'''
+[[visuais]]
+id = "trilha"
+secao = "rodar"
+titulo = "The site ends at the press release"
+como = "Tree. Go down from the press release to the site; the readers' test sits on its own branch."
+alt = "Tree: what is known about Lia splits into press release and readers' test; the paper comes from the press release, and the site from the paper"
+spec = '''{"type": "tree", "title": "", "represents": "where each text came from", "tipos": {"platform": "Subject", "source": "Company", "control": "Users", "external": "News"}, "nodes": [{"id": "l", "label": "About Lia", "kind": "platform"}, {"id": "c", "label": "Press release", "parent": "l", "kind": "source"}, {"id": "t", "label": "Readers' test", "parent": "l", "kind": "control"}, {"id": "j", "label": "Local paper", "parent": "c", "kind": "external"}, {"id": "p", "label": "Tech site", "parent": "j", "kind": "external"}]}'''
+[[visuais]]
+id = "conversas"
+secao = "quebre"
+titulo = "The 80% includes those who gave up"
+como = "Bar of 1,000 conversations, in three parts. The lines below show what each sum included."
+alt = "Bar split into 500 solved, 300 gave up and 200 passed to a person; the press release line covers 80%, and the confirmed one 50%"
+svg = '''
+<svg viewBox="0 0 400 212" font-family="system-ui"><rect width="400" height="212" fill="#0f1419"/><text x="20" y="30" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">1,000 conversations</text><rect x="20" y="46" width="177" height="56" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="109.0" y="72" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">500</text><text x="109.0" y="92" font-size="15" fill="#34d399" text-anchor="middle">solved</text><rect x="200" y="46" width="105" height="56" rx="6" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="253.0" y="72" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">300</text><text x="253.0" y="92" font-size="15" fill="#facc15" text-anchor="middle">gave up</text><rect x="308" y="46" width="69" height="56" rx="6" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="343.0" y="72" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">200</text><text x="343.0" y="92" font-size="15" fill="#6aaeff" text-anchor="middle">person</text><path d="M20 124H304" stroke="#fb8b8b" stroke-width="4"/><text x="20" y="148" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">press release: 80% with no person</text><path d="M20 172H196" stroke="#34d399" stroke-width="4"/><text x="20" y="196" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">confirmed by those who asked: 50%</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M20 124H304"/></circle></svg>
+'''

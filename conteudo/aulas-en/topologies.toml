@@ -1,0 +1,199 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "**Team Topologies** proposes four types of team and chooses between them by load: how many subjects each team has to master in order to deliver. The right type is the one that takes subjects off the people who serve the public."
+imagine = """
+At a food fair, each stall looks after its own dishes. The organisers leave power and water points ready. A nutritionist spends the morning teaching how to store food and then goes home. The steam boiler stays with someone licensed to run it.
+
+If every stall had to lay its own cable and tend its own boiler, there would be little time left to cook.
+"""
+
+[preveja]
+intro = """
+**The case.** The Vale Azul clinic is fictional. The Booking, Tests and Billing teams each look after their own service and also after servers, security and releases.
+
+Management is thinking of creating a **platform team**, which offers those three things ready to use. Each team would then need to know only the platform. The lists are invented.
+"""
+codigo = '''
+needs = {
+    "Booking": ["timetable", "servers", "security", "releases"],
+    "Tests": ["reports", "imaging", "servers", "security", "releases"],
+    "Billing": ["insurers", "servers", "security", "releases"],
+}
+platform = ["servers", "security", "releases"]
+before = after = 0
+for team, subjects in needs.items():
+    kept = [s for s in subjects if s not in platform] + ["using the platform"]
+    before += len(subjects)
+    after += len(kept)
+    print(f"{team}: {len(subjects)} -> {len(kept)}")
+print(f"Subjects in the three teams: {before} -> {after}")
+'''
+pergunta = "Tests masters 5 subjects today. With the platform, is it left with 2, 3 or 5?"
+resposta = "It is left with 3: reports, imaging and using the platform. The third is often forgotten in the promise. A platform also has to be learned, and the sum pays off only if it is smaller than what it hides."
+
+[rodar]
+intro = "Look at `kept` in each team. What is left is the subject the patient recognises: timetable, reports, insurers."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of subjects per team."
+porque = "Ask the team. The organisation chart does not know this."
+[[linhas]]
+n = 2
+faz = "Booking: one service subject and three about infrastructure."
+porque = "Only one of the four is visible to someone booking a visit."
+[[linhas]]
+n = 3
+faz = "Tests: two service subjects and three about infrastructure."
+porque = "It is the most loaded team."
+[[linhas]]
+n = 4
+faz = "Billing: one and three."
+porque = "The same three appear for the third time."
+[[linhas]]
+n = 6
+faz = "Says what the platform offers."
+porque = "These are the subjects repeated in all of them."
+[[linhas]]
+n = 7
+faz = "Sets both totals to zero."
+porque = "We will compare before and after."
+[[linhas]]
+n = 8
+faz = "Goes through each team."
+porque = "The load is per team, not per person."
+[[linhas]]
+n = 9
+faz = "Removes what the platform covers and adds using it."
+porque = "The cost of learning goes into the sum."
+[[linhas]]
+n = 10
+faz = "Adds today's subjects."
+porque = "It is the current load."
+[[linhas]]
+n = 11
+faz = "Adds the ones that stay."
+porque = "It is the promised load."
+[[linhas]]
+n = 12
+faz = "Shows the team."
+porque = "Each team checks its own line."
+[[linhas]]
+n = 13
+faz = "Shows the total."
+porque = "Counting subjects is an approximation: they do not weigh the same."
+
+[arquitetura]
+decisao = "The clinic creates a platform team of three people, starts with releases and security, and measures how many requests the teams settle by themselves. The price is taking three people off delivery for six months and maintaining an internal product for good."
+validade = """
+**The teams raise a ticket for everything.** The platform has become a queue. Rebuild the part that cannot be used without help.
+
+**Only one team is left.** With a single customer, the platform costs more than the subject it hides.
+
+**A ready-made service has appeared on the market.** Compare its price with that of three people.
+"""
+[[arquitetura.opcoes]]
+nome = "A small platform team"
+ganha = "It takes 6 of the 13 subjects off the three teams."
+custa = "Three people and an internal product to maintain."
+motivo = "Chosen: the same three subjects repeat in all of them."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A team that teaches for two months and leaves"
+ganha = "Each team gains autonomy."
+custa = "All three keep 4 or 5 subjects."
+motivo = "Turned down for now: teaching does not reduce the number. It is useful when the platform arrives."
+[[arquitetura.opcoes]]
+nome = "A central team that releases for everyone"
+ganha = "The teams let go of infrastructure."
+custa = "Every change waits in the same queue."
+motivo = "Turned down: it swaps load for waiting."
+
+[quebre]
+intro = "**100% adoption.** Using the platform became compulsory, and the report celebrates. See how each request was served."
+codigo = '''
+requests = [("Booking", "alone"), ("Tests", "ticket"), ("Billing", "ticket"),
+            ("Tests", "ticket"), ("Booking", "alone")]
+teams = sorted({team for team, way in requests})
+print(f"Adoption: {len(teams)} of 3 teams")
+'''
+ler = "The program shows 3 of 3. It was the only possible result, because nobody could refuse. The number does not say whether the platform helps: three of the five requests needed another person."
+conserto = '''
+requests = [("Booking", "alone"), ("Tests", "ticket"), ("Billing", "ticket"),
+            ("Tests", "ticket"), ("Booking", "alone")]
+alone = [team for team, way in requests if way == "alone"]
+print(f"Settled without help: {len(alone) / len(requests):.0%}")
+print("Who managed it:", sorted(set(alone)))
+'''
+porque = "The second measure can get worse, and that is why it informs. Only Booking uses the platform without help. The useful question is what Tests is missing, since it raised two tickets."
+
+[agora]
+pedido = "Classify four of the clinic's teams. Ask in this order: does it teach another team for a set period? Does it offer an internal product to several teams? Does it exist because of highly specialised knowledge? If none of these, it follows a business flow."
+dica = "A function with three `if` statements and a `return` at the end will do. Store each team's answers in a dictionary holding only what is true."
+solucao = '''
+def kind(t):
+    if t.get("teaches_for_a_period"):
+        return "enabling"
+    if t.get("internal_product"):
+        return "platform"
+    if t.get("rare_knowledge"):
+        return "complicated subsystem"
+    return "stream-aligned"
+
+teams = {
+    "Booking": {},
+    "Releases and security": {"internal_product": True},
+    "Radiation dose": {"rare_knowledge": True},
+    "Accessibility": {"teaches_for_a_period": True},
+}
+for name, answers in teams.items():
+    print(f"{name}: {kind(answers)}")
+'''
+explica = "Booking ticked nothing, and that is the common case: most teams should follow a flow. The order of the questions belongs to this lesson. The model gives the four types and leaves the classification to a conversation. A team that ticks two answers may be doing two jobs."
+
+[lembrar]
+resumo = "Count the subjects each team carries, and change the design so there is room for what the public notices."
+[[lembrar.perguntas]]
+p = "What are the four types?"
+r = "Stream-aligned, enabling, complicated subsystem and platform."
+[[lembrar.perguntas]]
+p = "What does science say about a team's load?"
+r = "Cognitive load theory came from studying individuals learning to solve problems. Applying it to a whole team is a reading by the authors of the model, useful for asking questions, with no official measure."
+[[lembrar.perguntas]]
+p = "In an interview: \"when would you create a platform team?\""
+r = "When three or more teams repeat the same subject and it does not set their service apart. I start with the smallest piece that can be used without a ticket and measure how many requests settle themselves."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Matthew Skelton and Manuel Pais, Team Topologies: Key Concepts"
+url = "https://teamtopologies.com/key-concepts"
+apoia = "The four team types, the three interaction modes and the principle of respecting each team's complexity limit. Page read on 26 December 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sweller (1988), Cognitive Load During Problem Solving: Effects on Learning"
+url = "https://doi.org/10.1207/s15516709cog1202_4"
+apoia = "The origin of the idea of cognitive load, in individuals solving problems: capacity spent on one effort is missing for learning. It does not deal with teams. DOI 10.1207/s15516709cog1202_4."
+[[fontes]]
+tipo = "autora"
+texto = "Team Topologies | Uma plataforma também precisa caber na cabeça de quem a opera (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/team-topologies-uma-plataforma-tambem-precisa-caber-na-cabeca-de-quem-a-opera-16dj"
+apoia = "The platform carries load too, and the people who run it have to cope with it."
+
+[[visuais]]
+id = "feira"
+secao = "imagine"
+titulo = "The cooks do not lay their own cable"
+como = "Illustration. The stalls are stream-aligned teams. The green line is the platform, the visiting person is the enabling team and the boiler is the complicated subsystem."
+alt = "Two blue stalls connected to a green line of power and water; a person between them teaches; on the right, a purple boiler"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M30 70h84l10 26H20z" fill="#6aaeff"/><rect x="30" y="96" width="84" height="44" fill="#2a3139" stroke="#6aaeff" stroke-width="2"/><rect x="42" y="112" width="60" height="6" fill="#a9b7c6"/><path d="M158 70h84l10 26H148z" fill="#6aaeff"/><rect x="158" y="96" width="84" height="44" fill="#2a3139" stroke="#6aaeff" stroke-width="2"/><rect x="170" y="112" width="60" height="6" fill="#a9b7c6"/><path d="M10 176H390" stroke="#34d399" stroke-width="8"/><path d="M72 140V176M200 140V176M330 146V176" stroke="#34d399" stroke-width="4"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M10 176H200V142"/></circle><circle cx="330" cy="116" r="30" fill="#322a46" stroke="#c084fc" stroke-width="3"/><path d="M330 116l12-14" stroke="#facc15" stroke-width="4" stroke-linecap="round"/><path d="M318 86v-22h24v22" fill="#c084fc"/><g class="move"><g transform="translate(136 30) scale(0.8)"><circle cx="0" cy="0" r="13" fill="#c98a5e"/><path d="M-20 44q0-28 20-28t20 28z" fill="#facc15"/></g><animateTransform attributeName="transform" type="translate" values="0 0;-8 0;0 0" dur="3s" repeatCount="indefinite"/></g><text x="72" y="62" font-size="15" fill="#6aaeff" text-anchor="middle">stall</text><text x="200" y="62" font-size="15" fill="#6aaeff" text-anchor="middle">stall</text><text x="136" y="16" font-size="15" fill="#facc15" text-anchor="middle">teaches, then leaves</text><text x="318" y="56" font-size="15" fill="#c084fc" text-anchor="middle">runs the boiler</text><text x="200" y="206" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">power and water ready</text></svg>
+'''
+[[visuais]]
+id = "carga"
+secao = "rodar"
+titulo = "Tests still carries the largest load"
+como = "Each square is a subject. Blue belongs to the service, grey is infrastructure and green is using the platform."
+alt = "Subjects per team, today and after: Booking 4 and 2, Tests 5 and 3, Billing 4 and 2"
+svg = '''
+<svg viewBox="0 0 400 222" font-family="system-ui"><rect width="400" height="222" fill="#0f1419"/><text x="178" y="26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">today</text><text x="334" y="26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">with platform</text><text x="14" y="65" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Booking</text><rect x="104" y="44" width="24" height="30" rx="4" fill="#6aaeff"/><rect x="133" y="44" width="24" height="30" rx="4" fill="#94a3b8"/><rect x="162" y="44" width="24" height="30" rx="4" fill="#94a3b8"/><rect x="191" y="44" width="24" height="30" rx="4" fill="#94a3b8"/><text x="268" y="65" font-size="18" fill="#a9b7c6" text-anchor="middle">→</text><rect x="290" y="44" width="24" height="30" rx="4" fill="#6aaeff"/><rect x="319" y="44" width="24" height="30" rx="4" fill="#34d399"/><text x="14" y="123" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Tests</text><rect x="104" y="102" width="24" height="30" rx="4" fill="#6aaeff"/><rect x="133" y="102" width="24" height="30" rx="4" fill="#6aaeff"/><rect x="162" y="102" width="24" height="30" rx="4" fill="#94a3b8"/><rect x="191" y="102" width="24" height="30" rx="4" fill="#94a3b8"/><rect x="220" y="102" width="24" height="30" rx="4" fill="#94a3b8"/><text x="268" y="123" font-size="18" fill="#a9b7c6" text-anchor="middle">→</text><rect x="290" y="102" width="24" height="30" rx="4" fill="#6aaeff"/><rect x="319" y="102" width="24" height="30" rx="4" fill="#6aaeff"/><rect x="348" y="102" width="24" height="30" rx="4" fill="#34d399"/><text x="14" y="181" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Billing</text><rect x="104" y="160" width="24" height="30" rx="4" fill="#6aaeff"/><rect x="133" y="160" width="24" height="30" rx="4" fill="#94a3b8"/><rect x="162" y="160" width="24" height="30" rx="4" fill="#94a3b8"/><rect x="191" y="160" width="24" height="30" rx="4" fill="#94a3b8"/><text x="268" y="181" font-size="18" fill="#a9b7c6" text-anchor="middle">→</text><rect x="290" y="160" width="24" height="30" rx="4" fill="#6aaeff"/><rect x="319" y="160" width="24" height="30" rx="4" fill="#34d399"/></svg>
+'''

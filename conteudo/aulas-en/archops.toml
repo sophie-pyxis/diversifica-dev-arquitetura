@@ -1,0 +1,233 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "An architecture decision stays valid only if someone looks after it: a name in charge, a review date and a test that runs. Looking after all three every week is operating the architecture."
+imagine = """
+A community garden has two beds planted on the same day. One has a watering rota, a person for each week and a notebook by the gate. The other was planted with a party, and everyone went home.
+
+Two months later, the difference is not in the seeds.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda is a fictional bank. It stored four decisions in the repository and never opened the list again. The program does the weekly round, with the date fixed at 1 March 2027.
+
+A decision is alive when it has someone responsible, its review is not overdue and its test ran and passed.
+"""
+codigo = '''
+from datetime import date
+today = date(2027, 3, 1)
+register = [
+    ("events instead of the nightly load", "Iara", date(2027, 9, 1), "passed"),
+    ("one owner per table", "Tom", date(2027, 1, 15), "passed"),
+    ("no keys in the code", "", date(2027, 6, 1), "passed"),
+    ("a deadline on every call", "Bia", date(2027, 5, 1), "did not run"),
+]
+alive = 0
+for decision, responsible, review, test in register:
+    gaps = []
+    if not responsible:
+        gaps.append("nobody responsible")
+    if review < today:
+        gaps.append("review overdue")
+    if test != "passed":
+        gaps.append("test " + test)
+    alive += len(gaps) == 0
+    print(f"{decision}: {', '.join(gaps) or 'alive'}")
+print("Alive:", alive, "of", len(register))
+'''
+pergunta = "Of the four stored decisions, how many are alive: 1, 2 or 3?"
+resposta = "One. The other three fail for different reasons: review overdue, nobody responsible and a test that did not run. The repository looked tidy, because all four texts are still there."
+
+[rodar]
+intro = "Watch `gaps` start empty on each pass. A test that did not run counts as a gap: its silence is not approval."
+
+[[linhas]]
+n = 1
+faz = "Brings in the date type."
+porque = "Real dates compare in the right order."
+[[linhas]]
+n = 2
+faz = "Fixes the day of the round."
+porque = "In real use, it would be the current date."
+[[linhas]]
+n = 3
+faz = "Opens the register."
+porque = "Each item has a decision, a responsible person, a review and a test."
+[[linhas]]
+n = 4
+faz = "Events: all in order."
+porque = "It is the model for the others."
+[[linhas]]
+n = 5
+faz = "Table owner: review in January."
+porque = "The date has passed, and nobody confirmed it still holds."
+[[linhas]]
+n = 6
+faz = "Keys in the code: no name."
+porque = "The person in charge moved to another area."
+[[linhas]]
+n = 7
+faz = "Deadline on calls: the test stopped."
+porque = "Someone switched it off on a hurried afternoon."
+[[linhas]]
+n = 9
+faz = "Starts the count."
+porque = "It will count the ones that pass all three questions."
+[[linhas]]
+n = 10
+faz = "Goes through the register."
+porque = "The round is the same every week."
+[[linhas]]
+n = 11
+faz = "Starts with no gaps."
+porque = "Each decision starts from zero."
+[[linhas]]
+n = 12
+faz = "Asks whether anyone is responsible."
+porque = "Empty text counts as false."
+[[linhas]]
+n = 13
+faz = "Notes the gap."
+porque = "The first action is to choose a name."
+[[linhas]]
+n = 14
+faz = "Compares the review with today."
+porque = "Overdue does not mean wrong. It means unchecked."
+[[linhas]]
+n = 15
+faz = "Notes the overdue review."
+porque = "A short conversation can renew the decision."
+[[linhas]]
+n = 16
+faz = "Asks whether the test passed."
+porque = "Only \"passed\" will do."
+[[linhas]]
+n = 17
+faz = "Notes what happened to the test."
+porque = "\"Did not run\" and \"failed\" call for different actions."
+[[linhas]]
+n = 18
+faz = "Adds one if there are no gaps."
+porque = "True counts as 1 in the sum."
+[[linhas]]
+n = 19
+faz = "Shows the gaps or \"alive\"."
+porque = "Each line is already a task."
+[[linhas]]
+n = 20
+faz = "Shows the total."
+porque = "What matters is the change from month to month."
+
+[arquitetura]
+decisao = "The bank gives one person four hours a week for the round, puts the rule tests in the pipeline and treats a switched-off test as a failure. The price is those hours, for good, and arguments about rules someone would rather forget."
+validade = """
+**The round has changed nothing for three months.** Do it once a month. The register is healthy.
+
+**There are more than a hundred decisions.** Keep only the ones that still constrain someone, and mark the others as superseded.
+
+**The person doing the round has become the only one who decides.** They look after the register. The decision stays with whoever is responsible for it.
+"""
+[[arquitetura.opcoes]]
+nome = "Weekly round with tests in the pipeline"
+ganha = "An overdue decision shows up within days."
+custa = "Four hours a week."
+motivo = "Chosen: three of the four decisions already had gaps."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One large review a year"
+ganha = "One week of work and it is done."
+custa = "A rule switched off in January only shows up in December."
+motivo = "Turned down: the stopped test would go unnoticed for months."
+[[arquitetura.opcoes]]
+nome = "Buy a repository tool"
+ganha = "Ready-made screens and reminders."
+custa = "A licence, and the same questions unanswered."
+motivo = "Turned down for now: the habit is missing, not the screen. Four items fit in one file."
+
+[quebre]
+intro = "Someone else wrote the round storing the dates as text, in day, month and year format."
+codigo = '''
+today = "01/03/2027"
+reviews = {"one owner per table": "15/01/2027", "a deadline on every call": "01/05/2027"}
+for decision, review in reviews.items():
+    print(f"{decision}: overdue? {review < today}")
+'''
+ler = "Both come out as `False`, and the one of 15 January was already overdue on 1 March. Between texts, Python compares character by character: \"1\" comes after \"0\", and the comparison ends there, on the day, without reaching the month."
+conserto = '''
+from datetime import datetime
+
+def read(text):
+    return datetime.strptime(text, "%d/%m/%Y").date()
+
+today = "01/03/2027"
+reviews = {"one owner per table": "15/01/2027", "a deadline on every call": "01/05/2027"}
+for decision, review in reviews.items():
+    print(f"{decision}: overdue? {read(review) < read(today)}")
+'''
+porque = "Turning the text into a date makes the comparison follow the calendar. Storing it as `2027-01-15` also avoids the problem. An alarm with this defect is worse than none, because it says all is well."
+
+[agora]
+pedido = "Turn the decision \"one owner per table\" into a test. Take the list of who writes to each table and show the tables with more than one owner. An approved exception, with an end date, should appear separately."
+dica = "Build a dictionary from table to list of systems, with `setdefault`. Then separate the tables that are on the list of exceptions."
+solucao = '''
+writes = [("orders", "balance"), ("accounts", "balance"), ("accounts", "customer"),
+          ("campaigns", "customer"), ("payments", "receipt")]
+exceptions = {"customer": "2027-06-30"}
+
+owners = {}
+for system, table in writes:
+    owners.setdefault(table, []).append(system)
+for table, systems in sorted(owners.items()):
+    if len(systems) == 1:
+        print(f"{table}: ok")
+    elif table in exceptions:
+        print(f"{table}: exception until {exceptions[table]}")
+    else:
+        print(f"{table}: FAIL, written by {systems}")
+'''
+explica = "Receipt passes, customer has an exception with a deadline and balance fails. In the pipeline, the failure would stop the change. The test should also check whether the exception has expired, or the exception becomes the rule. Not every decision fits in a test: \"prefer the clearer option\" remains a conversation."
+
+[lembrar]
+resumo = "A living decision has a name, a date and a test that runs; the rest is stored text."
+[[lembrar.perguntas]]
+p = "What are the tasks of whoever operates the architecture?"
+r = "Keep the register, run the rules in the pipeline, follow deadlines and exceptions, show a few measures and review. The name ArchOps is sometimes used for this, with no standard definition."
+[[lembrar.perguntas]]
+p = "Why not delete a decision that no longer holds?"
+r = "Because its reason explains the system that still exists. Mark it as superseded and point to the new one."
+[[lembrar.perguntas]]
+p = "In an interview: \"how do you stop architecture from wearing away?\""
+r = "I choose few rules, turn into tests the ones I can and do a short round. When a rule is broken often, I first ask whether it still makes sense."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Li and others (2022), Understanding software architecture erosion: A systematic mapping study"
+url = "https://doi.org/10.1002/smr.2423"
+apoia = "A review of 73 studies on architecture erosion: non-technical causes deserve the same attention as technical ones. DOI 10.1002/smr.2423."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Prescriptive Guidance, ADR process"
+url = "https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html"
+apoia = "An accepted decision is not edited: a new one replaces it, and the old one changes status."
+[[fontes]]
+tipo = "autora"
+texto = "Maturidade em arquitetura. Como saber se a prática chegou às decisões da equipe (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/maturidade-em-arquitetura-como-saber-se-a-pratica-chegou-as-decisoes-da-equipe-51ab"
+apoia = "Signs that the practice has reached the team's work."
+
+[[visuais]]
+id = "horta"
+secao = "imagine"
+titulo = "Planting takes a day, care takes every week"
+como = "Illustration. Both beds received the same seeds. Only the one on the left has someone to water it."
+alt = "On the left, two green plants with flowers and a watering can; on the right, two grey, drooping plants"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><path d="M10 188H390" stroke="#8d5a3b" stroke-width="10"/><path d="M70 184q0 -40 0 -104" stroke="#34d399" stroke-width="6" fill="none"/><path d="M70 160q30 -22 42 4q-24 14 -42 -4z" fill="#34d399"/><path d="M70 140q-30 -22 -42 4q-24 14 42 -4z" fill="#34d399"/><path d="M70 116q30 -22 42 4q-24 14 -42 -4z" fill="#34d399"/><circle cx="70" cy="74" r="13" fill="#fb8b8b"/><path d="M150 184q0 -40 0 -104" stroke="#34d399" stroke-width="6" fill="none"/><path d="M150 160q30 -22 42 4q-24 14 -42 -4z" fill="#34d399"/><path d="M150 140q-30 -22 -42 4q-24 14 42 -4z" fill="#34d399"/><path d="M150 116q30 -22 42 4q-24 14 -42 -4z" fill="#34d399"/><circle cx="150" cy="74" r="13" fill="#fb8b8b"/><path d="M270 184q8 -40 22 -62" stroke="#94a3b8" stroke-width="6" fill="none"/><path d="M292 122q22 6 18 34q-20-8-18-34z" fill="#94a3b8"/><path d="M278 150q-20 4-20 24q18-4 20-24z" fill="#94a3b8"/><path d="M330 184q8 -40 22 -62" stroke="#94a3b8" stroke-width="6" fill="none"/><path d="M352 122q22 6 18 34q-20-8-18-34z" fill="#94a3b8"/><path d="M338 150q-20 4-20 24q18-4 20-24z" fill="#94a3b8"/><path d="M200 20V200" stroke="#334155" stroke-width="2" stroke-dasharray="5 6"/><path d="M92 26h34v26H92zM126 32l20-10M92 34q-14 0-14 10t14 8" fill="#6aaeff" stroke="#6aaeff" stroke-width="4" stroke-linejoin="round"/><g class="move"><path d="M150 26v8M158 24v8M154 40v8" stroke="#6aaeff" stroke-width="3" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0 0;0 26;0 26" dur="1.6s" repeatCount="indefinite"/></g><text x="104" y="222" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">watered and pruned</text><text x="300" y="222" font-size="16" fill="#cbd5e1" text-anchor="middle" font-weight="700">only planted</text></svg>
+'''
+[[visuais]]
+id = "ronda"
+secao = "lembrar"
+titulo = "The round closes the loop every week"
+como = "Cycle. Start at record and follow the arrows. What you learn in the review goes back to the register."
+alt = "Cycle of four steps: record, test, measure and review, with round at the centre"
+spec = '''{"type": "cycle", "title": "", "represents": "operating the architecture", "width": 640, "radius": 115, "center": "round", "steps": [{"label": "Record", "sub": "name and date", "kind": "app"}, {"label": "Test", "sub": "in the pipeline", "kind": "env"}, {"label": "Measure", "sub": "delays and gaps", "kind": "gold"}, {"label": "Review", "sub": "keep or replace", "kind": "silver"}]}'''

@@ -1,0 +1,224 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A system's architecture tends to repeat the lines of conversation of the people who build it. If you know who talks to whom, you can predict where the parts will fit badly."
+imagine = """
+Two classes paint the same wall, half each. Both draw a river. At the join, the river on the left ends at knee height and the one on the right starts at ankle height.
+
+Nobody painted badly. What was missing was a conversation about the middle line, and the wall shows it to everyone who walks past.
+"""
+
+[preveja]
+intro = """
+**The case.** The Girassol school network is fictional. Three teams build the system: Teaching, Kitchen and Fleet. In 1968, Melvin Conway argued that a design copies the communication structure of the people who make it.
+
+The program crosses two lists: which modules depend on each other and which teams talk every week.
+"""
+codigo = '''
+owner = {"enrolment": "Teaching", "reports": "Teaching", "meals": "Kitchen", "transport": "Fleet"}
+links = [("enrolment", "reports"), ("enrolment", "meals"),
+         ("enrolment", "transport"), ("meals", "transport")]
+talking = [["Kitchen", "Teaching"]]
+fragile = 0
+for a, b in links:
+    teams = sorted([owner[a], owner[b]])
+    if teams[0] == teams[1]:
+        reading = "same team"
+    elif teams in talking:
+        reading = "teams that talk"
+    else:
+        reading = "nobody agrees it"
+        fragile += 1
+    print(f"{a} -> {b}: {reading}")
+print("Boundaries at risk:", fragile)
+'''
+pergunta = "Of the four links, how many are at risk: 1, 2 or 3?"
+resposta = "Two. Both reach transport, which belongs to Fleet, and Fleet talks to nobody. The link between enrolment and reports stays inside one team, and the meals link has a meeting behind it."
+
+[rodar]
+intro = "Watch `teams` on each pass. The program reads no line of the system: the prediction comes only from the owners and the conversations."
+
+[[linhas]]
+n = 1
+faz = "Says which team looks after each module."
+porque = "Without a declared owner, the boundary cannot be predicted."
+[[linhas]]
+n = 2
+faz = "Lists the modules that depend on each other."
+porque = "A technical dependency creates the need to agree."
+[[linhas]]
+n = 3
+faz = "Adds the transport links."
+porque = "These are the two that change most at the start of the year."
+[[linhas]]
+n = 4
+faz = "Stores the teams that talk every week."
+porque = "What counts is the talk that happens, not the one on the organisation chart."
+[[linhas]]
+n = 5
+faz = "Starts the count at zero."
+porque = "It will count the boundaries nobody agreed."
+[[linhas]]
+n = 6
+faz = "Goes through the links."
+porque = "The question is the same for each one."
+[[linhas]]
+n = 7
+faz = "Finds both owners and sorts them."
+porque = "That way, Teaching and Kitchen equals Kitchen and Teaching."
+[[linhas]]
+n = 8
+faz = "Asks whether it is the same team."
+porque = "Inside one team, agreeing costs little."
+[[linhas]]
+n = 9
+faz = "Notes that the link is internal."
+porque = "The team can change both sides together."
+[[linhas]]
+n = 10
+faz = "Asks whether the two teams talk."
+porque = "The boundary exists, and someone looks after it."
+[[linhas]]
+n = 11
+faz = "Notes the conversation."
+porque = "This lowers the risk. It does not guarantee a good contract."
+[[linhas]]
+n = 12
+faz = "What is left."
+porque = "There is a dependency and no conversation."
+[[linhas]]
+n = 13
+faz = "Notes that nobody agrees it."
+porque = "Each side will assume something about the other."
+[[linhas]]
+n = 14
+faz = "Counts one more."
+porque = "This is next week's list of priorities."
+[[linhas]]
+n = 15
+faz = "Shows the link and the reading."
+porque = "The team can challenge it with an example."
+[[linhas]]
+n = 16
+faz = "Shows the total."
+porque = "It is a forecast of risk, not a measure of defects."
+
+[arquitetura]
+decisao = "Girassol moves the transport module to the Kitchen team, which already talks to Teaching, and Fleet becomes a user of the system. The price is a month of handover and a team with one more subject to master."
+validade = """
+**Kitchen is overloaded.** If both modules start running late together, the subject did not fit in the team.
+
+**Fleet has hired software people.** With its own team, the module can go back, as long as the weekly conversation exists.
+
+**The link has stopped changing.** A boundary that has been stable for a year lives well with a written contract and few meetings.
+"""
+[[arquitetura.opcoes]]
+nome = "Change who owns the module"
+ganha = "Both boundaries at risk disappear."
+custa = "A month of handover and more load on one team."
+motivo = "Chosen: the module changes every week and Fleet has nobody who writes code."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Start a meeting between Fleet and Teaching"
+ganha = "It starts tomorrow, with no change of owner."
+custa = "It solves one of the two boundaries and fills two diaries."
+motivo = "Turned down as the solution. It serves during the handover month."
+[[arquitetura.opcoes]]
+nome = "Accept it and fix it at integration"
+ganha = "No change to the teams."
+custa = "The errors show up on the first day of term."
+motivo = "Turned down: that is when families depend on the bus."
+
+[quebre]
+intro = "**Splitting the code without splitting the work.** The network divided the system into four services and announced four independent parts. To release a change, three of them still wait for the Data team."
+codigo = '''
+release = {
+    "enrolment": ["Teaching", "Data"],
+    "reports": ["Teaching", "Data"],
+    "meals": ["Kitchen"],
+    "transport": ["Fleet", "Data"],
+}
+print("Independent parts:", len(release))
+'''
+ler = "The program counts services and shows 4. Each list tells another story: three need two teams to go out. The design changed on the diagram, and the work still crosses the same desk."
+conserto = '''
+release = {
+    "enrolment": ["Teaching", "Data"],
+    "reports": ["Teaching", "Data"],
+    "meals": ["Kitchen"],
+    "transport": ["Fleet", "Data"],
+}
+alone = [name for name, teams in release.items() if len(teams) == 1]
+print("Independent parts:", len(alone), alone)
+'''
+porque = "A part is independent when one team can release it without waiting for another. Only meals passes. For the rest, the next step is to decide who looks after the tables, not to create more services."
+
+[agora]
+pedido = "Compare two paths for Girassol. In the first, Teaching and Fleet start talking every week. In the second, the transport module moves to Kitchen. How many boundaries stay at risk in each?"
+dica = "Write a function that takes the owners and the conversations and returns the count. `{**owner, \"transport\": \"Kitchen\"}` makes a copy of the dictionary with one owner changed."
+solucao = '''
+owner = {"enrolment": "Teaching", "reports": "Teaching", "meals": "Kitchen", "transport": "Fleet"}
+links = [("enrolment", "reports"), ("enrolment", "meals"),
+         ("enrolment", "transport"), ("meals", "transport")]
+
+def at_risk(owner, talking):
+    pairs = [sorted([owner[a], owner[b]]) for a, b in links]
+    return sum(pair[0] != pair[1] and pair not in talking for pair in pairs)
+
+today = [["Kitchen", "Teaching"]]
+print("Today:", at_risk(owner, today))
+print("New meeting:", at_risk(owner, today + [["Fleet", "Teaching"]]))
+print("New owner:", at_risk({**owner, "transport": "Kitchen"}, today))
+'''
+explica = "The meeting leaves 1 at risk, because meals and transport still have no agreement. Changing the owner brings the count to zero. Changing the teams to favour a design is often called the **inverse Conway manoeuvre**. The sum does not see the human cost of the change or how much each team already carries: for that, ask the people."
+
+[lembrar]
+resumo = "Put the list of dependencies next to the list of conversations: where the first exists and the second is missing, expect a bad fit."
+[[lembrar.perguntas]]
+p = "Is Conway's law a law in the sense of physics?"
+r = "No. It is a tendency, proposed in an essay. A review of 142 studies found the pattern common in companies but not universal, and the studies of open projects did not support it."
+[[lembrar.perguntas]]
+p = "Does reorganising the teams repair the architecture?"
+r = "Not by itself. The old code stays as it is. Changing the teams opens the way, and someone still has to move the boundary in the system."
+[[lembrar.perguntas]]
+p = "In an interview: \"how do you use Conway in a design?\""
+r = "I draw the system boundary and the team boundary in the same conversation. I list the dependencies that cross teams and ask who agrees each one. Where nobody does, I propose an owner, a contract or a meeting with an end date."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Melvin E. Conway (1968), How Do Committees Invent?"
+url = "https://www.melconway.com/Home/Committees_Paper.html"
+apoia = "The original thesis, published in Datamation magazine, with examples and no controlled experiment. The text also argues for a flexible organisation, because the first design is rarely the best."
+[[fontes]]
+tipo = "cientifica"
+texto = "Colfer and Baldwin (2016), The mirroring hypothesis: theory, evidence, and exceptions"
+url = "https://doi.org/10.1093/icc/dtw027"
+apoia = "A review of 142 studies: mirroring is common in firms and industries but not universal, and open projects do not confirm it. DOI 10.1093/icc/dtw027."
+[[fontes]]
+tipo = "cientifica"
+texto = "Nagappan, Murphy and Basili (2008), The influence of organizational structure on software quality"
+url = "https://doi.org/10.1145/1368088.1368160"
+apoia = "In one case, Windows Vista, measures of the organisation predicted the failure-prone programs better than measures of the code. DOI 10.1145/1368088.1368160."
+[[fontes]]
+tipo = "autora"
+texto = "Design de integração e o custo de uma fronteira ruim (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/design-de-integracao-e-o-custo-de-uma-fronteira-ruim-294l"
+apoia = "What a badly agreed boundary between two systems costs."
+
+[[visuais]]
+id = "muro"
+secao = "imagine"
+titulo = "The river breaks on the line nobody agreed"
+como = "Illustration. The dashed line is the border between the classes. Compare the height of the river on each side."
+alt = "Wall with two painted halves; the river on the left meets the border higher than the river on the right"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="24" width="180" height="140" fill="#1b2f4a"/><rect x="200" y="24" width="180" height="140" fill="#322a46"/><path d="M20 120Q70 96 120 112T200 88V118Q150 146 110 138T20 150z" fill="#6aaeff"/><path d="M200 134Q250 118 300 136T380 122V152Q330 166 290 158T200 164z" fill="#6aaeff"/><circle cx="62" cy="58" r="17" fill="#facc15"/><path d="M244 104l26-46 26 46zM290 104l20-34 20 34z" fill="#34d399"/><path d="M200 18V170" stroke="#fb8b8b" stroke-width="4" stroke-dasharray="8 6"/><g class="move"><path d="M186 184l14-14 14 14z" fill="#fb8b8b"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="2s" repeatCount="indefinite"/></g><text x="110" y="46" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">class A</text><text x="290" y="46" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">class B</text><text x="200" y="206" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">nobody agreed this part</text><g transform="translate(60 196) scale(1)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-20 44q0-28 20-28t20 28z" fill="#6aaeff"/></g><g transform="translate(340 196) scale(1)"><circle cx="0" cy="0" r="13" fill="#c98a5e"/><path d="M-20 44q0-28 20-28t20 28z" fill="#c084fc"/></g></svg>
+'''
+[[visuais]]
+id = "times"
+secao = "rodar"
+titulo = "Both arrows at risk reach Fleet"
+como = "Each frame is a team. A solid arrow has a conversation behind it; a dashed arrow has none."
+alt = "Teaching looks after enrolment and reports; Kitchen, meals; Fleet, transport. The dashed arrows go from enrolment and meals to transport"
+svg = '''
+<svg viewBox="0 0 400 302" font-family="system-ui"><rect width="400" height="302" fill="#0f1419"/><g fill="none" stroke-width="2" stroke-dasharray="3 5"><rect x="10" y="12" width="380" height="100" rx="12" stroke="#6aaeff"/><rect x="10" y="190" width="180" height="100" rx="12" stroke="#facc15"/><rect x="210" y="190" width="180" height="100" rx="12" stroke="#f472b6"/></g><text x="24" y="34" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">Teaching</text><text x="24" y="280" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">Kitchen</text><text x="376" y="280" font-size="15" fill="#f472b6" text-anchor="end" font-weight="700">Fleet</text><path d="M145 70L242.0 70.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M253.0 70.0L242.0 76.0L242.0 64.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0s" repeatCount="indefinite" path="M145 70L242.0 70.0"/></circle><path d="M85 96L85.0 195.0" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M85.0 206.0L79.0 195.0L91.0 195.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0s" repeatCount="indefinite" path="M85 96L85.0 195.0"/></circle><path d="M125 96L271.0 199.6" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M280.0 206.0L267.6 204.5L274.5 194.7z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1s" repeatCount="indefinite" path="M125 96L271.0 199.6"/></circle><path d="M160 230L219.0 230.0" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M230.0 230.0L219.0 236.0L219.0 224.0z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0s" repeatCount="indefinite" path="M160 230L219.0 230.0"/></circle><rect x="25" y="44" width="120" height="52" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="85.0" y="76.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">enrolment</text><rect x="255" y="44" width="120" height="52" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="315.0" y="76.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">reports</text><rect x="25" y="208" width="135" height="48" rx="10" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="92.5" y="238.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">meals</text><rect x="232" y="208" width="145" height="48" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="304.5" y="238.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">transport</text><text x="76" y="150" font-size="15" fill="#34d399" text-anchor="end">they talk</text><text x="228" y="150" font-size="15" fill="#fb8b8b" text-anchor="start">no contact</text></svg>
+'''
