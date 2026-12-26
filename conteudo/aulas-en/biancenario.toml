@@ -1,0 +1,209 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A business scenario tells one case, from start to finish, showing which domain asks which for what. It is there to support conversation and reveal dependencies. It is neither the full list of paths nor the order the program must follow."
+imagine = """
+When rehearsing a play, the group reads one scene at a time. Each person sees when to come in, whom they speak to and what they need in hand.
+
+The party scene does not say what to do if the door jams. Another scene, written separately, does that. Trying to fit every mishap on one page would make the script unreadable.
+"""
+
+[preveja]
+intro = """
+Cooperativa Ipê, a credit union, is fictional. The journey is paying a bill in the app. The domain names and verbs exist in the BIAN files, release 14.0.
+
+The last column says whether the person waits for the answer. That is the credit union's decision: a BIAN scenario shows that a dependency exists, not when or how the exchange happens.
+"""
+codigo = '''
+scenario = [
+    ("App", "PartyAuthentication", "Evaluate", True),
+    ("App", "CurrentAccount", "Retrieve", True),
+    ("App", "PaymentOrderInitiation", "Initiate", True),
+    ("PaymentOrderInitiation", "FraudEvaluation", "Evaluate", True),
+    ("PaymentOrderInitiation", "PaymentRail", "Execute", False),
+    ("PaymentRail", "Correspondence", "Initiate", False),
+]
+for source, target, term, waits in scenario:
+    print(source, "->", target, term, "| waits" if waits else "| carries on later")
+print("The person waits for", sum(s[3] for s in scenario), "of", len(scenario))
+'''
+pergunta = "Six exchanges appear in the scenario. How many does the person wait for: three, four or six?"
+resposta = "Four. The person is in front of the screen until the fraud evaluation answers. Sending through the payment channel and issuing the notice happen later. If one of those two fails, the screen does not freeze, but someone has to handle the failure."
+
+[rodar]
+intro = "Follow the arrows from top to bottom and stop where `carries on later` appears."
+
+[[linhas]]
+n = 1
+faz = "Opens the scenario."
+porque = "A scenario deals with a single business event."
+[[linhas]]
+n = 2
+faz = "The app asks for whoever is signing in to be assessed."
+porque = "Without a confirmed identity, nothing else happens."
+[[linhas]]
+n = 3
+faz = "The app looks up the account."
+porque = "The person wants to see the balance before paying."
+[[linhas]]
+n = 4
+faz = "The app asks for the payment."
+porque = "This is where the record the others will quote is born."
+[[linhas]]
+n = 5
+faz = "The payment domain asks for the fraud evaluation."
+porque = "The app does not need to know it exists."
+[[linhas]]
+n = 6
+faz = "The payment goes on to the outside channel."
+porque = "The credit union chose not to hold the screen for this."
+[[linhas]]
+n = 7
+faz = "The channel asks for the notice to be sent."
+porque = "It also happens after the answer on the screen."
+[[linhas]]
+n = 9
+faz = "Goes through the exchanges in the order they were written."
+porque = "The order helps you read; it does not bind the program."
+[[linhas]]
+n = 10
+faz = "Shows who asks, whom, the verb and the wait."
+porque = "These are the four questions for the conversation with the business."
+[[linhas]]
+n = 11
+faz = "Counts the waits."
+porque = "Adding up `True` values gives how many there are."
+
+[arquitetura]
+decisao = "Cooperativa Ipê writes three scenarios for the payment: accepted, under review and refused. Each takes one page at most, with a column for who waits. The price is keeping three sheets up to date and reviewing all three when a domain changes."
+validade = """
+Review it if one of these conditions appears:
+
+**There are more than twenty scenarios for one area.** The 2020 guide mentions fifteen to twenty as a reference. Beyond that, a map of connections, the wireframe, may help more.
+
+**Real behaviour drifts from the sheet.** Compare it with production traces before using the scenario in a decision.
+
+**A fourth possible answer appears.** It deserves a scenario of its own.
+"""
+[[arquitetura.opcoes]]
+nome = "Three short scenarios"
+ganha = "Each conversation fits on one sheet."
+custa = "Three sheets to maintain."
+motivo = "Chosen: customer service, risk and engineering discuss the same case."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One drawing with every branch"
+ganha = "Everything in one place."
+custa = "Nobody outside engineering can follow it."
+motivo = "Turned down: the BIAN guide also avoids conditional flows in a scenario."
+[[arquitetura.opcoes]]
+nome = "Go straight to code"
+ganha = "A faster start."
+custa = "Waiting and failure get decided by whoever writes the code, without the business."
+motivo = "Turned down: the screen has already frozen once waiting for a notice."
+
+[quebre]
+intro = "**Only the happy path.** The program was written from a single scenario, the one where everything works. Then came an answer that belonged on another sheet, never written."
+codigo = '''
+message = {
+    "approved": "Payment made.",
+    "refused": "Payment not made. See the reason.",
+}
+for answer in ["approved", "under review"]:
+    print(message[answer])
+'''
+ler = """
+The first payment works. The second stops with `KeyError: 'under review'`.
+
+The person is left not knowing whether they paid, and will tend to try again. The program is faithful to the scenario; it was the scenario that covered only one case.
+"""
+conserto = '''
+message = {
+    "approved": "Payment made.",
+    "refused": "Payment not made. See the reason.",
+    "under review": "We have your request. Do not pay again.",
+}
+for answer in ["approved", "under review", "other"]:
+    print(message.get(answer, "Unknown status. We have told the team."))
+'''
+porque = "The missing answer now has a scenario and a message. The default covers what nobody foresaw: it raises a flag instead of pretending that things went right or wrong."
+
+[agora]
+pedido = """
+Add up the calls per hour that each domain receives across three scenarios. The volumes are invented: pay, 1,000 an hour; see the statement, 4,000; dispute a purchase, 50.
+
+Paying calls `PartyAuthentication`, `CurrentAccount`, `PaymentOrderInitiation` and `FraudEvaluation`. The statement calls `PartyAuthentication`, `CurrentAccount` and `PositionKeeping`. Disputing calls `PartyAuthentication` and `CustomerCase`.
+"""
+dica = "Add the scenario's volume to each domain it calls. `most_common` sorts from largest to smallest."
+solucao = '''
+from collections import Counter
+
+scenarios = [
+    (1000, ["PartyAuthentication", "CurrentAccount",
+            "PaymentOrderInitiation", "FraudEvaluation"]),
+    (4000, ["PartyAuthentication", "CurrentAccount", "PositionKeeping"]),
+    (50, ["PartyAuthentication", "CustomerCase"]),
+]
+calls = Counter()
+for volume, domains in scenarios:
+    for domain in domains:
+        calls[domain] += volume
+for domain, total in calls.most_common():
+    print(domain, total)
+'''
+explica = "Authentication receives 5,050 calls an hour, because it is in all three scenarios. Looking at payment alone, it would seem to have 1,000. The model assumes one call per journey; retries and repeated screens push the figure up."
+
+[lembrar]
+resumo = "Write one case per sheet, mark who waits and put several sheets together before deciding."
+[[lembrar.perguntas]]
+p = "What does a BIAN business scenario show?"
+r = "How one case is handled, with a start and an end: the domains involved and the requests between them."
+[[lembrar.perguntas]]
+p = "Are the scenarios part of the formal standard?"
+r = "No. The guide presents them as examples, which can be adapted as long as each domain's role is kept."
+[[lembrar.perguntas]]
+p = "In an interview: how do you get from a scenario to an architecture?"
+r = "I mark what must answer straight away, combine the volumes of several scenarios, decide what becomes an event and write down what happens in each failure. Then I compare it with production behaviour."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: Semantic API Practitioner Guide V8.1 (2020)"
+url = "https://bian.org/wp-content/uploads/2024/12/BIAN-Semantic-API-Pactitioner-Guide-V8.1-FINAL.pdf"
+apoia = "Section 3.3: the scenario handles one case, is neither prescriptive nor exhaustive, avoids conditional flows and does not define when the exchange happens. Section 3 says scenarios are examples, outside the formal standard."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: public repository of the Semantic APIs"
+url = "https://github.com/bian-official/public"
+apoia = "The domain names and verbs used in the scenario exist in the release 14.0 files. The sequence is this lesson's, not a scenario published by BIAN."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Carroll (2000), Five reasons for scenario-based design"
+url = "https://doi.org/10.1016/s0953-5438(00)00023-0"
+apoia = "Scenarios are at once concrete and flexible, and make it easier for people from different fields to talk during design. The article is about human-computer interaction. DOI 10.1016/s0953-5438(00)00023-0."
+
+[[visuais]]
+id = "ensaio"
+secao = "imagine"
+titulo = "Each scene has its own sheet"
+como = "Illustration. The sheet in the centre is the scene being rehearsed. The dashed one on the right still has to be written."
+alt = "Three script sheets in front of a curtain: the entrance, the party highlighted, and the jammed door, dashed"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 0H400V44q-20 18-40 0t-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0z" fill="#8c2f45"/><path d="M0 206H400V250H0z" fill="#3b2a1e"/><path d="M0 206H400" stroke="#8a5a34" stroke-width="4"/><rect x="16" y="78" width="110" height="118" rx="4" fill="#f3ead2" stroke="#94a3b8" stroke-width="3"/><text x="71" y="106" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">scene 1</text><text x="71" y="130" font-size="15" fill="#1d2630" text-anchor="middle">the entrance</text><path d="M32 148h78" stroke="#1d2630" stroke-width="3" opacity=".55"/><path d="M32 162h66" stroke="#1d2630" stroke-width="3" opacity=".55"/><path d="M32 176h54" stroke="#1d2630" stroke-width="3" opacity=".55"/><rect x="145" y="66" width="110" height="140" rx="4" fill="#fff7dc" stroke="#facc15" stroke-width="3"/><text x="200" y="94" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">scene 2</text><text x="200" y="118" font-size="15" fill="#1d2630" text-anchor="middle">the party</text><path d="M161 136h78" stroke="#1d2630" stroke-width="3" opacity=".55"/><path d="M161 150h66" stroke="#1d2630" stroke-width="3" opacity=".55"/><path d="M161 164h54" stroke="#1d2630" stroke-width="3" opacity=".55"/><path d="M161 178h42" stroke="#1d2630" stroke-width="3" opacity=".55"/><rect x="274" y="78" width="110" height="118" rx="4" fill="#17202c" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 5"/><text x="329" y="106" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">scene 3</text><text x="329" y="130" font-size="15" fill="#e6edf3" text-anchor="middle">the door</text><text x="329" y="164" font-size="15" fill="#fb8b8b" text-anchor="middle">to be written</text><text x="200" y="234" font-size="16" fill="#e6edf3" text-anchor="middle">one case per sheet</text></svg>
+'''
+
+[[visuais]]
+id = "troca"
+secao = "rodar"
+titulo = "The app does not need to know that fraud evaluation exists"
+como = "Sequence. Time runs down. The solid arrows ask; the returning ones answer."
+alt = "The app asks for the payment, the payment domain asks for the fraud evaluation, gets the answer and replies to the app"
+spec = '''{"type": "sequence", "title": "", "represents": "asking for a payment", "width": 640, "tipos": {"app": "Screen", "platform": "Domain", "silver": "Consulted"}, "participants": [{"id": "a", "label": "App", "kind": "app"}, {"id": "b", "label": "Payment", "kind": "platform"}, {"id": "c", "label": "Fraud", "kind": "silver"}], "messages": [{"from": "a", "to": "b", "label": "Initiate", "kind": "sync"}, {"from": "b", "to": "c", "label": "Evaluate", "kind": "sync"}, {"from": "c", "to": "b", "label": "approved", "kind": "return"}, {"from": "b", "to": "a", "label": "accepted", "kind": "return"}]}'''
+
+[[visuais]]
+id = "carga"
+secao = "agora"
+titulo = "Combining the scenarios reveals who gets the most calls"
+como = "Bars. Each one adds up the three scenarios from the challenge. The volumes are invented."
+alt = "Bar chart: authentication 5050, account 5000, position 4000, payment 1000, fraud 1000 and case 50"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "calls per hour, invented", "width": 640, "x": ["Sign-in", "Account", "Position", "Payment", "Fraud", "Case"], "series": [{"name": "Calls", "values": [5050, 5000, 4000, 1000, 1000, 50]}]}'''

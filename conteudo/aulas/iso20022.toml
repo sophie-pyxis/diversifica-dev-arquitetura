@@ -1,0 +1,216 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "O BIAN ajuda a dizer qual parte do banco responde por um pagamento. O ISO 20022 padroniza a mensagem que sai para outra instituição. Traduza na fronteira, e cada um pode mudar sem arrastar o outro."
+imagine = """
+Uma cooperativa faz geleia. Na cozinha, os potes levam o nome do tacho e de quem mexeu. É o que o trabalho pede.
+
+Para exportar, a caixa leva um formulário com campos que a alfândega de qualquer país reconhece. Uma pessoa preenche o formulário na saída. Ninguém passa a chamar o tacho pelo código da alfândega.
+"""
+
+[preveja]
+intro = """
+As mensagens do ISO 20022 têm códigos. Os quatro abaixo e as funções vêm de um relatório do comitê de pagamentos do BIS, o CPMI, de outubro de 2023.
+
+A ligação com os domínios do BIAN 14.0 é uma proposta desta aula para o Banco Alameda, fictício. Ela não é uma tabela oficial.
+"""
+codigo = '''
+mensagens = {
+    "pain.001": ("cliente pede transferência", "PaymentOrderInitiation"),
+    "pacs.008": ("transferência entre bancos", "PaymentRail"),
+    "pacs.002": ("situação do pagamento", "PaymentRail"),
+    "camt.056": ("pedido de cancelamento", "PaymentRail"),
+}
+responsaveis = {}
+for codigo, (funcao, dominio) in mensagens.items():
+    responsaveis.setdefault(dominio, []).append(codigo)
+for dominio, codigos in responsaveis.items():
+    print(dominio, "cuida de", codigos)
+'''
+pergunta = "Quatro mensagens entram na tabela. Quantos domínios cuidam delas: um, dois ou quatro?"
+resposta = "Dois. O canal externo cuida de três mensagens, e o pedido do cliente, de uma. Não existe um domínio por mensagem. Uma mensagem é um envelope; a responsabilidade continua existindo quando o envelope muda."
+
+[rodar]
+intro = "Compare a quantidade de códigos com a de domínios."
+
+[[linhas]]
+n = 1
+faz = "Abre a tabela de mensagens."
+porque = "A chave é o código que chega de fora."
+[[linhas]]
+n = 2
+faz = "O pedido que o cliente manda ao banco."
+porque = "`pain` reúne mensagens de início de pagamento."
+[[linhas]]
+n = 3
+faz = "A transferência que segue de um banco ao outro."
+porque = "`pacs` reúne compensação e liquidação."
+[[linhas]]
+n = 4
+faz = "O aviso sobre a situação do pagamento."
+porque = "Quem recebe precisa saber a qual pagamento ele se refere."
+[[linhas]]
+n = 5
+faz = "O pedido para cancelar o que já foi enviado."
+porque = "É um pedido: o outro banco pode recusar."
+[[linhas]]
+n = 7
+faz = "Prepara a lista por domínio."
+porque = "Muda a pergunta de “que mensagem?” para “quem responde?”."
+[[linhas]]
+n = 8
+faz = "Percorre código, função e domínio."
+porque = "O parêntese abre os dois valores de uma vez."
+[[linhas]]
+n = 9
+faz = "Junta o código ao domínio responsável."
+porque = "Um domínio pode cuidar de várias mensagens."
+[[linhas]]
+n = 10
+faz = "Percorre os responsáveis."
+porque = "São eles que recebem a ligação quando algo falha."
+[[linhas]]
+n = 11
+faz = "Mostra o resultado."
+porque = "A tabela serve de roteiro para a tradução."
+
+[arquitetura]
+decisao = "O Banco Alameda guarda o pagamento em um modelo interno e traduz para ISO 20022 em um só lugar, na saída e na chegada. A mensagem original fica arquivada junto. O preço é escrever e testar um tradutor, e revisá-lo quando o mercado mudar as regras de uso."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**O banco só repassar mensagens.** Se não há regra própria no meio, um modelo interno pode ser trabalho sem retorno.
+
+**As regras de uso mudarem.** O CPMI recomenda o alinhamento das mensagens transfronteiriças até o fim de 2027. É recomendação, e não obrigação legal.
+
+**Um campo externo passar a decidir algo dentro do banco.** Dê a ele um nome no modelo interno, em vez de abrir o XML em vários sistemas.
+"""
+[[arquitetura.opcoes]]
+nome = "Traduzir na fronteira"
+ganha = "Regras internas estáveis."
+custa = "Um tradutor para manter."
+motivo = "Escolhida: o banco participa de mais de um arranjo de pagamento."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Usar a mensagem como modelo interno"
+ganha = "Nenhuma tradução."
+custa = "Cada regra depende de campos opcionais e de códigos de fora."
+motivo = "Recusada: o crédito e o atendimento não falam por mensagens de pagamento."
+[[arquitetura.opcoes]]
+nome = "Cada sistema traduz o seu"
+ganha = "Times independentes."
+custa = "A mesma regra em cinco lugares, com cinco interpretações."
+motivo = "Recusada: uma mudança de código exigiria cinco entregas no mesmo dia."
+
+[quebre]
+intro = "**O código de fora decidindo dentro.** A tela do atendimento compara direto o código do outro banco. Os códigos abaixo são inventados para a aula: `OK1` é pago e `ND1` é não pago."
+codigo = '''
+recebidos = [("P1", "OK1"), ("P2", "ND1"), ("P3", "PE1")]
+for pagamento, codigo in recebidos:
+    if codigo == "OK1":
+        print(pagamento, "pago")
+    else:
+        print(pagamento, "não pago, pode refazer")
+'''
+ler = """
+O programa roda sem erro. O problema está no P3: `PE1` significa pendente, e a tela manda refazer. O cliente pode pagar duas vezes.
+
+O `else` transformou todo código desconhecido em “não pago”. Uma lista externa pode ganhar códigos novos sem pedir licença ao seu programa.
+"""
+conserto = '''
+tradutor = {"OK1": "pago", "ND1": "não pago", "PE1": "pendente"}
+conselho = {"pago": "nada a fazer", "não pago": "pode refazer",
+            "pendente": "aguarde", "desconhecido": "não refaça, vamos verificar"}
+for pagamento, codigo in [("P1", "OK1"), ("P3", "PE1"), ("P4", "XX9")]:
+    estado = tradutor.get(codigo, "desconhecido")
+    print(pagamento, estado, "|", conselho[estado])
+'''
+porque = "O tradutor é o único que conhece os códigos de fora. O resto do banco usa quatro estados próprios, e o desconhecido tem um conselho seguro. O código original também deve ser guardado, para investigar depois."
+
+[agora]
+pedido = """
+Chegou a versão em XML. Leia o identificador e a situação, traduza e mostre o estado interno.
+
+Use `<aviso><id>P7</id><situacao>ND1</situacao><motivo>conta encerrada</motivo></aviso>`. O XML é inventado e muito menor que uma mensagem ISO 20022 real. Se faltar o identificador, recuse a mensagem.
+"""
+dica = "`ElementTree.fromstring` lê o texto, e `findtext` devolve o conteúdo ou `None`."
+solucao = '''
+from xml.etree import ElementTree
+
+tradutor = {"OK1": "pago", "ND1": "não pago", "PE1": "pendente"}
+def ler(texto):
+    aviso = ElementTree.fromstring(texto)
+    if not aviso.findtext("id"):
+        return "recusada: sem identificador"
+    estado = tradutor.get(aviso.findtext("situacao"), "desconhecido")
+    return {"id": aviso.findtext("id"), "estado": estado, "motivo": aviso.findtext("motivo")}
+
+print(ler("<aviso><id>P7</id><situacao>ND1</situacao><motivo>conta encerrada</motivo></aviso>"))
+print(ler("<aviso><situacao>OK1</situacao></aviso>"))
+'''
+explica = "A segunda mensagem diz `OK1`, mas ninguém sabe de qual pagamento. Recusar é mais seguro que adivinhar. Mensagens reais têm esquema, espaço de nomes e regras de uso; para validá-las, use o esquema oficial e um leitor preparado para XML de terceiros."
+
+[lembrar]
+resumo = "Dentro, pergunte quem responde; na fronteira, pergunte que mensagem o outro lado entende."
+[[lembrar.perguntas]]
+p = "BIAN e ISO 20022 competem?"
+r = "Não. O guia do BIAN diz que a política é não criar conteúdo concorrente, e mapear os seus atributos para o modelo de negócio do ISO 20022."
+[[lembrar.perguntas]]
+p = "Dois bancos que usam ISO 20022 já se entendem?"
+r = "Nem sempre. O CPMI alerta que variações no uso do padrão podem reduzir o benefício. É preciso combinar também as regras de uso."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: onde o ISO 20022 entra na sua arquitetura?"
+r = "Na borda, em um componente que valida, traduz e guarda a mensagem original. Os domínios internos usam o próprio modelo. No Brasil, eu conferiria também o que o arranjo pede: o manual de APIs do Open Finance, por exemplo, toma os elementos do ISO 20022 como base das respostas."
+
+[[fontes]]
+tipo = "oficial"
+texto = "CPMI (2023), Harmonised ISO 20022 data requirements for enhancing cross-border payments"
+url = "https://www.bis.org/publications/harmonised-iso-20022-data-requirements-enhancing-cross-border-payments-original-report"
+apoia = "O que é o ISO 20022, a função das mensagens pain.001, pacs.008, pacs.002 e camt.056, o risco de usos diferentes e o caráter não obrigatório das recomendações, com alvo no fim de 2027."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: Semantic API Practitioner Guide V8.1 (2020)"
+url = "https://bian.org/wp-content/uploads/2024/12/BIAN-Semantic-API-Pactitioner-Guide-V8.1-FINAL.pdf"
+apoia = "O trecho sobre mapeamento: a política de não concorrer com outros padrões e de ligar os atributos do BIAN ao modelo do ISO 20022, que não cobre todas as áreas."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Instrução Normativa BCB nº 615, de 6 de maio de 2025"
+url = "https://www.bcb.gov.br/content/estabilidadefinanceira/especialnor/IN615.pdf"
+apoia = "Divulga a versão 7.0 do Manual de APIs do Open Finance. O item 3.7 toma os elementos do ISO 20022 como base das respostas, com exceções avaliadas pelo Banco Central. Confira se há versão mais nova antes de usar."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bouille e Haase (2019), Adoption of global market practice for payments will pave the road to a successful global migration to ISO 20022"
+url = "https://doi.org/10.69554/ofct2057"
+apoia = "Argumenta que variação demais na implementação enfraquece o valor do padrão. O texto trata da estratégia de migração da SWIFT, e não é um estudo experimental. DOI 10.69554/ofct2057."
+
+[[visuais]]
+id = "geleia"
+secao = "imagine"
+titulo = "O formulário vai na caixa, e não no tacho"
+como = "Ilustração. À esquerda, o nome que a cozinha usa. À direita, o formulário que a alfândega lê."
+alt = "Pote de geleia com etiqueta tacho 2, uma seta que passa por uma mesa de tradução e uma caixa com formulário de exportação"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="34" y="54" width="84" height="18" rx="4" fill="#c98a3d"/><path d="M38 72h76q10 8 10 22v78q0 12-12 12H40q-12 0-12-12V94q0-14 10-22z" fill="#b33a5b"/><rect x="36" y="104" width="80" height="50" fill="#f3ead2"/><text x="76" y="126" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">tacho 2</text><text x="76" y="146" font-size="15" fill="#1d2630" text-anchor="middle">Inês</text><text x="76" y="214" font-size="16" fill="#a9b7c6" text-anchor="middle">na cozinha</text><path d="M132 126L229.0 126.0" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M238 126L229.0 132.0L229.0 120.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M132 126L229.0 126.0"/></circle><text x="186" y="108" font-size="16" fill="#facc15" text-anchor="middle">traduz</text><rect x="244" y="62" width="142" height="124" fill="#a9733f"/><path d="M244 82H386M244 166H386M264 62V186M366 62V186" stroke="#6f4a26" stroke-width="4"/><rect x="262" y="84" width="106" height="80" fill="#fff"/><text x="315" y="104" font-size="14" fill="#1d2630" text-anchor="middle">produto: 2007</text><text x="315" y="126" font-size="14" fill="#1d2630" text-anchor="middle">peso: 12 kg</text><text x="315" y="148" font-size="14" fill="#1d2630" text-anchor="middle">origem: BR</text><text x="315" y="214" font-size="16" fill="#a9b7c6" text-anchor="middle">na alfândega</text></svg>
+'''
+
+[[visuais]]
+id = "fronteira"
+secao = "rodar"
+titulo = "Quatro mensagens, dois responsáveis"
+como = "À esquerda, o que cruza a fronteira. À direita, quem responde dentro do banco. A linha tracejada é a fronteira."
+alt = "pain.001 leva a PaymentOrderInitiation; pacs.008, pacs.002 e camt.056 levam a PaymentRail"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="60" y="24" font-size="16" fill="#6aaeff" text-anchor="middle">mensagem</text><text x="292" y="24" font-size="16" fill="#c084fc" text-anchor="middle">responsável</text><rect x="8" y="38" width="104" height="42" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="60.0" y="64.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">pain.001</text><rect x="8" y="94" width="104" height="42" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="60.0" y="120.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">pacs.008</text><rect x="8" y="150" width="104" height="42" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="60.0" y="176.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">pacs.002</text><rect x="8" y="206" width="104" height="42" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="60.0" y="232.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">camt.056</text><path d="M148 34V262" stroke="#facc15" stroke-width="3" stroke-dasharray="8 6"/><rect x="196" y="34" width="196" height="50" rx="10" fill="#2e2142" stroke="#c084fc" stroke-width="2"/><text x="294.0" y="64.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">PaymentOrderInitiation</text><rect x="196" y="140" width="196" height="56" rx="10" fill="#2e2142" stroke="#c084fc" stroke-width="2"/><text x="294.0" y="163.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">PaymentRail</text><text x="294.0" y="183.5" font-size="15" fill="#c3cedb" text-anchor="middle">canal externo</text><path d="M112 59L183.0 59.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M192 59L183.0 65.0L183.0 53.0z" fill="#94a3b8"/><path d="M112 115L183.8 148.2" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M192 152L181.3 153.7L186.4 142.8z" fill="#94a3b8"/><path d="M112 171L183.0 168.3" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M192 168L183.2 174.3L182.8 162.3z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M112 171L183.0 168.3"/></circle><path d="M112 227L184.0 190.1" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M192 186L186.7 195.4L181.3 184.8z" fill="#94a3b8"/></svg>
+'''
+
+[[visuais]]
+id = "tradutor"
+secao = "quebre"
+titulo = "Todo código externo vira um estado do banco"
+como = "O tradutor recebe o código e escolhe um dos quatro estados. A caixa tracejada pede verificação."
+alt = "Tradutor se divide em pago, não pago, pendente e desconhecido"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="130" y="14" width="140" height="46" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="200.0" y="42.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Tradutor</text><rect x="14" y="92" width="176" height="46" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="102.0" y="120.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Pago</text><path d="M150 60L117.2 84.6" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M110 90L113.6 79.8L120.8 89.4z" fill="#94a3b8"/><rect x="210" y="92" width="176" height="46" rx="10" fill="#3d2033" stroke="#f472b6" stroke-width="2"/><text x="298.0" y="120.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Não pago</text><path d="M250 60L282.8 84.6" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M290 90L279.2 89.4L286.4 79.8z" fill="#94a3b8"/><rect x="14" y="168" width="176" height="46" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="102.0" y="196.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Pendente</text><path d="M192 60L196 150L168.2 162.3" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M160 166L165.8 156.9L170.7 167.8z" fill="#94a3b8"/><rect x="210" y="168" width="176" height="46" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="298.0" y="196.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Desconhecido</text><path d="M208 60L204 150L231.8 162.3" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M240 166L229.3 167.8L234.2 156.9z" fill="#94a3b8"/></svg>
+'''

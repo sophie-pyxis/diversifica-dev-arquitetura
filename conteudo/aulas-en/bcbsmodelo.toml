@@ -1,0 +1,206 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A risk indicator is traceable when you can rebuild it with what was known on the day, point to every row that went into it and say why it changed afterwards."
+imagine = """
+In a boat's logbook, nobody tears out yesterday's page. If the position was written down wrongly, the correction goes in today, with the time and the reason.
+
+Whoever reads it later understands two things: where the boat was, and where the crew thought it was when they decided to turn.
+"""
+
+[preveja]
+intro = """
+The indicator is the share of the portfolio more than 90 days overdue. Banco Alameda, a fictional bank, published the figure for 30 June. On 5 July a correction arrived for one contract: on 30 June, C3 was already 100 days overdue.
+
+Each row holds the contract, the balance, the days overdue on 30 June and the day the bank found out. The amounts are invented.
+"""
+codigo = '''
+rows = [("C1", 100, 0, "2026-06-30"), ("C2", 50, 95, "2026-06-30"),
+        ("C3", 50, 10, "2026-06-30"), ("C3", 50, 100, "2026-07-05")]
+def indicator(known_by):
+    view = {c: (balance, days) for c, balance, days, found in rows if found <= known_by}
+    overdue = [c for c, (balance, days) in view.items() if days > 90]
+    share = sum(view[c][0] for c in overdue) / sum(b for b, d in view.values())
+    return f"{share:.0%}", overdue
+print("known on 30/06:", indicator("2026-06-30"))
+print("known on 05/07:", indicator("2026-07-05"))
+'''
+pergunta = "Both figures are about 30 June. Are they the same? Which contract explains the difference?"
+resposta = "No: 25% and 50%. C3 explains it all, because the correction took it from 10 to 100 days. The 25% was neither fraud nor a miscalculation; it was what was known. Both must stay available, each with its date."
+
+[rodar]
+intro = "Compare the percentage and the list of contracts on the two dates."
+
+[[linhas]]
+n = 1
+faz = "Holds C1 and C2 as known on 30 June."
+porque = "The date it became known sits on every row."
+[[linhas]]
+n = 2
+faz = "C3 appears twice: the first version and the correction."
+porque = "The correction goes in alongside, erasing nothing."
+[[linhas]]
+n = 3
+faz = "Defines the calculation from a date of knowledge."
+porque = "The same formula serves both questions."
+[[linhas]]
+n = 4
+faz = "Builds the view from what was known."
+porque = "For a repeated contract, the last row read wins; the list is in date order."
+[[linhas]]
+n = 5
+faz = "Picks the contracts over 90 days."
+porque = "The threshold is part of the indicator's definition."
+[[linhas]]
+n = 6
+faz = "Divides the overdue balance by the total balance."
+porque = "It is a share of the portfolio, not a count of contracts."
+[[linhas]]
+n = 7
+faz = "Returns the figure and the contracts used."
+porque = "The figure travels with its own proof."
+[[linhas]]
+n = 8
+faz = "Rebuilds what was published on 30 June."
+porque = "It is what an auditor asks for most."
+[[linhas]]
+n = 9
+faz = "Rebuilds with what was learned later."
+porque = "The difference can be explained contract by contract."
+
+[arquitetura]
+decisao = "Banco Alameda only adds rows to the tables that feed the indicator, with the date each fact became known. Every publication stores the figure, the rule version and the cut-off date. The price, in the team's invented estimate, is 30% more storage and a query that is harder to write."
+validade = """
+Review it if one of these conditions appears:
+
+**The query overruns the delivery deadline.** A ready-made view per cut-off date helps, as long as it is built from the same rows.
+
+**The rule changes.** Keep the old version and recalculate the periods being compared, stating that there was a change.
+
+**The retention period ends or personal data is involved.** Keeping and erasing have rules of their own; append-only is no licence to keep data for ever.
+"""
+[[arquitetura.opcoes]]
+nome = "Append only, with the date known"
+ganha = "Rebuilds any publication."
+custa = "More storage and a harder query."
+motivo = "Chosen: three corrections a month change the past, an invented figure."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A full snapshot every day"
+ganha = "A direct query."
+custa = "A copy of everything, even what did not change."
+motivo = "Turned down: the portfolio changes little from one day to the next."
+[[arquitetura.opcoes]]
+nome = "Update the row and keep the report as a PDF"
+ganha = "A small table."
+custa = "The PDF shows the figure, not where it came from."
+motivo = "Turned down: nobody can redo the sum."
+
+[quebre]
+intro = "**The correction that erased the proof.** Here the table holds only the current position. The C3 correction was written over the old value."
+codigo = '''
+portfolio = {"C1": (100, 0), "C2": (50, 95), "C3": (50, 10)}
+def indicator():
+    overdue = sum(balance for balance, days in portfolio.values() if days > 90)
+    return overdue / sum(balance for balance, days in portfolio.values())
+published = indicator()
+portfolio["C3"] = (50, 100)
+print(f"published: {published:.0%} | rebuilt: {indicator():.0%}")
+assert published == indicator(), "I cannot rebuild the published figure"
+'''
+ler = """
+The program shows 25% and 50% and stops with an `AssertionError`. The table is up to date and still cannot answer the auditor's question.
+
+The old C3 value no longer exists. All that remains is someone's word, and that is not proof.
+"""
+conserto = '''
+versions = {"C1": [("06-30", 100, 0)], "C2": [("06-30", 50, 95)], "C3": [("06-30", 50, 10)]}
+versions["C3"].append(("07-05", 50, 100))
+def indicator(until):
+    view = [[v for v in history if v[0] <= until][-1] for history in versions.values()]
+    return sum(b for w, b, days in view if days > 90) / sum(b for w, b, days in view)
+print(f"published on 30/06: {indicator('06-30'):.0%}")
+print(f"corrected on 05/07: {indicator('07-05'):.0%}")
+print("reason:", [(c, history) for c, history in versions.items() if len(history) > 1])
+'''
+porque = "Now the bank rebuilds both figures and shows the reason for the change. The example assumes that every contract has existed from the start; one created later would need another check."
+
+[agora]
+pedido = "Follow the indicator back to its origin. Write `origins(name)`, which walks through where each item comes from and returns the starting systems. Then show which origins have no recorded owner."
+dica = "A function can call itself. When an item has no inputs, it is an origin."
+solucao = '''
+COMES_FROM = {
+    "indicator": ["portfolio"],
+    "portfolio": ["contracts", "payments"],
+    "contracts": ["lending system"],
+    "payments": ["core", "agreements spreadsheet"],
+}
+OWNERS = {"lending system": "Lending", "core": "Operations"}
+
+def origins(name):
+    inputs = COMES_FROM.get(name, [])
+    return [o for i in inputs for o in origins(i)] if inputs else [name]
+
+print("origins:", origins("indicator"))
+print("no owner:", [o for o in origins("indicator") if o not in OWNERS])
+'''
+explica = "The trail reaches three origins, and the agreements spreadsheet has no owner. The Basel Committee does not forbid spreadsheets; it asks for effective controls where they exist. The function assumes that nothing depends on itself: with a cycle, it would never finish."
+
+[lembrar]
+resumo = "Keep the date of the fact and the date you learned of it, and deliver the figure with its origin."
+[[lembrar.perguntas]]
+p = "Why are two dates needed?"
+r = "One says which day the fact refers to. The other says when the bank found out. Without the second, you cannot rebuild what was published."
+[[lembrar.perguntas]]
+p = "Does tracing the origin prove the figure is right?"
+r = "No. It shows where the figure came from. Accuracy needs reconciliation and tests, and completeness needs an independent list."
+[[lembrar.perguntas]]
+p = "In an interview: the supervisor asks for the June report as it was. What do you do?"
+r = "I use the cut-off date and rule version stored with the publication, rebuild the figure from the rows known by then and hand over the list of what changed later, with cause and owner."
+
+[[fontes]]
+tipo = "norma"
+texto = "Basel Committee (2013), Principles for effective risk data aggregation and risk reporting"
+url = "https://www.bis.org/publ/bcbs239.htm"
+apoia = "Paragraphs 33 to 40: metadata, owners, controls for spreadsheets, a dictionary and documented processes. The two dates are this lesson's modelling choice, not a requirement in the text."
+
+[[fontes]]
+tipo = "norma"
+texto = "Basel Committee (2023), Progress in adopting the Principles for effective risk data aggregation and risk reporting"
+url = "https://www.bis.org/bcbs/publ/d559.htm"
+apoia = "Nearly ten years after publication, the banks assessed were at different stages of adoption."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Herschel, Diestelkämper and Ben Lahmar (2017), A survey on provenance: What for? What form? What from?"
+url = "https://doi.org/10.1007/s00778-017-0486-1"
+apoia = "A survey of data provenance: what it is used for, what forms it takes and what affects the choice of solution. DOI 10.1007/s00778-017-0486-1."
+
+[[visuais]]
+id = "diario"
+secao = "imagine"
+titulo = "The correction goes below, and the page stays"
+como = "Illustration. The first entry is still legible. The second says when it changed and why."
+alt = "Open logbook: on the left, a boat at sea; on the right, the 10:00 entry and the 14:00 correction with its reason"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M8 20q96-16 190 6 96-22 194-6V222q-98-14-194 6-94-20-190-6z" fill="#8a5a34"/><path d="M18 28q90-14 180 6V216q-90-18-180-6z" fill="#f3ead2"/><path d="M382 28q-90-14-180 6V216q90-18 180-6z" fill="#fff7dc"/><path d="M34 156q18-12 36 0t36 0 36 0 36 0" fill="none" stroke="#2f66b3" stroke-width="5"/><path d="M60 130h84l-16 22H76z" fill="#7c3144"/><path d="M100 128V66l38 54z" fill="#6aaeff"/><path d="M95 128V76l-26 44z" fill="#2f66b3"/><text x="214" y="72" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">10:00</text><text x="214" y="94" font-size="15" fill="#1d2630" text-anchor="start">north of island</text><path d="M214 112H368" stroke="#94a3b8" stroke-width="2"/><text x="214" y="138" font-size="16" fill="#b91c1c" text-anchor="start" font-weight="700">14:00, correction</text><text x="214" y="160" font-size="15" fill="#1d2630" text-anchor="start">it was south</text><text x="214" y="182" font-size="15" fill="#1d2630" text-anchor="start">wrong sea chart</text></svg>
+'''
+
+[[visuais]]
+id = "datas"
+secao = "rodar"
+titulo = "The same day, seen on two dates"
+como = "Read the columns. Both are about 30 June; only what the bank knew changes. The pink box is the one that changed."
+alt = "On 30 June: C1 0 days, C2 95, C3 10, indicator 25%. On 5 July: C3 becomes 100 days and the indicator 50%"
+svg = '''
+<svg viewBox="0 0 400 278" font-family="system-ui"><rect width="400" height="278" fill="#0f1419"/><text x="98" y="24" font-size="16" fill="#6aaeff" text-anchor="middle">known on 30/06</text><text x="302" y="24" font-size="16" fill="#f472b6" text-anchor="middle">known on 05/07</text><rect x="6" y="38" width="184" height="42" rx="10" fill="#232c38" stroke="#94a3b8" stroke-width="2"/><text x="98.0" y="64.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">C1: 0 days</text><rect x="6" y="88" width="184" height="42" rx="10" fill="#232c38" stroke="#94a3b8" stroke-width="2"/><text x="98.0" y="114.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">C2: 95 days</text><rect x="6" y="138" width="184" height="42" rx="10" fill="#232c38" stroke="#94a3b8" stroke-width="2"/><text x="98.0" y="164.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">C3: 10 days</text><rect x="210" y="38" width="184" height="42" rx="10" fill="#232c38" stroke="#94a3b8" stroke-width="2"/><text x="302.0" y="64.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">C1: 0 days</text><rect x="210" y="88" width="184" height="42" rx="10" fill="#232c38" stroke="#94a3b8" stroke-width="2"/><text x="302.0" y="114.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">C2: 95 days</text><rect x="210" y="138" width="184" height="42" rx="10" fill="#3d2033" stroke="#f472b6" stroke-width="2"/><text x="302.0" y="164.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">C3: 100 days</text><text x="98" y="232" font-size="38" fill="#6aaeff" text-anchor="middle" font-weight="700">25%</text><text x="302" y="232" font-size="38" fill="#f472b6" text-anchor="middle" font-weight="700">50%</text><text x="200" y="264" font-size="15" fill="#a9b7c6" text-anchor="middle">share of balance over 90 days</text></svg>
+'''
+
+[[visuais]]
+id = "rastro"
+secao = "agora"
+titulo = "The trail ends at three origins, one with no owner"
+como = "From top to bottom, from the figure to its origin. The dashed box has no recorded owner."
+alt = "The indicator comes from the portfolio; the portfolio from contracts and payments; contracts from the lending system; payments from the core and a spreadsheet with no owner"
+svg = '''
+<svg viewBox="0 0 400 292" font-family="system-ui"><rect width="400" height="292" fill="#0f1419"/><rect x="130" y="8" width="140" height="40" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="200.0" y="33.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">indicator</text><path d="M200 48L200.0 61.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M200 70L194.0 61.0L206.0 61.0z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M200 48L200.0 61.0"/></circle><rect x="130" y="74" width="140" height="40" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200.0" y="99.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">portfolio</text><path d="M160 114L88.5 139.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M80 142L86.5 133.4L90.5 144.7z" fill="#94a3b8"/><path d="M240 114L282.1 137.6" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M290 142L279.2 142.8L285.1 132.4z" fill="#94a3b8"/><rect x="10" y="146" width="130" height="40" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="75.0" y="171.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">contracts</text><rect x="212" y="146" width="150" height="40" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="287.0" y="171.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">payments</text><path d="M75 186L75.0 209.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M75 218L69.0 209.0L81.0 209.0z" fill="#94a3b8"/><path d="M250 186L209.5 213.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M202 218L206.2 208.0L212.8 218.0z" fill="#94a3b8"/><path d="M310 186L326.9 210.6" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M332 218L322.0 214.0L331.8 207.2z" fill="#94a3b8"/><rect x="6" y="222" width="130" height="58" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="71.0" y="246.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">lending</text><text x="71.0" y="266.5" font-size="15" fill="#c3cedb" text-anchor="middle">has owner</text><rect x="144" y="222" width="112" height="58" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="246.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">core</text><text x="200.0" y="266.5" font-size="15" fill="#c3cedb" text-anchor="middle">has owner</text><rect x="264" y="222" width="130" height="58" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="329.0" y="246.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">spreadsheet</text><text x="329.0" y="266.5" font-size="15" fill="#c3cedb" text-anchor="middle">no owner</text></svg>
+'''

@@ -1,0 +1,204 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "“BIAN compliant” cannot be checked as it stands. A verifiable criterion says which release, which operations, what test, by when and what happens on failure."
+imagine = """
+Two pairs of shoes have size 6 on the box. One fits, the other pinches. The size is the same; the shape is not.
+
+Someone buying for a whole group does not ask for “standard size”. They ask for a trial: each person puts them on, walks to the door and back.
+"""
+
+[preveja]
+intro = """
+Financeira Jacarandá, a fictional lender, compares two payment initiation suppliers. Each handed over a table linking its own operations to those in BIAN 14.0.
+
+The team tested three behaviours. Suppliers and results are invented. This is not legal advice: the final wording of a contract belongs to whoever answers for legal matters.
+"""
+codigo = '''
+expected = ["Initiate", "Update", "Retrieve"]
+suppliers = {
+    "North": {"Initiate": ("Initiate", True), "Update": ("Update", False),
+              "Retrieve": ("Retrieve", False)},
+    "South": {"Initiate": ("new-request", True), "Update": ("adjust", True),
+              "Retrieve": ("look-up", True)},
+}
+for name, table in suppliers.items():
+    same = sum(table[term][0] == term for term in expected)
+    passed = sum(table[term][1] for term in expected)
+    print(f"{name}: same names {same}/3, tests {passed}/3")
+'''
+pergunta = "Which supplier better delivers what was asked: the one using all three BIAN names or the one using its own names?"
+resposta = "South. No name matches, but the table links each operation to the BIAN verb and all three tests pass. North gets all three names right and fails on two behaviours. A matching name is a clue, not proof."
+
+[rodar]
+intro = "Compare the two counts for each supplier. They measure different things."
+
+[[linhas]]
+n = 1
+faz = "Lists the operations asked for."
+porque = "They are the three for the whole record in release 14.0."
+[[linhas]]
+n = 2
+faz = "Opens the suppliers' tables."
+porque = "Asking for the table already separates those who did the mapping from those who only claim it."
+[[linhas]]
+n = 3
+faz = "North uses the BIAN name; creating passes, updating fails."
+porque = "Each pair holds the name and the test result."
+[[linhas]]
+n = 4
+faz = "North's lookup fails too."
+porque = "The test required that a lookup should not change the state."
+[[linhas]]
+n = 5
+faz = "South uses its own names for the first two."
+porque = "The table settles the difference in names."
+[[linhas]]
+n = 6
+faz = "And for the lookup."
+porque = "The behaviour is what the test asked for."
+[[linhas]]
+n = 8
+faz = "Goes through the suppliers."
+porque = "Both are measured with the same ruler."
+[[linhas]]
+n = 9
+faz = "Counts how many names match."
+porque = "This is what a sales presentation tends to show."
+[[linhas]]
+n = 10
+faz = "Counts how many tests passed."
+porque = "This is what day-to-day operations will feel."
+[[linhas]]
+n = 11
+faz = "Shows the two counts side by side."
+porque = "Together they reveal the gap between label and delivery."
+
+[arquitetura]
+decisao = "Financeira Jacarandá asks for five items in writing: BIAN release, table of operations, acceptance tests with made-up data, a deadline for fixes and help on exit. The supplier may use whatever names it likes. The price is writing and running the tests, ten days of work, an invented figure."
+validade = """
+Review it if one of these conditions appears:
+
+**The supplier moves to another BIAN release.** Ask for the new table and run the tests again before accepting.
+
+**A critical operation is not in the tests.** The criterion covers only what was written down.
+
+**The exit has never been rehearsed.** Export a sample of the data and try to read it without the supplier.
+"""
+[[arquitetura.opcoes]]
+nome = "Table, tests and exit"
+ganha = "Discussion based on facts."
+custa = "Ten days to write and run."
+motivo = "Chosen: it must be possible to change supplier within two years."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One sentence: “BIAN compliant”"
+ganha = "A short contract."
+custa = "Each side reads it differently when a problem comes up."
+motivo = "Turned down: there is no way to accept or refuse a delivery with it."
+[[arquitetura.opcoes]]
+nome = "Demand the exact BIAN names"
+ganha = "Names can be checked automatically."
+custa = "You pay for a renaming that does not improve the service."
+motivo = "Turned down: the payment names changed between releases 13.0 and 14.0."
+
+[quebre]
+intro = "**The total that hides a locked door.** Each criterion scores 0 to 2, and the rule approves from 7 out of 10. This supplier offers no help at all on exit."
+codigo = '''
+scores = {"table": 2, "tests": 2, "release": 2, "fixes": 2, "exit": 0}
+total = sum(scores.values())
+print("Total:", total, "out of 10")
+print("Approved" if total >= 7 else "Rejected")
+'''
+ler = """
+The program approves with 8. The zero for exit vanished in the sum.
+
+A high score for tests does not give the data back at the end of the contract. Some criteria cannot make up for others, and the sum has to know that.
+"""
+conserto = '''
+scores = {"table": 2, "tests": 2, "release": 2, "fixes": 2, "exit": 0}
+minimum = {"tests": 2, "exit": 1}
+missing = [c for c, floor in minimum.items() if scores[c] < floor]
+if missing:
+    print("Approval on hold. Settle first:", ", ".join(missing))
+else:
+    print("Total:", sum(scores.values()), "out of 10")
+'''
+porque = "The floor comes before the sum. The supplier can return with an exit proposal, and the negotiation has something concrete to discuss. Which criteria have a floor is the lender's decision, made before seeing the proposals."
+
+[agora]
+pedido = "Write `verifiable(clause)`: it returns the fields missing among `release`, `operations`, `test`, `deadline` and `consequence`. Test it with the “BIAN compliant” clause, which has none, and with a complete one for the lookup that does not change the state."
+dica = "Keep each clause as a dictionary and go through the list of required fields."
+solucao = '''
+FIELDS = ["release", "operations", "test", "deadline", "consequence"]
+
+def verifiable(clause):
+    return [field for field in FIELDS if not clause.get(field)]
+
+vague = {"text": "BIAN compliant"}
+clear = {
+    "release": "14.0", "operations": ["Retrieve"],
+    "test": "look up 3 times and compare the state",
+    "deadline": "10 working days", "consequence": "delivery not accepted",
+}
+for name, clause in [("vague", vague), ("clear", clear)]:
+    print(name, "-> missing", len(verifiable(clause)), verifiable(clause))
+'''
+explica = "The vague clause lacks all five fields and the clear one lacks none. The function does not judge whether the test is good or the wording protects the company. It shows only what cannot be checked yet; legal review is still needed."
+
+[lembrar]
+resumo = "Ask for the table, the test and the exit; the name alone does not guarantee delivery."
+[[lembrar.perguntas]]
+p = "What do you ask someone who says “we are compliant”?"
+r = "Which release, which operations, where the table is and which test shows the behaviour."
+[[lembrar.perguntas]]
+p = "What if the supplier shows a certificate?"
+r = "Ask for its scope, release and date, and check with whoever issued it. BIAN's page mentions product certification among the news for release 11.0. A certificate does not replace your own tests."
+[[lembrar.perguntas]]
+p = "In an interview: does BIAN alignment meet regulation?"
+r = "Not on its own. The standard deals with meaning. Security, continuity, personal data and supervisor access come from regulation and the contract, and I would treat each with its own evidence."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: Service Landscape"
+url = "https://bian.org/deliverables/service-landscape/"
+apoia = "The name changes in the payment area in release 14.0 and the product certification mentioned for release 11.0. Read on 26 December 2026."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: public repository of the Semantic APIs"
+url = "https://github.com/bian-official/public"
+apoia = "The Initiate, Update and Retrieve operations of PaymentOrderInitiation in release 14.0."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Egyedi (2007), Standard-compliant, but incompatible?!"
+url = "https://doi.org/10.1016/j.csi.2007.04.001"
+apoia = "Products that follow a standard may still be incompatible with each other. Only the title and a third-party summary could be read: many causes can be addressed, especially in how the standard is developed. DOI 10.1016/j.csi.2007.04.001."
+
+[[visuais]]
+id = "sapatos"
+secao = "imagine"
+titulo = "Same size on the box, different shape inside"
+como = "Illustration. The two labels are the same. Compare the dashed outline of the foot with each shoe."
+alt = "Two boxes with the same size and, below, two soles seen from above: in one the foot fits, in the other it goes over the edge"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="30" y="14" width="150" height="50" fill="#c98a3d"/><rect x="25" y="10" width="160" height="14" fill="#a9733f"/><rect x="75" y="30" width="60" height="28" fill="#fff"/><text x="105" y="51" font-size="19" fill="#1d2630" text-anchor="middle" font-weight="700">6</text><ellipse cx="105" cy="146" rx="66" ry="36" fill="#2b6b52"/><ellipse cx="105" cy="146" rx="56" ry="25" fill="none" stroke="#f3ead2" stroke-width="3" stroke-dasharray="7 5"/><text x="105" y="222" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">fits</text><rect x="220" y="14" width="150" height="50" fill="#c98a3d"/><rect x="215" y="10" width="160" height="14" fill="#a9733f"/><rect x="265" y="30" width="60" height="28" fill="#fff"/><text x="295" y="51" font-size="19" fill="#1d2630" text-anchor="middle" font-weight="700">6</text><ellipse cx="295" cy="146" rx="66" ry="19" fill="#7c3144"/><ellipse cx="295" cy="146" rx="56" ry="25" fill="none" stroke="#f3ead2" stroke-width="3" stroke-dasharray="7 5"/><text x="295" y="222" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">pinches</text></svg>
+'''
+
+[[visuais]]
+id = "placar"
+secao = "rodar"
+titulo = "The names favour one; the tests favour the other"
+como = "Each circle is an operation. Filled with a tick: met. Empty with a cross: not met."
+alt = "North: three matching names and one test passed. South: no matching names and three tests passed"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><text x="185" y="30" font-size="16" fill="#a9b7c6" text-anchor="middle">same names</text><text x="325" y="30" font-size="16" fill="#a9b7c6" text-anchor="middle">tests</text><rect x="8" y="56" width="96" height="50" rx="10" fill="#2e2142" stroke="#c084fc" stroke-width="2"/><text x="56.0" y="86.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">North</text><circle cx="149" cy="81" r="14" fill="#34d399"/><path d="M143 81l5 6 8-12" fill="none" stroke="#0f1419" stroke-width="3"/><circle cx="185" cy="81" r="14" fill="#34d399"/><path d="M179 81l5 6 8-12" fill="none" stroke="#0f1419" stroke-width="3"/><circle cx="221" cy="81" r="14" fill="#34d399"/><path d="M215 81l5 6 8-12" fill="none" stroke="#0f1419" stroke-width="3"/><circle cx="289" cy="81" r="14" fill="#34d399"/><path d="M283 81l5 6 8-12" fill="none" stroke="#0f1419" stroke-width="3"/><circle cx="325" cy="81" r="13" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M320 76l10 10m0-10l-10 10" stroke="#fb8b8b" stroke-width="3"/><circle cx="361" cy="81" r="13" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M356 76l10 10m0-10l-10 10" stroke="#fb8b8b" stroke-width="3"/><rect x="8" y="136" width="96" height="50" rx="10" fill="#2e2142" stroke="#c084fc" stroke-width="2"/><text x="56.0" y="166.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">South</text><circle cx="149" cy="161" r="13" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M144 156l10 10m0-10l-10 10" stroke="#fb8b8b" stroke-width="3"/><circle cx="185" cy="161" r="13" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M180 156l10 10m0-10l-10 10" stroke="#fb8b8b" stroke-width="3"/><circle cx="221" cy="161" r="13" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M216 156l10 10m0-10l-10 10" stroke="#fb8b8b" stroke-width="3"/><circle cx="289" cy="161" r="14" fill="#34d399"/><path d="M283 161l5 6 8-12" fill="none" stroke="#0f1419" stroke-width="3"/><circle cx="325" cy="161" r="14" fill="#34d399"/><path d="M319 161l5 6 8-12" fill="none" stroke="#0f1419" stroke-width="3"/><circle cx="361" cy="161" r="14" fill="#34d399"/><path d="M355 161l5 6 8-12" fill="none" stroke="#0f1419" stroke-width="3"/><text x="200" y="216" font-size="16" fill="#facc15" text-anchor="middle">the test shows the delivery</text></svg>
+'''
+
+[[visuais]]
+id = "piso"
+secao = "quebre"
+titulo = "The floor comes before the sum"
+como = "States of the proposal. An unanswered exit puts approval on hold until it is settled."
+alt = "Received leads to checking floors; if one is missed, it goes on hold; if all pass, it is scored"
+spec = '''{"type": "state", "title": "", "represents": "a proposal", "states": [{"id": "r", "label": "Received", "col": 0, "row": 0, "initial": true}, {"id": "p", "label": "Checked", "col": 1, "row": 0}, {"id": "s", "label": "On hold", "col": 0, "row": 1}, {"id": "n", "label": "Scored", "col": 1, "row": 1, "final": true}], "transitions": [{"from": "r", "to": "p", "label": "check"}, {"from": "p", "to": "s", "label": "below floor"}, {"from": "p", "to": "n", "label": "passes"}]}'''

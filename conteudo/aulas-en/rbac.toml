@@ -1,0 +1,184 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "In RBAC, permission comes from the person's role. In ABAC, it comes from a rule that compares attributes of the person, the data and the situation. The first is clearer to read; the second avoids creating a role for every combination."
+imagine = """
+At a festival, a blue wristband opens the backstage area. It works well with three colours.
+
+Then come five stages, three days and two shifts. That would mean thirty wristband colours. The organisers switch to a badge showing stage, day and shift, and whoever is at the door compares it with the sign.
+"""
+
+[preveja]
+intro = """
+A fictional university wants each job function to see only its own campus and permitted level of confidentiality. With roles alone, every combination becomes a role.
+
+The sum is the upper limit: it assumes that all combinations exist. The numbers are invented.
+"""
+codigo = '''
+functions, levels = 6, 3
+for campuses in [2, 12, 13]:
+    roles = functions * campuses * levels
+    values = functions + campuses + levels
+    print(campuses, "campuses | roles:", roles, "| attribute values:", values)
+'''
+pergunta = "When the 13th campus opens, how many new roles appear: 1, 6 or 18?"
+resposta = "Eighteen: from 216 to 234. With attributes, one new value goes in, from 21 to 22. That does not make ABAC free: someone has to write the rule, keep the attributes correct and be able to explain each decision."
+
+[rodar]
+intro = "Compare how the two columns grow from 12 to 13."
+
+[[linhas]]
+n = 1
+faz = "Sets six job functions and three levels of confidentiality."
+porque = "Nearly every organisation has these dimensions."
+[[linhas]]
+n = 2
+faz = "Tries 2, 12 and 13 campuses."
+porque = "The small case shows when RBAC is enough."
+[[linhas]]
+n = 3
+faz = "Multiplies to count the roles."
+porque = "Each new dimension multiplies the total."
+[[linhas]]
+n = 4
+faz = "Adds to count the values."
+porque = "Each new dimension adds only its own."
+[[linhas]]
+n = 5
+faz = "Shows both numbers."
+porque = "With 2 campuses there are 36 roles; the gap already shows."
+
+[arquitetura]
+decisao = "The university combines the two: six roles say what a function can do, and an attribute rule limits campus and confidentiality. A table with no tag opens for nobody. The price is checking tags at every publication and training auditors to read rules."
+validade = """
+Review it if one of these conditions appears:
+
+**The rule grows beyond five conditions.** The limit is the lesson's. Above it, few people can predict the result.
+
+**Many people ask for exceptions.** The attribute that decides may be wrong or out of date.
+
+**The organisation shrinks to one or two campuses.** Roles alone are enough again.
+"""
+[[arquitetura.opcoes]]
+nome = "Role for the function, attribute for the reach"
+ganha = "Six readable roles and one rule."
+custa = "Tags have to be right."
+motivo = "Chosen: opening a campus becomes data entry, not a project."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Roles alone"
+ganha = "Quick to list who has what."
+custa = "Up to 216 roles to review."
+motivo = "Turned down: the yearly review already misses its deadline."
+[[arquitetura.opcoes]]
+nome = "Attributes alone"
+ganha = "Maximum flexibility."
+custa = "Every permission depends on a rule and perfect records."
+motivo = "Turned down: auditors need a quick answer on what each function does."
+
+[quebre]
+intro = "**The derived table with no tag.** Someone built a summary from the grades. The confidentiality tag was not copied, and the rule blocks only what is marked."
+codigo = '''
+tables = {"grades": {"secrecy": "high"}, "grades_summary": {}}
+def can_read(cleared, table):
+    return table.get("secrecy") != "high" or cleared
+for name, tags in tables.items():
+    print(name, "opens for a visitor:", can_read(False, tags))
+'''
+ler = """
+The original table is protected, and the summary opens for anyone. No error message appears.
+
+The rule treated “no tag” as “not confidential”. The mistake was in the records, and the design turned it into a leak.
+"""
+conserto = '''
+LEVELS = {"low": 0, "high": 1}
+tables = {"grades": {"secrecy": "high"}, "grades_summary": {}, "calendar": {"secrecy": "low"}}
+def can_read(reach, table):
+    secrecy = table.get("secrecy")
+    return secrecy in LEVELS and reach >= LEVELS[secrecy]
+for name, tags in tables.items():
+    print(name, "| visitor:", can_read(0, tags), "| office:", can_read(1, tags))
+'''
+porque = "With no tag, nobody reads, not even the office. The record-keeping mistake is now a nuisance that gets fixed, instead of a silent leak. It also helps to copy the source's tag when a table is derived."
+
+[agora]
+pedido = """
+Combine role and attributes. `allowed(person, action, table, today)` accepts only if the role permits the action, the campus is the same and the training is still valid.
+
+Test it with a South campus clerk, trained until 30 June 2027: read in the South, read in the North, delete in the South and read in the South on 1 July.
+"""
+dica = "Dates in the `YYYY-MM-DD` format can be compared as text."
+solucao = '''
+ROLES = {"clerk": ["read", "correct"]}
+
+def allowed(person, action, table, today):
+    return (action in ROLES.get(person["role"], [])
+            and person["campus"] == table["campus"]
+            and today <= person["trained_until"])
+
+ruth = {"role": "clerk", "campus": "South", "trained_until": "2027-06-30"}
+tests = [("read", "South", "2027-06-01"), ("read", "North", "2027-06-01"),
+         ("delete", "South", "2027-06-01"), ("read", "South", "2027-07-01")]
+for action, campus, day in tests:
+    print(action, campus, day, "->", allowed(ruth, action, {"campus": campus}, day))
+'''
+explica = "Only the first request goes through. Each refusal has a different reason: campus, role and training date. A real system also records the decision and the reason, so that the person knows what to sort out."
+
+[lembrar]
+resumo = "Use roles for what a function does, attributes for reach, and refuse whatever has no tag."
+[[lembrar.perguntas]]
+p = "Does ABAC replace RBAC?"
+r = "Not necessarily. The role can be one of the attributes, and the two often live together."
+[[lembrar.perguntas]]
+p = "What is role explosion?"
+r = "Creating many specific roles, with few people in each, to cope with combinations."
+[[lembrar.perguntas]]
+p = "In an interview: how would you control access to a thousand tables?"
+r = "A few roles per function, tags applied at publication and a rule that refuses anything untagged. I would measure exceptions and test the rule against known cases at every change."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST SP 800-162 (2014, updated in 2019), Guide to Attribute Based Access Control"
+url = "https://csrc.nist.gov/pubs/sp/800/162/upd2/final"
+apoia = "The definitions of RBAC and ABAC, the role seen as an attribute and role explosion when a decision depends on many factors."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kuhn, Coyne and Weil (2010), Adding Attributes to Role-Based Access Control"
+url = "https://doi.org/10.1109/mc.2010.155"
+apoia = "Combining the best of RBAC and attributes can give effective control in distributed, fast-changing applications. DOI 10.1109/mc.2010.155."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Lake Formation: tag-based access control"
+url = "https://docs.aws.amazon.com/lake-formation/latest/dg/tag-based-access-control.html"
+apoia = "A product example: 17 permissions that would need 17 grants come from 5 tag assignments and 8 grants. The page recommends tags when there are many objects."
+
+[[visuais]]
+id = "cracha"
+secao = "imagine"
+titulo = "The wristband says one thing; the badge says three"
+como = "Illustration. Compare what each one tells the person at the door."
+alt = "On the left, a blue wristband; on the right, a badge with stage, day and shift, each line ticked"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><ellipse cx="90" cy="118" rx="62" ry="40" fill="none" stroke="#2f66b3" stroke-width="22"/><ellipse cx="90" cy="112" rx="62" ry="40" fill="none" stroke="#6aaeff" stroke-width="16"/><rect x="74" y="140" width="32" height="24" rx="4" fill="#e6edf3"/><text x="90" y="206" font-size="16" fill="#e6edf3" text-anchor="middle">wristband: blue</text><path d="M250 0L286 44M330 0L294 44" stroke="#f472b6" stroke-width="7"/><rect x="198" y="44" width="186" height="142" rx="10" fill="#f3ead2"/><rect x="274" y="50" width="34" height="8" rx="4" fill="#94a3b8"/><text x="212" y="90" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">stage: 3</text><path d="M350 84l6 7 11-15" fill="none" stroke="#15803d" stroke-width="4"/><text x="212" y="126" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">day: Saturday</text><path d="M350 120l6 7 11-15" fill="none" stroke="#15803d" stroke-width="4"/><text x="212" y="162" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">shift: evening</text><path d="M350 156l6 7 11-15" fill="none" stroke="#15803d" stroke-width="4"/><text x="291" y="206" font-size="16" fill="#e6edf3" text-anchor="middle">badge: three facts</text></svg>
+'''
+
+[[visuais]]
+id = "cresce"
+secao = "rodar"
+titulo = "Roles multiply; attributes add up"
+como = "Bars in pairs for 2, 12 and 13 campuses. The tall one is roles."
+alt = "Roles: 36, 216 and 234. Attribute values: 11, 21 and 22"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M20 206H384" stroke="#94a3b8" stroke-width="2"/><rect x="28" y="182.2" width="46" height="23.8" fill="#6aaeff"/><rect x="80" y="198.7" width="46" height="7.3" fill="#facc15"/><text x="51" y="174.2" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">36</text><text x="103" y="190.7" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">11</text><text x="77" y="230" font-size="16" fill="#e6edf3" text-anchor="middle">2 campuses</text><rect x="152" y="63.4" width="46" height="142.6" fill="#6aaeff"/><rect x="204" y="192.1" width="46" height="13.9" fill="#facc15"/><text x="175" y="55.4" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">216</text><text x="227" y="184.1" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">21</text><text x="201" y="230" font-size="16" fill="#e6edf3" text-anchor="middle">12 campuses</text><rect x="276" y="51.6" width="46" height="154.4" fill="#6aaeff"/><rect x="328" y="191.5" width="46" height="14.5" fill="#facc15"/><text x="299" y="43.6" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">234</text><text x="351" y="183.5" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">22</text><text x="325" y="230" font-size="16" fill="#e6edf3" text-anchor="middle">13 campuses</text><rect x="20" y="16" width="14" height="14" fill="#6aaeff"/><rect x="20" y="42" width="14" height="14" fill="#facc15"/><text x="42" y="29" font-size="15" fill="#e6edf3" text-anchor="start">roles</text><text x="42" y="55" font-size="15" fill="#e6edf3" text-anchor="start">attributes</text></svg>
+'''
+
+[[visuais]]
+id = "portas"
+secao = "agora"
+titulo = "Three doors, and all of them must open"
+como = "From top to bottom. A refusal at any door ends the request."
+alt = "The request goes through role, campus and training; any failure leads to refused, with the reason; if it passes all three, it is allowed"
+svg = '''
+<svg viewBox="0 0 400 286" font-family="system-ui"><rect width="400" height="286" fill="#0f1419"/><rect x="20" y="10" width="190" height="44" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="115.0" y="37.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">role permits?</text><path d="M115 54L115.0 65.0" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M115 74L109.0 65.0L121.0 65.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M115 54L115.0 65.0"/></circle><path d="M210 32L253.0 32.0" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M262 32L253.0 38.0L253.0 26.0z" fill="#fb8b8b"/><rect x="20" y="76" width="190" height="44" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="115.0" y="103.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">same campus?</text><path d="M115 120L115.0 131.0" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M115 140L109.0 131.0L121.0 131.0z" fill="#34d399"/><path d="M210 98L253.0 98.0" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M262 98L253.0 104.0L253.0 92.0z" fill="#fb8b8b"/><rect x="20" y="142" width="190" height="44" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="115.0" y="169.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">training valid?</text><path d="M115 186L115.0 197.0" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M115 206L109.0 197.0L121.0 197.0z" fill="#34d399"/><path d="M210 164L253.0 164.0" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M262 164L253.0 170.0L253.0 158.0z" fill="#fb8b8b"/><rect x="20" y="208" width="190" height="44" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="115.0" y="235.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">allowed</text><rect x="266" y="10" width="124" height="176" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="328.0" y="93.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">refused</text><text x="328.0" y="113.5" font-size="15" fill="#c3cedb" text-anchor="middle">with a reason</text><text x="238" y="24" font-size="15" fill="#fb8b8b" text-anchor="middle">no</text><text x="128" y="276" font-size="15" fill="#34d399" text-anchor="middle">yes three times</text></svg>
+'''

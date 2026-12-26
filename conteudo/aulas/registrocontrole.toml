@@ -1,0 +1,199 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Cada Service Domain acompanha o próprio trabalho em um **registro de controle**, do início ao encerramento. O nome desse registro já conta o que o domínio controla e como ele se comporta."
+imagine = """
+Você deixa um casaco na lavanderia e recebe um tíquete. Nele estão o número, a peça e o andamento: recebido, lavado, pronto, entregue.
+
+Qualquer pergunta sobre o casaco passa pelo tíquete. Ele não é o casaco nem a máquina de lavar. É o fio que liga tudo o que aconteceu.
+"""
+
+[preveja]
+intro = """
+Os cinco registros abaixo são reais, lidos no repositório público do BIAN, versão 14.0. A última palavra do nome indica o **padrão funcional**, o tipo de comportamento. As descrições em português são um resumo desta aula.
+
+O que vem antes da última palavra diz sobre o que o domínio age.
+"""
+codigo = '''
+comportamento = {"Log": "registra fatos", "Assessment": "avalia",
+                 "Entry": "mantém um cadastro", "Session": "opera um turno",
+                 "Transaction": "executa uma transação"}
+registros = ["FinancialPositionLog", "FraudEvaluationAssessment",
+             "PartyReferenceDataDirectoryEntry",
+             "PaymentRailOperatingSession",
+             "PaymentOrderInitiationTransaction"]
+for registro in registros:
+    final = next(f for f in comportamento if registro.endswith(f))
+    print(f"{registro}: {comportamento[final]}")
+'''
+pergunta = "O domínio que fala com os sistemas de pagamento de fora controla o quê: uma transação, um cadastro ou um turno de operação?"
+resposta = "Um turno de operação: `PaymentRailOperatingSession`. Ele cuida de manter o canal funcionando, com muitos pagamentos passando dentro de uma sessão. Cada pagamento é controlado por outro domínio, com `PaymentOrderInitiationTransaction`."
+
+[rodar]
+intro = "Leia cada nome de trás para a frente: primeiro o comportamento, depois a coisa controlada."
+
+[[linhas]]
+n = 1
+faz = "Liga dois finais de nome ao comportamento."
+porque = "São poucos padrões para centenas de domínios; o guia de 2020 lista 19."
+[[linhas]]
+n = 2
+faz = "Mais dois finais."
+porque = "`Session` indica algo que liga, funciona e desliga."
+[[linhas]]
+n = 3
+faz = "E o quinto final."
+porque = "`Transaction` tem começo e fim bem marcados."
+[[linhas]]
+n = 4
+faz = "Abre a lista com dois registros reais."
+porque = "Um guarda lançamentos; o outro, o resultado de uma avaliação."
+[[linhas]]
+n = 5
+faz = "O registro do cadastro de pessoas."
+porque = "Uma entrada por pessoa ou empresa."
+[[linhas]]
+n = 6
+faz = "O registro do canal de pagamentos."
+porque = "Uma sessão por período de operação."
+[[linhas]]
+n = 7
+faz = "O registro de um pagamento pedido pelo cliente."
+porque = "Uma transação por pagamento."
+[[linhas]]
+n = 8
+faz = "Percorre os registros."
+porque = "A mesma leitura vale para todos."
+[[linhas]]
+n = 9
+faz = "Acha o final que combina com o nome."
+porque = "`next` devolve o primeiro que serve."
+[[linhas]]
+n = 10
+faz = "Mostra o registro e o comportamento."
+porque = "Com isso dá para prever que pedidos o domínio aceita."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, define para cada domínio um só registro de controle, com um sistema dono e o histórico de estados. Os outros sistemas guardam o número do registro e pedem o resto. O preço é uma consulta a mais em cada tela e combinar os estados com quem usa."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**A consulta extra pesar.** Uma cópia só para leitura resolve, desde que diga a hora em que foi feita.
+
+**Surgirem estados que só um sistema entende.** Talvez haja duas coisas controladas no mesmo registro.
+
+**O BIAN mudar o padrão do domínio.** De 13.0 para 14.0, o registro de pagamentos deixou de terminar em `Procedure` e passou a `Transaction`.
+"""
+[[arquitetura.opcoes]]
+nome = "Um dono e o histórico"
+ganha = "Uma resposta só para “em que pé está?”."
+custa = "Consulta extra e estados combinados."
+motivo = "Escolhida: três sistemas mostravam estados diferentes do mesmo pagamento."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma cópia em cada sistema"
+ganha = "Tela rápida e independente."
+custa = "Alguém precisa reconciliar três versões todos os dias."
+motivo = "Recusada: a diferença só aparecia quando o cliente ligava."
+[[arquitetura.opcoes]]
+nome = "Só o estado atual, sem histórico"
+ganha = "Tabela menor."
+custa = "Não responde o que aconteceu, nem quando."
+motivo = "Recusada: a contestação de um pagamento depende dessa resposta."
+
+[quebre]
+intro = "**O estado que aceita tudo.** O pagamento foi enviado. Um minuto depois, alguém tocou em cancelar. O programa guarda só o último estado recebido."
+codigo = '''
+pagamento = {"numero": 7, "estado": "iniciado"}
+for novo in ["enviado", "cancelado"]:
+    pagamento["estado"] = novo
+print(pagamento)
+'''
+ler = """
+O registro termina em `cancelado`, sem nenhum erro. O dinheiro, porém, já saiu. Quem consultar vai dizer ao cliente que nada foi pago.
+
+Faltam duas coisas: a regra de quais mudanças são permitidas e a memória do caminho percorrido.
+"""
+conserto = '''
+permitido = {"iniciado": ["enviado", "cancelado"], "enviado": ["devolvido"]}
+historico = ["iniciado"]
+for novo in ["enviado", "cancelado"]:
+    if novo in permitido.get(historico[-1], []):
+        historico.append(novo)
+    else:
+        print("Recusado:", historico[-1], "->", novo)
+print(historico)
+'''
+porque = "O domínio recusa a mudança impossível e guarda o caminho. Para desfazer um pagamento enviado, o pedido certo é uma devolução, que também fica registrada. Os estados são da aula; o BIAN não fixa esta lista."
+
+[agora]
+pedido = "Um cliente pergunta em que estado o pagamento estava às 10h05. O histórico tem `(\"10:00\", \"iniciado\")`, `(\"10:03\", \"enviado\")` e `(\"10:20\", \"devolvido\")`. Escreva `estado_em(historico, hora)` e teste com 10:05, 10:30 e 09:00."
+dica = "Horas no formato `HH:MM` podem ser comparadas como texto. Guarde o último estado que não passou da hora pedida."
+solucao = '''
+def estado_em(historico, hora):
+    atual = "ainda não existia"
+    for quando, estado in historico:
+        if quando <= hora:
+            atual = estado
+    return atual
+
+historico = [("10:00", "iniciado"), ("10:03", "enviado"), ("10:20", "devolvido")]
+for hora in ["10:05", "10:30", "09:00"]:
+    print(hora, estado_em(historico, hora))
+'''
+explica = "Às 10h05 o pagamento estava enviado, embora hoje conste como devolvido. Só o histórico permite essa resposta. O exemplo supõe o mesmo dia, o mesmo fuso e o histórico em ordem."
+
+[lembrar]
+resumo = "Leia o nome de trás para a frente, dê um dono ao registro e guarde o caminho."
+[[lembrar.perguntas]]
+p = "O registro de controle é uma tabela?"
+r = "Não. É uma estrutura de significado: o que o domínio controla em uma ocorrência do trabalho. Tabela, documento ou evento é escolha do banco."
+[[lembrar.perguntas]]
+p = "De que partes ele é feito?"
+r = "Do artefato genérico do padrão, como avaliação ou transação, e do tipo de ativo, como fraude ou pagamento."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: por que o nome mudar de `Procedure` para `Transaction` importa?"
+r = "Porque sugere outro comportamento, e com ele outros pedidos esperados. Eu compararia as duas definições e as operações antes de trocar a etiqueta no meu mapa."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: Semantic API Practitioner Guide V8.1 (2020)"
+url = "https://bian.org/wp-content/uploads/2024/12/BIAN-Semantic-API-Pactitioner-Guide-V8.1-FINAL.pdf"
+apoia = "As seções 2.4 e 3.2.3: o registro controla uma ocorrência do trabalho pelo ciclo de vida e resulta do artefato genérico mais o tipo de ativo. A seção 3.2.1 lista os 19 padrões. Guia de 2020."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: repositório público das Semantic APIs"
+url = "https://github.com/bian-official/public"
+apoia = "Os nomes dos cinco registros na versão 14.0 e o registro de pagamentos na 13.0. A contagem do gráfico foi feita para esta aula em 26 de dezembro de 2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Nigam e Caswell (2003), Business artifacts: An approach to operational specification"
+url = "https://doi.org/10.1147/sj.423.0428"
+apoia = "Todo negócio depende de registros concretos e identificáveis, que podem servir de base para descrever a operação. É uma ideia próxima, e não a origem declarada do BIAN. DOI 10.1147/sj.423.0428."
+
+[[visuais]]
+id = "tiquete"
+secao = "imagine"
+titulo = "O tíquete acompanha o casaco do balcão à entrega"
+como = "Ilustração. O tíquete tem número, peça e as marcas do que já aconteceu."
+alt = "Um casaco azul em um cabide, ligado por um barbante a um tíquete número 7 com três etapas marcadas e uma por fazer"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 34H190" stroke="#94a3b8" stroke-width="6"/><path d="M104 34q14 6 2 22" fill="none" stroke="#e6edf3" stroke-width="4"/><path d="M104 56L56 84V212H94V120h22v92h38V84z" fill="#3b7dd8"/><path d="M56 84L28 168l22 8 14-40zM154 84l28 84-22 8-14-40z" fill="#2f66b3"/><path d="M105 72V212" stroke="#1b2f4a" stroke-width="3"/><path d="M112 58q60-6 108 18" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M214 58h170v170H214z" fill="#f3ead2"/><circle cx="228" cy="74" r="5" fill="#0f1419"/><text x="299" y="92" font-size="19" fill="#1d2630" text-anchor="middle" font-weight="700">tíquete 7</text><rect x="232" y="106" width="17" height="17" fill="none" stroke="#1d2630" stroke-width="2"/><path d="M235 114l4 5 8-11" fill="none" stroke="#15803d" stroke-width="3"/><text x="260" y="120" font-size="16" fill="#1d2630" text-anchor="start">recebido</text><rect x="232" y="134" width="17" height="17" fill="none" stroke="#1d2630" stroke-width="2"/><path d="M235 142l4 5 8-11" fill="none" stroke="#15803d" stroke-width="3"/><text x="260" y="148" font-size="16" fill="#1d2630" text-anchor="start">lavado</text><rect x="232" y="162" width="17" height="17" fill="none" stroke="#1d2630" stroke-width="2"/><path d="M235 170l4 5 8-11" fill="none" stroke="#15803d" stroke-width="3"/><text x="260" y="176" font-size="16" fill="#1d2630" text-anchor="start">pronto</text><rect x="232" y="190" width="17" height="17" fill="none" stroke="#1d2630" stroke-width="2"/><text x="260" y="204" font-size="16" fill="#1d2630" text-anchor="start">entregue</text></svg>
+'''
+
+[[visuais]]
+id = "finais"
+secao = "rodar"
+titulo = "Poucos finais de nome cobrem muitos domínios"
+como = "Barras. Cada uma conta os arquivos da versão 14.0 cujo registro termina naquela palavra. São os cinco finais mais comuns entre 239 arquivos em que o registro pôde ser lido."
+alt = "Gráfico de barras: Facility 39, Plan 33, Procedure 32, Session 25 e Assessment 16"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "final do nome do registro de controle", "width": 640, "x": ["Facility", "Plan", "Procedure", "Session", "Assessment"], "series": [{"name": "Arquivos", "values": [39, 33, 32, 25, 16]}]}'''
+
+[[visuais]]
+id = "estados"
+secao = "quebre"
+titulo = "Depois de enviado, o caminho é devolver"
+como = "Estados. Siga as setas. Não existe seta de enviado para cancelado."
+alt = "Iniciado leva a enviado ou a cancelado; enviado leva a devolvido"
+spec = '''{"type": "state", "title": "", "represents": "a vida de um pagamento", "states": [{"id": "i", "label": "Iniciado", "col": 0, "row": 0, "initial": true}, {"id": "e", "label": "Enviado", "col": 1, "row": 0}, {"id": "d", "label": "Devolvido", "col": 1, "row": 1, "final": true}, {"id": "c", "label": "Cancelado", "col": 0, "row": 1, "final": true}], "transitions": [{"from": "i", "to": "e", "label": "envia"}, {"from": "e", "to": "d", "label": "devolve"}, {"from": "i", "to": "c", "label": "cancela"}]}'''

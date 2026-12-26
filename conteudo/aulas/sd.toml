@@ -1,0 +1,199 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um Service Domain faz um tipo de trabalho sobre um tipo de coisa, do começo ao fim. Quem está de fora vê o resultado que ele oferece, e não o modo como ele trabalha."
+imagine = """
+O chaveiro da esquina copia chaves. Recebe a sua, corta outra e entrega as duas. Ele não vende portas nem cuida do prédio.
+
+Você não precisa saber qual máquina ele usa. Se ele trocar a máquina amanhã, o pedido no balcão continua igual.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda, fictício, tem um sistema chamado Cliente que faz de tudo. A equipe listou quatro trabalhos dele e anotou, para cada um, o comportamento e a coisa sobre a qual ele age.
+
+No BIAN, o comportamento se chama **padrão funcional**, e a coisa, **tipo de ativo**.
+"""
+codigo = '''
+trabalhos = [
+    ("registrar endereço", "catalogar", "dados da pessoa"),
+    ("corrigir o nome", "catalogar", "dados da pessoa"),
+    ("atender a ligação", "operar", "contato"),
+    ("revisar o plano", "gerir", "relacionamento"),
+]
+dominios = {}
+for tarefa, comportamento, ativo in trabalhos:
+    dominios.setdefault((comportamento, ativo), []).append(tarefa)
+for (comportamento, ativo), tarefas in dominios.items():
+    print(f"{comportamento} {ativo}: {', '.join(tarefas)}")
+print("Responsabilidades:", len(dominios))
+'''
+pergunta = "O sistema se chama Cliente e tem quatro trabalhos. Quantas responsabilidades aparecem: 1, 3 ou 4?"
+resposta = "São 3. As duas primeiras tarefas têm o mesmo comportamento e o mesmo ativo. Atender uma ligação dura minutos; o plano de relacionamento dura anos. O assunto é o cliente nos três casos, e mesmo assim são trabalhos diferentes."
+
+[rodar]
+intro = "Olhe o começo de cada linha: comportamento e ativo, juntos, formam a responsabilidade."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de trabalhos do sistema."
+porque = "Ela veio de quem usa o sistema, e não do nome dele."
+[[linhas]]
+n = 2
+faz = "Registrar endereço é manter um cadastro."
+porque = "O dado fica por anos."
+[[linhas]]
+n = 3
+faz = "Corrigir o nome é o mesmo tipo de trabalho."
+porque = "Mesmo comportamento, mesmo ativo."
+[[linhas]]
+n = 4
+faz = "Atender é operar um contato."
+porque = "Começa e termina em minutos."
+[[linhas]]
+n = 5
+faz = "Revisar o plano é gerir um relacionamento."
+porque = "Atravessa muitos contatos."
+[[linhas]]
+n = 7
+faz = "Começa sem nenhum domínio."
+porque = "Os grupos vão nascer do trabalho listado."
+[[linhas]]
+n = 8
+faz = "Percorre os trabalhos."
+porque = "Cada um traz as duas partes que interessam."
+[[linhas]]
+n = 9
+faz = "Agrupa por comportamento e ativo."
+porque = "O par é a chave. Só o assunto juntaria tudo de novo."
+[[linhas]]
+n = 10
+faz = "Percorre os grupos formados."
+porque = "Cada grupo é candidato a uma responsabilidade."
+[[linhas]]
+n = 11
+faz = "Mostra o par e as tarefas."
+porque = "Quem conhece o negócio pode discordar olhando a lista."
+[[linhas]]
+n = 12
+faz = "Mostra quantas responsabilidades há."
+porque = "Três conversas de dono, dentro de um só sistema."
+
+[arquitetura]
+decisao = "O Banco Alameda separa as três responsabilidades dentro do sistema atual: cada uma ganha dono, tabelas próprias e um conjunto de pedidos que as outras podem fazer. O programa continua um só. O preço são três semanas de trabalho e a disciplina de não ler a tabela do vizinho."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**Uma parte precisar crescer sozinha.** Se o contato tiver dez vezes mais uso do que o cadastro, publicar em separado pode compensar.
+
+**Duas partes mudarem sempre juntas.** Talvez a divisão esteja fina demais para este banco.
+
+**A regra da tabela for quebrada com frequência.** A separação existe só no papel.
+"""
+[[arquitetura.opcoes]]
+nome = "Três responsabilidades em um programa"
+ganha = "Dono claro e mudança local, sem rede entre elas."
+custa = "Depende de disciplina e de um teste automático."
+motivo = "Escolhida: uma equipe de seis pessoas cuida de tudo."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um serviço publicado para cada domínio"
+ganha = "Cada parte cresce e é publicada sozinha."
+custa = "Três publicações, três monitoramentos e chamadas pela rede."
+motivo = "Recusada: o uso é parecido e a equipe é uma só."
+[[arquitetura.opcoes]]
+nome = "Manter tudo como Cliente"
+ganha = "Nenhum trabalho agora."
+custa = "Mudar a tela de atendimento continua exigindo testar o cadastro."
+motivo = "Recusada: quatro das últimas dez falhas vieram daí, em números inventados."
+
+[quebre]
+intro = "**Olhar por dentro do vizinho.** O extrato precisava da rentabilidade do cliente e somou direto as anotações internas do relacionamento. Depois, o relacionamento mudou o jeito de guardar."
+codigo = '''
+def extrato(interno):
+    return sum(r["margem"] for r in interno["reunioes"])
+
+antes = {"reunioes": [{"margem": 300}, {"margem": 200}]}
+depois = {"margem_por_mes": {"jan": 300, "fev": 200}}
+print(extrato(antes))
+print(extrato(depois))
+'''
+ler = """
+A primeira linha mostra 500, e a segunda para com `KeyError`. Nada mudou no significado da rentabilidade. Mudou a forma interna de guardar, e o extrato dependia dela.
+
+O guia do BIAN separa a lógica interna, que cada domínio organiza como quiser, do vocabulário trocado com os outros.
+"""
+conserto = '''
+def rentabilidade(interno):
+    if "margem_por_mes" in interno:
+        return sum(interno["margem_por_mes"].values())
+    return sum(r["margem"] for r in interno["reunioes"])
+
+antes = {"reunioes": [{"margem": 300}, {"margem": 200}]}
+depois = {"margem_por_mes": {"jan": 300, "fev": 200}}
+for guardado in (antes, depois):
+    print({"rentabilidade": rentabilidade(guardado)})
+'''
+porque = "A função pertence ao domínio de relacionamento, que é quem conhece as duas formas. O extrato passa a pedir a rentabilidade e recebe a mesma resposta antes e depois da mudança."
+
+[agora]
+pedido = "Escreva um teste para a decisão do banco: cada domínio só pode ler as próprias tabelas. Os acessos são `cadastro` lendo `pessoa`, `contato` lendo `ligacao`, `contato` lendo `pessoa` e `relacionamento` lendo `plano`. Mostre quem quebra a regra."
+dica = "Guarde o dono de cada tabela em um dicionário e compare com quem leu."
+solucao = '''
+dono = {"pessoa": "cadastro", "ligacao": "contato", "plano": "relacionamento"}
+leituras = [("cadastro", "pessoa"), ("contato", "ligacao"),
+            ("contato", "pessoa"), ("relacionamento", "plano")]
+for quem, tabela in leituras:
+    if dono[tabela] != quem:
+        print(f"{quem} leu {tabela}, que é de {dono[tabela]}")
+'''
+explica = "Só `contato` quebra a regra. O conserto é pedir o dado ao cadastro. Rodado a cada mudança, o teste mantém a separação mesmo com tudo no mesmo programa. Em um sistema real, a lista de leituras viria do código ou do registro do banco de dados."
+
+[lembrar]
+resumo = "Um comportamento, um tipo de ativo, o ciclo de vida inteiro, e o interior fechado."
+[[lembrar.perguntas]]
+p = "Como saber se um domínio está grande demais?"
+r = "Procure dois comportamentos ou dois ativos com durações muito diferentes. Uma conversa de minutos e um cadastro de anos são um bom exemplo."
+[[lembrar.perguntas]]
+p = "E pequeno demais?"
+r = "Quando o trabalho não tem um responsável único na empresa. Registrar um item, por exemplo, é uma função comum a muitos sistemas."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: um Service Domain é um microsserviço?"
+r = "Não necessariamente. O guia fala de um desenho conceitual que se relaciona a um módulo grande de aplicação. Eu separo primeiro a responsabilidade, com dono e fronteira, e só publico em separado se carga, equipe ou risco pedirem."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: Semantic API Practitioner Guide V8.1 (2020)"
+url = "https://bian.org/wp-content/uploads/2024/12/BIAN-Semantic-API-Pactitioner-Guide-V8.1-FINAL.pdf"
+apoia = "As seções 2.4, 2.5 e 3.2: um padrão aplicado a um tipo de ativo pelo ciclo de vida, o encapsulamento, o tamanho certo e a relação com um módulo grande. É um guia de 2020."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: repositório público das Semantic APIs"
+url = "https://github.com/bian-official/public"
+apoia = "Na versão 14.0, os três trabalhos do caso têm paralelo em arquivos distintos: PartyReferenceDataDirectory, ContactHandler e CustomerRelationshipManagement. A correspondência é leitura desta aula."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Haesen, Snoeck, Lemahieu e outros (2008), On the Definition of Service Granularity and Its Architectural Impact"
+url = "https://doi.org/10.1007/978-3-540-69534-9_29"
+apoia = "O tamanho de um serviço afeta desempenho, reúso e flexibilidade, e por isso é uma decisão de arquitetura. DOI 10.1007/978-3-540-69534-9_29."
+
+[[visuais]]
+id = "chave"
+secao = "imagine"
+titulo = "Entra uma chave, saem duas; a máquina fica do lado de dentro"
+como = "Ilustração. O balcão separa o pedido do modo de fazer."
+alt = "Uma chave amarela se aproxima de um balcão; atrás dele, uma máquina com disco de corte; do outro lado saem duas chaves"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="130" y="34" width="140" height="120" rx="8" fill="#232c38" stroke="#94a3b8" stroke-width="2"/><circle cx="200" cy="84" r="28" fill="#94a3b8"/><circle cx="200" cy="84" r="9" fill="#0f1419"/><path d="M200 50l5 9h-10zM200 118l5-9h-10zM166 84l9-5v10zM234 84l-9-5v10z" fill="#94a3b8"/><text x="200" y="142" font-size="15" fill="#a9b7c6" text-anchor="middle">máquina</text><rect x="112" y="154" width="176" height="42" rx="5" fill="#8a5a34"/><text x="200" y="181" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">balcão</text><g class="move"><circle cx="34" cy="118" r="14" fill="none" stroke="#facc15" stroke-width="7"/><path d="M48 118h44v11m-14-11v9" fill="none" stroke="#facc15" stroke-width="7"/><animateTransform attributeName="transform" type="translate" values="0 0;12 0;0 0" dur="2.8s" repeatCount="indefinite"/></g><circle cx="312" cy="88" r="13" fill="none" stroke="#facc15" stroke-width="7"/><path d="M325 88h44v11m-14-11v9" fill="none" stroke="#facc15" stroke-width="7"/><circle cx="312" cy="134" r="13" fill="none" stroke="#34d399" stroke-width="7"/><path d="M325 134h44v11m-14-11v9" fill="none" stroke="#34d399" stroke-width="7"/><text x="56" y="222" font-size="16" fill="#facc15" text-anchor="middle">pedido</text><text x="338" y="222" font-size="16" fill="#34d399" text-anchor="middle">resultado</text></svg>
+'''
+
+[[visuais]]
+id = "dentro"
+secao = "quebre"
+titulo = "O pedido atravessa a fronteira; as anotações, não"
+como = "A linha verde pede a rentabilidade. A vermelha lia as anotações e quebrou quando elas mudaram."
+alt = "O extrato pede a rentabilidade na borda do domínio de relacionamento; uma seta tracejada vermelha entra direto nas anotações internas"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="10" y="94" width="104" height="60" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="62.0" y="129.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Extrato</text><rect x="196" y="36" width="194" height="196" rx="14" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="293" y="24" font-size="16" fill="#c084fc" text-anchor="middle" font-weight="700">Relacionamento</text><rect x="212" y="56" width="162" height="54" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="293.0" y="78.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Rentabilidade</text><text x="293.0" y="98.5" font-size="15" fill="#c3cedb" text-anchor="middle">pode ser pedida</text><rect x="212" y="156" width="162" height="54" rx="10" fill="#232c38" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><text x="293.0" y="178.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Anotações</text><text x="293.0" y="198.5" font-size="15" fill="#c3cedb" text-anchor="middle">só para dentro</text><path d="M114 112L199.4 86.6" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M208 84L201.1 92.3L197.7 80.8z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M114 112L199.4 86.6"/></circle><path d="M114 138L199.8 178.2" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M208 182L197.3 183.6L202.4 172.8z" fill="#fb8b8b"/><text x="152" y="78" font-size="15" fill="#34d399" text-anchor="middle">pede</text><text x="146" y="188" font-size="15" fill="#fb8b8b" text-anchor="middle">espia</text></svg>
+'''

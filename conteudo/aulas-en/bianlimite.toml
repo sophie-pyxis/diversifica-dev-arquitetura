@@ -1,0 +1,211 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Four references help with different parts: BIAN gives a name, DDD marks the boundary of the model, C4 shows what runs and TOGAF organises how you decide. Deadlines, technology, owners and suppliers remain the bank's choices."
+imagine = """
+For a group trip, you take a phrase book, a map and a planning checklist. Each one solves a part.
+
+None of them says how much the group can spend, or who keeps the tickets. If someone says “it is in the guide”, it is worth opening the guide to check.
+"""
+
+[preveja]
+intro = """
+Banco Alameda, a fictional bank, records each decision with three facts: the topic, the choice and the reference that supports it.
+
+The `covers` table sums up what this lesson expects from each reference. It is a simplification: TOGAF, for instance, also brings techniques and content models.
+"""
+codigo = '''
+covers = {"BIAN": "name", "DDD": "boundary", "C4": "what runs",
+          "TOGAF": "how to decide", "Bank": "local choice"}
+record = [
+    ("name", "PaymentRail", "BIAN"),
+    ("boundary", "Payments context", "DDD"),
+    ("deadline", "answer in 2 seconds", "BIAN"),
+    ("technology", "message queue", "BIAN"),
+]
+for topic, choice, source in record:
+    supported = covers[source] == topic
+    print(topic, "|", choice, "|", "ok" if supported else f"{source} does not say this")
+'''
+pergunta = "How many rows quote a reference that does not support the choice: none, one or two?"
+resposta = "Two: the deadline and the technology. The choices may be good. The problem is the justification: anyone who wants to revisit the 2 seconds will search BIAN and find nothing. The real reason, a test or a business request, was never recorded."
+
+[rodar]
+intro = "Look for the rows where the source does not say that."
+
+[[linhas]]
+n = 1
+faz = "Says what to expect from BIAN, DDD and C4."
+porque = "Each answers a different question."
+[[linhas]]
+n = 2
+faz = "Adds TOGAF and the bank itself."
+porque = "A local choice is a legitimate source, as long as it has a reason."
+[[linhas]]
+n = 3
+faz = "Opens the decision record."
+porque = "Each row has a topic, a choice and a source."
+[[linhas]]
+n = 4
+faz = "The name comes from BIAN."
+porque = "`PaymentRail` exists in release 14.0."
+[[linhas]]
+n = 5
+faz = "The boundary comes from the DDD work."
+porque = "It depends on the team's language, not on the catalogue."
+[[linhas]]
+n = 6
+faz = "The deadline was credited to BIAN."
+porque = "The guide sets no response time."
+[[linhas]]
+n = 7
+faz = "So was the technology."
+porque = "The guide says it presumes no protocol for the exchange."
+[[linhas]]
+n = 9
+faz = "Goes through the decisions."
+porque = "The check is the same for all of them."
+[[linhas]]
+n = 10
+faz = "Compares the topic with what the source covers."
+porque = "It stores `True` or `False`."
+[[linhas]]
+n = 11
+faz = "Shows the choice and the result."
+porque = "The sentence points to the source that has to be replaced."
+
+[arquitetura]
+decisao = "Banco Alameda uses one sheet per decision, with four parts: BIAN name and release, team context, container diagram, and local choices with reason, owner and review date. From TOGAF it takes only the cycle of vision, gap and approval. The price is one hour per decision, an invented figure."
+validade = """
+Review it if one of these conditions appears:
+
+**One part of the sheet stays empty for three decisions running.** Remove it: it does not help you decide.
+
+**The bank hires a large supplier.** The reference name gains weight, and so does the boundary between the companies.
+
+**An outside requirement appears.** Laws and contracts have sources of their own and fit none of the four references.
+"""
+[[arquitetura.opcoes]]
+nome = "One sheet with four parts"
+ganha = "Every choice has the right source."
+custa = "One hour per decision."
+motivo = "Chosen: half the reviews got stuck on “why is it like this?”."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "BIAN alone"
+ganha = "One vocabulary to learn."
+custa = "Deadline, technology and owner have no justification."
+motivo = "Turned down: the standard is semantic and leaves these open."
+[[arquitetura.opcoes]]
+nome = "All four references in full"
+ganha = "Maximum coverage."
+custa = "Weeks of documents before the first choice."
+motivo = "Turned down: the team has six people and delivers every fortnight."
+
+[quebre]
+intro = "**One service per box.** The team built one service for each Service Domain in the journey, “because BIAN splits it this way”. Each network call costs 25 milliseconds, and the agreed deadline is 100. The numbers are invented."
+codigo = '''
+services = ["PartyAuthentication", "CurrentAccount", "PaymentOrderInitiation",
+            "FraudEvaluation", "PositionKeeping", "PaymentRail"]
+duration = len(services) * 25
+assert duration <= 100, f"{duration} ms of network, limit of 100 ms"
+print("Within the deadline")
+'''
+ler = """
+The program stops with an `AssertionError`: that is 150 ms of network alone, before any work is done.
+
+The map separates responsibilities. How many programs run is another decision, with other criteria: load, failure, pace of change and team.
+"""
+conserto = '''
+services = {
+    "access": ["PartyAuthentication"],
+    "account": ["CurrentAccount", "PositionKeeping"],
+    "payments": ["PaymentOrderInitiation", "FraudEvaluation", "PaymentRail"],
+}
+duration = len(services) * 25
+assert duration <= 100, f"{duration} ms of network, limit of 100 ms"
+print(sum(len(d) for d in services.values()), "domains in", len(services), "services:", duration, "ms")
+'''
+porque = "The six domains are still on the map, now in three services. The model assumes calls one after another and a fixed time. Parallel calls, queues and variation change the sum, so measure before you decide."
+
+[agora]
+pedido = "Write `missing(decision)`: it takes a sheet and returns what is absent among `name`, `release`, `context`, `containers`, `reason`, `owner` and `review`. Test it with a sheet that has only name, release and containers and with a complete one."
+dica = "An empty list or an empty text also counts as missing. `get` handles both cases."
+solucao = '''
+PARTS = ["name", "release", "context", "containers", "reason", "owner", "review"]
+
+def missing(decision):
+    return [part for part in PARTS if not decision.get(part)]
+
+draft = {"name": "PaymentRail", "release": "14.0", "containers": ["sending service"]}
+complete = draft | {"context": "Payments", "reason": "load test in May",
+                    "owner": "payments team", "review": "2027-06-30"}
+print("draft:", missing(draft))
+print("complete:", missing(complete))
+'''
+explica = "The draft had a standard name and a diagram, and still four parts were missing: context, reason, owner and review. The function checks presence, not quality. A weak reason gets past it, which is why people still review the sheet."
+
+[lembrar]
+resumo = "Quote each reference only for what it says, and put your name to the choices that are yours."
+[[lembrar.perguntas]]
+p = "Does BIAN define technology or protocol?"
+r = "No. The guide says the specification does not depend on the implementation and that an operation presumes no protocol or exchange sequence."
+[[lembrar.perguntas]]
+p = "Can BIAN and TOGAF replace each other?"
+r = "No. The two organisations' joint material presents them as complementary: one brings banking content, the other brings method."
+[[lembrar.perguntas]]
+p = "In an interview: how do you combine BIAN, DDD, C4 and TOGAF?"
+r = "I start from the decision. I use BIAN to name, DDD to find the boundary with the team, C4 to show what runs, and from TOGAF only the steps that help get it approved. I record separately what is our own choice."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: Semantic API Practitioner Guide V8.1 (2020)"
+url = "https://bian.org/wp-content/uploads/2024/12/BIAN-Semantic-API-Pactitioner-Guide-V8.1-FINAL.pdf"
+apoia = "The specification does not depend on the implementation, the attributes are not formal data definitions and the operation presumes no protocol."
+
+[[fontes]]
+tipo = "oficial"
+texto = "The Open Group (2013), BIAN and The Open Group launch practical guide to Enterprise Architecture in banking"
+url = "https://www.opengroup.org/bian-and-open-group-launch-practical-guide-enterprise-architecture-banking"
+apoia = "The 2013 announcement presents the two frameworks as complementary: general method and structure on one side, banking content on the other. The releases mentioned date from that time."
+
+[[fontes]]
+tipo = "oficial"
+texto = "C4 model: Container"
+url = "https://c4model.com/abstractions/container"
+apoia = "The container as an application or data store that needs to be running."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Haesen and others (2008), On the Definition of Service Granularity and Its Architectural Impact"
+url = "https://doi.org/10.1007/978-3-540-69534-9_29"
+apoia = "Service size affects concerns such as performance, reuse and flexibility. The lesson uses that idea to keep domain and service apart. DOI 10.1007/978-3-540-69534-9_29."
+
+[[visuais]]
+id = "mala"
+secao = "imagine"
+titulo = "Three aids in the case, and the budget is up to the group"
+como = "Illustration. Inside the case, what others have already written. Outside it, dashed, what only the group can decide."
+alt = "Open suitcase with a phrase book, a map and a checklist; beside it, a dashed note with spending and tickets"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M96 44v-14q0-10 10-10h48q10 0 10 10v14" fill="none" stroke="#c98a3d" stroke-width="8"/><rect x="10" y="44" width="240" height="176" rx="14" fill="#8a5a34"/><rect x="22" y="58" width="216" height="148" rx="6" fill="#5b3a20"/><rect x="32" y="70" width="92" height="58" rx="4" fill="#c084fc"/><rect x="134" y="70" width="94" height="58" rx="4" fill="#34d399"/><path d="M140 118l22-16 18 12 24-18 18 14" fill="none" stroke="#0f1419" stroke-width="2.5" stroke-dasharray="5 4"/><rect x="32" y="138" width="196" height="58" rx="4" fill="#f3ead2"/><text x="78" y="96" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">phrase</text><text x="78" y="116" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">book</text><text x="181" y="88" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">map</text><text x="130" y="164" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">planning</text><text x="130" y="184" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">checklist</text><rect x="264" y="84" width="126" height="96" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2" stroke-dasharray="7 5"/><text x="327.0" y="117.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">the group</text><text x="327.0" y="137.5" font-size="15" fill="#c3cedb" text-anchor="middle">how much</text><text x="327.0" y="157.5" font-size="15" fill="#c3cedb" text-anchor="middle">who keeps it</text></svg>
+'''
+
+[[visuais]]
+id = "quatro"
+secao = "rodar"
+titulo = "Each reference covers a part, and one is left over"
+como = "Read one row at a time: the question on the left, who helps on the right. The last row belongs to the bank."
+alt = "What is its name: BIAN; where the model ends: DDD; what runs: C4; how to decide: TOGAF; how much, with what and who: the bank"
+svg = '''
+<svg viewBox="0 0 400 276" font-family="system-ui"><rect width="400" height="276" fill="#0f1419"/><text x="12" y="37" font-size="15" fill="#e6edf3" text-anchor="start">what is its name?</text><path d="M222 32L247.0 32.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M256 32L247.0 38.0L247.0 26.0z" fill="#94a3b8"/><rect x="260" y="10" width="130" height="44" rx="10" fill="#2e2142" stroke="#c084fc" stroke-width="2"/><text x="325.0" y="37.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">BIAN</text><text x="12" y="89" font-size="15" fill="#e6edf3" text-anchor="start">where does the model end?</text><path d="M222 84L247.0 84.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M256 84L247.0 90.0L247.0 78.0z" fill="#94a3b8"/><rect x="260" y="62" width="130" height="44" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="325.0" y="89.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">DDD</text><text x="12" y="141" font-size="15" fill="#e6edf3" text-anchor="start">what runs?</text><path d="M222 136L247.0 136.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M256 136L247.0 142.0L247.0 130.0z" fill="#94a3b8"/><rect x="260" y="114" width="130" height="44" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="325.0" y="141.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">C4</text><text x="12" y="193" font-size="15" fill="#e6edf3" text-anchor="start">how do we decide?</text><path d="M222 188L247.0 188.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M256 188L247.0 194.0L247.0 182.0z" fill="#94a3b8"/><rect x="260" y="166" width="130" height="44" rx="10" fill="#3d2033" stroke="#f472b6" stroke-width="2"/><text x="325.0" y="193.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">TOGAF</text><text x="12" y="245" font-size="15" fill="#e6edf3" text-anchor="start">deadline, cost, owner?</text><path d="M222 240L247.0 240.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M256 240L247.0 246.0L247.0 234.0z" fill="#94a3b8"/><rect x="260" y="218" width="130" height="44" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2" stroke-dasharray="7 5"/><text x="325.0" y="245.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">the bank</text></svg>
+'''
+
+[[visuais]]
+id = "servicos"
+secao = "quebre"
+titulo = "Six domains fit in three services"
+como = "Each large box is a service that runs. Inside it, the domains it looks after."
+alt = "Access holds PartyAuthentication; account holds CurrentAccount and PositionKeeping; payments holds PaymentOrderInitiation, FraudEvaluation and PaymentRail"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="8" y="10" width="186" height="76" rx="12" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="101.0" y="34" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">access</text><rect x="16" y="44" width="170" height="30" rx="7" fill="#2e2142"/><text x="101.0" y="64" font-size="14" fill="#e6edf3" text-anchor="middle">PartyAuthentication</text><rect x="8" y="102" width="186" height="112" rx="12" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="101.0" y="126" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">account</text><rect x="16" y="136" width="170" height="30" rx="7" fill="#2e2142"/><text x="101.0" y="156" font-size="14" fill="#e6edf3" text-anchor="middle">CurrentAccount</text><rect x="16" y="172" width="170" height="30" rx="7" fill="#2e2142"/><text x="101.0" y="192" font-size="14" fill="#e6edf3" text-anchor="middle">PositionKeeping</text><rect x="206" y="10" width="186" height="148" rx="12" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="299.0" y="34" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">payments</text><rect x="214" y="44" width="170" height="30" rx="7" fill="#2e2142"/><text x="299.0" y="64" font-size="14" fill="#e6edf3" text-anchor="middle">PaymentOrderInitiation</text><rect x="214" y="80" width="170" height="30" rx="7" fill="#2e2142"/><text x="299.0" y="100" font-size="14" fill="#e6edf3" text-anchor="middle">FraudEvaluation</text><rect x="214" y="116" width="170" height="30" rx="7" fill="#2e2142"/><text x="299.0" y="136" font-size="14" fill="#e6edf3" text-anchor="middle">PaymentRail</text><text x="299" y="190" font-size="16" fill="#34d399" text-anchor="middle">3 calls: 75 ms</text></svg>
+'''

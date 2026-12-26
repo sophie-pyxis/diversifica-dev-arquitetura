@@ -1,0 +1,192 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A data product is a published set with a promise: who looks after it, what it delivers, by when and until when it exists. What separates it from a table is that someone measures the promise and acts when it is broken."
+imagine = """
+At the shop, a pot of yoghurt shows its maker, ingredients, use-by date and a phone number. You can decide without visiting the factory.
+
+A pot with no label may even be good. But nobody knows who made it, whether it is still fine or whom to complain to.
+"""
+
+[preveja]
+intro = """
+The Bem-te-vi clinic network, which is fictional, publishes a daily table of available appointments. The promise: ready by 7 am on at least 95% of working days.
+
+The list shows the delay for 20 days, in minutes after 7 am. The numbers are invented. Notice that the target is about days on time, not average delay.
+"""
+codigo = '''
+product = {"name": "appointments per day", "owner": "booking area", "target": 0.95}
+delays = [0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 90, 0, 0, 0, 0, 0, 0, 0]
+on_time = sum(minutes == 0 for minutes in delays)
+rate = on_time / len(delays)
+print("average delay:", sum(delays) / len(delays), "min")
+print(f"on time: {rate:.0%}, target {product['target']:.0%}")
+if rate < product["target"]:
+    print("notify:", product["owner"])
+'''
+pergunta = "Two days were late. Was the promise kept, was it broken, or does the average settle it?"
+resposta = "Broken: 18 of 20 days is 90%, below 95%. The average of 4.75 minutes looks fine and hides the day when reception desks opened without the appointments for an hour and a half."
+
+[rodar]
+intro = "Compare the average with the percentage and see who gets the notice."
+
+[[linhas]]
+n = 1
+faz = "Holds the product's name, owner and target."
+porque = "Without an owner, the notice would have nowhere to go."
+[[linhas]]
+n = 2
+faz = "Lists the delays for 20 days."
+porque = "Zero means ready by 7 am."
+[[linhas]]
+n = 3
+faz = "Counts the days with no delay."
+porque = "Each true comparison counts as one in the sum."
+[[linhas]]
+n = 4
+faz = "Divides by the total number of days."
+porque = "This is the measure the promise uses."
+[[linhas]]
+n = 5
+faz = "Shows the average, for comparison."
+porque = "It mixes many zeros with one bad day."
+[[linhas]]
+n = 6
+faz = "Shows the result beside the target."
+porque = "Readers see the gap without doing the sum."
+[[linhas]]
+n = 7
+faz = "Asks whether the promise was broken."
+porque = "The consequence has to be written down beforehand."
+[[linhas]]
+n = 8
+faz = "Shows who should act."
+porque = "In real life, this would be a message to the area's queue."
+
+[arquitetura]
+decisao = "The network treats the appointments table as a product: the booking area is the owner, the target is 95% by 7 am, and no column is removed with less than 90 days' notice. The price is half a day a week of one person's time, an invented figure, and keeping two versions during the notice."
+validade = """
+Review it if one of these conditions appears:
+
+**Nobody uses it for a whole cycle of use.** Start the closing notice, after talking to those on record.
+
+**The target is met comfortably and reception complains.** The 7 am deadline may not be what matters.
+
+**Consumers grow from one team to many.** Lengthen the notice before changing anything.
+"""
+[[arquitetura.opcoes]]
+nome = "A product with owner, target and notice"
+ganha = "Users can plan."
+custa = "Half a day a week and two versions during notice."
+motivo = "Chosen: three reception desks start the day with this table."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A published table, no promise"
+ganha = "No extra work."
+custa = "Every failure becomes a search for whoever is in charge."
+motivo = "Turned down: in May the search took two days, in this invented case."
+[[arquitetura.opcoes]]
+nome = "Turn every table into a product"
+ganha = "A single rule."
+custa = "Owners on paper for data nobody uses."
+motivo = "Turned down: most are intermediate steps in a load."
+
+[quebre]
+intro = "**The table nobody was using.** To tidy up, the team decided to close anything with no queries in the last 30 days, and to notify only those who queried in that period."
+codigo = '''
+days_since_use = {"management dashboard": 2, "quarterly report": 75}
+notify = [who for who, days in days_since_use.items() if days <= 30]
+print("We will notify:", notify)
+'''
+ler = """
+Only the dashboard appears. The quarterly report used the table 75 days ago and will look for it again in 15. It will find out about the end on the day the quarter closes.
+
+A 30-day window measures daily habits. It is blind to those who use the data rarely and depend on it heavily.
+"""
+conserto = '''
+cycle = {"management dashboard": 1, "quarterly report": 90, "old test": 7}
+days_since_use = {"management dashboard": 2, "quarterly report": 75, "old test": 200}
+for who, period in cycle.items():
+    idle = days_since_use[who] > 2 * period + 7
+    print(who, "->", "confirm whether still used" if idle else "notify of the end")
+'''
+porque = "Each consumer records how often it uses the product, and the window follows that cycle. Everyone gets a message; nobody disappears through silence. The margin of two cycles plus seven days is the lesson's choice."
+
+[agora]
+pedido = "Write `phase(today, notice, end)`: before the notice the product is active; from the notice to the day before the end it is closing, with the days left; from the end on it is closed. Use a notice on 1 March 2027 and a 90-day period. Test it on 28 February, 1 May and the end date itself."
+dica = "`timedelta(days=90)` adds days to a date, and subtracting dates gives an interval with `.days`."
+solucao = '''
+from datetime import date, timedelta
+
+def phase(today, notice, end):
+    if today < notice:
+        return "active"
+    if today < end:
+        return f"closing, {(end - today).days} days left"
+    return "closed"
+
+notice = date(2027, 3, 1)
+end = notice + timedelta(days=90)
+for today in [date(2027, 2, 28), date(2027, 5, 1), end]:
+    print(today, "->", phase(today, notice, end))
+'''
+explica = "The end falls on 30 May 2027, and on 1 May there are 29 days left. Closed does not mean deleted: keeping or erasing the data depends on its purpose and on retention rules, which are another decision."
+
+[lembrar]
+resumo = "Give data an owner, a measured promise and an agreed way out."
+[[lembrar.perguntas]]
+p = "What does a data product have that a table does not?"
+r = "A person or area in charge, a measured promise and a consequence when it is broken."
+[[lembrar.perguntas]]
+p = "Why not use average delay as the target?"
+r = "Because many good days hide one very bad day. The on-time percentage counts how often the promise was kept."
+[[lembrar.perguntas]]
+p = "In an interview: how do you retire a data product?"
+r = "I find the consumers from the register and from usage, allowing for each one's cycle. I offer a replacement, announce the date, follow up those who have not moved and only then switch it off. I handle retention separately."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Dehghani (2020), Data Mesh Principles and Logical Architecture"
+url = "https://martinfowler.com/articles/data-mesh-principles.html"
+apoia = "Analytical data treated as a product, with a role responsible for measures of quality, lead time and satisfaction, and the product as code, data, metadata and infrastructure."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Bitol: Open Data Contract Standard, Service-Level Agreement"
+url = "https://bitol-io.github.io/open-data-contract-standard/latest/service-level-agreement/"
+apoia = "The open standard provides properties such as latency, frequency, time of availability, end of support and end of life. The values in this lesson are invented."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hasan, Finkel and Legner (2025), The Data Product Canvas: Designing Data Products for Sustained Value From Enterprise Data"
+url = "https://doi.org/10.1111/isj.12603"
+apoia = "Data products are often seen as purely technical; the article proposes looking also at what users want and at economic viability, and reviewing products periodically. DOI 10.1111/isj.12603."
+
+[[visuais]]
+id = "rotulo"
+secao = "imagine"
+titulo = "The label lets you trust without visiting the factory"
+como = "Illustration. Compare the two pots: the one on the left says who made it and how long it lasts."
+alt = "Two yoghurt pots: one labelled with maker, contents, use-by date and contact; the other unlabelled, with a question mark"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><ellipse cx="120" cy="40" rx="98" ry="14" fill="#6aaeff"/><path d="M24 44h192l-18 178q-2 12-14 12H56q-12 0-14-12z" fill="#e6edf3"/><text x="120" y="88" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">made by: Lia</text><text x="120" y="122" font-size="16" fill="#1d2630" text-anchor="middle">milk and fruit</text><text x="120" y="156" font-size="16" fill="#1d2630" text-anchor="middle">use by 12/03</text><text x="120" y="190" font-size="16" fill="#1d2630" text-anchor="middle">call: ext. 7</text><ellipse cx="318" cy="70" rx="66" ry="11" fill="#5b6675"/><path d="M254 74h128l-12 148q-2 12-12 12h-80q-10 0-12-12z" fill="#8b98a9"/><text x="318" y="172" font-size="64" fill="#1d2630" text-anchor="middle" font-weight="700">?</text></svg>
+'''
+
+[[visuais]]
+id = "dias"
+secao = "rodar"
+titulo = "Two late days are enough to miss the target"
+como = "Each square is a working day. The two with a cross were late; the 95% target would accept one."
+alt = "Twenty squares, eighteen with a tick and two with a cross, on days 3 and 13"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="18" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M26 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="55" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M63 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="92" y="24" width="31" height="44" rx="6" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><path d="M101 39l13 14m0-14l-13 14" stroke="#fb8b8b" stroke-width="3.5"/><rect x="129" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M137 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="166" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M174 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="203" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M211 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="240" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M248 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="277" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M285 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="314" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M322 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="351" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M359 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="18" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M26 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="55" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M63 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="92" y="80" width="31" height="44" rx="6" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><path d="M101 95l13 14m0-14l-13 14" stroke="#fb8b8b" stroke-width="3.5"/><rect x="129" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M137 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="166" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M174 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="203" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M211 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="240" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M248 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="277" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M285 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="314" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M322 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="351" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M359 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><text x="200" y="166" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">18 of 20 on time: 90%</text><text x="200" y="196" font-size="16" fill="#facc15" text-anchor="middle">the target was 95%, or 19 days</text></svg>
+'''
+
+[[visuais]]
+id = "vida"
+secao = "agora"
+titulo = "The end is part of the product too"
+como = "States. The notice opens a period with a deadline; only then comes the closing."
+alt = "Active leads to in notice; in notice leads to closed after 90 days, or back to active if the closing is cancelled"
+svg = '''
+<svg viewBox="0 0 400 190" font-family="system-ui"><rect width="400" height="190" fill="#0f1419"/><rect x="10" y="60" width="110" height="54" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="65.0" y="92.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">active</text><rect x="150" y="60" width="110" height="54" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="205.0" y="92.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">in notice</text><rect x="290" y="60" width="100" height="54" rx="10" fill="#232c38" stroke="#94a3b8" stroke-width="2"/><text x="340.0" y="92.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">closed</text><path d="M120 87L137.0 87.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M146 87L137.0 93.0L137.0 81.0z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M120 87L137.0 87.0"/></circle><path d="M260 87L277.0 87.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M286 87L277.0 93.0L277.0 81.0z" fill="#94a3b8"/><text x="205" y="34" font-size="16" fill="#facc15" text-anchor="middle">90 days to move</text><path d="M205 114L205 142L65 142L65.0 127.0" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M65 118L71.0 127.0L59.0 127.0z" fill="#6aaeff"/><text x="135" y="168" font-size="15" fill="#6aaeff" text-anchor="middle">if the end is cancelled</text></svg>
+'''

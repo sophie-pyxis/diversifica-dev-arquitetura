@@ -1,0 +1,211 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Quatro referências ajudam em partes diferentes: o BIAN dá nome, o DDD marca a fronteira do modelo, o C4 mostra o que roda e o TOGAF organiza como se decide. Prazo, tecnologia, dono e fornecedor continuam sendo escolhas do banco."
+imagine = """
+Para uma viagem em grupo, você leva um guia de conversação, um mapa e um roteiro de preparação. Cada um resolve uma parte.
+
+Nenhum deles diz quanto o grupo pode gastar, nem quem fica com as passagens. Se alguém responder “está no guia”, vale abrir o guia e conferir.
+"""
+
+[preveja]
+intro = """
+O Banco Alameda, fictício, registra cada decisão com três dados: o assunto, a escolha e a referência que a sustenta.
+
+A tabela `cobre` resume o que esta aula espera de cada referência. É uma simplificação: o TOGAF, por exemplo, também traz técnicas e modelos de conteúdo.
+"""
+codigo = '''
+cobre = {"BIAN": "nome", "DDD": "fronteira", "C4": "o que roda",
+         "TOGAF": "como decidir", "Banco": "escolha local"}
+registro = [
+    ("nome", "PaymentRail", "BIAN"),
+    ("fronteira", "contexto Pagamentos", "DDD"),
+    ("prazo", "resposta em 2 segundos", "BIAN"),
+    ("tecnologia", "fila de mensagens", "BIAN"),
+]
+for assunto, escolha, fonte in registro:
+    apoiado = cobre[fonte] == assunto
+    print(assunto, "|", escolha, "|", "ok" if apoiado else f"{fonte} não diz isso")
+'''
+pergunta = "Quantas linhas citam uma referência que não sustenta a escolha: nenhuma, uma ou duas?"
+resposta = "Duas: o prazo e a tecnologia. As escolhas podem ser boas. O problema é a justificativa: quem quiser rever os 2 segundos vai procurar no BIAN e não achará nada. A razão verdadeira, um teste ou um pedido do negócio, ficou sem registro."
+
+[rodar]
+intro = "Procure as linhas em que a fonte não diz aquilo."
+
+[[linhas]]
+n = 1
+faz = "Diz o que se espera do BIAN, do DDD e do C4."
+porque = "Cada um responde a uma pergunta diferente."
+[[linhas]]
+n = 2
+faz = "Completa com o TOGAF e com o próprio banco."
+porque = "Escolha local é uma fonte legítima, desde que tenha motivo."
+[[linhas]]
+n = 3
+faz = "Abre o registro de decisões."
+porque = "Cada linha tem assunto, escolha e fonte."
+[[linhas]]
+n = 4
+faz = "O nome vem do BIAN."
+porque = "`PaymentRail` existe na versão 14.0."
+[[linhas]]
+n = 5
+faz = "A fronteira vem da conversa de DDD."
+porque = "Ela depende da linguagem do time, e não do catálogo."
+[[linhas]]
+n = 6
+faz = "O prazo foi atribuído ao BIAN."
+porque = "O guia não fixa tempo de resposta."
+[[linhas]]
+n = 7
+faz = "A tecnologia também."
+porque = "O guia diz que não presume protocolo para a troca."
+[[linhas]]
+n = 9
+faz = "Percorre as decisões."
+porque = "A conferência é a mesma para todas."
+[[linhas]]
+n = 10
+faz = "Compara o assunto com o que a fonte cobre."
+porque = "Guarda `True` ou `False`."
+[[linhas]]
+n = 11
+faz = "Mostra a escolha e o resultado."
+porque = "A frase aponta a fonte que precisa ser trocada."
+
+[arquitetura]
+decisao = "O Banco Alameda usa uma folha por decisão, com quatro partes: nome do BIAN e versão, contexto do time, desenho de containers e escolhas locais com motivo, dono e data de revisão. Do TOGAF, usa só o ciclo de visão, lacuna e aprovação. O preço é uma hora por decisão, número inventado."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**Uma parte da folha ficar vazia em três decisões seguidas.** Retire-a: ela não ajuda a decidir.
+
+**O banco contratar um fornecedor grande.** O nome de referência ganha peso, e a fronteira entre as empresas também.
+
+**Uma exigência externa aparecer.** Lei e contrato têm fonte própria e não cabem em nenhuma das quatro referências.
+"""
+[[arquitetura.opcoes]]
+nome = "Uma folha com quatro partes"
+ganha = "Cada escolha tem a fonte certa."
+custa = "Uma hora por decisão."
+motivo = "Escolhida: metade das revisões travava em “por que é assim?”."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só o BIAN"
+ganha = "Um vocabulário para aprender."
+custa = "Prazo, tecnologia e dono ficam sem justificativa."
+motivo = "Recusada: o padrão é semântico e deixa isso em aberto."
+[[arquitetura.opcoes]]
+nome = "As quatro referências completas"
+ganha = "Cobertura máxima."
+custa = "Semanas de documentos antes da primeira escolha."
+motivo = "Recusada: o time tem seis pessoas e entrega a cada quinze dias."
+
+[quebre]
+intro = "**Um serviço por caixinha.** O time criou um serviço para cada Service Domain da jornada, “porque o BIAN separa assim”. Cada chamada pela rede custa 25 milissegundos, e o prazo combinado é 100. Os números são inventados."
+codigo = '''
+servicos = ["PartyAuthentication", "CurrentAccount", "PaymentOrderInitiation",
+            "FraudEvaluation", "PositionKeeping", "PaymentRail"]
+tempo = len(servicos) * 25
+assert tempo <= 100, f"{tempo} ms de rede, limite de 100 ms"
+print("Dentro do prazo")
+'''
+ler = """
+O programa para com `AssertionError`: são 150 ms só de rede, antes de qualquer trabalho.
+
+O mapa separa responsabilidades. Quantos programas rodam é outra decisão, com outros critérios: carga, falha, ritmo de mudança e time.
+"""
+conserto = '''
+servicos = {
+    "acesso": ["PartyAuthentication"],
+    "conta": ["CurrentAccount", "PositionKeeping"],
+    "pagamentos": ["PaymentOrderInitiation", "FraudEvaluation", "PaymentRail"],
+}
+tempo = len(servicos) * 25
+assert tempo <= 100, f"{tempo} ms de rede, limite de 100 ms"
+print(sum(len(d) for d in servicos.values()), "domínios em", len(servicos), "serviços:", tempo, "ms")
+'''
+porque = "Os seis domínios continuam no mapa, agora em três serviços. O modelo supõe chamadas em fila e tempo fixo. Chamadas em paralelo, filas e variação mudam a conta, então meça antes de decidir."
+
+[agora]
+pedido = "Escreva `faltas(decisao)`: ela recebe uma folha e devolve o que falta entre `nome`, `versao`, `contexto`, `containers`, `motivo`, `dono` e `revisao`. Teste com uma folha que só tem nome, versão e containers e com outra completa."
+dica = "Uma lista vazia ou um texto vazio também contam como falta. `get` resolve os dois casos."
+solucao = '''
+PARTES = ["nome", "versao", "contexto", "containers", "motivo", "dono", "revisao"]
+
+def faltas(decisao):
+    return [parte for parte in PARTES if not decisao.get(parte)]
+
+rascunho = {"nome": "PaymentRail", "versao": "14.0", "containers": ["serviço de envio"]}
+completa = rascunho | {"contexto": "Pagamentos", "motivo": "teste de carga de maio",
+                       "dono": "time de pagamentos", "revisao": "2027-06-30"}
+print("rascunho:", faltas(rascunho))
+print("completa:", faltas(completa))
+'''
+explica = "O rascunho tinha nome de padrão e desenho, e ainda assim faltavam quatro partes: contexto, motivo, dono e revisão. A função confere presença, e não qualidade. Um motivo fraco passa por ela, por isso a revisão entre pessoas continua."
+
+[lembrar]
+resumo = "Cite cada referência só pelo que ela diz e assine as escolhas que são suas."
+[[lembrar.perguntas]]
+p = "O BIAN define tecnologia ou protocolo?"
+r = "Não. O guia diz que a especificação não depende da implementação e que a operação não presume protocolo nem sequência de troca."
+[[lembrar.perguntas]]
+p = "BIAN e TOGAF se substituem?"
+r = "Não. O material conjunto das duas organizações os apresenta como complementares: um traz conteúdo do setor bancário, e o outro, método."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você combina BIAN, DDD, C4 e TOGAF?"
+r = "Começo pela decisão. Uso o BIAN para nomear, o DDD para achar a fronteira com o time, o C4 para mostrar o que roda e do TOGAF só as etapas que ajudam a aprovar. Registro à parte o que é escolha nossa."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: Semantic API Practitioner Guide V8.1 (2020)"
+url = "https://bian.org/wp-content/uploads/2024/12/BIAN-Semantic-API-Pactitioner-Guide-V8.1-FINAL.pdf"
+apoia = "A especificação não depende da implementação, os atributos não são definições formais de dados e a operação não presume protocolo."
+
+[[fontes]]
+tipo = "oficial"
+texto = "The Open Group (2013), BIAN and The Open Group launch practical guide to Enterprise Architecture in banking"
+url = "https://www.opengroup.org/bian-and-open-group-launch-practical-guide-enterprise-architecture-banking"
+apoia = "O anúncio de 2013 apresenta as duas estruturas como complementares: método e estrutura geral de um lado, conteúdo bancário do outro. As versões citadas são daquela época."
+
+[[fontes]]
+tipo = "oficial"
+texto = "C4 model: Container"
+url = "https://c4model.com/abstractions/container"
+apoia = "O container como aplicação ou armazém de dados que precisa estar rodando."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Haesen e outros (2008), On the Definition of Service Granularity and Its Architectural Impact"
+url = "https://doi.org/10.1007/978-3-540-69534-9_29"
+apoia = "O tamanho do serviço afeta preocupações como desempenho, reuso e flexibilidade. A aula usa essa ideia para separar domínio de serviço. DOI 10.1007/978-3-540-69534-9_29."
+
+[[visuais]]
+id = "mala"
+secao = "imagine"
+titulo = "Três ajudas na mala, e o orçamento é com o grupo"
+como = "Ilustração. Na mala, o que os outros já escreveram. Fora dela, tracejado, o que só o grupo decide."
+alt = "Mala aberta com guia de conversação, mapa e roteiro; ao lado, uma nota tracejada com gasto e passagens"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M96 44v-14q0-10 10-10h48q10 0 10 10v14" fill="none" stroke="#c98a3d" stroke-width="8"/><rect x="10" y="44" width="240" height="176" rx="14" fill="#8a5a34"/><rect x="22" y="58" width="216" height="148" rx="6" fill="#5b3a20"/><rect x="32" y="70" width="92" height="58" rx="4" fill="#c084fc"/><rect x="134" y="70" width="94" height="58" rx="4" fill="#34d399"/><path d="M140 118l22-16 18 12 24-18 18 14" fill="none" stroke="#0f1419" stroke-width="2.5" stroke-dasharray="5 4"/><rect x="32" y="138" width="196" height="58" rx="4" fill="#f3ead2"/><text x="78" y="96" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">guia de</text><text x="78" y="116" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">conversa</text><text x="181" y="88" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">mapa</text><text x="130" y="164" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">roteiro de</text><text x="130" y="184" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">preparação</text><rect x="264" y="84" width="126" height="96" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2" stroke-dasharray="7 5"/><text x="327.0" y="117.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">o grupo</text><text x="327.0" y="137.5" font-size="15" fill="#c3cedb" text-anchor="middle">quanto gastar</text><text x="327.0" y="157.5" font-size="15" fill="#c3cedb" text-anchor="middle">quem guarda</text></svg>
+'''
+
+[[visuais]]
+id = "quatro"
+secao = "rodar"
+titulo = "Cada referência cobre uma parte, e sobra uma"
+como = "Leia uma linha por vez: a pergunta à esquerda, quem ajuda à direita. A última linha é do banco."
+alt = "Que nome tem: BIAN; onde acaba o modelo: DDD; o que roda: C4; como decidir: TOGAF; quanto, com quê e quem: o banco"
+svg = '''
+<svg viewBox="0 0 400 276" font-family="system-ui"><rect width="400" height="276" fill="#0f1419"/><text x="12" y="37" font-size="15" fill="#e6edf3" text-anchor="start">que nome tem?</text><path d="M222 32L247.0 32.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M256 32L247.0 38.0L247.0 26.0z" fill="#94a3b8"/><rect x="260" y="10" width="130" height="44" rx="10" fill="#2e2142" stroke="#c084fc" stroke-width="2"/><text x="325.0" y="37.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">BIAN</text><text x="12" y="89" font-size="15" fill="#e6edf3" text-anchor="start">onde acaba o modelo?</text><path d="M222 84L247.0 84.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M256 84L247.0 90.0L247.0 78.0z" fill="#94a3b8"/><rect x="260" y="62" width="130" height="44" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="325.0" y="89.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">DDD</text><text x="12" y="141" font-size="15" fill="#e6edf3" text-anchor="start">o que roda?</text><path d="M222 136L247.0 136.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M256 136L247.0 142.0L247.0 130.0z" fill="#94a3b8"/><rect x="260" y="114" width="130" height="44" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="325.0" y="141.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">C4</text><text x="12" y="193" font-size="15" fill="#e6edf3" text-anchor="start">como se decide?</text><path d="M222 188L247.0 188.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M256 188L247.0 194.0L247.0 182.0z" fill="#94a3b8"/><rect x="260" y="166" width="130" height="44" rx="10" fill="#3d2033" stroke="#f472b6" stroke-width="2"/><text x="325.0" y="193.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">TOGAF</text><text x="12" y="245" font-size="15" fill="#e6edf3" text-anchor="start">prazo, custo, dono?</text><path d="M222 240L247.0 240.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M256 240L247.0 246.0L247.0 234.0z" fill="#94a3b8"/><rect x="260" y="218" width="130" height="44" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2" stroke-dasharray="7 5"/><text x="325.0" y="245.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">o banco</text></svg>
+'''
+
+[[visuais]]
+id = "servicos"
+secao = "quebre"
+titulo = "Seis domínios cabem em três serviços"
+como = "Cada caixa grande é um serviço que roda. Dentro dela, os domínios de que ele cuida."
+alt = "Acesso contém PartyAuthentication; conta contém CurrentAccount e PositionKeeping; pagamentos contém PaymentOrderInitiation, FraudEvaluation e PaymentRail"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="8" y="10" width="186" height="76" rx="12" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="101.0" y="34" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">acesso</text><rect x="16" y="44" width="170" height="30" rx="7" fill="#2e2142"/><text x="101.0" y="64" font-size="14" fill="#e6edf3" text-anchor="middle">PartyAuthentication</text><rect x="8" y="102" width="186" height="112" rx="12" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="101.0" y="126" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">conta</text><rect x="16" y="136" width="170" height="30" rx="7" fill="#2e2142"/><text x="101.0" y="156" font-size="14" fill="#e6edf3" text-anchor="middle">CurrentAccount</text><rect x="16" y="172" width="170" height="30" rx="7" fill="#2e2142"/><text x="101.0" y="192" font-size="14" fill="#e6edf3" text-anchor="middle">PositionKeeping</text><rect x="206" y="10" width="186" height="148" rx="12" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="299.0" y="34" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">pagamentos</text><rect x="214" y="44" width="170" height="30" rx="7" fill="#2e2142"/><text x="299.0" y="64" font-size="14" fill="#e6edf3" text-anchor="middle">PaymentOrderInitiation</text><rect x="214" y="80" width="170" height="30" rx="7" fill="#2e2142"/><text x="299.0" y="100" font-size="14" fill="#e6edf3" text-anchor="middle">FraudEvaluation</text><rect x="214" y="116" width="170" height="30" rx="7" fill="#2e2142"/><text x="299.0" y="136" font-size="14" fill="#e6edf3" text-anchor="middle">PaymentRail</text><text x="299" y="190" font-size="16" fill="#34d399" text-anchor="middle">3 chamadas: 75 ms</text></svg>
+'''

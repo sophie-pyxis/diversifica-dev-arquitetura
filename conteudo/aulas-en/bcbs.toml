@@ -1,0 +1,187 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "BCBS 239 sets out principles for aggregating and reporting risk data in banks. A principle becomes architecture when you write the check that tests it, the proof that is kept and who acts when it fails."
+imagine = """
+On the way back from a school trip, the teacher counts who is on the bus. Counting 28 heads means nothing without the list of who left the school.
+
+The list comes from the office, not from the bus. If someone is missing, there is a name to look for and a person to call.
+"""
+
+[preveja]
+intro = """
+The document is from the Basel Committee, dated January 2013, and has 14 principles. Three of them ask for data that is **accurate** (3), **complete** (4) and **timely** (5).
+
+Banco Alameda, a fictional bank, adds up credit exposure, that is, how much it is owed, across three companies in the group. The amounts are invented, in millions.
+"""
+codigo = '''
+ledger = {"bank": 700, "leasing": 200, "finance": 100}
+risk = {"bank": 700, "leasing": 180}
+print("total difference:", sum(ledger.values()) - sum(risk.values()))
+for company, amount in ledger.items():
+    if company not in risk:
+        print(company, "-> principle 4, missing entirely:", amount)
+    elif risk[company] != amount:
+        print(company, "-> principle 3, difference:", amount - risk[company])
+'''
+pergunta = "The total difference is 120. Does it have one cause or two? Linked to which companies?"
+resposta = "Two. The finance company was left out, with 100: a lack of completeness. Leasing came in 20 short: a lack of accuracy. The total mixes the two, and each has a different owner and a different fix."
+
+[rodar]
+intro = "See how the difference of 120 splits between the companies."
+
+[[linhas]]
+n = 1
+faz = "Holds the ledger amounts per company."
+porque = "The document asks for reconciliation with sources, including accounting data where appropriate."
+[[linhas]]
+n = 2
+faz = "Holds what reached the risk database."
+porque = "One company is absent, and nothing raised a flag."
+[[linhas]]
+n = 3
+faz = "Shows the total difference."
+porque = "It is the number that shows up first and explains least."
+[[linhas]]
+n = 4
+faz = "Goes through the ledger's list."
+porque = "What was left out appears only when you start from the full list."
+[[linhas]]
+n = 5
+faz = "Asks whether the company arrived."
+porque = "This is the completeness check."
+[[linhas]]
+n = 6
+faz = "Shows the absence and the amount."
+porque = "A whole company missing calls for its own investigation."
+[[linhas]]
+n = 7
+faz = "If it arrived, compares the amount."
+porque = "This is the accuracy check."
+[[linhas]]
+n = 8
+faz = "Shows that company's difference."
+porque = "The document defines reconciling as comparing and explaining."
+
+[arquitetura]
+decisao = "Banco Alameda chooses three controls for credit exposure: a list of companies kept by accounting, reconciliation by company and delivery time. Each stores the result, the date and who dealt with it. The price is holding the report until there is an explanation and paying one person to investigate."
+validade = """
+Review it if one of these conditions appears:
+
+**The group buys or sells a company.** The reference list changes before the load does.
+
+**The supervisor sets another expectation.** The document is addressed first to systemically important banks, and each country decides how far it applies. Confirm with whoever answers for regulation at the bank.
+
+**A control never fails in a year.** Test it with a deliberate error to find out whether it still sees.
+"""
+[[arquitetura.opcoes]]
+nome = "Three controls with proof"
+ganha = "Every failure has a name and an owner."
+custa = "The report may be late."
+motivo = "Chosen: a missing company went unseen for two months, in this invented case."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A document describing each principle"
+ganha = "Ready in two weeks."
+custa = "It describes the intention and does not catch today's failure."
+motivo = "Turned down as the only measure: documentation is expected, and does not replace the test."
+[[arquitetura.opcoes]]
+nome = "Replace every system with a single database"
+ganha = "Fewer reconciliations in future."
+custa = "Two years with no visible improvement."
+motivo = "Turned down: the document accepts more than one model, provided there is robust automated reconciliation."
+
+[quebre]
+intro = "**The coverage that is always 100%.** The dashboard measures how many companies were loaded and divides by the number of companies in the risk database itself."
+codigo = '''
+risk = {"bank": 700, "leasing": 180}
+loaded = sum(1 for amount in risk.values() if amount is not None)
+coverage = loaded / len(risk)
+print(f"coverage: {coverage:.0%}")
+'''
+ler = """
+The dashboard shows 100%, and the finance company is still missing. It is the teacher checking the bus against a list written on the bus.
+
+The database was compared with itself. If only one company arrives tomorrow, coverage will still be 100%.
+"""
+conserto = '''
+expected = ["bank", "leasing", "finance"]
+risk = {"bank": 700, "leasing": 180}
+missing = [company for company in expected if company not in risk]
+extra = [company for company in risk if company not in expected]
+print(f"coverage: {1 - len(missing) / len(expected):.0%}")
+print("missing:", missing, "| not on the list:", extra)
+'''
+porque = "The list comes from outside the risk database, kept by another area. Coverage fell to 67%, which is the truth. The second test catches the opposite: a loaded company nobody recognises."
+
+[agora]
+pedido = "Principle 5 asks for timely data, in a crisis too. Write `on_time(hours, situation)` with a limit of 24 hours on normal days and 4 in a crisis. Assess: normal in 20, crisis in 6 and crisis in 3. The limits are invented: the document sets no hours."
+dica = "Keep the limits in a dictionary, so that they are visible and can be approved."
+solucao = '''
+LIMIT = {"normal": 24, "crisis": 4}
+
+def on_time(hours, situation):
+    return hours <= LIMIT[situation]
+
+for situation, hours in [("normal", 20), ("crisis", 6), ("crisis", 3)]:
+    result = "ok" if on_time(hours, situation) else "over the limit"
+    print(situation, hours, "h, limit", LIMIT[situation], "->", result)
+'''
+explica = "Delivering in 6 hours would be great on an ordinary day and is no use in a crisis. Only a crisis rehearsal shows whether the short deadline is possible. Record who approved each limit, and why."
+
+[lembrar]
+resumo = "Turn each principle into a check with an independent source, proof and an owner."
+[[lembrar.perguntas]]
+p = "Is BCBS 239 a law?"
+r = "No. It is a set of principles from the Basel Committee, with expectations for supervisors and banks. What is mandatory in each country depends on the local supervisor."
+[[lembrar.perguntas]]
+p = "Do banks already comply in full?"
+r = "The November 2023 report, covering 31 global systemically important banks, says they are at different stages and that most still have significant work to do."
+[[lembrar.perguntas]]
+p = "In an interview: how do you turn principle 4 into architecture?"
+r = "A list of companies and portfolios kept outside the risk database, a comparison at every load, exceptions with a cause and an owner, and a stored history. I test it with a deliberate omission."
+
+[[fontes]]
+tipo = "norma"
+texto = "Basel Committee (2013), Principles for effective risk data aggregation and risk reporting"
+url = "https://www.bis.org/publ/bcbs239.htm"
+apoia = "Principles 3, 4 and 5, reconciliation as comparing and explaining, the acceptance of more than one model with automated reconciliation, and the initial scope. The controls in the lesson are an interpretation, not the document's text."
+
+[[fontes]]
+tipo = "norma"
+texto = "Basel Committee (2023), Progress in adopting the Principles for effective risk data aggregation and risk reporting"
+url = "https://www.bis.org/bcbs/publ/d559.htm"
+apoia = "The position of 31 global systemically important banks, published on 28 November 2023."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Prorokowski and Prorokowski (2015), Solutions for risk data compliance under BCBS 239"
+url = "https://doi.org/10.1108/joic-01-2015-0015"
+apoia = "Based on 29 institutions, the authors argue against treating the principles as a mere compliance task, and discuss lineage and master data. DOI 10.1108/joic-01-2015-0015."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "The list comes from the school, not from the bus"
+como = "Illustration. Compare the names on the list with the windows. One name has nobody in the seat."
+alt = "List with Ana, Beto and Caio beside a yellow bus with two occupied windows and Caio's empty one, dashed"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="10" y="34" width="110" height="150" rx="6" fill="#f3ead2"/><text x="65" y="60" font-size="17" fill="#1d2630" text-anchor="middle" font-weight="700">list</text><text x="24" y="92" font-size="16" fill="#1d2630" text-anchor="start">Ana</text><path d="M84 86l6 7 11-14" fill="none" stroke="#15803d" stroke-width="3.5"/><text x="24" y="126" font-size="16" fill="#1d2630" text-anchor="start">Beto</text><path d="M84 120l6 7 11-14" fill="none" stroke="#15803d" stroke-width="3.5"/><text x="24" y="160" font-size="16" fill="#1d2630" text-anchor="start">Caio</text><text x="94" y="160" font-size="20" fill="#b91c1c" text-anchor="middle" font-weight="700">?</text><rect x="140" y="50" width="250" height="126" rx="16" fill="#facc15"/><rect x="140" y="138" width="250" height="10" fill="#1d2630"/><circle cx="192" cy="180" r="20" fill="#2b3646"/><circle cx="192" cy="180" r="8" fill="#94a3b8"/><circle cx="338" cy="180" r="20" fill="#2b3646"/><circle cx="338" cy="180" r="8" fill="#94a3b8"/><rect x="154" y="66" width="66" height="60" rx="6" fill="#cfe3ff"/><circle cx="187" cy="92" r="12" fill="#8a5a34"/><path d="M169 126q18-32 36 0z" fill="#b33a5b"/><rect x="232" y="66" width="66" height="60" rx="6" fill="#cfe3ff"/><circle cx="265" cy="92" r="12" fill="#d9a77a"/><path d="M247 126q18-32 36 0z" fill="#2b6b52"/><rect x="310" y="66" width="66" height="60" rx="6" fill="#17202c" stroke="#b91c1c" stroke-width="3" stroke-dasharray="7 5"/><text x="343" y="102" font-size="16" fill="#e6edf3" text-anchor="middle">Caio</text><text x="200" y="226" font-size="16" fill="#e6edf3" text-anchor="middle">one missing, with a name to look for</text></svg>
+'''
+
+[[visuais]]
+id = "queda"
+secao = "rodar"
+titulo = "Two causes add up to the difference of 120"
+como = "Waterfall. It starts at the ledger, takes off each cause and ends at the risk database. Invented amounts, in millions."
+alt = "Waterfall: ledger 1000, finance missing minus 100, leasing short minus 20, risk 880"
+spec = '''{"type": "waterfall", "title": "", "represents": "exposure, in millions", "steps": [{"label": "Ledger", "value": 1000, "total": true}, {"label": "Missing", "value": -100}, {"label": "Short", "value": -20}, {"label": "Risk", "value": 880, "total": true}]}'''
+
+[[visuais]]
+id = "traducao"
+secao = "lembrar"
+titulo = "From principle to control, and on to proof"
+como = "Read one row at a time, from left to right. The translation is this lesson's."
+alt = "Accurate leads to reconciling by company and to an explained difference; complete, to an independent list and handled gaps; timely, to a limit per situation and a crisis rehearsal"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><text x="60" y="24" font-size="15" fill="#c084fc" text-anchor="middle">principle</text><text x="200" y="24" font-size="15" fill="#6aaeff" text-anchor="middle">control</text><text x="336" y="24" font-size="15" fill="#34d399" text-anchor="middle">proof</text><rect x="6" y="38" width="102" height="58" rx="10" fill="#2e2142" stroke="#c084fc" stroke-width="2"/><text x="57.0" y="62.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">accurate</text><text x="57.0" y="82.5" font-size="15" fill="#c3cedb" text-anchor="middle">3</text><path d="M108 67L121.0 67.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M130 67L121.0 73.0L121.0 61.0z" fill="#94a3b8"/><rect x="133" y="38" width="128" height="58" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="197.0" y="62.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">reconcile</text><text x="197.0" y="82.5" font-size="15" fill="#c3cedb" text-anchor="middle">by company</text><path d="M261 67L274.0 67.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M283 67L274.0 73.0L274.0 61.0z" fill="#94a3b8"/><rect x="286" y="38" width="108" height="58" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="340.0" y="62.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">difference</text><text x="340.0" y="82.5" font-size="15" fill="#c3cedb" text-anchor="middle">explained</text><rect x="6" y="110" width="102" height="58" rx="10" fill="#2e2142" stroke="#c084fc" stroke-width="2"/><text x="57.0" y="134.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">complete</text><text x="57.0" y="154.5" font-size="15" fill="#c3cedb" text-anchor="middle">4</text><path d="M108 139L121.0 139.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M130 139L121.0 145.0L121.0 133.0z" fill="#94a3b8"/><rect x="133" y="110" width="128" height="58" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="197.0" y="134.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">list</text><text x="197.0" y="154.5" font-size="15" fill="#c3cedb" text-anchor="middle">independent</text><path d="M261 139L274.0 139.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M283 139L274.0 145.0L274.0 133.0z" fill="#94a3b8"/><rect x="286" y="110" width="108" height="58" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="340.0" y="134.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">gaps</text><text x="340.0" y="154.5" font-size="15" fill="#c3cedb" text-anchor="middle">handled</text><rect x="6" y="182" width="102" height="58" rx="10" fill="#2e2142" stroke="#c084fc" stroke-width="2"/><text x="57.0" y="206.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">timely</text><text x="57.0" y="226.5" font-size="15" fill="#c3cedb" text-anchor="middle">5</text><path d="M108 211L121.0 211.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M130 211L121.0 217.0L121.0 205.0z" fill="#94a3b8"/><rect x="133" y="182" width="128" height="58" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="197.0" y="206.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">limit per</text><text x="197.0" y="226.5" font-size="15" fill="#c3cedb" text-anchor="middle">situation</text><path d="M261 211L274.0 211.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M283 211L274.0 217.0L274.0 205.0z" fill="#94a3b8"/><rect x="286" y="182" width="108" height="58" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="340.0" y="206.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">rehearsal</text><text x="340.0" y="226.5" font-size="15" fill="#c3cedb" text-anchor="middle">for a crisis</text></svg>
+'''

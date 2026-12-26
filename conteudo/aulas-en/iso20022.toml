@@ -1,0 +1,216 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "BIAN helps you say which part of the bank answers for a payment. ISO 20022 standardises the message that goes out to another institution. Translate at the border, and each can change without dragging the other along."
+imagine = """
+A cooperative makes jam. In the kitchen, jars carry the name of the pan and of whoever stirred it. That is what the work needs.
+
+For export, the crate carries a form with fields that customs in any country will recognise. One person fills in the form on the way out. Nobody starts calling the pan by its customs code.
+"""
+
+[preveja]
+intro = """
+ISO 20022 messages have codes. The four below and their functions come from a report by the BIS payments committee, the CPMI, from October 2023.
+
+The link to BIAN 14.0 domains is this lesson's proposal for Banco Alameda, a fictional bank. It is not an official table.
+"""
+codigo = '''
+messages = {
+    "pain.001": ("customer asks for a transfer", "PaymentOrderInitiation"),
+    "pacs.008": ("transfer between banks", "PaymentRail"),
+    "pacs.002": ("payment status", "PaymentRail"),
+    "camt.056": ("cancellation request", "PaymentRail"),
+}
+owners = {}
+for code, (function, domain) in messages.items():
+    owners.setdefault(domain, []).append(code)
+for domain, codes in owners.items():
+    print(domain, "looks after", codes)
+'''
+pergunta = "Four messages go into the table. How many domains look after them: one, two or four?"
+resposta = "Two. The outside channel looks after three messages, and the customer's request after one. There is no domain per message. A message is an envelope; the responsibility is still there when the envelope changes."
+
+[rodar]
+intro = "Compare the number of codes with the number of domains."
+
+[[linhas]]
+n = 1
+faz = "Opens the message table."
+porque = "The key is the code that comes from outside."
+[[linhas]]
+n = 2
+faz = "The request the customer sends the bank."
+porque = "`pain` groups payment initiation messages."
+[[linhas]]
+n = 3
+faz = "The transfer that goes from one bank to another."
+porque = "`pacs` groups clearing and settlement."
+[[linhas]]
+n = 4
+faz = "The notice about the payment's status."
+porque = "Whoever receives it needs to know which payment it refers to."
+[[linhas]]
+n = 5
+faz = "The request to cancel what was already sent."
+porque = "It is a request: the other bank may refuse."
+[[linhas]]
+n = 7
+faz = "Prepares the list by domain."
+porque = "It turns the question from “which message?” into “who answers?”."
+[[linhas]]
+n = 8
+faz = "Goes through code, function and domain."
+porque = "The brackets open both values at once."
+[[linhas]]
+n = 9
+faz = "Adds the code to the domain in charge."
+porque = "One domain can look after several messages."
+[[linhas]]
+n = 10
+faz = "Goes through the owners."
+porque = "They get the call when something fails."
+[[linhas]]
+n = 11
+faz = "Shows the result."
+porque = "The table guides the translation."
+
+[arquitetura]
+decisao = "Banco Alameda keeps the payment in an internal model and translates to ISO 20022 in a single place, on the way out and on the way in. The original message is archived alongside. The price is writing and testing a translator, and revising it when the market changes its usage rules."
+validade = """
+Review it if one of these conditions appears:
+
+**The bank only passes messages on.** With no rules of its own in the middle, an internal model may be work with no return.
+
+**The usage rules change.** The CPMI recommends aligning cross-border messages by the end of 2027. It is a recommendation, not a legal duty.
+
+**An outside field starts to decide something inside the bank.** Give it a name in the internal model instead of opening the XML in several systems.
+"""
+[[arquitetura.opcoes]]
+nome = "Translate at the border"
+ganha = "Stable internal rules."
+custa = "A translator to maintain."
+motivo = "Chosen: the bank takes part in more than one payment scheme."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Use the message as the internal model"
+ganha = "No translation."
+custa = "Every rule depends on optional fields and outside codes."
+motivo = "Turned down: lending and customer service do not speak in payment messages."
+[[arquitetura.opcoes]]
+nome = "Each system does its own translation"
+ganha = "Independent teams."
+custa = "The same rule in five places, with five interpretations."
+motivo = "Turned down: one code change would need five releases on the same day."
+
+[quebre]
+intro = "**An outside code deciding inside.** The customer service screen compares the other bank's code directly. The codes below are invented for the lesson: `OK1` means paid and `ND1` means not paid."
+codigo = '''
+received = [("P1", "OK1"), ("P2", "ND1"), ("P3", "PE1")]
+for payment, code in received:
+    if code == "OK1":
+        print(payment, "paid")
+    else:
+        print(payment, "not paid, you can pay again")
+'''
+ler = """
+The program runs with no error. The problem is P3: `PE1` means pending, and the screen says to pay again. The customer may pay twice.
+
+The `else` turned every unknown code into “not paid”. An outside list can gain new codes without asking your program first.
+"""
+conserto = '''
+translator = {"OK1": "paid", "ND1": "not paid", "PE1": "pending"}
+advice = {"paid": "nothing to do", "not paid": "you can pay again",
+          "pending": "please wait", "unknown": "do not pay again, we will check"}
+for payment, code in [("P1", "OK1"), ("P3", "PE1"), ("P4", "XX9")]:
+    state = translator.get(code, "unknown")
+    print(payment, state, "|", advice[state])
+'''
+porque = "The translator is the only part that knows the outside codes. The rest of the bank uses four states of its own, and the unknown one has safe advice. Keep the original code too, so that you can investigate later."
+
+[agora]
+pedido = """
+The XML version has arrived. Read the identifier and the status, translate and show the internal state.
+
+Use `<notice><id>P7</id><status>ND1</status><reason>account closed</reason></notice>`. The XML is invented and far smaller than a real ISO 20022 message. If the identifier is missing, reject the message.
+"""
+dica = "`ElementTree.fromstring` reads the text, and `findtext` returns the content or `None`."
+solucao = '''
+from xml.etree import ElementTree
+
+translator = {"OK1": "paid", "ND1": "not paid", "PE1": "pending"}
+def read(text):
+    notice = ElementTree.fromstring(text)
+    if not notice.findtext("id"):
+        return "rejected: no identifier"
+    state = translator.get(notice.findtext("status"), "unknown")
+    return {"id": notice.findtext("id"), "state": state, "reason": notice.findtext("reason")}
+
+print(read("<notice><id>P7</id><status>ND1</status><reason>account closed</reason></notice>"))
+print(read("<notice><status>OK1</status></notice>"))
+'''
+explica = "The second message says `OK1`, but nobody knows for which payment. Rejecting it is safer than guessing. Real messages have a schema, namespaces and usage rules; to validate them, use the official schema and a parser that is safe for third-party XML."
+
+[lembrar]
+resumo = "Inside, ask who answers; at the border, ask which message the other side understands."
+[[lembrar.perguntas]]
+p = "Do BIAN and ISO 20022 compete?"
+r = "No. The BIAN guide says its policy is not to create competing content, and to map its attributes to the ISO 20022 business model."
+[[lembrar.perguntas]]
+p = "Do two banks that use ISO 20022 already understand each other?"
+r = "Not always. The CPMI warns that variations in how the standard is used can reduce the benefit. The usage rules have to be agreed too."
+[[lembrar.perguntas]]
+p = "In an interview: where does ISO 20022 go in your architecture?"
+r = "At the edge, in a component that validates, translates and keeps the original message. Internal domains use their own model. In Brazil I would also check what the scheme requires: the Open Finance API manual, for instance, takes ISO 20022 elements as the basis for responses."
+
+[[fontes]]
+tipo = "oficial"
+texto = "CPMI (2023), Harmonised ISO 20022 data requirements for enhancing cross-border payments"
+url = "https://www.bis.org/publications/harmonised-iso-20022-data-requirements-enhancing-cross-border-payments-original-report"
+apoia = "What ISO 20022 is, the function of messages pain.001, pacs.008, pacs.002 and camt.056, the risk of differing usage and the non-mandatory nature of the recommendations, aimed at the end of 2027."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: Semantic API Practitioner Guide V8.1 (2020)"
+url = "https://bian.org/wp-content/uploads/2024/12/BIAN-Semantic-API-Pactitioner-Guide-V8.1-FINAL.pdf"
+apoia = "The passage on mapping: the policy of not competing with other standards and of linking BIAN attributes to the ISO 20022 model, which does not cover every area."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Instrução Normativa BCB nº 615, de 6 de maio de 2025"
+url = "https://www.bcb.gov.br/content/estabilidadefinanceira/especialnor/IN615.pdf"
+apoia = "Brazilian Central Bank instruction that publishes version 7.0 of the Open Finance API manual. Item 3.7 takes ISO 20022 elements as the basis for responses, with exceptions assessed by the central bank. Check for a newer version before relying on it."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bouille and Haase (2019), Adoption of global market practice for payments will pave the road to a successful global migration to ISO 20022"
+url = "https://doi.org/10.69554/ofct2057"
+apoia = "Argues that too much variation in implementation undermines the value of the standard. It discusses SWIFT's migration strategy and is not an experimental study. DOI 10.69554/ofct2057."
+
+[[visuais]]
+id = "geleia"
+secao = "imagine"
+titulo = "The form goes on the crate, not on the pan"
+como = "Illustration. On the left, the name the kitchen uses. On the right, the form that customs reads."
+alt = "Jam jar labelled pan 2, an arrow passing a translation desk and a crate with an export form"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="34" y="54" width="84" height="18" rx="4" fill="#c98a3d"/><path d="M38 72h76q10 8 10 22v78q0 12-12 12H40q-12 0-12-12V94q0-14 10-22z" fill="#b33a5b"/><rect x="36" y="104" width="80" height="50" fill="#f3ead2"/><text x="76" y="126" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">pan 2</text><text x="76" y="146" font-size="15" fill="#1d2630" text-anchor="middle">Inês</text><text x="76" y="214" font-size="16" fill="#a9b7c6" text-anchor="middle">in the kitchen</text><path d="M132 126L229.0 126.0" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M238 126L229.0 132.0L229.0 120.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M132 126L229.0 126.0"/></circle><text x="186" y="108" font-size="16" fill="#facc15" text-anchor="middle">translate</text><rect x="244" y="62" width="142" height="124" fill="#a9733f"/><path d="M244 82H386M244 166H386M264 62V186M366 62V186" stroke="#6f4a26" stroke-width="4"/><rect x="262" y="84" width="106" height="80" fill="#fff"/><text x="315" y="104" font-size="14" fill="#1d2630" text-anchor="middle">goods: 2007</text><text x="315" y="126" font-size="14" fill="#1d2630" text-anchor="middle">weight: 12 kg</text><text x="315" y="148" font-size="14" fill="#1d2630" text-anchor="middle">origin: BR</text><text x="315" y="214" font-size="16" fill="#a9b7c6" text-anchor="middle">at customs</text></svg>
+'''
+
+[[visuais]]
+id = "fronteira"
+secao = "rodar"
+titulo = "Four messages, two owners"
+como = "On the left, what crosses the border. On the right, who answers inside the bank. The dashed line is the border."
+alt = "pain.001 leads to PaymentOrderInitiation; pacs.008, pacs.002 and camt.056 lead to PaymentRail"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="60" y="24" font-size="16" fill="#6aaeff" text-anchor="middle">message</text><text x="292" y="24" font-size="16" fill="#c084fc" text-anchor="middle">owner</text><rect x="8" y="38" width="104" height="42" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="60.0" y="64.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">pain.001</text><rect x="8" y="94" width="104" height="42" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="60.0" y="120.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">pacs.008</text><rect x="8" y="150" width="104" height="42" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="60.0" y="176.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">pacs.002</text><rect x="8" y="206" width="104" height="42" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="60.0" y="232.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">camt.056</text><path d="M148 34V262" stroke="#facc15" stroke-width="3" stroke-dasharray="8 6"/><rect x="196" y="34" width="196" height="50" rx="10" fill="#2e2142" stroke="#c084fc" stroke-width="2"/><text x="294.0" y="64.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">PaymentOrderInitiation</text><rect x="196" y="140" width="196" height="56" rx="10" fill="#2e2142" stroke="#c084fc" stroke-width="2"/><text x="294.0" y="163.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">PaymentRail</text><text x="294.0" y="183.5" font-size="15" fill="#c3cedb" text-anchor="middle">outside channel</text><path d="M112 59L183.0 59.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M192 59L183.0 65.0L183.0 53.0z" fill="#94a3b8"/><path d="M112 115L183.8 148.2" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M192 152L181.3 153.7L186.4 142.8z" fill="#94a3b8"/><path d="M112 171L183.0 168.3" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M192 168L183.2 174.3L182.8 162.3z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M112 171L183.0 168.3"/></circle><path d="M112 227L184.0 190.1" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M192 186L186.7 195.4L181.3 184.8z" fill="#94a3b8"/></svg>
+'''
+
+[[visuais]]
+id = "tradutor"
+secao = "quebre"
+titulo = "Every outside code becomes one of the bank's states"
+como = "The translator takes the code and chooses one of the four states. The dashed box calls for a check."
+alt = "Translator splits into paid, not paid, pending and unknown"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="130" y="14" width="140" height="46" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="200.0" y="42.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Translator</text><rect x="14" y="92" width="176" height="46" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="102.0" y="120.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Paid</text><path d="M150 60L117.2 84.6" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M110 90L113.6 79.8L120.8 89.4z" fill="#94a3b8"/><rect x="210" y="92" width="176" height="46" rx="10" fill="#3d2033" stroke="#f472b6" stroke-width="2"/><text x="298.0" y="120.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Not paid</text><path d="M250 60L282.8 84.6" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M290 90L279.2 89.4L286.4 79.8z" fill="#94a3b8"/><rect x="14" y="168" width="176" height="46" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="102.0" y="196.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Pending</text><path d="M192 60L196 150L168.2 162.3" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M160 166L165.8 156.9L170.7 167.8z" fill="#94a3b8"/><rect x="210" y="168" width="176" height="46" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="298.0" y="196.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Unknown</text><path d="M208 60L204 150L231.8 162.3" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M240 166L229.3 167.8L234.2 156.9z" fill="#94a3b8"/></svg>
+'''

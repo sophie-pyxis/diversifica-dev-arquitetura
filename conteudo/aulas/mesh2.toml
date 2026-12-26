@@ -1,0 +1,225 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Data mesh junta quatro princípios: quem conhece o assunto cuida do dado, o dado é tratado como produto, uma plataforma reduz o trabalho e regras comuns são aplicadas por ela. Faltando um, os outros perdem força."
+imagine = """
+Em uma horta comunitária, cada família cuida de um canteiro. Funciona porque existe água encanada até todos, ferramentas à mão e três regras combinadas.
+
+Sem a água, cada família cavaria o próprio poço. E quem nunca plantou precisa de tempo e ajuda antes de assumir um canteiro.
+"""
+
+[preveja]
+intro = """
+A prefeitura de Vila Aurora, fictícia, tem um time central de dados que atende 15 pedidos por mês. Quatro áreas da educação pedem mais do que isso.
+
+Todos os números são inventados. O critério da linha 9, pelo menos uma pessoa de dados e quatro pedidos por mês, é desta aula, e não do artigo de Zhamak Dehghani, que propôs o data mesh.
+"""
+codigo = '''
+areas = {
+    "matrícula": {"pessoas": 2, "pedidos": 9},
+    "merenda": {"pessoas": 0, "pedidos": 3},
+    "transporte": {"pessoas": 1, "pedidos": 4},
+    "frequência": {"pessoas": 0, "pedidos": 8},
+}
+capacidade = 15
+total = sum(a["pedidos"] for a in areas.values())
+prontas = [n for n, a in areas.items() if a["pessoas"] >= 1 and a["pedidos"] >= 4]
+saem = sum(areas[n]["pedidos"] for n in prontas)
+print("fila cresce por mês:", total - capacidade)
+print("podem assumir:", prontas)
+print("sobra para o central:", total - saem, "de", capacidade)
+'''
+pergunta = "Quantas áreas precisam assumir os próprios dados para a fila parar de crescer: duas, três ou todas?"
+resposta = "Duas. Hoje entram 24 pedidos para 15 de capacidade, e a fila cresce 9 por mês. Se matrícula e transporte cuidarem dos seus 13, sobram 11 para o time central. O gargalo some antes de qualquer reforma geral."
+
+[rodar]
+intro = "Leia a fila, quem tem condição de assumir e o que sobra."
+
+[[linhas]]
+n = 1
+faz = "Abre o quadro das áreas."
+porque = "A conversa começa por gente e demanda, e não por ferramenta."
+[[linhas]]
+n = 2
+faz = "Matrícula tem duas pessoas de dados e nove pedidos."
+porque = "É a área com mais pressão e mais condição."
+[[linhas]]
+n = 3
+faz = "Merenda não tem ninguém de dados."
+porque = "Entregar a posse aqui só mudaria o problema de lugar."
+[[linhas]]
+n = 4
+faz = "Transporte tem uma pessoa e quatro pedidos."
+porque = "Está no limite do critério e depende de uma pessoa só."
+[[linhas]]
+n = 5
+faz = "Frequência pede muito e não tem equipe."
+porque = "Precisa de contratação ou do time central."
+[[linhas]]
+n = 7
+faz = "Registra a capacidade do time central."
+porque = "É o limite que cria a fila."
+[[linhas]]
+n = 8
+faz = "Soma os pedidos."
+porque = "Dá a demanda total do mês."
+[[linhas]]
+n = 9
+faz = "Escolhe as áreas com gente e volume."
+porque = "O critério escrito pode ser discutido e mudado."
+[[linhas]]
+n = 10
+faz = "Soma os pedidos que sairiam do central."
+porque = "Mede o alívio."
+[[linhas]]
+n = 11
+faz = "Mostra quanto a fila cresce."
+porque = "É o problema que justifica mudar algo."
+[[linhas]]
+n = 12
+faz = "Mostra as áreas em condição de assumir."
+porque = "A lista é um ponto de partida para a conversa com elas."
+[[linhas]]
+n = 13
+faz = "Mostra o que sobra e a capacidade."
+porque = "Se couber, dá para parar aqui e medir."
+
+[arquitetura]
+decisao = "A prefeitura mantém uma plataforma única e entrega a posse a duas áreas, matrícula e transporte, por seis meses. Três regras valem para todos: identificador do estudante, classificação do dado e contrato publicado. O preço é metade do tempo de uma pessoa da plataforma para apoiar as duas áreas."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**A única pessoa de transporte sair.** A posse volta ao time central até haver substituição.
+
+**A fila central voltar a crescer por três meses.** Avalie a próxima área com o mesmo critério.
+
+**As áreas criarem ferramentas próprias.** A plataforma não está resolvendo o trabalho delas; pergunte por quê antes de proibir.
+"""
+[[arquitetura.opcoes]]
+nome = "Duas áreas, plataforma comum"
+ganha = "A fila para de crescer com pouca mudança."
+custa = "Dois modelos de trabalho convivem."
+motivo = "Escolhida: 13 dos 24 pedidos saem da fila central."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Data mesh em todas as áreas"
+ganha = "Um só modelo de trabalho."
+custa = "Duas áreas sem ninguém de dados teriam de contratar antes."
+motivo = "Recusada: metade das áreas não tem equipe."
+[[arquitetura.opcoes]]
+nome = "Aumentar só o time central"
+ganha = "Nenhuma mudança de responsabilidade."
+custa = "Três contratações, e as regras do assunto continuam longe de quem as conhece."
+motivo = "Recusada por ora: os erros de matrícula vêm de regras que só a área conhece."
+
+[quebre]
+intro = "**Autonomia sem regra comum.** Duas áreas publicaram dados no mesmo mês. Cada uma escolheu como escrever o número do estudante."
+codigo = '''
+matricula = {"E-001": "Escola Sol", "E-002": "Escola Rio", "E-003": "Escola Sol"}
+transporte = {"1": "Linha 7", "3": "Linha 2"}
+juntos = [e for e in matricula if e in transporte]
+print("estudantes com transporte:", len(juntos))
+'''
+ler = """
+O resultado é zero, sem erro. Dois estudantes usam transporte, mas `E-001` e `1` são textos diferentes.
+
+Cada produto funciona sozinho. O valor estava em juntá-los, e isso dependia de uma regra que ninguém combinou.
+"""
+conserto = '''
+import re
+
+def publicar(nome, dados):
+    ruins = [chave for chave in dados if not re.fullmatch(r"E-\d{3}", chave)]
+    print(nome, "recusado, chaves:" if ruins else "publicado", ruins or len(dados))
+    return not ruins
+
+matricula = {"E-001": "Escola Sol", "E-002": "Escola Rio", "E-003": "Escola Sol"}
+publicar("transporte", {"1": "Linha 7", "3": "Linha 2"})
+transporte = {"E-001": "Linha 7", "E-003": "Linha 2"}
+if publicar("transporte", transporte):
+    print("estudantes com transporte:", len(matricula.keys() & transporte.keys()))
+'''
+porque = "A regra é comum, e quem a aplica é a plataforma, no momento de publicar. É esse o sentido de “computacional” no quarto princípio. O formato certo não prova que o número é da pessoa certa; isso pede outra conferência."
+
+[agora]
+pedido = """
+Escreva `faltam(organizacao)`: ela devolve os princípios sem evidência entre `posse`, `produto`, `plataforma` e `regras`. Cada um guarda uma evidência em texto, ou vazio.
+
+Teste com uma cooperativa que só trocou os donos no organograma e com uma rede de clínicas que só não tem regras automáticas.
+"""
+dica = "Percorra os quatro nomes e guarde os que estiverem vazios."
+solucao = '''
+PRINCIPIOS = ["posse", "produto", "plataforma", "regras"]
+
+def faltam(organizacao):
+    return [p for p in PRINCIPIOS if not organizacao.get(p)]
+
+casos = {
+    "cooperativa": {"posse": "nomes no organograma"},
+    "clínicas": {"posse": "3 áreas com equipe", "produto": "contratos com dono",
+                 "plataforma": "publicação em 1 dia"},
+}
+for nome, evidencias in casos.items():
+    print(nome, "| faltam:", faltam(evidencias))
+'''
+explica = "A cooperativa mudou nomes, e três princípios seguem sem evidência. As clínicas têm uma lacuna clara para tratar. A função aceita qualquer texto como evidência; “nomes no organograma” é fraca, e uma pessoa precisa dizer isso."
+
+[lembrar]
+resumo = "Antes de distribuir a posse, confira gente, plataforma e regras aplicadas pela máquina."
+[[lembrar.perguntas]]
+p = "Quais são os quatro princípios?"
+r = "Posse por domínio, dado como produto, plataforma de autosserviço e governança federada e computacional."
+[[lembrar.perguntas]]
+p = "Data mesh e lakehouse competem?"
+r = "Não. Um trata de responsabilidade e organização; o outro, de como guardar e processar. As duas escolhas podem conviver."
+[[lembrar.perguntas]]
+p = "Quando não vale a pena?"
+r = "Com poucas áreas, pouca demanda ou sem gente de dados perto do assunto. Um time central com donos nomeados pode atender bem."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: você recomendaria data mesh?"
+r = "Eu mediria a fila e onde nascem os erros, veria quais áreas têm equipe e começaria por uma ou duas. Também contaria o que pesquisas de campo relatam: a passagem da responsabilidade e a governança federada são pontos difíceis."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Dehghani (2020), Data Mesh Principles and Logical Architecture"
+url = "https://martinfowler.com/articles/data-mesh-principles.html"
+apoia = "Os quatro princípios, apresentados pela autora como necessários e suficientes em conjunto, e a execução automática das regras pela plataforma."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bode e outros (2024), Toward Avoiding the Data Mess: Industry Insights From Data Mesh Implementations"
+url = "https://doi.org/10.1109/access.2024.3417291"
+apoia = "Em 15 entrevistas, organizações relataram dificuldade com a governança federada, com a passagem de responsabilidade e com o entendimento do conceito. É um estudo qualitativo. DOI 10.1109/access.2024.3417291."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Winter e Hackl (2025), Exploring Data Mesh Adoption in Large Organizations"
+url = "https://doi.org/10.28945/5532"
+apoia = "Dez grandes organizações suíças adotaram os princípios de formas e em graus diferentes, conforme regulação e contexto. O resultado não se estende a empresas pequenas. DOI 10.28945/5532."
+
+[[visuais]]
+id = "horta"
+secao = "imagine"
+titulo = "Canteiros de cada um, água de todos"
+como = "Ilustração. Siga o cano azul: ele chega aos três canteiros. A placa traz as regras comuns."
+alt = "Três canteiros com plantas diferentes ligados por um cano de água e uma placa com três regras"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 112H380M80 112v24M200 112v24M320 112v24" fill="none" stroke="#6aaeff" stroke-width="8"/><rect x="28" y="138" width="104" height="62" rx="8" fill="#5b3a20"/><path d="M48 186v-26" stroke="#34d399" stroke-width="4"/><circle cx="48" cy="156" r="9" fill="#fb8b8b"/><path d="M80 186v-26" stroke="#34d399" stroke-width="4"/><circle cx="80" cy="156" r="9" fill="#fb8b8b"/><path d="M112 186v-26" stroke="#34d399" stroke-width="4"/><circle cx="112" cy="156" r="9" fill="#fb8b8b"/><text x="80" y="224" font-size="16" fill="#e6edf3" text-anchor="middle">tomate</text><rect x="148" y="138" width="104" height="62" rx="8" fill="#5b3a20"/><path d="M168 186v-26" stroke="#34d399" stroke-width="4"/><circle cx="168" cy="156" r="9" fill="#34d399"/><path d="M200 186v-26" stroke="#34d399" stroke-width="4"/><circle cx="200" cy="156" r="9" fill="#34d399"/><path d="M232 186v-26" stroke="#34d399" stroke-width="4"/><circle cx="232" cy="156" r="9" fill="#34d399"/><text x="200" y="224" font-size="16" fill="#e6edf3" text-anchor="middle">couve</text><rect x="268" y="138" width="104" height="62" rx="8" fill="#5b3a20"/><path d="M288 186v-26" stroke="#34d399" stroke-width="4"/><circle cx="288" cy="156" r="9" fill="#c084fc"/><path d="M320 186v-26" stroke="#34d399" stroke-width="4"/><circle cx="320" cy="156" r="9" fill="#c084fc"/><path d="M352 186v-26" stroke="#34d399" stroke-width="4"/><circle cx="352" cy="156" r="9" fill="#c084fc"/><text x="320" y="224" font-size="16" fill="#e6edf3" text-anchor="middle">beterraba</text><path d="M280 40v66" stroke="#8a5a34" stroke-width="8"/><rect x="200" y="12" width="164" height="62" rx="6" fill="#f3ead2"/><text x="282" y="38" font-size="17" fill="#1d2630" text-anchor="middle" font-weight="700">3 regras</text><text x="282" y="60" font-size="15" fill="#1d2630" text-anchor="middle">valem para todos</text><text x="24" y="96" font-size="16" fill="#6aaeff" text-anchor="start">água encanada</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M20 112H380"/></circle></svg>
+'''
+
+[[visuais]]
+id = "fila"
+secao = "rodar"
+titulo = "Duas áreas mudam o rumo da fila"
+como = "Linhas. A que sobe é a fila de hoje. A outra supõe que matrícula e transporte cuidem dos seus pedidos. Dados inventados, partindo de zero."
+alt = "Fila de hoje: 9, 18, 27 e 36 em quatro meses; com duas áreas assumindo, zero em todos"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "pedidos parados no fim do mês", "width": 640, "x": ["Mês 1", "Mês 2", "Mês 3", "Mês 4"], "series": [{"name": "Hoje", "values": [9, 18, 27, 36]}, {"name": "Com duas áreas", "values": [0, 0, 0, 0]}]}'''
+
+[[visuais]]
+id = "principios"
+secao = "lembrar"
+titulo = "Os quatro princípios se seguram"
+como = "Quatro partes em volta do dado. Em cada uma, a segunda linha diz o que acontece quando ela falta."
+alt = "Posse: sem ela, fila; produto: sem ele, dado sem confiança; plataforma: sem ela, cada um constrói a sua; regras: sem elas, nada se junta"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="8" y="14" width="184" height="72" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="100.0" y="45.5" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">posse</text><text x="100.0" y="65.5" font-size="15" fill="#c3cedb" text-anchor="middle">sem ela: fila</text><rect x="208" y="14" width="184" height="72" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="300.0" y="45.5" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">produto</text><text x="300.0" y="65.5" font-size="15" fill="#c3cedb" text-anchor="middle">sem ele: desconfiança</text><rect x="8" y="164" width="184" height="72" rx="10" fill="#2e2142" stroke="#c084fc" stroke-width="2"/><text x="100.0" y="195.5" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">plataforma</text><text x="100.0" y="215.5" font-size="15" fill="#c3cedb" text-anchor="middle">sem ela: retrabalho</text><rect x="208" y="164" width="184" height="72" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="300.0" y="195.5" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">regras</text><text x="300.0" y="215.5" font-size="15" fill="#c3cedb" text-anchor="middle">sem elas: nada junta</text><circle cx="200" cy="125" r="31" fill="#17202c" stroke="#e6edf3" stroke-width="2.5"/><text x="200" y="131" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">dado</text></svg>
+'''

@@ -1,0 +1,201 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "O BIAN descreve o que se pode pedir a um domínio com um conjunto fechado de verbos, os **action terms**. Mapear é achar o verbo da ação de negócio e anotar quando ele não existe. O contrato técnico final continua sendo do banco."
+imagine = """
+Na cozinha de um restaurante cheio, os pedidos são curtos: “abre a mesa 4”, “muda a mesa 4”, “segura a mesa 4”, “como está a mesa 4?”. São poucos verbos, sempre com o número da mesa.
+
+Se cada garçom inventasse os seus, a cozinha pararia para perguntar. E ninguém espera que “como está a mesa 4?” faça o prato sair.
+"""
+
+[preveja]
+intro = """
+O guia de 2020 lista 17 action terms em quatro grupos: controlar o domínio como um todo, criar um registro, agir sobre um registro que já existe e obter informação. Uma **service operation** junta um desses verbos a um domínio e, se preciso, a uma parte do registro.
+
+Os três verbos em `oferta` são os que o arquivo de `PaymentOrderInitiation`, versão 14.0, traz para o registro inteiro. As ações são do Banco Alameda, fictício.
+"""
+codigo = '''
+oferta = {"Initiate": "POST", "Update": "PUT", "Retrieve": "GET"}
+acoes = [
+    ("pedir um pagamento", "Initiate"),
+    ("corrigir a data", "Update"),
+    ("ver em que pé está", "Retrieve"),
+    ("cancelar o pagamento", "Control"),
+]
+for acao, termo in acoes:
+    metodo = oferta.get(termo, "não oferecido")
+    print(f"{acao} -> {termo}: {metodo}")
+'''
+pergunta = "Qual ação fica sem operação neste domínio: corrigir a data, ver em que pé está ou cancelar o pagamento?"
+resposta = "Cancelar. `Control` existe no vocabulário do BIAN, mas não neste arquivo. Há duas saídas honestas: usar `Update` e documentar o que ele significa aqui, ou criar uma extensão do banco e marcá-la como local. Fingir que o BIAN a prevê é a pior."
+
+[rodar]
+intro = "Leia da esquerda para a direita: a ação, o verbo escolhido e o que o arquivo oferece."
+
+[[linhas]]
+n = 1
+faz = "Guarda os verbos oferecidos e o método HTTP de cada um."
+porque = "Vem do arquivo publicado, e não da memória de alguém."
+[[linhas]]
+n = 2
+faz = "Abre a lista de ações de negócio."
+porque = "O mapeamento parte do que a pessoa quer fazer."
+[[linhas]]
+n = 3
+faz = "Pedir cria um registro novo: `Initiate`."
+porque = "É o grupo que faz nascer um pagamento."
+[[linhas]]
+n = 4
+faz = "Corrigir age sobre o que já existe: `Update`."
+porque = "Precisa do número do pagamento."
+[[linhas]]
+n = 5
+faz = "Consultar só lê: `Retrieve`."
+porque = "O guia diz que esse grupo não altera o estado."
+[[linhas]]
+n = 6
+faz = "Cancelar parece um caso de `Control`."
+porque = "É uma hipótese do time, que ainda precisa ser conferida."
+[[linhas]]
+n = 8
+faz = "Percorre as ações."
+porque = "A mesma pergunta vale para as quatro."
+[[linhas]]
+n = 9
+faz = "Procura o verbo na oferta do domínio."
+porque = "`get` devolve o aviso quando não acha."
+[[linhas]]
+n = 10
+faz = "Mostra o resultado."
+porque = "A falta fica escrita, em vez de virar um acordo de corredor."
+
+[arquitetura]
+decisao = "O Banco Alameda usa os action terms para nomear e comparar operações, e publica uma API com contrato próprio. Uma tabela liga cada operação ao verbo e à versão do BIAN, com as extensões marcadas como locais. O preço é manter a tabela a cada mudança da API."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**Um parceiro exigir a forma publicada pelo BIAN.** A tradução passa a ter um consumidor real e pode virar uma segunda porta de entrada.
+
+**Mais de uma em cada cinco operações for local.** O domínio escolhido talvez não seja o certo. O limite é da aula.
+
+**Uma versão nova mudar os verbos do domínio.** Refaça a conferência só das linhas afetadas.
+"""
+[[arquitetura.opcoes]]
+nome = "Contrato próprio com tabela"
+ganha = "Vocabulário comum e liberdade técnica."
+custa = "Uma tabela para manter."
+motivo = "Escolhida: os clientes da API não dependem do calendário do BIAN."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Publicar o arquivo do BIAN como está"
+ganha = "Começo rápido."
+custa = "Prazo, repetição e formato dos campos continuam por decidir."
+motivo = "Recusada: da 13.0 para a 14.0 os domínios de pagamento mudaram de nome."
+[[arquitetura.opcoes]]
+nome = "Verbos livres em cada time"
+ganha = "Nenhuma regra nova."
+custa = "Cada integração começa por entender o que o verbo quer dizer."
+motivo = "Recusada: três times já tinham três nomes para “consultar”."
+
+[quebre]
+intro = "**A consulta que faz andar.** Para poupar um passo, alguém fez o `retrieve` enviar o pagamento que ainda estava parado. Um robô de monitoramento consulta tudo a cada minuto."
+codigo = '''
+pagamento = {"estado": "aguardando confirmação"}
+def retrieve(registro):
+    if registro["estado"] == "aguardando confirmação":
+        registro["estado"] = "enviado"
+    return registro["estado"]
+print("O robô leu:", retrieve(pagamento))
+'''
+ler = """
+Não há erro na tela. O robô leu `enviado` porque ele mesmo enviou, sem que a pessoa confirmasse.
+
+Quem chama uma consulta conta com o direito de repetir, guardar em cache e deixar um robô chamar. Um `retrieve` que altera o estado quebra os três.
+"""
+conserto = '''
+pagamento = {"estado": "aguardando confirmação"}
+def retrieve(registro):
+    return registro["estado"]
+def exchange(registro, aceito):
+    registro["estado"] = "enviado" if aceito else "recusado"
+print("O robô leu:", retrieve(pagamento))
+exchange(pagamento, aceito=True)
+print("Depois da confirmação:", retrieve(pagamento))
+'''
+porque = "Ler e agir viraram operações separadas. No arquivo da 14.0, `Exchange` aparece justamente na parte `OrderInitiation`, para verificar ou aceitar a transação. Os estados desta aula são inventados."
+
+[agora]
+pedido = """
+O arquivo de `PaymentOrderInitiation` tem sete operações: `Initiate`, `Update`, `Exchange` e quatro `Retrieve` (do registro, da conformidade, da confirmação e da ordem).
+
+Conte quantas criam, quantas agem e quantas só leem. Depois diga se uma cópia só para leitura aliviaria esse domínio.
+"""
+dica = "Faça um dicionário de verbo para efeito e use `Counter`."
+solucao = '''
+from collections import Counter
+
+efeito = {"Initiate": "cria", "Update": "age", "Exchange": "age", "Retrieve": "só lê"}
+operacoes = ["Initiate", "Update", "Exchange"] + ["Retrieve"] * 4
+contagem = Counter(efeito[termo] for termo in operacoes)
+for nome, quantas in contagem.items():
+    print(nome, quantas)
+print("Podem ir para a cópia:", contagem["só lê"], "de", len(operacoes))
+'''
+explica = "Quatro das sete só leem e poderiam usar uma cópia. Isso conta tipos de operação, e não volume: a decisão depende de quantas vezes cada uma é chamada e de quanto atraso a pessoa aceita ver."
+
+[lembrar]
+resumo = "Traduza a ação para um verbo conhecido, confira se o domínio o oferece e marque o que for local."
+[[lembrar.perguntas]]
+p = "O que é uma service operation?"
+r = "Um action term aplicado a um domínio e, se preciso, a uma parte do registro de controle. Exemplo: iniciar um pagamento."
+[[lembrar.perguntas]]
+p = "Por que a API do BIAN é chamada de semântica?"
+r = "Porque ela fixa o significado das operações e dos dados. O guia diz que os atributos são descritivos e não trazem um formato de dado definido."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: você publicaria a API do BIAN direto para os clientes?"
+r = "Em geral, não. Eu a uso como referência de significado e escrevo o contrato com formato, erros, repetição segura, versão e segurança. Guardo a tabela que liga as duas."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: Semantic API Practitioner Guide V8.1 (2020)"
+url = "https://bian.org/wp-content/uploads/2024/12/BIAN-Semantic-API-Pactitioner-Guide-V8.1-FINAL.pdf"
+apoia = "Seção 3.2.5: os 17 action terms em quatro grupos, a operação como dependência sem protocolo definido, e retrieve e notify sem mudança de estado. A seção sobre atributos diz que não há definição formal de dados."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: repositório público das Semantic APIs"
+url = "https://github.com/bian-official/public"
+apoia = "As sete operações de PaymentOrderInitiation na versão 14.0. A contagem do gráfico foi feita para esta aula em 26 de dezembro de 2026, sobre os 258 arquivos."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bogner, Kotstein e Pfaff (2023), Do RESTful API design rules have an impact on the understandability of Web APIs?"
+url = "https://doi.org/10.1007/s10664-023-10367-y"
+apoia = "Em um experimento com 105 pessoas, violar 11 de 12 regras de desenho de API piorou a compreensão. O estudo trata de regras REST em geral, e não do BIAN. DOI 10.1007/s10664-023-10367-y."
+
+[[visuais]]
+id = "cozinha"
+secao = "imagine"
+titulo = "Poucos verbos, sempre com o número da mesa"
+como = "Ilustração. Leia as quatro comandas penduradas. A última, tracejada, só pergunta: nada muda na panela."
+alt = "Quatro comandas presas em um varal: abre, muda, segura e uma pergunta, todas da mesa 4, sobre um fogão com uma panela"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M10 28H390" stroke="#94a3b8" stroke-width="6"/><rect x="12" y="34" width="88" height="92" fill="#f3ead2"/><rect x="48" y="22" width="14" height="22" rx="3" fill="#c98a3d"/><text x="56" y="76" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">abre</text><text x="56" y="104" font-size="16" fill="#1d2630" text-anchor="middle">mesa 4</text><rect x="108" y="34" width="88" height="92" fill="#f3ead2"/><rect x="144" y="22" width="14" height="22" rx="3" fill="#c98a3d"/><text x="152" y="76" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">muda</text><text x="152" y="104" font-size="16" fill="#1d2630" text-anchor="middle">mesa 4</text><rect x="204" y="34" width="88" height="92" fill="#f3ead2"/><rect x="240" y="22" width="14" height="22" rx="3" fill="#c98a3d"/><text x="248" y="76" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">segura</text><text x="248" y="104" font-size="16" fill="#1d2630" text-anchor="middle">mesa 4</text><rect x="300" y="34" width="88" height="92" fill="#f3ead2" stroke="#6aaeff" stroke-width="4" stroke-dasharray="7 5"/><rect x="336" y="22" width="14" height="22" rx="3" fill="#c98a3d"/><text x="344" y="76" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">e aí?</text><text x="344" y="104" font-size="16" fill="#1d2630" text-anchor="middle">mesa 4</text><rect x="60" y="212" width="280" height="24" rx="5" fill="#2b3646"/><path d="M130 212q14-14 28 0M190 212q14-14 28 0" fill="none" stroke="#fb8b8b" stroke-width="4"/><path d="M118 160h112v40q0 8-8 8h-96q-8 0-8-8z" fill="#8b98a9"/><path d="M230 172h62" stroke="#8b98a9" stroke-width="9" stroke-linecap="round"/><path d="M150 152q-8-10 0-18M174 152q-8-10 0-18M198 152q-8-10 0-18" fill="none" stroke="#c3cedb" stroke-width="3"/></svg>
+'''
+
+[[visuais]]
+id = "ligacao"
+secao = "rodar"
+titulo = "Três ações têm verbo; a quarta pede uma decisão"
+como = "Leia uma linha por vez: a ação à esquerda, o verbo à direita. A caixa tracejada não está no arquivo do domínio."
+alt = "Pedir leva a Initiate, corrigir a Update, consultar a Retrieve e cancelar a Control, que não é oferecido"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="12" y="39" font-size="15" fill="#e6edf3" text-anchor="start">pedir pagamento</text><path d="M176 34L199.0 34.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M208 34L199.0 40.0L199.0 28.0z" fill="#94a3b8"/><rect x="212" y="12" width="180" height="44" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="302.0" y="39.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Initiate, cria</text><text x="12" y="95" font-size="15" fill="#e6edf3" text-anchor="start">corrigir a data</text><path d="M176 90L199.0 90.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M208 90L199.0 96.0L199.0 84.0z" fill="#94a3b8"/><rect x="212" y="68" width="180" height="44" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="302.0" y="95.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Update, age</text><text x="12" y="151" font-size="15" fill="#e6edf3" text-anchor="start">ver a situação</text><path d="M176 146L199.0 146.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M208 146L199.0 152.0L199.0 140.0z" fill="#94a3b8"/><rect x="212" y="124" width="180" height="44" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="302.0" y="151.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Retrieve, só lê</text><text x="12" y="207" font-size="15" fill="#e6edf3" text-anchor="start">cancelar</text><path d="M176 202L199.0 202.0" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M208 202L199.0 208.0L199.0 196.0z" fill="#fb8b8b"/><rect x="212" y="180" width="180" height="54" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="302.0" y="202.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Control</text><text x="302.0" y="222.5" font-size="15" fill="#c3cedb" text-anchor="middle">não oferecido</text></svg>
+'''
+
+[[visuais]]
+id = "grupos"
+secao = "agora"
+titulo = "Agir sobre um registro é o grupo com mais operações"
+como = "Barras. Cada uma soma as operações dos 258 arquivos da versão 14.0. Ficou fora a única operação do grupo que controla o domínio, Activate."
+alt = "Gráfico de barras: criar 687, agir 2664 e ler 1228 operações"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "operações na versão 14.0", "width": 640, "x": ["Criar", "Agir", "Ler"], "series": [{"name": "Operações", "values": [687, 2664, 1228]}]}'''

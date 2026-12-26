@@ -1,0 +1,206 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Um indicador de risco é rastreável quando você consegue refazê-lo com o que se sabia no dia, apontar cada linha que entrou na conta e dizer por que ele mudou depois."
+imagine = """
+No diário de bordo de um barco, ninguém arranca a página de ontem. Se a posição foi anotada errada, a correção entra hoje, com a hora e o motivo.
+
+Quem lê depois entende duas coisas: onde o barco estava e onde a tripulação achava que ele estava quando decidiu virar.
+"""
+
+[preveja]
+intro = """
+O indicador é a parte da carteira com mais de 90 dias de atraso. O Banco Alameda, fictício, publicou o número de 30 de junho. Em 5 de julho, chegou a correção de um contrato: em 30 de junho, C3 já tinha 100 dias de atraso.
+
+Cada linha traz contrato, saldo, dias de atraso em 30 de junho e o dia em que o banco soube. Os valores são inventados.
+"""
+codigo = '''
+linhas = [("C1", 100, 0, "2026-06-30"), ("C2", 50, 95, "2026-06-30"),
+          ("C3", 50, 10, "2026-06-30"), ("C3", 50, 100, "2026-07-05")]
+def indicador(sabido_ate):
+    visao = {c: (saldo, dias) for c, saldo, dias, soube in linhas if soube <= sabido_ate}
+    atrasados = [c for c, (saldo, dias) in visao.items() if dias > 90]
+    parte = sum(visao[c][0] for c in atrasados) / sum(s for s, d in visao.values())
+    return f"{parte:.0%}", atrasados
+print("sabido em 30/06:", indicador("2026-06-30"))
+print("sabido em 05/07:", indicador("2026-07-05"))
+'''
+pergunta = "Os dois números falam de 30 de junho. Eles são iguais? Qual contrato explica a diferença?"
+resposta = "Não: 25% e 50%. C3 explica tudo, porque a correção o levou de 10 para 100 dias. O 25% não era fraude nem erro de conta; era o que se sabia. Os dois precisam continuar disponíveis, cada um com a sua data."
+
+[rodar]
+intro = "Compare a porcentagem e a lista de contratos nas duas datas."
+
+[[linhas]]
+n = 1
+faz = "Guarda C1 e C2 como conhecidos em 30 de junho."
+porque = "A data em que se soube fica em cada linha."
+[[linhas]]
+n = 2
+faz = "C3 aparece duas vezes: a primeira versão e a correção."
+porque = "A correção entra ao lado, sem apagar."
+[[linhas]]
+n = 3
+faz = "Define o cálculo a partir de uma data de conhecimento."
+porque = "A mesma fórmula serve para as duas perguntas."
+[[linhas]]
+n = 4
+faz = "Monta a visão com o que era sabido."
+porque = "Para um contrato repetido, a última linha lida vence; a lista está em ordem de data."
+[[linhas]]
+n = 5
+faz = "Separa os contratos com mais de 90 dias."
+porque = "O limite faz parte da definição do indicador."
+[[linhas]]
+n = 6
+faz = "Divide o saldo em atraso pelo saldo total."
+porque = "É uma parte da carteira, e não a contagem de contratos."
+[[linhas]]
+n = 7
+faz = "Devolve o número e os contratos usados."
+porque = "O número sai acompanhado da própria prova."
+[[linhas]]
+n = 8
+faz = "Refaz o que foi publicado em 30 de junho."
+porque = "É o pedido mais comum de quem audita."
+[[linhas]]
+n = 9
+faz = "Refaz com o que se soube depois."
+porque = "A diferença pode ser explicada contrato a contrato."
+
+[arquitetura]
+decisao = "O Banco Alameda só acrescenta linhas nas tabelas que alimentam o indicador, com a data em que soube de cada fato. Cada publicação guarda número, versão da regra e data de corte. O preço, na conta inventada do time, é 30% mais espaço e uma consulta mais difícil de escrever."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**A consulta passar do prazo de entrega.** Uma visão pronta por data de corte ajuda, desde que nasça das mesmas linhas.
+
+**A regra mudar.** Guarde a versão antiga e recalcule os períodos comparados, dizendo que houve mudança.
+
+**O prazo de guarda terminar ou houver dado pessoal envolvido.** Retenção e eliminação têm regra própria; só acrescentar não autoriza guardar para sempre.
+"""
+[[arquitetura.opcoes]]
+nome = "Só acrescentar, com a data do conhecimento"
+ganha = "Refaz qualquer publicação."
+custa = "Mais espaço e consulta mais difícil."
+motivo = "Escolhida: três correções por mês mudam o passado, número inventado."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Foto completa todos os dias"
+ganha = "Consulta direta."
+custa = "Cópia de tudo, mesmo do que não mudou."
+motivo = "Recusada: a carteira muda pouco de um dia para o outro."
+[[arquitetura.opcoes]]
+nome = "Atualizar a linha e guardar o relatório em PDF"
+ganha = "Tabela pequena."
+custa = "O PDF mostra o número, e não de onde ele veio."
+motivo = "Recusada: ninguém consegue refazer a conta."
+
+[quebre]
+intro = "**A correção que apagou a prova.** Aqui a tabela guarda só a situação atual. A correção de C3 foi gravada por cima."
+codigo = '''
+carteira = {"C1": (100, 0), "C2": (50, 95), "C3": (50, 10)}
+def indicador():
+    atrasado = sum(saldo for saldo, dias in carteira.values() if dias > 90)
+    return atrasado / sum(saldo for saldo, dias in carteira.values())
+publicado = indicador()
+carteira["C3"] = (50, 100)
+print(f"publicado: {publicado:.0%} | refeito: {indicador():.0%}")
+assert publicado == indicador(), "não consigo refazer o número publicado"
+'''
+ler = """
+O programa mostra 25% e 50% e para com `AssertionError`. A tabela está atualizada e, mesmo assim, não responde à pergunta de quem audita.
+
+O valor antigo de C3 não existe mais. Resta a palavra de alguém, e isso não é prova.
+"""
+conserto = '''
+versoes = {"C1": [("06-30", 100, 0)], "C2": [("06-30", 50, 95)], "C3": [("06-30", 50, 10)]}
+versoes["C3"].append(("07-05", 50, 100))
+def indicador(ate):
+    visao = [[v for v in lista if v[0] <= ate][-1] for lista in versoes.values()]
+    return sum(s for q, s, dias in visao if dias > 90) / sum(s for q, s, dias in visao)
+print(f"publicado em 30/06: {indicador('06-30'):.0%}")
+print(f"corrigido em 05/07: {indicador('07-05'):.0%}")
+print("motivo:", [(c, lista) for c, lista in versoes.items() if len(lista) > 1])
+'''
+porque = "Agora o banco refaz os dois números e mostra o motivo da mudança. O exemplo supõe que todo contrato existe desde o começo; um contrato que nasce depois pediria mais uma conferência."
+
+[agora]
+pedido = "Siga o indicador até a origem. Escreva `origens(nome)`, que percorre de onde cada item vem e devolve os sistemas de partida. Depois mostre quais origens não têm dono registrado."
+dica = "Uma função pode chamar a si mesma. Quando um item não tem entradas, ele é uma origem."
+solucao = '''
+VEM_DE = {
+    "indicador": ["carteira"],
+    "carteira": ["contratos", "pagamentos"],
+    "contratos": ["sistema de crédito"],
+    "pagamentos": ["core", "planilha de acordos"],
+}
+DONOS = {"sistema de crédito": "Crédito", "core": "Operações"}
+
+def origens(nome):
+    entradas = VEM_DE.get(nome, [])
+    return [o for e in entradas for o in origens(e)] if entradas else [nome]
+
+print("origens:", origens("indicador"))
+print("sem dono:", [o for o in origens("indicador") if o not in DONOS])
+'''
+explica = "O rastro chega a três origens, e a planilha de acordos não tem dono. O Comitê de Basileia não proíbe planilhas; pede controles eficazes onde elas existem. A função supõe que nada dependa de si mesmo: com um ciclo, ela não terminaria."
+
+[lembrar]
+resumo = "Guarde a data do fato e a data em que você soube dele, e entregue o número com a sua origem."
+[[lembrar.perguntas]]
+p = "Por que são necessárias duas datas?"
+r = "Uma diz a que dia o fato se refere. A outra diz quando o banco soube. Sem a segunda, não dá para refazer o que foi publicado."
+[[lembrar.perguntas]]
+p = "Rastrear a origem prova que o número está certo?"
+r = "Não. Mostra de onde ele veio. A exatidão pede conciliação e testes, e a completude pede uma lista independente."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o supervisor pede o relatório de junho como ele era. O que você faz?"
+r = "Uso a data de corte e a versão da regra guardadas na publicação, refaço o número a partir das linhas conhecidas até ali e entrego junto a lista do que mudou depois, com causa e dono."
+
+[[fontes]]
+tipo = "norma"
+texto = "Comitê de Basileia (2013), Principles for effective risk data aggregation and risk reporting"
+url = "https://www.bis.org/publ/bcbs239.htm"
+apoia = "Os parágrafos 33 a 40: metadados, donos, controles para planilhas, dicionário e processos documentados. As duas datas são uma escolha de modelagem desta aula, e não uma exigência do texto."
+
+[[fontes]]
+tipo = "norma"
+texto = "Comitê de Basileia (2023), Progress in adopting the Principles for effective risk data aggregation and risk reporting"
+url = "https://www.bis.org/bcbs/publ/d559.htm"
+apoia = "Quase dez anos depois da publicação, os bancos avaliados estavam em estágios diferentes de adoção."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Herschel, Diestelkämper e Ben Lahmar (2017), A survey on provenance: What for? What form? What from?"
+url = "https://doi.org/10.1007/s00778-017-0486-1"
+apoia = "Uma revisão sobre proveniência de dados: para que serve, que formas tem e o que pesa na escolha da solução. DOI 10.1007/s00778-017-0486-1."
+
+[[visuais]]
+id = "diario"
+secao = "imagine"
+titulo = "A correção entra embaixo, e a página fica"
+como = "Ilustração. A primeira anotação continua legível. A segunda diz quando e por que mudou."
+alt = "Diário de bordo aberto: à esquerda, um barco no mar; à direita, a anotação das 10h e a correção das 14h com o motivo"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M8 20q96-16 190 6 96-22 194-6V222q-98-14-194 6-94-20-190-6z" fill="#8a5a34"/><path d="M18 28q90-14 180 6V216q-90-18-180-6z" fill="#f3ead2"/><path d="M382 28q-90-14-180 6V216q90-18 180-6z" fill="#fff7dc"/><path d="M34 156q18-12 36 0t36 0 36 0 36 0" fill="none" stroke="#2f66b3" stroke-width="5"/><path d="M60 130h84l-16 22H76z" fill="#7c3144"/><path d="M100 128V66l38 54z" fill="#6aaeff"/><path d="M95 128V76l-26 44z" fill="#2f66b3"/><text x="214" y="72" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">10h</text><text x="214" y="94" font-size="15" fill="#1d2630" text-anchor="start">ao norte da ilha</text><path d="M214 112H368" stroke="#94a3b8" stroke-width="2"/><text x="214" y="138" font-size="16" fill="#b91c1c" text-anchor="start" font-weight="700">14h, correção</text><text x="214" y="160" font-size="15" fill="#1d2630" text-anchor="start">era ao sul</text><text x="214" y="182" font-size="15" fill="#1d2630" text-anchor="start">carta trocada</text></svg>
+'''
+
+[[visuais]]
+id = "datas"
+secao = "rodar"
+titulo = "O mesmo dia, visto em duas datas"
+como = "Leia as colunas. As duas falam de 30 de junho; muda só o que o banco sabia. A caixa rosa é a que mudou."
+alt = "Em 30 de junho: C1 0 dias, C2 95, C3 10, indicador 25%. Em 5 de julho: C3 passa a 100 dias e o indicador a 50%"
+svg = '''
+<svg viewBox="0 0 400 278" font-family="system-ui"><rect width="400" height="278" fill="#0f1419"/><text x="98" y="24" font-size="16" fill="#6aaeff" text-anchor="middle">sabido em 30/06</text><text x="302" y="24" font-size="16" fill="#f472b6" text-anchor="middle">sabido em 05/07</text><rect x="6" y="38" width="184" height="42" rx="10" fill="#232c38" stroke="#94a3b8" stroke-width="2"/><text x="98.0" y="64.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">C1: 0 dias</text><rect x="6" y="88" width="184" height="42" rx="10" fill="#232c38" stroke="#94a3b8" stroke-width="2"/><text x="98.0" y="114.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">C2: 95 dias</text><rect x="6" y="138" width="184" height="42" rx="10" fill="#232c38" stroke="#94a3b8" stroke-width="2"/><text x="98.0" y="164.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">C3: 10 dias</text><rect x="210" y="38" width="184" height="42" rx="10" fill="#232c38" stroke="#94a3b8" stroke-width="2"/><text x="302.0" y="64.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">C1: 0 dias</text><rect x="210" y="88" width="184" height="42" rx="10" fill="#232c38" stroke="#94a3b8" stroke-width="2"/><text x="302.0" y="114.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">C2: 95 dias</text><rect x="210" y="138" width="184" height="42" rx="10" fill="#3d2033" stroke="#f472b6" stroke-width="2"/><text x="302.0" y="164.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">C3: 100 dias</text><text x="98" y="232" font-size="38" fill="#6aaeff" text-anchor="middle" font-weight="700">25%</text><text x="302" y="232" font-size="38" fill="#f472b6" text-anchor="middle" font-weight="700">50%</text><text x="200" y="264" font-size="15" fill="#a9b7c6" text-anchor="middle">parte do saldo acima de 90 dias</text></svg>
+'''
+
+[[visuais]]
+id = "rastro"
+secao = "agora"
+titulo = "O rastro termina em três origens, uma sem dono"
+como = "De cima para baixo, do número à origem. A caixa tracejada não tem responsável registrado."
+alt = "Indicador vem da carteira; carteira vem de contratos e pagamentos; contratos, do sistema de crédito; pagamentos, do core e de uma planilha sem dono"
+svg = '''
+<svg viewBox="0 0 400 292" font-family="system-ui"><rect width="400" height="292" fill="#0f1419"/><rect x="130" y="8" width="140" height="40" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="200.0" y="33.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">indicador</text><path d="M200 48L200.0 61.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M200 70L194.0 61.0L206.0 61.0z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M200 48L200.0 61.0"/></circle><rect x="130" y="74" width="140" height="40" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200.0" y="99.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">carteira</text><path d="M160 114L88.5 139.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M80 142L86.5 133.4L90.5 144.7z" fill="#94a3b8"/><path d="M240 114L282.1 137.6" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M290 142L279.2 142.8L285.1 132.4z" fill="#94a3b8"/><rect x="10" y="146" width="130" height="40" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="75.0" y="171.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">contratos</text><rect x="212" y="146" width="150" height="40" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="287.0" y="171.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">pagamentos</text><path d="M75 186L75.0 209.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M75 218L69.0 209.0L81.0 209.0z" fill="#94a3b8"/><path d="M250 186L209.5 213.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M202 218L206.2 208.0L212.8 218.0z" fill="#94a3b8"/><path d="M310 186L326.9 210.6" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M332 218L322.0 214.0L331.8 207.2z" fill="#94a3b8"/><rect x="6" y="222" width="130" height="58" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="71.0" y="246.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">crédito</text><text x="71.0" y="266.5" font-size="15" fill="#c3cedb" text-anchor="middle">com dono</text><rect x="144" y="222" width="112" height="58" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="246.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">core</text><text x="200.0" y="266.5" font-size="15" fill="#c3cedb" text-anchor="middle">com dono</text><rect x="264" y="222" width="130" height="58" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="329.0" y="246.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">planilha</text><text x="329.0" y="266.5" font-size="15" fill="#c3cedb" text-anchor="middle">sem dono</text></svg>
+'''

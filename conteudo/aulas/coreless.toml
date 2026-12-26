@@ -1,0 +1,186 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Coreless banking é a ideia de montar o core com peças de fornecedores diferentes, ligadas por definições comuns. A composição tem um custo de passagem: por um tempo, o banco paga o sistema antigo e o novo."
+imagine = """
+Uma cidade vai trocar uma ponte sem parar o trânsito. Ela constrói a nova ao lado, faixa por faixa.
+
+Enquanto isso, continua cuidando da antiga, porque ainda passam ônibus por ela. A conta só cai no dia em que o último carro muda de lado e a ponte velha é desmontada.
+"""
+
+[preveja]
+intro = """
+O core é o conjunto de sistemas que guarda contas e lançamentos. O Banco Alameda, fictício, quer trocá-lo por quatro peças.
+
+Os valores são inventados, em milhares de reais por mês. O antigo custa 100 enquanto alguma coisa depender dele; cada peça nova custa 20.
+"""
+codigo = '''
+antigo, peca, total = 100, 20, 4
+custos = []
+for prontas in range(total + 1):
+    ainda_ligado = antigo if prontas < total else 0
+    custos.append(ainda_ligado + prontas * peca)
+    print("peças novas:", prontas, "| custo:", custos[-1])
+print("mais caro:", max(custos), "| no fim:", custos[-1])
+'''
+pergunta = "Em que momento a conta mensal é a mais alta: antes de começar, com três peças novas ou no fim?"
+resposta = "Com três peças: 160. Faltando uma, o banco paga quase tudo o que é novo e o antigo inteiro. A economia, de 100 para 80, só aparece na última etapa. Parar no meio deixaria a conta mais alta que a de hoje."
+
+[rodar]
+intro = "Acompanhe a conta subir etapa por etapa e veja quando ela cai."
+
+[[linhas]]
+n = 1
+faz = "Define os custos mensais e o número de peças."
+porque = "São as três hipóteses que mais mudam o resultado."
+[[linhas]]
+n = 2
+faz = "Prepara a lista de custos."
+porque = "Ela permite achar o pior mês."
+[[linhas]]
+n = 3
+faz = "Percorre de zero a quatro peças prontas."
+porque = "`range` para antes do limite, por isso o mais um."
+[[linhas]]
+n = 4
+faz = "Mantém o antigo ligado até a última peça."
+porque = "Desligar parte dele raramente reduz a conta na mesma proporção."
+[[linhas]]
+n = 5
+faz = "Soma o antigo e as peças novas."
+porque = "Os dois custos convivem durante a passagem."
+[[linhas]]
+n = 6
+faz = "Mostra o custo da etapa."
+porque = "A diretoria precisa ver a subida antes de aprovar."
+[[linhas]]
+n = 7
+faz = "Compara o pior mês com o último."
+porque = "São os dois números que o plano de caixa precisa cobrir."
+
+[arquitetura]
+decisao = "O Banco Alameda troca uma peça de baixo risco, a de ofertas ao cliente, e só decide a segunda depois de seis meses de medidas. A troca precisa de resultado igual ao antigo, prazo de resposta cumprido e volta testada. O preço é pagar 120 em vez de 100 por mês nesse período."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**O fornecedor do core antigo anunciar o fim do suporte.** O custo de esperar muda, e a ordem das peças também.
+
+**A primeira peça não puder voltar atrás em um dia.** Pare antes da segunda. O prazo é uma escolha da aula.
+
+**A integração custar mais que a peça.** A composição perdeu a vantagem que a justificava.
+"""
+[[arquitetura.opcoes]]
+nome = "Uma peça e uma parada para medir"
+ganha = "Aprende com risco limitado."
+custa = "Seis meses com conta maior."
+motivo = "Escolhida: o banco nunca trocou uma peça em produção."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Trocar o core inteiro de uma vez"
+ganha = "Período de convivência curto."
+custa = "Tudo muda no mesmo fim de semana, e a volta é difícil."
+motivo = "Recusada: não há prova de que o resultado seja igual."
+[[arquitetura.opcoes]]
+nome = "Manter o core como está"
+ganha = "Nenhuma despesa nova."
+custa = "Cada produto novo continua esperando a mesma fila."
+motivo = "Recusada por ora: a fila atual é de cinco meses, número inventado."
+
+[quebre]
+intro = "**A economia que começa no primeiro mês.** O plano supôs que o antigo encolhe na mesma proporção das peças que saem. Cada etapa dura seis meses."
+codigo = '''
+antigo, peca, total, meses = 100, 20, 4, 6
+plano = 0
+for prontas in range(1, total):
+    restante = antigo * (total - prontas) / total
+    plano += (restante + prontas * peca) * meses
+print("Plano para as três etapas:", plano)
+'''
+ler = """
+O plano mostra 1620.0 para 18 meses, menos que os 1.800 que o antigo custaria sozinho. A mudança parece se pagar desde o começo.
+
+A conta está certa; a hipótese é que não se sustenta. Contrato, equipe de plantão e máquina do sistema antigo não caem um quarto a cada peça.
+"""
+conserto = '''
+antigo, peca, total, meses = 100, 20, 4, 6
+for fixo in [0, 0.5, 1]:
+    soma = 0
+    for prontas in range(1, total):
+        variavel = antigo * (1 - fixo) * (total - prontas) / total
+        soma += (antigo * fixo + variavel + prontas * peca) * meses
+    print(f"parte fixa {fixo:.0%}: {soma:.0f}")
+'''
+porque = "O plano agora mostra três hipóteses: 1.620, 2.070 e 2.520. A pergunta para o fornecedor ficou clara: quanto da conta cai quando um módulo sai, e a partir de que data?"
+
+[agora]
+pedido = "Escreva `meses_para_compensar(peca)`: some o gasto extra das três etapas do meio, com seis meses cada, e divida pela economia mensal do fim. Teste com peças de 15, 20, 24 e 25."
+dica = "O gasto extra de cada etapa é o preço das peças prontas. A economia é 100 menos quatro peças. Trate o caso em que não há economia."
+solucao = '''
+from math import ceil
+
+def meses_para_compensar(peca):
+    extra = sum(prontas * peca * 6 for prontas in (1, 2, 3))
+    economia = 100 - 4 * peca
+    return ceil(extra / economia) if economia > 0 else None
+
+for peca in [15, 20, 24, 25]:
+    print(peca, "->", meses_para_compensar(peca))
+'''
+explica = "Com peças de 20, são 36 meses depois do fim da troca. Com 24, são 216, ou 18 anos. Com 25, nunca. A conta ignora o custo de construir, migrar dados e treinar, que piora o resultado, e o ganho de lançar produtos antes, que pode melhorá-lo."
+
+[lembrar]
+resumo = "Aprove a composição pelo mês mais caro e pela volta testada, e não pelo desenho final."
+[[lembrar.perguntas]]
+p = "O Coreless Banking do BIAN é um produto?"
+r = "Não. A página oficial descreve uma iniciativa de bancos e fornecedores, com quatro versões de conceito."
+[[lembrar.perguntas]]
+p = "O que as definições comuns resolvem?"
+r = "Elas facilitam ligar e trocar peças. Migração de dados, desempenho, contrato e responsabilidade em uma falha continuam por resolver."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: você recomendaria coreless a este banco?"
+r = "Primeiro eu perguntaria que problema a troca resolve. Depois escolheria uma peça com pouca dependência, mostraria o mês mais caro e só seguiria com resultado igual, prazo cumprido e volta testada."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: Coreless Banking"
+url = "https://bian.org/deliverables/coreless-banking/"
+apoia = "A iniciativa de bancos e fornecedores e as versões 1.0 a 4.0 do conceito. A página lida em 26 de dezembro de 2026 fala em piloto e conceito, e não traz medidas de um banco em produção."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: Semantic API Practitioner Guide V8.1 (2020)"
+url = "https://bian.org/wp-content/uploads/2024/12/BIAN-Semantic-API-Pactitioner-Guide-V8.1-FINAL.pdf"
+apoia = "A especificação é semântica e não depende de uma implementação. Por isso, a aderência sozinha não diz nada sobre custo ou desempenho; essa conclusão é da aula."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schilling (2000), Toward a General Modular Systems Theory and Its Application to Interfirm Product Modularity"
+url = "https://doi.org/10.5465/amr.2000.3312918"
+apoia = "Sistemas podem caminhar para mais ou para menos modularidade; a autora propõe uma teoria para explicar esse movimento. Compor não é um destino obrigatório. DOI 10.5465/amr.2000.3312918."
+
+[[visuais]]
+id = "ponte"
+secao = "imagine"
+titulo = "Enquanto houver ônibus na ponte velha, há duas contas"
+como = "Ilustração. Em cima, a ponte nova, ainda com um vão. Embaixo, a antiga, que segue em uso."
+alt = "Ponte nova em azul com três trechos prontos e um tracejado; ponte antiga marrom com um ônibus amarelo atravessando"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="54" width="86" height="16" fill="#3b7dd8"/><path d="M63 70v28" stroke="#2f66b3" stroke-width="10"/><rect x="110" y="54" width="86" height="16" fill="#3b7dd8"/><path d="M153 70v28" stroke="#2f66b3" stroke-width="10"/><rect x="200" y="54" width="86" height="16" fill="#3b7dd8"/><path d="M243 70v28" stroke="#2f66b3" stroke-width="10"/><rect x="291" y="55" width="86" height="14" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-dasharray="7 5"/><text x="150" y="38" font-size="16" fill="#6aaeff" text-anchor="middle">nova: três de quatro trechos</text><path d="M0 208q25-10 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V250H0z" fill="#1b3a57"/><rect x="0" y="162" width="400" height="14" fill="#8a5a34"/><path d="M60 176v36M150 176v36M240 176v36M330 176v36" stroke="#6f4a26" stroke-width="12"/><g><rect x="150" y="128" width="72" height="28" rx="5" fill="#facc15"/><path d="M158 134h12v9h-12zM175 134h12v9h-12zM192 134h12v9h-12z" fill="#1d2630"/><circle cx="166" cy="157" r="6" fill="#1d2630"/><circle cx="207" cy="157" r="6" fill="#1d2630"/></g><text x="200" y="238" font-size="16" fill="#e6edf3" text-anchor="middle">antiga: ainda em uso</text></svg>
+'''
+
+[[visuais]]
+id = "conta"
+secao = "rodar"
+titulo = "A conta sobe até a última peça e só então cai"
+como = "Barras. Cada uma é o custo mensal com aquela quantidade de peças novas. Valores inventados."
+alt = "Gráfico de barras: 100, 120, 140, 160 e 80 para zero a quatro peças novas"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "custo mensal, em milhares", "width": 640, "x": ["Hoje", "1", "2", "3", "4"], "series": [{"name": "Custo", "values": [100, 120, 140, 160, 80]}]}'''
+
+[[visuais]]
+id = "parada"
+secao = "lembrar"
+titulo = "A segunda peça depende de três provas"
+como = "De cima para baixo. As três provas precisam passar; se uma falhar, o caminho é voltar."
+alt = "Uma peça em produção leva a três provas: resultado igual, prazo cumprido e volta testada; se todas passam, decide-se a segunda, e se uma falha, volta-se ao antigo"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="110" y="10" width="180" height="42" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200.0" y="36.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">uma peça no ar</text><path d="M200 52L200.0 67.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M200 76L194.0 67.0L206.0 67.0z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M200 52L200.0 67.0"/></circle><rect x="8" y="78" width="384" height="76" rx="10" fill="none" stroke="#facc15" stroke-width="2"/><rect x="16" y="88" width="118" height="56" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="75.0" y="111.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">resultado</text><text x="75.0" y="131.5" font-size="15" fill="#c3cedb" text-anchor="middle">igual</text><rect x="141" y="88" width="118" height="56" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="200.0" y="111.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">prazo</text><text x="200.0" y="131.5" font-size="15" fill="#c3cedb" text-anchor="middle">cumprido</text><rect x="266" y="88" width="118" height="56" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="325.0" y="111.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">volta</text><text x="325.0" y="131.5" font-size="15" fill="#c3cedb" text-anchor="middle">testada</text><path d="M110 154L110.0 187.0" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M110 196L104.0 187.0L116.0 187.0z" fill="#34d399"/><path d="M290 154L290.0 187.0" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M290 196L284.0 187.0L296.0 187.0z" fill="#fb8b8b"/><text x="98" y="180" font-size="15" fill="#34d399" text-anchor="end">todas</text><text x="302" y="180" font-size="15" fill="#fb8b8b" text-anchor="start">falhou uma</text><rect x="14" y="200" width="180" height="48" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="104.0" y="229.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">decidir a segunda</text><rect x="206" y="200" width="180" height="48" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="296.0" y="229.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">voltar ao antigo</text></svg>
+'''

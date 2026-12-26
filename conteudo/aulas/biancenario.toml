@@ -1,0 +1,209 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um cenário de negócio conta um caso, do começo ao fim, mostrando qual domínio pede o quê a qual. Ele serve para conversar e achar dependências. Não é a lista completa dos caminhos nem a ordem obrigatória do programa."
+imagine = """
+No ensaio de uma peça, o grupo lê uma cena por vez. Cada pessoa vê quando entra, com quem fala e o que precisa ter em mãos.
+
+A cena da festa não ensina o que fazer se a porta emperrar. Para isso existe outra cena, escrita à parte. Tentar pôr todos os imprevistos em uma página só deixaria o texto ilegível.
+"""
+
+[preveja]
+intro = """
+A Cooperativa Ipê, de crédito, é fictícia. A jornada é pagar uma conta pelo app. Os nomes de domínio e os verbos existem nos arquivos do BIAN, versão 14.0.
+
+A última coluna diz se a pessoa fica esperando a resposta. Ela é uma decisão da cooperativa: o cenário do BIAN mostra que uma dependência existe, e não quando ou como a troca acontece.
+"""
+codigo = '''
+cenario = [
+    ("App", "PartyAuthentication", "Evaluate", True),
+    ("App", "CurrentAccount", "Retrieve", True),
+    ("App", "PaymentOrderInitiation", "Initiate", True),
+    ("PaymentOrderInitiation", "FraudEvaluation", "Evaluate", True),
+    ("PaymentOrderInitiation", "PaymentRail", "Execute", False),
+    ("PaymentRail", "Correspondence", "Initiate", False),
+]
+for origem, destino, termo, espera in cenario:
+    print(origem, "->", destino, termo, "| espera" if espera else "| segue depois")
+print("A pessoa espera por", sum(p[3] for p in cenario), "de", len(cenario))
+'''
+pergunta = "Seis trocas aparecem no cenário. Por quantas a pessoa fica esperando: três, quatro ou seis?"
+resposta = "Quatro. A pessoa está diante da tela até a avaliação de fraude responder. Enviar pelo canal de pagamentos e mandar o aviso acontecem depois. Se um desses dois falhar, a tela não trava, mas alguém precisa tratar a falha."
+
+[rodar]
+intro = "Siga as setas de cima para baixo e pare onde aparece `segue depois`."
+
+[[linhas]]
+n = 1
+faz = "Abre o cenário."
+porque = "Um cenário trata de um só acontecimento de negócio."
+[[linhas]]
+n = 2
+faz = "O app pede para avaliar quem está entrando."
+porque = "Sem identidade confirmada, nada mais acontece."
+[[linhas]]
+n = 3
+faz = "O app consulta a conta."
+porque = "A pessoa quer ver o saldo antes de pagar."
+[[linhas]]
+n = 4
+faz = "O app pede o pagamento."
+porque = "Aqui nasce o registro que os outros vão citar."
+[[linhas]]
+n = 5
+faz = "O domínio de pagamento pede a avaliação de fraude."
+porque = "O app não precisa saber que ela existe."
+[[linhas]]
+n = 6
+faz = "O pagamento segue para o canal externo."
+porque = "A cooperativa decidiu não segurar a tela por isso."
+[[linhas]]
+n = 7
+faz = "O canal pede o envio do aviso."
+porque = "Também acontece depois da resposta na tela."
+[[linhas]]
+n = 9
+faz = "Percorre as trocas, na ordem em que foram escritas."
+porque = "A ordem ajuda a ler; ela não obriga o programa."
+[[linhas]]
+n = 10
+faz = "Mostra quem pede, a quem, o verbo e a espera."
+porque = "São as quatro perguntas da conversa com o negócio."
+[[linhas]]
+n = 11
+faz = "Conta as esperas."
+porque = "Somar valores `True` dá a quantidade deles."
+
+[arquitetura]
+decisao = "A Cooperativa Ipê escreve três cenários para o pagamento: aceito, em análise e recusado. Cada um tem no máximo uma página, com uma coluna para quem espera. O preço é manter três folhas em dia e revisar as três quando um domínio muda."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**Os cenários passarem de vinte para uma mesma área.** O guia de 2020 cita de quinze a vinte como referência. Acima disso, um mapa de conexões, o wireframe, pode ajudar mais.
+
+**O comportamento real se afastar da folha.** Compare com os rastros da produção antes de usar o cenário em uma decisão.
+
+**Surgir uma quarta resposta possível.** Ela merece o próprio cenário.
+"""
+[[arquitetura.opcoes]]
+nome = "Três cenários curtos"
+ganha = "Cada conversa cabe em uma folha."
+custa = "Três folhas para manter."
+motivo = "Escolhida: atendimento, risco e engenharia discutem o mesmo caso."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um desenho com todos os desvios"
+ganha = "Tudo em um lugar."
+custa = "Ninguém fora da engenharia consegue acompanhar."
+motivo = "Recusada: o guia do BIAN também evita fluxos condicionais no cenário."
+[[arquitetura.opcoes]]
+nome = "Ir direto para o código"
+ganha = "Começo mais rápido."
+custa = "A espera e a falha são decididas por quem escreve, sem o negócio."
+motivo = "Recusada: a tela já travou uma vez à espera de um aviso."
+
+[quebre]
+intro = "**Só o caminho feliz.** O programa foi escrito a partir de um único cenário, aquele em que tudo dá certo. Chegou uma resposta que estava em outra folha, nunca escrita."
+codigo = '''
+mensagem = {
+    "aprovado": "Pagamento feito.",
+    "recusado": "Pagamento não feito. Veja o motivo.",
+}
+for resposta in ["aprovado", "em análise"]:
+    print(mensagem[resposta])
+'''
+ler = """
+O primeiro pagamento funciona. O segundo para com `KeyError: 'em análise'`.
+
+A pessoa fica sem saber se pagou, e a tendência é tentar de novo. O programa está fiel ao cenário; o cenário é que cobria um caso só.
+"""
+conserto = '''
+mensagem = {
+    "aprovado": "Pagamento feito.",
+    "recusado": "Pagamento não feito. Veja o motivo.",
+    "em análise": "Recebemos o pedido. Não pague de novo.",
+}
+for resposta in ["aprovado", "em análise", "outra"]:
+    print(mensagem.get(resposta, "Situação desconhecida. Avisamos o time."))
+'''
+porque = "A resposta que faltava ganhou cenário e texto. O valor padrão cobre o que ninguém previu: ele avisa, em vez de fingir que deu certo ou que deu errado."
+
+[agora]
+pedido = """
+Some as chamadas por hora que cada domínio recebe em três cenários. Os volumes são inventados: pagar, 1.000 por hora; ver o extrato, 4.000; contestar uma compra, 50.
+
+Pagar chama `PartyAuthentication`, `CurrentAccount`, `PaymentOrderInitiation` e `FraudEvaluation`. O extrato chama `PartyAuthentication`, `CurrentAccount` e `PositionKeeping`. Contestar chama `PartyAuthentication` e `CustomerCase`.
+"""
+dica = "Some o volume do cenário a cada domínio que ele chama. `most_common` ordena do maior para o menor."
+solucao = '''
+from collections import Counter
+
+cenarios = [
+    (1000, ["PartyAuthentication", "CurrentAccount",
+            "PaymentOrderInitiation", "FraudEvaluation"]),
+    (4000, ["PartyAuthentication", "CurrentAccount", "PositionKeeping"]),
+    (50, ["PartyAuthentication", "CustomerCase"]),
+]
+chamadas = Counter()
+for volume, dominios in cenarios:
+    for dominio in dominios:
+        chamadas[dominio] += volume
+for dominio, total in chamadas.most_common():
+    print(dominio, total)
+'''
+explica = "A autenticação recebe 5.050 chamadas por hora, porque está nos três cenários. Olhando só o pagamento, ela pareceria ter 1.000. O modelo supõe uma chamada por jornada; novas tentativas e telas repetidas aumentam a conta."
+
+[lembrar]
+resumo = "Escreva um caso por folha, marque quem espera e junte várias folhas antes de decidir."
+[[lembrar.perguntas]]
+p = "O que um cenário de negócio do BIAN mostra?"
+r = "O tratamento de um caso, com começo e fim: os domínios envolvidos e os pedidos entre eles."
+[[lembrar.perguntas]]
+p = "Os cenários fazem parte da norma formal?"
+r = "Não. O guia os apresenta como exemplos, que podem ser adaptados desde que o papel de cada domínio seja mantido."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você passa do cenário para a arquitetura?"
+r = "Marco o que precisa responder na hora, junto os volumes de vários cenários, decido o que vira evento e escrevo o que acontece em cada falha. Depois comparo com o comportamento em produção."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: Semantic API Practitioner Guide V8.1 (2020)"
+url = "https://bian.org/wp-content/uploads/2024/12/BIAN-Semantic-API-Pactitioner-Guide-V8.1-FINAL.pdf"
+apoia = "Seção 3.3: o cenário trata um caso, não é prescritivo nem exaustivo, evita fluxos condicionais e não define quando a troca ocorre. A seção 3 diz que cenários são exemplos, fora da norma formal."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: repositório público das Semantic APIs"
+url = "https://github.com/bian-official/public"
+apoia = "Os nomes de domínio e os verbos usados no cenário existem nos arquivos da versão 14.0. A sequência é desta aula, e não um cenário publicado pelo BIAN."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Carroll (2000), Five reasons for scenario-based design"
+url = "https://doi.org/10.1016/s0953-5438(00)00023-0"
+apoia = "Cenários são ao mesmo tempo concretos e flexíveis, e facilitam a conversa entre pessoas de áreas diferentes durante o desenho. O artigo trata de interação com computadores. DOI 10.1016/s0953-5438(00)00023-0."
+
+[[visuais]]
+id = "ensaio"
+secao = "imagine"
+titulo = "Cada cena tem a própria folha"
+como = "Ilustração. A folha no centro é a cena em ensaio. A da direita, tracejada, ainda precisa ser escrita."
+alt = "Três folhas de roteiro diante de uma cortina: a entrada, a festa em destaque e a porta emperrada, tracejada"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 0H400V44q-20 18-40 0t-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0z" fill="#8c2f45"/><path d="M0 206H400V250H0z" fill="#3b2a1e"/><path d="M0 206H400" stroke="#8a5a34" stroke-width="4"/><rect x="16" y="78" width="110" height="118" rx="4" fill="#f3ead2" stroke="#94a3b8" stroke-width="3"/><text x="71" y="106" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">cena 1</text><text x="71" y="130" font-size="15" fill="#1d2630" text-anchor="middle">a entrada</text><path d="M32 148h78" stroke="#1d2630" stroke-width="3" opacity=".55"/><path d="M32 162h66" stroke="#1d2630" stroke-width="3" opacity=".55"/><path d="M32 176h54" stroke="#1d2630" stroke-width="3" opacity=".55"/><rect x="145" y="66" width="110" height="140" rx="4" fill="#fff7dc" stroke="#facc15" stroke-width="3"/><text x="200" y="94" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">cena 2</text><text x="200" y="118" font-size="15" fill="#1d2630" text-anchor="middle">a festa</text><path d="M161 136h78" stroke="#1d2630" stroke-width="3" opacity=".55"/><path d="M161 150h66" stroke="#1d2630" stroke-width="3" opacity=".55"/><path d="M161 164h54" stroke="#1d2630" stroke-width="3" opacity=".55"/><path d="M161 178h42" stroke="#1d2630" stroke-width="3" opacity=".55"/><rect x="274" y="78" width="110" height="118" rx="4" fill="#17202c" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 5"/><text x="329" y="106" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">cena 3</text><text x="329" y="130" font-size="15" fill="#e6edf3" text-anchor="middle">a porta</text><text x="329" y="164" font-size="15" fill="#fb8b8b" text-anchor="middle">por escrever</text><text x="200" y="234" font-size="16" fill="#e6edf3" text-anchor="middle">um caso por folha</text></svg>
+'''
+
+[[visuais]]
+id = "troca"
+secao = "rodar"
+titulo = "O app não precisa saber que existe avaliação de fraude"
+como = "Sequência. O tempo desce. As setas cheias pedem; as que voltam respondem."
+alt = "O app pede o pagamento, o domínio de pagamento pede a avaliação de fraude, recebe a resposta e responde ao app"
+spec = '''{"type": "sequence", "title": "", "represents": "pedir um pagamento", "width": 640, "tipos": {"app": "Tela", "platform": "Domínio", "silver": "Consultado"}, "participants": [{"id": "a", "label": "App", "kind": "app"}, {"id": "b", "label": "Pagamento", "kind": "platform"}, {"id": "c", "label": "Fraude", "kind": "silver"}], "messages": [{"from": "a", "to": "b", "label": "Initiate", "kind": "sync"}, {"from": "b", "to": "c", "label": "Evaluate", "kind": "sync"}, {"from": "c", "to": "b", "label": "aprovado", "kind": "return"}, {"from": "b", "to": "a", "label": "aceito", "kind": "return"}]}'''
+
+[[visuais]]
+id = "carga"
+secao = "agora"
+titulo = "Juntar os cenários revela quem recebe mais chamadas"
+como = "Barras. Cada uma soma os três cenários do desafio. Os volumes são inventados."
+alt = "Gráfico de barras: autenticação 5050, conta 5000, posição 4000, pagamento 1000, fraude 1000 e atendimento 50"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "chamadas por hora, inventadas", "width": 640, "x": ["Acesso", "Conta", "Posição", "Pagar", "Fraude", "Caso"], "series": [{"name": "Chamadas", "values": [5050, 5000, 4000, 1000, 1000, 50]}]}'''

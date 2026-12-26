@@ -1,0 +1,192 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um produto de dados é um conjunto publicado com uma promessa: quem cuida, o que entrega, com que prazo e até quando existe. O que o separa de uma tabela é alguém medir a promessa e agir quando ela falha."
+imagine = """
+No mercado, um pote de iogurte traz fabricante, ingredientes, validade e um telefone. Você decide sem precisar visitar a fábrica.
+
+Um pote sem rótulo pode até ser bom. Só que ninguém sabe quem fez, se ainda vale e a quem reclamar.
+"""
+
+[preveja]
+intro = """
+A rede de clínicas Bem-te-vi, fictícia, publica todo dia uma tabela de vagas para consulta. A promessa: pronta até as 7h em pelo menos 95% dos dias úteis.
+
+A lista traz o atraso de 20 dias, em minutos depois das 7h. Os números são inventados. Repare que a meta fala de dias no prazo, e não de atraso médio.
+"""
+codigo = '''
+produto = {"nome": "vagas por dia", "dona": "área de agendamento", "meta": 0.95}
+atrasos = [0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 90, 0, 0, 0, 0, 0, 0, 0]
+no_prazo = sum(minutos == 0 for minutos in atrasos)
+indice = no_prazo / len(atrasos)
+print("atraso médio:", sum(atrasos) / len(atrasos), "min")
+print(f"no prazo: {indice:.0%}, meta {produto['meta']:.0%}")
+if indice < produto["meta"]:
+    print("avisar:", produto["dona"])
+'''
+pergunta = "Dois dias atrasaram. A promessa foi cumprida, foi quebrada ou a média responde?"
+resposta = "Quebrada: 18 de 20 dias são 90%, abaixo de 95%. A média de 4,75 minutos parece boa e esconde o dia em que as recepções abriram sem as vagas por uma hora e meia."
+
+[rodar]
+intro = "Compare a média com a porcentagem e veja quem recebe o aviso."
+
+[[linhas]]
+n = 1
+faz = "Guarda nome, dona e meta do produto."
+porque = "Sem dona, o aviso não teria destino."
+[[linhas]]
+n = 2
+faz = "Lista os atrasos de 20 dias."
+porque = "Zero quer dizer pronto até as 7h."
+[[linhas]]
+n = 3
+faz = "Conta os dias sem atraso."
+porque = "Cada comparação verdadeira vale um na soma."
+[[linhas]]
+n = 4
+faz = "Divide pelo total de dias."
+porque = "É a medida que a promessa usa."
+[[linhas]]
+n = 5
+faz = "Mostra a média, para comparar."
+porque = "Ela mistura muitos zeros com um dia ruim."
+[[linhas]]
+n = 6
+faz = "Mostra o resultado ao lado da meta."
+porque = "Quem lê vê a distância sem fazer conta."
+[[linhas]]
+n = 7
+faz = "Pergunta se a promessa foi quebrada."
+porque = "A consequência precisa estar escrita antes."
+[[linhas]]
+n = 8
+faz = "Mostra quem deve agir."
+porque = "Na vida real, seria uma mensagem para a fila da área."
+
+[arquitetura]
+decisao = "A rede trata a tabela de vagas como produto: a área de agendamento é a dona, a meta é de 95% até as 7h, e nenhuma coluna sai com menos de 90 dias de aviso. O preço é meio dia por semana de uma pessoa, número inventado, e manter duas versões durante o aviso."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**Ninguém consumir por um ciclo inteiro de uso.** Comece o aviso de encerramento, depois de falar com quem estava registrado.
+
+**A meta for cumprida com folga e a recepção reclamar.** O prazo de 7h talvez não seja o que importa.
+
+**Os consumidores passarem de um para muitos times.** Aumente o aviso antes de mudar qualquer coisa.
+"""
+[[arquitetura.opcoes]]
+nome = "Produto com dona, meta e aviso"
+ganha = "Quem usa pode planejar."
+custa = "Meio dia por semana e duas versões no aviso."
+motivo = "Escolhida: três recepções abrem o dia com esta tabela."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tabela publicada, sem promessa"
+ganha = "Nenhum trabalho extra."
+custa = "Cada falha vira uma procura por quem cuida."
+motivo = "Recusada: em maio, a busca pelo responsável levou dois dias, no caso inventado."
+[[arquitetura.opcoes]]
+nome = "Transformar todas as tabelas em produto"
+ganha = "Uma regra só."
+custa = "Donos no papel para dados que ninguém usa."
+motivo = "Recusada: a maioria é passo intermediário de uma carga."
+
+[quebre]
+intro = "**A tabela que ninguém usava.** Para limpar a casa, o time decidiu encerrar o que não teve consulta nos últimos 30 dias e avisar só quem consultou nesse período."
+codigo = '''
+dias_desde_o_uso = {"painel de gestão": 2, "relatório trimestral": 75}
+avisar = [quem for quem, dias in dias_desde_o_uso.items() if dias <= 30]
+print("Vamos avisar:", avisar)
+'''
+ler = """
+Só o painel aparece. O relatório trimestral usou a tabela há 75 dias e vai procurá-la de novo daqui a 15. Ele só descobrirá o fim no dia de fechar o trimestre.
+
+A janela de 30 dias mede hábito diário. Ela é cega para quem usa pouco e depende muito.
+"""
+conserto = '''
+ciclo = {"painel de gestão": 1, "relatório trimestral": 90, "teste antigo": 7}
+dias_desde_o_uso = {"painel de gestão": 2, "relatório trimestral": 75, "teste antigo": 200}
+for quem, periodo in ciclo.items():
+    parado = dias_desde_o_uso[quem] > 2 * periodo + 7
+    print(quem, "->", "confirmar se ainda usa" if parado else "avisar do fim")
+'''
+porque = "Cada consumidor registra de quanto em quanto tempo usa o produto, e a janela acompanha esse ciclo. Todos recebem uma mensagem; nenhum some por silêncio. A folga de dois ciclos mais sete dias é uma escolha da aula."
+
+[agora]
+pedido = "Escreva `fase(hoje, aviso, fim)`: antes do aviso o produto está ativo; do aviso até a véspera do fim, em encerramento, com os dias que faltam; do fim em diante, encerrado. Use o aviso em 1º de março de 2027 e 90 dias de prazo. Teste em 28 de fevereiro, 1º de maio e no próprio dia do fim."
+dica = "`timedelta(days=90)` soma dias a uma data, e subtrair datas dá um intervalo com `.days`."
+solucao = '''
+from datetime import date, timedelta
+
+def fase(hoje, aviso, fim):
+    if hoje < aviso:
+        return "ativo"
+    if hoje < fim:
+        return f"em encerramento, faltam {(fim - hoje).days} dias"
+    return "encerrado"
+
+aviso = date(2027, 3, 1)
+fim = aviso + timedelta(days=90)
+for hoje in [date(2027, 2, 28), date(2027, 5, 1), fim]:
+    print(hoje, "->", fase(hoje, aviso, fim))
+'''
+explica = "O fim cai em 30 de maio de 2027, e em 1º de maio faltam 29 dias. Encerrado não quer dizer apagado: guardar ou eliminar os dados depende da finalidade e das regras de retenção, que são outra decisão."
+
+[lembrar]
+resumo = "Dê ao dado uma dona, uma promessa medida e uma data de saída combinada."
+[[lembrar.perguntas]]
+p = "O que um produto de dados tem que uma tabela não tem?"
+r = "Uma pessoa ou área responsável, uma promessa medida e uma consequência quando ela falha."
+[[lembrar.perguntas]]
+p = "Por que não usar a média de atraso como meta?"
+r = "Porque muitos dias bons escondem um dia muito ruim. A porcentagem no prazo conta quantas vezes a promessa foi cumprida."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você encerra um produto de dados?"
+r = "Levanto os consumidores pelo registro e pelo uso, considerando o ciclo de cada um. Ofereço um substituto, anuncio a data, acompanho quem ainda não migrou e só então desligo. A retenção eu trato à parte."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Dehghani (2020), Data Mesh Principles and Logical Architecture"
+url = "https://martinfowler.com/articles/data-mesh-principles.html"
+apoia = "O dado analítico tratado como produto, com um papel responsável por medidas de qualidade, prazo e satisfação, e o produto como código, dado, metadado e infraestrutura."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Bitol: Open Data Contract Standard, Service-Level Agreement"
+url = "https://bitol-io.github.io/open-data-contract-standard/latest/service-level-agreement/"
+apoia = "O padrão aberto prevê propriedades como latência, frequência, hora de disponibilidade, fim do suporte e fim da vida. Os valores desta aula são inventados."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hasan, Finkel e Legner (2025), The Data Product Canvas: Designing Data Products for Sustained Value From Enterprise Data"
+url = "https://doi.org/10.1111/isj.12603"
+apoia = "O produto de dados costuma ser visto só pelo lado técnico; o artigo propõe olhar também o desejo de quem usa e a viabilidade econômica, e rever os produtos de tempos em tempos. DOI 10.1111/isj.12603."
+
+[[visuais]]
+id = "rotulo"
+secao = "imagine"
+titulo = "O rótulo permite confiar sem visitar a fábrica"
+como = "Ilustração. Compare os dois potes: o da esquerda diz quem fez e até quando vale."
+alt = "Dois potes de iogurte: um com rótulo de quem fez, conteúdo, validade e contato; outro sem rótulo, com um ponto de interrogação"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><ellipse cx="120" cy="40" rx="98" ry="14" fill="#6aaeff"/><path d="M24 44h192l-18 178q-2 12-14 12H56q-12 0-14-12z" fill="#e6edf3"/><text x="120" y="88" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">feito por: Lia</text><text x="120" y="122" font-size="16" fill="#1d2630" text-anchor="middle">leite e fruta</text><text x="120" y="156" font-size="16" fill="#1d2630" text-anchor="middle">vale até 12/03</text><text x="120" y="190" font-size="16" fill="#1d2630" text-anchor="middle">ligue: ramal 7</text><ellipse cx="318" cy="70" rx="66" ry="11" fill="#5b6675"/><path d="M254 74h128l-12 148q-2 12-12 12h-80q-10 0-12-12z" fill="#8b98a9"/><text x="318" y="172" font-size="64" fill="#1d2630" text-anchor="middle" font-weight="700">?</text></svg>
+'''
+
+[[visuais]]
+id = "dias"
+secao = "rodar"
+titulo = "Dois dias fora do prazo já quebram a meta"
+como = "Cada quadrado é um dia útil. Os dois com xis atrasaram; a meta de 95% aceitaria um."
+alt = "Vinte quadrados, dezoito com sinal de certo e dois com xis, nos dias 3 e 13"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="18" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M26 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="55" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M63 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="92" y="24" width="31" height="44" rx="6" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><path d="M101 39l13 14m0-14l-13 14" stroke="#fb8b8b" stroke-width="3.5"/><rect x="129" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M137 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="166" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M174 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="203" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M211 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="240" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M248 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="277" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M285 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="314" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M322 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="351" y="24" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M359 47l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="18" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M26 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="55" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M63 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="92" y="80" width="31" height="44" rx="6" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><path d="M101 95l13 14m0-14l-13 14" stroke="#fb8b8b" stroke-width="3.5"/><rect x="129" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M137 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="166" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M174 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="203" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M211 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="240" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M248 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="277" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M285 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="314" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M322 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><rect x="351" y="80" width="31" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M359 103l5 6 9-14" fill="none" stroke="#34d399" stroke-width="3.5"/><text x="200" y="166" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">18 de 20 no prazo: 90%</text><text x="200" y="196" font-size="16" fill="#facc15" text-anchor="middle">a meta era 95%, ou 19 dias</text></svg>
+'''
+
+[[visuais]]
+id = "vida"
+secao = "agora"
+titulo = "O fim também faz parte do produto"
+como = "Estados. O aviso abre um período com prazo; só depois vem o encerramento."
+alt = "Ativo leva a em aviso; em aviso leva a encerrado depois de 90 dias, ou volta a ativo se o encerramento for cancelado"
+svg = '''
+<svg viewBox="0 0 400 190" font-family="system-ui"><rect width="400" height="190" fill="#0f1419"/><rect x="10" y="60" width="110" height="54" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="65.0" y="92.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">ativo</text><rect x="150" y="60" width="110" height="54" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="205.0" y="92.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">em aviso</text><rect x="290" y="60" width="100" height="54" rx="10" fill="#232c38" stroke="#94a3b8" stroke-width="2"/><text x="340.0" y="92.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">encerrado</text><path d="M120 87L137.0 87.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M146 87L137.0 93.0L137.0 81.0z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M120 87L137.0 87.0"/></circle><path d="M260 87L277.0 87.0" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M286 87L277.0 93.0L277.0 81.0z" fill="#94a3b8"/><text x="205" y="34" font-size="16" fill="#facc15" text-anchor="middle">90 dias para migrar</text><path d="M205 114L205 142L65 142L65.0 127.0" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M65 118L71.0 127.0L59.0 127.0z" fill="#6aaeff"/><text x="135" y="168" font-size="15" fill="#6aaeff" text-anchor="middle">se o fim for cancelado</text></svg>
+'''
