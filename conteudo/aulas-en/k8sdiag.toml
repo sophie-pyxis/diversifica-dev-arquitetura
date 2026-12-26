@@ -1,0 +1,183 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The name shown in the list of Pods is a symptom. The cause is in the evidence attached to it: the event, the last state, the previous log or the counter of slowdowns."
+imagine = """
+Four bicycles arrive at a repair shop and all of them "don't work". One never left the stand, because a wheel is missing. Another goes ten metres and drops its chain, every time. The third broke under too much weight on the rack. The last one moves, but the brake is rubbing.
+
+Changing the chain on all four won't help. The mechanic looks at the mark each fault leaves, and doesn't wash the bicycle before looking.
+"""
+
+[preveja]
+codigo = '''
+import yaml
+status = yaml.safe_load("""
+phase: Running
+containerStatuses:
+- name: api
+  restartCount: 7
+  state: {waiting: {reason: CrashLoopBackOff}}
+  lastState: {terminated: {reason: OOMKilled, exitCode: 137}}
+""")
+c = status["containerStatuses"][0]
+print("Phase:", status["phase"])
+print("In the list:", c["state"]["waiting"]["reason"])
+print("Before that:", c["lastState"]["terminated"]["reason"])
+print("Restarts:", c["restartCount"])
+'''
+pergunta = "The list of Pods shows `CrashLoopBackOff`. Is that the cause of the crash, is it lack of memory or is it lack of a machine?"
+resposta = "It is lack of memory. `CrashLoopBackOff` only says the container crashed several times and Kubernetes is waiting before trying again. The reason for the crash is in the previous state: `OOMKilled`."
+
+[rodar]
+intro = "Compare the second and third lines of output. The YAML text has the same shape the cluster returns, with invented values. The wait between attempts doubles after each crash, up to 5 minutes by default."
+
+[[linhas]]
+n = 1
+faz = "Brings in the YAML reader."
+porque = "`kubectl get pod -o yaml` shows this same shape."
+[[linhas]]
+n = 2
+faz = "Opens a Pod's status."
+porque = "The cluster writes this part, not the team."
+[[linhas]]
+n = 3
+faz = "Shows the `Running` phase."
+porque = "It misleads: the Pod has a place on a node, but the container is stopped."
+[[linhas]]
+n = 4
+faz = "Starts the list of containers."
+porque = "Each one has its own state."
+[[linhas]]
+n = 5
+faz = "Gives the container's name."
+porque = "In a Pod with several, only one may be crashing."
+[[linhas]]
+n = 6
+faz = "Counts the restarts."
+porque = "Seven crashes show it wasn't bad luck."
+[[linhas]]
+n = 7
+faz = "Says what is happening now."
+porque = "It is waiting for the next attempt."
+[[linhas]]
+n = 8
+faz = "Keeps how the last attempt ended."
+porque = "Here is the evidence: a reason and exit code 137."
+[[linhas]]
+n = 9
+faz = "Closes the text and reads it."
+porque = "It becomes a dictionary."
+[[linhas]]
+n = 10
+faz = "Takes the first container."
+porque = "It is this Pod's only one."
+[[linhas]]
+n = 11
+faz = "Shows the phase."
+porque = "On its own, it would say all is well."
+[[linhas]]
+n = 12
+faz = "Shows what appears in the list."
+porque = "This is the symptom."
+[[linhas]]
+n = 13
+faz = "Shows the reason for the last crash."
+porque = "This is the cause to treat."
+[[linhas]]
+n = 14
+faz = "Shows how many times it has crashed."
+porque = "It helps tell a stumble from a defect."
+
+[quebre]
+intro = "Someone on call deletes the Pod \"to see if it comes back\". It does and, twenty minutes later, the person who will investigate arrives."
+codigo = '''
+pod = {"restarts": 7, "last": "OOMKilled", "peak_mib": 700}
+pod = {"restarts": 0, "last": None, "peak_mib": 90}
+print("Cause:", pod["last"] or "no evidence")
+'''
+ler = "It shows `no evidence`. The new Pod was born with a clean record: the last state and the previous log went with the old one. By default, events disappear after 1 hour. The fault will be back, and the investigation starts from scratch."
+conserto = '''
+pod = {"restarts": 7, "last": "OOMKilled", "peak_mib": 700}
+saved = dict(pod)
+pod = {"restarts": 0, "last": None, "peak_mib": 90}
+print("Cause:", saved["last"], "with a peak of", saved["peak_mib"], "MiB")
+print("Service back, restarts:", pod["restarts"])
+'''
+porque = "Deleting the Pod may be right, because it brings the service back. First, save three things: `kubectl describe pod`, `kubectl logs --previous` and the events. It takes a minute. Better still, ship logs and events out of the cluster all the time."
+
+[agora]
+pedido = "Write the triage for four Pods. Rule: with a scheduling event, there is no room; with `OOMKilled`, memory is short; with more than 25% of periods throttled, the CPU limit is tight; if none of these applies, read the previous log."
+dica = "Use `get` with a default, because each Pod brings only its own evidence. The order of the tests matters."
+solucao = '''
+pods = {
+    "model": {"event": "0/12 nodes are available: 3 Insufficient nvidia.com/gpu"},
+    "api": {"last": "OOMKilled"},
+    "search": {"throttled": 72, "periods": 100},
+    "site": {"last": "Error"},
+}
+for name, e in pods.items():
+    if "event" in e:
+        print(name, "-> no room:", e["event"].split(": ")[1])
+    elif e.get("last") == "OOMKilled":
+        print(name, "-> measure the peak and review the memory limit")
+    elif e.get("throttled", 0) / e.get("periods", 1) > 0.25:
+        print(name, "-> CPU limit is tight")
+    else:
+        print(name, "-> read the previous log")
+'''
+explica = "Each Pod went down a different path. The `search` case is the most treacherous: nothing restarts, nothing turns red, it is only slow. The 25% is this lesson's choice. Triage tells you where to start; the final cause still takes reading, because a memory peak may be a leak."
+
+[lembrar]
+resumo = "Symptom, evidence, cause: save the evidence before you touch anything."
+[[lembrar.perguntas]]
+p = "A Pod is `Pending`. Is it worth reading its log?"
+r = "No: the container never started. The answer is in the events, which say how many nodes were ruled out and why."
+[[lembrar.perguntas]]
+p = "Why `--previous` in the log command?"
+r = "Because the current container has only started. The error message stayed with the previous one."
+[[lembrar.perguntas]]
+p = "The service is slow, with no restarts and spare CPU on the node. What do you check?"
+r = "The container's CPU limit. It slows things down even when the node has room. Compare throttled periods with the total."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: Pod lifecycle"
+url = "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/"
+apoia = "What `CrashLoopBackOff` is and the wait that grows up to 300 seconds."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: debug Pods"
+url = "https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/"
+apoia = "`Pending` means the Pod could not be scheduled; the events give the reason."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: container resources"
+url = "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+apoia = "Going over the CPU limit slows things down; going over the memory one can end in `OOMKilled`."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Barletta and others (2024), Mutiny! How Does Kubernetes Fail, and What Can We Do About It?"
+url = "https://doi.org/10.1109/dsn58291.2024.00016"
+apoia = "Classifies real Kubernetes failures and shows that a single error in the stored state can spread across the cluster. DOI 10.1109/dsn58291.2024.00016."
+
+[[visuais]]
+id = "bicicletas"
+secao = "imagine"
+titulo = "Four faults, four different marks"
+como = "Illustration. Above, what you see. Below, where each fault leaves its mark."
+alt = "Four bicycles: missing wheel, events; dropped chain, previous log; overloaded rack, last state; rubbing brake, throttled periods"
+svg = '''
+<svg viewBox="0 0 400 312" font-family="system-ui"><rect width="400" height="312" fill="#0f1419"/><circle cx="50" cy="74" r="22" fill="none" stroke="#6aaeff" stroke-width="4"/><circle cx="126" cy="74" r="22" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-dasharray="5 6"/><path d="M50 74L70 42H110L84 74zM70 42L84 74M126 74L106 30H120M60 36H78" fill="none" stroke="#6aaeff" stroke-width="4"/><text x="92" y="120" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">never left</text><text x="92" y="140" font-size="16" fill="#facc15" text-anchor="middle">events</text><circle cx="256" cy="74" r="22" fill="none" stroke="#34d399" stroke-width="4"/><circle cx="332" cy="74" r="22" fill="none" stroke="#34d399" stroke-width="4"/><path d="M256 74L276 42H316L290 74zM276 42L290 74M332 74L312 30H326M266 36H284" fill="none" stroke="#34d399" stroke-width="4"/><path d="M290 74q-6 34 16 22" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-dasharray="4 4"/><text x="298" y="120" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">keeps failing</text><text x="298" y="140" font-size="16" fill="#facc15" text-anchor="middle">previous log</text><circle cx="50" cy="228" r="22" fill="none" stroke="#c084fc" stroke-width="4"/><circle cx="126" cy="228" r="22" fill="none" stroke="#c084fc" stroke-width="4"/><path d="M50 228L70 196H110L84 228zM70 196L84 228M126 228L106 184H120M60 190H78" fill="none" stroke="#c084fc" stroke-width="4"/><rect x="20" y="164" width="38" height="34" fill="#3a2226" stroke="#fb8b8b" stroke-width="3"/><path d="M18 201H74" stroke="#c084fc" stroke-width="4"/><text x="92" y="274" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">too heavy</text><text x="92" y="294" font-size="16" fill="#facc15" text-anchor="middle">last state</text><circle cx="256" cy="228" r="22" fill="none" stroke="#f472b6" stroke-width="4"/><circle cx="332" cy="228" r="22" fill="none" stroke="#f472b6" stroke-width="4"/><path d="M256 228L276 196H316L290 228zM276 196L290 228M332 228L312 184H326M266 190H284" fill="none" stroke="#f472b6" stroke-width="4"/><path d="M328 198h16v14h-16z" fill="#fb8b8b"/><text x="298" y="274" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">brake rubs</text><text x="298" y="294" font-size="16" fill="#facc15" text-anchor="middle">throttled periods</text></svg>
+'''
+
+[[visuais]]
+id = "triagem"
+secao = "agora"
+titulo = "Two questions lead to two places"
+como = "Tree. Start at the top and follow what you observe. At the bottom is the evidence to open."
+alt = "Tree: the Pod is unhealthy; if it never started, see the events; if it restarts, see the last state and previous log"
+spec = '''
+{"title": "", "type": "tree", "represents": "where to start", "tipos": {"platform": "Problem", "app": "What you see", "gold": "Evidence"}, "nodes": [{"id": "r", "label": "Failing Pod", "kind": "platform"}, {"id": "a", "label": "never started", "parent": "r", "kind": "app"}, {"id": "b", "label": "restarts", "parent": "r", "kind": "app"}, {"id": "x", "label": "events", "parent": "a", "kind": "gold"}, {"id": "y", "label": "last state", "parent": "b", "kind": "gold"}]}
+'''

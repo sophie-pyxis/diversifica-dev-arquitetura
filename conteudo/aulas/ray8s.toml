@@ -1,0 +1,160 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Uma plataforma de ML se paga quando o ganho em cada modelo cobre o custo fixo de operá-la. A licença grátis não entra nessa conta; as pessoas entram."
+imagine = """
+Um grupo de costura pensa em comprar uma máquina industrial de bordar. Ela borda em minutos o que a mão leva um dia. Só que pede uma sala, manutenção e alguém que saiba ajustar a tensão da linha.
+
+Com dez toalhas por semana, ela se paga. Com uma, sai mais barato mandar bordar fora. E, se a dor do grupo é cortar tecido, a máquina de bordar não ajuda em nada.
+"""
+
+[preveja]
+codigo = '''
+pessoas, salario = 2, 18_000
+licenca = 0
+fixo = licenca + pessoas * salario
+ganho_por_modelo = 4_500
+for modelos in (3, 8, 12):
+    saldo = modelos * ganho_por_modelo - fixo
+    print(f"{modelos} modelos por mês: saldo de {saldo}")
+'''
+pergunta = "A plataforma é gratuita e poupa trabalho em cada modelo novo. Com 3 modelos por mês, o saldo é positivo, zero ou negativo?"
+resposta = "É negativo: faltam 22.500 reais por mês. O equilíbrio só chega com 8 modelos. O custo fixo existe mesmo no mês em que nada é publicado."
+
+[rodar]
+intro = "Olhe o sinal do saldo nas três linhas. Os valores são inventados. O modelo deixa de fora o custo das máquinas e supõe o mesmo ganho em todos os modelos."
+
+[[linhas]]
+n = 1
+faz = "Define quantas pessoas operam e quanto custa cada uma."
+porque = "Atualizar, vigiar e atender dúvidas é trabalho de gente."
+[[linhas]]
+n = 2
+faz = "Registra a licença em zero."
+porque = "Deixar a linha à vista mostra que ela não era o custo principal."
+[[linhas]]
+n = 3
+faz = "Soma o custo fixo do mês."
+porque = "Ele não depende de quantos modelos saem."
+[[linhas]]
+n = 4
+faz = "Define quanto se poupa em cada modelo."
+porque = "Meça isto: horas antes e depois, em modelos reais."
+[[linhas]]
+n = 5
+faz = "Testa três ritmos."
+porque = "O ritmo é o que separa quem deve adotar de quem não deve."
+[[linhas]]
+n = 6
+faz = "Multiplica o ganho e tira o custo fixo."
+porque = "É a conta da máquina de bordar."
+[[linhas]]
+n = 7
+faz = "Mostra o saldo."
+porque = "O sinal responde à pergunta da aula."
+
+[arquitetura]
+decisao = "Uma empresa fictícia de previsão do tempo publica 4 modelos por mês. A dor medida é o treino, que leva 10 horas. Ela adota só o Ray, com o KubeRay, no cluster que já tem. A restrição: 1 pessoa para cuidar da plataforma. O preço é manter um operator e aprender a dividir o treino."
+validade = "Reveja se passar de 8 modelos por mês, se surgir outra dor medida, como registrar versões, ou se o treino voltar a caber em uma máquina."
+[[arquitetura.opcoes]]
+nome = "Kubeflow completo"
+ganha = "Cobre o ciclo inteiro."
+custa = "Vários projetos para atualizar."
+motivo = "Recusada: 1 pessoa não dá conta, e só o treino dói."
+[[arquitetura.opcoes]]
+nome = "Só Ray, com KubeRay"
+ganha = "Ataca o treino de 10 horas."
+custa = "Um operator a mais no cluster."
+motivo = "Escolhida: resolve a dor medida com a menor peça."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Plataforma de ML gerenciada"
+ganha = "Quase nada para operar."
+custa = "Preço por uso e migração dos treinos."
+motivo = "Recusada por ora: o cluster já tem máquinas livres à noite."
+
+[quebre]
+intro = "O painel mostra que 80% da CPU do cluster está reservada. O time pede mais máquinas para treinar modelos."
+codigo = '''
+capacidade, reservado, usado = 320, 256, 77
+ocupacao = reservado / capacidade
+print(f"Reservado: {ocupacao:.0%}")
+print("Comprar máquinas" if ocupacao > 0.75 else "Há espaço")
+'''
+ler = "A resposta sai `Comprar máquinas`, e é cara. O programa tinha o uso real, 77, e não olhou para ele. Reserva alta mostra que os pedidos encaixam bem, não que o trabalho precisa deles."
+conserto = '''
+import math
+capacidade, reservado, usado = 320, 256, 77
+print(f"Reservado: {reservado / capacidade:.0%}")
+print(f"Usado do que reservou: {usado / reservado:.0%}")
+novo = math.ceil(reservado * 0.60)
+print(f"Cortando 40% dos pedidos: {novo} CPUs, {math.ceil(novo / 16)} nós em vez de {capacidade // 16}")
+'''
+porque = "São duas medidas: reservado sobre capacidade mostra o encaixe; usado sobre reservado mostra o tamanho dos pedidos. Aqui, o segundo é o problema. O corte parte do uso nos picos, não da média, e é feito aos poucos. Deixe folga para a queda de um nó."
+
+[agora]
+pedido = "O **Ray** divide um programa Python entre várias máquinas. Um treino leva 10 horas em uma máquina de 30 reais por hora. Com várias, há 0,3 hora de preparação. Calcule tempo e custo com 1, 5 e 10 máquinas."
+dica = "Divida as 10 horas pelo número de máquinas e some a preparação só quando há mais de uma. Todas são pagas pelo tempo inteiro."
+solucao = '''
+for maquinas in (1, 5, 10):
+    preparo = 0.3 if maquinas > 1 else 0
+    horas = 10 / maquinas + preparo
+    custo = maquinas * horas * 30
+    print(f"Máquinas: {maquinas}, {horas:.1f} h, {custo:.0f} reais")
+'''
+explica = "Dez máquinas entregam em 1,3 hora por 30% a mais. Vale quando esperar custa mais do que isso. A conta é otimista: supõe que o treino se divide por igual. Na prática, as máquinas trocam dados, e o ganho diminui a cada máquina nova."
+
+[lembrar]
+resumo = "Conte pessoas, conte modelos e adote só a peça que resolve uma dor medida."
+[[lembrar.perguntas]]
+p = "Ray e Kubeflow são a mesma coisa?"
+r = "Não. O Ray distribui programas Python, e o KubeRay o opera no Kubernetes. O Kubeflow é um conjunto de projetos: cadernos, treino, pipelines e registro de modelos, entre outros."
+[[lembrar.perguntas]]
+p = "Preciso instalar o Kubeflow inteiro?"
+r = "Não. Os projetos podem ser usados separados. Cada um instalado pede atualização e dono."
+[[lembrar.perguntas]]
+p = "Que risco existe em depender de um componente?"
+r = "Ele pode ser encerrado. Em novembro de 2026, o Kubeflow anunciou o fim do Katib, que ajustava parâmetros. Antes de adotar, veja quem mantém e como sair."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Ray 2.61.0: KubeRay"
+url = "https://docs.ray.io/en/latest/cluster/kubernetes/index.html"
+apoia = "O KubeRay é o operator oficial, com `RayCluster`, `RayJob` e `RayService`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubeflow: arquitetura"
+url = "https://www.kubeflow.org/docs/started/architecture/"
+apoia = "Os projetos do Kubeflow e a etapa que cada um atende."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubeflow: Katib"
+url = "https://www.kubeflow.org/docs/components/katib/overview/"
+apoia = "O aviso de que o Katib foi descontinuado, de novembro de 2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Moritz e outros (2017), Ray: A Distributed Framework for Emerging AI Applications"
+url = "https://doi.org/10.48550/arxiv.1712.05889"
+apoia = "Apresenta o Ray, que une tarefas paralelas e objetos com estado em um só motor. DOI 10.48550/arxiv.1712.05889."
+
+[[visuais]]
+id = "bordado"
+secao = "imagine"
+titulo = "A mesma máquina se paga ou não, conforme o ritmo"
+como = "Ilustração. Os cubos são modelos. O peso marcado com 2 são as duas pessoas que operam. Com poucos modelos, elas pesam mais."
+alt = "Duas balanças: com 3 modelos, o prato das duas pessoas desce; com 12, o prato dos modelos desce"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><path d="M102 68V176M68 176H136" stroke="#a9b7c6" stroke-width="6"/><path d="M40 46L164 90" stroke="#a9b7c6" stroke-width="5"/><circle cx="102" cy="68" r="7" fill="#facc15"/><path d="M40 46v36M164 90v36" stroke="#a9b7c6" stroke-width="2.5"/><path d="M12 82h56q-6 16-28 16t-28-16z" fill="#34d399"/><path d="M136 126h56q-6 16-28 16t-28-16z" fill="#fb8b8b"/><rect x="18" y="72" width="9" height="9" fill="#f472b6"/><rect x="29" y="72" width="9" height="9" fill="#f472b6"/><rect x="40" y="72" width="9" height="9" fill="#f472b6"/><rect x="146" y="96" width="36" height="30" rx="4" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5"/><text x="164" y="117" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">2</text><text x="102" y="204" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">3 modelos</text><text x="102" y="228" font-size="16" fill="#fb8b8b" text-anchor="middle">o fixo pesa mais</text><path d="M298 68V176M264 176H332" stroke="#a9b7c6" stroke-width="6"/><path d="M236 90L360 46" stroke="#a9b7c6" stroke-width="5"/><circle cx="298" cy="68" r="7" fill="#facc15"/><path d="M236 90v36M360 46v36" stroke="#a9b7c6" stroke-width="2.5"/><path d="M208 126h56q-6 16-28 16t-28-16z" fill="#34d399"/><path d="M332 82h56q-6 16-28 16t-28-16z" fill="#fb8b8b"/><rect x="214" y="116" width="9" height="9" fill="#f472b6"/><rect x="225" y="116" width="9" height="9" fill="#f472b6"/><rect x="236" y="116" width="9" height="9" fill="#f472b6"/><rect x="247" y="116" width="9" height="9" fill="#f472b6"/><rect x="214" y="105" width="9" height="9" fill="#f472b6"/><rect x="225" y="105" width="9" height="9" fill="#f472b6"/><rect x="236" y="105" width="9" height="9" fill="#f472b6"/><rect x="247" y="105" width="9" height="9" fill="#f472b6"/><rect x="214" y="94" width="9" height="9" fill="#f472b6"/><rect x="225" y="94" width="9" height="9" fill="#f472b6"/><rect x="236" y="94" width="9" height="9" fill="#f472b6"/><rect x="247" y="94" width="9" height="9" fill="#f472b6"/><rect x="342" y="52" width="36" height="30" rx="4" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5"/><text x="360" y="73" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">2</text><text x="298" y="204" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">12 modelos</text><text x="298" y="228" font-size="16" fill="#34d399" text-anchor="middle">se paga</text></svg>
+'''
+
+[[visuais]]
+id = "medidas"
+secao = "quebre"
+titulo = "Cluster cheio de reservas, vazio de trabalho"
+como = "Barras, em porcentagem. A primeira é reserva sobre capacidade; a segunda, uso sobre reserva."
+alt = "Duas barras: encaixe de 80 por cento e uso de 30 por cento do que foi reservado"
+spec = '''
+{"title": "", "type": "chart", "mode": "bar", "represents": "duas medidas do mesmo cluster", "x": ["Reservado", "Usado"], "series": [{"name": "Porcentagem", "values": [80, 30]}]}
+'''

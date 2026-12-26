@@ -1,0 +1,185 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The Pod is disposable, the data isn't. Kubernetes knows how to reconnect a disk to the right Pod, but it doesn't know how to copy, restore or elect a primary database."
+imagine = """
+At the coach station you leave a suitcase in a locker and get a receipt. You miss the coach, come back the next day, show the receipt and collect the same suitcase.
+
+The locker is at **that** station. Someone who gets off in another city with the receipt in hand doesn't have the suitcase. And if someone tears up the receipt and the station's rule is to empty the locker, the suitcase goes too.
+"""
+
+[preveja]
+codigo = '''
+nodes = {"node-a": ("zone a", 0), "node-b": ("zone b", 4)}
+def place(mode):
+    if mode == "Immediate":
+        disk_zone = "zone a"
+    else:
+        disk_zone = None
+    suitable = []
+    for node, (zone, free) in nodes.items():
+        if free >= 2 and disk_zone in (None, zone):
+            suitable.append(node)
+    return suitable or "Pending"
+for mode in ("Immediate", "WaitForFirstConsumer"):
+    print(f"{mode}: {place(mode)}")
+'''
+pergunta = "The disk can be created as soon as it is requested, or only when the Pod is scheduled. Only the node in zone b has room. In `Immediate` mode, with the disk created in zone a, does the Pod run or stay `Pending`?"
+resposta = "It stays `Pending`. The disk was born in zone a, and the machine with room is in b. With `WaitForFirstConsumer`, the disk waits for the Pod to have a place and is created next to it."
+
+[rodar]
+intro = "Compare the two modes. The model assumes a disk that can be attached only to machines in the same zone, as is usual for block storage in the cloud. It doesn't create a disk or measure time."
+
+[[linhas]]
+n = 1
+faz = "Describes two nodes: zone and free room."
+porque = "Zone a is full. That is where the choice shows."
+[[linhas]]
+n = 2
+faz = "Defines where the Pod can run in each mode."
+porque = "The mode is set in the **StorageClass**, the kind of disk the cluster offers."
+[[linhas]]
+n = 3
+faz = "Handles the mode that creates the disk at once."
+porque = "It is the default when nobody chooses."
+[[linhas]]
+n = 4
+faz = "Fixes the disk in zone a."
+porque = "The storage didn't ask where the Pod would go."
+[[linhas]]
+n = 5
+faz = "Handles the mode that waits."
+porque = "The request for a disk, the **PVC**, is left waiting on purpose."
+[[linhas]]
+n = 6
+faz = "Leaves the zone open."
+porque = "The scheduler decides, looking at room, affinity and zone."
+[[linhas]]
+n = 7
+faz = "Prepares the list of possible nodes."
+porque = "It starts empty."
+[[linhas]]
+n = 8
+faz = "Goes through the nodes."
+porque = "Each one brings its zone and room."
+[[linhas]]
+n = 9
+faz = "Requires room and a compatible zone."
+porque = "A disk that already exists adds a constraint that wasn't there."
+[[linhas]]
+n = 10
+faz = "Keeps the node."
+porque = "It meets both conditions."
+[[linhas]]
+n = 11
+faz = "Returns the nodes, or `Pending` if the list is empty."
+porque = "`or` uses the second value when the first is empty."
+[[linhas]]
+n = 12
+faz = "Tests both modes."
+porque = "The nodes are the same in both cases."
+[[linhas]]
+n = 13
+faz = "Shows the result."
+porque = "One field changed whether the database starts or not."
+
+[arquitetura]
+decisao = "A fictional clinic keeps the application in the cluster and puts its appointments database in a managed service, with continuous backup. The constraint: lose at most 5 minutes of appointments and be back within 1 hour, with 2 people on the team. The price is the service's monthly bill and less control over versions and extensions."
+validade = "Review it if the team gains people with experience of running databases, or if a rule requires the data to be somewhere the service doesn't cover."
+[[arquitetura.opcoes]]
+nome = "Database in the cluster, with a hand-written StatefulSet"
+ganha = "Everything in one place and no separate bill."
+custa = "Backups, recovery and failover are up to the team."
+motivo = "Turned down: 2 people can't guarantee recovery within 1 hour."
+[[arquitetura.opcoes]]
+nome = "Database in the cluster, with an operator"
+ganha = "Automated backups and failover."
+custa = "One more program to learn, update and watch."
+motivo = "Turned down for now; it is the first to reconsider."
+[[arquitetura.opcoes]]
+nome = "Managed database, outside the cluster"
+ganha = "Backups and recovery with an agreed time."
+custa = "A monthly bill and fewer options."
+motivo = "Chosen: it meets 5 minutes and 1 hour with the team there is."
+escolhida = true
+
+[quebre]
+intro = "While clearing up old objects, someone deleted the database's PVC. The disk had been created on demand, with the default policy."
+codigo = '''
+disks = {"disk-1": "3 years of orders"}
+policy = "Delete"
+if policy == "Delete":
+    disks.pop("disk-1")
+print(f"Disks left: {len(disks)}")
+'''
+ler = "No disks. For disks created on demand, the default is `Delete`: when the request goes, so does the real disk. The command that deleted the PVC gave no warning that there were three years of data behind it."
+conserto = '''
+disks = {"disk-1": "3 years of orders"}
+backup = dict(disks)
+policy = "Retain"
+if policy == "Delete":
+    disks.pop("disk-1")
+print(f"Disks left: {len(disks)}")
+print(f"Backup outside the cluster: {len(backup)}")
+'''
+porque = "`Retain` keeps the disk so that someone can recover it by hand. The backup outside the cluster covers what `Retain` doesn't: data damaged by a defect, a failed disk, a lost cluster. A disk that persists and a backup are different things."
+
+[agora]
+pedido = "Decide what may stay in the cluster. Rule: it stays if it can be rebuilt within the accepted time; it goes if it can't. Items: cache (rebuilt in 5 min, 10 accepted), search index (40, 60 accepted), finished report (300, 120 accepted) and payments ledger (can't be rebuilt)."
+dica = "Use `None` for what can't be rebuilt, and test for that first."
+solucao = '''
+items = [("cache", 5, 10), ("search index", 40, 60), ("report", 300, 120), ("payments", None, 0)]
+for name, rebuild, accepted in items:
+    stays = rebuild is not None and rebuild <= accepted
+    print(f"{name}: {'stays' if stays else 'goes'}")
+'''
+explica = "The payments ledger goes to a service with agreed backups and recovery. The report goes too: it can be rebuilt, only too late. The criterion is the time the business accepts, not the kind of technology."
+
+[lembrar]
+resumo = "What can be rebuilt may stay; what can't be replaced needs a tested backup and usually leaves the cluster."
+[[lembrar.perguntas]]
+p = "How does a Pod find its disk?"
+r = "The Pod names a PVC, the request. The PVC is bound to a PV, the disk registered in the cluster. The StorageClass says how to create new ones."
+[[lembrar.perguntas]]
+p = "Does a StatefulSet take care of database replication?"
+r = "No. It gives a name, an order and a disk. Copying data and choosing the primary is the job of the database itself or of an operator."
+[[lembrar.perguntas]]
+p = "What is a common failure with volumes?"
+r = "The Pod doesn't start because the disk is in another zone or still attached to the old node. The data exists, and the service is down."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: persistent volumes"
+url = "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+apoia = "The `Retain` and `Delete` policies, and the `Delete` default for disks created on demand."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: storage classes"
+url = "https://kubernetes.io/docs/concepts/storage/storage-classes/"
+apoia = "`Immediate` may leave the Pod with nowhere to run; `WaitForFirstConsumer` waits for scheduling."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Vayghan and others (2021), A Kubernetes controller for managing the availability of elastic microservice based stateful applications"
+url = "https://doi.org/10.1016/j.jss.2021.110924"
+apoia = "The research treats the availability of stateful applications as a problem of its own, with a dedicated controller. DOI 10.1016/j.jss.2021.110924."
+
+[[visuais]]
+id = "armario"
+secao = "imagine"
+titulo = "The receipt travels; the locker stays in its city"
+como = "Illustration. The suitcase is in zone a. The Pod is in zone b with the receipt, and can't reach the suitcase."
+alt = "Lockers in zone a, one of them with a suitcase, separated by a line from zone b, where a Pod holds a receipt"
+svg = '''
+<svg viewBox="0 0 400 254" font-family="system-ui"><rect width="400" height="254" fill="#0f1419"/><text x="104" y="28" font-size="18" fill="#6aaeff" text-anchor="middle" font-weight="700">zone a</text><text x="306" y="28" font-size="18" fill="#34d399" text-anchor="middle" font-weight="700">zone b</text><rect x="20" y="44" width="54" height="80" fill="#243447" stroke="#6aaeff" stroke-width="2"/><circle cx="64" cy="86" r="3" fill="#a9b7c6"/><rect x="20" y="128" width="54" height="80" fill="#243447" stroke="#6aaeff" stroke-width="2"/><circle cx="64" cy="170" r="3" fill="#a9b7c6"/><rect x="78" y="44" width="54" height="80" fill="#243447" stroke="#6aaeff" stroke-width="2"/><circle cx="122" cy="86" r="3" fill="#a9b7c6"/><rect x="136" y="44" width="54" height="80" fill="#243447" stroke="#6aaeff" stroke-width="2"/><circle cx="180" cy="86" r="3" fill="#a9b7c6"/><rect x="136" y="128" width="54" height="80" fill="#243447" stroke="#6aaeff" stroke-width="2"/><circle cx="180" cy="170" r="3" fill="#a9b7c6"/><rect x="78" y="128" width="54" height="80" fill="#0a0e12" stroke="#facc15" stroke-width="3"/><rect x="86" y="160" width="38" height="36" rx="4" fill="#b45309" stroke="#facc15" stroke-width="2"/><path d="M97 160v-9h16v9" fill="none" stroke="#facc15" stroke-width="3"/><path d="M214 40V214" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="8 6"/><circle cx="306" cy="84" r="20" fill="#34d399"/><path d="M274 176q0-66 32-66t32 66z" fill="#34d399"/><text x="306" y="156" font-size="18" fill="#0f1419" text-anchor="middle" font-weight="700">Pod</text><rect x="340" y="118" width="46" height="34" rx="3" fill="#f3ead2"/><text x="363" y="140" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">PVC</text><text x="306" y="206" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">Pending</text><text x="200" y="240" font-size="16" fill="#a9b7c6" text-anchor="middle">the disk doesn't cross the line</text></svg>
+'''
+
+[[visuais]]
+id = "cadeia"
+secao = "linhas"
+titulo = "The Pod never points to the disk; it points to the request"
+como = "Tree. From top to bottom, who refers to whom."
+alt = "Chain: the Pod names the PVC; the PVC is bound to the PV, which is the disk, and to the StorageClass, which creates new ones"
+spec = '''
+{"title": "", "type": "tree", "represents": "from the Pod to the disk", "tipos": {"app": "Uses it", "silver": "Request", "gold": "Disk", "platform": "Kind of disk"}, "nodes": [{"id": "p", "label": "Pod", "kind": "app"}, {"id": "c", "label": "PVC: 100 Gi", "parent": "p", "kind": "silver"}, {"id": "v", "label": "PV: disk-1", "parent": "c", "kind": "gold"}, {"id": "s", "label": "StorageClass", "parent": "c", "kind": "platform"}]}
+'''

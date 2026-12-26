@@ -1,0 +1,204 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Em vez de guardar a senha no cluster, o Pod prova quem é e recebe do cofre uma credencial que vence logo. O que se copia hoje não serve amanhã."
+imagine = """
+Em um clube de remo, ninguém leva para casa a chave do galpão dos barcos. Você mostra a carteirinha na recepção e recebe um crachá que abre o galpão até o meio-dia.
+
+Se alguém copiar o crachá, a cópia morre no almoço. Se a fechadura mudar, ninguém precisa avisar cem pessoas: quem chegar amanhã recebe um crachá novo.
+"""
+
+[preveja]
+codigo = '''
+cofre = {"senha-banco": "v2"}
+confianca = {("loja", "api"): "senha-banco"}
+def trocar(namespace, conta, minuto):
+    nome = confianca.get((namespace, conta))
+    return {"le": nome, "vence": minuto + 60} if nome else None
+def ler(credencial, nome, minuto):
+    if credencial is None or credencial["le"] != nome:
+        return "negado"
+    return cofre[nome] if minuto < credencial["vence"] else "vencida"
+api = trocar("loja", "api", 0)
+print("API, minuto 10:", ler(api, "senha-banco", 10))
+print("Cópia, minuto 120:", ler(api, "senha-banco", 120))
+print("Relatório:", ler(trocar("loja", "relatorio", 0), "senha-banco", 1))
+'''
+pergunta = "Alguém copia a credencial da API e tenta usá-la no minuto 120. Aparece `v2`, `vencida` ou `negado`?"
+resposta = "Aparece `vencida`. A credencial valia 60 minutos. O relatório recebe `negado` por outro motivo: ninguém disse ao cofre para confiar naquela conta."
+
+[rodar]
+intro = "Siga o caminho: conta, troca, leitura. O modelo mostra a **identidade de carga**, em que o Pod apresenta o token da conta de serviço e recebe acesso temporário. Ficam de fora a assinatura do token e a rede até o cofre."
+
+[[linhas]]
+n = 1
+faz = "Guarda a senha no cofre."
+porque = "O valor existe em um lugar só, fora do cluster."
+[[linhas]]
+n = 2
+faz = "Diz qual conta pode ler qual segredo."
+porque = "A chave tem namespace e nome: `api` de outro namespace é outra conta."
+[[linhas]]
+n = 3
+faz = "Define a troca de identidade por credencial."
+porque = "Na nuvem, quem faz isso é o serviço de identidade do provedor."
+[[linhas]]
+n = 4
+faz = "Procura a conta na lista de confiança."
+porque = "Quem não está nela recebe `None`."
+[[linhas]]
+n = 5
+faz = "Entrega uma credencial de 60 minutos."
+porque = "O prazo limita quanto tempo um vazamento dura."
+[[linhas]]
+n = 6
+faz = "Define a leitura no cofre."
+porque = "Toda leitura passa por aqui, então dá para registrar cada uma."
+[[linhas]]
+n = 7
+faz = "Confere se há credencial e se ela cobre este segredo."
+porque = "Uma credencial por segredo evita que um acesso abra todos."
+[[linhas]]
+n = 8
+faz = "Nega."
+porque = "A resposta não diz se o segredo existe."
+[[linhas]]
+n = 9
+faz = "Entrega o valor se ainda está no prazo."
+porque = "Depois do prazo, o Pod pede outra credencial; quem só tem a cópia, não consegue."
+[[linhas]]
+n = 10
+faz = "A API troca a identidade no minuto 0."
+porque = "Nenhuma senha foi escrita no manifesto."
+[[linhas]]
+n = 11
+faz = "Lê dentro do prazo."
+porque = "É o uso normal."
+[[linhas]]
+n = 12
+faz = "Tenta a cópia duas horas depois."
+porque = "É o caso do vazamento."
+[[linhas]]
+n = 13
+faz = "Tenta com a conta do relatório."
+porque = "Estar no mesmo namespace não dá direito."
+
+[arquitetura]
+decisao = "Uma rede fictícia de museus tem 6 serviços próprios e um programa de bilheteria comprado. A auditoria pede troca de senhas a cada 30 dias, sem parar a venda. Os serviços próprios leem o cofre com a identidade da carga. O preço: código que conversa com o cofre e um cofre que não pode cair."
+validade = "Reveja se o cofre falhar mais do que as aplicações toleram, ou se o cluster sair da nuvem que fornece a identidade. A bilheteria comprada já é exceção: só aceita Secret, então usa a cópia sincronizada."
+[[arquitetura.opcoes]]
+nome = "Ler o cofre com identidade de carga"
+ganha = "Nenhuma cópia no etcd e troca sem reinício."
+custa = "Código próprio e dependência do cofre."
+motivo = "Escolhida: cumpre os 30 dias sem parar a venda."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Sincronizar o cofre para um Secret"
+ganha = "Nenhuma mudança no programa."
+custa = "O valor volta ao etcd, e quem lê variável precisa reiniciar."
+motivo = "Recusada como regra; aceita só para a bilheteria."
+[[arquitetura.opcoes]]
+nome = "Senha cifrada no Git"
+ganha = "Sem cofre para operar."
+custa = "Trocar exige um commit, e a chave que decifra vira o novo segredo."
+motivo = "Recusada: 7 programas por mês, à mão."
+
+[quebre]
+intro = "O cofre troca a senha todo mês. A aplicação lê a senha ao iniciar e a guarda em uma variável de ambiente."
+codigo = '''
+cofre = {"senha-banco": "v1"}
+ambiente = {"SENHA": cofre["senha-banco"]}
+cofre["senha-banco"] = "v2"
+aceita = ambiente["SENHA"] == cofre["senha-banco"]
+print("Banco aceita a conexão?", aceita)
+'''
+ler = "Dá `False`: a troca derrubou a aplicação. A variável de ambiente é uma cópia feita na partida, e continua com `v1` até o contêiner reiniciar. A reação comum é desligar a troca de senhas, e aí o cofre perde boa parte do sentido."
+conserto = '''
+cofre = {"senha-banco": "v1"}
+def senha():
+    return cofre["senha-banco"]
+print("Antes:", senha())
+cofre["senha-banco"] = "v2"
+aceita = senha() == cofre["senha-banco"]
+print("Banco aceita a conexão?", aceita)
+'''
+porque = "A aplicação agora busca a senha a cada conexão nova. Na prática, guarde por poucos minutos, para não depender do cofre a cada pedido, e deixe a senha antiga valer por um tempo durante a troca. Teste a rotação antes do dia em que ela for urgente."
+
+[agora]
+pedido = "Escreva um guarda para o repositório. Ele lê vários objetos YAML e recusa os que trazem o valor de um segredo. Um `ExternalSecret` só traz a referência ao cofre e pode ficar."
+dica = "`yaml.safe_load_all` lê objetos separados por `---`. Um `Secret` pode trazer o valor em `data` ou em `stringData`."
+solucao = '''
+import yaml
+texto = """
+apiVersion: v1
+kind: Secret
+metadata: {name: banco}
+stringData: {senha: exemplo}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata: {name: banco}
+spec:
+  secretStoreRef: {name: cofre}
+  data: [{secretKey: senha, remoteRef: {key: senha-banco}}]
+"""
+for objeto in yaml.safe_load_all(texto):
+    tem_valor = objeto["kind"] == "Secret" and ("data" in objeto or "stringData" in objeto)
+    print(objeto["kind"], "recusado: tem o valor" if tem_valor else "ok: só a referência")
+'''
+explica = "O Git fica limpo, mas olhe o que vem depois: o External Secrets Operator lê o cofre e cria um Secret comum no cluster. O valor volta a morar no etcd. Para essa forma, ligue a criptografia em repouso e restrinja quem lê Secrets."
+
+[lembrar]
+resumo = "Troque segredo guardado por identidade provada, com prazo curto e rotação testada."
+[[lembrar.perguntas]]
+p = "O cofre elimina todos os segredos do cluster?"
+r = "Não. Alguns programas só aceitam a senha em um Secret ou em uma variável. Nesses casos sobra uma cópia, que precisa de criptografia, acesso restrito e rotação."
+[[lembrar.perguntas]]
+p = "Por que não dar a permissão ao nó?"
+r = "Porque todos os Pods dele poderiam usá-la. A permissão deve ser da conta de serviço de cada aplicação."
+[[lembrar.perguntas]]
+p = "O que acontece se o cofre ficar fora do ar?"
+r = "Quem já tem credencial válida segue até ela vencer. Pods novos podem não iniciar. O cofre passa a precisar de disponibilidade à altura das aplicações."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: boas práticas para Secrets"
+url = "https://kubernetes.io/docs/concepts/security/secrets-good-practices/"
+apoia = "Secrets ficam sem criptografia por padrão no etcd; recomenda cofre externo e segredos de vida curta."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon EKS: EKS Pod Identity"
+url = "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html"
+apoia = "Um exemplo de identidade de carga: papel ligado à conta de serviço, com credenciais temporárias."
+
+[[fontes]]
+tipo = "oficial"
+texto = "External Secrets Operator"
+url = "https://external-secrets.io/latest/"
+apoia = "O operator lê o cofre externo e grava um Secret do Kubernetes."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rostamipoor, Sadeghi e Polychronakis (2025), KubeKeeper: Protecting Kubernetes Secrets Against Excessive Permissions"
+url = "https://doi.org/10.1109/eurosp63326.2025.00027"
+apoia = "Permissões em excesso expõem os Secrets nativos; a proposta cifra e libera só para Pods autorizados. DOI 10.1109/eurosp63326.2025.00027."
+
+[[visuais]]
+id = "remo"
+secao = "imagine"
+titulo = "A cópia do crachá morre ao meio-dia"
+como = "Ilustração. Carteirinha, recepção, crachá com hora, galpão. Embaixo, a cópia usada mais tarde."
+alt = "Uma pessoa mostra a carteirinha na recepção e recebe um crachá válido até 12h, que abre o galpão do barco; uma cópia usada às 14h é barrada"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><circle cx="34" cy="40" r="12" fill="#6aaeff"/><path d="M15 90q0-36 19-36t19 36z" fill="#6aaeff"/><path d="M62 66 L104 66" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M104 66L93.0 60.0L93.0 72.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M62 66 L104 66"/></circle><rect x="108" y="36" width="96" height="60" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><text x="156.0" y="71.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">cofre</text><path d="M206 66 L280 66" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M280 66L269.0 60.0L269.0 72.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M206 66 L280 66"/></circle><rect x="212" y="22" width="58" height="32" rx="5" fill="#f3ead2"/><text x="241" y="44" font-size="17" fill="#1d2630" text-anchor="middle" font-weight="700">12:00</text><path d="M286 62L338 22L392 62V124H286z" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M302 96h72q-8 18-20 18h-34q-12 0-18-18z" fill="#f472b6"/><path d="M318 88l44 22" stroke="#facc15" stroke-width="4"/><circle cx="34" cy="164" r="12" fill="#94a3b8"/><path d="M15 214q0-36 19-36t19 36z" fill="#94a3b8"/><rect x="66" y="172" width="66" height="34" rx="5" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><text x="99" y="195" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">12:00</text><path d="M142 190 L250 190" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M250 190L239.0 184.0L239.0 196.0z" fill="#fb8b8b"/><path d="M261 179L283 201M283 179L261 201" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><text x="334" y="196" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">14:00</text><text x="200" y="248" font-size="16" fill="#a9b7c6" text-anchor="middle">o prazo limita o tamanho do vazamento</text></svg>
+'''
+
+[[visuais]]
+id = "troca"
+secao = "rodar"
+titulo = "O Pod prova quem é antes de pedir a senha"
+como = "Sequência. Leia de cima para baixo. A senha só aparece na última resposta."
+alt = "Sequência entre Pod, serviço de identidade e cofre: o Pod manda o token, recebe credencial de 60 minutos, pede o segredo ao cofre e recebe v2"
+spec = '''
+{"type": "sequence", "title": "", "represents": "leitura de um segredo externo", "width": 620, "tipos": {"app": "Quem pede", "platform": "Confere", "gold": "Guarda"}, "participants": [{"id": "p", "label": "Pod", "kind": "app"}, {"id": "i", "label": "Identidade", "kind": "platform"}, {"id": "c", "label": "Cofre", "kind": "gold"}], "messages": [{"from": "p", "to": "i", "label": "token da conta", "kind": "sync"}, {"from": "i", "to": "p", "label": "vale 60 min", "kind": "return"}, {"from": "p", "to": "c", "label": "senha-banco?", "kind": "sync"}, {"from": "c", "to": "p", "label": "v2", "kind": "return"}]}
+'''

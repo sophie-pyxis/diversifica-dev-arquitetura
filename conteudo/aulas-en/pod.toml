@@ -1,0 +1,189 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A Pod is disposable. The controller decides when to create another, under what name and how many times, and each kind of workload needs its own."
+imagine = """
+In a theatre, some people can stand in for anyone in the chorus: the voices are alike and the place doesn't matter. Some parts have their own name and costume, and the stand-in must wear exactly those clothes. Some people come in, build the set and leave. And there is one person at every door, always.
+
+Those are four different contracts. The **Pod** is the person on stage that night; the controller is the contract.
+"""
+
+[preveja]
+codigo = '''
+def controller(traits):
+    if "one per node" in traits:
+        return "DaemonSet"
+    if "finishes" in traits:
+        return "CronJob" if "schedule" in traits else "Job"
+    return "StatefulSet" if "identity" in traits else "Deployment"
+workloads = {
+    "API": [],
+    "Kafka": ["identity"],
+    "daily report": ["finishes", "schedule"],
+    "log collector": ["one per node"],
+}
+for name, traits in workloads.items():
+    print(f"{name}: {controller(traits)}")
+'''
+pergunta = "A Kafka server keeps messages on a disk of its own. Does it get a `Deployment` or a `StatefulSet`?"
+resposta = "It gets a `StatefulSet`, because it needs an identity: the same name and the same disk after being recreated. The API keeps nothing, so any copy will do and a `Deployment` works."
+
+[rodar]
+intro = "Follow the questions in order: is it one per node? Does it finish? Does it need an identity? The function is this lesson's rule for choosing, not a Kubernetes feature. There, you choose, in the `kind` field."
+
+[[linhas]]
+n = 1
+faz = "Takes the workload's traits."
+porque = "The choice comes from behaviour, not from the product."
+[[linhas]]
+n = 2
+faz = "Asks whether there must be one on every node."
+porque = "Log collectors and network agents are like that."
+[[linhas]]
+n = 3
+faz = "Chooses `DaemonSet`."
+porque = "When a new node joins, the Pod appears on it."
+[[linhas]]
+n = 4
+faz = "Asks whether the work comes to an end."
+porque = "A task that finishes mustn't be recreated as if it had failed."
+[[linhas]]
+n = 5
+faz = "Tells a one-off task from one with a timetable."
+porque = "A `CronJob` creates a `Job` at each scheduled time."
+[[linhas]]
+n = 6
+faz = "Decides on what is left: identity or not."
+porque = "`Deployment` is the common case: interchangeable copies."
+[[linhas]]
+n = 7
+faz = "Opens the list of workloads."
+porque = "They are four different behaviours."
+[[linhas]]
+n = 8
+faz = "The API has no special trait."
+porque = "It keeps no state and doesn't finish."
+[[linhas]]
+n = 9
+faz = "Kafka needs an identity."
+porque = "The other servers find it by name."
+[[linhas]]
+n = 10
+faz = "The report finishes and has a timetable."
+porque = "It runs once a day."
+[[linhas]]
+n = 11
+faz = "The collector sits one on each node."
+porque = "Logs are produced on every machine."
+[[linhas]]
+n = 13
+faz = "Goes through the workloads."
+porque = "Each name comes with its traits."
+[[linhas]]
+n = 14
+faz = "Shows the chosen controller."
+porque = "Check whether you would give the same answer."
+
+[arquitetura]
+decisao = "A fictional library network needs a report at 6 am that takes 10 minutes. It will use a `CronJob`, with `timeZone` set and overlapping runs forbidden. The constraint: if it fails, someone must know before 7 am. The price is that the task must cope with repeats, because the timetable doesn't guarantee a single run."
+validade = "Review it when there are tasks that depend on one another, or past days to redo. That is work for an orchestrator, such as Airflow."
+[[arquitetura.opcoes]]
+nome = "Deployment with a loop that sleeps"
+ganha = "One kind of object to learn."
+custa = "Memory held all day and no daily record of success."
+motivo = "Turned down: a failure at 6 am would go unnoticed."
+[[arquitetura.opcoes]]
+nome = "CronJob"
+ganha = "Uses resources for 10 minutes and leaves a result for each run."
+custa = "It knows nothing about dependencies between tasks."
+motivo = "Chosen: it is a single task at a fixed time."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Airflow for this task"
+ganha = "Dependencies, reruns of past days and a dashboard."
+custa = "One more system to keep running."
+motivo = "Turned down for now: one task doesn't justify the cost."
+
+[quebre]
+intro = "The team put Kafka in a `Deployment`, with one disk per Pod name. The Pod was recreated during maintenance."
+codigo = '''
+disks = {"kafka-x7k2": ["message 1", "message 2"]}
+new = "kafka-p9q4"
+found = disks.get(new, [])
+print(f"{new} found {len(found)} messages")
+'''
+ler = "The new Pod found 0 messages. A `Deployment` picks the end of the name at random, so `kafka-p9q4` doesn't know that the disk of `kafka-x7k2` was its own. The Pod shows as healthy, and the service is empty."
+conserto = '''
+disks = {"kafka-0": ["message 1", "message 2"]}
+new = "kafka-0"
+found = disks.get(new, [])
+print(f"{new} found {len(found)} messages")
+'''
+porque = "In a `StatefulSet`, the name is the set's name plus a fixed number. The recreated Pod comes back as `kafka-0` and finds the volume tied to that name. The controller guarantees the identity; copying messages between servers is still Kafka's job."
+
+[agora]
+pedido = "During an update, a `Deployment` replaces Pods little by little. By default, up to 25% may be down, rounded down, and up to 25% may exist on top, rounded up. Work out the minimum running and the maximum at once for 10 and for 3 replicas."
+dica = "`math.floor` rounds down and `math.ceil` rounds up."
+solucao = '''
+import math
+for replicas in (10, 3):
+    down = math.floor(replicas * 0.25)
+    extra = math.ceil(replicas * 0.25)
+    print(f"{replicas} replicas: minimum {replicas - down}, maximum {replicas + extra}")
+'''
+explica = "With 3 replicas, none may be missing: the `Deployment` creates a fourth, waits for it to be ready and only then removes an old one. The cluster needs room for that extra Pod. Without room, the update stops halfway."
+
+[lembrar]
+resumo = "Interchangeable is a Deployment; with a name and a disk, a StatefulSet; that finishes, a Job; one per node, a DaemonSet."
+[[lembrar.perguntas]]
+p = "Why is the smallest unit the Pod and not the container?"
+r = "Because some containers need to travel together, such as the application and whatever ships its logs. In the same Pod, they share a network address and volumes."
+[[lembrar.perguntas]]
+p = "Does a CronJob run exactly once per scheduled time?"
+r = "There is no such guarantee. In some cases two Jobs may be created, or none. The task has to cope with being repeated."
+[[lembrar.perguntas]]
+p = "What does the readiness probe change during an update?"
+r = "It says when the new Pod can take requests. Without it, the Deployment moves on too soon."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: Deployments"
+url = "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+apoia = "The default 25%, and how each limit is rounded."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: StatefulSets"
+url = "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/"
+apoia = "A name with a fixed number, a stable address and a volume of its own for each Pod."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: CronJob"
+url = "https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/"
+apoia = "Two Jobs may be created in some cases, or none."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Vayghan and others (2021), A Kubernetes controller for managing the availability of elastic microservice based stateful applications"
+url = "https://doi.org/10.1016/j.jss.2021.110924"
+apoia = "Research that builds a dedicated controller to keep stateful applications available. DOI 10.1016/j.jss.2021.110924."
+
+[[visuais]]
+id = "papeis"
+secao = "imagine"
+titulo = "In the chorus, anyone will do; in a named part, they won't"
+como = "Illustration. On the left, three identical people. On the right, each has their own number and costume."
+alt = "Stage with three identical figures on the left, unnumbered, and three figures with different colours and the numbers 0, 1 and 2 on the right, each with a costume box"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><path d="M0 0H400V30Q350 58 300 30Q250 58 200 30Q150 58 100 30Q50 58 0 30z" fill="#7a2437"/><rect y="196" width="400" height="12" fill="#8a5a35"/><circle cx="36" cy="86" r="14" fill="#94a3b8"/><path d="M16 164q0-58 20-58t20 58z" fill="#94a3b8"/><circle cx="92" cy="86" r="14" fill="#94a3b8"/><path d="M72 164q0-58 20-58t20 58z" fill="#94a3b8"/><circle cx="148" cy="86" r="14" fill="#94a3b8"/><path d="M128 164q0-58 20-58t20 58z" fill="#94a3b8"/><circle cx="246" cy="86" r="14" fill="#f472b6"/><path d="M226 164q0-58 20-58t20 58z" fill="#f472b6"/><text x="246" y="150" font-size="20" fill="#0f1419" text-anchor="middle" font-weight="700">0</text><rect x="226" y="172" width="40" height="22" rx="3" fill="#0a0e12" stroke="#f472b6" stroke-width="2.5"/><text x="246" y="188" font-size="14" fill="#f472b6" text-anchor="middle">disk</text><circle cx="302" cy="86" r="14" fill="#34d399"/><path d="M282 164q0-58 20-58t20 58z" fill="#34d399"/><text x="302" y="150" font-size="20" fill="#0f1419" text-anchor="middle" font-weight="700">1</text><rect x="282" y="172" width="40" height="22" rx="3" fill="#0a0e12" stroke="#34d399" stroke-width="2.5"/><text x="302" y="188" font-size="14" fill="#34d399" text-anchor="middle">disk</text><circle cx="358" cy="86" r="14" fill="#6aaeff"/><path d="M338 164q0-58 20-58t20 58z" fill="#6aaeff"/><text x="358" y="150" font-size="20" fill="#0f1419" text-anchor="middle" font-weight="700">2</text><rect x="338" y="172" width="40" height="22" rx="3" fill="#0a0e12" stroke="#6aaeff" stroke-width="2.5"/><text x="358" y="188" font-size="14" fill="#6aaeff" text-anchor="middle">disk</text><path d="M196 70V190" stroke="#475569" stroke-width="2" stroke-dasharray="5 5"/><text x="92" y="232" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Deployment</text><text x="302" y="232" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">StatefulSet</text></svg>
+'''
+
+[[visuais]]
+id = "troca"
+secao = "agora"
+titulo = "With 3 replicas, one comes in first and only then does one leave"
+como = "Bars. Number of Pods running at each step of replacing the first Pod."
+alt = "Bars showing 3 Pods before, 4 during the swap and 3 after"
+spec = '''
+{"title": "", "type": "chart", "mode": "bar", "represents": "Pods running during the swap", "x": ["Before", "One in", "One out"], "series": [{"name": "Pods", "values": [3, 4, 3]}]}
+'''

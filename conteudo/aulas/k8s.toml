@@ -1,0 +1,185 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "No Kubernetes você declara o resultado, como \"três cópias\". Um laço compara o desejado com o que existe e corrige a diferença, sem parar."
+imagine = """
+Um termostato não recebe a ordem "ligue por dez minutos". Ele recebe uma temperatura. De tempos em tempos, mede a sala e decide: ligar, desligar ou não fazer nada.
+
+Se faltar luz por uma hora, ele não precisa saber o que perdeu. Quando a luz volta, mede de novo e age pelo que encontra.
+"""
+
+[preveja]
+codigo = '''
+import yaml
+manifesto = "{kind: Deployment, spec: {replicas: 3}}"
+desejado = yaml.safe_load(manifesto)["spec"]["replicas"]
+pods, criados = [], 0
+for volta in range(1, 5):
+    if volta == 3:
+        pods.pop()
+    faltam = desejado - len(pods)
+    for _ in range(faltam):
+        criados += 1
+        pods.append(f"pod-{criados}")
+    print(f"Volta {volta}: faltavam {faltam}, agora {pods}")
+'''
+pergunta = "Na volta 3, uma máquina cai e leva o `pod-3`. O que aparece no lugar dele: `pod-3` de novo ou um `pod-4`?"
+resposta = "Aparece um `pod-4`. O laço não ressuscita o Pod perdido: percebe que há dois, quer três e cria um novo. **Pod** é a menor unidade que o Kubernetes cria, com um ou mais contêineres."
+
+[rodar]
+intro = "Avance e olhe `faltam`: 3, depois 0, 1 e 0. É uma simulação. No Kubernetes de verdade, vários laços rodam ao mesmo tempo, cada um cuida de um tipo de objeto, e criar um Pod leva tempo e pode falhar."
+
+[[linhas]]
+n = 1
+faz = "Traz o leitor de YAML."
+porque = "YAML é um formato de texto para configuração, com chaves e valores. É como se descreve quase tudo no Kubernetes."
+[[linhas]]
+n = 2
+faz = "Guarda o pedido em uma linha."
+porque = "`replicas: 3` diz o resultado, não os passos. O texto completo aparece no desafio."
+[[linhas]]
+n = 3
+faz = "Lê o texto e pega o número desejado."
+porque = "`safe_load` só cria dados simples, sem executar nada do arquivo."
+[[linhas]]
+n = 4
+faz = "Começa sem nenhum Pod."
+porque = "Esta lista é o estado observado, a realidade."
+[[linhas]]
+n = 5
+faz = "Repete o laço quatro vezes."
+porque = "O laço real não termina."
+[[linhas]]
+n = 6
+faz = "Escolhe a volta em que algo quebra."
+porque = "Falha de máquina é rotina em um grupo grande."
+[[linhas]]
+n = 7
+faz = "Remove o último Pod."
+porque = "Ninguém avisa o laço que isso aconteceu."
+[[linhas]]
+n = 8
+faz = "Compara o desejado com o observado."
+porque = "Este é o coração da **reconciliação**: medir a diferença."
+[[linhas]]
+n = 9
+faz = "Repete uma vez para cada Pod que falta."
+porque = "Se a diferença é zero, nada acontece."
+[[linhas]]
+n = 10
+faz = "Avança o contador de criados."
+porque = "Pods são descartáveis e recebem nomes novos."
+[[linhas]]
+n = 11
+faz = "Cria o Pod."
+porque = "A ação serve só para fechar a diferença."
+[[linhas]]
+n = 12
+faz = "Mostra o que faltava e o que existe."
+porque = "Compare as voltas 2 e 3."
+
+[quebre]
+intro = "Outro time escreveu um controlador que reage a avisos: chegou um aviso de queda, cria um Pod. Na segunda queda, o controlador estava reiniciando e não ouviu."
+codigo = '''
+pods = 3
+for ouvindo in [True, False]:
+    pods -= 1
+    if ouvindo:
+        pods += 1
+print(f"Pods no fim: {pods} de 3")
+'''
+ler = "Ficaram 2 Pods, e vão continuar 2 para sempre. O aviso perdido não volta. Não há erro na tela, porque o controlador fez tudo o que ouviu."
+conserto = '''
+desejado = 3
+pods = 3
+for ouvindo in [True, False]:
+    pods -= 1
+    if ouvindo:
+        pods += desejado - pods
+pods += desejado - pods
+print(f"Pods no fim: {pods} de 3")
+'''
+porque = "Ao voltar, o controlador mede o estado em vez de esperar um aviso. Avisos servem para agir logo; a medição garante que nada se perde. Por isso um controlador do Kubernetes pode reiniciar no meio do trabalho."
+
+[agora]
+pedido = "Agora com um manifesto real em YAML. Escreva `reconciliar`, que cria quando falta e apaga quando sobra. Rode com 3 réplicas, depois com 1, e mostre os Pods."
+dica = "Se a diferença for negativa, corte a lista com `pods[:desejado]`."
+solucao = '''
+import yaml
+manifesto = """
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: api}
+  template:
+    metadata:
+      labels: {app: api}
+    spec:
+      containers:
+        - name: api
+          image: registry.example/api:1.4
+"""
+def reconciliar(pods, desejado):
+    diferenca = desejado - len(pods)
+    novo = [f"api-{len(pods) + i + 1}" for i in range(diferenca)]
+    return (pods + novo)[:desejado]
+pods = []
+for texto in (manifesto, manifesto.replace("replicas: 3", "replicas: 1")):
+    desejado = yaml.safe_load(texto)["spec"]["replicas"]
+    pods = reconciliar(pods, desejado)
+    print(desejado, pods)
+'''
+explica = "A mesma função serve para subir e descer, porque só olha a diferença. Rodar de novo com o mesmo número não muda nada: é idempotente. O Kubernetes real tem critérios para escolher qual Pod apagar; aqui cortamos o fim da lista."
+
+[lembrar]
+resumo = "Declare o resultado; o laço mede, compara e corrige."
+[[lembrar.perguntas]]
+p = "O que são `spec` e `status`?"
+r = "`spec` é o que você quer. `status` é o que o sistema observou. O controlador trabalha na diferença entre os dois."
+[[lembrar.perguntas]]
+p = "Apagar um Pod à mão desliga a aplicação?"
+r = "Não. O laço vê que falta um e cria outro. Para desligar, mude o número desejado."
+[[lembrar.perguntas]]
+p = "Explique o Kubernetes a uma diretora em duas frases."
+r = "Você declara o resultado, por exemplo três cópias, e o sistema corrige a diferença o tempo todo. O preço é aprender e operar esse sistema."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: controladores"
+url = "https://kubernetes.io/docs/concepts/architecture/controller/"
+apoia = "O laço de controle, a analogia do termostato e a separação entre desejado e atual."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Burns e outros (2016), Borg, Omega, and Kubernetes"
+url = "https://doi.org/10.1145/2898442.2898444"
+apoia = "Por que o laço compara estados em vez de seguir um roteiro, e como isso o torna resistente a falhas. DOI 10.1145/2898442.2898444."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes: calendário de versões"
+url = "https://kubernetes.io/releases/patch-releases/"
+apoia = "A versão 1.38 saiu em 16 de dezembro de 2026, e cada versão recebe correções por cerca de 14 meses."
+
+[[visuais]]
+id = "termostato"
+secao = "imagine"
+titulo = "O termostato mede e corrige; não segue uma lista de ordens"
+como = "Ilustração. O ponteiro mostra a medida, a marca amarela mostra o desejado. A seta é a correção."
+alt = "Um termostato redondo com o ponteiro em 2 e a marca amarela em 3, e uma seta curva do ponteiro para a marca"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="84" y="14" width="232" height="206" rx="26" fill="#1f2a37" stroke="#475569" stroke-width="3"/><circle cx="200" cy="116" r="84" fill="#0a0e12" stroke="#6aaeff" stroke-width="5"/><text x="141.739" y="143.205" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">0</text><text x="146.306" y="91" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">1</text><text x="189.234" y="60.9419" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">2</text><text x="239.853" y="74.5052" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">3</text><text x="262" y="122" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">4</text><path d="M200 116L192 70" stroke="#fb8b8b" stroke-width="6" stroke-linecap="round"/><circle cx="200" cy="116" r="9" fill="#fb8b8b"/><path d="M250 47l12-15" stroke="#facc15" stroke-width="7" stroke-linecap="round"/><path d="M193 88Q212 82 224 92" fill="none" stroke="#34d399" stroke-width="4"/><path d="M230 98l-13-2 8-9z" fill="#34d399"/><text x="200" y="164" font-size="16" fill="#facc15" text-anchor="middle">desejado: 3</text><text x="200" y="184" font-size="16" fill="#fb8b8b" text-anchor="middle">existe: 2</text><text x="200" y="248" font-size="18" fill="#34d399" text-anchor="middle" font-weight="700">correção: criar 1</text></svg>
+'''
+
+[[visuais]]
+id = "laco"
+secao = "linhas"
+titulo = "Medir, comparar e agir, sem fim"
+como = "Ciclo. Comece no alto e siga as setas. O ponto mostra a direção."
+alt = "Ciclo com três passos: observar os Pods, comparar com o desejado e criar ou apagar"
+spec = '''
+{"title": "", "type": "cycle", "represents": "uma volta da reconciliação", "width": 640, "radius": 120, "center": "sem parar", "steps": [{"label": "Observar", "sub": "o que existe", "kind": "env"}, {"label": "Comparar", "sub": "com o desejado", "kind": "app"}, {"label": "Agir", "sub": "criar ou apagar", "kind": "gold"}]}
+'''

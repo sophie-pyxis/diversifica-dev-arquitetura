@@ -1,0 +1,210 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Pods mudam de endereço. O Service dá um nome fixo e encontra os Pods por rótulo, entre os que estão prontos."
+imagine = """
+Você liga para o ramal "farmácia" de um hospital. Não importa quem está de plantão nem em que sala. A central procura quem usa o crachá "farmácia" e está disponível agora.
+
+Se alguém errar a palavra no crachá, a central não acha ninguém, mesmo com a farmácia cheia de gente. O ramal é o **Service**, e o crachá é o **rótulo**.
+"""
+
+[preveja]
+codigo = '''
+pods = [
+    ("10.0.1.5", {"app": "extrato", "versao": "2"}, True),
+    ("10.0.2.8", {"app": "extrato", "versao": "2"}, False),
+    ("10.0.3.2", {"app": "saldo"}, True),
+]
+def destinos(seletor):
+    achados = []
+    for endereco, rotulos, pronto in pods:
+        if seletor.items() <= rotulos.items() and pronto:
+            achados.append(endereco)
+    return achados
+print(destinos({"app": "extrato"}))
+'''
+pergunta = "Há três Pods. Quantos endereços o Service de extrato entrega: 1, 2 ou 3?"
+resposta = "Só 1. O segundo Pod tem o rótulo certo, mas não está pronto. O terceiro está pronto, mas é do saldo."
+
+[rodar]
+intro = "Veja as duas condições na linha 9: rótulo e prontidão. O programa mostra a escolha dos destinos. A rede real, com um endereço virtual e regras em cada nó, ficou de fora."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de Pods: endereço, rótulos e se está pronto."
+porque = "É o que o cluster sabe sobre cada um."
+[[linhas]]
+n = 2
+faz = "O primeiro é do extrato e está pronto."
+porque = "Pode receber pedidos."
+[[linhas]]
+n = 3
+faz = "O segundo é do extrato e ainda não está pronto."
+porque = "Pode estar iniciando. Mandar pedidos agora daria erro."
+[[linhas]]
+n = 4
+faz = "O terceiro é de outra aplicação."
+porque = "O rótulo `app` é diferente."
+[[linhas]]
+n = 6
+faz = "Recebe o seletor, os rótulos procurados."
+porque = "O Service não guarda uma lista de Pods, guarda uma pergunta."
+[[linhas]]
+n = 7
+faz = "Prepara a lista de endereços."
+porque = "Ela é refeita quando os Pods mudam."
+[[linhas]]
+n = 8
+faz = "Percorre os Pods."
+porque = "Qualquer Pod novo com o rótulo certo entra sem aviso."
+[[linhas]]
+n = 9
+faz = "Testa se todos os pares do seletor existem nos rótulos."
+porque = "`<=` pergunta se um conjunto está contido no outro. Rótulos a mais não atrapalham."
+[[linhas]]
+n = 10
+faz = "Guarda o endereço."
+porque = "Só entra quem passou nas duas condições."
+[[linhas]]
+n = 11
+faz = "Devolve os destinos."
+porque = "No Kubernetes, essa lista vira um objeto chamado EndpointSlice."
+[[linhas]]
+n = 12
+faz = "Pergunta pelo extrato."
+porque = "É o que acontece quando um cliente usa o nome do Service."
+
+[arquitetura]
+decisao = "Uma empresa fictícia com 14 times abre as novas aplicações por um Gateway compartilhado, e cada time publica as próprias rotas. A restrição: nenhum time pode mexer na porta de entrada dos outros. O preço é instalar e manter um controlador, porque a Gateway API não vem pronta no Kubernetes."
+validade = "Reveja se um time precisar de isolamento de rede próprio, ou se o controlador escolhido deixar de acompanhar as versões da API."
+[[arquitetura.opcoes]]
+nome = "Um balanceador por aplicação"
+ganha = "Isolamento e configuração direta."
+custa = "Um balanceador cobrado e exposto para cada serviço."
+motivo = "Recusada: seriam dezenas de portas para pagar e vigiar."
+[[arquitetura.opcoes]]
+nome = "Gateway API com rotas por time"
+ganha = "Uma entrada e papéis separados."
+custa = "Um controlador a mais para manter."
+motivo = "Escolhida: cumpre a separação entre times."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ingress para tudo"
+ganha = "Muito conhecida e estável."
+custa = "Congelada: divisão de tráfego depende de anotações de cada controlador."
+motivo = "Recusada para o que é novo; o que já existe migra sem pressa."
+
+[quebre]
+intro = "Um `s` a mais no seletor. O Deployment está saudável, os Pods estão prontos e o cliente recebe erro de conexão."
+codigo = '''
+import yaml
+servico = """
+apiVersion: v1
+kind: Service
+metadata: {name: extrato}
+spec:
+  selector: {app: extratos}
+  ports: [{port: 80, targetPort: 8000}]
+"""
+pods = [{"app": "extrato"}, {"app": "extrato"}]
+seletor = yaml.safe_load(servico)["spec"]["selector"]
+achados = [rotulos for rotulos in pods if seletor.items() <= rotulos.items()]
+print(f"Destinos: {len(achados)}")
+'''
+ler = "Zero destinos. O manifesto é válido e a API aceita, porque um seletor que não acha ninguém não é erro. A pista é essa: Service existe, Pods prontos, lista de destinos vazia."
+conserto = '''
+import yaml
+servico = """
+apiVersion: v1
+kind: Service
+metadata: {name: extrato}
+spec:
+  selector: {app: extrato}
+  ports: [{port: 80, targetPort: 8000}]
+"""
+pods = [{"app": "extrato"}, {"app": "extrato"}]
+seletor = yaml.safe_load(servico)["spec"]["selector"]
+achados = [rotulos for rotulos in pods if seletor.items() <= rotulos.items()]
+print(f"Destinos: {len(achados)}")
+assert achados, "seletor não acha nenhum Pod"
+'''
+porque = "Corrija a palavra e deixe a conferência no teste do repositório. Ela compara o seletor com os rótulos do modelo de Pod antes de publicar, que é quando o erro custa pouco."
+
+[agora]
+pedido = "Configuração comum vai em um **ConfigMap** e dado sensível, em um **Secret**. Leia este Secret e descubra a senha. O que isso diz sobre a proteção dele?"
+dica = "O campo `data` usa base64. Procure `base64.b64decode`."
+solucao = '''
+import base64
+import yaml
+texto = """
+apiVersion: v1
+kind: Secret
+metadata: {name: banco}
+data: {senha: YWJlbGhhLTQy}
+"""
+segredo = yaml.safe_load(texto)["data"]
+for chave, valor in segredo.items():
+    print(chave, "=", base64.b64decode(valor).decode())
+'''
+explica = "Base64 é só outra forma de escrever, e qualquer pessoa desfaz. Por padrão, o Kubernetes guarda Secrets sem cifra no etcd. Ligue a cifra em repouso, limite quem pode ler e não coloque esse arquivo no Git."
+
+[lembrar]
+resumo = "O nome fica, os Pods mudam, e o rótulo faz a ligação."
+[[lembrar.perguntas]]
+p = "O que verificar quando o Service existe e a conexão falha?"
+r = "A lista de destinos. Se está vazia, compare seletor e rótulos; se há Pods com o rótulo certo, olhe a prontidão."
+[[lembrar.perguntas]]
+p = "Ingress ou Gateway API para o que é novo?"
+r = "Gateway API. O projeto recomenda usá-la e diz que a Ingress está congelada: continua estável, mas sem recursos novos."
+[[lembrar.perguntas]]
+p = "Secret protege contra quem pode criar Pods no mesmo espaço?"
+r = "Não. Quem cria um Pod ali pode montar o Secret e ler o valor."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: Service"
+url = "https://kubernetes.io/docs/concepts/services-networking/service/"
+apoia = "Seletor por rótulo e envio de pedidos só a destinos prontos."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: Gateway API"
+url = "https://kubernetes.io/docs/concepts/services-networking/gateway/"
+apoia = "Quatro tipos estáveis e papéis separados para infraestrutura, plataforma e aplicação."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: Ingress"
+url = "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+apoia = "A API Ingress está congelada, e o projeto recomenda a Gateway."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: Secrets"
+url = "https://kubernetes.io/docs/concepts/configuration/secret/"
+apoia = "Por padrão, Secrets ficam sem cifra no armazenamento da API, e quem cria Pods pode lê-los."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman e outros (2023), Security Misconfigurations in Open Source Kubernetes Manifests: An Empirical Study"
+url = "https://doi.org/10.1145/3579639"
+apoia = "Estudo de 2.039 manifestos abertos que lista erros de segurança encontrados neles. DOI 10.1145/3579639."
+
+[[visuais]]
+id = "ramal"
+secao = "imagine"
+titulo = "A central procura o crachá, não a pessoa"
+como = "Ilustração. O ponto é uma ligação. A linha tracejada não recebe nada: aquele Pod ainda não está pronto."
+alt = "Um telefone ligado à central extrato, que leva a dois Pods com crachá extrato, um pronto e outro não, e ignora o Pod com crachá saldo"
+svg = '''
+<svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><rect x="14" y="96" width="70" height="78" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2.5"/><path d="M20 92q29-26 58 0l-9 12H29z" fill="#f472b6"/><circle cx="32" cy="122" r="5" fill="#f472b6"/><circle cx="32" cy="137" r="5" fill="#f472b6"/><circle cx="32" cy="152" r="5" fill="#f472b6"/><circle cx="49" cy="122" r="5" fill="#f472b6"/><circle cx="49" cy="137" r="5" fill="#f472b6"/><circle cx="49" cy="152" r="5" fill="#f472b6"/><circle cx="66" cy="122" r="5" fill="#f472b6"/><circle cx="66" cy="137" r="5" fill="#f472b6"/><circle cx="66" cy="152" r="5" fill="#f472b6"/><path d="M88 135 L122 135" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M122 135L111.0 141.0L111.0 129.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M88 135 L122 135"/></circle><rect x="124" y="104" width="118" height="62" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="183" y="131.8" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Service</text><text x="183" y="151.8" font-size="15" fill="#a9b7c6" text-anchor="middle">extrato</text><path d="M242 124 L286 56" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M286 56L285.1 68.5L275.0 62.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.6s" repeatCount="indefinite" path="M242 124 L286 56"/></circle><path d="M242 135 L286 135" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M286 135L275.0 141.0L275.0 129.0z" fill="#facc15"/><rect x="288" y="26" width="104" height="60" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="340" y="51.75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">extrato</text><text x="340" y="71.75" font-size="15" fill="#a9b7c6" text-anchor="middle">pronto</text><rect x="288" y="106" width="104" height="60" rx="9" fill="#3a3210" stroke="#facc15" stroke-width="2" stroke-dasharray="6 5"/><text x="340" y="131.75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">extrato</text><text x="340" y="151.75" font-size="15" fill="#a9b7c6" text-anchor="middle">iniciando</text><rect x="288" y="186" width="104" height="60" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="340" y="211.75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">saldo</text><text x="340" y="231.75" font-size="15" fill="#a9b7c6" text-anchor="middle">pronto</text><text x="140" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">não procura saldo</text></svg>
+'''
+
+[[visuais]]
+id = "papeis"
+secao = "agora"
+titulo = "Na Gateway API, cada papel mexe no seu objeto"
+como = "Árvore. De cima para baixo: quem fornece, quem opera e quem publica a aplicação."
+alt = "Árvore da Gateway API: GatewayClass da infraestrutura, Gateway da plataforma e duas HTTPRoute, uma de cada time"
+spec = '''
+{"title": "", "type": "tree", "represents": "objetos da Gateway API", "tipos": {"platform": "Infraestrutura", "app": "Plataforma", "gold": "Times"}, "nodes": [{"id": "c", "label": "GatewayClass", "kind": "platform"}, {"id": "g", "label": "Gateway", "parent": "c", "kind": "app"}, {"id": "a", "label": "HTTPRoute /extrato", "parent": "g", "kind": "gold"}, {"id": "b", "label": "HTTPRoute /saldo", "parent": "g", "kind": "gold"}]}
+'''

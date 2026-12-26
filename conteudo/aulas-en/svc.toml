@@ -1,0 +1,210 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Pods change address. A Service gives a fixed name and finds the Pods by label, among those that are ready."
+imagine = """
+You ring the "pharmacy" extension at a hospital. It doesn't matter who is on duty or in which room. The switchboard looks for whoever wears the "pharmacy" badge and is available now.
+
+If someone misspells the word on the badge, the switchboard finds nobody, even with the pharmacy full of people. The extension is the **Service**, and the badge is the **label**.
+"""
+
+[preveja]
+codigo = '''
+pods = [
+    ("10.0.1.5", {"app": "statements", "version": "2"}, True),
+    ("10.0.2.8", {"app": "statements", "version": "2"}, False),
+    ("10.0.3.2", {"app": "balance"}, True),
+]
+def endpoints(selector):
+    found = []
+    for address, labels, ready in pods:
+        if selector.items() <= labels.items() and ready:
+            found.append(address)
+    return found
+print(endpoints({"app": "statements"}))
+'''
+pergunta = "There are three Pods. How many addresses does the statements Service give out: 1, 2 or 3?"
+resposta = "Only 1. The second Pod has the right label but isn't ready. The third is ready but belongs to balance."
+
+[rodar]
+intro = "Look at the two conditions on line 9: label and readiness. The program shows how destinations are chosen. The real network, with a virtual address and rules on each node, is left out."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of Pods: address, labels and whether it is ready."
+porque = "It is what the cluster knows about each one."
+[[linhas]]
+n = 2
+faz = "The first belongs to statements and is ready."
+porque = "It can take requests."
+[[linhas]]
+n = 3
+faz = "The second belongs to statements and isn't ready yet."
+porque = "It may be starting. Sending it requests now would fail."
+[[linhas]]
+n = 4
+faz = "The third belongs to another application."
+porque = "Its `app` label is different."
+[[linhas]]
+n = 6
+faz = "Takes the selector, the labels to look for."
+porque = "A Service doesn't hold a list of Pods, it holds a question."
+[[linhas]]
+n = 7
+faz = "Prepares the list of addresses."
+porque = "It is remade whenever the Pods change."
+[[linhas]]
+n = 8
+faz = "Goes through the Pods."
+porque = "Any new Pod with the right label joins without notice."
+[[linhas]]
+n = 9
+faz = "Tests whether every pair in the selector exists in the labels."
+porque = "`<=` asks whether one set is contained in the other. Extra labels do no harm."
+[[linhas]]
+n = 10
+faz = "Keeps the address."
+porque = "Only those that met both conditions get in."
+[[linhas]]
+n = 11
+faz = "Returns the destinations."
+porque = "In Kubernetes, this list becomes an object called an EndpointSlice."
+[[linhas]]
+n = 12
+faz = "Asks for statements."
+porque = "It is what happens when a client uses the Service's name."
+
+[arquitetura]
+decisao = "A fictional company with 14 teams exposes new applications through a shared Gateway, and each team publishes its own routes. The constraint: no team may touch another team's front door. The price is installing and maintaining a controller, because the Gateway API doesn't come ready in Kubernetes."
+validade = "Review it if a team needs its own network isolation, or if the chosen controller stops keeping up with the API's versions."
+[[arquitetura.opcoes]]
+nome = "One load balancer per application"
+ganha = "Isolation and direct configuration."
+custa = "One load balancer billed and exposed for every service."
+motivo = "Turned down: there would be dozens of doors to pay for and watch."
+[[arquitetura.opcoes]]
+nome = "Gateway API with routes per team"
+ganha = "One entrance and separate roles."
+custa = "One more controller to maintain."
+motivo = "Chosen: it meets the need to keep teams apart."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ingress for everything"
+ganha = "Well known and stable."
+custa = "Frozen: splitting traffic depends on each controller's annotations."
+motivo = "Turned down for new work; what exists can migrate without a rush."
+
+[quebre]
+intro = "One letter too many in the selector. The Deployment is healthy, the Pods are ready and the client gets a connection error."
+codigo = '''
+import yaml
+service = """
+apiVersion: v1
+kind: Service
+metadata: {name: statements}
+spec:
+  selector: {app: statementss}
+  ports: [{port: 80, targetPort: 8000}]
+"""
+pods = [{"app": "statements"}, {"app": "statements"}]
+selector = yaml.safe_load(service)["spec"]["selector"]
+found = [labels for labels in pods if selector.items() <= labels.items()]
+print(f"Endpoints: {len(found)}")
+'''
+ler = "Zero endpoints. The manifest is valid and the API accepts it, because a selector that finds nobody isn't an error. That is the clue: the Service exists, the Pods are ready, the list of endpoints is empty."
+conserto = '''
+import yaml
+service = """
+apiVersion: v1
+kind: Service
+metadata: {name: statements}
+spec:
+  selector: {app: statements}
+  ports: [{port: 80, targetPort: 8000}]
+"""
+pods = [{"app": "statements"}, {"app": "statements"}]
+selector = yaml.safe_load(service)["spec"]["selector"]
+found = [labels for labels in pods if selector.items() <= labels.items()]
+print(f"Endpoints: {len(found)}")
+assert found, "selector finds no Pod"
+'''
+porque = "Fix the word and keep the check in the repository's tests. It compares the selector with the Pod template's labels before publishing, which is when the mistake is cheap."
+
+[agora]
+pedido = "Ordinary configuration goes in a **ConfigMap** and sensitive data in a **Secret**. Read this Secret and find the password. What does that say about how protected it is?"
+dica = "The `data` field uses base64. Look for `base64.b64decode`."
+solucao = '''
+import base64
+import yaml
+text = """
+apiVersion: v1
+kind: Secret
+metadata: {name: database}
+data: {password: YmVldGxlLTQy}
+"""
+secret = yaml.safe_load(text)["data"]
+for key, value in secret.items():
+    print(key, "=", base64.b64decode(value).decode())
+'''
+explica = "Base64 is only another way of writing, and anyone can undo it. By default, Kubernetes stores Secrets unencrypted in etcd. Turn on encryption at rest, limit who can read them and don't put this file in Git."
+
+[lembrar]
+resumo = "The name stays, the Pods change, and the label makes the connection."
+[[lembrar.perguntas]]
+p = "What should you check when the Service exists and the connection fails?"
+r = "The list of endpoints. If it is empty, compare the selector with the labels; if there are Pods with the right label, look at readiness."
+[[lembrar.perguntas]]
+p = "Ingress or Gateway API for something new?"
+r = "Gateway API. The project recommends it and says Ingress is frozen: it is still stable, but gets no new features."
+[[lembrar.perguntas]]
+p = "Does a Secret protect against someone who can create Pods in the same namespace?"
+r = "No. Whoever creates a Pod there can mount the Secret and read its value."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: Service"
+url = "https://kubernetes.io/docs/concepts/services-networking/service/"
+apoia = "Selection by label, with requests sent only to ready endpoints."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: Gateway API"
+url = "https://kubernetes.io/docs/concepts/services-networking/gateway/"
+apoia = "Four stable kinds and separate roles for infrastructure, platform and application."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: Ingress"
+url = "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+apoia = "The Ingress API is frozen, and the project recommends Gateway."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: Secrets"
+url = "https://kubernetes.io/docs/concepts/configuration/secret/"
+apoia = "By default, Secrets are stored unencrypted by the API, and whoever creates Pods can read them."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman and others (2023), Security Misconfigurations in Open Source Kubernetes Manifests: An Empirical Study"
+url = "https://doi.org/10.1145/3579639"
+apoia = "A study of 2,039 open-source manifests that lists the security mistakes found in them. DOI 10.1145/3579639."
+
+[[visuais]]
+id = "ramal"
+secao = "imagine"
+titulo = "The switchboard looks for the badge, not the person"
+como = "Illustration. The dot is a call. The dashed line gets nothing: that Pod isn't ready yet."
+alt = "A phone connected to the statements switchboard, which leads to two Pods with the statements badge, one ready and one not, and ignores the Pod with the balance badge"
+svg = '''
+<svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><rect x="14" y="96" width="70" height="78" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2.5"/><path d="M20 92q29-26 58 0l-9 12H29z" fill="#f472b6"/><circle cx="32" cy="122" r="5" fill="#f472b6"/><circle cx="32" cy="137" r="5" fill="#f472b6"/><circle cx="32" cy="152" r="5" fill="#f472b6"/><circle cx="49" cy="122" r="5" fill="#f472b6"/><circle cx="49" cy="137" r="5" fill="#f472b6"/><circle cx="49" cy="152" r="5" fill="#f472b6"/><circle cx="66" cy="122" r="5" fill="#f472b6"/><circle cx="66" cy="137" r="5" fill="#f472b6"/><circle cx="66" cy="152" r="5" fill="#f472b6"/><path d="M88 135 L122 135" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M122 135L111.0 141.0L111.0 129.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M88 135 L122 135"/></circle><rect x="124" y="104" width="118" height="62" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="183" y="131.8" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Service</text><text x="183" y="151.8" font-size="15" fill="#a9b7c6" text-anchor="middle">statements</text><path d="M242 124 L286 56" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M286 56L285.1 68.5L275.0 62.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.6s" repeatCount="indefinite" path="M242 124 L286 56"/></circle><path d="M242 135 L286 135" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M286 135L275.0 141.0L275.0 129.0z" fill="#facc15"/><rect x="288" y="26" width="104" height="60" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="340" y="51.75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">statements</text><text x="340" y="71.75" font-size="15" fill="#a9b7c6" text-anchor="middle">ready</text><rect x="288" y="106" width="104" height="60" rx="9" fill="#3a3210" stroke="#facc15" stroke-width="2" stroke-dasharray="6 5"/><text x="340" y="131.75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">statements</text><text x="340" y="151.75" font-size="15" fill="#a9b7c6" text-anchor="middle">starting</text><rect x="288" y="186" width="104" height="60" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="340" y="211.75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">balance</text><text x="340" y="231.75" font-size="15" fill="#a9b7c6" text-anchor="middle">ready</text><text x="140" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">doesn't look for balance</text></svg>
+'''
+
+[[visuais]]
+id = "papeis"
+secao = "agora"
+titulo = "In the Gateway API, each role changes its own object"
+como = "Tree. From top to bottom: who provides, who operates and who publishes the application."
+alt = "Gateway API tree: GatewayClass from infrastructure, Gateway from the platform and two HTTPRoutes, one from each team"
+spec = '''
+{"title": "", "type": "tree", "represents": "Gateway API objects", "tipos": {"platform": "Infrastructure", "app": "Platform team", "gold": "Product teams"}, "nodes": [{"id": "c", "label": "GatewayClass", "kind": "platform"}, {"id": "g", "label": "Gateway", "parent": "c", "kind": "app"}, {"id": "a", "label": "HTTPRoute /statements", "parent": "g", "kind": "gold"}, {"id": "b", "label": "HTTPRoute /balance", "parent": "g", "kind": "gold"}]}
+'''

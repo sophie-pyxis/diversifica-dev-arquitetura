@@ -1,0 +1,181 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "An **operator** teaches the cluster a new kind of object and brings a loop that knows how to look after it. You gain automation and start to depend on whoever wrote that loop."
+imagine = """
+An orchid house hires a gardener who only looks after orchids. The person running the greenhouse writes "I want this orchid in the larger pot". The gardener knows that she must first take a cutting as a spare, and that the roots are moved one part at a time.
+
+The greenhouse works better. But if the gardener learned something wrong, the mistake is repeated in every pot. And if she leaves, the notes stay on the table with nobody to read them.
+"""
+
+[preveja]
+codigo = '''
+desired = {"version": "17.2", "replicas": 3}
+actual = {"version": "17.1", "replicas": 3}
+def reconcile():
+    steps = []
+    if actual["version"] != desired["version"]:
+        steps.append("backup")
+        for number in reversed(range(actual["replicas"])):
+            steps.append(f"update database-{number}")
+        actual["version"] = desired["version"]
+    return steps
+print("Turn 1:", reconcile())
+print("Turn 2:", reconcile())
+'''
+pergunta = "The loop runs twice in a row. On turn 2, does it take another backup or return an empty list?"
+resposta = "It returns an empty list. It is the same reconciliation loop as in Kubernetes: no gap, no action. What is new is that the steps contain knowledge about databases: a backup first, one replica at a time."
+
+[rodar]
+intro = "Look at the order of the steps on turn 1. The model only notes what it would do. A real operator waits for each replica to be healthy, decides which one is the primary and records progress in the object itself."
+
+[[linhas]]
+n = 1
+faz = "Describes what the person asked for."
+porque = "In the cluster, it would be an object of kind `Database`, created through a **CRD**, the definition of a new kind."
+[[linhas]]
+n = 2
+faz = "Describes what exists."
+porque = "The version is one behind."
+[[linhas]]
+n = 3
+faz = "Defines the operator's loop."
+porque = "It runs as an ordinary program, in a Pod."
+[[linhas]]
+n = 4
+faz = "Starts with no steps."
+porque = "If nothing has changed, the list stays empty."
+[[linhas]]
+n = 5
+faz = "Compares the versions."
+porque = "The gap is what triggers the work."
+[[linhas]]
+n = 6
+faz = "Puts the backup first."
+porque = "This is operational knowledge that a Deployment doesn't have."
+[[linhas]]
+n = 7
+faz = "Goes through the replicas from last to first."
+porque = "In this lesson, replica 0 plays the part of the primary database, so it is left for the end."
+[[linhas]]
+n = 8
+faz = "Notes each one's update."
+porque = "One at a time keeps the service running."
+[[linhas]]
+n = 9
+faz = "Records the new version."
+porque = "The actual state now matches the request."
+[[linhas]]
+n = 10
+faz = "Returns the steps."
+porque = "They let us check the order."
+[[linhas]]
+n = 11
+faz = "Runs for the first time."
+porque = "There is a gap, so there is work."
+[[linhas]]
+n = 12
+faz = "Runs again."
+porque = "Repeating must do no harm."
+
+[arquitetura]
+decisao = "A fictional publisher has 14 small databases in its own cluster, with no cloud. It will adopt operator B. The constraint: 1 person looks after all of them, and restoring any one must take less than 2 hours. The price is one rehearsal a quarter and a permission that reaches all 14 databases."
+validade = "Review it if the project goes 6 months without a release, if a restore rehearsal fails or if the databases move to the cloud."
+[[arquitetura.opcoes]]
+nome = "Manifests and hand-run procedures"
+ganha = "No new dependency."
+custa = "14 manual updates, each with a chance of forgetting the backup."
+motivo = "Turned down: it is too much for one person."
+[[arquitetura.opcoes]]
+nome = "An operator, assessed and rehearsed"
+ganha = "The same procedure for all 14 databases."
+custa = "Dependence on the project and broad permission."
+motivo = "Chosen: it repeats well what one person wouldn't."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Managed database in the cloud"
+ganha = "Another company runs it."
+custa = "A change of network, a contract and a monthly bill."
+motivo = "Turned down for now: the publisher doesn't use the cloud."
+
+[quebre]
+intro = "The operator misbehaved, and someone decided to reinstall it from scratch. To clean up, they deleted the CRD too."
+codigo = '''
+objects = ["CRD/databases", "Database/customers", "Database/orders", "Deployment/operator"]
+left = [o for o in objects if not o.startswith(("CRD", "Database", "Deployment/operator"))]
+print(f"Databases declared: {len(left)}")
+'''
+ler = "Zero databases declared. Deleting a CRD deletes every object of that kind, in every namespace. Depending on the operator, the Pods and the disks may go too. The person cleaning up thought they were removing a registration."
+conserto = '''
+objects = ["CRD/databases", "Database/customers", "Database/orders", "Deployment/operator"]
+export = [o for o in objects if o.startswith("Database")]
+left = [o for o in objects if o != "Deployment/operator"]
+print(f"Exported first: {len(export)}")
+print(f"Databases declared: {len([o for o in left if o in export])}")
+'''
+porque = "Remove only the program and leave the CRD and the objects. Without the operator, the databases keep running, but nobody reacts to changes. Export the objects first, and rehearse this path in a test cluster before you need it."
+
+[agora]
+pedido = "Three operators meet the same need. Require four things: `maintained`, `restore tested`, `narrow permissions` and `removal documented`. Show what each one lacks."
+dica = "With sets, `required - has` gives what is missing. Use `sorted` so that the order is always the same."
+solucao = '''
+required = {"maintained", "restore tested", "narrow permissions", "removal documented"}
+candidates = {
+    "A": {"maintained", "restore tested"},
+    "B": {"maintained", "restore tested", "narrow permissions", "removal documented"},
+    "C": {"narrow permissions", "removal documented"},
+}
+for name, has in candidates.items():
+    missing = sorted(required - has)
+    print(name, missing or "ok")
+'''
+explica = "Only B passes. A asks for broad permissions, and that matters: an operator often reads Secrets and creates Pods in several namespaces, so a flaw in it reaches all of them. C is well behaved and abandoned: nobody fixes its flaws."
+
+[lembrar]
+resumo = "A CRD is the new kind, an operator looks after it; assess who maintains it, what it may do and how to leave."
+[[lembrar.perguntas]]
+p = "Does installing an operator mean you needn't understand the database?"
+r = "No. It carries out known steps. Capacity, retention, recovery time and the decision in a disaster stay with the team."
+[[lembrar.perguntas]]
+p = "What happens if the operator stops for an hour?"
+r = "What is already running continues. Requested changes and automatic recovery wait for it."
+[[lembrar.perguntas]]
+p = "What should you ask before adopting one?"
+r = "Who maintains it, what permissions it asks for, how its kinds change between versions, how a backup is restored and how it is removed."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: operator pattern"
+url = "https://kubernetes.io/docs/concepts/extend-kubernetes/operator/"
+apoia = "What an operator automates: backups, upgrades with schema changes and choosing a leader."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: custom resource definitions"
+url = "https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/"
+apoia = "Deleting the CRD removes the kind and every object stored under it."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Xu and others (2024), An Empirical Study on Kubernetes Operator Bugs"
+url = "https://doi.org/10.1145/3650212.3680396"
+apoia = "A study of 210 bugs in 36 operators, with impacts such as outages and undesired state. DOI 10.1145/3650212.3680396."
+
+[[visuais]]
+id = "estufa"
+secao = "imagine"
+titulo = "The note says what is wanted; the gardener knows how to do it"
+como = "Illustration. The note is the declared object. The order of the steps lives in the head of whoever looks after it."
+alt = "A note asking for version 17.2, an arrow to the gardener and another to three numbered orchid pots"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M16 40h100v84l-16 16H16z" fill="#f3ead2"/><path d="M116 124h-16v16z" fill="#c9bb93"/><text x="66" y="70" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">Database</text><text x="66" y="96" font-size="15" fill="#1d2630" text-anchor="middle">version</text><text x="66" y="118" font-size="18" fill="#9d174d" text-anchor="middle" font-weight="700">17.2</text><path d="M120 92 L158 92" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M158 92L147.0 98.0L147.0 86.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M120 92 L158 92"/></circle><circle cx="196" cy="60" r="19" fill="#c084fc"/><path d="M168 56q28-34 56 0z" fill="#facc15"/><path d="M162 142q0-58 34-58t34 58z" fill="#c084fc"/><text x="196" y="128" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">operator</text><path d="M234 92 L268 92" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M268 92L257.0 98.0L257.0 86.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M234 92 L268 92"/></circle><path d="M292 128V82" stroke="#34d399" stroke-width="4"/><circle cx="285" cy="74" r="7" fill="#f472b6"/><circle cx="299" cy="74" r="7" fill="#f472b6"/><circle cx="292" cy="65" r="7" fill="#f9a8d4"/><path d="M275 128h34l-5 30h-24z" fill="#b45309"/><text x="292" y="150" font-size="16" fill="#fff" text-anchor="middle" font-weight="700">0</text><path d="M334 128V82" stroke="#34d399" stroke-width="4"/><circle cx="327" cy="74" r="7" fill="#f472b6"/><circle cx="341" cy="74" r="7" fill="#f472b6"/><circle cx="334" cy="65" r="7" fill="#f9a8d4"/><path d="M317 128h34l-5 30h-24z" fill="#b45309"/><text x="334" y="150" font-size="16" fill="#fff" text-anchor="middle" font-weight="700">1</text><path d="M376 128V82" stroke="#34d399" stroke-width="4"/><circle cx="369" cy="74" r="7" fill="#f472b6"/><circle cx="383" cy="74" r="7" fill="#f472b6"/><circle cx="376" cy="65" r="7" fill="#f9a8d4"/><path d="M359 128h34l-5 30h-24z" fill="#b45309"/><text x="376" y="150" font-size="16" fill="#fff" text-anchor="middle" font-weight="700">2</text><text x="200" y="196" font-size="16" fill="#e6edf3" text-anchor="middle">1. takes a cutting (backup)</text><text x="200" y="220" font-size="16" fill="#e6edf3" text-anchor="middle">2. repots 2, then 1</text><text x="200" y="244" font-size="16" fill="#e6edf3" text-anchor="middle">3. pot 0 comes last</text></svg>
+'''
+
+[[visuais]]
+id = "peso"
+secao = "agora"
+titulo = "Only B combines a small reach with active maintenance"
+como = "Map with two axes. High is well maintained; right is broad permissions. Positions are approximate, following the challenge."
+alt = "Operator B at top left, A at top right and C at bottom left"
+spec = '''
+{"title": "", "type": "quadrant", "represents": "the three candidates", "x": {"label": "Permissions", "low": "narrow", "high": "broad"}, "y": {"label": "Maintenance", "low": "stopped", "high": "active"}, "points": [{"label": "A", "x": 0.8, "y": 0.78}, {"label": "B", "x": 0.2, "y": 0.82}, {"label": "C", "x": 0.22, "y": 0.2}]}
+'''

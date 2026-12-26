@@ -1,0 +1,185 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O Pod é descartável, o dado não. O Kubernetes sabe religar um disco ao Pod certo, mas não sabe copiar, restaurar nem eleger um banco principal."
+imagine = """
+Na rodoviária você deixa a mala em um armário e recebe um comprovante. Perdeu o ônibus, volta no dia seguinte, mostra o comprovante e pega a mesma mala.
+
+O armário fica **naquela** rodoviária. Quem desce em outra cidade com o comprovante na mão não tem a mala. E se alguém rasga o comprovante e a regra do lugar é esvaziar o armário, a mala vai embora junto.
+"""
+
+[preveja]
+codigo = '''
+nos = {"no-a": ("zona a", 0), "no-b": ("zona b", 4)}
+def rodar(modo):
+    if modo == "Immediate":
+        zona_do_disco = "zona a"
+    else:
+        zona_do_disco = None
+    servem = []
+    for no, (zona, livre) in nos.items():
+        if livre >= 2 and zona_do_disco in (None, zona):
+            servem.append(no)
+    return servem or "Pending"
+for modo in ("Immediate", "WaitForFirstConsumer"):
+    print(f"{modo}: {rodar(modo)}")
+'''
+pergunta = "O disco pode ser criado na hora do pedido ou só quando o Pod for agendado. Só o nó da zona b tem espaço. No modo `Immediate`, com o disco criado na zona a, o Pod roda ou fica `Pending`?"
+resposta = "Fica `Pending`. O disco nasceu na zona a, e a máquina com espaço está na b. Com `WaitForFirstConsumer`, o disco espera o Pod ter um lugar e nasce ao lado dele."
+
+[rodar]
+intro = "Compare os dois modos. O modelo supõe um disco que só pode ser ligado a máquinas da mesma zona, como costuma ser o disco de bloco na nuvem. Ele não cria disco nem mede tempo."
+
+[[linhas]]
+n = 1
+faz = "Descreve dois nós: zona e espaço livre."
+porque = "A zona a está cheia. É aí que a escolha aparece."
+[[linhas]]
+n = 2
+faz = "Define onde o Pod pode rodar em cada modo."
+porque = "O modo fica na **StorageClass**, o tipo de disco que o cluster oferece."
+[[linhas]]
+n = 3
+faz = "Trata o modo que cria o disco logo."
+porque = "É o padrão quando ninguém escolhe."
+[[linhas]]
+n = 4
+faz = "Fixa o disco na zona a."
+porque = "O armazenamento não perguntou onde o Pod ficaria."
+[[linhas]]
+n = 5
+faz = "Trata o modo que espera."
+porque = "O pedido de disco, o **PVC**, fica em espera de propósito."
+[[linhas]]
+n = 6
+faz = "Deixa a zona em aberto."
+porque = "Quem decide é o agendador, que vê espaço, afinidade e zona."
+[[linhas]]
+n = 7
+faz = "Prepara a lista de nós possíveis."
+porque = "Começa vazia."
+[[linhas]]
+n = 8
+faz = "Percorre os nós."
+porque = "Cada um traz zona e espaço."
+[[linhas]]
+n = 9
+faz = "Exige espaço e zona compatível."
+porque = "Um disco já criado acrescenta uma restrição que não existia."
+[[linhas]]
+n = 10
+faz = "Guarda o nó."
+porque = "Ele atende às duas condições."
+[[linhas]]
+n = 11
+faz = "Devolve os nós, ou `Pending` se a lista está vazia."
+porque = "`or` usa o segundo valor quando o primeiro é vazio."
+[[linhas]]
+n = 12
+faz = "Testa os dois modos."
+porque = "Os nós são os mesmos nos dois casos."
+[[linhas]]
+n = 13
+faz = "Mostra o resultado."
+porque = "Um campo mudou se o banco sobe ou não."
+
+[arquitetura]
+decisao = "Uma clínica fictícia deixa a aplicação no cluster e põe o banco de consultas marcadas em um serviço gerenciado, com cópia contínua. A restrição: perder no máximo 5 minutos de marcações e voltar em 1 hora, com 2 pessoas na equipe. O preço é a conta mensal do serviço e menos controle sobre versões e extensões."
+validade = "Reveja se a equipe ganhar gente com prática em operar bancos, ou se uma regra exigir o dado em um lugar que o serviço não atende."
+[[arquitetura.opcoes]]
+nome = "Banco no cluster, com StatefulSet escrito à mão"
+ganha = "Tudo em um lugar e sem conta à parte."
+custa = "Cópia, retorno e troca de principal ficam com a equipe."
+motivo = "Recusada: 2 pessoas não garantem retorno em 1 hora."
+[[arquitetura.opcoes]]
+nome = "Banco no cluster, com um operator"
+ganha = "Cópia e troca de principal automatizadas."
+custa = "Mais um programa para aprender, atualizar e vigiar."
+motivo = "Recusada por enquanto; é a primeira a reconsiderar."
+[[arquitetura.opcoes]]
+nome = "Banco gerenciado, fora do cluster"
+ganha = "Cópia e recuperação com prazo combinado."
+custa = "Conta mensal e menos opções."
+motivo = "Escolhida: cumpre 5 minutos e 1 hora com a equipe que existe."
+escolhida = true
+
+[quebre]
+intro = "Limpando objetos antigos, alguém apagou o PVC do banco. O disco tinha sido criado sob demanda, com a política padrão."
+codigo = '''
+discos = {"disk-1": "3 anos de pedidos"}
+politica = "Delete"
+if politica == "Delete":
+    discos.pop("disk-1")
+print(f"Discos que restam: {len(discos)}")
+'''
+ler = "Nenhum disco. Em discos criados sob demanda, o padrão é `Delete`: sumiu o pedido, some o disco de verdade. O comando que apagou o PVC não avisou que havia três anos de dados atrás dele."
+conserto = '''
+discos = {"disk-1": "3 anos de pedidos"}
+copia = dict(discos)
+politica = "Retain"
+if politica == "Delete":
+    discos.pop("disk-1")
+print(f"Discos que restam: {len(discos)}")
+print(f"Cópia fora do cluster: {len(copia)}")
+'''
+porque = "`Retain` mantém o disco para alguém recuperar à mão. A cópia fora do cluster cobre o que `Retain` não cobre: dado estragado por um defeito, disco com falha, cluster perdido. Disco que persiste e cópia de segurança são coisas diferentes."
+
+[agora]
+pedido = "Decida o que pode ficar no cluster. Regra: fica se dá para refazer dentro do tempo aceito; sai se não dá. Itens: cache (refaz em 5 min, aceita 10), índice de busca (40, aceita 60), relatório pronto (300, aceita 120) e livro de pagamentos (não dá para refazer)."
+dica = "Use `None` para o que não dá para refazer, e teste isso primeiro."
+solucao = '''
+itens = [("cache", 5, 10), ("índice de busca", 40, 60), ("relatório", 300, 120), ("pagamentos", None, 0)]
+for nome, refazer, aceito in itens:
+    fica = refazer is not None and refazer <= aceito
+    print(f"{nome}: {'fica' if fica else 'sai'}")
+'''
+explica = "O livro de pagamentos sai para um serviço que tenha cópia e retorno combinados. O relatório também sai: ele é refazível, só que tarde demais. O critério é o tempo que o negócio aceita, não o tipo de tecnologia."
+
+[lembrar]
+resumo = "Refazível pode ficar; insubstituível pede cópia testada e, em geral, sai do cluster."
+[[lembrar.perguntas]]
+p = "Como um Pod encontra seu disco?"
+r = "O Pod cita um PVC, o pedido. O PVC está ligado a um PV, o disco registrado no cluster. A StorageClass diz como criar novos."
+[[lembrar.perguntas]]
+p = "StatefulSet cuida da replicação do banco?"
+r = "Não. Ele dá nome, ordem e disco. Copiar dados e escolher o principal é trabalho do próprio banco ou de um operator."
+[[lembrar.perguntas]]
+p = "Qual é a falha mais comum com volumes?"
+r = "O Pod não sobe porque o disco está em outra zona ou ainda preso ao nó antigo. O dado existe, e o serviço está parado."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: volumes persistentes"
+url = "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+apoia = "As políticas `Retain` e `Delete`, e o padrão `Delete` no disco criado sob demanda."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: classes de armazenamento"
+url = "https://kubernetes.io/docs/concepts/storage/storage-classes/"
+apoia = "`Immediate` pode deixar o Pod sem lugar; `WaitForFirstConsumer` espera o agendamento."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Vayghan e outros (2021), A Kubernetes controller for managing the availability of elastic microservice based stateful applications"
+url = "https://doi.org/10.1016/j.jss.2021.110924"
+apoia = "A pesquisa trata a disponibilidade de aplicações com estado como um problema próprio, com um controlador dedicado. DOI 10.1016/j.jss.2021.110924."
+
+[[visuais]]
+id = "armario"
+secao = "imagine"
+titulo = "O comprovante viaja; o armário fica na cidade dele"
+como = "Ilustração. A mala está na zona a. O Pod está na zona b, com o comprovante, e não alcança a mala."
+alt = "Armários da zona a, um deles com uma mala, separados por uma linha da zona b, onde um Pod segura um comprovante"
+svg = '''
+<svg viewBox="0 0 400 254" font-family="system-ui"><rect width="400" height="254" fill="#0f1419"/><text x="104" y="28" font-size="18" fill="#6aaeff" text-anchor="middle" font-weight="700">zona a</text><text x="306" y="28" font-size="18" fill="#34d399" text-anchor="middle" font-weight="700">zona b</text><rect x="20" y="44" width="54" height="80" fill="#243447" stroke="#6aaeff" stroke-width="2"/><circle cx="64" cy="86" r="3" fill="#a9b7c6"/><rect x="20" y="128" width="54" height="80" fill="#243447" stroke="#6aaeff" stroke-width="2"/><circle cx="64" cy="170" r="3" fill="#a9b7c6"/><rect x="78" y="44" width="54" height="80" fill="#243447" stroke="#6aaeff" stroke-width="2"/><circle cx="122" cy="86" r="3" fill="#a9b7c6"/><rect x="136" y="44" width="54" height="80" fill="#243447" stroke="#6aaeff" stroke-width="2"/><circle cx="180" cy="86" r="3" fill="#a9b7c6"/><rect x="136" y="128" width="54" height="80" fill="#243447" stroke="#6aaeff" stroke-width="2"/><circle cx="180" cy="170" r="3" fill="#a9b7c6"/><rect x="78" y="128" width="54" height="80" fill="#0a0e12" stroke="#facc15" stroke-width="3"/><rect x="86" y="160" width="38" height="36" rx="4" fill="#b45309" stroke="#facc15" stroke-width="2"/><path d="M97 160v-9h16v9" fill="none" stroke="#facc15" stroke-width="3"/><path d="M214 40V214" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="8 6"/><circle cx="306" cy="84" r="20" fill="#34d399"/><path d="M274 176q0-66 32-66t32 66z" fill="#34d399"/><text x="306" y="156" font-size="18" fill="#0f1419" text-anchor="middle" font-weight="700">Pod</text><rect x="340" y="118" width="46" height="34" rx="3" fill="#f3ead2"/><text x="363" y="140" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">PVC</text><text x="306" y="206" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">Pending</text><text x="200" y="240" font-size="16" fill="#a9b7c6" text-anchor="middle">o disco não atravessa a linha</text></svg>
+'''
+
+[[visuais]]
+id = "cadeia"
+secao = "linhas"
+titulo = "O Pod nunca aponta para o disco; aponta para o pedido"
+como = "Árvore. De cima para baixo, quem cita quem."
+alt = "Cadeia: o Pod cita o PVC; o PVC se liga ao PV, que é o disco, e à StorageClass, que cria novos"
+spec = '''
+{"title": "", "type": "tree", "represents": "do Pod ao disco", "tipos": {"app": "Quem usa", "silver": "Pedido", "gold": "Disco", "platform": "Tipo de disco"}, "nodes": [{"id": "p", "label": "Pod", "kind": "app"}, {"id": "c", "label": "PVC: 100 Gi", "parent": "p", "kind": "silver"}, {"id": "v", "label": "PV: disk-1", "parent": "c", "kind": "gold"}, {"id": "s", "label": "StorageClass", "parent": "c", "kind": "platform"}]}
+'''

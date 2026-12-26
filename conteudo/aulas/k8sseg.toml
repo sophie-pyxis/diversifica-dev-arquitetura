@@ -1,0 +1,171 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Todo pedido ao cluster passa por três perguntas: quem é você, você pode fazer isso e este objeto é aceitável. Uma resposta boa não compensa a falta de outra."
+imagine = """
+Em uma biblioteca de obras raras, a portaria confere seu documento. O balcão confere se seu cadastro permite consultar manuscritos. Na porta da sala, alguém olha sua mochila: caneta e café não entram, mesmo para quem tem cadastro.
+
+Cada pessoa responde a uma pergunta diferente. Tirar a última porque "o cadastro já foi conferido" deixa o café chegar ao manuscrito.
+"""
+
+[preveja]
+codigo = '''
+papeis = {"ci-loja": ["create pods"]}
+def autenticar(p):
+    return p["token"] == "válido"
+def autorizar(p):
+    return p["acao"] in papeis.get(p["conta"], [])
+def admitir(p):
+    return not p["privileged"]
+pedido = {"token": "válido", "conta": "ci-loja", "acao": "create pods", "privileged": True}
+for porta in (autenticar, autorizar, admitir):
+    passou = porta(pedido)
+    print(porta.__name__, passou)
+    if not passou:
+        break
+'''
+pergunta = "O token é válido e a conta pode criar Pods. O Pod pede modo privilegiado, com acesso quase total à máquina. Ele é criado?"
+resposta = "Não. Passa pelas duas primeiras portas e para na terceira. A permissão dizia \"pode criar Pods\", sem dizer de que tipo. Quem olha o conteúdo do pedido é a **admissão**."
+
+[rodar]
+intro = "Veja o resultado de cada porta. O modelo troca criptografia por um texto e regras por listas. A ordem é a real: autenticação, autorização, admissão."
+
+[[linhas]]
+n = 1
+faz = "Lista o que cada conta pode fazer."
+porque = "É o papel do **RBAC**, a permissão por papéis."
+[[linhas]]
+n = 2
+faz = "Define a primeira porta."
+porque = "Ela responde \"quem é você\"."
+[[linhas]]
+n = 3
+faz = "Confere o token."
+porque = "Um erro aqui devolve o código 401."
+[[linhas]]
+n = 4
+faz = "Define a segunda porta."
+porque = "Ela responde \"você pode\"."
+[[linhas]]
+n = 5
+faz = "Procura a ação na lista da conta."
+porque = "Quem não está na lista não pode nada. O erro é 403."
+[[linhas]]
+n = 6
+faz = "Define a terceira porta."
+porque = "Ela responde \"este objeto é aceitável\"."
+[[linhas]]
+n = 7
+faz = "Recusa Pods privilegiados."
+porque = "Eles desligam boa parte do isolamento do contêiner."
+[[linhas]]
+n = 8
+faz = "Monta um pedido com boa identidade e conteúdo ruim."
+porque = "É o caso que o RBAC sozinho deixa passar."
+[[linhas]]
+n = 9
+faz = "Percorre as portas na ordem."
+porque = "Cada uma pode encerrar o pedido."
+[[linhas]]
+n = 10
+faz = "Pergunta à porta da vez."
+porque = "A resposta é sim ou não."
+[[linhas]]
+n = 11
+faz = "Mostra porta e resposta."
+porque = "No cluster, isso aparece no log de auditoria."
+[[linhas]]
+n = 12
+faz = "Verifica se foi recusado."
+porque = "Uma recusa é suficiente."
+[[linhas]]
+n = 13
+faz = "Encerra."
+porque = "Nada chega ao etcd."
+
+[quebre]
+intro = "O sistema de entrega usa um token guardado há meses em um arquivo. Uma cópia vazou. A API confere só para quem ele foi feito."
+codigo = '''
+token = {"conta": "ci-loja", "publico": "api", "vence": None}
+def aceita(token, publico, agora):
+    return token["publico"] == publico and (token["vence"] is None or agora < token["vence"])
+print("Um minuto depois:", aceita(token, "api", 1))
+print("90 dias depois:", aceita(token, "api", 129_600))
+'''
+ler = "As duas linhas dão `True`. Um token sem prazo vale para quem o tiver, até alguém lembrar de apagar. Quem invadiu não precisou quebrar nada."
+conserto = '''
+token = {"conta": "ci-loja", "publico": "api", "vence": 60}
+def aceita(token, publico, agora):
+    return token["publico"] == publico and (token["vence"] is None or agora < token["vence"])
+print("Um minuto depois:", aceita(token, "api", 1))
+print("90 dias depois:", aceita(token, "api", 129_600))
+print("Em outro sistema:", aceita(token, "cofre", 1))
+'''
+porque = "O prazo, aqui de 60 minutos, limita o estrago, e o destino impede o uso em outro sistema. O Kubernetes já entrega aos Pods tokens curtos e renovados sozinhos. Troque os antigos, guardados em Secret, que não vencem."
+
+[agora]
+pedido = "O NIST divide os riscos em cinco áreas: imagem, registro, orquestrador, contêiner e host. O time tem três controles: varredura de imagem (imagem), RBAC (orquestrador) e admissão (contêiner). Que áreas estão descobertas?"
+dica = "Junte as áreas cobertas em um conjunto e percorra a lista das cinco."
+solucao = '''
+areas = ["imagem", "registro", "orquestrador", "contêiner", "host"]
+controles = {"varredura": "imagem", "RBAC": "orquestrador", "admissão": "contêiner"}
+cobertas = set(controles.values())
+for area in areas:
+    print(f"{area}: {'ok' if area in cobertas else 'sem controle'}")
+'''
+explica = "Faltam o registro, onde alguém pode trocar uma imagem, e o host, com o núcleo desatualizado. Um controle por área é o começo, não a prova de que está seguro. Cada um ainda precisa ser testado."
+
+[lembrar]
+resumo = "Identidade, permissão e conteúdo são perguntas separadas; responda às três."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre 401 e 403?"
+r = "401: o cluster não sabe quem você é. 403: sabe, e você não tem permissão."
+[[lembrar.perguntas]]
+p = "O que é a identidade de um Pod?"
+r = "A ServiceAccount, a conta de serviço dele. Se você não escolhe uma, ele recebe a `default` do namespace."
+[[lembrar.perguntas]]
+p = "Um Pod que não fala com a API precisa de token?"
+r = "Não. Desligue com `automountServiceAccountToken: false`. Credencial que não existe não vaza."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: controle de acesso à API"
+url = "https://kubernetes.io/docs/concepts/security/controlling-access/"
+apoia = "A ordem das etapas e os códigos 401 e 403."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: contas de serviço"
+url = "https://kubernetes.io/docs/concepts/security/service-accounts/"
+apoia = "Tokens curtos e renovados para Pods, e o aviso sobre os que não vencem."
+
+[[fontes]]
+tipo = "norma"
+texto = "Souppaya, Morello e Scarfone (2017), NIST SP 800-190, Application container security guide"
+url = "https://doi.org/10.6028/nist.sp.800-190"
+apoia = "As cinco áreas de risco: imagem, registro, orquestrador, contêiner e host. DOI 10.6028/nist.sp.800-190."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman e outros (2023), Security Misconfigurations in Open Source Kubernetes Manifests: An Empirical Study"
+url = "https://doi.org/10.1145/3579639"
+apoia = "O estudo de 2.039 manifestos mostra que erros de configuração de segurança aparecem em projetos reais. DOI 10.1145/3579639."
+
+[[visuais]]
+id = "portas"
+secao = "rodar"
+titulo = "Boa identidade não salva um pedido perigoso"
+como = "Três portas na ordem do pedido. O ponto para na terceira."
+alt = "Três portas: quem é, aberta; pode, aberta; é aceitável, fechada com um X. O pedido para na terceira e não chega ao etcd"
+svg = '''
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><path d="M10 206H390" stroke="#475569" stroke-width="3"/><path d="M22 206V92q0-44 42-44t42 44V206" fill="#173a30" stroke="#34d399" stroke-width="4"/><text x="64" y="96" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">quem é?</text><text x="64" y="232" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">válido</text><path d="M136 206V92q0-44 42-44t42 44V206" fill="#173a30" stroke="#34d399" stroke-width="4"/><text x="178" y="96" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">pode?</text><text x="178" y="232" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">pode criar</text><path d="M250 206V92q0-44 42-44t42 44V206" fill="#3a2226" stroke="#fb8b8b" stroke-width="4"/><text x="292" y="96" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">aceita?</text><text x="292" y="232" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">recusado</text><path d="M30 150 L284 150" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M284 150L273.0 156.0L273.0 144.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M30 150 L284 150"/></circle><path d="M288 132l34 36M322 132l-34 36" stroke="#fb8b8b" stroke-width="7" stroke-linecap="round"/><ellipse cx="368" cy="136" rx="20" ry="8" fill="#3a3210" stroke="#facc15" stroke-width="2"/><path d="M348 136v34q0 8 20 8t20-8v-34" fill="#3a3210" stroke="#facc15" stroke-width="2"/><text x="368" y="164" font-size="15" fill="#e6edf3" text-anchor="middle">etcd</text></svg>
+'''
+
+[[visuais]]
+id = "areas"
+secao = "agora"
+titulo = "Três controles deixam o registro e o host descobertos"
+como = "Espinha de peixe. Cada ramo é uma área de risco, com o controle que o time tem."
+alt = "Quatro ramos levam a cluster exposto: imagem com varredura, registro sem controle, orquestrador com RBAC, host sem controle"
+spec = '''
+{"title": "", "type": "fishbone", "represents": "áreas de risco e controles", "effect": "Cluster exposto", "categories": [{"label": "Imagem", "causes": ["tem varredura"]}, {"label": "Registro", "causes": ["sem controle"]}, {"label": "Orquestrador", "causes": ["tem RBAC"]}, {"label": "Host", "causes": ["sem controle"]}]}
+'''

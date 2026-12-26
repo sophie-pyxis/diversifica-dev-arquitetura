@@ -1,0 +1,186 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "No RBAC, tudo começa proibido e cada regra soma uma permissão. Um papel mínimo diz o verbo, o recurso e o grupo, e vem com testes do que deve e do que não deve passar."
+imagine = """
+Em uma escola, a secretária entrega chaves. A chave da sala de música abre só aquela porta. Não existe uma chave que diga "abre tudo, menos o laboratório": quem não deve entrar no laboratório não recebe a chave dele.
+
+Só que a chave da sala de limpeza tem um detalhe: lá dentro fica o quadro com todas as outras. Olhar só o nome escrito na chave engana.
+"""
+
+[preveja]
+codigo = '''
+import yaml
+papel = yaml.safe_load("""
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: plantao, namespace: loja}
+rules:
+- {apiGroups: [""], resources: [pods, deployments], verbs: [get, list]}
+- {apiGroups: [""], resources: [pods], verbs: [delete]}
+""")
+def pode(verbo, grupo, recurso):
+    return any(verbo in r["verbs"] and grupo in r["apiGroups"] and recurso in r["resources"] for r in papel["rules"])
+print("get pods:", pode("get", "", "pods"))
+print("get secrets:", pode("get", "", "secrets"))
+print("get deployments:", pode("get", "apps", "deployments"))
+'''
+pergunta = "O papel cita `deployments` com o verbo `get`. Na API, os Deployments ficam no grupo `apps`. A última linha mostra `True` ou `False`?"
+resposta = "`False`. O papel liberou `deployments` no grupo vazio, chamado de *core*, onde esse recurso não existe. O nome confere, o grupo não. O manifesto é aceito mesmo assim, e o erro só aparece como 403 na hora do plantão."
+
+[rodar]
+intro = "Compare as três respostas com as duas regras. O programa lê um manifesto real e copia só a comparação de verbo, grupo e recurso. Ficam de fora os curingas, os nomes específicos (`resourceNames`) e a ligação com a pessoa."
+
+[[linhas]]
+n = 1
+faz = "Traz o leitor de YAML."
+porque = "O papel é um arquivo, e arquivo dá para testar antes de aplicar."
+[[linhas]]
+n = 2
+faz = "Abre o texto do manifesto."
+porque = "Em um projeto, ele viria do repositório."
+[[linhas]]
+n = 3
+faz = "Diz a versão da API do RBAC."
+porque = "Ela é estável, versão `v1`."
+[[linhas]]
+n = 4
+faz = "Declara um `Role`."
+porque = "Ele vale em um namespace só. O `ClusterRole` pode valer no cluster inteiro."
+[[linhas]]
+n = 5
+faz = "Dá nome ao papel e escolhe o namespace `loja`."
+porque = "Fora dele, este papel não concede nada."
+[[linhas]]
+n = 6
+faz = "Começa a lista de regras."
+porque = "As regras só somam. Não existe regra de negar."
+[[linhas]]
+n = 7
+faz = "Libera leitura de `pods` e `deployments` no grupo vazio."
+porque = "Aqui está o erro: `deployments` precisa do grupo `apps`."
+[[linhas]]
+n = 8
+faz = "Libera apagar Pods."
+porque = "Quem está de plantão às vezes precisa trocar um Pod preso."
+[[linhas]]
+n = 9
+faz = "Fecha o texto e o transforma em dicionário."
+porque = "A partir daqui o papel é um dado comum do Python."
+[[linhas]]
+n = 10
+faz = "Define a pergunta \"pode?\"."
+porque = "No cluster, quem responde é o `kubectl auth can-i`."
+[[linhas]]
+n = 11
+faz = "Procura uma regra em que os três campos batam."
+porque = "Uma regra que combina é suficiente; se nenhuma combina, é não."
+[[linhas]]
+n = 12
+faz = "Testa a leitura de Pods."
+porque = "É o que o papel deveria permitir."
+[[linhas]]
+n = 13
+faz = "Testa a leitura de Secrets."
+porque = "Testar o \"não\" importa tanto quanto testar o \"sim\"."
+[[linhas]]
+n = 14
+faz = "Testa Deployments com o grupo certo."
+porque = "É assim que o cluster faz a pergunta de verdade."
+
+[quebre]
+intro = "O papel da esteira de entrega passou na revisão: \"não lê Secrets, está seguro\". O teste confirma. Mas `create pods` é a chave da sala de limpeza."
+codigo = '''
+permissoes = {("get", "pods"), ("create", "pods")}
+le_segredos = ("get", "secrets") in permissoes
+print("Alcança os segredos?", le_segredos)
+'''
+ler = "A saída é `False`, e está errada. Quem cria um Pod pode montar nele qualquer Secret do namespace e ler o arquivo lá dentro. Também pode escolher qualquer conta de serviço do namespace e usar as permissões dela."
+conserto = '''
+permissoes = {("get", "pods"), ("create", "pods")}
+atalhos = {
+    ("create", "pods"): "monta qualquer Secret do namespace",
+    ("create", "deployments"): "cria Pods por outro caminho",
+    ("list", "secrets"): "a lista já traz o conteúdo",
+    ("bind", "roles"): "concede papéis maiores que o seu",
+}
+achados = sorted(permissoes & atalhos.keys())
+for item in achados:
+    print(*item, "->", atalhos[item])
+print("Alcança os segredos?", bool(achados))
+'''
+porque = "A lista de atalhos vem da documentação e não está completa. A esteira precisa mesmo criar cargas, então a saída é cercar: um namespace por aplicação, sem segredos de outros times, e admissão que recuse Pods perigosos. Dentro de um namespace, trate a separação como fraca."
+
+[agora]
+pedido = "O papel de um robô concede duas regras. O log de auditoria mostra só o que ele usou em 90 dias. Liste cada permissão concedida que nunca foi usada."
+dica = "Cada regra vale para todas as combinações de verbo e recurso. `itertools.product` monta os pares, e a subtração de conjuntos mostra a sobra."
+solucao = '''
+import yaml
+from itertools import product
+regras = yaml.safe_load("""
+- {apiGroups: [""], resources: [pods, secrets], verbs: [get, list]}
+- {apiGroups: [apps], resources: [deployments], verbs: [get, patch, delete]}
+""")
+usadas = {("get", "pods"), ("list", "pods"), ("get", "deployments"), ("patch", "deployments")}
+concedidas = set()
+for r in regras:
+    concedidas |= set(product(r["verbs"], r["resources"]))
+for verbo, recurso in sorted(concedidas - usadas):
+    print("sobra:", verbo, recurso)
+'''
+explica = "Sobram três: apagar Deployments e ler Secrets de duas formas. Note que juntar `pods` e `secrets` na mesma regra deu `list` nos dois. Antes de cortar, pergunte por tarefas raras, como a virada do ano ou uma emergência: 90 dias de log não mostram tudo."
+
+[lembrar]
+resumo = "Escreva o verbo, o recurso e o grupo, teste o sim e o não, e desconfie de quem cria Pods."
+[[lembrar.perguntas]]
+p = "Como tirar uma permissão que veio de outro papel?"
+r = "Removendo a regra ou a ligação que a concede. As permissões só somam, então nenhum papel novo consegue bloquear outro."
+[[lembrar.perguntas]]
+p = "Para que serve o `RoleBinding`?"
+r = "Ele liga o papel a quem recebe: pessoa, grupo ou conta de serviço. O papel sozinho não dá acesso a ninguém."
+[[lembrar.perguntas]]
+p = "Como testar no cluster o que outra conta pode fazer?"
+r = "Com `kubectl auth can-i list secrets --as` e o nome da conta. Guarde essas perguntas, com a resposta esperada, junto dos manifestos."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: autorização com RBAC"
+url = "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+apoia = "As permissões só somam, sem regra de negar, e os campos grupo, recurso e verbo."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: boas práticas de RBAC"
+url = "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+apoia = "Os atalhos: criar cargas, listar Secrets e o verbo `bind`. Também diz que a separação dentro de um namespace é fraca."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: autorização"
+url = "https://kubernetes.io/docs/reference/access-authn-authz/authorization/"
+apoia = "O comando `kubectl auth can-i` e a opção `--as`."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gu e outros (2025), EPScan: Automated Detection of Excessive RBAC Permissions in Kubernetes Applications"
+url = "https://doi.org/10.1109/sp61157.2025.00011"
+apoia = "Aplicações de terceiros recebem permissões em excesso, e um Pod invadido pode usá-las contra outros Pods e nós. DOI 10.1109/sp61157.2025.00011."
+
+[[visuais]]
+id = "chaves"
+secao = "imagine"
+titulo = "A chave da limpeza abre o quadro com todas as outras"
+como = "Ilustração. Cada chave abre uma porta. A de baixo parece modesta, mas leva ao quadro de chaves."
+alt = "Duas chaves: a de ler Pods abre só a porta dos Pods; a de criar Pods abre um armário com um quadro de quatro chaves, os segredos"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><circle cx="34" cy="62" r="17" fill="none" stroke="#6aaeff" stroke-width="8"/><path d="M52 62H112M94 62v15M108 62v15" stroke="#6aaeff" stroke-width="8"/><circle cx="34" cy="172" r="17" fill="none" stroke="#facc15" stroke-width="8"/><path d="M52 172H112M94 172v15M108 172v15" stroke="#facc15" stroke-width="8"/><text x="70" y="108" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">get pods</text><text x="70" y="218" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">create pods</text><path d="M126 62 L232 62" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M232 62L221.0 56.0L221.0 68.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M126 62 L232 62"/></circle><path d="M126 172 L232 172" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M232 172L221.0 166.0L221.0 178.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M126 172 L232 172"/></circle><rect x="240" y="16" width="70" height="92" rx="4" fill="#14283f" stroke="#6aaeff" stroke-width="3"/><circle cx="298" cy="64" r="4" fill="#6aaeff"/><text x="275" y="56" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Pods</text><rect x="240" y="126" width="150" height="92" rx="4" fill="#3a3210" stroke="#facc15" stroke-width="3"/><path d="M264 138v8" stroke="#a9b7c6" stroke-width="3"/><circle cx="264" cy="154" r="7" fill="none" stroke="#fb8b8b" stroke-width="4"/><path d="M264 161v20M264 179h8" stroke="#fb8b8b" stroke-width="4"/><path d="M298 138v8" stroke="#a9b7c6" stroke-width="3"/><circle cx="298" cy="154" r="7" fill="none" stroke="#fb8b8b" stroke-width="4"/><path d="M298 161v20M298 179h8" stroke="#fb8b8b" stroke-width="4"/><path d="M332 138v8" stroke="#a9b7c6" stroke-width="3"/><circle cx="332" cy="154" r="7" fill="none" stroke="#fb8b8b" stroke-width="4"/><path d="M332 161v20M332 179h8" stroke="#fb8b8b" stroke-width="4"/><path d="M366 138v8" stroke="#a9b7c6" stroke-width="3"/><circle cx="366" cy="154" r="7" fill="none" stroke="#fb8b8b" stroke-width="4"/><path d="M366 161v20M366 179h8" stroke="#fb8b8b" stroke-width="4"/><text x="315" y="208" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Secrets</text><text x="200" y="244" font-size="16" fill="#a9b7c6" text-anchor="middle">o nome da chave não conta tudo</text></svg>
+'''
+
+[[visuais]]
+id = "ligacao"
+secao = "lembrar"
+titulo = "Sem a ligação, o papel não vale para ninguém"
+como = "Árvore. A ligação aponta para os dois lados: quem recebe e o que recebe."
+alt = "Árvore com RoleBinding no alto, ligado à conta ci-loja e ao papel plantao; o papel leva à regra de ler Pods"
+spec = '''
+{"title": "", "type": "tree", "represents": "ligação do RBAC", "tipos": {"platform": "Ligação", "app": "Quem recebe", "silver": "O que recebe", "gold": "Regra"}, "nodes": [{"id": "b", "label": "RoleBinding", "kind": "platform"}, {"id": "c", "label": "conta ci-loja", "parent": "b", "kind": "app"}, {"id": "r", "label": "Role plantao", "parent": "b", "kind": "silver"}, {"id": "g", "label": "get, list pods", "parent": "r", "kind": "gold"}]}
+'''

@@ -1,0 +1,171 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Every request to the cluster faces three questions: who are you, are you allowed to do this, and is this object acceptable. A good answer to one doesn't make up for a missing one."
+imagine = """
+In a library of rare books, the front desk checks your ID. The counter checks whether your registration lets you consult manuscripts. At the door of the room, someone looks in your bag: pens and coffee don't go in, even for registered readers.
+
+Each person answers a different question. Removing the last one because "the registration has been checked" lets the coffee reach the manuscript.
+"""
+
+[preveja]
+codigo = '''
+roles = {"ci-shop": ["create pods"]}
+def authenticate(p):
+    return p["token"] == "valid"
+def authorise(p):
+    return p["action"] in roles.get(p["account"], [])
+def admit(p):
+    return not p["privileged"]
+request = {"token": "valid", "account": "ci-shop", "action": "create pods", "privileged": True}
+for gate in (authenticate, authorise, admit):
+    passed = gate(request)
+    print(gate.__name__, passed)
+    if not passed:
+        break
+'''
+pergunta = "The token is valid and the account may create Pods. The Pod asks for privileged mode, with near-total access to the machine. Is it created?"
+resposta = "No. It gets through the first two gates and stops at the third. The permission said \"may create Pods\", without saying what kind. The one that looks at the contents of the request is **admission**."
+
+[rodar]
+intro = "Watch the result at each gate. The model replaces cryptography with a piece of text and rules with lists. The order is the real one: authentication, authorisation, admission."
+
+[[linhas]]
+n = 1
+faz = "Lists what each account may do."
+porque = "This is the job of **RBAC**, permission by roles."
+[[linhas]]
+n = 2
+faz = "Defines the first gate."
+porque = "It answers \"who are you\"."
+[[linhas]]
+n = 3
+faz = "Checks the token."
+porque = "A failure here returns code 401."
+[[linhas]]
+n = 4
+faz = "Defines the second gate."
+porque = "It answers \"are you allowed\"."
+[[linhas]]
+n = 5
+faz = "Looks for the action in the account's list."
+porque = "Whoever isn't on the list may do nothing. The error is 403."
+[[linhas]]
+n = 6
+faz = "Defines the third gate."
+porque = "It answers \"is this object acceptable\"."
+[[linhas]]
+n = 7
+faz = "Refuses privileged Pods."
+porque = "They switch off much of the container's isolation."
+[[linhas]]
+n = 8
+faz = "Builds a request with a good identity and bad contents."
+porque = "It is the case RBAC alone lets through."
+[[linhas]]
+n = 9
+faz = "Goes through the gates in order."
+porque = "Each one can end the request."
+[[linhas]]
+n = 10
+faz = "Asks the current gate."
+porque = "The answer is yes or no."
+[[linhas]]
+n = 11
+faz = "Shows the gate and its answer."
+porque = "In the cluster, this shows in the audit log."
+[[linhas]]
+n = 12
+faz = "Checks whether it was refused."
+porque = "One refusal is enough."
+[[linhas]]
+n = 13
+faz = "Stops."
+porque = "Nothing reaches etcd."
+
+[quebre]
+intro = "The delivery system uses a token kept in a file for months. A copy has leaked. The API checks only who it was made for."
+codigo = '''
+token = {"account": "ci-shop", "audience": "api", "expires": None}
+def accepts(token, audience, now):
+    return token["audience"] == audience and (token["expires"] is None or now < token["expires"])
+print("One minute later:", accepts(token, "api", 1))
+print("90 days later:", accepts(token, "api", 129_600))
+'''
+ler = "Both lines give `True`. A token with no expiry works for whoever holds it, until someone remembers to delete it. The intruder didn't have to break anything."
+conserto = '''
+token = {"account": "ci-shop", "audience": "api", "expires": 60}
+def accepts(token, audience, now):
+    return token["audience"] == audience and (token["expires"] is None or now < token["expires"])
+print("One minute later:", accepts(token, "api", 1))
+print("90 days later:", accepts(token, "api", 129_600))
+print("In another system:", accepts(token, "vault", 1))
+'''
+porque = "The expiry, 60 minutes here, limits the damage, and the audience stops it being used in another system. Kubernetes already gives Pods short-lived tokens that renew themselves. Replace the old ones, kept in Secrets, which don't expire."
+
+[agora]
+pedido = "NIST divides the risks into five areas: image, registry, orchestrator, container and host. The team has three controls: image scanning (image), RBAC (orchestrator) and admission (container). Which areas are uncovered?"
+dica = "Collect the covered areas in a set and go through the list of five."
+solucao = '''
+areas = ["image", "registry", "orchestrator", "container", "host"]
+controls = {"scanning": "image", "RBAC": "orchestrator", "admission": "container"}
+covered = set(controls.values())
+for area in areas:
+    print(f"{area}: {'ok' if area in covered else 'no control'}")
+'''
+explica = "The registry is missing, where someone could swap an image, and so is the host, with an outdated kernel. One control per area is a start, not evidence that it is secure. Each one still has to be tested."
+
+[lembrar]
+resumo = "Identity, permission and contents are separate questions; answer all three."
+[[lembrar.perguntas]]
+p = "What is the difference between 401 and 403?"
+r = "401: the cluster doesn't know who you are. 403: it does, and you don't have permission."
+[[lembrar.perguntas]]
+p = "What is a Pod's identity?"
+r = "Its ServiceAccount, a service account. If you don't choose one, it gets the namespace's `default`."
+[[lembrar.perguntas]]
+p = "Does a Pod that doesn't talk to the API need a token?"
+r = "No. Turn it off with `automountServiceAccountToken: false`. A credential that doesn't exist can't leak."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: controlling access to the API"
+url = "https://kubernetes.io/docs/concepts/security/controlling-access/"
+apoia = "The order of the stages and the 401 and 403 codes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: service accounts"
+url = "https://kubernetes.io/docs/concepts/security/service-accounts/"
+apoia = "Short-lived, renewed tokens for Pods, and the warning about those that don't expire."
+
+[[fontes]]
+tipo = "norma"
+texto = "Souppaya, Morello and Scarfone (2017), NIST SP 800-190, Application container security guide"
+url = "https://doi.org/10.6028/nist.sp.800-190"
+apoia = "The five risk areas: image, registry, orchestrator, container and host. DOI 10.6028/nist.sp.800-190."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman and others (2023), Security Misconfigurations in Open Source Kubernetes Manifests: An Empirical Study"
+url = "https://doi.org/10.1145/3579639"
+apoia = "The study of 2,039 manifests shows that security misconfigurations appear in real projects. DOI 10.1145/3579639."
+
+[[visuais]]
+id = "portas"
+secao = "rodar"
+titulo = "A good identity doesn't save a dangerous request"
+como = "Three gates in the order of the request. The dot stops at the third."
+alt = "Three gates: who are you, open; allowed, open; acceptable, closed with a cross. The request stops at the third and doesn't reach etcd"
+svg = '''
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><path d="M10 206H390" stroke="#475569" stroke-width="3"/><path d="M22 206V92q0-44 42-44t42 44V206" fill="#173a30" stroke="#34d399" stroke-width="4"/><text x="64" y="96" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">who?</text><text x="64" y="232" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">valid</text><path d="M136 206V92q0-44 42-44t42 44V206" fill="#173a30" stroke="#34d399" stroke-width="4"/><text x="178" y="96" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">allowed?</text><text x="178" y="232" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">can create</text><path d="M250 206V92q0-44 42-44t42 44V206" fill="#3a2226" stroke="#fb8b8b" stroke-width="4"/><text x="292" y="96" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">accept?</text><text x="292" y="232" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">refused</text><path d="M30 150 L284 150" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M284 150L273.0 156.0L273.0 144.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M30 150 L284 150"/></circle><path d="M288 132l34 36M322 132l-34 36" stroke="#fb8b8b" stroke-width="7" stroke-linecap="round"/><ellipse cx="368" cy="136" rx="20" ry="8" fill="#3a3210" stroke="#facc15" stroke-width="2"/><path d="M348 136v34q0 8 20 8t20-8v-34" fill="#3a3210" stroke="#facc15" stroke-width="2"/><text x="368" y="164" font-size="15" fill="#e6edf3" text-anchor="middle">etcd</text></svg>
+'''
+
+[[visuais]]
+id = "areas"
+secao = "agora"
+titulo = "Three controls leave the registry and the host uncovered"
+como = "Fishbone. Each branch is a risk area, with the control the team has."
+alt = "Four branches lead to an exposed cluster: image with scanning, registry with no control, orchestrator with RBAC, host with no control"
+spec = '''
+{"title": "", "type": "fishbone", "represents": "risk areas and controls", "effect": "Exposed cluster", "categories": [{"label": "Image", "causes": ["has scanning"]}, {"label": "Registry", "causes": ["no control"]}, {"label": "Orchestrator", "causes": ["has RBAC"]}, {"label": "Host", "causes": ["no control"]}]}
+'''

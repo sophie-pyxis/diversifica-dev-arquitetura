@@ -1,0 +1,183 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O nome que aparece na lista de Pods é um sintoma. A causa está na evidência ligada a ele: o evento, o último estado, o log anterior ou o contador de freadas."
+imagine = """
+Quatro bicicletas chegam a uma oficina e todas "não andam". Uma nem saiu do suporte, porque falta uma roda. Outra anda dez metros e a corrente cai, sempre. A terceira quebrou com peso demais no bagageiro. A última anda, só que o freio está encostando.
+
+Trocar a corrente das quatro não resolve. A mecânica olha a marca que cada defeito deixa, e não lava a bicicleta antes de olhar.
+"""
+
+[preveja]
+codigo = '''
+import yaml
+estado = yaml.safe_load("""
+phase: Running
+containerStatuses:
+- name: api
+  restartCount: 7
+  state: {waiting: {reason: CrashLoopBackOff}}
+  lastState: {terminated: {reason: OOMKilled, exitCode: 137}}
+""")
+c = estado["containerStatuses"][0]
+print("Fase:", estado["phase"])
+print("Na lista:", c["state"]["waiting"]["reason"])
+print("Antes disso:", c["lastState"]["terminated"]["reason"])
+print("Reinícios:", c["restartCount"])
+'''
+pergunta = "A lista de Pods mostra `CrashLoopBackOff`. A causa da queda é essa, é falta de memória ou é falta de máquina?"
+resposta = "É falta de memória. `CrashLoopBackOff` só diz que o contêiner caiu várias vezes e o Kubernetes está esperando para tentar de novo. O motivo da queda está no estado anterior: `OOMKilled`."
+
+[rodar]
+intro = "Compare a segunda e a terceira linhas da saída. O texto YAML tem o mesmo formato que o cluster devolve, com valores inventados. A espera entre tentativas dobra a cada queda, até 5 minutos por padrão."
+
+[[linhas]]
+n = 1
+faz = "Traz o leitor de YAML."
+porque = "`kubectl get pod -o yaml` mostra este mesmo formato."
+[[linhas]]
+n = 2
+faz = "Abre o estado de um Pod."
+porque = "Quem escreve esta parte é o cluster, não o time."
+[[linhas]]
+n = 3
+faz = "Mostra a fase `Running`."
+porque = "Ela engana: o Pod tem lugar em um nó, mas o contêiner está parado."
+[[linhas]]
+n = 4
+faz = "Começa a lista de contêineres."
+porque = "Cada um tem o próprio estado."
+[[linhas]]
+n = 5
+faz = "Dá o nome do contêiner."
+porque = "Em um Pod com vários, só um pode estar caindo."
+[[linhas]]
+n = 6
+faz = "Conta os reinícios."
+porque = "Sete quedas mostram que não foi azar."
+[[linhas]]
+n = 7
+faz = "Diz o que acontece agora."
+porque = "Está esperando a próxima tentativa."
+[[linhas]]
+n = 8
+faz = "Guarda como a última tentativa terminou."
+porque = "Aqui está a evidência: motivo e código de saída 137."
+[[linhas]]
+n = 9
+faz = "Fecha o texto e o lê."
+porque = "Vira um dicionário."
+[[linhas]]
+n = 10
+faz = "Pega o primeiro contêiner."
+porque = "É o único deste Pod."
+[[linhas]]
+n = 11
+faz = "Mostra a fase."
+porque = "Sozinha, ela diria que está tudo bem."
+[[linhas]]
+n = 12
+faz = "Mostra o que aparece na lista."
+porque = "É o sintoma."
+[[linhas]]
+n = 13
+faz = "Mostra o motivo da última queda."
+porque = "É a causa a tratar."
+[[linhas]]
+n = 14
+faz = "Mostra quantas vezes já caiu."
+porque = "Ajuda a separar um tropeço de um defeito."
+
+[quebre]
+intro = "Alguém do plantão apaga o Pod \"para ver se volta\". Ele volta e, vinte minutos depois, chega quem vai investigar."
+codigo = '''
+pod = {"reinicios": 7, "ultimo": "OOMKilled", "pico_mib": 700}
+pod = {"reinicios": 0, "ultimo": None, "pico_mib": 90}
+print("Causa:", pod["ultimo"] or "sem evidência")
+'''
+ler = "Mostra `sem evidência`. O Pod novo nasceu com a ficha limpa: o último estado e o log anterior foram embora com o antigo. Por padrão, os eventos somem em 1 hora. A falha vai voltar, e a investigação recomeça do zero."
+conserto = '''
+pod = {"reinicios": 7, "ultimo": "OOMKilled", "pico_mib": 700}
+guardado = dict(pod)
+pod = {"reinicios": 0, "ultimo": None, "pico_mib": 90}
+print("Causa:", guardado["ultimo"], "com pico de", guardado["pico_mib"], "MiB")
+print("Serviço de volta, reinícios:", pod["reinicios"])
+'''
+porque = "Apagar o Pod pode ser certo, porque devolve o serviço. Antes, guarde três coisas: `kubectl describe pod`, `kubectl logs --previous` e os eventos. Leva um minuto. Melhor ainda é enviar logs e eventos para fora do cluster o tempo todo."
+
+[agora]
+pedido = "Escreva a triagem de quatro Pods. Regra: com evento de agendamento, falta lugar; com `OOMKilled`, falta memória; com mais de 25% dos períodos freados, o limite de CPU está apertado; se nada disso vale, leia o log anterior."
+dica = "Use `get` com um valor padrão, porque cada Pod só traz a própria evidência. A ordem dos testes importa."
+solucao = '''
+pods = {
+    "modelo": {"evento": "0/12 nodes are available: 3 Insufficient nvidia.com/gpu"},
+    "api": {"ultimo": "OOMKilled"},
+    "busca": {"freados": 72, "periodos": 100},
+    "site": {"ultimo": "Error"},
+}
+for nome, e in pods.items():
+    if "evento" in e:
+        print(nome, "-> sem lugar:", e["evento"].split(": ")[1])
+    elif e.get("ultimo") == "OOMKilled":
+        print(nome, "-> medir o pico e rever o limite de memória")
+    elif e.get("freados", 0) / e.get("periodos", 1) > 0.25:
+        print(nome, "-> limite de CPU apertado")
+    else:
+        print(nome, "-> ler o log anterior")
+'''
+explica = "Cada Pod foi para um caminho diferente. O caso `busca` é o mais traiçoeiro: nada reinicia, nada fica vermelho, só fica lento. Os 25% são escolha desta aula. A triagem aponta por onde começar; a causa final ainda pede leitura, porque um pico de memória pode ser vazamento."
+
+[lembrar]
+resumo = "Sintoma, evidência, causa: guarde a evidência antes de mexer."
+[[lembrar.perguntas]]
+p = "Um Pod está em `Pending`. Adianta ler o log dele?"
+r = "Não: o contêiner nunca iniciou. A resposta está nos eventos, que dizem quantos nós foram recusados e por quê."
+[[lembrar.perguntas]]
+p = "Por que `--previous` no comando de log?"
+r = "Porque o contêiner atual acabou de nascer. A mensagem de erro ficou no anterior."
+[[lembrar.perguntas]]
+p = "O serviço está lento, sem reinícios e com CPU sobrando no nó. O que você confere?"
+r = "O limite de CPU do contêiner. Ele freia mesmo com o nó folgado. Compare os períodos freados com o total."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: ciclo de vida do Pod"
+url = "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/"
+apoia = "O que é `CrashLoopBackOff` e a espera que cresce até 300 segundos."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: depurar Pods"
+url = "https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/"
+apoia = "`Pending` quer dizer que o Pod não pôde ser agendado; os eventos dizem o motivo."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: recursos de contêineres"
+url = "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+apoia = "Passar do limite de CPU freia; passar do de memória pode encerrar com `OOMKilled`."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Barletta e outros (2024), Mutiny! How Does Kubernetes Fail, and What Can We Do About It?"
+url = "https://doi.org/10.1109/dsn58291.2024.00016"
+apoia = "Classifica falhas reais do Kubernetes e mostra que um único erro no estado guardado pode se espalhar pelo cluster. DOI 10.1109/dsn58291.2024.00016."
+
+[[visuais]]
+id = "bicicletas"
+secao = "imagine"
+titulo = "Quatro defeitos, quatro marcas diferentes"
+como = "Ilustração. Em cima, o que se vê. Embaixo, onde está a marca de cada defeito."
+alt = "Quatro bicicletas: sem roda, eventos; corrente caída, log anterior; bagageiro sobrecarregado, último estado; freio encostando, períodos freados"
+svg = '''
+<svg viewBox="0 0 400 312" font-family="system-ui"><rect width="400" height="312" fill="#0f1419"/><circle cx="50" cy="74" r="22" fill="none" stroke="#6aaeff" stroke-width="4"/><circle cx="126" cy="74" r="22" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-dasharray="5 6"/><path d="M50 74L70 42H110L84 74zM70 42L84 74M126 74L106 30H120M60 36H78" fill="none" stroke="#6aaeff" stroke-width="4"/><text x="92" y="120" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">não saiu</text><text x="92" y="140" font-size="16" fill="#facc15" text-anchor="middle">eventos</text><circle cx="256" cy="74" r="22" fill="none" stroke="#34d399" stroke-width="4"/><circle cx="332" cy="74" r="22" fill="none" stroke="#34d399" stroke-width="4"/><path d="M256 74L276 42H316L290 74zM276 42L290 74M332 74L312 30H326M266 36H284" fill="none" stroke="#34d399" stroke-width="4"/><path d="M290 74q-6 34 16 22" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-dasharray="4 4"/><text x="298" y="120" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">cai sempre</text><text x="298" y="140" font-size="16" fill="#facc15" text-anchor="middle">log anterior</text><circle cx="50" cy="228" r="22" fill="none" stroke="#c084fc" stroke-width="4"/><circle cx="126" cy="228" r="22" fill="none" stroke="#c084fc" stroke-width="4"/><path d="M50 228L70 196H110L84 228zM70 196L84 228M126 228L106 184H120M60 190H78" fill="none" stroke="#c084fc" stroke-width="4"/><rect x="20" y="164" width="38" height="34" fill="#3a2226" stroke="#fb8b8b" stroke-width="3"/><path d="M18 201H74" stroke="#c084fc" stroke-width="4"/><text x="92" y="274" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">peso demais</text><text x="92" y="294" font-size="16" fill="#facc15" text-anchor="middle">último estado</text><circle cx="256" cy="228" r="22" fill="none" stroke="#f472b6" stroke-width="4"/><circle cx="332" cy="228" r="22" fill="none" stroke="#f472b6" stroke-width="4"/><path d="M256 228L276 196H316L290 228zM276 196L290 228M332 228L312 184H326M266 190H284" fill="none" stroke="#f472b6" stroke-width="4"/><path d="M328 198h16v14h-16z" fill="#fb8b8b"/><text x="298" y="274" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">anda freada</text><text x="298" y="294" font-size="16" fill="#facc15" text-anchor="middle">períodos freados</text></svg>
+'''
+
+[[visuais]]
+id = "triagem"
+secao = "agora"
+titulo = "Duas perguntas levam a dois lugares"
+como = "Árvore. Comece pelo alto e siga o que você observa. Embaixo está a evidência a abrir."
+alt = "Árvore: o Pod está ruim; se não iniciou, ver os eventos; se reinicia, ver o último estado e o log anterior"
+spec = '''
+{"title": "", "type": "tree", "represents": "por onde começar", "tipos": {"platform": "Problema", "app": "O que se vê", "gold": "Evidência"}, "nodes": [{"id": "r", "label": "Pod com falha", "kind": "platform"}, {"id": "a", "label": "não iniciou", "parent": "r", "kind": "app"}, {"id": "b", "label": "reinicia", "parent": "r", "kind": "app"}, {"id": "x", "label": "eventos", "parent": "a", "kind": "gold"}, {"id": "y", "label": "último estado", "parent": "b", "kind": "gold"}]}
+'''

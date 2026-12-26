@@ -1,0 +1,180 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The scheduler decides on what a Pod **requests**, not on what it uses. The limit comes in later, once the container is running."
+imagine = """
+A restaurant takes bookings by number of chairs. A family books ten and four turn up: the other six stay empty, and people without a booking wait at the door.
+
+The booking is the **request**. The most the table can seat is the **limit**. Asking for too much leaves chairs idle; asking for too little packs too many people into the same space.
+"""
+
+[preveja]
+codigo = '''
+nodes = {"node-1": [4000, 8], "node-2": [2000, 16]}
+pods = [("api", 1500, 2), ("report", 1500, 10), ("cache", 1500, 6), ("search", 1500, 1)]
+for name, cpu, memory in pods:
+    suitable = [n for n, free in nodes.items() if cpu <= free[0] and memory <= free[1]]
+    if suitable:
+        chosen = max(suitable, key=lambda n: nodes[n][0])
+        nodes[chosen][0] -= cpu
+        nodes[chosen][1] -= memory
+        print(f"{name}: {chosen}")
+    else:
+        print(f"{name}: Pending")
+print(f"Free CPU added up: {sum(free[0] for free in nodes.values())}m")
+'''
+pergunta = "Each Pod requests 1500 millicores, or 1.5 processors. At the end, 1500 are free across the two nodes. Can the `search` Pod run?"
+resposta = "No: it stays `Pending`. The spare room is split, 1000 on one node and 500 on the other, and a Pod can't be cut in half. This is called **fragmentation**."
+
+[rodar]
+intro = "Follow `nodes`: each pair is free processor and memory. This model picks the node with the most free processor. The real scheduler combines several scores, and first takes off what the node keeps for itself."
+
+[[linhas]]
+n = 1
+faz = "Creates two nodes with free millicores and GiB."
+porque = "The first has more processor; the second, more memory."
+[[linhas]]
+n = 2
+faz = "Lists the Pods with what each one requests."
+porque = "These numbers are the requests. Nobody measured the usage."
+[[linhas]]
+n = 3
+faz = "Handles one Pod at a time."
+porque = "Whoever arrives first finds more room."
+[[linhas]]
+n = 4
+faz = "Filters the nodes where both resources fit."
+porque = "Being short of only one rules the node out."
+[[linhas]]
+n = 5
+faz = "Asks whether any are left."
+porque = "Here the path splits."
+[[linhas]]
+n = 6
+faz = "Takes the one with the most free processor."
+porque = "It spreads the load and leaves slack on each node."
+[[linhas]]
+n = 7
+faz = "Takes off the requested processor."
+porque = "The booking counts even if the Pod sits idle."
+[[linhas]]
+n = 8
+faz = "Takes off the requested memory."
+porque = "The next Pod sees a smaller node."
+[[linhas]]
+n = 9
+faz = "Shows the chosen node."
+porque = "The report goes to node 2 because of its memory."
+[[linhas]]
+n = 10
+faz = "Handles the case with no possible node."
+porque = "The Pod isn't refused: it waits."
+[[linhas]]
+n = 11
+faz = "Marks it as `Pending`."
+porque = "If a new node joins, the scheduler tries again."
+[[linhas]]
+n = 12
+faz = "Adds up the free processor."
+porque = "The total misleads: it looks as if it fits, and it fits nowhere."
+
+[quebre]
+intro = "The team measured memory in the first minute, 300 MiB, and set a limit of 512 MiB. The application grows when traffic arrives."
+codigo = '''
+usage = [300, 420, 700, 380]
+limit = 512
+for minute, mib in enumerate(usage, start=1):
+    if mib > limit:
+        print(f"Minute {minute}: {mib} MiB, OOMKilled")
+        break
+    print(f"Minute {minute}: {mib} MiB")
+'''
+ler = "In minute 3 the process is terminated, with the reason `OOMKilled`: it went over its memory limit. In the model, this is immediate. In Linux, it comes when the kernel detects memory pressure, so it can take a while."
+conserto = '''
+usage = [300, 420, 700, 380]
+limit = round(max(usage) * 1.25)
+print(f"Limit: {limit} MiB")
+for minute, mib in enumerate(usage, start=1):
+    if mib > limit:
+        print(f"Minute {minute}: {mib} MiB, OOMKilled")
+        break
+    print(f"Minute {minute}: {mib} MiB")
+'''
+porque = "The limit comes from the peak, with some slack; the 25% is this lesson's choice, to be tuned by measuring. With processor it would be different: going over the limit doesn't kill, it only slows down. The symptom is slowness, with no restarts. If memory grows without end, the defect is a leak, and raising the limit only delays it."
+
+[agora]
+pedido = "When a node runs short of memory, Kubernetes uses the Pod's class to decide who leaves first. Read the manifest and work out the class: `Guaranteed` if request and limit exist and are equal for cpu and memory, `BestEffort` if there is nothing, `Burstable` otherwise."
+dica = "Compare the two dictionaries and check that `cpu` and `memory` are present."
+solucao = '''
+import yaml
+manifest = """
+apiVersion: v1
+kind: Pod
+metadata: {name: statements}
+spec:
+  containers:
+    - name: api
+      image: registry.example/statements:2.1
+      resources:
+        requests: {cpu: 500m, memory: 512Mi}
+        limits: {cpu: "1", memory: 512Mi}
+"""
+resources = yaml.safe_load(manifest)["spec"]["containers"][0].get("resources", {})
+asks, cap = resources.get("requests", {}), resources.get("limits", {})
+if set(cap) == {"cpu", "memory"} and asks == cap:
+    print("Guaranteed")
+elif not asks and not cap:
+    print("BestEffort")
+else:
+    print("Burstable")
+'''
+explica = "It is `Burstable`: memory is equal, but processor can go from 500m to 1. The program handles a single container and compares the text. Kubernetes looks at every container in the Pod, understands that `1000m` and `1` are equal and, if there is only a limit, uses the same value as the request."
+
+[lembrar]
+resumo = "A request reserves room and decides the place; a limit slows the processor and can terminate over memory."
+[[lembrar.perguntas]]
+p = "A cluster is 90% reserved and 20% used. What is the problem?"
+r = "Inflated requests. New Pods wait and the company pays for idle processors. Adjust the requests from measurements."
+[[lembrar.perguntas]]
+p = "Why not set a very low processor limit to be safe?"
+r = "Because the container will be slowed down even when the node has processor to spare, and people using the service feel the delay."
+[[lembrar.perguntas]]
+p = "Does changing requests and limits mean recreating the Pod?"
+r = "Not always. Since version 1.35, adjusting processor and memory in a running Pod is a stable feature. Depending on the configuration, the container may restart."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: resources for Pods and containers"
+url = "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+apoia = "The scheduler uses requests; processor is throttled and memory can lead to termination."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: quality of service classes"
+url = "https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/"
+apoia = "The criteria for the three classes and the order in which Pods are evicted."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rzadca and others (2020), Autopilot: workload autoscaling at Google"
+url = "https://doi.org/10.1145/3342195.3387524"
+apoia = "People ask for more than they need out of caution, and at scale that becomes waste. Google adjusts limits automatically. DOI 10.1145/3342195.3387524."
+
+[[visuais]]
+id = "mesa"
+secao = "imagine"
+titulo = "An unused booking takes up room all the same"
+como = "Illustration. Filled chairs are usage; dashed ones are empty bookings. Whoever is outside can't come in."
+alt = "A table with ten booked chairs, four taken and six empty, and two people waiting at the door"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="30" y="86" width="240" height="66" rx="12" fill="#5b3f26" stroke="#8a5a35" stroke-width="3"/><text x="150" y="115" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">requested: 10</text><text x="150" y="138" font-size="16" fill="#facc15" text-anchor="middle">used: 4</text><rect x="36" y="42" width="36" height="34" rx="7" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><circle cx="54" cy="59" r="9" fill="#34d399"/><rect x="84" y="42" width="36" height="34" rx="7" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><circle cx="102" cy="59" r="9" fill="#34d399"/><rect x="132" y="42" width="36" height="34" rx="7" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><circle cx="150" cy="59" r="9" fill="#34d399"/><rect x="180" y="42" width="36" height="34" rx="7" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><circle cx="198" cy="59" r="9" fill="#34d399"/><rect x="228" y="42" width="36" height="34" rx="7" fill="#0f1419" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5 4"/><rect x="36" y="162" width="36" height="34" rx="7" fill="#0f1419" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5 4"/><rect x="84" y="162" width="36" height="34" rx="7" fill="#0f1419" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5 4"/><rect x="132" y="162" width="36" height="34" rx="7" fill="#0f1419" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5 4"/><rect x="180" y="162" width="36" height="34" rx="7" fill="#0f1419" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5 4"/><rect x="228" y="162" width="36" height="34" rx="7" fill="#0f1419" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M302 30V214" stroke="#a9b7c6" stroke-width="5"/><circle cx="332" cy="104" r="13" fill="#fb8b8b"/><path d="M315 164q0-44 17-44t17 44z" fill="#fb8b8b"/><circle cx="372" cy="104" r="13" fill="#fb8b8b"/><path d="M355 164q0-44 17-44t17 44z" fill="#fb8b8b"/><text x="350" y="196" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">Pending</text><text x="150" y="232" font-size="16" fill="#a9b7c6" text-anchor="middle">an empty chair counts too</text></svg>
+'''
+
+[[visuais]]
+id = "saida"
+secao = "agora"
+titulo = "Whoever requested nothing leaves first"
+como = "Pyramid. The top is the first to leave when the node runs short of memory."
+alt = "Pyramid with BestEffort at the top, Burstable in the middle and Guaranteed at the base"
+spec = '''
+{"title": "", "type": "pyramid", "represents": "eviction order under memory pressure", "levels": [{"label": "BestEffort", "sub": "requested nothing"}, {"label": "Burstable", "sub": "went over its request"}, {"label": "Guaranteed", "sub": "requested its own cap"}]}
+'''

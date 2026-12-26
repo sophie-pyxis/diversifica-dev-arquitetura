@@ -1,0 +1,161 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Antes de levar uma carga de dados ao cluster, faça duas contas: quanto custa ligar cada Pod e o que se perde quando ele some. Spark, Airflow e Kafka dão respostas diferentes."
+imagine = """
+Um sítio recebe festas. A tenda é montada na sexta e desmontada no domingo: se um poste cai, levanta-se outro. A coordenadora anda com uma prancheta: se ela troca de turno, a prancheta precisa ficar. E há um aquário na entrada, que ninguém desmonta entre uma festa e outra.
+
+São três jeitos de cuidar. Tratar o aquário como tenda mata os peixes. Montar uma tenda para servir um copo de água também não faz sentido.
+"""
+
+[preveja]
+codigo = '''
+partida = 20
+cargas = {"muitas curtas": (600, 2), "poucas longas": (6, 1200)}
+for nome, (tarefas, segundos) in cargas.items():
+    trabalho = tarefas * segundos
+    espera = tarefas * partida
+    parte = espera / (trabalho + espera)
+    print(f"{nome}: {parte:.0%} do tempo em partida")
+'''
+pergunta = "Cada tarefa ganha um Pod próprio, que leva 20 segundos para ligar. São 600 tarefas de 2 segundos. A partida consome perto de 9%, 50% ou 90% do tempo?"
+resposta = "Perto de 90%: são 91%. Com 6 tarefas de 20 minutos, a mesma partida pesa 2%. O Pod por tarefa não é bom nem ruim; depende da duração."
+
+[rodar]
+intro = "Olhe a parte da partida nos dois casos. Os 20 segundos são inventados: meça no seu cluster, porque imagem grande e nó novo mudam muito esse número. A conta soma o tempo de todos os Pods e não mostra o ganho de rodar vários ao mesmo tempo."
+
+[[linhas]]
+n = 1
+faz = "Define o tempo para um Pod ligar."
+porque = "Inclui achar um nó, baixar a imagem e iniciar."
+[[linhas]]
+n = 2
+faz = "Descreve duas cargas: quantas tarefas e quantos segundos cada."
+porque = "No Airflow, o `KubernetesExecutor` cria um Pod por tarefa."
+[[linhas]]
+n = 3
+faz = "Percorre as duas cargas."
+porque = "A conta é a mesma; só os números mudam."
+[[linhas]]
+n = 4
+faz = "Calcula o tempo de trabalho útil."
+porque = "600 tarefas de 2 segundos dão 20 minutos."
+[[linhas]]
+n = 5
+faz = "Calcula o tempo gasto ligando Pods."
+porque = "600 partidas de 20 segundos passam de 3 horas."
+[[linhas]]
+n = 6
+faz = "Divide a partida pelo total."
+porque = "A fração compara cargas de tamanhos diferentes."
+[[linhas]]
+n = 7
+faz = "Mostra o resultado em porcentagem."
+porque = "É o número que decide entre um Pod por tarefa e trabalhadores sempre ligados."
+
+[arquitetura]
+decisao = "Uma cooperativa fictícia de energia solar já tem um cluster com 3 pessoas. Ela leva o Spark noturno e as tarefas longas do Airflow para o cluster, e contrata o Kafka como serviço. A restrição: ninguém cobre madrugada nem fim de semana. O preço é pagar o serviço de Kafka e conviver com dois lugares para olhar."
+validade = "Reveja se o cluster deixar de ter outras cargas para dividir máquinas, ou se a equipe passar a ter plantão contínuo."
+[[arquitetura.opcoes]]
+nome = "Tudo no cluster"
+ganha = "Uma plataforma só."
+custa = "Alguém precisa cuidar do disco do Kafka às 3h."
+motivo = "Recusada: não há plantão."
+[[arquitetura.opcoes]]
+nome = "Spark e tarefas longas dentro, Kafka fora"
+ganha = "Usa a sobra das máquinas à noite."
+custa = "Dois contratos e duas telas."
+motivo = "Escolhida: o que se refaz fica; o que não se refaz sai."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tudo gerenciado"
+ganha = "Quase nenhuma operação."
+custa = "Paga outra vez por máquinas que já sobram."
+motivo = "Recusada: o cluster já existe e tem folga à noite."
+
+[quebre]
+intro = "Para economizar, o time colocou o Spark inteiro em máquinas *spot*, mais baratas, que o provedor pode tomar de volta. O **driver**, que coordena o trabalho, foi junto com os executores."
+codigo = '''
+minuto = 180
+onde = {"driver": "spot", "exec-1": "spot", "exec-2": "spot"}
+tomados = [nome for nome, tipo in onde.items() if tipo == "spot"]
+perdido = minuto if "driver" in tomados else 12
+print(f"Pior caso: {perdido} minutos refeitos")
+'''
+ler = "São 180 minutos perdidos. Um executor que some é reposto, e o Spark refaz a parte dele. O driver guarda o plano e o andamento: sem ele, o trabalho inteiro termina e recomeça."
+conserto = '''
+minuto = 180
+onde = {"driver": "comum", "exec-1": "spot", "exec-2": "spot"}
+tomados = [nome for nome, tipo in onde.items() if tipo == "spot"]
+perdido = minuto if "driver" in tomados else 12
+print(f"Pior caso: {perdido} minutos refeitos")
+'''
+porque = "Uma máquina comum para o driver custa pouco e protege o resto. Os 12 minutos são inventados: dependem de quanto resultado intermediário, o *shuffle*, estava no disco do executor. Discos que sobrevivem ao Pod reduzem essa perda."
+
+[agora]
+pedido = "A máquina spot custa 40% do preço normal, mas parte do trabalho é refeita. O lote leva 4 horas sem falhas e precisa terminar em 5. Calcule custo e duração com 0%, 15% e 40% de trabalho refeito."
+dica = "O refeito multiplica as duas coisas: horas e custo. Compare a duração com a janela, não só o preço."
+solucao = '''
+horas, janela = 4, 5
+for refeito in (0, 0.15, 0.40):
+    duracao = horas * (1 + refeito)
+    custo = 0.40 * (1 + refeito)
+    prazo = "cabe" if duracao <= janela else "estoura"
+    print(f"Refaz {refeito:.0%}: {custo:.0%} do preço, {duracao:.1f} h, {prazo}")
+'''
+explica = "Com 40% refeito, ainda sai por 56% do preço, e mesmo assim não serve: passa da janela. Quem quebra primeiro é o prazo, não o orçamento. Uma saída é manter uma parte dos executores em máquinas comuns."
+
+[lembrar]
+resumo = "Meça a partida, pergunte o que some com o Pod e só então escolha onde rodar."
+[[lembrar.perguntas]]
+p = "O que cada carga perde quando um Pod some?"
+r = "Spark refaz a parte do executor. No Airflow, a tarefa pode ser repetida, e o log dela some se não foi enviado para fora. No Kafka, o disco do Pod é parte do dado: a cópia precisa ser refeita."
+[[lembrar.perguntas]]
+p = "Rodar Spark no Kubernetes deixa o Spark mais barato?"
+r = "Não por si só. O ganho vem de dividir máquinas com outras cargas e de já ter quem opere o cluster. O processamento é o mesmo."
+[[lembrar.perguntas]]
+p = "Por que a alocação dinâmica do Spark pede cuidado no Kubernetes?"
+r = "Porque não há serviço externo de shuffle. O Spark precisa rastrear quem guarda resultados, e esses executores podem ficar ligados mais tempo do que o esperado."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0: Spark no Kubernetes"
+url = "https://spark.apache.org/docs/latest/running-on-kubernetes.html"
+apoia = "Driver e executores como Pods, falta de serviço externo de shuffle e uso de volumes por executor."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Airflow: Kubernetes Executor"
+url = "https://airflow.apache.org/docs/apache-airflow-providers-cncf-kubernetes/stable/kubernetes_executor.html"
+apoia = "Um Pod por tarefa, partida mais lenta do que a de trabalhadores já ligados e logs perdidos sem envio para fora."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Strimzi 1.4.0: visão geral"
+url = "https://strimzi.io/docs/operators/latest/overview.html"
+apoia = "Como o Kafka roda no Kubernetes, com grupos de nós e armazenamento próprios."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Zaharia e outros (2016), Apache Spark: a unified engine for big data processing"
+url = "https://doi.org/10.1145/2934664"
+apoia = "Apresenta o Spark como um motor único para lote, fluxo e consulta interativa. DOI 10.1145/2934664."
+
+[[visuais]]
+id = "sitio"
+secao = "imagine"
+titulo = "Tenda, prancheta e aquário pedem cuidados diferentes"
+como = "Ilustração. Da esquerda para a direita, cresce o que se perde quando a peça some."
+alt = "Uma tenda representa o Spark, que se refaz; uma prancheta representa o Airflow, que precisa guardar o registro; um aquário representa o Kafka, que não pode ser desmontado"
+svg = '''
+<svg viewBox="0 0 400 248" font-family="system-ui"><rect width="400" height="248" fill="#0f1419"/><path d="M10 92L68 34L126 92z" fill="#14283f" stroke="#6aaeff" stroke-width="3"/><path d="M20 92v62M116 92v62M68 34V18M68 18l18 6-18 6" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M48 92q-6 40-26 62M88 92q6 40 26 62" fill="none" stroke="#6aaeff" stroke-width="2.5"/><rect x="158" y="38" width="84" height="116" rx="6" fill="#8a5a35"/><rect x="166" y="52" width="68" height="94" fill="#f3ead2"/><rect x="182" y="28" width="36" height="18" rx="5" fill="#94a3b8"/><path d="M174 72l5 6 9-11" fill="none" stroke="#166534" stroke-width="3.5"/><path d="M194 72h32" stroke="#1d2630" stroke-width="3"/><path d="M174 96l5 6 9-11" fill="none" stroke="#166534" stroke-width="3.5"/><path d="M194 96h32" stroke="#1d2630" stroke-width="3"/><path d="M174 120l5 6 9-11" fill="none" stroke="#166534" stroke-width="3.5"/><path d="M194 120h32" stroke="#1d2630" stroke-width="3"/><rect x="274" y="54" width="116" height="100" rx="6" fill="#14283f" stroke="#a9b7c6" stroke-width="3"/><path d="M277 74q14-8 28 0t28 0 28 0 26 0v78H277z" fill="#1d4e79"/><g class="move"><path d="M306 104q16-14 32 0-16 14-32 0zM306 104l-11-8v16z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;22 0;0 0" dur="5s" repeatCount="indefinite"/></g><path d="M340 132q13-11 26 0-13 11-26 0zM366 132l9-7v14z" fill="#f472b6"/><text x="68" y="184" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Spark</text><text x="200" y="184" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Airflow</text><text x="332" y="184" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Kafka</text><text x="68" y="206" font-size="16" fill="#34d399" text-anchor="middle">refaz</text><text x="200" y="206" font-size="16" fill="#facc15" text-anchor="middle">guarda o log</text><text x="332" y="206" font-size="16" fill="#fb8b8b" text-anchor="middle">não desmonta</text><path d="M24 230 L380 230" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M380 230L369.0 224.0L369.0 236.0z" fill="#a9b7c6"/></svg>
+'''
+
+[[visuais]]
+id = "partida"
+secao = "rodar"
+titulo = "A mesma partida pesa 91% ou 2%"
+como = "Barras. Parte do tempo gasta ligando Pods, em porcentagem, para as duas cargas do programa."
+alt = "Duas barras: 91 por cento para muitas tarefas curtas e 2 por cento para poucas tarefas longas"
+spec = '''
+{"title": "", "type": "chart", "mode": "bar", "represents": "porcentagem do tempo em partida", "x": ["600 curtas", "6 longas"], "series": [{"name": "Partida", "values": [91, 2]}]}
+'''

@@ -1,0 +1,192 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Por padrão, qualquer Pod fala com qualquer outro. Uma **NetworkPolicy** que seleciona um Pod inverte a regra para ele: só passa o que estiver permitido."
+imagine = """
+Um condomínio novo entrega as casas sem portão. Todo mundo circula. No dia em que uma casa instala um portão com lista de visitas, só ela fica protegida. As outras continuam abertas.
+
+E há um detalhe: se a moradora proíbe qualquer saída, proíbe também a ida à portaria para perguntar um endereço. Ela sabe quem quer visitar e não descobre onde a pessoa mora.
+"""
+
+[preveja]
+codigo = '''
+politicas = [{"para": "pagamento", "aceita": "loja"}]
+def passa(origem, destino):
+    valem = [p for p in politicas if p["para"] == destino]
+    if not valem:
+        return True
+    return any(p["aceita"] == origem for p in valem)
+print("loja > pagamento:", passa("loja", "pagamento"))
+print("relatório > pagamento:", passa("relatório", "pagamento"))
+print("relatório > loja:", passa("relatório", "loja"))
+'''
+pergunta = "Só existe uma política, para `pagamento`. O relatório consegue falar com a `loja`: `True` ou `False`?"
+resposta = "`True`. Nenhuma política seleciona a loja, então ela continua aberta. O relatório foi barrado no pagamento porque lá há uma lista, e ele não está nela."
+
+[rodar]
+intro = "Olhe a linha 4: sem política, passa tudo. O modelo trata só a entrada e compara nomes. O Kubernetes usa rótulos, portas e as duas direções, e uma conexão precisa ser aceita na saída de um lado e na entrada do outro."
+
+[[linhas]]
+n = 1
+faz = "Declara uma política: pagamento aceita a loja."
+porque = "Políticas só permitem. Não existe uma que proíba."
+[[linhas]]
+n = 2
+faz = "Pergunta se a conexão passa."
+porque = "Quem faz esse trabalho é o plugin de rede do cluster."
+[[linhas]]
+n = 3
+faz = "Separa as políticas que selecionam o destino."
+porque = "É a seleção que liga a proteção."
+[[linhas]]
+n = 4
+faz = "Verifica se não há nenhuma."
+porque = "O Pod está no estado inicial: não isolado."
+[[linhas]]
+n = 5
+faz = "Libera tudo."
+porque = "É o padrão, e surpreende quem vem de redes fechadas."
+[[linhas]]
+n = 6
+faz = "Libera se alguma política aceita a origem."
+porque = "Várias políticas se somam. Nenhuma anula a outra."
+[[linhas]]
+n = 7
+faz = "Testa um acesso previsto."
+porque = "A loja está na lista."
+[[linhas]]
+n = 8
+faz = "Testa um acesso indevido."
+porque = "Existe lista, e o relatório não está nela."
+[[linhas]]
+n = 9
+faz = "Testa um destino sem política."
+porque = "Este é o buraco que passa despercebido."
+
+[arquitetura]
+decisao = "Uma loja fictícia com 9 serviços usa NetworkPolicy com negação padrão em cada namespace e TLS entre aplicação e banco. Ainda não adota malha. A restrição: 3 pessoas cuidam da plataforma. O preço é cada time manter sua lista de acessos e não ter métricas automáticas por chamada."
+validade = "Reveja se uma regra exigir identidade e cifra entre todos os serviços, ou se passarem de uns 30, quando manter isso em cada código custa mais do que a malha. O 30 é um palpite para revisar, não uma medida."
+[[arquitetura.opcoes]]
+nome = "Rede aberta"
+ganha = "Nada para configurar."
+custa = "Um Pod invadido alcança todos os outros."
+motivo = "Recusada: há dados de pagamento no cluster."
+[[arquitetura.opcoes]]
+nome = "NetworkPolicy com negação padrão"
+ganha = "Limita o alcance de uma invasão com um recurso nativo."
+custa = "Listas para manter e plugin que as aplique."
+motivo = "Escolhida: resolve o risco maior com a equipe atual."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Malha de serviços agora"
+ganha = "Identidade, cifra e métricas para todos."
+custa = "Um sistema crítico a mais no caminho dos pedidos."
+motivo = "Recusada: 9 serviços não pagam essa operação."
+
+[quebre]
+intro = "O time fechou a saída do pagamento e liberou só o banco de dados. Depois disso, nem o banco responde."
+codigo = '''
+import yaml
+texto = """
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: pagamento}
+spec:
+  podSelector: {matchLabels: {app: pagamento}}
+  policyTypes: [Egress]
+  egress:
+    - to: [{podSelector: {matchLabels: {app: banco}}}]
+      ports: [{port: 5432}]
+"""
+saidas = yaml.safe_load(texto)["spec"]["egress"]
+portas = [p["port"] for regra in saidas for p in regra["ports"]]
+print("5432:", 5432 in portas)
+print("banco:", "ok" if 53 in portas else "nome não encontrado")
+'''
+ler = "A porta 5432 está liberada, e mesmo assim o banco não é encontrado. Antes de conectar, a aplicação pergunta ao DNS qual é o endereço do nome `banco`. Essa pergunta sai pela porta 53, que ficou fechada."
+conserto = '''
+import yaml
+texto = """
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: pagamento}
+spec:
+  podSelector: {matchLabels: {app: pagamento}}
+  policyTypes: [Egress]
+  egress:
+    - to: [{podSelector: {matchLabels: {app: banco}}}]
+      ports: [{port: 5432}]
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}}]
+      ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
+"""
+saidas = yaml.safe_load(texto)["spec"]["egress"]
+portas = [p["port"] for regra in saidas for p in regra["ports"]]
+print("5432:", 5432 in portas)
+print("banco:", "ok" if 53 in portas else "nome não encontrado")
+'''
+porque = "Libere o DNS junto com qualquer regra de saída, e só para onde ele roda. O erro engana porque parece defeito do banco. A reação perigosa é apagar a política \"para funcionar\"."
+
+[agora]
+pedido = "Uma **malha de serviços** põe um intermediário nas conexões para cifrar e identificar os dois lados. Compare a memória: um intermediário de 60 MiB em cada um dos 400 Pods, ou um de 150 MiB em cada um dos 20 nós mais 4 de 250 MiB para regras de HTTP. Números inventados."
+dica = "Some por modelo e divida por 1024 para ter GiB."
+solucao = '''
+memoria = {"um por Pod": 400 * 60, "um por nó": 20 * 150 + 4 * 250}
+for nome, mib in memoria.items():
+    print(f"{nome}: {mib / 1024:.1f} GiB")
+'''
+explica = "São 23,4 contra 3,9 GiB nestes números. O primeiro modelo se chama **sidecar**. O segundo é o que o Istio chama de modo ambient. A conta que falta é a de pessoas: a malha é mais um sistema no caminho de todo pedido, com atualização e plantão."
+
+[lembrar]
+resumo = "Sem política, tudo passa; com política, só a lista. Libere o DNS e teste a conexão proibida."
+[[lembrar.perguntas]]
+p = "Criei a política e nada foi bloqueado. Por quê?"
+r = "O plugin de rede pode não aplicar políticas. A API aceita o objeto do mesmo jeito, sem erro. A prova é tentar a conexão proibida."
+[[lembrar.perguntas]]
+p = "O que a malha dá que a NetworkPolicy não dá?"
+r = "Identidade criptográfica dos dois lados, cifra no caminho, regras por rota HTTP e métricas por chamada."
+[[lembrar.perguntas]]
+p = "Separar por namespace e política é isolamento físico?"
+r = "Não. É separação lógica: os Pods podem dividir o mesmo nó e o mesmo plano de controle."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: políticas de rede"
+url = "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+apoia = "O padrão aberto, a soma das políticas, a dependência do plugin e o bloqueio do DNS ao negar a saída."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Istio: modos do plano de dados"
+url = "https://istio.io/latest/docs/overview/dataplane-modes/"
+apoia = "No modo ambient há um intermediário por nó. O Istio o declara pronto para produção em um só cluster desde a versão 1.22."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hasanth e outros (2024), Evaluating the Performance of Sidecar-based and Sidecarless Cloud-native Service Mesh Solutions"
+url = "https://doi.org/10.1109/ants63515.2024.10897788"
+apoia = "Avalia o desempenho de malhas com e sem sidecar. DOI 10.1109/ants63515.2024.10897788."
+
+[[fontes]]
+tipo = "norma"
+texto = "Chandramouli e Butcher (2023), NIST SP 800-207A, A zero trust architecture model for access control in cloud-native applications in multi-location environments"
+url = "https://doi.org/10.6028/nist.sp.800-207a"
+apoia = "O controle de acesso entre serviços deve usar a identidade deles, além do endereço de rede. DOI 10.6028/nist.sp.800-207a."
+
+[[visuais]]
+id = "portoes"
+secao = "imagine"
+titulo = "Um portão protege uma casa, não a rua"
+como = "Ilustração. O ponto verde passa pelo portão. O caminho vermelho para nele. A casa do meio não tem portão."
+alt = "Três casas: relatório, loja e pagamento. Só pagamento tem portão; a loja passa, o relatório é barrado, e o relatório chega à loja sem obstáculo"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M12 146L64 110L116 146z" fill="#fb8b8b"/><rect x="20" y="146" width="88" height="58" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5"/><rect x="54" y="172" width="20" height="32" fill="#fb8b8b"/><text x="64" y="166" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">relatório</text><path d="M148 146L200 110L252 146z" fill="#6aaeff"/><rect x="156" y="146" width="88" height="58" fill="#14283f" stroke="#6aaeff" stroke-width="2.5"/><rect x="190" y="172" width="20" height="32" fill="#6aaeff"/><text x="200" y="166" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">loja</text><path d="M284 146L336 110L388 146z" fill="#34d399"/><rect x="292" y="146" width="88" height="58" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><rect x="326" y="172" width="20" height="32" fill="#34d399"/><text x="336" y="166" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">pagamento</text><path d="M270 128V198M262 134H278M262 150H278M262 166H278M262 182H278" stroke="#facc15" stroke-width="4"/><path d="M114 176 L148 176" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M148 176L137.0 182.0L137.0 170.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M114 176 L148 176"/></circle><path d="M250 176 L284 176" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M284 176L273.0 182.0L273.0 170.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M250 176 L284 176"/></circle><path d="M64 206V236H268" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M262 228l16 16M278 228l-16 16" stroke="#fb8b8b" stroke-width="4"/><text x="148" y="262" font-size="16" fill="#a9b7c6" text-anchor="middle">sem estar na lista, não entra</text></svg>
+'''
+
+[[visuais]]
+id = "saida"
+secao = "quebre"
+titulo = "Primeiro o nome, depois a conexão"
+como = "Sequência. A primeira pergunta usa a porta 53. Sem ela, a segunda nunca acontece."
+alt = "O pagamento pergunta ao DNS o endereço do banco, recebe a resposta e só então abre conexão na porta 5432"
+spec = '''
+{"title": "", "type": "sequence", "represents": "a saída do pagamento", "width": 600, "tipos": {"app": "Cliente", "platform": "Nomes", "gold": "Dados"}, "participants": [{"id": "p", "label": "Pagamento", "kind": "app"}, {"id": "d", "label": "DNS", "kind": "platform"}, {"id": "b", "label": "Banco", "kind": "gold"}], "messages": [{"from": "p", "to": "d", "label": "porta 53: onde?", "kind": "sync"}, {"from": "d", "to": "p", "label": "10.0.4.9", "kind": "return"}, {"from": "p", "to": "b", "label": "porta 5432", "kind": "sync"}]}
+'''

@@ -1,0 +1,161 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Before moving a data workload to the cluster, do two sums: what it costs to start each Pod, and what is lost when it disappears. Spark, Airflow and Kafka give different answers."
+imagine = """
+A farmhouse hosts parties. The marquee goes up on Friday and comes down on Sunday: if a pole falls, another goes up. The coordinator carries a clipboard: when she changes shift, the clipboard has to stay. And there is an aquarium at the entrance, which nobody takes apart between parties.
+
+These are three ways of looking after things. Treating the aquarium like a marquee kills the fish. Putting up a marquee to serve one glass of water makes no sense either.
+"""
+
+[preveja]
+codigo = '''
+startup = 20
+loads = {"many short": (600, 2), "a few long": (6, 1200)}
+for name, (tasks, seconds) in loads.items():
+    work = tasks * seconds
+    waiting = tasks * startup
+    share = waiting / (work + waiting)
+    print(f"{name}: {share:.0%} of the time spent starting")
+'''
+pergunta = "Each task gets its own Pod, which takes 20 seconds to start. There are 600 tasks of 2 seconds. Does starting take close to 9%, 50% or 90% of the time?"
+resposta = "Close to 90%: it is 91%. With 6 tasks of 20 minutes, the same start-up weighs 2%. One Pod per task is neither good nor bad; it depends on how long the task runs."
+
+[rodar]
+intro = "Look at the share of start-up in both cases. The 20 seconds are invented: measure in your own cluster, because a large image or a new node changes that number a lot. The sum adds up the time of every Pod and doesn't show the gain from running several at once."
+
+[[linhas]]
+n = 1
+faz = "Sets the time a Pod takes to start."
+porque = "It includes finding a node, pulling the image and starting."
+[[linhas]]
+n = 2
+faz = "Describes two workloads: how many tasks and how many seconds each."
+porque = "In Airflow, the `KubernetesExecutor` creates one Pod per task."
+[[linhas]]
+n = 3
+faz = "Goes through both workloads."
+porque = "The sum is the same; only the numbers change."
+[[linhas]]
+n = 4
+faz = "Works out the useful time."
+porque = "600 tasks of 2 seconds make 20 minutes."
+[[linhas]]
+n = 5
+faz = "Works out the time spent starting Pods."
+porque = "600 starts of 20 seconds add up to more than 3 hours."
+[[linhas]]
+n = 6
+faz = "Divides start-up by the total."
+porque = "A fraction compares workloads of different sizes."
+[[linhas]]
+n = 7
+faz = "Shows the result as a percentage."
+porque = "This is the number that decides between one Pod per task and workers that stay up."
+
+[arquitetura]
+decisao = "A fictional solar energy cooperative already has a cluster and 3 people. It moves the nightly Spark job and Airflow's long tasks to the cluster, and buys Kafka as a service. The constraint: nobody covers nights or weekends. The price is paying for the Kafka service and living with two places to look."
+validade = "Review it if the cluster stops having other workloads to share machines with, or if the team starts covering nights and weekends."
+[[arquitetura.opcoes]]
+nome = "Everything in the cluster"
+ganha = "A single platform."
+custa = "Someone has to look after Kafka's disk at 3 a.m."
+motivo = "Turned down: there is no night cover."
+[[arquitetura.opcoes]]
+nome = "Spark and long tasks inside, Kafka outside"
+ganha = "Uses spare machines at night."
+custa = "Two contracts and two screens."
+motivo = "Chosen: what can be redone stays; what can't goes out."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Everything managed"
+ganha = "Hardly any operations."
+custa = "Pays again for machines that are already spare."
+motivo = "Turned down: the cluster exists and has room at night."
+
+[quebre]
+intro = "To save money, the team put all of Spark on *spot* machines, which are cheaper and can be taken back by the provider. The **driver**, which coordinates the work, went along with the executors."
+codigo = '''
+minute = 180
+where = {"driver": "spot", "exec-1": "spot", "exec-2": "spot"}
+taken = [name for name, kind in where.items() if kind == "spot"]
+lost = minute if "driver" in taken else 12
+print(f"Worst case: {lost} minutes redone")
+'''
+ler = "That is 180 minutes lost. An executor that disappears is replaced, and Spark redoes its share. The driver holds the plan and the progress: without it, the whole job ends and starts again."
+conserto = '''
+minute = 180
+where = {"driver": "regular", "exec-1": "spot", "exec-2": "spot"}
+taken = [name for name, kind in where.items() if kind == "spot"]
+lost = minute if "driver" in taken else 12
+print(f"Worst case: {lost} minutes redone")
+'''
+porque = "A regular machine for the driver costs little and protects the rest. The 12 minutes are invented: they depend on how much intermediate result, the *shuffle*, was on the executor's disk. Disks that outlive the Pod cut this loss."
+
+[agora]
+pedido = "The spot machine costs 40% of the normal price, but part of the work is redone. The batch takes 4 hours with no failures and has to finish in 5. Work out cost and duration with 0%, 15% and 40% of the work redone."
+dica = "Redone work multiplies both: hours and cost. Compare the duration with the window, not only the price."
+solucao = '''
+hours, window = 4, 5
+for redone in (0, 0.15, 0.40):
+    duration = hours * (1 + redone)
+    cost = 0.40 * (1 + redone)
+    deadline = "fits" if duration <= window else "too late"
+    print(f"Redoes {redone:.0%}: {cost:.0%} of the price, {duration:.1f} h, {deadline}")
+'''
+explica = "With 40% redone, it still costs 56% of the price, and even so it won't do: it misses the window. The deadline breaks first, not the budget. One way out is to keep some of the executors on regular machines."
+
+[lembrar]
+resumo = "Measure start-up, ask what disappears with the Pod, and only then choose where to run."
+[[lembrar.perguntas]]
+p = "What does each workload lose when a Pod disappears?"
+r = "Spark redoes the executor's share. In Airflow, the task can be repeated, and its log is lost if it wasn't shipped out. In Kafka, the Pod's disk is part of the data: the copy has to be rebuilt."
+[[lembrar.perguntas]]
+p = "Does running Spark on Kubernetes make Spark cheaper?"
+r = "Not on its own. The gain comes from sharing machines with other workloads and from already having people to run the cluster. The processing is the same."
+[[lembrar.perguntas]]
+p = "Why does Spark's dynamic allocation need care on Kubernetes?"
+r = "Because there is no external shuffle service. Spark has to track who holds results, and those executors may stay up longer than expected."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0: Spark on Kubernetes"
+url = "https://spark.apache.org/docs/latest/running-on-kubernetes.html"
+apoia = "Driver and executors as Pods, the lack of an external shuffle service and the use of volumes per executor."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Airflow: Kubernetes Executor"
+url = "https://airflow.apache.org/docs/apache-airflow-providers-cncf-kubernetes/stable/kubernetes_executor.html"
+apoia = "One Pod per task, a slower start than workers that are already up, and logs lost if not shipped out."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Strimzi 1.4.0: overview"
+url = "https://strimzi.io/docs/operators/latest/overview.html"
+apoia = "How Kafka runs on Kubernetes, with its own node pools and storage."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Zaharia and others (2016), Apache Spark: a unified engine for big data processing"
+url = "https://doi.org/10.1145/2934664"
+apoia = "Presents Spark as a single engine for batch, streaming and interactive queries. DOI 10.1145/2934664."
+
+[[visuais]]
+id = "sitio"
+secao = "imagine"
+titulo = "Marquee, clipboard and aquarium need different care"
+como = "Illustration. From left to right, what is lost when the piece disappears grows."
+alt = "A marquee stands for Spark, which can be redone; a clipboard for Airflow, whose record must be kept; an aquarium for Kafka, which can't be taken apart"
+svg = '''
+<svg viewBox="0 0 400 248" font-family="system-ui"><rect width="400" height="248" fill="#0f1419"/><path d="M10 92L68 34L126 92z" fill="#14283f" stroke="#6aaeff" stroke-width="3"/><path d="M20 92v62M116 92v62M68 34V18M68 18l18 6-18 6" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M48 92q-6 40-26 62M88 92q6 40 26 62" fill="none" stroke="#6aaeff" stroke-width="2.5"/><rect x="158" y="38" width="84" height="116" rx="6" fill="#8a5a35"/><rect x="166" y="52" width="68" height="94" fill="#f3ead2"/><rect x="182" y="28" width="36" height="18" rx="5" fill="#94a3b8"/><path d="M174 72l5 6 9-11" fill="none" stroke="#166534" stroke-width="3.5"/><path d="M194 72h32" stroke="#1d2630" stroke-width="3"/><path d="M174 96l5 6 9-11" fill="none" stroke="#166534" stroke-width="3.5"/><path d="M194 96h32" stroke="#1d2630" stroke-width="3"/><path d="M174 120l5 6 9-11" fill="none" stroke="#166534" stroke-width="3.5"/><path d="M194 120h32" stroke="#1d2630" stroke-width="3"/><rect x="274" y="54" width="116" height="100" rx="6" fill="#14283f" stroke="#a9b7c6" stroke-width="3"/><path d="M277 74q14-8 28 0t28 0 28 0 26 0v78H277z" fill="#1d4e79"/><g class="move"><path d="M306 104q16-14 32 0-16 14-32 0zM306 104l-11-8v16z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;22 0;0 0" dur="5s" repeatCount="indefinite"/></g><path d="M340 132q13-11 26 0-13 11-26 0zM366 132l9-7v14z" fill="#f472b6"/><text x="68" y="184" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Spark</text><text x="200" y="184" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Airflow</text><text x="332" y="184" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Kafka</text><text x="68" y="206" font-size="16" fill="#34d399" text-anchor="middle">redo it</text><text x="200" y="206" font-size="16" fill="#facc15" text-anchor="middle">keep the log</text><text x="332" y="206" font-size="16" fill="#fb8b8b" text-anchor="middle">never dismantle</text><path d="M24 230 L380 230" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M380 230L369.0 224.0L369.0 236.0z" fill="#a9b7c6"/></svg>
+'''
+
+[[visuais]]
+id = "partida"
+secao = "rodar"
+titulo = "The same start-up weighs 91% or 2%"
+como = "Bars. Share of time spent starting Pods, as a percentage, for the program's two workloads."
+alt = "Two bars: 91 per cent for many short tasks and 2 per cent for a few long tasks"
+spec = '''
+{"title": "", "type": "chart", "mode": "bar", "represents": "percentage of time spent starting", "x": ["600 short", "6 long"], "series": [{"name": "Start-up", "values": [91, 2]}]}
+'''

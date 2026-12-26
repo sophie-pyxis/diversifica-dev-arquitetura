@@ -1,0 +1,173 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um contêiner é um processo comum com visão restrita: enxerga só o próprio grupo e divide o núcleo do sistema com os vizinhos. Uma máquina virtual tem um núcleo só dela."
+imagine = """
+Em um prédio, cada apartamento tem porta, número e móveis próprios. A fundação e o encanamento são os mesmos para todos. Se a fundação racha, todos os apartamentos sofrem.
+
+Duas casas separadas custam mais terreno e mais obra, mas a rachadura de uma não chega à outra. O contêiner é o apartamento. A máquina virtual é a casa.
+"""
+
+[preveja]
+codigo = '''
+processos = [(1, "init", "host"), (840, "api", "loja"), (841, "log", "loja")]
+nucleo_do_host = "6.12"
+def por_dentro(grupo):
+    nomes = [nome for numero, nome, dono in processos if dono == grupo]
+    return list(enumerate(nomes, start=1))
+print(f"O host vê: {[numero for numero, nome, dono in processos]}")
+print(f"O contêiner vê: {por_dentro('loja')}")
+nucleos = {"contêiner": nucleo_do_host, "máquina virtual": "6.6"}
+for tipo, versao in nucleos.items():
+    print(f"{tipo}: núcleo {versao}")
+'''
+pergunta = "Para o host, a `api` é o processo 840. Que número ela tem quando olhamos de dentro do contêiner: 840 ou 1?"
+resposta = "Tem o número 1. É o mesmo processo, com dois números: um visto do host e outro visto de dentro. O contêiner também não sabe que o `init` do host existe."
+
+[rodar]
+intro = "Compare as duas primeiras linhas da saída. Depois olhe a versão do núcleo. É um modelo em Python: ele mostra a troca de visão, mas não cria isolamento nenhum. No Linux, quem faz isso são os **namespaces**, que limitam o que o processo vê, e os **cgroups**, que limitam o que ele gasta."
+
+[[linhas]]
+n = 1
+faz = "Lista os processos da máquina: número, nome e dono."
+porque = "Todos são processos do mesmo sistema. O contêiner não é um objeto à parte."
+[[linhas]]
+n = 2
+faz = "Guarda a versão do núcleo do host."
+porque = "Núcleo é a parte do sistema que fala com memória, disco e rede."
+[[linhas]]
+n = 3
+faz = "Define a visão de quem está dentro de um grupo."
+porque = "Faz o papel do namespace de processos."
+[[linhas]]
+n = 4
+faz = "Separa os nomes que pertencem ao grupo."
+porque = "O resto da máquina fica invisível para o contêiner."
+[[linhas]]
+n = 5
+faz = "Numera de novo, a partir do 1."
+porque = "Dentro de um namespace novo, o primeiro processo recebe o número 1."
+[[linhas]]
+n = 6
+faz = "Mostra os números vistos pelo host."
+porque = "O host enxerga tudo, inclusive o que roda nos contêineres."
+[[linhas]]
+n = 7
+faz = "Mostra o que o contêiner enxerga."
+porque = "São os mesmos dois processos, com outros números."
+[[linhas]]
+n = 8
+faz = "Anota o núcleo usado por cada tipo."
+porque = "O contêiner usa o do host. A máquina virtual traz o seu, aqui outra versão."
+[[linhas]]
+n = 9
+faz = "Percorre os dois tipos."
+porque = "Prepara a comparação lado a lado."
+[[linhas]]
+n = 10
+faz = "Mostra tipo e versão."
+porque = "Esta é a diferença que decide o isolamento."
+
+[arquitetura]
+decisao = "Uma cooperativa fictícia aceita programas enviados por parceiros. Cada parceiro roda em contêineres dentro de uma máquina virtual só dele. A restrição: ninguém revisa esse código antes. O preço é repetir um sistema por parceiro, 1,5 GiB na conta desta aula."
+validade = "Reveja se o código passar a ser só do próprio time, com revisão. Nesse caso, contêineres no mesmo host podem ser suficientes para o risco."
+[[arquitetura.opcoes]]
+nome = "Contêineres no mesmo host"
+ganha = "Mais aplicações por máquina e partida rápida."
+custa = "Uma falha no núcleo alcança todos os vizinhos."
+motivo = "Recusada: os parceiros não confiam entre si."
+[[arquitetura.opcoes]]
+nome = "Máquina virtual por parceiro, com contêineres dentro"
+ganha = "Núcleo separado entre parceiros e pacote único dentro de cada um."
+custa = "Mais memória e mais sistemas para atualizar."
+motivo = "Escolhida: o isolamento forte fica onde a confiança acaba."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Servidor físico por parceiro"
+ganha = "A maior separação das três."
+custa = "Máquina parada quando o parceiro não usa."
+motivo = "Recusada: o risco não paga esse custo."
+
+[quebre]
+intro = "Saiu uma correção de segurança para o núcleo. O time atualizou as imagens, os pacotes de onde nascem os contêineres, e marcou tudo como resolvido."
+codigo = '''
+corrigido = "6.12.9"
+nucleo_do_host = "6.12.4"
+servicos = [("extrato", "contêiner", "6.12.9"), ("câmbio", "vm", "6.12.9")]
+for nome, tipo, anotado in servicos:
+    situacao = "corrigido" if anotado == corrigido else "vulnerável"
+    print(f"{nome} ({tipo}): {situacao}")
+'''
+ler = "O relatório diz que tudo está corrigido, e o extrato não está. A coluna usada foi a versão anotada no inventário. Um contêiner não carrega núcleo: usa o do host, que continua na 6.12.4."
+conserto = '''
+corrigido = "6.12.9"
+nucleo_do_host = "6.12.4"
+servicos = [("extrato", "contêiner", "6.12.9"), ("câmbio", "vm", "6.12.9")]
+for nome, tipo, anotado in servicos:
+    nucleo = nucleo_do_host if tipo == "contêiner" else anotado
+    situacao = "corrigido" if nucleo == corrigido else "vulnerável"
+    print(f"{nome} ({tipo}): {situacao}")
+'''
+porque = "O conserto pergunta de quem é o núcleo antes de julgar. A ação certa também muda: é o host que precisa ser atualizado, e isso protege todos os contêineres dele de uma vez."
+
+[agora]
+pedido = "Um host tem 64 GiB de memória. Cada aplicação usa 2 GiB. Em uma máquina virtual, some 1,5 GiB para o sistema dela. Quantas aplicações cabem de cada jeito? Os números são inventados, e a conta ignora a memória do próprio host."
+dica = "Divida com `//`, porque não existe aplicação pela metade."
+solucao = '''
+memoria = 64
+aplicacao = 2
+sistema = {"contêiner": 0, "máquina virtual": 1.5}
+for tipo, extra in sistema.items():
+    cabem = int(memoria // (aplicacao + extra))
+    print(f"{tipo}: {cabem} aplicações")
+'''
+explica = "Cabem 32 contra 18. O contêiner economiza porque não repete o sistema. O preço dessa economia é a fundação dividida."
+
+[lembrar]
+resumo = "Contêiner é processo com visão limitada; máquina virtual tem núcleo próprio."
+[[lembrar.perguntas]]
+p = "O que dois contêineres do mesmo host dividem?"
+r = "O núcleo do sistema operacional. Também dividem processador, memória e disco, dentro dos limites que alguém configurou."
+[[lembrar.perguntas]]
+p = "Contêiner é uma máquina virtual menor?"
+r = "Não. Ele não inicia um sistema próprio. É um processo do host com namespaces e cgroups, por isso começa mais rápido."
+[[lembrar.perguntas]]
+p = "Quando a máquina virtual continua sendo a escolha?"
+r = "Quando os vizinhos não confiam um no outro, quando é preciso outro núcleo ou quando uma regra exige separação mais forte."
+
+[[fontes]]
+tipo = "norma"
+texto = "Souppaya, Morello e Scarfone (2017), NIST SP 800-190, Application container security guide"
+url = "https://doi.org/10.6028/nist.sp.800-190"
+apoia = "Contêineres dividem o núcleo e oferecem isolamento menor do que o de um hipervisor, a peça que separa máquinas virtuais. DOI 10.6028/nist.sp.800-190."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Felter e outros (2015), An updated performance comparison of virtual machines and Linux containers"
+url = "https://doi.org/10.1109/ispass.2015.7095802"
+apoia = "Nos testes de 2015, com KVM e Docker, contêineres tiveram desempenho igual ou melhor que máquinas virtuais em quase todos os casos. DOI 10.1109/ispass.2015.7095802."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Manual do Linux: namespaces(7)"
+url = "https://man7.org/linux/man-pages/man7/namespaces.7.html"
+apoia = "O que cada tipo de namespace isola, inclusive os números de processo."
+
+[[visuais]]
+id = "predio"
+secao = "imagine"
+titulo = "Apartamentos dividem a fundação; casas não"
+como = "Ilustração. A faixa de baixo é o núcleo. À esquerda ela é uma só; à direita, cada casa tem a sua."
+alt = "Um prédio com três apartamentos sobre uma fundação única e duas casas, cada uma sobre a própria fundação"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="22" y="40" width="150" height="150" fill="#243447" stroke="#6aaeff" stroke-width="2"/><path d="M14 40H180L160 22H34z" fill="#3b5573"/><rect x="34" y="50" width="126" height="38" rx="3" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><rect x="42" y="60" width="16" height="28" fill="#f472b6"/><rect x="124" y="58" width="24" height="18" fill="#facc15" opacity=".85"/><rect x="34" y="98" width="126" height="38" rx="3" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="42" y="108" width="16" height="28" fill="#34d399"/><rect x="124" y="106" width="24" height="18" fill="#facc15" opacity=".85"/><rect x="34" y="146" width="126" height="38" rx="3" fill="#322a46" stroke="#c084fc" stroke-width="2"/><rect x="42" y="156" width="16" height="28" fill="#c084fc"/><rect x="124" y="154" width="24" height="18" fill="#facc15" opacity=".85"/><text x="90" y="75" font-size="16" fill="#e6edf3" text-anchor="middle">app A</text><text x="90" y="123" font-size="16" fill="#e6edf3" text-anchor="middle">app B</text><text x="90" y="171" font-size="16" fill="#e6edf3" text-anchor="middle">app C</text><rect x="14" y="192" width="166" height="30" fill="#6b5a2a" stroke="#facc15" stroke-width="2"/><text x="97" y="212" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">um núcleo</text><path d="M208 122L252 86L296 122z" fill="#7a3b46"/><rect x="214" y="122" width="76" height="68" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><rect x="222" y="156" width="16" height="34" fill="#f472b6"/><rect x="258" y="134" width="22" height="18" fill="#facc15" opacity=".85"/><rect x="210" y="192" width="84" height="30" fill="#6b5a2a" stroke="#facc15" stroke-width="2"/><path d="M302 122L346 86L390 122z" fill="#7a3b46"/><rect x="308" y="122" width="76" height="68" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="316" y="156" width="16" height="34" fill="#34d399"/><rect x="352" y="134" width="22" height="18" fill="#facc15" opacity=".85"/><rect x="304" y="192" width="84" height="30" fill="#6b5a2a" stroke="#facc15" stroke-width="2"/><text x="252" y="212" font-size="15" fill="#e6edf3" text-anchor="middle">núcleo</text><text x="346" y="212" font-size="15" fill="#e6edf3" text-anchor="middle">núcleo</text><text x="97" y="246" font-size="16" fill="#a9b7c6" text-anchor="middle">contêineres</text><text x="300" y="246" font-size="16" fill="#a9b7c6" text-anchor="middle">máquinas virtuais</text></svg>
+'''
+
+[[visuais]]
+id = "camadas"
+secao = "linhas"
+titulo = "O contêiner para no núcleo do host; a máquina virtual tem outro"
+como = "Árvore. Leia de cima para baixo e conte quantos núcleos existem em cada ramo."
+alt = "Árvore com o núcleo do host no alto; um ramo leva ao contêiner loja, o outro à máquina virtual, que tem um núcleo próprio abaixo dela"
+spec = '''
+{"title": "", "type": "tree", "represents": "quem usa qual núcleo", "tipos": {"platform": "Base", "app": "Isolamento leve", "gold": "Isolamento forte", "silver": "Extra"}, "nodes": [{"id": "h", "label": "Núcleo do host", "kind": "platform"}, {"id": "c", "label": "Contêiner loja", "parent": "h", "kind": "app"}, {"id": "v", "label": "Máquina virtual", "parent": "h", "kind": "gold"}, {"id": "n", "label": "Segundo núcleo", "parent": "v", "kind": "silver"}]}
+'''

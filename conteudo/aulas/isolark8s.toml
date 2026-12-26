@@ -1,0 +1,175 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Namespace separa nomes, permissões e cotas. Ele não separa a máquina nem o núcleo do sistema. Escolha o isolamento pelo que cada time pode sofrer do vizinho."
+imagine = """
+Uma horta comunitária divide o terreno com barbante. Cada família planta no seu canteiro. A torneira é uma só: se alguém rega o dia todo, falta água para os outros. Um combinado de horário resolve.
+
+Mas barbante não segura veneno que escorre pela terra. Com vizinhos em quem você não confia, a resposta é outro terreno.
+"""
+
+[preveja]
+codigo = '''
+livre = 20
+cota = {"loja": 12, "treino": 8}
+uso = {"loja": 0, "treino": 0}
+for time, pede in [("treino", 4), ("treino", 4), ("treino", 4), ("loja", 6)]:
+    if uso[time] + pede > cota[time]:
+        print(f"{time} +{pede}: 403, acima da cota")
+        continue
+    uso[time] += pede
+    livre -= pede
+    print(f"{time} +{pede}: ok")
+print("CPU livre:", livre)
+'''
+pergunta = "No terceiro pedido, o time de treino quer mais 4 processadores e o cluster tem 12 livres. O pedido é aceito ou recusado?"
+resposta = "É recusado. A cota olha o limite do time, não a sobra do cluster. Parece desperdício, mas é o que garante os 6 da loja logo depois, mesmo que o treino peça primeiro."
+
+[rodar]
+intro = "Compare a soma do time com a cota em cada volta. No cluster, isso é a `ResourceQuota`, conferida quando o Pod é criado. O modelo ignora memória, nós e prioridade."
+
+[[linhas]]
+n = 1
+faz = "Define a CPU livre do cluster."
+porque = "Ela aparece só para mostrar que não é o critério."
+[[linhas]]
+n = 2
+faz = "Define a cota de cada time."
+porque = "As duas somam 20: ninguém recebeu promessa que não cabe."
+[[linhas]]
+n = 3
+faz = "Começa o uso em zero."
+porque = "A contagem é por namespace."
+[[linhas]]
+n = 4
+faz = "Percorre quatro pedidos na ordem de chegada."
+porque = "O treino chega primeiro, e três vezes."
+[[linhas]]
+n = 5
+faz = "Compara o total do time com a cota."
+porque = "Não consulta `livre`."
+[[linhas]]
+n = 6
+faz = "Mostra a recusa com o código 403."
+porque = "É o mesmo código de falta de permissão; a mensagem diz que foi cota."
+[[linhas]]
+n = 7
+faz = "Passa ao próximo pedido."
+porque = "O recusado não entra em fila: quem criou precisa tentar de novo."
+[[linhas]]
+n = 8
+faz = "Soma o pedido ao uso do time."
+porque = "Conta o que foi pedido, não o que será usado."
+[[linhas]]
+n = 9
+faz = "Desconta do cluster."
+porque = "Serve para o total do fim."
+[[linhas]]
+n = 10
+faz = "Mostra o pedido aceito."
+porque = "A loja consegue os 6 dela."
+[[linhas]]
+n = 11
+faz = "Mostra a sobra."
+porque = "6 processadores ficam livres: é o preço da garantia."
+
+[arquitetura]
+decisao = "Uma empresa fictícia hospeda sites para 40 floriculturas. O código é da própria empresa, e nenhuma cliente envia programas. Ela usa um cluster, um namespace por cliente, com RBAC, cota e rede fechada por padrão. A restrição: 2 pessoas operam tudo. O preço é aceitar que um defeito no núcleo de um nó atinja várias clientes."
+validade = "Reveja no dia em que uma cliente puder enviar código próprio, ou se um contrato exigir ambiente à parte. Essa cliente muda de nível; as outras ficam."
+[[arquitetura.opcoes]]
+nome = "Namespace por cliente"
+ganha = "Um cluster para atualizar e sobra compartilhada."
+custa = "Mesmo núcleo e mesma API para todas."
+motivo = "Escolhida: o código é da empresa e 2 pessoas dão conta."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Nós dedicados por cliente"
+ganha = "Núcleos separados."
+custa = "40 grupos de máquinas quase vazias."
+motivo = "Recusada: paga por um risco que hoje não existe."
+[[arquitetura.opcoes]]
+nome = "Um cluster por cliente"
+ganha = "Falha e acesso ficam contidos."
+custa = "40 atualizações a cada versão."
+motivo = "Recusada: não cabe em 2 pessoas."
+
+[quebre]
+intro = "Dois clientes que não se conhecem rodam código próprio no mesmo cluster. O teste de isolamento compara os namespaces."
+codigo = '''
+a = {"namespace": "cliente-a", "no": "no-3"}
+b = {"namespace": "cliente-b", "no": "no-3"}
+isolados = a["namespace"] != b["namespace"]
+print("Isolados?", isolados)
+'''
+ler = "Dá `True`, e os dois estão no mesmo nó, com o mesmo núcleo. Um defeito no núcleo ou um contêiner que escapa do isolamento alcança o vizinho. O namespace nunca prometeu impedir isso."
+conserto = '''
+a = {"namespace": "cliente-a", "no": "no-3"}
+b = {"namespace": "cliente-b", "no": "no-3"}
+dividem = sorted(chave for chave in a if a[chave] == b[chave])
+print("Dividem:", dividem)
+print("Isolados?", not dividem)
+'''
+porque = "A pergunta certa é o que ainda é dividido. Para código de desconhecidos, use nós dedicados, um contêiner reforçado por máquina virtual (*sandbox*) ou outro cluster. Mesmo em nós separados, os dois continuam dividindo a API."
+
+[agora]
+pedido = "Escolha o nível mais barato que não divide o que o caso proíbe. Do mais barato ao mais caro: namespace divide API e nó; nós dedicados dividem só a API; cluster próprio não divide nada disso. Casos: times da mesma empresa (nada proibido), código de clientes (nó proibido) e norma que exige ambiente à parte (API e nó)."
+dica = "Com conjuntos, `dividido & proibido` vazio quer dizer que o nível serve. Pare no primeiro que servir."
+solucao = '''
+niveis = {"namespace": {"API", "nó"}, "nós dedicados": {"API"}, "cluster próprio": set()}
+casos = {"times da empresa": set(), "código de clientes": {"nó"}, "norma": {"API", "nó"}}
+for caso, proibido in casos.items():
+    for nivel, dividido in niveis.items():
+        if not dividido & proibido:
+            print(f"{caso}: {nivel}")
+            break
+'''
+explica = "Três casos, três respostas, no mesmo cluster ou fora dele. O modelo só olha dois itens. Rede, disco, nomes no DNS e recursos que valem para o cluster todo, como as CRDs, também podem ser divididos."
+
+[lembrar]
+resumo = "Liste o que os times ainda dividem e compare com o que eles podem sofrer."
+[[lembrar.perguntas]]
+p = "Quais são as três peças mínimas para dividir um cluster por namespace?"
+r = "RBAC para quem mexe, cota para quanto usa e NetworkPolicy para quem conversa. Sem a última, os Pods de todos os times se alcançam."
+[[lembrar.perguntas]]
+p = "Um Pod sem `requests` entra em um namespace com cota de CPU?"
+r = "Em geral, não: com cota de CPU ou memória, é preciso declarar o valor. Um `LimitRange` pode preencher um padrão."
+[[lembrar.perguntas]]
+p = "Por que não dar um cluster para cada time?"
+r = "Porque cada um pede atualização, monitoramento e folga próprios. O custo fixo se repete, e a sobra de um não serve ao outro."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: multi-tenancy"
+url = "https://kubernetes.io/docs/concepts/security/multi-tenancy/"
+apoia = "O que se isola no plano de controle e no plano de dados, e o papel de sandbox e nós dedicados."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: cotas de recursos"
+url = "https://kubernetes.io/docs/concepts/policy/resource-quotas/"
+apoia = "A recusa com 403 ao passar da cota e a obrigação de declarar CPU e memória."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Beltre, Saha e Govindaraju (2019), KubeSphere: An Approach to Multi-Tenant Fair Scheduling for Kubernetes Clusters"
+url = "https://doi.org/10.1109/cloudsummit47114.2019.00009"
+apoia = "Dividir um cluster com justiça pede olhar a demanda e o consumo de cada time. DOI 10.1109/cloudsummit47114.2019.00009."
+
+[[visuais]]
+id = "horta"
+secao = "imagine"
+titulo = "O barbante divide a terra, não a água nem o solo"
+como = "Ilustração. Canteiros separados por barbante, com a mesma torneira. À direita, um terreno à parte."
+alt = "Dois canteiros separados por barbante recebem água da mesma torneira e dividem o mesmo solo; à direita, um terreno isolado tem torneira própria"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><rect x="10" y="118" width="232" height="70" fill="#5b3a21"/><rect x="290" y="118" width="100" height="70" fill="#5b3a21"/><path d="M126 96v92" stroke="#f3ead2" stroke-width="3" stroke-dasharray="7 5"/><path d="M38 118V92" stroke="#34d399" stroke-width="4"/><path d="M38 104q-14-2-14-14 14 0 14 14M38 98q14-2 14-14-14 0-14 14" fill="#34d399"/><path d="M72 118V92" stroke="#34d399" stroke-width="4"/><path d="M72 104q-14-2-14-14 14 0 14 14M72 98q14-2 14-14-14 0-14 14" fill="#34d399"/><path d="M104 118V92" stroke="#34d399" stroke-width="4"/><path d="M104 104q-14-2-14-14 14 0 14 14M104 98q14-2 14-14-14 0-14 14" fill="#34d399"/><path d="M152 118V96" stroke="#34d399" stroke-width="4"/><circle cx="152" cy="88" r="11" fill="#f472b6"/><path d="M184 118V96" stroke="#34d399" stroke-width="4"/><circle cx="184" cy="88" r="11" fill="#f472b6"/><path d="M216 118V96" stroke="#34d399" stroke-width="4"/><circle cx="216" cy="88" r="11" fill="#f472b6"/><path d="M318 118V96" stroke="#34d399" stroke-width="4"/><circle cx="318" cy="88" r="11" fill="#facc15"/><path d="M362 118V96" stroke="#34d399" stroke-width="4"/><circle cx="362" cy="88" r="11" fill="#facc15"/><path d="M106 24h26v12M120 24v-10M111 12h18" fill="none" stroke="#a9b7c6" stroke-width="6"/><path d="M320 24h26v12M334 24v-10M325 12h18" fill="none" stroke="#a9b7c6" stroke-width="6"/><path d="M132 42 L76 76" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M76 76L88.5 75.4L82.3 65.2z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M132 42 L76 76"/></circle><path d="M134 42 L186 72" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M186 72L179.5 61.3L173.5 71.7z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M134 42 L186 72"/></circle><path d="M346 40 L342 74" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M342 74L349.2 63.8L337.3 62.4z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.5s" repeatCount="indefinite" path="M346 40 L342 74"/></circle><text x="64" y="212" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">loja</text><text x="184" y="212" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">treino</text><text x="340" y="212" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">cliente</text><text x="126" y="240" font-size="16" fill="#a9b7c6" text-anchor="middle">mesmo solo, mesma torneira</text><text x="340" y="240" font-size="16" fill="#a9b7c6" text-anchor="middle">à parte</text></svg>
+'''
+
+[[visuais]]
+id = "divide"
+secao = "agora"
+titulo = "Cada nível tira uma coisa da lista do que é dividido"
+como = "Matriz. Leia por linha: o que ainda é dividido com o vizinho em cada nível."
+alt = "Matriz: namespace divide API e nó; nós dedicados dividem só a API; cluster próprio não divide nenhum dos dois"
+spec = '''
+{"type": "matrix", "title": "", "represents": "o que é dividido por nível", "width": 560, "labelWidth": 170, "rows": ["Namespace", "Nós dedicados", "Cluster próprio"], "cols": ["API", "Nó"], "cells": {"Namespace|API": "divide", "Namespace|Nó": "divide", "Nós dedicados|API": "divide", "Nós dedicados|Nó": "à parte", "Cluster próprio|API": "à parte", "Cluster próprio|Nó": "à parte"}, "values": {"divide": "risk", "à parte": "consumer"}, "legend": {"divide": "dividido com o vizinho", "à parte": "só do time"}}
+'''

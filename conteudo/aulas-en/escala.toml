@@ -1,0 +1,166 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Scaling means comparing a measurement with a target. If the measurement doesn't follow the work that is waiting, the system scales at the wrong time, or not at all."
+imagine = """
+The manager of a supermarket decides how many tills to open. If she looks at how tired the cashier is, she is slow to notice the problem: the person works at the same pace with 3 or with 30 customers waiting. If she looks at the length of the queue, she opens another till in time.
+
+And opening a till takes people. With nobody available in the shop, the right decision changes nothing until someone arrives.
+"""
+
+[preveja]
+codigo = '''
+import math
+def desired(current, measured, target, tolerance=0.1):
+    ratio = measured / target
+    if abs(ratio - 1) <= tolerance:
+        return current
+    return math.ceil(current * ratio)
+for cpu in (90, 63, 20):
+    print(f"CPU {cpu}%: {desired(4, cpu, target=60)} replicas")
+'''
+pergunta = "There are 4 replicas and the target is 60% CPU. At 63%, 4 × 1.05 rounded up would give 5. How many replicas does the function return: 4 or 5?"
+resposta = "It returns 4. The ratio is 5% off the target, within the 10% tolerance, so nothing changes. Without that slack, the number of Pods would keep going up and down over small variations."
+
+[rodar]
+intro = "Check the three sums: 90/60, 63/60 and 20/60. This is the formula of the **HPA**, the Kubernetes feature that changes the number of replicas. The waiting is left out: by default, the HPA watches for 5 minutes before scaling down, and doesn't wait to scale up."
+
+[[linhas]]
+n = 1
+faz = "Brings in rounding up."
+porque = "There is no half Pod, and too few is worse than too many."
+[[linhas]]
+n = 2
+faz = "Defines the sum, with a 10% tolerance."
+porque = "It is the HPA's default value."
+[[linhas]]
+n = 3
+faz = "Divides the measurement by the target."
+porque = "1.5 means 50% more work than agreed."
+[[linhas]]
+n = 4
+faz = "Asks whether it is close enough to the target."
+porque = "`abs` ignores the sign: it works both ways."
+[[linhas]]
+n = 5
+faz = "Keeps the current number."
+porque = "Changing Pods has a cost, so doing nothing is a decision too."
+[[linhas]]
+n = 6
+faz = "Multiplies and rounds up."
+porque = "At 90%, 4 × 1.5 gives 6."
+[[linhas]]
+n = 7
+faz = "Tests three measurements."
+porque = "One high, one near the target and one low."
+[[linhas]]
+n = 8
+faz = "Shows how many replicas the sum asks for."
+porque = "At 20%, 1.33 becomes 2 because of the rounding."
+
+[arquitetura]
+decisao = "A fictional coach company scales its ticket issuing on the length of the queue, with KEDA, a minimum of 2 replicas by day and zero at night. The constraint: a ticket arrives within 1 minute. The price is running KEDA and accepting that the first purchase of the night takes longer."
+validade = "Review it if the native HPA comes to cover the same queues with external metrics and stable scale to zero, or if the nights stop being empty."
+[[arquitetura.opcoes]]
+nome = "HPA on CPU"
+ganha = "Already in the cluster, with nothing new to install."
+custa = "It can't see the queue."
+motivo = "Turned down: it cut replicas during the backlog."
+[[arquitetura.opcoes]]
+nome = "KEDA on the queue"
+ganha = "Follows the work and goes to zero."
+custa = "One more component to maintain."
+motivo = "Chosen: the signal is the work itself."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A fixed number of replicas"
+ganha = "Predictable, with no swings."
+custa = "Pays for the peak all day."
+motivo = "Turned down: traffic varies a lot between day and night."
+
+[quebre]
+intro = "A service reads from a queue and spends nearly all its time waiting for another system to answer. It uses 15% CPU, with 1200 messages waiting. The target is 60%."
+codigo = '''
+import math
+queue, per_minute = 1200, 20
+replicas = math.ceil(3 * 15 / 60)
+print(f"Replicas: {replicas}")
+print(f"Queue empty in {queue / (replicas * per_minute):.0f} min")
+'''
+ler = "Scaling **reduced** the service from 3 to 1 in the middle of the backlog, and the queue would take 60 minutes. The formula is right. The signal is what says nothing about the work: a program waiting for another system doesn't use the processor."
+conserto = '''
+import math
+queue, per_minute = 1200, 20
+replicas = math.ceil(queue / 100)
+print(f"Replicas: {replicas}")
+print(f"Queue empty in {queue / (replicas * per_minute):.0f} min")
+'''
+porque = "The signal is now the queue, with a target of 100 messages per replica: 12 replicas and 5 minutes. Before releasing this, check that the system being called can take 12 clients at once. Scaling one side may only move the bottleneck."
+
+[agora]
+pedido = "The HPA asked for 12 replicas, and only 5 fit on the current nodes. Each new node takes 4. How many stay `Pending` and how many nodes are needed?"
+dica = "Subtract, then divide and round up."
+solucao = '''
+import math
+wanted, room, per_node = 12, 5, 4
+waiting = max(0, wanted - room)
+new_nodes = math.ceil(waiting / per_node)
+print(f"Pending: {waiting}")
+print(f"New nodes: {new_nodes}")
+'''
+explica = "There are 7 waiting and 2 nodes needed. Scaling Pods and scaling nodes are two different machines: the HPA handles the first; Cluster Autoscaler or Karpenter, the second. A node takes minutes to join. If the deadline is tight, keep some capacity ready."
+
+[lembrar]
+resumo = "Choose the signal that grows along with the work and check there is a node for the new Pod."
+[[lembrar.perguntas]]
+p = "Can the HPA go down to zero replicas?"
+r = "With external metrics, such as the length of a queue, yes. The feature is beta and on by default since version 1.37. With CPU or memory it can't, because without a Pod there is nothing to measure."
+[[lembrar.perguntas]]
+p = "What is KEDA for, then?"
+r = "It connects queues, topics and databases to scaling, with ready-made connectors, and creates the HPA for you. It also handles the step from zero to one."
+[[lembrar.perguntas]]
+p = "Why is memory often a poor signal?"
+r = "Many programs don't give back the memory they have used. The measurement stays high after the peak, and more replicas don't bring it down."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: horizontal Pod autoscaling"
+url = "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/"
+apoia = "The formula, the 10% tolerance, the 5 minutes before scaling down and scaling to zero with external metrics."
+
+[[fontes]]
+tipo = "oficial"
+texto = "KEDA: concepts"
+url = "https://keda.sh/docs/latest/concepts/"
+apoia = "KEDA's operator handles zero to one; from one up, it is the HPA it creates."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Karpenter: concepts"
+url = "https://karpenter.sh/docs/concepts/"
+apoia = "Nodes are created when there are Pods that couldn't be scheduled."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Nguyen and others (2020), Horizontal Pod Autoscaling in Kubernetes for Elastic Container Orchestration"
+url = "https://doi.org/10.3390/s20164621"
+apoia = "Experiments compare resource metrics and custom metrics in the HPA. DOI 10.3390/s20164621."
+
+[[visuais]]
+id = "caixas"
+secao = "imagine"
+titulo = "The queue shows the problem; the cashier's pace doesn't"
+como = "Illustration. The cashier's gauge shows little effort, and the queue keeps growing."
+alt = "A supermarket till with a gauge at 15 per cent and a queue of seven people; below, the question of which signal to watch"
+svg = '''
+<svg viewBox="0 0 400 248" font-family="system-ui"><rect width="400" height="248" fill="#0f1419"/><rect x="16" y="112" width="112" height="70" rx="6" fill="#14283f" stroke="#6aaeff" stroke-width="2.5"/><rect x="30" y="84" width="46" height="32" rx="4" fill="#0a0e12" stroke="#6aaeff" stroke-width="2.5"/><circle cx="102" cy="78" r="13" fill="#6aaeff"/><path d="M84 112q0-18 18-18t18 18z" fill="#6aaeff"/><path d="M34 46a34 34 0 0 1 68 0" fill="none" stroke="#475569" stroke-width="9"/><path d="M34 46a34 34 0 0 1 5-17" fill="none" stroke="#34d399" stroke-width="9"/><text x="68" y="46" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">15%</text><text x="72" y="154" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">till</text><g><circle cx="160" cy="112" r="11" fill="#f472b6"/><path d="M146 182q0-54 14-54t14 54z" fill="#f472b6"/></g><g><circle cx="194" cy="112" r="11" fill="#facc15"/><path d="M180 182q0-54 14-54t14 54z" fill="#facc15"/></g><g><circle cx="228" cy="112" r="11" fill="#c084fc"/><path d="M214 182q0-54 14-54t14 54z" fill="#c084fc"/></g><g><circle cx="262" cy="112" r="11" fill="#fb8b8b"/><path d="M248 182q0-54 14-54t14 54z" fill="#fb8b8b"/></g><g><circle cx="296" cy="112" r="11" fill="#f472b6"/><path d="M282 182q0-54 14-54t14 54z" fill="#f472b6"/></g><g><circle cx="330" cy="112" r="11" fill="#facc15"/><path d="M316 182q0-54 14-54t14 54z" fill="#facc15"/></g><g><circle cx="364" cy="112" r="11" fill="#c084fc"/><path d="M350 182q0-54 14-54t14 54z" fill="#c084fc"/></g><path d="M16 184H392" stroke="#64748b" stroke-width="3"/><text x="262" y="84" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">1200 waiting</text><text x="200" y="222" font-size="17" fill="#a9b7c6" text-anchor="middle">watch the queue, not the effort</text></svg>
+'''
+
+[[visuais]]
+id = "sinais"
+secao = "quebre"
+titulo = "Changing the signal takes the wait from 60 to 5 minutes"
+como = "Bars. Minutes to empty the same queue, depending on the signal used."
+alt = "Two bars: 60 minutes when scaling on CPU and 5 minutes when scaling on the queue"
+spec = '''
+{"title": "", "type": "chart", "mode": "bar", "represents": "minutes until the queue is empty", "x": ["CPU", "Queue"], "series": [{"name": "Minutes", "values": [60, 5]}]}
+'''

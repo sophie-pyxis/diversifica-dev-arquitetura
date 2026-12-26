@@ -1,0 +1,175 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A namespace separates names, permissions and quotas. It doesn't separate the machine or the kernel. Choose the isolation by what each team could suffer from its neighbour."
+imagine = """
+A community garden divides its land with string. Each family plants its own bed. There is one tap: if someone waters all day, the others run dry. Agreed hours solve that.
+
+But string doesn't hold back poison seeping through the soil. With neighbours you don't trust, the answer is another piece of land.
+"""
+
+[preveja]
+codigo = '''
+free = 20
+quota = {"shop": 12, "training": 8}
+usage = {"shop": 0, "training": 0}
+for team, asks in [("training", 4), ("training", 4), ("training", 4), ("shop", 6)]:
+    if usage[team] + asks > quota[team]:
+        print(f"{team} +{asks}: 403, over quota")
+        continue
+    usage[team] += asks
+    free -= asks
+    print(f"{team} +{asks}: ok")
+print("Free CPU:", free)
+'''
+pergunta = "On the third request, the training team wants 4 more processors and the cluster has 12 free. Is the request accepted or refused?"
+resposta = "It is refused. The quota looks at the team's cap, not at what the cluster has spare. It seems wasteful, but it is what guarantees the shop's 6 right after, even if training asks first."
+
+[rodar]
+intro = "Compare the team's running total with its quota on each turn. In a cluster, this is the `ResourceQuota`, checked when the Pod is created. The model ignores memory, nodes and priority."
+
+[[linhas]]
+n = 1
+faz = "Sets the cluster's free CPU."
+porque = "It is here only to show that it isn't the criterion."
+[[linhas]]
+n = 2
+faz = "Sets each team's quota."
+porque = "The two add up to 20: nobody was promised what doesn't fit."
+[[linhas]]
+n = 3
+faz = "Starts usage at zero."
+porque = "The count is per namespace."
+[[linhas]]
+n = 4
+faz = "Goes through four requests in order of arrival."
+porque = "Training arrives first, and three times."
+[[linhas]]
+n = 5
+faz = "Compares the team's total with its quota."
+porque = "It doesn't look at `free`."
+[[linhas]]
+n = 6
+faz = "Shows the refusal with code 403."
+porque = "It is the same code as a missing permission; the message says it was quota."
+[[linhas]]
+n = 7
+faz = "Moves on to the next request."
+porque = "A refused one doesn't queue: whoever created it has to try again."
+[[linhas]]
+n = 8
+faz = "Adds the request to the team's usage."
+porque = "It counts what was requested, not what will be used."
+[[linhas]]
+n = 9
+faz = "Takes it off the cluster."
+porque = "It feeds the total at the end."
+[[linhas]]
+n = 10
+faz = "Shows the accepted request."
+porque = "The shop gets its 6."
+[[linhas]]
+n = 11
+faz = "Shows what is left."
+porque = "6 processors stay free: that is the price of the guarantee."
+
+[arquitetura]
+decisao = "A fictional company hosts websites for 40 florists. The code is the company's own, and no customer uploads programs. It uses one cluster, one namespace per customer, with RBAC, quotas and network closed by default. The constraint: 2 people run everything. The price is accepting that a kernel flaw on one node could hit several customers."
+validade = "Review it the day a customer can upload code of its own, or if a contract demands a separate environment. That customer changes level; the others stay."
+[[arquitetura.opcoes]]
+nome = "One namespace per customer"
+ganha = "One cluster to upgrade and shared slack."
+custa = "The same kernel and API for everyone."
+motivo = "Chosen: the code is the company's and 2 people can cope."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Dedicated nodes per customer"
+ganha = "Separate kernels."
+custa = "40 groups of nearly empty machines."
+motivo = "Turned down: it pays for a risk that isn't there today."
+[[arquitetura.opcoes]]
+nome = "One cluster per customer"
+ganha = "Failures and access stay contained."
+custa = "40 upgrades for every version."
+motivo = "Turned down: 2 people can't do it."
+
+[quebre]
+intro = "Two customers who don't know each other run their own code in the same cluster. The isolation test compares namespaces."
+codigo = '''
+a = {"namespace": "customer-a", "node": "node-3"}
+b = {"namespace": "customer-b", "node": "node-3"}
+isolated = a["namespace"] != b["namespace"]
+print("Isolated?", isolated)
+'''
+ler = "It gives `True`, and both are on the same node, with the same kernel. A kernel flaw or a container that escapes its isolation reaches the neighbour. The namespace never promised to stop that."
+conserto = '''
+a = {"namespace": "customer-a", "node": "node-3"}
+b = {"namespace": "customer-b", "node": "node-3"}
+shared = sorted(key for key in a if a[key] == b[key])
+print("They share:", shared)
+print("Isolated?", not shared)
+'''
+porque = "The right question is what is still shared. For code from strangers, use dedicated nodes, a container strengthened by a virtual machine (a *sandbox*) or another cluster. Even on separate nodes, the two still share the API."
+
+[agora]
+pedido = "Choose the cheapest level that doesn't share what the case forbids. From cheapest to dearest: a namespace shares API and node; dedicated nodes share only the API; a cluster of its own shares neither. Cases: teams of one company (nothing forbidden), customers' code (node forbidden) and a rule that demands a separate environment (API and node)."
+dica = "With sets, an empty `shared & forbidden` means the level will do. Stop at the first one that does."
+solucao = '''
+levels = {"namespace": {"API", "node"}, "dedicated nodes": {"API"}, "own cluster": set()}
+cases = {"company teams": set(), "customers' code": {"node"}, "regulation": {"API", "node"}}
+for case, forbidden in cases.items():
+    for level, shared in levels.items():
+        if not shared & forbidden:
+            print(f"{case}: {level}")
+            break
+'''
+explica = "Three cases, three answers, in the same cluster or outside it. The model looks at only two items. Network, disk, DNS names and objects that cover the whole cluster, such as CRDs, can also be shared."
+
+[lembrar]
+resumo = "List what the teams still share and compare it with what they could suffer."
+[[lembrar.perguntas]]
+p = "What are the three minimum pieces for sharing a cluster by namespace?"
+r = "RBAC for who changes things, quotas for how much is used and NetworkPolicy for who talks. Without the last one, every team's Pods can reach each other."
+[[lembrar.perguntas]]
+p = "Does a Pod with no `requests` get into a namespace with a CPU quota?"
+r = "Generally not: with a CPU or memory quota, the value has to be declared. A `LimitRange` can fill in a default."
+[[lembrar.perguntas]]
+p = "Why not give every team a cluster?"
+r = "Because each one needs its own upgrades, monitoring and slack. The fixed cost repeats, and one team's spare room is no use to another."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: multi-tenancy"
+url = "https://kubernetes.io/docs/concepts/security/multi-tenancy/"
+apoia = "What is isolated in the control plane and the data plane, and the role of sandboxes and dedicated nodes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: resource quotas"
+url = "https://kubernetes.io/docs/concepts/policy/resource-quotas/"
+apoia = "The 403 refusal when over quota and the duty to declare CPU and memory."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Beltre, Saha and Govindaraju (2019), KubeSphere: An Approach to Multi-Tenant Fair Scheduling for Kubernetes Clusters"
+url = "https://doi.org/10.1109/cloudsummit47114.2019.00009"
+apoia = "Sharing a cluster fairly means looking at each team's demand and consumption. DOI 10.1109/cloudsummit47114.2019.00009."
+
+[[visuais]]
+id = "horta"
+secao = "imagine"
+titulo = "String divides the land, not the water or the soil"
+como = "Illustration. Beds separated by string, with the same tap. On the right, a separate plot."
+alt = "Two beds separated by string get water from the same tap and share the same soil; on the right, an isolated plot has its own tap"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><rect x="10" y="118" width="232" height="70" fill="#5b3a21"/><rect x="290" y="118" width="100" height="70" fill="#5b3a21"/><path d="M126 96v92" stroke="#f3ead2" stroke-width="3" stroke-dasharray="7 5"/><path d="M38 118V92" stroke="#34d399" stroke-width="4"/><path d="M38 104q-14-2-14-14 14 0 14 14M38 98q14-2 14-14-14 0-14 14" fill="#34d399"/><path d="M72 118V92" stroke="#34d399" stroke-width="4"/><path d="M72 104q-14-2-14-14 14 0 14 14M72 98q14-2 14-14-14 0-14 14" fill="#34d399"/><path d="M104 118V92" stroke="#34d399" stroke-width="4"/><path d="M104 104q-14-2-14-14 14 0 14 14M104 98q14-2 14-14-14 0-14 14" fill="#34d399"/><path d="M152 118V96" stroke="#34d399" stroke-width="4"/><circle cx="152" cy="88" r="11" fill="#f472b6"/><path d="M184 118V96" stroke="#34d399" stroke-width="4"/><circle cx="184" cy="88" r="11" fill="#f472b6"/><path d="M216 118V96" stroke="#34d399" stroke-width="4"/><circle cx="216" cy="88" r="11" fill="#f472b6"/><path d="M318 118V96" stroke="#34d399" stroke-width="4"/><circle cx="318" cy="88" r="11" fill="#facc15"/><path d="M362 118V96" stroke="#34d399" stroke-width="4"/><circle cx="362" cy="88" r="11" fill="#facc15"/><path d="M106 24h26v12M120 24v-10M111 12h18" fill="none" stroke="#a9b7c6" stroke-width="6"/><path d="M320 24h26v12M334 24v-10M325 12h18" fill="none" stroke="#a9b7c6" stroke-width="6"/><path d="M132 42 L76 76" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M76 76L88.5 75.4L82.3 65.2z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M132 42 L76 76"/></circle><path d="M134 42 L186 72" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M186 72L179.5 61.3L173.5 71.7z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M134 42 L186 72"/></circle><path d="M346 40 L342 74" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M342 74L349.2 63.8L337.3 62.4z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.5s" repeatCount="indefinite" path="M346 40 L342 74"/></circle><text x="64" y="212" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">shop</text><text x="184" y="212" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">training</text><text x="340" y="212" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">customer</text><text x="126" y="240" font-size="16" fill="#a9b7c6" text-anchor="middle">same soil, same tap</text><text x="340" y="240" font-size="16" fill="#a9b7c6" text-anchor="middle">apart</text></svg>
+'''
+
+[[visuais]]
+id = "divide"
+secao = "agora"
+titulo = "Each level takes one thing off the list of what is shared"
+como = "Matrix. Read by row: what is still shared with the neighbour at each level."
+alt = "Matrix: a namespace shares API and node; dedicated nodes share only the API; a cluster of its own shares neither"
+spec = '''
+{"type": "matrix", "title": "", "represents": "what is shared at each level", "width": 560, "labelWidth": 170, "rows": ["Namespace", "Dedicated nodes", "Own cluster"], "cols": ["API", "Node"], "cells": {"Namespace|API": "shared", "Namespace|Node": "shared", "Dedicated nodes|API": "shared", "Dedicated nodes|Node": "apart", "Own cluster|API": "apart", "Own cluster|Node": "apart"}, "values": {"shared": "risk", "apart": "consumer"}, "legend": {"shared": "shared with the neighbour", "apart": "the team's own"}}
+'''

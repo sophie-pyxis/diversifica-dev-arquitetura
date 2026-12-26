@@ -1,0 +1,189 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Um banco raramente decide \"sim\" ou \"não\" para o Kubernetes. Ele decide carga por carga, e a regra mais dura fala primeiro."
+imagine = """
+Uma orquestra vai tocar em outra cidade. As cadeiras vão no caminhão comum, junto com as estantes. O piano vai com uma empresa que só transporta pianos. O violino antigo, que tem seguro e contrato próprios, viaja em carro separado, com lacre.
+
+Ninguém pergunta "caminhão, sim ou não?". A pergunta é feita para cada peça, e começa pelo contrato.
+"""
+
+[preveja]
+codigo = '''
+cargas = [
+    ("modelos de crédito", False, False),
+    ("Kafka corporativo", True, False),
+    ("Pix", True, True),
+]
+for nome, guarda_estado, norma_propria in cargas:
+    if norma_propria:
+        destino = "ambiente dedicado"
+    elif guarda_estado:
+        destino = "serviço gerenciado"
+    else:
+        destino = "cluster compartilhado"
+    print(f"{nome}: {destino}")
+'''
+pergunta = "O Pix guarda estado e também tem norma própria. Ele vai para o serviço gerenciado ou para o ambiente dedicado?"
+resposta = "Para o ambiente dedicado. A norma é testada primeiro, e as outras perguntas nem são feitas. Se a ordem fosse invertida, o Pix cairia no serviço comum sem ninguém notar."
+
+[rodar]
+intro = "O **Banco Alameda** é fictício, assim como os números desta aula. Olhe a ordem dos testes: primeiro a norma, depois o estado. O modelo usa duas perguntas; o banco real faria mais, sobre prazo, volume e equipe."
+
+[[linhas]]
+n = 1
+faz = "Começa a lista de cargas."
+porque = "A decisão é por carga, não por banco."
+[[linhas]]
+n = 2
+faz = "Descreve os modelos de crédito: sem estado, sem norma própria."
+porque = "Um Pod novo atende igual ao antigo."
+[[linhas]]
+n = 3
+faz = "Descreve o Kafka: guarda estado."
+porque = "Perder o disco custa dado e tempo."
+[[linhas]]
+n = 4
+faz = "Descreve o Pix: estado e norma própria."
+porque = "É o caso em que duas regras valem juntas."
+[[linhas]]
+n = 6
+faz = "Percorre as cargas."
+porque = "A mesma régua vale para todas."
+[[linhas]]
+n = 7
+faz = "Pergunta primeiro pela norma."
+porque = "O que é obrigatório não entra em troca por preço."
+[[linhas]]
+n = 8
+faz = "Manda para o ambiente dedicado."
+porque = "Conta, rede e cluster só dele."
+[[linhas]]
+n = 9
+faz = "Depois pergunta pelo estado."
+porque = "Só chega aqui quem não tem norma própria."
+[[linhas]]
+n = 10
+faz = "Manda para um serviço com operação contratada."
+porque = "O banco tem 4 pessoas de plataforma, e elas não cobrem um Kafka dia e noite."
+[[linhas]]
+n = 11
+faz = "Trata o que sobrou."
+porque = "São as cargas descartáveis."
+[[linhas]]
+n = 12
+faz = "Manda para o cluster compartilhado."
+porque = "Aqui o Kubernetes rende: muitas cargas dividindo máquinas."
+[[linhas]]
+n = 13
+faz = "Mostra o destino."
+porque = "A lista vira o registro da decisão."
+
+[arquitetura]
+decisao = "O Banco Alameda usa três lugares: um cluster compartilhado para cargas sem estado, serviço gerenciado para Kafka e bancos de dados, e conta e cluster dedicados para o Pix. A restrição: 4 pessoas na plataforma e a Resolução CMN 5.274/2025. O preço é manter dois clusters, um deles pouco cheio, e três formas de operar."
+validade = "A decisão vale por 6 meses. Reveja antes se a norma mudar, se a equipe ficar abaixo de 3 pessoas, se o teste de saída passar de 60 dias ou se o cluster compartilhado ficar abaixo de metade do uso previsto."
+[[arquitetura.opcoes]]
+nome = "Tudo no Kubernetes"
+ganha = "Uma forma de trabalhar e máquinas cheias."
+custa = "O estado de Kafka e bancos fica com 4 pessoas."
+motivo = "Recusada: a equipe não cobre estado crítico dia e noite."
+[[arquitetura.opcoes]]
+nome = "Tudo gerenciado"
+ganha = "Menor carga de operação."
+custa = "Preço por uso alto em 40 modelos sempre ligados."
+motivo = "Recusada: o cluster divide melhor essas máquinas."
+[[arquitetura.opcoes]]
+nome = "Um lugar por tipo de carga"
+ganha = "Cada risco com o controle adequado."
+custa = "Três formas de operar e dois clusters."
+motivo = "Escolhida: cumpre a norma e cabe na equipe."
+escolhida = true
+
+[quebre]
+intro = "Para poupar, alguém propõe pôr o Pix no cluster compartilhado, em um namespace fechado por regra de rede. O teste passa."
+codigo = '''
+pix = {"conta": "geral", "cluster": "compartilhado", "namespace": "pix"}
+modelos = {"conta": "geral", "cluster": "compartilhado", "namespace": "modelos"}
+isolado = pix["namespace"] != modelos["namespace"]
+print("Pix isolado?", isolado)
+'''
+ler = "Mostra `True` para a pergunta errada. A Resolução CMN 5.274/2025 pede isolamento **físico e lógico** do ambiente Pix e, em nuvem, instância dedicada e apartada dos demais ambientes. Namespace e regra de rede dão a parte lógica, dentro de máquinas divididas."
+conserto = '''
+modelos = {"conta": "geral", "cluster": "compartilhado", "namespace": "modelos"}
+desenhos = {
+    "só namespace": {"conta": "geral", "cluster": "compartilhado", "namespace": "pix"},
+    "ambiente dedicado": {"conta": "pix", "cluster": "pix", "namespace": "pix"},
+}
+for nome, pix in desenhos.items():
+    dividem = [camada for camada in pix if pix[camada] == modelos[camada]]
+    print(f"{nome}: divide {dividem}, isolado? {not dividem}")
+'''
+porque = "O teste agora olha todas as camadas, e o primeiro desenho é reprovado. A norma não usa a palavra \"cluster\": conta e cluster próprios são a leitura mais cautelosa, e quem confirma é a área de conformidade e o jurídico do banco. A mesma norma pede vários fatores de autenticação no acesso administrativo ao Pix."
+
+[agora]
+pedido = "O banco quer conseguir sair do provedor em 60 dias. Trocar os manifestos leva 5 dias; identidade, 20; rede, 15; mover os dados, 30 no formato do fornecedor ou 10 em formato aberto. Calcule os dois totais e diga qual cumpre a meta."
+dica = "Some o que é igual nos dois casos e depois junte os dados. As tarefas são feitas em sequência."
+solucao = '''
+comum = {"manifestos": 5, "identidade": 20, "rede": 15}
+dados = {"formato do fornecedor": 30, "formato aberto": 10}
+meta = 60
+for formato, dias in dados.items():
+    total = sum(comum.values()) + dias
+    print(f"{formato}: {total} dias, {'cumpre' if total <= meta else 'não cumpre'}")
+'''
+explica = "São 70 contra 50 dias. Os manifestos, a parte que o Kubernetes torna portátil, são a menor de todas. O formato dos dados decidiu. Um plano de saída só conta depois de testado: escolha uma carga pequena, mova de verdade e compare com a estimativa."
+
+[lembrar]
+resumo = "Decida por carga: primeiro a norma, depois o estado, depois o preço, e teste a saída."
+[[lembrar.perguntas]]
+p = "Que evidência mostra que o Pix está isolado hoje?"
+r = "O inventário de contas e clusters, o teste periódico de conexão recusada entre os ambientes e o log de acessos administrativos. O desenho mostra a intenção; o teste mostra o fato."
+[[lembrar.perguntas]]
+p = "Por que o Kafka não vai para o cluster, se já existe um?"
+r = "Porque o problema não é ter o cluster, é ter quem cuide do estado dia e noite. Com 4 pessoas, o contrato sai mais seguro."
+[[lembrar.perguntas]]
+p = "O que faria o banco rever a decisão?"
+r = "Mudança na norma, na equipe ou no volume. A revisão tem data marcada, a cada 6 meses, para não depender de lembrança."
+
+[[fontes]]
+tipo = "norma"
+texto = "Conselho Monetário Nacional (2025), Resolução CMN nº 5.274, de 18 de dezembro de 2025"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=5274"
+apoia = "O art. 3º-A: isolamento físico e lógico do Pix, instância dedicada em nuvem e vários fatores no acesso administrativo."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: multi-tenancy"
+url = "https://kubernetes.io/docs/concepts/security/multi-tenancy/"
+apoia = "O namespace isola no plano de controle; nós e rede pedem medidas à parte."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Burns e outros (2016), Borg, Omega, and Kubernetes"
+url = "https://doi.org/10.1145/2898442.2898444"
+apoia = "De onde vem a força do Kubernetes em dividir máquinas entre cargas variadas. DOI 10.1145/2898442.2898444."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Opara-Martins, Sahandi e Tian (2016), Critical analysis of vendor lock-in and its impact on cloud computing migration: a business perspective"
+url = "https://doi.org/10.1186/s13677-016-0054-z"
+apoia = "Formatos e padrões abertos reduzem o risco de ficar preso a um fornecedor. DOI 10.1186/s13677-016-0054-z."
+
+[[visuais]]
+id = "transporte"
+secao = "imagine"
+titulo = "Cada peça viaja do jeito que o contrato dela pede"
+como = "Ilustração. Da esquerda para a direita: a peça e o lugar equivalente no banco."
+alt = "Cadeiras vão ao cluster compartilhado; o piano vai ao serviço gerenciado; o violino com lacre vai ao ambiente dedicado"
+svg = '''
+<svg viewBox="0 0 400 276" font-family="system-ui"><rect width="400" height="276" fill="#0f1419"/><path d="M22 22v44M22 44h24v22" fill="none" stroke="#6aaeff" stroke-width="5"/><path d="M58 22v44M58 44h24v22" fill="none" stroke="#6aaeff" stroke-width="5"/><path d="M94 22v44M94 44h24v22" fill="none" stroke="#6aaeff" stroke-width="5"/><path d="M20 110q0-14 18-14h40q26 0 34 22v14H20z" fill="#0a0e12" stroke="#facc15" stroke-width="3"/><path d="M20 126h92" stroke="#f3ead2" stroke-width="7"/><path d="M30 134v22M102 134v22M66 134v22" stroke="#facc15" stroke-width="4"/><path d="M54 192q8-10 20-8 16 3 16 18t-16 18q-12 2-20-8-8 12-22 9-16-4-16-19t16-19q14-3 22 9z" fill="#b45309" stroke="#fb8b8b" stroke-width="3"/><path d="M34 202H122" stroke="#3b1d08" stroke-width="6"/><path d="M122 194v16M116 194v16" stroke="#e6edf3" stroke-width="3"/><path d="M44 190l8 4M44 214l8-4" stroke="#0f1419" stroke-width="3"/><circle cx="74" cy="222" r="10" fill="#facc15"/><path d="M69 230l-4 12 9-5 9 5-4-12" fill="#facc15"/><path d="M140 46 L196 46" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M196 46L185.0 40.0L185.0 52.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M140 46 L196 46"/></circle><path d="M140 126 L196 126" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M196 126L185.0 120.0L185.0 132.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M140 126 L196 126"/></circle><path d="M140 206 L196 206" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M196 206L185.0 200.0L185.0 212.0z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M140 206 L196 206"/></circle><rect x="204" y="16" width="186" height="60" rx="9" fill="#14283f" stroke="#6aaeff" stroke-width="2.5"/><text x="297.0" y="42.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">cluster comum</text><text x="297.0" y="62.0" font-size="15" fill="#a9b7c6" text-anchor="middle">modelos</text><rect x="204" y="96" width="186" height="60" rx="9" fill="#3a3210" stroke="#facc15" stroke-width="2.5"/><text x="297.0" y="122.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">gerenciado</text><text x="297.0" y="142.0" font-size="15" fill="#a9b7c6" text-anchor="middle">Kafka</text><rect x="204" y="176" width="186" height="60" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5"/><text x="297.0" y="202.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">dedicado</text><text x="297.0" y="222.0" font-size="15" fill="#a9b7c6" text-anchor="middle">Pix</text><text x="200" y="264" font-size="16" fill="#a9b7c6" text-anchor="middle">a norma fala antes do preço</text></svg>
+'''
+
+[[visuais]]
+id = "notas"
+secao = "agora"
+titulo = "Decidir por carga soma mais do que uma resposta única"
+como = "Decisão. Cada círculo é uma nota de 0 a 4, dada para este caso fictício. Equipe e norma pesam o dobro."
+alt = "Quadro de notas: por carga soma 19, tudo gerenciado 15 e tudo no cluster 11"
+spec = '''
+{"type": "decision", "title": "", "represents": "notas do caso fictício", "criteria": [{"name": "Equipe", "weight": 2}, {"name": "Norma", "weight": 2}, {"name": "Custo", "weight": 1}, {"name": "Saída", "weight": 1}], "options": [{"name": "Por carga", "scores": [3, 4, 3, 2], "chosen": true}, {"name": "Gerenciado", "scores": [4, 2, 2, 1]}, {"name": "Cluster", "scores": [1, 1, 4, 3]}]}
+'''

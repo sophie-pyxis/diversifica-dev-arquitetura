@@ -1,0 +1,179 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Uma etiqueta como `api:1.4` pode apontar para outro conteúdo amanhã. O resumo é calculado a partir do próprio conteúdo: se um byte muda, o resumo muda."
+imagine = """
+Na prateleira da padaria há um pote com a etiqueta "geleia da semana". Toda segunda alguém troca o pote e deixa a etiqueta. Se uma cliente passa mal, a etiqueta não diz qual pote ela comprou.
+
+O número do lote, impresso na tampa, diz. Ele pertence àquele pote e a nenhum outro. A **imagem** é o pacote de onde o contêiner nasce. A etiqueta é o nome dela na prateleira, e o resumo é o lote.
+"""
+
+[preveja]
+codigo = '''
+import hashlib
+def resumo(conteudo):
+    return "sha256:" + hashlib.sha256(conteudo.encode()).hexdigest()[:12]
+registro = {"api:1.4": "código de maio"}
+anotado = resumo(registro["api:1.4"])
+registro["api:1.4"] = "código de junho"
+hoje = resumo(registro["api:1.4"])
+print(f"Anotado: {anotado}")
+print(f"Hoje: {hoje}")
+print(f"Mesma imagem? {anotado == hoje}")
+'''
+pergunta = "A etiqueta é `api:1.4` nos dois momentos. A última linha mostra `True` ou `False`?"
+resposta = "Mostra `False`. A etiqueta ficou igual e o conteúdo mudou. Só a comparação dos resumos revela a troca."
+
+[rodar]
+intro = "Compare os dois resumos. O dicionário faz o papel do **registro**, o servidor que guarda imagens. Um registro real calcula o resumo sobre um arquivo que descreve a imagem, com 64 letras e números; aqui cortamos em 12 para caber na tela."
+
+[[linhas]]
+n = 1
+faz = "Traz as funções de resumo do Python."
+porque = "São as mesmas famílias de cálculo usadas para conferir se um arquivo mudou."
+[[linhas]]
+n = 2
+faz = "Define como calcular o resumo."
+porque = "Ele depende só do conteúdo, não do nome."
+[[linhas]]
+n = 3
+faz = "Calcula o SHA-256 e fica com 12 caracteres."
+porque = "O prefixo diz qual cálculo foi usado, como nas imagens de verdade."
+[[linhas]]
+n = 4
+faz = "Publica a etiqueta `api:1.4`."
+porque = "A etiqueta é uma chave que aponta para um conteúdo."
+[[linhas]]
+n = 5
+faz = "Anota o resumo do que foi testado."
+porque = "É a prova do que passou nos testes."
+[[linhas]]
+n = 6
+faz = "Alguém publica outro conteúdo com a mesma etiqueta."
+porque = "Muitos registros permitem isso. Alguns oferecem etiquetas que não mudam, e é preciso ligar."
+[[linhas]]
+n = 7
+faz = "Calcula o resumo do conteúdo de hoje."
+porque = "É o que um servidor novo baixaria agora."
+[[linhas]]
+n = 8
+faz = "Mostra o resumo anotado."
+porque = "Ele fica no arquivo de implantação, revisado como código."
+[[linhas]]
+n = 9
+faz = "Mostra o resumo atual."
+porque = "É diferente, mesmo com um nome igual."
+[[linhas]]
+n = 10
+faz = "Compara os dois."
+porque = "Esta comparação pode barrar uma implantação."
+
+[arquitetura]
+decisao = "Um time fictício implanta sempre pelo resumo e deixa uma tarefa semanal propor a troca. A restrição: uma falha grave precisa chegar à produção em até 7 dias. O preço é revisar uma proposta por semana e manter testes em que se possa confiar."
+validade = "Reveja se as propostas ficarem paradas por mais de 7 dias: aí o resumo fixo virou imagem velha."
+[[arquitetura.opcoes]]
+nome = "Usar `latest`"
+ganha = "Correções chegam sem trabalho."
+custa = "Ninguém sabe o que está no ar nem para onde voltar."
+motivo = "Recusada: não há como desfazer com segurança."
+[[arquitetura.opcoes]]
+nome = "Resumo fixo com troca automática proposta"
+ganha = "O que foi testado é o que roda, e a troca deixa registro."
+custa = "Uma revisão por semana."
+motivo = "Escolhida: junta repetição e correção."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Resumo fixo, troca manual"
+ganha = "Controle total."
+custa = "Depende de alguém lembrar."
+motivo = "Recusada: o prazo de 7 dias ficaria na memória das pessoas."
+
+[quebre]
+intro = "Três servidores baixam a mesma etiqueta. Entre o primeiro e o segundo, alguém publica uma versão nova."
+codigo = '''
+registro = {"api:estavel": "maio"}
+em_uso = []
+for no in range(1, 4):
+    em_uso.append(registro["api:estavel"])
+    registro["api:estavel"] = "junho"
+print(em_uso)
+print(f"Versões diferentes no ar: {len(set(em_uso))}")
+'''
+ler = "Ninguém vê erro: os três servidores dizem usar `api:estavel`. Mas há duas versões no ar. Uma pessoa atendida por um servidor vê um resultado, e a próxima vê outro."
+conserto = '''
+registro = {"api:estavel": "maio"}
+resolvido = registro["api:estavel"]
+em_uso = []
+for no in range(1, 4):
+    em_uso.append(resolvido)
+    registro["api:estavel"] = "junho"
+print(em_uso)
+print(f"Versões diferentes no ar: {len(set(em_uso))}")
+'''
+porque = "Descubra o resumo uma vez, antes de distribuir, e entregue o mesmo resumo a todos. Quem quiser a versão de junho faz uma nova implantação, que pode ser revisada e desfeita."
+
+[agora]
+pedido = "Fixar vale para tudo o que entra no pacote. Diga quais itens desta lista ainda podem mudar sozinhos: `python:3.13-slim`, `python@sha256:9f2c`, `fastapi` e `pydantic==2.14.4`."
+dica = "Um item está fixo se tem `@sha256:` ou `==`."
+solucao = '''
+itens = ["python:3.13-slim", "python@sha256:9f2c", "fastapi", "pydantic==2.14.4"]
+for item in itens:
+    fixado = "@sha256:" in item or "==" in item
+    print(f"{item}: {'fixo' if fixado else 'pode mudar'}")
+'''
+explica = "`python:3.13-slim` parece exato, mas é uma etiqueta: recebe correções com o mesmo nome. O `==` fixa a versão de uma biblioteca. Para fixar também o arquivo baixado, o arquivo de trava guarda o resumo dela."
+
+[lembrar]
+resumo = "Etiqueta é nome; resumo é conteúdo. Implante pelo resumo e atualize de propósito."
+[[lembrar.perguntas]]
+p = "Se tudo está fixo, como chegam as correções de segurança?"
+r = "Por uma troca de propósito: uma tarefa automática propõe o resumo novo, os testes rodam e alguém aprova."
+[[lembrar.perguntas]]
+p = "O resumo prova que a imagem é confiável?"
+r = "Não. Ele prova que é a mesma imagem. Quem a fez e se ela é segura são outras perguntas."
+[[lembrar.perguntas]]
+p = "O que acontece com `nome:1.4@sha256:...` no Kubernetes?"
+r = "Só o resumo é usado para baixar. A etiqueta fica como lembrete para quem lê."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OCI Image Format: descritor e resumo"
+url = "https://github.com/opencontainers/image-spec/blob/main/descriptor.md"
+apoia = "O resumo identifica o conteúdo, e quem baixa pode recalcular para conferir."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: imagens"
+url = "https://kubernetes.io/docs/concepts/containers/images/"
+apoia = "Etiquetas podem ser movidas, resumos são fixos, e `latest` deve ser evitada em produção."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Shu, Gu e Enck (2017), A Study of Security Vulnerabilities on Docker Hub"
+url = "https://doi.org/10.1145/3029806.3029832"
+apoia = "Muitas das 356.218 imagens estudadas ficaram centenas de dias sem atualização: fixar sem renovar envelhece. DOI 10.1145/3029806.3029832."
+
+[[fontes]]
+tipo = "norma"
+texto = "Souppaya, Morello e Scarfone (2017), NIST SP 800-190, Application container security guide"
+url = "https://doi.org/10.6028/nist.sp.800-190"
+apoia = "Imagens devem ser usadas por nomes que não mudam, com processo para tirar as velhas. DOI 10.6028/nist.sp.800-190."
+
+[[visuais]]
+id = "pote"
+secao = "imagine"
+titulo = "A etiqueta foi para outro pote; o lote continua o mesmo"
+como = "Ilustração. A etiqueta amarela anda do pote de maio para o de junho. O número na tampa não sai do lugar."
+alt = "Dois potes de geleia com números de lote na tampa; a etiqueta api 1.4 está no pote de junho e uma seta mostra que saiu do pote de maio"
+svg = '''
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><rect x="52" y="50" width="112" height="26" rx="5" fill="#94a3b8"/><path d="M56 78h104q12 14 12 30v76q0 16-16 16h-96q-16 0-16-16v-76q0-16 12-30z" fill="#4a2338" stroke="#f472b6" stroke-width="2.5"/><rect x="236" y="50" width="112" height="26" rx="5" fill="#94a3b8"/><path d="M240 78h104q12 14 12 30v76q0 16-16 16h-96q-16 0-16-16v-76q0-16 12-30z" fill="#3a2a56" stroke="#c084fc" stroke-width="2.5"/><text x="108" y="69" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">sha256:4c1</text><text x="292" y="69" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">sha256:e07</text><text x="108" y="186" font-size="17" fill="#e6edf3" text-anchor="middle">maio</text><text x="292" y="186" font-size="17" fill="#e6edf3" text-anchor="middle">junho</text><rect x="62" y="110" width="92" height="42" rx="4" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="5 4"/><rect x="246" y="110" width="92" height="42" rx="4" fill="#facc15"/><text x="292" y="137" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">api:1.4</text><path d="M160 131 L238 131" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M238 131L227.0 137.0L227.0 125.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M160 131 L238 131"/></circle><path d="M30 204H370" stroke="#8a5a35" stroke-width="9"/><text x="200" y="238" font-size="16" fill="#a9b7c6" text-anchor="middle">o nome muda de lugar, o lote não</text></svg>
+'''
+
+[[visuais]]
+id = "pedido"
+secao = "agora"
+titulo = "Quem pede pelo resumo recebe sempre o mesmo conteúdo"
+como = "Sequência. Leia de cima para baixo. O primeiro pedido usa a etiqueta; o segundo, o resumo."
+alt = "O servidor pede a etiqueta 1.4 e recebe junho; depois pede pelo resumo anotado e recebe maio, o que foi testado"
+spec = '''
+{"title": "", "type": "sequence", "represents": "dois jeitos de pedir uma imagem", "width": 560, "tipos": {"app": "Quem roda", "platform": "Quem guarda"}, "participants": [{"id": "s", "label": "Servidor", "kind": "app"}, {"id": "r", "label": "Registro", "kind": "platform"}], "messages": [{"from": "s", "to": "r", "label": "api:1.4", "kind": "sync"}, {"from": "r", "to": "s", "label": "junho, não testado", "kind": "return"}, {"from": "s", "to": "r", "label": "api@sha256:4c1", "kind": "sync"}, {"from": "r", "to": "s", "label": "maio, testado", "kind": "return"}]}
+'''

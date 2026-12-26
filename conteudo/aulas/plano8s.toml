@@ -1,0 +1,162 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Nenhuma parte do Kubernetes manda em outra. Cada uma lê e grava no servidor de API, e age quando encontra ali um trabalho que é seu."
+imagine = """
+Em um hospital, há um quadro branco no corredor. A recepção escreve "paciente novo". Quem distribui leitos olha o quadro e escreve "leito 2". A enfermagem do leito 2 olha o quadro, vê o próprio número e vai buscar o paciente.
+
+Ninguém telefonou para ninguém. Se alguém saiu para almoçar, a informação ficou no quadro. No Kubernetes, o quadro é o servidor de API.
+"""
+
+[preveja]
+codigo = '''
+api = {"pod": "extrato", "no": None, "fase": "Pending"}
+def agendador():
+    if api["no"] is None:
+        api["no"] = "no-2"
+def kubelet():
+    if api["no"] == "no-2" and api["fase"] == "Pending":
+        api["fase"] = "Running"
+for volta in (1, 2):
+    for parte in (kubelet, agendador):
+        parte()
+        print(volta, parte.__name__, api["no"], api["fase"])
+'''
+pergunta = "O kubelet do nó 2 olha a API antes do agendador. No fim da volta 1, o Pod já está `Running` ou ainda está `Pending`?"
+resposta = "Ainda está `Pending`. Quando o kubelet olhou, ninguém tinha escolhido um nó. Na volta 2 ele encontra o próprio nome e inicia o Pod. A ordem errada atrasou, mas não quebrou nada."
+
+[rodar]
+intro = "Olhe quem muda o quê: o agendador só escreve o nó, e o kubelet só muda a fase. **Nó** é uma máquina do cluster. O dicionário faz o papel da API e do **etcd**, o banco que guarda o estado. Ficaram de fora a rede, a autorização e os outros controladores."
+
+[[linhas]]
+n = 1
+faz = "Registra um Pod sem nó e em espera."
+porque = "É o que existe logo depois de `kubectl apply`, o comando que envia um manifesto à API."
+[[linhas]]
+n = 2
+faz = "Define o agendador."
+porque = "Ele procura Pods sem nó. No sistema real, chama-se `kube-scheduler`."
+[[linhas]]
+n = 3
+faz = "Pergunta se o trabalho é dele."
+porque = "Se já existe um nó escolhido, ele não mexe."
+[[linhas]]
+n = 4
+faz = "Grava a escolha na API."
+porque = "Ele não avisa o nó. Só escreve."
+[[linhas]]
+n = 5
+faz = "Define o kubelet, o agente que roda em cada nó."
+porque = "É ele que manda iniciar os contêineres."
+[[linhas]]
+n = 6
+faz = "Procura Pods com o nome do seu nó."
+porque = "Cada kubelet cuida só do que foi colocado na sua máquina."
+[[linhas]]
+n = 7
+faz = "Marca o Pod como em execução."
+porque = "O estado volta para a API, e todos podem ver."
+[[linhas]]
+n = 8
+faz = "Repete duas voltas."
+porque = "Uma volta não foi suficiente, de propósito."
+[[linhas]]
+n = 9
+faz = "Chama o kubelet antes do agendador."
+porque = "Na vida real não há ordem combinada entre as partes."
+[[linhas]]
+n = 10
+faz = "Executa a parte da vez."
+porque = "Cada uma decide sozinha se tem algo a fazer."
+[[linhas]]
+n = 11
+faz = "Mostra quem agiu e como ficou o registro."
+porque = "O caminho do pedido aparece nessas quatro linhas."
+
+[quebre]
+intro = "O time tem cópia do banco da aplicação, e acha que isso é suficiente. Um dia o etcd do cluster se perde."
+codigo = '''
+etcd = {"Deployment/extrato": 3, "Deployment/saldo": 2}
+copia = {}
+etcd = {}
+etcd.update(copia)
+print(f"Objetos depois da volta: {len(etcd)}")
+'''
+ler = "Zero objetos. O cluster voltou vazio: sem Deployments, sem permissões, sem Secrets. Os dados da aplicação podem estar salvos, mas não há nada que diga o que deveria estar rodando."
+conserto = '''
+etcd = {"Deployment/extrato": 3}
+copia = dict(etcd)
+etcd["Deployment/saldo"] = 2
+git = dict(etcd)
+etcd = {}
+etcd.update(copia)
+print(f"Com a cópia do etcd: {len(etcd)}")
+etcd.update(git)
+print(f"Depois de reaplicar o Git: {len(etcd)}")
+'''
+porque = "São duas defesas. A cópia traz o que existia até a hora dela. Os manifestos no Git trazem o que foi criado depois. Em um serviço gerenciado, o provedor opera o etcd, e o Git continua sendo seu."
+
+[agora]
+pedido = "O servidor de API ficou fora do ar. Classifique quatro ações: atender um cliente em um Pod que já roda, criar um Pod, trocar a imagem e substituir um Pod que caiu. Quais continuam?"
+dica = "Guarde em um dicionário se cada ação precisa da API."
+solucao = '''
+api_de_pe = False
+precisa = {
+    "atender em um Pod que já roda": False,
+    "criar um Pod": True,
+    "trocar a imagem": True,
+    "substituir um Pod em outro nó": True,
+}
+for acao, usa_api in precisa.items():
+    print(f"{acao}: {'ok' if api_de_pe or not usa_api else 'parado'}")
+'''
+explica = "O que já roda continua atendendo. O que para é a capacidade de mudar e de se recuperar. Por isso uma queda da API é grave mesmo sem cliente reclamando: a próxima falha de um nó não será corrigida."
+
+[lembrar]
+resumo = "Todos leem e escrevem na API; o etcd guarda; cada parte age no que é seu."
+[[lembrar.perguntas]]
+p = "Quem escolhe o nó e quem inicia o contêiner?"
+r = "O agendador escolhe e grava na API. O kubelet daquele nó lê e pede ao programa de contêineres que inicie."
+[[lembrar.perguntas]]
+p = "Cite as partes do plano de controle."
+r = "Servidor de API, etcd, agendador e gerenciador de controladores. Na nuvem há ainda o que conversa com o provedor."
+[[lembrar.perguntas]]
+p = "Posso guardar dados da aplicação no etcd do cluster?"
+r = "Não é o lugar. Ele guarda o estado do Kubernetes, e carga extra ali deixa o cluster inteiro lento."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: componentes do cluster"
+url = "https://kubernetes.io/docs/concepts/overview/components/"
+apoia = "O papel de cada parte do plano de controle e dos nós."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: operar o etcd"
+url = "https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/"
+apoia = "Copiar o etcd com regularidade é o que permite recuperar o cluster, e a cópia deve ser cifrada."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Howard e outros (2015), Raft Refloated: Do We Have Consensus?"
+url = "https://doi.org/10.1145/2723872.2723876"
+apoia = "Reproduz e avalia o Raft, o acordo entre réplicas que o etcd usa para não divergir. DOI 10.1145/2723872.2723876."
+
+[[visuais]]
+id = "quadro"
+secao = "rodar"
+titulo = "Todas as setas passam pela API"
+como = "Mapa em estrela. As partes de fora nunca se ligam entre si. O número mostra a ordem de um pedido."
+alt = "Servidor de API no centro ligado ao kubectl, ao etcd, ao agendador, aos controladores e ao kubelet; não há seta entre os de fora"
+svg = '''
+<svg viewBox="0 0 400 292" font-family="system-ui"><rect width="400" height="292" fill="#0f1419"/><path d="M90 64 L150 116" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M150 116L137.8 113.3L145.6 104.3z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M90 64 L150 116"/></circle><path d="M310 64 L250 116" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M250 116L254.4 104.3L262.2 113.3z" fill="#facc15"/><path d="M90 226 L150 176" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M150 176L145.4 187.7L137.7 178.4z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M90 226 L150 176"/></circle><path d="M310 226 L250 176" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M250 176L262.3 178.4L254.6 187.7z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M310 226 L250 176"/></circle><path d="M200 222 L200 180" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 180L206.0 191.0L194.0 191.0z" fill="#a9b7c6"/><rect x="130" y="118" width="140" height="58" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="144.15" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">API</text><text x="200" y="164.15" font-size="15" fill="#a9b7c6" text-anchor="middle">o quadro</text><rect x="8" y="14" width="150" height="50" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="83" y="35.1" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">kubectl</text><text x="83" y="55.1" font-size="15" fill="#a9b7c6" text-anchor="middle">1. pede</text><rect x="242" y="14" width="150" height="50" rx="9" fill="#3a3210" stroke="#facc15" stroke-width="2"/><text x="317" y="35.1" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">etcd</text><text x="317" y="55.1" font-size="15" fill="#a9b7c6" text-anchor="middle">guarda tudo</text><rect x="4" y="228" width="136" height="54" rx="9" fill="#14283f" stroke="#6aaeff" stroke-width="2"/><text x="72" y="251.1" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">agendador</text><text x="72" y="271.1" font-size="15" fill="#a9b7c6" text-anchor="middle">2. escolhe o nó</text><rect x="260" y="228" width="136" height="54" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="328" y="251.1" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">kubelet</text><text x="328" y="271.1" font-size="15" fill="#a9b7c6" text-anchor="middle">3. inicia o Pod</text><rect x="146" y="228" width="108" height="54" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="200" y="251.1" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">laços</text><text x="200" y="271.1" font-size="15" fill="#a9b7c6" text-anchor="middle">corrigem</text></svg>
+'''
+
+[[visuais]]
+id = "fases"
+secao = "lembrar"
+titulo = "O Pod só anda quando alguém grava a mudança na API"
+como = "Estados. Cada seta traz quem causa a mudança."
+alt = "Estados do Pod: Pending leva a Running pela ação do kubelet; Running leva a Succeeded ou Failed"
+spec = '''
+{"title": "", "type": "state", "represents": "as fases de um Pod", "states": [{"id": "p", "label": "Pending", "col": 0, "row": 0, "initial": true}, {"id": "r", "label": "Running", "col": 1, "row": 0}, {"id": "s", "label": "Succeeded", "col": 0, "row": 1, "final": true}, {"id": "f", "label": "Failed", "col": 1, "row": 1, "final": true}], "transitions": [{"from": "p", "to": "r", "label": "kubelet"}, {"from": "r", "to": "s", "label": "terminou"}, {"from": "r", "to": "f", "label": "falhou"}]}
+'''

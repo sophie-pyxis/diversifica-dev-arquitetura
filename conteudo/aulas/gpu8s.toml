@@ -1,0 +1,172 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Uma GPU parada custa o mesmo que uma cheia. Dividir a placa baixa a conta, desde que a memória caiba e que o tipo de divisão combine com a confiança entre as cargas."
+imagine = """
+Um ateliê de cerâmica tem um forno caro. Se cada pessoa queima uma caneca por dia, o forno passa quase o tempo todo vazio, e o aluguel é o mesmo.
+
+Há dois jeitos de dividir. No revezamento, todas usam o forno inteiro, uma de cada vez: se a peça de alguém estoura, suja a das outras. No forno com câmaras separadas, cada uma tem o seu canto, menor e fechado.
+"""
+
+[preveja]
+codigo = '''
+placa_gib = 24
+modelos = [("busca", 0.15, 10), ("resumo", 0.20, 9), ("voz", 0.25, 8)]
+uso = sum(parte for _, parte, _ in modelos)
+memoria = sum(gib for _, _, gib in modelos)
+print(f"Processamento: {uso:.0%}")
+print(f"Memória: {memoria} de {placa_gib} GiB")
+cabem = uso <= 1 and memoria <= placa_gib
+print("Cabem em uma placa?", cabem)
+'''
+pergunta = "Três modelos usam 15%, 20% e 25% do processamento de uma placa. Juntos, cabem em uma só: `True` ou `False`?"
+resposta = "`False`. O processamento soma 60%, com folga. A memória soma 27 GiB, e a placa tem 24. O modelo fica carregado na memória mesmo quando ninguém o chama, então é ela que costuma mandar."
+
+[rodar]
+intro = "Olhe as duas somas antes da resposta. Os números são inventados. O modelo soma médias: se os picos coincidem, 60% de média ainda pode virar fila."
+
+[[linhas]]
+n = 1
+faz = "Define a memória da placa."
+porque = "Ela não cresce: ou cabe, ou falha ao carregar."
+[[linhas]]
+n = 2
+faz = "Lista nome, parte do processamento e memória."
+porque = "São dois recursos, e cada um pode ser o gargalo."
+[[linhas]]
+n = 3
+faz = "Soma o processamento."
+porque = "Sozinha, esta conta diria que sobra placa."
+[[linhas]]
+n = 4
+faz = "Soma a memória."
+porque = "Inclui os pesos do modelo e o espaço para atender pedidos."
+[[linhas]]
+n = 5
+faz = "Mostra o processamento."
+porque = "É o número que os painéis destacam."
+[[linhas]]
+n = 6
+faz = "Mostra a memória ao lado do total."
+porque = "É o número que costuma faltar na conversa."
+[[linhas]]
+n = 7
+faz = "Exige que as duas contas fechem."
+porque = "Uma folga não compensa a falta da outra."
+[[linhas]]
+n = 8
+faz = "Mostra a resposta."
+porque = "Duas placas ou um modelo menor resolvem; insistir em uma, não."
+
+[arquitetura]
+decisao = "Uma rede fictícia de bibliotecas tem 3 modelos em 3 placas, cada uma quase parada. Passa a usar 2 placas: busca e resumo se revezam em uma, e o modelo que lê fichas de leitores fica em outra. A restrição: resposta em até 2 segundos no horário de abertura. O preço é aceitar que busca e resumo disputem a placa nos picos."
+validade = "Reveja se a resposta passar de 2 segundos em dias comuns, se um dos modelos crescer além da memória da placa, ou se uma API paga por uso custar menos do que as duas placas."
+[[arquitetura.opcoes]]
+nome = "Uma placa por modelo"
+ganha = "Nenhuma disputa."
+custa = "Três placas quase paradas."
+motivo = "Recusada: paga por espera."
+[[arquitetura.opcoes]]
+nome = "Duas placas, uma delas dividida"
+ganha = "Um terço da conta a menos e leitores separados."
+custa = "Disputa nos picos entre busca e resumo."
+motivo = "Escolhida: junta só o que é do mesmo time."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Desligar tudo fora do horário"
+ganha = "Conta menor."
+custa = "Minutos de espera na primeira busca do dia."
+motivo = "Recusada por enquanto: falta medir a volta."
+
+[quebre]
+intro = "Para dividir a placa entre duas cargas, alguém pede meia GPU no manifesto, como faria com CPU. A função copia a regra do cluster."
+codigo = '''
+import yaml
+recursos = yaml.safe_load("limits: {nvidia.com/gpu: 0.5}")
+def placas(recursos):
+    pedido = recursos["limits"]["nvidia.com/gpu"]
+    if pedido != int(pedido):
+        raise ValueError(f"nvidia.com/gpu: {pedido} precisa ser um número inteiro")
+    return int(pedido)
+print("Placas:", placas(recursos))
+'''
+ler = "O pedido é recusado: a GPU é contada em unidades inteiras. A mensagem aqui é da função desta aula; a do cluster tem outro texto, com o mesmo sentido. CPU pode ser fatiada em milésimos porque o sistema sabe dividir o tempo dela. Com a placa, quem divide é o fabricante."
+conserto = '''
+import yaml
+recursos = yaml.safe_load("limits: {nvidia.com/gpu: 1}")
+placas_no_no, copias = 1, 4
+anunciadas = placas_no_no * copias
+pedido = recursos["limits"]["nvidia.com/gpu"]
+print("Vagas anunciadas pelo nó:", anunciadas)
+print("Pods que cabem:", anunciadas // pedido)
+'''
+porque = "O Pod continua pedindo 1. Quem muda é o nó: com **time-slicing**, a placa é anunciada como 4 vagas, e os Pods se revezam. Não há separação de memória nem de falhas entre eles, e pedir 2 vagas não garante o dobro de processamento."
+
+[agora]
+pedido = "O outro jeito é o **MIG**, que corta placas compatíveis em partes com memória e falhas separadas. Para cada par de cargas, escolha: time-slicing só se as duas são do mesmo time e nenhuma trata dado de cliente; senão, MIG."
+dica = "`itertools.combinations(cargas, 2)` dá todos os pares sem repetir."
+solucao = '''
+from itertools import combinations
+cargas = [("busca", "loja", False), ("resumo", "loja", False), ("crédito", "risco", True)]
+for a, b in combinations(cargas, 2):
+    mesmo_time = a[1] == b[1]
+    dado_de_cliente = a[2] or b[2]
+    modo = "time-slicing" if mesmo_time and not dado_de_cliente else "MIG"
+    print(f"{a[0]} + {b[0]}: {modo}")
+'''
+explica = "Só o par da loja pode se revezar. A regra é uma proposta desta aula, conservadora de propósito. Nem toda placa tem MIG, e os tamanhos das partes são fixos: uma parte grande demais volta a ser desperdício."
+
+[lembrar]
+resumo = "Some memória antes de processamento e escolha a divisão pela confiança entre as cargas."
+[[lembrar.perguntas]]
+p = "Onde se declara a GPU de um Pod?"
+r = "Em `limits`. O pedido é preenchido com o mesmo valor. Declarar só em `requests` é erro."
+[[lembrar.perguntas]]
+p = "Vale desligar a GPU à noite?"
+r = "Para uso interno ou em lote, costuma valer. Ao religar, é preciso esperar o nó, a imagem e os pesos do modelo. Meça esse tempo antes de prometer resposta rápida."
+[[lembrar.perguntas]]
+p = "O que muda com a alocação dinâmica de recursos, a DRA?"
+r = "O Pod descreve o dispositivo de que precisa, em vez de contar unidades. Ela é estável desde a versão 1.35, e depende de o fabricante oferecer o driver."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: agendar GPUs"
+url = "https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/"
+apoia = "GPU declarada em `limits` e o suporte estável por device plugins desde a 1.26."
+
+[[fontes]]
+tipo = "oficial"
+texto = "NVIDIA GPU Operator: time-slicing"
+url = "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-sharing.html"
+apoia = "Time-slicing não separa memória nem falhas; o MIG separa no hardware."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: alocação dinâmica de recursos"
+url = "https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/"
+apoia = "A DRA é estável desde a 1.35."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ha e outros (2025), An Analysis of GPU Sharing Methods for Deep Learning Applications in a Heterogeneous Cluster Environment"
+url = "https://doi.org/10.5626/ktcp.2025.31.1.25"
+apoia = "Compara time-slicing, MPS e MIG: escolher a divisão pelo perfil da tarefa reduziu o tempo nos testes. DOI 10.5626/ktcp.2025.31.1.25."
+
+[[visuais]]
+id = "forno"
+secao = "imagine"
+titulo = "Revezar divide o tempo; câmaras dividem o espaço"
+como = "Ilustração. À esquerda, um forno só, usado em turnos. À direita, um forno com paredes entre as peças."
+alt = "À esquerda, um forno com três canecas juntas e uma rachada; à direita, um forno dividido em três câmaras, com a caneca rachada isolada"
+svg = '''
+<svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><path d="M18 170V74q0-46 80-46t80 46V170z" fill="#3a2226" stroke="#fb923c" stroke-width="4"/><path d="M84 28V10h28v18" fill="#3a2226" stroke="#fb923c" stroke-width="4"/><path d="M222 170V74q0-46 80-46t80 46V170z" fill="#3a2226" stroke="#fb923c" stroke-width="4"/><path d="M288 28V10h28v18" fill="#3a2226" stroke="#fb923c" stroke-width="4"/><path d="M275 40V168M329 40V168" stroke="#fb923c" stroke-width="4"/><rect x="32" y="112" width="28" height="36" rx="4" fill="#6aaeff"/><path d="M60 120q12 0 12 10t-12 10" fill="none" stroke="#6aaeff" stroke-width="4"/><rect x="80" y="112" width="28" height="36" rx="4" fill="#facc15"/><path d="M108 120q12 0 12 10t-12 10" fill="none" stroke="#facc15" stroke-width="4"/><rect x="128" y="112" width="28" height="36" rx="4" fill="#c084fc"/><path d="M156 120q12 0 12 10t-12 10" fill="none" stroke="#c084fc" stroke-width="4"/><rect x="232" y="112" width="28" height="36" rx="4" fill="#6aaeff"/><path d="M260 120q12 0 12 10t-12 10" fill="none" stroke="#6aaeff" stroke-width="4"/><rect x="284" y="112" width="28" height="36" rx="4" fill="#facc15"/><path d="M312 120q12 0 12 10t-12 10" fill="none" stroke="#facc15" stroke-width="4"/><rect x="336" y="112" width="28" height="36" rx="4" fill="#c084fc"/><path d="M364 120q12 0 12 10t-12 10" fill="none" stroke="#c084fc" stroke-width="4"/><path d="M94 110l-6 12 9 8-6 10 4 10" fill="none" stroke="#0f1419" stroke-width="4"/><path d="M298 110l-6 12 9 8-6 10 4 10" fill="none" stroke="#0f1419" stroke-width="4"/><path d="M86 96l-9-9M102 96l9-9M94.0 92v-12" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><path d="M34 158h118M236 158h30M284 158h36M338 158h32" stroke="#facc15" stroke-width="4" class="move"><animate attributeName="opacity" values="1;.55;1" dur="3s" repeatCount="indefinite"/></path><text x="98" y="198" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">time-slicing</text><text x="302" y="198" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">MIG</text><text x="98" y="224" font-size="16" fill="#fb8b8b" text-anchor="middle">a falha atinge todas</text><text x="302" y="224" font-size="16" fill="#34d399" text-anchor="middle">a falha fica no canto</text></svg>
+'''
+
+[[visuais]]
+id = "escolha"
+secao = "agora"
+titulo = "Mesma confiança reveza; confiança diferente separa"
+como = "Opções lado a lado. Cada cartão diz quando usar e o que se paga."
+alt = "Dois cartões: time-slicing para o mesmo time, sem separar memória; MIG para times diferentes, com partes de tamanho fixo"
+spec = '''
+{"type": "options", "title": "", "represents": "formas de dividir a placa", "options": [{"title": "MIG", "points": ["Times diferentes", "Tamanhos fixos"]}, {"title": "Time-slicing", "points": ["Mesmo time", "Memória sem parede"]}]}
+'''

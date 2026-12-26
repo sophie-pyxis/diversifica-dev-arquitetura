@@ -1,0 +1,186 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "An image is a stack of layers. When a layer changes, every layer after it is rebuilt. Whatever went into a layer stays there, even if a later one deletes it."
+imagine = """
+Think of a mural painted in layers: first the background, then the mountains, and the people last. Changing a person means redoing only the end. If the people come before the mountains, every change of clothes forces you to repaint the hills.
+
+And painting over something doesn't remove the paint underneath. Anyone who scrapes the wall finds what was there.
+"""
+
+[preveja]
+codigo = '''
+import hashlib
+def build(steps, saved):
+    previous, rebuilt = "", []
+    for step in steps:
+        previous = hashlib.sha256((previous + step).encode()).hexdigest()
+        if previous not in saved:
+            rebuilt.append(step)
+            saved.append(previous)
+    return rebuilt
+for order in (["base", "code {}", "libraries"], ["base", "libraries", "code {}"]):
+    saved = []
+    build([p.format("v1") for p in order], saved)
+    print(build([p.format("v2") for p in order], saved))
+'''
+pergunta = "Only the code changed, from `v1` to `v2`. In the first order, with the code before the libraries, how many layers are rebuilt: 1, 2 or 3?"
+resposta = "It is 2: the code and the libraries, which hadn't even changed. In the second order, only the code is rebuilt. The list of steps is the same; only the position changes."
+
+[rodar]
+intro = "Look at the two lists printed. The program imitates the **build cache**: each layer is identified by itself and by everything before it. It doesn't download or compress anything, and Docker has other rules, such as comparing the files copied."
+
+[[linhas]]
+n = 1
+faz = "Brings in the digest calculation."
+porque = "Each layer needs an identifier that comes from its content."
+[[linhas]]
+n = 2
+faz = "Defines the build with a cache."
+porque = "`saved` holds the layers ready from earlier builds."
+[[linhas]]
+n = 3
+faz = "Starts with no previous layer and nothing rebuilt."
+porque = "The first layer depends on nothing."
+[[linhas]]
+n = 4
+faz = "Goes through the steps in the recipe's order."
+porque = "Order matters, because each step starts from the result of the one before."
+[[linhas]]
+n = 5
+faz = "Works out the identifier from the step and the previous one."
+porque = "This is why one change spreads to all that follow."
+[[linhas]]
+n = 6
+faz = "Looks for the layer in the cache."
+porque = "If it already exists, the work is saved."
+[[linhas]]
+n = 7
+faz = "Notes that it had to be rebuilt."
+porque = "In practice, this is the time the person building waits."
+[[linhas]]
+n = 8
+faz = "Saves the new layer."
+porque = "The next build can use it."
+[[linhas]]
+n = 9
+faz = "Returns the rebuilt layers."
+porque = "It is what we want to compare."
+[[linhas]]
+n = 10
+faz = "Tests two orders. The `{}` marks where the version goes."
+porque = "In the first, the code comes early; in the second, last."
+[[linhas]]
+n = 11
+faz = "Empties the cache."
+porque = "Each order starts from scratch so the comparison is fair."
+[[linhas]]
+n = 12
+faz = "Builds version 1."
+porque = "Everything is made for the first time, and the cache fills up."
+[[linhas]]
+n = 13
+faz = "Builds version 2 and shows what was rebuilt."
+porque = "Only the code changed, so any other layer on the list is waste."
+
+[quebre]
+intro = "The recipe copies in a password file to download a private package. The next step deletes the file. The team believes the password wasn't published."
+codigo = '''
+layers = [{"password.txt": "abc123"}, {"app.py": "code", "password.txt": None}]
+visible = {}
+for layer in layers:
+    visible.update(layer)
+print(f"The container shows: {[a for a, content in visible.items() if content]}")
+in_image = [a for layer in layers for a, content in layer.items() if content]
+print(f"The image carries: {in_image}")
+'''
+ler = "The container doesn't show the password, and the image carries it. The `None` plays the part of the deletion mark: it hides the file in the layer below without removing it. Anyone who downloads the image can open the first layer and read it."
+conserto = '''
+mount = {"password.txt": "abc123"}
+package = "package code" if mount["password.txt"] else None
+layers = [{"private package": package}, {"app.py": "code"}]
+visible = {}
+for layer in layers:
+    visible.update(layer)
+print(f"The container shows: {[a for a, content in visible.items() if content]}")
+in_image = [a for layer in layers for a, content in layer.items() if content]
+print(f"The image carries: {in_image}")
+'''
+porque = "The secret is mounted only during the step that needs it and never becomes a layer. In Docker, that is `RUN --mount=type=secret`. If the password has already been published in an image, change the password: deleting the image doesn't reach those who already downloaded it."
+
+[agora]
+pedido = "A real recipe, the **Dockerfile**, can have two stages: one with tools and one with what goes live. Only the last becomes the image. Read the text, show the lines of the last stage and say whether it sets an ordinary user."
+dica = "Each `FROM` starts a stage. Keep a list of lists and use `[-1]`."
+solucao = '''
+recipe = """
+FROM python:3.13 AS builder
+RUN pip install --target /packages -r requirements.txt
+FROM python:3.13-slim
+COPY --from=builder /packages /packages
+COPY app.py /app.py
+USER 10001
+"""
+stages = []
+for line in recipe.strip().splitlines():
+    if line.startswith("FROM"):
+        stages.append([])
+    stages[-1].append(line)
+print("\n".join(stages[-1]))
+print("Ordinary user:", any(line.startswith("USER") and line != "USER root" for line in stages[-1]))
+'''
+explica = "The compiler and the full tool set from the first stage are left behind. The final image takes the packages and the code. The number 10001 is a user with no privileges: if someone breaks into the application, they don't start as `root`, the user who can do anything. In production, both `FROM` lines would also carry a digest."
+
+[lembrar]
+resumo = "Put what rarely changes first, leave tools behind and never copy a secret."
+[[lembrar.perguntas]]
+p = "Why copy the list of libraries before the code?"
+r = "Because it rarely changes. That way the installation layer stays valid when only the code changes."
+[[lembrar.perguntas]]
+p = "Is a smaller image safer?"
+r = "It has fewer programs that could have flaws or help an intruder. It still needs updates and scans."
+[[lembrar.perguntas]]
+p = "Does passing the password as a build argument solve it?"
+r = "No. Docker's documentation warns that arguments and environment variables persist in the final image."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Docker: build cache"
+url = "https://docs.docker.com/build/cache/"
+apoia = "When a layer changes, the ones after it are rebuilt too."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Docker: build secrets"
+url = "https://docs.docker.com/build/building/secrets/"
+apoia = "Arguments and variables aren't suitable for secrets; secret mounts are."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Docker: multi-stage builds"
+url = "https://docs.docker.com/build/building/multi-stage/"
+apoia = "What stays in earlier stages doesn't go into the final image."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rosa and others (2024), Fixing Dockerfile smells: an empirical study"
+url = "https://doi.org/10.1007/s10664-024-10471-7"
+apoia = "Departures from good practice in Dockerfiles are common and can harm reliability and performance. DOI 10.1007/s10664-024-10471-7."
+
+[[visuais]]
+id = "mural"
+secao = "imagine"
+titulo = "Touching one layer means redoing those above it"
+como = "Illustration. The stack grows from the bottom up. Dashed red is what was rebuilt."
+alt = "Two stacks of three layers. On the left, the code is in the middle and two layers are rebuilt; on the right, the code is on top and only it is rebuilt"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="104" y="26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">code in the middle</text><text x="300" y="26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">code on top</text><path d="M16 164l12-12h148l12 12v32h-172z" fill="#14283f" stroke="#6aaeff" stroke-width="2.5"/><text x="102" y="185" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">base</text><path d="M16 114l12-12h148l12 12v32h-172z" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="102" y="135" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">code</text><path d="M16 64l12-12h148l12 12v32h-172z" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="102" y="85" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">libraries</text><path d="M212 164l12-12h148l12 12v32h-172z" fill="#14283f" stroke="#6aaeff" stroke-width="2.5"/><text x="298" y="185" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">base</text><path d="M212 114l12-12h148l12 12v32h-172z" fill="#14283f" stroke="#6aaeff" stroke-width="2.5"/><text x="298" y="135" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">libraries</text><path d="M212 64l12-12h148l12 12v32h-172z" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="298" y="85" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">code</text><text x="104" y="232" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">rebuilds 2</text><text x="300" y="232" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">rebuilds 1</text></svg>
+'''
+
+[[visuais]]
+id = "estagios"
+secao = "agora"
+titulo = "The second stage takes only what the application uses"
+como = "Before and after. The arrow shows what moves from the first stage into the final image."
+alt = "On the left, a builder stage with compiler, pip and packages; on the right, a final image with packages, code and an ordinary user"
+spec = '''
+{"title": "", "type": "compare", "represents": "the two stages of the recipe", "columns": [{"title": "Builder", "items": ["Compiler", "pip", "Packages"], "kind": "app"}, {"title": "Final image", "items": ["Packages", "Code", "Ordinary user"], "kind": "gold"}]}
+'''

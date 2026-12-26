@@ -1,0 +1,190 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "EKS, AKS and GKE look after the control plane. Versions, permissions, Pod networking, secrets and workloads are still yours. Managed doesn't mean handed over."
+imagine = """
+You rent a stall in a covered market. The market looks after the building, the water and the night guard. The fridge, the hygiene, the prices and who holds the stall's key are up to you.
+
+Then there are the shared tasks: the market sets the day for rewiring, and you have to switch everything off and test it afterwards. If you ignore the notice, you get switched off anyway, only in the middle of a sale.
+"""
+
+[preveja]
+codigo = '''
+hours = 730
+def rate(month):
+    if month <= 14:
+        return 0.10
+    if month <= 26:
+        return 0.60
+    return None
+for month in (10, 15, 27):
+    if rate(month) is None:
+        print(f"Month {month}: the provider changes the version")
+    else:
+        print(f"Month {month}: US$ {rate(month) * hours:.0f} per cluster")
+'''
+pergunta = "You created the cluster on EKS and never touched the version again. In month 15, does the fee per cluster stay the same, double or become six times larger?"
+resposta = "It becomes six times larger: from 73 to 438 dollars a month. The version left standard support and entered extended support. After month 26, EKS itself upgrades the control plane."
+
+[rodar]
+intro = "The months count from when the version arrived on EKS, not from when you created your cluster. The prices are those on the AWS page on 26 December 2026 and cover only the cluster fee, without the machines."
+
+[[linhas]]
+n = 1
+faz = "Uses 730 hours, the average month."
+porque = "The fee is charged by the hour, used or not."
+[[linhas]]
+n = 2
+faz = "Sets the rate by the age of the version."
+porque = "Time moves on by itself; the version doesn't."
+[[linhas]]
+n = 3
+faz = "Checks standard support."
+porque = "On EKS, it lasts 14 months."
+[[linhas]]
+n = 4
+faz = "Returns 10 US cents."
+porque = "This is the price for those who keep up with versions."
+[[linhas]]
+n = 5
+faz = "Checks extended support."
+porque = "It is 12 months more."
+[[linhas]]
+n = 6
+faz = "Returns 60 cents."
+porque = "The difference is the price of being late."
+[[linhas]]
+n = 7
+faz = "Returns `None`: there is no more support."
+porque = "Standing still isn't an option."
+[[linhas]]
+n = 8
+faz = "Tries three ages."
+porque = "One in each phase."
+[[linhas]]
+n = 9
+faz = "Asks whether support has ended."
+porque = "`None` isn't a price."
+[[linhas]]
+n = 10
+faz = "Warns that the provider will make the change."
+porque = "On their day, not on yours."
+[[linhas]]
+n = 11
+faz = "Handles the other cases."
+porque = "There is still a fee to pay."
+[[linhas]]
+n = 12
+faz = "Shows the month's fee."
+porque = "Multiply it by the number of clusters."
+
+[arquitetura]
+decisao = "A fictional university already uses Microsoft Entra ID for 9,000 people and keeps its data in Azure. It chooses AKS. The constraint: 3 people on the platform and administrator access only with the university account. The price is following the AKS version calendar and redoing identity and networking if it ever leaves."
+validade = "Review it if the data moves to another cloud, if the team drops to 1 person or if the workloads would fit in a service with no cluster."
+[[arquitetura.opcoes]]
+nome = "AKS"
+ganha = "Uses the identity and network already in place."
+custa = "Azure's calendar and limits."
+motivo = "Chosen: the data and the people are already there."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "EKS or GKE"
+ganha = "Other features and prices."
+custa = "Data crossing clouds and a second identity."
+motivo = "Turned down: no workload needs what they have on top."
+[[arquitetura.opcoes]]
+nome = "Own cluster on campus"
+ganha = "No provider fees."
+custa = "The team looks after etcd and the control plane too."
+motivo = "Turned down: 3 people can't cover that and the workloads."
+
+[quebre]
+intro = "The meeting ends with \"it's managed, so the provider takes care of it\". The program records what was agreed."
+codigo = '''
+tasks = ["control plane", "permissions (RBAC)", "network rules", "cluster backup"]
+managed = True
+for task in tasks:
+    owner = "provider" if managed else "you"
+    print(f"{task}: {owner}")
+'''
+ler = "Everything came out as `provider`, and only the first line is right. The other three have no owner, and that tends to surface in an audit or on a bad day."
+conserto = '''
+owner = {
+    "control plane": "provider",
+    "cluster version": "shared",
+    "node patching": "shared",
+    "permissions (RBAC)": "you",
+    "network rules": "you",
+    "cluster backup": "you",
+}
+for task, who in owner.items():
+    print(f"{task}: {who}")
+print("Need someone from the team:", sum(w != "provider" for w in owner.values()))
+'''
+porque = "The list follows AKS's responsibility table. The other two providers split things in a similar way, with differences: check each one's page. More automatic modes, such as EKS Auto Mode and GKE Autopilot, hand more of the node work to the provider. Write a person's name next to every line that isn't theirs."
+
+[agora]
+pedido = "Kubernetes releases about 3 versions a year, and each upgrade takes 2 days of testing per cluster. Work out the days per year for 1, 5 and 12 clusters, and how many people that keeps busy, with 220 working days."
+dica = "Multiply versions, days and clusters. Divide by 220 to find the fraction of a person."
+solucao = '''
+versions, days = 3, 2
+for clusters in (1, 5, 12):
+    total = versions * days * clusters
+    print(f"Clusters: {clusters}, {total} days, {total / 220:.2f} of a person")
+'''
+explica = "Twelve clusters take a third of a person on upgrades alone. The 2 days are invented, and automated tests bring the number down. It is one more reason not to create a cluster per team without a need."
+
+[lembrar]
+resumo = "The provider looks after the control plane; put a name next to everything else."
+[[lembrar.perguntas]]
+p = "Does Kubernetes keep you from being tied to a provider?"
+r = "In part. Manifests travel well. Identity, load balancers, disks, networking and monitoring differ in each cloud, and that is where the cost of leaving lives."
+[[lembrar.perguntas]]
+p = "How long does the Kubernetes project maintain each version?"
+r = "About 14 months. On 26 December 2026, the maintained versions include 1.38, the newest, 1.37 and 1.36. Each provider has its own calendar."
+[[lembrar.perguntas]]
+p = "How do you choose between the three?"
+r = "Start from where the data and people's identities already are. The difference between the clusters usually weighs less than moving those."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon EKS: version lifecycle"
+url = "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html"
+apoia = "14 months of standard support, 12 of extended, and automatic control plane upgrade at the end."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon EKS: pricing"
+url = "https://aws.amazon.com/eks/pricing/"
+apoia = "US$0.10 an hour in standard support and US$0.60 in extended support, on 26 December 2026."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure AKS: support policy"
+url = "https://learn.microsoft.com/en-us/azure/aks/support-policies"
+apoia = "The table of what is Microsoft's, the customer's and shared."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Opara-Martins, Sahandi and Tian (2016), Critical analysis of vendor lock-in and its impact on cloud computing migration: a business perspective"
+url = "https://doi.org/10.1186/s13677-016-0054-z"
+apoia = "A survey of 114 participants on vendor lock-in; recommends open standards and formats. DOI 10.1186/s13677-016-0054-z."
+
+[[visuais]]
+id = "mercado"
+secao = "imagine"
+titulo = "The building is the market's; the fridge is yours"
+como = "Illustration. The roof and columns are the provider's. The boxes on the counter are yours. The floor, the nodes, is a job for both."
+alt = "A market with roof and columns labelled provider; inside, a stall with workloads, permissions and secrets labelled you"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><path d="M20 78L200 12L380 78z" fill="#14283f" stroke="#6aaeff" stroke-width="3"/><path d="M34 78V226M366 78V226" stroke="#6aaeff" stroke-width="12"/><path d="M14 230H386" stroke="#6aaeff" stroke-width="7"/><text x="200" y="50" font-size="18" fill="#6aaeff" text-anchor="middle" font-weight="700">provider</text><text x="200" y="69" font-size="15" fill="#e6edf3" text-anchor="middle">control plane</text><path d="M70 98h52v18q-26 18-52 0z" fill="#f472b6"/><path d="M122 98h52v18q-26 18-52 0z" fill="#f3ead2"/><path d="M174 98h52v18q-26 18-52 0z" fill="#f472b6"/><path d="M226 98h52v18q-26 18-52 0z" fill="#f3ead2"/><path d="M278 98h52v18q-26 18-52 0z" fill="#f472b6"/><path d="M74 122V226M326 122V226" stroke="#f472b6" stroke-width="4"/><path d="M74 196H326" stroke="#8a5a35" stroke-width="8"/><text x="200" y="148" font-size="18" fill="#f472b6" text-anchor="middle" font-weight="700">you</text><rect x="80" y="158" width="78" height="34" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="119.0" y="180.0" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">apps</text><rect x="161" y="158" width="78" height="34" rx="9" fill="#3a3210" stroke="#facc15" stroke-width="2.5"/><text x="200.0" y="180.0" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">RBAC</text><rect x="242" y="158" width="78" height="34" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><text x="281.0" y="180.0" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">secrets</text><text x="200" y="218" font-size="16" fill="#facc15" text-anchor="middle">nodes: shared</text><text x="200" y="258" font-size="16" fill="#a9b7c6" text-anchor="middle">managed isn't handed over</text></svg>
+'''
+
+[[visuais]]
+id = "donos"
+secao = "quebre"
+titulo = "Only one of the six tasks is entirely the provider's"
+como = "Matrix. Read by row. For upgrades, the provider offers and you trigger."
+alt = "Matrix of tasks: control plane is the provider's; version and nodes are shared; RBAC, network and backup are yours"
+spec = '''
+{"type": "matrix", "title": "", "represents": "who looks after each task", "width": 560, "labelWidth": 180, "rows": ["Control plane", "Version", "Nodes", "RBAC", "Network rules", "Backup"], "cols": ["Provider", "You"], "cells": {"Control plane|Provider": "owns", "Version|Provider": "offers", "Version|You": "triggers", "Nodes|Provider": "offers", "Nodes|You": "triggers", "RBAC|You": "owns", "Network rules|You": "owns", "Backup|You": "owns"}, "values": {"owns": "consumer", "offers": "decision", "triggers": "decision"}, "legend": {"owns": "looks after it alone", "offers": "shared task"}}
+'''

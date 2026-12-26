@@ -1,0 +1,188 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Um operator sabe reiniciar o Kafka e o Flink na ordem certa. Ele não decide quanto dado guardar, quanto disco comprar nem quem atende quando algo foge do roteiro."
+imagine = """
+Três salva-vidas cuidam de uma praia, e a regra exige dois olhando o mar. Para almoçar, sai uma pessoa por vez. A segunda só sai quando a primeira volta e já se localizou, não quando ela pisa na areia.
+
+Uma escala automática cumpre essa ordem melhor do que a memória de alguém. Mas a escala não aumenta a praia nem contrata gente.
+"""
+
+[preveja]
+codigo = '''
+em_dia = ["broker-0", "broker-1", "broker-2"]
+minimo = 2
+def reiniciar(broker):
+    restam = [b for b in em_dia if b != broker]
+    if len(restam) < minimo:
+        return "espera"
+    em_dia.remove(broker)
+    return f"sai, restam {len(em_dia)} em dia"
+print("broker-0:", reiniciar("broker-0"))
+print("broker-1:", reiniciar("broker-1"))
+em_dia.append("broker-0")
+print("broker-1:", reiniciar("broker-1"))
+'''
+pergunta = "O broker-0 já reiniciou, mas ainda não copiou o que perdeu. O broker-1 pode sair agora: sim ou não?"
+resposta = "Não: a resposta é `espera`. Só um ficaria em dia, e a regra pede dois. Um Pod de pé não é o mesmo que uma cópia em dia. Quando o broker-0 alcança os outros, o broker-1 é liberado."
+
+[rodar]
+intro = "Olhe a segunda e a terceira respostas: o mesmo pedido, em momentos diferentes. O modelo trata o broker inteiro como em dia ou não. No Kafka real, isso é contado em cada partição."
+
+[[linhas]]
+n = 1
+faz = "Começa com três cópias em dia."
+porque = "No Kafka, essa lista se chama ISR, as réplicas sincronizadas."
+[[linhas]]
+n = 2
+faz = "Exige duas cópias em dia."
+porque = "É o `min.insync.replicas`. Com `acks=all`, abaixo dele a escrita é recusada."
+[[linhas]]
+n = 3
+faz = "Define a decisão de reiniciar um broker."
+porque = "O operator Strimzi automatiza essa sequência."
+[[linhas]]
+n = 4
+faz = "Calcula quem fica se ele sair."
+porque = "A pergunta vem antes da ação."
+[[linhas]]
+n = 5
+faz = "Compara com o mínimo."
+porque = "É a mesma conta dos salva-vidas."
+[[linhas]]
+n = 6
+faz = "Pede para esperar."
+porque = "A atualização demora mais, e a escrita não para."
+[[linhas]]
+n = 7
+faz = "Tira o broker da lista."
+porque = "Enquanto reinicia, ele perde mensagens novas."
+[[linhas]]
+n = 8
+faz = "Informa quantos sobraram."
+porque = "Serve de registro da mudança."
+[[linhas]]
+n = 9
+faz = "Reinicia o primeiro."
+porque = "Restam dois: pode."
+[[linhas]]
+n = 10
+faz = "Tenta o segundo cedo demais."
+porque = "Ficaria um só."
+[[linhas]]
+n = 11
+faz = "O broker-0 termina de copiar."
+porque = "Só agora ele volta a contar."
+[[linhas]]
+n = 12
+faz = "Tenta o segundo de novo."
+porque = "Agora a conta fecha."
+
+[arquitetura]
+decisao = "Uma empresa fictícia de bicicletas compartilhadas recebe a posição de cada bicicleta. Ela contrata o Kafka gerenciado e roda o Flink no cluster, com operator. A restrição: 2 pessoas na plataforma e serviço o dia inteiro. O preço é a mensalidade do Kafka e menos controle sobre versões e ajustes finos."
+validade = "Reveja se o preço do serviço passar do custo de duas pessoas a mais, ou se uma regra exigir o dado em ambiente próprio."
+[[arquitetura.opcoes]]
+nome = "Kafka e Flink com operators"
+ganha = "Controle total e nenhuma mensalidade."
+custa = "Disco, restauração e plantão do Kafka."
+motivo = "Recusada: 2 pessoas não cobrem um sistema de estado o dia inteiro."
+[[arquitetura.opcoes]]
+nome = "Kafka gerenciado, Flink no cluster"
+ganha = "O estado difícil fica com quem tem plantão."
+custa = "Mensalidade e limites do fornecedor."
+motivo = "Escolhida: o Flink se recupera da foto, o Kafka não."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Sem Kafka, com uma fila mais simples"
+ganha = "Menos peças."
+custa = "Sem reler o passado para corrigir contas."
+motivo = "Recusada: recalcular viagens é parte do negócio."
+
+[quebre]
+intro = "O operator está saudável e tudo está verde. O tópico recebe 2 GiB por hora em cada broker, guarda 72 horas, e o disco tem 100 GiB."
+codigo = '''
+por_hora, retencao, disco = 2, 72, 100
+ocupado = 0
+for hora in range(1, retencao + 1):
+    ocupado += por_hora
+    if ocupado >= disco:
+        print(f"Hora {hora}: disco cheio, o broker para")
+        break
+'''
+ler = "O disco enche na hora 50, antes que a retenção apague algo. Reiniciar não cria espaço. Os três brokers têm a mesma conta, então param quase juntos, e as três cópias não ajudam."
+conserto = '''
+por_hora, retencao, folga = 2, 72, 1.25
+precisa = por_hora * retencao * folga
+alarme = por_hora * retencao * 1.10
+print(f"Disco por broker: {precisa:.0f} GiB")
+print(f"Alarme em {alarme:.0f} GiB")
+'''
+porque = "São 144 GiB em regime e 180 com a folga de 25%, que é escolha desta aula. O alarme fica em 158: acima do uso normal, para não tocar todo dia, e com cerca de 11 horas até encher. Refaça a conta quando o volume crescer."
+
+[agora]
+pedido = "O Flink soma valores e guarda uma foto com a posição na fila e o total. O programa foi trocado por uma versão nova. Compare recomeçar sem a foto, lendo só o que falta, com recomeçar a partir dela."
+dica = "A foto tem duas partes. Use a posição para saber o que falta ler e o total para saber de onde continuar."
+solucao = '''
+valores = [5, 3, 8, 2, 4]
+foto = {"posicao": 3, "total": sum(valores[:3])}
+faltam = valores[foto["posicao"]:]
+print("Correto:", sum(valores))
+print("Sem a foto:", sum(faltam))
+print("Com a foto:", foto["total"] + sum(faltam))
+'''
+explica = "Sem a foto, o total dá 6 em vez de 22, e nenhum erro aparece. A foto que você pede antes de trocar a versão se chama **savepoint**. Ela fica em armazenamento fora do Pod, e é isso que torna o Pod do Flink descartável. O broker do Kafka não é assim: o disco dele é o dado."
+
+[lembrar]
+resumo = "O operator cumpre a ordem; disco, retenção, restauração e plantão continuam com você."
+[[lembrar.perguntas]]
+p = "Usar Strimzi é ter Kafka gerenciado?"
+r = "Não. Ele automatiza a operação, e o cluster continua sob sua responsabilidade. No serviço gerenciado, há um contrato com quem opera."
+[[lembrar.perguntas]]
+p = "Por que o Flink combina melhor com o cluster do que o Kafka?"
+r = "Porque o estado durável dele fica em armazenamento de objetos. Um Pod novo lê a última foto e continua."
+[[lembrar.perguntas]]
+p = "O que ensaiar antes de pôr Kafka no cluster?"
+r = "A perda de um nó durante uma atualização, o disco perto do fim e a recuperação em outra região ou cluster. Meça quanto tempo leva."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Strimzi 1.4.0: visão geral"
+url = "https://strimzi.io/docs/operators/latest/overview.html"
+apoia = "O que o operator automatiza, como atualização contínua, e a sugestão de três controladores à parte em produção."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: configuração de tópicos"
+url = "https://kafka.apache.org/44/configuration/topic-configs/"
+apoia = "`min.insync.replicas` com `acks=all` e a retenção por tempo ou tamanho."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Flink Kubernetes Operator: visão geral"
+url = "https://nightlies.apache.org/flink/flink-kubernetes-operator-docs-main/docs/concepts/overview/"
+apoia = "Atualização com ou sem estado, savepoints e volta de versão que falhou."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Carbone e outros (2017), State management in Apache Flink®: consistent stateful distributed stream processing"
+url = "https://doi.org/10.14778/3137765.3137777"
+apoia = "Fotos consistentes do estado servem para recuperar falhas, reconfigurar e trocar de versão. DOI 10.14778/3137765.3137777."
+
+[[visuais]]
+id = "praia"
+secao = "imagine"
+titulo = "Voltar à areia não é o mesmo que já estar olhando"
+como = "Ilustração. Duas pessoas olham o mar. A terceira voltou, mas ainda não conta."
+alt = "Duas cadeiras de salva-vidas ocupadas, marcadas em dia, e uma terceira pessoa ao pé da cadeira vazia, marcada copiando"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M0 32q20-10 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V66H0z" fill="#1d4e79"/><rect y="200" width="400" height="8" fill="#c9a15a"/><path d="M42 200L52 132H80L90 200M47 168H85" fill="none" stroke="#f3ead2" stroke-width="5"/><path d="M162 200L172 132H200L210 200M167 168H205" fill="none" stroke="#f3ead2" stroke-width="5"/><path d="M282 200L292 132H320L330 200M287 168H325" fill="none" stroke="#f3ead2" stroke-width="5"/><circle cx="66" cy="86" r="10.8" fill="#34d399"/><path d="M48.9 131.0q0-32.4 17.1-32.4t17.1 32.4z" fill="#34d399"/><circle cx="186" cy="86" r="10.8" fill="#34d399"/><path d="M168.9 131.0q0-32.4 17.1-32.4t17.1 32.4z" fill="#34d399"/><circle cx="358" cy="150" r="11.399999999999999" fill="#facc15"/><path d="M339.95 197.5q0-34.199999999999996 18.05-34.199999999999996t18.05 34.199999999999996z" fill="#facc15"/><path d="M352 132 L322 104" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M322 104L325.9 115.9L334.1 107.1z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M352 132 L322 104"/></circle><text x="66" y="228" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">broker-1</text><text x="186" y="228" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">broker-2</text><text x="322" y="228" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">broker-0</text><text x="66" y="250" font-size="16" fill="#34d399" text-anchor="middle">em dia</text><text x="186" y="250" font-size="16" fill="#34d399" text-anchor="middle">em dia</text><text x="322" y="250" font-size="16" fill="#facc15" text-anchor="middle">copiando</text></svg>
+'''
+
+[[visuais]]
+id = "vida"
+secao = "rodar"
+titulo = "Um broker só volta a contar depois de copiar"
+como = "Estados. Siga as setas: reiniciar leva a fora, voltar leva a copiando, alcançar os outros leva a em dia."
+alt = "Estados de um broker: em dia, fora e copiando, em ciclo"
+spec = '''
+{"title": "", "type": "state", "represents": "um broker durante a atualização", "states": [{"id": "d", "label": "Em dia", "col": 0, "row": 0, "initial": true}, {"id": "f", "label": "Fora", "col": 1, "row": 0}, {"id": "c", "label": "Copiando", "col": 1, "row": 1}], "transitions": [{"from": "d", "to": "f", "label": "reinicia"}, {"from": "f", "to": "c", "label": "volta"}, {"from": "c", "to": "d", "label": "alcança"}]}
+'''

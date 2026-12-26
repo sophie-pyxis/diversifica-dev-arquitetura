@@ -1,0 +1,186 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In RBAC, everything starts out forbidden and each rule adds one permission. A minimal role names the verb, the resource and the group, and comes with tests of what should and should not get through."
+imagine = """
+In a school, the office hands out keys. The music room key opens that one door. There is no key that says "opens everything except the lab": whoever shouldn't go into the lab isn't given its key.
+
+But the cleaning cupboard key has a catch: inside hangs the board with all the others. Reading only the name written on the key is misleading.
+"""
+
+[preveja]
+codigo = '''
+import yaml
+role = yaml.safe_load("""
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: on-call, namespace: shop}
+rules:
+- {apiGroups: [""], resources: [pods, deployments], verbs: [get, list]}
+- {apiGroups: [""], resources: [pods], verbs: [delete]}
+""")
+def can(verb, group, resource):
+    return any(verb in r["verbs"] and group in r["apiGroups"] and resource in r["resources"] for r in role["rules"])
+print("get pods:", can("get", "", "pods"))
+print("get secrets:", can("get", "", "secrets"))
+print("get deployments:", can("get", "apps", "deployments"))
+'''
+pergunta = "The role lists `deployments` with the verb `get`. In the API, Deployments live in the group `apps`. Does the last line show `True` or `False`?"
+resposta = "`False`. The role allowed `deployments` in the empty group, known as *core*, where that resource doesn't exist. The name matches, the group doesn't. The manifest is accepted all the same, and the mistake only shows up as a 403 when someone is on call."
+
+[rodar]
+intro = "Compare the three answers with the two rules. The program reads a real manifest and copies only the comparison of verb, group and resource. Wildcards, specific names (`resourceNames`) and the link to a person are left out."
+
+[[linhas]]
+n = 1
+faz = "Brings in the YAML reader."
+porque = "A role is a file, and a file can be tested before it is applied."
+[[linhas]]
+n = 2
+faz = "Opens the manifest text."
+porque = "In a project, it would come from the repository."
+[[linhas]]
+n = 3
+faz = "States the version of the RBAC API."
+porque = "It is stable, version `v1`."
+[[linhas]]
+n = 4
+faz = "Declares a `Role`."
+porque = "It works in one namespace only. A `ClusterRole` can cover the whole cluster."
+[[linhas]]
+n = 5
+faz = "Names the role and picks the `shop` namespace."
+porque = "Outside it, this role grants nothing."
+[[linhas]]
+n = 6
+faz = "Starts the list of rules."
+porque = "Rules only add up. There is no deny rule."
+[[linhas]]
+n = 7
+faz = "Allows reading `pods` and `deployments` in the empty group."
+porque = "Here is the mistake: `deployments` needs the group `apps`."
+[[linhas]]
+n = 8
+faz = "Allows deleting Pods."
+porque = "Whoever is on call sometimes has to replace a stuck Pod."
+[[linhas]]
+n = 9
+faz = "Closes the text and turns it into a dictionary."
+porque = "From here on the role is ordinary Python data."
+[[linhas]]
+n = 10
+faz = "Defines the question \"can it?\"."
+porque = "In a cluster, `kubectl auth can-i` answers it."
+[[linhas]]
+n = 11
+faz = "Looks for one rule in which all three fields match."
+porque = "One matching rule is enough; if none matches, the answer is no."
+[[linhas]]
+n = 12
+faz = "Tests reading Pods."
+porque = "This is what the role should allow."
+[[linhas]]
+n = 13
+faz = "Tests reading Secrets."
+porque = "Testing the \"no\" matters as much as testing the \"yes\"."
+[[linhas]]
+n = 14
+faz = "Tests Deployments with the right group."
+porque = "This is how the cluster really asks the question."
+
+[quebre]
+intro = "The delivery pipeline's role passed its review: \"it can't read Secrets, so it's safe\". The test agrees. But `create pods` is the key to the cleaning cupboard."
+codigo = '''
+permissions = {("get", "pods"), ("create", "pods")}
+reads_secrets = ("get", "secrets") in permissions
+print("Can it reach the secrets?", reads_secrets)
+'''
+ler = "The output is `False`, and it is wrong. Whoever creates a Pod can mount any Secret of the namespace in it and read the file inside. They can also pick any service account in the namespace and use its permissions."
+conserto = '''
+permissions = {("get", "pods"), ("create", "pods")}
+shortcuts = {
+    ("create", "pods"): "mounts any Secret of the namespace",
+    ("create", "deployments"): "creates Pods by another route",
+    ("list", "secrets"): "the list already carries the contents",
+    ("bind", "roles"): "grants roles larger than its own",
+}
+found = sorted(permissions & shortcuts.keys())
+for item in found:
+    print(*item, "->", shortcuts[item])
+print("Can it reach the secrets?", bool(found))
+'''
+porque = "The list of shortcuts comes from the documentation and isn't complete. The pipeline really does need to create workloads, so the answer is to fence it in: one namespace per application, with no other team's secrets, and admission that refuses dangerous Pods. Inside a namespace, treat separation as weak."
+
+[agora]
+pedido = "A bot's role grants two rules. The audit log shows only what it used in 90 days. List every granted permission that was never used."
+dica = "Each rule covers every combination of verb and resource. `itertools.product` builds the pairs, and subtracting sets shows what is left over."
+solucao = '''
+import yaml
+from itertools import product
+rules = yaml.safe_load("""
+- {apiGroups: [""], resources: [pods, secrets], verbs: [get, list]}
+- {apiGroups: [apps], resources: [deployments], verbs: [get, patch, delete]}
+""")
+used = {("get", "pods"), ("list", "pods"), ("get", "deployments"), ("patch", "deployments")}
+granted = set()
+for r in rules:
+    granted |= set(product(r["verbs"], r["resources"]))
+for verb, resource in sorted(granted - used):
+    print("spare:", verb, resource)
+'''
+explica = "Three are spare: deleting Deployments and reading Secrets in two ways. Notice that putting `pods` and `secrets` in the same rule gave `list` on both. Before cutting, ask about rare tasks, such as year-end or an emergency: 90 days of log don't show everything."
+
+[lembrar]
+resumo = "Write the verb, the resource and the group, test the yes and the no, and be wary of anything that creates Pods."
+[[lembrar.perguntas]]
+p = "How do you take away a permission that came from another role?"
+r = "By removing the rule or the binding that grants it. Permissions only add up, so no new role can block another."
+[[lembrar.perguntas]]
+p = "What is a `RoleBinding` for?"
+r = "It links the role to whoever receives it: a person, a group or a service account. The role alone gives nobody access."
+[[lembrar.perguntas]]
+p = "How do you test in the cluster what another account can do?"
+r = "With `kubectl auth can-i list secrets --as` and the account's name. Keep those questions, with the expected answers, next to the manifests."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: RBAC authorisation"
+url = "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+apoia = "Permissions only add up, with no deny rule, and the group, resource and verb fields."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: RBAC good practices"
+url = "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+apoia = "The shortcuts: creating workloads, listing Secrets and the `bind` verb. It also says separation inside a namespace is weak."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: authorisation"
+url = "https://kubernetes.io/docs/reference/access-authn-authz/authorization/"
+apoia = "The `kubectl auth can-i` command and the `--as` option."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gu and others (2025), EPScan: Automated Detection of Excessive RBAC Permissions in Kubernetes Applications"
+url = "https://doi.org/10.1109/sp61157.2025.00011"
+apoia = "Third-party applications are given too many permissions, and a compromised Pod can use them against other Pods and nodes. DOI 10.1109/sp61157.2025.00011."
+
+[[visuais]]
+id = "chaves"
+secao = "imagine"
+titulo = "The cleaning key opens the board with all the others"
+como = "Illustration. Each key opens one door. The bottom one looks modest, but leads to the key board."
+alt = "Two keys: the one for reading Pods opens only the Pods door; the one for creating Pods opens a cupboard with a board of four keys, the secrets"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><circle cx="34" cy="62" r="17" fill="none" stroke="#6aaeff" stroke-width="8"/><path d="M52 62H112M94 62v15M108 62v15" stroke="#6aaeff" stroke-width="8"/><circle cx="34" cy="172" r="17" fill="none" stroke="#facc15" stroke-width="8"/><path d="M52 172H112M94 172v15M108 172v15" stroke="#facc15" stroke-width="8"/><text x="70" y="108" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">get pods</text><text x="70" y="218" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">create pods</text><path d="M126 62 L232 62" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M232 62L221.0 56.0L221.0 68.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M126 62 L232 62"/></circle><path d="M126 172 L232 172" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M232 172L221.0 166.0L221.0 178.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M126 172 L232 172"/></circle><rect x="240" y="16" width="70" height="92" rx="4" fill="#14283f" stroke="#6aaeff" stroke-width="3"/><circle cx="298" cy="64" r="4" fill="#6aaeff"/><text x="275" y="56" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Pods</text><rect x="240" y="126" width="150" height="92" rx="4" fill="#3a3210" stroke="#facc15" stroke-width="3"/><path d="M264 138v8" stroke="#a9b7c6" stroke-width="3"/><circle cx="264" cy="154" r="7" fill="none" stroke="#fb8b8b" stroke-width="4"/><path d="M264 161v20M264 179h8" stroke="#fb8b8b" stroke-width="4"/><path d="M298 138v8" stroke="#a9b7c6" stroke-width="3"/><circle cx="298" cy="154" r="7" fill="none" stroke="#fb8b8b" stroke-width="4"/><path d="M298 161v20M298 179h8" stroke="#fb8b8b" stroke-width="4"/><path d="M332 138v8" stroke="#a9b7c6" stroke-width="3"/><circle cx="332" cy="154" r="7" fill="none" stroke="#fb8b8b" stroke-width="4"/><path d="M332 161v20M332 179h8" stroke="#fb8b8b" stroke-width="4"/><path d="M366 138v8" stroke="#a9b7c6" stroke-width="3"/><circle cx="366" cy="154" r="7" fill="none" stroke="#fb8b8b" stroke-width="4"/><path d="M366 161v20M366 179h8" stroke="#fb8b8b" stroke-width="4"/><text x="315" y="208" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Secrets</text><text x="200" y="244" font-size="16" fill="#a9b7c6" text-anchor="middle">the name on the key isn't the whole story</text></svg>
+'''
+
+[[visuais]]
+id = "ligacao"
+secao = "lembrar"
+titulo = "Without the binding, the role applies to nobody"
+como = "Tree. The binding points both ways: who receives, and what they receive."
+alt = "Tree with a RoleBinding at the top, linked to the account ci-shop and to the role on-call; the role leads to the rule for reading Pods"
+spec = '''
+{"title": "", "type": "tree", "represents": "RBAC binding", "tipos": {"platform": "Link", "app": "Who receives", "silver": "What they get", "gold": "Rule"}, "nodes": [{"id": "b", "label": "RoleBinding", "kind": "platform"}, {"id": "c", "label": "account ci-shop", "parent": "b", "kind": "app"}, {"id": "r", "label": "Role on-call", "parent": "b", "kind": "silver"}, {"id": "g", "label": "get, list pods", "parent": "r", "kind": "gold"}]}
+'''

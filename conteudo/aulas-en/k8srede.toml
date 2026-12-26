@@ -1,0 +1,192 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "By default, any Pod can talk to any other. A **NetworkPolicy** that selects a Pod reverses the rule for it: only what is allowed gets through."
+imagine = """
+A new estate hands over its houses with no gates. Everyone wanders about. The day one house fits a gate with a guest list, only that one is protected. The others stay open.
+
+And there is a catch: if the resident bans all outgoing trips, that includes the walk to the gatehouse to ask for an address. She knows who she wants to visit and can't find out where they live.
+"""
+
+[preveja]
+codigo = '''
+policies = [{"to": "payment", "accepts": "shop"}]
+def allowed(source, target):
+    matching = [p for p in policies if p["to"] == target]
+    if not matching:
+        return True
+    return any(p["accepts"] == source for p in matching)
+print("shop > payment:", allowed("shop", "payment"))
+print("report > payment:", allowed("report", "payment"))
+print("report > shop:", allowed("report", "shop"))
+'''
+pergunta = "There is only one policy, for `payment`. Can the report talk to the `shop`: `True` or `False`?"
+resposta = "`True`. No policy selects the shop, so it stays open. The report was stopped at payment because there is a list there, and it isn't on it."
+
+[rodar]
+intro = "Look at line 4: with no policy, everything gets through. The model handles only incoming traffic and compares names. Kubernetes uses labels, ports and both directions, and a connection has to be allowed out on one side and in on the other."
+
+[[linhas]]
+n = 1
+faz = "Declares one policy: payment accepts the shop."
+porque = "Policies only allow. There is no policy that forbids."
+[[linhas]]
+n = 2
+faz = "Asks whether the connection gets through."
+porque = "The cluster's network plugin does this work."
+[[linhas]]
+n = 3
+faz = "Picks the policies that select the target."
+porque = "It is the selection that turns on the protection."
+[[linhas]]
+n = 4
+faz = "Checks whether there are none."
+porque = "The Pod is in its initial state: not isolated."
+[[linhas]]
+n = 5
+faz = "Lets everything through."
+porque = "It is the default, and it surprises people used to closed networks."
+[[linhas]]
+n = 6
+faz = "Lets it through if any policy accepts the source."
+porque = "Several policies add up. None cancels another."
+[[linhas]]
+n = 7
+faz = "Tests an expected access."
+porque = "The shop is on the list."
+[[linhas]]
+n = 8
+faz = "Tests an improper access."
+porque = "There is a list, and the report isn't on it."
+[[linhas]]
+n = 9
+faz = "Tests a target with no policy."
+porque = "This is the gap that goes unnoticed."
+
+[arquitetura]
+decisao = "A fictional shop with 9 services uses NetworkPolicy with default deny in every namespace and TLS between application and database. It doesn't adopt a mesh yet. The constraint: 3 people look after the platform. The price is each team keeping its own access list and having no automatic metrics per call."
+validade = "Review it if a rule requires identity and encryption between all services, or if they go past about 30, when keeping that in every codebase costs more than the mesh. The 30 is a guess to revisit, not a measurement."
+[[arquitetura.opcoes]]
+nome = "Open network"
+ganha = "Nothing to configure."
+custa = "One compromised Pod reaches all the others."
+motivo = "Turned down: there is payment data in the cluster."
+[[arquitetura.opcoes]]
+nome = "NetworkPolicy with default deny"
+ganha = "Limits how far an intruder gets, with a native feature."
+custa = "Lists to maintain and a plugin that enforces them."
+motivo = "Chosen: it deals with the largest risk with the current team."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Service mesh now"
+ganha = "Identity, encryption and metrics for all."
+custa = "One more critical system in the path of requests."
+motivo = "Turned down: 9 services don't justify running it."
+
+[quebre]
+intro = "The team closed payment's outgoing traffic and allowed only the database. After that, not even the database answers."
+codigo = '''
+import yaml
+text = """
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: payment}
+spec:
+  podSelector: {matchLabels: {app: payment}}
+  policyTypes: [Egress]
+  egress:
+    - to: [{podSelector: {matchLabels: {app: database}}}]
+      ports: [{port: 5432}]
+"""
+egress = yaml.safe_load(text)["spec"]["egress"]
+ports = [p["port"] for rule in egress for p in rule["ports"]]
+print("5432:", 5432 in ports)
+print("database:", "ok" if 53 in ports else "name not found")
+'''
+ler = "Port 5432 is open, and still the database can't be found. Before connecting, the application asks the DNS for the address of the name `database`. That question goes out on port 53, which was closed."
+conserto = '''
+import yaml
+text = """
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: payment}
+spec:
+  podSelector: {matchLabels: {app: payment}}
+  policyTypes: [Egress]
+  egress:
+    - to: [{podSelector: {matchLabels: {app: database}}}]
+      ports: [{port: 5432}]
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}}]
+      ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
+"""
+egress = yaml.safe_load(text)["spec"]["egress"]
+ports = [p["port"] for rule in egress for p in rule["ports"]]
+print("5432:", 5432 in ports)
+print("database:", "ok" if 53 in ports else "name not found")
+'''
+porque = "Allow DNS along with any outgoing rule, and only to where it runs. The error misleads because it looks like a database fault. The dangerous reaction is to delete the policy \"to make it work\"."
+
+[agora]
+pedido = "A **service mesh** puts a proxy on the connections to encrypt them and identify both sides. Compare the memory: a 60 MiB proxy in each of 400 Pods, or a 150 MiB one on each of 20 nodes plus 4 of 250 MiB for HTTP rules. The numbers are invented."
+dica = "Add up each model and divide by 1024 to get GiB."
+solucao = '''
+memory = {"one per Pod": 400 * 60, "one per node": 20 * 150 + 4 * 250}
+for name, mib in memory.items():
+    print(f"{name}: {mib / 1024:.1f} GiB")
+'''
+explica = "It is 23.4 against 3.9 GiB with these numbers. The first model is called a **sidecar**. The second is what Istio calls ambient mode. The sum that is missing is people: a mesh is one more system in the path of every request, with updates and on-call."
+
+[lembrar]
+resumo = "With no policy, everything gets through; with one, only the list. Allow DNS and test the forbidden connection."
+[[lembrar.perguntas]]
+p = "I created the policy and nothing was blocked. Why?"
+r = "The network plugin may not enforce policies. The API accepts the object all the same, with no error. The proof is trying the forbidden connection."
+[[lembrar.perguntas]]
+p = "What does a mesh give that a NetworkPolicy doesn't?"
+r = "Cryptographic identity on both sides, encryption in transit, rules per HTTP route and metrics per call."
+[[lembrar.perguntas]]
+p = "Is separating by namespace and policy physical isolation?"
+r = "No. It is logical separation: the Pods may share the same node and the same control plane."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: network policies"
+url = "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+apoia = "The open default, how policies add up, the dependence on the plugin and how denying egress blocks DNS."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Istio: data plane modes"
+url = "https://istio.io/latest/docs/overview/dataplane-modes/"
+apoia = "In ambient mode there is one proxy per node. Istio declares it production-ready for a single cluster since version 1.22."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hasanth and others (2024), Evaluating the Performance of Sidecar-based and Sidecarless Cloud-native Service Mesh Solutions"
+url = "https://doi.org/10.1109/ants63515.2024.10897788"
+apoia = "Evaluates the performance of meshes with and without sidecars. DOI 10.1109/ants63515.2024.10897788."
+
+[[fontes]]
+tipo = "norma"
+texto = "Chandramouli and Butcher (2023), NIST SP 800-207A, A zero trust architecture model for access control in cloud-native applications in multi-location environments"
+url = "https://doi.org/10.6028/nist.sp.800-207a"
+apoia = "Access control between services should use their identity as well as network addresses. DOI 10.6028/nist.sp.800-207a."
+
+[[visuais]]
+id = "portoes"
+secao = "imagine"
+titulo = "A gate protects one house, not the street"
+como = "Illustration. The green path goes through the gate. The red path stops at it. The house in the middle has no gate."
+alt = "Three houses: report, shop and payment. Only payment has a gate; the shop gets through, the report is stopped, and the report reaches the shop with nothing in its way"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M12 146L64 110L116 146z" fill="#fb8b8b"/><rect x="20" y="146" width="88" height="58" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5"/><rect x="54" y="172" width="20" height="32" fill="#fb8b8b"/><text x="64" y="166" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">report</text><path d="M148 146L200 110L252 146z" fill="#6aaeff"/><rect x="156" y="146" width="88" height="58" fill="#14283f" stroke="#6aaeff" stroke-width="2.5"/><rect x="190" y="172" width="20" height="32" fill="#6aaeff"/><text x="200" y="166" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">shop</text><path d="M284 146L336 110L388 146z" fill="#34d399"/><rect x="292" y="146" width="88" height="58" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><rect x="326" y="172" width="20" height="32" fill="#34d399"/><text x="336" y="166" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">payment</text><path d="M270 128V198M262 134H278M262 150H278M262 166H278M262 182H278" stroke="#facc15" stroke-width="4"/><path d="M114 176 L148 176" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M148 176L137.0 182.0L137.0 170.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M114 176 L148 176"/></circle><path d="M250 176 L284 176" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M284 176L273.0 182.0L273.0 170.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M250 176 L284 176"/></circle><path d="M64 206V236H268" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M262 228l16 16M278 228l-16 16" stroke="#fb8b8b" stroke-width="4"/><text x="148" y="262" font-size="16" fill="#a9b7c6" text-anchor="middle">not on the list, not let in</text></svg>
+'''
+
+[[visuais]]
+id = "saida"
+secao = "quebre"
+titulo = "First the name, then the connection"
+como = "Sequence. The first question uses port 53. Without it, the second never happens."
+alt = "Payment asks the DNS for the database's address, gets the answer and only then opens a connection on port 5432"
+spec = '''
+{"title": "", "type": "sequence", "represents": "payment's outgoing traffic", "width": 600, "tipos": {"app": "Client", "platform": "Names", "gold": "Data"}, "participants": [{"id": "p", "label": "Payment", "kind": "app"}, {"id": "d", "label": "DNS", "kind": "platform"}, {"id": "b", "label": "Database", "kind": "gold"}], "messages": [{"from": "p", "to": "d", "label": "port 53: where?", "kind": "sync"}, {"from": "d", "to": "p", "label": "10.0.4.9", "kind": "return"}, {"from": "p", "to": "b", "label": "port 5432", "kind": "sync"}]}
+'''

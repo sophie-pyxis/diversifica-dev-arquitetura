@@ -1,0 +1,188 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "An operator knows how to restart Kafka and Flink in the right order. It doesn't decide how much data to keep, how much disk to buy or who answers when something leaves the script."
+imagine = """
+Three lifeguards look after a beach, and the rule demands two watching the sea. For lunch, one person leaves at a time. The second only goes when the first is back and has got their bearings, not when they set foot on the sand.
+
+An automatic rota keeps to this order better than anyone's memory. But the rota doesn't make the beach bigger or hire people.
+"""
+
+[preveja]
+codigo = '''
+in_sync = ["broker-0", "broker-1", "broker-2"]
+minimum = 2
+def restart(broker):
+    left = [b for b in in_sync if b != broker]
+    if len(left) < minimum:
+        return "wait"
+    in_sync.remove(broker)
+    return f"goes, {len(in_sync)} left in sync"
+print("broker-0:", restart("broker-0"))
+print("broker-1:", restart("broker-1"))
+in_sync.append("broker-0")
+print("broker-1:", restart("broker-1"))
+'''
+pergunta = "Broker-0 has restarted, but hasn't yet copied what it missed. Can broker-1 go now: yes or no?"
+resposta = "No: the answer is `wait`. Only one would be in sync, and the rule asks for two. A Pod that is up isn't the same as a copy that is in sync. Once broker-0 catches up, broker-1 is released."
+
+[rodar]
+intro = "Look at the second and third answers: the same request at different moments. The model treats the whole broker as in sync or not. In real Kafka, this is counted for each partition."
+
+[[linhas]]
+n = 1
+faz = "Starts with three copies in sync."
+porque = "In Kafka, this list is called the ISR, the in-sync replicas."
+[[linhas]]
+n = 2
+faz = "Requires two copies in sync."
+porque = "This is `min.insync.replicas`. With `acks=all`, below it writes are refused."
+[[linhas]]
+n = 3
+faz = "Defines the decision to restart a broker."
+porque = "The Strimzi operator automates this sequence."
+[[linhas]]
+n = 4
+faz = "Works out who stays if it goes."
+porque = "The question comes before the action."
+[[linhas]]
+n = 5
+faz = "Compares with the minimum."
+porque = "It is the same sum as the lifeguards'."
+[[linhas]]
+n = 6
+faz = "Asks to wait."
+porque = "The upgrade takes longer, and writes don't stop."
+[[linhas]]
+n = 7
+faz = "Takes the broker off the list."
+porque = "While it restarts, it misses new messages."
+[[linhas]]
+n = 8
+faz = "Reports how many are left."
+porque = "It serves as a record of the change."
+[[linhas]]
+n = 9
+faz = "Restarts the first."
+porque = "Two are left: it can go."
+[[linhas]]
+n = 10
+faz = "Tries the second too soon."
+porque = "Only one would be left."
+[[linhas]]
+n = 11
+faz = "Broker-0 finishes copying."
+porque = "Only now does it count again."
+[[linhas]]
+n = 12
+faz = "Tries the second again."
+porque = "Now the sum works."
+
+[arquitetura]
+decisao = "A fictional bike-sharing company receives the position of every bicycle. It buys managed Kafka and runs Flink in the cluster, with an operator. The constraint: 2 people on the platform and a service that runs all day. The price is Kafka's monthly fee and less control over versions and fine tuning."
+validade = "Review it if the service costs more than two extra people, or if a rule requires the data in an environment of your own."
+[[arquitetura.opcoes]]
+nome = "Kafka and Flink with operators"
+ganha = "Full control and no monthly fee."
+custa = "Kafka's disks, recovery and on-call."
+motivo = "Turned down: 2 people can't cover a stateful system all day."
+[[arquitetura.opcoes]]
+nome = "Managed Kafka, Flink in the cluster"
+ganha = "The hard state goes to people with night cover."
+custa = "A monthly fee and the supplier's limits."
+motivo = "Chosen: Flink recovers from its snapshot, Kafka doesn't."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "No Kafka, a simpler queue"
+ganha = "Fewer parts."
+custa = "No rereading the past to correct sums."
+motivo = "Turned down: recalculating trips is part of the business."
+
+[quebre]
+intro = "The operator is healthy and everything is green. The topic takes in 2 GiB an hour on each broker, keeps 72 hours, and the disk has 100 GiB."
+codigo = '''
+per_hour, retention, disk = 2, 72, 100
+used = 0
+for hour in range(1, retention + 1):
+    used += per_hour
+    if used >= disk:
+        print(f"Hour {hour}: disk full, the broker stops")
+        break
+'''
+ler = "The disk fills up at hour 50, before retention deletes anything. Restarting doesn't create space. All three brokers face the same sum, so they stop almost together, and having three copies doesn't help."
+conserto = '''
+per_hour, retention, slack = 2, 72, 1.25
+needed = per_hour * retention * slack
+alarm = per_hour * retention * 1.10
+print(f"Disk per broker: {needed:.0f} GiB")
+print(f"Alarm at {alarm:.0f} GiB")
+'''
+porque = "It is 144 GiB in steady state and 180 with the 25% slack, which is this lesson's choice. The alarm sits at 158: above normal usage, so it doesn't go off every day, and with about 11 hours left before the disk is full. Redo the sum when volume grows."
+
+[agora]
+pedido = "Flink adds up values and keeps a snapshot with the position in the queue and the total. The program was replaced by a new version. Compare starting again without the snapshot, reading only what is left, with starting from it."
+dica = "The snapshot has two parts. Use the position to know what is left to read and the total to know where to carry on from."
+solucao = '''
+values = [5, 3, 8, 2, 4]
+snapshot = {"position": 3, "total": sum(values[:3])}
+remaining = values[snapshot["position"]:]
+print("Correct:", sum(values))
+print("Without the snapshot:", sum(remaining))
+print("With the snapshot:", snapshot["total"] + sum(remaining))
+'''
+explica = "Without the snapshot, the total is 6 instead of 22, and no error appears. The snapshot you ask for before changing version is called a **savepoint**. It lives in storage outside the Pod, and that is what makes Flink's Pod disposable. A Kafka broker isn't like that: its disk is the data."
+
+[lembrar]
+resumo = "The operator keeps the order; disk, retention, recovery and being on call are still yours."
+[[lembrar.perguntas]]
+p = "Does using Strimzi mean having managed Kafka?"
+r = "No. It automates operations, and the cluster is still your responsibility. With a managed service, there is a contract with whoever runs it."
+[[lembrar.perguntas]]
+p = "Why does Flink suit the cluster better than Kafka?"
+r = "Because its durable state lives in object storage. A new Pod reads the last snapshot and carries on."
+[[lembrar.perguntas]]
+p = "What should you rehearse before putting Kafka in the cluster?"
+r = "Losing a node during an upgrade, a disk close to full and recovery in another region or cluster. Measure how long it takes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Strimzi 1.4.0: overview"
+url = "https://strimzi.io/docs/operators/latest/overview.html"
+apoia = "What the operator automates, such as rolling upgrades, and the advice to run three separate controllers in production."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: topic configuration"
+url = "https://kafka.apache.org/44/configuration/topic-configs/"
+apoia = "`min.insync.replicas` with `acks=all`, and retention by time or size."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Flink Kubernetes Operator: overview"
+url = "https://nightlies.apache.org/flink/flink-kubernetes-operator-docs-main/docs/concepts/overview/"
+apoia = "Upgrades with or without state, savepoints and rolling back a failed version."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Carbone and others (2017), State management in Apache Flink®: consistent stateful distributed stream processing"
+url = "https://doi.org/10.14778/3137765.3137777"
+apoia = "Consistent snapshots of state serve for recovery, reconfiguration and version changes. DOI 10.14778/3137765.3137777."
+
+[[visuais]]
+id = "praia"
+secao = "imagine"
+titulo = "Being back on the sand isn't the same as already watching"
+como = "Illustration. Two people watch the sea. The third is back, but doesn't count yet."
+alt = "Two occupied lifeguard chairs, marked in sync, and a third person at the foot of the empty chair, marked copying"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M0 32q20-10 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V66H0z" fill="#1d4e79"/><rect y="200" width="400" height="8" fill="#c9a15a"/><path d="M42 200L52 132H80L90 200M47 168H85" fill="none" stroke="#f3ead2" stroke-width="5"/><path d="M162 200L172 132H200L210 200M167 168H205" fill="none" stroke="#f3ead2" stroke-width="5"/><path d="M282 200L292 132H320L330 200M287 168H325" fill="none" stroke="#f3ead2" stroke-width="5"/><circle cx="66" cy="86" r="10.8" fill="#34d399"/><path d="M48.9 131.0q0-32.4 17.1-32.4t17.1 32.4z" fill="#34d399"/><circle cx="186" cy="86" r="10.8" fill="#34d399"/><path d="M168.9 131.0q0-32.4 17.1-32.4t17.1 32.4z" fill="#34d399"/><circle cx="358" cy="150" r="11.399999999999999" fill="#facc15"/><path d="M339.95 197.5q0-34.199999999999996 18.05-34.199999999999996t18.05 34.199999999999996z" fill="#facc15"/><path d="M352 132 L322 104" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M322 104L325.9 115.9L334.1 107.1z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M352 132 L322 104"/></circle><text x="66" y="228" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">broker-1</text><text x="186" y="228" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">broker-2</text><text x="322" y="228" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">broker-0</text><text x="66" y="250" font-size="16" fill="#34d399" text-anchor="middle">in sync</text><text x="186" y="250" font-size="16" fill="#34d399" text-anchor="middle">in sync</text><text x="322" y="250" font-size="16" fill="#facc15" text-anchor="middle">copying</text></svg>
+'''
+
+[[visuais]]
+id = "vida"
+secao = "rodar"
+titulo = "A broker only counts again after copying"
+como = "States. Follow the arrows: restarting leads to out, coming back leads to copying, catching up leads to in sync."
+alt = "States of a broker: in sync, out and copying, in a loop"
+spec = '''
+{"title": "", "type": "state", "represents": "a broker during the upgrade", "states": [{"id": "d", "label": "In sync", "col": 0, "row": 0, "initial": true}, {"id": "f", "label": "Out", "col": 1, "row": 0}, {"id": "c", "label": "Copying", "col": 1, "row": 1}], "transitions": [{"from": "d", "to": "f", "label": "restarts"}, {"from": "f", "to": "c", "label": "returns"}, {"from": "c", "to": "d", "label": "catches up"}]}
+'''

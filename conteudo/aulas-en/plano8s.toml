@@ -1,0 +1,162 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "No part of Kubernetes gives orders to another. Each one reads from and writes to the API server, and acts when it finds work there that is its own."
+imagine = """
+In a hospital, there is a whiteboard in the corridor. Reception writes "new patient". The person who allocates beds looks at the board and writes "bed 2". The nurse for bed 2 looks at the board, sees their own number and goes to fetch the patient.
+
+Nobody phoned anybody. If someone was at lunch, the information stayed on the board. In Kubernetes, the board is the API server.
+"""
+
+[preveja]
+codigo = '''
+api = {"pod": "statements", "node": None, "phase": "Pending"}
+def scheduler():
+    if api["node"] is None:
+        api["node"] = "node-2"
+def kubelet():
+    if api["node"] == "node-2" and api["phase"] == "Pending":
+        api["phase"] = "Running"
+for turn in (1, 2):
+    for part in (kubelet, scheduler):
+        part()
+        print(turn, part.__name__, api["node"], api["phase"])
+'''
+pergunta = "Node 2's kubelet looks at the API before the scheduler does. At the end of turn 1, is the Pod already `Running` or still `Pending`?"
+resposta = "It is still `Pending`. When the kubelet looked, nobody had chosen a node. On turn 2 it finds its own name and starts the Pod. The wrong order caused a delay, but it broke nothing."
+
+[rodar]
+intro = "Watch who changes what: the scheduler only writes the node, and the kubelet only changes the phase. A **node** is a machine in the cluster. The dictionary plays the part of the API and of **etcd**, the database that keeps the state. The network, authorisation and the other controllers are left out."
+
+[[linhas]]
+n = 1
+faz = "Records a Pod with no node, waiting."
+porque = "It is what exists right after `kubectl apply`, the command that sends a manifest to the API."
+[[linhas]]
+n = 2
+faz = "Defines the scheduler."
+porque = "It looks for Pods with no node. In the real system, it is called `kube-scheduler`."
+[[linhas]]
+n = 3
+faz = "Asks whether there is work for it."
+porque = "If a node has already been chosen, it does nothing."
+[[linhas]]
+n = 4
+faz = "Writes its choice to the API."
+porque = "It doesn't tell the node. It only writes."
+[[linhas]]
+n = 5
+faz = "Defines the kubelet, the agent that runs on each node."
+porque = "It is the one that has the containers started."
+[[linhas]]
+n = 6
+faz = "Looks for Pods with its own node's name."
+porque = "Each kubelet looks after only what was placed on its machine."
+[[linhas]]
+n = 7
+faz = "Marks the Pod as running."
+porque = "The state goes back to the API, where everyone can see it."
+[[linhas]]
+n = 8
+faz = "Runs two turns."
+porque = "One turn wasn't enough, on purpose."
+[[linhas]]
+n = 9
+faz = "Calls the kubelet before the scheduler."
+porque = "In real life there is no agreed order between the parts."
+[[linhas]]
+n = 10
+faz = "Runs the part whose turn it is."
+porque = "Each one decides on its own whether it has something to do."
+[[linhas]]
+n = 11
+faz = "Shows who acted and what the record looks like."
+porque = "The path of the request shows in these four lines."
+
+[quebre]
+intro = "The team has a backup of the application's database and believes that is enough. One day the cluster's etcd is lost."
+codigo = '''
+etcd = {"Deployment/statements": 3, "Deployment/balance": 2}
+snapshot = {}
+etcd = {}
+etcd.update(snapshot)
+print(f"Objects after coming back: {len(etcd)}")
+'''
+ler = "Zero objects. The cluster came back empty: no Deployments, no permissions, no Secrets. The application's data may be safe, but nothing says what should be running."
+conserto = '''
+etcd = {"Deployment/statements": 3}
+snapshot = dict(etcd)
+etcd["Deployment/balance"] = 2
+git = dict(etcd)
+etcd = {}
+etcd.update(snapshot)
+print(f"With the etcd snapshot: {len(etcd)}")
+etcd.update(git)
+print(f"After reapplying Git: {len(etcd)}")
+'''
+porque = "There are two defences. The snapshot brings back what existed when it was taken. The manifests in Git bring back what was created afterwards. In a managed service, the provider runs etcd, and Git is still yours."
+
+[agora]
+pedido = "The API server is down. Classify four actions: serve a customer from a Pod that is already running, create a Pod, change the image and replace a Pod that failed. Which ones still work?"
+dica = "Keep in a dictionary whether each action needs the API."
+solucao = '''
+api_up = False
+needs = {
+    "serve from a running Pod": False,
+    "create a Pod": True,
+    "change the image": True,
+    "replace a Pod on another node": True,
+}
+for action, uses_api in needs.items():
+    print(f"{action}: {'ok' if api_up or not uses_api else 'stopped'}")
+'''
+explica = "What is already running keeps serving. What stops is the ability to change and to recover. That is why an API outage is serious even with no customer complaining: the next node failure won't be corrected."
+
+[lembrar]
+resumo = "Everyone reads from and writes to the API; etcd stores it; each part acts on its own work."
+[[lembrar.perguntas]]
+p = "Who chooses the node and who starts the container?"
+r = "The scheduler chooses and writes it to the API. That node's kubelet reads it and asks the container runtime to start it."
+[[lembrar.perguntas]]
+p = "Name the parts of the control plane."
+r = "The API server, etcd, the scheduler and the controller manager. In the cloud there is also one that talks to the provider."
+[[lembrar.perguntas]]
+p = "Can I keep application data in the cluster's etcd?"
+r = "It isn't the place. It holds the state of Kubernetes, and extra load there slows down the whole cluster."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: cluster components"
+url = "https://kubernetes.io/docs/concepts/overview/components/"
+apoia = "The role of each part of the control plane and of the nodes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: operating etcd"
+url = "https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/"
+apoia = "Backing up etcd regularly is what lets you recover the cluster, and the snapshot should be encrypted."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Howard and others (2015), Raft Refloated: Do We Have Consensus?"
+url = "https://doi.org/10.1145/2723872.2723876"
+apoia = "Reproduces and assesses Raft, the agreement between replicas that etcd uses so they don't diverge. DOI 10.1145/2723872.2723876."
+
+[[visuais]]
+id = "quadro"
+secao = "rodar"
+titulo = "Every arrow goes through the API"
+como = "Star map. The outer parts never connect to each other. The number shows the order of a request."
+alt = "API server in the centre connected to kubectl, etcd, the scheduler, the controllers and the kubelet; there is no arrow between the outer parts"
+svg = '''
+<svg viewBox="0 0 400 292" font-family="system-ui"><rect width="400" height="292" fill="#0f1419"/><path d="M90 64 L150 116" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M150 116L137.8 113.3L145.6 104.3z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M90 64 L150 116"/></circle><path d="M310 64 L250 116" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M250 116L254.4 104.3L262.2 113.3z" fill="#facc15"/><path d="M90 226 L150 176" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M150 176L145.4 187.7L137.7 178.4z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M90 226 L150 176"/></circle><path d="M310 226 L250 176" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M250 176L262.3 178.4L254.6 187.7z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M310 226 L250 176"/></circle><path d="M200 222 L200 180" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 180L206.0 191.0L194.0 191.0z" fill="#a9b7c6"/><rect x="130" y="118" width="140" height="58" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="144.15" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">API</text><text x="200" y="164.15" font-size="15" fill="#a9b7c6" text-anchor="middle">the board</text><rect x="8" y="14" width="150" height="50" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="83" y="35.1" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">kubectl</text><text x="83" y="55.1" font-size="15" fill="#a9b7c6" text-anchor="middle">1. asks</text><rect x="242" y="14" width="150" height="50" rx="9" fill="#3a3210" stroke="#facc15" stroke-width="2"/><text x="317" y="35.1" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">etcd</text><text x="317" y="55.1" font-size="15" fill="#a9b7c6" text-anchor="middle">stores it all</text><rect x="4" y="228" width="136" height="54" rx="9" fill="#14283f" stroke="#6aaeff" stroke-width="2"/><text x="72" y="251.1" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">scheduler</text><text x="72" y="271.1" font-size="15" fill="#a9b7c6" text-anchor="middle">2. picks a node</text><rect x="260" y="228" width="136" height="54" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="328" y="251.1" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">kubelet</text><text x="328" y="271.1" font-size="15" fill="#a9b7c6" text-anchor="middle">3. starts Pod</text><rect x="146" y="228" width="108" height="54" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="200" y="251.1" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">loops</text><text x="200" y="271.1" font-size="15" fill="#a9b7c6" text-anchor="middle">correct</text></svg>
+'''
+
+[[visuais]]
+id = "fases"
+secao = "lembrar"
+titulo = "A Pod moves on only when someone writes the change to the API"
+como = "States. Each arrow names who causes the change."
+alt = "Pod states: Pending leads to Running through the kubelet; Running leads to Succeeded or Failed"
+spec = '''
+{"title": "", "type": "state", "represents": "the phases of a Pod", "states": [{"id": "p", "label": "Pending", "col": 0, "row": 0, "initial": true}, {"id": "r", "label": "Running", "col": 1, "row": 0}, {"id": "s", "label": "Succeeded", "col": 0, "row": 1, "final": true}, {"id": "f", "label": "Failed", "col": 1, "row": 1, "final": true}], "transitions": [{"from": "p", "to": "r", "label": "kubelet"}, {"from": "r", "to": "s", "label": "finished"}, {"from": "r", "to": "f", "label": "failed"}]}
+'''

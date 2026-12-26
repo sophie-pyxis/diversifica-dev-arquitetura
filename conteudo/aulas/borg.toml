@@ -1,0 +1,201 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Um agendador decide em qual máquina cada carga roda. Quando serviços e tarefas em lote dividem as mesmas máquinas, a sobra de um vira o espaço do outro."
+imagine = """
+Uma feira tem três vans levando caixas grandes, com espaço vazio nos cantos, e mais duas vans só para sacolas. Quem organiza percebe que as sacolas cabem nos cantos. As duas vans extras ficam em casa.
+
+O risco também aparece: se a caixa grande crescer no caminho, a sacola aperta. O **Borg**, sistema interno do Google, fez isso com dezenas de milhares de máquinas. O **Kubernetes** é outro sistema, aberto, que aproveitou as lições dele.
+"""
+
+[preveja]
+codigo = '''
+def maquinas(cargas, capacidade=10):
+    livres = []
+    for carga in sorted(cargas, reverse=True):
+        cabe = [i for i, livre in enumerate(livres) if carga <= livre]
+        if cabe:
+            livres[cabe[0]] -= carga
+        else:
+            livres.append(capacidade - carga)
+    return len(livres)
+servicos, lotes = [6, 6, 6], [4, 4, 4]
+separados = maquinas(servicos) + maquinas(lotes)
+juntos = maquinas(servicos + lotes)
+print(f"Separados: {separados} máquinas")
+print(f"Juntos: {juntos} máquinas")
+'''
+pergunta = "Cada máquina tem 10 processadores. Separados, são 5 máquinas. Quantas seriam necessárias com tudo junto: 3, 4 ou 5?"
+resposta = "São 3. Cada serviço de 6 deixa 4 livres, e cada lote pede exatamente 4. Os números foram escolhidos para encaixar; na vida real sobra algum espaço."
+
+[rodar]
+intro = "Veja `livres` crescer. Ela guarda o espaço que sobra em cada máquina. A regra usada chama-se **primeiro que cabe**, com as maiores cargas na frente."
+
+[[linhas]]
+n = 1
+faz = "Define quantas máquinas uma lista de cargas pede."
+porque = "Cada carga é o número de processadores que ela reserva."
+[[linhas]]
+n = 2
+faz = "Começa sem nenhuma máquina."
+porque = "Só ligamos uma quando a carga não cabe nas que já existem."
+[[linhas]]
+n = 3
+faz = "Percorre da maior para a menor."
+porque = "As grandes têm menos lugares possíveis, por isso escolhem primeiro."
+[[linhas]]
+n = 4
+faz = "Lista as máquinas com espaço para esta carga."
+porque = "Este passo é o **filtro** do agendador."
+[[linhas]]
+n = 5
+faz = "Pergunta se alguma serve."
+porque = "Se nenhuma serve, alguém precisa ligar outra ou esperar."
+[[linhas]]
+n = 6
+faz = "Ocupa a primeira que cabe."
+porque = "Um agendador real dá nota às que sobraram e fica com a melhor."
+[[linhas]]
+n = 7
+faz = "Trata o caso em que não coube."
+porque = "Aqui o modelo sempre pode ligar mais uma."
+[[linhas]]
+n = 8
+faz = "Liga uma máquina e já desconta a carga."
+porque = "O resto fica disponível para a próxima."
+[[linhas]]
+n = 9
+faz = "Devolve quantas máquinas foram ligadas."
+porque = "É o número que vira custo."
+[[linhas]]
+n = 10
+faz = "Cria três serviços e três lotes."
+porque = "Serviços atendem pessoas o dia todo; lotes podem esperar."
+[[linhas]]
+n = 11
+faz = "Soma as máquinas de dois grupos separados."
+porque = "Os serviços usam 3 e os lotes, 2."
+[[linhas]]
+n = 12
+faz = "Conta de novo com tudo na mesma lista."
+porque = "É a única mudança, e ela libera duas máquinas."
+[[linhas]]
+n = 13
+faz = "Mostra o total separado."
+porque = "Serve de comparação."
+[[linhas]]
+n = 14
+faz = "Mostra o total junto."
+porque = "A economia vem do encaixe, não de máquinas mais rápidas."
+
+[arquitetura]
+decisao = "Uma empresa fictícia junta serviços e lotes no mesmo grupo de máquinas, com prioridade para os serviços. A restrição: o extrato precisa voltar em segundos se uma máquina cair. O preço é declarar a reserva de cada carga e aceitar que o lote atrase nos dias cheios."
+validade = "Reveja se o lote ganhar prazo rígido, ou se uma carga passar a tratar dado que não pode ter vizinhos."
+[[arquitetura.opcoes]]
+nome = "Máquinas separadas por tipo"
+ganha = "Um lote nunca disputa com um serviço."
+custa = "5 máquinas em vez de 3, no exemplo."
+motivo = "Recusada: a folga dos serviços ficaria parada."
+[[arquitetura.opcoes]]
+nome = "Grupo único com prioridade"
+ganha = "Menos máquinas para o mesmo trabalho."
+custa = "Reservas declaradas e lote que pode esperar."
+motivo = "Escolhida: há uma ordem clara para ceder espaço."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Grupo único sem prioridade"
+ganha = "Nenhuma regra para manter."
+custa = "Em uma queda, o relatório pode tomar o lugar do extrato."
+motivo = "Recusada: perde a garantia que mais importa."
+
+[quebre]
+intro = "O time escreveu um agendador que olha só o processador. Cada máquina tem 10 processadores e 32 GiB de memória."
+codigo = '''
+cargas = [("a", 4, 20), ("b", 4, 20), ("c", 2, 4)]
+cpu_livre, memoria_livre = 10, 32
+for nome, cpu, memoria in cargas:
+    if cpu <= cpu_livre:
+        cpu_livre -= cpu
+        memoria_livre -= memoria
+print(f"Processador livre: {cpu_livre}")
+print(f"Memória livre: {memoria_livre} GiB")
+'''
+ler = "A memória livre ficou em -12 GiB. Isso não existe: na prática, o sistema mata algum processo para se salvar. O processador fechou certinho em zero, e foi isso que enganou o time."
+conserto = '''
+cargas = [("a", 4, 20), ("b", 4, 20), ("c", 2, 4)]
+cpu_livre, memoria_livre = 10, 32
+for nome, cpu, memoria in cargas:
+    if cpu <= cpu_livre and memoria <= memoria_livre:
+        cpu_livre -= cpu
+        memoria_livre -= memoria
+    else:
+        print(f"Carga {nome} espera outra máquina")
+print(f"Processador livre: {cpu_livre}")
+print(f"Memória livre: {memoria_livre} GiB")
+'''
+porque = "Uma carga só cabe se couber em **todos** os recursos ao mesmo tempo. Sobraram 4 processadores que ninguém usa, porque a memória acabou primeiro. O recurso que acaba primeiro é o que define o número de máquinas."
+
+[agora]
+pedido = "Uma máquina caiu e deixou três cargas sem lugar: `relatório` (lote, 4), `extrato` (serviço, 4) e `saldo` (serviço, 3). Restam 5 livres na máquina A e 3 na B. Coloque os serviços primeiro, do maior para o menor, e diga quem espera."
+dica = "Use `sorted` com uma chave de dois itens: a prioridade (0 para serviço, 1 para lote) e o tamanho com sinal trocado."
+solucao = '''
+livres = {"A": 5, "B": 3}
+perdidas = [(1, "relatório", 4), (0, "extrato", 4), (0, "saldo", 3)]
+for prioridade, nome, tamanho in sorted(perdidas, key=lambda c: (c[0], -c[2])):
+    cabe = [m for m in livres if tamanho <= livres[m]]
+    if cabe:
+        livres[cabe[0]] -= tamanho
+        print(f"{nome}: máquina {cabe[0]}")
+    else:
+        print(f"{nome}: espera")
+'''
+explica = "Os dois serviços voltam e o relatório espera. Juntar cargas só é seguro quando existe essa ordem combinada: em caso de aperto, todos sabem quem cede."
+
+[lembrar]
+resumo = "Agendar é encaixar cargas em máquinas; juntar serviço e lote economiza, se houver prioridade."
+[[lembrar.perguntas]]
+p = "Por que separar serviço e lote custa mais?"
+r = "Serviços reservam folga para picos raros. Sozinhos, essa folga fica parada. Com o lote por perto, ela trabalha."
+[[lembrar.perguntas]]
+p = "O Kubernetes é o Borg com código aberto?"
+r = "Não. É outro sistema, com outra interface. Ele aplica lições do Borg e do Omega, como agrupar contêineres em um Pod e dar um endereço a cada Pod."
+[[lembrar.perguntas]]
+p = "O que se perde ao dividir máquinas?"
+r = "Isolamento. Um vizinho pode disputar recursos ou alcançar mais do que deveria. Limites, prioridade e separação das cargas sensíveis compensam isso."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Verma e outros (2015), Large-scale cluster management at Google with Borg"
+url = "https://doi.org/10.1145/2741948.2741964"
+apoia = "Na célula mediana, separar produção do resto pediria de 20% a 30% mais máquinas. A célula mediana tinha cerca de 10 mil máquinas. DOI 10.1145/2741948.2741964."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Burns e outros (2016), Borg, Omega, and Kubernetes"
+url = "https://doi.org/10.1145/2898442.2898444"
+apoia = "As lições levadas ao Kubernetes: Pod, rótulos, endereço por Pod e laço de correção. DOI 10.1145/2898442.2898444."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rejiba e Chamanara (2022), Custom Scheduling in Kubernetes: A Survey on Common Problems and Solution Approaches"
+url = "https://doi.org/10.1145/3544788"
+apoia = "O agendador do Kubernetes combina restrições obrigatórias e preferências para escolher a máquina. DOI 10.1145/3544788."
+
+[[visuais]]
+id = "vans"
+secao = "imagine"
+titulo = "As sacolas cabem no canto que sobrava"
+como = "Ilustração. Em cima, cinco vans: três com caixas e duas só com sacolas. Embaixo, as mesmas cargas em três vans."
+alt = "Cinco vans meio vazias na linha de cima e três vans cheias na de baixo, com caixas azuis e sacolas amarelas"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><text x="12" y="26" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">separados: 5 vans</text><g transform="translate(10 40) scale(0.62)"><rect x="0" y="0" width="82" height="62" rx="5" fill="#243447" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 20h20l12 20v22H82z" fill="#3b5573" stroke="#a9b7c6" stroke-width="2.5"/><rect x="5" y="10" width="44" height="48" rx="3" fill="#1d4f86" stroke="#6aaeff" stroke-width="2.5"/><circle cx="24" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/><circle cx="92" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/></g><g transform="translate(88 40) scale(0.62)"><rect x="0" y="0" width="82" height="62" rx="5" fill="#243447" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 20h20l12 20v22H82z" fill="#3b5573" stroke="#a9b7c6" stroke-width="2.5"/><rect x="5" y="10" width="44" height="48" rx="3" fill="#1d4f86" stroke="#6aaeff" stroke-width="2.5"/><circle cx="24" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/><circle cx="92" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/></g><g transform="translate(166 40) scale(0.62)"><rect x="0" y="0" width="82" height="62" rx="5" fill="#243447" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 20h20l12 20v22H82z" fill="#3b5573" stroke="#a9b7c6" stroke-width="2.5"/><rect x="5" y="10" width="44" height="48" rx="3" fill="#1d4f86" stroke="#6aaeff" stroke-width="2.5"/><circle cx="24" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/><circle cx="92" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/></g><g transform="translate(244 40) scale(0.62)"><rect x="0" y="0" width="82" height="62" rx="5" fill="#243447" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 20h20l12 20v22H82z" fill="#3b5573" stroke="#a9b7c6" stroke-width="2.5"/><path d="M55 58v-22q11-14 22 0v22z" fill="#8a6d10" stroke="#facc15" stroke-width="2.5"/><path d="M25 58v-22q11-14 22 0v22z" fill="#8a6d10" stroke="#facc15" stroke-width="2.5"/><circle cx="24" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/><circle cx="92" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/></g><g transform="translate(322 40) scale(0.62)"><rect x="0" y="0" width="82" height="62" rx="5" fill="#243447" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 20h20l12 20v22H82z" fill="#3b5573" stroke="#a9b7c6" stroke-width="2.5"/><path d="M55 58v-22q11-14 22 0v22z" fill="#8a6d10" stroke="#facc15" stroke-width="2.5"/><circle cx="24" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/><circle cx="92" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/></g><text x="12" y="136" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">juntos: 3 vans</text><g transform="translate(12 150) scale(1)"><rect x="0" y="0" width="82" height="62" rx="5" fill="#243447" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 20h20l12 20v22H82z" fill="#3b5573" stroke="#a9b7c6" stroke-width="2.5"/><rect x="5" y="10" width="44" height="48" rx="3" fill="#1d4f86" stroke="#6aaeff" stroke-width="2.5"/><path d="M55 58v-22q11-14 22 0v22z" fill="#8a6d10" stroke="#facc15" stroke-width="2.5"/><circle cx="24" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/><circle cx="92" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/></g><g transform="translate(142 150) scale(1)"><rect x="0" y="0" width="82" height="62" rx="5" fill="#243447" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 20h20l12 20v22H82z" fill="#3b5573" stroke="#a9b7c6" stroke-width="2.5"/><rect x="5" y="10" width="44" height="48" rx="3" fill="#1d4f86" stroke="#6aaeff" stroke-width="2.5"/><path d="M55 58v-22q11-14 22 0v22z" fill="#8a6d10" stroke="#facc15" stroke-width="2.5"/><circle cx="24" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/><circle cx="92" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/></g><g transform="translate(272 150) scale(1)"><rect x="0" y="0" width="82" height="62" rx="5" fill="#243447" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 20h20l12 20v22H82z" fill="#3b5573" stroke="#a9b7c6" stroke-width="2.5"/><rect x="5" y="10" width="44" height="48" rx="3" fill="#1d4f86" stroke="#6aaeff" stroke-width="2.5"/><path d="M55 58v-22q11-14 22 0v22z" fill="#8a6d10" stroke="#facc15" stroke-width="2.5"/><circle cx="24" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/><circle cx="92" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/></g></svg>
+'''
+
+[[visuais]]
+id = "licoes"
+secao = "lembrar"
+titulo = "O Kubernetes herdou lições, não o código"
+como = "Etapas da esquerda para a direita. A linha de baixo diz quem usa cada sistema."
+alt = "Três etapas: Borg, interno; Omega, interno; Kubernetes, aberto desde 2014"
+spec = '''
+{"title": "", "type": "chevrons", "represents": "a ordem dos três sistemas", "steps": [{"label": "Borg", "sub": "interno"}, {"label": "Omega", "sub": "interno"}, {"label": "Kubernetes", "sub": "aberto, 2014"}]}
+'''

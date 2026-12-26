@@ -1,0 +1,201 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A scheduler decides which machine each workload runs on. When services and batch jobs share the same machines, one's spare room becomes the other's space."
+imagine = """
+A street market has three vans carrying large crates, with empty space in the corners, and two more vans only for bags. The organiser notices that the bags fit in the corners. The two extra vans stay at home.
+
+The risk shows up too: if the large crate grows on the way, the bag gets squeezed. **Borg**, a system internal to Google, did this with tens of thousands of machines. **Kubernetes** is a different, open system that took lessons from it.
+"""
+
+[preveja]
+codigo = '''
+def machines(loads, capacity=10):
+    free = []
+    for load in sorted(loads, reverse=True):
+        fits = [i for i, room in enumerate(free) if load <= room]
+        if fits:
+            free[fits[0]] -= load
+        else:
+            free.append(capacity - load)
+    return len(free)
+services, batch = [6, 6, 6], [4, 4, 4]
+apart = machines(services) + machines(batch)
+together = machines(services + batch)
+print(f"Apart: {apart} machines")
+print(f"Together: {together} machines")
+'''
+pergunta = "Each machine has 10 processors. Kept apart, they need 5 machines. How many are needed with everything together: 3, 4 or 5?"
+resposta = "It is 3. Each service of 6 leaves 4 free, and each batch job asks for exactly 4. The numbers were chosen to fit; in real life some space is left over."
+
+[rodar]
+intro = "Watch `free` grow. It keeps the room left on each machine. The rule used here is called **first fit**, with the largest loads first."
+
+[[linhas]]
+n = 1
+faz = "Defines how many machines a list of loads needs."
+porque = "Each load is the number of processors it reserves."
+[[linhas]]
+n = 2
+faz = "Starts with no machines."
+porque = "We turn one on only when a load doesn't fit on those we already have."
+[[linhas]]
+n = 3
+faz = "Goes from largest to smallest."
+porque = "The large ones have fewer possible places, so they choose first."
+[[linhas]]
+n = 4
+faz = "Lists the machines with room for this load."
+porque = "This step is the scheduler's **filter**."
+[[linhas]]
+n = 5
+faz = "Asks whether any will do."
+porque = "If none will do, someone has to turn on another or wait."
+[[linhas]]
+n = 6
+faz = "Takes the first that fits."
+porque = "A real scheduler scores the ones left and keeps the best."
+[[linhas]]
+n = 7
+faz = "Handles the case where it didn't fit."
+porque = "Here the model can always turn on one more."
+[[linhas]]
+n = 8
+faz = "Turns on a machine and takes the load off at once."
+porque = "The rest is available for the next one."
+[[linhas]]
+n = 9
+faz = "Returns how many machines were turned on."
+porque = "It is the number that turns into cost."
+[[linhas]]
+n = 10
+faz = "Creates three services and three batch jobs."
+porque = "Services answer people all day; batch jobs can wait."
+[[linhas]]
+n = 11
+faz = "Adds the machines of two separate groups."
+porque = "Services use 3 and batch jobs use 2."
+[[linhas]]
+n = 12
+faz = "Counts again with everything in one list."
+porque = "It is the only change, and it frees two machines."
+[[linhas]]
+n = 13
+faz = "Shows the total when apart."
+porque = "It is there for comparison."
+[[linhas]]
+n = 14
+faz = "Shows the total together."
+porque = "The saving comes from the fit, not from faster machines."
+
+[arquitetura]
+decisao = "A fictional company puts services and batch jobs on the same group of machines, with priority for the services. The constraint: statements must come back within seconds if a machine fails. The price is declaring what each load reserves and accepting that batch runs late on busy days."
+validade = "Review it if the batch work gets a hard deadline, or if a load starts handling data that can't have neighbours."
+[[arquitetura.opcoes]]
+nome = "Separate machines per type"
+ganha = "A batch job never competes with a service."
+custa = "5 machines instead of 3, in the example."
+motivo = "Turned down: the services' slack would sit idle."
+[[arquitetura.opcoes]]
+nome = "One group with priorities"
+ganha = "Fewer machines for the same work."
+custa = "Declared reservations, and batch that may wait."
+motivo = "Chosen: there is a clear order for giving up space."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One group without priorities"
+ganha = "No rules to maintain."
+custa = "In a failure, the report can take the place of statements."
+motivo = "Turned down: it loses the guarantee that matters most."
+
+[quebre]
+intro = "The team wrote a scheduler that looks only at processors. Each machine has 10 processors and 32 GiB of memory."
+codigo = '''
+loads = [("a", 4, 20), ("b", 4, 20), ("c", 2, 4)]
+free_cpu, free_memory = 10, 32
+for name, cpu, memory in loads:
+    if cpu <= free_cpu:
+        free_cpu -= cpu
+        free_memory -= memory
+print(f"Free processors: {free_cpu}")
+print(f"Free memory: {free_memory} GiB")
+'''
+ler = "Free memory ended at -12 GiB. That can't exist: in practice, the system kills a process to save itself. The processors came out at exactly zero, and that is what misled the team."
+conserto = '''
+loads = [("a", 4, 20), ("b", 4, 20), ("c", 2, 4)]
+free_cpu, free_memory = 10, 32
+for name, cpu, memory in loads:
+    if cpu <= free_cpu and memory <= free_memory:
+        free_cpu -= cpu
+        free_memory -= memory
+    else:
+        print(f"Load {name} waits for another machine")
+print(f"Free processors: {free_cpu}")
+print(f"Free memory: {free_memory} GiB")
+'''
+porque = "A load fits only if it fits in **every** resource at once. There are 4 processors left that nobody uses, because memory ran out first. The resource that runs out first is the one that sets the number of machines."
+
+[agora]
+pedido = "A machine failed and left three loads with nowhere to run: `report` (batch, 4), `statements` (service, 4) and `balance` (service, 3). There are 5 free on machine A and 3 on B. Place the services first, from largest to smallest, and say which load waits."
+dica = "Use `sorted` with a key of two items: the priority (0 for a service, 1 for batch) and the size with its sign flipped."
+solucao = '''
+free = {"A": 5, "B": 3}
+lost = [(1, "report", 4), (0, "statements", 4), (0, "balance", 3)]
+for priority, name, size in sorted(lost, key=lambda c: (c[0], -c[2])):
+    fits = [m for m in free if size <= free[m]]
+    if fits:
+        free[fits[0]] -= size
+        print(f"{name}: machine {fits[0]}")
+    else:
+        print(f"{name}: waits")
+'''
+explica = "Both services come back and the report waits. Sharing machines is safe only when that order is agreed: when space is tight, everyone knows who gives way."
+
+[lembrar]
+resumo = "Scheduling means fitting loads onto machines; sharing between services and batch saves machines, as long as there are priorities."
+[[lembrar.perguntas]]
+p = "Why does keeping services and batch apart cost more?"
+r = "Services reserve slack for rare peaks. On their own, that slack sits idle. With batch nearby, it works."
+[[lembrar.perguntas]]
+p = "Is Kubernetes an open-source Borg?"
+r = "No. It is another system with another interface. It applies lessons from Borg and Omega, such as grouping containers in a Pod and giving each Pod an address."
+[[lembrar.perguntas]]
+p = "What is lost by sharing machines?"
+r = "Isolation. A neighbour can compete for resources or reach more than it should. Limits, priorities and keeping sensitive loads apart make up for it."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Verma and others (2015), Large-scale cluster management at Google with Borg"
+url = "https://doi.org/10.1145/2741948.2741964"
+apoia = "In the median cell, keeping production apart from the rest would need 20% to 30% more machines. The median cell had about 10,000 machines. DOI 10.1145/2741948.2741964."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Burns and others (2016), Borg, Omega, and Kubernetes"
+url = "https://doi.org/10.1145/2898442.2898444"
+apoia = "The lessons taken into Kubernetes: Pods, labels, an address per Pod and the correction loop. DOI 10.1145/2898442.2898444."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rejiba and Chamanara (2022), Custom Scheduling in Kubernetes: A Survey on Common Problems and Solution Approaches"
+url = "https://doi.org/10.1145/3544788"
+apoia = "The Kubernetes scheduler combines hard and soft constraints to choose the machine. DOI 10.1145/3544788."
+
+[[visuais]]
+id = "vans"
+secao = "imagine"
+titulo = "The bags fit in the corner that was empty"
+como = "Illustration. At the top, five vans: three with crates and two with only bags. At the bottom, the same loads in three vans."
+alt = "Five half-empty vans in the top row and three full vans in the bottom row, with blue crates and yellow bags"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><text x="12" y="26" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">apart: 5 vans</text><g transform="translate(10 40) scale(0.62)"><rect x="0" y="0" width="82" height="62" rx="5" fill="#243447" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 20h20l12 20v22H82z" fill="#3b5573" stroke="#a9b7c6" stroke-width="2.5"/><rect x="5" y="10" width="44" height="48" rx="3" fill="#1d4f86" stroke="#6aaeff" stroke-width="2.5"/><circle cx="24" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/><circle cx="92" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/></g><g transform="translate(88 40) scale(0.62)"><rect x="0" y="0" width="82" height="62" rx="5" fill="#243447" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 20h20l12 20v22H82z" fill="#3b5573" stroke="#a9b7c6" stroke-width="2.5"/><rect x="5" y="10" width="44" height="48" rx="3" fill="#1d4f86" stroke="#6aaeff" stroke-width="2.5"/><circle cx="24" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/><circle cx="92" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/></g><g transform="translate(166 40) scale(0.62)"><rect x="0" y="0" width="82" height="62" rx="5" fill="#243447" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 20h20l12 20v22H82z" fill="#3b5573" stroke="#a9b7c6" stroke-width="2.5"/><rect x="5" y="10" width="44" height="48" rx="3" fill="#1d4f86" stroke="#6aaeff" stroke-width="2.5"/><circle cx="24" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/><circle cx="92" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/></g><g transform="translate(244 40) scale(0.62)"><rect x="0" y="0" width="82" height="62" rx="5" fill="#243447" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 20h20l12 20v22H82z" fill="#3b5573" stroke="#a9b7c6" stroke-width="2.5"/><path d="M55 58v-22q11-14 22 0v22z" fill="#8a6d10" stroke="#facc15" stroke-width="2.5"/><path d="M25 58v-22q11-14 22 0v22z" fill="#8a6d10" stroke="#facc15" stroke-width="2.5"/><circle cx="24" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/><circle cx="92" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/></g><g transform="translate(322 40) scale(0.62)"><rect x="0" y="0" width="82" height="62" rx="5" fill="#243447" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 20h20l12 20v22H82z" fill="#3b5573" stroke="#a9b7c6" stroke-width="2.5"/><path d="M55 58v-22q11-14 22 0v22z" fill="#8a6d10" stroke="#facc15" stroke-width="2.5"/><circle cx="24" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/><circle cx="92" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/></g><text x="12" y="136" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">together: 3 vans</text><g transform="translate(12 150) scale(1)"><rect x="0" y="0" width="82" height="62" rx="5" fill="#243447" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 20h20l12 20v22H82z" fill="#3b5573" stroke="#a9b7c6" stroke-width="2.5"/><rect x="5" y="10" width="44" height="48" rx="3" fill="#1d4f86" stroke="#6aaeff" stroke-width="2.5"/><path d="M55 58v-22q11-14 22 0v22z" fill="#8a6d10" stroke="#facc15" stroke-width="2.5"/><circle cx="24" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/><circle cx="92" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/></g><g transform="translate(142 150) scale(1)"><rect x="0" y="0" width="82" height="62" rx="5" fill="#243447" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 20h20l12 20v22H82z" fill="#3b5573" stroke="#a9b7c6" stroke-width="2.5"/><rect x="5" y="10" width="44" height="48" rx="3" fill="#1d4f86" stroke="#6aaeff" stroke-width="2.5"/><path d="M55 58v-22q11-14 22 0v22z" fill="#8a6d10" stroke="#facc15" stroke-width="2.5"/><circle cx="24" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/><circle cx="92" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/></g><g transform="translate(272 150) scale(1)"><rect x="0" y="0" width="82" height="62" rx="5" fill="#243447" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 20h20l12 20v22H82z" fill="#3b5573" stroke="#a9b7c6" stroke-width="2.5"/><rect x="5" y="10" width="44" height="48" rx="3" fill="#1d4f86" stroke="#6aaeff" stroke-width="2.5"/><path d="M55 58v-22q11-14 22 0v22z" fill="#8a6d10" stroke="#facc15" stroke-width="2.5"/><circle cx="24" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/><circle cx="92" cy="66" r="10" fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"/></g></svg>
+'''
+
+[[visuais]]
+id = "licoes"
+secao = "lembrar"
+titulo = "Kubernetes inherited lessons, not code"
+como = "Stages from left to right. The line below says who uses each system."
+alt = "Three stages: Borg, internal; Omega, internal; Kubernetes, open since 2014"
+spec = '''
+{"title": "", "type": "chevrons", "represents": "the order of the three systems", "steps": [{"label": "Borg", "sub": "internal"}, {"label": "Omega", "sub": "internal"}, {"label": "Kubernetes", "sub": "open, 2014"}]}
+'''

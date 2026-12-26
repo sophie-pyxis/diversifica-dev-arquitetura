@@ -1,0 +1,185 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In Kubernetes you declare the result, such as \"three copies\". A loop compares what you want with what exists and corrects the difference, without stopping."
+imagine = """
+A thermostat isn't told "switch on for ten minutes". It is given a temperature. Every so often it measures the room and decides: switch on, switch off or do nothing.
+
+If the power goes out for an hour, it doesn't need to know what it missed. When the power returns, it measures again and acts on what it finds.
+"""
+
+[preveja]
+codigo = '''
+import yaml
+manifest = "{kind: Deployment, spec: {replicas: 3}}"
+desired = yaml.safe_load(manifest)["spec"]["replicas"]
+pods, created = [], 0
+for turn in range(1, 5):
+    if turn == 3:
+        pods.pop()
+    missing = desired - len(pods)
+    for _ in range(missing):
+        created += 1
+        pods.append(f"pod-{created}")
+    print(f"Turn {turn}: missing {missing}, now {pods}")
+'''
+pergunta = "On turn 3, a machine fails and takes `pod-3` with it. What appears in its place: `pod-3` again or a `pod-4`?"
+resposta = "A `pod-4` appears. The loop doesn't bring the lost Pod back: it notices there are two, wants three and creates a new one. A **Pod** is the smallest unit Kubernetes creates, with one or more containers."
+
+[rodar]
+intro = "Step forward and watch `missing`: 3, then 0, 1 and 0. This is a simulation. In the real Kubernetes, many loops run at once, each one looks after one kind of object, and creating a Pod takes time and can fail."
+
+[[linhas]]
+n = 1
+faz = "Brings in the YAML reader."
+porque = "YAML is a text format for configuration, with keys and values. It is how almost everything in Kubernetes is described."
+[[linhas]]
+n = 2
+faz = "Keeps the request on one line."
+porque = "`replicas: 3` states the result, not the steps. The full text appears in the challenge."
+[[linhas]]
+n = 3
+faz = "Reads the text and takes the desired number."
+porque = "`safe_load` only creates plain data and runs nothing from the file."
+[[linhas]]
+n = 4
+faz = "Starts with no Pods."
+porque = "This list is the observed state, the reality."
+[[linhas]]
+n = 5
+faz = "Repeats the loop four times."
+porque = "The real loop never ends."
+[[linhas]]
+n = 6
+faz = "Picks the turn on which something breaks."
+porque = "Machine failure is routine in a large group."
+[[linhas]]
+n = 7
+faz = "Removes the last Pod."
+porque = "Nobody tells the loop that this happened."
+[[linhas]]
+n = 8
+faz = "Compares what is desired with what is observed."
+porque = "This is the heart of **reconciliation**: measuring the gap."
+[[linhas]]
+n = 9
+faz = "Repeats once for each missing Pod."
+porque = "If the gap is zero, nothing happens."
+[[linhas]]
+n = 10
+faz = "Moves the counter of created Pods forward."
+porque = "Pods are disposable and get new names."
+[[linhas]]
+n = 11
+faz = "Creates the Pod."
+porque = "The only purpose of the action is to close the gap."
+[[linhas]]
+n = 12
+faz = "Shows what was missing and what exists."
+porque = "Compare turns 2 and 3."
+
+[quebre]
+intro = "Another team wrote a controller that reacts to notices: a failure notice arrives, it creates a Pod. During the second failure, the controller was restarting and didn't hear it."
+codigo = '''
+pods = 3
+for listening in [True, False]:
+    pods -= 1
+    if listening:
+        pods += 1
+print(f"Pods at the end: {pods} of 3")
+'''
+ler = "There are 2 Pods left, and there will be 2 for ever. The missed notice doesn't come back. There is no error on the screen, because the controller did everything it heard about."
+conserto = '''
+desired = 3
+pods = 3
+for listening in [True, False]:
+    pods -= 1
+    if listening:
+        pods += desired - pods
+pods += desired - pods
+print(f"Pods at the end: {pods} of 3")
+'''
+porque = "When it comes back, the controller measures the state instead of waiting for a notice. Notices help it act quickly; measuring makes sure nothing is lost. This is why a Kubernetes controller can restart in the middle of its work."
+
+[agora]
+pedido = "Now with a real YAML manifest. Write `reconcile`, which creates when some are missing and deletes when there are too many. Run it with 3 replicas, then with 1, and show the Pods."
+dica = "If the gap is negative, cut the list with `pods[:desired]`."
+solucao = '''
+import yaml
+manifest = """
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: api}
+  template:
+    metadata:
+      labels: {app: api}
+    spec:
+      containers:
+        - name: api
+          image: registry.example/api:1.4
+"""
+def reconcile(pods, desired):
+    gap = desired - len(pods)
+    new = [f"api-{len(pods) + i + 1}" for i in range(gap)]
+    return (pods + new)[:desired]
+pods = []
+for text in (manifest, manifest.replace("replicas: 3", "replicas: 1")):
+    desired = yaml.safe_load(text)["spec"]["replicas"]
+    pods = reconcile(pods, desired)
+    print(desired, pods)
+'''
+explica = "The same function works both ways, because it only looks at the gap. Running it again with the same number changes nothing: it is idempotent. The real Kubernetes has criteria for choosing which Pod to delete; here we cut the end of the list."
+
+[lembrar]
+resumo = "Declare the result; the loop measures, compares and corrects."
+[[lembrar.perguntas]]
+p = "What are `spec` and `status`?"
+r = "`spec` is what you want. `status` is what the system observed. The controller works on the gap between them."
+[[lembrar.perguntas]]
+p = "Does deleting a Pod by hand switch off the application?"
+r = "No. The loop sees one missing and creates another. To switch it off, change the desired number."
+[[lembrar.perguntas]]
+p = "Explain Kubernetes to a director in two sentences."
+r = "You declare the result, for example three copies, and the system corrects the difference all the time. The price is learning and running that system."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: controllers"
+url = "https://kubernetes.io/docs/concepts/architecture/controller/"
+apoia = "The control loop, the thermostat analogy and the split between desired and current state."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Burns and others (2016), Borg, Omega, and Kubernetes"
+url = "https://doi.org/10.1145/2898442.2898444"
+apoia = "Why the loop compares states instead of following a script, and how that makes it resilient to failure. DOI 10.1145/2898442.2898444."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes: patch releases"
+url = "https://kubernetes.io/releases/patch-releases/"
+apoia = "Version 1.38 came out on 16 December 2026, and each version receives fixes for about 14 months."
+
+[[visuais]]
+id = "termostato"
+secao = "imagine"
+titulo = "A thermostat measures and corrects; it doesn't follow a list of orders"
+como = "Illustration. The needle shows the measurement, the yellow mark shows what is desired. The arrow is the correction."
+alt = "A round thermostat with its needle at 2 and a yellow mark at 3, and a curved arrow from the needle to the mark"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="84" y="14" width="232" height="206" rx="26" fill="#1f2a37" stroke="#475569" stroke-width="3"/><circle cx="200" cy="116" r="84" fill="#0a0e12" stroke="#6aaeff" stroke-width="5"/><text x="141.739" y="143.205" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">0</text><text x="146.306" y="91" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">1</text><text x="189.234" y="60.9419" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">2</text><text x="239.853" y="74.5052" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">3</text><text x="262" y="122" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">4</text><path d="M200 116L192 70" stroke="#fb8b8b" stroke-width="6" stroke-linecap="round"/><circle cx="200" cy="116" r="9" fill="#fb8b8b"/><path d="M250 47l12-15" stroke="#facc15" stroke-width="7" stroke-linecap="round"/><path d="M193 88Q212 82 224 92" fill="none" stroke="#34d399" stroke-width="4"/><path d="M230 98l-13-2 8-9z" fill="#34d399"/><text x="200" y="164" font-size="16" fill="#facc15" text-anchor="middle">desired: 3</text><text x="200" y="184" font-size="16" fill="#fb8b8b" text-anchor="middle">exists: 2</text><text x="200" y="248" font-size="18" fill="#34d399" text-anchor="middle" font-weight="700">correction: create 1</text></svg>
+'''
+
+[[visuais]]
+id = "laco"
+secao = "linhas"
+titulo = "Measure, compare and act, with no end"
+como = "Cycle. Start at the top and follow the arrows. The dot shows the direction."
+alt = "Cycle with three steps: observe the Pods, compare with what is desired, and create or delete"
+spec = '''
+{"title": "", "type": "cycle", "represents": "one turn of reconciliation", "width": 640, "radius": 120, "center": "non-stop", "steps": [{"label": "Observe", "sub": "what exists", "kind": "env"}, {"label": "Compare", "sub": "with desired", "kind": "app"}, {"label": "Act", "sub": "create or delete", "kind": "gold"}]}
+'''

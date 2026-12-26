@@ -1,0 +1,204 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Instead of keeping the password in the cluster, the Pod proves who it is and gets a credential from the vault that expires soon. What is copied today is no use tomorrow."
+imagine = """
+In a rowing club, nobody takes the boathouse key home. You show your membership card at the desk and get a pass that opens the boathouse until noon.
+
+If someone copies the pass, the copy dies at lunchtime. If the lock changes, there is no need to tell a hundred people: whoever turns up tomorrow gets a new pass.
+"""
+
+[preveja]
+codigo = '''
+vault = {"db-password": "v2"}
+trust = {("shop", "api"): "db-password"}
+def exchange(namespace, account, minute):
+    name = trust.get((namespace, account))
+    return {"reads": name, "expires": minute + 60} if name else None
+def read(credential, name, minute):
+    if credential is None or credential["reads"] != name:
+        return "denied"
+    return vault[name] if minute < credential["expires"] else "expired"
+api = exchange("shop", "api", 0)
+print("API, minute 10:", read(api, "db-password", 10))
+print("Copy, minute 120:", read(api, "db-password", 120))
+print("Report:", read(exchange("shop", "report", 0), "db-password", 1))
+'''
+pergunta = "Someone copies the API's credential and tries it at minute 120. Does it show `v2`, `expired` or `denied`?"
+resposta = "It shows `expired`. The credential was good for 60 minutes. The report gets `denied` for another reason: nobody told the vault to trust that account."
+
+[rodar]
+intro = "Follow the path: account, exchange, read. The model shows **workload identity**, where the Pod presents its service account token and gets temporary access. The token's signature and the network to the vault are left out."
+
+[[linhas]]
+n = 1
+faz = "Keeps the password in the vault."
+porque = "The value exists in one place only, outside the cluster."
+[[linhas]]
+n = 2
+faz = "States which account may read which secret."
+porque = "The key has namespace and name: `api` in another namespace is another account."
+[[linhas]]
+n = 3
+faz = "Defines the exchange of identity for a credential."
+porque = "In the cloud, the provider's identity service does this."
+[[linhas]]
+n = 4
+faz = "Looks the account up in the trust list."
+porque = "Whoever isn't there gets `None`."
+[[linhas]]
+n = 5
+faz = "Hands over a 60-minute credential."
+porque = "The expiry limits how long a leak lasts."
+[[linhas]]
+n = 6
+faz = "Defines reading from the vault."
+porque = "Every read goes through here, so each one can be logged."
+[[linhas]]
+n = 7
+faz = "Checks there is a credential and that it covers this secret."
+porque = "One credential per secret stops one access from opening them all."
+[[linhas]]
+n = 8
+faz = "Denies."
+porque = "The answer doesn't say whether the secret exists."
+[[linhas]]
+n = 9
+faz = "Hands over the value if still in time."
+porque = "After that, the Pod asks for another credential; someone with only the copy can't."
+[[linhas]]
+n = 10
+faz = "The API exchanges its identity at minute 0."
+porque = "No password was written in the manifest."
+[[linhas]]
+n = 11
+faz = "Reads in time."
+porque = "This is normal use."
+[[linhas]]
+n = 12
+faz = "Tries the copy two hours later."
+porque = "This is the leak."
+[[linhas]]
+n = 13
+faz = "Tries with the report's account."
+porque = "Being in the same namespace gives no right."
+
+[arquitetura]
+decisao = "A fictional chain of museums has 6 services of its own and a ticketing program it bought. The auditors ask for passwords to change every 30 days, without stopping sales. Its own services read the vault with workload identity. The price: code that talks to the vault, and a vault that must not go down."
+validade = "Review it if the vault fails more often than the applications can bear, or if the cluster leaves the cloud that provides the identity. The bought ticketing program is already an exception: it only accepts a Secret, so it uses the synchronised copy."
+[[arquitetura.opcoes]]
+nome = "Read the vault with workload identity"
+ganha = "No copy in etcd and rotation with no restart."
+custa = "Code of your own and dependence on the vault."
+motivo = "Chosen: it meets the 30 days without stopping sales."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Synchronise the vault into a Secret"
+ganha = "No change to the program."
+custa = "The value goes back into etcd, and anything reading a variable must restart."
+motivo = "Turned down as the rule; accepted only for ticketing."
+[[arquitetura.opcoes]]
+nome = "Encrypted password in Git"
+ganha = "No vault to run."
+custa = "Rotating takes a commit, and the decryption key becomes the new secret."
+motivo = "Turned down: 7 programs a month, by hand."
+
+[quebre]
+intro = "The vault changes the password every month. The application reads it at start-up and keeps it in an environment variable."
+codigo = '''
+vault = {"db-password": "v1"}
+environment = {"PASSWORD": vault["db-password"]}
+vault["db-password"] = "v2"
+accepted = environment["PASSWORD"] == vault["db-password"]
+print("Does the database accept the connection?", accepted)
+'''
+ler = "It gives `False`: the rotation took the application down. The environment variable is a copy made at start-up, and stays at `v1` until the container restarts. The usual reaction is to switch rotation off, and then the vault loses much of its point."
+conserto = '''
+vault = {"db-password": "v1"}
+def password():
+    return vault["db-password"]
+print("Before:", password())
+vault["db-password"] = "v2"
+accepted = password() == vault["db-password"]
+print("Does the database accept the connection?", accepted)
+'''
+porque = "The application now fetches the password for each new connection. In practice, keep it for a few minutes, so that you don't depend on the vault for every request, and let the old password work for a while during the change. Test the rotation before the day it becomes urgent."
+
+[agora]
+pedido = "Write a guard for the repository. It reads several YAML objects and refuses those that carry a secret's value. An `ExternalSecret` carries only the reference to the vault and may stay."
+dica = "`yaml.safe_load_all` reads objects separated by `---`. A `Secret` may carry the value in `data` or in `stringData`."
+solucao = '''
+import yaml
+text = """
+apiVersion: v1
+kind: Secret
+metadata: {name: database}
+stringData: {password: example}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata: {name: database}
+spec:
+  secretStoreRef: {name: vault}
+  data: [{secretKey: password, remoteRef: {key: db-password}}]
+"""
+for item in yaml.safe_load_all(text):
+    has_value = item["kind"] == "Secret" and ("data" in item or "stringData" in item)
+    print(item["kind"], "refused: holds the value" if has_value else "ok: reference only")
+'''
+explica = "Git stays clean, but look at what comes next: the External Secrets Operator reads the vault and creates an ordinary Secret in the cluster. The value lives in etcd again. With this approach, turn on encryption at rest and restrict who reads Secrets."
+
+[lembrar]
+resumo = "Swap stored secrets for proven identity, with a short expiry and tested rotation."
+[[lembrar.perguntas]]
+p = "Does the vault remove every secret from the cluster?"
+r = "No. Some programs only accept a password in a Secret or a variable. In those cases a copy remains, and it needs encryption, restricted access and rotation."
+[[lembrar.perguntas]]
+p = "Why not give the permission to the node?"
+r = "Because every Pod on it could use it. The permission should belong to each application's service account."
+[[lembrar.perguntas]]
+p = "What happens if the vault goes down?"
+r = "Whoever holds a valid credential carries on until it expires. New Pods may not start. The vault now needs availability to match the applications."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: good practices for Secrets"
+url = "https://kubernetes.io/docs/concepts/security/secrets-good-practices/"
+apoia = "Secrets are stored unencrypted in etcd by default; recommends external stores and short-lived secrets."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon EKS: EKS Pod Identity"
+url = "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html"
+apoia = "An example of workload identity: a role linked to the service account, with temporary credentials."
+
+[[fontes]]
+tipo = "oficial"
+texto = "External Secrets Operator"
+url = "https://external-secrets.io/latest/"
+apoia = "The operator reads the external vault and writes a Kubernetes Secret."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rostamipoor, Sadeghi and Polychronakis (2025), KubeKeeper: Protecting Kubernetes Secrets Against Excessive Permissions"
+url = "https://doi.org/10.1109/eurosp63326.2025.00027"
+apoia = "Excessive permissions expose native Secrets; the proposal encrypts them and releases them only to authorised Pods. DOI 10.1109/eurosp63326.2025.00027."
+
+[[visuais]]
+id = "remo"
+secao = "imagine"
+titulo = "The copied pass dies at noon"
+como = "Illustration. Card, desk, pass with a time, boathouse. Below, the copy used later."
+alt = "A person shows a card at the desk and gets a pass good until 12:00, which opens the boathouse; a copy used at 14:00 is stopped"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><circle cx="34" cy="40" r="12" fill="#6aaeff"/><path d="M15 90q0-36 19-36t19 36z" fill="#6aaeff"/><path d="M62 66 L104 66" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M104 66L93.0 60.0L93.0 72.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M62 66 L104 66"/></circle><rect x="108" y="36" width="96" height="60" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><text x="156.0" y="71.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">vault</text><path d="M206 66 L280 66" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M280 66L269.0 60.0L269.0 72.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M206 66 L280 66"/></circle><rect x="212" y="22" width="58" height="32" rx="5" fill="#f3ead2"/><text x="241" y="44" font-size="17" fill="#1d2630" text-anchor="middle" font-weight="700">12:00</text><path d="M286 62L338 22L392 62V124H286z" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M302 96h72q-8 18-20 18h-34q-12 0-18-18z" fill="#f472b6"/><path d="M318 88l44 22" stroke="#facc15" stroke-width="4"/><circle cx="34" cy="164" r="12" fill="#94a3b8"/><path d="M15 214q0-36 19-36t19 36z" fill="#94a3b8"/><rect x="66" y="172" width="66" height="34" rx="5" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><text x="99" y="195" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">12:00</text><path d="M142 190 L250 190" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M250 190L239.0 184.0L239.0 196.0z" fill="#fb8b8b"/><path d="M261 179L283 201M283 179L261 201" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><text x="334" y="196" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">14:00</text><text x="200" y="248" font-size="16" fill="#a9b7c6" text-anchor="middle">the expiry limits the size of the leak</text></svg>
+'''
+
+[[visuais]]
+id = "troca"
+secao = "rodar"
+titulo = "The Pod proves who it is before asking for the password"
+como = "Sequence. Read from top to bottom. The password only appears in the last reply."
+alt = "Sequence between Pod, identity service and vault: the Pod sends its token, gets a 60-minute credential, asks the vault for the secret and gets v2"
+spec = '''
+{"type": "sequence", "title": "", "represents": "reading an external secret", "width": 620, "tipos": {"app": "Asks", "platform": "Checks", "gold": "Stores"}, "participants": [{"id": "p", "label": "Pod", "kind": "app"}, {"id": "i", "label": "Identity", "kind": "platform"}, {"id": "c", "label": "Vault", "kind": "gold"}], "messages": [{"from": "p", "to": "i", "label": "account token", "kind": "sync"}, {"from": "i", "to": "p", "label": "good for 60 min", "kind": "return"}, {"from": "p", "to": "c", "label": "db-password?", "kind": "sync"}, {"from": "c", "to": "p", "label": "v2", "kind": "return"}]}
+'''

@@ -1,0 +1,173 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A container is an ordinary process with a restricted view: it sees only its own group and shares the system's kernel with its neighbours. A virtual machine has a kernel of its own."
+imagine = """
+In a block of flats, every flat has its own door, number and furniture. The foundations and the plumbing are the same for everyone. If the foundations crack, every flat suffers.
+
+Two detached houses need more land and more building work, but a crack in one doesn't reach the other. The container is the flat. The virtual machine is the house.
+"""
+
+[preveja]
+codigo = '''
+processes = [(1, "init", "host"), (840, "api", "shop"), (841, "log", "shop")]
+host_kernel = "6.12"
+def from_inside(group):
+    names = [name for number, name, owner in processes if owner == group]
+    return list(enumerate(names, start=1))
+print(f"The host sees: {[number for number, name, owner in processes]}")
+print(f"The container sees: {from_inside('shop')}")
+kernels = {"container": host_kernel, "virtual machine": "6.6"}
+for kind, version in kernels.items():
+    print(f"{kind}: kernel {version}")
+'''
+pergunta = "To the host, `api` is process 840. What number does it have when we look from inside the container: 840 or 1?"
+resposta = "It has number 1. It is the same process with two numbers: one seen from the host and one seen from inside. The container also doesn't know that the host's `init` exists."
+
+[rodar]
+intro = "Compare the first two lines of the output. Then look at the kernel version. This is a model in Python: it shows the change of view, but it doesn't create any isolation. In Linux, that work is done by **namespaces**, which limit what a process sees, and **cgroups**, which limit what it uses."
+
+[[linhas]]
+n = 1
+faz = "Lists the machine's processes: number, name and owner."
+porque = "They are all processes of the same system. A container isn't a separate object."
+[[linhas]]
+n = 2
+faz = "Keeps the version of the host's kernel."
+porque = "The kernel is the part of the system that talks to memory, disk and network."
+[[linhas]]
+n = 3
+faz = "Defines the view of someone inside a group."
+porque = "It plays the part of the process namespace."
+[[linhas]]
+n = 4
+faz = "Picks the names that belong to the group."
+porque = "The rest of the machine is invisible to the container."
+[[linhas]]
+n = 5
+faz = "Numbers them again, starting at 1."
+porque = "Inside a new namespace, the first process gets number 1."
+[[linhas]]
+n = 6
+faz = "Shows the numbers the host sees."
+porque = "The host sees everything, including what runs in containers."
+[[linhas]]
+n = 7
+faz = "Shows what the container sees."
+porque = "They are the same two processes with different numbers."
+[[linhas]]
+n = 8
+faz = "Notes the kernel each kind uses."
+porque = "The container uses the host's. The virtual machine brings its own, here a different version."
+[[linhas]]
+n = 9
+faz = "Goes through the two kinds."
+porque = "It prepares the side-by-side comparison."
+[[linhas]]
+n = 10
+faz = "Shows the kind and the version."
+porque = "This is the difference that decides the isolation."
+
+[arquitetura]
+decisao = "A fictional co-operative accepts programs sent in by partners. Each partner runs in containers inside a virtual machine of its own. The constraint: nobody reviews that code first. The price is repeating one system per partner, 1.5 GiB in this lesson's sum."
+validade = "Review it if the code starts to come only from the team itself, with reviews. Then containers on the same host may be enough for the risk."
+[[arquitetura.opcoes]]
+nome = "Containers on the same host"
+ganha = "More applications per machine and a quick start."
+custa = "A flaw in the kernel reaches every neighbour."
+motivo = "Turned down: the partners don't trust each other."
+[[arquitetura.opcoes]]
+nome = "One virtual machine per partner, with containers inside"
+ganha = "A separate kernel between partners and one package format inside each."
+custa = "More memory and more systems to update."
+motivo = "Chosen: strong isolation sits where trust ends."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One physical server per partner"
+ganha = "The widest separation of the three."
+custa = "An idle machine whenever the partner isn't using it."
+motivo = "Turned down: the risk doesn't justify the cost."
+
+[quebre]
+intro = "A security fix for the kernel has come out. The team updated the images, the packages containers start from, and marked everything as done."
+codigo = '''
+fixed = "6.12.9"
+host_kernel = "6.12.4"
+services = [("statements", "container", "6.12.9"), ("exchange", "vm", "6.12.9")]
+for name, kind, noted in services:
+    status = "fixed" if noted == fixed else "vulnerable"
+    print(f"{name} ({kind}): {status}")
+'''
+ler = "The report says everything is fixed, and statements isn't. It used the version noted in the inventory. A container doesn't carry a kernel: it uses the host's, which is still at 6.12.4."
+conserto = '''
+fixed = "6.12.9"
+host_kernel = "6.12.4"
+services = [("statements", "container", "6.12.9"), ("exchange", "vm", "6.12.9")]
+for name, kind, noted in services:
+    kernel = host_kernel if kind == "container" else noted
+    status = "fixed" if kernel == fixed else "vulnerable"
+    print(f"{name} ({kind}): {status}")
+'''
+porque = "The fix asks whose kernel it is before judging. The right action changes too: it is the host that needs updating, and that protects all of its containers at once."
+
+[agora]
+pedido = "A host has 64 GiB of memory. Each application uses 2 GiB. In a virtual machine, add 1.5 GiB for its own system. How many applications fit each way? The numbers are invented, and the sum ignores the host's own memory."
+dica = "Divide with `//`, because there is no such thing as half an application."
+solucao = '''
+memory = 64
+application = 2
+system = {"container": 0, "virtual machine": 1.5}
+for kind, extra in system.items():
+    fit = int(memory // (application + extra))
+    print(f"{kind}: {fit} applications")
+'''
+explica = "It is 32 against 18. Containers save memory because they don't repeat the system. The price of that saving is the shared foundation."
+
+[lembrar]
+resumo = "A container is a process with a limited view; a virtual machine has its own kernel."
+[[lembrar.perguntas]]
+p = "What do two containers on the same host share?"
+r = "The operating system's kernel. They also share processor, memory and disk, within the limits someone configured."
+[[lembrar.perguntas]]
+p = "Is a container a smaller virtual machine?"
+r = "No. It doesn't start a system of its own. It is a host process with namespaces and cgroups, which is why it starts faster."
+[[lembrar.perguntas]]
+p = "When is a virtual machine still the choice?"
+r = "When the neighbours don't trust each other, when a different kernel is needed, or when a rule asks for stronger separation."
+
+[[fontes]]
+tipo = "norma"
+texto = "Souppaya, Morello and Scarfone (2017), NIST SP 800-190, Application container security guide"
+url = "https://doi.org/10.6028/nist.sp.800-190"
+apoia = "Containers share the kernel and offer less isolation than a hypervisor, the piece that separates virtual machines. DOI 10.6028/nist.sp.800-190."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Felter and others (2015), An updated performance comparison of virtual machines and Linux containers"
+url = "https://doi.org/10.1109/ispass.2015.7095802"
+apoia = "In the 2015 tests, with KVM and Docker, containers performed as well as or better than virtual machines in almost every case. DOI 10.1109/ispass.2015.7095802."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Linux manual: namespaces(7)"
+url = "https://man7.org/linux/man-pages/man7/namespaces.7.html"
+apoia = "What each type of namespace isolates, including process numbers."
+
+[[visuais]]
+id = "predio"
+secao = "imagine"
+titulo = "Flats share the foundations; houses don't"
+como = "Illustration. The bottom strip is the kernel. On the left there is one; on the right, each house has its own."
+alt = "A block with three flats on a single foundation and two houses, each on its own foundation"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="22" y="40" width="150" height="150" fill="#243447" stroke="#6aaeff" stroke-width="2"/><path d="M14 40H180L160 22H34z" fill="#3b5573"/><rect x="34" y="50" width="126" height="38" rx="3" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><rect x="42" y="60" width="16" height="28" fill="#f472b6"/><rect x="124" y="58" width="24" height="18" fill="#facc15" opacity=".85"/><rect x="34" y="98" width="126" height="38" rx="3" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="42" y="108" width="16" height="28" fill="#34d399"/><rect x="124" y="106" width="24" height="18" fill="#facc15" opacity=".85"/><rect x="34" y="146" width="126" height="38" rx="3" fill="#322a46" stroke="#c084fc" stroke-width="2"/><rect x="42" y="156" width="16" height="28" fill="#c084fc"/><rect x="124" y="154" width="24" height="18" fill="#facc15" opacity=".85"/><text x="90" y="75" font-size="16" fill="#e6edf3" text-anchor="middle">app A</text><text x="90" y="123" font-size="16" fill="#e6edf3" text-anchor="middle">app B</text><text x="90" y="171" font-size="16" fill="#e6edf3" text-anchor="middle">app C</text><rect x="14" y="192" width="166" height="30" fill="#6b5a2a" stroke="#facc15" stroke-width="2"/><text x="97" y="212" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">one kernel</text><path d="M208 122L252 86L296 122z" fill="#7a3b46"/><rect x="214" y="122" width="76" height="68" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><rect x="222" y="156" width="16" height="34" fill="#f472b6"/><rect x="258" y="134" width="22" height="18" fill="#facc15" opacity=".85"/><rect x="210" y="192" width="84" height="30" fill="#6b5a2a" stroke="#facc15" stroke-width="2"/><path d="M302 122L346 86L390 122z" fill="#7a3b46"/><rect x="308" y="122" width="76" height="68" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="316" y="156" width="16" height="34" fill="#34d399"/><rect x="352" y="134" width="22" height="18" fill="#facc15" opacity=".85"/><rect x="304" y="192" width="84" height="30" fill="#6b5a2a" stroke="#facc15" stroke-width="2"/><text x="252" y="212" font-size="15" fill="#e6edf3" text-anchor="middle">kernel</text><text x="346" y="212" font-size="15" fill="#e6edf3" text-anchor="middle">kernel</text><text x="97" y="246" font-size="16" fill="#a9b7c6" text-anchor="middle">containers</text><text x="300" y="246" font-size="16" fill="#a9b7c6" text-anchor="middle">virtual machines</text></svg>
+'''
+
+[[visuais]]
+id = "camadas"
+secao = "linhas"
+titulo = "The container stops at the host's kernel; the virtual machine has another"
+como = "Tree. Read from top to bottom and count the kernels on each branch."
+alt = "Tree with the host's kernel at the top; one branch leads to the shop container, the other to the virtual machine, which has its own kernel below it"
+spec = '''
+{"title": "", "type": "tree", "represents": "who uses which kernel", "tipos": {"platform": "Base", "app": "Light isolation", "gold": "Strong isolation", "silver": "Extra"}, "nodes": [{"id": "h", "label": "Host kernel", "kind": "platform"}, {"id": "c", "label": "Shop container", "parent": "h", "kind": "app"}, {"id": "v", "label": "Virtual machine", "parent": "h", "kind": "gold"}, {"id": "n", "label": "Second kernel", "parent": "v", "kind": "silver"}]}
+'''

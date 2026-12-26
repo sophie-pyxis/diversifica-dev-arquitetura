@@ -1,0 +1,166 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Escalar é comparar uma medida com uma meta. Se a medida não acompanha o trabalho que está esperando, o sistema escala na hora errada, ou nem escala."
+imagine = """
+O gerente de um mercado decide quantos caixas abrir. Se ele olhar o cansaço de quem está no caixa, demora a perceber o problema: a pessoa trabalha no mesmo ritmo com 3 ou com 30 clientes na fila. Se olhar o tamanho da fila, abre outro caixa a tempo.
+
+E abrir caixa pede gente. Sem ninguém disponível na loja, a decisão certa não muda nada até alguém chegar.
+"""
+
+[preveja]
+codigo = '''
+import math
+def desejadas(atuais, medida, meta, tolerancia=0.1):
+    razao = medida / meta
+    if abs(razao - 1) <= tolerancia:
+        return atuais
+    return math.ceil(atuais * razao)
+for cpu in (90, 63, 20):
+    print(f"CPU {cpu}%: {desejadas(4, cpu, meta=60)} réplicas")
+'''
+pergunta = "São 4 réplicas e a meta é 60% de CPU. Com 63%, a conta 4 × 1,05 arredondada para cima daria 5. Quantas réplicas a função devolve: 4 ou 5?"
+resposta = "Devolve 4. A razão está a 5% da meta, dentro da tolerância de 10%, então nada muda. Sem essa folga, o número de Pods ficaria subindo e descendo por variações pequenas."
+
+[rodar]
+intro = "Confira as três contas: 90/60, 63/60 e 20/60. É a fórmula do **HPA**, o recurso do Kubernetes que muda o número de réplicas. Ficou de fora a espera: por padrão, o HPA observa 5 minutos antes de reduzir, e não espera para subir."
+
+[[linhas]]
+n = 1
+faz = "Traz o arredondamento para cima."
+porque = "Meio Pod não existe, e faltar é pior do que sobrar."
+[[linhas]]
+n = 2
+faz = "Define a conta, com tolerância de 10%."
+porque = "É o valor padrão do HPA."
+[[linhas]]
+n = 3
+faz = "Divide a medida pela meta."
+porque = "1,5 quer dizer 50% a mais de trabalho do que o combinado."
+[[linhas]]
+n = 4
+faz = "Pergunta se está perto o bastante da meta."
+porque = "`abs` ignora o sinal: vale para cima e para baixo."
+[[linhas]]
+n = 5
+faz = "Mantém o número atual."
+porque = "Trocar Pods tem custo, então não mexer também é uma decisão."
+[[linhas]]
+n = 6
+faz = "Multiplica e arredonda para cima."
+porque = "Com 90%, 4 × 1,5 dá 6."
+[[linhas]]
+n = 7
+faz = "Testa três medidas."
+porque = "Uma alta, uma perto da meta e uma baixa."
+[[linhas]]
+n = 8
+faz = "Mostra quantas réplicas a conta pede."
+porque = "Com 20%, 1,33 vira 2 por causa do arredondamento."
+
+[arquitetura]
+decisao = "Uma empresa fictícia de ônibus escala a emissão de passagens pelo tamanho da fila, com KEDA, mínimo de 2 réplicas de dia e zero de madrugada. A restrição: a passagem chega em até 1 minuto. O preço é operar o KEDA e aceitar que a primeira compra da madrugada demore mais."
+validade = "Reveja se o HPA nativo passar a cobrir as mesmas filas com métricas externas e escala a zero estável, ou se a madrugada deixar de ser vazia."
+[[arquitetura.opcoes]]
+nome = "HPA por CPU"
+ganha = "Já vem no cluster e não pede nada novo."
+custa = "Não enxerga a fila."
+motivo = "Recusada: reduziu réplicas durante o acúmulo."
+[[arquitetura.opcoes]]
+nome = "KEDA pela fila"
+ganha = "Acompanha o trabalho e vai a zero."
+custa = "Mais um componente para manter."
+motivo = "Escolhida: o sinal é o próprio trabalho."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Número fixo de réplicas"
+ganha = "Previsível, sem oscilar."
+custa = "Paga o pico o dia inteiro."
+motivo = "Recusada: o movimento varia muito entre dia e noite."
+
+[quebre]
+intro = "Um serviço lê uma fila e passa quase todo o tempo esperando outro sistema responder. Ele usa 15% de CPU, com 1200 mensagens paradas. A meta é 60%."
+codigo = '''
+import math
+fila, por_minuto = 1200, 20
+replicas = math.ceil(3 * 15 / 60)
+print(f"Réplicas: {replicas}")
+print(f"Fila vazia em {fila / (replicas * por_minuto):.0f} min")
+'''
+ler = "A escala **reduziu** de 3 para 1, no meio do acúmulo, e a fila levaria 60 minutos. A fórmula está certa. O sinal é que não fala do trabalho: quem espera resposta de outro sistema não gasta processador."
+conserto = '''
+import math
+fila, por_minuto = 1200, 20
+replicas = math.ceil(fila / 100)
+print(f"Réplicas: {replicas}")
+print(f"Fila vazia em {fila / (replicas * por_minuto):.0f} min")
+'''
+porque = "O sinal agora é a fila, com meta de 100 mensagens por réplica: 12 réplicas e 5 minutos. Antes de liberar isso, confira se o sistema chamado aguenta 12 clientes ao mesmo tempo. Escalar um lado pode só mudar o gargalo de lugar."
+
+[agora]
+pedido = "O HPA pediu 12 réplicas, e nos nós atuais só cabem 5. Cada nó novo recebe 4. Quantas ficam `Pending` e quantos nós faltam?"
+dica = "Subtraia, depois divida e arredonde para cima."
+solucao = '''
+import math
+querem, vagas, por_no = 12, 5, 4
+esperando = max(0, querem - vagas)
+nos_novos = math.ceil(esperando / por_no)
+print(f"Pending: {esperando}")
+print(f"Nós novos: {nos_novos}")
+'''
+explica = "São 7 à espera e 2 nós. Escalar Pods e escalar nós são duas máquinas diferentes: o HPA cuida da primeira; o Cluster Autoscaler ou o Karpenter, da segunda. Um nó leva minutos para entrar. Se o prazo é curto, deixe alguma capacidade pronta."
+
+[lembrar]
+resumo = "Escolha o sinal que cresce junto com o trabalho e confira se há nó para o Pod novo."
+[[lembrar.perguntas]]
+p = "O HPA consegue ir a zero réplicas?"
+r = "Com métricas externas, como o tamanho de uma fila, sim. O recurso é beta e vem ligado desde a versão 1.37. Com CPU ou memória, não, porque sem Pod não há o que medir."
+[[lembrar.perguntas]]
+p = "Para que serve o KEDA, então?"
+r = "Ele liga filas, tópicos e bancos à escala, com conectores prontos, e cria o HPA para você. Também aciona a passagem de zero para um."
+[[lembrar.perguntas]]
+p = "Por que memória costuma ser um sinal ruim?"
+r = "Muitos programas não devolvem a memória que usaram. A medida fica alta depois do pico, e mais réplicas não a reduzem."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: escala horizontal de Pods"
+url = "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/"
+apoia = "A fórmula, a tolerância de 10%, os 5 minutos antes de reduzir e a escala a zero com métricas externas."
+
+[[fontes]]
+tipo = "oficial"
+texto = "KEDA: conceitos"
+url = "https://keda.sh/docs/latest/concepts/"
+apoia = "Quem faz de zero a um é o operador do KEDA; de um em diante, o HPA que ele cria."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Karpenter: conceitos"
+url = "https://karpenter.sh/docs/concepts/"
+apoia = "Nós são criados quando há Pods que não puderam ser agendados."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Nguyen e outros (2020), Horizontal Pod Autoscaling in Kubernetes for Elastic Container Orchestration"
+url = "https://doi.org/10.3390/s20164621"
+apoia = "Experimentos comparam métricas de recurso e métricas próprias no HPA. DOI 10.3390/s20164621."
+
+[[visuais]]
+id = "caixas"
+secao = "imagine"
+titulo = "A fila mostra o problema; o ritmo do caixa não"
+como = "Ilustração. O medidor do caixa marca pouco esforço, e a fila só cresce."
+alt = "Um caixa de mercado com medidor em 15 por cento e uma fila de sete pessoas; abaixo, a pergunta sobre qual sinal observar"
+svg = '''
+<svg viewBox="0 0 400 248" font-family="system-ui"><rect width="400" height="248" fill="#0f1419"/><rect x="16" y="112" width="112" height="70" rx="6" fill="#14283f" stroke="#6aaeff" stroke-width="2.5"/><rect x="30" y="84" width="46" height="32" rx="4" fill="#0a0e12" stroke="#6aaeff" stroke-width="2.5"/><circle cx="102" cy="78" r="13" fill="#6aaeff"/><path d="M84 112q0-18 18-18t18 18z" fill="#6aaeff"/><path d="M34 46a34 34 0 0 1 68 0" fill="none" stroke="#475569" stroke-width="9"/><path d="M34 46a34 34 0 0 1 5-17" fill="none" stroke="#34d399" stroke-width="9"/><text x="68" y="46" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">15%</text><text x="72" y="154" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">caixa</text><g><circle cx="160" cy="112" r="11" fill="#f472b6"/><path d="M146 182q0-54 14-54t14 54z" fill="#f472b6"/></g><g><circle cx="194" cy="112" r="11" fill="#facc15"/><path d="M180 182q0-54 14-54t14 54z" fill="#facc15"/></g><g><circle cx="228" cy="112" r="11" fill="#c084fc"/><path d="M214 182q0-54 14-54t14 54z" fill="#c084fc"/></g><g><circle cx="262" cy="112" r="11" fill="#fb8b8b"/><path d="M248 182q0-54 14-54t14 54z" fill="#fb8b8b"/></g><g><circle cx="296" cy="112" r="11" fill="#f472b6"/><path d="M282 182q0-54 14-54t14 54z" fill="#f472b6"/></g><g><circle cx="330" cy="112" r="11" fill="#facc15"/><path d="M316 182q0-54 14-54t14 54z" fill="#facc15"/></g><g><circle cx="364" cy="112" r="11" fill="#c084fc"/><path d="M350 182q0-54 14-54t14 54z" fill="#c084fc"/></g><path d="M16 184H392" stroke="#64748b" stroke-width="3"/><text x="262" y="84" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">1200 esperando</text><text x="200" y="222" font-size="17" fill="#a9b7c6" text-anchor="middle">olhe a fila, não o esforço</text></svg>
+'''
+
+[[visuais]]
+id = "sinais"
+secao = "quebre"
+titulo = "Trocar o sinal muda a espera de 60 para 5 minutos"
+como = "Barras. Minutos para esvaziar a mesma fila, conforme o sinal usado."
+alt = "Duas barras: 60 minutos escalando por CPU e 5 minutos escalando pela fila"
+spec = '''
+{"title": "", "type": "chart", "mode": "bar", "represents": "minutos até esvaziar a fila", "x": ["CPU", "Fila"], "series": [{"name": "Minutos", "values": [60, 5]}]}
+'''

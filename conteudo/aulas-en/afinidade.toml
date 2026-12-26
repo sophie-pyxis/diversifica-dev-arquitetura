@@ -1,0 +1,199 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Affinity draws a Pod to certain nodes. A **taint** repels whoever has no permission. To reserve a node, you need both."
+imagine = """
+A community workshop has a welding room. On the door there is a sign: "trained people only". The sign keeps out those who can't go in. It doesn't bring anyone there: a trained person can sit in any other room and take up an ordinary bench.
+
+For the welding to happen in the right room, the other half is missing: the person's diary has to say "welding room".
+"""
+
+[preveja]
+codigo = '''
+nodes = {"gpu-1": ("gpu", "gpu"), "plain-1": ("plain", None)}
+pods = {
+    "inference": ("gpu", "gpu"),
+    "site": (None, None),
+    "training": (None, "gpu"),
+}
+for pod, (wants, tolerates) in pods.items():
+    suitable = []
+    for node, (label, taint) in nodes.items():
+        allowed = taint is None or taint == tolerates
+        drawn = wants is None or wants == label
+        if allowed and drawn:
+            suitable.append(node)
+    print(f"{pod}: {suitable}")
+'''
+pergunta = "`training` has the toleration but doesn't say it wants a GPU, the card that speeds up calculations. How many nodes could it land on: 1 or 2?"
+resposta = "On 2. The toleration opens the GPU node's door, and doesn't close the plain node's. Training may end up on a machine with no card and fail. `inference` has both halves and fits only in the right place."
+
+[rodar]
+intro = "For each Pod, look at `allowed` and `drawn` separately. The model has one label and one taint per node; in Kubernetes there are several, with hard rules and preferences."
+
+[[linhas]]
+n = 1
+faz = "Describes the nodes: label and taint."
+porque = "The label is there to attract. The taint is the sign on the door."
+[[linhas]]
+n = 2
+faz = "Opens the list of Pods: what it wants and what it tolerates."
+porque = "They are two independent pieces of information."
+[[linhas]]
+n = 3
+faz = "Inference wants a GPU and tolerates the sign."
+porque = "It has both halves."
+[[linhas]]
+n = 4
+faz = "The site asks for nothing."
+porque = "It is the ordinary workload, which mustn't take the GPU."
+[[linhas]]
+n = 5
+faz = "Training only tolerates."
+porque = "It is the most common incomplete setup."
+[[linhas]]
+n = 7
+faz = "Goes through the Pods."
+porque = "Each one brings its pair of facts."
+[[linhas]]
+n = 8
+faz = "Starts with no possible nodes."
+porque = "We will collect those that pass both questions."
+[[linhas]]
+n = 9
+faz = "Goes through the nodes."
+porque = "It is the scheduler's filter."
+[[linhas]]
+n = 10
+faz = "Asks whether the node lets it in."
+porque = "With no taint, everyone gets in. With one, only those who tolerate it."
+[[linhas]]
+n = 11
+faz = "Asks whether the Pod wants this node."
+porque = "With no declared wish, any node will do."
+[[linhas]]
+n = 12
+faz = "Requires both answers."
+porque = "One protects the node, the other guides the Pod."
+[[linhas]]
+n = 13
+faz = "Keeps the possible node."
+porque = "Among these, the scheduler would still give scores."
+[[linhas]]
+n = 14
+faz = "Shows each Pod's options."
+porque = "Training's list has a node that shouldn't be there."
+
+[arquitetura]
+decisao = "A fictional lab has 2 GPU nodes out of 20. It will taint both, put affinity on the GPU workloads and give high priority to inference only. The constraint: inference serves people and can't wait for training. The price is an idle card whenever there is no GPU workload."
+validade = "Review it if the card sits idle for more than half the day, or if three or more kinds of special node appear."
+[[arquitetura.opcoes]]
+nome = "Taint, affinity and priority"
+ganha = "The card is kept for those who need it."
+custa = "Three fields to keep right in every manifest."
+motivo = "Chosen: it protects inference in both directions."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Affinity only"
+ganha = "Less configuration."
+custa = "Ordinary workloads can fill the GPU node."
+motivo = "Turned down: the card would be stuck behind a website."
+[[arquitetura.opcoes]]
+nome = "A cluster only for GPUs"
+ganha = "Complete separation."
+custa = "Another cluster to update and watch."
+motivo = "Turned down: 2 nodes don't justify running it."
+
+[quebre]
+intro = "To survive losing a zone, the team required that no zone have two copies. It worked with 3 replicas. Today they went up to 4."
+codigo = '''
+zones = {"a": 0, "b": 0, "c": 0}
+waiting = 0
+for replica in range(4):
+    empty = [zone for zone in zones if zones[zone] == 0]
+    if empty:
+        zones[empty[0]] += 1
+    else:
+        waiting += 1
+print(zones, "Pending:", waiting)
+'''
+ler = "One replica stays `Pending` for ever, with free machines in all three zones. The hard rule became a cap of 3 copies that nobody wrote down. During an update, the extra copy would have nowhere to start either."
+conserto = '''
+zones = {"a": 0, "b": 0, "c": 0}
+for replica in range(4):
+    zone = min(zones, key=zones.get)
+    zones[zone] += 1
+print(zones, "Pending:", 4 - sum(zones.values()))
+print("Difference between zones:", max(zones.values()) - min(zones.values()))
+'''
+porque = "What the team wanted was balance, not exclusivity. `topologySpreadConstraints` with `maxSkew: 1` says that: the difference between zones never goes above 1. Use the hard form only when having no Pod is better than having it in the wrong place."
+
+[agora]
+pedido = "The node is full and the `payment` Pod arrives, with priority 1000, needing 4. Evict lower-priority Pods, starting from the lowest, until it fits. Running: `site` (500, size 3), `batch` (10, size 2) and `report` (100, size 2)."
+dica = "Sort the list and stop when `free` is enough."
+solucao = '''
+running = [(500, "site", 3), (10, "batch", 2), (100, "report", 2)]
+free, needs = 0, 4
+for priority, name, size in sorted(running):
+    if free >= needs or priority >= 1000:
+        break
+    free += size
+    print(f"Evicted: {name}")
+print("payment gets in" if free >= needs else "payment waits")
+'''
+explica = "The batch job and the report leave, and the site stays. This is **preemption**. The cost falls on whoever was evicted: a 5-hour batch job with no checkpoint starts again from zero. If everyone declares priority 1000, the rule stops deciding anything."
+
+[lembrar]
+resumo = "Attract with affinity, repel with taints, spread with slack and give priority to few."
+[[lembrar.perguntas]]
+p = "What happens if I put only the taint on the GPU node?"
+r = "Ordinary workloads stay out, but the GPU workload may go to a node with no card. The affinity is missing."
+[[lembrar.perguntas]]
+p = "Does a PodDisruptionBudget protect against a machine failing?"
+r = "No. It limits planned evictions, such as node updates. Against failures, use replicas that are spread out."
+[[lembrar.perguntas]]
+p = "How do you give priority without evicting anyone?"
+r = "With `preemptionPolicy: Never`. The Pod goes to the front of the queue but waits for room."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: taints and tolerations"
+url = "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/"
+apoia = "Tolerating a taint allows a Pod onto the node but doesn't send it there."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: topology spread constraints"
+url = "https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/"
+apoia = "`maxSkew` and the difference between `DoNotSchedule` and `ScheduleAnyway`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: priority and preemption"
+url = "https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/"
+apoia = "The eviction of lower-priority Pods and the `Never` option."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rejiba and Chamanara (2022), Custom Scheduling in Kubernetes: A Survey on Common Problems and Solution Approaches"
+url = "https://doi.org/10.1145/3544788"
+apoia = "Classifies research that changes the scheduler for cases the default one doesn't cover, such as machine learning. DOI 10.1145/3544788."
+
+[[visuais]]
+id = "sala"
+secao = "imagine"
+titulo = "The sign keeps out those who can't; it doesn't bring those who should"
+como = "Illustration. The solid arrow has permission and a destination in the diary. The dashed one has only permission and ends up in another room."
+alt = "Two rooms: the GPU one, with a sign on the door, and the plain one. Inference goes to the GPU room; training, with no destination, goes to the plain room; the site is stopped by the sign"
+svg = '''
+<svg viewBox="0 0 400 282" font-family="system-ui"><rect width="400" height="282" fill="#0f1419"/><rect x="228" y="14" width="160" height="112" rx="6" fill="#322a46" stroke="#c084fc" stroke-width="3"/><rect x="228" y="152" width="160" height="112" rx="6" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><text x="308" y="42" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">GPU node</text><text x="308" y="180" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">plain node</text><rect x="284" y="60" width="66" height="44" rx="4" fill="#0a0e12" stroke="#c084fc" stroke-width="2.5"/><circle cx="302" cy="82" r="11" fill="none" stroke="#c084fc" stroke-width="3"/><circle cx="332" cy="82" r="11" fill="none" stroke="#c084fc" stroke-width="3"/><path d="M236 68l12-20 12 20z" fill="#facc15"/><text x="248" y="65" font-size="14" fill="#0f1419" text-anchor="middle" font-weight="700">!</text><rect x="10" y="22" width="128" height="44" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="74" y="49.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">inference</text><path d="M140 44 L224 44" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M224 44L213.0 50.0L213.0 38.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M140 44 L224 44"/></circle><rect x="10" y="96" width="128" height="44" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="74" y="123.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">site</text><path d="M140 112 L206 112" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M200 102l18 20M218 102l-18 20" stroke="#fb8b8b" stroke-width="4"/><rect x="10" y="196" width="128" height="44" rx="9" fill="#3a3210" stroke="#facc15" stroke-width="2"/><text x="74" y="223.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">training</text><path d="M140 218 L224 218" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M224 218L213.0 224.0L213.0 212.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M140 218 L224 218"/></circle><text x="74" y="260" font-size="15" fill="#a9b7c6" text-anchor="middle">only tolerates</text></svg>
+'''
+
+[[visuais]]
+id = "combina"
+secao = "linhas"
+titulo = "Only both halves together lead to the right node and no other"
+como = "Matrix. Read by row: which nodes each Pod can land on."
+alt = "Matrix: inference only on the GPU node, site only on the plain one, training on both"
+spec = '''
+{"title": "", "type": "matrix", "represents": "where each Pod can run", "width": 640, "labelWidth": 170, "rows": ["Inference", "Site", "Training"], "cols": ["GPU node", "Plain node"], "cells": {"Inference|GPU node": "right", "Site|Plain node": "right", "Training|GPU node": "right", "Training|Plain node": "wrong"}, "values": {"right": "consumer", "wrong": "risk"}, "legend": {"right": "can and should", "wrong": "can, but shouldn't"}}
+'''

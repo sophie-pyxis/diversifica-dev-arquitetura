@@ -1,0 +1,179 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A tag such as `api:1.4` can point to different content tomorrow. A digest is worked out from the content itself: if one byte changes, the digest changes."
+imagine = """
+On the shelf at the bakery there is a jar labelled "jam of the week". Every Monday someone swaps the jar and leaves the label. If a customer falls ill, the label doesn't say which jar she bought.
+
+The batch number, printed on the lid, does. It belongs to that jar and to no other. The **image** is the package a container starts from. The tag is its name on the shelf, and the digest is the batch number.
+"""
+
+[preveja]
+codigo = '''
+import hashlib
+def digest(content):
+    return "sha256:" + hashlib.sha256(content.encode()).hexdigest()[:12]
+registry = {"api:1.4": "code from May"}
+noted = digest(registry["api:1.4"])
+registry["api:1.4"] = "code from June"
+today = digest(registry["api:1.4"])
+print(f"Noted: {noted}")
+print(f"Today: {today}")
+print(f"Same image? {noted == today}")
+'''
+pergunta = "The tag is `api:1.4` both times. Does the last line show `True` or `False`?"
+resposta = "It shows `False`. The tag stayed the same and the content changed. Only comparing the digests reveals the swap."
+
+[rodar]
+intro = "Compare the two digests. The dictionary plays the part of the **registry**, the server that stores images. A real registry works out the digest over a file that describes the image, with 64 letters and digits; here we cut it to 12 so it fits on the screen."
+
+[[linhas]]
+n = 1
+faz = "Brings in Python's digest functions."
+porque = "They belong to the same family of calculations used to check whether a file has changed."
+[[linhas]]
+n = 2
+faz = "Defines how to work out the digest."
+porque = "It depends only on the content, not on the name."
+[[linhas]]
+n = 3
+faz = "Works out the SHA-256 and keeps 12 characters."
+porque = "The prefix says which calculation was used, as in real images."
+[[linhas]]
+n = 4
+faz = "Publishes the tag `api:1.4`."
+porque = "The tag is a key that points to some content."
+[[linhas]]
+n = 5
+faz = "Notes the digest of what was tested."
+porque = "It is the evidence of what passed the tests."
+[[linhas]]
+n = 6
+faz = "Someone publishes different content under the same tag."
+porque = "Many registries allow it. Some offer tags that can't change, and you have to turn that on."
+[[linhas]]
+n = 7
+faz = "Works out the digest of today's content."
+porque = "It is what a new server would download now."
+[[linhas]]
+n = 8
+faz = "Shows the digest that was noted."
+porque = "It goes in the deployment file, reviewed like code."
+[[linhas]]
+n = 9
+faz = "Shows the current digest."
+porque = "It is different, even under the same name."
+[[linhas]]
+n = 10
+faz = "Compares the two."
+porque = "This comparison can stop a deployment."
+
+[arquitetura]
+decisao = "A fictional team always deploys by digest and lets a weekly task propose the change. The constraint: a fix for a serious flaw must reach production within 7 days. The price is reviewing one proposal a week and keeping tests people can trust."
+validade = "Review it if proposals sit for more than 7 days: by then the pinned digest has become an old image."
+[[arquitetura.opcoes]]
+nome = "Use `latest`"
+ganha = "Fixes arrive with no work."
+custa = "Nobody knows what is live or where to go back to."
+motivo = "Turned down: there is no safe way to undo."
+[[arquitetura.opcoes]]
+nome = "Pinned digest with an automated proposal"
+ganha = "What was tested is what runs, and the change leaves a record."
+custa = "One review a week."
+motivo = "Chosen: it combines repeatability with fixes."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Pinned digest, changed by hand"
+ganha = "Full control."
+custa = "It depends on someone remembering."
+motivo = "Turned down: the 7-day limit would live in people's memory."
+
+[quebre]
+intro = "Three servers download the same tag. Between the first and the second, someone publishes a new version."
+codigo = '''
+registry = {"api:stable": "May"}
+running = []
+for node in range(1, 4):
+    running.append(registry["api:stable"])
+    registry["api:stable"] = "June"
+print(running)
+print(f"Different versions live: {len(set(running))}")
+'''
+ler = "Nobody sees an error: all three servers say they run `api:stable`. But there are two versions live. A person served by one server sees one result, and the next person sees another."
+conserto = '''
+registry = {"api:stable": "May"}
+resolved = registry["api:stable"]
+running = []
+for node in range(1, 4):
+    running.append(resolved)
+    registry["api:stable"] = "June"
+print(running)
+print(f"Different versions live: {len(set(running))}")
+'''
+porque = "Find the digest once, before rolling out, and give the same digest to everyone. Whoever wants the June version makes a new deployment, which can be reviewed and undone."
+
+[agora]
+pedido = "Pinning applies to everything that goes into the package. Say which items on this list can still change on their own: `python:3.13-slim`, `python@sha256:9f2c`, `fastapi` and `pydantic==2.14.4`."
+dica = "An item is pinned if it has `@sha256:` or `==`."
+solucao = '''
+items = ["python:3.13-slim", "python@sha256:9f2c", "fastapi", "pydantic==2.14.4"]
+for item in items:
+    pinned = "@sha256:" in item or "==" in item
+    print(f"{item}: {'pinned' if pinned else 'can change'}")
+'''
+explica = "`python:3.13-slim` looks exact, but it is a tag: it receives fixes under the same name. `==` pins a library's version. To pin the downloaded file as well, the lock file keeps its digest."
+
+[lembrar]
+resumo = "A tag is a name; a digest is content. Deploy by digest and update on purpose."
+[[lembrar.perguntas]]
+p = "If everything is pinned, how do security fixes arrive?"
+r = "Through a deliberate change: an automated task proposes the new digest, the tests run and someone approves."
+[[lembrar.perguntas]]
+p = "Does the digest prove that the image can be trusted?"
+r = "No. It proves that it is the same image. Who made it and whether it is safe are other questions."
+[[lembrar.perguntas]]
+p = "What happens with `name:1.4@sha256:...` in Kubernetes?"
+r = "Only the digest is used to pull the image. The tag stays as a reminder for the reader."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OCI Image Format: descriptors and digests"
+url = "https://github.com/opencontainers/image-spec/blob/main/descriptor.md"
+apoia = "The digest identifies the content, and whoever downloads it can recalculate it to check."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: images"
+url = "https://kubernetes.io/docs/concepts/containers/images/"
+apoia = "Tags can be moved, digests are fixed, and `latest` should be avoided in production."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Shu, Gu and Enck (2017), A Study of Security Vulnerabilities on Docker Hub"
+url = "https://doi.org/10.1145/3029806.3029832"
+apoia = "Many of the 356,218 images studied went hundreds of days without an update: pinning without renewing ages. DOI 10.1145/3029806.3029832."
+
+[[fontes]]
+tipo = "norma"
+texto = "Souppaya, Morello and Scarfone (2017), NIST SP 800-190, Application container security guide"
+url = "https://doi.org/10.6028/nist.sp.800-190"
+apoia = "Images should be used through names that don't change, with a process to remove old ones. DOI 10.6028/nist.sp.800-190."
+
+[[visuais]]
+id = "pote"
+secao = "imagine"
+titulo = "The label moved to another jar; the batch number stays the same"
+como = "Illustration. The yellow label moves from the May jar to the June jar. The number on the lid stays put."
+alt = "Two jam jars with batch numbers on their lids; the api 1.4 label is on the June jar and an arrow shows it came from the May jar"
+svg = '''
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><rect x="52" y="50" width="112" height="26" rx="5" fill="#94a3b8"/><path d="M56 78h104q12 14 12 30v76q0 16-16 16h-96q-16 0-16-16v-76q0-16 12-30z" fill="#4a2338" stroke="#f472b6" stroke-width="2.5"/><rect x="236" y="50" width="112" height="26" rx="5" fill="#94a3b8"/><path d="M240 78h104q12 14 12 30v76q0 16-16 16h-96q-16 0-16-16v-76q0-16 12-30z" fill="#3a2a56" stroke="#c084fc" stroke-width="2.5"/><text x="108" y="69" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">sha256:4c1</text><text x="292" y="69" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">sha256:e07</text><text x="108" y="186" font-size="17" fill="#e6edf3" text-anchor="middle">May</text><text x="292" y="186" font-size="17" fill="#e6edf3" text-anchor="middle">June</text><rect x="62" y="110" width="92" height="42" rx="4" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="5 4"/><rect x="246" y="110" width="92" height="42" rx="4" fill="#facc15"/><text x="292" y="137" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">api:1.4</text><path d="M160 131 L238 131" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M238 131L227.0 137.0L227.0 125.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M160 131 L238 131"/></circle><path d="M30 204H370" stroke="#8a5a35" stroke-width="9"/><text x="200" y="238" font-size="16" fill="#a9b7c6" text-anchor="middle">the name moves, the batch number doesn't</text></svg>
+'''
+
+[[visuais]]
+id = "pedido"
+secao = "agora"
+titulo = "Whoever asks by digest always gets the same content"
+como = "Sequence. Read from top to bottom. The first request uses the tag; the second, the digest."
+alt = "The server asks for tag 1.4 and gets June; then it asks by the digest it noted and gets May, the one that was tested"
+spec = '''
+{"title": "", "type": "sequence", "represents": "two ways to ask for an image", "width": 560, "tipos": {"app": "Runs it", "platform": "Stores it"}, "participants": [{"id": "s", "label": "Server", "kind": "app"}, {"id": "r", "label": "Registry", "kind": "platform"}], "messages": [{"from": "s", "to": "r", "label": "api:1.4", "kind": "sync"}, {"from": "r", "to": "s", "label": "June, not tested", "kind": "return"}, {"from": "s", "to": "r", "label": "api@sha256:4c1", "kind": "sync"}, {"from": "r", "to": "s", "label": "May, tested", "kind": "return"}]}
+'''

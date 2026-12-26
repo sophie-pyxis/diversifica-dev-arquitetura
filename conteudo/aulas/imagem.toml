@@ -1,0 +1,186 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Uma imagem é uma pilha de camadas. Quando uma camada muda, todas as que vêm depois são refeitas. O que entrou em uma camada continua nela, mesmo que outra apague."
+imagine = """
+Pense em um mural pintado por camadas: primeiro o fundo, depois as montanhas, por último as pessoas. Trocar uma pessoa pede refazer só o fim. Se as pessoas vierem antes das montanhas, cada troca de roupa obriga a repintar a serra.
+
+E pintar por cima não remove a tinta de baixo. Quem raspar a parede encontra o que estava lá.
+"""
+
+[preveja]
+codigo = '''
+import hashlib
+def construir(passos, guardadas):
+    anterior, refeitas = "", []
+    for passo in passos:
+        anterior = hashlib.sha256((anterior + passo).encode()).hexdigest()
+        if anterior not in guardadas:
+            refeitas.append(passo)
+            guardadas.append(anterior)
+    return refeitas
+for ordem in (["base", "código {}", "bibliotecas"], ["base", "bibliotecas", "código {}"]):
+    guardadas = []
+    construir([p.format("v1") for p in ordem], guardadas)
+    print(construir([p.format("v2") for p in ordem], guardadas))
+'''
+pergunta = "Só o código mudou, de `v1` para `v2`. Na primeira ordem, com o código antes das bibliotecas, quantas camadas são refeitas: 1, 2 ou 3?"
+resposta = "São 2: o código e as bibliotecas, que nem mudaram. Na segunda ordem, só o código é refeito. A lista de passos é a mesma; muda a posição."
+
+[rodar]
+intro = "Olhe as duas listas impressas. O programa imita a **cache de construção**: cada camada é identificada por ela e por tudo o que veio antes. Ele não baixa nem compacta nada, e o Docker tem outras regras, como comparar os arquivos copiados."
+
+[[linhas]]
+n = 1
+faz = "Traz o cálculo de resumo."
+porque = "Cada camada precisa de um identificador que venha do conteúdo."
+[[linhas]]
+n = 2
+faz = "Define a construção com uma cache."
+porque = "`guardadas` são as camadas prontas de vezes anteriores."
+[[linhas]]
+n = 3
+faz = "Começa sem camada anterior e sem nada refeito."
+porque = "A primeira camada não depende de ninguém."
+[[linhas]]
+n = 4
+faz = "Percorre os passos na ordem da receita."
+porque = "A ordem importa, porque cada passo parte do resultado do outro."
+[[linhas]]
+n = 5
+faz = "Calcula o identificador com o passo e o anterior."
+porque = "É por isso que uma mudança contamina todas as seguintes."
+[[linhas]]
+n = 6
+faz = "Procura a camada na cache."
+porque = "Se já existe, o trabalho é poupado."
+[[linhas]]
+n = 7
+faz = "Anota que foi preciso refazer."
+porque = "Na prática, este é o tempo de espera de quem constrói."
+[[linhas]]
+n = 8
+faz = "Guarda a camada nova."
+porque = "A próxima construção pode aproveitar."
+[[linhas]]
+n = 9
+faz = "Devolve as camadas refeitas."
+porque = "É o que queremos comparar."
+[[linhas]]
+n = 10
+faz = "Testa duas ordens. O `{}` marca onde entra a versão."
+porque = "Na primeira, o código vem cedo; na segunda, por último."
+[[linhas]]
+n = 11
+faz = "Esvazia a cache."
+porque = "Cada ordem começa do zero para a comparação ser justa."
+[[linhas]]
+n = 12
+faz = "Constrói a versão 1."
+porque = "Tudo é feito pela primeira vez, e a cache fica cheia."
+[[linhas]]
+n = 13
+faz = "Constrói a versão 2 e mostra o que foi refeito."
+porque = "Só o código mudou, então qualquer outra camada na lista é desperdício."
+
+[quebre]
+intro = "A receita copia um arquivo de senha para baixar um pacote privado. O passo seguinte apaga o arquivo. O time acha que a senha não foi publicada."
+codigo = '''
+camadas = [{"senha.txt": "abc123"}, {"app.py": "código", "senha.txt": None}]
+visivel = {}
+for camada in camadas:
+    visivel.update(camada)
+print(f"O contêiner mostra: {[a for a, conteudo in visivel.items() if conteudo]}")
+na_imagem = [a for camada in camadas for a, conteudo in camada.items() if conteudo]
+print(f"A imagem carrega: {na_imagem}")
+'''
+ler = "O contêiner não mostra a senha, e a imagem carrega. O `None` faz o papel da marca de apagado: ela esconde o arquivo da camada de baixo, sem removê-lo. Quem baixar a imagem pode abrir a primeira camada e ler."
+conserto = '''
+montagem = {"senha.txt": "abc123"}
+pacote = "código do pacote" if montagem["senha.txt"] else None
+camadas = [{"pacote privado": pacote}, {"app.py": "código"}]
+visivel = {}
+for camada in camadas:
+    visivel.update(camada)
+print(f"O contêiner mostra: {[a for a, conteudo in visivel.items() if conteudo]}")
+na_imagem = [a for camada in camadas for a, conteudo in camada.items() if conteudo]
+print(f"A imagem carrega: {na_imagem}")
+'''
+porque = "O segredo é montado só durante o passo que precisa dele e nunca vira camada. No Docker, isso é `RUN --mount=type=secret`. Se a senha já foi publicada em uma imagem, troque a senha: apagar a imagem não alcança quem já baixou."
+
+[agora]
+pedido = "Uma receita real, o **Dockerfile**, pode ter dois estágios: um com ferramentas e outro com o que vai ao ar. Só o último vira a imagem. Leia o texto, mostre as linhas do último estágio e diga se ele define um usuário comum."
+dica = "Cada `FROM` começa um estágio. Guarde uma lista de listas e use `[-1]`."
+solucao = '''
+receita = """
+FROM python:3.13 AS montagem
+RUN pip install --target /pacotes -r requirements.txt
+FROM python:3.13-slim
+COPY --from=montagem /pacotes /pacotes
+COPY app.py /app.py
+USER 10001
+"""
+estagios = []
+for linha in receita.strip().splitlines():
+    if linha.startswith("FROM"):
+        estagios.append([])
+    estagios[-1].append(linha)
+print("\n".join(estagios[-1]))
+print("Usuário comum:", any(linha.startswith("USER") and linha != "USER root" for linha in estagios[-1]))
+'''
+explica = "O compilador e o `pip` do primeiro estágio ficam para trás. A imagem final leva os pacotes e o código. O número 10001 é um usuário sem privilégio: se a aplicação for invadida, quem entrou não começa como `root`, o usuário que pode tudo. Em produção, os dois `FROM` levariam também o resumo."
+
+[lembrar]
+resumo = "Ponha o que muda pouco primeiro, deixe ferramentas para trás e nunca copie segredo."
+[[lembrar.perguntas]]
+p = "Por que copiar a lista de bibliotecas antes do código?"
+r = "Porque ela muda pouco. Assim a camada de instalação continua válida quando só o código muda."
+[[lembrar.perguntas]]
+p = "Imagem menor é mais segura?"
+r = "Ela tem menos programas que possam ter falhas ou ajudar quem invadiu. Ainda assim, precisa de atualização e varredura."
+[[lembrar.perguntas]]
+p = "Passar a senha como argumento da construção resolve?"
+r = "Não. A documentação do Docker avisa que argumentos e variáveis de ambiente permanecem na imagem final."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Docker: cache de construção"
+url = "https://docs.docker.com/build/cache/"
+apoia = "Quando uma camada muda, as seguintes também são refeitas."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Docker: segredos na construção"
+url = "https://docs.docker.com/build/building/secrets/"
+apoia = "Argumentos e variáveis não servem para segredos; a montagem de segredo serve."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Docker: construção em estágios"
+url = "https://docs.docker.com/build/building/multi-stage/"
+apoia = "O que fica nos estágios anteriores não entra na imagem final."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rosa e outros (2024), Fixing Dockerfile smells: an empirical study"
+url = "https://doi.org/10.1007/s10664-024-10471-7"
+apoia = "Desvios das boas práticas em Dockerfiles são comuns e podem prejudicar confiabilidade e desempenho. DOI 10.1007/s10664-024-10471-7."
+
+[[visuais]]
+id = "mural"
+secao = "imagine"
+titulo = "Mexer em uma camada obriga a refazer as de cima"
+como = "Ilustração. A pilha cresce de baixo para cima. Vermelho tracejado é o que foi refeito."
+alt = "Duas pilhas de três camadas. Na da esquerda, o código está no meio e duas camadas são refeitas; na da direita, o código está no topo e só ele é refeito"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="104" y="26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">código no meio</text><text x="300" y="26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">código no topo</text><path d="M16 164l12-12h148l12 12v32h-172z" fill="#14283f" stroke="#6aaeff" stroke-width="2.5"/><text x="102" y="185" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">base</text><path d="M16 114l12-12h148l12 12v32h-172z" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="102" y="135" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">código</text><path d="M16 64l12-12h148l12 12v32h-172z" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="102" y="85" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">bibliotecas</text><path d="M212 164l12-12h148l12 12v32h-172z" fill="#14283f" stroke="#6aaeff" stroke-width="2.5"/><text x="298" y="185" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">base</text><path d="M212 114l12-12h148l12 12v32h-172z" fill="#14283f" stroke="#6aaeff" stroke-width="2.5"/><text x="298" y="135" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">bibliotecas</text><path d="M212 64l12-12h148l12 12v32h-172z" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="298" y="85" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">código</text><text x="104" y="232" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">refaz 2</text><text x="300" y="232" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">refaz 1</text></svg>
+'''
+
+[[visuais]]
+id = "estagios"
+secao = "agora"
+titulo = "O segundo estágio leva só o que a aplicação usa"
+como = "Antes e depois. A seta mostra o que passa do primeiro estágio para a imagem final."
+alt = "À esquerda, estágio de montagem com compilador, pip e pacotes; à direita, imagem final com pacotes, código e usuário comum"
+spec = '''
+{"title": "", "type": "compare", "represents": "os dois estágios da receita", "columns": [{"title": "Montagem", "items": ["Compilador", "pip", "Pacotes"], "kind": "app"}, {"title": "Imagem final", "items": ["Pacotes", "Código", "Usuário comum"], "kind": "gold"}]}
+'''

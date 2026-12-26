@@ -1,0 +1,160 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "An ML platform pays for itself when the gain on each model covers the fixed cost of running it. The free licence isn't part of that sum; the people are."
+imagine = """
+A sewing group is thinking of buying an industrial embroidery machine. It does in minutes what takes a day by hand. But it needs a room, servicing and someone who knows how to adjust the thread tension.
+
+With ten towels a week, it pays for itself. With one, sending the work out is cheaper. And if the group's real pain is cutting fabric, the embroidery machine doesn't help at all.
+"""
+
+[preveja]
+codigo = '''
+people, salary = 2, 8_000
+licence = 0
+fixed = licence + people * salary
+gain_per_model = 2_000
+for models in (3, 8, 12):
+    balance = models * gain_per_model - fixed
+    print(f"{models} models a month: balance of {balance}")
+'''
+pergunta = "The platform is free and saves work on every new model. With 3 models a month, is the balance positive, zero or negative?"
+resposta = "It is negative: 10,000 pounds short each month. It only breaks even at 8 models. The fixed cost is there even in a month when nothing is released."
+
+[rodar]
+intro = "Look at the sign of the balance on the three lines. The amounts are invented. The model leaves out the cost of machines and assumes the same gain on every model."
+
+[[linhas]]
+n = 1
+faz = "Sets how many people run it and what each one costs."
+porque = "Upgrading, watching and answering questions is people's work."
+[[linhas]]
+n = 2
+faz = "Records the licence as zero."
+porque = "Keeping the line in sight shows it was never the main cost."
+[[linhas]]
+n = 3
+faz = "Adds up the month's fixed cost."
+porque = "It doesn't depend on how many models come out."
+[[linhas]]
+n = 4
+faz = "Sets how much is saved on each model."
+porque = "Measure this: hours before and after, on real models."
+[[linhas]]
+n = 5
+faz = "Tries three paces."
+porque = "Pace is what separates those who should adopt from those who shouldn't."
+[[linhas]]
+n = 6
+faz = "Multiplies the gain and takes away the fixed cost."
+porque = "It is the embroidery machine's sum."
+[[linhas]]
+n = 7
+faz = "Shows the balance."
+porque = "The sign answers the lesson's question."
+
+[arquitetura]
+decisao = "A fictional weather forecasting company releases 4 models a month. The measured pain is training, which takes 10 hours. It adopts only Ray, with KubeRay, in the cluster it already has. The constraint: 1 person to look after the platform. The price is maintaining an operator and learning to split the training."
+validade = "Review it if it goes past 8 models a month, if another measured pain appears, such as tracking versions, or if training fits on one machine again."
+[[arquitetura.opcoes]]
+nome = "The whole of Kubeflow"
+ganha = "Covers the whole cycle."
+custa = "Several projects to upgrade."
+motivo = "Turned down: 1 person can't cope, and only training hurts."
+[[arquitetura.opcoes]]
+nome = "Only Ray, with KubeRay"
+ganha = "Tackles the 10-hour training."
+custa = "One more operator in the cluster."
+motivo = "Chosen: it solves the measured pain with the smallest piece."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A managed ML platform"
+ganha = "Hardly anything to run."
+custa = "Pay-per-use pricing and moving the training over."
+motivo = "Turned down for now: the cluster already has machines free at night."
+
+[quebre]
+intro = "The dashboard shows that 80% of the cluster's CPU is reserved. The team asks for more machines to train models."
+codigo = '''
+capacity, reserved, used = 320, 256, 77
+occupancy = reserved / capacity
+print(f"Reserved: {occupancy:.0%}")
+print("Buy machines" if occupancy > 0.75 else "There is room")
+'''
+ler = "The answer comes out as `Buy machines`, and it is an expensive one. The program had the real usage, 77, and didn't look at it. High reservation shows that requests fit together well, not that the work needs them."
+conserto = '''
+import math
+capacity, reserved, used = 320, 256, 77
+print(f"Reserved: {reserved / capacity:.0%}")
+print(f"Used out of what was reserved: {used / reserved:.0%}")
+new = math.ceil(reserved * 0.60)
+print(f"Cutting requests by 40%: {new} CPUs, {math.ceil(new / 16)} nodes instead of {capacity // 16}")
+'''
+porque = "There are two measures: reserved over capacity shows the fit; used over reserved shows the size of the requests. Here, the second is the problem. The cut starts from peak usage, not from the average, and is made a little at a time. Leave slack for losing a node."
+
+[agora]
+pedido = "**Ray** splits a Python program across several machines. A training run takes 10 hours on one machine at 30 pounds an hour. With several, there is 0.3 hour of set-up. Work out time and cost with 1, 5 and 10 machines."
+dica = "Divide the 10 hours by the number of machines and add the set-up only when there is more than one. All of them are paid for the whole time."
+solucao = '''
+for machines in (1, 5, 10):
+    setup = 0.3 if machines > 1 else 0
+    hours = 10 / machines + setup
+    cost = machines * hours * 30
+    print(f"Machines: {machines}, {hours:.1f} h, {cost:.0f} pounds")
+'''
+explica = "Ten machines deliver in 1.3 hours for 30% more. It is worth it when waiting costs more than that. The sum is optimistic: it assumes the training splits evenly. In practice, machines exchange data, and the gain shrinks with each new one."
+
+[lembrar]
+resumo = "Count people, count models and adopt only the piece that solves a measured pain."
+[[lembrar.perguntas]]
+p = "Are Ray and Kubeflow the same thing?"
+r = "No. Ray distributes Python programs, and KubeRay runs it on Kubernetes. Kubeflow is a set of projects: notebooks, training, pipelines and a model registry, among others."
+[[lembrar.perguntas]]
+p = "Do I need to install all of Kubeflow?"
+r = "No. The projects can be used separately. Each one you install needs upgrades and an owner."
+[[lembrar.perguntas]]
+p = "What risk is there in depending on a component?"
+r = "It can be retired. In November 2026, Kubeflow announced the end of Katib, which tuned parameters. Before adopting, check who maintains it and how you would leave."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Ray 2.61.0: KubeRay"
+url = "https://docs.ray.io/en/latest/cluster/kubernetes/index.html"
+apoia = "KubeRay is the official operator, with `RayCluster`, `RayJob` and `RayService`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubeflow: architecture"
+url = "https://www.kubeflow.org/docs/started/architecture/"
+apoia = "Kubeflow's projects and the stage each one serves."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubeflow: Katib"
+url = "https://www.kubeflow.org/docs/components/katib/overview/"
+apoia = "The notice that Katib is deprecated, from November 2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Moritz and others (2017), Ray: A Distributed Framework for Emerging AI Applications"
+url = "https://doi.org/10.48550/arxiv.1712.05889"
+apoia = "Presents Ray, which joins parallel tasks and stateful objects in a single engine. DOI 10.48550/arxiv.1712.05889."
+
+[[visuais]]
+id = "bordado"
+secao = "imagine"
+titulo = "The same machine pays off or not, depending on pace"
+como = "Illustration. The cubes are models. The weight marked 2 is the two people running the platform. With few models, they weigh more."
+alt = "Two pairs of scales: with 3 models, the side with the two people goes down; with 12, the models side goes down"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><path d="M102 68V176M68 176H136" stroke="#a9b7c6" stroke-width="6"/><path d="M40 46L164 90" stroke="#a9b7c6" stroke-width="5"/><circle cx="102" cy="68" r="7" fill="#facc15"/><path d="M40 46v36M164 90v36" stroke="#a9b7c6" stroke-width="2.5"/><path d="M12 82h56q-6 16-28 16t-28-16z" fill="#34d399"/><path d="M136 126h56q-6 16-28 16t-28-16z" fill="#fb8b8b"/><rect x="18" y="72" width="9" height="9" fill="#f472b6"/><rect x="29" y="72" width="9" height="9" fill="#f472b6"/><rect x="40" y="72" width="9" height="9" fill="#f472b6"/><rect x="146" y="96" width="36" height="30" rx="4" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5"/><text x="164" y="117" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">2</text><text x="102" y="204" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">3 models</text><text x="102" y="228" font-size="16" fill="#fb8b8b" text-anchor="middle">fixed cost wins</text><path d="M298 68V176M264 176H332" stroke="#a9b7c6" stroke-width="6"/><path d="M236 90L360 46" stroke="#a9b7c6" stroke-width="5"/><circle cx="298" cy="68" r="7" fill="#facc15"/><path d="M236 90v36M360 46v36" stroke="#a9b7c6" stroke-width="2.5"/><path d="M208 126h56q-6 16-28 16t-28-16z" fill="#34d399"/><path d="M332 82h56q-6 16-28 16t-28-16z" fill="#fb8b8b"/><rect x="214" y="116" width="9" height="9" fill="#f472b6"/><rect x="225" y="116" width="9" height="9" fill="#f472b6"/><rect x="236" y="116" width="9" height="9" fill="#f472b6"/><rect x="247" y="116" width="9" height="9" fill="#f472b6"/><rect x="214" y="105" width="9" height="9" fill="#f472b6"/><rect x="225" y="105" width="9" height="9" fill="#f472b6"/><rect x="236" y="105" width="9" height="9" fill="#f472b6"/><rect x="247" y="105" width="9" height="9" fill="#f472b6"/><rect x="214" y="94" width="9" height="9" fill="#f472b6"/><rect x="225" y="94" width="9" height="9" fill="#f472b6"/><rect x="236" y="94" width="9" height="9" fill="#f472b6"/><rect x="247" y="94" width="9" height="9" fill="#f472b6"/><rect x="342" y="52" width="36" height="30" rx="4" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5"/><text x="360" y="73" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">2</text><text x="298" y="204" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">12 models</text><text x="298" y="228" font-size="16" fill="#34d399" text-anchor="middle">pays for itself</text></svg>
+'''
+
+[[visuais]]
+id = "medidas"
+secao = "quebre"
+titulo = "A cluster full of reservations, empty of work"
+como = "Bars, as percentages. The first is reservation over capacity; the second, usage over reservation."
+alt = "Two bars: 80 per cent fit and 30 per cent usage of what was reserved"
+spec = '''
+{"title": "", "type": "chart", "mode": "bar", "represents": "two measures of one cluster", "x": ["Reserved", "Used"], "series": [{"name": "Percentage", "values": [80, 30]}]}
+'''

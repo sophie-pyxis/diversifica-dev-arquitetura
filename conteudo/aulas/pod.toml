@@ -1,0 +1,189 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O Pod é descartável. Quem decide quando criar outro, com que nome e quantas vezes é o controlador, e cada tipo de carga pede um."
+imagine = """
+Em um teatro, há quem substitua qualquer pessoa do coro: a voz é parecida, o lugar tanto faz. Há papéis com nome e figurino próprios, em que a substituta precisa vestir exatamente aquela roupa. Há quem entre, monte o cenário e vá embora. E há uma pessoa por porta, sempre.
+
+São quatro contratos diferentes. O **Pod** é a pessoa em cena naquela noite; o controlador é o contrato.
+"""
+
+[preveja]
+codigo = '''
+def controlador(tracos):
+    if "um por nó" in tracos:
+        return "DaemonSet"
+    if "termina" in tracos:
+        return "CronJob" if "agenda" in tracos else "Job"
+    return "StatefulSet" if "identidade" in tracos else "Deployment"
+cargas = {
+    "API": [],
+    "Kafka": ["identidade"],
+    "relatório diário": ["termina", "agenda"],
+    "coletor de log": ["um por nó"],
+}
+for nome, tracos in cargas.items():
+    print(f"{nome}: {controlador(tracos)}")
+'''
+pergunta = "Um servidor do Kafka guarda mensagens em um disco que é dele. Ele fica com `Deployment` ou com `StatefulSet`?"
+resposta = "Fica com `StatefulSet`, porque precisa de identidade: o mesmo nome e o mesmo disco depois de recriado. A API não guarda nada, então qualquer cópia serve e o `Deployment` atende."
+
+[rodar]
+intro = "Siga as perguntas na ordem: é um por nó? Termina? Precisa de identidade? A função é uma regra de escolha desta aula, não um recurso do Kubernetes. Lá, quem escolhe é você, no campo `kind`."
+
+[[linhas]]
+n = 1
+faz = "Recebe as características da carga."
+porque = "A escolha vem do comportamento, não do produto."
+[[linhas]]
+n = 2
+faz = "Pergunta se precisa haver um em cada nó."
+porque = "Coletores de log e agentes de rede são assim."
+[[linhas]]
+n = 3
+faz = "Escolhe `DaemonSet`."
+porque = "Quando um nó novo entra, o Pod aparece nele."
+[[linhas]]
+n = 4
+faz = "Pergunta se o trabalho acaba."
+porque = "Uma tarefa que termina não pode ser recriada como se tivesse falhado."
+[[linhas]]
+n = 5
+faz = "Separa tarefa única de tarefa com horário."
+porque = "O `CronJob` cria um `Job` a cada horário."
+[[linhas]]
+n = 6
+faz = "Decide pelo que sobra: identidade ou não."
+porque = "`Deployment` é o caso comum: cópias que se trocam."
+[[linhas]]
+n = 7
+faz = "Abre a lista de cargas."
+porque = "São quatro comportamentos diferentes."
+[[linhas]]
+n = 8
+faz = "A API não tem característica especial."
+porque = "Não guarda estado e não termina."
+[[linhas]]
+n = 9
+faz = "O Kafka precisa de identidade."
+porque = "Os outros servidores o encontram pelo nome."
+[[linhas]]
+n = 10
+faz = "O relatório termina e tem horário."
+porque = "Ele roda uma vez por dia."
+[[linhas]]
+n = 11
+faz = "O coletor fica um em cada nó."
+porque = "Os logs nascem em todas as máquinas."
+[[linhas]]
+n = 13
+faz = "Percorre as cargas."
+porque = "Cada nome vem com suas características."
+[[linhas]]
+n = 14
+faz = "Mostra o controlador escolhido."
+porque = "Confira se você daria a mesma resposta."
+
+[arquitetura]
+decisao = "Uma rede fictícia de bibliotecas precisa de um relatório às 6h, que leva 10 minutos. Vai usar um `CronJob`, com `timeZone` definida e proibição de execuções sobrepostas. A restrição: se falhar, alguém precisa saber antes das 7h. O preço é a tarefa ter de aguentar repetição, porque o horário não garante uma só execução."
+validade = "Reveja quando houver tarefas que dependem umas das outras, ou dias antigos para refazer. Isso é trabalho de um orquestrador, como o Airflow."
+[[arquitetura.opcoes]]
+nome = "Deployment com um laço que dorme"
+ganha = "Um só tipo de objeto para aprender."
+custa = "Memória ocupada o dia todo e nenhum registro de sucesso por dia."
+motivo = "Recusada: uma falha às 6h passaria despercebida."
+[[arquitetura.opcoes]]
+nome = "CronJob"
+ganha = "Ocupa recursos por 10 minutos e deixa o resultado de cada execução."
+custa = "Não conhece dependência entre tarefas."
+motivo = "Escolhida: é uma tarefa só, com horário fixo."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Airflow para esta tarefa"
+ganha = "Dependências, repetição de dias e painel."
+custa = "Mais um sistema para manter no ar."
+motivo = "Recusada por enquanto: uma tarefa não paga esse custo."
+
+[quebre]
+intro = "O time colocou o Kafka em um `Deployment`, com um disco por nome de Pod. O Pod foi recriado durante uma manutenção."
+codigo = '''
+discos = {"kafka-x7k2": ["mensagem 1", "mensagem 2"]}
+novo = "kafka-p9q4"
+achou = discos.get(novo, [])
+print(f"{novo} encontrou {len(achou)} mensagens")
+'''
+ler = "O Pod novo encontrou 0 mensagens. O `Deployment` sorteia o fim do nome, então `kafka-p9q4` não sabe que o disco de `kafka-x7k2` era dele. O Pod aparece como saudável, e o serviço está vazio."
+conserto = '''
+discos = {"kafka-0": ["mensagem 1", "mensagem 2"]}
+novo = "kafka-0"
+achou = discos.get(novo, [])
+print(f"{novo} encontrou {len(achou)} mensagens")
+'''
+porque = "No `StatefulSet`, o nome é o do conjunto mais um número fixo. O Pod recriado volta como `kafka-0` e reencontra o volume ligado a esse nome. O controlador garante a identidade; copiar mensagens entre servidores continua sendo trabalho do Kafka."
+
+[agora]
+pedido = "Em uma atualização, o `Deployment` troca os Pods aos poucos. Por padrão, até 25% podem ficar fora, arredondado para baixo, e até 25% podem existir a mais, arredondado para cima. Calcule o mínimo no ar e o máximo ao mesmo tempo para 10 e para 3 réplicas."
+dica = "`math.floor` arredonda para baixo e `math.ceil`, para cima."
+solucao = '''
+import math
+for replicas in (10, 3):
+    fora = math.floor(replicas * 0.25)
+    extra = math.ceil(replicas * 0.25)
+    print(f"{replicas} réplicas: mínimo {replicas - fora}, máximo {replicas + extra}")
+'''
+explica = "Com 3 réplicas, nenhuma pode faltar: o `Deployment` cria a quarta, espera ficar pronta e só então tira uma antiga. O cluster precisa ter espaço para esse Pod a mais. Sem espaço, a atualização fica parada no meio."
+
+[lembrar]
+resumo = "Trocável é Deployment; com nome e disco, StatefulSet; que termina, Job; um por nó, DaemonSet."
+[[lembrar.perguntas]]
+p = "Por que a menor unidade é o Pod, e não o contêiner?"
+r = "Porque alguns contêineres precisam andar juntos, como a aplicação e quem envia os logs dela. No mesmo Pod, dividem endereço de rede e volumes."
+[[lembrar.perguntas]]
+p = "Um CronJob roda exatamente uma vez por horário?"
+r = "Não há essa garantia. Em alguns casos podem nascer dois Jobs, ou nenhum. A tarefa precisa aguentar ser repetida."
+[[lembrar.perguntas]]
+p = "O que a sonda de prontidão muda em uma atualização?"
+r = "Ela diz quando o Pod novo pode receber pedidos. Sem ela, o Deployment avança antes da hora."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: Deployments"
+url = "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+apoia = "Os 25% padrão, com o arredondamento de cada limite."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: StatefulSets"
+url = "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/"
+apoia = "Nome com número fixo, endereço estável e volume próprio para cada Pod."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes 1.38: CronJob"
+url = "https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/"
+apoia = "Dois Jobs podem ser criados em alguns casos, ou nenhum."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Vayghan e outros (2021), A Kubernetes controller for managing the availability of elastic microservice based stateful applications"
+url = "https://doi.org/10.1016/j.jss.2021.110924"
+apoia = "Pesquisa que cria um controlador próprio para manter disponíveis aplicações com estado. DOI 10.1016/j.jss.2021.110924."
+
+[[visuais]]
+id = "papeis"
+secao = "imagine"
+titulo = "No coro, qualquer pessoa serve; no papel com nome, não"
+como = "Ilustração. À esquerda, três pessoas iguais. À direita, cada uma tem número e figurino próprios."
+alt = "Palco com três figuras iguais à esquerda, sem número, e três figuras com cores e números 0, 1 e 2 à direita, cada uma com uma caixa de figurino"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><path d="M0 0H400V30Q350 58 300 30Q250 58 200 30Q150 58 100 30Q50 58 0 30z" fill="#7a2437"/><rect y="196" width="400" height="12" fill="#8a5a35"/><circle cx="36" cy="86" r="14" fill="#94a3b8"/><path d="M16 164q0-58 20-58t20 58z" fill="#94a3b8"/><circle cx="92" cy="86" r="14" fill="#94a3b8"/><path d="M72 164q0-58 20-58t20 58z" fill="#94a3b8"/><circle cx="148" cy="86" r="14" fill="#94a3b8"/><path d="M128 164q0-58 20-58t20 58z" fill="#94a3b8"/><circle cx="246" cy="86" r="14" fill="#f472b6"/><path d="M226 164q0-58 20-58t20 58z" fill="#f472b6"/><text x="246" y="150" font-size="20" fill="#0f1419" text-anchor="middle" font-weight="700">0</text><rect x="226" y="172" width="40" height="22" rx="3" fill="#0a0e12" stroke="#f472b6" stroke-width="2.5"/><text x="246" y="188" font-size="14" fill="#f472b6" text-anchor="middle">disco</text><circle cx="302" cy="86" r="14" fill="#34d399"/><path d="M282 164q0-58 20-58t20 58z" fill="#34d399"/><text x="302" y="150" font-size="20" fill="#0f1419" text-anchor="middle" font-weight="700">1</text><rect x="282" y="172" width="40" height="22" rx="3" fill="#0a0e12" stroke="#34d399" stroke-width="2.5"/><text x="302" y="188" font-size="14" fill="#34d399" text-anchor="middle">disco</text><circle cx="358" cy="86" r="14" fill="#6aaeff"/><path d="M338 164q0-58 20-58t20 58z" fill="#6aaeff"/><text x="358" y="150" font-size="20" fill="#0f1419" text-anchor="middle" font-weight="700">2</text><rect x="338" y="172" width="40" height="22" rx="3" fill="#0a0e12" stroke="#6aaeff" stroke-width="2.5"/><text x="358" y="188" font-size="14" fill="#6aaeff" text-anchor="middle">disco</text><path d="M196 70V190" stroke="#475569" stroke-width="2" stroke-dasharray="5 5"/><text x="92" y="232" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Deployment</text><text x="302" y="232" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">StatefulSet</text></svg>
+'''
+
+[[visuais]]
+id = "troca"
+secao = "agora"
+titulo = "Com 3 réplicas, primeiro entra uma e só depois sai outra"
+como = "Barras. Número de Pods no ar em cada passo da troca do primeiro Pod."
+alt = "Barras com 3 Pods antes, 4 durante a troca e 3 depois"
+spec = '''
+{"title": "", "type": "chart", "mode": "bar", "represents": "Pods no ar durante a troca", "x": ["Antes", "Entra 1", "Sai 1"], "series": [{"name": "Pods", "values": [3, 4, 3]}]}
+'''
