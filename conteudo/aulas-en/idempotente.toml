@@ -1,0 +1,175 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "An idempotent script describes the final state and does only what is missing. Running it once or five times leaves everything in the same place."
+imagine = """
+The button that calls a lift is **idempotent**: pressing it three times calls the same lift. The button on a coffee machine is not: pressing it three times can give you three coffees.
+
+An automation script stops halfway, gets repeated by mistake, runs again the next day. If it behaves like the lift button, repeating it worries nobody.
+"""
+
+[preveja]
+intro = "The script makes sure that a notice is in the file of a library noticeboard. It runs three times in a row."
+codigo = '''
+from pathlib import Path
+
+def ensure(file, line):
+    current = file.read_text(encoding="utf-8").splitlines() if file.exists() else []
+    if line in current:
+        return "already there"
+    file.write_text("\n".join([*current, line]) + "\n", encoding="utf-8")
+    return "wrote it"
+
+board = Path("board.txt")
+for turn in range(1, 4):
+    print(turn, ensure(board, "Open from 10 am on Saturday"))
+print("Lines:", len(board.read_text(encoding="utf-8").splitlines()))
+'''
+pergunta = "After three runs, how many lines does the file have: 0, 1 or 3?"
+resposta = "It has 1. The first time, the line did not exist and was written. The other two times, the function looked, saw that it was already there and touched nothing."
+
+[rodar]
+intro = "Compare the first turn with the other two. The command is the same; the answer changes because the state of the world has changed."
+
+[[linhas]]
+n = 1
+faz = "Brings in `Path`."
+porque = "It can say whether the file exists, read it and write it."
+[[linhas]]
+n = 3
+faz = "Creates the function, with the file and the line you want."
+porque = "The name states the goal: ensure it is there, not \"add it\"."
+[[linhas]]
+n = 4
+faz = "Reads the current lines, or uses an empty list if there is no file."
+porque = "First look at the state, then act. A missing file is a valid start, not an error."
+[[linhas]]
+n = 5
+faz = "Asks whether the line is already there."
+porque = "This question is what makes repeating safe."
+[[linhas]]
+n = 6
+faz = "Says that it was already there and leaves."
+porque = "The return value tells the truth to whoever reads the record: nothing changed."
+[[linhas]]
+n = 7
+faz = "Writes the old lines plus the new one."
+porque = "The whole file is rewritten, with the earlier lines preserved."
+[[linhas]]
+n = 8
+faz = "Says that it wrote the line."
+porque = "Knowing how many changes were made helps you notice something odd, such as a script that \"fixes\" the same thing every day."
+[[linhas]]
+n = 10
+faz = "Chooses the noticeboard file."
+porque = "The folder is empty; the file does not exist yet."
+[[linhas]]
+n = 11
+faz = "Repeats three times."
+porque = "It imitates three runs of the same script."
+[[linhas]]
+n = 12
+faz = "Asks for the same guarantee on each turn."
+porque = "The request never changes, and neither does the final result."
+[[linhas]]
+n = 13
+faz = "Counts the lines in the file."
+porque = "Checking the final state is the test of idempotence."
+
+[quebre]
+intro = "The first version of the script only added. It was scheduled for every morning; here are three mornings."
+codigo = '''
+from pathlib import Path
+
+board = Path("board.txt")
+for morning in range(3):
+    with board.open("a", encoding="utf-8") as file:
+        file.write("Open from 10 am on Saturday\n")
+print(board.read_text(encoding="utf-8"))
+'''
+ler = "The notice appears three times. No error was shown, and on the first day everything was fine. The defect appears only on repetition, which is the case that hardly anyone tests."
+conserto = '''
+from pathlib import Path
+
+board = Path("board.txt")
+notice = "Open from 10 am on Saturday\n"
+for morning in range(3):
+    text = board.read_text(encoding="utf-8") if board.exists() else ""
+    if notice not in text:
+        board.write_text(text + notice, encoding="utf-8")
+print(board.read_text(encoding="utf-8"))
+'''
+porque = "Replace the order \"add\" with the goal \"be there\". If the action were charging someone or sending a message, repetition would be costly. In those cases, keep a unique code for each request and check whether it has already been done."
+
+[agora]
+pedido = "Write `sync(folder, wanted)`. The dictionary `wanted` says which files must exist and with which text. The function creates what is missing, corrects what is different, deletes what is left over and returns the list of changes. Run it twice: the second run must return an empty list."
+dica = "`folder.iterdir()` lists the files; put them in order with `sorted`. `path.unlink()` deletes a file. Deleting is dangerous: use a folder that only the script controls."
+solucao = '''
+from pathlib import Path
+
+def sync(folder, wanted):
+    changes = []
+    folder.mkdir(exist_ok=True)
+    for path in sorted(folder.iterdir()):
+        if path.name not in wanted:
+            path.unlink()
+            changes.append("deleted " + path.name)
+    for name, text in wanted.items():
+        path = folder / name
+        if not path.exists() or path.read_text(encoding="utf-8") != text:
+            path.write_text(text, encoding="utf-8")
+            changes.append("saved " + name)
+    return changes
+
+notices = Path("notices")
+notices.mkdir()
+(notices / "old.txt").write_text("May fair", encoding="utf-8")
+wanted = {"hours.txt": "Opens at 10 am", "rules.txt": "Quiet please"}
+print(sync(notices, wanted))
+print(sync(notices, wanted))
+'''
+explica = "The first run made three changes; the second made none. If the script stops halfway, run it again: it completes what was missing. Tools that set up servers use the same idea: you describe the state, and they work out the difference."
+
+[lembrar]
+resumo = "Describe how it should be, look at how it is and do only the difference."
+[[lembrar.perguntas]]
+p = "Which of these actions is idempotent: adding 10 to the balance or setting the limit to 500?"
+r = "Setting the limit to 500. Repeating it leaves the same value. Adding 10 twice changes the balance twice."
+[[lembrar.perguntas]]
+p = "How do you test that a script is idempotent?"
+r = "Run it twice in the same place and compare the state after the first and the second time. Test it from an incomplete state too."
+[[lembrar.perguntas]]
+p = "Is looking before acting enough if two scripts run at the same time?"
+r = "No. Both can look, see that something is missing and write together. Then you need a lock, or an operation that the system guarantees will happen only once."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hummer, Rosenberg, Oliveira and Eilam (2013), Testing Idempotence for Infrastructure as Code"
+url = "https://doi.org/10.1007/978-3-642-45065-5_19"
+apoia = "A paper devoted to testing whether scripts that configure machines are idempotent. DOI 10.1007/978-3-642-45065-5_19."
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9110: HTTP Semantics (2022)"
+url = "https://www.rfc-editor.org/rfc/rfc9110.html"
+apoia = "The definition used on the web: several identical requests have the same intended effect on the server as a single one."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentation of the pathlib module"
+url = "https://docs.python.org/3/library/pathlib.html"
+apoia = "`mkdir` with `exist_ok`, `exists`, `unlink` and `write_text`."
+
+[[visuais]]
+id = "botoes"
+secao = "imagine"
+titulo = "The same gesture repeated, two different endings"
+como = "Illustration. At the top, three presses of the lift button and one lift. At the bottom, three presses on the machine and three coffees."
+alt = "At the top, a button pressed three times leads to one lift; at the bottom, a button pressed three times leads to three cups of coffee"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M0 125h400" stroke="#334155" stroke-width="2"/><g><circle cx="60" cy="58" r="28" fill="#0f1419" stroke="#34d399" stroke-width="5"/><path d="M60 42l13 20H47z" fill="#34d399"/><text x="60" y="110" text-anchor="middle" font-size="17" font-weight="700" fill="#34d399">3 ×</text><path d="M106 58h84" stroke="#a9b7c6" stroke-width="3"/><path d="M188 50l14 8-14 8z" fill="#a9b7c6"/><path d="M226 14h70v90h-70z" fill="#94a3b8"/><path d="M233 22h27v82h-27zM262 22h27v82h-27z" fill="#e6edf3"/><text x="348" y="54" text-anchor="middle" font-size="17" font-weight="700" fill="#34d399">1</text><text x="348" y="76" text-anchor="middle" font-size="16" fill="#e6edf3">lift</text></g><g><circle cx="60" cy="180" r="28" fill="#0f1419" stroke="#facc15" stroke-width="5"/><path d="M48 172h22v10a11 11 0 0 1-22 0zM70 174q9 0 5 9h-6" fill="none" stroke="#facc15" stroke-width="4"/><text x="60" y="232" text-anchor="middle" font-size="17" font-weight="700" fill="#facc15">3 ×</text><path d="M106 180h84" stroke="#a9b7c6" stroke-width="3"/><path d="M188 172l14 8-14 8z" fill="#a9b7c6"/><g fill="#e6edf3"><path d="M212 168h22v18a11 11 0 0 1-22 0zM250 168h22v18a11 11 0 0 1-22 0zM288 168h22v18a11 11 0 0 1-22 0z"/></g><g fill="#7c4a21"><path d="M214 170h18v5h-18zM252 170h18v5h-18zM290 170h18v5h-18z"/></g><g fill="none" stroke="#e6edf3" stroke-width="3"><path d="M234 172q9 1 0 13M272 172q9 1 0 13M310 172q9 1 0 13"/></g><text x="356" y="176" text-anchor="middle" font-size="17" font-weight="700" fill="#facc15">3</text><text x="356" y="198" text-anchor="middle" font-size="16" fill="#e6edf3">coffees</text></g><g fill="#facc15"><circle class="pulso" r="5"><animateMotion dur="2.2s" repeatCount="indefinite" path="M106 58H200"/></circle><circle class="pulso" r="5"><animateMotion dur="2.2s" repeatCount="indefinite" path="M106 180H200"/></circle></g></svg>
+'''
+[[visuais]]
+id = "crescer"
+secao = "quebre"
+titulo = "Adding grows with every run; ensuring stays put"
+como = "Bars. Each bar is the number of lines in the file after that run of the script that only adds. With the version that ensures, all of them would have height 1."
+alt = "Bar chart with 1, 2 and 3 lines after the first, second and third run"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"lines in the file","x":["Run 1","Run 2","Run 3"],"series":[{"name":"Lines","values":[1,2,3]}]}'''

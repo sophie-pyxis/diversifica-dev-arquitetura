@@ -1,0 +1,192 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Integração contínua é juntar mudanças pequenas várias vezes e deixar uma máquina neutra conferir cada envio. Se um passo falha, o envio fica vermelho para todo mundo ver."
+imagine = """
+Um coral ensaia em casa, cada voz sozinha. Se o grupo só se encontra na véspera do concerto, os desencontros aparecem todos juntos. Se canta junto toda semana, cada desencontro aparece pequeno e recente.
+
+**CI**, sigla em inglês de integração contínua, é esse encontro frequente. A cada envio, um computador limpo pega o projeto do zero, instala o necessário e roda as verificações. "Na minha máquina funciona" deixa de ser a prova.
+"""
+
+[preveja]
+intro = "Este programa imita, na sua máquina, o que o serviço de CI faz: roda passos em ordem e olha o código de saída de cada um. Zero quer dizer \"deu certo\"; outro número quer dizer \"falhou\". O ruff e o pytest rodam de verdade. O que falta aqui é a máquina limpa e o envio pelo Git."
+codigo = '''
+import subprocess
+import sys
+from pathlib import Path
+
+Path("caixa.py").write_text("def troco(pago, preco):\n    return preco - pago\n")
+teste = "from caixa import troco\n\ndef test_troco():\n    assert troco(10, 7) == 3\n"
+Path("test_caixa.py").write_text(teste)
+passos = [("Linter", "ruff check --isolated --select F ."), ("Testes", "pytest -q"), ("Pacote", "compileall -q .")]
+for nome, comando in passos:
+    codigo = subprocess.run([sys.executable, "-m", *comando.split()], capture_output=True).returncode
+    print(f"{nome}: código {codigo}")
+    if codigo != 0:
+        print("Vermelho: o fluxo para aqui")
+        break
+'''
+pergunta = "A conta de `troco` está invertida. Quais passos rodam: só o Linter, Linter e Testes, ou os três?"
+resposta = "Linter e Testes. O linter passa, porque os nomes estão certos e ele não conhece a regra do troco. O teste falha com código 1, e o Pacote nem começa."
+
+[rodar]
+intro = "Olhe a variável `codigo` em cada volta. É o único sinal que o CI usa para decidir se continua."
+
+[[linhas]]
+n = 1
+faz = "Traz o módulo que chama outros programas."
+porque = "O CI não conhece o seu código; ele chama comandos."
+[[linhas]]
+n = 2
+faz = "Traz `sys`."
+porque = "Garante que as ferramentas rodem com o mesmo Python."
+[[linhas]]
+n = 3
+faz = "Traz `Path`."
+porque = "Vamos criar um projeto mínimo."
+[[linhas]]
+n = 5
+faz = "Grava a função de troco, com a conta invertida."
+porque = "É um engano comum, e nenhum nome está errado nele."
+[[linhas]]
+n = 6
+faz = "Prepara o texto do teste: quem paga 10 por algo de 7 recebe 3."
+porque = "O teste guarda a regra combinada."
+[[linhas]]
+n = 7
+faz = "Grava o teste."
+porque = "O nome começa com `test_` para o pytest achá-lo."
+[[linhas]]
+n = 8
+faz = "Define três passos, cada um com nome e comando."
+porque = "O mais rápido vem primeiro. Assim, um erro bobo aparece antes de gastar tempo com o resto."
+[[linhas]]
+n = 9
+faz = "Percorre os passos em ordem."
+porque = "A ordem faz parte da decisão: não se empacota o que não passou no teste."
+[[linhas]]
+n = 10
+faz = "Roda o comando e guarda o código de saída."
+porque = "Todo programa de terminal devolve esse número. É por isso que o seu comando também precisa devolver o código certo."
+[[linhas]]
+n = 11
+faz = "Mostra o passo e o código."
+porque = "O registro diz onde parou, sem precisar adivinhar."
+[[linhas]]
+n = 12
+faz = "Compara com zero."
+porque = "Qualquer número diferente de zero é falha."
+[[linhas]]
+n = 13
+faz = "Avisa que o fluxo está vermelho."
+porque = "Um fluxo vermelho é tarefa da equipe toda, e não só de quem enviou."
+[[linhas]]
+n = 14
+faz = "Interrompe os passos."
+porque = "Continuar poderia entregar um programa com defeito."
+
+[quebre]
+intro = "O teste falhava, e havia pressa. Alguém marcou o passo para \"continuar mesmo com erro\". Nos fluxos do GitHub, a opção se chama `continue-on-error`. O código abaixo imita o efeito."
+codigo = '''
+passos = [("Linter", 0, False), ("Testes", 1, True)]
+situacao = "verde"
+for nome, codigo, tolerar in passos:
+    if codigo != 0 and not tolerar:
+        situacao = "vermelho"
+print("Fluxo:", situacao)
+'''
+ler = "O fluxo termina `verde`, com um teste que falhou. Quem olha só a cor acredita que está tudo certo. A opção não consertou o teste; ela desligou o alarme."
+conserto = '''
+passos = [("Linter", 0, False), ("Testes", 1, False)]
+situacao = "verde"
+for nome, codigo, tolerar in passos:
+    if codigo != 0 and not tolerar:
+        situacao = "vermelho"
+        print("Falhou em:", nome)
+print("Fluxo:", situacao)
+'''
+porque = "O vermelho é a informação que você pagou para ter. Conserte o código ou desfaça o envio. Se a verificação ainda é um experimento, deixe-a em um passo separado, com um nome que diga isso."
+
+[agora]
+pedido = "Escreva o fluxo de verdade para o GitHub Actions, no arquivo `.github/workflows/testes.yml`. Ele deve rodar a cada envio e a cada pull request, só com permissão de leitura, com limite de 10 minutos, e chamar o ruff e o pytest. Depois leia o arquivo com o pacote `pyyaml` e mostre os passos na ordem."
+dica = "YAML usa recuo com espaços, como o Python. `uses` chama uma ação pronta; `run` executa um comando. As versões abaixo eram as mais recentes em 26 de dezembro de 2026; confira as atuais."
+solucao = '''
+from pathlib import Path
+
+import yaml
+
+texto = """name: testes
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m ruff check .
+      - run: python -m pytest
+"""
+arquivo = Path(".github/workflows/testes.yml")
+arquivo.parent.mkdir(parents=True)
+arquivo.write_text(texto, encoding="utf-8")
+tarefa = yaml.safe_load(arquivo.read_text(encoding="utf-8"))["jobs"]["conferir"]
+print("Limite em minutos:", tarefa["timeout-minutes"])
+for passo in tarefa["steps"]:
+    print(passo.get("uses") or passo["run"])
+'''
+explica = "Os dois primeiros passos trazem o código e o Python para uma máquina vazia. Os outros são os mesmos comandos que você roda no seu terminal, e assim um erro pode ser repetido em casa. O programa confere só a forma do arquivo; o fluxo roda de fato quando você envia o projeto ao GitHub."
+
+[lembrar]
+resumo = "Envie pouco e muitas vezes, deixe a máquina conferir e trate o vermelho primeiro."
+[[lembrar.perguntas]]
+p = "Uma equipe roda testes em cada envio, mas cada ramo vive um mês. Ela pratica integração contínua?"
+r = "Não por inteiro. Ela tem um servidor de testes, mas o trabalho só se encontra uma vez por mês. A prática pede juntar na linha principal com frequência, de preferência todo dia."
+[[lembrar.perguntas]]
+p = "Por que pôr um limite de tempo no fluxo?"
+r = "Um teste preso ficaria ocupando a máquina. Nas tarefas do GitHub Actions, o limite padrão é de 360 minutos."
+[[lembrar.perguntas]]
+p = "`uses: acao@v7` garante sempre o mesmo código?"
+r = "Não. `v7` é uma etiqueta que o autor da ação pode mover. Para fixar de verdade, use o código completo do commit, que tem 40 caracteres."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hilton, Tunnell, Huang, Marinov e Dig (2016), Usage, costs, and benefits of continuous integration in open-source projects"
+url = "https://doi.org/10.1145/2970276.2970358"
+apoia = "A análise de 34.544 projetos de código aberto traz evidência de que o CI ajuda a publicar versões com mais frequência. DOI 10.1145/2970276.2970358."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: sintaxe dos fluxos"
+url = "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+apoia = "`on`, `permissions`, `steps`, `continue-on-error` e o limite padrão de 360 minutos por tarefa."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: uso seguro do Actions"
+url = "https://docs.github.com/en/actions/reference/security/secure-use"
+apoia = "Fixar ações pelo código completo do commit e dar só as permissões necessárias."
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Continuous Integration"
+url = "https://martinfowler.com/articles/continuousIntegration.html"
+apoia = "Integração contínua como prática da equipe, com envios frequentes à linha principal."
+
+[[visuais]]
+id = "esteira"
+secao = "imagine"
+titulo = "O envio só chega ao fim se passar por todas as portas"
+como = "Ilustração. A caixa é o seu envio. Leia as portas da esquerda para a direita; a que tem ✕ está fechada, e o que vem depois não roda."
+alt = "Uma esteira com uma caixa e três portas: linter aberta com sinal de certo, testes fechada com um xis e pacote apagada, à espera"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><rect x="10" y="176" width="380" height="16" rx="8" fill="#475569"/><g fill="#94a3b8"><circle cx="30" cy="204" r="10"/><circle cx="98" cy="204" r="10"/><circle cx="166" cy="204" r="10"/><circle cx="234" cy="204" r="10"/><circle cx="302" cy="204" r="10"/><circle cx="370" cy="204" r="10"/></g><g fill="none" stroke-width="7"><path d="M86 174V74h62v100" stroke="#34d399"/><path d="M206 174V74h62v100" stroke="#fb8b8b"/><path d="M322 174V74h62v100" stroke="#475569"/></g><path d="M212 84h50v90h-50z" fill="#3a1d22"/><path d="M212 104h50M212 128h50M212 152h50" stroke="#fb8b8b" stroke-width="3"/><g text-anchor="middle" font-size="16" font-weight="700"><text x="117" y="60" fill="#34d399">Linter</text><text x="237" y="60" fill="#fb8b8b">Testes</text><text x="353" y="60" fill="#94a3b8">Pacote</text><g font-size="24"><text x="117" y="36" fill="#34d399">✓</text><text x="237" y="36" fill="#fb8b8b">✕</text><text x="353" y="36" fill="#94a3b8">…</text></g></g><g class="move"><path d="M18 134h44v40H18z" fill="#c98f4e"/><path d="M18 134h44v10H18z" fill="#a9713a"/><path d="M36 134h8v18h-8z" fill="#f3ead2"/><animateTransform attributeName="transform" type="translate" values="0 0;138 0;138 0;0 0" keyTimes="0;.5;.92;1" dur="5s" repeatCount="indefinite"/></g><text x="200" y="232" text-anchor="middle" font-size="15" fill="#a9b7c6">um passo por vez, na ordem</text></svg>
+'''
+[[visuais]]
+id = "conversa"
+secao = "agora"
+titulo = "Uma máquina limpa responde a cada envio"
+como = "Sequência. Leia de cima para baixo. O resultado volta para o mesmo lugar em que a equipe revisa a mudança."
+alt = "Sequência entre você, GitHub e máquina limpa: você envia, o GitHub pede a conferência, a máquina devolve o código de saída e o GitHub mostra verde ou vermelho"
+spec = '''{"type":"sequence","title":"","represents":"um envio conferido","width":640,"tipos":{"person":"Pessoa","platform":"Repositório","env":"Executor"},"participants":[{"id":"v","label":"Você","kind":"person"},{"id":"g","label":"GitHub","kind":"platform"},{"id":"m","label":"Máquina limpa","kind":"env"}],"messages":[{"from":"v","to":"g","label":"git push","kind":"sync"},{"from":"g","to":"m","label":"rode os passos","kind":"sync"},{"from":"m","to":"g","label":"código de saída","kind":"return"},{"from":"g","to":"v","label":"verde ou vermelho","kind":"return"}]}'''

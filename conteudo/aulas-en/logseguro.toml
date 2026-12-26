@@ -1,0 +1,163 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Decide which fields may go into the log and reject all the others. A new field that nobody foresaw stays out until someone allows it."
+imagine = """
+At the door of a party there are two ways to work. In the first, the person has a list of who must not come in: any stranger gets through. In the second, they have the guest list: a stranger waits outside.
+
+A log is a party with many people watching. It is copied, kept for months and read by several teams. A password that gets in there is hard to take out.
+"""
+
+[preveja]
+intro = "A sign-up arrives with five fields. The data is invented. Notice that `mother_nickname` is a new field that nobody had foreseen."
+codigo = '''
+import json
+
+ALLOWED = ("event", "request", "status")
+
+def for_log(fields):
+    clean = {name: fields[name] for name in ALLOWED if name in fields}
+    clean["rejected"] = len(fields) - len(clean)
+    return json.dumps(clean, ensure_ascii=False)
+
+signup = {"event": "signup", "request": 42, "status": "ok"}
+signup["password"] = "sunflower-7"
+signup["mother_nickname"] = "Nena"
+print(for_log(signup))
+'''
+pergunta = "Nobody wrote in the code that `mother_nickname` is forbidden. Does it appear in the log: yes, no or only the field name?"
+resposta = "It does not appear. The function copies only what is in `ALLOWED`. The password and the nickname stayed out for the same reason: nobody allowed them. The log shows that 2 fields were rejected."
+
+[rodar]
+intro = "Step to lines 11 and 12 and watch `signup` grow with the password and the nickname. Then compare it with the only line on the screen."
+
+[[linhas]]
+n = 1
+faz = "Brings in the `json` module."
+porque = "A log line in JSON can be filtered by field later."
+[[linhas]]
+n = 3
+faz = "Creates the allow list, with three fields."
+porque = "It is the program's only security decision, and it sits in a place you can review in seconds."
+[[linhas]]
+n = 5
+faz = "Creates the function that prepares fields for the log."
+porque = "Every record goes through it. A side path would undo the protection."
+[[linhas]]
+n = 6
+faz = "Copies only the allowed fields that arrived with the sign-up."
+porque = "The loop goes through the allow list, not the data. That is why anything off the list is never visited."
+[[linhas]]
+n = 7
+faz = "Counts how many fields were left out."
+porque = "The number tells you that something new arrived. A field name could also come from outside with data in it, so only the count is recorded."
+[[linhas]]
+n = 8
+faz = "Returns the result as JSON text."
+porque = "The function returns; the caller decides where to write. That way it can be tested."
+[[linhas]]
+n = 10
+faz = "Builds a sign-up with the three common fields."
+porque = "So far, everything could go into the log."
+[[linhas]]
+n = 11
+faz = "Adds the password."
+porque = "This is the case that everyone remembers to protect."
+[[linhas]]
+n = 12
+faz = "Adds a new field."
+porque = "This is the case that everyone forgets. A mother's nickname is often an account recovery answer."
+[[linhas]]
+n = 13
+faz = "Shows what would go into the log."
+porque = "Read the output looking for what should not be there."
+
+[quebre]
+intro = "Here the team did the opposite: a list of what is **not** allowed. The following week, the sign-up gained a field called `access_code`."
+codigo = '''
+BLOCKED = ("password", "card")
+
+signup = {"event": "signup", "password": "sunflower-7", "access_code": "9931"}
+clean = {name: value for name, value in signup.items() if name not in BLOCKED}
+print(clean)
+'''
+ler = """
+The program runs without an error, and the password does not appear. It looks safe. But the code `9931` is on the screen: nobody remembered to add it to the block list.
+
+A block list protects only against what someone has already imagined.
+"""
+conserto = '''
+ALLOWED = ("event", "request", "status")
+
+signup = {"event": "signup", "password": "sunflower-7", "access_code": "9931"}
+clean = {name: value for name, value in signup.items() if name in ALLOWED}
+print(clean)
+'''
+porque = "Forgetting now has a different effect. With a block list, forgetting leaks data. With an allow list, forgetting leaves the log incomplete, and you can fix that the next day."
+
+[agora]
+pedido = "The field name is allowed, but the value can carry a secret too. The sign-up arrived with `event` equal to `\"login password=sunflower-7\"`. Change the function so that it also checks the **value**: the event must be one of the known names, and the request must be a whole number. Replace whatever does not pass with `\"[rejected]\"`."
+dica = "Use a dictionary where the key is the allowed field and the value is a function that returns `True` or `False`."
+solucao = '''
+EVENTS = ("signup", "login", "logout")
+RULES = {
+    "event": lambda value: value in EVENTS,
+    "request": lambda value: type(value) is int,
+}
+
+def for_log(fields):
+    clean = {}
+    for name, rule in RULES.items():
+        if name in fields:
+            value = fields[name]
+            clean[name] = value if rule(value) else "[rejected]"
+    return clean
+
+print(for_log({"event": "login", "request": 7}))
+print(for_log({"event": "login password=sunflower-7", "request": "7"}))
+'''
+explica = "The second record came out with both values rejected: the event is not a known name, and `\"7\"` is text. Free text is the riskiest place for leaks, because anything fits in it. Prefer closed options and numbers."
+
+[lembrar]
+resumo = "Allow from a list, check the value and reject the rest."
+[[lembrar.perguntas]]
+p = "Why is an allow list safer than a block list?"
+r = "Because a new field starts out rejected. With a block list, it starts out exposed until someone notices."
+[[lembrar.perguntas]]
+p = "Does replacing a phone number with its hash solve it?"
+r = "Not completely. A hash is a code worked out from the value. There is a limited number of phone numbers, so someone can work out the hash of every one and find the match. If you need to link records, use a random code that does not derive from the number."
+[[lembrar.perguntas]]
+p = "A password has ended up in the log. What do you do first?"
+r = "Change the password, because copies of the log may already exist. Then clean the log following the company's rules, and fix the place that recorded it."
+
+[[fontes]]
+tipo = "norma"
+texto = "Kent and Souppaya (2006), Guide to computer security log management, NIST SP 800-92"
+url = "https://doi.org/10.6028/NIST.SP.800-92"
+apoia = "Logs can capture passwords and other sensitive data, on purpose or not. The guide recommends not recording sensitive data that is not needed. DOI 10.6028/NIST.SP.800-92."
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, Logging Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+apoia = "The list of what should usually stay out of logs: passwords, access tokens, keys, payment data and sensitive personal data."
+[[fontes]]
+tipo = "tecnica"
+texto = "MITRE, CWE-532: Insertion of Sensitive Information into Log File"
+url = "https://cwe.mitre.org/data/definitions/532.html"
+apoia = "Writing sensitive information to a log is a catalogued weakness."
+
+[[visuais]]
+id = "porta"
+secao = "imagine"
+titulo = "Anyone who is not on the list waits outside"
+como = "Illustration. The door has the allow list, and the arrow shows the password being turned away. Badges with ✓ go in; badges with ✕ stay out, even if nobody has seen them before."
+alt = "A door with a list of allowed fields; event and request go into the log, password and nickname stay outside"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="270" width="130" height="260" fill="#10281f"/><path d="M262 0h12v70h-12zM262 200h12v60h-12z" fill="#64748b"/><path d="M262 70h12v130h-12z" fill="#34d399" opacity=".35"/><text x="335" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#34d399">LOG</text><g><rect x="140" y="12" width="112" height="108" rx="8" fill="#f3ead2"/><text x="196" y="36" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2630">Allowed</text><g font-size="15" fill="#1d2630"><text x="152" y="62">✓ event</text><text x="152" y="84">✓ request</text><text x="152" y="106">✓ status</text></g></g><g stroke-width="2" font-size="16" text-anchor="middle"><rect x="284" y="80" width="102" height="36" rx="8" fill="#173a30" stroke="#34d399"/><text x="335" y="104" fill="#e6edf3">✓ event</text><rect x="284" y="142" width="102" height="36" rx="8" fill="#173a30" stroke="#34d399"/><text x="335" y="166" fill="#e6edf3">✓ request</text><g stroke-dasharray="6 4"><rect x="14" y="142" width="118" height="36" rx="8" fill="#3a1d22" stroke="#fb8b8b"/><rect x="14" y="200" width="118" height="36" rx="8" fill="#3a1d22" stroke="#fb8b8b"/></g><text x="73" y="166" fill="#e6edf3">✕ password</text><text x="73" y="224" fill="#e6edf3">✕ nickname</text></g><path d="M138 152H236a10 10 0 0 1 0 20H152" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M154 165l-14 7 14 7z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.8s" repeatCount="indefinite" path="M138 152H236a10 10 0 0 1 0 20H146"/></circle></svg>
+'''
+[[visuais]]
+id = "listas"
+secao = "quebre"
+titulo = "A new field shows the difference between the two lists"
+como = "Table. Read across each row. The last row is the field nobody foresaw: one method exposes it, the other holds it back."
+alt = "Table of three fields by two methods: event goes in with both; password stays out with both; the new field goes in with a block list and stays out with an allow list"
+spec = '''{"type":"matrix","title":"","represents":"what goes into the log","width":640,"labelWidth":190,"rows":["event","password","new field"],"cols":["Block list","Allow list"],"cells":{"event|Block list":"goes in","event|Allow list":"goes in","password|Block list":"out","password|Allow list":"out","new field|Block list":"LEAKS","new field|Allow list":"out"},"values":{"goes in":"consumer","out":"silver","LEAKS":"risk"},"legend":{"goes in":"goes in, and may","out":"stays out","LEAKS":"goes in, and should not"}}'''

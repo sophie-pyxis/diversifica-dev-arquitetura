@@ -1,0 +1,180 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "An agreement that exists only in conversation depends on each person's memory. Written as a test, it checks the whole project on every push and says which file broke the agreement."
+imagine = """
+In a school kitchen, the team agreed: raw meat only on the red board. At first, everyone remembers. Months later new people join, the day gets busy and someone uses the wrong board.
+
+The solution was a rack where each board fits only in its own slot. The agreement is still the same; now the rack enforces it. A rule test is that rack.
+"""
+
+[preveja]
+intro = "The team's agreement: only `screen.py` may use `print`. The other files return values, so that they can be tested. The program creates two files and looks for anyone who broke the rule."
+codigo = '''
+from pathlib import Path
+
+Path("app").mkdir()
+Path("app/screen.py").write_text("print('Welcome')\n")
+Path("app/delivery.py").write_text("def delivery(km):\n    print(km)\n    return km * 2\n")
+ALLOWED = ["screen.py"]
+
+def breaking_rule(folder):
+    files = sorted(Path(folder).glob("*.py"))
+    return [a.name for a in files if "print(" in a.read_text() and a.name not in ALLOWED]
+
+found = breaking_rule("app")
+print("Breaking the rule:", found)
+print("Would the test pass?", found == [])
+'''
+pergunta = "Both files use `print`. Which one appears in the list: `screen.py`, `delivery.py` or both?"
+resposta = "Only `delivery.py`. `screen.py` uses `print` too, but it is on the list of those allowed. The last line shows `False`: with one file breaking the rule, the test would fail."
+
+[rodar]
+intro = "Look at `found`. The list gives the name of the file, not only a \"passed\" or \"failed\". Whoever breaks the rule will know where."
+
+[[linhas]]
+n = 1
+faz = "Brings in `Path`."
+porque = "The rule is about files, so the test will read them."
+[[linhas]]
+n = 3
+faz = "Creates the application folder."
+porque = "It plays the part of a real project, in miniature."
+[[linhas]]
+n = 4
+faz = "Creates `screen.py`, which shows a text."
+porque = "This is the file that has permission."
+[[linhas]]
+n = 5
+faz = "Creates `delivery.py`, with a forgotten `print`."
+porque = "This is a common way to break the rule: someone was checking a value and left the line in."
+[[linhas]]
+n = 6
+faz = "Lists the exceptions."
+porque = "A written exception can be discussed in a review. A spoken one spreads."
+[[linhas]]
+n = 8
+faz = "Creates the function that checks a folder."
+porque = "Kept apart from the test, it can be used on sample folders."
+[[linhas]]
+n = 9
+faz = "Finds the Python files and puts them in order."
+porque = "A fixed order keeps the message the same on every machine. New files join the check by themselves."
+[[linhas]]
+n = 10
+faz = "Keeps the name of any file that uses `print(` and is not an exception."
+porque = "The two conditions together are the team's agreement, now in code."
+[[linhas]]
+n = 12
+faz = "Runs the check on the `app` folder."
+porque = "The result is stored in a variable, to show and compare."
+[[linhas]]
+n = 13
+faz = "Shows the files that break the rule."
+porque = "In pytest, this would go into the `assert` message."
+[[linhas]]
+n = 14
+faz = "Compares it with the empty list."
+porque = "This is what the test asserts: `assert found == []`."
+
+[quebre]
+intro = "The team wrote the test, saw everything green and relaxed. The folder is called `app`. Notice the name that the test looks for."
+codigo = '''
+from pathlib import Path
+
+Path("app").mkdir()
+Path("app/delivery.py").write_text("print('forgotten')\n")
+
+def test_only_the_screen_uses_print():
+    files = sorted(Path("application").glob("*.py"))
+    found = [a.name for a in files if "print(" in a.read_text()]
+    assert found == [], found
+
+test_only_the_screen_uses_print()
+print("The test passed")
+'''
+ler = """
+The test passed with a file that breaks the rule. The folder `application` does not exist, `glob` found nothing, and an empty list of files has no offenders.
+
+This is a test that passes because it has nothing to do. It would stay green for ever.
+"""
+conserto = '''
+from pathlib import Path
+
+Path("app").mkdir()
+Path("app/delivery.py").write_text("def delivery(km):\n    return km * 2\n")
+
+def test_only_the_screen_uses_print():
+    files = sorted(Path("app").glob("*.py"))
+    assert files, "no files to check"
+    found = [a.name for a in files if "print(" in a.read_text()]
+    assert found == [], found
+    return len(files)
+
+print("Files checked:", test_only_the_screen_uses_print())
+'''
+porque = "Every test that goes through files should first assert that it found some. Then break the rule on purpose once and watch the test fail. Only then trust it. In pytest, remove the `return`; it is here to show the count."
+
+[agora]
+pedido = "Searching for the text `print(` flags even a comment. Write `uses_print(code)` with the `ast` module, which reads code the way Python does and ignores comments. Test it with two pieces of code: one that mentions `print(` only in a comment and another that really calls it."
+dica = "`ast.walk(ast.parse(code))` goes through all the parts of the program. A call is an `ast.Call`; if `part.func` is an `ast.Name`, the function's name is in `part.func.id`."
+solucao = '''
+import ast
+
+def uses_print(code):
+    for part in ast.walk(ast.parse(code)):
+        if isinstance(part, ast.Call) and isinstance(part.func, ast.Name):
+            if part.func.id == "print":
+                return True
+    return False
+
+commented = "double = 2  # never use print( here\n"
+called = "double = 2\nprint(double)\n"
+for name, code in [("commented", commented), ("called", called)]:
+    print(name, "| text:", "print(" in code, "| ast:", uses_print(code))
+'''
+explica = "The text search flagged both; `ast` flagged only the one that calls it. False alarms tire a team, and a tired team switches the test off. Before you write your own, see whether the linter already has the rule: ruff has `T201`, which finds `print`."
+
+[lembrar]
+resumo = "Write the agreement as a test, show the file at fault and watch the test fail once."
+[[lembrar.perguntas]]
+p = "Which agreements are worth a test?"
+r = "The ones that are objective, have already caused trouble and are often forgotten. \"Clear code\" cannot become a test; \"every module has a one-line description\" can."
+[[lembrar.perguntas]]
+p = "What should the failure message say?"
+r = "The file, the rule and what to do. The reader may have joined the team yesterday and not know the agreement."
+[[lembrar.perguntas]]
+p = "The old project has 40 files that break the rule. How do you start?"
+r = "Put the 40 in a list of exceptions and make the test stop new cases. The list may only get shorter."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Passos, Terra, Valente, Diniz and Mendonça (2010), Static Architecture-Conformance Checking: An Illustrative Overview"
+url = "https://doi.org/10.1109/MS.2009.117"
+apoia = "The article compares three techniques for checking, by reading the code, whether a system follows its agreed structural rules. DOI 10.1109/MS.2009.117."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentation of the ast module"
+url = "https://docs.python.org/3/library/ast.html"
+apoia = "`ast.parse`, `ast.walk` and the types `Call` and `Name`."
+[[fontes]]
+tipo = "oficial"
+texto = "Ruff documentation: list of rules"
+url = "https://docs.astral.sh/ruff/rules/"
+apoia = "The ready-made rule `T201`, which finds calls to `print`."
+
+[[visuais]]
+id = "suporte"
+secao = "imagine"
+titulo = "The rack remembers the rule when people forget"
+como = "Illustration. Each board has a shape and a name. The meat board does not fit in the salad slot, and the ✕ shows the attempt."
+alt = "A kitchen rack with three slots of different shapes, for meat, salad and bread; a round board tries to enter the square slot and is stopped"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#1b2a38"/><path d="M20 118h360v92H20z" fill="#8a5a35"/><path d="M20 118h360v10H20z" fill="#a9713a"/><g fill="#2a1a10"><path d="M42 210v-28a34 34 0 0 1 68 0v28z"/><path d="M166 146h68v64h-68z"/><path d="M324 142l36 68h-72z"/></g><g font-size="16" font-weight="700" text-anchor="middle"><text x="76" y="234" fill="#fb8b8b">meat</text><text x="200" y="234" fill="#34d399">salad</text><text x="324" y="234" fill="#facc15">bread</text></g><path d="M174 156h52v54h-52z" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="5 4"/><g class="move"><circle cx="200" cy="56" r="36" fill="#fb8b8b"/><circle cx="200" cy="30" r="5" fill="#1b2a38"/><text x="200" y="64" text-anchor="middle" font-size="16" font-weight="700" fill="#14181d">meat</text><animateTransform attributeName="transform" type="translate" values="0 0;0 20;0 20;0 0;0 0" keyTimes="0;.3;.45;.7;1" dur="3.6s" repeatCount="indefinite"/></g><g stroke="#fb8b8b" stroke-width="6" stroke-linecap="round"><path d="M262 44l24 24M286 44l-24 24"/></g><text x="300" y="62" font-size="16" fill="#e6edf3">no fit</text></svg>
+'''
+[[visuais]]
+id = "passagem"
+secao = "lembrar"
+titulo = "The agreement leaves people's memory and moves into the project"
+como = "Comparison. On the left, the agreement only in conversation; on the right, the same agreement written as a test."
+alt = "Two columns: in conversation, it depends on memory, has to be repeated to each new person and shows up late; in a test, it always checks, explains the rule and shows up on the push"
+spec = '''{"type":"compare","title":"","represents":"the same agreement, in two places","columns":[{"title":"In conversation","items":["Depends on memory","Repeat to newcomers","Shows up late"],"kind":"risk"},{"title":"In a test","items":["Always checks","Explains the rule","Shows up on push"],"kind":"consumer"}]}'''

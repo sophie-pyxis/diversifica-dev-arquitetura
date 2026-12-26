@@ -1,0 +1,184 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Todo documento envelhece. Com responsável, estado, data de revisão e ligação com o código, o envelhecimento aparece antes de enganar alguém."
+imagine = """
+O extintor do corredor tem uma etiqueta: quem fez a manutenção, quando e até que dia vale. Ninguém precisa testá-lo para saber se a revisão passou da hora.
+
+Um documento sem etiqueta parece sempre novo. Alguém segue o passo a passo de dois anos atrás, com toda a confiança, e só descobre no erro.
+"""
+
+[preveja]
+intro = "Três documentos têm uma etiqueta com responsável e data da última revisão. O time combinou rever cada um a cada 180 dias. A data de hoje entra como valor fixo, para o resultado ser sempre o mesmo."
+codigo = '''
+from datetime import date
+
+HOJE = date(2026, 12, 26)
+documentos = [
+    ("instalar.md", "Rosa", date(2026, 11, 3)),
+    ("precos.md", "Caio", date(2025, 8, 14)),
+    ("contatos.md", None, date(2026, 12, 1)),
+]
+for nome, responsavel, revisado in documentos:
+    dias = (HOJE - revisado).days
+    situacao = "em dia"
+    if responsavel is None:
+        situacao = "sem responsável"
+    elif dias > 180:
+        situacao = "rever"
+    print(nome, dias, situacao)
+'''
+pergunta = "`contatos.md` foi revisto há menos de um mês. Quantos documentos pedem atenção: 1, 2 ou 3?"
+resposta = "Dois. `precos.md` passou de 180 dias. `contatos.md` é recente, mas não tem responsável: ninguém vai revê-lo da próxima vez."
+
+[rodar]
+intro = "Olhe `dias` e `situacao` em cada volta. O número sozinho não decide; a falta de responsável vem antes."
+
+[[linhas]]
+n = 1
+faz = "Traz o tipo `date`."
+porque = "Datas de verdade podem ser subtraídas; textos não."
+[[linhas]]
+n = 3
+faz = "Fixa a data de hoje."
+porque = "Em um projeto real, ela viria de `date.today()` e entraria na função como parâmetro, para o teste poder escolher."
+[[linhas]]
+n = 4
+faz = "Começa a lista de documentos."
+porque = "Na prática, estes dados ficam no topo de cada arquivo, e o programa os lê de lá."
+[[linhas]]
+n = 5
+faz = "Registra o guia de instalação, de Rosa, revisto em novembro."
+porque = "Tem responsável e data recente."
+[[linhas]]
+n = 6
+faz = "Registra a lista de preços, de Caio, revista em 2025."
+porque = "Tem responsável, mas o tempo passou."
+[[linhas]]
+n = 7
+faz = "Registra os contatos, sem responsável."
+porque = "Acontece quando a pessoa muda de time e ninguém herda o texto."
+[[linhas]]
+n = 9
+faz = "Percorre os documentos, com nome, responsável e data."
+porque = "A conferência vale para todos, sem depender de alguém lembrar."
+[[linhas]]
+n = 10
+faz = "Calcula quantos dias se passaram."
+porque = "A diferença entre duas datas tem o atributo `days`."
+[[linhas]]
+n = 11
+faz = "Começa supondo que está em dia."
+porque = "As condições abaixo podem mudar esse valor."
+[[linhas]]
+n = 12
+faz = "Pergunta primeiro se falta responsável."
+porque = "Sem responsável, a data não ajuda: não há quem chamar."
+[[linhas]]
+n = 13
+faz = "Marca a falta de responsável."
+porque = "O conserto é escolher uma pessoa, e não reescrever o texto."
+[[linhas]]
+n = 14
+faz = "Pergunta se passou do prazo combinado."
+porque = "180 é uma escolha do time. Um guia de emergência pode pedir 90."
+[[linhas]]
+n = 15
+faz = "Marca que é hora de rever."
+porque = "Vencido não quer dizer errado; quer dizer que ninguém confirmou."
+[[linhas]]
+n = 16
+faz = "Mostra o documento, os dias e a situação."
+porque = "Uma linha por documento vira uma lista de tarefas."
+
+[quebre]
+intro = "Este guia foi revisto no dia 1º. Na semana seguinte, alguém mudou o nome da função no código."
+codigo = '''
+from datetime import date
+
+codigo = "def calcular_frete(km, peso):\n    return km * 2 + peso\n"
+guia = "Para saber o valor, chame `frete(km)`."
+dias = (date(2026, 12, 26) - date(2026, 12, 1)).days
+print("em dia" if dias <= 180 else "rever")
+'''
+ler = "O programa diz que o guia está em dia, e ele ensina a chamar uma função que não existe mais. A data mede quando alguém olhou, e não se o texto ainda é verdade."
+conserto = '''
+import re
+
+codigo = "def calcular_frete(km, peso):\n    return km * 2 + peso\n"
+guia = "Para saber o valor, chame `frete(km)`."
+citadas = re.findall(r"`(\w+)\(", guia)
+sumidas = [nome for nome in citadas if f"def {nome}(" not in codigo]
+print("Funções que o guia cita e o código não tem:", sumidas)
+'''
+porque = "Esta conferência liga o texto ao código: o nome citado precisa existir. Ela roda no CI e falha no mesmo envio que mudou o nome, quando a pessoa que mudou ainda lembra o motivo."
+
+[agora]
+pedido = "Vá além do nome: confira se os **exemplos** do guia ainda dão o resultado escrito. Grave um `guia.md` com dois exemplos no formato `>>>`, um certo e um velho, e rode com o módulo `doctest`."
+dica = "`doctest.testfile(\"guia.md\", module_relative=False, globs={\"frete\": frete})` roda os exemplos e devolve `failed` e `attempted`."
+solucao = '''
+import doctest
+from pathlib import Path
+
+def frete(km, peso):
+    return km * 2 + peso
+
+texto = """Dez quilômetros com 3 quilos:
+
+>>> frete(10, 3)
+23
+
+Cinco quilômetros sem peso:
+
+>>> frete(5, 0)
+12
+"""
+Path("guia.md").write_text(texto, encoding="utf-8")
+resultado = doctest.testfile("guia.md", module_relative=False, globs={"frete": frete})
+print("Exemplos:", resultado.attempted, "Falhas:", resultado.failed)
+'''
+explica = "O `doctest` mostrou a linha do guia, o que estava escrito (12) e o que o código devolve (10). Agora alguém decide: o guia está velho ou o código está errado? Exemplos que rodam são a parte da documentação que não consegue mentir calada."
+
+[lembrar]
+resumo = "Responsável, estado, data e uma ligação com o código que falha quando o texto fica velho."
+[[lembrar.perguntas]]
+p = "O que é o estado de um documento?"
+r = "Uma palavra que diz como usá-lo: rascunho, em vigor ou substituído. No substituído, ponha o endereço do novo."
+[[lembrar.perguntas]]
+p = "O responsável precisa escrever tudo sozinho?"
+r = "Não. Ele garante que alguém reveja e decide quando há dúvida. O nome de um time também serve, se o time tiver quem responda."
+[[lembrar.perguntas]]
+p = "Apagar um documento velho é uma perda?"
+r = "Em geral, não. O Git guarda o histórico. Um texto errado que todos acham na busca custa mais que um texto a menos."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Tan, Wagner e Treude (2023), Detecting outdated code element references in software repository documentation"
+url = "https://doi.org/10.1007/s10664-023-10397-6"
+apoia = "Em mais de 3 mil projetos do GitHub, a maioria teve, em algum momento, documentação que citava um elemento de código já apagado. DOI 10.1007/s10664-023-10397-6."
+[[fontes]]
+tipo = "cientifica"
+texto = "Aghajani e outros (2019), Software Documentation Issues Unveiled"
+url = "https://doi.org/10.1109/ICSE.2019.00122"
+apoia = "Uma classificação de problemas de documentação feita a partir de 878 registros, como conversas e pull requests. DOI 10.1109/ICSE.2019.00122."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do módulo doctest"
+url = "https://docs.python.org/pt-br/3/library/doctest.html"
+apoia = "O formato `>>>` e a função `testfile`, que roda exemplos de um arquivo de texto."
+
+[[visuais]]
+id = "etiqueta"
+secao = "imagine"
+titulo = "A etiqueta avisa que a revisão venceu antes do incêndio"
+como = "Ilustração. O extintor é o documento. A etiqueta traz quem responde, o estado e a última revisão; o ponteiro está na faixa de rever."
+alt = "Um extintor vermelho com um ponteiro na faixa de rever e uma etiqueta presa por um cordão com responsável Caio, estado em vigor e revisão em agosto de 2025"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><ellipse cx="96" cy="234" rx="60" ry="7" fill="#0a0e12"/><path d="M58 96q0-30 38-30t38 30v126q0 10-10 10H68q-10 0-10-10z" fill="#dc2626"/><path d="M66 104q0-22 18-28v148H70q-4 0-4-4z" fill="#ef6a6a"/><path d="M84 40h24v28H84z" fill="#475569"/><path d="M78 24h52l10 10-60 8z" fill="#94a3b8"/><path d="M108 50q46 4 40 60v26" fill="none" stroke="#475569" stroke-width="8"/><path d="M140 136h16l4 22h-24z" fill="#1f2937"/><circle cx="96" cy="124" r="24" fill="#f3ead2" stroke="#1f2937" stroke-width="4"/><path d="M80 130a17 17 0 0 1 11-22" fill="none" stroke="#b45309" stroke-width="6"/><path d="M97 107a17 17 0 0 1 15 22" fill="none" stroke="#15803d" stroke-width="6"/><path d="M96 126l-11-9" stroke="#14181d" stroke-width="4" stroke-linecap="round"/><path d="M120 58q50-26 74 12" fill="none" stroke="#c9b98f" stroke-width="3"/><path d="M196 58h182v168H196z" fill="#f3ead2"/><circle cx="210" cy="74" r="6" fill="#17202c"/><g fill="#1d2630"><g font-size="15" fill="#5b4a2a"><text x="224" y="86">responsável</text><text x="224" y="138">estado</text><text x="224" y="190">última revisão</text></g><g font-size="18" font-weight="700"><text x="224" y="108">Caio</text><text x="224" y="160">em vigor</text><text x="224" y="211">agosto de 2025</text></g></g></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "lembrar"
+titulo = "Um documento tem fases, e a etiqueta diz em qual ele está"
+como = "Estados. Siga as setas. De \"rever\", o documento volta a valer ou dá lugar a outro."
+alt = "Estados de um documento: rascunho, em vigor, rever e substituído, com setas de aprova, vence, confirma e troca"
+spec = '''{"type":"state","title":"","represents":"a vida de um documento","states":[{"id":"r","label":"Rascunho","col":0,"row":0,"initial":true},{"id":"v","label":"Em vigor","col":1,"row":0},{"id":"p","label":"Rever","col":1,"row":1},{"id":"s","label":"Substituído","col":1,"row":2,"final":true}],"transitions":[{"from":"r","to":"v","label":"aprova"},{"from":"v","to":"p","label":"vence"},{"from":"p","to":"v","label":"confirma"},{"from":"p","to":"s","label":"troca"}]}'''

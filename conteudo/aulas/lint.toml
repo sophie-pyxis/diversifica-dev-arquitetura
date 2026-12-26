@@ -1,0 +1,172 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um linter lê o seu código sem rodá-lo e aponta trechos suspeitos. Cada aviso tem um código, um lugar e um motivo."
+imagine = """
+Antes de o livro ir para a gráfica, uma revisora lê as provas. Ela marca uma palavra trocada na página 12 e um personagem citado que nunca aparece. Ela não precisa conhecer o fim da história para ver esses problemas.
+
+O linter faz esse papel com o código. Já o **formatador** cuida só da aparência: espaços, aspas e quebras de linha. Nenhum dos dois sabe se a história é boa.
+"""
+
+[preveja]
+intro = "O programa grava um arquivo com defeitos e pede ao **ruff**, ferramenta que é linter e formatador de Python, que o leia. `subprocess.run` chama outro programa, como você faria no terminal. O arquivo `padaria.py` nunca é executado."
+codigo = '''
+import subprocess
+import sys
+from pathlib import Path
+
+codigo = """import os
+def total(precos):
+    soma = sum(precos)
+    return soam"""
+Path("padaria.py").write_text(codigo, encoding="utf-8")
+pedido = ["-m", "ruff", "check", "--isolated", "--no-cache", "-q", "--select", "F"]
+saida = ["--output-format", "concise", "padaria.py"]
+avisos = subprocess.run([sys.executable, *pedido, *saida], capture_output=True, text=True).stdout
+print(avisos)
+'''
+pergunta = "Há uma troca de letras em `soam`. Quantos avisos o linter mostra para o arquivo inteiro: 1, 2 ou 3?"
+resposta = "Mostra 3. `os` foi importado e não é usado. `soma` recebeu um valor que ninguém lê. `soam` não existe. Os dois últimos avisos têm a mesma causa: a troca de letras. Corrigir um nome apaga dois avisos."
+
+[rodar]
+intro = "Leia um aviso por partes: nome do arquivo, linha, coluna, código da regra e motivo. O sinal `[*]` marca o que a ferramenta sabe corrigir sozinha com `--fix`."
+
+[[linhas]]
+n = 1
+faz = "Traz o módulo que chama outros programas."
+porque = "O linter é um programa separado. No dia a dia, você o chama pelo terminal."
+[[linhas]]
+n = 2
+faz = "Traz `sys`."
+porque = "`sys.executable` diz qual Python está rodando, e assim usamos o ruff do mesmo ambiente."
+[[linhas]]
+n = 3
+faz = "Traz `Path`."
+porque = "Vamos gravar um arquivo para ser lido pelo linter."
+[[linhas]]
+n = 5
+faz = "Começa um texto de quatro linhas. Dentro dele, a linha 1 é `import os`."
+porque = "Um `import` sem uso confunde quem lê: a pessoa procura onde ele serve."
+[[linhas]]
+n = 6
+faz = "Escreve a função que será analisada."
+porque = "Para o nosso programa, isto ainda é só texto."
+[[linhas]]
+n = 7
+faz = "Guarda a soma em `soma`."
+porque = "O nome está certo aqui, e errado na linha seguinte."
+[[linhas]]
+n = 8
+faz = "Devolve `soam`, com as letras trocadas, e fecha o texto."
+porque = "O Python só reclamaria quando alguém chamasse a função. O linter reclama antes."
+[[linhas]]
+n = 9
+faz = "Grava o texto em `padaria.py`."
+porque = "O linter trabalha com arquivos."
+[[linhas]]
+n = 10
+faz = "Monta o pedido: `ruff check`, só com o grupo de regras `F`."
+porque = "`F` reúne regras sobre nomes que não existem ou não são usados. `--isolated` ignora configurações da máquina, para o resultado ser o mesmo em todo lugar."
+[[linhas]]
+n = 11
+faz = "Pede uma linha por aviso e diz qual arquivo ler."
+porque = "O formato curto cabe bem em um registro de execução."
+[[linhas]]
+n = 12
+faz = "Chama o ruff e guarda o que ele escreveu."
+porque = "O `*` espalha cada lista dentro da outra. `capture_output` guarda a saída em vez de jogá-la na tela."
+[[linhas]]
+n = 13
+faz = "Mostra os avisos."
+porque = "`F401`, `F841` e `F821` são os códigos. Com eles, você acha a explicação da regra na documentação."
+
+[quebre]
+intro = "O aviso `F821` incomodava. Alguém escreveu `noqa`, o comentário que manda o linter calar naquela linha, e seguiu em frente."
+codigo = '''
+def total(precos):
+    soma = sum(precos)
+    return soam  # noqa: F821
+
+print(total([5, 8]))
+'''
+ler = """
+`NameError` diz que o nome `soam` não existe, e aponta a linha 3, dentro da função. É o mesmo defeito que o linter tinha mostrado, só que agora com o programa rodando.
+
+O `noqa` não consertou nada. Ele tirou o aviso da frente da equipe.
+"""
+conserto = '''
+def total(precos):
+    soma = sum(precos)
+    return soma
+
+print(total([5, 8]))
+'''
+porque = "Leia o aviso e decida: corrigir o código é o caminho comum. Silenciar serve quando a ferramenta se enganou de verdade. Nesse caso, cite o código da regra e escreva o motivo ao lado."
+
+[agora]
+pedido = "Agora o formatador. Grave em `lista.py` um código torto, com espaços sobrando e aspas simples. Rode `ruff format` nele e mostre o antes e o depois. Depois confira que o programa formatado calcula a mesma coisa."
+dica = "O pedido é `[sys.executable, \"-m\", \"ruff\", \"format\", \"--isolated\", \"--no-cache\", \"-q\", \"lista.py\"]`. Para comparar resultados, rode o arquivo antes e depois com `subprocess.run`."
+solucao = '''
+import subprocess
+import sys
+from pathlib import Path
+
+
+def rodar(*partes):
+    return subprocess.run([sys.executable, *partes], capture_output=True, text=True).stdout
+
+
+arquivo = Path("lista.py")
+arquivo.write_text("precos=[5,8 ,3]\nprint( 'Total:',sum(precos) )\n", encoding="utf-8")
+antes = rodar("lista.py")
+print(arquivo.read_text(encoding="utf-8"))
+rodar("-m", "ruff", "format", "--isolated", "--no-cache", "-q", "lista.py")
+depois = rodar("lista.py")
+print(arquivo.read_text(encoding="utf-8"))
+print("Mesmo resultado:", antes == depois)
+'''
+explica = "Mudaram os espaços e as aspas; o resultado continuou `Total: 16`. Com um formatador, a equipe para de discutir aparência na revisão e lê o que importa. No projeto, guarde a configuração em `pyproject.toml`, para todas as pessoas usarem as mesmas regras."
+
+[lembrar]
+resumo = "O formatador arruma a aparência, o linter aponta suspeitas e o teste confere o resultado."
+[[lembrar.perguntas]]
+p = "O que as partes de `padaria.py:4:12: F821` querem dizer?"
+r = "Arquivo `padaria.py`, linha 4, coluna 12, regra `F821`, que trata de nome não definido."
+[[lembrar.perguntas]]
+p = "Um arquivo sem nenhum aviso está certo?"
+r = "Não necessariamente. O linter não conhece a regra do seu problema. Somar quando era para multiplicar passa sem aviso; quem pega isso é o teste."
+[[lembrar.perguntas]]
+p = "Como adotar um linter em um projeto antigo com centenas de avisos?"
+r = "Comece com poucas regras, as que apontam defeitos, e corrija essas. Depois acrescente um grupo por vez. Muitos avisos de uma vez ensinam a equipe a ignorar todos."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Johnson, Song, Murphy-Hill e Bowdidge (2013), Why don't software developers use static analysis tools to find bugs?"
+url = "https://doi.org/10.1109/ICSE.2013.6606613"
+apoia = "Em entrevistas com 20 pessoas que programam, todas viam benefício nessas ferramentas. Alarmes falsos e a forma de apresentar os avisos apareceram entre as barreiras de uso. DOI 10.1109/ICSE.2013.6606613."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do ruff: o linter"
+url = "https://docs.astral.sh/ruff/linter/"
+apoia = "O comando `ruff check`, a escolha de regras, `--fix` e o comentário `noqa`."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do ruff: lista de regras"
+url = "https://docs.astral.sh/ruff/rules/"
+apoia = "O significado de cada código, como `F401`, `F821` e `F841`."
+
+[[visuais]]
+id = "prova"
+secao = "imagine"
+titulo = "A revisora marca o lugar e o motivo, sem reescrever a obra"
+como = "Ilustração. A folha é o seu arquivo. Cada marca colorida aponta uma linha; a etiqueta ao lado traz o código da regra."
+alt = "Uma folha com quatro linhas de código; três trechos estão sublinhados e ligados às etiquetas F401, F841 e F821, com um lápis ao lado"
+svg = '''
+<svg viewBox="0 0 400 250"><rect width="400" height="250" fill="#17202c"/><path d="M22 18h236v214H22z" fill="#f3ead2"/><path d="M258 18v214" stroke="#c9b98f" stroke-width="4"/><g font-family="monospace" font-size="16" fill="#1d2630"><text x="36" y="58">import os</text><text x="36" y="102">def total(precos):</text><text x="58" y="146">soma = ...</text><text x="58" y="190">return soam</text></g><g fill="none" stroke-width="3"><path d="M106 65q4-5 8 0t8 0" stroke="#b45309"/><path d="M58 153q5-5 10 0t10 0 10 0 10 0" stroke="#1d4ed8"/><path d="M125 197q5-5 10 0t10 0 10 0 10 0" stroke="#be123c"/></g><g fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="4 4"><path d="M130 54H284M182 142H284M196 186H284"/></g><g font-family="system-ui" font-size="17" font-weight="700" text-anchor="middle"><rect x="286" y="36" width="96" height="34" rx="8" fill="#3a2c12" stroke="#facc15" stroke-width="2"/><text x="334" y="59" fill="#facc15">F401</text><rect x="286" y="124" width="96" height="34" rx="8" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="334" y="147" fill="#6aaeff">F841</text><rect x="286" y="168" width="96" height="34" rx="8" fill="#3a1d22" stroke="#fb8b8b" stroke-width="2"/><text x="334" y="191" fill="#fb8b8b">F821</text></g><g transform="rotate(20 334 97)"><path d="M312 91h46v12h-46z" fill="#34d399"/><path d="M312 91l-16 6 16 6z" fill="#f3ead2"/><path d="M301 95l-5 2 5 2z" fill="#14181d"/><path d="M358 91h9v12h-9z" fill="#f472b6"/></g></svg>
+'''
+[[visuais]]
+id = "papeis"
+secao = "lembrar"
+titulo = "Cada ferramenta responde a uma pergunta diferente"
+como = "Etapas da esquerda para a direita. Embaixo de cada nome está a pergunta que ele responde."
+alt = "Três etapas em sequência: formatador, que cuida da aparência; linter, que aponta suspeitas; teste, que confere o resultado"
+spec = '''{"type":"chevrons","title":"","represents":"três verificações","steps":[{"label":"Formatador","sub":"está arrumado?"},{"label":"Linter","sub":"há algo suspeito?"},{"label":"Teste","sub":"o resultado é certo?"}]}'''

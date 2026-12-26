@@ -1,0 +1,163 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Decida quais campos podem entrar no log e recuse todos os outros. Um campo novo, que ninguém previu, fica fora até alguém liberar."
+imagine = """
+Na porta de uma festa, há dois jeitos de trabalhar. No primeiro, a pessoa tem uma lista de quem não entra: qualquer desconhecido passa. No segundo, ela tem a lista de quem foi convidado: o desconhecido espera do lado de fora.
+
+O log é uma festa com muita gente olhando. Ele é copiado, guardado por meses e lido por várias equipes. Uma senha que entra ali não sai com facilidade.
+"""
+
+[preveja]
+intro = "Um cadastro chega com cinco campos. Os dados são inventados. Repare que `apelido_mae` é um campo novo, que ninguém tinha previsto."
+codigo = '''
+import json
+
+LIBERADOS = ("evento", "pedido", "situacao")
+
+def para_log(campos):
+    limpo = {nome: campos[nome] for nome in LIBERADOS if nome in campos}
+    limpo["recusados"] = len(campos) - len(limpo)
+    return json.dumps(limpo, ensure_ascii=False)
+
+cadastro = {"evento": "cadastro", "pedido": 42, "situacao": "ok"}
+cadastro["senha"] = "girassol-7"
+cadastro["apelido_mae"] = "Nena"
+print(para_log(cadastro))
+'''
+pergunta = "Ninguém escreveu no código que `apelido_mae` é proibido. Ele aparece no log: sim, não ou só o nome do campo?"
+resposta = "Não aparece. A função só copia o que está em `LIBERADOS`. A senha e o apelido ficaram de fora pelo mesmo motivo: ninguém os liberou. O log mostra que 2 campos foram recusados."
+
+[rodar]
+intro = "Avance até as linhas 11 e 12 e veja `cadastro` crescer com a senha e o apelido. Depois compare com a única linha da tela."
+
+[[linhas]]
+n = 1
+faz = "Traz o módulo `json`."
+porque = "Uma linha de log em JSON pode ser filtrada por campo depois."
+[[linhas]]
+n = 3
+faz = "Cria a lista de liberação, com três campos."
+porque = "É a única decisão de segurança do programa, e está em um lugar que se revisa em segundos."
+[[linhas]]
+n = 5
+faz = "Cria a função que prepara os campos para o log."
+porque = "Todo registro passa por ela. Um caminho paralelo anularia a proteção."
+[[linhas]]
+n = 6
+faz = "Copia só os campos liberados que vieram no cadastro."
+porque = "O laço percorre a lista de liberação, e não os dados. Por isso, o que não está na lista nem é visitado."
+[[linhas]]
+n = 7
+faz = "Conta quantos campos ficaram de fora."
+porque = "O número avisa que algo novo chegou. O nome do campo também poderia vir de fora com um dado dentro, então só a quantidade é registrada."
+[[linhas]]
+n = 8
+faz = "Devolve o resultado em texto JSON."
+porque = "A função devolve; quem chama decide onde gravar. Assim ela pode ser testada."
+[[linhas]]
+n = 10
+faz = "Monta um cadastro com os três campos comuns."
+porque = "Até aqui, tudo poderia ir para o log."
+[[linhas]]
+n = 11
+faz = "Acrescenta a senha."
+porque = "É o caso que todo mundo lembra de proteger."
+[[linhas]]
+n = 12
+faz = "Acrescenta um campo novo."
+porque = "É o caso que todo mundo esquece. O apelido da mãe costuma ser resposta de recuperação de conta."
+[[linhas]]
+n = 13
+faz = "Mostra o que iria para o log."
+porque = "Leia a saída procurando o que não devia estar ali."
+
+[quebre]
+intro = "Aqui a equipe fez o contrário: uma lista do que **não** pode. Na semana seguinte, o cadastro ganhou um campo chamado `codigo_acesso`."
+codigo = '''
+BLOQUEADOS = ("senha", "cartao")
+
+cadastro = {"evento": "cadastro", "senha": "girassol-7", "codigo_acesso": "9931"}
+limpo = {nome: valor for nome, valor in cadastro.items() if nome not in BLOQUEADOS}
+print(limpo)
+'''
+ler = """
+O programa roda sem erro, e a senha não aparece. Parece seguro. Mas o código `9931` está na tela: ninguém lembrou de incluí-lo na lista de bloqueio.
+
+A lista de bloqueio só protege do que alguém já imaginou.
+"""
+conserto = '''
+LIBERADOS = ("evento", "pedido", "situacao")
+
+cadastro = {"evento": "cadastro", "senha": "girassol-7", "codigo_acesso": "9931"}
+limpo = {nome: valor for nome, valor in cadastro.items() if nome in LIBERADOS}
+print(limpo)
+'''
+porque = "O esquecimento muda de efeito. Com a lista de bloqueio, esquecer vaza um dado. Com a lista de liberação, esquecer deixa o log incompleto, e isso se corrige no dia seguinte."
+
+[agora]
+pedido = "O nome do campo está liberado, mas o valor também pode trazer um segredo. O cadastro chegou com `evento` igual a `\"login senha=girassol-7\"`. Mude a função para conferir também o **valor**: o evento precisa ser um dos nomes conhecidos, e o pedido precisa ser um número inteiro. Troque o que não passar por `\"[recusado]\"`."
+dica = "Use um dicionário em que a chave é o campo liberado e o valor é uma função que devolve `True` ou `False`."
+solucao = '''
+EVENTOS = ("cadastro", "login", "saida")
+REGRAS = {
+    "evento": lambda valor: valor in EVENTOS,
+    "pedido": lambda valor: type(valor) is int,
+}
+
+def para_log(campos):
+    limpo = {}
+    for nome, regra in REGRAS.items():
+        if nome in campos:
+            valor = campos[nome]
+            limpo[nome] = valor if regra(valor) else "[recusado]"
+    return limpo
+
+print(para_log({"evento": "login", "pedido": 7}))
+print(para_log({"evento": "login senha=girassol-7", "pedido": "7"}))
+'''
+explica = "O segundo registro saiu com os dois valores recusados: o evento não é um nome conhecido, e `\"7\"` é texto. Texto livre é o lugar mais comum de vazamento, porque nele cabe qualquer coisa. Prefira opções fechadas e números."
+
+[lembrar]
+resumo = "Libere por lista, confira o valor e recuse o resto."
+[[lembrar.perguntas]]
+p = "Por que a lista de liberação é mais segura que a de bloqueio?"
+r = "Porque um campo novo começa recusado. Na lista de bloqueio, ele começa exposto até alguém perceber."
+[[lembrar.perguntas]]
+p = "Trocar o CPF por um hash dele resolve?"
+r = "Não por completo. Hash é um código calculado a partir do valor. Como há um número limitado de CPFs, alguém pode calcular o hash de todos e descobrir qual é. Se você precisa ligar registros, use um código sorteado que não derive do documento."
+[[lembrar.perguntas]]
+p = "Uma senha foi parar no log. O que fazer primeiro?"
+r = "Trocar a senha, porque cópias do log podem já existir. Depois limpar o log conforme a regra da empresa e corrigir o ponto que registrou."
+
+[[fontes]]
+tipo = "norma"
+texto = "Kent e Souppaya (2006), Guide to computer security log management, NIST SP 800-92"
+url = "https://doi.org/10.6028/NIST.SP.800-92"
+apoia = "Logs podem capturar senhas e outros dados sensíveis, com ou sem intenção. O guia recomenda não registrar dado sensível desnecessário. DOI 10.6028/NIST.SP.800-92."
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, Logging Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+apoia = "A lista do que em geral fica fora do log: senhas, tokens de acesso, chaves, dados de pagamento e dados pessoais sensíveis."
+[[fontes]]
+tipo = "tecnica"
+texto = "MITRE, CWE-532: Insertion of Sensitive Information into Log File"
+url = "https://cwe.mitre.org/data/definitions/532.html"
+apoia = "A gravação de informação sensível em log é uma fraqueza catalogada."
+
+[[visuais]]
+id = "porta"
+secao = "imagine"
+titulo = "Quem não está na lista espera do lado de fora"
+como = "Ilustração. A porta tem a lista de liberação, e a seta mostra a senha voltando. Os crachás com ✓ entram; os com ✕ ficam, mesmo que ninguém os conheça."
+alt = "Uma porta com uma lista de campos liberados; evento e pedido passam para dentro do log, senha e apelido ficam do lado de fora"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="270" width="130" height="260" fill="#10281f"/><path d="M262 0h12v70h-12zM262 200h12v60h-12z" fill="#64748b"/><path d="M262 70h12v130h-12z" fill="#34d399" opacity=".35"/><text x="335" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#34d399">LOG</text><g><rect x="140" y="12" width="112" height="108" rx="8" fill="#f3ead2"/><text x="196" y="36" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2630">Liberados</text><g font-size="15" fill="#1d2630"><text x="152" y="62">✓ evento</text><text x="152" y="84">✓ pedido</text><text x="152" y="106">✓ situação</text></g></g><g stroke-width="2" font-size="16" text-anchor="middle"><rect x="284" y="80" width="102" height="36" rx="8" fill="#173a30" stroke="#34d399"/><text x="335" y="104" fill="#e6edf3">✓ evento</text><rect x="284" y="142" width="102" height="36" rx="8" fill="#173a30" stroke="#34d399"/><text x="335" y="166" fill="#e6edf3">✓ pedido</text><g stroke-dasharray="6 4"><rect x="14" y="142" width="118" height="36" rx="8" fill="#3a1d22" stroke="#fb8b8b"/><rect x="14" y="200" width="118" height="36" rx="8" fill="#3a1d22" stroke="#fb8b8b"/></g><text x="73" y="166" fill="#e6edf3">✕ senha</text><text x="73" y="224" fill="#e6edf3">✕ apelido</text></g><path d="M138 152H236a10 10 0 0 1 0 20H152" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M154 165l-14 7 14 7z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.8s" repeatCount="indefinite" path="M138 152H236a10 10 0 0 1 0 20H146"/></circle></svg>
+'''
+[[visuais]]
+id = "listas"
+secao = "quebre"
+titulo = "Um campo novo mostra a diferença entre as duas listas"
+como = "Tabela. Leia por linha. A última linha é o campo que ninguém previu: um método o expõe, o outro o segura."
+alt = "Tabela de três campos por dois métodos: evento entra nos dois; senha fica fora nos dois; campo novo entra com lista de bloqueio e fica fora com lista de liberação"
+spec = '''{"type":"matrix","title":"","represents":"o que entra no log","width":640,"labelWidth":190,"rows":["evento","senha","campo novo"],"cols":["Lista de bloqueio","Lista de liberação"],"cells":{"evento|Lista de bloqueio":"entra","evento|Lista de liberação":"entra","senha|Lista de bloqueio":"fora","senha|Lista de liberação":"fora","campo novo|Lista de bloqueio":"VAZA","campo novo|Lista de liberação":"fora"},"values":{"entra":"consumer","fora":"silver","VAZA":"risk"},"legend":{"entra":"entra, e pode","fora":"fica fora","VAZA":"entra, e não podia"}}'''

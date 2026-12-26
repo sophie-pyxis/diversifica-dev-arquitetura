@@ -1,0 +1,195 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "There is nothing new here. You answer from memory, with Git, environments and automation mixed together, and find out what you need to redo."
+imagine = """
+Someone learning to drive practises parking one day and hill starts another. On the road, everything comes together: the hill, the space and the rain, with no warning. What still needs practice shows up in that mixture.
+
+Close the other pages and take some paper. A blank is an answer too: it shows you which lesson to redo.
+"""
+
+[preveja]
+intro = """
+**Before you read the code**, answer on paper: which Git command undoes a commit that has already been pushed? What does a virtual environment isolate? Which log level appears by default? The answers are at the end.
+
+Now read the program. It brings together settings, regex, safe repetition and exit codes. Write down the three lines you expect to see.
+"""
+codigo = '''
+import os
+import re
+
+os.environ["LIMIT"] = "3"
+limit = int(os.environ.get("LIMIT", "5"))
+messages = ["Fix #12", "tweaks", "Fix #7", "Fix #12 and #13"]
+tasks = []
+for message in messages * 2:
+    found = re.fullmatch(r"Fix #(\d+)", message)
+    if found and found.group(1) not in tasks:
+        tasks.append(found.group(1))
+print(limit)
+print(tasks)
+print(0 if len(tasks) >= limit else 1)
+'''
+pergunta = "Is the limit 3 or 5? Which tasks go into the list? Is the exit code 0 or 1?"
+resposta = "You see 3, `['12', '7']` and 1. If you said 5, go back to the settings lesson: the variable exists, and the 5 is only the fallback. If you included 13, go back to regex: `fullmatch` rejects the message with something extra. If you repeated tasks, go back to scripts that run twice. If you mixed up the last number, remember: zero means success."
+
+[rodar]
+intro = "Step through the loop. In the second half of the turns, `tasks` no longer changes."
+
+[[linhas]]
+n = 1
+faz = "Brings in `os`."
+porque = "It gives access to environment variables. Topic: settings."
+[[linhas]]
+n = 2
+faz = "Brings in `re`."
+porque = "It will check the shape of the messages. Topic: regex."
+[[linhas]]
+n = 4
+faz = "Sets the variable `LIMIT`, as the terminal would."
+porque = "An environment variable is always text, hence the quotation marks."
+[[linhas]]
+n = 5
+faz = "Reads the variable, with 5 as a fallback, and converts it into a number."
+porque = "The fallback applies only if the variable does not exist. For a secret, do not use a fallback: stop the program."
+[[linhas]]
+n = 6
+faz = "Stores four commit messages."
+porque = "Only two have exactly the agreed shape. Topic: messages."
+[[linhas]]
+n = 7
+faz = "Starts an empty list."
+porque = "It will be the final state."
+[[linhas]]
+n = 8
+faz = "Goes through the messages twice."
+porque = "`list * 2` repeats the items and imitates a script that runs again."
+[[linhas]]
+n = 9
+faz = "Compares the whole message and picks out the number."
+porque = "The brackets in the pattern keep a piece, which you read with `group(1)`."
+[[linhas]]
+n = 10
+faz = "Goes on only if it matched and the task is not in the list yet."
+porque = "Looking before acting makes repetition safe."
+[[linhas]]
+n = 11
+faz = "Adds the task number."
+porque = "It happens twice in total, both on the first pass."
+[[linhas]]
+n = 12
+faz = "Shows the limit."
+porque = "It came from the environment."
+[[linhas]]
+n = 13
+faz = "Shows the tasks."
+porque = "They are texts, because a regex returns text."
+[[linhas]]
+n = 14
+faz = "Shows 0 if the target was reached, and 1 if not."
+porque = "This is how a CI step would know the result. Topic: commands and CI."
+
+[quebre]
+intro = "Another mixture. Before you read the explanation, say which lesson helps you fix it."
+codigo = '''
+import os
+
+os.environ["LIMIT"] = "3"
+limit = os.environ.get("LIMIT", 5)
+print("over the limit" if 4 > limit else "within the limit")
+'''
+ler = """
+`TypeError` says that `>` does not work between `int` and `str`. The 4 is a number, and `limit` is the text `"3"`.
+
+The tricky part is that, without the variable, the fallback 5 is a number and everything works. The program passes on your machine and breaks where the variable exists.
+"""
+conserto = '''
+import os
+
+os.environ["LIMIT"] = "3"
+limit = int(os.environ.get("LIMIT", "5"))
+print("over the limit" if 4 > limit else "within the limit")
+'''
+porque = "Convert on the way in, in one place, and keep the fallback as text too. That way both paths go through the same conversion. If you slipped here, redo the settings lesson and the one on converting text into numbers."
+
+[agora]
+pedido = "Without looking at the lessons, write `protect(file)`. It makes sure that `.env` and `.venv/` are in `.gitignore`, without repeating lines and without deleting the existing ones. Log each line added and return how many there were. Run it twice. Mark the places where you needed help."
+dica = "Read the current lines, work out which are missing, write everything at once. Set up the log before the first message."
+solucao = '''
+import logging
+import sys
+from pathlib import Path
+
+logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s")
+log = logging.getLogger("protect")
+WANTED = [".env", ".venv/"]
+
+def protect(file):
+    current = file.read_text(encoding="utf-8").splitlines() if file.exists() else []
+    missing = [line for line in WANTED if line not in current]
+    for line in missing:
+        log.info("adds line=%s", line)
+    if missing:
+        file.write_text("\n".join(current + missing) + "\n", encoding="utf-8")
+    return len(missing)
+
+ignore = Path(".gitignore")
+ignore.write_text("__pycache__/\n.env\n", encoding="utf-8")
+print("First time:", protect(ignore))
+print("Second time:", protect(ignore))
+'''
+explica = "Only `.venv/` was missing, so there was one addition and then none. `.gitignore` prevents new accidents, but it does not remove from the history a key that has already been pushed: that key has to be replaced. If your code is different and gives the same result, it is right too."
+
+[lembrar]
+resumo = "Answer first, check afterwards and redo only what was missing."
+[[lembrar.perguntas]]
+p = "A commit with a defect has been pushed, and other people have pulled it. `reset` or `revert`?"
+r = "`git revert`: it creates a new commit that undoes the earlier one, and everyone's history stays the same. `reset` would rewrite a history that others already have."
+[[lembrar.perguntas]]
+p = "What does a virtual environment isolate, and what does it not?"
+r = "It isolates the Python packages of each project. It does not isolate the operating system, your files or the environment variables."
+[[lembrar.perguntas]]
+p = "With no setup at all, which log messages appear?"
+r = "`WARNING`, `ERROR` and `CRITICAL`. `INFO` and `DEBUG` are left out."
+[[lembrar.perguntas]]
+p = "A key has ended up in the repository. What is the order?"
+r = "First replace the key, because it may already have been copied. Then clean the history, if it is worth it, and add a barrier in `pre-commit` and in CI."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Roediger and Karpicke (2006), Test-Enhanced Learning"
+url = "https://doi.org/10.1111/j.1467-9280.2006.01693.x"
+apoia = "With prose passages, taking memory tests helped people remember days later more than rereading did. Shortly afterwards, rereading had looked better. DOI 10.1111/j.1467-9280.2006.01693.x."
+[[fontes]]
+tipo = "cientifica"
+texto = "Perez De Rosso and Jackson (2013), What's wrong with git?"
+url = "https://doi.org/10.1145/2509578.2509584"
+apoia = "Git puzzles even experienced people, and part of that comes from Git's own concepts. Slipping here is not a lack of ability. DOI 10.1145/2509578.2509584."
+[[fontes]]
+tipo = "oficial"
+texto = "Git documentation: git revert"
+url = "https://git-scm.com/docs/git-revert"
+apoia = "The command records new commits that undo earlier ones."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentation of the os module"
+url = "https://docs.python.org/3/library/os.html"
+apoia = "The environment variables in `os.environ`, stored as text."
+
+[[visuais]]
+id = "rua"
+secao = "imagine"
+titulo = "On the road, the hill, the space and the rain come together"
+como = "Illustration. The car climbs a hill in the rain towards a space between two cars. Each part was practised separately; here they mix."
+alt = "A car climbs a hill in the rain; at the top there is a space marked P between two parked cars"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#22384a"/><g fill="#94a3b8"><circle cx="70" cy="40" r="20"/><circle cx="98" cy="32" r="24"/><circle cx="126" cy="42" r="18"/><path d="M60 40h80v20H60z"/></g><path class="move" d="M66 70l-6 18M92 70l-6 18M118 70l-6 18M78 96l-6 18M104 96l-6 18" stroke="#6aaeff" stroke-width="3" stroke-linecap="round"/><path d="M0 214L150 130H400v110H0z" fill="#475569"/><path d="M8 224L156 142H400" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="14 10"/><g><path d="M170 108h54v18h-54zM180 94h34v16h-34z" fill="#c084fc"/><circle cx="182" cy="128" r="7" fill="#0f1419"/><circle cx="213" cy="128" r="7" fill="#0f1419"/><path d="M330 108h54v18h-54zM340 94h34v16h-34z" fill="#c084fc"/><circle cx="342" cy="128" r="7" fill="#0f1419"/><circle cx="373" cy="128" r="7" fill="#0f1419"/></g><path d="M238 100h78v32h-78z" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="6 5"/><path d="M277 50v50" stroke="#94a3b8" stroke-width="4"/><rect x="260" y="26" width="34" height="34" rx="6" fill="#34d399"/><text x="277" y="51" text-anchor="middle" font-size="24" font-weight="700" fill="#0f1419">P</text><g transform="translate(66 164) rotate(-29)"><path d="M-30-14h60v20h-60zM-18-30h36v18h-36z" fill="#f472b6"/><path d="M-12-26h11v12h-11zM3-26h11v12H3z" fill="#dbeafe"/><circle cx="-16" cy="8" r="8" fill="#0f1419"/><circle cx="17" cy="8" r="8" fill="#0f1419"/></g><path d="M104 118l22-13" stroke="#fff" stroke-width="3"/><path d="M122 100l13 0-7 11z" fill="#fff"/><text x="206" y="196" font-size="17" fill="#fff">all at the same time</text></svg>
+'''
+[[visuais]]
+id = "refazer"
+secao = "preveja"
+titulo = "The line that surprised you tells you which lesson to redo"
+como = "Table. Find on the left the part you got wrong. On the right is the topic to go back to."
+alt = "Table: limit 3 leads to Settings; task 13 left out leads to Regex; no repeats leads to Running twice; code 1 leads to Commands and CI"
+svg = '''
+<svg viewBox="0 0 400 236"><rect width="400" height="236" fill="#0f1419"/><g font-family="system-ui" font-size="16" font-weight="700"><text x="20" y="28" fill="#fb8b8b">Surprised by?</text><text x="236" y="28" fill="#34d399">Redo</text></g><g fill="#17202c"><rect x="10" y="40" width="380" height="42" rx="6"/><rect x="10" y="88" width="380" height="42" rx="6"/><rect x="10" y="136" width="380" height="42" rx="6"/><rect x="10" y="184" width="380" height="42" rx="6"/></g><g font-family="system-ui" font-size="16" fill="#e6edf3"><text x="20" y="67">limit 3, not 5</text><text x="20" y="115">13 was left out</text><text x="20" y="163">nothing repeated</text><text x="20" y="211">code 1 at the end</text></g><path d="M196 61h20M196 109h20M196 157h20M196 205h20" stroke="#a9bdd3" stroke-width="2.5"/><path d="M214 55l10 6-10 6zM214 103l10 6-10 6zM214 151l10 6-10 6zM214 199l10 6-10 6z" fill="#a9bdd3"/><g font-family="system-ui" font-size="16" fill="#34d399"><text x="236" y="67">Settings</text><text x="236" y="115">Regex</text><text x="236" y="163">Running twice</text><text x="236" y="211">Commands and CI</text></g></svg>
+'''

@@ -1,0 +1,165 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um log é o diário do programa: cada linha diz o que aconteceu, com que gravidade e com quais dados. O nível decide o que vale a pena guardar."
+imagine = """
+Em um farol, quem trabalha à noite escreve um livro de ocorrências. "Navio passou às 2h" é rotina. "Lâmpada fraca" pede atenção. "Lâmpada apagou" pede ação já. De manhã, quem chega lê primeiro as ocorrências graves.
+
+Com `print`, todas as frases têm o mesmo peso e somem quando a janela fecha. Com `logging`, cada frase leva um nível, e você escolhe para onde ela vai.
+"""
+
+[preveja]
+intro = "Uma biblioteca confere três títulos. O módulo `logging` já vem com o Python. Os níveis mais usados, do menos grave ao mais grave, são `DEBUG`, `INFO`, `WARNING` e `ERROR`."
+codigo = '''
+import logging
+import sys
+
+formato = "%(levelname)s %(name)s: %(message)s"
+logging.basicConfig(stream=sys.stdout, level=logging.INFO, format=formato)
+log = logging.getLogger("biblioteca")
+acervo = [("Quarto de Despejo", 3), ("Torto Arado", 0), ("Vidas Secas", 5)]
+for livro, exemplares in acervo:
+    log.debug("conferindo livro=%r", livro)
+    if exemplares == 0:
+        log.warning("sem exemplares livro=%r", livro)
+log.info("fim da conferência livros=%d", len(acervo))
+'''
+pergunta = "O programa chama o log cinco vezes: três `debug`, um `warning` e um `info`. Quantas linhas aparecem: 1, 2 ou 5?"
+resposta = "Aparecem 2: o `WARNING` e o `INFO`. O nível escolhido foi `INFO`, e tudo que é menos grave fica de fora. Os três `debug` foram descartados."
+
+[rodar]
+intro = "Avance pelo laço e veja que a tela não muda quando o `log.debug` roda. A linha foi executada, mas o nível a barrou."
+
+[[linhas]]
+n = 1
+faz = "Traz o módulo de log."
+porque = "Ele faz parte da biblioteca padrão; não há nada para instalar."
+[[linhas]]
+n = 2
+faz = "Traz `sys`."
+porque = "Vamos dizer em que saída o log escreve."
+[[linhas]]
+n = 4
+faz = "Define a forma de cada linha: nível, nome e mensagem."
+porque = "Linhas com a mesma forma podem ser filtradas depois. Em um programa real, acrescente `%(asctime)s`, a hora. Aqui ela ficou fora porque mudaria a cada execução."
+[[linhas]]
+n = 5
+faz = "Liga o log, com nível `INFO`, escrevendo na tela."
+porque = "A escolha fica em um lugar só. Sem `stream`, o destino padrão é a saída de erros, separada dos resultados do programa."
+[[linhas]]
+n = 6
+faz = "Cria um registrador chamado `biblioteca`."
+porque = "O nome mostra de que parte do sistema veio cada linha. Em módulos, o costume é usar `__name__`."
+[[linhas]]
+n = 7
+faz = "Guarda três livros com o número de exemplares."
+porque = "O segundo tem zero, e é ele que merece atenção."
+[[linhas]]
+n = 8
+faz = "Percorre os livros."
+porque = "Cada volta produz registros sobre um livro."
+[[linhas]]
+n = 9
+faz = "Registra um detalhe com nível `DEBUG`."
+porque = "Ajuda quem investiga um defeito e atrapalha no dia a dia. O `%r` mostra o texto entre aspas."
+[[linhas]]
+n = 10
+faz = "Pergunta se o livro acabou."
+porque = "Nem todo fato merece um aviso."
+[[linhas]]
+n = 11
+faz = "Registra um aviso com o nome do livro."
+porque = "`livro=...` é o contexto. \"Sem exemplares\", sozinho, não diz onde agir."
+[[linhas]]
+n = 12
+faz = "Registra o fim, com a quantidade conferida."
+porque = "Se esta linha faltar um dia, você sabe que o programa parou no meio."
+
+[quebre]
+intro = "Alguém trocou os `print` por `logging.info` e esqueceu de configurar o log."
+codigo = '''
+import logging
+
+logging.info("empréstimo registrado livro=%r", "Torto Arado")
+print("Fim do programa")
+'''
+ler = """
+Não há mensagem de erro, e a linha do empréstimo não aparece. O nível padrão é `WARNING`, e `INFO` é menos grave que isso.
+
+Esse silêncio engana: parece que o empréstimo não aconteceu, quando quem faltou foi o registro.
+"""
+conserto = '''
+import logging
+import sys
+
+logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s")
+logging.info("empréstimo registrado livro=%r", "Torto Arado")
+print("Fim do programa")
+'''
+porque = "Configure o log uma vez, no começo do programa, antes da primeira mensagem. Uma segunda chamada a `basicConfig` não muda nada, a menos que você peça com `force=True`."
+
+[agora]
+pedido = "Sensores de uma estufa mandaram as leituras `\"21\"`, `\"sem sinal\"` e `\"24\"`. Converta cada uma em número. Quando a conversão falhar, registre um `ERROR` com o nome do sensor e o valor recebido, e continue. No fim, registre um `INFO` com quantas leituras deram certo e quantas falharam."
+dica = "Use `try` e `except ValueError` dentro do laço. O contexto útil responde: qual sensor, qual valor."
+solucao = '''
+import logging
+import sys
+
+logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s")
+log = logging.getLogger("estufa")
+leituras = [("norte", "21"), ("sul", "sem sinal"), ("leste", "24")]
+certas = []
+falhas = 0
+for sensor, valor in leituras:
+    try:
+        certas.append(int(valor))
+    except ValueError:
+        falhas += 1
+        log.error("leitura recusada sensor=%s valor=%r", sensor, valor)
+log.info("fim certas=%d falhas=%d", len(certas), falhas)
+'''
+explica = "A falha não parou o programa nem ficou escondida. Quem ler `sensor=sul valor='sem sinal'` sabe aonde ir. Dentro de um `except`, `log.exception` faz o mesmo que `log.error` e acrescenta a mensagem de erro completa do Python."
+
+[lembrar]
+resumo = "Escolha o nível pela ação que a linha pede e ponha nela os dados de quem vai agir."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre `WARNING` e `ERROR`?"
+r = "`WARNING`: algo inesperado, mas o programa fez o seu trabalho. `ERROR`: uma tarefa não foi feita."
+[[lembrar.perguntas]]
+p = "Quando o `print` ainda é a escolha certa?"
+r = "Quando o texto é o resultado que a pessoa pediu ao programa. O log conta o que aconteceu durante o trabalho."
+[[lembrar.perguntas]]
+p = "Por que não deixar tudo em `DEBUG` para sempre?"
+r = "As linhas importantes se perdem no volume, o arquivo cresce e aumenta a chance de guardar um dado que não devia estar ali."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Yuan, Park e Zhou (2012), Characterizing logging practices in open-source software"
+url = "https://doi.org/10.1109/ICSE.2012.6227202"
+apoia = "Em quatro grandes programas de código aberto, as mensagens de log muitas vezes não ficaram boas na primeira tentativa e exigiram correção depois. DOI 10.1109/ICSE.2012.6227202."
+[[fontes]]
+tipo = "oficial"
+texto = "Guia de log do Python"
+url = "https://docs.python.org/pt-br/3/howto/logging.html"
+apoia = "Quando usar cada nível, o padrão `WARNING` e o uso de `basicConfig`."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do módulo logging"
+url = "https://docs.python.org/pt-br/3/library/logging.html"
+apoia = "Os campos do formato, `getLogger`, `exception` e o argumento `force`."
+
+[[visuais]]
+id = "farol"
+secao = "imagine"
+titulo = "O livro do farol separa rotina de emergência"
+como = "Ilustração. O feixe do farol é o seu programa em funcionamento. No livro, cada linha tem o nível escrito e um símbolo próprio."
+alt = "Um farol à noite ao lado de um livro aberto com três registros: INFO navio passou, WARNING lâmpada fraca e ERROR lâmpada apagou"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1a2b"/><path d="M0 222q50-12 100 0t100 0 100 0 100 0v28H0z" fill="#16324f"/><path d="M74 62L200 20v64z" fill="#facc15" opacity=".28"/><path d="M40 222l12-134h36l12 134z" fill="#e6edf3"/><path d="M48 132h44l3 30H45zM42 192h56l2 30H40z" fill="#fb8b8b"/><path d="M50 56h40v32H50z" fill="#facc15"/><path d="M44 56h52L70 34z" fill="#94a3b8"/><path d="M44 88h52v6H44z" fill="#94a3b8"/><path d="M150 84h232v144H150z" fill="#f3ead2"/><path d="M160 84v144" stroke="#8a6d3b" stroke-width="5"/><g font-size="16" fill="#1d2630"><circle cx="184" cy="121" r="8" fill="none" stroke="#1d4ed8" stroke-width="3"/><text x="202" y="117" font-weight="700" fill="#1d4ed8">INFO</text><text x="202" y="134">navio passou</text><path d="M184 150l10 17h-20z" fill="none" stroke="#92400e" stroke-width="3"/><text x="202" y="158" font-weight="700" fill="#92400e">WARNING</text><text x="202" y="175">lâmpada fraca</text><path d="M177 194l14 14M191 194l-14 14" stroke="#be123c" stroke-width="4"/><text x="202" y="199" font-weight="700" fill="#be123c">ERROR</text><text x="202" y="216">lâmpada apagou</text></g></svg>
+'''
+[[visuais]]
+id = "nivel"
+secao = "rodar"
+titulo = "O nível é o degrau mínimo para entrar no registro"
+como = "Escada. Os degraus sobem do menos ao mais grave. A marca mostra o nível escolhido; o que está abaixo dela é descartado."
+alt = "Escada com quatro degraus, DEBUG, INFO, WARNING e ERROR, com a marca de nível escolhido em INFO"
+spec = '''{"type":"staircase","title":"","represents":"os níveis do log","width":640,"steps":[{"label":"DEBUG"},{"label":"INFO"},{"label":"WARNING"},{"label":"ERROR"}],"markers":[{"at":1,"label":"nível escolhido"}]}'''

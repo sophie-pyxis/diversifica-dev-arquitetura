@@ -1,0 +1,195 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Aqui não há assunto novo. Você responde de memória, com Git, ambiente e automação misturados, e descobre o que precisa refazer."
+imagine = """
+Quem aprende a dirigir treina baliza em um dia e ladeira em outro. Na rua, tudo vem junto: a ladeira, a vaga e a chuva, sem aviso. O que falta treinar aparece nessa mistura.
+
+Feche as outras páginas e pegue um papel. Um espaço em branco também é resposta: ele mostra a aula a refazer.
+"""
+
+[preveja]
+intro = """
+**Antes de ler o código**, responda no papel: que comando do Git desfaz um commit já enviado? O que um ambiente virtual isola? Que nível de log aparece por padrão? As respostas estão no fim.
+
+Agora leia o programa. Ele junta configuração, regex, repetição segura e código de saída. Escreva as três linhas que você espera ver.
+"""
+codigo = '''
+import os
+import re
+
+os.environ["LIMITE"] = "3"
+limite = int(os.environ.get("LIMITE", "5"))
+mensagens = ["Corrige #12", "ajustes", "Corrige #7", "Corrige #12 e #13"]
+tarefas = []
+for mensagem in mensagens * 2:
+    achou = re.fullmatch(r"Corrige #(\d+)", mensagem)
+    if achou and achou.group(1) not in tarefas:
+        tarefas.append(achou.group(1))
+print(limite)
+print(tarefas)
+print(0 if len(tarefas) >= limite else 1)
+'''
+pergunta = "O limite é 3 ou 5? Quais tarefas entram na lista? O código de saída é 0 ou 1?"
+resposta = "Aparecem 3, `['12', '7']` e 1. Se você disse 5, volte à aula de configuração: a variável existe, e o 5 é só a reserva. Se incluiu a 13, volte a regex: `fullmatch` recusa a mensagem com sobra. Se repetiu tarefas, volte a scripts que rodam duas vezes. Se trocou o último número, lembre: zero é sucesso."
+
+[rodar]
+intro = "Avance pelo laço. Na segunda metade das voltas, `tarefas` não muda mais."
+
+[[linhas]]
+n = 1
+faz = "Traz `os`."
+porque = "Dá acesso às variáveis de ambiente. Assunto: configuração."
+[[linhas]]
+n = 2
+faz = "Traz `re`."
+porque = "Vai conferir a forma das mensagens. Assunto: regex."
+[[linhas]]
+n = 4
+faz = "Define a variável `LIMITE`, como o terminal faria."
+porque = "Variável de ambiente é sempre texto, por isso as aspas."
+[[linhas]]
+n = 5
+faz = "Lê a variável, com reserva 5, e converte em número."
+porque = "A reserva só vale se a variável não existir. Para um segredo, não use reserva: pare o programa."
+[[linhas]]
+n = 6
+faz = "Guarda quatro mensagens de commit."
+porque = "Só duas têm exatamente a forma combinada. Assunto: mensagens."
+[[linhas]]
+n = 7
+faz = "Começa uma lista vazia."
+porque = "Ela será o estado final."
+[[linhas]]
+n = 8
+faz = "Percorre as mensagens duas vezes."
+porque = "`lista * 2` repete os itens e imita um script rodado de novo."
+[[linhas]]
+n = 9
+faz = "Compara a mensagem inteira e separa o número."
+porque = "Os parênteses do padrão guardam um pedaço, que se lê com `group(1)`."
+[[linhas]]
+n = 10
+faz = "Só segue se combinou e se a tarefa ainda não está na lista."
+porque = "Olhar antes de agir torna a repetição segura."
+[[linhas]]
+n = 11
+faz = "Acrescenta o número da tarefa."
+porque = "Acontece duas vezes no total, e as duas na primeira passada."
+[[linhas]]
+n = 12
+faz = "Mostra o limite."
+porque = "Veio do ambiente."
+[[linhas]]
+n = 13
+faz = "Mostra as tarefas."
+porque = "São textos, porque a regex devolve texto."
+[[linhas]]
+n = 14
+faz = "Mostra 0 se a meta foi atingida, e 1 se não foi."
+porque = "É assim que um passo do CI saberia o resultado. Assunto: comandos e CI."
+
+[quebre]
+intro = "Outra mistura. Antes de ler a explicação, diga qual aula ajuda a consertar."
+codigo = '''
+import os
+
+os.environ["LIMITE"] = "3"
+limite = os.environ.get("LIMITE", 5)
+print("passou do limite" if 4 > limite else "dentro do limite")
+'''
+ler = """
+`TypeError` diz que `>` não funciona entre `int` e `str`. O 4 é número, e `limite` é o texto `"3"`.
+
+O mais traiçoeiro é que, sem a variável definida, a reserva 5 é um número e tudo funciona. O programa passa na sua máquina e quebra onde a variável existe.
+"""
+conserto = '''
+import os
+
+os.environ["LIMITE"] = "3"
+limite = int(os.environ.get("LIMITE", "5"))
+print("passou do limite" if 4 > limite else "dentro do limite")
+'''
+porque = "Converta na entrada, em um lugar só, e deixe a reserva também como texto. Assim os dois caminhos passam pela mesma conversão. Se errou aqui, refaça a aula de configuração e a de converter texto em número."
+
+[agora]
+pedido = "Sem consultar as aulas, escreva `proteger(arquivo)`. Ela garante que `.env` e `.venv/` estejam no `.gitignore`, sem repetir linhas e sem apagar as que já existem. Registre em log cada linha acrescentada e devolva quantas foram. Rode duas vezes. Marque onde você precisou de ajuda."
+dica = "Leia as linhas atuais, descubra as que faltam, grave tudo de uma vez. Configure o log antes da primeira mensagem."
+solucao = '''
+import logging
+import sys
+from pathlib import Path
+
+logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s")
+log = logging.getLogger("proteger")
+DESEJADAS = [".env", ".venv/"]
+
+def proteger(arquivo):
+    atuais = arquivo.read_text(encoding="utf-8").splitlines() if arquivo.exists() else []
+    faltam = [linha for linha in DESEJADAS if linha not in atuais]
+    for linha in faltam:
+        log.info("acrescenta linha=%s", linha)
+    if faltam:
+        arquivo.write_text("\n".join(atuais + faltam) + "\n", encoding="utf-8")
+    return len(faltam)
+
+ignorar = Path(".gitignore")
+ignorar.write_text("__pycache__/\n.env\n", encoding="utf-8")
+print("Primeira vez:", proteger(ignorar))
+print("Segunda vez:", proteger(ignorar))
+'''
+explica = "Só `.venv/` faltava, então houve um acréscimo e depois nenhum. O `.gitignore` evita novos acidentes, mas não tira do histórico uma chave já enviada: essa precisa ser trocada. Se o seu código é diferente e dá o mesmo resultado, está certo também."
+
+[lembrar]
+resumo = "Responda primeiro, confira depois e refaça só o que faltou."
+[[lembrar.perguntas]]
+p = "Um commit com defeito já foi enviado e outras pessoas já o baixaram. `reset` ou `revert`?"
+r = "`git revert`: ele cria um commit novo que desfaz o anterior, e o histórico de todos continua igual. `reset` reescreveria uma história que os outros já têm."
+[[lembrar.perguntas]]
+p = "O que o ambiente virtual isola, e o que ele não isola?"
+r = "Isola os pacotes Python de cada projeto. Não isola o sistema operacional, os seus arquivos nem as variáveis de ambiente."
+[[lembrar.perguntas]]
+p = "Sem nenhuma configuração, quais mensagens de log aparecem?"
+r = "`WARNING`, `ERROR` e `CRITICAL`. As de `INFO` e `DEBUG` ficam de fora."
+[[lembrar.perguntas]]
+p = "Uma chave foi parar no repositório. Qual é a ordem?"
+r = "Primeiro trocar a chave, porque ela pode já ter sido copiada. Depois limpar o histórico, se valer a pena, e pôr uma barreira no `pre-commit` e no CI."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Roediger e Karpicke (2006), Test-Enhanced Learning"
+url = "https://doi.org/10.1111/j.1467-9280.2006.01693.x"
+apoia = "Com textos em prosa, fazer testes de memória ajudou mais a lembrar dias depois do que reler. Logo em seguida, reler parecia melhor. DOI 10.1111/j.1467-9280.2006.01693.x."
+[[fontes]]
+tipo = "cientifica"
+texto = "Perez De Rosso e Jackson (2013), What's wrong with git?"
+url = "https://doi.org/10.1145/2509578.2509584"
+apoia = "O Git confunde até pessoas experientes, e parte disso vem dos conceitos do próprio Git. Errar aqui não é falta de capacidade. DOI 10.1145/2509578.2509584."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Git: git revert"
+url = "https://git-scm.com/docs/git-revert"
+apoia = "O comando grava commits novos que desfazem os anteriores."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do módulo os"
+url = "https://docs.python.org/pt-br/3/library/os.html"
+apoia = "As variáveis de ambiente em `os.environ`, guardadas como texto."
+
+[[visuais]]
+id = "rua"
+secao = "imagine"
+titulo = "Na rua, a ladeira, a vaga e a chuva vêm juntas"
+como = "Ilustração. O carro sobe uma ladeira com chuva em direção a uma vaga entre dois carros. Cada parte foi treinada separada; aqui elas se misturam."
+alt = "Um carro sobe uma ladeira sob chuva; no alto há uma vaga marcada com P entre dois carros parados"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#22384a"/><g fill="#94a3b8"><circle cx="70" cy="40" r="20"/><circle cx="98" cy="32" r="24"/><circle cx="126" cy="42" r="18"/><path d="M60 40h80v20H60z"/></g><path class="move" d="M66 70l-6 18M92 70l-6 18M118 70l-6 18M78 96l-6 18M104 96l-6 18" stroke="#6aaeff" stroke-width="3" stroke-linecap="round"/><path d="M0 214L150 130H400v110H0z" fill="#475569"/><path d="M8 224L156 142H400" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="14 10"/><g><path d="M170 108h54v18h-54zM180 94h34v16h-34z" fill="#c084fc"/><circle cx="182" cy="128" r="7" fill="#0f1419"/><circle cx="213" cy="128" r="7" fill="#0f1419"/><path d="M330 108h54v18h-54zM340 94h34v16h-34z" fill="#c084fc"/><circle cx="342" cy="128" r="7" fill="#0f1419"/><circle cx="373" cy="128" r="7" fill="#0f1419"/></g><path d="M238 100h78v32h-78z" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="6 5"/><path d="M277 50v50" stroke="#94a3b8" stroke-width="4"/><rect x="260" y="26" width="34" height="34" rx="6" fill="#34d399"/><text x="277" y="51" text-anchor="middle" font-size="24" font-weight="700" fill="#0f1419">P</text><g transform="translate(66 164) rotate(-29)"><path d="M-30-14h60v20h-60zM-18-30h36v18h-36z" fill="#f472b6"/><path d="M-12-26h11v12h-11zM3-26h11v12H3z" fill="#dbeafe"/><circle cx="-16" cy="8" r="8" fill="#0f1419"/><circle cx="17" cy="8" r="8" fill="#0f1419"/></g><path d="M104 118l22-13" stroke="#fff" stroke-width="3"/><path d="M122 100l13 0-7 11z" fill="#fff"/><text x="206" y="196" font-size="17" fill="#fff">tudo ao mesmo tempo</text></svg>
+'''
+[[visuais]]
+id = "refazer"
+secao = "preveja"
+titulo = "A linha que surpreendeu você diz qual aula refazer"
+como = "Tabela. Ache à esquerda a parte em que você errou. À direita está o assunto para rever."
+alt = "Tabela: limite 3 leva a Configuração; tarefa 13 de fora leva a Regex; sem repetir leva a Rodar duas vezes; código 1 leva a Comando e CI"
+svg = '''
+<svg viewBox="0 0 400 236"><rect width="400" height="236" fill="#0f1419"/><g font-family="system-ui" font-size="16" font-weight="700"><text x="20" y="28" fill="#fb8b8b">Surpreendeu?</text><text x="236" y="28" fill="#34d399">Refaça</text></g><g fill="#17202c"><rect x="10" y="40" width="380" height="42" rx="6"/><rect x="10" y="88" width="380" height="42" rx="6"/><rect x="10" y="136" width="380" height="42" rx="6"/><rect x="10" y="184" width="380" height="42" rx="6"/></g><g font-family="system-ui" font-size="16" fill="#e6edf3"><text x="20" y="67">limite 3, e não 5</text><text x="20" y="115">a 13 ficou de fora</text><text x="20" y="163">nada se repetiu</text><text x="20" y="211">código 1 no fim</text></g><path d="M196 61h20M196 109h20M196 157h20M196 205h20" stroke="#a9bdd3" stroke-width="2.5"/><path d="M214 55l10 6-10 6zM214 103l10 6-10 6zM214 151l10 6-10 6zM214 199l10 6-10 6z" fill="#a9bdd3"/><g font-family="system-ui" font-size="16" fill="#34d399"><text x="236" y="67">Configuração</text><text x="236" y="115">Regex</text><text x="236" y="163">Rodar duas vezes</text><text x="236" y="211">Comando e CI</text></g></svg>
+'''

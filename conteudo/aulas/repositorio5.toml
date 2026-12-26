@@ -1,0 +1,170 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Em um repositório organizado, o tipo do arquivo diz a pasta. Quem chega acha o que procura sem perguntar, e quem cria sabe onde guardar."
+imagine = """
+Uma oficina de bicicletas tem um painel com o contorno de cada ferramenta pintado na parede. Quem nunca entrou ali acha a chave de boca. E, quando um contorno está vazio, todo mundo vê o que falta.
+
+As pastas de um projeto fazem o papel desse painel. Os nomes mais comuns viraram costume: quem já viu um projeto se orienta no seguinte.
+"""
+
+[preveja]
+intro = "Cinco arquivos chegam soltos. A função olha o nome, na ordem das regras, e escolhe a pasta. O ponto `\".\"` é a **raiz**, a pasta principal do projeto."
+codigo = '''
+from pathlib import Path
+
+REGRAS = [("README", "."), ("test_", "tests"), (".py", "src"), ("decisao", "docs/decisoes"), (".md", "docs/referencia")]
+
+def pasta_de(nome):
+    for pista, pasta in REGRAS:
+        if pista in nome:
+            return Path(pasta)
+
+for nome in ["frete.py", "test_frete.py", "001-decisao-moeda.md", "tabela-de-ceps.md", "README.md"]:
+    pasta = pasta_de(nome)
+    pasta.mkdir(parents=True, exist_ok=True)
+    (pasta / nome).touch()
+print(*sorted(a.as_posix() for a in Path(".").rglob("*.*")), sep="\n")
+'''
+pergunta = "O nome `test_frete.py` combina com `test_` e com `.py`. Ele vai para `tests`, para `src` ou para as duas?"
+resposta = "Vai para `tests`. A função devolve a primeira regra que combina, e `test_` vem antes de `.py`. Se a ordem fosse invertida, os testes se misturariam ao código."
+
+[rodar]
+intro = "Olhe `pasta` em cada volta e depois leia a lista final. Cada caminho já diz o papel do arquivo."
+
+[[linhas]]
+n = 1
+faz = "Traz `Path`."
+porque = "Vai criar as pastas e listar o resultado."
+[[linhas]]
+n = 3
+faz = "Escreve o mapa: uma pista no nome e a pasta certa."
+porque = "O combinado fica em um lugar só. Do mais específico para o mais geral, como em um `elif`."
+[[linhas]]
+n = 5
+faz = "Cria a função que escolhe a pasta."
+porque = "Uma função pode ser testada com nomes difíceis."
+[[linhas]]
+n = 6
+faz = "Percorre as regras na ordem."
+porque = "A ordem decide os empates."
+[[linhas]]
+n = 7
+faz = "Pergunta se a pista aparece no nome."
+porque = "`in` com texto procura um trecho."
+[[linhas]]
+n = 8
+faz = "Devolve a pasta e encerra a busca."
+porque = "Sem regra que combine, a função devolveria `None`, e a linha 12 pararia com erro. É bom que um arquivo sem lugar chame atenção."
+[[linhas]]
+n = 10
+faz = "Percorre os cinco arquivos soltos."
+porque = "São os tipos mais comuns em um projeto pequeno."
+[[linhas]]
+n = 11
+faz = "Descobre a pasta deste arquivo."
+porque = "Separar \"decidir\" de \"criar\" deixa cada passo claro."
+[[linhas]]
+n = 12
+faz = "Cria a pasta, com as de cima, se ainda não existir."
+porque = "`exist_ok` permite rodar o script de novo sem erro."
+[[linhas]]
+n = 13
+faz = "Cria o arquivo vazio no lugar."
+porque = "Aqui só a posição interessa."
+[[linhas]]
+n = 14
+faz = "Lista todos os arquivos, em ordem, um por linha."
+porque = "`rglob` entra em todas as pastas. O README ficou na raiz, porque é a porta de entrada."
+
+[quebre]
+intro = "Uma cópia antiga do módulo ficou esquecida na raiz. A versão nova está em `src`, com o preço atualizado para 12."
+codigo = '''
+import sys
+from pathlib import Path
+
+Path("src").mkdir()
+Path("frete.py").write_text("PRECO = 10\n")
+Path("src/frete.py").write_text("PRECO = 12\n")
+sys.path[:0] = [".", "src"]
+
+import frete
+print("Preço:", frete.PRECO)
+'''
+ler = "Aparece 10, o preço antigo, sem nenhum aviso. `sys.path` é a lista de pastas em que o Python procura módulos, e ele fica com o primeiro que achar. A raiz vem antes. Você poderia editar `src/frete.py` a tarde toda sem ver mudança."
+conserto = '''
+import sys
+from pathlib import Path
+
+Path("src").mkdir()
+Path("src/frete.py").write_text("PRECO = 12\n")
+sys.path[:0] = [".", "src"]
+
+import frete
+print("Preço:", frete.PRECO)
+print("Veio de:", Path(frete.__file__).parent.name)
+'''
+porque = "Cada coisa tem uma casa só; a cópia antiga já está guardada no histórico do Git. Na dúvida, `modulo.__file__` mostra de onde o código veio. Mexemos em `sys.path` para mostrar o efeito. No seu projeto, use um pacote instalado no ambiente virtual."
+
+[agora]
+pedido = "Escreva `perdidos(pasta)`, que lista os arquivos da raiz que não deviam estar ali. Só podem ficar `README.md`, `LICENSE`, `pyproject.toml` e `.gitignore`. Teste em uma raiz com `rascunho2.py` e `notas.txt` esquecidos."
+dica = "`iterdir()` lista o que há na pasta; `is_file()` separa arquivos de pastas. Uma lista de liberação serve aqui também."
+solucao = '''
+from pathlib import Path
+
+NA_RAIZ = {"README.md", "LICENSE", "pyproject.toml", ".gitignore"}
+
+def perdidos(pasta):
+    return sorted(a.name for a in pasta.iterdir() if a.is_file() and a.name not in NA_RAIZ)
+
+raiz = Path("projeto")
+(raiz / "src").mkdir(parents=True)
+for nome in ["README.md", "LICENSE", "rascunho2.py", "notas.txt"]:
+    (raiz / nome).touch()
+print("Fora do lugar:", perdidos(raiz))
+'''
+explica = "A pasta `src` não apareceu, porque a função só olha arquivos. Transforme isso em um teste e a raiz continua limpa. Se uma ferramenta exigir outro arquivo ali, acrescente à lista, e a mudança passa pela revisão."
+
+[lembrar]
+resumo = "Um tipo de arquivo, uma casa; na raiz, só a porta de entrada e a configuração."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre `docs/decisoes` e `docs/referencia`?"
+r = "Decisão conta por que algo foi escolhido, em uma data, e não se reescreve: se mudar, escreve-se outra. Referência diz como as coisas são hoje e deve ser atualizada."
+[[lembrar.perguntas]]
+p = "Preciso criar todas as pastas no primeiro dia?"
+r = "Não. Um projeto de um arquivo pode viver na raiz. Crie a pasta quando aparecer o segundo arquivo daquele tipo."
+[[lembrar.perguntas]]
+p = "Por que muitos projetos Python usam a pasta `src`?"
+r = "Porque com ela o Python não importa por engano a cópia de trabalho que está na raiz. Os testes usam o pacote instalado, como quem baixar o projeto. É um costume forte, mas não é obrigatório."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wilson, Bryan, Cranston, Kitzes, Nederbragt e Teal (2017), Good enough practices in scientific computing"
+url = "https://doi.org/10.1371/journal.pcbi.1005510"
+apoia = "Recomenda uma pasta por projeto, com `src` para o código, `doc` para textos e nomes que mostrem o conteúdo. DOI 10.1371/journal.pcbi.1005510."
+[[fontes]]
+tipo = "oficial"
+texto = "Guia de pacotes do Python: com ou sem a pasta src"
+url = "https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/"
+apoia = "A pasta `src` evita usar sem querer a cópia em desenvolvimento, e pede a instalação do projeto."
+[[fontes]]
+tipo = "tecnica"
+texto = "Michael Nygard, Documenting Architecture Decisions"
+url = "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+apoia = "Registros curtos e numerados, guardados no repositório, para lembrar o motivo de cada decisão."
+
+[[visuais]]
+id = "painel"
+secao = "imagine"
+titulo = "O contorno mostra onde cada ferramenta mora e o que falta"
+como = "Ilustração. Cada contorno tem um nome. O tracejado vazio mostra, sem ninguém perguntar, que os testes ainda não estão ali."
+alt = "Um painel de oficina com quatro contornos: src com uma chave, docs com um livro, README com uma placa e tests vazio, só com o tracejado"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#1b2a38"/><rect x="12" y="12" width="376" height="226" rx="8" fill="#8a5a35"/><rect x="22" y="22" width="356" height="206" rx="4" fill="#a9713a"/><g fill="none" stroke="#f3ead2" stroke-width="3"><rect x="36" y="36" width="154" height="66" rx="8"/><rect x="210" y="36" width="154" height="66" rx="8"/><rect x="36" y="134" width="154" height="58" rx="8"/><rect x="210" y="134" width="154" height="58" rx="8" stroke-dasharray="7 6"/></g><path d="M84 54l8 8-2 10-10 2-8-8a18 18 0 0 0 24 12l44 0a9 9 0 0 0 0-14l-44-2a18 18 0 0 0-12-8z" fill="#cbd5e1"/><g transform="translate(287 69)"><path d="M-34-24h32q4 0 4 5v43q0-5-4-5h-32z" fill="#6aaeff"/><path d="M38-24H6q-4 0-4 5v43q0-5 4-5h32z" fill="#dbeafe"/><path d="M-28-12h20M-28-2h20M12-12h20M12-2h20" stroke="#0f1419" stroke-width="2.5"/></g><g><path d="M70 146h76l14 17-14 17H70z" fill="#facc15"/><path d="M82 157h52M82 169h40" stroke="#14181d" stroke-width="3"/></g><text x="287" y="170" text-anchor="middle" font-size="16" fill="#f3ead2">falta!</text><g font-family="monospace" font-size="17" font-weight="700" text-anchor="middle" fill="#14181d"><text x="113" y="122">src</text><text x="287" y="122">docs</text><text x="113" y="212">README</text><text x="287" y="212">tests</text></g></svg>
+'''
+[[visuais]]
+id = "arvore"
+secao = "rodar"
+titulo = "O caminho já conta o papel do arquivo"
+como = "Árvore. Comece na raiz e desça. O nome pequeno em cada caixa diz para que ela serve."
+alt = "Árvore com a raiz do projeto e três pastas: src, com o código; tests, com a conferência; e docs, com os textos"
+spec = '''{"type":"tree","title":"","represents":"as pastas do projeto","tipos":{"platform":"Raiz","app":"Código","control":"Conferência","silver":"Textos"},"nodes":[{"id":"r","label":"projeto","kind":"platform"},{"id":"s","label":"src","parent":"r","kind":"app"},{"id":"t","label":"tests","parent":"r","kind":"control"},{"id":"d","label":"docs","parent":"r","kind":"silver"}]}'''

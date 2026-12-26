@@ -1,0 +1,181 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Duas tarefas em arquivos diferentes ainda podem depender uma da outra. Antes de dividir o trabalho, pergunte o que cada parte muda e o que cada parte usa."
+imagine = """
+Duas equipes constroem uma ponte, uma de cada margem. Ninguém pisa no canteiro da outra, então parece que não há conflito. No meio do rio, uma pista chega meio metro mais alta: uma equipe mudou a altura e não avisou.
+
+Assistentes de IA que trabalham ao mesmo tempo são como essas equipes. Cada um vê a sua margem. A altura no ponto de encontro precisa ser combinada antes, por você.
+"""
+
+[preveja]
+intro = "Três tarefas estão na fila para três assistentes. Cada uma tem duas listas: os arquivos que **muda** e os que só **usa**. `combinations` devolve todos os pares possíveis. O programa compara as listas; nenhum assistente roda aqui."
+codigo = '''
+from itertools import combinations
+
+tarefas = {
+    "A": (["preco.py"], []),
+    "B": (["recibo.py"], ["preco.py"]),
+    "C": (["mapa.py"], []),
+}
+for um, outro in combinations(tarefas, 2):
+    muda_um, usa_um = tarefas[um]
+    muda_outro, usa_outro = tarefas[outro]
+    choque = [a for a in muda_um if a in muda_outro + usa_outro]
+    choque += [a for a in muda_outro if a in usa_um]
+    print(um, outro, "combinar antes" if choque else "ao mesmo tempo", choque)
+'''
+pergunta = "Nenhum arquivo é mudado por duas tarefas. Quantos pares podem andar ao mesmo tempo sem combinar nada: 1, 2 ou 3?"
+resposta = "Dois: A com C, e B com C. A e B mudam arquivos diferentes, mas B usa `preco.py`, que A está mudando. Olhar só os nomes dos arquivos mudados esconde essa ligação."
+
+[rodar]
+intro = "Olhe `choque` em cada par. Quando a lista não está vazia, ela traz o nome do arquivo que as duas tarefas precisam combinar."
+
+[[linhas]]
+n = 1
+faz = "Traz `combinations`."
+porque = "Com três tarefas há três pares; com dez, há 45. A conferência à mão deixa de caber na cabeça."
+[[linhas]]
+n = 3
+faz = "Começa o dicionário de tarefas."
+porque = "Escrever o plano antes de dividir já revela boa parte das ligações."
+[[linhas]]
+n = 4
+faz = "A tarefa A muda o preço e não usa outro arquivo."
+porque = "O que ela devolve é usado por mais gente."
+[[linhas]]
+n = 5
+faz = "A tarefa B muda o recibo e usa o preço."
+porque = "Este \"usa\" é a dependência escondida. Ela aparece nos `import`, e não no nome da tarefa."
+[[linhas]]
+n = 6
+faz = "A tarefa C muda o mapa e não usa os outros."
+porque = "É independente de verdade."
+[[linhas]]
+n = 8
+faz = "Percorre os pares: A e B, A e C, B e C."
+porque = "A pergunta \"podem andar juntas?\" é sempre sobre um par."
+[[linhas]]
+n = 9
+faz = "Separa o que a primeira tarefa muda e o que usa."
+porque = "Mudar e usar têm efeitos diferentes: duas tarefas podem usar o mesmo arquivo sem problema."
+[[linhas]]
+n = 10
+faz = "Faz o mesmo com a segunda."
+porque = "As duas precisam ser comparadas nos dois sentidos."
+[[linhas]]
+n = 11
+faz = "Procura arquivos que a primeira muda e a segunda muda ou usa."
+porque = "Cobre o conflito visível e metade do escondido."
+[[linhas]]
+n = 12
+faz = "Acrescenta os que a segunda muda e a primeira usa."
+porque = "Sem esta linha, a resposta dependeria da ordem do par."
+[[linhas]]
+n = 13
+faz = "Mostra a decisão e o motivo."
+porque = "\"Combinar antes\" não proíbe dividir. Pede um acordo sobre aquele arquivo."
+
+[quebre]
+intro = "As tarefas A e B andaram juntas sem combinar nada. A passou a devolver o preço em centavos. B formatou o recibo como se fossem reais. Cada uma tem o seu teste, e o Git juntou tudo sem conflito."
+codigo = '''
+def preco():
+    return 1250
+
+def recibo(valor):
+    return f"R$ {valor:.2f}".replace(".", ",")
+
+assert preco() == 1250
+assert recibo(12.5) == "R$ 12,50"
+print("Cada parte passou no seu teste")
+print("Juntas:", recibo(preco()))
+'''
+ler = """
+Os dois testes passam, e o recibo cobra R$ 1250,00 por algo de R$ 12,50. O Git compara linhas de texto, e as linhas não se encontraram. O desacordo está no significado do número.
+
+Nenhum teste olhou as duas partes juntas.
+"""
+conserto = '''
+def preco_em_centavos():
+    return 1250
+
+def recibo(centavos):
+    return f"R$ {centavos / 100:.2f}".replace(".", ",")
+
+assert recibo(preco_em_centavos()) == "R$ 12,50"
+print("Juntas:", recibo(preco_em_centavos()))
+'''
+porque = "Combine o **contrato** antes de dividir: o nome, o que entra, o que sai e em qual unidade. Aqui, a unidade foi para o nome. Escreva também um teste que atravessa as duas partes, porque é nele que o desencontro aparece."
+
+[agora]
+pedido = "Organize cinco tarefas em **ondas**. Tudo que está na mesma onda pode andar ao mesmo tempo. Preço e recibo dependem do contrato; o mapa não depende de nada; o teste conjunto depende de preço, recibo e mapa. Use `TopologicalSorter`, do módulo `graphlib`."
+dica = "O dicionário liga cada tarefa às que vêm antes dela. Depois de `prepare()`, `get_ready()` devolve as prontas e `done()` marca o fim. Repita enquanto `is_active()`."
+solucao = '''
+from graphlib import TopologicalSorter
+
+vem_depois_de = {
+    "contrato": [],
+    "mapa": [],
+    "preco": ["contrato"],
+    "recibo": ["contrato"],
+    "teste conjunto": ["preco", "recibo", "mapa"],
+}
+fila = TopologicalSorter(vem_depois_de)
+fila.prepare()
+onda = 1
+while fila.is_active():
+    prontas = sorted(fila.get_ready())
+    print(f"Onda {onda}:", ", ".join(prontas))
+    fila.done(*prontas)
+    onda += 1
+'''
+explica = "São três ondas para cinco tarefas. Mais assistentes não encurtam a segunda onda se o contrato não estiver pronto. E alguém ainda revisa cada parte: se você consegue ler com cuidado duas mudanças por vez, abrir seis só cria fila."
+
+[lembrar]
+resumo = "Liste o que cada tarefa muda e usa, combine o contrato e teste as partes juntas."
+[[lembrar.perguntas]]
+p = "O Git juntou os dois ramos sem conflito. O trabalho está compatível?"
+r = "Não necessariamente. O Git só acusa mudanças no mesmo trecho de texto. O significado precisa de um teste que passe pelas duas partes."
+[[lembrar.perguntas]]
+p = "Além dos `import`, onde se esconde uma dependência?"
+r = "No formato de um arquivo, no nome de uma coluna, em uma configuração, na unidade de um número e em um arquivo que as duas tarefas geram."
+[[lembrar.perguntas]]
+p = "Dois assistentes juntos rendem o dobro?"
+r = "Não conte com isso. Em um conjunto de mais de 600 tarefas para duplas, os assistentes testados acertaram em média 30% menos trabalhando em dupla do que quando um só fazia as duas partes. É uma medida de modelos de um momento, em tarefas de laboratório."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Brun, Holmes, Ernst e Notkin (2011), Proactive detection of collaboration conflicts"
+url = "https://doi.org/10.1145/2025113.2025139"
+apoia = "Em nove projetos, os conflitos foram frequentes e apareceram também como falhas de montagem e de teste, e não só como texto sobreposto. DOI 10.1145/2025113.2025139."
+[[fontes]]
+tipo = "cientifica"
+texto = "Khatua e outros (2026), CooperBench: Why Coding Agents Cannot be Your Teammates Yet"
+url = "https://doi.org/10.48550/arXiv.2601.13295"
+apoia = "Mais de 600 tarefas em que dois assistentes fazem partes diferentes: sucesso em média 30% menor que com um só. É um artigo ainda sem revisão por pares. DOI 10.48550/arXiv.2601.13295."
+[[fontes]]
+tipo = "cientifica"
+texto = "Cataldo, Herbsleb e Carley (2008), Socio-technical congruence"
+url = "https://doi.org/10.1145/1414004.1414008"
+apoia = "Em equipes humanas, mudanças foram resolvidas mais depressa quando a conversa acompanhava as dependências do trabalho. DOI 10.1145/1414004.1414008."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do módulo graphlib"
+url = "https://docs.python.org/pt-br/3/library/graphlib.html"
+apoia = "`TopologicalSorter`, `prepare`, `get_ready` e `done`."
+
+[[visuais]]
+id = "ponte"
+secao = "imagine"
+titulo = "Cada lado está certo sozinho; o erro está no encontro"
+como = "Ilustração. As duas metades da ponte nunca se tocaram durante a obra. A seta dupla mostra a diferença de altura que ninguém combinou."
+alt = "Uma ponte construída das duas margens de um rio; a metade A está mais alta que a metade B, e uma seta dupla marca o desnível no meio"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#1b2a38"/><path d="M0 206q25-10 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v34H0z" fill="#1d4f7a"/><path d="M0 98h62l24 142H0zM400 138h-62l-24 102h86z" fill="#4b5b3a"/><path d="M30 84h166v16H30z" fill="#6aaeff"/><path d="M204 124h166v16H204z" fill="#facc15"/><g stroke-width="8"><path d="M130 100v112" stroke="#6aaeff"/><path d="M270 140v72" stroke="#facc15"/></g><g fill="none" stroke-width="3"><path d="M60 84q36-40 70 0q34-40 66 0" stroke="#6aaeff"/><path d="M204 124q32-40 66 0q36-40 70 0" stroke="#facc15"/></g><path d="M200 90v44" stroke="#fb8b8b" stroke-width="4"/><path d="M192 94l8-12 8 12zM192 130l8 12 8-12z" fill="#fb8b8b"/><text x="96" y="38" text-anchor="middle" font-size="19" font-weight="700" fill="#6aaeff">tarefa A</text><text x="306" y="74" text-anchor="middle" font-size="19" font-weight="700" fill="#facc15">tarefa B</text><text x="282" y="36" text-anchor="middle" font-size="16" fill="#fb8b8b">ninguém combinou</text></svg>
+'''
+[[visuais]]
+id = "ondas"
+secao = "agora"
+titulo = "Primeiro o contrato, depois as partes, no fim o encontro"
+como = "Fluxo. Leia de cima para baixo. Caixas na mesma altura podem andar ao mesmo tempo. O mapa ficou fora do desenho porque não depende de ninguém."
+alt = "Fluxo em três ondas: contrato leva a preço e a recibo, e os dois levam ao teste conjunto"
+spec = '''{"title":"","represents":"três ondas de trabalho","layout":"flow","tipos":{"decision":"Onda 1","app":"Onda 2","control":"Onda 3"},"nodes":[{"id":"c","label":"Contrato","sub":"nome, entrada, unidade","kind":"decision","col":0,"icon":false,"focus":true},{"id":"p","label":"Preço","sub":"assistente A","kind":"app","col":1,"icon":false},{"id":"r","label":"Recibo","sub":"assistente B","kind":"app","col":1,"icon":false},{"id":"t","label":"Teste conjunto","sub":"as partes juntas","kind":"control","col":2,"icon":false}],"edges":[{"from":"c","to":"p","label":"orienta"},{"from":"c","to":"r","label":"orienta"},{"from":"p","to":"t","label":"entra"},{"from":"r","to":"t","label":"entra"}]}'''

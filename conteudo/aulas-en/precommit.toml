@@ -1,0 +1,192 @@
+minutos = 20
+conferido = "2026-12-26"
+linguagem = "shell"
+preparo = '''
+git init -q workshop
+cd workshop
+echo "blue paint" > stock.txt
+git add .
+git commit -q -m "Record the stock"
+mkdir -p .git/hooks
+'''
+ideia = "Git can run a program of yours before each commit. If the program says \"no\", the commit does not happen."
+imagine = """
+Before you leave home, you pat your pocket: keys, phone, card. It takes two seconds and saves you a walk back from the bus stop. Nobody reorganises the house at that moment; only the check that fits into two seconds.
+
+The `pre-commit` hook is that pat on the pocket. A **hook** is a program that Git calls at an agreed moment. This one runs right before the snapshot is taken.
+"""
+
+[preveja]
+intro = "The repository `workshop` already exists and has one commit. Lines 2 to 8 write a file: everything between `<< 'EOF'` and `EOF` becomes the content of the hook. The password is invented."
+codigo = '''
+cd workshop
+cat > .git/hooks/pre-commit << 'EOF'
+#!/bin/sh
+if git diff --cached | grep -q "^+.*password *="; then
+  echo "Stopped: there is a password in this change"
+  exit 1
+fi
+EOF
+chmod +x .git/hooks/pre-commit
+echo 'password = "sunflower-7"' > config.py
+git add config.py
+git commit -q -m "Set up access"
+echo "green paint" >> stock.txt
+git log --oneline
+'''
+pergunta = "Line 12 tries to record the password. How many commits does the last line show: 1, 2 or 3?"
+resposta = "It shows 1, the one that already existed. The hook found `password =` in the change, wrote the reason and exited with code 1. Git gave up on the commit. The green paint is in the file, but nobody committed it."
+
+[rodar]
+intro = "The first line on the screen comes from the hook, not from Git. The last one is the history, which has not grown."
+
+[[linhas]]
+n = 1
+faz = "Enters the repository."
+porque = "Each repository has its own hooks."
+[[linhas]]
+n = 2
+faz = "Starts writing the hook file."
+porque = "The name must be `pre-commit`, with no extension. That is how Git knows when to call it."
+[[linhas]]
+n = 3
+faz = "Says which program will read the file."
+porque = "A hook can be written in any language. This one uses `sh`, the terminal's command interpreter."
+[[linhas]]
+n = 4
+faz = "Looks for `password =` in what is staged for the commit."
+porque = "`git diff --cached` shows only the staged change, and `^+` keeps the lines that are coming in. Looking at the whole project would be slower and would flag old things."
+[[linhas]]
+n = 5
+faz = "Writes the reason for refusing."
+porque = "A silent barrier is irritating. With the reason, the person can fix it and move on."
+[[linhas]]
+n = 6
+faz = "Exits with code 1."
+porque = "This number is what cancels the commit. Without it, the warning would appear and the password would go in anyway."
+[[linhas]]
+n = 9
+faz = "Gives the file permission to run."
+porque = "On macOS and Linux, Git ignores a hook without this permission."
+[[linhas]]
+n = 10
+faz = "Creates a file with a password written in it."
+porque = "This is how many leaks begin: \"only for a test\"."
+[[linhas]]
+n = 11
+faz = "Stages the file for the commit."
+porque = "The hook has not run yet; it acts only at commit time."
+[[linhas]]
+n = 12
+faz = "Tries to commit. The hook runs and refuses."
+porque = "The password is still on your disk, but it did not enter the history, where it would be hard to remove."
+[[linhas]]
+n = 13
+faz = "Adds a line to the stock."
+porque = "It shows that work carries on as normal after the refusal."
+[[linhas]]
+n = 14
+faz = "Shows the history."
+porque = "Only the old commit is there. That is the proof that the barrier worked."
+
+[quebre]
+intro = "The hook works on your machine. A colleague clones the repository and makes the same commit in her copy."
+codigo = '''
+cd workshop
+printf '#!/bin/sh\necho "Stopped"\nexit 1\n' > .git/hooks/pre-commit
+chmod +x .git/hooks/pre-commit
+cd ..
+git clone -q workshop copy
+cd copy
+echo 'password = "sunflower-7"' > config.py
+git add config.py
+git commit -q -m "Set up access"
+git log --oneline
+'''
+ler = "`Stopped` does not appear, and the history has two commits: the password went in. The `.git/hooks` folder is not copied by `git clone`. It belongs to your machine, not to the project."
+conserto = '''
+cd workshop
+mkdir hooks
+printf '#!/bin/sh\necho "Stopped"\nexit 1\n' > hooks/pre-commit
+chmod +x hooks/pre-commit
+git add hooks
+git commit -q -m "Keep the hook in the project"
+cd ..
+git clone -q workshop copy
+cd copy
+git config core.hooksPath hooks
+echo 'password = "sunflower-7"' > config.py
+git add config.py
+git commit -q -m "Set up access"
+git log --oneline
+'''
+porque = "The hook now travels with the project, and `core.hooksPath` tells Git where it is. Each person still has to run that command once after cloning. Git works this way on purpose: downloading a project should not run programs without your knowledge."
+
+[agora]
+pedido = "There is a tool called **pre-commit** that looks after the team's hooks from one file, `.pre-commit-config.yaml`. Write that file with four quick checks: private key, large file, linter and formatter. Then list only the names of the checks."
+dica = "Each block has `repo` (where the check lives), `rev` (the exact version) and `hooks` with the `id` values. Use `grep` to list them."
+solucao = '''
+cd workshop
+cat > .pre-commit-config.yaml << 'EOF'
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: detect-private-key
+      - id: check-added-large-files
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+EOF
+git add .pre-commit-config.yaml
+git commit -q -m "Set up the quick checks"
+grep "id:" .pre-commit-config.yaml
+'''
+explica = "Here we only wrote the file; the tool did not run, because it downloads the checks from the internet. In your project, with the virtual environment active, run `python -m pip install pre-commit`, then `pre-commit install` once per clone and `pre-commit run --all-files` to check what is already there. The versions are from 26 December 2026."
+
+[lembrar]
+resumo = "The hook gives a quick warning on your machine; CI repeats the check for everyone."
+[[lembrar.perguntas]]
+p = "Does the hook guarantee that no password gets into the repository?"
+r = "No. `git commit --no-verify` skips the hook, and anyone who did not install it has no hook at all. The guarantee comes from the same check in CI, required before the code is merged."
+[[lembrar.perguntas]]
+p = "Which checks belong in a `pre-commit` hook?"
+r = "The ones that take a few seconds: formatter, linter, private key, large file. Slow tests stay in CI. If a commit takes long, people learn to skip the hook."
+[[lembrar.perguntas]]
+p = "Why pin `rev` to a version?"
+r = "So that the whole team uses the same rule. Without a fixed version, the same code could pass on one machine and fail on another."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Meli, McNiece and Reaves (2019), How Bad Can It Git? Characterizing Secret Leakage in Public GitHub Repositories"
+url = "https://doi.org/10.14722/ndss.2019.23418"
+apoia = "The study found exposed secrets in more than 100,000 public repositories, with thousands of new ones every day. DOI 10.14722/ndss.2019.23418."
+[[fontes]]
+tipo = "oficial"
+texto = "Git documentation: hooks"
+url = "https://git-scm.com/docs/githooks"
+apoia = "`pre-commit` runs before the commit, cancels it with a non-zero exit and is skipped by `--no-verify`."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentation of the pre-commit tool"
+url = "https://pre-commit.com/"
+apoia = "The configuration file, `pre-commit install` and `pre-commit run --all-files`."
+
+[[visuais]]
+id = "bolso"
+secao = "imagine"
+titulo = "Two seconds at the door save the whole trip back"
+como = "Illustration. Before the door, the short list of what to check. The dotted path is the trip back that you avoid."
+alt = "A front door with a list of three items, keys, phone and card, and a dotted path that goes to the bus stop and back"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#1b2a38"/><path d="M0 200h400v40H0z" fill="#2c3e2f"/><path d="M14 40h108v160H14z" fill="#5b4636"/><path d="M34 62h68v138H34z" fill="#c98f4e"/><path d="M42 72h52v50H42zM42 132h52v58H42z" fill="#a9713a"/><circle cx="92" cy="136" r="5" fill="#facc15"/><g><rect x="140" y="40" width="112" height="104" rx="8" fill="#f3ead2"/><g font-size="16" fill="#1d2630"><text x="152" y="66">✓ keys</text><text x="152" y="96">✓ phone</text><text x="152" y="126">✓ card</text></g></g><path d="M336 70v130" stroke="#94a3b8" stroke-width="7"/><path d="M308 42h58v40h-58z" fill="#6aaeff"/><path d="M318 52h38v14h-38zM322 74h6M346 74h6" stroke="#0f1419" stroke-width="4" fill="#dbeafe"/><path d="M116 192H318M318 214H116" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="4 7"/><path d="M318 192q14 11 0 22" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="4 7"/><path d="M118 206l-14 8 14 8z" fill="#fb8b8b"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M116 192H318q14 11 0 22H112"/></circle></svg>
+'''
+[[visuais]]
+id = "cedo"
+secao = "lembrar"
+titulo = "The earlier a defect appears, the shorter the trip back"
+como = "Steps from left to right. Under each one is how long the answer tends to take; these are rough orders of size, not measurements."
+alt = "Four steps: hook, in seconds; CI, in minutes; review, in hours; real use, in days"
+spec = '''{"type":"chevrons","title":"","represents":"where the defect appears","steps":[{"label":"Hook","sub":"seconds"},{"label":"CI","sub":"minutes"},{"label":"Review","sub":"hours"},{"label":"Real use","sub":"days"}]}'''

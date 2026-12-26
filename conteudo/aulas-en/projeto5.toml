@@ -1,0 +1,269 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A command ready for other people does one thing, answers with the right exit code and arrives with tests, a log and a README that can be followed."
+imagine = """
+A first-aid kit is not only a pile of plasters. It has a box that closes, a list of the contents, the expiry date and instructions that a nervous person can follow. It works without the person who packed it.
+
+Your command will also be used without you beside it. The function that solves the problem is the plaster; the rest of the project is the box.
+"""
+
+[preveja]
+intro = "The project is a command for people who organise a neighbourhood race: it finds repeated entries in a list. This is the heart of it. `main` receives the arguments in a list, as they would come from the terminal, and returns the exit code. We agreed: 0 means a clean list, 1 means there are repeats."
+codigo = '''
+import argparse
+
+def repeats(names, minimum):
+    clean = [name.strip().lower() for name in names if name.strip()]
+    return sorted({n for n in clean if clean.count(n) >= minimum})
+
+def main(arguments):
+    parser = argparse.ArgumentParser(prog="repeats")
+    parser.add_argument("names", nargs="+")
+    parser.add_argument("--minimum", type=int, default=2)
+    options = parser.parse_args(arguments)
+    found = repeats(options.names, options.minimum)
+    print(", ".join(found) or "no repeats")
+    return 1 if found else 0
+
+print("code", main(["Ana Reis", "Lia Souza", " ana reis", "Beto Cruz"]))
+'''
+pergunta = "One of Ana's entries has a space in front and small letters. Is the exit code 0, 1 or 2?"
+resposta = "It is 1, and `ana reis` appears. The cleaning removes the space and evens out the letters before counting, so the two entries become the same. The 2 is reserved for wrong use of the command."
+
+[rodar]
+intro = "The result comes out on the last line, when `main` is called. Compare what appears on the screen with the number returned: one is for people, the other is for other programs."
+
+[[linhas]]
+n = 1
+faz = "Brings in `argparse`."
+porque = "It reads the options and creates the `--help` text for you."
+[[linhas]]
+n = 3
+faz = "Creates the function that solves the problem."
+porque = "It neither prints nor reads files, so it is the part you can test with no preparation."
+[[linhas]]
+n = 4
+faz = "Removes spaces, evens out the letters and ignores empty names."
+porque = "People who type a list do not always type the same way."
+[[linhas]]
+n = 5
+faz = "Keeps whoever appears at least `minimum` times, without repeats and in order."
+porque = "`count` goes through the list for every name. It is fine for a neighbourhood race; for 100,000 names, count with a dictionary."
+[[linhas]]
+n = 7
+faz = "Creates `main`, which receives the list of arguments."
+porque = "Receiving the list lets you test the command without opening a terminal."
+[[linhas]]
+n = 8
+faz = "Creates the options parser, with the name of the command."
+porque = "The name appears in the help and in the error messages."
+[[linhas]]
+n = 9
+faz = "Declares the names: one or more."
+porque = "`nargs=\"+\"` rejects a call with no names."
+[[linhas]]
+n = 10
+faz = "Declares the `--minimum` option, with 2 as its default."
+porque = "The default serves the common case, and `type=int` rejects text."
+[[linhas]]
+n = 11
+faz = "Reads the arguments."
+porque = "If something is wrong, `argparse` explains and exits with code 2."
+[[linhas]]
+n = 12
+faz = "Calls the function with the values it read."
+porque = "`main` only connects the parts."
+[[linhas]]
+n = 13
+faz = "Shows the repeats or a clear sentence."
+porque = "An empty screen would leave a doubt: are there no repeats, or did the program fail?"
+[[linhas]]
+n = 14
+faz = "Returns 1 if it found any, 0 if not."
+porque = "With this, a script can stop the list before the race numbers are printed."
+[[linhas]]
+n = 16
+faz = "Calls the command with four entries."
+porque = "In the finished project, the names will come from a file."
+
+[quebre]
+intro = "The command now reads a file. When the file does not exist, it says so politely. CI uses the returned code to decide."
+codigo = '''
+from pathlib import Path
+
+def main(path):
+    file = Path(path)
+    if not file.exists():
+        print(f"Could not find {path}")
+        return 0
+    return 1 if "repeated" in file.read_text(encoding="utf-8") else 0
+
+code = main("entries.txt")
+print("CI:", "green, go ahead and print" if code == 0 else "red, stop")
+'''
+ler = "The message appears, and right below it CI says green. The person reading the screen notices; the program reading the number does not. Zero means \"I checked and it is clean\", and nothing was checked."
+conserto = '''
+import sys
+from pathlib import Path
+
+def main(path):
+    file = Path(path)
+    if not file.exists():
+        print(f"Could not find {path}", file=sys.stderr)
+        return 2
+    return 1 if "repeated" in file.read_text(encoding="utf-8") else 0
+
+code = main("entries.txt")
+print("CI:", "green, go ahead and print" if code == 0 else "red, stop")
+'''
+porque = "Three situations call for three numbers: clean, with repeats and \"I could not check\". The message went to `sys.stderr`, the error output, so that it does not mix with the result. That is why it does not appear on this screen, which shows only the normal output."
+
+[agora]
+pedido = "Build the whole project in a folder: `repeats.py`, which reads a file and writes a log; `test_repeats.py`, with three tests; `README.md`; and `pyproject.toml`, which creates the command. Then run the tests, the linter and the real command. To publish it, add the licence and the CI workflow from the earlier lessons."
+dica = "Do one part at a time and run it before moving on. The log goes to the error output, which is the default for `logging`. `sys.exit(main())` turns the number into the exit code."
+solucao = '''
+import subprocess
+import sys
+from pathlib import Path
+
+COMMAND = """import argparse
+import logging
+import sys
+from collections import Counter
+from pathlib import Path
+
+log = logging.getLogger("repeats")
+
+
+def repeats(names, minimum=2):
+    counts = Counter(n.strip().lower() for n in names if n.strip())
+    return sorted(name for name, times in counts.items() if times >= minimum)
+
+
+def main(arguments=None):
+    parser = argparse.ArgumentParser(prog="repeats")
+    parser.add_argument("file", type=Path)
+    parser.add_argument("--minimum", type=int, default=2)
+    options = parser.parse_args(arguments)
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    try:
+        names = options.file.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        log.error("file not found=%s", options.file)
+        return 2
+    found = repeats(names, options.minimum)
+    log.info("lines=%d repeats=%d", len(names), len(found))
+    print("\\n".join(found) or "no repeats")
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+"""
+
+TESTS = """from repeats import main, repeats
+
+
+def test_ignores_spaces_and_capitals():
+    assert repeats(["Ana", " ana ", "Lia"]) == ["ana"]
+
+
+def test_clean_list_returns_zero(tmp_path):
+    file = tmp_path / "list.txt"
+    file.write_text("Ana\\nLia\\n", encoding="utf-8")
+    assert main([str(file)]) == 0
+
+
+def test_missing_file_returns_two(tmp_path):
+    assert main([str(tmp_path / "nothing.txt")]) == 2
+"""
+
+README = """# repeats
+
+Finds repeated entries in a list, one per line.
+
+## Install
+
+`python -m pip install .`
+
+## Use
+
+`repeats entries.txt --minimum 2`
+
+Exit codes: 0 clean list, 1 there are repeats, 2 could not read it.
+"""
+
+PACKAGE = """[project]
+name = "race-repeats"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[project.scripts]
+repeats = "repeats:main"
+"""
+
+files = {"repeats.py": COMMAND, "test_repeats.py": TESTS, "README.md": README, "pyproject.toml": PACKAGE}
+for name, text in files.items():
+    Path(name).write_text(text, encoding="utf-8")
+Path("entries.txt").write_text("Ana Reis\nLia Souza\n ana reis\nBeto Cruz\n", encoding="utf-8")
+
+
+def run(*parts):
+    return subprocess.run([sys.executable, *parts], capture_output=True, text=True)
+
+
+print("Tests:", run("-m", "pytest", "-q").returncode)
+print("Linter:", run("-m", "ruff", "check", "--isolated", "--select", "F", ".").returncode)
+use = run("repeats.py", "entries.txt")
+print("Output:", use.stdout.strip())
+print("Log:", use.stderr.strip())
+print("Code:", use.returncode)
+'''
+explica = "The tests and the linter gave 0, and the command gave 1, because Ana entered twice. The result and the log left by separate paths, so someone can keep only the names. The log holds quantities, not people's names. Ask someone to follow the README without your help: wherever they stop, a sentence is missing."
+
+[lembrar]
+resumo = "A pure function at the centre, a `main` that returns a number, tests, a separate log and a README that someone else can follow."
+[[lembrar.perguntas]]
+p = "Why does `main` return the number instead of calling `sys.exit` inside?"
+r = "Because then the test calls `main` and compares the value, without ending the program. The last line takes care of the exit."
+[[lembrar.perguntas]]
+p = "What does `[project.scripts]` do?"
+r = "When the package is installed, it creates a command with that name, which calls the function you point to. The returned value becomes the exit code."
+[[lembrar.perguntas]]
+p = "What is the next step for this project?"
+r = "Use it for a week and note what got in the way. It might be another separator, or nothing. A feature that nobody asked for still needs tests and maintenance."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Taschuk and Wilson (2017), Ten simple rules for making research software more robust"
+url = "https://doi.org/10.1371/journal.pcbi.1005412"
+apoia = "Recommends version control, usage documentation, versioned releases and a small test set, so that other people can run the program. DOI 10.1371/journal.pcbi.1005412."
+[[fontes]]
+tipo = "norma"
+texto = "POSIX.1-2024, Utility Conventions"
+url = "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html"
+apoia = "The conventions for the options and arguments of terminal commands."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentation of the argparse module"
+url = "https://docs.python.org/3/library/argparse.html"
+apoia = "`nargs`, `type`, `default` and code 2 when the arguments are wrong."
+
+[[visuais]]
+id = "kit"
+secao = "imagine"
+titulo = "The function is the plaster; the project is the box that someone can use"
+como = "Illustration. Each compartment has a name. If one is empty, the box still opens, but the person who needs it is left without an answer."
+alt = "An open first-aid box with four compartments: function, tests, log and README"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M50 14h300q10 0 10 10v46H40V24q0-10 10-10z" fill="#b91c1c"/><circle cx="200" cy="42" r="22" fill="#f3ead2"/><path d="M194 28h12v8h8v12h-8v8h-12v-8h-8V36h8z" fill="#15803d"/><path d="M30 76h340v156q0 8-8 8H38q-8 0-8-8z" fill="#dc2626"/><path d="M42 88h152v66H42zM206 88h152v66H206zM42 164h152v66H42zM206 164h152v66H206z" fill="#0f1419"/><g transform="rotate(-18 72 120)"><rect x="50" y="110" width="44" height="20" rx="10" fill="#e8b98a"/><path d="M64 110h16v20H64z" fill="#f7dcc0"/></g><path d="M222 122l12 12 22-28" fill="none" stroke="#34d399" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 178h36v40H56z" fill="#f3ead2"/><path d="M62 188h24M62 197h24M62 206h16" stroke="#1d2630" stroke-width="3"/><path d="M220 180h20q4 0 4 4v32q0-4-4-4h-20zM268 180h-20q-4 0-4 4v32q0-4 4-4h20z" fill="#6aaeff"/><g font-size="17" font-weight="700" fill="#e6edf3"><text x="108" y="127">function</text><text x="276" y="127">tests</text><text x="108" y="204">log</text><text x="280" y="204">README</text></g></svg>
+'''
+[[visuais]]
+id = "codigos"
+secao = "quebre"
+titulo = "Three situations, three numbers"
+como = "Read across each row: what happened, the number returned and what CI understands."
+alt = "Three rows: checked and clean returns 0 and is green; checked and there are repeats returns 1 and is red; could not check returns 2 and is red"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><g stroke-width="2"><rect x="10" y="12" width="380" height="58" rx="10" fill="#173a30" stroke="#34d399"/><rect x="10" y="81" width="380" height="58" rx="10" fill="#3a2c12" stroke="#facc15"/><rect x="10" y="150" width="380" height="58" rx="10" fill="#3a1d22" stroke="#fb8b8b"/></g><g font-size="34" font-weight="700" text-anchor="middle"><text x="42" y="53" fill="#34d399">0</text><text x="42" y="122" fill="#facc15">1</text><text x="42" y="191" fill="#fb8b8b">2</text></g><g font-size="16" fill="#e6edf3"><text x="78" y="47">checked, it is clean</text><text x="78" y="116">checked, has repeats</text><text x="78" y="185">could not check</text></g><g font-size="16" font-weight="700" text-anchor="end"><text x="378" y="47" fill="#34d399">✓ green</text><text x="378" y="116" fill="#fb8b8b">✕ red</text><text x="378" y="185" fill="#fb8b8b">✕ red</text></g></svg>
+'''

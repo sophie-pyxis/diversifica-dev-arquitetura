@@ -1,0 +1,192 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Continuous integration means joining small changes often and letting a neutral machine check every push. If one step fails, the push turns red for everyone to see."
+imagine = """
+A choir practises at home, each voice alone. If the group meets only the night before the concert, all the mismatches show up at once. If it sings together every week, each mismatch shows up small and recent.
+
+**CI**, short for continuous integration, is that frequent meeting. On every push, a clean computer takes the project from scratch, installs what it needs and runs the checks. "It works on my machine" is no longer the proof.
+"""
+
+[preveja]
+intro = "This program imitates, on your machine, what a CI service does: it runs steps in order and looks at the exit code of each one. Zero means \"it worked\"; any other number means \"it failed\". Ruff and pytest really run. What is missing here is the clean machine and the Git push."
+codigo = '''
+import subprocess
+import sys
+from pathlib import Path
+
+Path("till.py").write_text("def change(paid, price):\n    return price - paid\n")
+test = "from till import change\n\ndef test_change():\n    assert change(10, 7) == 3\n"
+Path("test_till.py").write_text(test)
+steps = [("Linter", "ruff check --isolated --select F ."), ("Tests", "pytest -q"), ("Package", "compileall -q .")]
+for name, command in steps:
+    code = subprocess.run([sys.executable, "-m", *command.split()], capture_output=True).returncode
+    print(f"{name}: code {code}")
+    if code != 0:
+        print("Red: the workflow stops here")
+        break
+'''
+pergunta = "The sum in `change` is the wrong way round. Which steps run: only Linter, Linter and Tests, or all three?"
+resposta = "Linter and Tests. The linter passes, because the names are right and it does not know the rule for change. The test fails with code 1, and Package never starts."
+
+[rodar]
+intro = "Look at the variable `code` on each turn. It is the only signal that CI uses to decide whether to carry on."
+
+[[linhas]]
+n = 1
+faz = "Brings in the module that calls other programs."
+porque = "CI does not know your code; it calls commands."
+[[linhas]]
+n = 2
+faz = "Brings in `sys`."
+porque = "It makes sure the tools run with the same Python."
+[[linhas]]
+n = 3
+faz = "Brings in `Path`."
+porque = "We are going to create a minimal project."
+[[linhas]]
+n = 5
+faz = "Writes the change function, with the sum the wrong way round."
+porque = "It is a common slip, and no name in it is wrong."
+[[linhas]]
+n = 6
+faz = "Prepares the text of the test: someone who pays 10 for something that costs 7 gets 3 back."
+porque = "The test keeps the agreed rule."
+[[linhas]]
+n = 7
+faz = "Writes the test."
+porque = "The name starts with `test_` so that pytest finds it."
+[[linhas]]
+n = 8
+faz = "Defines three steps, each with a name and a command."
+porque = "The fastest comes first. That way, a small slip shows up before you spend time on the rest."
+[[linhas]]
+n = 9
+faz = "Goes through the steps in order."
+porque = "The order is part of the decision: you do not package what has not passed the test."
+[[linhas]]
+n = 10
+faz = "Runs the command and keeps the exit code."
+porque = "Every terminal program returns this number. That is why your own command must return the right code too."
+[[linhas]]
+n = 11
+faz = "Shows the step and the code."
+porque = "The record says where it stopped, with no need to guess."
+[[linhas]]
+n = 12
+faz = "Compares it with zero."
+porque = "Any number other than zero is a failure."
+[[linhas]]
+n = 13
+faz = "Says that the workflow is red."
+porque = "A red workflow is a task for the whole team, not only for the person who pushed."
+[[linhas]]
+n = 14
+faz = "Stops the steps."
+porque = "Carrying on could deliver a program with a defect."
+
+[quebre]
+intro = "The test was failing, and there was a rush. Someone marked the step to \"continue even with an error\". In GitHub workflows, the option is called `continue-on-error`. The code below imitates the effect."
+codigo = '''
+steps = [("Linter", 0, False), ("Tests", 1, True)]
+status = "green"
+for name, code, tolerate in steps:
+    if code != 0 and not tolerate:
+        status = "red"
+print("Workflow:", status)
+'''
+ler = "The workflow ends `green`, with a test that failed. Anyone who looks only at the colour believes that all is well. The option did not fix the test; it switched off the alarm."
+conserto = '''
+steps = [("Linter", 0, False), ("Tests", 1, False)]
+status = "green"
+for name, code, tolerate in steps:
+    if code != 0 and not tolerate:
+        status = "red"
+        print("Failed at:", name)
+print("Workflow:", status)
+'''
+porque = "Red is the information you set all this up to get. Fix the code or revert the push. If the check is still an experiment, keep it in a separate step, with a name that says so."
+
+[agora]
+pedido = "Write the real workflow for GitHub Actions, in the file `.github/workflows/tests.yml`. It must run on every push and every pull request, with read permission only, with a limit of 10 minutes, and call ruff and pytest. Then read the file with the `pyyaml` package and show the steps in order."
+dica = "YAML uses indentation with spaces, like Python. `uses` calls a ready-made action; `run` executes a command. The versions below were the latest on 26 December 2026; check the current ones."
+solucao = '''
+from pathlib import Path
+
+import yaml
+
+text = """name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m ruff check .
+      - run: python -m pytest
+"""
+file = Path(".github/workflows/tests.yml")
+file.parent.mkdir(parents=True)
+file.write_text(text, encoding="utf-8")
+job = yaml.safe_load(file.read_text(encoding="utf-8"))["jobs"]["check"]
+print("Limit in minutes:", job["timeout-minutes"])
+for step in job["steps"]:
+    print(step.get("uses") or step["run"])
+'''
+explica = "The first two steps bring the code and Python to an empty machine. The others are the same commands you run in your terminal, so an error can be repeated at home. The program checks only the shape of the file; the workflow really runs when you push the project to GitHub."
+
+[lembrar]
+resumo = "Push a little and often, let the machine check and deal with red first."
+[[lembrar.perguntas]]
+p = "A team runs tests on every push, but each branch lives for a month. Does it practise continuous integration?"
+r = "Not fully. It has a test server, but the work meets only once a month. The practice asks for joining the main line often, preferably every day."
+[[lembrar.perguntas]]
+p = "Why set a time limit on the workflow?"
+r = "A stuck test would keep the machine busy. For GitHub Actions jobs, the default limit is 360 minutes."
+[[lembrar.perguntas]]
+p = "Does `uses: action@v7` always guarantee the same code?"
+r = "No. `v7` is a tag that the action's author can move. To truly pin it, use the full commit code, which has 40 characters."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hilton, Tunnell, Huang, Marinov and Dig (2016), Usage, costs, and benefits of continuous integration in open-source projects"
+url = "https://doi.org/10.1145/2970276.2970358"
+apoia = "The analysis of 34,544 open-source projects brings evidence that CI helps projects release more often. DOI 10.1145/2970276.2970358."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub documentation: workflow syntax"
+url = "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+apoia = "`on`, `permissions`, `steps`, `continue-on-error` and the default limit of 360 minutes per job."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub documentation: secure use of Actions"
+url = "https://docs.github.com/en/actions/reference/security/secure-use"
+apoia = "Pinning actions to the full commit code and granting only the permissions needed."
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Continuous Integration"
+url = "https://martinfowler.com/articles/continuousIntegration.html"
+apoia = "Continuous integration as a team practice, with frequent integration into the main line."
+
+[[visuais]]
+id = "esteira"
+secao = "imagine"
+titulo = "The push reaches the end only if it gets through every gate"
+como = "Illustration. The box is your push. Read the gates from left to right; the one with ✕ is closed, and what comes after does not run."
+alt = "A conveyor belt with a box and three gates: linter open with a tick, tests closed with a cross and package dimmed, waiting"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><rect x="10" y="176" width="380" height="16" rx="8" fill="#475569"/><g fill="#94a3b8"><circle cx="30" cy="204" r="10"/><circle cx="98" cy="204" r="10"/><circle cx="166" cy="204" r="10"/><circle cx="234" cy="204" r="10"/><circle cx="302" cy="204" r="10"/><circle cx="370" cy="204" r="10"/></g><g fill="none" stroke-width="7"><path d="M86 174V74h62v100" stroke="#34d399"/><path d="M206 174V74h62v100" stroke="#fb8b8b"/><path d="M322 174V74h62v100" stroke="#475569"/></g><path d="M212 84h50v90h-50z" fill="#3a1d22"/><path d="M212 104h50M212 128h50M212 152h50" stroke="#fb8b8b" stroke-width="3"/><g text-anchor="middle" font-size="16" font-weight="700"><text x="117" y="60" fill="#34d399">Linter</text><text x="237" y="60" fill="#fb8b8b">Tests</text><text x="353" y="60" fill="#94a3b8">Package</text><g font-size="24"><text x="117" y="36" fill="#34d399">✓</text><text x="237" y="36" fill="#fb8b8b">✕</text><text x="353" y="36" fill="#94a3b8">…</text></g></g><g class="move"><path d="M18 134h44v40H18z" fill="#c98f4e"/><path d="M18 134h44v10H18z" fill="#a9713a"/><path d="M36 134h8v18h-8z" fill="#f3ead2"/><animateTransform attributeName="transform" type="translate" values="0 0;138 0;138 0;0 0" keyTimes="0;.5;.92;1" dur="5s" repeatCount="indefinite"/></g><text x="200" y="232" text-anchor="middle" font-size="15" fill="#a9b7c6">one step at a time, in order</text></svg>
+'''
+[[visuais]]
+id = "conversa"
+secao = "agora"
+titulo = "A clean machine answers every push"
+como = "Sequence. Read from top to bottom. The result comes back to the same place where the team reviews the change."
+alt = "Sequence between you, GitHub and a clean machine: you push, GitHub asks for the check, the machine returns the exit code and GitHub shows green or red"
+spec = '''{"type":"sequence","title":"","represents":"one checked push","width":640,"tipos":{"person":"Person","platform":"Repository","env":"Runner"},"participants":[{"id":"v","label":"You","kind":"person"},{"id":"g","label":"GitHub","kind":"platform"},{"id":"m","label":"Clean machine","kind":"env"}],"messages":[{"from":"v","to":"g","label":"git push","kind":"sync"},{"from":"g","to":"m","label":"run the steps","kind":"sync"},{"from":"m","to":"g","label":"exit code","kind":"return"},{"from":"g","to":"v","label":"green or red","kind":"return"}]}'''

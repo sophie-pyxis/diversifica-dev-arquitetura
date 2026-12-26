@@ -1,0 +1,189 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Antes de acelerar, meça. E antes de medir segundos, conte o trabalho: um laço dentro de outro multiplica as voltas, e o custo cresce muito mais depressa que os dados."
+imagine = """
+Em uma reunião com 10 pessoas, cada uma aperta a mão de todas as outras. São 45 apertos. Com 100 pessoas, não são 450: são 4.950, porque cada pessoa nova precisa cumprimentar todas que já estão lá.
+
+Agora imagine crachás em ordem sobre uma mesa. Para saber se alguém veio, uma olhada resolve. O número de pessoas é o mesmo; o que mudou foi o jeito de procurar.
+"""
+
+[preveja]
+intro = "A função procura nomes repetidos comparando cada pessoa com todas as que vêm depois. Aqui ela só conta quantas comparações faria. Segundos mudam a cada execução e a cada máquina; a contagem não muda."
+codigo = '''
+def comparar_todos(nomes):
+    comparacoes = 0
+    for i in range(len(nomes)):
+        for j in range(i + 1, len(nomes)):
+            comparacoes += 1
+    return comparacoes
+
+for tamanho in [10, 100, 1000]:
+    nomes = list(range(tamanho))
+    print(tamanho, comparar_todos(nomes))
+'''
+pergunta = "A lista passa de 100 para 1.000 nomes, dez vezes mais. As comparações ficam perto de 10, 20 ou 100 vezes maiores?"
+resposta = "Perto de 100 vezes: de 4.950 para 499.500. São dez vezes mais pessoas, e cada uma é comparada com cerca de dez vezes mais gente. Dez vezes dez dá cem."
+
+[rodar]
+intro = "Compare as três linhas da tela. Olhe quantos algarismos cada número tem: a primeira coluna ganha um por vez, e a segunda ganha dois."
+
+[[linhas]]
+n = 1
+faz = "Cria a função que recebe a lista de nomes."
+porque = "Isolar o trabalho em uma função permite medi-lo sozinho."
+[[linhas]]
+n = 2
+faz = "Começa a contagem em zero."
+porque = "Contar operações dá o mesmo resultado em qualquer computador."
+[[linhas]]
+n = 3
+faz = "O laço de fora escolhe uma pessoa por vez."
+porque = "Sozinho, ele daria uma volta por nome."
+[[linhas]]
+n = 4
+faz = "O laço de dentro passa por todas as que vêm depois."
+porque = "Começar em `i + 1` evita comparar o mesmo par duas vezes. Isso corta o trabalho pela metade, mas não muda o jeito como ele cresce."
+[[linhas]]
+n = 5
+faz = "Conta uma comparação."
+porque = "Esta é a linha mais executada do programa. É nela que o tempo vai embora."
+[[linhas]]
+n = 6
+faz = "Devolve o total."
+porque = "O total é `n × (n - 1) ÷ 2`, em que `n` é a quantidade de nomes."
+[[linhas]]
+n = 8
+faz = "Repete com três tamanhos."
+porque = "Um tamanho só não mostra crescimento. Com três, dá para ver o ritmo."
+[[linhas]]
+n = 9
+faz = "Cria uma lista daquele tamanho."
+porque = "Usamos números no lugar de nomes, porque só a quantidade interessa aqui."
+[[linhas]]
+n = 10
+faz = "Mostra o tamanho e as comparações."
+porque = "Lado a lado, os dois números mostram o custo escondido."
+
+[quebre]
+intro = "Alguém tirou o laço de dentro e anunciou: \"agora está rápido\". Ninguém mediu. A classe `Nome` conta quantas vezes o Python compara dois nomes."
+codigo = '''
+class Nome:
+    comparacoes = 0
+    def __init__(self, texto):
+        self.texto = texto
+    def __eq__(self, outro):
+        Nome.comparacoes += 1
+        return self.texto == outro.texto
+    def __hash__(self):
+        return hash(self.texto)
+
+def sem_repetir(quantos):
+    vistos = []
+    for numero in range(quantos):
+        nome = Nome(f"pessoa {numero}")
+        if nome not in vistos:
+            vistos.append(nome)
+
+sem_repetir(1000)
+print("Comparações:", Nome.comparacoes)
+'''
+ler = "O número é 499.500, igual ao dos dois laços. O laço de dentro não sumiu: `not in` com uma lista olha item por item até achar ou chegar ao fim. O código ficou mais curto, e o trabalho ficou igual."
+conserto = '''
+class Nome:
+    comparacoes = 0
+    def __init__(self, texto):
+        self.texto = texto
+    def __eq__(self, outro):
+        Nome.comparacoes += 1
+        return self.texto == outro.texto
+    def __hash__(self):
+        return hash(self.texto)
+
+def sem_repetir(quantos):
+    vistos = set()
+    for numero in range(quantos):
+        nome = Nome(f"pessoa {numero}")
+        if nome not in vistos:
+            vistos.add(nome)
+
+sem_repetir(1000)
+print("Comparações:", Nome.comparacoes)
+'''
+porque = "O conjunto usa o `__hash__`, um número calculado a partir do texto, para ir direto ao lugar onde o item estaria. Ele só compara quando dois números coincidem, e aqui isso não aconteceu. Zero comparações não quer dizer zero trabalho: há um cálculo de `__hash__` por busca."
+
+[agora]
+pedido = "Agora meça de verdade, com as ferramentas do Python. Compare a versão de dois laços com a do conjunto, para 1.500 nomes: qual gasta menos **tempo** e qual gasta menos **memória**? Mostre só quem ganhou, porque os números mudam a cada execução."
+dica = "`timeit.repeat(funcao, number=1, repeat=3)` devolve três tempos; use o menor. `tracemalloc.get_traced_memory()` devolve a memória atual e o pico. Meça tempo e memória separados."
+solucao = '''
+import timeit
+import tracemalloc
+
+nomes = list(map(str, range(1500)))
+
+def dois_lacos():
+    return any(nomes[i] == nomes[j] for i in range(1500) for j in range(i + 1, 1500))
+
+def conjunto():
+    return len(set(nomes)) < len(nomes)
+
+def pico(funcao):
+    tracemalloc.start()
+    funcao()
+    maior = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    return maior
+
+def tempo(funcao):
+    return min(timeit.repeat(funcao, number=1, repeat=3))
+
+versoes = [dois_lacos, conjunto]
+print("Mesma resposta:", dois_lacos() == conjunto())
+print("Menos tempo:", min(versoes, key=tempo).__name__)
+print("Menos memória:", min(versoes, key=pico).__name__)
+'''
+explica = "O conjunto ganha no tempo e perde na memória, porque guarda uma estrutura extra. Quase sempre vale a troca, mas é uma troca. Antes de comparar a velocidade, o programa confere que as duas versões dão a mesma resposta: rápido e errado não serve."
+
+[lembrar]
+resumo = "Conte o trabalho, meça com o tamanho real e mude só o que a medida apontar."
+[[lembrar.perguntas]]
+p = "Por que medir com vários tamanhos?"
+r = "Porque com 10 itens tudo parece rápido. O ritmo de crescimento só aparece quando os dados aumentam."
+[[lembrar.perguntas]]
+p = "Onde se esconde um laço que você não escreveu?"
+r = "Em operações que percorrem a coleção: `in` com lista, `count`, `index`, `sum`, `sorted`. Dentro de um `for`, elas se repetem a cada volta."
+[[lembrar.perguntas]]
+p = "Dois laços, um dentro do outro, são sempre ruins?"
+r = "Não. Com poucos itens, a diferença não aparece, e o código direto é mais claro. Se a medida não mostra problema, deixe como está."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jin, Song, Shi, Scherpelz e Lu (2012), Understanding and detecting real-world performance bugs"
+url = "https://doi.org/10.1145/2254064.2254075"
+apoia = "O estudo de 110 defeitos de desempenho reais, em cinco conjuntos de programas, mostra que muitos trechos lentos podiam ser resolvidos com mudanças pequenas. DOI 10.1145/2254064.2254075."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do módulo timeit"
+url = "https://docs.python.org/pt-br/3/library/timeit.html"
+apoia = "Como medir trechos curtos e por que olhar o menor dos tempos repetidos."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do módulo tracemalloc"
+url = "https://docs.python.org/pt-br/3/library/tracemalloc.html"
+apoia = "Como ler a memória atual e o pico durante um trecho."
+
+[[visuais]]
+id = "apertos"
+secao = "imagine"
+titulo = "Mais uma pessoa acrescenta um aperto com cada uma que já estava"
+como = "Ilustração. Cada círculo é uma pessoa e cada linha é um aperto de mão. Compare 4 pessoas com 8: o dobro de gente, mais de quatro vezes as linhas."
+alt = "Dois grupos em roda: quatro pessoas ligadas por 6 linhas e oito pessoas ligadas por 28 linhas"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M98 40L162 104M98 40L98 168M98 40L34 104M162 104L98 168M162 104L34 104M98 168L34 104" stroke="#6aaeff" stroke-width="2" fill="none"/><circle cx="98" cy="40" r="11" fill="#e6edf3" stroke="#6aaeff" stroke-width="4"/><circle cx="162" cy="104" r="11" fill="#e6edf3" stroke="#6aaeff" stroke-width="4"/><circle cx="98" cy="168" r="11" fill="#e6edf3" stroke="#6aaeff" stroke-width="4"/><circle cx="34" cy="104" r="11" fill="#e6edf3" stroke="#6aaeff" stroke-width="4"/><path d="M292 24L349 47M292 24L372 104M292 24L349 161M292 24L292 184M292 24L235 161M292 24L212 104M292 24L235 47M349 47L372 104M349 47L349 161M349 47L292 184M349 47L235 161M349 47L212 104M349 47L235 47M372 104L349 161M372 104L292 184M372 104L235 161M372 104L212 104M372 104L235 47M349 161L292 184M349 161L235 161M349 161L212 104M349 161L235 47M292 184L235 161M292 184L212 104M292 184L235 47M235 161L212 104M235 161L235 47M212 104L235 47" stroke="#f472b6" stroke-width="2" fill="none"/><circle cx="292" cy="24" r="11" fill="#e6edf3" stroke="#f472b6" stroke-width="4"/><circle cx="349" cy="47" r="11" fill="#e6edf3" stroke="#f472b6" stroke-width="4"/><circle cx="372" cy="104" r="11" fill="#e6edf3" stroke="#f472b6" stroke-width="4"/><circle cx="349" cy="161" r="11" fill="#e6edf3" stroke="#f472b6" stroke-width="4"/><circle cx="292" cy="184" r="11" fill="#e6edf3" stroke="#f472b6" stroke-width="4"/><circle cx="235" cy="161" r="11" fill="#e6edf3" stroke="#f472b6" stroke-width="4"/><circle cx="212" cy="104" r="11" fill="#e6edf3" stroke="#f472b6" stroke-width="4"/><circle cx="235" cy="47" r="11" fill="#e6edf3" stroke="#f472b6" stroke-width="4"/><path d="M190 20v160" stroke="#334155" stroke-width="2"/><g text-anchor="middle"><g font-size="18" font-weight="700"><text x="98" y="218" fill="#6aaeff">4 pessoas</text><text x="292" y="218" fill="#f472b6">8 pessoas</text></g><g font-size="16" fill="#e6edf3"><text x="98" y="240">6 apertos</text><text x="292" y="240">28 apertos</text></g></g></svg>
+'''
+[[visuais]]
+id = "curva"
+secao = "linhas"
+titulo = "Com dois laços, a linha dispara; com um, ela mal sai do chão"
+como = "Gráfico de linhas. O eixo de baixo é a quantidade de nomes. Uma linha conta as comparações dos dois laços; a outra, as buscas no conjunto, uma por nome."
+alt = "Gráfico com 10, 20, 30, 40 e 50 nomes: as comparações vão de 45 a 1.225, enquanto as buscas no conjunto vão de 10 a 50"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"o trabalho conforme a lista cresce","x":["10","20","30","40","50"],"series":[{"name":"Dois laços","values":[45,190,435,780,1225]},{"name":"Conjunto","values":[10,20,30,40,50]}]}'''

@@ -1,0 +1,175 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um script idempotente descreve o estado final e só faz o que falta. Rodar uma vez ou cinco vezes deixa tudo no mesmo lugar."
+imagine = """
+O botão para chamar o elevador é **idempotente**: apertar três vezes chama o mesmo elevador. O botão de uma máquina de café não é: apertar três vezes pode dar três cafés.
+
+Um script de automação cai no meio, é repetido por engano, roda de novo no dia seguinte. Se ele se comporta como o botão do elevador, repetir não assusta ninguém.
+"""
+
+[preveja]
+intro = "O script garante que um aviso esteja no arquivo do mural de uma biblioteca. Ele roda três vezes seguidas."
+codigo = '''
+from pathlib import Path
+
+def garantir(arquivo, linha):
+    atuais = arquivo.read_text(encoding="utf-8").splitlines() if arquivo.exists() else []
+    if linha in atuais:
+        return "já estava"
+    arquivo.write_text("\n".join([*atuais, linha]) + "\n", encoding="utf-8")
+    return "escreveu"
+
+mural = Path("mural.txt")
+for vez in range(1, 4):
+    print(vez, garantir(mural, "Sábado abre às 10h"))
+print("Linhas:", len(mural.read_text(encoding="utf-8").splitlines()))
+'''
+pergunta = "Depois de três execuções, quantas linhas o arquivo tem: 0, 1 ou 3?"
+resposta = "Tem 1. Na primeira vez, a linha não existia e foi escrita. Nas outras duas, a função olhou, viu que já estava e não mexeu em nada."
+
+[rodar]
+intro = "Compare a primeira volta com as outras duas. O comando é o mesmo; a resposta muda porque o estado do mundo mudou."
+
+[[linhas]]
+n = 1
+faz = "Traz `Path`."
+porque = "Ele sabe dizer se o arquivo existe, ler e gravar."
+[[linhas]]
+n = 3
+faz = "Cria a função, com o arquivo e a linha desejada."
+porque = "O nome diz o objetivo: garantir que esteja lá, e não \"acrescentar\"."
+[[linhas]]
+n = 4
+faz = "Lê as linhas atuais, ou usa uma lista vazia se não houver arquivo."
+porque = "Primeiro se olha o estado, depois se age. O arquivo ausente é um começo válido, e não um erro."
+[[linhas]]
+n = 5
+faz = "Pergunta se a linha já está lá."
+porque = "É esta pergunta que torna a repetição segura."
+[[linhas]]
+n = 6
+faz = "Avisa que já estava e sai."
+porque = "O retorno conta a verdade para quem lê o registro: nada mudou."
+[[linhas]]
+n = 7
+faz = "Grava as linhas antigas mais a nova."
+porque = "O arquivo é reescrito inteiro, com as linhas de antes preservadas."
+[[linhas]]
+n = 8
+faz = "Avisa que escreveu."
+porque = "Saber quantas mudanças houve ajuda a notar algo estranho, como um script que \"conserta\" a mesma coisa todo dia."
+[[linhas]]
+n = 10
+faz = "Escolhe o arquivo do mural."
+porque = "A pasta está vazia; o arquivo ainda não existe."
+[[linhas]]
+n = 11
+faz = "Repete três vezes."
+porque = "Imita três execuções do mesmo script."
+[[linhas]]
+n = 12
+faz = "Pede a mesma garantia em cada volta."
+porque = "O pedido nunca muda, e o resultado final também não."
+[[linhas]]
+n = 13
+faz = "Conta as linhas do arquivo."
+porque = "Conferir o estado final é o teste da idempotência."
+
+[quebre]
+intro = "A primeira versão do script só acrescentava. Ele foi agendado para toda manhã; aqui são três manhãs."
+codigo = '''
+from pathlib import Path
+
+mural = Path("mural.txt")
+for manha in range(3):
+    with mural.open("a", encoding="utf-8") as arquivo:
+        arquivo.write("Sábado abre às 10h\n")
+print(mural.read_text(encoding="utf-8"))
+'''
+ler = "O aviso aparece três vezes. Nenhum erro foi mostrado, e no primeiro dia estava tudo certo. O defeito só aparece na repetição, que é o caso que quase ninguém testa."
+conserto = '''
+from pathlib import Path
+
+mural = Path("mural.txt")
+aviso = "Sábado abre às 10h\n"
+for manha in range(3):
+    texto = mural.read_text(encoding="utf-8") if mural.exists() else ""
+    if aviso not in texto:
+        mural.write_text(texto + aviso, encoding="utf-8")
+print(mural.read_text(encoding="utf-8"))
+'''
+porque = "Troque a ordem \"acrescente\" pela meta \"esteja lá\". Se a ação fosse cobrar alguém ou enviar uma mensagem, a repetição sairia cara. Nesses casos, guarde um código único de cada pedido e confira se ele já foi feito."
+
+[agora]
+pedido = "Escreva `sincronizar(pasta, desejado)`. O dicionário `desejado` diz quais arquivos devem existir e com qual texto. A função cria o que falta, corrige o que está diferente, apaga o que sobra e devolve a lista de mudanças. Rode duas vezes: a segunda deve devolver uma lista vazia."
+dica = "`pasta.iterdir()` lista os arquivos; ordene com `sorted`. `caminho.unlink()` apaga um arquivo. Apagar é perigoso: use uma pasta que só o script controla."
+solucao = '''
+from pathlib import Path
+
+def sincronizar(pasta, desejado):
+    mudancas = []
+    pasta.mkdir(exist_ok=True)
+    for caminho in sorted(pasta.iterdir()):
+        if caminho.name not in desejado:
+            caminho.unlink()
+            mudancas.append("apagou " + caminho.name)
+    for nome, texto in desejado.items():
+        caminho = pasta / nome
+        if not caminho.exists() or caminho.read_text(encoding="utf-8") != texto:
+            caminho.write_text(texto, encoding="utf-8")
+            mudancas.append("gravou " + nome)
+    return mudancas
+
+avisos = Path("avisos")
+avisos.mkdir()
+(avisos / "antigo.txt").write_text("Feira de maio", encoding="utf-8")
+desejado = {"horario.txt": "Abre às 10h", "regras.txt": "Silêncio"}
+print(sincronizar(avisos, desejado))
+print(sincronizar(avisos, desejado))
+'''
+explica = "A primeira execução fez três mudanças; a segunda, nenhuma. Se o script parar no meio, rode de novo: ele completa o que faltou. Ferramentas que configuram servidores usam a mesma ideia: você descreve o estado, e elas calculam a diferença."
+
+[lembrar]
+resumo = "Descreva como deve ficar, olhe como está e faça só a diferença."
+[[lembrar.perguntas]]
+p = "Qual destas ações é idempotente: somar 10 ao saldo ou definir o limite como 500?"
+r = "Definir o limite como 500. Repetir deixa o mesmo valor. Somar 10 duas vezes muda o saldo duas vezes."
+[[lembrar.perguntas]]
+p = "Como testar que um script é idempotente?"
+r = "Rode duas vezes no mesmo lugar e compare o estado depois da primeira e da segunda vez. Teste também a partir de um estado incompleto."
+[[lembrar.perguntas]]
+p = "Olhar antes de agir resolve se dois scripts rodarem ao mesmo tempo?"
+r = "Não. Os dois podem olhar, ver que falta e escrever juntos. Aí é preciso uma trava ou uma operação que o sistema garanta como única."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hummer, Rosenberg, Oliveira e Eilam (2013), Testing Idempotence for Infrastructure as Code"
+url = "https://doi.org/10.1007/978-3-642-45065-5_19"
+apoia = "Trabalho dedicado a testar se scripts que configuram máquinas são idempotentes. DOI 10.1007/978-3-642-45065-5_19."
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9110: HTTP Semantics (2022)"
+url = "https://www.rfc-editor.org/rfc/rfc9110.html"
+apoia = "A definição usada na web: vários pedidos iguais têm no servidor o mesmo efeito pretendido de um só."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do módulo pathlib"
+url = "https://docs.python.org/pt-br/3/library/pathlib.html"
+apoia = "`mkdir` com `exist_ok`, `exists`, `unlink` e `write_text`."
+
+[[visuais]]
+id = "botoes"
+secao = "imagine"
+titulo = "O mesmo gesto repetido, dois finais diferentes"
+como = "Ilustração. Em cima, três toques no botão do elevador e um elevador. Embaixo, três toques na máquina e três cafés."
+alt = "Em cima, um botão tocado três vezes leva a um elevador; embaixo, um botão tocado três vezes leva a três xícaras de café"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M0 125h400" stroke="#334155" stroke-width="2"/><g><circle cx="60" cy="58" r="28" fill="#0f1419" stroke="#34d399" stroke-width="5"/><path d="M60 42l13 20H47z" fill="#34d399"/><text x="60" y="110" text-anchor="middle" font-size="17" font-weight="700" fill="#34d399">3 ×</text><path d="M106 58h84" stroke="#a9b7c6" stroke-width="3"/><path d="M188 50l14 8-14 8z" fill="#a9b7c6"/><path d="M226 14h70v90h-70z" fill="#94a3b8"/><path d="M233 22h27v82h-27zM262 22h27v82h-27z" fill="#e6edf3"/><text x="348" y="54" text-anchor="middle" font-size="17" font-weight="700" fill="#34d399">1</text><text x="348" y="76" text-anchor="middle" font-size="16" fill="#e6edf3">elevador</text></g><g><circle cx="60" cy="180" r="28" fill="#0f1419" stroke="#facc15" stroke-width="5"/><path d="M48 172h22v10a11 11 0 0 1-22 0zM70 174q9 0 5 9h-6" fill="none" stroke="#facc15" stroke-width="4"/><text x="60" y="232" text-anchor="middle" font-size="17" font-weight="700" fill="#facc15">3 ×</text><path d="M106 180h84" stroke="#a9b7c6" stroke-width="3"/><path d="M188 172l14 8-14 8z" fill="#a9b7c6"/><g fill="#e6edf3"><path d="M212 168h22v18a11 11 0 0 1-22 0zM250 168h22v18a11 11 0 0 1-22 0zM288 168h22v18a11 11 0 0 1-22 0z"/></g><g fill="#7c4a21"><path d="M214 170h18v5h-18zM252 170h18v5h-18zM290 170h18v5h-18z"/></g><g fill="none" stroke="#e6edf3" stroke-width="3"><path d="M234 172q9 1 0 13M272 172q9 1 0 13M310 172q9 1 0 13"/></g><text x="356" y="176" text-anchor="middle" font-size="17" font-weight="700" fill="#facc15">3</text><text x="356" y="198" text-anchor="middle" font-size="16" fill="#e6edf3">cafés</text></g><g fill="#facc15"><circle class="pulso" r="5"><animateMotion dur="2.2s" repeatCount="indefinite" path="M106 58H200"/></circle><circle class="pulso" r="5"><animateMotion dur="2.2s" repeatCount="indefinite" path="M106 180H200"/></circle></g></svg>
+'''
+[[visuais]]
+id = "crescer"
+secao = "quebre"
+titulo = "Acrescentar cresce a cada execução; garantir fica no lugar"
+como = "Barras. Cada barra é a quantidade de linhas no arquivo depois daquela execução do script que só acrescenta. Com a versão que garante, todas teriam altura 1."
+alt = "Gráfico de barras com 1, 2 e 3 linhas depois da primeira, da segunda e da terceira execução"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"linhas no arquivo","x":["1ª vez","2ª vez","3ª vez"],"series":[{"name":"Linhas","values":[1,2,3]}]}'''

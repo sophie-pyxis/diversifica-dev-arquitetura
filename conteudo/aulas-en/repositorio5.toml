@@ -1,0 +1,170 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "In an organised repository, the kind of file tells you the folder. A newcomer finds things without asking, and whoever creates a file knows where to put it."
+imagine = """
+A bicycle workshop has a board with the outline of each tool painted on the wall. Someone who has never been there finds the spanner. And when an outline is empty, everyone sees what is missing.
+
+The folders of a project play the part of that board. The most common names have become a custom: if you have seen one project, you can find your way around the next.
+"""
+
+[preveja]
+intro = "Five loose files arrive. The function looks at the name, in the order of the rules, and chooses the folder. The dot `\".\"` is the **root**, the project's main folder."
+codigo = '''
+from pathlib import Path
+
+RULES = [("README", "."), ("test_", "tests"), (".py", "src"), ("decision", "docs/decisions"), (".md", "docs/reference")]
+
+def folder_for(name):
+    for clue, folder in RULES:
+        if clue in name:
+            return Path(folder)
+
+for name in ["delivery.py", "test_delivery.py", "001-decision-currency.md", "postcode-table.md", "README.md"]:
+    folder = folder_for(name)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / name).touch()
+print(*sorted(a.as_posix() for a in Path(".").rglob("*.*")), sep="\n")
+'''
+pergunta = "The name `test_delivery.py` matches both `test_` and `.py`. Does it go to `tests`, to `src` or to both?"
+resposta = "It goes to `tests`. The function returns the first rule that matches, and `test_` comes before `.py`. If the order were reversed, the tests would mix with the code."
+
+[rodar]
+intro = "Look at `folder` on each turn and then read the final list. Each path already tells you the role of the file."
+
+[[linhas]]
+n = 1
+faz = "Brings in `Path`."
+porque = "It will create the folders and list the result."
+[[linhas]]
+n = 3
+faz = "Writes the map: a clue in the name and the right folder."
+porque = "The agreement lives in one place. From the most specific to the most general, as in an `elif`."
+[[linhas]]
+n = 5
+faz = "Creates the function that chooses the folder."
+porque = "A function can be tested with difficult names."
+[[linhas]]
+n = 6
+faz = "Goes through the rules in order."
+porque = "The order decides the ties."
+[[linhas]]
+n = 7
+faz = "Asks whether the clue appears in the name."
+porque = "`in` with text looks for a part of it."
+[[linhas]]
+n = 8
+faz = "Returns the folder and ends the search."
+porque = "With no matching rule, the function would return `None`, and line 12 would stop with an error. It is good for a file with no place to draw attention."
+[[linhas]]
+n = 10
+faz = "Goes through the five loose files."
+porque = "These are the most common kinds in a small project."
+[[linhas]]
+n = 11
+faz = "Works out the folder for this file."
+porque = "Keeping \"decide\" apart from \"create\" makes each step clear."
+[[linhas]]
+n = 12
+faz = "Creates the folder, and the ones above it, if it does not exist yet."
+porque = "`exist_ok` lets you run the script again without an error."
+[[linhas]]
+n = 13
+faz = "Creates the empty file in its place."
+porque = "Only the position matters here."
+[[linhas]]
+n = 14
+faz = "Lists all the files, in order, one per line."
+porque = "`rglob` goes into every folder. The README stayed in the root, because it is the front door."
+
+[quebre]
+intro = "An old copy of the module was left behind in the root. The new version is in `src`, with the price updated to 12."
+codigo = '''
+import sys
+from pathlib import Path
+
+Path("src").mkdir()
+Path("delivery.py").write_text("PRICE = 10\n")
+Path("src/delivery.py").write_text("PRICE = 12\n")
+sys.path[:0] = [".", "src"]
+
+import delivery
+print("Price:", delivery.PRICE)
+'''
+ler = "It shows 10, the old price, with no warning. `sys.path` is the list of folders where Python looks for modules, and it takes the first one it finds. The root comes first. You could edit `src/delivery.py` all afternoon and see no change."
+conserto = '''
+import sys
+from pathlib import Path
+
+Path("src").mkdir()
+Path("src/delivery.py").write_text("PRICE = 12\n")
+sys.path[:0] = [".", "src"]
+
+import delivery
+print("Price:", delivery.PRICE)
+print("Came from:", Path(delivery.__file__).parent.name)
+'''
+porque = "Each thing has one home only; the old copy is already kept in the Git history. When in doubt, `module.__file__` shows where the code came from. We changed `sys.path` to show the effect. In your project, use a package installed in the virtual environment."
+
+[agora]
+pedido = "Write `strays(folder)`, which lists the files in the root that should not be there. Only `README.md`, `LICENSE`, `pyproject.toml` and `.gitignore` may stay. Test it on a root with a forgotten `draft2.py` and `notes.txt`."
+dica = "`iterdir()` lists what is in the folder; `is_file()` tells files from folders. An allow list works here too."
+solucao = '''
+from pathlib import Path
+
+IN_ROOT = {"README.md", "LICENSE", "pyproject.toml", ".gitignore"}
+
+def strays(folder):
+    return sorted(a.name for a in folder.iterdir() if a.is_file() and a.name not in IN_ROOT)
+
+root = Path("project")
+(root / "src").mkdir(parents=True)
+for name in ["README.md", "LICENSE", "draft2.py", "notes.txt"]:
+    (root / name).touch()
+print("Out of place:", strays(root))
+'''
+explica = "The `src` folder did not appear, because the function looks only at files. Turn this into a test and the root stays clean. If a tool requires another file there, add it to the list, and the change goes through review."
+
+[lembrar]
+resumo = "One kind of file, one home; in the root, only the front door and the settings."
+[[lembrar.perguntas]]
+p = "What is the difference between `docs/decisions` and `docs/reference`?"
+r = "A decision says why something was chosen, on a date, and is not rewritten: if it changes, you write another. Reference says how things are today and must be kept up to date."
+[[lembrar.perguntas]]
+p = "Do I need to create all the folders on day one?"
+r = "No. A one-file project can live in the root. Create the folder when the second file of that kind appears."
+[[lembrar.perguntas]]
+p = "Why do many Python projects use a `src` folder?"
+r = "Because with it Python does not import the working copy in the root by mistake. The tests use the installed package, as anyone who downloads the project will. It is a strong custom, but it is not compulsory."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wilson, Bryan, Cranston, Kitzes, Nederbragt and Teal (2017), Good enough practices in scientific computing"
+url = "https://doi.org/10.1371/journal.pcbi.1005510"
+apoia = "Recommends one folder per project, with `src` for code, `doc` for texts and names that show the content. DOI 10.1371/journal.pcbi.1005510."
+[[fontes]]
+tipo = "oficial"
+texto = "Python Packaging User Guide: with or without the src folder"
+url = "https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/"
+apoia = "The `src` folder avoids using the copy in development by accident, and requires the project to be installed."
+[[fontes]]
+tipo = "tecnica"
+texto = "Michael Nygard, Documenting Architecture Decisions"
+url = "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+apoia = "Short, numbered records, kept in the repository, to remember the reason for each decision."
+
+[[visuais]]
+id = "painel"
+secao = "imagine"
+titulo = "The outline shows where each tool lives and what is missing"
+como = "Illustration. Each outline has a name. The empty dashed one shows, without anyone asking, that the tests are not there yet."
+alt = "A workshop board with four outlines: src with a spanner, docs with a book, README with a sign and tests empty, only dashed"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#1b2a38"/><rect x="12" y="12" width="376" height="226" rx="8" fill="#8a5a35"/><rect x="22" y="22" width="356" height="206" rx="4" fill="#a9713a"/><g fill="none" stroke="#f3ead2" stroke-width="3"><rect x="36" y="36" width="154" height="66" rx="8"/><rect x="210" y="36" width="154" height="66" rx="8"/><rect x="36" y="134" width="154" height="58" rx="8"/><rect x="210" y="134" width="154" height="58" rx="8" stroke-dasharray="7 6"/></g><path d="M84 54l8 8-2 10-10 2-8-8a18 18 0 0 0 24 12l44 0a9 9 0 0 0 0-14l-44-2a18 18 0 0 0-12-8z" fill="#cbd5e1"/><g transform="translate(287 69)"><path d="M-34-24h32q4 0 4 5v43q0-5-4-5h-32z" fill="#6aaeff"/><path d="M38-24H6q-4 0-4 5v43q0-5 4-5h32z" fill="#dbeafe"/><path d="M-28-12h20M-28-2h20M12-12h20M12-2h20" stroke="#0f1419" stroke-width="2.5"/></g><g><path d="M70 146h76l14 17-14 17H70z" fill="#facc15"/><path d="M82 157h52M82 169h40" stroke="#14181d" stroke-width="3"/></g><text x="287" y="170" text-anchor="middle" font-size="16" fill="#f3ead2">missing!</text><g font-family="monospace" font-size="17" font-weight="700" text-anchor="middle" fill="#14181d"><text x="113" y="122">src</text><text x="287" y="122">docs</text><text x="113" y="212">README</text><text x="287" y="212">tests</text></g></svg>
+'''
+[[visuais]]
+id = "arvore"
+secao = "rodar"
+titulo = "The path already tells you the role of the file"
+como = "Tree. Start at the root and go down. The small name in each box says what it is for."
+alt = "Tree with the project root and three folders: src, with the code; tests, with the checks; and docs, with the texts"
+spec = '''{"type":"tree","title":"","represents":"the project folders","tipos":{"platform":"Root","app":"Code","control":"Checks","silver":"Texts"},"nodes":[{"id":"r","label":"project","kind":"platform"},{"id":"s","label":"src","parent":"r","kind":"app"},{"id":"t","label":"tests","parent":"r","kind":"control"},{"id":"d","label":"docs","parent":"r","kind":"silver"}]}'''

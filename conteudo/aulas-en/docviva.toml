@@ -1,0 +1,184 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Every document ages. With an owner, a status, a review date and a link to the code, the ageing shows before it misleads anyone."
+imagine = """
+The fire extinguisher in the corridor has a tag: who serviced it, when and until which day it is valid. Nobody has to test it to know that the service is overdue.
+
+A document with no tag always looks new. Someone follows instructions from two years ago, with complete confidence, and finds out only when things go wrong.
+"""
+
+[preveja]
+intro = "Three documents have a tag with an owner and the date of the last review. The team agreed to review each one every 180 days. Today's date is a fixed value, so that the result is always the same."
+codigo = '''
+from datetime import date
+
+TODAY = date(2026, 12, 26)
+documents = [
+    ("install.md", "Rosa", date(2026, 11, 3)),
+    ("prices.md", "Caio", date(2025, 8, 14)),
+    ("contacts.md", None, date(2026, 12, 1)),
+]
+for name, owner, reviewed in documents:
+    days = (TODAY - reviewed).days
+    status = "up to date"
+    if owner is None:
+        status = "no owner"
+    elif days > 180:
+        status = "review it"
+    print(name, days, status)
+'''
+pergunta = "`contacts.md` was reviewed less than a month ago. How many documents need attention: 1, 2 or 3?"
+resposta = "Two. `prices.md` is past 180 days. `contacts.md` is recent, but it has no owner: nobody will review it next time."
+
+[rodar]
+intro = "Look at `days` and `status` on each turn. The number alone does not decide; a missing owner comes first."
+
+[[linhas]]
+n = 1
+faz = "Brings in the `date` type."
+porque = "Real dates can be subtracted; texts cannot."
+[[linhas]]
+n = 3
+faz = "Fixes today's date."
+porque = "In a real project, it would come from `date.today()` and enter the function as a parameter, so that the test can choose it."
+[[linhas]]
+n = 4
+faz = "Starts the list of documents."
+porque = "In practice, this data sits at the top of each file, and the program reads it from there."
+[[linhas]]
+n = 5
+faz = "Records the installation guide, owned by Rosa, reviewed in November."
+porque = "It has an owner and a recent date."
+[[linhas]]
+n = 6
+faz = "Records the price list, owned by Caio, reviewed in 2025."
+porque = "It has an owner, but time has gone by."
+[[linhas]]
+n = 7
+faz = "Records the contacts, with no owner."
+porque = "It happens when a person changes team and nobody inherits the text."
+[[linhas]]
+n = 9
+faz = "Goes through the documents, with name, owner and date."
+porque = "The check applies to all of them, without relying on anyone's memory."
+[[linhas]]
+n = 10
+faz = "Works out how many days have passed."
+porque = "The difference between two dates has the attribute `days`."
+[[linhas]]
+n = 11
+faz = "Starts by assuming it is up to date."
+porque = "The conditions below may change this value."
+[[linhas]]
+n = 12
+faz = "Asks first whether the owner is missing."
+porque = "Without an owner, the date does not help: there is nobody to call."
+[[linhas]]
+n = 13
+faz = "Marks the missing owner."
+porque = "The fix is to choose a person, not to rewrite the text."
+[[linhas]]
+n = 14
+faz = "Asks whether it is past the agreed period."
+porque = "180 is the team's choice. An emergency guide may need 90."
+[[linhas]]
+n = 15
+faz = "Marks that it is time for a review."
+porque = "Overdue does not mean wrong; it means that nobody has confirmed it."
+[[linhas]]
+n = 16
+faz = "Shows the document, the days and the status."
+porque = "One line per document becomes a list of tasks."
+
+[quebre]
+intro = "This guide was reviewed on the 1st. The following week, someone changed the name of the function in the code."
+codigo = '''
+from datetime import date
+
+code = "def work_out_delivery(km, weight):\n    return km * 2 + weight\n"
+guide = "To find the price, call `delivery(km)`."
+days = (date(2026, 12, 26) - date(2026, 12, 1)).days
+print("up to date" if days <= 180 else "review it")
+'''
+ler = "The program says that the guide is up to date, and it teaches you to call a function that no longer exists. The date measures when someone looked, not whether the text is still true."
+conserto = '''
+import re
+
+code = "def work_out_delivery(km, weight):\n    return km * 2 + weight\n"
+guide = "To find the price, call `delivery(km)`."
+mentioned = re.findall(r"`(\w+)\(", guide)
+gone = [name for name in mentioned if f"def {name}(" not in code]
+print("Functions the guide mentions and the code lacks:", gone)
+'''
+porque = "This check links the text to the code: the name mentioned must exist. It runs in CI and fails on the same push that changed the name, while the person who changed it still remembers why."
+
+[agora]
+pedido = "Go beyond the name: check whether the **examples** in the guide still give the result written there. Write a `guide.md` with two examples in the `>>>` format, one right and one out of date, and run it with the `doctest` module."
+dica = "`doctest.testfile(\"guide.md\", module_relative=False, globs={\"delivery\": delivery})` runs the examples and returns `failed` and `attempted`."
+solucao = '''
+import doctest
+from pathlib import Path
+
+def delivery(km, weight):
+    return km * 2 + weight
+
+text = """Ten kilometres with 3 kilos:
+
+>>> delivery(10, 3)
+23
+
+Five kilometres with no weight:
+
+>>> delivery(5, 0)
+12
+"""
+Path("guide.md").write_text(text, encoding="utf-8")
+result = doctest.testfile("guide.md", module_relative=False, globs={"delivery": delivery})
+print("Examples:", result.attempted, "Failures:", result.failed)
+'''
+explica = "`doctest` showed the line of the guide, what was written (12) and what the code returns (10). Now someone decides: is the guide out of date, or is the code wrong? Examples that run are the part of the documentation that cannot go wrong unnoticed."
+
+[lembrar]
+resumo = "An owner, a status, a date and a link to the code that fails when the text goes out of date."
+[[lembrar.perguntas]]
+p = "What is the status of a document?"
+r = "A word that says how to use it: draft, in force or replaced. In a replaced one, add the address of the new one."
+[[lembrar.perguntas]]
+p = "Does the owner have to write everything alone?"
+r = "No. The owner makes sure someone reviews it and decides when there is doubt. A team name works too, if someone in the team will answer."
+[[lembrar.perguntas]]
+p = "Is deleting an old document a loss?"
+r = "Usually not. Git keeps the history. A wrong text that everyone finds in a search costs more than one text fewer."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Tan, Wagner and Treude (2023), Detecting outdated code element references in software repository documentation"
+url = "https://doi.org/10.1007/s10664-023-10397-6"
+apoia = "In more than 3,000 GitHub projects, most had, at some point, documentation that mentioned a code element already deleted. DOI 10.1007/s10664-023-10397-6."
+[[fontes]]
+tipo = "cientifica"
+texto = "Aghajani and others (2019), Software Documentation Issues Unveiled"
+url = "https://doi.org/10.1109/ICSE.2019.00122"
+apoia = "A classification of documentation problems built from 878 records, such as discussions and pull requests. DOI 10.1109/ICSE.2019.00122."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentation of the doctest module"
+url = "https://docs.python.org/3/library/doctest.html"
+apoia = "The `>>>` format and the `testfile` function, which runs examples from a text file."
+
+[[visuais]]
+id = "etiqueta"
+secao = "imagine"
+titulo = "The tag warns that the review is overdue before the fire"
+como = "Illustration. The extinguisher is the document. The tag carries the owner, the status and the last review; the needle is in the review zone."
+alt = "A red fire extinguisher with a needle in the review zone and a tag on a string showing owner Caio, status in force and review in August 2025"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><ellipse cx="96" cy="234" rx="60" ry="7" fill="#0a0e12"/><path d="M58 96q0-30 38-30t38 30v126q0 10-10 10H68q-10 0-10-10z" fill="#dc2626"/><path d="M66 104q0-22 18-28v148H70q-4 0-4-4z" fill="#ef6a6a"/><path d="M84 40h24v28H84z" fill="#475569"/><path d="M78 24h52l10 10-60 8z" fill="#94a3b8"/><path d="M108 50q46 4 40 60v26" fill="none" stroke="#475569" stroke-width="8"/><path d="M140 136h16l4 22h-24z" fill="#1f2937"/><circle cx="96" cy="124" r="24" fill="#f3ead2" stroke="#1f2937" stroke-width="4"/><path d="M80 130a17 17 0 0 1 11-22" fill="none" stroke="#b45309" stroke-width="6"/><path d="M97 107a17 17 0 0 1 15 22" fill="none" stroke="#15803d" stroke-width="6"/><path d="M96 126l-11-9" stroke="#14181d" stroke-width="4" stroke-linecap="round"/><path d="M120 58q50-26 74 12" fill="none" stroke="#c9b98f" stroke-width="3"/><path d="M196 58h182v168H196z" fill="#f3ead2"/><circle cx="210" cy="74" r="6" fill="#17202c"/><g fill="#1d2630"><g font-size="15" fill="#5b4a2a"><text x="224" y="86">owner</text><text x="224" y="138">status</text><text x="224" y="190">last review</text></g><g font-size="18" font-weight="700"><text x="224" y="108">Caio</text><text x="224" y="160">in force</text><text x="224" y="211">August 2025</text></g></g></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "lembrar"
+titulo = "A document has phases, and the tag says which one it is in"
+como = "States. Follow the arrows. From \"review\", the document is valid again or gives way to another."
+alt = "States of a document: draft, in force, review and replaced, with arrows for approve, expire, confirm and replace"
+spec = '''{"type":"state","title":"","represents":"the life of a document","states":[{"id":"r","label":"Draft","col":0,"row":0,"initial":true},{"id":"v","label":"In force","col":1,"row":0},{"id":"p","label":"Review","col":1,"row":1},{"id":"s","label":"Replaced","col":1,"row":2,"final":true}],"transitions":[{"from":"r","to":"v","label":"approve"},{"from":"v","to":"p","label":"expires"},{"from":"p","to":"v","label":"confirm"},{"from":"p","to":"s","label":"replace"}]}'''

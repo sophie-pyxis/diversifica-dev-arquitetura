@@ -1,0 +1,181 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Two tasks in different files can still depend on each other. Before you split the work, ask what each part changes and what each part uses."
+imagine = """
+Two teams build a bridge, one from each bank. Nobody steps onto the other's site, so it looks as if there is no conflict. In the middle of the river, one roadway arrives half a metre higher: one team changed the height and did not say so.
+
+AI assistants working at the same time are like those teams. Each one sees its own bank. The height at the meeting point has to be agreed beforehand, by you.
+"""
+
+[preveja]
+intro = "Three tasks are waiting for three assistants. Each one has two lists: the files it **changes** and the files it only **uses**. `combinations` returns every possible pair. The program compares the lists; no assistant runs here."
+codigo = '''
+from itertools import combinations
+
+tasks = {
+    "A": (["price.py"], []),
+    "B": (["receipt.py"], ["price.py"]),
+    "C": (["map.py"], []),
+}
+for one, other in combinations(tasks, 2):
+    changes_one, uses_one = tasks[one]
+    changes_other, uses_other = tasks[other]
+    clash = [a for a in changes_one if a in changes_other + uses_other]
+    clash += [a for a in changes_other if a in uses_one]
+    print(one, other, "agree first" if clash else "at the same time", clash)
+'''
+pergunta = "No file is changed by two tasks. How many pairs can run at the same time without agreeing anything: 1, 2 or 3?"
+resposta = "Two: A with C, and B with C. A and B change different files, but B uses `price.py`, which A is changing. Looking only at the names of the changed files hides this link."
+
+[rodar]
+intro = "Look at `clash` for each pair. When the list is not empty, it holds the name of the file that the two tasks have to agree on."
+
+[[linhas]]
+n = 1
+faz = "Brings in `combinations`."
+porque = "With three tasks there are three pairs; with ten, there are 45. Checking by hand stops fitting in your head."
+[[linhas]]
+n = 3
+faz = "Starts the dictionary of tasks."
+porque = "Writing the plan before you split the work already reveals many of the links."
+[[linhas]]
+n = 4
+faz = "Task A changes the price and uses no other file."
+porque = "What it returns is used by others."
+[[linhas]]
+n = 5
+faz = "Task B changes the receipt and uses the price."
+porque = "This \"uses\" is the hidden dependency. It shows in the `import` lines, not in the name of the task."
+[[linhas]]
+n = 6
+faz = "Task C changes the map and does not use the others."
+porque = "It is truly independent."
+[[linhas]]
+n = 8
+faz = "Goes through the pairs: A and B, A and C, B and C."
+porque = "The question \"can they run together?\" is always about a pair."
+[[linhas]]
+n = 9
+faz = "Separates what the first task changes from what it uses."
+porque = "Changing and using have different effects: two tasks can use the same file with no problem."
+[[linhas]]
+n = 10
+faz = "Does the same with the second."
+porque = "The two have to be compared in both directions."
+[[linhas]]
+n = 11
+faz = "Looks for files that the first changes and the second changes or uses."
+porque = "It covers the visible conflict and half of the hidden one."
+[[linhas]]
+n = 12
+faz = "Adds the files that the second changes and the first uses."
+porque = "Without this line, the answer would depend on the order of the pair."
+[[linhas]]
+n = 13
+faz = "Shows the decision and the reason."
+porque = "\"Agree first\" does not forbid splitting the work. It asks for an agreement about that file."
+
+[quebre]
+intro = "Tasks A and B ran together without agreeing anything. A started returning the price in pence. B formatted the receipt as if the price were in pounds. Each has its own test, and Git merged everything without a conflict."
+codigo = '''
+def price():
+    return 1250
+
+def receipt(value):
+    return f"£{value:.2f}"
+
+assert price() == 1250
+assert receipt(12.5) == "£12.50"
+print("Each part passed its own test")
+print("Together:", receipt(price()))
+'''
+ler = """
+Both tests pass, and the receipt charges £1250.00 for something that costs £12.50. Git compares lines of text, and the lines did not meet. The disagreement is in the meaning of the number.
+
+No test looked at the two parts together.
+"""
+conserto = '''
+def price_in_pence():
+    return 1250
+
+def receipt(pence):
+    return f"£{pence / 100:.2f}"
+
+assert receipt(price_in_pence()) == "£12.50"
+print("Together:", receipt(price_in_pence()))
+'''
+porque = "Agree the **contract** before you split the work: the name, what goes in, what comes out and in which unit. Here, the unit went into the name. Also write a test that crosses both parts, because that is where the mismatch appears."
+
+[agora]
+pedido = "Arrange five tasks in **waves**. Everything in the same wave can run at the same time. Price and receipt depend on the contract; the map depends on nothing; the joint test depends on price, receipt and map. Use `TopologicalSorter`, from the `graphlib` module."
+dica = "The dictionary links each task to the ones that come before it. After `prepare()`, `get_ready()` returns the ones that are ready and `done()` marks them as finished. Repeat while `is_active()`."
+solucao = '''
+from graphlib import TopologicalSorter
+
+comes_after = {
+    "contract": [],
+    "map": [],
+    "price": ["contract"],
+    "receipt": ["contract"],
+    "joint test": ["price", "receipt", "map"],
+}
+queue = TopologicalSorter(comes_after)
+queue.prepare()
+wave = 1
+while queue.is_active():
+    ready = sorted(queue.get_ready())
+    print(f"Wave {wave}:", ", ".join(ready))
+    queue.done(*ready)
+    wave += 1
+'''
+explica = "There are three waves for five tasks. More assistants do not shorten the second wave if the contract is not ready. And someone still reviews each part: if you can read two changes carefully at a time, opening six only creates a queue."
+
+[lembrar]
+resumo = "List what each task changes and uses, agree the contract and test the parts together."
+[[lembrar.perguntas]]
+p = "Git merged the two branches with no conflict. Is the work compatible?"
+r = "Not necessarily. Git flags only changes to the same piece of text. The meaning needs a test that goes through both parts."
+[[lembrar.perguntas]]
+p = "Besides the `import` lines, where does a dependency hide?"
+r = "In the format of a file, the name of a column, a setting, the unit of a number and a file that both tasks generate."
+[[lembrar.perguntas]]
+p = "Do two assistants together deliver twice as much?"
+r = "Do not count on it. In a set of more than 600 tasks for pairs, the assistants tested had on average 30% lower success working as a pair than when one alone did both parts. It is a measure of the models of one moment, on laboratory tasks."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Brun, Holmes, Ernst and Notkin (2011), Proactive detection of collaboration conflicts"
+url = "https://doi.org/10.1145/2025113.2025139"
+apoia = "In nine projects, conflicts were frequent and also appeared as build and test failures, not only as overlapping text. DOI 10.1145/2025113.2025139."
+[[fontes]]
+tipo = "cientifica"
+texto = "Khatua and others (2026), CooperBench: Why Coding Agents Cannot be Your Teammates Yet"
+url = "https://doi.org/10.48550/arXiv.2601.13295"
+apoia = "More than 600 tasks in which two assistants do different parts: success on average 30% lower than with one alone. It is a preprint, not yet peer reviewed. DOI 10.48550/arXiv.2601.13295."
+[[fontes]]
+tipo = "cientifica"
+texto = "Cataldo, Herbsleb and Carley (2008), Socio-technical congruence"
+url = "https://doi.org/10.1145/1414004.1414008"
+apoia = "In human teams, changes were resolved faster when people's coordination matched the dependencies of the work. DOI 10.1145/1414004.1414008."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentation of the graphlib module"
+url = "https://docs.python.org/3/library/graphlib.html"
+apoia = "`TopologicalSorter`, `prepare`, `get_ready` and `done`."
+
+[[visuais]]
+id = "ponte"
+secao = "imagine"
+titulo = "Each side is right on its own; the mistake is where they meet"
+como = "Illustration. The two halves of the bridge never touched during the work. The double arrow shows the difference in height that nobody agreed."
+alt = "A bridge built from the two banks of a river; half A is higher than half B, and a double arrow marks the step in the middle"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#1b2a38"/><path d="M0 206q25-10 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v34H0z" fill="#1d4f7a"/><path d="M0 98h62l24 142H0zM400 138h-62l-24 102h86z" fill="#4b5b3a"/><path d="M30 84h166v16H30z" fill="#6aaeff"/><path d="M204 124h166v16H204z" fill="#facc15"/><g stroke-width="8"><path d="M130 100v112" stroke="#6aaeff"/><path d="M270 140v72" stroke="#facc15"/></g><g fill="none" stroke-width="3"><path d="M60 84q36-40 70 0q34-40 66 0" stroke="#6aaeff"/><path d="M204 124q32-40 66 0q36-40 70 0" stroke="#facc15"/></g><path d="M200 90v44" stroke="#fb8b8b" stroke-width="4"/><path d="M192 94l8-12 8 12zM192 130l8 12 8-12z" fill="#fb8b8b"/><text x="96" y="38" text-anchor="middle" font-size="19" font-weight="700" fill="#6aaeff">task A</text><text x="306" y="74" text-anchor="middle" font-size="19" font-weight="700" fill="#facc15">task B</text><text x="282" y="36" text-anchor="middle" font-size="16" fill="#fb8b8b">nobody agreed</text></svg>
+'''
+[[visuais]]
+id = "ondas"
+secao = "agora"
+titulo = "First the contract, then the parts, and at the end the meeting"
+como = "Flow. Read from top to bottom. Boxes at the same height can run at the same time. The map is left out of the drawing because it depends on nothing."
+alt = "Flow in three waves: the contract leads to price and receipt, and both lead to the joint test"
+spec = '''{"title":"","represents":"three waves of work","layout":"flow","tipos":{"decision":"Wave 1","app":"Wave 2","control":"Wave 3"},"nodes":[{"id":"c","label":"Contract","sub":"name, input, unit","kind":"decision","col":0,"icon":false,"focus":true},{"id":"p","label":"Price","sub":"assistant A","kind":"app","col":1,"icon":false},{"id":"r","label":"Receipt","sub":"assistant B","kind":"app","col":1,"icon":false},{"id":"t","label":"Joint test","sub":"parts together","kind":"control","col":2,"icon":false}],"edges":[{"from":"c","to":"p","label":"guides"},{"from":"c","to":"r","label":"guides"},{"from":"p","to":"t","label":"goes in"},{"from":"r","to":"t","label":"goes in"}]}'''

@@ -1,0 +1,192 @@
+minutos = 20
+conferido = "2026-12-26"
+linguagem = "shell"
+preparo = '''
+git init -q oficina
+cd oficina
+echo "tinta azul" > estoque.txt
+git add .
+git commit -q -m "Registra o estoque"
+mkdir -p .git/hooks
+'''
+ideia = "O Git pode rodar um programa seu antes de cada commit. Se o programa disser \"não\", o commit não acontece."
+imagine = """
+Antes de sair de casa, você passa a mão no bolso: chave, celular, cartão. Leva dois segundos e evita voltar do ponto de ônibus. Ninguém faz uma mudança inteira nessa hora; só a conferência que cabe em dois segundos.
+
+O gancho `pre-commit` é essa mão no bolso. **Gancho** é um programa que o Git chama em um momento combinado. Este roda logo antes de a fotografia ser tirada.
+"""
+
+[preveja]
+intro = "O repositório `oficina` já existe e tem um commit. As linhas 2 a 8 escrevem um arquivo: tudo entre `<< 'EOF'` e `EOF` vira o conteúdo do gancho. A senha é inventada."
+codigo = '''
+cd oficina
+cat > .git/hooks/pre-commit << 'EOF'
+#!/bin/sh
+if git diff --cached | grep -q "^+.*senha *="; then
+  echo "Barrado: há uma senha na mudança"
+  exit 1
+fi
+EOF
+chmod +x .git/hooks/pre-commit
+echo 'senha = "girassol-7"' > config.py
+git add config.py
+git commit -q -m "Configura o acesso"
+echo "tinta verde" >> estoque.txt
+git log --oneline
+'''
+pergunta = "A linha 12 tenta gravar a senha. Quantos commits a última linha mostra: 1, 2 ou 3?"
+resposta = "Mostra 1, o que já existia. O gancho achou `senha =` na mudança, escreveu o motivo e saiu com código 1. O Git desistiu do commit. A tinta verde está no arquivo, mas ninguém fez commit dela."
+
+[rodar]
+intro = "A primeira linha da tela vem do gancho, e não do Git. A última é o histórico, que não cresceu."
+
+[[linhas]]
+n = 1
+faz = "Entra no repositório."
+porque = "Cada repositório tem os seus próprios ganchos."
+[[linhas]]
+n = 2
+faz = "Começa a escrever o arquivo do gancho."
+porque = "O nome precisa ser `pre-commit`, sem extensão. É por ele que o Git sabe quando chamar."
+[[linhas]]
+n = 3
+faz = "Diz qual programa vai ler o arquivo."
+porque = "Um gancho pode ser escrito em qualquer linguagem. Este usa o `sh`, o interpretador de comandos do terminal."
+[[linhas]]
+n = 4
+faz = "Procura `senha =` no que foi preparado para o commit."
+porque = "`git diff --cached` mostra só a mudança preparada, e o `^+` fica com as linhas que entram. Olhar o projeto inteiro seria mais lento e acusaria coisas antigas."
+[[linhas]]
+n = 5
+faz = "Escreve o motivo da recusa."
+porque = "Uma barreira muda irrita. Com o motivo, a pessoa corrige e segue."
+[[linhas]]
+n = 6
+faz = "Sai com código 1."
+porque = "É este número que cancela o commit. Sem ele, o aviso apareceria e a senha entraria mesmo assim."
+[[linhas]]
+n = 9
+faz = "Dá permissão de execução ao arquivo."
+porque = "No macOS e no Linux, o Git ignora um gancho sem essa permissão."
+[[linhas]]
+n = 10
+faz = "Cria um arquivo com uma senha escrita nele."
+porque = "É assim que muitos vazamentos começam: \"só para testar\"."
+[[linhas]]
+n = 11
+faz = "Prepara o arquivo para o commit."
+porque = "O gancho ainda não rodou; ele só age no commit."
+[[linhas]]
+n = 12
+faz = "Tenta o commit. O gancho roda e o recusa."
+porque = "A senha continua no seu disco, mas não entrou no histórico, de onde seria difícil tirá-la."
+[[linhas]]
+n = 13
+faz = "Acrescenta uma linha ao estoque."
+porque = "Mostra que o trabalho continua normalmente depois da recusa."
+[[linhas]]
+n = 14
+faz = "Mostra o histórico."
+porque = "Só o commit antigo está lá. É a prova de que a barreira funcionou."
+
+[quebre]
+intro = "O gancho funciona na sua máquina. Uma colega clona o repositório e faz o mesmo commit na cópia dela."
+codigo = '''
+cd oficina
+printf '#!/bin/sh\necho "Barrado"\nexit 1\n' > .git/hooks/pre-commit
+chmod +x .git/hooks/pre-commit
+cd ..
+git clone -q oficina copia
+cd copia
+echo 'senha = "girassol-7"' > config.py
+git add config.py
+git commit -q -m "Configura o acesso"
+git log --oneline
+'''
+ler = "Não aparece `Barrado`, e o histórico tem dois commits: a senha entrou. A pasta `.git/hooks` não é copiada pelo `git clone`. Ela é da sua máquina, e não do projeto."
+conserto = '''
+cd oficina
+mkdir ganchos
+printf '#!/bin/sh\necho "Barrado"\nexit 1\n' > ganchos/pre-commit
+chmod +x ganchos/pre-commit
+git add ganchos
+git commit -q -m "Guarda o gancho no projeto"
+cd ..
+git clone -q oficina copia
+cd copia
+git config core.hooksPath ganchos
+echo 'senha = "girassol-7"' > config.py
+git add config.py
+git commit -q -m "Configura o acesso"
+git log --oneline
+'''
+porque = "O gancho agora viaja com o projeto, e `core.hooksPath` diz ao Git onde ele está. Cada pessoa ainda precisa rodar esse comando uma vez depois de clonar. O Git faz assim de propósito: baixar um projeto não deve executar programas sem você saber."
+
+[agora]
+pedido = "Existe uma ferramenta chamada **pre-commit** que cuida dos ganchos da equipe a partir de um arquivo, o `.pre-commit-config.yaml`. Escreva esse arquivo com quatro verificações rápidas: chave privada, arquivo grande, linter e formatador. Depois liste só os nomes das verificações."
+dica = "Cada bloco tem `repo` (onde a verificação mora), `rev` (a versão exata) e `hooks` com os `id`. Use `grep` para listar."
+solucao = '''
+cd oficina
+cat > .pre-commit-config.yaml << 'EOF'
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: detect-private-key
+      - id: check-added-large-files
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+EOF
+git add .pre-commit-config.yaml
+git commit -q -m "Configura as verificações rápidas"
+grep "id:" .pre-commit-config.yaml
+'''
+explica = "Aqui só escrevemos o arquivo; a ferramenta não rodou, porque ela baixa as verificações da internet. No seu projeto, com o ambiente virtual ativo, rode `python -m pip install pre-commit`, depois `pre-commit install` uma vez por clone e `pre-commit run --all-files` para conferir o que já existe. As versões são de 26 de dezembro de 2026."
+
+[lembrar]
+resumo = "O gancho dá um aviso rápido na sua máquina; o CI repete a conferência para todo mundo."
+[[lembrar.perguntas]]
+p = "O gancho garante que nenhuma senha entre no repositório?"
+r = "Não. `git commit --no-verify` pula o gancho, e quem não instalou não tem gancho nenhum. A garantia vem da mesma verificação no CI, exigida para juntar o código."
+[[lembrar.perguntas]]
+p = "Que verificações cabem em um `pre-commit`?"
+r = "As que levam poucos segundos: formatador, linter, chave privada, arquivo grande. Testes demorados ficam no CI. Se o commit demora, as pessoas aprendem a pular o gancho."
+[[lembrar.perguntas]]
+p = "Por que fixar o `rev` em uma versão?"
+r = "Para a equipe toda usar a mesma regra. Sem versão fixa, o mesmo código poderia passar em uma máquina e falhar em outra."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Meli, McNiece e Reaves (2019), How Bad Can It Git? Characterizing Secret Leakage in Public GitHub Repositories"
+url = "https://doi.org/10.14722/ndss.2019.23418"
+apoia = "O estudo achou segredos expostos em mais de 100 mil repositórios públicos, com milhares de novos por dia. DOI 10.14722/ndss.2019.23418."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Git: ganchos"
+url = "https://git-scm.com/docs/githooks"
+apoia = "O `pre-commit` roda antes do commit, cancela com saída diferente de zero e é pulado por `--no-verify`."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação da ferramenta pre-commit"
+url = "https://pre-commit.com/"
+apoia = "O arquivo de configuração, `pre-commit install` e `pre-commit run --all-files`."
+
+[[visuais]]
+id = "bolso"
+secao = "imagine"
+titulo = "Dois segundos na porta evitam a volta inteira"
+como = "Ilustração. Antes da porta, a lista curta do que conferir. O caminho pontilhado é a volta que você deixa de fazer."
+alt = "Uma porta de casa com uma lista de três itens, chave, celular e cartão, e um caminho pontilhado que vai até o ponto de ônibus e volta"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#1b2a38"/><path d="M0 200h400v40H0z" fill="#2c3e2f"/><path d="M14 40h108v160H14z" fill="#5b4636"/><path d="M34 62h68v138H34z" fill="#c98f4e"/><path d="M42 72h52v50H42zM42 132h52v58H42z" fill="#a9713a"/><circle cx="92" cy="136" r="5" fill="#facc15"/><g><rect x="140" y="40" width="112" height="104" rx="8" fill="#f3ead2"/><g font-size="16" fill="#1d2630"><text x="152" y="66">✓ chave</text><text x="152" y="96">✓ celular</text><text x="152" y="126">✓ cartão</text></g></g><path d="M336 70v130" stroke="#94a3b8" stroke-width="7"/><path d="M308 42h58v40h-58z" fill="#6aaeff"/><path d="M318 52h38v14h-38zM322 74h6M346 74h6" stroke="#0f1419" stroke-width="4" fill="#dbeafe"/><path d="M116 192H318M318 214H116" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="4 7"/><path d="M318 192q14 11 0 22" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="4 7"/><path d="M118 206l-14 8 14 8z" fill="#fb8b8b"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M116 192H318q14 11 0 22H112"/></circle></svg>
+'''
+[[visuais]]
+id = "cedo"
+secao = "lembrar"
+titulo = "Quanto antes o defeito aparece, menor é a volta"
+como = "Etapas da esquerda para a direita. Embaixo de cada uma está quanto tempo a resposta costuma levar; são ordens de grandeza, e não medições."
+alt = "Quatro etapas: gancho, em segundos; CI, em minutos; revisão, em horas; uso real, em dias"
+spec = '''{"type":"chevrons","title":"","represents":"onde o defeito aparece","steps":[{"label":"Gancho","sub":"segundos"},{"label":"CI","sub":"minutos"},{"label":"Revisão","sub":"horas"},{"label":"Uso real","sub":"dias"}]}'''

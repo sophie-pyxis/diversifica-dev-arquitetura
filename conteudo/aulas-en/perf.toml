@@ -1,0 +1,189 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Before you optimise, measure. And before you measure seconds, count the work: a loop inside another loop multiplies the turns, and the cost grows much faster than the data."
+imagine = """
+At a meeting of 10 people, each person shakes hands with all the others. That makes 45 handshakes. With 100 people it is not 450: it is 4,950, because each new person has to greet everyone already there.
+
+Now imagine name badges in order on a table. To find out whether someone came, one look is enough. The number of people is the same; what changed is the way of searching.
+"""
+
+[preveja]
+intro = "The function looks for repeated names by comparing each person with all those who come after. Here it only counts how many comparisons it would make. Seconds change with every run and every machine; the count does not."
+codigo = '''
+def compare_all(names):
+    comparisons = 0
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            comparisons += 1
+    return comparisons
+
+for size in [10, 100, 1000]:
+    names = list(range(size))
+    print(size, compare_all(names))
+'''
+pergunta = "The list goes from 100 to 1,000 names, ten times more. Do the comparisons become about 10, 20 or 100 times larger?"
+resposta = "About 100 times: from 4,950 to 499,500. There are ten times more people, and each one is compared with about ten times more people. Ten times ten is a hundred."
+
+[rodar]
+intro = "Compare the three lines on the screen. Look at how many digits each number has: the first column gains one at a time, and the second gains two."
+
+[[linhas]]
+n = 1
+faz = "Creates the function that receives the list of names."
+porque = "Putting the work in a function lets you measure it on its own."
+[[linhas]]
+n = 2
+faz = "Starts the count at zero."
+porque = "Counting operations gives the same result on any computer."
+[[linhas]]
+n = 3
+faz = "The outer loop chooses one person at a time."
+porque = "On its own, it would take one turn per name."
+[[linhas]]
+n = 4
+faz = "The inner loop goes through all those who come after."
+porque = "Starting at `i + 1` avoids comparing the same pair twice. That halves the work, but it does not change the way the work grows."
+[[linhas]]
+n = 5
+faz = "Counts one comparison."
+porque = "This is the line that runs most often in the program. This is where the time goes."
+[[linhas]]
+n = 6
+faz = "Returns the total."
+porque = "The total is `n × (n - 1) ÷ 2`, where `n` is the number of names."
+[[linhas]]
+n = 8
+faz = "Repeats with three sizes."
+porque = "One size alone does not show growth. With three, you can see the pace."
+[[linhas]]
+n = 9
+faz = "Creates a list of that size."
+porque = "We use numbers instead of names, because only the quantity matters here."
+[[linhas]]
+n = 10
+faz = "Shows the size and the comparisons."
+porque = "Side by side, the two numbers reveal the hidden cost."
+
+[quebre]
+intro = "Someone removed the inner loop and announced: \"now it is fast\". Nobody measured. The class `Name` counts how many times Python compares two names."
+codigo = '''
+class Name:
+    comparisons = 0
+    def __init__(self, text):
+        self.text = text
+    def __eq__(self, other):
+        Name.comparisons += 1
+        return self.text == other.text
+    def __hash__(self):
+        return hash(self.text)
+
+def without_repeats(how_many):
+    seen = []
+    for number in range(how_many):
+        name = Name(f"person {number}")
+        if name not in seen:
+            seen.append(name)
+
+without_repeats(1000)
+print("Comparisons:", Name.comparisons)
+'''
+ler = "The number is 499,500, the same as with two loops. The inner loop did not go away: `not in` with a list looks at one item after another until it finds a match or reaches the end. The code got shorter, and the work stayed the same."
+conserto = '''
+class Name:
+    comparisons = 0
+    def __init__(self, text):
+        self.text = text
+    def __eq__(self, other):
+        Name.comparisons += 1
+        return self.text == other.text
+    def __hash__(self):
+        return hash(self.text)
+
+def without_repeats(how_many):
+    seen = set()
+    for number in range(how_many):
+        name = Name(f"person {number}")
+        if name not in seen:
+            seen.add(name)
+
+without_repeats(1000)
+print("Comparisons:", Name.comparisons)
+'''
+porque = "The set uses `__hash__`, a number worked out from the text, to go straight to the place where the item would be. It compares only when two of those numbers coincide, and that did not happen here. Zero comparisons does not mean zero work: there is one `__hash__` calculation per lookup."
+
+[agora]
+pedido = "Now measure for real, with Python's own tools. Compare the two-loop version with the set version, for 1,500 names: which one uses less **time** and which one uses less **memory**? Show only the winner, because the numbers change with every run."
+dica = "`timeit.repeat(function, number=1, repeat=3)` returns three times; use the smallest. `tracemalloc.get_traced_memory()` returns the current memory and the peak. Measure time and memory separately."
+solucao = '''
+import timeit
+import tracemalloc
+
+names = list(map(str, range(1500)))
+
+def two_loops():
+    return any(names[i] == names[j] for i in range(1500) for j in range(i + 1, 1500))
+
+def with_set():
+    return len(set(names)) < len(names)
+
+def peak(function):
+    tracemalloc.start()
+    function()
+    highest = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    return highest
+
+def duration(function):
+    return min(timeit.repeat(function, number=1, repeat=3))
+
+versions = [two_loops, with_set]
+print("Same answer:", two_loops() == with_set())
+print("Less time:", min(versions, key=duration).__name__)
+print("Less memory:", min(versions, key=peak).__name__)
+'''
+explica = "The set wins on time and loses on memory, because it keeps an extra structure. The trade is often worth it, but it is a trade. Before comparing speed, the program checks that both versions give the same answer: fast and wrong is no use."
+
+[lembrar]
+resumo = "Count the work, measure with the real size and change only what the measurement points to."
+[[lembrar.perguntas]]
+p = "Why measure with several sizes?"
+r = "Because with 10 items everything seems fast. The pace of growth appears only when the data increases."
+[[lembrar.perguntas]]
+p = "Where does a loop hide that you did not write?"
+r = "In operations that go through the collection: `in` with a list, `count`, `index`, `sum`, `sorted`. Inside a `for`, they repeat on every turn."
+[[lembrar.perguntas]]
+p = "Are two loops, one inside the other, always bad?"
+r = "No. With few items, the difference does not show, and straightforward code is clearer. If the measurement shows no problem, leave it as it is."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jin, Song, Shi, Scherpelz and Lu (2012), Understanding and detecting real-world performance bugs"
+url = "https://doi.org/10.1145/2254064.2254075"
+apoia = "The study of 110 real performance defects, in five software suites, shows that many slow stretches of code could be solved with small changes. DOI 10.1145/2254064.2254075."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentation of the timeit module"
+url = "https://docs.python.org/3/library/timeit.html"
+apoia = "How to measure short pieces of code and why to look at the lowest of the repeated times."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentation of the tracemalloc module"
+url = "https://docs.python.org/3/library/tracemalloc.html"
+apoia = "How to read the current memory and the peak during a piece of code."
+
+[[visuais]]
+id = "apertos"
+secao = "imagine"
+titulo = "One more person adds a handshake with everyone already there"
+como = "Illustration. Each circle is a person and each line is a handshake. Compare 4 people with 8: twice the people, more than four times the lines."
+alt = "Two groups in a circle: four people linked by 6 lines and eight people linked by 28 lines"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M98 40L162 104M98 40L98 168M98 40L34 104M162 104L98 168M162 104L34 104M98 168L34 104" stroke="#6aaeff" stroke-width="2" fill="none"/><circle cx="98" cy="40" r="11" fill="#e6edf3" stroke="#6aaeff" stroke-width="4"/><circle cx="162" cy="104" r="11" fill="#e6edf3" stroke="#6aaeff" stroke-width="4"/><circle cx="98" cy="168" r="11" fill="#e6edf3" stroke="#6aaeff" stroke-width="4"/><circle cx="34" cy="104" r="11" fill="#e6edf3" stroke="#6aaeff" stroke-width="4"/><path d="M292 24L349 47M292 24L372 104M292 24L349 161M292 24L292 184M292 24L235 161M292 24L212 104M292 24L235 47M349 47L372 104M349 47L349 161M349 47L292 184M349 47L235 161M349 47L212 104M349 47L235 47M372 104L349 161M372 104L292 184M372 104L235 161M372 104L212 104M372 104L235 47M349 161L292 184M349 161L235 161M349 161L212 104M349 161L235 47M292 184L235 161M292 184L212 104M292 184L235 47M235 161L212 104M235 161L235 47M212 104L235 47" stroke="#f472b6" stroke-width="2" fill="none"/><circle cx="292" cy="24" r="11" fill="#e6edf3" stroke="#f472b6" stroke-width="4"/><circle cx="349" cy="47" r="11" fill="#e6edf3" stroke="#f472b6" stroke-width="4"/><circle cx="372" cy="104" r="11" fill="#e6edf3" stroke="#f472b6" stroke-width="4"/><circle cx="349" cy="161" r="11" fill="#e6edf3" stroke="#f472b6" stroke-width="4"/><circle cx="292" cy="184" r="11" fill="#e6edf3" stroke="#f472b6" stroke-width="4"/><circle cx="235" cy="161" r="11" fill="#e6edf3" stroke="#f472b6" stroke-width="4"/><circle cx="212" cy="104" r="11" fill="#e6edf3" stroke="#f472b6" stroke-width="4"/><circle cx="235" cy="47" r="11" fill="#e6edf3" stroke="#f472b6" stroke-width="4"/><path d="M190 20v160" stroke="#334155" stroke-width="2"/><g text-anchor="middle"><g font-size="18" font-weight="700"><text x="98" y="218" fill="#6aaeff">4 people</text><text x="292" y="218" fill="#f472b6">8 people</text></g><g font-size="16" fill="#e6edf3"><text x="98" y="240">6 handshakes</text><text x="292" y="240">28 handshakes</text></g></g></svg>
+'''
+[[visuais]]
+id = "curva"
+secao = "linhas"
+titulo = "With two loops the line shoots up; with one, it barely leaves the ground"
+como = "Line chart. The bottom axis is the number of names. One line counts the comparisons of the two loops; the other counts the lookups in the set, one per name."
+alt = "Chart with 10, 20, 30, 40 and 50 names: the comparisons go from 45 to 1,225, while the lookups in the set go from 10 to 50"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"the work as the list grows","x":["10","20","30","40","50"],"series":[{"name":"Two loops","values":[45,190,435,780,1225]},{"name":"Set","values":[10,20,30,40,50]}]}'''

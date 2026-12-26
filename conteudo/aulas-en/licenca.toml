@@ -1,0 +1,171 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Publishing means answering three questions from someone who does not know you: may I use it, how do I use it and what has changed. The licence, the README and the version number answer them."
+imagine = """
+Someone is given a jar of jam with no label. It may be delicious, but they do not know what it is made of, how to store it or when it was made. The jar stays at the back of the cupboard.
+
+A project with no README, no licence and no version is that jar. The code may be excellent; what is missing is whatever lets another person open it with confidence.
+"""
+
+[preveja]
+intro = "In **semantic versioning**, a version has three numbers: MAJOR.MINOR.PATCH. Each kind of change increases one of them. The function works out the next version."
+codigo = '''
+def next_version(version, change):
+    major, minor, patch = [int(n) for n in version.split(".")]
+    if change == "breaking":
+        return f"{major + 1}.0.0"
+    if change == "feature":
+        return f"{major}.{minor + 1}.0"
+    return f"{major}.{minor}.{patch + 1}"
+
+version = "1.4.2"
+for change in ["fix", "feature", "breaking"]:
+    version = next_version(version, change)
+    print(change, "->", version)
+'''
+pergunta = "After the fix, the version is 1.4.3. With the feature, does it become 1.4.4, 1.5.3 or 1.5.0?"
+resposta = "1.5.0. The middle number goes up and the one on the right goes back to zero, because fixes are counted within each minor version. With the breaking change, it becomes 2.0.0."
+
+[rodar]
+intro = "Follow `version` on each turn and see which numbers go back to zero."
+
+[[linhas]]
+n = 1
+faz = "Creates the function with the current version and the kind of change."
+porque = "You decide the kind. The function only applies the rule."
+[[linhas]]
+n = 2
+faz = "Splits the version at the dots and converts each part into a number."
+porque = "As text, `\"9\"` would come after `\"10\"`. As a number, the order is right."
+[[linhas]]
+n = 3
+faz = "Asks whether the change breaks things for people who already use it."
+porque = "This is the most important question, so it comes first."
+[[linhas]]
+n = 4
+faz = "Increases the major number and resets the others."
+porque = "It says: read the notes before you upgrade."
+[[linhas]]
+n = 5
+faz = "Asks whether there is something new that does not disturb existing users."
+porque = "One more option in the command is a good example."
+[[linhas]]
+n = 6
+faz = "Increases the middle number and resets the one on the right."
+porque = "Those who upgrade gain a feature and nothing stops working."
+[[linhas]]
+n = 7
+faz = "In all other cases, increases the last number."
+porque = "It is a fix: the behaviour becomes what the documentation already promised."
+[[linhas]]
+n = 9
+faz = "Starts at version 1.4.2."
+porque = "There have been four feature versions since 1.0.0 and two fixes to the current one."
+[[linhas]]
+n = 10
+faz = "Goes through three changes, from the lightest to the most serious."
+porque = "That way you see each number move."
+[[linhas]]
+n = 11
+faz = "Works out and stores the new version."
+porque = "The next turn starts from it."
+[[linhas]]
+n = 12
+faz = "Shows the change and the result."
+porque = "A published version never changes. If there is a mistake, publish another."
+
+[quebre]
+intro = "A program chooses the newest version from a list of texts."
+codigo = '''
+versions = ["1.2.0", "1.10.0", "1.9.0"]
+print("Newest:", max(versions))
+'''
+ler = "It answers 1.9.0, but the newest is 1.10.0. Texts are compared character by character: in the third position, `\"9\"` comes after `\"1\"`, and the comparison stops there."
+conserto = '''
+def as_numbers(version):
+    return tuple(int(n) for n in version.split("."))
+
+versions = ["1.2.0", "1.10.0", "1.9.0"]
+print("Newest:", max(versions, key=as_numbers))
+'''
+porque = "Tuples of numbers are compared part by part, and 10 is greater than 9. Real versions may have suffixes, such as `2.0.0-beta`. For those, use a ready-made library, such as Python's `packaging`."
+
+[agora]
+pedido = "Write `missing(folder)`, which checks whether a project is ready to publish: there is a `LICENSE`, the README has the sections `## Install`, `## Use` and `## Licence`, and `pyproject.toml` has a version. Run it with an incomplete README, complete it and run it again."
+dica = "Return a list of what is missing; an empty list means ready. `tomllib.loads` reads the text of `pyproject.toml`."
+solucao = '''
+import tomllib
+from pathlib import Path
+
+SECTIONS = ["## Install", "## Use", "## Licence"]
+
+def missing(folder):
+    gaps = []
+    if not (folder / "LICENSE").exists():
+        gaps.append("LICENSE")
+    readme = (folder / "README.md").read_text(encoding="utf-8")
+    gaps += [section for section in SECTIONS if section not in readme]
+    data = tomllib.loads((folder / "pyproject.toml").read_text(encoding="utf-8"))
+    if not data["project"].get("version"):
+        gaps.append("version")
+    return gaps
+
+folder = Path("jam")
+folder.mkdir()
+readme = "# jam\n\nWorks out the sugar in the recipe.\n\n## Install\n\n`pip install .`\n"
+(folder / "LICENSE").write_text("MIT License\n\nCopyright (c) 2026 Rosa Lima\n", encoding="utf-8")
+(folder / "README.md").write_text(readme, encoding="utf-8")
+(folder / "pyproject.toml").write_text('[project]\nname = "jam"\nversion = "0.1.0"\n', encoding="utf-8")
+print("Missing:", missing(folder))
+readme += "\n## Use\n\n`jam --fruit 2`\n\n## Licence\n\nMIT\n"
+(folder / "README.md").write_text(readme, encoding="utf-8")
+print("Missing:", missing(folder))
+'''
+explica = "Here the `LICENSE` file has only the beginning, to keep the example short. In your project, copy the full official text of the licence you choose. The version starts at 0.1.0 because, before 1.0.0, anything may still change."
+
+[lembrar]
+resumo = "The licence says whether you may, the README says how, the version says what changed."
+[[lembrar.perguntas]]
+p = "The code is public on GitHub, with no licence. May someone else reuse it in their project?"
+r = "They should not assume so. With no licence, ordinary copyright applies, and the author keeps all the rights. Being visible is not the same as giving permission."
+[[lembrar.perguntas]]
+p = "I fixed a defect, but now the function rejects a value it used to accept. Which number do I increase?"
+r = "It depends on what was promised. If the documentation already forbade the value, it is a fix. If it allowed it, existing users will see things stop working: it is a breaking change."
+[[lembrar.perguntas]]
+p = "How do I choose a licence?"
+r = "Start with what you want to allow, and look at what your dependencies require. If the project belongs to a company or mixes licences, ask for legal help. This lesson does not replace that advice."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Almeida, Murphy, Wilson and Hoye (2017), Do Software Developers Understand Open Source Licenses?"
+url = "https://doi.org/10.1109/ICPC.2017.7"
+apoia = "In a survey of 375 people, cases with a single licence were well understood, and those that combined licences caused difficulty. DOI 10.1109/ICPC.2017.7."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub documentation: licensing a repository"
+url = "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository"
+apoia = "Without a licence, the default copyright rules apply."
+[[fontes]]
+tipo = "tecnica"
+texto = "Semantic Versioning 2.0.0"
+url = "https://semver.org/"
+apoia = "The rules for increasing each number and the initial 0.y.z phase."
+
+[[visuais]]
+id = "pote"
+secao = "imagine"
+titulo = "The label answers before anyone has to ask"
+como = "Illustration. On the left, a jar with no label. On the right, the same jar with the three answers: may I, how and which version."
+alt = "Two jars of jam: one with a question mark and another with a label showing LICENSE, README and version 1.4.2"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#1b2a38"/><path d="M0 214h400v12H0z" fill="#8a5a35"/><g><path d="M40 70q-14 6-14 24v104q0 16 16 16h72q16 0 16-16V94q0-18-14-24z" fill="#7f1d3a"/><path d="M36 44h84v26H36z" fill="#94a3b8"/><path d="M36 54h84" stroke="#64748b" stroke-width="3"/><text x="78" y="166" text-anchor="middle" font-size="60" font-weight="700" fill="#e6edf3">?</text></g><g><path d="M210 70q-18 6-18 24v104q0 16 16 16h152q16 0 16-16V94q0-18-18-24z" fill="#7f1d3a"/><path d="M206 44h156v26H206z" fill="#34d399"/><path d="M206 54h156" stroke="#1f9d6e" stroke-width="3"/><path d="M204 92h160v104H204z" fill="#f3ead2"/><g font-size="15" fill="#1d2630"><text x="214" y="116" font-weight="700">LICENSE</text><text x="290" y="116">may I?</text><text x="214" y="148" font-weight="700">README</text><text x="290" y="148">how?</text><text x="214" y="180" font-weight="700">1.4.2</text><text x="290" y="180">new?</text></g><path d="M212 126h144M212 158h144" stroke="#c9b98f" stroke-width="2"/></g></svg>
+'''
+[[visuais]]
+id = "numeros"
+secao = "linhas"
+titulo = "Each number makes a promise to anyone who upgrades"
+como = "Read from left to right. The further left the number that changed, the more care the upgrade needs."
+alt = "The number 1.4.2 split into three blocks: major, which may break; minor, which brings a new feature; patch, which fixes"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui" text-anchor="middle"><rect width="400" height="238" fill="#0f1419"/><g stroke-width="3"><rect x="14" y="20" width="112" height="96" rx="12" fill="#3a1d22" stroke="#fb8b8b"/><rect x="144" y="20" width="112" height="96" rx="12" fill="#16273d" stroke="#6aaeff"/><rect x="274" y="20" width="112" height="96" rx="12" fill="#173a30" stroke="#34d399"/></g><g font-size="58" font-weight="700" fill="#e6edf3"><text x="70" y="88">1</text><text x="200" y="88">4</text><text x="330" y="88">2</text><text x="135" y="110">.</text><text x="265" y="110">.</text></g><g font-size="17" font-weight="700"><text x="70" y="146" fill="#fb8b8b">MAJOR</text><text x="200" y="146" fill="#6aaeff">MINOR</text><text x="330" y="146" fill="#34d399">PATCH</text></g><g font-size="15" fill="#a9b7c6"><text x="70" y="172">may break</text><text x="200" y="172">new feature</text><text x="330" y="172">a fix</text></g><path d="M372 204H34" stroke="#facc15" stroke-width="3"/><path d="M36 196l-16 8 16 8z" fill="#facc15"/><text x="200" y="224" font-size="15" fill="#facc15">more care when upgrading</text></svg>
+'''

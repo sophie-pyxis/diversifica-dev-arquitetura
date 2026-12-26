@@ -1,0 +1,180 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Um combinado que só existe na conversa depende da memória de cada pessoa. Escrito como teste, ele confere o projeto inteiro a cada envio e diz qual arquivo saiu do combinado."
+imagine = """
+Na cozinha de uma escola, a equipe combinou: carne crua só na tábua vermelha. No começo, todo mundo lembra. Meses depois entra gente nova, o dia aperta e alguém usa a tábua errada.
+
+A solução foi um suporte em que cada tábua só cabe no seu lugar. O combinado continua o mesmo; agora o suporte cobra por ele. Um teste de regra é esse suporte.
+"""
+
+[preveja]
+intro = "O combinado do time: só `tela.py` pode usar `print`. Os outros arquivos devolvem valores, para poderem ser testados. O programa cria dois arquivos e procura quem saiu da regra."
+codigo = '''
+from pathlib import Path
+
+Path("app").mkdir()
+Path("app/tela.py").write_text("print('Bem-vinda')\n")
+Path("app/frete.py").write_text("def frete(km):\n    print(km)\n    return km * 2\n")
+PODEM = ["tela.py"]
+
+def fora_da_regra(pasta):
+    arquivos = sorted(Path(pasta).glob("*.py"))
+    return [a.name for a in arquivos if "print(" in a.read_text() and a.name not in PODEM]
+
+achados = fora_da_regra("app")
+print("Fora da regra:", achados)
+print("O teste passaria?", achados == [])
+'''
+pergunta = "Os dois arquivos usam `print`. Quem aparece na lista: `tela.py`, `frete.py` ou os dois?"
+resposta = "Só `frete.py`. `tela.py` também usa `print`, mas está na lista dos que podem. A última linha mostra `False`: com um arquivo fora da regra, o teste falharia."
+
+[rodar]
+intro = "Olhe `achados`. A lista traz o nome do arquivo, e não só um \"passou\" ou \"falhou\". Quem quebrar a regra vai saber onde."
+
+[[linhas]]
+n = 1
+faz = "Traz `Path`."
+porque = "A regra fala de arquivos, então o teste vai lê-los."
+[[linhas]]
+n = 3
+faz = "Cria a pasta do aplicativo."
+porque = "Faz o papel de um projeto real, em miniatura."
+[[linhas]]
+n = 4
+faz = "Cria `tela.py`, que mostra um texto."
+porque = "Este é o arquivo que tem permissão."
+[[linhas]]
+n = 5
+faz = "Cria `frete.py`, com um `print` esquecido."
+porque = "É assim que a regra costuma ser quebrada: alguém investigava um valor e deixou a linha."
+[[linhas]]
+n = 6
+faz = "Lista as exceções."
+porque = "Uma exceção escrita pode ser discutida na revisão. Uma exceção de boca se espalha."
+[[linhas]]
+n = 8
+faz = "Cria a função que confere uma pasta."
+porque = "Separada do teste, ela pode ser usada em pastas de exemplo."
+[[linhas]]
+n = 9
+faz = "Acha os arquivos Python e os põe em ordem."
+porque = "A ordem fixa deixa a mensagem igual em toda máquina. Arquivos novos entram na conferência sozinhos."
+[[linhas]]
+n = 10
+faz = "Guarda o nome de quem usa `print(` e não está nas exceções."
+porque = "As duas condições juntas são o combinado do time, agora em código."
+[[linhas]]
+n = 12
+faz = "Roda a conferência na pasta `app`."
+porque = "O resultado fica em uma variável, para mostrar e comparar."
+[[linhas]]
+n = 13
+faz = "Mostra os arquivos fora da regra."
+porque = "No pytest, isto iria na mensagem do `assert`."
+[[linhas]]
+n = 14
+faz = "Compara com a lista vazia."
+porque = "É a afirmação do teste: `assert achados == []`."
+
+[quebre]
+intro = "O time escreveu o teste, viu tudo verde e ficou tranquilo. A pasta se chama `app`. Repare no nome que o teste procura."
+codigo = '''
+from pathlib import Path
+
+Path("app").mkdir()
+Path("app/frete.py").write_text("print('esquecido')\n")
+
+def test_so_a_tela_usa_print():
+    arquivos = sorted(Path("aplicativo").glob("*.py"))
+    achados = [a.name for a in arquivos if "print(" in a.read_text()]
+    assert achados == [], achados
+
+test_so_a_tela_usa_print()
+print("O teste passou")
+'''
+ler = """
+O teste passou com um arquivo fora da regra. A pasta `aplicativo` não existe, `glob` não achou nada, e uma lista vazia de arquivos não tem infratores.
+
+É um teste que passa por falta de trabalho. Ele continuaria verde para sempre.
+"""
+conserto = '''
+from pathlib import Path
+
+Path("app").mkdir()
+Path("app/frete.py").write_text("def frete(km):\n    return km * 2\n")
+
+def test_so_a_tela_usa_print():
+    arquivos = sorted(Path("app").glob("*.py"))
+    assert arquivos, "nenhum arquivo para conferir"
+    achados = [a.name for a in arquivos if "print(" in a.read_text()]
+    assert achados == [], achados
+    return len(arquivos)
+
+print("Arquivos conferidos:", test_so_a_tela_usa_print())
+'''
+porque = "Todo teste que percorre arquivos deve primeiro afirmar que achou algum. Depois, quebre a regra de propósito uma vez e veja o teste falhar. Só então confie nele. No pytest, tire o `return`; ele está aqui para mostrar a contagem."
+
+[agora]
+pedido = "Procurar o texto `print(` acusa até um comentário. Escreva `usa_print(codigo)` com o módulo `ast`, que lê o código como o Python lê e ignora comentários. Teste com dois códigos: um que cita `print(` só em um comentário e outro que o chama de verdade."
+dica = "`ast.walk(ast.parse(codigo))` percorre todas as partes do programa. Uma chamada é um `ast.Call`; se `parte.func` for um `ast.Name`, o nome da função está em `parte.func.id`."
+solucao = '''
+import ast
+
+def usa_print(codigo):
+    for parte in ast.walk(ast.parse(codigo)):
+        if isinstance(parte, ast.Call) and isinstance(parte.func, ast.Name):
+            if parte.func.id == "print":
+                return True
+    return False
+
+comentado = "dobro = 2  # nunca use print( aqui\n"
+chamado = "dobro = 2\nprint(dobro)\n"
+for nome, codigo in [("comentado", comentado), ("chamado", chamado)]:
+    print(nome, "| texto:", "print(" in codigo, "| ast:", usa_print(codigo))
+'''
+explica = "A busca por texto acusou os dois; o `ast` acusou só o que chama. Alarme falso cansa a equipe, e uma equipe cansada desliga o teste. Antes de escrever o seu, veja se o linter já tem a regra: o ruff tem a `T201`, que acha `print`."
+
+[lembrar]
+resumo = "Escreva o combinado como teste, mostre o arquivo culpado e veja o teste falhar uma vez."
+[[lembrar.perguntas]]
+p = "Que combinados valem um teste?"
+r = "Os que são objetivos, já causaram problema e são esquecidos com frequência. \"Código claro\" não vira teste; \"todo módulo tem uma linha de descrição\" vira."
+[[lembrar.perguntas]]
+p = "O que escrever na mensagem de falha?"
+r = "O arquivo, a regra e o que fazer. Quem lê pode ter entrado no time ontem e não conhecer o combinado."
+[[lembrar.perguntas]]
+p = "O projeto antigo tem 40 arquivos fora da regra. Como começar?"
+r = "Guarde os 40 em uma lista de exceções e faça o teste impedir novos casos. A lista só pode diminuir."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Passos, Terra, Valente, Diniz e Mendonça (2010), Static Architecture-Conformance Checking: An Illustrative Overview"
+url = "https://doi.org/10.1109/MS.2009.117"
+apoia = "O artigo compara três técnicas para conferir, pela leitura do código, se um sistema segue as regras de estrutura combinadas. DOI 10.1109/MS.2009.117."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do módulo ast"
+url = "https://docs.python.org/pt-br/3/library/ast.html"
+apoia = "`ast.parse`, `ast.walk` e os tipos `Call` e `Name`."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do ruff: lista de regras"
+url = "https://docs.astral.sh/ruff/rules/"
+apoia = "A regra pronta `T201`, que encontra chamadas a `print`."
+
+[[visuais]]
+id = "suporte"
+secao = "imagine"
+titulo = "O suporte lembra da regra quando as pessoas esquecem"
+como = "Ilustração. Cada tábua tem uma forma e um nome. A tábua de carne não cabe no lugar da tábua de salada, e a marca ✕ mostra a tentativa."
+alt = "Um suporte de cozinha com três lugares de formas diferentes, para carne, salada e pão; uma tábua redonda tenta entrar no lugar quadrado e é barrada"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#1b2a38"/><path d="M20 118h360v92H20z" fill="#8a5a35"/><path d="M20 118h360v10H20z" fill="#a9713a"/><g fill="#2a1a10"><path d="M42 210v-28a34 34 0 0 1 68 0v28z"/><path d="M166 146h68v64h-68z"/><path d="M324 142l36 68h-72z"/></g><g font-size="16" font-weight="700" text-anchor="middle"><text x="76" y="234" fill="#fb8b8b">carne</text><text x="200" y="234" fill="#34d399">salada</text><text x="324" y="234" fill="#facc15">pão</text></g><path d="M174 156h52v54h-52z" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="5 4"/><g class="move"><circle cx="200" cy="56" r="36" fill="#fb8b8b"/><circle cx="200" cy="30" r="5" fill="#1b2a38"/><text x="200" y="64" text-anchor="middle" font-size="16" font-weight="700" fill="#14181d">carne</text><animateTransform attributeName="transform" type="translate" values="0 0;0 20;0 20;0 0;0 0" keyTimes="0;.3;.45;.7;1" dur="3.6s" repeatCount="indefinite"/></g><g stroke="#fb8b8b" stroke-width="6" stroke-linecap="round"><path d="M262 44l24 24M286 44l-24 24"/></g><text x="300" y="62" font-size="16" fill="#e6edf3">não cabe</text></svg>
+'''
+[[visuais]]
+id = "passagem"
+secao = "lembrar"
+titulo = "O combinado sai da memória e vai para o projeto"
+como = "Comparação. À esquerda, o combinado só na conversa; à direita, o mesmo combinado escrito como teste."
+alt = "Duas colunas: na conversa, depende da memória, exige repetir a cada pessoa nova e aparece tarde; no teste, confere sempre, explica a regra e aparece no envio"
+spec = '''{"type":"compare","title":"","represents":"o mesmo combinado, em dois lugares","columns":[{"title":"Na conversa","items":["Depende da memória","Repetir a quem chega","Aparece tarde"],"kind":"risk"},{"title":"No teste","items":["Confere sempre","Explica a regra","Aparece no envio"],"kind":"consumer"}]}'''

@@ -1,0 +1,171 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Publicar é responder a três perguntas de quem não conhece você: posso usar, como uso e o que mudou. A licença, o README e o número de versão respondem."
+imagine = """
+Alguém ganha um pote de geleia sem rótulo. Pode ser ótima, mas quem ganhou não sabe do que é feita, como guardar nem quando foi feita. O pote fica no fundo do armário.
+
+Um projeto sem README, sem licença e sem versão é esse pote. O código pode estar excelente; falta o que permite a outra pessoa abri-lo com confiança.
+"""
+
+[preveja]
+intro = "No **versionamento semântico**, a versão tem três números: MAIOR.MENOR.CORREÇÃO. Cada tipo de mudança aumenta um deles. A função calcula a próxima versão."
+codigo = '''
+def proxima(versao, mudanca):
+    maior, menor, correcao = [int(n) for n in versao.split(".")]
+    if mudanca == "quebra":
+        return f"{maior + 1}.0.0"
+    if mudanca == "novidade":
+        return f"{maior}.{menor + 1}.0"
+    return f"{maior}.{menor}.{correcao + 1}"
+
+versao = "1.4.2"
+for mudanca in ["correcao", "novidade", "quebra"]:
+    versao = proxima(versao, mudanca)
+    print(mudanca, "->", versao)
+'''
+pergunta = "Depois da correção, a versão é 1.4.3. Com a novidade, ela passa a ser 1.4.4, 1.5.3 ou 1.5.0?"
+resposta = "1.5.0. O número do meio sobe e o da direita volta a zero, porque as correções se contam dentro de cada versão menor. Com a quebra, vira 2.0.0."
+
+[rodar]
+intro = "Acompanhe `versao` a cada volta e veja quais números voltam a zero."
+
+[[linhas]]
+n = 1
+faz = "Cria a função com a versão atual e o tipo de mudança."
+porque = "Quem decide o tipo é você. A função só aplica a regra."
+[[linhas]]
+n = 2
+faz = "Separa a versão nos pontos e converte cada parte em número."
+porque = "Como texto, `\"9\"` viria depois de `\"10\"`. Como número, a ordem fica certa."
+[[linhas]]
+n = 3
+faz = "Pergunta se a mudança quebra quem já usa."
+porque = "É a pergunta mais importante, por isso vem primeiro."
+[[linhas]]
+n = 4
+faz = "Aumenta o número maior e zera os outros."
+porque = "Avisa: leia as notas antes de atualizar."
+[[linhas]]
+n = 5
+faz = "Pergunta se há algo novo que não atrapalha quem já usa."
+porque = "Uma opção a mais no comando é um bom exemplo."
+[[linhas]]
+n = 6
+faz = "Aumenta o número do meio e zera o da direita."
+porque = "Quem atualiza ganha um recurso e nada para de funcionar."
+[[linhas]]
+n = 7
+faz = "Nos outros casos, aumenta o último número."
+porque = "É uma correção: o comportamento passa a ser o que a documentação já prometia."
+[[linhas]]
+n = 9
+faz = "Começa na versão 1.4.2."
+porque = "Já houve quatro versões com novidade desde a 1.0.0 e duas correções na atual."
+[[linhas]]
+n = 10
+faz = "Percorre três mudanças, da mais leve à mais séria."
+porque = "Assim você vê cada número se mexer."
+[[linhas]]
+n = 11
+faz = "Calcula e guarda a nova versão."
+porque = "A próxima volta parte dela."
+[[linhas]]
+n = 12
+faz = "Mostra a mudança e o resultado."
+porque = "Uma versão publicada não muda mais. Se houver erro, publique outra."
+
+[quebre]
+intro = "Um programa escolhe a versão mais nova de uma lista de textos."
+codigo = '''
+versoes = ["1.2.0", "1.10.0", "1.9.0"]
+print("Mais nova:", max(versoes))
+'''
+ler = "Ele responde 1.9.0, mas a mais nova é a 1.10.0. Textos são comparados caractere por caractere: na terceira posição, `\"9\"` vem depois de `\"1\"`, e a comparação para ali."
+conserto = '''
+def em_numeros(versao):
+    return tuple(int(n) for n in versao.split("."))
+
+versoes = ["1.2.0", "1.10.0", "1.9.0"]
+print("Mais nova:", max(versoes, key=em_numeros))
+'''
+porque = "Tuplas de números são comparadas parte por parte, e 10 é maior que 9. Versões de verdade podem ter sufixos, como `2.0.0-beta`. Para elas, use uma biblioteca pronta, como a `packaging` do Python."
+
+[agora]
+pedido = "Escreva `falta(pasta)`, que confere se um projeto está pronto para publicar: existe `LICENSE`, o README tem as seções `## Instalar`, `## Usar` e `## Licença`, e o `pyproject.toml` tem uma versão. Rode com o README incompleto, complete e rode de novo."
+dica = "Devolva uma lista com o que falta; lista vazia quer dizer pronto. `tomllib.loads` lê o texto do `pyproject.toml`."
+solucao = '''
+import tomllib
+from pathlib import Path
+
+SECOES = ["## Instalar", "## Usar", "## Licença"]
+
+def falta(pasta):
+    lista = []
+    if not (pasta / "LICENSE").exists():
+        lista.append("LICENSE")
+    leia = (pasta / "README.md").read_text(encoding="utf-8")
+    lista += [secao for secao in SECOES if secao not in leia]
+    dados = tomllib.loads((pasta / "pyproject.toml").read_text(encoding="utf-8"))
+    if not dados["project"].get("version"):
+        lista.append("versão")
+    return lista
+
+pasta = Path("geleia")
+pasta.mkdir()
+leia = "# geleia\n\nCalcula o açúcar da receita.\n\n## Instalar\n\n`pip install .`\n"
+(pasta / "LICENSE").write_text("MIT License\n\nCopyright (c) 2026 Rosa Lima\n", encoding="utf-8")
+(pasta / "README.md").write_text(leia, encoding="utf-8")
+(pasta / "pyproject.toml").write_text('[project]\nname = "geleia"\nversion = "0.1.0"\n', encoding="utf-8")
+print("Falta:", falta(pasta))
+leia += "\n## Usar\n\n`geleia --frutas 2`\n\n## Licença\n\nMIT\n"
+(pasta / "README.md").write_text(leia, encoding="utf-8")
+print("Falta:", falta(pasta))
+'''
+explica = "Aqui o arquivo `LICENSE` tem só o começo, para o exemplo ficar curto. No seu projeto, copie o texto oficial completo da licença escolhida. A versão começa em 0.1.0 porque, antes da 1.0.0, tudo ainda pode mudar."
+
+[lembrar]
+resumo = "Licença diz se pode, README diz como, versão diz o que mudou."
+[[lembrar.perguntas]]
+p = "O código está público no GitHub, sem licença. Outra pessoa pode reusar no projeto dela?"
+r = "Não deve presumir que sim. Sem licença, valem os direitos autorais comuns, e quem escreveu mantém todos eles. Estar visível não é ter permissão."
+[[lembrar.perguntas]]
+p = "Corrigi um defeito, mas agora a função recusa um valor que antes aceitava. Qual número aumento?"
+r = "Depende do que estava prometido. Se a documentação já proibia o valor, é uma correção. Se ela permitia, quem usava vai parar de funcionar: é uma quebra."
+[[lembrar.perguntas]]
+p = "Como escolho a licença?"
+r = "Comece pelo que você quer permitir e veja o que as suas dependências exigem. Se o projeto é da empresa ou mistura licenças, peça ajuda jurídica. Esta aula não substitui essa consulta."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Almeida, Murphy, Wilson e Hoye (2017), Do Software Developers Understand Open Source Licenses?"
+url = "https://doi.org/10.1109/ICPC.2017.7"
+apoia = "Em uma pesquisa com 375 pessoas, os casos com uma só licença foram bem entendidos, e os que combinavam licenças geraram dificuldade. DOI 10.1109/ICPC.2017.7."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: licença de um repositório"
+url = "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository"
+apoia = "Sem licença, valem as regras comuns de direitos autorais."
+[[fontes]]
+tipo = "tecnica"
+texto = "Versionamento Semântico 2.0.0"
+url = "https://semver.org/"
+apoia = "As regras para aumentar cada número e a fase inicial 0.y.z."
+
+[[visuais]]
+id = "pote"
+secao = "imagine"
+titulo = "O rótulo responde antes que alguém precise perguntar"
+como = "Ilustração. À esquerda, um pote sem rótulo. À direita, o mesmo pote com as três respostas: se pode, como e qual versão."
+alt = "Dois potes de geleia: um com um ponto de interrogação e outro com um rótulo que traz LICENSE, README e versão 1.4.2"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#1b2a38"/><path d="M0 214h400v12H0z" fill="#8a5a35"/><g><path d="M40 70q-14 6-14 24v104q0 16 16 16h72q16 0 16-16V94q0-18-14-24z" fill="#7f1d3a"/><path d="M36 44h84v26H36z" fill="#94a3b8"/><path d="M36 54h84" stroke="#64748b" stroke-width="3"/><text x="78" y="166" text-anchor="middle" font-size="60" font-weight="700" fill="#e6edf3">?</text></g><g><path d="M210 70q-18 6-18 24v104q0 16 16 16h152q16 0 16-16V94q0-18-18-24z" fill="#7f1d3a"/><path d="M206 44h156v26H206z" fill="#34d399"/><path d="M206 54h156" stroke="#1f9d6e" stroke-width="3"/><path d="M204 92h160v104H204z" fill="#f3ead2"/><g font-size="15" fill="#1d2630"><text x="214" y="116" font-weight="700">LICENSE</text><text x="290" y="116">pode?</text><text x="214" y="148" font-weight="700">README</text><text x="290" y="148">como?</text><text x="214" y="180" font-weight="700">1.4.2</text><text x="290" y="180">mudou?</text></g><path d="M212 126h144M212 158h144" stroke="#c9b98f" stroke-width="2"/></g></svg>
+'''
+[[visuais]]
+id = "numeros"
+secao = "linhas"
+titulo = "Cada número faz uma promessa a quem vai atualizar"
+como = "Leia da esquerda para a direita. Quanto mais à esquerda o número que mudou, mais cuidado a atualização pede."
+alt = "O número 1.4.2 dividido em três blocos: maior, que pode quebrar; menor, que traz recurso novo; correção, que conserta"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui" text-anchor="middle"><rect width="400" height="238" fill="#0f1419"/><g stroke-width="3"><rect x="14" y="20" width="112" height="96" rx="12" fill="#3a1d22" stroke="#fb8b8b"/><rect x="144" y="20" width="112" height="96" rx="12" fill="#16273d" stroke="#6aaeff"/><rect x="274" y="20" width="112" height="96" rx="12" fill="#173a30" stroke="#34d399"/></g><g font-size="58" font-weight="700" fill="#e6edf3"><text x="70" y="88">1</text><text x="200" y="88">4</text><text x="330" y="88">2</text><text x="135" y="110">.</text><text x="265" y="110">.</text></g><g font-size="17" font-weight="700"><text x="70" y="146" fill="#fb8b8b">MAIOR</text><text x="200" y="146" fill="#6aaeff">MENOR</text><text x="330" y="146" fill="#34d399">CORREÇÃO</text></g><g font-size="15" fill="#a9b7c6"><text x="70" y="172">pode quebrar</text><text x="200" y="172">recurso novo</text><text x="330" y="172">conserto</text></g><path d="M372 204H34" stroke="#facc15" stroke-width="3"/><path d="M36 196l-16 8 16 8z" fill="#facc15"/><text x="200" y="224" font-size="15" fill="#facc15">mais cuidado ao atualizar</text></svg>
+'''

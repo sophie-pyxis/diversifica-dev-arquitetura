@@ -1,0 +1,172 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A linter reads your code without running it and points at suspicious parts. Each warning has a code, a place and a reason."
+imagine = """
+Before a book goes to the printer, a proofreader reads the pages. She marks a swapped word on page 12 and a character who is mentioned but never appears. She does not need to know how the story ends to see those problems.
+
+A linter plays that part for code. A **formatter** looks after appearance only: spaces, quotation marks and line breaks. Neither of them knows whether the story is good.
+"""
+
+[preveja]
+intro = "The program writes a file with defects and asks **ruff**, a tool that is both a linter and a formatter for Python, to read it. `subprocess.run` calls another program, as you would in the terminal. The file `bakery.py` is never executed."
+codigo = '''
+import subprocess
+import sys
+from pathlib import Path
+
+code = """import os
+def total(prices):
+    amount = sum(prices)
+    return amuont"""
+Path("bakery.py").write_text(code, encoding="utf-8")
+request = ["-m", "ruff", "check", "--isolated", "--no-cache", "-q", "--select", "F"]
+output = ["--output-format", "concise", "bakery.py"]
+warnings = subprocess.run([sys.executable, *request, *output], capture_output=True, text=True).stdout
+print(warnings)
+'''
+pergunta = "There is a letter swap in `amuont`. How many warnings does the linter show for the whole file: 1, 2 or 3?"
+resposta = "It shows 3. `os` was imported and is not used. `amount` received a value that nobody reads. `amuont` does not exist. The last two warnings have the same cause: the letter swap. Fixing one name removes two warnings."
+
+[rodar]
+intro = "Read a warning in parts: file name, line, column, rule code and reason. The `[*]` sign marks what the tool can fix by itself with `--fix`."
+
+[[linhas]]
+n = 1
+faz = "Brings in the module that calls other programs."
+porque = "The linter is a separate program. Day to day, you call it from the terminal."
+[[linhas]]
+n = 2
+faz = "Brings in `sys`."
+porque = "`sys.executable` says which Python is running, so we use the ruff from the same environment."
+[[linhas]]
+n = 3
+faz = "Brings in `Path`."
+porque = "We are going to write a file for the linter to read."
+[[linhas]]
+n = 5
+faz = "Starts a four-line text. Inside it, line 1 is `import os`."
+porque = "An unused `import` confuses the reader, who goes looking for where it is needed."
+[[linhas]]
+n = 6
+faz = "Writes the function to be analysed."
+porque = "To our program, this is still only text."
+[[linhas]]
+n = 7
+faz = "Stores the sum in `amount`."
+porque = "The name is right here, and wrong on the next line."
+[[linhas]]
+n = 8
+faz = "Returns `amuont`, with swapped letters, and closes the text."
+porque = "Python would complain only when someone called the function. The linter complains earlier."
+[[linhas]]
+n = 9
+faz = "Writes the text to `bakery.py`."
+porque = "The linter works on files."
+[[linhas]]
+n = 10
+faz = "Builds the request: `ruff check`, with rule group `F` only."
+porque = "`F` gathers rules about names that do not exist or are not used. `--isolated` ignores the machine's settings, so the result is the same everywhere."
+[[linhas]]
+n = 11
+faz = "Asks for one line per warning and says which file to read."
+porque = "The short format fits well in a run record."
+[[linhas]]
+n = 12
+faz = "Calls ruff and keeps what it wrote."
+porque = "The `*` spreads each list inside the other. `capture_output` keeps the output instead of sending it to the screen."
+[[linhas]]
+n = 13
+faz = "Shows the warnings."
+porque = "`F401`, `F841` and `F821` are the codes. With them, you can find the explanation of each rule in the documentation."
+
+[quebre]
+intro = "The `F821` warning was annoying. Someone wrote `noqa`, the comment that tells the linter to stay silent on that line, and moved on."
+codigo = '''
+def total(prices):
+    amount = sum(prices)
+    return amuont  # noqa: F821
+
+print(total([5, 8]))
+'''
+ler = """
+`NameError` says that the name `amuont` does not exist, and Python even suggests `amount`. It is the same defect the linter had shown, only now the program is running.
+
+The `noqa` fixed nothing. It took the warning out of the team's sight.
+"""
+conserto = '''
+def total(prices):
+    amount = sum(prices)
+    return amount
+
+print(total([5, 8]))
+'''
+porque = "Read the warning and decide: fixing the code is the usual path. Silencing it is for when the tool really is mistaken. In that case, name the rule code and write the reason next to it."
+
+[agora]
+pedido = "Now the formatter. Write some untidy code to `basket.py`, with extra spaces and single quotation marks. Run `ruff format` on it and show the before and the after. Then check that the formatted program works out the same thing."
+dica = "The request is `[sys.executable, \"-m\", \"ruff\", \"format\", \"--isolated\", \"--no-cache\", \"-q\", \"basket.py\"]`. To compare results, run the file before and after with `subprocess.run`."
+solucao = '''
+import subprocess
+import sys
+from pathlib import Path
+
+
+def run(*parts):
+    return subprocess.run([sys.executable, *parts], capture_output=True, text=True).stdout
+
+
+file = Path("basket.py")
+file.write_text("prices=[5,8 ,3]\nprint( 'Total:',sum(prices) )\n", encoding="utf-8")
+before = run("basket.py")
+print(file.read_text(encoding="utf-8"))
+run("-m", "ruff", "format", "--isolated", "--no-cache", "-q", "basket.py")
+after = run("basket.py")
+print(file.read_text(encoding="utf-8"))
+print("Same result:", before == after)
+'''
+explica = "The spaces and the quotation marks changed; the result is still `Total: 16`. With a formatter, the team stops debating appearance in reviews and reads what matters. In a project, keep the settings in `pyproject.toml`, so that everyone uses the same rules."
+
+[lembrar]
+resumo = "The formatter tidies the appearance, the linter points at suspicions and the test checks the result."
+[[lembrar.perguntas]]
+p = "What do the parts of `bakery.py:4:12: F821` mean?"
+r = "File `bakery.py`, line 4, column 12, rule `F821`, which is about an undefined name."
+[[lembrar.perguntas]]
+p = "Is a file with no warnings correct?"
+r = "Not necessarily. The linter does not know the rule of your problem. Adding when you should multiply gives no warning; the test is what catches it."
+[[lembrar.perguntas]]
+p = "How do you bring a linter into an old project with hundreds of warnings?"
+r = "Start with a few rules, the ones that point at defects, and fix those. Then add one group at a time. Too many warnings at once teach the team to ignore them all."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Johnson, Song, Murphy-Hill and Bowdidge (2013), Why don't software developers use static analysis tools to find bugs?"
+url = "https://doi.org/10.1109/ICSE.2013.6606613"
+apoia = "In interviews with 20 developers, all of them saw a benefit in these tools. False alarms and the way warnings are presented were among the barriers to use. DOI 10.1109/ICSE.2013.6606613."
+[[fontes]]
+tipo = "oficial"
+texto = "Ruff documentation: the linter"
+url = "https://docs.astral.sh/ruff/linter/"
+apoia = "The `ruff check` command, choosing rules, `--fix` and the `noqa` comment."
+[[fontes]]
+tipo = "oficial"
+texto = "Ruff documentation: list of rules"
+url = "https://docs.astral.sh/ruff/rules/"
+apoia = "The meaning of each code, such as `F401`, `F821` and `F841`."
+
+[[visuais]]
+id = "prova"
+secao = "imagine"
+titulo = "The proofreader marks the place and the reason, without rewriting the work"
+como = "Illustration. The sheet is your file. Each coloured mark points at a line; the label beside it carries the rule code."
+alt = "A sheet with four lines of code; three parts are underlined and linked to the labels F401, F841 and F821, with a pencil beside them"
+svg = '''
+<svg viewBox="0 0 400 250"><rect width="400" height="250" fill="#17202c"/><path d="M22 18h236v214H22z" fill="#f3ead2"/><path d="M258 18v214" stroke="#c9b98f" stroke-width="4"/><g font-family="monospace" font-size="16" fill="#1d2630"><text x="36" y="58">import os</text><text x="36" y="102">def total(prices):</text><text x="58" y="146">amount = ...</text><text x="58" y="190">return amuont</text></g><g fill="none" stroke-width="3"><path d="M106 65q4-5 8 0t8 0" stroke="#b45309"/><path d="M58 153q5-5 10 0t10 0 10 0 10 0" stroke="#1d4ed8"/><path d="M125 197q5-5 10 0t10 0 10 0 10 0" stroke="#be123c"/></g><g fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="4 4"><path d="M130 54H284M182 142H284M196 186H284"/></g><g font-family="system-ui" font-size="17" font-weight="700" text-anchor="middle"><rect x="286" y="36" width="96" height="34" rx="8" fill="#3a2c12" stroke="#facc15" stroke-width="2"/><text x="334" y="59" fill="#facc15">F401</text><rect x="286" y="124" width="96" height="34" rx="8" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="334" y="147" fill="#6aaeff">F841</text><rect x="286" y="168" width="96" height="34" rx="8" fill="#3a1d22" stroke="#fb8b8b" stroke-width="2"/><text x="334" y="191" fill="#fb8b8b">F821</text></g><g transform="rotate(20 334 97)"><path d="M312 91h46v12h-46z" fill="#34d399"/><path d="M312 91l-16 6 16 6z" fill="#f3ead2"/><path d="M301 95l-5 2 5 2z" fill="#14181d"/><path d="M358 91h9v12h-9z" fill="#f472b6"/></g></svg>
+'''
+[[visuais]]
+id = "papeis"
+secao = "lembrar"
+titulo = "Each tool answers a different question"
+como = "Steps from left to right. Under each name is the question it answers."
+alt = "Three steps in a row: formatter, which looks after appearance; linter, which points at suspicions; test, which checks the result"
+spec = '''{"type":"chevrons","title":"","represents":"three checks","steps":[{"label":"Formatter","sub":"is it tidy?"},{"label":"Linter","sub":"anything suspicious?"},{"label":"Test","sub":"is the result right?"}]}'''
