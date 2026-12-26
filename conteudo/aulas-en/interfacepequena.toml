@@ -1,0 +1,206 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Ask your helpers only for what you use. A large contract forces everyone to implement parts nobody will call, and the spare parts become errors waiting to happen."
+imagine = """
+A neighbourhood museum is looking for volunteers. The notice asks for: opening the gate at 6 am, guiding groups and minding the shop. Zélia is an excellent guide, is free only on Saturday afternoons, and decides not to apply.
+
+Three short notices would have three answers. Anyone willing to do it all would answer all three.
+"""
+
+[preveja]
+codigo = '''
+from typing import Protocol
+
+class Guide(Protocol):
+    def guide(self, group: str) -> str: ...
+
+class Zelia:
+    def guide(self, group):
+        return f"Zélia guides {group}"
+
+class Ivo:
+    def guide(self, group):
+        return f"Ivo guides {group}"
+    def sell(self, how_many):
+        return f"Ivo sold {how_many}"
+
+def tour(guide_person: Guide, groups: list[str]) -> list[str]:
+    return [guide_person.guide(group) for group in groups]
+
+for person in [Zelia(), Ivo()]:
+    print(tour(person, ["the school"]))
+'''
+pergunta = "Ivo can sell, and the `Guide` contract says nothing about it. Can he lead the tour? Does the program show one line, two lines or an error?"
+resposta = "It shows two lines. Knowing more than was asked does no harm. Zélia will do as well, without having to pretend she can sell."
+
+[rodar]
+intro = "Compare the contract with the `tour` function. Everything the contract asks for, the function uses."
+
+[[linhas]]
+n = 1
+faz = "Brings in `Protocol`."
+porque = "The contract will describe a role."
+[[linhas]]
+n = 3
+faz = "Names the role."
+porque = "The name comes from what the tour needs, not from who fills it."
+[[linhas]]
+n = 4
+faz = "Asks for a single skill."
+porque = "The smaller the request, the more people qualify."
+[[linhas]]
+n = 6
+faz = "Defines a person who only guides."
+porque = "She fills the whole role."
+[[linhas]]
+n = 7
+faz = "Offers the skill requested."
+porque = "There is no spare method in the class."
+[[linhas]]
+n = 8
+faz = "Returns the sentence with her name."
+porque = "That way the output shows who led."
+[[linhas]]
+n = 10
+faz = "Defines a person with two roles."
+porque = "One class can meet several small contracts."
+[[linhas]]
+n = 11
+faz = "Offers the same skill."
+porque = "This is what gets him into the tour."
+[[linhas]]
+n = 12
+faz = "Returns his sentence."
+porque = "The agreed format is a string."
+[[linhas]]
+n = 13
+faz = "Offers another skill."
+porque = "The tour does not know it exists."
+[[linhas]]
+n = 14
+faz = "Returns the result of the sale."
+porque = "Whoever runs the shop will use another contract."
+[[linhas]]
+n = 16
+faz = "Defines the tour, which asks for a `Guide`."
+porque = "The annotation states the minimum needed."
+[[linhas]]
+n = 17
+faz = "Calls the only skill requested."
+porque = "The contract and the use are the same size."
+[[linhas]]
+n = 19
+faz = "Goes through both people."
+porque = "One has only what is needed, the other has more."
+[[linhas]]
+n = 20
+faz = "Shows each one's tour."
+porque = "Two lines: both will do."
+
+[quebre]
+intro = "Before that, there was a single contract, `Volunteer`, with guiding and selling. To fit it, Zélia gained a `sell` that refuses. Then came the day of the book fair."
+codigo = '''
+class Zelia:
+    def guide(self, group):
+        return f"Zélia guides {group}"
+    def sell(self, how_many):
+        raise NotImplementedError("Zélia does not sell")
+
+class Ivo:
+    def guide(self, group):
+        return f"Ivo guides {group}"
+    def sell(self, how_many):
+        return f"Ivo sold {how_many}"
+
+team = [Ivo(), Zelia()]
+for person in team:
+    print(person.sell(3))
+'''
+ler = """
+Ivo sold, and then the program stopped with `NotImplementedError: Zélia does not sell`.
+
+The class said "I can sell" and took it back at the last moment. Whoever built the team trusted the contract, and no checker gave a warning, because the method exists.
+"""
+conserto = '''
+class Zelia:
+    def guide(self, group):
+        return f"Zélia guides {group}"
+
+class Ivo:
+    def guide(self, group):
+        return f"Ivo guides {group}"
+    def sell(self, how_many):
+        return f"Ivo sold {how_many}"
+
+guides = [Ivo(), Zelia()]
+shopkeepers = [Ivo()]
+for person in shopkeepers:
+    print(person.sell(3))
+for person in guides:
+    print(person.guide("the school"))
+'''
+porque = "Each list stands for a role. Zélia no longer has a method that lies. With `list[Shopkeeper]` in the annotation, mypy would refuse Zélia in the shop before anything ran."
+
+[agora]
+pedido = "A contract has five operations: `open`, `guide`, `sell`, `count` and `close`. Three screens use it: the gate screen uses `open` and `close`; the tour screen, `guide`; the shop screen, `sell` and `count`. For each screen, show what it uses and how many operations are spare. Then check whether any operation appears on two screens."
+dica = "With sets, `contract - used` gives what is spare. If the sum of the sizes equals the size of the union, nobody shares an operation."
+solucao = '''
+contract = {"open", "guide", "sell", "count", "close"}
+uses = {
+    "gate": {"open", "close"},
+    "tour": {"guide"},
+    "shop": {"sell", "count"},
+}
+for screen, used in uses.items():
+    spare = contract - used
+    print(screen, sorted(used), "spare:", len(spare))
+print("separate?", sum(map(len, uses.values())) == len(set().union(*uses.values())))
+'''
+explica = "Each screen carries 3 or 4 operations it does not use, and no operation is shared. The three roles already exist in the use; all they lack is a name. If two screens used nearly the same set, I would keep one contract for both."
+
+[lembrar]
+resumo = "The right size for a contract is the size of its use."
+[[lembrar.perguntas]]
+p = "How do you find the roles in a large class?"
+r = "Look at who calls it and which methods each one uses. Methods always used together form a role."
+[[lembrar.perguntas]]
+p = "Do I need to split the class as well?"
+r = "Not necessarily. The same class can meet three small contracts. Each user sees only the part they asked for."
+[[lembrar.perguntas]]
+p = "When is splitting not worth it?"
+r = "When everyone uses everything, or when each role would hold one method used in one place. Ten one-line contracts are harder to find than one with five lines."
+[[lembrar.perguntas]]
+p = "In an interview: a method raises `NotImplementedError` in production. What does that tell you?"
+r = "That the class was forced to promise more than it does. I look for the contract that forced it, separate the role and let the type checker prevent the mix-up."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2006), Role Interface"
+url = "https://martinfowler.com/bliki/RoleInterface.html"
+apoia = "The interface defined by one specific conversation between whoever supplies and whoever uses."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Romano and Pinzger (2011), Using source code metrics to predict change-prone Java interfaces"
+url = "https://doi.org/10.1109/icsm.2011.6080797"
+apoia = "In ten open source Java projects, the measure of external interface cohesion had the strongest correlation with the number of changes. DOI 10.1109/icsm.2011.6080797."
+
+[[visuais]]
+id = "papeis"
+secao = "rodar"
+titulo = "One person can have two roles; nobody has to have them all"
+como = "Sets. In the middle are the people who meet both contracts."
+alt = "Two overlapping circles: guide, with Zélia, and shopkeeper, with Ruth; where they meet, Ivo"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><circle cx="146" cy="120" r="92" fill="#6aaeff" fill-opacity=".22" stroke="#6aaeff" stroke-width="3"/><circle cx="254" cy="120" r="92" fill="#facc15" fill-opacity=".18" stroke="#facc15" stroke-width="3"/><text x="108" y="82" font-size="17" text-anchor="middle" fill="#6aaeff">Guide</text><text x="292" y="82" font-size="17" text-anchor="middle" fill="#facc15">Shop</text><text x="104" y="130" font-size="17" text-anchor="middle" fill="#e6edf3">Zélia</text><text x="296" y="130" font-size="17" text-anchor="middle" fill="#e6edf3">Ruth</text><text x="200" y="130" font-size="17" text-anchor="middle" fill="#e6edf3">Ivo</text></svg>
+'''
+
+[[visuais]]
+id = "anuncio"
+secao = "imagine"
+titulo = "A long notice turns away those who would do one part"
+como = "Illustration. The single poster has three demands. The three short posters have one each, and each finds someone."
+alt = "On the left a poster with open, guide and sell and a red cross; on the right three posters with one task each and a green tick"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M190 20V230" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 6"/><g fill="#f4f1e6"><rect x="26" y="40" width="130" height="150" rx="4"/><rect x="214" y="24" width="124" height="58" rx="4"/><rect x="214" y="96" width="124" height="58" rx="4"/><rect x="214" y="168" width="124" height="58" rx="4"/></g><g fill="#ef4444"><circle cx="91" cy="44" r="6"/><circle cx="276" cy="28" r="6"/><circle cx="276" cy="100" r="6"/><circle cx="276" cy="172" r="6"/></g><g fill="#17202c" font-size="17" text-anchor="middle" font-weight="700"><text x="91" y="84">open</text><text x="91" y="122">+ guide</text><text x="91" y="160">+ sell</text><text x="276" y="62">open</text><text x="276" y="134">guide</text><text x="276" y="206">sell</text></g><path d="M80 206l22 22M102 206l-22 22" stroke="#fb8b8b" stroke-width="5"/><g fill="none" stroke="#34d399" stroke-width="5"><path d="M354 54l9 10 16-22M354 126l9 10 16-22M354 198l9 10 16-22"/></g></svg>
+'''

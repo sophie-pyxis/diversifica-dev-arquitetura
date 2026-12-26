@@ -1,0 +1,215 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Se a função que você precisa já está no mesmo programa, chame-a. Passar pela rede acrescenta espera, conversão de dados e um jeito novo de falhar, e só vale quando compra algo em troca."
+imagine = """
+Duas pessoas dividem a mesma mesa. Uma precisa de um número que a outra sabe. Em vez de perguntar, escreve uma carta, sela, leva à caixa e espera.
+
+A carta pode se perder. Pode voltar amassada, com o 3 parecendo 8. E a resposta estava a um metro.
+"""
+
+[preveja]
+intro = "O mesmo total é pedido de dois jeitos: chamando a função e passando pela rota que a envolve. O `TestClient` não usa rede de verdade, mas faz a conversão de ida e volta para JSON."
+codigo = '''
+from decimal import Decimal
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+def total(precos):
+    return sum(Decimal(valor) for valor in precos)
+
+app = FastAPI()
+@app.post("/total")
+def rota(precos: list[str]):
+    return {"total": total(precos)}
+
+direto = total(["0.10", "0.20"])
+por_http = TestClient(app).post("/total", json=["0.10", "0.20"]).json()["total"]
+for nome, valor in [("direto", direto), ("http", por_http)]:
+    print(nome, type(valor).__name__, valor)
+'''
+pergunta = "As duas formas rodam a mesma função. O tipo que chega é `Decimal` nas duas, ou a volta por HTTP entrega outro tipo?"
+resposta = "A chamada direta devolve `Decimal` e 0.30. Pela rota chega um `float`, 0.3. O valor parece igual, mas a garantia do dinheiro exato ficou no caminho, porque JSON não tem um tipo `Decimal`."
+
+[rodar]
+intro = "Conte as etapas do segundo caminho: virar texto, viajar, virar número, calcular, virar texto e virar número de novo."
+
+[[linhas]]
+n = 1
+faz = "Traz o número decimal exato."
+porque = "É o tipo certo para dinheiro."
+[[linhas]]
+n = 2
+faz = "Traz o FastAPI."
+porque = "Para a versão que passa por uma rota."
+[[linhas]]
+n = 3
+faz = "Traz o cliente de teste."
+porque = "Simula o pedido, sem a demora da rede."
+[[linhas]]
+n = 5
+faz = "Define a função do núcleo."
+porque = "Qualquer parte deste programa pode chamá-la."
+[[linhas]]
+n = 6
+faz = "Soma os preços com exatidão."
+porque = "0.10 + 0.20 dá 0.30, sem sobra."
+[[linhas]]
+n = 8
+faz = "Cria a aplicação."
+porque = "É a borda para quem está em outra máquina."
+[[linhas]]
+n = 9
+faz = "Liga a rota ao endereço."
+porque = "Ela existe por uma razão: atender gente de fora."
+[[linhas]]
+n = 10
+faz = "Recebe os preços como texto."
+porque = "Já é a primeira conversão."
+[[linhas]]
+n = 11
+faz = "Devolve o total em JSON."
+porque = "Aqui o `Decimal` vira um número comum."
+[[linhas]]
+n = 13
+faz = "Chama a função direto."
+porque = "Sem conversão e sem código de resposta para conferir."
+[[linhas]]
+n = 14
+faz = "Faz o mesmo pedido pela rota."
+porque = "Em um serviço real, faltariam prazo, nova tentativa e tratamento de erro."
+[[linhas]]
+n = 15
+faz = "Percorre os dois resultados."
+porque = "Comparar tipos revela o que o olho não vê."
+[[linhas]]
+n = 16
+faz = "Mostra o tipo e o valor."
+porque = "É a diferença que apareceria dias depois, em uma soma grande."
+
+[arquitetura]
+decisao = "O relatório mensal chama o núcleo como função, no mesmo processo. A rota continua existindo para o aplicativo, que está em outra máquina. A restrição: o relatório fecha às 6 horas e não pode depender de a página estar no ar. O preço é publicar o relatório junto com o núcleo."
+validade = "Reveja se o relatório precisar de máquinas próprias, de outro ritmo de publicação ou de um dono em outra equipe. Um desses motivos paga a rede. \"Fica mais organizado\" não paga."
+[[arquitetura.opcoes]]
+nome = "Chamar a função"
+ganha = "Tipos exatos, sem espera e com uma falha a menos."
+custa = "Relatório e núcleo são publicados juntos."
+motivo = "Escolhida: os dois são da mesma equipe e rodam no mesmo programa."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Chamar a própria rota HTTP"
+ganha = "O mesmo caminho para todo mundo."
+custa = "Conversões, prazo e uma queda a mais para tratar."
+motivo = "Recusada: paga o preço da distância sem haver distância."
+[[arquitetura.opcoes]]
+nome = "Criar um serviço só para o total"
+ganha = "Escala e publicação separadas."
+custa = "Mais um serviço para operar e vigiar."
+motivo = "Recusada: a soma não tem carga nem dono próprios."
+
+[quebre]
+intro = "Três notas precisam ser emitidas juntas. A versão \"organizada\" pede cada uma pela rede. A classe `Rede` imita uma conexão que cai na segunda chamada."
+codigo = '''
+emitidas = []
+
+class Rede:
+    chamadas = 0
+    def emitir(self, numero):
+        self.chamadas += 1
+        if self.chamadas == 2:
+            raise TimeoutError("sem resposta")
+        emitidas.append(numero)
+
+rede = Rede()
+try:
+    for numero in [1, 2, 3]:
+        rede.emitir(numero)
+except TimeoutError as erro:
+    print(erro, "| emitidas:", emitidas)
+'''
+ler = """
+Saiu a nota 1, e as outras duas não. O programa mostra `emitidas: [1]`: parou no meio.
+
+E a nota 2? "Sem resposta" não diz se ela foi emitida e a resposta se perdeu. Em uma chamada de função, essa dúvida não existe.
+"""
+conserto = '''
+def emitir(numeros):
+    if any(numero <= 0 for numero in numeros):
+        raise ValueError("número inválido")
+    return [f"nota {numero}" for numero in numeros]
+
+emitidas = emitir([1, 2, 3])
+print("emitidas:", emitidas)
+'''
+porque = "No mesmo processo, a lista inteira é conferida antes, e o resultado volta de uma vez. Um defeito ainda pode acontecer, mas ele aparece como exceção, na hora, e uma transação local consegue desfazer o que foi gravado."
+
+[agora]
+pedido = "Às vezes a rede é necessária. Nesse caso, atravesse-a menos vezes. Um painel precisa do peso de 200 pacotes. Compare `consultar(codigo)`, uma chamada por pacote, com `consultar_varios(codigos)`, uma para todos. Conte as chamadas e estime a espera com 5 ms por chamada, número inventado."
+dica = "Um dicionário `chamadas` com dois contadores resolve. A espera é o número de chamadas vezes 5."
+solucao = '''
+pesos = {f"P{n}": n % 7 + 1 for n in range(200)}
+chamadas = {"uma a uma": 0, "em lote": 0}
+
+def consultar(codigo):
+    chamadas["uma a uma"] += 1
+    return pesos[codigo]
+
+def consultar_varios(codigos):
+    chamadas["em lote"] += 1
+    return [pesos[codigo] for codigo in codigos]
+
+print(sum(consultar(codigo) for codigo in pesos) == sum(consultar_varios(list(pesos))))
+for nome, quantas in chamadas.items():
+    print(nome, "| chamadas:", quantas, "| espera:", quantas * 5, "ms")
+'''
+explica = "O total é o mesmo, com 200 chamadas ou com 1. A conta de 1.000 ms supõe uma chamada depois da outra; em paralelo, a espera cai, e a carga no outro lado não. O lote também tem limite: uma resposta grande demais demora e ocupa memória."
+
+[lembrar]
+resumo = "Atravesse a rede quando houver uma razão do outro lado."
+[[lembrar.perguntas]]
+p = "O que a rede acrescenta a uma chamada?"
+r = "Espera, conversão de dados, permissão para conferir e falha parcial, em que você não sabe se o outro lado fez o trabalho."
+[[lembrar.perguntas]]
+p = "Que razões justificam atravessá-la?"
+r = "Outro dono, outro ritmo de publicação, outra escala, outra linguagem ou a necessidade de isolar uma falha ou um segredo."
+[[lembrar.perguntas]]
+p = "Quando chamar direto não serve?"
+r = "Quando o código pode derrubar o programa ou usar memória demais. Um processo separado, ainda que na mesma máquina, protege o resto."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: um colega quer transformar cada módulo em serviço para desacoplar. O que você diz?"
+r = "Que a rede não desacopla sozinha: se os dois mudam juntos, continuarão mudando juntos, agora com latência. Primeiro separo por contrato dentro do processo e extraio o que tiver uma razão medida."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Waldo e outros (1997), A note on distributed computing"
+url = "https://doi.org/10.1007/3-540-62852-5_6"
+apoia = "Defende que objetos em máquinas diferentes pedem outro tratamento, por causa de latência, memória, concorrência e falha parcial. DOI 10.1007/3-540-62852-5_6."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2004), First Law"
+url = "https://martinfowler.com/bliki/FirstLaw.html"
+apoia = "A recomendação de não distribuir objetos sem necessidade."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2015), Microservice Trade-Offs"
+url = "https://martinfowler.com/articles/microservice-trade-offs.html"
+apoia = "O custo da distribuição: chamadas remotas são lentas e sempre podem falhar."
+
+[[visuais]]
+id = "mesa"
+secao = "imagine"
+titulo = "A carta dá a volta no quarteirão para chegar à mesma mesa"
+como = "Ilustração. A seta verde é a pergunta direta. O caminho amarelo passa por selo, caixa e entrega."
+alt = "Duas pessoas sentadas à mesma mesa; uma seta verde curta entre elas; um caminho amarelo tracejado sai de uma, passa por um envelope e uma caixa de correio e volta à outra"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="70" y="196" width="260" height="14" rx="4" fill="#b98552"/><path d="M88 210V250M312 210V250" stroke="#7a5230" stroke-width="10"/><circle cx="116" cy="130" r="19" fill="#f3c9a5"/><path d="M96 128q0-24 20-24t20 24q-20-12-40 0z" fill="#2b1a12"/><path d="M86 196v-14q0-28 30-28t30 28v14z" fill="#6aaeff"/><circle cx="284" cy="130" r="19" fill="#8d5a3a"/><path d="M264 126q4-22 20-22t20 22z" fill="#94a3b8"/><path d="M254 196v-14q0-28 30-28t30 28v14z" fill="#f472b6"/><path d="M92 124C20 90 30 24 128 34H268C376 26 384 96 310 124" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="7 6"/><g><rect x="120" y="18" width="50" height="34" rx="3" fill="#f4f1e6"/><path d="M120 20l25 17 25-17" stroke="#8a94a3" stroke-width="2.5" fill="none"/></g><path d="M238 56V32q0-15 17-15t17 15v24z" fill="#ef4444"/><path d="M246 34h18" stroke="#0f1419" stroke-width="4"/><path d="M152 176H242" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(242 176) rotate(0)"/><text x="198" y="164" font-size="16" text-anchor="middle" fill="#34d399">direto</text><text x="204" y="78" font-size="16" text-anchor="middle" fill="#facc15">pela rede</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M92 124C20 90 30 24 128 34H268C376 26 384 96 310 124"/></circle></svg>
+'''
+
+[[visuais]]
+id = "chamadas"
+secao = "agora"
+titulo = "Em lote, a espera quase some"
+como = "Barras. A altura é a espera estimada para 200 pacotes, com 5 ms por chamada, número inventado para a aula."
+alt = "Gráfico de barras: uma a uma, 1000 ms; em lote, 5 ms"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"espera em milissegundos","x":["uma a uma","em lote"],"series":[{"name":"ms","values":[1000,5]}]}'''

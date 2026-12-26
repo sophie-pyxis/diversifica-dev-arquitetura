@@ -1,0 +1,199 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "The rule writes the contract it needs, and the detail adapts to it. The dependency now points from the detail to the rule. That is why people call it inversion."
+imagine = """
+A school kitchen writes on a sheet: "10 kilos of tomatoes, delivered by 7 o'clock". Anyone who meets the sheet will do: the farm, the market or the cooperative.
+
+The sheet belongs to the kitchen. If it belonged to the market, with the market's codes, changing suppliers would force the cook to learn everything again.
+"""
+
+[preveja]
+intro = "You have already used `Protocol` to accept any object that can do what was agreed. What is new here is who owns it: the contract lives next to the kitchen and speaks the kitchen's language."
+codigo = '''
+from typing import Protocol
+
+class Supplier(Protocol):
+    def deliver(self, item: str, kilos: int) -> str: ...
+
+def lunch(supplier: Supplier) -> str:
+    return "lunch with " + supplier.deliver("tomatoes", 10)
+
+class Farm:
+    def deliver(self, item, kilos):
+        return f"{kilos} kg of {item} from the farm"
+
+class Market:
+    def deliver(self, item, kilos):
+        return f"{kilos} kg of {item} from the market"
+
+for supplier in [Farm(), Market()]:
+    print(lunch(supplier))
+'''
+pergunta = "To move from the farm to the market, how many lines of the `lunch` function changed: 0, 1 or 2?"
+resposta = "Zero. `lunch` knows only the contract. `Farm` and `Market` know the format the kitchen asked for, and neither had to inherit from `Supplier`."
+
+[rodar]
+intro = "Notice the order of the file: the contract and the rule come first, without mentioning the farm or the market."
+
+[[linhas]]
+n = 1
+faz = "Brings in `Protocol`."
+porque = "It describes behaviour without requiring inheritance."
+[[linhas]]
+n = 3
+faz = "Names what the kitchen needs."
+porque = "The contract belongs to whoever uses it."
+[[linhas]]
+n = 4
+faz = "Describes one operation, with inputs and output."
+porque = "It talks about item and kilos, not barcodes or network addresses."
+[[linhas]]
+n = 6
+faz = "Defines the rule, which is given a ready supplier."
+porque = "It neither creates nor chooses the supplier."
+[[linhas]]
+n = 7
+faz = "Uses the operation in the contract."
+porque = "That is all the rule knows about the outside world."
+[[linhas]]
+n = 9
+faz = "Defines the first detail."
+porque = "It comes after the rule, in dependency as well."
+[[linhas]]
+n = 10
+faz = "Offers the operation under the agreed name."
+porque = "The detail is what adjusts to the rule."
+[[linhas]]
+n = 11
+faz = "Returns the text of the delivery."
+porque = "It meets the type promised in the contract."
+[[linhas]]
+n = 13
+faz = "Defines another detail."
+porque = "A second supplier is the proof that the contract works."
+[[linhas]]
+n = 14
+faz = "Offers the same operation."
+porque = "The same name and inputs allow the swap."
+[[linhas]]
+n = 15
+faz = "Returns the market's text."
+porque = "Only the content changes."
+[[linhas]]
+n = 17
+faz = "Goes through both suppliers."
+porque = "This part chooses the details: it is the composition root."
+[[linhas]]
+n = 18
+faz = "Prepares lunch with each."
+porque = "The same rule serves both."
+
+[quebre]
+intro = "In this version, the kitchen creates its own market. Someone tries to test lunch on a day when the market is offline."
+codigo = '''
+class RealMarket:
+    def deliver(self, item, kilos):
+        raise ConnectionError("market offline")
+
+class Kitchen:
+    def __init__(self):
+        self.supplier = RealMarket()
+    def lunch(self):
+        return "lunch with " + self.supplier.deliver("tomatoes", 10)
+
+print(Kitchen().lunch())
+'''
+ler = """
+The last line says `ConnectionError: market offline`. The test wanted to know whether the kitchen builds the right sentence and stopped at a network problem.
+
+The cause is `RealMarket()` inside `__init__`: the rule chose the detail and got stuck with it.
+"""
+conserto = '''
+class Kitchen:
+    def __init__(self, supplier):
+        self.supplier = supplier
+    def lunch(self):
+        return "lunch with " + self.supplier.deliver("tomatoes", 10)
+
+class TestSupplier:
+    def deliver(self, item, kilos):
+        return f"{kilos} kg of {item}"
+
+print(Kitchen(TestSupplier()).lunch())
+'''
+porque = "The supplier now comes in ready-made. In a test, it is a test double; in production, it is the market. The real market still needs testing, in a separate and less frequent test."
+
+[agora]
+pedido = "Prove that the arrow turned round. Each dictionary below holds files and their code. Write `arrows(files)`, which reads the imports with `ast` and shows `who -> whom they depend on`. Before: `kitchen` has `from market import Market`. After: `market` has `from kitchen import Supplier`, and `kitchen` imports nobody."
+dica = "`ast.walk(ast.parse(code))` goes through the program without running it. Nodes of type `ast.ImportFrom` have the attribute `module`."
+solucao = '''
+import ast
+
+before = {"kitchen": "from market import Market", "market": "class Market: ..."}
+after = {"kitchen": "class Supplier: ...", "market": "from kitchen import Supplier"}
+
+def arrows(files):
+    return [
+        f"{file} -> {node.module}"
+        for file, code in files.items()
+        for node in ast.walk(ast.parse(code))
+        if isinstance(node, ast.ImportFrom)
+    ]
+
+print("before:", arrows(before))
+print("after:", arrows(after))
+'''
+explica = "The call still goes from the kitchen to the market: the kitchen is the one asking for tomatoes. What turned round is the dependency in the code. The kitchen file can now be read, tested and published without the market file. Importing the contract is optional in Python, but it makes the relationship visible to the type checker."
+
+[lembrar]
+resumo = "Whoever uses it writes the contract; whoever supplies it adapts."
+[[lembrar.perguntas]]
+p = "What exactly is inverted?"
+r = "The dependency in the source code. The rule still calls the detail at run time, but it is the detail's file that knows the rule's contract."
+[[lembrar.perguntas]]
+p = "Are dependency injection and dependency inversion the same thing?"
+r = "No. Injecting means handing over a ready object. Inverting means deciding who defines the contract. You can inject the supplier's object and still be tied to its vocabulary."
+[[lembrar.perguntas]]
+p = "When is it not worth it?"
+r = "When there is a single implementation that is stable and fast, such as `math`. One contract per class doubles the names and protects nothing."
+[[lembrar.perguntas]]
+p = "In an interview: should the contract live in the database package or in the rule's package?"
+r = "In the rule's. If it lives with the database, the rule imports the database package and the arrow still points the old way."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Brett L. Schuchert (2013), DIP in the Wild"
+url = "https://martinfowler.com/articles/dipInTheWild.html"
+apoia = "Ways of stating the dependency inversion principle and examples of its use, with a warning that flexibility has a cost."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Liskov and Zilles (1974), Programming with abstract data types"
+url = "https://doi.org/10.1145/800233.807045"
+apoia = "Proposes creating abstractions suited to the problem, so that the programmer can concentrate on it. DOI 10.1145/800233.807045."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: typing"
+url = "https://docs.python.org/3/library/typing.html"
+apoia = "`Protocol`, which describes a contract by behaviour."
+
+[[visuais]]
+id = "setas"
+secao = "agora"
+titulo = "The call goes out; the dependency comes back"
+como = "Compare the arrows. Before, the kitchen depends on the market. Afterwards, the market depends on the contract, which lives with the kitchen."
+alt = "At the top, the red arrow leaves the kitchen and reaches the market. Below, kitchen and contract share a frame, and the green arrow leaves the market and reaches the contract"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><text x="16" y="28" font-size="16" text-anchor="start" fill="#e6edf3">Before</text><rect x="16" y="42" width="120" height="48" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="76" y="71.5" font-size="16" text-anchor="middle" fill="#e6edf3">kitchen</text><rect x="264" y="42" width="120" height="48" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="324" y="71.5" font-size="16" text-anchor="middle" fill="#e6edf3">market</text><path d="M136 66H252" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(252 66) rotate(0)"/><text x="196" y="56" font-size="15" text-anchor="middle" fill="#fb8b8b">depends</text><path d="M10 116H390" fill="none" stroke="#94a3b8" stroke-width="2.5"/><text x="16" y="146" font-size="16" text-anchor="start" fill="#e6edf3">After</text><rect x="10" y="158" width="172" height="122" rx="12" fill="none" stroke="#6aaeff" stroke-width="2" stroke-dasharray="6 5"/><rect x="24" y="168" width="144" height="42" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="96" y="194.5" font-size="16" text-anchor="middle" fill="#e6edf3">kitchen</text><rect x="24" y="226" width="144" height="42" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="96" y="252.5" font-size="16" text-anchor="middle" fill="#e6edf3">contract</text><rect x="264" y="224" width="120" height="46" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="324" y="252.5" font-size="16" text-anchor="middle" fill="#e6edf3">market</text><path d="M264 247H180" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(180 247) rotate(180)"/><text x="222" y="238" font-size="15" text-anchor="middle" fill="#34d399">meets</text><path d="M96 210V216" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(96 216) rotate(90)"/><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.4s" repeatCount="indefinite" path="M264 247H174"/></circle></svg>
+'''
+
+[[visuais]]
+id = "papel"
+secao = "imagine"
+titulo = "The sheet is the kitchen's, and many can meet it"
+como = "Illustration. The cook writes the order; the farm and the market read the same sheet."
+alt = "A cook in a hat next to a sheet asking for 10 kilos of tomatoes by 7; on the right, a farmhouse and a shop, each with a crate of tomatoes"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><circle cx="56" cy="92" r="22" fill="#b97a50"/><path d="M32 82q-8-26 14-26q4-14 20-8q18-4 16 14q12 6-2 20z" fill="#e6edf3"/><path d="M22 214v-62q0-34 34-34t34 34v62z" fill="#e6edf3"/><path d="M40 150h32v64H40z" fill="#6aaeff"/><g transform="rotate(-3 160 130)"><rect x="112" y="76" width="104" height="110" rx="4" fill="#f4f1e6"/></g><path d="M262 92l42-34 42 34v44h-84z" fill="#7a5230" stroke="#f4d08a" stroke-width="2"/><rect x="294" y="104" width="22" height="32" fill="#facc15"/><rect x="262" y="176" width="84" height="52" fill="#24485a" stroke="#6aaeff" stroke-width="2"/><path d="M256 162h96l-8 18h-80z" fill="#fb8b8b"/><g fill="#7a5230"><rect x="354" y="112" width="34" height="22"/><rect x="354" y="206" width="34" height="22"/></g><g fill="#ef4444"><circle cx="362" cy="110" r="7"/><circle cx="376" cy="110" r="7"/><circle cx="362" cy="204" r="7"/><circle cx="376" cy="204" r="7"/></g><g fill="#17202c" font-size="16" font-weight="700" text-anchor="middle"><text x="163" y="112">10 kg</text><text x="163" y="138">tomatoes</text><text x="163" y="164">by 7 am</text></g><text x="304" y="38" font-size="16" text-anchor="middle" fill="#e6edf3">farm</text><text x="310" y="156" font-size="16" text-anchor="middle" fill="#e6edf3">market</text><text x="58" y="240" font-size="16" text-anchor="middle" fill="#6aaeff">kitchen</text><text x="160" y="220" font-size="16" text-anchor="middle" fill="#facc15">contract</text><path d="M256 116L226 122" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(226 122) rotate(169)"/><path d="M256 200L226 166" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(226 166) rotate(-131)"/></svg>
+'''

@@ -1,0 +1,244 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A aplicação fala com o mundo por portas, que são combinados escritos na língua dela. Cada tecnologia se liga por um adaptador. Assim a regra roda e é testada sem banco nem rede."
+imagine = """
+Uma mesa de som tem entradas e saídas com o formato combinado. Na entrada liga-se um microfone ou um tocador. Na saída, a caixa do salão ou um fone de ouvido.
+
+À tarde, a técnica ensaia sozinha: gravação na entrada, fone na saída. A mesa trabalha igual à noite, com cantora e plateia. O ensaio prova a mesa; não prova a caixa do salão.
+"""
+
+[preveja]
+intro = "Uma brinquedoteca empresta no máximo 2 brinquedos por pessoa. A porta de saída se chama `caderno` e tem duas operações: `quantos` e `anotar`. O adaptador desta versão é uma lista."
+codigo = '''
+def emprestar(pessoa, brinquedo, caderno):
+    if caderno.quantos(pessoa) >= 2:
+        return "limite de 2"
+    caderno.anotar(pessoa, brinquedo)
+    return "pode levar"
+
+class CadernoNaMemoria:
+    def __init__(self):
+        self.linhas = []
+    def quantos(self, pessoa):
+        return sum(quem == pessoa for quem, item in self.linhas)
+    def anotar(self, pessoa, brinquedo):
+        self.linhas.append((pessoa, brinquedo))
+
+caderno = CadernoNaMemoria()
+for brinquedo in ["pião", "peteca", "dominó"]:
+    print(brinquedo, emprestar("Caio", brinquedo, caderno))
+print(emprestar("Lúcia", "dominó", caderno))
+'''
+pergunta = "Caio pede três brinquedos, e Lúcia pede um. Quantas vezes aparece `pode levar`: 2, 3 ou 4?"
+resposta = "Aparece 3 vezes. Caio leva dois e para no limite; Lúcia leva o dela. A regra foi verificada sem criar tabela, abrir arquivo ou ligar servidor."
+
+[rodar]
+intro = "Procure em `emprestar` alguma palavra de banco de dados. Se achar uma, a tecnologia vazou para dentro."
+
+[[linhas]]
+n = 1
+faz = "Define a regra, que recebe o caderno pronto."
+porque = "É o lado de dentro. Ele não sabe que tipo de caderno chegou."
+[[linhas]]
+n = 2
+faz = "Pergunta quantos a pessoa já tem."
+porque = "A porta fala de pessoas e brinquedos, e não de tabelas."
+[[linhas]]
+n = 3
+faz = "Recusa com um motivo."
+porque = "Quem vai mostrar a recusa é outra parte."
+[[linhas]]
+n = 4
+faz = "Pede para anotar."
+porque = "Como e onde anotar é assunto do adaptador."
+[[linhas]]
+n = 5
+faz = "Autoriza."
+porque = "A regra terminou, e cabe em cinco linhas."
+[[linhas]]
+n = 7
+faz = "Define um adaptador que usa a memória."
+porque = "É um caderno de verdade, só que some ao fim do programa."
+[[linhas]]
+n = 8
+faz = "Prepara o adaptador."
+porque = "Cada teste pode criar o seu."
+[[linhas]]
+n = 9
+faz = "Guarda os empréstimos em uma lista."
+porque = "Este detalhe fica do lado de fora."
+[[linhas]]
+n = 10
+faz = "Cumpre a primeira operação da porta."
+porque = "O nome é o que a regra pediu."
+[[linhas]]
+n = 11
+faz = "Conta as linhas daquela pessoa."
+porque = "`True` vale 1 na soma."
+[[linhas]]
+n = 12
+faz = "Cumpre a segunda operação."
+porque = "Com as duas, o adaptador serve."
+[[linhas]]
+n = 13
+faz = "Acrescenta a linha."
+porque = "Em outro adaptador, aqui haveria um comando SQL."
+[[linhas]]
+n = 15
+faz = "Liga a regra a este caderno."
+porque = "A escolha acontece fora da regra."
+[[linhas]]
+n = 16
+faz = "Percorre três brinquedos."
+porque = "O terceiro testa o limite."
+[[linhas]]
+n = 17
+faz = "Pede cada um para Caio."
+porque = "Este laço faz o papel de uma tela ou de um teste."
+[[linhas]]
+n = 18
+faz = "Pede um para Lúcia."
+porque = "Mostra que o limite é por pessoa."
+
+[arquitetura]
+decisao = "A brinquedoteca põe uma porta só onde a troca é real: o armazenamento, que hoje é SQLite e vai para um banco compartilhado quando abrir a segunda sede. O preço é escrever e testar dois adaptadores para a mesma porta."
+validade = "Reveja se a segunda sede não abrir e a regra continuar sendo \"grave e leia\": a porta seria cerimônia. Reveja também se a porta começar a ganhar operações com nome de tecnologia, como `executar_sql`."
+[[arquitetura.opcoes]]
+nome = "Uma porta para o armazenamento"
+ganha = "Regra testada em milissegundos e troca de banco contida."
+custa = "Dois adaptadores e um teste de contrato."
+motivo = "Escolhida: a mudança de banco já tem data."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "SQL dentro da regra"
+ganha = "Menos arquivos e nenhum intermediário."
+custa = "Cada teste da regra precisa de um banco montado."
+motivo = "Recusada: serviria se a aplicação só gravasse e lesse."
+[[arquitetura.opcoes]]
+nome = "Uma porta para cada dependência"
+ganha = "Tudo pode ser trocado."
+custa = "Contratos para relógio, texto e contas que ninguém vai trocar."
+motivo = "Recusada: paga hoje por trocas que ninguém previu."
+
+[quebre]
+intro = "Nesta versão, a regra abre o banco por conta própria. Alguém tenta verificar o limite em um computador novo."
+codigo = '''
+import sqlite3
+
+def emprestar(pessoa, brinquedo):
+    banco = sqlite3.connect("brinquedos.db")
+    consulta = "SELECT count(*) FROM emprestimo WHERE pessoa = ?"
+    if banco.execute(consulta, (pessoa,)).fetchone()[0] >= 2:
+        return "limite de 2"
+    banco.execute("INSERT INTO emprestimo VALUES (?, ?)", (pessoa, brinquedo))
+    return "pode levar"
+
+print(emprestar("Caio", "pião"))
+'''
+ler = """
+`sqlite3.OperationalError: no such table: emprestimo`. A pergunta era sobre um limite de brinquedos, e a resposta foi sobre uma tabela.
+
+O `connect` criou um arquivo vazio e seguiu em frente. Para testar a regra, seria preciso preparar o banco inteiro, em todo computador.
+"""
+conserto = '''
+def emprestar(pessoa, brinquedo, caderno):
+    if caderno.quantos(pessoa) >= 2:
+        return "limite de 2"
+    caderno.anotar(pessoa, brinquedo)
+    return "pode levar"
+
+class CadernoCheio:
+    def quantos(self, pessoa):
+        return 2
+
+print(emprestar("Caio", "pião", CadernoCheio()))
+'''
+porque = "O caso \"já está no limite\" virou uma classe de três linhas. Ela nem precisa de `anotar`: se a regra tentasse gravar, o teste quebraria e mostraria o defeito."
+
+[agora]
+pedido = "Escreva `CadernoSQLite`, com as mesmas duas operações. Depois escreva uma função de teste que receba qualquer caderno, peça três brinquedos para Caio e um para Lúcia e confira as quatro respostas. Rode-a contra os dois adaptadores."
+dica = "Use `sqlite3.connect(\":memory:\")` e crie a tabela no `__init__`. O teste recebe o caderno pronto e não sabe qual é."
+solucao = '''
+import sqlite3
+
+def emprestar(pessoa, brinquedo, caderno):
+    if caderno.quantos(pessoa) >= 2:
+        return "limite de 2"
+    caderno.anotar(pessoa, brinquedo)
+    return "pode levar"
+
+class CadernoNaMemoria:
+    def __init__(self):
+        self.linhas = []
+    def quantos(self, pessoa):
+        return sum(quem == pessoa for quem, item in self.linhas)
+    def anotar(self, pessoa, brinquedo):
+        self.linhas.append((pessoa, brinquedo))
+
+class CadernoSQLite:
+    def __init__(self):
+        self.banco = sqlite3.connect(":memory:")
+        self.banco.execute("CREATE TABLE emprestimo (pessoa TEXT, brinquedo TEXT)")
+    def quantos(self, pessoa):
+        consulta = "SELECT count(*) FROM emprestimo WHERE pessoa = ?"
+        return self.banco.execute(consulta, (pessoa,)).fetchone()[0]
+    def anotar(self, pessoa, brinquedo):
+        with self.banco:
+            self.banco.execute("INSERT INTO emprestimo VALUES (?, ?)", (pessoa, brinquedo))
+
+def cumpre_o_limite(caderno):
+    respostas = [emprestar("Caio", item, caderno) for item in "abc"]
+    respostas.append(emprestar("Lúcia", "a", caderno))
+    return respostas == ["pode levar", "pode levar", "limite de 2", "pode levar"]
+
+for caderno in [CadernoNaMemoria(), CadernoSQLite()]:
+    print(type(caderno).__name__, cumpre_o_limite(caderno))
+'''
+explica = "O mesmo teste passou nos dois. A memória serve para testar a regra muitas vezes, depressa. O teste com SQLite continua necessário, porque só ele acha um erro no SQL. Nenhum dos dois mostra o que acontece quando duas pessoas pedem no mesmo instante: contar e gravar são dois passos, e isso se resolve no banco."
+
+[lembrar]
+resumo = "A regra define a porta; a tecnologia traz o adaptador."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre porta e adaptador?"
+r = "A porta é o combinado, na língua da aplicação: \"quantos esta pessoa tem?\". O adaptador é o código que cumpre esse combinado com uma tecnologia."
+[[lembrar.perguntas]]
+p = "Por que \"hexagonal\"? São seis lados?"
+r = "Não há seis de nada. O desenho original usa um hexágono para dar espaço a várias portas e fugir da ideia de camadas de cima para baixo."
+[[lembrar.perguntas]]
+p = "Quando não vale a pena?"
+r = "Em um cadastro que só grava e lê. A regra seria repassar chamadas, e cada campo novo mexeria em mais arquivos."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: seus testes com banco na memória passam. Você publica?"
+r = "Só com eles, não. Eles provam a regra. Preciso também do mesmo contrato contra o banco real e de alguns testes de ponta a ponta, porque SQL, concorrência e configuração vivem no adaptador."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Alistair Cockburn (2005), Hexagonal architecture"
+url = "https://alistair.cockburn.us/hexagonal-architecture/"
+apoia = "O padrão original: a aplicação acionada igualmente por pessoas, programas e testes, isolada de banco e dispositivos."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Freeman e outros (2004), Mock roles, not objects"
+url = "https://doi.org/10.1145/1028664.1028765"
+apoia = "Usa dublês para descobrir os papéis de que o código precisa, mais do que para isolar bibliotecas de terceiros. DOI 10.1145/1028664.1028765."
+
+[[visuais]]
+id = "hexagono"
+secao = "imagine"
+titulo = "A mesma aplicação, com outros encaixes"
+como = "Desenho das portas. À esquerda, quem aciona; à direita, o que a aplicação usa. Troque o adaptador, e o centro não muda."
+alt = "Um hexágono no centro com a regra de limite de 2; à esquerda, tela e teste ligados a uma porta; à direita, SQLite e memória ligados à porta caderno"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M142 125L172 60H228L258 125L228 190H172z" fill="#173a30" stroke="#34d399" stroke-width="3"/><g fill="#facc15"><rect x="136" y="108" width="12" height="34" rx="3"/><rect x="252" y="108" width="12" height="34" rx="3"/></g><text x="200" y="118" font-size="17" text-anchor="middle" fill="#e6edf3">Regra</text><text x="200" y="142" font-size="16" text-anchor="middle" fill="#34d399">limite 2</text><rect x="10" y="36" width="84" height="46" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="52" y="64.5" font-size="16" text-anchor="middle" fill="#e6edf3">Tela</text><rect x="10" y="168" width="84" height="46" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="52" y="196.5" font-size="16" text-anchor="middle" fill="#e6edf3">Teste</text><rect x="306" y="36" width="84" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="348" y="64.5" font-size="16" text-anchor="middle" fill="#e6edf3">SQLite</text><rect x="306" y="168" width="84" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="348" y="196.5" font-size="16" text-anchor="middle" fill="#e6edf3">Memória</text><path d="M94 62L130 108" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#6aaeff" transform="translate(130 108) rotate(52)"/><path d="M94 188L130 142" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#6aaeff" transform="translate(130 142) rotate(-52)"/><path d="M264 114L302 66" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(302 66) rotate(-52)"/><path d="M264 136L302 184" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(302 184) rotate(52)"/><text x="200" y="228" font-size="16" text-anchor="middle" fill="#facc15">portas em amarelo</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M94 62L134 112"/></circle></svg>
+'''
+
+[[visuais]]
+id = "testes"
+secao = "agora"
+titulo = "O mesmo contrato, dois adaptadores"
+como = "Fluxo. Um teste só entra pelos dois caminhos. O da direita também prova o SQL."
+alt = "O teste do limite chama a regra; a regra usa o caderno na memória, que prova a regra, ou o caderno SQLite, que prova a regra e o SQL"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="110" y="12" width="180" height="46" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="200" y="40.5" font-size="16" text-anchor="middle" fill="#e6edf3">teste do limite</text><rect x="110" y="90" width="180" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="118.5" font-size="16" text-anchor="middle" fill="#e6edf3">emprestar</text><rect x="16" y="172" width="170" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="101" y="200.5" font-size="16" text-anchor="middle" fill="#e6edf3">na memória</text><rect x="214" y="172" width="170" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="299" y="200.5" font-size="16" text-anchor="middle" fill="#e6edf3">SQLite</text><path d="M200 58V78" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(200 78) rotate(90)"/><path d="M160 136L112 162" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(112 162) rotate(152)"/><path d="M240 136L288 162" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(288 162) rotate(28)"/><text x="101" y="246" font-size="16" text-anchor="middle" fill="#34d399">✓ regra</text><text x="299" y="246" font-size="16" text-anchor="middle" fill="#34d399">✓ regra e SQL</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M200 58V84"/></circle></svg>
+'''

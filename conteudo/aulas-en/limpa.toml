@@ -1,0 +1,250 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "The dependency rule says that inner code does not know outer code. Keep that rule whenever there is a business rule to protect. The number of layers and data copies is something you adjust to the size of the problem."
+imagine = """
+Packing a crystal glass takes paper, foam and a double box. Packing a loaf takes a bag. Nobody calls the bag careless.
+
+Wrapping the loaf in foam and a double box does not protect it any better: it only holds up the queue. The care comes from what can break.
+"""
+
+[preveja]
+intro = "Clean architecture draws circles: entities in the centre, use cases around them, then adapters and, on the outside, frameworks. Here, a contact list goes through every circle with a new object at each boundary. Next to it, the direct version."
+codigo = '''
+from dataclasses import asdict, dataclass
+
+@dataclass
+class Input:
+    name: str
+@dataclass
+class Entity:
+    name: str
+@dataclass
+class Output:
+    name: str
+
+def ceremony(data):
+    input_data = Input(**data)
+    entity = Entity(input_data.name)
+    output_data = Output(entity.name)
+    return asdict(output_data)
+
+def direct(data):
+    return {"name": data["name"]}
+
+print(ceremony({"name": "Rosa"}) == direct({"name": "Rosa"}))
+'''
+pergunta = "Is the comparison `True` or `False`? And to add a `phone` field, how many classes in the first version have to change?"
+resposta = "It is `True`. The new field touches three classes and two conversions in the first version, and one line in the second. If there is no rule between input and output, the copies protect nothing."
+
+[rodar]
+intro = "Look in `ceremony` for a line that decides anything about the contact. There is none."
+
+[[linhas]]
+n = 1
+faz = "Brings in the data record tools."
+porque = "`asdict` turns the object into a dictionary."
+[[linhas]]
+n = 3
+faz = "Asks for a data class."
+porque = "It is the first of three."
+[[linhas]]
+n = 4
+faz = "Defines the input format."
+porque = "In a system with rules, it protects the centre from the shape of the request."
+[[linhas]]
+n = 5
+faz = "Declares the name."
+porque = "First copy of the field."
+[[linhas]]
+n = 6
+faz = "Asks for another data class."
+porque = "One more file, in the full structure."
+[[linhas]]
+n = 7
+faz = "Defines the entity."
+porque = "It should hold rules. Here there is no rule to hold."
+[[linhas]]
+n = 8
+faz = "Declares the name again."
+porque = "Second copy."
+[[linhas]]
+n = 9
+faz = "Asks for the third."
+porque = "One for each boundary."
+[[linhas]]
+n = 10
+faz = "Defines the output format."
+porque = "It matches the input, field by field."
+[[linhas]]
+n = 11
+faz = "Declares the name once more."
+porque = "Third copy."
+[[linhas]]
+n = 13
+faz = "Defines the full path."
+porque = "It goes through every circle."
+[[linhas]]
+n = 14
+faz = "Converts the dictionary into an input."
+porque = "This is the first boundary."
+[[linhas]]
+n = 15
+faz = "Copies into the entity."
+porque = "Nothing was checked or worked out."
+[[linhas]]
+n = 16
+faz = "Copies into the output."
+porque = "Another conversion to keep up to date."
+[[linhas]]
+n = 17
+faz = "Becomes a dictionary again."
+porque = "It is back where it started."
+[[linhas]]
+n = 19
+faz = "Defines the direct path."
+porque = "It works for as long as the program only stores and shows."
+[[linhas]]
+n = 20
+faz = "Chooses the field that goes out."
+porque = "Choosing explicitly still protects you: a secret field does not leak."
+[[linhas]]
+n = 22
+faz = "Compares both results."
+porque = "They are equal, with different costs of change."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, uses a framework-free core only for the credit rule, which serves the website, the branches and the night batch. The contact list stays with the direct version. The price is having two styles in one project and having to write down when to use each."
+validade = "Review the direct part when the first real rule appears in it, such as \"a contact under 18 needs a guardian\". Review the protected part if it turns into passing data along."
+[[arquitetura.opcoes]]
+nome = "Protect only where there is a rule"
+ganha = "Credit tested with no website or database, and contacts with little code."
+custa = "Two styles to explain to newcomers."
+motivo = "Chosen: the credit rule has three channels and changes with regulation."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Full circles everywhere"
+ganha = "A single style, always the same."
+custa = "Three copies of every field, even where nothing is decided."
+motivo = "Refused: half the project only stores and shows."
+[[arquitetura.opcoes]]
+nome = "Everything straight in the framework"
+ganha = "The quickest start."
+custa = "The credit rule would depend on the website to run in the batch."
+motivo = "Refused: the night batch cannot depend on a web library."
+
+[quebre]
+intro = "Now the case where the protection is missed. The credit rule raises an error from the web library. The night batch uses the same rule and knows how to handle `ValueError`."
+codigo = '''
+from fastapi import HTTPException
+
+def eligible(income):
+    if income < 0:
+        raise HTTPException(422, "invalid income")
+    return income >= 2000
+
+def night_batch(incomes):
+    approved = 0
+    for income in incomes:
+        try:
+            approved += eligible(income)
+        except ValueError:
+            print("row refused")
+    return approved
+
+print(night_batch([2500, -1, 3000]))
+'''
+ler = """
+The batch stopped at the second row with `HTTPException: 422: invalid income`. It expected a value error and received a web code, which means nothing to a batch.
+
+The third person got no answer because of one bad row. The centre knew about the outside.
+"""
+conserto = '''
+class InvalidIncome(ValueError):
+    pass
+
+def eligible(income):
+    if income < 0:
+        raise InvalidIncome(income)
+    return income >= 2000
+
+def night_batch(incomes):
+    approved = 0
+    for income in incomes:
+        try:
+            approved += eligible(income)
+        except InvalidIncome:
+            print("row refused")
+    return approved
+
+print(night_batch([2500, -1, 3000]))
+'''
+porque = "The error now talks about income. The batch skips the row and carries on; the website can translate the same error into 422. A two-line class brought the main gain, without a single extra circle."
+
+[agora]
+pedido = "Write the smallest protection possible: a test that reads the core's code and reports whatever came from outside. Only `dataclasses`, `datetime` and `decimal` may come in. Test it with two cores: one that imports `decimal`, and another that imports `fastapi` and `sqlite3`."
+dica = "There are two kinds of node: `ast.Import`, with `names`, and `ast.ImportFrom`, with `module`. Keep the part before the first dot."
+solucao = '''
+import ast
+
+ALLOWED = {"dataclasses", "datetime", "decimal"}
+
+def from_outside(code):
+    names = set()
+    for node in ast.walk(ast.parse(code)):
+        if isinstance(node, ast.Import):
+            names |= {item.name.split(".")[0] for item in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            names.add((node.module or "").split(".")[0])
+    return sorted(names - ALLOWED)
+
+print(from_outside("from decimal import Decimal"))
+print(from_outside("import sqlite3\nfrom fastapi.responses import JSONResponse"))
+'''
+explica = "The empty list is the green light. The test costs about fifteen lines and protects the dependency rule, whatever the number of folders. It does not see an import made from text at run time, and the core's own modules would have to join the list."
+
+[lembrar]
+resumo = "The direction of the dependency is the rule; the number of circles is a choice."
+[[lembrar.perguntas]]
+p = "What does the dependency rule forbid?"
+r = "Inner code mentioning a name from outer code: a framework class, a page format or a database table."
+[[lembrar.perguntas]]
+p = "Are clean, hexagonal and layered three different things?"
+r = "Clean and hexagonal belong to the same family: dependencies point to the rule. In traditional layers, the rule tends to depend on the data."
+[[lembrar.perguntas]]
+p = "Do there have to be four circles?"
+r = "No. The author himself says the drawing is schematic and the number can vary. What does not vary is the direction."
+[[lembrar.perguntas]]
+p = "In an interview: when would you not use clean architecture?"
+r = "In a record-keeping app with no rules, in a prototype that may be thrown away or in a single-task script. Even so, I keep the calculation separate from input and output, because that costs almost nothing."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Robert C. Martin (2012), The Clean Architecture"
+url = "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html"
+apoia = "The dependency rule, the four circles and the note that their number is schematic."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ricse and Tarmeño (2025), Enfoque para mitigar la complejidad inicial del mantenimiento de Software basada en Clean Architecture"
+url = "https://doi.org/10.15381/rpcs.v7i1.31014"
+apoia = "Proposes three layers for small projects and compares them with four. The differences reported are small, from 0.11% to 4.29%. DOI 10.15381/rpcs.v7i1.31014."
+
+[[visuais]]
+id = "circulos"
+secao = "rodar"
+titulo = "The arrows point inwards; the number of rings varies"
+como = "Compare the two drawings. On the left, all four rings; on the right, two. In both, the arrow goes in."
+alt = "On the left four rings numbered 1 to 4, from entities to frameworks; on the right only two, rule and the rest; yellow arrows go from the outside to the centre"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><g stroke-width="2.5"><circle cx="106" cy="126" r="96" fill="#16283d" stroke="#6aaeff"/><circle cx="106" cy="126" r="72" fill="#322a46" stroke="#c084fc"/><circle cx="106" cy="126" r="48" fill="#3d3413" stroke="#facc15"/><circle cx="106" cy="126" r="24" fill="#173a30" stroke="#34d399"/><circle cx="304" cy="126" r="84" fill="#16283d" stroke="#6aaeff"/><circle cx="304" cy="126" r="42" fill="#173a30" stroke="#34d399"/></g><g font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3"><text x="106" y="132">1</text><text x="106" y="95">2</text><text x="106" y="70">3</text><text x="106" y="46">4</text><text x="304" y="132">rule</text><text x="304" y="70">the rest</text></g><path d="M12 204L80 146" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(80 146) rotate(-40)"/><path d="M390 204L344 152" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(344 152) rotate(-131)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M12 204L86 141"/></circle><text x="106" y="246" font-size="15" text-anchor="middle" fill="#94a3b8">1 rule … 4 framework</text><text x="304" y="246" font-size="16" text-anchor="middle" fill="#34d399">same direction</text></svg>
+'''
+
+[[visuais]]
+id = "embalagem"
+secao = "imagine"
+titulo = "The protection follows what can break"
+como = "Illustration. The glass has three layers of care; the loaf has one."
+alt = "On the left a glass inside paper, foam and a box; on the right a loaf in a paper bag"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="24" y="24" width="158" height="172" rx="4" fill="#7a5230"/><rect x="40" y="40" width="126" height="140" rx="14" fill="#94a3b8"/><rect x="58" y="56" width="90" height="108" rx="8" fill="#f4f1e6"/><path d="M84 68h38q2 34-16 40v32h14v8H86v-8h14v-32q-18-6-16-40z" fill="#6aaeff" fill-opacity=".55" stroke="#2563eb" stroke-width="2.5"/><path d="M248 84h112l-6 112H254z" fill="#b98552"/><path d="M248 84l10-10 12 10 12-10 12 10 12-10 12 10 12-10 12 10 12-10 16 10z" fill="#b98552"/><path d="M272 82q-6-46 32-46t32 46z" fill="#e0a44a" stroke="#8a5a1c" stroke-width="2.5"/><g stroke="#8a5a1c" stroke-width="3"><path d="M290 48l10 14M308 44l8 16"/></g><text x="103" y="222" font-size="16" text-anchor="middle" fill="#e6edf3">credit rule</text><text x="304" y="222" font-size="16" text-anchor="middle" fill="#e6edf3">contact list</text></svg>
+'''

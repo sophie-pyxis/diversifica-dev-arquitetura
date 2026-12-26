@@ -1,0 +1,232 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A modular monolith is a single program, released in one go, with real boundaries inside. Each module shows one way in and hides its tables, and a test enforces that on every push."
+imagine = """
+In a covered market, all the stalls share the roof, the lighting and the opening hours. But each has its own counter. If you want cheese, you ask at the counter; you do not go round the back and open the fridge.
+
+If a stall grows too big, it rents a shop on the street. Moving is possible because the counter was already there.
+"""
+
+[preveja]
+intro = "The dictionary stands for a project: the file name and the import it makes. The rule: from another module, you may import only `api`."
+codigo = '''
+import ast
+
+project = {
+    "billing/api.py": "from classes import api",
+    "billing/invoice.py": "from classes import tables",
+    "classes/api.py": "from classes import tables",
+}
+
+def intrusions(project):
+    found = []
+    for file, code in project.items():
+        module_name = file.split("/")[0]
+        for node in ast.walk(ast.parse(code)):
+            if isinstance(node, ast.ImportFrom) and node.module != module_name:
+                found += [f"{file} -> {node.module}.{name.name}" for name in node.names if name.name != "api"]
+    return found
+
+print(intrusions(project))
+'''
+pergunta = "Two files import `tables`. Does the test report both, one or neither?"
+resposta = "It reports one: `billing/invoice.py`, which reached into another module's tables. `classes/api.py` uses its own tables, and that is allowed. The boundary says who may, not what exists."
+
+[rodar]
+intro = "In your head, replace `tables` with `api` in the second file. That is all it takes for the list to be empty."
+
+[[linhas]]
+n = 1
+faz = "Brings in the code reader."
+porque = "The test does not run the project."
+[[linhas]]
+n = 3
+faz = "Opens the sample project."
+porque = "In a real project, it would come from the files in the folder."
+[[linhas]]
+n = 4
+faz = "Billing uses the way into classes."
+porque = "This is the agreed path."
+[[linhas]]
+n = 5
+faz = "Another billing file goes straight to the tables."
+porque = "It works today, and ties the two modules together."
+[[linhas]]
+n = 6
+faz = "Classes uses its own tables."
+porque = "Inside the module, everything is allowed."
+[[linhas]]
+n = 9
+faz = "Defines the boundary test."
+porque = "It turns an agreement into a visible failure."
+[[linhas]]
+n = 10
+faz = "Starts with nothing found."
+porque = "We will list them all in one go."
+[[linhas]]
+n = 11
+faz = "Goes through each file."
+porque = "None is left out, not even one created yesterday."
+[[linhas]]
+n = 12
+faz = "Works out the module from the folder."
+porque = "The folder structure now means something."
+[[linhas]]
+n = 13
+faz = "Goes through the code tree."
+porque = "It finds an import anywhere in the file."
+[[linhas]]
+n = 14
+faz = "Keeps only what comes from another module."
+porque = "What is internal does not matter to the test."
+[[linhas]]
+n = 15
+faz = "Notes anything that is not `api`."
+porque = "The message says who broke in and where."
+[[linhas]]
+n = 16
+faz = "Returns the list."
+porque = "Empty means the boundary was respected."
+[[linhas]]
+n = 18
+faz = "Shows the result."
+porque = "In the pipeline, a list with items would stop the release."
+
+[arquitetura]
+decisao = "The school chose a modular monolith, with `classes`, `billing` and `notices` in the same program. The constraint: a team of five, with nobody on call to run several services. The price is releasing everything together and going down together."
+validade = "Review it when a module needs its own scaling, another release pace or failure isolation, with a measurement that shows it. The module that already has its `api` and its own tables leaves first."
+[[arquitetura.opcoes]]
+nome = "Modular monolith"
+ganha = "One release, local transactions and tested boundaries."
+custa = "A serious failure brings down all three modules."
+motivo = "Chosen: it fits five people and leaves the door open."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One service per module"
+ganha = "Separate scaling and release."
+custa = "Network, contracts, dashboards and on-call for three services."
+motivo = "Refused: no module has a load today that calls for it."
+[[arquitetura.opcoes]]
+nome = "One program with no boundaries"
+ganha = "No rules to learn."
+custa = "Any change may break any part."
+motivo = "Refused: that is how it is now, and every release gets slower."
+
+[quebre]
+intro = "The boundary runs through the database too. Billing counted the students by reading the table that belongs to `classes`. Then `classes` renamed a column that was its own."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE students (name TEXT, class_group TEXT)")
+database.execute("INSERT INTO students VALUES ('Iara', 'A'), ('Davi', 'A')")
+
+def charge(class_group):
+    query = "SELECT count(*) FROM students WHERE class_group = ?"
+    return database.execute(query, (class_group,)).fetchone()[0] * 30
+
+print(charge("A"))
+database.execute("ALTER TABLE students RENAME COLUMN class_group TO group_name")
+print(charge("A"))
+'''
+ler = """
+The first charge gave 60. After the rename, `no such column: class_group`. Nobody touched billing, and billing is what stopped.
+
+The import test saw nothing, because the intrusion was inside a piece of SQL text. Separate folders with open tables are a boundary for show.
+"""
+conserto = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE students (name TEXT, group_name TEXT)")
+database.execute("INSERT INTO students VALUES ('Iara', 'A'), ('Davi', 'A')")
+
+def count_students(class_group):
+    query = "SELECT count(*) FROM students WHERE group_name = ?"
+    return database.execute(query, (class_group,)).fetchone()[0]
+
+def charge(class_group):
+    return count_students(class_group) * 30
+
+print(charge("A"))
+'''
+porque = "`count_students` belongs to `classes` and changes along with the table. Billing knows only the question. To make this mandatory, give each module its own schema in the database and a user with no access to the others."
+
+[agora]
+pedido = "Boundaries also get lost in circles. Write `has_cycle(depends)`, which takes a dictionary of \"module: whom it depends on\". Test it with `billing` → `classes` and `notices` → `classes`; then add `classes` → `notices` and test again."
+dica = "`graphlib.TopologicalSorter(depends).prepare()` raises `CycleError` when no order is possible."
+solucao = '''
+from graphlib import CycleError, TopologicalSorter
+
+def has_cycle(depends):
+    try:
+        TopologicalSorter(depends).prepare()
+    except CycleError:
+        return True
+    return False
+
+depends = {"billing": {"classes"}, "notices": {"classes"}, "classes": set()}
+print("before:", has_cycle(depends))
+new = {**depends, "classes": {"notices"}}
+print("after:", has_cycle(new))
+'''
+explica = "With the circle, `classes` and `notices` can only be understood, tested and extracted together: they have become one module with two names. One way out is to invert the dependency. Another, which comes later in this level, is to notify with an event."
+
+[lembrar]
+resumo = "One release, several owners, and a test at every door."
+[[lembrar.perguntas]]
+p = "What separates a modular monolith from a monolith with folders?"
+r = "Automatic enforcement. Without a test that fails, any rush crosses the boundary and nobody notices."
+[[lembrar.perguntas]]
+p = "May two modules use the same database?"
+r = "They may share the server. What they do not share is tables: each has one owner, and the others ask that owner."
+[[lembrar.perguntas]]
+p = "When is it not worth it?"
+r = "In a small one-person program, where each module would hold one file. Nor when there are already teams that need to release without waiting for each other."
+[[lembrar.perguntas]]
+p = "In an interview: why not start with microservices straight away?"
+r = "Because the right boundary tends to appear later, and moving it inside one program is cheap. I start modular, measure, and extract whatever has a reason to leave."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Su and Li (2024), Modular Monolith: Is This the Trend in Software Architecture?"
+url = "https://doi.org/10.1145/3643657.3643911"
+apoia = "A review of industry writing: the style appears as an alternative to microservices and as a possible step before them. DOI 10.1145/3643657.3643911."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2015), Monolith First"
+url = "https://martinfowler.com/bliki/MonolithFirst.html"
+apoia = "The argument for starting with a monolith and the difficulty of getting boundaries right at the start."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Import Linter documentation"
+url = "https://import-linter.readthedocs.io/en/stable/"
+apoia = "A ready-made tool for enforcing import rules between Python modules."
+
+[[fontes]]
+tipo = "autora"
+texto = "C4 | Como mostrar módulos que compartilham uma implantação"
+url = "https://dev.to/sophie-pyxis/c4-como-mostrar-modulos-que-compartilham-uma-implantacao-246m"
+apoia = "How to draw modules that are released together (in Portuguese)."
+
+[[visuais]]
+id = "mercado"
+secao = "imagine"
+titulo = "One roof, three counters"
+como = "Illustration. Orders arrive at each stall's counter. The fridge behind belongs to that stall alone."
+alt = "A long roof covers three stalls with awnings in different colours; each has a counter in front and a fridge behind"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M10 58L200 12L390 58z" fill="#7a5230"/><rect x="18" y="58" width="364" height="6" fill="#b98552"/><g fill="#2a3139" stroke="#94a3b8" stroke-width="2"><rect x="58" y="96" width="44" height="66" rx="4"/><rect x="178" y="96" width="44" height="66" rx="4"/><rect x="298" y="96" width="44" height="66" rx="4"/></g><g stroke="#94a3b8" stroke-width="3"><path d="M94 112v12M214 112v12M334 112v12M58 132h44M178 132h44M298 132h44"/></g><g><path d="M26 70h108l-8 20H34z" fill="#6aaeff"/><path d="M146 70h108l-8 20H154z" fill="#facc15"/><path d="M266 70h108l-8 20H274z" fill="#f472b6"/></g><g fill="#b98552"><rect x="26" y="168" width="108" height="36" rx="4"/><rect x="146" y="168" width="108" height="36" rx="4"/><rect x="266" y="168" width="108" height="36" rx="4"/></g><path d="M140 70V204M260 70V204" stroke="#475569" stroke-width="4"/><g font-size="16" font-weight="700" text-anchor="middle" fill="#0f1419"><text x="80" y="191">api</text><text x="200" y="191">api</text><text x="320" y="191">api</text></g><text x="80" y="232" font-size="16" text-anchor="middle" fill="#6aaeff">classes</text><text x="200" y="232" font-size="16" text-anchor="middle" fill="#facc15">billing</text><text x="320" y="232" font-size="16" text-anchor="middle" fill="#f472b6">notices</text></svg>
+'''
+
+[[visuais]]
+id = "fronteira"
+secao = "linhas"
+titulo = "The right door and the intrusion"
+como = "Flow inside a single deployment. The green arrow uses the way in. The dashed red one goes to the tables, and the test reports it."
+alt = "One frame with two modules; in billing, api points to the api of classes; invoice points to the tables of classes with a red arrow marked with a cross"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="6" y="8" width="388" height="244" rx="14" fill="none" stroke="#e6edf3" stroke-width="2" stroke-dasharray="7 6"/><rect x="20" y="48" width="150" height="166" rx="12" fill="#3d3413" fill-opacity=".5" stroke="#facc15" stroke-width="2"/><rect x="230" y="48" width="150" height="166" rx="12" fill="#16283d" fill-opacity=".7" stroke="#6aaeff" stroke-width="2"/><text x="95" y="36" font-size="16" text-anchor="middle" fill="#facc15">billing</text><text x="305" y="36" font-size="16" text-anchor="middle" fill="#6aaeff">classes</text><rect x="36" y="66" width="118" height="46" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="95" y="94.5" font-size="16" text-anchor="middle" fill="#e6edf3">api</text><rect x="36" y="150" width="118" height="46" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="95" y="178.5" font-size="16" text-anchor="middle" fill="#e6edf3">invoice</text><rect x="246" y="66" width="118" height="46" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="305" y="94.5" font-size="16" text-anchor="middle" fill="#e6edf3">api</text><rect x="246" y="150" width="118" height="46" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="305" y="178.5" font-size="16" text-anchor="middle" fill="#e6edf3">tables</text><path d="M154 89H234" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(234 89) rotate(0)"/><path d="M154 173H234" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(234 173) rotate(0)"/><path d="M305 112V138" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(305 138) rotate(90)"/><path d="M190 163l20 20M210 163l-20 20" stroke="#fb8b8b" stroke-width="4"/><text x="200" y="240" font-size="16" text-anchor="middle" fill="#e6edf3">one deployment</text><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.4s" repeatCount="indefinite" path="M154 89H240"/></circle></svg>
+'''

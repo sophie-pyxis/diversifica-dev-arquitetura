@@ -1,0 +1,225 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um evento de domínio registra um fato que já aconteceu e importa para o negócio. Quem anuncia não sabe quem vai reagir, e por isso uma reação nova não mexe em quem anuncia."
+imagine = """
+Nasceu a Lina. A família escreve no grupo: "Lina nasceu hoje, com 3 quilos". A avó pega as agulhas, a vizinha leva uma sopa, o tio pinta o berço. A mensagem não mandou ninguém fazer nada.
+
+Se a família tivesse de ligar com uma ordem para cada pessoa, esqueceria alguém. E cada parente novo aumentaria a lista de ligações.
+"""
+
+[preveja]
+intro = "Uma escola de cerâmica matricula pessoas. Tudo roda no mesmo programa, e as reações acontecem uma depois da outra. Levar o evento a outro sistema, com fila e nova tentativa, é assunto do próximo nível."
+codigo = '''
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class MatriculaFeita:
+    aluna: str
+    turma: str
+
+reacoes = []
+
+def matricular(aluna, turma):
+    evento = MatriculaFeita(aluna, turma)
+    return [reagir(evento) for reagir in reacoes]
+
+print(matricular("Iara", "cerâmica"))
+reacoes.append(lambda evento: f"crachá para {evento.aluna}")
+reacoes.append(lambda evento: f"mais argila para {evento.turma}")
+print(matricular("Davi", "cerâmica"))
+'''
+pergunta = "Entre a primeira e a segunda matrícula, a escola ganhou duas reações. Quantas linhas de `matricular` mudaram: 0, 1 ou 2?"
+resposta = "Zero. Na primeira vez, a lista sai vazia: ninguém ouvia, e a matrícula valeu assim mesmo. Na segunda, saem o crachá e a argila. A função anuncia o fato e desconhece os dois."
+
+[rodar]
+intro = "Leia o nome da classe em voz alta: \"matrícula feita\". É passado. Ninguém pode recusar um fato, só reagir a ele."
+
+[[linhas]]
+n = 1
+faz = "Traz a classe de dados."
+porque = "Um evento é um registro."
+[[linhas]]
+n = 3
+faz = "Pede que ela não mude."
+porque = "O que aconteceu não se altera. Se houve engano, nasce outro fato, como \"matrícula cancelada\"."
+[[linhas]]
+n = 4
+faz = "Dá ao evento um nome no passado."
+porque = "`FazerCracha` seria uma ordem, e a escola passaria a mandar em quem reage."
+[[linhas]]
+n = 5
+faz = "Guarda quem foi matriculada."
+porque = "Só o que descreve o fato."
+[[linhas]]
+n = 6
+faz = "Guarda a turma."
+porque = "Quem reage não precisa perguntar de volta."
+[[linhas]]
+n = 8
+faz = "Cria a lista de quem quer saber."
+porque = "É o ponto que separa os dois lados."
+[[linhas]]
+n = 10
+faz = "Define a ação principal."
+porque = "Ela cuida da matrícula, e de mais nada."
+[[linhas]]
+n = 11
+faz = "Registra o fato."
+porque = "Em um sistema real, a matrícula seria gravada antes desta linha."
+[[linhas]]
+n = 12
+faz = "Avisa cada interessado."
+porque = "Aqui, um depois do outro, no mesmo processo."
+[[linhas]]
+n = 14
+faz = "Matricula sem ninguém ouvindo."
+porque = "A lista vazia mostra que a ação não depende das reações."
+[[linhas]]
+n = 15
+faz = "Acrescenta a reação do crachá."
+porque = "Poderia estar em outro módulo, de outro time."
+[[linhas]]
+n = 16
+faz = "Acrescenta a da argila."
+porque = "Usa outra parte do mesmo fato."
+[[linhas]]
+n = 17
+faz = "Matricula de novo."
+porque = "A mesma chamada, agora com duas consequências."
+
+[arquitetura]
+decisao = "A escola usa eventos dentro do programa para o que vem depois da matrícula. A restrição: secretaria, almoxarifado e site são cuidados por pessoas diferentes, e cada uma quer reagir sem pedir mudança na matrícula. O preço é que ninguém vê, lendo uma função só, tudo o que acontece em seguida."
+validade = "Reveja se houver uma só reação e ela for sempre a mesma: uma chamada direta conta melhor a história. Reveja também se uma reação não puder se perder. Aí o evento precisa ser gravado junto com a matrícula."
+[[arquitetura.opcoes]]
+nome = "Evento dentro do programa"
+ganha = "Uma reação nova não mexe na matrícula."
+custa = "O caminho completo fica espalhado."
+motivo = "Escolhida: três donos diferentes reagem ao mesmo fato."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Chamada direta a cada parte"
+ganha = "Tudo à vista, em ordem."
+custa = "A matrícula conhece e espera cada área."
+motivo = "Recusada: cada pedido de uma área mudaria a matrícula."
+[[arquitetura.opcoes]]
+nome = "Cada parte consulta a tabela de matrículas"
+ganha = "A matrícula não faz nada a mais."
+custa = "Todos dependem da tabela, e o aviso chega com atraso."
+motivo = "Recusada: prende três áreas ao formato interno da matrícula."
+
+[quebre]
+intro = "A função avisa primeiro e grava depois. No dia em que o serviço de e-mail cai, alguém tenta se matricular."
+codigo = '''
+inscritas = []
+
+def mandar_email(evento):
+    raise ConnectionError("e-mail fora do ar")
+
+def matricular(aluna, reacoes):
+    for reagir in reacoes:
+        reagir(aluna)
+    inscritas.append(aluna)
+
+try:
+    matricular("Iara", [mandar_email])
+except ConnectionError as erro:
+    print(erro)
+print("inscritas:", inscritas)
+'''
+ler = """
+A lista de inscritas ficou vazia. Iara perdeu a vaga porque um e-mail não saiu.
+
+O desenho dizia que a matrícula não depende das reações, e a ordem das linhas dizia o contrário. E, se o e-mail tivesse saído, teria anunciado algo que ainda não tinha acontecido.
+"""
+conserto = '''
+inscritas, falhas = [], []
+
+def mandar_email(aluna):
+    raise ConnectionError("e-mail fora do ar")
+
+def fazer_cracha(aluna):
+    print("crachá:", aluna)
+
+def matricular(aluna, reacoes):
+    inscritas.append(aluna)
+    for reagir in reacoes:
+        try:
+            reagir(aluna)
+        except ConnectionError as erro:
+            falhas.append((reagir.__name__, aluna, str(erro)))
+
+matricular("Iara", [mandar_email, fazer_cracha])
+print("inscritas:", inscritas)
+print("tentar de novo:", falhas)
+'''
+porque = "Primeiro o fato, depois o anúncio. Uma reação que falha não derruba as outras, e a falha fica anotada para nova tentativa. Ainda há um buraco: se o programa cair entre gravar e avisar, o aviso some. Gravar os dois juntos resolve, e tem aula própria no próximo nível."
+
+[agora]
+pedido = "Só anuncie o que aconteceu. Crie `Turma(vagas)`, com `matricular(aluna)` e uma lista `eventos`. Com vaga, a turma guarda a aluna e acrescenta `(\"matrícula feita\", aluna)`. Sem vaga, devolve `False` e não cria evento. Teste com 2 vagas e 3 pessoas."
+dica = "Quem cria o evento é o agregado, no mesmo ponto em que muda o próprio estado. Quem publica é a parte de fora, depois de gravar."
+solucao = '''
+class Turma:
+    def __init__(self, vagas):
+        self.vagas = vagas
+        self.inscritas = []
+        self.eventos = []
+    def matricular(self, aluna):
+        if len(self.inscritas) == self.vagas:
+            return False
+        self.inscritas.append(aluna)
+        self.eventos.append(("matrícula feita", aluna))
+        return True
+
+turma = Turma(vagas=2)
+print([turma.matricular(aluna) for aluna in ["Iara", "Davi", "Noemi"]])
+for evento in turma.eventos:
+    print(evento)
+'''
+explica = "Três tentativas, dois eventos. Noemi não aparece, e ninguém vai imprimir um crachá para ela. Se a escola quisesse acompanhar recusas, \"turma lotada\" seria outro fato, com outro nome e outros interessados."
+
+[lembrar]
+resumo = "Grave o fato, anuncie no passado e deixe cada um reagir."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre evento e comando?"
+r = "O comando pede algo a alguém e pode ser recusado: \"matricule Iara\". O evento conta o que já houve: \"Iara foi matriculada\"."
+[[lembrar.perguntas]]
+p = "Usar eventos exige um serviço de filas?"
+r = "Não. Dentro de um programa, uma lista de funções já separa quem anuncia de quem reage. A fila entra quando há outro processo do outro lado."
+[[lembrar.perguntas]]
+p = "Quando não vale a pena?"
+r = "Quando você precisa da resposta para continuar, como em \"há vaga?\". Aí é uma pergunta, e uma chamada direta serve melhor."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o que colocar dentro de um evento?"
+r = "O que descreve o fato: identificador, instante, quem e o quê, com a versão do formato. Evito dado pessoal que ninguém precisa e evito a tabela inteira, porque quem lê passa a depender dela."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2005), Domain Event"
+url = "https://martinfowler.com/eaaDev/DomainEvent.html"
+apoia = "O evento como registro de algo interessante que afeta o domínio. O próprio autor avisa que o texto é um rascunho."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Eugster e outros (2003), The many faces of publish/subscribe"
+url = "https://doi.org/10.1145/857076.857078"
+apoia = "O desacoplamento entre quem publica e quem assina em três dimensões: tempo, espaço e sincronização. Nesta aula, só o espaço é desacoplado. DOI 10.1145/857076.857078."
+
+[[visuais]]
+id = "anuncio"
+secao = "imagine"
+titulo = "Uma mensagem, três reações que ninguém mandou"
+como = "Ilustração. O balão conta um fato. Cada pessoa decide o que fazer com ele."
+alt = "Um balão de mensagem diz Lina nasceu; dele saem três setas para um novelo com agulhas, uma tigela de sopa e um pincel com lata de tinta"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M100 18H300q14 0 14 14V76q0 14-14 14H216l-16 18-16-18H100q-14 0-14-14V32q0-14 14-14z" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="200" y="62" font-size="20" text-anchor="middle" fill="#e6edf3">Lina nasceu</text><path d="M150 104L82 158" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(82 158) rotate(142)"/><path d="M200 116V158" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(200 158) rotate(90)"/><path d="M250 104L318 158" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(318 158) rotate(38)"/><g><circle cx="70" cy="200" r="28" fill="#f472b6"/><path d="M46 190q24 18 48 2M44 204q26 14 52-2M54 180q18 24 36 38" stroke="#9d174d" stroke-width="3" fill="none"/><path d="M56 206L112 164M66 218L120 180" stroke="#e6edf3" stroke-width="4" stroke-linecap="round"/><g fill="#facc15"><circle cx="113" cy="163" r="5"/><circle cx="121" cy="179" r="5"/></g></g><g><path d="M168 194h64q-2 34-32 34t-32-34z" fill="#facc15"/><ellipse cx="200" cy="194" rx="32" ry="8" fill="#b45309"/><path class="move" d="M190 182q-5-6 0-11M208 182q-5-6 0-11" stroke="#a9b7c6" stroke-width="3" fill="none"/></g><g><rect x="300" y="192" width="44" height="38" rx="4" fill="#94a3b8"/><rect x="300" y="192" width="44" height="12" fill="#6aaeff"/><path d="M330 192L352 162" stroke="#b98552" stroke-width="7" stroke-linecap="round"/><path d="M324 200l12-16 8 6-12 14z" fill="#6aaeff"/></g><text x="70" y="258" font-size="16" text-anchor="middle" fill="#e6edf3">avó</text><text x="200" y="258" font-size="16" text-anchor="middle" fill="#e6edf3">vizinha</text><text x="322" y="258" font-size="16" text-anchor="middle" fill="#e6edf3">tio</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 108V164"/></circle></svg>
+'''
+
+[[visuais]]
+id = "ordem"
+secao = "quebre"
+titulo = "Primeiro gravar, depois avisar"
+como = "Sequência de cima para baixo. À esquerda, a falha vem antes da gravação. À direita, a gravação já está segura."
+alt = "À esquerda: avisar falha com xis e gravar nunca acontece; à direita: gravar com visto, avisar falha com xis e a falha fica anotada para nova tentativa"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M200 14V256" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 6"/><text x="98" y="32" font-size="16" text-anchor="middle" fill="#fb8b8b">avisa antes</text><text x="302" y="32" font-size="16" text-anchor="middle" fill="#34d399">grava antes</text><rect x="22" y="50" width="152" height="48" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="98" y="79.5" font-size="16" text-anchor="middle" fill="#e6edf3">✗ avisar</text><rect x="22" y="132" width="152" height="48" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="98" y="161.5" font-size="16" text-anchor="middle" fill="#e6edf3">gravar (nunca)</text><path d="M98 98V120" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(98 120) rotate(90)"/><rect x="226" y="50" width="152" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="302" y="79.5" font-size="16" text-anchor="middle" fill="#e6edf3">✓ gravar</text><rect x="226" y="132" width="152" height="48" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="302" y="161.5" font-size="16" text-anchor="middle" fill="#e6edf3">✗ avisar</text><rect x="226" y="210" width="152" height="44" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="302" y="237.5" font-size="16" text-anchor="middle" fill="#e6edf3">tentar de novo</text><path d="M302 98V120" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(302 120) rotate(90)"/><path d="M302 180V198" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(302 198) rotate(90)"/><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.2s" repeatCount="indefinite" path="M302 98V126"/></circle><text x="98" y="212" font-size="16" text-anchor="middle" fill="#fb8b8b">Iara sem vaga</text></svg>
+'''

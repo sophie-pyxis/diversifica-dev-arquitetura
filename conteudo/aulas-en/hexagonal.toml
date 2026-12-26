@@ -1,0 +1,244 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The application talks to the world through ports, which are agreements written in its own language. Each technology connects through an adapter. That way the rule runs and is tested without a database or a network."
+imagine = """
+A sound desk has inputs and outputs of an agreed shape. Into the input goes a microphone or a player. Out of the output comes the hall speaker or a pair of headphones.
+
+In the afternoon, the technician rehearses alone: a recording at the input, headphones at the output. The desk works the same at night, with a singer and an audience. The rehearsal proves the desk; it does not prove the hall speaker.
+"""
+
+[preveja]
+intro = "A toy library lends at most 2 toys per person. The outgoing port is called `ledger` and has two operations: `how_many` and `note`. The adapter in this version is a list."
+codigo = '''
+def lend(person, toy, ledger):
+    if ledger.how_many(person) >= 2:
+        return "limit of 2"
+    ledger.note(person, toy)
+    return "take it"
+
+class MemoryLedger:
+    def __init__(self):
+        self.rows = []
+    def how_many(self, person):
+        return sum(who == person for who, item in self.rows)
+    def note(self, person, toy):
+        self.rows.append((person, toy))
+
+ledger = MemoryLedger()
+for toy in ["top", "kite", "dominoes"]:
+    print(toy, lend("Caio", toy, ledger))
+print(lend("Lúcia", "dominoes", ledger))
+'''
+pergunta = "Caio asks for three toys, and Lúcia for one. How many times does `take it` appear: 2, 3 or 4?"
+resposta = "It appears 3 times. Caio takes two and stops at the limit; Lúcia takes hers. The rule was checked without creating a table, opening a file or starting a server."
+
+[rodar]
+intro = "Look in `lend` for any word about databases. If you find one, the technology has leaked inside."
+
+[[linhas]]
+n = 1
+faz = "Defines the rule, which is given the ledger."
+porque = "This is the inside. It does not know what kind of ledger arrived."
+[[linhas]]
+n = 2
+faz = "Asks how many the person already has."
+porque = "The port talks about people and toys, not tables."
+[[linhas]]
+n = 3
+faz = "Refuses with a reason."
+porque = "Showing the refusal is another part's job."
+[[linhas]]
+n = 4
+faz = "Asks for it to be noted."
+porque = "How and where to note it is the adapter's business."
+[[linhas]]
+n = 5
+faz = "Allows it."
+porque = "The rule is finished, and it fits in five lines."
+[[linhas]]
+n = 7
+faz = "Defines an adapter that uses memory."
+porque = "It is a real ledger, except that it vanishes when the program ends."
+[[linhas]]
+n = 8
+faz = "Prepares the adapter."
+porque = "Each test can create its own."
+[[linhas]]
+n = 9
+faz = "Keeps the loans in a list."
+porque = "This detail stays on the outside."
+[[linhas]]
+n = 10
+faz = "Meets the first operation of the port."
+porque = "The name is the one the rule asked for."
+[[linhas]]
+n = 11
+faz = "Counts that person's rows."
+porque = "`True` counts as 1 in the sum."
+[[linhas]]
+n = 12
+faz = "Meets the second operation."
+porque = "With both, the adapter will do."
+[[linhas]]
+n = 13
+faz = "Adds the row."
+porque = "In another adapter, there would be an SQL command here."
+[[linhas]]
+n = 15
+faz = "Connects the rule to this ledger."
+porque = "The choice happens outside the rule."
+[[linhas]]
+n = 16
+faz = "Goes through three toys."
+porque = "The third tests the limit."
+[[linhas]]
+n = 17
+faz = "Asks for each one for Caio."
+porque = "This loop plays the part of a screen or a test."
+[[linhas]]
+n = 18
+faz = "Asks for one for Lúcia."
+porque = "It shows that the limit is per person."
+
+[arquitetura]
+decisao = "The toy library puts a port only where the swap is real: storage, which is SQLite today and will move to a shared database when the second branch opens. The price is writing and testing two adapters for the same port."
+validade = "Review it if the second branch never opens and the rule remains \"save and read\": the port would be ceremony. Review it too if the port starts to gain operations named after technology, such as `run_sql`."
+[[arquitetura.opcoes]]
+nome = "One port for storage"
+ganha = "The rule is tested in milliseconds and the database swap is contained."
+custa = "Two adapters and a contract test."
+motivo = "Chosen: the change of database already has a date."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "SQL inside the rule"
+ganha = "Fewer files and nothing in between."
+custa = "Every test of the rule needs a database set up."
+motivo = "Refused: it would do if the application only saved and read."
+[[arquitetura.opcoes]]
+nome = "One port for every dependency"
+ganha = "Everything can be swapped."
+custa = "Contracts for clock, text and sums that nobody will swap."
+motivo = "Refused: it pays today for swaps nobody foresees."
+
+[quebre]
+intro = "In this version, the rule opens the database by itself. Someone tries to check the limit on a new computer."
+codigo = '''
+import sqlite3
+
+def lend(person, toy):
+    database = sqlite3.connect("toys.db")
+    query = "SELECT count(*) FROM loan WHERE person = ?"
+    if database.execute(query, (person,)).fetchone()[0] >= 2:
+        return "limit of 2"
+    database.execute("INSERT INTO loan VALUES (?, ?)", (person, toy))
+    return "take it"
+
+print(lend("Caio", "top"))
+'''
+ler = """
+`sqlite3.OperationalError: no such table: loan`. The question was about a limit on toys, and the answer was about a table.
+
+`connect` created an empty file and carried on. To test the rule, you would have to prepare the whole database, on every computer.
+"""
+conserto = '''
+def lend(person, toy, ledger):
+    if ledger.how_many(person) >= 2:
+        return "limit of 2"
+    ledger.note(person, toy)
+    return "take it"
+
+class FullLedger:
+    def how_many(self, person):
+        return 2
+
+print(lend("Caio", "top", FullLedger()))
+'''
+porque = "The case \"already at the limit\" became a three-line class. It does not even need `note`: if the rule tried to save, the test would break and reveal the defect."
+
+[agora]
+pedido = "Write `SQLiteLedger`, with the same two operations. Then write a test function that takes any ledger, asks for three toys for Caio and one for Lúcia, and checks all four answers. Run it against both adapters."
+dica = "Use `sqlite3.connect(\":memory:\")` and create the table in `__init__`. The test receives the ledger ready-made and does not know which one it is."
+solucao = '''
+import sqlite3
+
+def lend(person, toy, ledger):
+    if ledger.how_many(person) >= 2:
+        return "limit of 2"
+    ledger.note(person, toy)
+    return "take it"
+
+class MemoryLedger:
+    def __init__(self):
+        self.rows = []
+    def how_many(self, person):
+        return sum(who == person for who, item in self.rows)
+    def note(self, person, toy):
+        self.rows.append((person, toy))
+
+class SQLiteLedger:
+    def __init__(self):
+        self.database = sqlite3.connect(":memory:")
+        self.database.execute("CREATE TABLE loan (person TEXT, toy TEXT)")
+    def how_many(self, person):
+        query = "SELECT count(*) FROM loan WHERE person = ?"
+        return self.database.execute(query, (person,)).fetchone()[0]
+    def note(self, person, toy):
+        with self.database:
+            self.database.execute("INSERT INTO loan VALUES (?, ?)", (person, toy))
+
+def keeps_the_limit(ledger):
+    answers = [lend("Caio", item, ledger) for item in "abc"]
+    answers.append(lend("Lúcia", "a", ledger))
+    return answers == ["take it", "take it", "limit of 2", "take it"]
+
+for ledger in [MemoryLedger(), SQLiteLedger()]:
+    print(type(ledger).__name__, keeps_the_limit(ledger))
+'''
+explica = "The same test passed on both. Memory serves to test the rule many times, quickly. The test with SQLite is still needed, because only it finds a mistake in the SQL. Neither shows what happens when two people ask at the same instant: counting and saving are two steps, and that has to be solved in the database."
+
+[lembrar]
+resumo = "The rule defines the port; the technology brings the adapter."
+[[lembrar.perguntas]]
+p = "What is the difference between a port and an adapter?"
+r = "The port is the agreement, in the application's language: \"how many does this person have?\". The adapter is the code that meets that agreement with one technology."
+[[lembrar.perguntas]]
+p = "Why \"hexagonal\"? Are there six sides?"
+r = "There are not six of anything. The original drawing uses a hexagon to leave room for several ports and to get away from the idea of top-to-bottom layers."
+[[lembrar.perguntas]]
+p = "When is it not worth it?"
+r = "In a record-keeping app that only saves and reads. The rule would be passing calls along, and every new field would touch more files."
+[[lembrar.perguntas]]
+p = "In an interview: your tests with an in-memory store pass. Do you release?"
+r = "Not on those alone. They prove the rule. I also need the same contract against the real database and a few end-to-end tests, because SQL, concurrency and configuration live in the adapter."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Alistair Cockburn (2005), Hexagonal architecture"
+url = "https://alistair.cockburn.us/hexagonal-architecture/"
+apoia = "The original pattern: an application driven equally by people, programs and tests, isolated from databases and devices."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Freeman and others (2004), Mock roles, not objects"
+url = "https://doi.org/10.1145/1028664.1028765"
+apoia = "Uses test doubles to discover the roles the code needs, more than to isolate third-party libraries. DOI 10.1145/1028664.1028765."
+
+[[visuais]]
+id = "hexagono"
+secao = "imagine"
+titulo = "The same application, with other plugs"
+como = "Drawing of the ports. On the left, whoever drives it; on the right, what the application uses. Change the adapter, and the centre stays the same."
+alt = "A hexagon in the middle with the limit of 2 rule; on the left, screen and test connected to a port; on the right, SQLite and memory connected to the ledger port"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M142 125L172 60H228L258 125L228 190H172z" fill="#173a30" stroke="#34d399" stroke-width="3"/><g fill="#facc15"><rect x="136" y="108" width="12" height="34" rx="3"/><rect x="252" y="108" width="12" height="34" rx="3"/></g><text x="200" y="118" font-size="17" text-anchor="middle" fill="#e6edf3">Rule</text><text x="200" y="142" font-size="16" text-anchor="middle" fill="#34d399">limit 2</text><rect x="10" y="36" width="84" height="46" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="52" y="64.5" font-size="16" text-anchor="middle" fill="#e6edf3">Screen</text><rect x="10" y="168" width="84" height="46" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="52" y="196.5" font-size="16" text-anchor="middle" fill="#e6edf3">Test</text><rect x="306" y="36" width="84" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="348" y="64.5" font-size="16" text-anchor="middle" fill="#e6edf3">SQLite</text><rect x="306" y="168" width="84" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="348" y="196.5" font-size="16" text-anchor="middle" fill="#e6edf3">Memory</text><path d="M94 62L130 108" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#6aaeff" transform="translate(130 108) rotate(52)"/><path d="M94 188L130 142" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#6aaeff" transform="translate(130 142) rotate(-52)"/><path d="M264 114L302 66" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(302 66) rotate(-52)"/><path d="M264 136L302 184" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(302 184) rotate(52)"/><text x="200" y="228" font-size="16" text-anchor="middle" fill="#facc15">ports in yellow</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M94 62L134 112"/></circle></svg>
+'''
+
+[[visuais]]
+id = "testes"
+secao = "agora"
+titulo = "The same contract, two adapters"
+como = "Flow. A single test goes down both paths. The one on the right also proves the SQL."
+alt = "The limit test calls the rule; the rule uses the memory ledger, which proves the rule, or the SQLite ledger, which proves the rule and the SQL"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="110" y="12" width="180" height="46" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="200" y="40.5" font-size="16" text-anchor="middle" fill="#e6edf3">limit test</text><rect x="110" y="90" width="180" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="118.5" font-size="16" text-anchor="middle" fill="#e6edf3">lend</text><rect x="16" y="172" width="170" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="101" y="200.5" font-size="16" text-anchor="middle" fill="#e6edf3">in memory</text><rect x="214" y="172" width="170" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="299" y="200.5" font-size="16" text-anchor="middle" fill="#e6edf3">SQLite</text><path d="M200 58V78" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(200 78) rotate(90)"/><path d="M160 136L112 162" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(112 162) rotate(152)"/><path d="M240 136L288 162" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(288 162) rotate(28)"/><text x="101" y="246" font-size="16" text-anchor="middle" fill="#34d399">✓ rule</text><text x="299" y="246" font-size="16" text-anchor="middle" fill="#34d399">✓ rule and SQL</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M200 58V84"/></circle></svg>
+'''

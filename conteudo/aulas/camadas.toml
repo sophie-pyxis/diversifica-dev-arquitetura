@@ -1,0 +1,182 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Camadas separam por tipo de trabalho: tela, regra e dados. Elas protegem bem quando muda **como** um trabalho é feito. Não protegem quando uma informação nova precisa atravessar todas."
+imagine = """
+Uma agência de correio tem balcão, triagem e transporte. Trocar a caminhonete por bicicleta só muda o transporte. O balcão nem fica sabendo.
+
+Agora crie a "carta registrada". O balcão precisa oferecer, a triagem precisa separar e o transporte precisa colher a assinatura. As três equipes mudam no mesmo dia.
+"""
+
+[preveja]
+intro = "Três funções, uma por camada. A camada de dados ganha uma segunda versão, que guarda gramas em vez de quilos. A regra recebe a função de leitura como parâmetro."
+codigo = '''
+QUILOS = {"A1": 3, "B7": 12}
+GRAMAS = {"A1": 3000, "B7": 12000}
+
+def ler_quilos(codigo):
+    return QUILOS[codigo]
+
+def ler_gramas(codigo):
+    return GRAMAS[codigo] // 1000
+
+def frete(codigo, ler):
+    return 10 + 2 * ler(codigo)
+
+def balcao(codigo, ler):
+    return f"{codigo}: R$ {frete(codigo, ler)}"
+
+for ler in [ler_quilos, ler_gramas]:
+    print(balcao("A1", ler), "|", balcao("B7", ler))
+'''
+pergunta = "Na segunda volta, os pesos vêm em gramas. O frete de A1 aparece como 16, 6010 ou um erro?"
+resposta = "Aparece como 16, igual à primeira volta. A camada de dados converteu gramas em quilos antes de responder. A regra e o balcão não mudaram nem uma letra."
+
+[rodar]
+intro = "Leia cada função e pergunte: que palavra dela pertence a outra camada? Aqui, nenhuma."
+
+[[linhas]]
+n = 1
+faz = "Guarda os pesos em quilos."
+porque = "É a forma antiga de armazenar."
+[[linhas]]
+n = 2
+faz = "Guarda os mesmos pesos em gramas."
+porque = "É a forma nova, com outra unidade."
+[[linhas]]
+n = 4
+faz = "Define a leitura antiga."
+porque = "A camada de dados responde sempre em quilos."
+[[linhas]]
+n = 5
+faz = "Devolve o peso."
+porque = "Não há o que converter."
+[[linhas]]
+n = 7
+faz = "Define a leitura nova."
+porque = "Mesma pergunta, outro jeito de achar a resposta."
+[[linhas]]
+n = 8
+faz = "Converte antes de devolver."
+porque = "É aqui que a mudança para. Pesos quebrados perderiam a sobra: confira se a regra aceita."
+[[linhas]]
+n = 10
+faz = "Define a regra do preço."
+porque = "Ela recebe a leitura pronta e não sabe de onde vem."
+[[linhas]]
+n = 11
+faz = "Calcula 10 mais 2 por quilo."
+porque = "Só fala a língua do negócio."
+[[linhas]]
+n = 13
+faz = "Define a tela."
+porque = "Ela pede o preço e não faz conta."
+[[linhas]]
+n = 14
+faz = "Monta o texto com a moeda."
+porque = "Mudar a aparência só mexe aqui."
+[[linhas]]
+n = 16
+faz = "Percorre as duas leituras."
+porque = "Uma troca na camada de baixo."
+[[linhas]]
+n = 17
+faz = "Mostra os dois pacotes."
+porque = "As duas linhas iguais provam que a troca ficou contida."
+
+[quebre]
+intro = "A separação existe, mas a camada de dados devolve a linha crua da tabela, e a regra usa a posição da coluna. Alguém acrescentou a cidade no meio."
+codigo = '''
+LINHA = ("A1", "Recife", 3)
+
+def ler_linha(codigo):
+    return LINHA
+
+def frete(codigo):
+    return 10 + 2 * ler_linha(codigo)[1]
+
+print(frete("A1"))
+'''
+ler = """
+`TypeError: unsupported operand type(s) for +: 'int' and 'str'`: a posição 1 agora é a cidade, e `2 * "Recife"` repete o texto.
+
+A mudança foi nos dados, e quem quebrou foi a regra. Havia três funções, mas a forma da tabela tinha vazado para cima. Ter camadas só no nome não protege.
+"""
+conserto = '''
+LINHA = ("A1", "Recife", 3)
+
+def ler_peso(codigo):
+    codigo, cidade, peso = LINHA
+    return peso
+
+def frete(codigo):
+    return 10 + 2 * ler_peso(codigo)
+
+print(frete("A1"))
+'''
+porque = "A camada de dados responde à pergunta da regra, \"qual é o peso?\", e guarda para si a ordem das colunas. A próxima coluna nova muda uma linha, no lugar em que alguém a procuraria."
+
+[agora]
+pedido = "Escreva `violacoes(imports, ordem)`. A ordem é `tela`, `regra`, `dados`. Cada arquivo só pode importar a camada logo abaixo. Teste com: `tela` importa `regra` e `dados`; `regra` importa `dados`; `dados` importa `tela`. Diga se cada violação sobe ou pula."
+dica = "`ordem.index(nome)` dá a altura. A diferença certa entre quem é importado e quem importa é 1. Menor que 1 sobe; maior que 1 pula."
+solucao = '''
+def violacoes(imports, ordem):
+    achadas = []
+    for quem, alvos in imports.items():
+        for alvo in alvos:
+            passo = ordem.index(alvo) - ordem.index(quem)
+            if passo != 1:
+                achadas.append(f"{quem} -> {alvo}: {'sobe' if passo < 1 else 'pula'}")
+    return achadas
+
+imports = {"tela": ["regra", "dados"], "regra": ["dados"], "dados": ["tela"]}
+for achada in violacoes(imports, ["tela", "regra", "dados"]):
+    print(achada)
+'''
+explica = "Subir é o caso mais grave: `dados -> tela` fecha um círculo, e nenhuma das três partes pode mudar sozinha. Pular pode ser aceito por escolha, em uma consulta que só lê e mostra. Se aceitar, escreva isso na regra, e não na memória de alguém."
+
+[lembrar]
+resumo = "Camadas contêm mudanças de técnica; mudanças de negócio costumam atravessá-las."
+[[lembrar.perguntas]]
+p = "O que as camadas protegem?"
+r = "Cada tipo de trabalho das mudanças técnicas dos outros: trocar a tela, a unidade guardada ou o banco sem reescrever a regra."
+[[lembrar.perguntas]]
+p = "O que elas não protegem?"
+r = "Um campo novo que nasce na tela e vai até a tabela. Se quase toda mudança é assim, talvez o corte principal deva ser por assunto, com camadas dentro de cada um."
+[[lembrar.perguntas]]
+p = "Quando uma camada não vale a pena?"
+r = "Quando ela só repassa a chamada, sem decidir nem traduzir nada. É um arquivo a mais para abrir em cada mudança."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: camadas e serviços separados são a mesma coisa?"
+r = "Não. Camadas organizam o código e podem rodar em um processo só. Separá-las em máquinas acrescenta rede, falha parcial e implantação, e só se justifica por outra razão."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2015), Presentation Domain Data Layering"
+url = "https://martinfowler.com/bliki/PresentationDomainDataLayering.html"
+apoia = "As três camadas, o ganho de reduzir o que você precisa pensar por vez e a troca de partes."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dijkstra (1968), The structure of the “THE”-multiprogramming system"
+url = "https://doi.org/10.1145/363095.363143"
+apoia = "Um sistema em níveis hierárquicos, em que a estrutura foi vital para verificar o desenho e a implementação. DOI 10.1145/363095.363143."
+
+[[visuais]]
+id = "mudancas"
+secao = "imagine"
+titulo = "Uma mudança para em uma camada; a outra atravessa as três"
+como = "Compare as colunas. À esquerda, só o transporte muda. À direita, a carta registrada toca as três equipes."
+alt = "Duas pilhas de três camadas, balcão, triagem e transporte; na esquerda só a de baixo está destacada; na direita as três estão destacadas e uma linha vertical as atravessa"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="100" y="28" font-size="16" text-anchor="middle" fill="#e6edf3">nova bicicleta</text><text x="300" y="28" font-size="16" text-anchor="middle" fill="#e6edf3">carta registrada</text><rect x="20" y="44" width="160" height="52" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="100" y="75.5" font-size="16" text-anchor="middle" fill="#e6edf3">balcão</text><rect x="20" y="108" width="160" height="52" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="100" y="139.5" font-size="16" text-anchor="middle" fill="#e6edf3">triagem</text><rect x="20" y="172" width="160" height="52" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="100" y="203.5" font-size="16" text-anchor="middle" fill="#e6edf3">transporte *</text><rect x="220" y="44" width="160" height="52" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="300" y="75.5" font-size="16" text-anchor="middle" fill="#e6edf3">balcão *</text><rect x="220" y="108" width="160" height="52" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="300" y="139.5" font-size="16" text-anchor="middle" fill="#e6edf3">triagem *</text><rect x="220" y="172" width="160" height="52" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="300" y="203.5" font-size="16" text-anchor="middle" fill="#e6edf3">transporte *</text><path d="M364 38V234" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(364 234) rotate(90)"/><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="2.6s" repeatCount="indefinite" path="M364 38V238"/></circle><text x="100" y="248" font-size="16" text-anchor="middle" fill="#34d399">* 1 muda</text><text x="300" y="248" font-size="16" text-anchor="middle" fill="#fb8b8b">* 3 mudam</text></svg>
+'''
+
+[[visuais]]
+id = "pilha"
+secao = "linhas"
+titulo = "Cada camada só fala com a de baixo"
+como = "Árvore de cima para baixo. A seta é a pergunta; o texto ao lado é a resposta que volta."
+alt = "Balcão pergunta o preço à regra, que responde 16; a regra pergunta o peso aos dados, que respondem 3 quilos; embaixo há duas gavetas, quilos e gramas"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="110" y="12" width="180" height="46" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="200" y="40.5" font-size="16" text-anchor="middle" fill="#e6edf3">balcão</text><rect x="110" y="100" width="180" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="128.5" font-size="16" text-anchor="middle" fill="#e6edf3">frete (regra)</text><rect x="110" y="188" width="180" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="216.5" font-size="16" text-anchor="middle" fill="#e6edf3">ler (dados)</text><path d="M160 58V88" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(160 88) rotate(90)"/><path d="M160 146V176" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(160 176) rotate(90)"/><path d="M240 100V70" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(240 70) rotate(-90)"/><path d="M240 188V158" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(240 158) rotate(-90)"/><text x="150" y="80" font-size="15" text-anchor="end" fill="#94a3b8">quanto custa?</text><text x="252" y="84" font-size="15" text-anchor="start" fill="#34d399">16</text><text x="150" y="168" font-size="15" text-anchor="end" fill="#94a3b8">quanto pesa?</text><text x="252" y="172" font-size="15" text-anchor="start" fill="#34d399">3 kg</text><text x="200" y="262" font-size="16" text-anchor="middle" fill="#e6edf3">guarda em quilos ou em gramas</text></svg>
+'''

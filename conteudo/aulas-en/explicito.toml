@@ -1,0 +1,176 @@
+minutos = 14
+conferido = "2026-12-26"
+ideia = "An explicit function shows everything it needs in the call itself. Magic reads from a hidden place: it works today and changes its result when someone touches something far away."
+imagine = """
+A bakery oven remembers the last temperature used. Célia puts in a cake and presses "on" without looking at the dial. Before her, Tadeu had baked bread at 240 degrees. The cake burns, and the recipe was right.
+
+If every card said "cake, 180 degrees", nobody would need to guess who used the oven before.
+"""
+
+[preveja]
+codigo = '''
+config = {"degrees": 180}
+
+def bake_by_magic(dough):
+    return f"{dough} at {config['degrees']}"
+
+def bake(dough, degrees):
+    return f"{dough} at {degrees}"
+
+print(bake_by_magic("cake"))
+config["degrees"] = 240
+print(bake_by_magic("bread"))
+print(bake_by_magic("cake"))
+print(bake("cake", 180))
+'''
+pergunta = "The first and third calls are identical. Does the third line of output show the cake at 180 or at 240?"
+resposta = "It shows 240. The call is the same, but the result depends on what happened in between. The last line, with the temperature written in the call, shows 180 in any order."
+
+[rodar]
+intro = "Compare the first, third and fourth lines of output. All of them ask for a cake."
+
+[[linhas]]
+n = 1
+faz = "Creates a dictionary at file level."
+porque = "Any function can read and change it. This is global state."
+[[linhas]]
+n = 3
+faz = "Defines the function that takes only the dough."
+porque = "The signature hides half of what it uses."
+[[linhas]]
+n = 4
+faz = "Reads the temperature from the dictionary."
+porque = "To predict the result, you need to know who touched it last."
+[[linhas]]
+n = 6
+faz = "Defines the version that asks for both pieces of information."
+porque = "The signature tells the whole story."
+[[linhas]]
+n = 7
+faz = "Uses only what it was given."
+porque = "Same input, same output, every time."
+[[linhas]]
+n = 9
+faz = "Bakes a cake at 180."
+porque = "It works, because nobody has touched anything yet."
+[[linhas]]
+n = 10
+faz = "Changes the temperature for the bread."
+porque = "This line could be in another file, written by someone else."
+[[linhas]]
+n = 11
+faz = "Bakes the bread."
+porque = "It is the only reason for the change."
+[[linhas]]
+n = 12
+faz = "Bakes another cake."
+porque = "The call is the same as the first, and the result is not."
+[[linhas]]
+n = 13
+faz = "Bakes the cake and states the temperature."
+porque = "It repeats the result of the first line without depending on the order."
+
+[quebre]
+intro = "Attributes created on the fly are another kind of magic. The author wanted to raise the temperature and got one letter wrong."
+codigo = '''
+class Oven:
+    def __init__(self):
+        self.degrees = 180
+
+oven = Oven()
+oven.degree = 240
+print("baking at", oven.degrees)
+'''
+ler = """
+The program shows 180 and no error. Python accepted `degree` as a new attribute, because an ordinary object can gain attributes at any time.
+
+The symptom would be raw bread, far from the line with the wrong name.
+"""
+conserto = '''
+from dataclasses import dataclass
+
+@dataclass(slots=True)
+class Oven:
+    degrees: int = 180
+
+oven = Oven()
+try:
+    oven.degree = 240
+except AttributeError:
+    print("name refused")
+oven.degrees = 240
+print("baking at", oven.degrees)
+'''
+porque = "`slots=True` closes the list of attributes: only what was declared exists. The wrong name now fails on the line where it was written. A type checker such as mypy finds the same mistake without running anything."
+
+[agora]
+pedido = "A cinema finds its pricing function by building the name: `globals()[\"price_\" + kind](40)`. Anyone who searches the project for `price_half` finds no call at all. Replace it with a visible dictionary, with `half` and `full`, and refuse an unknown kind with a message that says which ones exist."
+dica = "Functions are values: `{\"half\": price_half}`. Use `raise ValueError(...)` with `sorted(PRICES)` in the message."
+solucao = '''
+def price_half(amount):
+    return amount / 2
+
+def price_full(amount):
+    return amount
+
+PRICES = {"half": price_half, "full": price_full}
+
+def price(kind, amount):
+    if kind not in PRICES:
+        raise ValueError(f"kind {kind!r}; use one of {sorted(PRICES)}")
+    return PRICES[kind](amount)
+
+print(price("half", 40), price("full", 40))
+try:
+    price("guest", 40)
+except ValueError as error:
+    print(error)
+'''
+explica = "A search for `price_half` now finds the dictionary. The behaviour for the two kinds is the same, and text from outside no longer picks any function in the program, which was a security risk as well."
+
+[lembrar]
+resumo = "If the call does not show what the result depends on, a parameter is missing."
+[[lembrar.perguntas]]
+p = "Is every global value a problem?"
+r = "No. A constant that nobody alters is visible and predictable. The problem is a value that changes and that many people read."
+[[lembrar.perguntas]]
+p = "Is a framework with decorators bad magic?"
+r = "It depends on whether the rule is documented and the same everywhere. `@app.get` hides work, but you know where to read what it does. Home-made magic with no documentation charges every newcomer."
+[[lembrar.perguntas]]
+p = "When is it not worth passing everything as a parameter?"
+r = "When the same value crosses five functions that do not use it. In that case, keep it in an object created at the program's entry point and hand over the object."
+[[lembrar.perguntas]]
+p = "In an interview: a test passes alone and fails with the others. What do you suspect first?"
+r = "Shared state: one test changed a global, a cache or a file that the other one reads. I run them in a different order to confirm it, then replace the state with something each test creates."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wulf and Shaw (1973), Global variable considered harmful"
+url = "https://doi.org/10.1145/953353.953355"
+apoia = "Argues that variables read and changed across a large stretch of a program contribute greatly to programs that are difficult to understand. DOI 10.1145/953353.953355."
+
+[[fontes]]
+tipo = "oficial"
+texto = "PEP 20, The Zen of Python"
+url = "https://peps.python.org/pep-0020/"
+apoia = "Python's preference for the explicit, recorded among the principles of the language."
+
+[[visuais]]
+id = "forno"
+secao = "imagine"
+titulo = "The dial remembers whoever came before"
+como = "Illustration. On the left, the oven keeps 240 from last time and the cake burns. On the right, the card carries its own temperature."
+alt = "Two ovens: the left one with its dial at 240 and a dark, smoking cake; the right one with a card attached that says cake 180 and a golden cake"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g stroke="#94a3b8" stroke-width="3"><rect x="22" y="56" width="156" height="150" rx="10" fill="#2a3139"/><rect x="222" y="56" width="156" height="150" rx="10" fill="#2a3139"/><rect x="38" y="106" width="124" height="86" rx="6" fill="#3a2226"/><rect x="238" y="106" width="124" height="86" rx="6" fill="#3d3413"/></g><g fill="#0f1419" stroke="#facc15" stroke-width="3"><circle cx="54" cy="81" r="14"/><circle cx="254" cy="81" r="14"/></g><g stroke="#facc15" stroke-width="3"><path d="M54 81l9 8M254 81l-1-12"/></g><path d="M66 178v-22q34-24 68 0v22z" fill="#2b1a12" stroke="#fb8b8b" stroke-width="2"/><path d="M266 178v-22q34-24 68 0v22z" fill="#e0a44a" stroke="#f4d08a" stroke-width="2"/><g class="move" fill="none" stroke="#a9b7c6" stroke-width="3"><path d="M84 136q-6-8 0-14t0-12M104 132q-6-8 0-14t0-12M122 136q-6-8 0-14t0-12"/></g><text x="116" y="88" font-size="18" text-anchor="middle" fill="#facc15">240</text><rect x="286" y="64" width="84" height="34" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="328" y="86.5" font-size="16" text-anchor="middle" fill="#e6edf3">cake: 180</text><text x="100" y="34" font-size="16" text-anchor="middle" fill="#e6edf3">hidden temperature</text><text x="300" y="34" font-size="16" text-anchor="middle" fill="#e6edf3">written on the card</text><text x="100" y="234" font-size="16" text-anchor="middle" fill="#fb8b8b">depends on the past</text><text x="300" y="234" font-size="16" text-anchor="middle" fill="#34d399">always the same</text></svg>
+'''
+
+[[visuais]]
+id = "entradas"
+secao = "linhas"
+titulo = "The signature tells everything, or hides a part"
+como = "Flow. Solid arrows are inputs you can see in the call. The dashed red one is the hidden input, which other parts change as well."
+alt = "At the top, the magic function gets the dough through a solid arrow and the temperature through a dashed arrow from global state, which another function also changes. Below, the explicit function gets dough and temperature through solid arrows"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="14" y="20" width="96" height="42" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="62" y="46.5" font-size="16" text-anchor="middle" fill="#e6edf3">dough</text><rect x="200" y="20" width="180" height="42" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="290" y="46.5" font-size="16" text-anchor="middle" fill="#e6edf3">bake_by_magic</text><path d="M110 41H188" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(188 41) rotate(0)"/><rect x="14" y="104" width="130" height="42" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="79" y="130.5" font-size="16" text-anchor="middle" fill="#e6edf3">global config</text><rect x="236" y="104" width="144" height="42" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="308" y="130.5" font-size="16" text-anchor="middle" fill="#e6edf3">other function</text><path d="M100 104L212 66" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(212 66) rotate(-19)"/><path d="M236 125H156" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(156 125) rotate(180)"/><text x="196" y="116" font-size="15" text-anchor="middle" fill="#fb8b8b">changes</text><path d="M10 172H390" fill="none" stroke="#94a3b8" stroke-width="2.5"/><rect x="14" y="188" width="96" height="42" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="62" y="214.5" font-size="16" text-anchor="middle" fill="#e6edf3">dough</text><rect x="14" y="244" width="96" height="42" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="62" y="270.5" font-size="16" text-anchor="middle" fill="#e6edf3">degrees</text><rect x="220" y="214" width="160" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="300" y="242.5" font-size="16" text-anchor="middle" fill="#e6edf3">bake</text><path d="M110 209L208 230" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(208 230) rotate(12)"/><path d="M110 265L208 244" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(208 244) rotate(-12)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M110 265L214 243"/></circle></svg>
+'''

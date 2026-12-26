@@ -1,0 +1,261 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A web route, a terminal command and an AI agent are edges: they take a request, translate it and call the same core. The rule exists only once, and each edge stays short."
+imagine = """
+At a public swimming pool, anyone under 12 may enter only with an adult. The rule is on a board in the coordinator's office. The gate, the phone line and the kiosk all consult the same board.
+
+If each had its own copy, a change to 10 years old would reach the gate today and the kiosk next month.
+"""
+
+[preveja]
+intro = "Three edges for one rule. The tool is the function an AI agent would call with a dictionary of arguments. No model is called here: we play its part."
+codigo = '''
+import argparse
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+def may_swim(age, with_adult=False):
+    return age >= 12 or with_adult
+
+app = FastAPI()
+@app.get("/entry")
+def route(age: int, with_adult: bool = False):
+    return {"allowed": may_swim(age, with_adult)}
+
+def command(arguments):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("age", type=int)
+    parser.add_argument("--with_adult", action="store_true")
+    return 0 if may_swim(**vars(parser.parse_args(arguments))) else 1
+
+def tool(request):
+    return "allowed" if may_swim(**request) else "needs an adult"
+
+print(TestClient(app).get("/entry?age=11").json(), command(["11"]), tool({"age": 11}))
+'''
+pergunta = "An 11-year-old arrives alone at all three edges. Does the command return 0 or 1? And do the three agree?"
+resposta = "The command returns 1, which in a terminal means \"it did not succeed\". All three agree: `False` on the web route, 1 from the command and \"needs an adult\" from the tool. It is one decision in three formats."
+
+[rodar]
+intro = "Look for the number 12 in the code. It appears once."
+
+[[linhas]]
+n = 1
+faz = "Brings in the terminal argument parser."
+porque = "It matters to only one of the edges."
+[[linhas]]
+n = 2
+faz = "Brings in FastAPI."
+porque = "This is an edge matter as well."
+[[linhas]]
+n = 3
+faz = "Brings in the test client."
+porque = "It makes requests to the route without starting a server."
+[[linhas]]
+n = 5
+faz = "Defines the core, with ordinary Python types."
+porque = "There is no request, response code or screen text here."
+[[linhas]]
+n = 6
+faz = "Applies the rule."
+porque = "This is the only place to change the age."
+[[linhas]]
+n = 8
+faz = "Creates the web application."
+porque = "The first edge starts here."
+[[linhas]]
+n = 9
+faz = "Connects the route to an address."
+porque = "The address is a detail of the edge."
+[[linhas]]
+n = 10
+faz = "Receives and converts the parameters."
+porque = "FastAPI turns the text \"11\" into a number and refuses \"abc\"."
+[[linhas]]
+n = 11
+faz = "Calls the core and returns a dictionary."
+porque = "One line: the edge is thin."
+[[linhas]]
+n = 13
+faz = "Defines the terminal edge."
+porque = "It takes the list of arguments, so that it can be tested."
+[[linhas]]
+n = 14
+faz = "Creates the parser."
+porque = "It also writes the command's help."
+[[linhas]]
+n = 15
+faz = "Declares the age as a number."
+porque = "Here the conversion belongs to `argparse`."
+[[linhas]]
+n = 16
+faz = "Declares the adult option."
+porque = "Absent means `False`."
+[[linhas]]
+n = 17
+faz = "Calls the core and translates to 0 or 1."
+porque = "That is the terminal's language: 0 is success."
+[[linhas]]
+n = 19
+faz = "Defines the agent's edge."
+porque = "A model understands a sentence better than a code."
+[[linhas]]
+n = 20
+faz = "Calls the core and answers in words."
+porque = "The model asks; the rule decides."
+[[linhas]]
+n = 22
+faz = "Makes the same request to all three."
+porque = "Results that agree show that no rule was copied."
+
+[arquitetura]
+decisao = "The pool keeps a core in plain Python and three edges in the same project. The constraint: the minimum age changes by official order, on a set date, and every channel has to change on the same day. The price is releasing the three edges together."
+validade = "Review it if one channel needs its own release pace or is written in another language. Then the core can become a service, with the network and the contract that brings."
+[[arquitetura.opcoes]]
+nome = "One core, three thin edges"
+ganha = "The rule changes in one place and applies to all."
+custa = "The three edges are released together."
+motivo = "Chosen: the order changes everything on the same day."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "The rule in each edge"
+ganha = "Each channel moves alone."
+custa = "Three copies to change and compare."
+motivo = "Refused: one forgotten channel would let in people who may not enter."
+[[arquitetura.opcoes]]
+nome = "Command and agent call the web route"
+ganha = "A single door for everything."
+custa = "The command stops working if the site goes down."
+motivo = "Refused: all three run on the same machine, with no reason to cross the network."
+
+[quebre]
+intro = "Someone wrote the agent's tool in a hurry and copied the rule into it. Compare the edges for ages 11, 12 and 13."
+codigo = '''
+def may_swim(age, with_adult=False):
+    return age >= 12 or with_adult
+
+def route(age):
+    return may_swim(age)
+
+def tool(age):
+    return age > 12
+
+for age in [11, 12, 13]:
+    print(age, route(age), tool(age))
+'''
+ler = """
+At age 12, the route says `True` and the tool says `False`. In the other cases they agree, which is why a hurried test would pass.
+
+The person gets one answer on the website and another when chatting with the assistant. Neither part reports an error.
+"""
+conserto = '''
+def may_swim(age, with_adult=False):
+    return age >= 12 or with_adult
+
+def route(age):
+    return may_swim(age)
+
+def tool(age):
+    return may_swim(age)
+
+for age in [11, 12, 13]:
+    print(age, route(age), tool(age))
+'''
+porque = "The edge went back to translating and calling. The limit now exists only in the core, and one test of the core at ages 11 and 12 protects every channel."
+
+[agora]
+pedido = "The error still needs handling. The core must refuse a negative age with its own error, `InvalidAge`, without knowing who called. Each edge translates it: the route answers 422, the command returns 2 and the tool explains in a sentence. Test all three with -1."
+dica = "In FastAPI, `@app.exception_handler(InvalidAge)` translates the error for every route at once. Return a `JSONResponse`."
+solucao = '''
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+
+class InvalidAge(ValueError):
+    pass
+
+def may_swim(age, with_adult=False):
+    if age < 0:
+        raise InvalidAge("age cannot be negative")
+    return age >= 12 or with_adult
+
+app = FastAPI()
+
+@app.exception_handler(InvalidAge)
+def handle(request, error):
+    return JSONResponse({"error": str(error)}, status_code=422)
+
+@app.get("/entry")
+def route(age: int):
+    return {"allowed": may_swim(age)}
+
+def command(age):
+    try:
+        return 0 if may_swim(age) else 1
+    except InvalidAge:
+        return 2
+
+def tool(age):
+    try:
+        return "allowed" if may_swim(age) else "needs an adult"
+    except InvalidAge as error:
+        return f"request refused: {error}"
+
+response = TestClient(app).get("/entry?age=-1")
+print(response.status_code, response.json())
+print(command(-1), "|", tool(-1))
+'''
+explica = "The core raises an error about its own subject. The number 422 and the code 2 stay in the edges that speak those languages. If a fourth edge appears tomorrow, it will only have to decide how to report the error, not what an error is."
+
+[lembrar]
+resumo = "The edge translates; the core decides."
+[[lembrar.perguntas]]
+p = "What may live in the edge?"
+r = "Type conversion, identifying who is asking, the response format and the channel's codes. An `if` about the business is a sign that something leaked."
+[[lembrar.perguntas]]
+p = "Does the agent's edge need special care?"
+r = "Yes. The model may send wrong arguments or try something the person is not allowed to do. The tool validates and checks permission like any other edge."
+[[lembrar.perguntas]]
+p = "When is it not worth separating?"
+r = "When there is a single channel and the rule is one line long. Separate on the day a second channel appears, or when testing through the edge becomes slow."
+[[lembrar.perguntas]]
+p = "In an interview: how do you prove that no rule is duplicated between channels?"
+r = "I run the same table of cases through every edge and compare the answers, with the limits included. And an import test guarantees that the edges depend on the core, not the other way round."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Aniche and others (2017), Code smells for Model-View-Controller architectures"
+url = "https://doi.org/10.1007/s10664-017-9540-2"
+apoia = "A catalogue of six smells specific to MVC web applications, built with practitioners and related to changes and defects. DOI 10.1007/s10664-017-9540-2."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Alistair Cockburn (2005), Hexagonal architecture"
+url = "https://alistair.cockburn.us/hexagonal-architecture/"
+apoia = "The problem of business logic leaking into the interface, and an application driven by people, programs, tests and batches."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: argparse"
+url = "https://docs.python.org/3/library/argparse.html"
+apoia = "The terminal edge: arguments, options and help."
+
+[[visuais]]
+id = "bordas"
+secao = "rodar"
+titulo = "Three translations, one decision"
+como = "Flow. All three requests reach the core; each coloured box answers in its channel's language."
+alt = "Web page, command and agent on the left point to the core, age 12 or adult; next to each is its answer: 200 with JSON, code 0 or 1 and a sentence"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="12" y="20" width="130" height="52" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="77" y="51.5" font-size="16" text-anchor="middle" fill="#e6edf3">web page</text><rect x="12" y="98" width="130" height="52" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="77" y="129.5" font-size="16" text-anchor="middle" fill="#e6edf3">command</text><rect x="12" y="176" width="130" height="52" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="77" y="207.5" font-size="16" text-anchor="middle" fill="#e6edf3">agent</text><rect x="270" y="84" width="118" height="80" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="329" y="119.5" font-size="16" text-anchor="middle" fill="#e6edf3">core</text><text x="329" y="139.5" font-size="16" text-anchor="middle" fill="#e6edf3">12 or adult</text><path d="M142 46L262 104" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#6aaeff" transform="translate(262 104) rotate(26)"/><path d="M142 124H258" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(258 124) rotate(0)"/><path d="M142 202L262 144" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(262 144) rotate(-26)"/><text x="212" y="50" font-size="15" text-anchor="start" fill="#6aaeff">JSON</text><text x="200" y="114" font-size="15" text-anchor="middle" fill="#facc15">0 or 1</text><text x="212" y="212" font-size="15" text-anchor="start" fill="#c084fc">a sentence</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M142 124H264"/></circle></svg>
+'''
+
+[[visuais]]
+id = "quadro"
+secao = "imagine"
+titulo = "One board for all or a copy for each"
+como = "Illustration. On the left, all three look at the same board. On the right, the kiosk's copy is out of date."
+alt = "On the left, a board saying 10 years connected to gate, phone and kiosk; on the right, each has a sheet, two say 10 and the kiosk's says 12, marked in red"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M200 16V236" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 6"/><rect x="46" y="22" width="108" height="66" rx="6" fill="#173a30" stroke="#b98552" stroke-width="6"/><text x="100" y="66" font-size="28" font-weight="700" text-anchor="middle" fill="#e6edf3">10</text><g fill="none" stroke="#34d399" stroke-width="2.5"><path d="M100 92V134M84 92L42 134M116 92L158 134"/></g><g fill="#24485a" stroke="#6aaeff" stroke-width="2"><rect x="18" y="138" width="50" height="60" rx="4"/><rect x="75" y="138" width="50" height="60" rx="8"/><rect x="132" y="138" width="50" height="60" rx="4"/></g><g stroke="#e6edf3" stroke-width="3" fill="none"><path d="M28 150V190M38 150V190M48 150V190M58 150V190"/><path d="M88 152q-6 16 8 28q8 8 16 2l-6-8-6 2q-6-6-4-14l4-4-6-8z"/><path d="M140 158H174M157 158V190"/></g><g fill="#f4f1e6"><rect x="222" y="30" width="60" height="50" rx="3"/><rect x="222" y="98" width="60" height="50" rx="3"/><rect x="222" y="166" width="60" height="50" rx="3" stroke="#ef4444" stroke-width="4"/></g><g font-size="24" font-weight="700" text-anchor="middle" fill="#17202c"><text x="252" y="64">10</text><text x="252" y="132">10</text><text x="252" y="200" fill="#dc2626">12</text></g><text x="100" y="226" font-size="16" text-anchor="middle" fill="#34d399">one board</text><text x="296" y="61" font-size="16" text-anchor="start" fill="#e6edf3">gate</text><text x="296" y="129" font-size="16" text-anchor="start" fill="#e6edf3">phone</text><text x="296" y="190" font-size="16" text-anchor="start" fill="#e6edf3">kiosk</text><text x="296" y="211" font-size="15" text-anchor="start" fill="#fb8b8b">(old copy)</text></svg>
+'''

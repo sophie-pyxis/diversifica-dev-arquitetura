@@ -1,0 +1,161 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "BIAN, DDD e C4 respondem a perguntas diferentes sobre o mesmo assunto. BIAN: que nome o setor dá a isto? DDD: até onde vale o modelo deste time? C4: o que roda, e como conversa?"
+imagine = """
+Um parque tem três mapas. Um usa os nomes científicos das árvores, iguais no mundo inteiro. Outro divide o terreno entre as equipes de jardinagem. O terceiro mostra canos e postes.
+
+Os três são do mesmo parque, e nenhum substitui o outro. Quem quer consertar um cano não ajuda ninguém recitando nomes de árvores.
+"""
+
+[preveja]
+intro = "O BIAN é uma associação que publica um vocabulário comum para bancos, dividido em **Service Domains**. O caso é do Banco Alameda, fictício. Os nomes de domínio existem na versão 13 do BIAN. Cada linha é algo que roda, com três etiquetas."
+codigo = '''
+pecas = [
+    ("Payment Order", "Pagamentos", "serviço de pagamentos"),
+    ("Payment Order", "Pagamentos", "banco de dados de pagamentos"),
+    ("Payment Execution", "Pagamentos", "executor de pagamentos"),
+]
+for lente, nomes in zip(["BIAN", "DDD", "C4"], zip(*pecas)):
+    print(lente, len(set(nomes)), sorted(set(nomes)))
+'''
+pergunta = "As três lentes olham para as mesmas linhas. Elas contam o mesmo número de itens?"
+resposta = "Não. São 2 domínios, 1 contexto e 3 containers. O time de pagamentos cuida de duas capacidades do setor com um só modelo, e isso roda em três peças. Uma lente não se deduz da outra."
+
+[rodar]
+intro = "Leia uma linha da saída por vez e diga quem faria aquela pergunta: alguém que compra um sistema, o time ou quem está de plantão."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de peças."
+porque = "Cada uma vai ter as três etiquetas."
+[[linhas]]
+n = 2
+faz = "O serviço que recebe pedidos de pagamento."
+porque = "No C4, uma aplicação é um container. Não tem a ver com Docker."
+[[linhas]]
+n = 3
+faz = "O banco de dados do mesmo time."
+porque = "Guardar dados também conta como container no C4."
+[[linhas]]
+n = 4
+faz = "O programa que executa os pagamentos."
+porque = "Outro domínio do setor, no mesmo contexto."
+[[linhas]]
+n = 6
+faz = "Vira a tabela de lado e percorre cada lente."
+porque = "`zip(*pecas)` junta as primeiras colunas, depois as segundas e as terceiras."
+[[linhas]]
+n = 7
+faz = "Mostra quantos nomes diferentes há em cada uma."
+porque = "O conjunto tira os repetidos: 2, 1 e 3."
+
+[quebre]
+intro = "Alguém usou o nome do BIAN como chave dentro do programa, \"porque é padrão\". No repositório público, a versão 13 tem `PaymentOrder`; na 14, esse arquivo não está mais lá, e aparece `PaymentOrderInitiation`."
+codigo = '''
+VERSAO_13 = {"PaymentOrder", "PaymentExecution"}
+VERSAO_14 = {"PaymentOrderInitiation", "PaymentRail"}
+
+def destino(chave, versao):
+    if chave not in versao:
+        raise KeyError(chave)
+    return "serviço de pagamentos"
+
+print(destino("PaymentOrder", VERSAO_13))
+print(destino("PaymentOrder", VERSAO_14))
+'''
+ler = """
+Com a versão 13, funcionou. Com a 14, `KeyError: 'PaymentOrder'`. O banco não mudou nada no serviço; foi a referência do setor que se reorganizou.
+
+O vocabulário tem o calendário dele. O programa que depende do nome é obrigado a seguir esse calendário.
+"""
+conserto = '''
+destinos = {"pagamentos": "serviço de pagamentos"}
+etiquetas = {"pagamentos": {"13": "PaymentOrder", "14": "PaymentOrderInitiation"}}
+
+chave = "pagamentos"
+print(destinos[chave])
+for versao, nome in etiquetas[chave].items():
+    print("BIAN", versao, "->", nome)
+'''
+porque = "O programa usa um nome do próprio contexto. O nome do setor virou uma etiqueta com versão, útil para falar com fornecedores e auditoria. Quem decide se a etiqueta nova é mesmo a certa é uma pessoa que leu a definição, e não o código."
+
+[agora]
+pedido = "Uma peça precisa das três etiquetas para ser encontrada por qualquer lente. Escreva `sem_etiqueta(pecas)`, que recebe dicionários com `container`, `contexto` e `dominio` e devolve o que falta em cada um. Teste com o serviço completo, um `leitor de fraudes` sem domínio e um `robô antigo` sem contexto nem domínio."
+dica = "`peca.get(etiqueta)` devolve `None` quando a chave não existe. Devolva só as peças em que falta algo."
+solucao = '''
+def sem_etiqueta(pecas):
+    achadas = {}
+    for peca in pecas:
+        faltam = [etiqueta for etiqueta in ("contexto", "dominio") if not peca.get(etiqueta)]
+        if faltam:
+            achadas[peca["container"]] = faltam
+    return achadas
+
+pecas = [
+    {"container": "serviço de pagamentos", "contexto": "Pagamentos", "dominio": "Payment Order"},
+    {"container": "leitor de fraudes", "contexto": "Fraudes"},
+    {"container": "robô antigo"},
+]
+for nome, faltam in sem_etiqueta(pecas).items():
+    print(nome, "->", faltam)
+'''
+explica = "Falta de domínio dificulta a conversa com o mercado. Falta de contexto é mais séria: algo roda, e nenhum time responde pelo modelo dele. Nem tudo precisa de domínio BIAN: uma peça técnica, como um painel de monitoramento, pode registrar \"não se aplica\"."
+
+[lembrar]
+resumo = "Um nome para o setor, uma fronteira para o time, um desenho para o que roda."
+[[lembrar.perguntas]]
+p = "Um Service Domain vira um microsserviço?"
+r = "Não por regra. Um domínio pode estar em vários programas, e um programa pode atender a vários domínios. A divisão do que roda depende de carga, time e risco."
+[[lembrar.perguntas]]
+p = "Por que não juntar tudo em um desenho?"
+r = "Porque cada lente muda por um motivo: a referência, a cada versão; o modelo, com o negócio; o que roda, com a plataforma. Um desenho único ficaria velho três vezes mais depressa."
+[[lembrar.perguntas]]
+p = "Quando não vale a pena usar as três?"
+r = "Fora do setor bancário, o BIAN não ajuda. Em um sistema pequeno, um desenho de containers e uma lista de termos já resolvem."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: um fornecedor diz que é aderente ao BIAN. O que você pergunta?"
+r = "Qual versão, quais domínios, e peço um exemplo do contrato. Usar o mesmo nome não garante o mesmo significado, então comparo a definição com o que o produto faz."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: Service Landscape"
+url = "https://bian.org/deliverables/service-landscape/"
+apoia = "A versão 14.0, de fevereiro de 2026, e o aviso de que domínios foram renomeados, retirados e criados, sobretudo na área de pagamentos."
+
+[[fontes]]
+tipo = "oficial"
+texto = "BIAN: repositório público das Semantic APIs"
+url = "https://github.com/bian-official/public"
+apoia = "Os nomes de arquivo de cada versão, consultados em 26/12/2026."
+
+[[fontes]]
+tipo = "oficial"
+texto = "C4 model: Container"
+url = "https://c4model.com/abstractions/container"
+apoia = "O container como aplicação ou armazenamento que precisa estar rodando, sem relação com Docker."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kruchten (1995), The 4+1 View Model of architecture"
+url = "https://doi.org/10.1109/52.469759"
+apoia = "A ideia de descrever um sistema com várias visões, cada uma para um conjunto de preocupações. DOI 10.1109/52.469759."
+
+[[visuais]]
+id = "lentes"
+secao = "rodar"
+titulo = "O mesmo assunto visto por três lentes"
+como = "Leia uma lente por vez: a pergunta em cima, o que ela conta embaixo."
+alt = "Três lupas: BIAN pergunta que nome e conta 2 domínios; DDD pergunta de quem e conta 1 contexto; C4 pergunta o que roda e conta 3 containers"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><g fill="#17202c" stroke-width="5"><circle cx="70" cy="106" r="46" stroke="#c084fc"/><circle cx="200" cy="106" r="46" stroke="#34d399"/><circle cx="330" cy="106" r="46" stroke="#6aaeff"/></g><g stroke-width="9" stroke-linecap="round"><path d="M103 139l17 17" stroke="#c084fc"/><path d="M233 139l17 17" stroke="#34d399"/><path d="M363 139l15 15" stroke="#6aaeff"/></g><text x="70" y="36" font-size="16" text-anchor="middle" fill="#c084fc">que nome?</text><text x="200" y="36" font-size="16" text-anchor="middle" fill="#34d399">de quem?</text><text x="330" y="36" font-size="16" text-anchor="middle" fill="#6aaeff">o que roda?</text><text x="70" y="100" font-size="17" text-anchor="middle" fill="#e6edf3">BIAN</text><text x="200" y="100" font-size="17" text-anchor="middle" fill="#e6edf3">DDD</text><text x="330" y="100" font-size="17" text-anchor="middle" fill="#e6edf3">C4</text><text x="70" y="130" font-size="26" text-anchor="middle" fill="#c084fc">2</text><text x="200" y="130" font-size="26" text-anchor="middle" fill="#34d399">1</text><text x="330" y="130" font-size="26" text-anchor="middle" fill="#6aaeff">3</text><text x="70" y="196" font-size="16" text-anchor="middle" fill="#e6edf3">domínios</text><text x="200" y="196" font-size="16" text-anchor="middle" fill="#e6edf3">contexto</text><text x="330" y="196" font-size="16" text-anchor="middle" fill="#e6edf3">containers</text><text x="200" y="226" font-size="15" text-anchor="middle" fill="#94a3b8">as mesmas três linhas</text></svg>
+'''
+
+[[visuais]]
+id = "containers"
+secao = "linhas"
+titulo = "O contexto contém as peças que rodam"
+como = "Containers do C4 dentro da fronteira do time. A etiqueta roxa, embaixo de cada peça, é o domínio do BIAN."
+alt = "Uma moldura verde do contexto Pagamentos com o serviço, que grava no banco de dados, e o executor, que lê do banco; o serviço e o banco levam Payment Order, e o executor leva Payment Execution"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="8" y="34" width="384" height="246" rx="14" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="8 6"/><text x="200" y="24" font-size="16" text-anchor="middle" fill="#34d399">contexto Pagamentos</text><rect x="24" y="56" width="150" height="54" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="99" y="78.5" font-size="16" text-anchor="middle" fill="#e6edf3">serviço de</text><text x="99" y="98.5" font-size="16" text-anchor="middle" fill="#e6edf3">pagamentos</text><text x="99" y="130" font-size="15" text-anchor="middle" fill="#c084fc">Payment Order</text><rect x="226" y="56" width="150" height="54" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="301" y="78.5" font-size="16" text-anchor="middle" fill="#e6edf3">executor de</text><text x="301" y="98.5" font-size="16" text-anchor="middle" fill="#e6edf3">pagamentos</text><text x="301" y="130" font-size="15" text-anchor="middle" fill="#c084fc">Payment Execution</text><rect x="116" y="192" width="168" height="50" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="200" y="222.5" font-size="16" text-anchor="middle" fill="#e6edf3">banco de dados</text><text x="200" y="264" font-size="15" text-anchor="middle" fill="#c084fc">Payment Order</text><path d="M99 138L150 182" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(150 182) rotate(41)"/><path d="M250 192L300 140" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(300 140) rotate(-46)"/><text x="84" y="172" font-size="15" text-anchor="middle" fill="#e6edf3">grava</text><text x="316" y="172" font-size="15" text-anchor="middle" fill="#e6edf3">lê</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M99 138L154 186"/></circle></svg>
+'''

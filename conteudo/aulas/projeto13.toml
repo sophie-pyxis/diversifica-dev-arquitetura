@@ -1,0 +1,330 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Você vai refazer a API da turma sem mudar o que ela faz. A regra sai de dentro da rota, o banco vira um adaptador, e o mesmo teste prova que a troca de adaptador não muda nada."
+imagine = """
+Uma companhia de teatro sai em turnê com a mesma peça. Em uma cidade há palco giratório; na outra, um tablado na praça. O texto é igual, e a equipe adapta luz e cenário a cada lugar.
+
+Antes de abrir a cortina, fazem o mesmo ensaio curto em todo palco. Se uma cena não funciona no tablado, descobrem ali, e não diante da plateia.
+"""
+
+[preveja]
+intro = "No projeto do nível 7, a rota conferia a chave repetida, somava a falta e gravava, com SQL no meio. Aqui a regra fica sozinha. `diario` é a porta: diz quantas faltas há, devolve um recibo antigo e grava."
+codigo = '''
+def marcar_falta(nome, chave, diario):
+    recibo = diario.recibo(chave)
+    if recibo is not None:
+        return recibo
+    total = diario.faltas(nome) + 1
+    diario.gravar(nome, total, chave)
+    return total
+
+class DiarioNaMemoria:
+    def __init__(self, faltas):
+        self._faltas, self._recibos = dict(faltas), {}
+    def recibo(self, chave):
+        return self._recibos.get(chave)
+    def faltas(self, nome):
+        return self._faltas[nome]
+    def gravar(self, nome, total, chave):
+        self._faltas[nome], self._recibos[chave] = total, total
+
+diario = DiarioNaMemoria({"Davi": 4})
+print([marcar_falta("Davi", chave, diario) for chave in ["b-1", "b-1", "b-2"]])
+'''
+pergunta = "Davi tem 4 faltas. Chegam três pedidos, e o segundo repete a chave do primeiro. A lista é `[5, 6, 7]`, `[5, 5, 6]` ou `[5, 5, 5]`?"
+resposta = "É `[5, 5, 6]`. A chave repetida devolve o recibo guardado e não soma. A chave nova soma. É a mesma promessa da API do nível 7, agora verificada sem servidor, cabeçalho ou SQL."
+
+[rodar]
+intro = "Leia `marcar_falta` inteira. Ela caberia em uma conversa com a secretária da escola."
+
+[[linhas]]
+n = 1
+faz = "Define a regra, com a porta como parâmetro."
+porque = "É o núcleo do projeto."
+[[linhas]]
+n = 2
+faz = "Procura um recibo com esta chave."
+porque = "Quem repete o pedido deve receber a mesma resposta."
+[[linhas]]
+n = 3
+faz = "Pergunta se achou."
+porque = "`is not None` importa: um recibo com valor 0 ainda seria um recibo."
+[[linhas]]
+n = 4
+faz = "Devolve a resposta antiga."
+porque = "Nada é somado pela segunda vez."
+[[linhas]]
+n = 5
+faz = "Soma uma falta."
+porque = "O total vem do diário, e não de quem pediu."
+[[linhas]]
+n = 6
+faz = "Grava total e chave juntos."
+porque = "A porta recebe os dois de uma vez, para que o adaptador possa gravá-los em uma transação."
+[[linhas]]
+n = 7
+faz = "Devolve o total."
+porque = "Um número, e não um JSON."
+[[linhas]]
+n = 9
+faz = "Define o primeiro adaptador."
+porque = "Serve aos testes rápidos."
+[[linhas]]
+n = 10
+faz = "Recebe as faltas iniciais."
+porque = "Cada teste começa de onde quiser."
+[[linhas]]
+n = 11
+faz = "Copia o dicionário e cria os recibos."
+porque = "A cópia evita que o teste mude o dado de outro."
+[[linhas]]
+n = 12
+faz = "Cumpre a primeira operação."
+porque = "Devolve `None` quando não há recibo."
+[[linhas]]
+n = 13
+faz = "Busca o recibo."
+porque = "`get` evita um erro para chave nova."
+[[linhas]]
+n = 14
+faz = "Cumpre a segunda."
+porque = "Fala de alunas, e não de linhas de tabela."
+[[linhas]]
+n = 15
+faz = "Devolve as faltas."
+porque = "Um nome desconhecido lança `KeyError`. Guarde esse detalhe."
+[[linhas]]
+n = 16
+faz = "Cumpre a terceira."
+porque = "Com as três, o diário está completo."
+[[linhas]]
+n = 17
+faz = "Atualiza os dois dicionários."
+porque = "Total e recibo mudam juntos."
+[[linhas]]
+n = 19
+faz = "Cria o diário com Davi."
+porque = "O cenário do projeto anterior."
+[[linhas]]
+n = 20
+faz = "Marca três vezes."
+porque = "Nova, repetida e nova."
+
+[arquitetura]
+decisao = "O projeto fica com um núcleo, uma porta para o diário e duas bordas finas possíveis. A restrição: o painel do nível 6 usa a API todos os dias, e nenhuma resposta pode mudar. O preço é um adaptador a mais e um teste de contrato que roda contra os dois."
+validade = "Reveja se a escola ficar para sempre com um só banco e a regra não crescer. Nesse caso, a rota com SQL do nível 7 era suficiente, e esta versão é um exercício."
+[[arquitetura.opcoes]]
+nome = "Núcleo com uma porta"
+ganha = "Regra testada sem banco e troca de adaptador provada."
+custa = "Mais classes para a mesma resposta."
+motivo = "Escolhida: a escola vai trocar de banco no próximo semestre."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Deixar como está"
+ganha = "Nenhum risco hoje."
+custa = "A troca de banco mexeria em cada rota."
+motivo = "Recusada: a troca já tem data."
+[[arquitetura.opcoes]]
+nome = "Reescrever tudo em serviços"
+ganha = "Escala separada para avisos e faltas."
+custa = "Rede, contratos e operação para uma escola só."
+motivo = "Recusada: não há carga que peça isso."
+
+[quebre]
+intro = "O adaptador de SQLite ficou pronto e passou nos testes com Davi. Então alguém marca falta para um nome que não existe."
+codigo = '''
+import sqlite3
+
+class DiarioSQLite:
+    def __init__(self):
+        self.banco = sqlite3.connect(":memory:")
+        self.banco.execute("CREATE TABLE aluna (nome TEXT, faltas INTEGER)")
+        self.banco.execute("INSERT INTO aluna VALUES ('Davi', 4)")
+    def faltas(self, nome):
+        linha = self.banco.execute("SELECT faltas FROM aluna WHERE nome = ?", (nome,)).fetchone()
+        return linha[0] if linha else None
+
+diario = DiarioSQLite()
+print(diario.faltas("Davi") + 1)
+print(diario.faltas("Zoe") + 1)
+'''
+ler = """
+Davi passa a 5. Para Zoe, `TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'`. O adaptador na memória, no mesmo caso, lançaria `KeyError`.
+
+Dois adaptadores, dois comportamentos: a porta nunca disse o que fazer com um nome desconhecido. O combinado estava incompleto.
+"""
+conserto = '''
+import sqlite3
+
+class AlunaDesconhecida(Exception):
+    pass
+
+class DiarioSQLite:
+    def __init__(self):
+        self.banco = sqlite3.connect(":memory:")
+        self.banco.execute("CREATE TABLE aluna (nome TEXT, faltas INTEGER)")
+        self.banco.execute("INSERT INTO aluna VALUES ('Davi', 4)")
+    def faltas(self, nome):
+        linha = self.banco.execute("SELECT faltas FROM aluna WHERE nome = ?", (nome,)).fetchone()
+        if linha is None:
+            raise AlunaDesconhecida(nome)
+        return linha[0]
+
+diario = DiarioSQLite()
+print(diario.faltas("Davi") + 1)
+try:
+    diario.faltas("Zoe")
+except AlunaDesconhecida as erro:
+    print("desconhecida:", erro)
+'''
+porque = "O erro ganhou um nome do domínio e entrou no combinado. Os dois adaptadores precisam lançá-lo, e a borda sabe traduzi-lo para 404. O caso de Zoe vai para o teste de contrato, para que um terceiro adaptador não repita a história."
+
+[agora]
+pedido = "Monte a versão completa: a regra, os dois adaptadores com `AlunaDesconhecida`, `criar_app(diario)` com a rota `POST /alunas/{nome}/faltas` e um contrato com três testes, rodado contra os dois adaptadores. Depois mostre que a API responde igual com qualquer um deles: 201 para Davi e 404 para Zoe."
+dica = "Guarde os adaptadores como funções que criam um diário novo: `{\"memória\": lambda: ...}`. Cada teste pede um diário limpo. No SQLite, use `with self.banco:` para gravar total e recibo juntos."
+solucao = '''
+import sqlite3
+from fastapi import FastAPI, Header
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+
+class AlunaDesconhecida(Exception):
+    pass
+
+def marcar_falta(nome, chave, diario):
+    recibo = diario.recibo(chave)
+    if recibo is not None:
+        return recibo
+    total = diario.faltas(nome) + 1
+    diario.gravar(nome, total, chave)
+    return total
+
+class DiarioNaMemoria:
+    def __init__(self, faltas):
+        self._faltas, self._recibos = dict(faltas), {}
+    def recibo(self, chave):
+        return self._recibos.get(chave)
+    def faltas(self, nome):
+        if nome not in self._faltas:
+            raise AlunaDesconhecida(nome)
+        return self._faltas[nome]
+    def gravar(self, nome, total, chave):
+        self._faltas[nome], self._recibos[chave] = total, total
+
+class DiarioSQLite:
+    def __init__(self, faltas):
+        self.banco = sqlite3.connect(":memory:", check_same_thread=False)
+        self.banco.execute("CREATE TABLE aluna (nome TEXT PRIMARY KEY, faltas INTEGER)")
+        self.banco.execute("CREATE TABLE recibo (chave TEXT PRIMARY KEY, total INTEGER)")
+        self.banco.executemany("INSERT INTO aluna VALUES (?, ?)", faltas.items())
+        self.banco.commit()
+    def recibo(self, chave):
+        linha = self.banco.execute("SELECT total FROM recibo WHERE chave = ?", (chave,)).fetchone()
+        return linha[0] if linha else None
+    def faltas(self, nome):
+        linha = self.banco.execute("SELECT faltas FROM aluna WHERE nome = ?", (nome,)).fetchone()
+        if linha is None:
+            raise AlunaDesconhecida(nome)
+        return linha[0]
+    def gravar(self, nome, total, chave):
+        with self.banco:
+            self.banco.execute("UPDATE aluna SET faltas = ? WHERE nome = ?", (total, nome))
+            self.banco.execute("INSERT INTO recibo VALUES (?, ?)", (chave, total))
+
+def criar_app(diario):
+    app = FastAPI()
+
+    @app.exception_handler(AlunaDesconhecida)
+    def tratar(pedido, erro):
+        return JSONResponse({"erro": "aluna não encontrada"}, status_code=404)
+
+    @app.post("/alunas/{nome}/faltas", status_code=201)
+    def rota(nome: str, idempotency_key: str = Header()):
+        return {"nome": nome, "faltas": marcar_falta(nome, idempotency_key, diario)}
+
+    return app
+
+def repetir_a_chave_conta_uma_vez(diario):
+    assert marcar_falta("Davi", "b-1", diario) == marcar_falta("Davi", "b-1", diario) == 5
+
+def chave_nova_soma(diario):
+    marcar_falta("Davi", "b-1", diario)
+    assert marcar_falta("Davi", "b-2", diario) == 6
+
+def desconhecida_e_recusada(diario):
+    try:
+        marcar_falta("Zoe", "b-1", diario)
+    except AlunaDesconhecida:
+        assert diario.recibo("b-1") is None
+    else:
+        raise AssertionError("Zoe deveria ser recusada")
+
+contrato = [repetir_a_chave_conta_uma_vez, chave_nova_soma, desconhecida_e_recusada]
+for nome, criar in {"memória": DiarioNaMemoria, "SQLite": DiarioSQLite}.items():
+    for teste in contrato:
+        teste(criar({"Davi": 4}))
+    cliente = TestClient(criar_app(criar({"Davi": 4})))
+    pedidos = [("Davi", "b-1"), ("Zoe", "b-2")]
+    respostas = [cliente.post(f"/alunas/{quem}/faltas", headers={"Idempotency-Key": chave}) for quem, chave in pedidos]
+    print(nome, len(contrato), "testes", [(r.status_code, r.json()) for r in respostas])
+'''
+explica = "As duas linhas mostram as mesmas respostas: a troca está provada para estes casos. Para publicar, falta recuperar o que esta versão deixou de lado: o login, a recusa da mesma chave para outra aluna (hoje, Zoe com a chave `b-1` receberia o recibo de Davi) e o aviso à família, que agora pode ser um evento. Falta também a disputa: dois pedidos no mesmo instante leem o mesmo total, e isso se resolve no adaptador, com a soma dentro da transação."
+
+[lembrar]
+resumo = "Tire a regra da rota, escreva o contrato da porta e rode o mesmo teste contra cada adaptador."
+[[lembrar.perguntas]]
+p = "Por que o teste de contrato roda contra o adaptador na memória também?"
+r = "Porque os testes rápidos confiam nele. Se ele se comportar de outro jeito, eles provam uma regra que não existe em produção."
+[[lembrar.perguntas]]
+p = "Onde fica a transação: na regra ou no adaptador?"
+r = "No adaptador, que conhece o banco. A regra ajuda entregando total e chave em uma chamada só, para que seja possível gravar tudo ou nada."
+[[lembrar.perguntas]]
+p = "O que você deixaria de fora se fosse um projeto de uma semana?"
+r = "A segunda implementação e a porta. Manteria a regra em uma função separada, porque isso custa pouco e já permite testar."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você faria esta mudança em um sistema em uso?"
+r = "Fotografo as respostas atuais da API, extraio a regra em passos pequenos, crio a porta com o SQL que já existe e só então escrevo o segundo adaptador. Cada passo vai ao ar sozinho e pode voltar."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Alistair Cockburn (2005), Hexagonal architecture"
+url = "https://alistair.cockburn.us/hexagonal-architecture/"
+apoia = "O padrão usado no projeto, com portas, adaptadores e testes sem banco."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2011), Contract Test"
+url = "https://martinfowler.com/bliki/ContractTest.html"
+apoia = "A necessidade de conferir se o dublê responde como o serviço de verdade."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Parnas (1972), On the criteria to be used in decomposing systems into modules"
+url = "https://doi.org/10.1145/361598.361623"
+apoia = "O critério do nível inteiro: dividir pelas decisões que podem mudar. Aqui, a decisão é onde guardar. DOI 10.1145/361598.361623."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do FastAPI: Testing"
+url = "https://fastapi.tiangolo.com/tutorial/testing/"
+apoia = "O `TestClient`, que faz pedidos à aplicação sem ligar um servidor."
+
+[[visuais]]
+id = "antesdepois"
+secao = "rodar"
+titulo = "A regra saiu de dentro da rota"
+como = "Compare os dois lados. Antes, uma caixa com três assuntos. Depois, três caixas, e a do meio não conhece as outras tecnologias."
+alt = "À esquerda, uma caixa grande com HTTP, regra e SQL juntos; à direita, rota aponta para a regra, e o diário, em memória ou SQLite, se liga à porta da regra"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><text x="84" y="28" font-size="16" text-anchor="middle" fill="#fb8b8b">antes</text><text x="284" y="28" font-size="16" text-anchor="middle" fill="#34d399">depois</text><rect x="16" y="42" width="136" height="230" rx="12" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><rect x="30" y="58" width="108" height="52" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="84" y="89.5" font-size="16" text-anchor="middle" fill="#e6edf3">HTTP</text><rect x="30" y="128" width="108" height="52" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="84" y="159.5" font-size="16" text-anchor="middle" fill="#e6edf3">regra</text><rect x="30" y="198" width="108" height="52" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="84" y="229.5" font-size="16" text-anchor="middle" fill="#e6edf3">SQL</text><path d="M172 16V278" fill="none" stroke="#94a3b8" stroke-width="2.5"/><rect x="204" y="42" width="160" height="46" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="284" y="70.5" font-size="16" text-anchor="middle" fill="#e6edf3">rota</text><rect x="204" y="120" width="160" height="52" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="284" y="151.5" font-size="16" text-anchor="middle" fill="#e6edf3">marcar_falta</text><rect x="250" y="176" width="68" height="11" rx="4" fill="#facc15"/><rect x="186" y="232" width="94" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="233" y="260.5" font-size="16" text-anchor="middle" fill="#e6edf3">memória</text><rect x="292" y="232" width="94" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="339" y="260.5" font-size="16" text-anchor="middle" fill="#e6edf3">SQLite</text><path d="M284 88V108" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(284 108) rotate(90)"/><path d="M236 232L268 198" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(268 198) rotate(-47)"/><path d="M338 232L300 198" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(300 198) rotate(-138)"/><text x="326" y="196" font-size="15" text-anchor="start" fill="#facc15">porta</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M284 88V114"/></circle></svg>
+'''
+
+[[visuais]]
+id = "contrato"
+secao = "agora"
+titulo = "O mesmo contrato em cada palco"
+como = "Tabela. Cada linha é uma promessa; cada coluna, um adaptador. A troca só vale com a coluna inteira marcada."
+alt = "Três promessas, chave repetida conta uma vez, chave nova soma e desconhecida é recusada, todas com visto nas colunas memória e SQLite"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="196" y="12" width="92" height="42" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="242" y="38.5" font-size="16" text-anchor="middle" fill="#e6edf3">memória</text><rect x="298" y="12" width="92" height="42" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="344" y="38.5" font-size="16" text-anchor="middle" fill="#e6edf3">SQLite</text><rect x="10" y="64" width="176" height="48" rx="9" fill="#17202c" stroke="#e6edf3" stroke-width="2"/><text x="98" y="93.5" font-size="16" text-anchor="middle" fill="#e6edf3">chave repetida: 5</text><rect x="10" y="122" width="176" height="48" rx="9" fill="#17202c" stroke="#e6edf3" stroke-width="2"/><text x="98" y="151.5" font-size="16" text-anchor="middle" fill="#e6edf3">chave nova: 6</text><rect x="10" y="180" width="176" height="48" rx="9" fill="#17202c" stroke="#e6edf3" stroke-width="2"/><text x="98" y="209.5" font-size="16" text-anchor="middle" fill="#e6edf3">desconhecida: 404</text><rect x="196" y="64" width="92" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="242" y="93.5" font-size="16" text-anchor="middle" fill="#e6edf3">✓</text><rect x="298" y="64" width="92" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="344" y="93.5" font-size="16" text-anchor="middle" fill="#e6edf3">✓</text><rect x="196" y="122" width="92" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="242" y="151.5" font-size="16" text-anchor="middle" fill="#e6edf3">✓</text><rect x="298" y="122" width="92" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="344" y="151.5" font-size="16" text-anchor="middle" fill="#e6edf3">✓</text><rect x="196" y="180" width="92" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="242" y="209.5" font-size="16" text-anchor="middle" fill="#e6edf3">✓</text><rect x="298" y="180" width="92" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="344" y="209.5" font-size="16" text-anchor="middle" fill="#e6edf3">✓</text></svg>
+'''

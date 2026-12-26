@@ -1,0 +1,201 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um padrão é uma solução com nome para um problema que se repete. Use-o quando a pressão já existe: um caso novo todo mês, um fornecedor com outro formato, uma escolha que muda por ambiente."
+imagine = """
+Quem viaja leva um adaptador de tomada, porque a parede do hotel é diferente. Ninguém instala dez adaptadores em casa para o caso de um dia viajar.
+
+Padrões de código funcionam assim. A viagem é a pressão. Sem ela, sobra uma peça a mais entre a tomada e o abajur.
+"""
+
+[preveja]
+intro = "Uma cooperativa de ônibus cobra tarifas diferentes e cria uma nova quase todo mês. No padrão **strategy**, a parte que varia entra pronta. Em Python, ela pode ser uma função."
+codigo = '''
+def estudante(valor):
+    return valor / 2
+
+def cobrar_com_if(tipo, valor):
+    if tipo == "estudante":
+        return valor / 2
+    return valor
+
+def cobrar(tarifa, valor):
+    return tarifa(valor)
+
+print(cobrar_com_if("estudante", 6), cobrar(estudante, 6))
+print(cobrar(lambda valor: valor - 1, 6))
+'''
+pergunta = "A última linha usa uma tarifa que não existia quando `cobrar` foi escrita. Ela mostra 5, 6 ou um erro?"
+resposta = "Mostra 5. `cobrar` não conhece nenhuma tarifa: recebe uma e a aplica. Para a tarifa de estudante, as duas formas dão 3.0. A diferença aparece no próximo caso, que não obriga a abrir `cobrar`."
+
+[rodar]
+intro = "Pergunte a cada versão: se amanhã surgir a tarifa de domingo, que função eu edito?"
+
+[[linhas]]
+n = 1
+faz = "Define uma estratégia."
+porque = "Ela tem um nome que a cooperativa reconhece."
+[[linhas]]
+n = 2
+faz = "Calcula a meia passagem."
+porque = "Pode ser testada sozinha."
+[[linhas]]
+n = 4
+faz = "Define a versão com desvio."
+porque = "Ela conhece todas as tarifas."
+[[linhas]]
+n = 5
+faz = "Pergunta qual é o tipo."
+porque = "Cada tarifa nova acrescenta um `if` aqui."
+[[linhas]]
+n = 6
+faz = "Repete a conta do estudante."
+porque = "Com dois casos, isto é claro e suficiente."
+[[linhas]]
+n = 7
+faz = "Devolve o preço cheio nos outros casos."
+porque = "Um tipo escrito errado também cai aqui, sem aviso."
+[[linhas]]
+n = 9
+faz = "Define a versão que recebe a tarifa."
+porque = "O que varia virou um parâmetro."
+[[linhas]]
+n = 10
+faz = "Aplica a função recebida."
+porque = "Esta linha não muda quando surge uma tarifa."
+[[linhas]]
+n = 12
+faz = "Compara as duas formas para estudante."
+porque = "`3.0 3.0`: o comportamento é o mesmo."
+[[linhas]]
+n = 13
+faz = "Cria uma tarifa na hora e a entrega."
+porque = "É a prova de que `cobrar` aceita o que ainda não existia."
+
+[arquitetura]
+decisao = "A cooperativa escolheu funções em um dicionário, uma por tarifa. A restrição é o ritmo: uma tarifa nova quase todo mês, pedida por pessoas diferentes. O preço é que a lista de tarifas fica em outro lugar, e quem lê `cobrar` precisa procurá-la."
+validade = "Reveja se as tarifas pararem de surgir: dois casos estáveis cabem em um `if`. Reveja também se cada tarifa passar a ter estado e várias operações. Aí uma classe por tarifa começa a se pagar."
+[[arquitetura.opcoes]]
+nome = "Uma função por tarifa"
+ganha = "Caso novo sem mexer nos antigos."
+custa = "A lista de tarifas fica longe de quem cobra."
+motivo = "Escolhida: há um caso novo quase todo mês."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um `if` por tarifa"
+ganha = "Tudo à vista em um lugar."
+custa = "Cada tarifa nova mexe na mesma função."
+motivo = "Recusada hoje. Seria a melhor escolha com dois casos estáveis."
+[[arquitetura.opcoes]]
+nome = "Uma classe por tarifa"
+ganha = "Espaço para estado e várias operações."
+custa = "Mais arquivos e nomes para dizer a mesma conta."
+motivo = "Recusada: cada tarifa é uma conta só, sem estado."
+
+[quebre]
+intro = "O cartão antigo tinha `debitar(valor)`, em reais. A empresa nova oferece outro nome e outra unidade. Alguém ligou o cartão novo direto."
+codigo = '''
+class CartaoNovo:
+    def debitar_centavos(self, centavos):
+        return f"{centavos} centavos"
+
+def passagem(cartao, valor):
+    return cartao.debitar(valor)
+
+print(passagem(CartaoNovo(), 6))
+'''
+ler = """
+A última linha diz que `CartaoNovo` não tem o atributo `debitar`. Desta vez o erro apareceu.
+
+Trocar só o nome na chamada seria pior: `debitar_centavos(6)` cobraria 6 centavos no lugar de 6 reais, sem erro nenhum.
+"""
+conserto = '''
+class CartaoNovo:
+    def debitar_centavos(self, centavos):
+        return f"{centavos} centavos"
+
+class Adaptador:
+    def __init__(self, novo):
+        self.novo = novo
+    def debitar(self, valor):
+        return self.novo.debitar_centavos(round(valor * 100))
+
+def passagem(cartao, valor):
+    return cartao.debitar(valor)
+
+print(passagem(Adaptador(CartaoNovo()), 6))
+'''
+porque = "O **adapter** traduz nome e unidade em um lugar só. `passagem` não mudou. A pressão era real: duas interfaces que você não controla ao mesmo tempo."
+
+[agora]
+pedido = "No ambiente de teste, o cartão não pode cobrar ninguém. Escreva uma **factory**, `criar_cartao(nome)`, que devolve o cartão certo para `teste` ou `rua` e recusa outro nome. Mostre a cobrança nos dois ambientes e a recusa de `tesste`."
+dica = "Um dicionário pode guardar classes: `{\"teste\": CartaoFalso}`. Chamar o valor cria o objeto."
+solucao = '''
+class CartaoFalso:
+    def debitar(self, valor):
+        return f"nada cobrado (seriam {valor})"
+
+class Cartao:
+    def debitar(self, valor):
+        return f"cobrados {valor}"
+
+CARTOES = {"teste": CartaoFalso, "rua": Cartao}
+
+def criar_cartao(nome):
+    if nome not in CARTOES:
+        raise ValueError(f"ambiente desconhecido: {nome}")
+    return CARTOES[nome]()
+
+for nome in ["teste", "rua", "tesste"]:
+    try:
+        print(nome, criar_cartao(nome).debitar(6))
+    except ValueError as erro:
+        print(erro)
+'''
+explica = "A factory concentra a decisão \"qual objeto criar\". Sem a recusa, um nome digitado errado poderia cobrar gente de verdade em um teste. Se houvesse um só cartão para sempre, `Cartao()` seria melhor do que qualquer factory."
+
+[lembrar]
+resumo = "Primeiro a pressão, depois o padrão."
+[[lembrar.perguntas]]
+p = "Strategy, adapter e factory: qual pergunta cada um responde?"
+r = "Strategy: como trocar uma parte do cálculo? Adapter: como falar com algo de outro formato? Factory: quem decide qual objeto criar?"
+[[lembrar.perguntas]]
+p = "Em Python, strategy precisa de uma classe?"
+r = "Não. Uma função já é um valor. A classe ajuda quando a estratégia guarda estado ou tem mais de uma operação."
+[[lembrar.perguntas]]
+p = "Quando não vale a pena usar um padrão?"
+r = "Quando a variação é uma aposta. Dois casos estáveis em um `if` são mais curtos de ler, e o `if` pode virar strategy no dia em que o terceiro caso chegar."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: conte um padrão que você removeu."
+r = "Digo a pressão que o justificava, como ela sumiu e o que ficou mais curto. Por exemplo: uma factory com um só produto virou uma chamada direta, e os testes continuaram iguais."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Prechelt e outros (2001), A controlled experiment in maintenance: comparing design patterns to simpler solutions"
+url = "https://doi.org/10.1109/32.988711"
+apoia = "Em nove tarefas com profissionais, o padrão ajudou ou não atrapalhou na maioria, e a solução direta foi melhor em algumas. Os autores sugerem o padrão, salvo motivo claro para a forma mais direta. DOI 10.1109/32.988711."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Catalog of Refactorings"
+url = "https://refactoring.com/catalog/"
+apoia = "Mudanças de forma com nome, úteis para chegar a um padrão a partir do código que já existe."
+
+[[visuais]]
+id = "adaptador"
+secao = "quebre"
+titulo = "O adaptador muda o encaixe e a unidade"
+como = "Ilustração. O pino redondo não entra na tomada quadrada. A peça amarela recebe um formato e entrega o outro."
+alt = "À esquerda, a passagem com pino redondo que pede debitar 6; no centro, o adaptador amarelo; à direita, o cartão novo com encaixe quadrado que recebe 600 centavos"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><rect x="12" y="64" width="96" height="92" rx="10" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><rect x="106" y="98" width="34" height="24" rx="12" fill="#6aaeff"/><path d="M160 64h80v92h-80v-32h12a14 14 0 0 0 0-28h-12z" fill="#3d3413" stroke="#facc15" stroke-width="2"/><rect x="240" y="98" width="28" height="24" fill="#facc15"/><path d="M296 64h92v92h-92v-32h16v-28h-16z" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="60" y="104" font-size="16" text-anchor="middle" fill="#e6edf3">Passagem</text><text x="60" y="128" font-size="16" text-anchor="middle" fill="#6aaeff">pede 6</text><text x="210" y="104" font-size="16" text-anchor="middle" fill="#e6edf3">Troca</text><text x="204" y="142" font-size="16" text-anchor="middle" fill="#facc15">× 100</text><text x="350" y="90" font-size="16" text-anchor="middle" fill="#e6edf3">Cartão</text><text x="352" y="142" font-size="16" text-anchor="middle" fill="#34d399">600</text><text x="60" y="190" font-size="16" text-anchor="middle" fill="#6aaeff">debitar()</text><text x="296" y="190" font-size="16" text-anchor="middle" fill="#34d399">debitar_centavos()</text></svg>
+'''
+
+[[visuais]]
+id = "quando"
+secao = "lembrar"
+titulo = "Cada padrão responde a uma pressão"
+como = "Leia da esquerda para a direita: a pressão que você sente e o padrão que ajuda. Sem a pressão, fique com o código direto."
+alt = "Três linhas: caso novo todo mês leva a strategy; formato de fora diferente leva a adapter; objeto depende do ambiente leva a factory"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="12" y="16" width="214" height="54" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="119" y="38.5" font-size="16" text-anchor="middle" fill="#e6edf3">caso novo</text><text x="119" y="58.5" font-size="16" text-anchor="middle" fill="#e6edf3">todo mês</text><rect x="12" y="88" width="214" height="54" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="119" y="110.5" font-size="16" text-anchor="middle" fill="#e6edf3">formato de fora</text><text x="119" y="130.5" font-size="16" text-anchor="middle" fill="#e6edf3">é outro</text><rect x="12" y="160" width="214" height="54" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="119" y="182.5" font-size="16" text-anchor="middle" fill="#e6edf3">objeto muda</text><text x="119" y="202.5" font-size="16" text-anchor="middle" fill="#e6edf3">por ambiente</text><rect x="278" y="16" width="110" height="54" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="333" y="48.5" font-size="16" text-anchor="middle" fill="#e6edf3">strategy</text><rect x="278" y="88" width="110" height="54" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="333" y="120.5" font-size="16" text-anchor="middle" fill="#e6edf3">adapter</text><rect x="278" y="160" width="110" height="54" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="333" y="192.5" font-size="16" text-anchor="middle" fill="#e6edf3">factory</text><path d="M226 43H266" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(266 43) rotate(0)"/><path d="M226 115H266" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(266 115) rotate(0)"/><path d="M226 187H266" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(266 187) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M226 115H270"/></circle></svg>
+'''

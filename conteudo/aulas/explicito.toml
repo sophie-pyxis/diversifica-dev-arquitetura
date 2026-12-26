@@ -1,0 +1,176 @@
+minutos = 14
+conferido = "2026-12-26"
+ideia = "Uma função explícita mostra na chamada tudo de que precisa. A mágica lê de um lugar escondido: funciona hoje e muda de resultado quando alguém mexe longe dali."
+imagine = """
+O forno de uma padaria guarda a última temperatura usada. Célia põe um bolo e aperta "ligar", sem olhar o botão. Antes dela, Tadeu tinha assado pão a 240 graus. O bolo queima, e a receita estava certa.
+
+Se cada ficha dissesse "bolo, 180 graus", ninguém precisaria adivinhar quem usou o forno antes.
+"""
+
+[preveja]
+codigo = '''
+config = {"graus": 180}
+
+def assar_magico(massa):
+    return f"{massa} a {config['graus']}"
+
+def assar(massa, graus):
+    return f"{massa} a {graus}"
+
+print(assar_magico("bolo"))
+config["graus"] = 240
+print(assar_magico("pão"))
+print(assar_magico("bolo"))
+print(assar("bolo", 180))
+'''
+pergunta = "A primeira e a terceira chamadas são idênticas. A terceira linha da saída mostra o bolo a 180 ou a 240?"
+resposta = "Mostra 240. A chamada é a mesma, mas o resultado depende do que aconteceu entre uma e outra. A última linha, com a temperatura escrita na chamada, mostra 180 em qualquer ordem."
+
+[rodar]
+intro = "Compare a primeira, a terceira e a quarta linhas da saída. Todas pedem um bolo."
+
+[[linhas]]
+n = 1
+faz = "Cria um dicionário no nível do arquivo."
+porque = "Qualquer função pode ler e mudar. É estado global."
+[[linhas]]
+n = 3
+faz = "Define a função que recebe só a massa."
+porque = "A assinatura esconde metade do que ela usa."
+[[linhas]]
+n = 4
+faz = "Lê a temperatura do dicionário."
+porque = "Para prever o resultado, você precisa saber quem mexeu nele por último."
+[[linhas]]
+n = 6
+faz = "Define a versão que pede as duas informações."
+porque = "A assinatura conta a história toda."
+[[linhas]]
+n = 7
+faz = "Usa só o que recebeu."
+porque = "Mesma entrada, mesma saída, sempre."
+[[linhas]]
+n = 9
+faz = "Assa um bolo a 180."
+porque = "Dá certo, porque ninguém mexeu ainda."
+[[linhas]]
+n = 10
+faz = "Muda a temperatura para o pão."
+porque = "Esta linha poderia estar em outro arquivo, escrita por outra pessoa."
+[[linhas]]
+n = 11
+faz = "Assa o pão."
+porque = "É o único motivo da mudança."
+[[linhas]]
+n = 12
+faz = "Assa outro bolo."
+porque = "A chamada é igual à primeira, e o resultado não."
+[[linhas]]
+n = 13
+faz = "Assa o bolo dizendo a temperatura."
+porque = "Repete o resultado da primeira linha sem depender da ordem."
+
+[quebre]
+intro = "Atributos criados na hora são outra mágica. Quem escreveu queria aumentar a temperatura e errou uma letra."
+codigo = '''
+class Forno:
+    def __init__(self):
+        self.graus = 180
+
+forno = Forno()
+forno.grau = 240
+print("assando a", forno.graus)
+'''
+ler = """
+O programa mostra 180 e nenhum erro. O Python aceitou `grau` como um atributo novo, porque um objeto comum ganha atributos a qualquer momento.
+
+O sintoma seria pão cru, longe da linha com a letra trocada.
+"""
+conserto = '''
+from dataclasses import dataclass
+
+@dataclass(slots=True)
+class Forno:
+    graus: int = 180
+
+forno = Forno()
+try:
+    forno.grau = 240
+except AttributeError:
+    print("nome recusado")
+forno.graus = 240
+print("assando a", forno.graus)
+'''
+porque = "`slots=True` fecha a lista de atributos: só existe o que foi declarado. A letra trocada agora falha na linha em que foi escrita. Um verificador de tipos como o mypy acha o mesmo engano sem rodar."
+
+[agora]
+pedido = "Um cinema acha a função de preço montando o nome dela: `globals()[\"preco_\" + tipo](40)`. Quem procura por `preco_meia` no projeto não encontra nenhuma chamada. Troque por um dicionário visível, com `meia` e `inteira`, e recuse um tipo desconhecido com uma mensagem que diga quais existem."
+dica = "Funções são valores: `{\"meia\": preco_meia}`. Use `raise ValueError(...)` com `sorted(PRECOS)` na mensagem."
+solucao = '''
+def preco_meia(valor):
+    return valor / 2
+
+def preco_inteira(valor):
+    return valor
+
+PRECOS = {"meia": preco_meia, "inteira": preco_inteira}
+
+def preco(tipo, valor):
+    if tipo not in PRECOS:
+        raise ValueError(f"tipo {tipo!r}; use um destes {sorted(PRECOS)}")
+    return PRECOS[tipo](valor)
+
+print(preco("meia", 40), preco("inteira", 40))
+try:
+    preco("cortesia", 40)
+except ValueError as erro:
+    print(erro)
+'''
+explica = "Agora uma busca por `preco_meia` encontra o dicionário. O comportamento para os dois tipos é o mesmo, e o texto que vem de fora não escolhe mais qualquer função do programa, o que também era um risco de segurança."
+
+[lembrar]
+resumo = "Se a chamada não mostra de que o resultado depende, falta um parâmetro."
+[[lembrar.perguntas]]
+p = "Todo valor global é um problema?"
+r = "Não. Uma constante que ninguém altera é visível e previsível. O problema é o valor que muda e que muitos leem."
+[[lembrar.perguntas]]
+p = "Um framework com decoradores é mágica ruim?"
+r = "Depende de a regra ser documentada e igual em todo lugar. `@app.get` esconde trabalho, mas você sabe onde ler o que ele faz. Uma mágica própria, sem documentação, cobra isso de cada pessoa nova."
+[[lembrar.perguntas]]
+p = "Quando não vale a pena passar tudo por parâmetro?"
+r = "Quando o mesmo valor atravessa cinco funções que não o usam. Nesse caso, guarde-o em um objeto criado na entrada do programa e entregue o objeto."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: um teste passa sozinho e falha junto com os outros. Qual é a sua primeira suspeita?"
+r = "Estado compartilhado: um teste mudou um global, um cache ou um arquivo que o outro lê. Rodo em outra ordem para confirmar e troco o estado por algo que cada teste cria."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wulf e Shaw (1973), Global variable considered harmful"
+url = "https://doi.org/10.1145/953353.953355"
+apoia = "Defende que variáveis lidas e alteradas em um trecho grande do programa contribuem muito para programas difíceis de entender. DOI 10.1145/953353.953355."
+
+[[fontes]]
+tipo = "oficial"
+texto = "PEP 20, The Zen of Python"
+url = "https://peps.python.org/pep-0020/"
+apoia = "A preferência do Python pelo explícito, registrada entre os princípios da linguagem."
+
+[[visuais]]
+id = "forno"
+secao = "imagine"
+titulo = "O botão lembra de quem passou antes"
+como = "Ilustração. À esquerda, o forno guarda 240 da vez anterior e o bolo queima. À direita, a ficha leva a própria temperatura."
+alt = "Dois fornos: o da esquerda com botão em 240 e um bolo escuro com fumaça; o da direita com uma ficha presa que diz bolo 180 e um bolo dourado"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g stroke="#94a3b8" stroke-width="3"><rect x="22" y="56" width="156" height="150" rx="10" fill="#2a3139"/><rect x="222" y="56" width="156" height="150" rx="10" fill="#2a3139"/><rect x="38" y="106" width="124" height="86" rx="6" fill="#3a2226"/><rect x="238" y="106" width="124" height="86" rx="6" fill="#3d3413"/></g><g fill="#0f1419" stroke="#facc15" stroke-width="3"><circle cx="54" cy="81" r="14"/><circle cx="254" cy="81" r="14"/></g><g stroke="#facc15" stroke-width="3"><path d="M54 81l9 8M254 81l-1-12"/></g><path d="M66 178v-22q34-24 68 0v22z" fill="#2b1a12" stroke="#fb8b8b" stroke-width="2"/><path d="M266 178v-22q34-24 68 0v22z" fill="#e0a44a" stroke="#f4d08a" stroke-width="2"/><g class="move" fill="none" stroke="#a9b7c6" stroke-width="3"><path d="M84 136q-6-8 0-14t0-12M104 132q-6-8 0-14t0-12M122 136q-6-8 0-14t0-12"/></g><text x="116" y="88" font-size="18" text-anchor="middle" fill="#facc15">240</text><rect x="286" y="64" width="84" height="34" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="328" y="86.5" font-size="16" text-anchor="middle" fill="#e6edf3">bolo: 180</text><text x="100" y="34" font-size="16" text-anchor="middle" fill="#e6edf3">temperatura escondida</text><text x="300" y="34" font-size="16" text-anchor="middle" fill="#e6edf3">escrita na ficha</text><text x="100" y="234" font-size="16" text-anchor="middle" fill="#fb8b8b">depende de antes</text><text x="300" y="234" font-size="16" text-anchor="middle" fill="#34d399">sempre igual</text></svg>
+'''
+
+[[visuais]]
+id = "entradas"
+secao = "linhas"
+titulo = "A assinatura conta tudo, ou esconde uma parte"
+como = "Fluxo. Setas cheias são entradas visíveis na chamada. A tracejada vermelha é a entrada escondida, que outras partes também alteram."
+alt = "Em cima, a função mágica recebe a massa por seta cheia e a temperatura por seta tracejada vinda do estado global, que outra função também muda. Embaixo, a função explícita recebe massa e temperatura por setas cheias"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="14" y="20" width="96" height="42" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="62" y="46.5" font-size="16" text-anchor="middle" fill="#e6edf3">massa</text><rect x="200" y="20" width="180" height="42" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="290" y="46.5" font-size="16" text-anchor="middle" fill="#e6edf3">assar_magico</text><path d="M110 41H188" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(188 41) rotate(0)"/><rect x="14" y="104" width="130" height="42" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="79" y="130.5" font-size="16" text-anchor="middle" fill="#e6edf3">config global</text><rect x="236" y="104" width="144" height="42" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="308" y="130.5" font-size="16" text-anchor="middle" fill="#e6edf3">outra função</text><path d="M100 104L212 66" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(212 66) rotate(-19)"/><path d="M236 125H156" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(156 125) rotate(180)"/><text x="196" y="116" font-size="15" text-anchor="middle" fill="#fb8b8b">muda</text><path d="M10 172H390" fill="none" stroke="#94a3b8" stroke-width="2.5"/><rect x="14" y="188" width="96" height="42" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="62" y="214.5" font-size="16" text-anchor="middle" fill="#e6edf3">massa</text><rect x="14" y="244" width="96" height="42" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="62" y="270.5" font-size="16" text-anchor="middle" fill="#e6edf3">graus</text><rect x="220" y="214" width="160" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="300" y="242.5" font-size="16" text-anchor="middle" fill="#e6edf3">assar</text><path d="M110 209L208 230" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(208 230) rotate(12)"/><path d="M110 265L208 244" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(208 244) rotate(-12)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M110 265L214 243"/></circle></svg>
+'''

@@ -1,0 +1,255 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Entidade tem identidade: continua a mesma quando os dados mudam. Valor não tem: dois iguais são o mesmo. Agregado é o conjunto que precisa estar certo junto; uma transação altera um agregado, e tudo passa pela raiz dele."
+imagine = """
+Uma van de passeio tem um caderno com os lugares. Só a motorista escreve nele. Quem quer mudar de lugar fala com ela, que olha a lista inteira antes de responder.
+
+O caderno é de uma van. Se houvesse um caderno para a frota toda, uma reserva na van da praia faria esperar quem quer ir à serra.
+"""
+
+[preveja]
+intro = "`Assento` é um valor. `Viagem` é a entidade raiz: identificada pelo código, ela guarda os lugares ocupados e a regra \"ninguém divide assento, e ninguém passa da lotação\"."
+codigo = '''
+from dataclasses import dataclass, field
+
+@dataclass(frozen=True)
+class Assento:
+    fila: int
+    letra: str
+
+@dataclass
+class Viagem:
+    codigo: str
+    lugares: int = field(compare=False)
+    _ocupados: dict = field(default_factory=dict, compare=False)
+    def reservar(self, pessoa, assento):
+        if assento in self._ocupados or len(self._ocupados) == self.lugares:
+            return False
+        self._ocupados[assento] = pessoa
+        return True
+
+viagem = Viagem("V1", 2)
+print([viagem.reservar("Ana", Assento(1, "A")), viagem.reservar("Rui", Assento(1, "A")), viagem.reservar("Rui", Assento(1, "B")), viagem.reservar("Eva", Assento(2, "A"))])
+print(Assento(1, "A") == Assento(1, "A"), viagem == Viagem("V1", 40), viagem == Viagem("V2", 2))
+'''
+pergunta = "A van tem 2 lugares e recebe 4 pedidos. Quantos dão `True`? E uma viagem com o mesmo código e outra lotação é igual ou diferente?"
+resposta = "Dois pedidos dão `True`. O segundo caiu no assento repetido, e o quarto, na lotação. A viagem V1 é igual a outra V1, mesmo com 40 lugares: o código é a identidade. Já o assento é igual porque fila e letra são iguais."
+
+[rodar]
+intro = "Veja quem decide. Nenhuma linha de fora olha a lista de ocupados: todas pedem à viagem."
+
+[[linhas]]
+n = 1
+faz = "Traz as classes de dados e `field`."
+porque = "`field` ajusta como cada campo se comporta."
+[[linhas]]
+n = 3
+faz = "Pede uma classe que não muda."
+porque = "Congelada, ela pode ser chave de dicionário."
+[[linhas]]
+n = 4
+faz = "Define o valor."
+porque = "Um assento é descrito, e não acompanhado."
+[[linhas]]
+n = 5
+faz = "Guarda a fila."
+porque = "Faz parte da comparação."
+[[linhas]]
+n = 6
+faz = "Guarda a letra."
+porque = "Mesma fila e mesma letra: mesmo assento."
+[[linhas]]
+n = 8
+faz = "Pede outra classe de dados."
+porque = "Esta vai mudar ao longo do tempo."
+[[linhas]]
+n = 9
+faz = "Define a entidade, que também é a raiz."
+porque = "É a única porta para o que está dentro."
+[[linhas]]
+n = 10
+faz = "Guarda o código."
+porque = "É o único campo que entra na comparação."
+[[linhas]]
+n = 11
+faz = "Guarda a lotação, fora da comparação."
+porque = "Trocar de van não cria outra viagem."
+[[linhas]]
+n = 12
+faz = "Guarda os ocupados, com aviso de uso interno."
+porque = "`default_factory` dá um dicionário novo a cada viagem."
+[[linhas]]
+n = 13
+faz = "Oferece a única forma de reservar."
+porque = "A regra e o dado moram juntos."
+[[linhas]]
+n = 14
+faz = "Confere assento repetido e lotação."
+porque = "A regra precisa da lista inteira, e é isso que define o tamanho do agregado."
+[[linhas]]
+n = 15
+faz = "Recusa sem mudar nada."
+porque = "O agregado continua válido."
+[[linhas]]
+n = 16
+faz = "Ocupa o assento."
+porque = "Só acontece depois da conferência."
+[[linhas]]
+n = 17
+faz = "Confirma."
+porque = "Quem pediu sabe o resultado."
+[[linhas]]
+n = 19
+faz = "Cria uma viagem com 2 lugares."
+porque = "Pequena para testar o limite."
+[[linhas]]
+n = 20
+faz = "Faz quatro pedidos à raiz."
+porque = "Livre, repetido, livre e lotado."
+[[linhas]]
+n = 21
+faz = "Compara valores e entidades."
+porque = "`True True False` mostra os dois tipos de igualdade."
+
+[arquitetura]
+decisao = "A empresa faz de cada viagem um agregado, com os assentos dentro. A restrição: nunca vender o mesmo assento duas vezes, com muita gente reservando em viagens diferentes ao mesmo tempo. O preço é que uma regra entre viagens, como \"a pessoa não pode estar em duas vans no mesmo horário\", será conferida depois."
+validade = "Reveja se a regra entre viagens precisar valer no mesmo instante, por lei ou por segurança. Reveja também se uma viagem crescer para milhares de lugares e as reservas começarem a esperar umas pelas outras."
+[[arquitetura.opcoes]]
+nome = "Um agregado por viagem"
+ganha = "A lotação está sempre certa, e viagens diferentes não se atrapalham."
+custa = "Regras entre viagens valem com atraso."
+motivo = "Escolhida: a regra mais séria cabe inteira em uma viagem."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A frota inteira em um agregado"
+ganha = "Qualquer regra vale na hora."
+custa = "Duas reservas em viagens diferentes disputam a mesma versão."
+motivo = "Recusada: a disputa cresceria com o número de vans."
+[[arquitetura.opcoes]]
+nome = "Cada assento sozinho"
+ganha = "Quase nenhuma disputa."
+custa = "Ninguém garante regras sobre o conjunto, como a lotação ou grupos juntos."
+motivo = "Recusada: a lotação da van pode ser menor que o número de assentos."
+
+[quebre]
+intro = "Para mostrar o mapa de lugares, alguém criou um método que entrega a lista interna. Uma tela aproveitou e gravou direto nela."
+codigo = '''
+class Viagem:
+    def __init__(self, lugares):
+        self.lugares = lugares
+        self._ocupados = {}
+    def ocupados(self):
+        return self._ocupados
+
+viagem = Viagem(2)
+for numero, pessoa in enumerate(["Ana", "Rui", "Eva"]):
+    viagem.ocupados()[f"1{numero}"] = pessoa
+print(len(viagem.ocupados()), "pessoas em", viagem.lugares, "lugares")
+'''
+ler = """
+Três pessoas em dois lugares, e nenhum erro. A regra continua escrita em algum método, mas ninguém passou por ele.
+
+Devolver a lista de dentro é entregar o caderno da motorista. Com ele na mão, qualquer um escreve.
+"""
+conserto = '''
+class Viagem:
+    def __init__(self, lugares):
+        self.lugares = lugares
+        self._ocupados = {}
+    def ocupados(self):
+        return dict(self._ocupados)
+    def reservar(self, pessoa, assento):
+        if assento in self._ocupados or len(self._ocupados) == self.lugares:
+            return False
+        self._ocupados[assento] = pessoa
+        return True
+
+viagem = Viagem(2)
+for numero, pessoa in enumerate(["Ana", "Rui", "Eva"]):
+    viagem.reservar(pessoa, f"1{numero}")
+viagem.ocupados()["99"] = "intrusa"
+print(len(viagem.ocupados()), "pessoas em", viagem.lugares, "lugares")
+'''
+porque = "`dict(...)` devolve uma cópia: escrever nela não muda a viagem. A cópia é rasa, o que serve aqui porque os itens são textos. Toda mudança passa por `reservar`, onde a regra está."
+
+[agora]
+pedido = "Agora a transação. O banco guarda, para cada viagem, a versão e quantos lugares foram tomados. `gravar(codigo, versao, quantos)` só aceita se a versão ainda for a que você leu; senão lança `Conflito`. Mostre que duas pessoas na mesma viagem entram em conflito, e em viagens diferentes não."
+dica = "As duas pessoas leem primeiro e gravam depois. Ao gravar, some 1 à versão."
+solucao = '''
+class Conflito(Exception):
+    pass
+
+banco = {"V1": (1, 0), "V2": (1, 0)}
+
+def gravar(codigo, versao, quantos):
+    atual, _ = banco[codigo]
+    if atual != versao:
+        raise Conflito(f"{codigo}: li a versão {versao}, já está na {atual}")
+    banco[codigo] = (versao + 1, quantos)
+
+def tentar(primeira, segunda):
+    (versao_a, quantos_a), (versao_b, quantos_b) = banco[primeira], banco[segunda]
+    gravar(primeira, versao_a, quantos_a + 1)
+    try:
+        gravar(segunda, versao_b, quantos_b + 1)
+        print(primeira, segunda, "as duas gravaram")
+    except Conflito as erro:
+        print(primeira, segunda, "conflito:", erro)
+
+tentar("V1", "V2")
+tentar("V1", "V1")
+'''
+explica = "O conflito é a proteção funcionando: sem ele, a segunda gravação apagaria a primeira. Quem perdeu lê de novo e tenta outra vez. O tamanho do agregado decide com que frequência isso acontece. Em um banco de verdade, comparar e gravar é um comando só, como `UPDATE ... WHERE versao = ?`."
+
+[lembrar]
+resumo = "O que precisa estar certo no mesmo instante fica no mesmo agregado; o resto pode esperar."
+[[lembrar.perguntas]]
+p = "Como saber se algo é entidade ou valor?"
+r = "Pergunte se faz diferença qual deles é. Uma nota de 10 vale por outra para quem paga: valor. Para quem investiga uma falsificação, o número de série importa: entidade."
+[[lembrar.perguntas]]
+p = "Um agregado pode apontar para outro?"
+r = "Pode, pelo identificador. Guardar o objeto inteiro convida a mudar os dois na mesma transação."
+[[lembrar.perguntas]]
+p = "Quando não vale a pena desenhar agregados?"
+r = "Quando os registros são independentes e não há regra que envolva vários ao mesmo tempo. Uma tabela com restrições resolve."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: uma regra envolve dois agregados. O que você faz?"
+r = "Primeiro pergunto se ela precisa valer no mesmo instante. Se precisa, talvez sejam um agregado só. Se aceita segundos de atraso, altero um, registro o fato e corrijo o outro em seguida, com um plano para o caso de não dar."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2013), DDD Aggregate"
+url = "https://martinfowler.com/bliki/DDD_Aggregate.html"
+apoia = "O agregado tratado como uma unidade, com acesso pela raiz e transações que não atravessam a fronteira."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Eric Evans (2015), Domain-Driven Design Reference"
+url = "https://www.domainlanguage.com/ddd/reference/"
+apoia = "As definições de entidade, valor e agregado, com regras síncronas dentro da fronteira."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2017), Life beyond distributed transactions"
+url = "https://doi.org/10.1145/3009826"
+apoia = "Defende que, em sistemas que crescem muito, cada transação altere uma só entidade, e que as entidades se falem por mensagens. DOI 10.1145/3009826."
+
+[[visuais]]
+id = "van"
+secao = "imagine"
+titulo = "Um caderno por van, e uma pessoa que escreve"
+como = "Ilustração. A moldura tracejada é o agregado. Os pedidos chegam à motorista, e não aos assentos."
+alt = "Vista de cima de uma van com seis assentos, dois ocupados; uma seta verde chega à motorista com o caderno; uma seta vermelha tracejada que ia direto ao assento é barrada"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="120" y="34" width="266" height="176" rx="18" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="8 6"/><rect x="134" y="50" width="238" height="144" rx="30" fill="#24485a" stroke="#6aaeff" stroke-width="3"/><g fill="#17202c" stroke="#94a3b8" stroke-width="2"><rect x="236" y="68" width="34" height="38" rx="7"/><rect x="280" y="68" width="34" height="38" rx="7" fill="#34d399"/><rect x="324" y="68" width="34" height="38" rx="7"/><rect x="236" y="138" width="34" height="38" rx="7" fill="#34d399"/><rect x="280" y="138" width="34" height="38" rx="7"/><rect x="324" y="138" width="34" height="38" rx="7"/></g><circle cx="176" cy="102" r="19" fill="#8d5a3a"/><path d="M157 98a19 19 0 0 1 38 0z" fill="#2b1a12"/><rect x="156" y="134" width="44" height="34" rx="3" fill="#f4f1e6"/><path d="M178 134v34M162 144h11M162 152h11M183 144h11M183 152h11" stroke="#8a94a3" stroke-width="2"/><path d="M14 102H146" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(146 102) rotate(0)"/><path d="M297 252V190" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(297 190) rotate(-90)"/><path d="M286 210l22 16M308 210l-22 16" stroke="#fb8b8b" stroke-width="4"/><text x="62" y="90" font-size="16" text-anchor="middle" fill="#34d399">reservar</text><text x="254" y="24" font-size="16" text-anchor="middle" fill="#facc15">agregado: viagem V1</text><text x="282" y="246" font-size="16" text-anchor="end" fill="#fb8b8b">direto no assento</text><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.4s" repeatCount="indefinite" path="M14 102H152"/></circle></svg>
+'''
+
+[[visuais]]
+id = "igualdade"
+secao = "linhas"
+titulo = "Dois jeitos de ser igual"
+como = "Compare as linhas. No valor, tudo o que você vê conta. Na entidade, só o código conta."
+alt = "Primeira linha: assento 1A igual a assento 1A, valor. Segunda linha: viagem V1 com 2 lugares igual a viagem V1 com 40, entidade. Terceira: V1 diferente de V2"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="96" y="16" width="120" height="54" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="156" y="38.5" font-size="16" text-anchor="middle" fill="#e6edf3">fila 1</text><text x="156" y="58.5" font-size="16" text-anchor="middle" fill="#e6edf3">letra A</text><rect x="270" y="16" width="120" height="54" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="330" y="38.5" font-size="16" text-anchor="middle" fill="#e6edf3">fila 1</text><text x="330" y="58.5" font-size="16" text-anchor="middle" fill="#e6edf3">letra A</text><rect x="96" y="92" width="120" height="54" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="156" y="114.5" font-size="16" text-anchor="middle" fill="#e6edf3">V1</text><text x="156" y="134.5" font-size="16" text-anchor="middle" fill="#e6edf3">2 lugares</text><rect x="270" y="92" width="120" height="54" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="330" y="114.5" font-size="16" text-anchor="middle" fill="#e6edf3">V1</text><text x="330" y="134.5" font-size="16" text-anchor="middle" fill="#e6edf3">40 lugares</text><rect x="96" y="168" width="120" height="54" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="156" y="190.5" font-size="16" text-anchor="middle" fill="#e6edf3">V1</text><text x="156" y="210.5" font-size="16" text-anchor="middle" fill="#e6edf3">2 lugares</text><rect x="270" y="168" width="120" height="54" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="330" y="190.5" font-size="16" text-anchor="middle" fill="#e6edf3">V2</text><text x="330" y="210.5" font-size="16" text-anchor="middle" fill="#e6edf3">2 lugares</text><text x="46" y="48" font-size="16" text-anchor="middle" fill="#34d399">valor</text><text x="46" y="124" font-size="16" text-anchor="middle" fill="#6aaeff">entidade</text><text x="46" y="200" font-size="16" text-anchor="middle" fill="#6aaeff">entidade</text><text x="243" y="52" font-size="26" text-anchor="middle" fill="#e6edf3">=</text><text x="243" y="128" font-size="26" text-anchor="middle" fill="#e6edf3">=</text><text x="243" y="204" font-size="26" text-anchor="middle" fill="#fb8b8b">≠</text></svg>
+'''

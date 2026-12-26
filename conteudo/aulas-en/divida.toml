@@ -1,0 +1,179 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Technical debt has a principal and interest. The principal is the work of fixing it. The interest is the extra work each change costs while you do not fix it. Pay when the interest saved exceeds the principal."
+imagine = """
+The roof of a community hall has a leak. Every rainy day, someone empties the bucket: that is the interest. Mending the roof takes a whole weekend: that is the principal.
+
+If the association will stay for ten years, mend it. If it moves out next month, the bucket may be the right decision.
+"""
+
+[preveja]
+intro = "The numbers are made up for this lesson, in days of work for one person. The system will live for another 12 months."
+codigo = '''
+items = [
+    ("muddled sign-up", 20, 8),
+    ("old report", 40, 1),
+]
+life = 12
+for name, principal, interest in items:
+    payback = principal / interest
+    balance = interest * life - principal
+    decision = "pay" if balance > 0 else "accept"
+    print(f"{name}: {payback:.1f} months, {balance:+d} -> {decision}")
+'''
+pergunta = "Fixing the report costs 40 days, and it charges 1 day a month. Does the program decide to pay or to accept that debt?"
+resposta = "Accept. In 12 months, the interest adds up to 12 days, and the fix costs 40: a balance of -28. Sign-up is the opposite: it charges 96 days in the year and pays for itself in 2.5 months."
+
+[rodar]
+intro = "The payback says how long the fix takes to pay for itself. The balance says whether that happens before the system ends."
+
+[[linhas]]
+n = 1
+faz = "Starts the list of debts."
+porque = "A debt that is not on the list enters no decision."
+[[linhas]]
+n = 2
+faz = "Name, principal of 20 days and interest of 8 days a month."
+porque = "It is changed every week, and each change takes longer than it should."
+[[linhas]]
+n = 3
+faz = "Principal of 40 and interest of 1."
+porque = "It is ugly, and hardly anyone touches it."
+[[linhas]]
+n = 5
+faz = "States how many more months the system will exist."
+porque = "This number changes the decision more than the others."
+[[linhas]]
+n = 6
+faz = "Goes through each debt."
+porque = "The same sum for all avoids favouring whoever speaks loudest."
+[[linhas]]
+n = 7
+faz = "Divides the principal by the interest."
+porque = "This is the time to break even."
+[[linhas]]
+n = 8
+faz = "Compares a lifetime of interest with the principal."
+porque = "Positive means days given back to the team."
+[[linhas]]
+n = 9
+faz = "Decides by the sign of the balance."
+porque = "\"Accept\" is a decision too, with a date for review."
+[[linhas]]
+n = 10
+faz = "Shows the sum with the decision."
+porque = "Anyone who disagrees can point at the number."
+
+[arquitetura]
+decisao = "The team pays off sign-up now and accepts the report in writing, with a review in six months. The constraint is capacity: only 20 free days in the quarter. The price is to go on spending 1 day a month on the report."
+validade = "Review it if the report starts to change every week, if the system gains more years of life or if the debt brings a security risk. A risk like that is not measured in days of work alone."
+[[arquitetura.opcoes]]
+nome = "Pay off sign-up and accept the report"
+ganha = "A balance of 76 days in a year."
+custa = "A quarter with no slack for anything else."
+motivo = "Chosen: it spends the 20 days where the interest is high."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Pay off everything"
+ganha = "Clean code in both parts."
+custa = "60 days, three times the slack."
+motivo = "Refused: the report gives back 12 days for 40."
+[[arquitetura.opcoes]]
+nome = "Pay off nothing"
+ganha = "More features this quarter."
+custa = "9 days lost every month, with no end."
+motivo = "Refused: in 2.5 months sign-up would already have cost as much as its own fix."
+
+[quebre]
+intro = "Another team used the same sum and copied the 12 months. Their system will be switched off in 6."
+codigo = '''
+def decide(principal, interest, life=12):
+    balance = interest * life - principal
+    return balance, "pay" if balance > 0 else "accept"
+
+print(decide(principal=30, interest=3))
+'''
+ler = """
+The sum says `(6, 'pay')`, with no error. But the system does not live for 12 months. The team would spend 30 days to save 18.
+
+The default value hid the most important question, and the result looked exact.
+"""
+conserto = '''
+def decide(principal, interest, life):
+    balance = interest * life - principal
+    return balance, "pay" if balance > 0 else "accept"
+
+print(decide(principal=30, interest=3, life=6))
+'''
+porque = "With no default, the caller must answer how long the system will live. The decision became \"accept\", with a balance of -12. Write it down, so that nobody repeats the discussion next month."
+
+[agora]
+pedido = "Interest is an estimate. Write `span(principal, interest, life)`, where principal and interest are pairs `(low, high)`. Return the worst and best balance and the decision: `pay` if even the worst is positive, `accept` if even the best is negative or zero, and `measure first` in between. Test it with `(10, 16), (1, 3)` and with `(5, 8), (3, 4)`, over 6 months."
+dica = "The worst case combines the lowest interest with the highest principal. The best case does the opposite."
+solucao = '''
+def span(principal, interest, life):
+    worst = interest[0] * life - principal[1]
+    best = interest[1] * life - principal[0]
+    if worst > 0:
+        return worst, best, "pay"
+    if best <= 0:
+        return worst, best, "accept"
+    return worst, best, "measure first"
+
+print(span((10, 16), (1, 3), life=6))
+print(span((5, 8), (3, 4), life=6))
+'''
+explica = "In the first case, the balance runs from -10 to 8: the uncertainty is larger than the gain, and it is worth recording the interest for a few weeks. In the second, even the worst case gives back 10 days. The range avoids arguing over a number nobody measured."
+
+[lembrar]
+resumo = "Without estimated interest, it is an opinion about the code; with it, it is a decision."
+[[lembrar.perguntas]]
+p = "Is technical debt the same as ugly code?"
+r = "No. Ugly code that nobody changes charges almost no interest. A clean design that is now wrong for the business can charge a lot."
+[[lembrar.perguntas]]
+p = "Is a missing feature a debt?"
+r = "Not in this definition. Debt is an internal deficiency that makes changes cost more. Something missing that users can see is a product request."
+[[lembrar.perguntas]]
+p = "When is it not worth paying?"
+r = "When the system ends before the payback, or when nobody touches that part. Record the choice and the review date."
+[[lembrar.perguntas]]
+p = "In an interview: how do you ask the board for time to pay off a debt?"
+r = "I show what it costs per month, what the fix costs and how many months it takes to pay back, with the range of uncertainty. And I offer to pay it gradually, alongside changes to that part."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Cunningham (1992), The WyCash portfolio management system"
+url = "https://doi.org/10.1145/157709.157715"
+apoia = "The report that created the metaphor: shipping immature code is like going into debt, and the danger lies in not repaying it. DOI 10.1145/157709.157715."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kruchten and others (2012), Technical Debt: From Metaphor to Theory and Practice"
+url = "https://doi.org/10.1109/ms.2012.167"
+apoia = "Notes that the term came to name very different things and proposes a way to organise them. DOI 10.1109/ms.2012.167."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2019), Technical Debt"
+url = "https://martinfowler.com/bliki/TechnicalDebt.html"
+apoia = "Interest as the extra effort per feature, principal as the fix, and the warning that both are rough estimates."
+
+[[visuais]]
+id = "goteira"
+secao = "imagine"
+titulo = "The bucket is the interest; the roof is the principal"
+como = "Illustration. The drop falls every rainy day. The ladder shows the fix, which is done once."
+alt = "A house with a hole in the roof, drops falling into a bucket inside it and a ladder outside leaning against the roof"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M60 110H290V236H60z" fill="#24485a"/><path d="M40 114L175 30L310 114z" fill="#7a5230"/><path d="M196 72l22-10 8 22-24 6z" fill="#0f1419" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="5 4"/><g fill="#6aaeff"><path d="M210 128q-9 14 0 18q9-4 0-18z"/><path d="M210 160q-9 14 0 18q9-4 0-18z"/></g><circle class="pulso" r="5" fill="#6aaeff"><animateMotion dur="1.8s" repeatCount="indefinite" path="M210 96V194"/></circle><path d="M184 196h52l-8 38h-36z" fill="#94a3b8"/><path d="M186 202h48l-2 8h-44z" fill="#6aaeff"/><g stroke="#facc15" stroke-width="5" stroke-linecap="round"><path d="M362 236L298 96M340 240L278 106M349 208l-22 8M337 182l-22 8M325 156l-22 8M313 130l-22 8"/></g><text x="122" y="190" font-size="16" text-anchor="middle" fill="#6aaeff">interest: every</text><text x="122" y="212" font-size="16" text-anchor="middle" fill="#6aaeff">rainy day</text><text x="330" y="44" font-size="16" text-anchor="middle" fill="#facc15">principal:</text><text x="330" y="66" font-size="16" text-anchor="middle" fill="#facc15">once</text></svg>
+'''
+
+[[visuais]]
+id = "empate"
+secao = "linhas"
+titulo = "Sign-up breaks even at 2.5 months"
+como = "Lines. The yellow one is the fix, paid once. The blue one is accumulated interest. Where they cross, the fix has paid for itself."
+alt = "Chart: a flat yellow line at 20 days and a blue line rising by 8 a month, crossing at 2.5 months and reaching 48 at month 6"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M52 204H388" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M52 204V22" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M52 134H372" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M52 204L372 36" fill="none" stroke="#6aaeff" stroke-width="2.5"/><g stroke="#64748b" stroke-width="2" stroke-dasharray="4 5"><path d="M185 134V204"/></g><circle cx="185" cy="134" r="7" fill="#34d399"/><text x="44" y="210" font-size="15" text-anchor="end" fill="#e6edf3">0</text><text x="44" y="139" font-size="15" text-anchor="end" fill="#e6edf3">20</text><text x="44" y="41" font-size="15" text-anchor="end" fill="#e6edf3">48</text><text x="185" y="224" font-size="15" text-anchor="middle" fill="#34d399">2.5</text><text x="372" y="224" font-size="15" text-anchor="middle" fill="#e6edf3">6</text><text x="280" y="244" font-size="15" text-anchor="middle" fill="#94a3b8">months</text><text x="292" y="158" font-size="16" text-anchor="middle" fill="#facc15">fix: 20 days</text><text x="236" y="56" font-size="16" text-anchor="middle" fill="#6aaeff">interest: 8 a month</text><text x="168" y="116" font-size="16" text-anchor="middle" fill="#34d399">even</text></svg>
+'''

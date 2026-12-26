@@ -1,0 +1,215 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "If the function you need is already in the same program, call it. Going through the network adds waiting, data conversion and a new way to fail, and it is worth it only when it buys something in return."
+imagine = """
+Two people share the same desk. One needs a number the other knows. Instead of asking, she writes a letter, stamps it, takes it to the postbox and waits.
+
+The letter may get lost. It may come back crumpled, with the 3 looking like an 8. And the answer was a metre away.
+"""
+
+[preveja]
+intro = "The same total is requested in two ways: calling the function and going through the route that wraps it. `TestClient` does not use a real network, but it does convert to JSON and back."
+codigo = '''
+from decimal import Decimal
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+def total(prices):
+    return sum(Decimal(value) for value in prices)
+
+app = FastAPI()
+@app.post("/total")
+def route(prices: list[str]):
+    return {"total": total(prices)}
+
+direct = total(["0.10", "0.20"])
+over_http = TestClient(app).post("/total", json=["0.10", "0.20"]).json()["total"]
+for name, value in [("direct", direct), ("http", over_http)]:
+    print(name, type(value).__name__, value)
+'''
+pergunta = "Both ways run the same function. Is the type that arrives `Decimal` in both, or does the trip over HTTP deliver another type?"
+resposta = "The direct call returns `Decimal` and 0.30. Through the route a `float` arrives, 0.3. The value looks the same, but the guarantee of exact money got lost on the way, because JSON has no `Decimal` type."
+
+[rodar]
+intro = "Count the steps on the second path: become text, travel, become numbers, calculate, become text and become a number again."
+
+[[linhas]]
+n = 1
+faz = "Brings in the exact decimal number."
+porque = "It is the right type for money."
+[[linhas]]
+n = 2
+faz = "Brings in FastAPI."
+porque = "For the version that goes through a route."
+[[linhas]]
+n = 3
+faz = "Brings in the test client."
+porque = "It simulates the request, without the network delay."
+[[linhas]]
+n = 5
+faz = "Defines the core function."
+porque = "Any part of this program can call it."
+[[linhas]]
+n = 6
+faz = "Adds the prices exactly."
+porque = "0.10 + 0.20 gives 0.30, with nothing left over."
+[[linhas]]
+n = 8
+faz = "Creates the application."
+porque = "It is the edge for callers on another machine."
+[[linhas]]
+n = 9
+faz = "Connects the route to the address."
+porque = "It exists for one reason: to serve outside callers."
+[[linhas]]
+n = 10
+faz = "Receives the prices as text."
+porque = "This is already the first conversion."
+[[linhas]]
+n = 11
+faz = "Returns the total as JSON."
+porque = "Here the `Decimal` becomes an ordinary number."
+[[linhas]]
+n = 13
+faz = "Calls the function directly."
+porque = "No conversion and no response code to check."
+[[linhas]]
+n = 14
+faz = "Makes the same request through the route."
+porque = "In a real service, a time limit, a retry and error handling would be missing."
+[[linhas]]
+n = 15
+faz = "Goes through both results."
+porque = "Comparing types reveals what the eye does not see."
+[[linhas]]
+n = 16
+faz = "Shows the type and the value."
+porque = "This is the difference that would surface days later, in a large sum."
+
+[arquitetura]
+decisao = "The monthly report calls the core as a function, in the same process. The route still exists for the app, which runs on another machine. The constraint: the report closes at 6 am and cannot depend on the website being up. The price is releasing the report together with the core."
+validade = "Review it if the report needs its own machines, another release pace or an owner in another team. Any of those reasons pays for the network. \"It looks tidier\" does not."
+[[arquitetura.opcoes]]
+nome = "Call the function"
+ganha = "Exact types, no waiting and one less failure."
+custa = "Report and core are released together."
+motivo = "Chosen: both belong to the same team and run in the same program."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Call your own HTTP route"
+ganha = "The same path for everyone."
+custa = "Conversions, a time limit and one more outage to handle."
+motivo = "Refused: it pays the price of distance with no distance."
+[[arquitetura.opcoes]]
+nome = "Create a service for the total alone"
+ganha = "Separate scaling and release."
+custa = "One more service to run and watch."
+motivo = "Refused: the sum has neither a load nor an owner of its own."
+
+[quebre]
+intro = "Three invoices need to be issued together. The \"tidy\" version requests each one over the network. The class `Network` imitates a connection that drops on the second call."
+codigo = '''
+issued = []
+
+class Network:
+    calls = 0
+    def issue(self, number):
+        self.calls += 1
+        if self.calls == 2:
+            raise TimeoutError("no answer")
+        issued.append(number)
+
+network = Network()
+try:
+    for number in [1, 2, 3]:
+        network.issue(number)
+except TimeoutError as error:
+    print(error, "| issued:", issued)
+'''
+ler = """
+Invoice 1 went out, and the other two did not. The program shows `issued: [1]`: it stopped halfway.
+
+And invoice 2? "No answer" does not say whether it was issued and the reply got lost. In a function call, that doubt does not exist.
+"""
+conserto = '''
+def issue(numbers):
+    if any(number <= 0 for number in numbers):
+        raise ValueError("invalid number")
+    return [f"invoice {number}" for number in numbers]
+
+issued = issue([1, 2, 3])
+print("issued:", issued)
+'''
+porque = "In the same process, the whole list is checked first, and the result comes back in one go. A defect can still happen, but it appears as an exception, straight away, and a local transaction can undo what was saved."
+
+[agora]
+pedido = "Sometimes the network is necessary. In that case, cross it fewer times. A dashboard needs the weight of 200 parcels. Compare `fetch(code)`, one call per parcel, with `fetch_many(codes)`, one for all. Count the calls and estimate the wait at 5 ms per call, a made-up number."
+dica = "A dictionary `calls` with two counters will do. The wait is the number of calls times 5."
+solucao = '''
+weights = {f"P{n}": n % 7 + 1 for n in range(200)}
+calls = {"one by one": 0, "in a batch": 0}
+
+def fetch(code):
+    calls["one by one"] += 1
+    return weights[code]
+
+def fetch_many(codes):
+    calls["in a batch"] += 1
+    return [weights[code] for code in codes]
+
+print(sum(fetch(code) for code in weights) == sum(fetch_many(list(weights))))
+for name, count in calls.items():
+    print(name, "| calls:", count, "| wait:", count * 5, "ms")
+'''
+explica = "The total is the same with 200 calls or with 1. The figure of 1,000 ms assumes one call after another; in parallel the wait drops, but the load on the other side does not. A batch has a limit too: a response that is too large is slow and takes up memory."
+
+[lembrar]
+resumo = "Cross the network when there is a reason on the other side."
+[[lembrar.perguntas]]
+p = "What does the network add to a call?"
+r = "Waiting, data conversion, permission to check and partial failure, where you do not know whether the other side did the work."
+[[lembrar.perguntas]]
+p = "Which reasons justify crossing it?"
+r = "Another owner, another release pace, another scale, another language, or the need to isolate a failure or a secret."
+[[lembrar.perguntas]]
+p = "When does a direct call not suit?"
+r = "When the code may bring the program down or use too much memory. A separate process, even on the same machine, protects the rest."
+[[lembrar.perguntas]]
+p = "In an interview: a colleague wants to turn every module into a service to decouple them. What do you say?"
+r = "That the network does not decouple by itself: if two parts change together, they will still change together, now with latency. First I separate them by contract inside the process, then I extract whatever has a measured reason."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Waldo and others (1997), A note on distributed computing"
+url = "https://doi.org/10.1007/3-540-62852-5_6"
+apoia = "Argues that objects on different machines need different treatment, because of latency, memory, concurrency and partial failure. DOI 10.1007/3-540-62852-5_6."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2004), First Law"
+url = "https://martinfowler.com/bliki/FirstLaw.html"
+apoia = "The recommendation not to distribute objects needlessly."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2015), Microservice Trade-Offs"
+url = "https://martinfowler.com/articles/microservice-trade-offs.html"
+apoia = "The cost of distribution: remote calls are slow and can always fail."
+
+[[visuais]]
+id = "mesa"
+secao = "imagine"
+titulo = "The letter goes round the block to reach the same desk"
+como = "Illustration. The green arrow is the direct question. The yellow path goes through stamp, postbox and delivery."
+alt = "Two people sitting at the same desk; a short green arrow between them; a dashed yellow path leaves one, goes through an envelope and a postbox and comes back to the other"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="70" y="196" width="260" height="14" rx="4" fill="#b98552"/><path d="M88 210V250M312 210V250" stroke="#7a5230" stroke-width="10"/><circle cx="116" cy="130" r="19" fill="#f3c9a5"/><path d="M96 128q0-24 20-24t20 24q-20-12-40 0z" fill="#2b1a12"/><path d="M86 196v-14q0-28 30-28t30 28v14z" fill="#6aaeff"/><circle cx="284" cy="130" r="19" fill="#8d5a3a"/><path d="M264 126q4-22 20-22t20 22z" fill="#94a3b8"/><path d="M254 196v-14q0-28 30-28t30 28v14z" fill="#f472b6"/><path d="M92 124C20 90 30 24 128 34H268C376 26 384 96 310 124" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="7 6"/><g><rect x="120" y="18" width="50" height="34" rx="3" fill="#f4f1e6"/><path d="M120 20l25 17 25-17" stroke="#8a94a3" stroke-width="2.5" fill="none"/></g><path d="M238 56V32q0-15 17-15t17 15v24z" fill="#ef4444"/><path d="M246 34h18" stroke="#0f1419" stroke-width="4"/><path d="M152 176H242" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(242 176) rotate(0)"/><text x="198" y="164" font-size="16" text-anchor="middle" fill="#34d399">direct</text><text x="204" y="78" font-size="16" text-anchor="middle" fill="#facc15">by network</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M92 124C20 90 30 24 128 34H268C376 26 384 96 310 124"/></circle></svg>
+'''
+
+[[visuais]]
+id = "chamadas"
+secao = "agora"
+titulo = "In a batch, the waiting almost goes away"
+como = "Bars. The height is the estimated wait for 200 parcels at 5 ms per call, a number made up for this lesson."
+alt = "Bar chart: one by one, 1000 ms; in a batch, 5 ms"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"wait in milliseconds","x":["one by one","in a batch"],"series":[{"name":"ms","values":[1000,5]}]}'''

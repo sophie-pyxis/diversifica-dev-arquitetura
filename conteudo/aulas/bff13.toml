@@ -1,0 +1,268 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Uma página não consegue guardar um segredo. Coloque um servidor seu na frente: ele guarda o token de API, e o navegador leva só um cookie de sessão que o JavaScript não lê."
+imagine = """
+Em um hotel, você não recebe a chave da despensa. Pede o café na recepção e mostra a pulseira do quarto. A pessoa da recepção abre a despensa com a chave dela e traz o café.
+
+Se alguém copiar a sua pulseira, a recepção a cancela. A chave da despensa nunca saiu do balcão.
+"""
+
+[preveja]
+intro = "Este servidor se chama **BFF**, de **backend for frontend**: um servidor que pertence à interface. O programa simula as três partes na memória. O login de verdade, com OAuth, foi reduzido a uma linha, e o token é de teste."
+codigo = '''
+from fastapi import Cookie, FastAPI, Header, HTTPException, Response
+from fastapi.testclient import TestClient
+
+api, bff, sessoes = FastAPI(), FastAPI(), {}
+
+@api.get("/saldo")
+def saldo(authorization: str = Header("")):
+    if authorization != "Bearer token-de-teste":
+        raise HTTPException(401)
+    return {"saldo": 120}
+
+@bff.post("/entrar")
+def entrar(resposta: Response):
+    sessoes["s-1"] = "token-de-teste"
+    resposta.set_cookie("sessao", "s-1", httponly=True, secure=True, samesite="strict")
+
+@bff.get("/saldo")
+def ponte(sessao: str = Cookie("")):
+    if sessao not in sessoes:
+        raise HTTPException(401)
+    return TestClient(api).get("/saldo", headers={"Authorization": f"Bearer {sessoes[sessao]}"}).json()
+
+navegador = TestClient(bff, base_url="https://escola.test")
+navegador.post("/entrar")
+print(dict(navegador.cookies), navegador.get("/saldo").json())
+print("direto na API:", TestClient(api).get("/saldo", headers={"Cookie": "sessao=s-1"}).status_code)
+'''
+pergunta = "O navegador vê o saldo. Ele também tem o token? E, se levar o cookie direto à API, recebe 200 ou 401?"
+resposta = "Ele tem só `sessao: s-1`, sem o token. Direto na API, recebe 401: o cookie vale no BFF, e não lá. Quem une os dois mundos é o dicionário `sessoes`, que nunca sai do servidor."
+
+[rodar]
+intro = "Siga a palavra `token`: em quais funções ela aparece? Nenhuma delas roda no navegador."
+
+[[linhas]]
+n = 1
+faz = "Traz as peças do FastAPI."
+porque = "`Cookie` lê o cookie, e `Response` permite criá-lo."
+[[linhas]]
+n = 2
+faz = "Traz o cliente de teste."
+porque = "Ele guarda cookies, como um navegador."
+[[linhas]]
+n = 4
+faz = "Cria a API, o BFF e a tabela de sessões."
+porque = "São dois serviços com papéis diferentes."
+[[linhas]]
+n = 6
+faz = "Publica o saldo na API."
+porque = "Esta API pode ter muitos clientes."
+[[linhas]]
+n = 7
+faz = "Lê o cabeçalho de autorização."
+porque = "A API só conhece tokens, e não cookies."
+[[linhas]]
+n = 8
+faz = "Compara com o token esperado."
+porque = "Uma API real validaria assinatura, prazo, público e permissão."
+[[linhas]]
+n = 9
+faz = "Recusa com 401."
+porque = "Sem token, a API não sabe quem é."
+[[linhas]]
+n = 10
+faz = "Devolve o dado."
+porque = "O valor é inventado."
+[[linhas]]
+n = 12
+faz = "Abre a rota de entrada no BFF."
+porque = "Aqui ficaria o fluxo do OAuth, de servidor para servidor."
+[[linhas]]
+n = 13
+faz = "Recebe a resposta que está sendo montada."
+porque = "É nela que vai o cookie."
+[[linhas]]
+n = 14
+faz = "Guarda o token do lado do servidor."
+porque = "O navegador recebe só a senha do guarda-volumes, `s-1`. Um código real é longo e sorteado."
+[[linhas]]
+n = 15
+faz = "Cria o cookie protegido."
+porque = "`httponly` esconde do JavaScript, `secure` exige HTTPS e `samesite` não o envia em pedidos vindos de outros sites."
+[[linhas]]
+n = 17
+faz = "Abre a rota que a página usa."
+porque = "É o único endereço que a tela conhece."
+[[linhas]]
+n = 18
+faz = "Lê o cookie da sessão."
+porque = "O navegador o envia sozinho."
+[[linhas]]
+n = 19
+faz = "Confere se a sessão existe."
+porque = "Apagar a sessão no servidor corta o acesso na hora."
+[[linhas]]
+n = 20
+faz = "Recusa quem não entrou."
+porque = "A página pode então mostrar o login."
+[[linhas]]
+n = 21
+faz = "Troca o cookie pelo token e chama a API."
+porque = "Esta troca acontece onde ninguém de fora enxerga."
+[[linhas]]
+n = 23
+faz = "Cria um navegador de faz de conta."
+porque = "O endereço é HTTPS, porque o cookie exige."
+[[linhas]]
+n = 24
+faz = "Entra."
+porque = "O cookie fica guardado nele."
+[[linhas]]
+n = 25
+faz = "Mostra tudo o que o navegador tem e o que ele vê."
+porque = "O token não está em nenhum dos dois."
+[[linhas]]
+n = 26
+faz = "Tenta levar o cookie direto à API."
+porque = "O 401 mostra que um não substitui o outro."
+
+[arquitetura]
+decisao = "A escola coloca um BFF na frente da página do aluno. A restrição: a página mostra notas e pagamentos, e um token copiado valeria por uma hora fora do navegador. O preço é um servidor a mais para operar, com sessão para guardar e proteção contra pedido forjado."
+validade = "Reveja se a página passar a mostrar só dados públicos, sem login: não há token para proteger. Reveja também se surgir um aplicativo de celular. Ele tem outro modo de guardar segredos e pede outra análise."
+[[arquitetura.opcoes]]
+nome = "BFF com cookie de sessão"
+ganha = "O token nunca chega ao navegador, e a sessão pode ser cancelada no servidor."
+custa = "Um servidor no caminho de todo pedido."
+motivo = "Escolhida: há dados pessoais e pagamentos na página."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Token no `localStorage`"
+ganha = "Nenhum servidor próprio."
+custa = "Qualquer script na página lê e leva o token."
+motivo = "Recusada: uma biblioteca adulterada levaria o acesso de todo mundo."
+[[arquitetura.opcoes]]
+nome = "Servidor só para obter o token, que depois vai ao navegador"
+ganha = "Chamadas diretas à API, sem intermediário."
+custa = "O token de acesso volta a ficar exposto na página."
+motivo = "Recusada: o ganho de velocidade não paga o risco com pagamentos."
+
+[quebre]
+intro = "A primeira versão da página guardava o token no `localStorage`. A classe imita o navegador: scripts leem o que está guardado, e não leem cookies `HttpOnly`. Um componente de terceiros foi adulterado."
+codigo = '''
+class Pagina:
+    def __init__(self, guardado):
+        self.guardado = guardado
+
+def script_malicioso(pagina):
+    return pagina.guardado.get("token")
+
+def api(token):
+    return 200 if token == "token-de-teste" else 401
+
+pagina = Pagina(guardado={"token": "token-de-teste"})
+roubado = script_malicioso(pagina)
+print("de outro computador:", api(roubado))
+'''
+ler = """
+A saída é 200. O script leu o token e o levou embora. Quem o recebeu usa a API de qualquer lugar, com a página já fechada, até o token vencer.
+
+Nenhuma tela mostrou erro. A pessoa que perdeu o acesso não tem como perceber.
+"""
+conserto = '''
+class Pagina:
+    def __init__(self, guardado, so_do_navegador):
+        self.guardado = guardado
+        self._so_do_navegador = so_do_navegador
+
+def script_malicioso(pagina):
+    return pagina.guardado.get("token")
+
+def api(token):
+    return 200 if token == "token-de-teste" else 401
+
+pagina = Pagina(guardado={"tema": "escuro"}, so_do_navegador={"sessao": "s-1"})
+roubado = script_malicioso(pagina)
+print("de outro computador:", api(roubado))
+'''
+porque = "Não há mais token para levar. O problema não some: enquanto a página adulterada está aberta, o script ainda pode fazer pedidos ao BFF como se fosse você. Por isso a prevenção de XSS continua necessária. O que se perde é o acesso levado para fora."
+
+[agora]
+pedido = "O cookie viaja sozinho, e isso abre outra porta: um site estranho pode tentar disparar um pedido em seu nome. O `SameSite` ajuda, e não cobre subdomínios do mesmo site. Crie `POST /pagar`, que só aceita o pedido com a sessão **e** com o cabeçalho `X-CSRF: 1`. Teste sem o cabeçalho, com ele e sem sessão."
+dica = "Um formulário de outro site não consegue acrescentar um cabeçalho próprio. Um script de outra origem precisa de permissão do servidor, por CORS. Devolva 403 quando faltar o cabeçalho."
+solucao = '''
+from fastapi import Cookie, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+bff, pagamentos = FastAPI(), []
+
+@bff.post("/pagar")
+def pagar(sessao: str = Cookie(""), x_csrf: str = Header("")):
+    if sessao != "s-1":
+        raise HTTPException(401)
+    if x_csrf != "1":
+        raise HTTPException(403)
+    pagamentos.append(50)
+    return {"pagos": len(pagamentos)}
+
+navegador = TestClient(bff, cookies={"sessao": "s-1"})
+print("sem cabeçalho:", navegador.post("/pagar").status_code)
+print("com cabeçalho:", navegador.post("/pagar", headers={"X-CSRF": "1"}).status_code)
+print("sem sessão:", TestClient(bff).post("/pagar", headers={"X-CSRF": "1"}).status_code)
+print("pagamentos:", len(pagamentos))
+'''
+explica = "Só um pagamento foi feito. O valor `1` não é segredo: a proteção vem de outro site não conseguir pôr o cabeçalho sem que o BFF autorize a origem. Se você liberar CORS para qualquer origem com credenciais, essa defesa cai. O teste simula as respostas do servidor, e não o bloqueio que o navegador faz."
+
+[lembrar]
+resumo = "Token fica no servidor; navegador leva cookie protegido; pedido que muda algo leva prova de origem."
+[[lembrar.perguntas]]
+p = "O BFF elimina o risco de XSS?"
+r = "Não. Um script na página ainda age enquanto ela está aberta. O BFF impede que o token seja copiado e usado fora dali."
+[[lembrar.perguntas]]
+p = "O BFF pode ter regra de negócio?"
+r = "Evite. Ele cuida da sessão, junta respostas e adapta o formato para a tela. A regra fica no núcleo, onde outros canais também a usam."
+[[lembrar.perguntas]]
+p = "Quando não vale a pena?"
+r = "Em uma página sem login, ou quando a própria API é do mesmo time, está no mesmo domínio e já usa cookie de sessão. Aí não há token no navegador para tirar."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: por que não guardar o token no `localStorage` com validade curta?"
+r = "A validade reduz o estrago, mas o script lê o próximo token também. A recomendação do IETF para casos sensíveis é tirar os tokens do navegador com um BFF e aceitar o custo de um servidor."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 10017 (agosto de 2026): OAuth 2.0 for Browser-Based Applications"
+url = "https://www.rfc-editor.org/rfc/rfc10017.html"
+apoia = "Boa prática atual (BCP 212): os três papéis do BFF, as marcas do cookie, a defesa contra CSRF e o risco que continua com um script malicioso."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Backends for Frontends"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends"
+apoia = "Um servidor por interface, com os custos: mais um serviço, um salto a mais e código repetido."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Sam Newman (2015), Backends For Frontends"
+url = "https://samnewman.io/patterns/architectural/bff/"
+apoia = "A origem do padrão: um servidor de borda feito para uma interface."
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "O cookie para no BFF; o token começa ali"
+como = "Fluxo. O ponto azul é o cookie; o amarelo é o token. A linha tracejada separa o que a pessoa controla do que é seu."
+alt = "O navegador, à esquerda da linha tracejada, envia cookie ao BFF; o BFF consulta a tabela de sessões e envia token à API; o navegador tenta falar direto com a API e recebe 401"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><path d="M150 14V276" stroke="#e6edf3" stroke-width="2" stroke-dasharray="7 6"/><text x="72" y="30" font-size="16" text-anchor="middle" fill="#94a3b8">navegador</text><text x="272" y="30" font-size="16" text-anchor="middle" fill="#94a3b8">servidores</text><rect x="14" y="60" width="112" height="54" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="70" y="92.5" font-size="16" text-anchor="middle" fill="#e6edf3">página</text><rect x="236" y="60" width="130" height="54" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="301" y="92.5" font-size="16" text-anchor="middle" fill="#e6edf3">BFF</text><rect x="236" y="212" width="130" height="54" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="301" y="244.5" font-size="16" text-anchor="middle" fill="#e6edf3">API</text><path d="M126 87H224" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#6aaeff" transform="translate(224 87) rotate(0)"/><path d="M340 114V200" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(340 200) rotate(90)"/><text x="187" y="78" font-size="15" text-anchor="middle" fill="#6aaeff">cookie</text><text x="350" y="166" font-size="15" text-anchor="start" fill="#facc15">token</text><rect x="176" y="140" width="122" height="44" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="237" y="167.5" font-size="16" text-anchor="middle" fill="#e6edf3">s-1 = token</text><path d="M262 114V128" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(262 128) rotate(90)"/><path d="M70 114V240H224" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(224 240) rotate(0)"/><text x="84" y="262" font-size="16" text-anchor="middle" fill="#fb8b8b">direto: 401</text><circle class="pulso" r="5" fill="#6aaeff"><animateMotion dur="2.4s" repeatCount="indefinite" path="M126 87H230"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M340 114V206"/></circle></svg>
+'''
+
+[[visuais]]
+id = "hotel"
+secao = "imagine"
+titulo = "A pulseira fica com você; a chave, com a recepção"
+como = "Ilustração. Quem pede mostra a pulseira azul. Só quem está atrás do balcão usa a chave amarela."
+alt = "Uma hóspede com pulseira azul diante do balcão; atrás dele, a recepcionista com uma chave amarela, e a porta da despensa com fechadura"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><circle cx="56" cy="84" r="20" fill="#8d5a3a"/><path d="M34 88q-2-32 22-30q24-2 22 30q6 14 4 26q-8-6-8-24q-18 2-32-8q0 20-8 32q-6-12 0-26z" fill="#2b1a12"/><path d="M26 212v-62q0-34 30-34t30 34v62z" fill="#f472b6"/><path d="M80 142L122 128" stroke="#8d5a3a" stroke-width="12" stroke-linecap="round"/><path d="M106 126l5 14" stroke="#6aaeff" stroke-width="9"/><rect x="138" y="140" width="66" height="74" fill="#7a5230"/><rect x="130" y="130" width="82" height="13" rx="3" fill="#b98552"/><circle cx="240" cy="78" r="19" fill="#f3c9a5"/><path d="M221 76q2-22 19-21q19-1 19 21q-18-10-38 0z" fill="#7a3b1d"/><path d="M212 212v-66q0-34 28-34t28 34v66z" fill="#34d399"/><path d="M264 140L294 132" stroke="#f3c9a5" stroke-width="11" stroke-linecap="round"/><g stroke="#facc15" stroke-width="5" fill="none"><circle cx="304" cy="128" r="7"/><path d="M311 126L330 122M324 124v9"/></g><rect x="338" y="54" width="52" height="158" rx="3" fill="#475569" stroke="#94a3b8" stroke-width="2"/><circle cx="348" cy="136" r="5" fill="#0f1419"/><text x="100" y="30" font-size="16" text-anchor="middle" fill="#6aaeff">pulseira = cookie</text><text x="300" y="30" font-size="16" text-anchor="middle" fill="#facc15">chave = token</text><text x="58" y="238" font-size="16" text-anchor="middle" fill="#e6edf3">você</text><text x="240" y="238" font-size="16" text-anchor="middle" fill="#e6edf3">BFF</text><text x="364" y="238" font-size="16" text-anchor="middle" fill="#e6edf3">API</text></svg>
+'''

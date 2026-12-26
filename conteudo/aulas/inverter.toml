@@ -1,0 +1,199 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A regra escreve o contrato de que precisa, e o detalhe se adapta a ele. A dependência passa a apontar do detalhe para a regra. Por isso se fala em inverter."
+imagine = """
+A cozinha de uma escola escreve no papel: "10 quilos de tomate, entregues até as 7 horas". Quem cumprir o papel serve: o sítio, o mercado ou a cooperativa.
+
+O papel é da cozinha. Se fosse do mercado, com os códigos do mercado, trocar de fornecedor obrigaria a cozinheira a aprender tudo de novo.
+"""
+
+[preveja]
+intro = "Você já usou `Protocol` para aceitar qualquer objeto que saiba fazer o combinado. A novidade aqui é quem é dono dele: o contrato fica junto da cozinha e fala a língua da cozinha."
+codigo = '''
+from typing import Protocol
+
+class Fornecedor(Protocol):
+    def entregar(self, item: str, quilos: int) -> str: ...
+
+def almoco(fornecedor: Fornecedor) -> str:
+    return "almoço com " + fornecedor.entregar("tomate", 10)
+
+class Sitio:
+    def entregar(self, item, quilos):
+        return f"{quilos} kg de {item} do sítio"
+
+class Mercado:
+    def entregar(self, item, quilos):
+        return f"{quilos} kg de {item} do mercado"
+
+for fornecedor in [Sitio(), Mercado()]:
+    print(almoco(fornecedor))
+'''
+pergunta = "Para passar do sítio ao mercado, quantas linhas da função `almoco` mudaram: 0, 1 ou 2?"
+resposta = "Zero. `almoco` conhece só o contrato. `Sitio` e `Mercado` conhecem o formato que a cozinha pediu, e nenhuma das duas precisou herdar de `Fornecedor`."
+
+[rodar]
+intro = "Repare na ordem do arquivo: o contrato e a regra vêm antes, sem citar sítio nem mercado."
+
+[[linhas]]
+n = 1
+faz = "Traz o `Protocol`."
+porque = "Ele descreve comportamento sem exigir herança."
+[[linhas]]
+n = 3
+faz = "Dá nome ao que a cozinha precisa."
+porque = "O contrato pertence a quem usa."
+[[linhas]]
+n = 4
+faz = "Descreve uma operação, com entradas e saída."
+porque = "Fala em item e quilos, e não em código de barras ou endereço de rede."
+[[linhas]]
+n = 6
+faz = "Define a regra, que recebe um fornecedor pronto."
+porque = "Ela não cria nem escolhe o fornecedor."
+[[linhas]]
+n = 7
+faz = "Usa a operação do contrato."
+porque = "É tudo o que a regra sabe sobre o mundo de fora."
+[[linhas]]
+n = 9
+faz = "Define o primeiro detalhe."
+porque = "Ele vem depois da regra, também na dependência."
+[[linhas]]
+n = 10
+faz = "Oferece a operação com o nome combinado."
+porque = "É o detalhe que se ajusta à regra."
+[[linhas]]
+n = 11
+faz = "Devolve o texto da entrega."
+porque = "Cumpre o tipo prometido no contrato."
+[[linhas]]
+n = 13
+faz = "Define outro detalhe."
+porque = "Um segundo fornecedor é a prova de que o contrato serve."
+[[linhas]]
+n = 14
+faz = "Oferece a mesma operação."
+porque = "Nome e entradas iguais permitem a troca."
+[[linhas]]
+n = 15
+faz = "Devolve o texto do mercado."
+porque = "Só o conteúdo muda."
+[[linhas]]
+n = 17
+faz = "Percorre os dois fornecedores."
+porque = "Esta parte escolhe os detalhes: é a raiz de composição."
+[[linhas]]
+n = 18
+faz = "Prepara o almoço com cada um."
+porque = "A mesma regra atende aos dois."
+
+[quebre]
+intro = "Nesta versão, a cozinha cria o próprio mercado. Alguém tenta testar o almoço em um dia em que o mercado está fora do ar."
+codigo = '''
+class MercadoReal:
+    def entregar(self, item, quilos):
+        raise ConnectionError("mercado fora do ar")
+
+class Cozinha:
+    def __init__(self):
+        self.fornecedor = MercadoReal()
+    def almoco(self):
+        return "almoço com " + self.fornecedor.entregar("tomate", 10)
+
+print(Cozinha().almoco())
+'''
+ler = """
+A última linha diz `ConnectionError: mercado fora do ar`. O teste queria saber se a cozinha monta a frase certa e parou em um problema de rede.
+
+A causa está em `MercadoReal()` dentro de `__init__`: a regra escolheu o detalhe e ficou presa a ele.
+"""
+conserto = '''
+class Cozinha:
+    def __init__(self, fornecedor):
+        self.fornecedor = fornecedor
+    def almoco(self):
+        return "almoço com " + self.fornecedor.entregar("tomate", 10)
+
+class FornecedorDeTeste:
+    def entregar(self, item, quilos):
+        return f"{quilos} kg de {item}"
+
+print(Cozinha(FornecedorDeTeste()).almoco())
+'''
+porque = "O fornecedor passou a entrar pronto. No teste, entra um dublê; em produção, entra o mercado. Ainda é preciso testar o mercado de verdade, em um teste separado e mais raro."
+
+[agora]
+pedido = "Prove que a seta virou. Cada dicionário abaixo guarda arquivos e o código deles. Escreva `setas(arquivos)`, que lê os `import` com `ast` e mostra `quem -> de quem depende`. Antes: `cozinha` tem `from mercado import Mercado`. Depois: `mercado` tem `from cozinha import Fornecedor`, e `cozinha` não importa ninguém."
+dica = "`ast.walk(ast.parse(codigo))` percorre o programa sem executá-lo. Os nós do tipo `ast.ImportFrom` têm o atributo `module`."
+solucao = '''
+import ast
+
+antes = {"cozinha": "from mercado import Mercado", "mercado": "class Mercado: ..."}
+depois = {"cozinha": "class Fornecedor: ...", "mercado": "from cozinha import Fornecedor"}
+
+def setas(arquivos):
+    return [
+        f"{arquivo} -> {no.module}"
+        for arquivo, codigo in arquivos.items()
+        for no in ast.walk(ast.parse(codigo))
+        if isinstance(no, ast.ImportFrom)
+    ]
+
+print("antes:", setas(antes))
+print("depois:", setas(depois))
+'''
+explica = "A chamada continua indo da cozinha para o mercado: é ela que pede tomate. O que virou foi a dependência no código. Agora o arquivo da cozinha pode ser lido, testado e publicado sem o do mercado. O `import` do contrato é opcional em Python, mas deixa a relação visível para o verificador de tipos."
+
+[lembrar]
+resumo = "Quem usa escreve o contrato; quem fornece se adapta."
+[[lembrar.perguntas]]
+p = "O que exatamente é invertido?"
+r = "A dependência no código-fonte. A regra continua chamando o detalhe durante a execução, mas é o arquivo do detalhe que conhece o contrato da regra."
+[[lembrar.perguntas]]
+p = "Injeção e inversão de dependência são a mesma coisa?"
+r = "Não. Injetar é entregar o objeto pronto. Inverter é decidir quem define o contrato. Dá para injetar um objeto do fornecedor e continuar preso ao vocabulário dele."
+[[lembrar.perguntas]]
+p = "Quando não vale a pena?"
+r = "Quando há uma implementação só, estável e rápida, como `math`. Um contrato para cada classe dobra os nomes e não protege nada."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o contrato deve ficar no pacote do banco de dados ou no da regra?"
+r = "No da regra. Se ele ficar com o banco, a regra importa o pacote do banco e a seta continua no sentido antigo."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Brett L. Schuchert (2013), DIP in the Wild"
+url = "https://martinfowler.com/articles/dipInTheWild.html"
+apoia = "Formas de enunciar o princípio de inversão de dependência e exemplos de uso, com o aviso de que flexibilidade tem custo."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Liskov e Zilles (1974), Programming with abstract data types"
+url = "https://doi.org/10.1145/800233.807045"
+apoia = "Propõe criar abstrações próprias para o problema, de modo que quem programa se concentre nele. DOI 10.1145/800233.807045."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Python: typing"
+url = "https://docs.python.org/pt-br/3/library/typing.html"
+apoia = "O `Protocol`, que descreve um contrato pelo comportamento."
+
+[[visuais]]
+id = "setas"
+secao = "agora"
+titulo = "A chamada vai; a dependência volta"
+como = "Compare as setas. Antes, a cozinha depende do mercado. Depois, o mercado depende do contrato, que mora com a cozinha."
+alt = "Em cima, a seta vermelha sai da cozinha e chega ao mercado. Embaixo, cozinha e contrato estão na mesma moldura, e a seta verde sai do mercado e chega ao contrato"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><text x="16" y="28" font-size="16" text-anchor="start" fill="#e6edf3">Antes</text><rect x="16" y="42" width="120" height="48" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="76" y="71.5" font-size="16" text-anchor="middle" fill="#e6edf3">cozinha</text><rect x="264" y="42" width="120" height="48" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="324" y="71.5" font-size="16" text-anchor="middle" fill="#e6edf3">mercado</text><path d="M136 66H252" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(252 66) rotate(0)"/><text x="196" y="56" font-size="15" text-anchor="middle" fill="#fb8b8b">depende</text><path d="M10 116H390" fill="none" stroke="#94a3b8" stroke-width="2.5"/><text x="16" y="146" font-size="16" text-anchor="start" fill="#e6edf3">Depois</text><rect x="10" y="158" width="172" height="122" rx="12" fill="none" stroke="#6aaeff" stroke-width="2" stroke-dasharray="6 5"/><rect x="24" y="168" width="144" height="42" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="96" y="194.5" font-size="16" text-anchor="middle" fill="#e6edf3">cozinha</text><rect x="24" y="226" width="144" height="42" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="96" y="252.5" font-size="16" text-anchor="middle" fill="#e6edf3">contrato</text><rect x="264" y="224" width="120" height="46" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="324" y="252.5" font-size="16" text-anchor="middle" fill="#e6edf3">mercado</text><path d="M264 247H180" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(180 247) rotate(180)"/><text x="222" y="238" font-size="15" text-anchor="middle" fill="#34d399">cumpre</text><path d="M96 210V216" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(96 216) rotate(90)"/><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.4s" repeatCount="indefinite" path="M264 247H174"/></circle></svg>
+'''
+
+[[visuais]]
+id = "papel"
+secao = "imagine"
+titulo = "O papel é da cozinha, e muitos podem cumpri-lo"
+como = "Ilustração. A cozinheira escreve o pedido; sítio e mercado leem o mesmo papel."
+alt = "Uma cozinheira de touca ao lado de um papel com 10 quilos de tomate até as 7; à direita, uma casinha de sítio e uma loja, cada uma com uma caixa de tomates"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><circle cx="56" cy="92" r="22" fill="#b97a50"/><path d="M32 82q-8-26 14-26q4-14 20-8q18-4 16 14q12 6-2 20z" fill="#e6edf3"/><path d="M22 214v-62q0-34 34-34t34 34v62z" fill="#e6edf3"/><path d="M40 150h32v64H40z" fill="#6aaeff"/><g transform="rotate(-3 160 130)"><rect x="112" y="76" width="104" height="110" rx="4" fill="#f4f1e6"/></g><path d="M262 92l42-34 42 34v44h-84z" fill="#7a5230" stroke="#f4d08a" stroke-width="2"/><rect x="294" y="104" width="22" height="32" fill="#facc15"/><rect x="262" y="176" width="84" height="52" fill="#24485a" stroke="#6aaeff" stroke-width="2"/><path d="M256 162h96l-8 18h-80z" fill="#fb8b8b"/><g fill="#7a5230"><rect x="354" y="112" width="34" height="22"/><rect x="354" y="206" width="34" height="22"/></g><g fill="#ef4444"><circle cx="362" cy="110" r="7"/><circle cx="376" cy="110" r="7"/><circle cx="362" cy="204" r="7"/><circle cx="376" cy="204" r="7"/></g><g fill="#17202c" font-size="16" font-weight="700" text-anchor="middle"><text x="163" y="112">10 kg</text><text x="163" y="138">tomate</text><text x="163" y="164">até 7 h</text></g><text x="304" y="38" font-size="16" text-anchor="middle" fill="#e6edf3">sítio</text><text x="310" y="156" font-size="16" text-anchor="middle" fill="#e6edf3">mercado</text><text x="58" y="240" font-size="16" text-anchor="middle" fill="#6aaeff">cozinha</text><text x="160" y="220" font-size="16" text-anchor="middle" fill="#facc15">contrato</text><path d="M256 116L226 122" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(226 122) rotate(169)"/><path d="M256 200L226 166" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(226 166) rotate(-131)"/></svg>
+'''

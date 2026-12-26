@@ -1,0 +1,225 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A domain event records a fact that has already happened and matters to the business. The announcer does not know who will react, so a new reaction does not touch the announcer."
+imagine = """
+Lina has been born. The family writes in the group chat: "Lina was born today, weighing 3 kilos". Her grandmother picks up her needles, a neighbour brings soup, an uncle paints the cot. The message told nobody to do anything.
+
+If the family had to phone each person with an instruction, they would forget someone. And each new relative would make the list of calls longer.
+"""
+
+[preveja]
+intro = "A pottery school enrols people. Everything runs in the same program, and the reactions happen one after another. Taking the event to another system, with a queue and retries, belongs to the next level."
+codigo = '''
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class PersonEnrolled:
+    student: str
+    course: str
+
+reactions = []
+
+def enrol(student, course):
+    event = PersonEnrolled(student, course)
+    return [react(event) for react in reactions]
+
+print(enrol("Iara", "pottery"))
+reactions.append(lambda event: f"badge for {event.student}")
+reactions.append(lambda event: f"more clay for {event.course}")
+print(enrol("Davi", "pottery"))
+'''
+pergunta = "Between the first and second enrolment, the school gained two reactions. How many lines of `enrol` changed: 0, 1 or 2?"
+resposta = "Zero. The first time, the list comes out empty: nobody was listening, and the enrolment still counted. The second time, the badge and the clay come out. The function announces the fact and knows about neither."
+
+[rodar]
+intro = "Read the class name aloud: \"person enrolled\". It is in the past. Nobody can refuse a fact, only react to it."
+
+[[linhas]]
+n = 1
+faz = "Brings in the data class."
+porque = "An event is a record."
+[[linhas]]
+n = 3
+faz = "Asks for it not to change."
+porque = "What happened does not alter. If there was a mistake, another fact is born, such as \"enrolment cancelled\"."
+[[linhas]]
+n = 4
+faz = "Names the event in the past tense."
+porque = "`MakeBadge` would be an order, and the school would be commanding whoever reacts."
+[[linhas]]
+n = 5
+faz = "Keeps who enrolled."
+porque = "Only what describes the fact."
+[[linhas]]
+n = 6
+faz = "Keeps the course."
+porque = "Whoever reacts does not need to ask back."
+[[linhas]]
+n = 8
+faz = "Creates the list of who wants to know."
+porque = "This is the point that separates the two sides."
+[[linhas]]
+n = 10
+faz = "Defines the main action."
+porque = "It looks after enrolment and nothing else."
+[[linhas]]
+n = 11
+faz = "Records the fact."
+porque = "In a real system, the enrolment would be saved before this line."
+[[linhas]]
+n = 12
+faz = "Notifies each interested party."
+porque = "Here, one after another, in the same process."
+[[linhas]]
+n = 14
+faz = "Enrols with nobody listening."
+porque = "The empty list shows that the action does not depend on the reactions."
+[[linhas]]
+n = 15
+faz = "Adds the badge reaction."
+porque = "It could be in another module, owned by another team."
+[[linhas]]
+n = 16
+faz = "Adds the clay reaction."
+porque = "It uses another part of the same fact."
+[[linhas]]
+n = 17
+faz = "Enrols again."
+porque = "The same call, now with two consequences."
+
+[arquitetura]
+decisao = "The school uses events inside the program for whatever comes after enrolment. The constraint: the office, the store room and the website are looked after by different people, and each wants to react without asking for a change to enrolment. The price is that nobody can see, by reading a single function, everything that happens next."
+validade = "Review it if there is a single reaction and it is always the same: a direct call tells the story better. Review it too if a reaction must never be lost. Then the event has to be saved together with the enrolment."
+[[arquitetura.opcoes]]
+nome = "Event inside the program"
+ganha = "A new reaction does not touch enrolment."
+custa = "The full path is scattered."
+motivo = "Chosen: three different owners react to the same fact."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Direct call to each part"
+ganha = "Everything in sight, in order."
+custa = "Enrolment knows and waits for each area."
+motivo = "Refused: every request from an area would change enrolment."
+[[arquitetura.opcoes]]
+nome = "Each part polls the enrolment table"
+ganha = "Enrolment does nothing extra."
+custa = "Everyone depends on the table, and the news arrives late."
+motivo = "Refused: it ties three areas to enrolment's internal format."
+
+[quebre]
+intro = "The function notifies first and saves afterwards. On the day the email service goes down, someone tries to enrol."
+codigo = '''
+enrolled = []
+
+def send_email(event):
+    raise ConnectionError("email is down")
+
+def enrol(student, reactions):
+    for react in reactions:
+        react(student)
+    enrolled.append(student)
+
+try:
+    enrol("Iara", [send_email])
+except ConnectionError as error:
+    print(error)
+print("enrolled:", enrolled)
+'''
+ler = """
+The enrolled list is empty. Iara lost her place because an email did not go out.
+
+The design said enrolment does not depend on the reactions, and the order of the lines said the opposite. And if the email had gone out, it would have announced something that had not happened yet.
+"""
+conserto = '''
+enrolled, failures = [], []
+
+def send_email(student):
+    raise ConnectionError("email is down")
+
+def make_badge(student):
+    print("badge:", student)
+
+def enrol(student, reactions):
+    enrolled.append(student)
+    for react in reactions:
+        try:
+            react(student)
+        except ConnectionError as error:
+            failures.append((react.__name__, student, str(error)))
+
+enrol("Iara", [send_email, make_badge])
+print("enrolled:", enrolled)
+print("try again:", failures)
+'''
+porque = "First the fact, then the announcement. A reaction that fails does not bring down the others, and the failure is noted for another try. There is still a gap: if the program goes down between saving and notifying, the notice disappears. Saving both together solves it, and has a lesson of its own in the next level."
+
+[agora]
+pedido = "Announce only what happened. Create `Course(places)`, with `enrol(student)` and a list `events`. With a place free, the course keeps the student and adds `(\"person enrolled\", student)`. With none, it returns `False` and creates no event. Test it with 2 places and 3 people."
+dica = "The aggregate creates the event, at the same point where it changes its own state. The outside part publishes it, after saving."
+solucao = '''
+class Course:
+    def __init__(self, places):
+        self.places = places
+        self.enrolled = []
+        self.events = []
+    def enrol(self, student):
+        if len(self.enrolled) == self.places:
+            return False
+        self.enrolled.append(student)
+        self.events.append(("person enrolled", student))
+        return True
+
+course = Course(places=2)
+print([course.enrol(student) for student in ["Iara", "Davi", "Noemi"]])
+for event in course.events:
+    print(event)
+'''
+explica = "Three attempts, two events. Noemi does not appear, and nobody will print a badge for her. If the school wanted to follow refusals, \"course full\" would be another fact, with another name and other interested parties."
+
+[lembrar]
+resumo = "Save the fact, announce it in the past tense and let each party react."
+[[lembrar.perguntas]]
+p = "What is the difference between an event and a command?"
+r = "A command asks someone for something and can be refused: \"enrol Iara\". An event tells what already happened: \"Iara was enrolled\"."
+[[lembrar.perguntas]]
+p = "Do events require a queueing service?"
+r = "No. Inside one program, a list of functions already separates the announcer from whoever reacts. The queue comes in when there is another process on the other side."
+[[lembrar.perguntas]]
+p = "When is it not worth it?"
+r = "When you need the answer to continue, as in \"is there a place?\". That is a question, and a direct call serves better."
+[[lembrar.perguntas]]
+p = "In an interview: what do you put inside an event?"
+r = "What describes the fact: identifier, time, who and what, with the version of the format. I avoid personal data nobody needs and I avoid the whole table, because readers come to depend on it."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2005), Domain Event"
+url = "https://martinfowler.com/eaaDev/DomainEvent.html"
+apoia = "The event as a record of something interesting that affects the domain. The author himself notes that the text is a draft."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Eugster and others (2003), The many faces of publish/subscribe"
+url = "https://doi.org/10.1145/857076.857078"
+apoia = "Decoupling between publisher and subscriber in three dimensions: time, space and synchronisation. In this lesson, only space is decoupled. DOI 10.1145/857076.857078."
+
+[[visuais]]
+id = "anuncio"
+secao = "imagine"
+titulo = "One message, three reactions nobody ordered"
+como = "Illustration. The bubble tells a fact. Each person decides what to do with it."
+alt = "A message bubble says Lina was born; three arrows leave it towards a ball of wool with needles, a bowl of soup and a brush with a tin of paint"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M100 18H300q14 0 14 14V76q0 14-14 14H216l-16 18-16-18H100q-14 0-14-14V32q0-14 14-14z" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="200" y="62" font-size="20" text-anchor="middle" fill="#e6edf3">Lina was born</text><path d="M150 104L82 158" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(82 158) rotate(142)"/><path d="M200 116V158" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(200 158) rotate(90)"/><path d="M250 104L318 158" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(318 158) rotate(38)"/><g><circle cx="70" cy="200" r="28" fill="#f472b6"/><path d="M46 190q24 18 48 2M44 204q26 14 52-2M54 180q18 24 36 38" stroke="#9d174d" stroke-width="3" fill="none"/><path d="M56 206L112 164M66 218L120 180" stroke="#e6edf3" stroke-width="4" stroke-linecap="round"/><g fill="#facc15"><circle cx="113" cy="163" r="5"/><circle cx="121" cy="179" r="5"/></g></g><g><path d="M168 194h64q-2 34-32 34t-32-34z" fill="#facc15"/><ellipse cx="200" cy="194" rx="32" ry="8" fill="#b45309"/><path class="move" d="M190 182q-5-6 0-11M208 182q-5-6 0-11" stroke="#a9b7c6" stroke-width="3" fill="none"/></g><g><rect x="300" y="192" width="44" height="38" rx="4" fill="#94a3b8"/><rect x="300" y="192" width="44" height="12" fill="#6aaeff"/><path d="M330 192L352 162" stroke="#b98552" stroke-width="7" stroke-linecap="round"/><path d="M324 200l12-16 8 6-12 14z" fill="#6aaeff"/></g><text x="70" y="258" font-size="16" text-anchor="middle" fill="#e6edf3">grandmother</text><text x="200" y="258" font-size="16" text-anchor="middle" fill="#e6edf3">neighbour</text><text x="322" y="258" font-size="16" text-anchor="middle" fill="#e6edf3">uncle</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 108V164"/></circle></svg>
+'''
+
+[[visuais]]
+id = "ordem"
+secao = "quebre"
+titulo = "Save first, notify afterwards"
+como = "Sequence from top to bottom. On the left, the failure comes before the save. On the right, the save is already safe."
+alt = "On the left: notify fails with a cross and save never happens; on the right: save with a tick, notify fails with a cross and the failure is noted for another try"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M200 14V256" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 6"/><text x="98" y="32" font-size="16" text-anchor="middle" fill="#fb8b8b">notifies first</text><text x="302" y="32" font-size="16" text-anchor="middle" fill="#34d399">saves first</text><rect x="22" y="50" width="152" height="48" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="98" y="79.5" font-size="16" text-anchor="middle" fill="#e6edf3">✗ notify</text><rect x="22" y="132" width="152" height="48" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="98" y="161.5" font-size="16" text-anchor="middle" fill="#e6edf3">save (never)</text><path d="M98 98V120" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(98 120) rotate(90)"/><rect x="226" y="50" width="152" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="302" y="79.5" font-size="16" text-anchor="middle" fill="#e6edf3">✓ save</text><rect x="226" y="132" width="152" height="48" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="302" y="161.5" font-size="16" text-anchor="middle" fill="#e6edf3">✗ notify</text><rect x="226" y="210" width="152" height="44" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="302" y="237.5" font-size="16" text-anchor="middle" fill="#e6edf3">try again</text><path d="M302 98V120" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(302 120) rotate(90)"/><path d="M302 180V198" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(302 198) rotate(90)"/><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.2s" repeatCount="indefinite" path="M302 98V126"/></circle><text x="98" y="212" font-size="16" text-anchor="middle" fill="#fb8b8b">Iara has no place</text></svg>
+'''

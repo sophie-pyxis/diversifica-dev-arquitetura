@@ -1,0 +1,215 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "To change something many people use, put the new version next to the old one, move the users across one by one, and only then remove the old one. There are three phases: expand, migrate and contract."
+imagine = """
+A clinic is changing its phone number. It switches on the new number and keeps the old one, which answers and says: "please note our new number". Every week, someone counts how many people still call the old one.
+
+When the count has stayed at zero for a good while, the old line is cut off. If nobody cut it off, the clinic would pay two bills for ever.
+"""
+
+[preveja]
+intro = "Two screens use `book(day, month)`. The new form takes the date already written. The old function still exists, calls the new one and counts every use."
+codigo = '''
+uses = {"old": 0}
+
+def book_on(date):
+    return f"booked on {date}"
+
+def book(day, month):
+    uses["old"] += 1
+    return book_on(f"{day:02}/{month:02}")
+
+old_screen = lambda: book(5, 3)
+new_screen = lambda: book_on("05/03")
+for screens in [(old_screen, old_screen), (new_screen, old_screen), (new_screen, new_screen)]:
+    uses["old"] = 0
+    answers = [screen() for screen in screens]
+    print(answers[0] == answers[1], "uses of the old one:", uses["old"])
+'''
+pergunta = "The loop goes through three moments of the migration. Does the count of uses go from 2 to 1 to 0, or stay at 2 until the end?"
+resposta = "It goes from 2 to 1 to 0, and the comparison always shows `True`: both screens give the same answer at any moment. Only at the third, with zero uses, can the old function go."
+
+[rodar]
+intro = "Look at `book`: it no longer has a rule of its own. It only translates and passes on."
+
+[[linhas]]
+n = 1
+faz = "Creates a counter."
+porque = "Without measuring, \"nobody uses it any more\" is a guess."
+[[linhas]]
+n = 3
+faz = "Defines the new form."
+porque = "This is the expand phase: the new one comes in and nothing is taken away."
+[[linhas]]
+n = 4
+faz = "Writes the booking."
+porque = "The rule now lives only here."
+[[linhas]]
+n = 6
+faz = "Keeps the old function, with the same inputs."
+porque = "Its callers notice nothing."
+[[linhas]]
+n = 7
+faz = "Counts the use."
+porque = "In a real service, this would be a metric with the caller's name."
+[[linhas]]
+n = 8
+faz = "Translates and calls the new one."
+porque = "That way there are not two rules to keep equal."
+[[linhas]]
+n = 10
+faz = "A screen that has not changed yet."
+porque = "`lambda` creates a short function to simulate the screen."
+[[linhas]]
+n = 11
+faz = "The same screen after changing."
+porque = "Each screen migrates at its own pace."
+[[linhas]]
+n = 12
+faz = "Goes through three moments: none, one and two screens migrated."
+porque = "This is the migrate phase."
+[[linhas]]
+n = 13
+faz = "Resets the counter at each moment."
+porque = "We want current use, not the running total."
+[[linhas]]
+n = 14
+faz = "Uses both screens."
+porque = "Old and new live together in the same program."
+[[linhas]]
+n = 15
+faz = "Compares the answers and shows the uses."
+porque = "`True` with 0 uses is the green light to contract."
+
+[arquitetura]
+decisao = "The team chose parallel change, with a count of uses and a date for removing the old function. The constraint: the two screens belong to different teams and go live on different days. The price is keeping both forms for a few weeks."
+validade = "Review it if every use sits in the same project and there are few of them: changing everything in one commit is shorter. Review it too if the date arrives and the count has not dropped. Then you need to talk to whoever still uses it, not wait longer."
+[[arquitetura.opcoes]]
+nome = "Expand, migrate and contract"
+ganha = "Each team changes on its own day, and you can go back at any time before the removal."
+custa = "Two forms to maintain and a removal to remember."
+motivo = "Chosen: the teams go live on different days."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Change everything at once"
+ganha = "No temporary code."
+custa = "Everyone has to go live at the same instant."
+motivo = "Refused: a delay in one team would break the other's screen."
+[[arquitetura.opcoes]]
+nome = "Keep both for ever"
+ganha = "Nobody has to migrate."
+custa = "Every future fix is made and tested twice."
+motivo = "Refused: the cost never ends."
+
+[quebre]
+intro = "Someone contracted too early. They deleted the old function because a search in their own project found no one else."
+codigo = '''
+def book_on(date):
+    return f"booked on {date}"
+
+def new_screen():
+    return book_on("05/03")
+
+def old_screen():
+    return book(5, 3)
+
+print(new_screen())
+print(old_screen())
+'''
+ler = """
+The first screen worked, and the second stopped with a `NameError`: the name `book` no longer exists. The screen was in another team's project, where the search did not reach.
+
+Python complains only when the line runs. The failure may show up weeks after the removal. The suggestion at the end of the message is only a similar name, not the cure.
+"""
+conserto = '''
+uses = []
+
+def book_on(date):
+    return f"booked on {date}"
+
+def book(day, month, who="?"):
+    uses.append(who)
+    return book_on(f"{day:02}/{month:02}")
+
+def old_screen():
+    return book(5, 3, who="counter screen")
+
+print(old_screen())
+print("still to migrate:", uses)
+'''
+porque = "The old function is back and now says who calls it. Removal no longer depends on a search; it depends on an empty list, watched over an agreed period."
+
+[agora]
+pedido = "Do the same with a column. The table `product` stores `price` with decimals and needs to store whole `pence`. Expand with an empty column; from now on write to both; fill in what was already there; count the rows where the two disagree; and only at zero remove `price`."
+dica = "In SQL: `ALTER TABLE ... ADD COLUMN`, `UPDATE ... WHERE pence IS NULL` and `ALTER TABLE ... DROP COLUMN`. In SQLite, `IS NOT` compares even with `NULL`."
+solucao = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE product (name TEXT, price REAL)")
+database.execute("INSERT INTO product VALUES ('tea', 19.99)")
+
+def save(name, pence):
+    with database:
+        database.execute("INSERT INTO product VALUES (?, ?, ?)", (name, pence / 100, pence))
+
+def mismatched():
+    query = "SELECT count(*) FROM product WHERE pence IS NOT CAST(round(price * 100) AS INTEGER)"
+    return database.execute(query).fetchone()[0]
+
+database.execute("ALTER TABLE product ADD COLUMN pence INTEGER")
+save("bread", 850)
+print("before filling in:", mismatched())
+with database:
+    database.execute("UPDATE product SET pence = CAST(round(price * 100) AS INTEGER) WHERE pence IS NULL")
+print("after filling in:", mismatched())
+if mismatched() == 0:
+    database.execute("ALTER TABLE product DROP COLUMN price")
+print(database.execute("SELECT * FROM product").fetchall())
+'''
+explica = "The old row had no pence: 1 mismatch, then 0. Both columns are written in the same transaction, so there is no way to save only one. Removing the column is the only step with no way back: in a real database, take a backup and wait for the readers to stop before you do it."
+
+[lembrar]
+resumo = "Add, move, count down to zero, and only then remove."
+[[lembrar.perguntas]]
+p = "Which of the three phases tends to be forgotten?"
+r = "Contract. The system works, attention moves on and both forms stay. Set the date and the owner of the removal at the start."
+[[lembrar.perguntas]]
+p = "Why does the old function call the new one, and not the other way round?"
+r = "So that the rule exists in one place. At the end you delete the old shell, without moving any rule."
+[[lembrar.perguntas]]
+p = "When is it not worth it?"
+r = "When you control every use and can change them together with tests. Two forms side by side would be work without gain."
+[[lembrar.perguntas]]
+p = "In an interview: how do you rename a field in an API used by partners?"
+r = "I publish the new field next to the old one, measure who still reads the old one, agree a date with each partner and remove it in a major version once use reaches zero."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Danilo Sato (2014), Parallel Change"
+url = "https://martinfowler.com/bliki/ParallelChange.html"
+apoia = "The three phases and their uses in refactoring, databases and deployment."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dig and Johnson (2006), How do APIs evolve? A story of refactoring"
+url = "https://doi.org/10.1002/smr.328"
+apoia = "In four frameworks and one library, more than 80% of the changes that broke applications were refactorings. DOI 10.1002/smr.328."
+
+[[visuais]]
+id = "telefone"
+secao = "imagine"
+titulo = "The old number goes only when nobody calls it"
+como = "Illustration. Read from left to right: calls to the old phone fall to zero."
+alt = "Three panels: expand with two phones and six calls on the old one; migrate with three calls on each; contract with the old phone crossed out and six calls on the new one"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g fill="#17202c" stroke="#475569" stroke-width="2"><rect x="8" y="44" width="122" height="196" rx="8"/><rect x="139" y="44" width="122" height="196" rx="8"/><rect x="270" y="44" width="122" height="196" rx="8"/></g><g fill="#94a3b8"><rect x="20" y="62" width="34" height="62" rx="6"/><rect x="151" y="62" width="34" height="62" rx="6"/><rect x="282" y="62" width="34" height="62" rx="6" opacity=".45"/></g><g fill="#34d399"><rect x="20" y="158" width="34" height="62" rx="6"/><rect x="151" y="158" width="34" height="62" rx="6"/><rect x="282" y="158" width="34" height="62" rx="6"/></g><g fill="#0f1419"><rect x="25" y="70" width="24" height="38"/><rect x="156" y="70" width="24" height="38"/><rect x="287" y="70" width="24" height="38"/><rect x="25" y="166" width="24" height="38"/><rect x="156" y="166" width="24" height="38"/><rect x="287" y="166" width="24" height="38"/></g><g fill="#facc15"><circle cx="72" cy="78" r="6"/><circle cx="90" cy="78" r="6"/><circle cx="108" cy="78" r="6"/><circle cx="72" cy="100" r="6"/><circle cx="90" cy="100" r="6"/><circle cx="108" cy="100" r="6"/><circle cx="203" cy="90" r="6"/><circle cx="221" cy="90" r="6"/><circle cx="239" cy="90" r="6"/><circle cx="203" cy="186" r="6"/><circle cx="221" cy="186" r="6"/><circle cx="239" cy="186" r="6"/><circle cx="334" cy="176" r="6"/><circle cx="352" cy="176" r="6"/><circle cx="370" cy="176" r="6"/><circle cx="334" cy="198" r="6"/><circle cx="352" cy="198" r="6"/><circle cx="370" cy="198" r="6"/></g><path d="M278 60l44 66M322 60l-44 66" stroke="#fb8b8b" stroke-width="4"/><text x="69" y="32" font-size="16" text-anchor="middle" fill="#e6edf3">expand</text><text x="200" y="32" font-size="16" text-anchor="middle" fill="#e6edf3">migrate</text><text x="331" y="32" font-size="16" text-anchor="middle" fill="#e6edf3">contract</text><text x="69" y="144" font-size="15" text-anchor="middle" fill="#94a3b8">old</text><text x="200" y="144" font-size="15" text-anchor="middle" fill="#94a3b8">old</text><text x="331" y="144" font-size="15" text-anchor="middle" fill="#94a3b8">old</text><text x="88" y="236" font-size="15" text-anchor="middle" fill="#34d399">new</text><text x="219" y="236" font-size="15" text-anchor="middle" fill="#34d399">new</text><text x="350" y="236" font-size="15" text-anchor="middle" fill="#34d399">new</text></svg>
+'''
+
+[[visuais]]
+id = "usos"
+secao = "rodar"
+titulo = "The count authorises the removal"
+como = "Bars. Each bar is one moment in the loop: uses of the old function with 0, 1 and 2 screens migrated."
+alt = "Bar chart: 2 uses with no screens migrated, 1 use with one, 0 uses with two"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"uses of the old function","x":["0 migrated","1 migrated","2 migrated"],"series":[{"name":"Uses of the old one","values":[2,1,0]}]}'''

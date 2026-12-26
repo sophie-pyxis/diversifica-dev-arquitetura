@@ -1,0 +1,250 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A regra de dependência diz que o código de dentro não conhece o de fora. Vale manter essa regra sempre que houver regra de negócio para proteger. O número de camadas e de cópias de dados, você ajusta ao tamanho do problema."
+imagine = """
+Quem embala uma taça de cristal usa papel, espuma e caixa dupla. Quem embala um pão usa um saco. Ninguém acha o saco um descuido.
+
+Embrulhar o pão em espuma e caixa dupla não o protege mais: só atrasa a fila. O cuidado vem do que pode quebrar.
+"""
+
+[preveja]
+intro = "Clean architecture desenha círculos: entidades no centro, casos de uso em volta, depois adaptadores e, por fora, frameworks. Aqui, uma lista de contatos passa por todos os círculos com um objeto novo em cada fronteira. Ao lado, a versão direta."
+codigo = '''
+from dataclasses import asdict, dataclass
+
+@dataclass
+class Entrada:
+    nome: str
+@dataclass
+class Entidade:
+    nome: str
+@dataclass
+class Saida:
+    nome: str
+
+def cerimonia(dados):
+    entrada = Entrada(**dados)
+    entidade = Entidade(entrada.nome)
+    saida = Saida(entidade.nome)
+    return asdict(saida)
+
+def direto(dados):
+    return {"nome": dados["nome"]}
+
+print(cerimonia({"nome": "Rosa"}) == direto({"nome": "Rosa"}))
+'''
+pergunta = "A comparação dá `True` ou `False`? E, para acrescentar o campo `telefone`, quantas classes da primeira versão precisam mudar?"
+resposta = "Dá `True`. O campo novo mexe em três classes e em duas conversões na primeira versão, e em uma linha na segunda. Se não há regra entre a entrada e a saída, as cópias protegem o vazio."
+
+[rodar]
+intro = "Procure, em `cerimonia`, uma linha que decide alguma coisa sobre o contato. Não há nenhuma."
+
+[[linhas]]
+n = 1
+faz = "Traz as ferramentas de registro de dados."
+porque = "`asdict` transforma o objeto em dicionário."
+[[linhas]]
+n = 3
+faz = "Pede uma classe de dados."
+porque = "É a primeira das três."
+[[linhas]]
+n = 4
+faz = "Define o formato de entrada."
+porque = "Em um sistema com regras, ele protege o centro da forma do pedido."
+[[linhas]]
+n = 5
+faz = "Declara o nome."
+porque = "Primeira cópia do campo."
+[[linhas]]
+n = 6
+faz = "Pede outra classe de dados."
+porque = "Mais um arquivo, na estrutura completa."
+[[linhas]]
+n = 7
+faz = "Define a entidade."
+porque = "Deveria guardar regras. Aqui não há regra para guardar."
+[[linhas]]
+n = 8
+faz = "Declara o nome de novo."
+porque = "Segunda cópia."
+[[linhas]]
+n = 9
+faz = "Pede a terceira."
+porque = "Uma para cada fronteira."
+[[linhas]]
+n = 10
+faz = "Define o formato de saída."
+porque = "É igual ao de entrada, campo por campo."
+[[linhas]]
+n = 11
+faz = "Declara o nome mais uma vez."
+porque = "Terceira cópia."
+[[linhas]]
+n = 13
+faz = "Define o caminho completo."
+porque = "Passa por todos os círculos."
+[[linhas]]
+n = 14
+faz = "Converte o dicionário em entrada."
+porque = "É a primeira fronteira."
+[[linhas]]
+n = 15
+faz = "Copia para a entidade."
+porque = "Nada foi verificado nem calculado."
+[[linhas]]
+n = 16
+faz = "Copia para a saída."
+porque = "Outra conversão para manter em dia."
+[[linhas]]
+n = 17
+faz = "Volta a ser dicionário."
+porque = "Chegou ao ponto de onde saiu."
+[[linhas]]
+n = 19
+faz = "Define o caminho direto."
+porque = "Serve enquanto o programa só guarda e mostra."
+[[linhas]]
+n = 20
+faz = "Escolhe o campo que sai."
+porque = "Escolher explicitamente ainda protege: um campo secreto não vaza."
+[[linhas]]
+n = 22
+faz = "Compara os dois resultados."
+porque = "Iguais, com custos de mudança diferentes."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, usa um núcleo sem framework só para a regra de crédito, que atende ao site, à agência e ao lote da noite. A lista de contatos fica com a versão direta. O preço é ter dois estilos no mesmo projeto e precisar escrever quando usar cada um."
+validade = "Reveja a parte direta quando surgir a primeira regra de verdade nela, como \"contato de menor de idade exige responsável\". Reveja a parte protegida se ela virar só repasse de dados."
+[[arquitetura.opcoes]]
+nome = "Proteger só onde há regra"
+ganha = "Crédito testado sem site nem banco, e contatos com pouco código."
+custa = "Dois estilos para explicar a quem chega."
+motivo = "Escolhida: a regra de crédito tem três canais e muda por norma."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Círculos completos em tudo"
+ganha = "Um estilo só, sempre igual."
+custa = "Três cópias de cada campo, até onde nada é decidido."
+motivo = "Recusada: metade do projeto só guarda e mostra."
+[[arquitetura.opcoes]]
+nome = "Tudo direto no framework"
+ganha = "O começo mais rápido."
+custa = "A regra de crédito dependeria do site para rodar no lote."
+motivo = "Recusada: o lote da noite não pode depender de uma biblioteca de páginas."
+
+[quebre]
+intro = "Agora o caso em que a proteção faz falta. A regra de crédito lança um erro da biblioteca web. O lote da noite usa a mesma regra e sabe tratar `ValueError`."
+codigo = '''
+from fastapi import HTTPException
+
+def elegivel(renda):
+    if renda < 0:
+        raise HTTPException(422, "renda inválida")
+    return renda >= 2000
+
+def lote_noturno(rendas):
+    aprovados = 0
+    for renda in rendas:
+        try:
+            aprovados += elegivel(renda)
+        except ValueError:
+            print("linha recusada")
+    return aprovados
+
+print(lote_noturno([2500, -1, 3000]))
+'''
+ler = """
+O lote parou na segunda linha com `HTTPException: 422: renda inválida`. Ele esperava um erro de valor e recebeu um código de página, que não quer dizer nada para um lote.
+
+A terceira pessoa ficou sem resposta por causa de uma linha ruim. O centro conhecia o lado de fora.
+"""
+conserto = '''
+class RendaInvalida(ValueError):
+    pass
+
+def elegivel(renda):
+    if renda < 0:
+        raise RendaInvalida(renda)
+    return renda >= 2000
+
+def lote_noturno(rendas):
+    aprovados = 0
+    for renda in rendas:
+        try:
+            aprovados += elegivel(renda)
+        except RendaInvalida:
+            print("linha recusada")
+    return aprovados
+
+print(lote_noturno([2500, -1, 3000]))
+'''
+porque = "O erro agora fala de renda. O lote pula a linha e segue; o site pode traduzir o mesmo erro para 422. Uma classe de duas linhas trouxe o ganho principal, sem nenhum círculo a mais."
+
+[agora]
+pedido = "Escreva a menor proteção possível: um teste que lê o código do núcleo e acusa o que veio de fora. Só podem entrar `dataclasses`, `datetime` e `decimal`. Teste com dois núcleos: um que importa `decimal`, e outro que importa `fastapi` e `sqlite3`."
+dica = "Há dois tipos de nó: `ast.Import`, com `names`, e `ast.ImportFrom`, com `module`. Fique com a parte antes do primeiro ponto."
+solucao = '''
+import ast
+
+PERMITIDOS = {"dataclasses", "datetime", "decimal"}
+
+def de_fora(codigo):
+    nomes = set()
+    for no in ast.walk(ast.parse(codigo)):
+        if isinstance(no, ast.Import):
+            nomes |= {item.name.split(".")[0] for item in no.names}
+        elif isinstance(no, ast.ImportFrom):
+            nomes.add((no.module or "").split(".")[0])
+    return sorted(nomes - PERMITIDOS)
+
+print(de_fora("from decimal import Decimal"))
+print(de_fora("import sqlite3\nfrom fastapi.responses import JSONResponse"))
+'''
+explica = "A lista vazia é o sinal verde. O teste custa quinze linhas e protege a regra de dependência, com qualquer número de pastas. Ele não vê um `import` feito por texto durante a execução, e os módulos do próprio núcleo precisariam entrar na lista."
+
+[lembrar]
+resumo = "A direção da dependência é a regra; a quantidade de círculos é uma escolha."
+[[lembrar.perguntas]]
+p = "O que a regra de dependência proíbe?"
+r = "Que o código de dentro cite um nome do código de fora: uma classe do framework, um formato da página ou uma tabela do banco."
+[[lembrar.perguntas]]
+p = "Clean, hexagonal e camadas são três coisas diferentes?"
+r = "Clean e hexagonal são da mesma família: as dependências apontam para a regra. Em camadas tradicionais, a regra costuma depender dos dados."
+[[lembrar.perguntas]]
+p = "Precisam ser quatro círculos?"
+r = "Não. O próprio autor diz que o desenho é um esquema e que o número pode variar. O que não varia é a direção."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: quando você não usaria clean architecture?"
+r = "Em um cadastro sem regra, em um protótipo que pode ser jogado fora ou em um script de uma tarefa. Mesmo assim, mantenho a conta separada da entrada e da saída, porque isso custa quase nada."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Robert C. Martin (2012), The Clean Architecture"
+url = "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html"
+apoia = "A regra de dependência, os quatro círculos e o aviso de que o número deles é um esquema."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ricse e Tarmeño (2025), Enfoque para mitigar la complejidad inicial del mantenimiento de Software basada en Clean Architecture"
+url = "https://doi.org/10.15381/rpcs.v7i1.31014"
+apoia = "Propõe três camadas para projetos pequenos e compara com quatro. As diferenças relatadas são pequenas, de 0,11% a 4,29%. DOI 10.15381/rpcs.v7i1.31014."
+
+[[visuais]]
+id = "circulos"
+secao = "rodar"
+titulo = "As setas apontam para dentro; o número de anéis varia"
+como = "Compare os dois desenhos. À esquerda, os quatro anéis; à direita, dois. Nos dois, a seta entra."
+alt = "À esquerda quatro anéis numerados de 1 a 4, de entidades a frameworks; à direita só dois, regra e resto; setas amarelas entram do lado de fora para o centro"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><g stroke-width="2.5"><circle cx="106" cy="126" r="96" fill="#16283d" stroke="#6aaeff"/><circle cx="106" cy="126" r="72" fill="#322a46" stroke="#c084fc"/><circle cx="106" cy="126" r="48" fill="#3d3413" stroke="#facc15"/><circle cx="106" cy="126" r="24" fill="#173a30" stroke="#34d399"/><circle cx="304" cy="126" r="84" fill="#16283d" stroke="#6aaeff"/><circle cx="304" cy="126" r="42" fill="#173a30" stroke="#34d399"/></g><g font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3"><text x="106" y="132">1</text><text x="106" y="95">2</text><text x="106" y="70">3</text><text x="106" y="46">4</text><text x="304" y="132">regra</text><text x="304" y="70">o resto</text></g><path d="M12 204L80 146" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(80 146) rotate(-40)"/><path d="M390 204L344 152" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(344 152) rotate(-131)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M12 204L86 141"/></circle><text x="106" y="246" font-size="15" text-anchor="middle" fill="#94a3b8">1 regra … 4 framework</text><text x="304" y="246" font-size="16" text-anchor="middle" fill="#34d399">mesma direção</text></svg>
+'''
+
+[[visuais]]
+id = "embalagem"
+secao = "imagine"
+titulo = "A proteção segue o que pode quebrar"
+como = "Ilustração. A taça tem três camadas de cuidado; o pão, uma."
+alt = "À esquerda uma taça dentro de papel, espuma e caixa; à direita um pão em um saco de papel"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="24" y="24" width="158" height="172" rx="4" fill="#7a5230"/><rect x="40" y="40" width="126" height="140" rx="14" fill="#94a3b8"/><rect x="58" y="56" width="90" height="108" rx="8" fill="#f4f1e6"/><path d="M84 68h38q2 34-16 40v32h14v8H86v-8h14v-32q-18-6-16-40z" fill="#6aaeff" fill-opacity=".55" stroke="#2563eb" stroke-width="2.5"/><path d="M248 84h112l-6 112H254z" fill="#b98552"/><path d="M248 84l10-10 12 10 12-10 12 10 12-10 12 10 12-10 12 10 12-10 16 10z" fill="#b98552"/><path d="M272 82q-6-46 32-46t32 46z" fill="#e0a44a" stroke="#8a5a1c" stroke-width="2.5"/><g stroke="#8a5a1c" stroke-width="3"><path d="M290 48l10 14M308 44l8 16"/></g><text x="103" y="222" font-size="16" text-anchor="middle" fill="#e6edf3">regra de crédito</text><text x="304" y="222" font-size="16" text-anchor="middle" fill="#e6edf3">lista de contatos</text></svg>
+'''

@@ -1,0 +1,182 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Layers separate by kind of work: screen, rule and data. They protect you well when **how** a job is done changes. They do not protect you when a new piece of information has to cross all of them."
+imagine = """
+A post office has a counter, a sorting room and delivery. Swapping the van for a bicycle changes only delivery. The counter never even hears about it.
+
+Now create "signed-for mail". The counter has to offer it, the sorting room has to set it apart and delivery has to collect the signature. All three teams change on the same day.
+"""
+
+[preveja]
+intro = "Three functions, one per layer. The data layer gains a second version, which stores grams instead of kilos. The rule receives the reading function as a parameter."
+codigo = '''
+KILOS = {"A1": 3, "B7": 12}
+GRAMS = {"A1": 3000, "B7": 12000}
+
+def read_kilos(code):
+    return KILOS[code]
+
+def read_grams(code):
+    return GRAMS[code] // 1000
+
+def postage(code, read):
+    return 10 + 2 * read(code)
+
+def counter(code, read):
+    return f"{code}: £{postage(code, read)}"
+
+for read in [read_kilos, read_grams]:
+    print(counter("A1", read), "|", counter("B7", read))
+'''
+pergunta = "On the second turn, the weights come in grams. Does the postage for A1 appear as 16, 6010 or an error?"
+resposta = "It appears as 16, the same as on the first turn. The data layer converted grams to kilos before answering. The rule and the counter did not change by a single letter."
+
+[rodar]
+intro = "Read each function and ask: which of its words belongs to another layer? Here, none."
+
+[[linhas]]
+n = 1
+faz = "Keeps the weights in kilos."
+porque = "This is the old way of storing them."
+[[linhas]]
+n = 2
+faz = "Keeps the same weights in grams."
+porque = "This is the new way, with another unit."
+[[linhas]]
+n = 4
+faz = "Defines the old read."
+porque = "The data layer always answers in kilos."
+[[linhas]]
+n = 5
+faz = "Returns the weight."
+porque = "There is nothing to convert."
+[[linhas]]
+n = 7
+faz = "Defines the new read."
+porque = "The same question, another way of finding the answer."
+[[linhas]]
+n = 8
+faz = "Converts before returning."
+porque = "This is where the change stops. Weights with a remainder would lose it: check that the rule allows this."
+[[linhas]]
+n = 10
+faz = "Defines the pricing rule."
+porque = "It is given the read and does not know where it comes from."
+[[linhas]]
+n = 11
+faz = "Works out 10 plus 2 per kilo."
+porque = "It speaks only the language of the business."
+[[linhas]]
+n = 13
+faz = "Defines the screen."
+porque = "It asks for the price and does no sums."
+[[linhas]]
+n = 14
+faz = "Builds the text with the currency."
+porque = "Changing the appearance touches only this."
+[[linhas]]
+n = 16
+faz = "Goes through both reads."
+porque = "A swap in the bottom layer."
+[[linhas]]
+n = 17
+faz = "Shows both parcels."
+porque = "Two equal lines prove that the swap was contained."
+
+[quebre]
+intro = "The separation exists, but the data layer returns the raw table row, and the rule uses the column's position. Someone added the city in the middle."
+codigo = '''
+ROW = ("A1", "Leeds", 3)
+
+def read_row(code):
+    return ROW
+
+def postage(code):
+    return 10 + 2 * read_row(code)[1]
+
+print(postage("A1"))
+'''
+ler = """
+`TypeError: unsupported operand type(s) for +: 'int' and 'str'`: position 1 is now the city, and `2 * "Leeds"` repeats the text.
+
+The change was in the data, and the rule is what broke. There were separate functions, but the shape of the table had leaked upwards. Having layers in name is not enough.
+"""
+conserto = '''
+ROW = ("A1", "Leeds", 3)
+
+def read_weight(code):
+    code, city, weight = ROW
+    return weight
+
+def postage(code):
+    return 10 + 2 * read_weight(code)
+
+print(postage("A1"))
+'''
+porque = "The data layer answers the rule's question, \"what is the weight?\", and keeps the order of the columns to itself. The next new column changes one line, in the place where someone would look for it."
+
+[agora]
+pedido = "Write `violations(imports, order)`. The order is `screen`, `rule`, `data`. Each file may import only the layer right below. Test it with: `screen` imports `rule` and `data`; `rule` imports `data`; `data` imports `screen`. Say whether each violation goes up or skips."
+dica = "`order.index(name)` gives the height. The right difference between the imported and the importer is 1. Less than 1 goes up; more than 1 skips."
+solucao = '''
+def violations(imports, order):
+    found = []
+    for who, targets in imports.items():
+        for target in targets:
+            step = order.index(target) - order.index(who)
+            if step != 1:
+                found.append(f"{who} -> {target}: {'goes up' if step < 1 else 'skips'}")
+    return found
+
+imports = {"screen": ["rule", "data"], "rule": ["data"], "data": ["screen"]}
+for item in violations(imports, ["screen", "rule", "data"]):
+    print(item)
+'''
+explica = "Going up is the more serious case: `data -> screen` closes a circle, and none of the three parts can change alone. Skipping may be accepted by choice, for a query that only reads and shows. If you accept it, write it in the rule, not in someone's memory."
+
+[lembrar]
+resumo = "Layers contain changes of technique; changes of business tend to cross them."
+[[lembrar.perguntas]]
+p = "What do layers protect?"
+r = "Each kind of work from technical changes in the others: swapping the screen, the stored unit or the database without rewriting the rule."
+[[lembrar.perguntas]]
+p = "What do they not protect?"
+r = "A new field that starts on the screen and goes all the way to the table. If almost every change is like that, perhaps the main cut should be by subject, with layers inside each one."
+[[lembrar.perguntas]]
+p = "When is a layer not worth it?"
+r = "When it only passes the call along, without deciding or translating anything. It is one more file to open on every change."
+[[lembrar.perguntas]]
+p = "In an interview: are layers and separate services the same thing?"
+r = "No. Layers organise code and can run in a single process. Putting them on separate machines adds network, partial failure and deployment, and needs another reason to justify it."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2015), Presentation Domain Data Layering"
+url = "https://martinfowler.com/bliki/PresentationDomainDataLayering.html"
+apoia = "The three layers, the gain of reducing what you must think about at a time, and swapping parts."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dijkstra (1968), The structure of the “THE”-multiprogramming system"
+url = "https://doi.org/10.1145/363095.363143"
+apoia = "A system in hierarchical levels, where the structure was vital for verifying the design and the implementation. DOI 10.1145/363095.363143."
+
+[[visuais]]
+id = "mudancas"
+secao = "imagine"
+titulo = "One change stops in a layer; the other crosses all three"
+como = "Compare the columns. On the left, only delivery changes. On the right, signed-for mail touches all three teams."
+alt = "Two stacks of three layers, counter, sorting and delivery; on the left only the bottom one is highlighted; on the right all three are highlighted and a vertical line crosses them"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="100" y="28" font-size="16" text-anchor="middle" fill="#e6edf3">new bicycle</text><text x="300" y="28" font-size="16" text-anchor="middle" fill="#e6edf3">signed-for mail</text><rect x="20" y="44" width="160" height="52" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="100" y="75.5" font-size="16" text-anchor="middle" fill="#e6edf3">counter</text><rect x="20" y="108" width="160" height="52" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="100" y="139.5" font-size="16" text-anchor="middle" fill="#e6edf3">sorting</text><rect x="20" y="172" width="160" height="52" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="100" y="203.5" font-size="16" text-anchor="middle" fill="#e6edf3">delivery *</text><rect x="220" y="44" width="160" height="52" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="300" y="75.5" font-size="16" text-anchor="middle" fill="#e6edf3">counter *</text><rect x="220" y="108" width="160" height="52" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="300" y="139.5" font-size="16" text-anchor="middle" fill="#e6edf3">sorting *</text><rect x="220" y="172" width="160" height="52" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="300" y="203.5" font-size="16" text-anchor="middle" fill="#e6edf3">delivery *</text><path d="M364 38V234" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(364 234) rotate(90)"/><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="2.6s" repeatCount="indefinite" path="M364 38V238"/></circle><text x="100" y="248" font-size="16" text-anchor="middle" fill="#34d399">* 1 changes</text><text x="300" y="248" font-size="16" text-anchor="middle" fill="#fb8b8b">* 3 change</text></svg>
+'''
+
+[[visuais]]
+id = "pilha"
+secao = "linhas"
+titulo = "Each layer talks only to the one below"
+como = "Top-down flow. The arrow is the question; the text beside it is the answer that comes back."
+alt = "The counter asks the rule for the price, which answers 16; the rule asks the data for the weight, which answers 3 kilos; at the bottom there are two drawers, kilos and grams"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="110" y="12" width="180" height="46" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="200" y="40.5" font-size="16" text-anchor="middle" fill="#e6edf3">counter</text><rect x="110" y="100" width="180" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="128.5" font-size="16" text-anchor="middle" fill="#e6edf3">postage (rule)</text><rect x="110" y="188" width="180" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="216.5" font-size="16" text-anchor="middle" fill="#e6edf3">read (data)</text><path d="M160 58V88" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(160 88) rotate(90)"/><path d="M160 146V176" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(160 176) rotate(90)"/><path d="M240 100V70" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(240 70) rotate(-90)"/><path d="M240 188V158" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(240 158) rotate(-90)"/><text x="150" y="80" font-size="15" text-anchor="end" fill="#94a3b8">how much?</text><text x="252" y="84" font-size="15" text-anchor="start" fill="#34d399">16</text><text x="150" y="168" font-size="15" text-anchor="end" fill="#94a3b8">what weight?</text><text x="252" y="172" font-size="15" text-anchor="start" fill="#34d399">3 kg</text><text x="200" y="262" font-size="16" text-anchor="middle" fill="#e6edf3">stored in kilos or in grams</text></svg>
+'''

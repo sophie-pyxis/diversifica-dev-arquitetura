@@ -1,0 +1,218 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Pick the decision most likely to change and put a module around it. The module shows what it does and hides how. When the decision changes, the change stops at the door."
+imagine = """
+At a seed bank, you ask at the counter: "how many beans do we have?". The answer comes in grams. You do not see whether the seeds are in jars, in sacks or in drawers.
+
+In the year they swap the jars for drawers, your question stays the same. If you walked into the store room to count jars, you would have to learn everything again.
+"""
+
+[preveja]
+intro = "Both classes answer the same questions. One keeps every delivery in a list. The other keeps only the sum, in a dictionary. The underscore in `_items` is Python's notice for \"internal use\"."
+codigo = '''
+class ListStock:
+    def __init__(self):
+        self._items = []
+    def store(self, name, grams):
+        self._items.append((name, grams))
+    def total(self, name):
+        return sum(g for n, g in self._items if n == name)
+
+class SumStock:
+    def __init__(self):
+        self._items = {}
+    def store(self, name, grams):
+        self._items[name] = self._items.get(name, 0) + grams
+    def total(self, name):
+        return self._items.get(name, 0)
+
+for stock in [ListStock(), SumStock()]:
+    stock.store("beans", 200)
+    stock.store("beans", 50)
+    print(type(stock).__name__, stock.total("beans"))
+'''
+pergunta = "The way of storing changed completely. Do the two lines show the same total, different totals or an error on the second?"
+resposta = "They show the same total, 250. The loop uses only `store` and `total`, which exist in both classes with the same meaning. The list and the dictionary stayed inside."
+
+[rodar]
+intro = "Look at the three lines inside the loop: they say nothing about a list or a dictionary. That is why they work for both."
+
+[[linhas]]
+n = 1
+faz = "Defines the first version of the stock."
+porque = "It exists to hide one decision: how to store."
+[[linhas]]
+n = 2
+faz = "Prepares each new stock."
+porque = "Whoever uses it does not hand over any ready-made structure."
+[[linhas]]
+n = 3
+faz = "Creates an empty list for internal use."
+porque = "The underscore is an agreement. Python does not block access."
+[[linhas]]
+n = 4
+faz = "Offers the operation of storing."
+porque = "The name talks about the problem, not about the list."
+[[linhas]]
+n = 5
+faz = "Adds a pair to the list."
+porque = "This is the detail that may change."
+[[linhas]]
+n = 6
+faz = "Offers the question about the total."
+porque = "With it, nobody needs to open the list."
+[[linhas]]
+n = 7
+faz = "Adds up the deliveries under that name."
+porque = "It reads the whole list on every question."
+[[linhas]]
+n = 9
+faz = "Defines the second version."
+porque = "Someone found the reading slow and changed the decision."
+[[linhas]]
+n = 10
+faz = "Prepares the stock."
+porque = "The way in is the same."
+[[linhas]]
+n = 11
+faz = "Creates a dictionary instead of the list."
+porque = "This is the change that stayed hidden."
+[[linhas]]
+n = 12
+faz = "Keeps the same name and inputs."
+porque = "This is what protects existing users."
+[[linhas]]
+n = 13
+faz = "Adds straight to the key."
+porque = "The history of deliveries is lost. The new decision has a price too."
+[[linhas]]
+n = 14
+faz = "Keeps the question."
+porque = "Same input, same meaning for the answer."
+[[linhas]]
+n = 15
+faz = "Reads the ready-made sum."
+porque = "`get` returns 0 for a name that never arrived, as the empty sum did."
+[[linhas]]
+n = 17
+faz = "Goes through both versions."
+porque = "The same code will serve as proof."
+[[linhas]]
+n = 18
+faz = "Stores 200 grams."
+porque = "It uses only what the module shows."
+[[linhas]]
+n = 19
+faz = "Stores another 50."
+porque = "Two deliveries test the sum."
+[[linhas]]
+n = 20
+faz = "Shows the class name and the total."
+porque = "Equal totals show that the swap did not leak out."
+
+[quebre]
+intro = "An old report walked into the store room: instead of asking for the total, it read `_items` directly. With the list, it worked. See what happens after the swap."
+codigo = '''
+class SumStock:
+    def __init__(self):
+        self._items = {}
+    def store(self, name, grams):
+        self._items[name] = self._items.get(name, 0) + grams
+
+def report(stock):
+    return stock._items[0][1]
+
+stock = SumStock()
+stock.store("beans", 200)
+print(report(stock))
+'''
+ler = """
+`KeyError: 0` says the dictionary has no key 0. The report was asking for "the first item in the list", and the list no longer exists.
+
+The error shows up in the report, but it was born when the report started to depend on an internal detail. The class changed only what it had warned could change.
+"""
+conserto = '''
+class SumStock:
+    def __init__(self):
+        self._items = {}
+    def store(self, name, grams):
+        self._items[name] = self._items.get(name, 0) + grams
+    def total(self, name):
+        return self._items.get(name, 0)
+
+def report(stock):
+    return stock.total("beans")
+
+stock = SumStock()
+stock.store("beans", 200)
+print(report(stock))
+'''
+porque = "The report went back to the counter. If a question is missing, such as \"how many deliveries were there\", the way forward is to add that question to the module, so that everyone can use it."
+
+[agora]
+pedido = "A rehearsal room takes one booking a day. Write the class `Schedule` with `book(day)` and `is_free(day)`, hiding the structure. Then write a loop that tries to book days 3, 3 and 5 and shows what happened, without touching anything that starts with an underscore."
+dica = "A set (`set`) keeps the days that are taken. Whoever uses the class does not need to know that."
+solucao = '''
+class Schedule:
+    def __init__(self):
+        self._dates = set()
+    def is_free(self, day):
+        return day not in self._dates
+    def book(self, day):
+        if not self.is_free(day):
+            return False
+        self._dates.add(day)
+        return True
+
+schedule = Schedule()
+for day in [3, 3, 5]:
+    print(day, "booked" if schedule.book(day) else "taken")
+'''
+explica = "If the days move to a database tomorrow, the loop does not change. The \"one per day\" rule also stayed inside: nobody can book without going through it, as long as they respect the underscore."
+
+[lembrar]
+resumo = "A module is worth what it hides: the decision that will probably change."
+[[lembrar.perguntas]]
+p = "How do you find out what to hide?"
+r = "List the decisions that are hard or likely to change: file format, supplier, data structure, formula. Each one needs an owner."
+[[lembrar.perguntas]]
+p = "Does the underscore really protect?"
+r = "It is a notice, not a lock. Code that ignores it works today and breaks at the next change."
+[[lembrar.perguntas]]
+p = "When is hiding not worth it?"
+r = "In a short program with one reader and a stable format. A list in plain sight is clearer than a class with six methods around it."
+[[lembrar.perguntas]]
+p = "In an interview: is splitting into input, processing and output a good decomposition?"
+r = "It depends on what changes. Parnas showed that splitting by steps spreads the decisions over several modules. I start with the decisions that may change and hide each one."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Parnas (1972), On the criteria to be used in decomposing systems into modules"
+url = "https://doi.org/10.1145/361598.361623"
+apoia = "Compares two ways of splitting the same system and shows the advantages of the one that hides design decisions. DOI 10.1145/361598.361623."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sullivan and others (2001), The structure and value of modularity in software design"
+url = "https://doi.org/10.1145/503209.503224"
+apoia = "Applies a theory of the value of modularity to Parnas's designs and reaches results consistent with his conclusions. DOI 10.1145/503209.503224."
+
+[[visuais]]
+id = "balcao"
+secao = "imagine"
+titulo = "People at the counter do not see the store room"
+como = "Illustration. The question goes in and the answer comes out at the counter. Behind the dashed wall, jars may become drawers."
+alt = "A person at a counter; behind a dashed wall there are jars on the left and a chest of drawers on the right, with an arrow between them"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><circle cx="52" cy="92" r="20" fill="#f3c9a5"/><path d="M32 88q2-26 22-24q20 2 18 26q-8-12-20-12q-12 0-20 10z" fill="#5a3825"/><path d="M22 200v-52q0-32 30-32t30 32v52z" fill="#6aaeff"/><rect x="92" y="136" width="54" height="64" fill="#7a5230"/><rect x="86" y="128" width="66" height="12" rx="3" fill="#b98552"/><path d="M168 20V206" stroke="#e6edf3" stroke-width="3" stroke-dasharray="8 6"/><g stroke="#e6edf3" stroke-width="2" fill="#24485a"><rect x="184" y="82" width="34" height="46" rx="6"/><rect x="224" y="82" width="34" height="46" rx="6"/><rect x="204" y="142" width="34" height="46" rx="6"/></g><g fill="#facc15"><circle cx="195" cy="116" r="5"/><circle cx="206" cy="112" r="5"/><circle cx="235" cy="116" r="5"/><circle cx="246" cy="112" r="5"/><circle cx="215" cy="176" r="5"/><circle cx="226" cy="172" r="5"/></g><g fill="#7a5230" stroke="#e6edf3" stroke-width="2"><rect x="304" y="74" width="80" height="116" rx="4"/><path d="M304 112H384M304 151H384"/></g><g fill="#facc15"><circle cx="344" cy="93" r="4"/><circle cx="344" cy="132" r="4"/><circle cx="344" cy="171" r="4"/></g><path d="M264 132H288" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(288 132) rotate(0)"/><text x="84" y="34" font-size="16" text-anchor="middle" fill="#e6edf3">How many beans?</text><text x="84" y="56" font-size="16" text-anchor="middle" fill="#34d399">250 grams</text><text x="284" y="40" font-size="16" text-anchor="middle" fill="#e6edf3">the way of storing</text><text x="284" y="60" font-size="16" text-anchor="middle" fill="#c084fc">may change</text><text x="90" y="232" font-size="16" text-anchor="middle" fill="#6aaeff">what is shown</text><text x="284" y="232" font-size="16" text-anchor="middle" fill="#94a3b8">what is hidden</text></svg>
+'''
+
+[[visuais]]
+id = "dependencias"
+secao = "quebre"
+titulo = "The report broke through the wall"
+como = "Flow. The solid arrow goes through the operation on offer. The dashed arrow goes straight to the detail, and that is the one that breaks."
+alt = "The loop calls total, which reads the items; the report skips total and reads the internal items through a dashed red arrow"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="16" y="24" width="120" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="76" y="53.5" font-size="16" text-anchor="middle" fill="#e6edf3">New screen</text><rect x="16" y="158" width="120" height="48" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="76" y="187.5" font-size="16" text-anchor="middle" fill="#e6edf3">Report</text><rect x="220" y="24" width="160" height="48" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="300" y="53.5" font-size="16" text-anchor="middle" fill="#e6edf3">total()</text><rect x="220" y="158" width="160" height="48" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="300" y="187.5" font-size="16" text-anchor="middle" fill="#e6edf3">_items (detail)</text><path d="M136 48H208" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(208 48) rotate(0)"/><path d="M300 72V146" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(300 146) rotate(90)"/><path d="M136 182H208" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(208 182) rotate(0)"/><text x="172" y="38" font-size="15" text-anchor="middle" fill="#34d399">asks</text><text x="172" y="172" font-size="15" text-anchor="middle" fill="#fb8b8b">breaks in</text><text x="312" y="116" font-size="15" text-anchor="start" fill="#94a3b8">reads</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M136 48H214"/></circle></svg>
+'''

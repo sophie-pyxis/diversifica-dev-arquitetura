@@ -1,0 +1,257 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In separate lessons, each technique came with its own problem. In a project, cohesion, layers and domain show up in the same twenty lines, and the work is recognising which one is at stake."
+imagine = """
+Someone learning to cook follows one recipe a day. One Sunday they open the fridge and find half a pumpkin, an egg and yesterday's rice. No recipe has that name. They have to remember what each technique does.
+
+Close the lessons in this level. Answer aloud, run the code and only then go back to the ones you missed.
+"""
+
+[preveja]
+intro = "Five ideas from this level are in this code. Before you open the answer, point to where each one is: value object, port, adapter, hidden decision and rule without technology."
+codigo = '''
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Booking:
+    room: str
+    day: int
+
+def book(booking, diary):
+    if booking in diary.all_bookings():
+        return "taken"
+    diary.keep(booking)
+    return "booked"
+
+class MemoryDiary:
+    def __init__(self):
+        self._bookings = []
+    def all_bookings(self):
+        return tuple(self._bookings)
+    def keep(self, booking):
+        self._bookings.append(booking)
+
+diary = MemoryDiary()
+for day in [3, 3, 4]:
+    print(day, book(Booking("blue", day), diary))
+'''
+pergunta = "The second request creates a new `Booking` object, with the same room and day. Does it come out as `booked` or `taken`?"
+resposta = "It comes out as `taken`, because `Booking` is a value: the same room and day make two equal objects. The port is the methods `all_bookings` and `keep`; the adapter is the in-memory class; the hidden decision is the list; and the rule is `book`, which mentions no technology."
+
+[rodar]
+intro = "For each block, say aloud who would ask for a change to it. If the answer is the same for two blocks, ask why they are separate."
+
+[[linhas]]
+n = 1
+faz = "Brings in the data class."
+porque = "It gives equality by content for free."
+[[linhas]]
+n = 3
+faz = "Asks for an object that does not change."
+porque = "It is the sign of a value object."
+[[linhas]]
+n = 4
+faz = "Names the concept."
+porque = "It is the word people use."
+[[linhas]]
+n = 5
+faz = "Keeps the room."
+porque = "It takes part in the comparison."
+[[linhas]]
+n = 6
+faz = "Keeps the day."
+porque = "In a real system, it would be a full date."
+[[linhas]]
+n = 8
+faz = "Defines the rule."
+porque = "The diary comes in ready-made: a visible dependency."
+[[linhas]]
+n = 9
+faz = "Asks whether it already exists."
+porque = "It uses the port and value equality on the same line."
+[[linhas]]
+n = 10
+faz = "Refuses."
+porque = "Nothing was changed before this decision."
+[[linhas]]
+n = 11
+faz = "Keeps the booking."
+porque = "How to keep it is the adapter's business."
+[[linhas]]
+n = 12
+faz = "Confirms."
+porque = "The text could live in the edge; here it shows the result."
+[[linhas]]
+n = 14
+faz = "Defines the adapter."
+porque = "Another one could use a database."
+[[linhas]]
+n = 15
+faz = "Prepares the diary."
+porque = "Each test creates its own, with no global state."
+[[linhas]]
+n = 16
+faz = "Hides a list."
+porque = "This is the decision that may change."
+[[linhas]]
+n = 17
+faz = "Offers the query."
+porque = "First operation of the port."
+[[linhas]]
+n = 18
+faz = "Returns a tuple, not the list."
+porque = "Whoever receives it cannot write to it."
+[[linhas]]
+n = 19
+faz = "Offers the save."
+porque = "Second operation of the port."
+[[linhas]]
+n = 20
+faz = "Adds to the list."
+porque = "Only the adapter touches the detail."
+[[linhas]]
+n = 22
+faz = "Chooses the adapter."
+porque = "This happens outside the rule."
+[[linhas]]
+n = 23
+faz = "Goes through three days, one repeated."
+porque = "The repeated one proves the refusal."
+[[linhas]]
+n = 24
+faz = "Requests each booking."
+porque = "It creates a new value on each turn."
+
+[quebre]
+intro = "Another adapter arrived, for the building's diary. Its methods have the right names. Which idea from this level was forgotten?"
+codigo = '''
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Booking:
+    room: str
+    day: int
+
+def book(booking, diary):
+    if booking in diary.all_bookings():
+        return "taken"
+    diary.keep(booking)
+    return "booked"
+
+class BuildingDiary:
+    _rows = [("blue", "3")]
+    def all_bookings(self):
+        return self._rows
+    def keep(self, booking):
+        self._rows.append((booking.room, str(booking.day)))
+
+print(book(Booking("blue", 3), BuildingDiary()))
+'''
+ler = """
+It came out as `booked`, and the room was already taken on day 3. No error appeared.
+
+The adapter returns tuples of text, and the rule compares them with `Booking`. The names match and the meaning does not: the agreement is broken, the same idea as in the lesson on swapping without breaking.
+"""
+conserto = '''
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Booking:
+    room: str
+    day: int
+
+def book(booking, diary):
+    if booking in diary.all_bookings():
+        return "taken"
+    diary.keep(booking)
+    return "booked"
+
+class BuildingDiary:
+    _rows = [("blue", "3")]
+    def all_bookings(self):
+        return tuple(Booking(room, int(day)) for room, day in self._rows)
+    def keep(self, booking):
+        self._rows.append((booking.room, str(booking.day)))
+
+print(book(Booking("blue", 3), BuildingDiary()))
+'''
+porque = "The adapter translates on the way in and on the way out, and the rule sees only domain values. A contract test, run against both adapters, would have caught this earlier. Annotating the type `tuple[Booking, ...]` would let mypy help too."
+
+[agora]
+pedido = "Without consulting the lessons, rework `handle(text)`, which takes `\"blue 3\"`, uses a global dictionary, decides and writes the sentence, all in one. Separate the rule, with no text and no global, from the edge, which reads and writes. Prove that the answers are the same for `blue 3`, `blue 3` and `green 3`."
+dica = "Photograph the old answers first. The rule can return `True` or `False`; the edge chooses the sentence."
+solucao = '''
+BOOKINGS = {}
+
+def handle(text):
+    room, day = text.split()
+    if (room, int(day)) in BOOKINGS:
+        return f"room {room} taken on day {day}"
+    BOOKINGS[(room, int(day))] = True
+    return f"room {room} booked for day {day}"
+
+def book_new(room, day, bookings):
+    if (room, day) in bookings:
+        return False
+    bookings.add((room, day))
+    return True
+
+def handle_new(text, bookings):
+    room, day = text.split()
+    done = book_new(room, int(day), bookings)
+    return f"room {room} " + ("booked for day" if done else "taken on day") + f" {day}"
+
+texts = ["blue 3", "blue 3", "green 3"]
+answers = [handle(text) for text in texts]
+bookings = set()
+print([handle_new(text, bookings) for text in texts] == answers)
+print(answers)
+'''
+explica = "The comparison gave `True`: the shape changed, and the behaviour did not. The rule can now serve an API or an agent. Notice what was left out: I created no port and no adapter, because there is one in-memory set and no swap in sight. If you did, explain which pressure called for it."
+
+[lembrar]
+resumo = "Remember first, check afterwards and redo only what you missed."
+[[lembrar.perguntas]]
+p = "Two functions have the same code, and different people ask for changes to each. Join them?"
+r = "No. They are different reasons that coincide today. Joining them would create coupling, and the first change would become a parameter."
+[[lembrar.perguntas]]
+p = "What does a layer protect, and what does a module per subject protect?"
+r = "A layer contains changes of technique, such as swapping the database. A module contains changes of business, such as a new billing rule."
+[[lembrar.perguntas]]
+p = "A field must change its name in a function used by three teams. Where do you start?"
+r = "Expand: accept the new name next to the old one and count the uses. Then migrate each team and, at zero uses, remove the old one."
+[[lembrar.perguntas]]
+p = "In an interview: describe a design decision where you chose the shorter form."
+r = "I say what more structure would have protected, why that change was unlikely and the sign that would make me review it. Choosing less needs a reason too."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dunlosky and others (2013), Improving Students’ Learning With Effective Learning Techniques"
+url = "https://doi.org/10.1177/1529100612453266"
+apoia = "Assesses ten study techniques, among them testing yourself, spacing and mixing subjects, as in this review. DOI 10.1177/1529100612453266."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2015), Presentation Domain Data Layering"
+url = "https://martinfowler.com/bliki/PresentationDomainDataLayering.html"
+apoia = "The separation between screen, rule and data."
+
+[[visuais]]
+id = "pecas"
+secao = "rodar"
+titulo = "Five ideas in the same program"
+como = "Drawing of the parts. Cover the names with your hand, say each one and check."
+alt = "The rule book receives a Booking value from the left and talks to a port on the right; behind the port is the memory adapter, and inside it the hidden list"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="12" y="88" width="96" height="60" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="60" y="123.5" font-size="16" text-anchor="middle" fill="#e6edf3">Booking</text><rect x="144" y="72" width="92" height="92" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="190" y="123.5" font-size="16" text-anchor="middle" fill="#e6edf3">book</text><rect x="262" y="78" width="12" height="80" rx="4" fill="#facc15"/><rect x="282" y="40" width="110" height="156" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><rect x="296" y="112" width="82" height="66" rx="6" fill="#0f1419" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/><text x="337" y="72" font-size="16" text-anchor="middle" fill="#e6edf3">memory</text><text x="337" y="151" font-size="16" text-anchor="middle" fill="#94a3b8">list</text><path d="M108 118H132" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(132 118) rotate(0)"/><path d="M236 118H254" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(254 118) rotate(0)"/><text x="60" y="174" font-size="16" text-anchor="middle" fill="#facc15">value</text><text x="190" y="190" font-size="16" text-anchor="middle" fill="#34d399">rule</text><text x="268" y="64" font-size="16" text-anchor="end" fill="#facc15">port</text><text x="337" y="220" font-size="16" text-anchor="middle" fill="#c084fc">adapter</text><text x="337" y="104" font-size="15" text-anchor="middle" fill="#94a3b8">hidden</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M108 118H138"/></circle></svg>
+'''
+
+[[visuais]]
+id = "perguntas"
+secao = "lembrar"
+titulo = "One question for each kind of problem"
+como = "Question tree. Choose the sentence that describes your trouble and follow it to the idea."
+alt = "Four rows: I change many places leads to cohesion; I cannot test it leads to port; the word confuses leads to context; two facts disagree leads to aggregate"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="12" y="14" width="220" height="48" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="122" y="43.5" font-size="16" text-anchor="middle" fill="#e6edf3">I change many places</text><rect x="12" y="76" width="220" height="48" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="122" y="105.5" font-size="16" text-anchor="middle" fill="#e6edf3">I cannot test it</text><rect x="12" y="138" width="220" height="48" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="122" y="167.5" font-size="16" text-anchor="middle" fill="#e6edf3">the word confuses</text><rect x="12" y="200" width="220" height="48" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="122" y="229.5" font-size="16" text-anchor="middle" fill="#e6edf3">facts disagree</text><rect x="280" y="14" width="108" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="334" y="43.5" font-size="16" text-anchor="middle" fill="#e6edf3">cohesion</text><rect x="280" y="76" width="108" height="48" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="334" y="105.5" font-size="16" text-anchor="middle" fill="#e6edf3">port</text><rect x="280" y="138" width="108" height="48" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="334" y="167.5" font-size="16" text-anchor="middle" fill="#e6edf3">context</text><rect x="280" y="200" width="108" height="48" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="334" y="229.5" font-size="16" text-anchor="middle" fill="#e6edf3">aggregate</text><path d="M232 38H268" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(268 38) rotate(0)"/><path d="M232 100H268" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(268 100) rotate(0)"/><path d="M232 162H268" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(268 162) rotate(0)"/><path d="M232 224H268" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#6aaeff" transform="translate(268 224) rotate(0)"/></svg>
+'''

@@ -1,0 +1,194 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A code smell is a sign on the surface that there may be a problem underneath. Say what you saw and what it costs before you propose any change."
+imagine = """
+A piano tuner arrives at a hall. She does not lift the lid with a key in her hand. First she plays note by note and writes down: "middle F is flat, and only that one".
+
+If she started tightening strings, she could put good ones out of tune. And nobody could say what she had fixed.
+"""
+
+[preveja]
+intro = "`ast` turns code into a tree you can measure without running it. The program looks at two signs: how many parameters the function takes and how many `if` statements sit inside one another."
+codigo = '''
+import ast
+
+code = """
+def close(a, b, c, d):
+    if a:
+        if b:
+            if c: return d
+
+def double(x): return x * 2
+"""
+
+def depth(node, level=0):
+    level += isinstance(node, ast.If)
+    return max([level] + [depth(child, level) for child in ast.iter_child_nodes(node)])
+
+for function in ast.parse(code).body:
+    print(function.name, len(function.args.args), depth(function))
+'''
+pergunta = "For `close`, the program shows the parameters and the depth. Are they `4 1`, `4 3` or `3 4`?"
+resposta = "They are `4 3`: four parameters and three nested `if` statements. `double` shows `1 0`. The numbers say where to look. They do not say that `close` is wrong."
+
+[rodar]
+intro = "Compare the two lines. Then read `close` and say aloud under which conditions it returns something."
+
+[[linhas]]
+n = 1
+faz = "Brings in Python's code reader."
+porque = "It reads without running, which is safe for measuring."
+[[linhas]]
+n = 3
+faz = "Starts a string with the code to measure."
+porque = "It could come from a file in the project."
+[[linhas]]
+n = 4
+faz = "It has four parameters whose names mean nothing."
+porque = "This is the first sign: callers must memorise the order."
+[[linhas]]
+n = 5
+faz = "Opens the first branch."
+porque = "At each level, you hold one more condition in your head."
+[[linhas]]
+n = 6
+faz = "Opens the second branch, inside the first."
+porque = "Two conditions to remember."
+[[linhas]]
+n = 7
+faz = "Opens the third and returns `d`."
+porque = "In every other case the function returns `None` without saying so."
+[[linhas]]
+n = 9
+faz = "Adds a short function to compare."
+porque = "A measurement makes sense only next to another."
+[[linhas]]
+n = 10
+faz = "Closes the string."
+porque = "From here on it is the measuring program."
+[[linhas]]
+n = 12
+faz = "Defines the depth measurement."
+porque = "It calls itself to go down the tree."
+[[linhas]]
+n = 13
+faz = "Adds 1 when the node is an `if`."
+porque = "`True` counts as 1 in a sum."
+[[linhas]]
+n = 14
+faz = "Returns the highest level among the node and its children."
+porque = "What matters is the deepest point, not the total number of `if` statements."
+[[linhas]]
+n = 16
+faz = "Goes through each function in the code."
+porque = "The same ruler for all."
+[[linhas]]
+n = 17
+faz = "Shows name, parameters and depth."
+porque = "This is the evidence you bring to the conversation."
+
+[quebre]
+intro = "Someone saw the nested `if` statements and rewrote them on the spot to flatten them. The function works out postage: members buying a light parcel for a nearby address pay nothing."
+codigo = '''
+def postage(member, weight, far):
+    if member:
+        if weight <= 2:
+            if not far:
+                return 0
+    return 15
+
+def new_postage(member, weight, far):
+    if not member and weight > 2 and far:
+        return 15
+    return 0
+
+print(postage(True, 5, False), new_postage(True, 5, False))
+'''
+ler = """
+The old function charges a member 15 for a 5 kg parcel. The new one charges 0. The code got shorter and postage became free for almost everyone.
+
+The opposite of "A and B and C" is "not A **or** not B **or** not C". Whoever rewrote it flipped the tests and kept the `and`.
+"""
+conserto = '''
+from itertools import product
+
+def postage(member, weight, far):
+    if member:
+        if weight <= 2:
+            if not far:
+                return 0
+    return 15
+
+def new_postage(member, weight, far):
+    if not member or weight > 2 or far:
+        return 15
+    return 0
+
+for member, weight, far in product([True, False], [2, 5], [True, False]):
+    assert postage(member, weight, far) == new_postage(member, weight, far)
+print(postage(True, 5, False), new_postage(True, 5, False))
+'''
+porque = "All 8 combinations were compared before the swap. The flat version now states the rule in one go. The sign was right; what was missing was understanding the behaviour before touching it."
+
+[agora]
+pedido = "Not every smell deserves a fix. A project has three large files: `report`, with 400 lines and 1 change in the year; `order`, with 120 lines and 22 changes; `help`, with 300 lines and none. Sort them by lines times changes and write one sentence of evidence for each."
+dica = "`sorted(..., key=lambda item: item[1] * item[2], reverse=True)` puts the largest product first."
+solucao = '''
+files = [("report", 400, 1), ("order", 120, 22), ("help", 300, 0)]
+for name, lines, changes in sorted(files, key=lambda item: item[1] * item[2], reverse=True):
+    print(f"{name}: {lines} lines, changes in the year: {changes} -> {lines * changes}")
+'''
+explica = "`order` is the smallest of the three and comes first: its difficulty is paid for 22 times a year. `help` is large and costs nothing today. The product is a rough ruler, good for ordering the conversation and weak for deciding on its own."
+
+[lembrar]
+resumo = "Point out the sign, the evidence and the cost; only then the change."
+[[lembrar.perguntas]]
+p = "Are a smell and a defect the same thing?"
+r = "No. A defect gives a wrong result. A smell can sit in code that works, and warns that changing it may be costly."
+[[lembrar.perguntas]]
+p = "Name three common signs."
+r = "A function you have to scroll to read, a long parameter list and the same change repeated in several files."
+[[lembrar.perguntas]]
+p = "When is it not worth acting?"
+r = "When the code works, nobody changes it and nothing depends on understanding it better. Make a note and move on."
+[[lembrar.perguntas]]
+p = "In an interview: how do you comment on a colleague's poor code?"
+r = "I describe what I saw and its effect: \"this function has three levels of `if`, and I could not tell when it returns `None`\". I ask for context and only then suggest a shape."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2006), Code Smell"
+url = "https://martinfowler.com/bliki/CodeSmell.html"
+apoia = "The definition of the term, coined by Kent Beck, and the warning that not every smell means a problem."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Yamashita and Moonen (2013), Do developers care about code smells? An exploratory survey"
+url = "https://doi.org/10.1109/wcre.2013.6671299"
+apoia = "A survey of 85 professionals on what they know about code smells and how much weight they give them. DOI 10.1109/wcre.2013.6671299."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: ast"
+url = "https://docs.python.org/3/library/ast.html"
+apoia = "Reading code as a tree, without running it."
+
+[[visuais]]
+id = "piano"
+secao = "imagine"
+titulo = "Listening and noting come before the key"
+como = "Illustration. One key is out of tune. The card records which one, and only then does the tool come in."
+alt = "A piano keyboard with one key marked in red and waves coming from it; beside it, a card saying F is flat, and below it a dimmed tuning key"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><g fill="#f4f1e6" stroke="#17202c" stroke-width="2"><rect x="16" y="84" width="32" height="130"/><rect x="48" y="84" width="32" height="130"/><rect x="80" y="84" width="32" height="130"/><rect x="112" y="84" width="32" height="130" fill="#fb8b8b"/><rect x="144" y="84" width="32" height="130"/><rect x="176" y="84" width="32" height="130"/><rect x="208" y="84" width="32" height="130"/></g><g fill="#17202c"><rect x="38" y="84" width="20" height="78"/><rect x="70" y="84" width="20" height="78"/><rect x="134" y="84" width="20" height="78"/><rect x="166" y="84" width="20" height="78"/><rect x="198" y="84" width="20" height="78"/></g><g class="move" fill="none" stroke="#fb8b8b" stroke-width="3"><path d="M114 72q14-14 28 0M106 60q22-22 44 0M98 48q30-30 60 0"/></g><g transform="rotate(3 318 90)"><rect x="262" y="34" width="122" height="100" rx="4" fill="#f4f1e6"/></g><g fill="#17202c" font-size="16" font-weight="700" text-anchor="middle"><text x="322" y="68">F: flat</text><text x="320" y="92">only this</text></g><g stroke="#64748b" stroke-width="9" stroke-linecap="round"><path d="M280 196h72M352 180v32"/></g><text x="126" y="204" font-size="16" font-weight="700" text-anchor="middle" fill="#17202c">F</text><text x="322" y="158" font-size="16" text-anchor="middle" fill="#facc15">1. note</text><text x="318" y="232" font-size="16" text-anchor="middle" fill="#e6edf3">2. adjust</text></svg>
+'''
+
+[[visuais]]
+id = "prioridade"
+secao = "agora"
+titulo = "The small file that keeps changing comes first"
+como = "Quadrant. To the right, more lines; upwards, more changes. What sits at the top hurts now."
+alt = "Quadrant with order at the top left, many changes and few lines; report at the bottom right and help at the bottom middle, with almost no changes"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="60" y="20" width="324" height="94" fill="#43262a" fill-opacity=".55"/><rect x="60" y="114" width="324" height="94" fill="#17202c"/><path d="M60 208V14" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(60 14) rotate(-90)"/><path d="M60 208H390" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(390 208) rotate(0)"/><text x="222" y="252" font-size="16" text-anchor="middle" fill="#94a3b8">lines in the file →</text><text transform="translate(30 116) rotate(-90)" font-size="16" fill="#94a3b8" text-anchor="middle">changes a year →</text><g fill="#facc15"><circle class="pulso" cx="146" cy="44" r="9"/></g><g fill="#6aaeff"><circle cx="276" cy="202" r="9"/><circle cx="348" cy="196" r="9"/></g><text x="162" y="50" font-size="16" text-anchor="start" fill="#e6edf3">order: 120, 22</text><text x="262" y="188" font-size="15" text-anchor="end" fill="#e6edf3">help: 300, 0</text><text x="376" y="176" font-size="15" text-anchor="end" fill="#e6edf3">report: 400, 1</text><text x="222" y="90" font-size="16" text-anchor="middle" fill="#fb8b8b">hurts now</text></svg>
+'''

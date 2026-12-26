@@ -1,0 +1,217 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Refactoring means changing the shape without changing the behaviour. Take one small step, run the tests, save. If something breaks, the cause is in the last step, and undoing it costs little."
+imagine = """
+On a climbing wall, you move one hand or one foot at a time. The other three points stay firm. If the new hold slips, you are still on the wall.
+
+Anyone who lets go with both hands to save time depends on luck. And when they fall, they go back to the ground, not to the previous hold.
+"""
+
+[preveja]
+intro = "Three versions of the same order total. Each differs from the previous one by a single move: first the sum comes out, then the discount. In a real project, each step would be a commit."
+codigo = '''
+def step_0(items):
+    subtotal = 0
+    for price, quantity in items:
+        subtotal += price * quantity
+    if subtotal > 100:
+        subtotal = subtotal - 10
+    return subtotal
+
+def subtotal(items):
+    return sum(price * quantity for price, quantity in items)
+
+def step_1(items):
+    return subtotal(items) - 10 if subtotal(items) > 100 else subtotal(items)
+
+def discount(amount):
+    return 10 if amount > 100 else 0
+
+def step_2(items):
+    return subtotal(items) - discount(subtotal(items))
+
+for version in [step_0, step_1, step_2]:
+    print(version.__name__, version([(50, 2)]), version([(50, 2), (1, 1)]))
+'''
+pergunta = "The first order adds up to 100, and the second to 101. Do the three versions show `100 91`, `90 91` or values that differ from each other?"
+resposta = "All three show `100 91`. The discount applies only above 100, and the check covers both sides of that limit. The shape changed twice; the result, never."
+
+[rodar]
+intro = "Read `step_0` and `step_1` side by side and find the single move between them. Then do the same with `step_2`."
+
+[[linhas]]
+n = 1
+faz = "Defines the starting point."
+porque = "It works, and mixes the sum with the discount."
+[[linhas]]
+n = 2
+faz = "Starts the sum at zero."
+porque = "The same name will hold two meanings."
+[[linhas]]
+n = 3
+faz = "Goes through the items."
+porque = "Each item is a pair of price and quantity."
+[[linhas]]
+n = 4
+faz = "Adds up the value."
+porque = "So far, this is the sum."
+[[linhas]]
+n = 5
+faz = "Tests the limit."
+porque = "It is `>`, not `>=`: exactly 100 gets no discount."
+[[linhas]]
+n = 6
+faz = "Takes 10 off the same variable."
+porque = "From here on, `subtotal` means something else."
+[[linhas]]
+n = 7
+faz = "Returns the result."
+porque = "This is the behaviour that must not change."
+[[linhas]]
+n = 9
+faz = "Creates a function for the sum."
+porque = "This is the first move: extract."
+[[linhas]]
+n = 10
+faz = "Does the same sum in one line."
+porque = "It can be tested on its own."
+[[linhas]]
+n = 12
+faz = "Defines the version after the first step."
+porque = "The discount stayed where it was."
+[[linhas]]
+n = 13
+faz = "Uses the new function and keeps the rule."
+porque = "It is ugly, and that is fine: it is one rung, and it is tested."
+[[linhas]]
+n = 15
+faz = "Creates a function for the discount."
+porque = "This is the second move, separate from the first."
+[[linhas]]
+n = 16
+faz = "Copies the rule with the same `>`."
+porque = "Copying without improving avoids mixing subjects."
+[[linhas]]
+n = 18
+faz = "Defines the final version."
+porque = "It reads like a sentence."
+[[linhas]]
+n = 19
+faz = "Takes the discount off the sum."
+porque = "Each part has a name and an owner."
+[[linhas]]
+n = 21
+faz = "Goes through the three versions."
+porque = "The same check applies to all."
+[[linhas]]
+n = 22
+faz = "Shows both sides of the limit."
+porque = "This is where a mistake with `>` would show up."
+
+[quebre]
+intro = "In a hurry, someone did everything at once: replaced the loop, created names, changed the discount to a percentage \"because it comes to the same\" and ran the check only at the end."
+codigo = '''
+def leap(items):
+    amount = sum(price * quantity for price, quantity in items)
+    return round(amount * 0.9) if amount >= 100 else amount
+
+for items, expected in [([(50, 2)], 100), ([(50, 2), (1, 1)], 91), ([(100, 3)], 290)]:
+    print(expected, leap(items), "ok" if leap(items) == expected else "WRONG")
+'''
+ler = """
+Two cases failed, for two different reasons. At 100, `>` became `>=`. At 300, 10% is 30, and the discount was a fixed 10. At 101 it came out right by chance, because 90.9 rounds to 91.
+
+One step at a time, each cause would have shown up alone.
+"""
+conserto = '''
+def subtotal(items):
+    return sum(price * quantity for price, quantity in items)
+
+def step_1(items):
+    return subtotal(items) - 10 if subtotal(items) > 100 else subtotal(items)
+
+for items, expected in [([(50, 2)], 100), ([(50, 2), (1, 1)], 91), ([(100, 3)], 290)]:
+    print(expected, step_1(items), "ok" if step_1(items) == expected else "WRONG")
+'''
+porque = "The fix was to go back to the last green point and take a single step. Replacing a fixed 10 with 10% may even be a good idea, but it is a change of rule: it calls for another conversation, another test and another commit."
+
+[agora]
+pedido = "Simplify `status(mark, absences)` in two steps: first replace the nested `if` statements with early returns; then name the condition. The rule: more than 10 absences gives `absences`; otherwise, a mark of 6 or more gives `passed`; the rest is `retake`. Compare the versions for marks 5, 6 and 7 with 10 and 11 absences."
+dica = "`itertools.product([5, 6, 7], [10, 11])` produces the six cases. Compare each step with the original before you write the next one."
+solucao = '''
+from itertools import product
+
+def original(mark, absences):
+    if absences <= 10:
+        if mark >= 6:
+            return "passed"
+        else:
+            return "retake"
+    else:
+        return "absences"
+
+def step_1(mark, absences):
+    if absences > 10:
+        return "absences"
+    if mark >= 6:
+        return "passed"
+    return "retake"
+
+def step_2(mark, absences):
+    absent_too_often = absences > 10
+    if absent_too_often:
+        return "absences"
+    return "passed" if mark >= 6 else "retake"
+
+for version in [step_1, step_2]:
+    matches = [version(*case) == original(*case) for case in product([5, 6, 7], [10, 11])]
+    print(version.__name__, sum(matches), "of", len(matches))
+'''
+explica = "Both steps give 6 out of 6. You could stop at `step_1`: it is already clear. Refactoring has no finish line; stop when the next change becomes cheap."
+
+[lembrar]
+resumo = "One move, one test, one commit."
+[[lembrar.perguntas]]
+p = "May I fix a defect I found along the way?"
+r = "Yes, in another commit. Note it, finish or undo the current step, and then fix it with a test that fails first."
+[[lembrar.perguntas]]
+p = "How big is a small step?"
+r = "Small enough that you would rather undo it than investigate. If the test fails and the cause is not clear, the step was too big."
+[[lembrar.perguntas]]
+p = "When is refactoring not worth it?"
+r = "When there is no test and nobody will change that code, or when it will soon be replaced. The gain comes from future changes."
+[[lembrar.perguntas]]
+p = "In an interview: how do you convince the team to refactor without stopping delivery?"
+r = "I do not ask for a separate month. I do it alongside the feature that needs it: first I make the change cheap, in commits of its own, then I make the change."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Refactoring"
+url = "https://refactoring.com/"
+apoia = "The definition: changing the internal structure without altering external behaviour, in a series of small transformations."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Murphy-Hill and others (2012), How We Refactor, and How We Know It"
+url = "https://doi.org/10.1109/tse.2011.41"
+apoia = "Observed how people really refactor: in samples from two projects, only 11% and 9% of refactorings used an automatic tool. DOI 10.1109/tse.2011.41."
+
+[[visuais]]
+id = "escalada"
+secao = "imagine"
+titulo = "Three points firm, one on the move"
+como = "Illustration. The green holds support the climber. Only the hand reaching for the yellow hold is free."
+alt = "A person on a climbing wall with both feet and one hand on green holds; the other hand stretches towards a higher yellow hold"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M110 10H390V262H60z" fill="#2a3139"/><g fill="#475569"><circle cx="330" cy="60" r="9"/><circle cx="110" cy="180" r="9"/><circle cx="350" cy="200" r="9"/><circle cx="320" cy="140" r="8"/></g><g fill="#34d399"><circle cx="156" cy="84" r="12"/><circle cx="170" cy="232" r="12"/><circle cx="262" cy="212" r="12"/></g><circle cx="266" cy="42" r="12" fill="#facc15"/><g stroke-linecap="round" fill="none"><path d="M206 120L160 90" stroke="#8d5a3a" stroke-width="12"/><path class="move" d="M218 120L258 54" stroke="#8d5a3a" stroke-width="12"/><path d="M204 172L174 222" stroke="#6aaeff" stroke-width="15"/><path d="M220 172L256 204" stroke="#6aaeff" stroke-width="15"/><path d="M212 122V166" stroke="#f472b6" stroke-width="32"/></g><circle cx="208" cy="82" r="18" fill="#8d5a3a"/><path d="M190 80a18 18 0 0 1 36 0z" fill="#facc15"/><text x="282" y="34" font-size="16" text-anchor="start" fill="#facc15">one step</text><text x="98" y="58" font-size="16" text-anchor="middle" fill="#34d399">firm</text><text x="126" y="252" font-size="16" text-anchor="middle" fill="#34d399">firm</text><text x="306" y="232" font-size="16" text-anchor="middle" fill="#34d399">firm</text></svg>
+'''
+
+[[visuais]]
+id = "ciclo"
+secao = "lembrar"
+titulo = "The short loop: move, test, save or undo"
+como = "States. After the test there are two paths: green saves, red undoes. Both return to the start."
+alt = "Move leads to test; green leads to save; red leads to undo; save and undo go back to move"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="14" y="96" width="110" height="50" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="69" y="126.5" font-size="16" text-anchor="middle" fill="#e6edf3">move</text><rect x="176" y="96" width="110" height="50" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="231" y="126.5" font-size="16" text-anchor="middle" fill="#e6edf3">test</text><rect x="176" y="14" width="110" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="231" y="42.5" font-size="16" text-anchor="middle" fill="#e6edf3">save</text><rect x="176" y="182" width="110" height="46" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="231" y="210.5" font-size="16" text-anchor="middle" fill="#e6edf3">undo</text><path d="M124 121H164" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(164 121) rotate(0)"/><path d="M231 96V72" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(231 72) rotate(-90)"/><path d="M231 146V170" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(231 170) rotate(90)"/><text x="244" y="86" font-size="15" text-anchor="start" fill="#34d399">green</text><text x="244" y="164" font-size="15" text-anchor="start" fill="#fb8b8b">red</text><path d="M176 37H69V84" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(69 84) rotate(90)"/><path d="M176 205H69V158" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(69 158) rotate(-90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M124 121H170"/></circle></svg>
+'''

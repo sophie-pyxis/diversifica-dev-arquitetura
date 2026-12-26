@@ -1,0 +1,194 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um cheiro de código é um sinal na superfície de que pode haver um problema embaixo. Diga o que você viu e quanto isso custa antes de propor qualquer mudança."
+imagine = """
+Uma afinadora de pianos chega a um salão. Ela não abre a tampa com a chave na mão. Primeiro toca tecla por tecla e anota: "o fá do meio está baixo, e só ele".
+
+Se começasse apertando cordas, poderia desafinar as que estavam boas. E ninguém saberia dizer o que ela consertou.
+"""
+
+[preveja]
+intro = "`ast` transforma código em uma árvore que você pode medir sem executar. O programa olha dois sinais: quantos parâmetros a função recebe e quantos `if` estão um dentro do outro."
+codigo = '''
+import ast
+
+codigo = """
+def fechar(a, b, c, d):
+    if a:
+        if b:
+            if c: return d
+
+def dobro(x): return x * 2
+"""
+
+def fundo(no, nivel=0):
+    nivel += isinstance(no, ast.If)
+    return max([nivel] + [fundo(filho, nivel) for filho in ast.iter_child_nodes(no)])
+
+for funcao in ast.parse(codigo).body:
+    print(funcao.name, len(funcao.args.args), fundo(funcao))
+'''
+pergunta = "Para `fechar`, o programa mostra os parâmetros e a profundidade. São `4 1`, `4 3` ou `3 4`?"
+resposta = "São `4 3`: quatro parâmetros e três `if` encaixados. `dobro` mostra `1 0`. Os números dizem onde olhar. Eles não dizem que `fechar` está errada."
+
+[rodar]
+intro = "Compare as duas linhas. Depois leia `fechar` e diga em voz alta em que condições ela devolve algo."
+
+[[linhas]]
+n = 1
+faz = "Traz o leitor de código do Python."
+porque = "Ele lê sem executar, o que é seguro para medir."
+[[linhas]]
+n = 3
+faz = "Começa um texto com o código a medir."
+porque = "Poderia vir de um arquivo do projeto."
+[[linhas]]
+n = 4
+faz = "Tem quatro parâmetros sem significado no nome."
+porque = "É o primeiro sinal: quem chama precisa decorar a ordem."
+[[linhas]]
+n = 5
+faz = "Abre o primeiro desvio."
+porque = "A cada nível, você guarda mais uma condição na cabeça."
+[[linhas]]
+n = 6
+faz = "Abre o segundo desvio, dentro do primeiro."
+porque = "Duas condições para lembrar."
+[[linhas]]
+n = 7
+faz = "Abre o terceiro e devolve `d`."
+porque = "Nos outros casos a função devolve `None` sem avisar."
+[[linhas]]
+n = 9
+faz = "Traz uma função curta para comparar."
+porque = "Uma medida só faz sentido ao lado de outra."
+[[linhas]]
+n = 10
+faz = "Fecha o texto."
+porque = "Daqui em diante é o programa que mede."
+[[linhas]]
+n = 12
+faz = "Define a medida de profundidade."
+porque = "Ela chama a si mesma para descer na árvore."
+[[linhas]]
+n = 13
+faz = "Soma 1 quando o nó é um `if`."
+porque = "`True` vale 1 em uma soma."
+[[linhas]]
+n = 14
+faz = "Devolve o maior nível entre o nó e os filhos."
+porque = "Interessa o ponto mais fundo, e não o total de `if`."
+[[linhas]]
+n = 16
+faz = "Percorre cada função do código."
+porque = "A mesma régua para todas."
+[[linhas]]
+n = 17
+faz = "Mostra nome, parâmetros e profundidade."
+porque = "É a evidência que vai para a conversa."
+
+[quebre]
+intro = "Alguém viu os `if` encaixados e reescreveu na hora, para achatar. A função calcula o frete: sócias que compram pacote leve para perto não pagam."
+codigo = '''
+def frete(socia, peso, longe):
+    if socia:
+        if peso <= 2:
+            if not longe:
+                return 0
+    return 15
+
+def frete_novo(socia, peso, longe):
+    if not socia and peso > 2 and longe:
+        return 15
+    return 0
+
+print(frete(True, 5, False), frete_novo(True, 5, False))
+'''
+ler = """
+A função antiga cobra 15 de uma sócia com pacote de 5 kg. A nova cobra 0. O código ficou mais curto e o frete ficou de graça para quase todo mundo.
+
+O contrário de "A e B e C" é "não A **ou** não B **ou** não C". Quem reescreveu trocou os testes e manteve o `and`.
+"""
+conserto = '''
+from itertools import product
+
+def frete(socia, peso, longe):
+    if socia:
+        if peso <= 2:
+            if not longe:
+                return 0
+    return 15
+
+def frete_novo(socia, peso, longe):
+    if not socia or peso > 2 or longe:
+        return 15
+    return 0
+
+for socia, peso, longe in product([True, False], [2, 5], [True, False]):
+    assert frete(socia, peso, longe) == frete_novo(socia, peso, longe)
+print(frete(True, 5, False), frete_novo(True, 5, False))
+'''
+porque = "As 8 combinações foram comparadas antes de trocar. A versão achatada agora diz a regra de uma vez. O sinal estava certo; faltou entender o comportamento antes de mexer."
+
+[agora]
+pedido = "Nem todo cheiro merece conserto. Um projeto tem três arquivos grandes: `relatorio`, com 400 linhas e 1 mudança no ano; `pedido`, com 120 linhas e 22 mudanças; `ajuda`, com 300 linhas e nenhuma. Ordene pelo produto de linhas e mudanças e escreva uma frase de evidência para cada um."
+dica = "`sorted(..., key=lambda item: item[1] * item[2], reverse=True)` põe o maior produto primeiro."
+solucao = '''
+arquivos = [("relatorio", 400, 1), ("pedido", 120, 22), ("ajuda", 300, 0)]
+for nome, linhas, mudancas in sorted(arquivos, key=lambda item: item[1] * item[2], reverse=True):
+    print(f"{nome}: {linhas} linhas, mudanças no ano: {mudancas} -> {linhas * mudancas}")
+'''
+explica = "`pedido` é o menor dos três e vem primeiro: a dificuldade dele é paga 22 vezes por ano. `ajuda` é grande e não custa nada hoje. O produto é uma régua grosseira, boa para ordenar a conversa e fraca para decidir sozinha."
+
+[lembrar]
+resumo = "Aponte o sinal, a evidência e o custo; só depois a mudança."
+[[lembrar.perguntas]]
+p = "Cheiro e defeito são a mesma coisa?"
+r = "Não. Um defeito dá resultado errado. Um cheiro pode estar em código que funciona, e avisa que mudá-lo talvez seja caro."
+[[lembrar.perguntas]]
+p = "Cite três sinais comuns."
+r = "Função que você precisa rolar para ler, lista longa de parâmetros e a mesma mudança repetida em vários arquivos."
+[[lembrar.perguntas]]
+p = "Quando não vale a pena agir?"
+r = "Quando o código funciona, ninguém o muda e nada depende de entendê-lo melhor. Anote e siga."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você comenta um código ruim de uma colega?"
+r = "Descrevo o que vi e o efeito: \"esta função tem três níveis de `if`, e não consegui dizer quando ela devolve `None`\". Pergunto o contexto e só então sugiro uma forma."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2006), Code Smell"
+url = "https://martinfowler.com/bliki/CodeSmell.html"
+apoia = "A definição do termo, criado por Kent Beck, e o aviso de que nem todo cheiro indica um problema."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Yamashita e Moonen (2013), Do developers care about code smells? An exploratory survey"
+url = "https://doi.org/10.1109/wcre.2013.6671299"
+apoia = "Pesquisa com 85 profissionais sobre o que sabem de cheiros de código e que importância dão a eles. DOI 10.1109/wcre.2013.6671299."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Python: ast"
+url = "https://docs.python.org/pt-br/3/library/ast.html"
+apoia = "A leitura do código como árvore, sem executá-lo."
+
+[[visuais]]
+id = "piano"
+secao = "imagine"
+titulo = "Ouvir e anotar vem antes da chave"
+como = "Ilustração. Uma tecla destoa. A ficha registra qual, e só depois a ferramenta entra."
+alt = "Um teclado de piano com uma tecla marcada em vermelho e ondas saindo dela; ao lado, uma ficha com fá baixo, e embaixo uma chave de afinação apagada"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><g fill="#f4f1e6" stroke="#17202c" stroke-width="2"><rect x="16" y="84" width="32" height="130"/><rect x="48" y="84" width="32" height="130"/><rect x="80" y="84" width="32" height="130"/><rect x="112" y="84" width="32" height="130" fill="#fb8b8b"/><rect x="144" y="84" width="32" height="130"/><rect x="176" y="84" width="32" height="130"/><rect x="208" y="84" width="32" height="130"/></g><g fill="#17202c"><rect x="38" y="84" width="20" height="78"/><rect x="70" y="84" width="20" height="78"/><rect x="134" y="84" width="20" height="78"/><rect x="166" y="84" width="20" height="78"/><rect x="198" y="84" width="20" height="78"/></g><g class="move" fill="none" stroke="#fb8b8b" stroke-width="3"><path d="M114 72q14-14 28 0M106 60q22-22 44 0M98 48q30-30 60 0"/></g><g transform="rotate(3 318 90)"><rect x="262" y="34" width="122" height="100" rx="4" fill="#f4f1e6"/></g><g fill="#17202c" font-size="16" font-weight="700" text-anchor="middle"><text x="322" y="68">fá: baixo</text><text x="320" y="92">só este</text></g><g stroke="#64748b" stroke-width="9" stroke-linecap="round"><path d="M280 196h72M352 180v32"/></g><text x="126" y="204" font-size="16" font-weight="700" text-anchor="middle" fill="#17202c">fá</text><text x="322" y="158" font-size="16" text-anchor="middle" fill="#facc15">1. anotar</text><text x="318" y="232" font-size="16" text-anchor="middle" fill="#e6edf3">2. ajustar</text></svg>
+'''
+
+[[visuais]]
+id = "prioridade"
+secao = "agora"
+titulo = "O arquivo pequeno que muda sempre vem primeiro"
+como = "Quadrante. Para a direita, mais linhas; para cima, mais mudanças. O que está no alto dói agora."
+alt = "Quadrante com pedido no alto à esquerda, muitas mudanças e poucas linhas; relatório embaixo à direita e ajuda embaixo no meio, com quase nenhuma mudança"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="60" y="20" width="324" height="94" fill="#43262a" fill-opacity=".55"/><rect x="60" y="114" width="324" height="94" fill="#17202c"/><path d="M60 208V14" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(60 14) rotate(-90)"/><path d="M60 208H390" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(390 208) rotate(0)"/><text x="222" y="252" font-size="16" text-anchor="middle" fill="#94a3b8">linhas no arquivo →</text><text transform="translate(30 116) rotate(-90)" font-size="16" fill="#94a3b8" text-anchor="middle">mudanças no ano →</text><g fill="#facc15"><circle class="pulso" cx="146" cy="44" r="9"/></g><g fill="#6aaeff"><circle cx="276" cy="202" r="9"/><circle cx="348" cy="196" r="9"/></g><text x="162" y="50" font-size="16" text-anchor="start" fill="#e6edf3">pedido: 120, 22</text><text x="262" y="188" font-size="15" text-anchor="end" fill="#e6edf3">ajuda: 300, 0</text><text x="376" y="176" font-size="15" text-anchor="end" fill="#e6edf3">relatório: 400, 1</text><text x="222" y="90" font-size="16" text-anchor="middle" fill="#fb8b8b">dói agora</text></svg>
+'''

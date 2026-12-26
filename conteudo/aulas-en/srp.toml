@@ -1,0 +1,157 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Ask who would request each change. If one function serves two people with different reasons, a request from one can spoil the result for the other. Split by the reason."
+imagine = """
+In a choir, the treasurer decides the monthly fee, and the publicity volunteer writes the messages. If the sum and the message share a sheet, he scribbles over the sum when he decorates the text.
+
+Two sheets solve it. The sheet with the sum changes only when the treasurer asks. The one with the message, when publicity asks.
+"""
+
+[preveja]
+codigo = '''
+def receipt_mixed(name, lessons):
+    fee = lessons * 30 - (20 if lessons >= 4 else 0)
+    return f"{name}: £{fee}"
+
+def monthly_fee(lessons):
+    return lessons * 30 - (20 if lessons >= 4 else 0)
+
+def receipt(name, lessons):
+    return f"{name}: £{monthly_fee(lessons)}"
+
+for name, lessons in [("Ana", 2), ("Davi", 5)]:
+    print(receipt(name, lessons), receipt(name, lessons) == receipt_mixed(name, lessons))
+'''
+pergunta = "Davi took 5 lessons. Does his receipt show 150, 130 or 20? And is the comparison `True` or `False`?"
+resposta = "It shows 130, because anyone with 4 lessons or more gets 20 off. Both comparisons give `True`: splitting the function changed its shape, not its result."
+
+[rodar]
+intro = "Read both versions and say aloud who would ask to change each line: the treasurer or publicity."
+
+[[linhas]]
+n = 1
+faz = "Defines the version with everything mixed."
+porque = "One name for two subjects."
+[[linhas]]
+n = 2
+faz = "Works out the fee, with a discount from 4 lessons."
+porque = "The treasurer decides this line."
+[[linhas]]
+n = 3
+faz = "Builds the text of the receipt."
+porque = "Publicity decides this line. That makes two reasons in the same function."
+[[linhas]]
+n = 5
+faz = "Defines only the sum."
+porque = "It returns a number, which other parts can add up."
+[[linhas]]
+n = 6
+faz = "Applies the same rule."
+porque = "The rule was moved without changing anything in it."
+[[linhas]]
+n = 8
+faz = "Defines only the text."
+porque = "It depends on the sum, and the sum does not know the text exists."
+[[linhas]]
+n = 9
+faz = "Uses the finished fee inside the text."
+porque = "Publicity can change this line without touching the discount."
+[[linhas]]
+n = 11
+faz = "Goes through two people, one without the discount and one with it."
+porque = "One case on each side of the rule."
+[[linhas]]
+n = 12
+faz = "Shows the new receipt and compares it with the old one."
+porque = "`True` on both lines proves the behaviour is the same in these cases."
+
+[quebre]
+intro = "Publicity asked for the currency symbol next to the fee. Someone changed the function that does the sum, because it was already there. The treasurer adds up the fees at the end of the month."
+codigo = '''
+def monthly_fee(lessons):
+    fee = lessons * 30 - (20 if lessons >= 4 else 0)
+    return f"£{fee}"
+
+print("Ana:", monthly_fee(2))
+print("Total:", sum(monthly_fee(lessons) for lessons in [2, 5]))
+'''
+ler = """
+Ana's message came out right, and the total broke: `TypeError: unsupported operand type(s) for +: 'int' and 'str'`. `sum` starts at 0 and tried to add a piece of text.
+
+Publicity asked for the change, and the treasurer paid for it. That is the sign of two reasons in the same place.
+"""
+conserto = '''
+def monthly_fee(lessons):
+    return lessons * 30 - (20 if lessons >= 4 else 0)
+
+def receipt(name, lessons):
+    return f"{name}: £{monthly_fee(lessons)}"
+
+print(receipt("Ana", 2))
+print("Total:", sum(monthly_fee(lessons) for lessons in [2, 5]))
+'''
+porque = "The sum went back to returning a number, and the symbol stayed in the text. Each request now has an address: amounts in `monthly_fee`, appearance in `receipt`."
+
+[agora]
+pedido = "A year of requests became a list of pairs: who asked and which function changed. The pairs are treasurer and `monthly_fee`; publicity and `receipt`; treasurer and `full_list`; publicity and `full_list`; secretary and `full_list`. For each function, show how many different people ask for changes to it."
+dica = "A dictionary of sets keeps, for each function, the people without repeats. `setdefault(function, set())` creates the set the first time."
+solucao = '''
+requests = [
+    ("treasurer", "monthly_fee"),
+    ("publicity", "receipt"),
+    ("treasurer", "full_list"),
+    ("publicity", "full_list"),
+    ("secretary", "full_list"),
+]
+who = {}
+for people, function in requests:
+    who.setdefault(function, set()).add(people)
+for function, people in who.items():
+    print(function, len(people), sorted(people))
+'''
+explica = "`full_list` serves three people. It is the first candidate for splitting, and the history already says where to cut. The other two have a single reason and can stay as they are."
+
+[lembrar]
+resumo = "One function, one group of people who can ask for changes to it."
+[[lembrar.perguntas]]
+p = "Does \"one reason to change\" mean \"do only one thing\"?"
+r = "No. The measure is who asks for the change. A function can have several steps and still serve a single person."
+[[lembrar.perguntas]]
+p = "When is splitting not worth it?"
+r = "When the two subjects always change together and at the same request. Separating them forces you to open two places for every change."
+[[lembrar.perguntas]]
+p = "Does fixing a defect count as a reason to change?"
+r = "Not in this sense. The reason is a need of whoever uses it or decides about it. Defects and tidying are the programmer's work."
+[[lembrar.perguntas]]
+p = "In an interview: how do you decide where to split a large class?"
+r = "I look at the history: who asked for each change and which lines changed. I cut between groups of lines that change at different people's request, with tests in place before moving anything."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Robert C. Martin (2014), The Single Responsibility Principle"
+url = "https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html"
+apoia = "The author of the principle explains that a reason to change is a group of people who ask for the change."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Tarr and others (1999), N degrees of separation"
+url = "https://doi.org/10.1145/302405.302457"
+apoia = "Discusses the gains of separating concerns and the problem of splitting along a single dimension when several overlap. DOI 10.1145/302405.302457."
+
+[[visuais]]
+id = "folhas"
+secao = "imagine"
+titulo = "A sheet with two owners is scribbled on by both"
+como = "Illustration. On the left, two pencils on the same sheet. On the right, each pencil has its own."
+alt = "On the left one sheet with a sum and a message and two pencils, yellow and pink. On the right two sheets, one with the sum and the yellow pencil, the other with the message and the pink pencil"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M200 16V234" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 6"/><g fill="#f4f1e6"><path d="M40 50h100l20 20v140H40z"/><path d="M222 50h120v64H222z"/><path d="M222 146h120v64H222z"/></g><g stroke="#8a94a3" stroke-width="3"><path d="M54 158h90M54 176h70M236 184h90M236 198h64"/></g><g font-size="16" fill="#17202c" font-weight="700"><text x="54" y="88">5 × 30 − 20</text><text x="54" y="112">= 130</text><text x="236" y="78">5 × 30 − 20</text><text x="236" y="100">= 130</text></g><g transform="translate(158 92) rotate(35)"><path d="M0 0l16-7h44v14H16z" fill="#facc15"/><path d="M0 0l16-7v14z" fill="#f3c9a5"/></g><g transform="translate(150 166) rotate(20)"><path d="M0 0l16-7h44v14H16z" fill="#f472b6"/><path d="M0 0l16-7v14z" fill="#f3c9a5"/></g><g transform="translate(330 88) rotate(20)"><path d="M0 0l16-7h44v14H16z" fill="#facc15"/><path d="M0 0l16-7v14z" fill="#f3c9a5"/></g><g transform="translate(330 186) rotate(20)"><path d="M0 0l16-7h44v14H16z" fill="#f472b6"/><path d="M0 0l16-7v14z" fill="#f3c9a5"/></g><path d="M54 134l12-8 12 12 14-12 12 12 14-10" stroke="#f472b6" stroke-width="4" fill="none"/><g font-size="15" fill="#17202c"><text x="230" y="170">Choir, 7 pm</text></g><text x="100" y="34" font-size="16" text-anchor="middle" fill="#e6edf3">all mixed</text><text x="296" y="34" font-size="16" text-anchor="middle" fill="#e6edf3">one each</text></svg>
+'''
+
+[[visuais]]
+id = "motivos"
+secao = "agora"
+titulo = "The function with most owners is the first to split"
+como = "Bars. The height is the number of different people who asked for a change to that function in a year."
+alt = "Bar chart: monthly fee 1, receipt 1 and full list 3"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"people asking for changes","x":["monthly_fee","receipt","full_list"],"series":[{"name":"People","values":[1,1,3]}]}'''

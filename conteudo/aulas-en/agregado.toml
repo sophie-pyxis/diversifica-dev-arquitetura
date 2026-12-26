@@ -1,0 +1,255 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "An entity has identity: it stays the same when its data changes. A value does not: two equal ones are the same. An aggregate is the set of things that must be right together; one transaction changes one aggregate, and everything goes through its root."
+imagine = """
+A tour van has a notebook with the seats. Only the driver writes in it. If you want to change seats, you talk to her, and she checks the whole list before she answers.
+
+The notebook belongs to one van. If there were a single notebook for the whole fleet, a booking on the beach van would hold up people going to the hills.
+"""
+
+[preveja]
+intro = "`Seat` is a value. `Trip` is the root entity: identified by its code, it keeps the taken seats and the rule \"nobody shares a seat, and nobody goes over capacity\"."
+codigo = '''
+from dataclasses import dataclass, field
+
+@dataclass(frozen=True)
+class Seat:
+    row: int
+    letter: str
+
+@dataclass
+class Trip:
+    code: str
+    capacity: int = field(compare=False)
+    _taken: dict = field(default_factory=dict, compare=False)
+    def book(self, person, seat):
+        if seat in self._taken or len(self._taken) == self.capacity:
+            return False
+        self._taken[seat] = person
+        return True
+
+trip = Trip("V1", 2)
+print([trip.book("Ana", Seat(1, "A")), trip.book("Rui", Seat(1, "A")), trip.book("Rui", Seat(1, "B")), trip.book("Eva", Seat(2, "A"))])
+print(Seat(1, "A") == Seat(1, "A"), trip == Trip("V1", 40), trip == Trip("V2", 2))
+'''
+pergunta = "The van has 2 places and receives 4 requests. How many give `True`? And is a trip with the same code and another capacity equal or different?"
+resposta = "Two requests give `True`. The second hit the repeated seat, and the fourth hit the capacity. Trip V1 is equal to another V1, even with 40 places: the code is its identity. The seat is equal because row and letter are equal."
+
+[rodar]
+intro = "See who decides. No line outside looks at the list of taken seats: they all ask the trip."
+
+[[linhas]]
+n = 1
+faz = "Brings in data classes and `field`."
+porque = "`field` adjusts how each field behaves."
+[[linhas]]
+n = 3
+faz = "Asks for a class that does not change."
+porque = "Being frozen, it can be a dictionary key."
+[[linhas]]
+n = 4
+faz = "Defines the value."
+porque = "A seat is described, not followed over time."
+[[linhas]]
+n = 5
+faz = "Keeps the row."
+porque = "It is part of the comparison."
+[[linhas]]
+n = 6
+faz = "Keeps the letter."
+porque = "Same row and same letter: same seat."
+[[linhas]]
+n = 8
+faz = "Asks for another data class."
+porque = "This one will change over time."
+[[linhas]]
+n = 9
+faz = "Defines the entity, which is also the root."
+porque = "It is the only door to what is inside."
+[[linhas]]
+n = 10
+faz = "Keeps the code."
+porque = "It is the only field that takes part in the comparison."
+[[linhas]]
+n = 11
+faz = "Keeps the capacity, outside the comparison."
+porque = "Changing vans does not create another trip."
+[[linhas]]
+n = 12
+faz = "Keeps the taken seats, marked for internal use."
+porque = "`default_factory` gives each trip a new dictionary."
+[[linhas]]
+n = 13
+faz = "Offers the only way to book."
+porque = "The rule and the data live together."
+[[linhas]]
+n = 14
+faz = "Checks for a repeated seat and for capacity."
+porque = "The rule needs the whole list, and that is what sets the size of the aggregate."
+[[linhas]]
+n = 15
+faz = "Refuses without changing anything."
+porque = "The aggregate stays valid."
+[[linhas]]
+n = 16
+faz = "Takes the seat."
+porque = "This happens only after the check."
+[[linhas]]
+n = 17
+faz = "Confirms."
+porque = "Whoever asked knows the result."
+[[linhas]]
+n = 19
+faz = "Creates a trip with 2 places."
+porque = "Small, to test the limit."
+[[linhas]]
+n = 20
+faz = "Makes four requests to the root."
+porque = "Free, repeated, free and full."
+[[linhas]]
+n = 21
+faz = "Compares values and entities."
+porque = "`True True False` shows the two kinds of equality."
+
+[arquitetura]
+decisao = "The company makes each trip an aggregate, with the seats inside. The constraint: never sell the same seat twice, with many people booking different trips at the same time. The price is that a rule across trips, such as \"a person cannot be on two vans at the same time\", will be checked afterwards."
+validade = "Review it if the rule across trips has to hold at the same instant, by law or for safety. Review it too if a trip grows to thousands of places and bookings start to wait for one another."
+[[arquitetura.opcoes]]
+nome = "One aggregate per trip"
+ganha = "Capacity is always right, and different trips do not get in each other's way."
+custa = "Rules across trips hold with a delay."
+motivo = "Chosen: the most serious rule fits entirely in one trip."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "The whole fleet in one aggregate"
+ganha = "Any rule holds immediately."
+custa = "Two bookings on different trips compete for the same version."
+motivo = "Refused: the contention would grow with the number of vans."
+[[arquitetura.opcoes]]
+nome = "Each seat on its own"
+ganha = "Almost no contention."
+custa = "Nobody guarantees rules about the set, such as capacity or groups together."
+motivo = "Refused: the van's capacity may be lower than its number of seats."
+
+[quebre]
+intro = "To show the seat map, someone created a method that hands over the internal list. A screen took the chance and wrote straight into it."
+codigo = '''
+class Trip:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self._taken = {}
+    def taken(self):
+        return self._taken
+
+trip = Trip(2)
+for number, person in enumerate(["Ana", "Rui", "Eva"]):
+    trip.taken()[f"1{number}"] = person
+print(len(trip.taken()), "people in", trip.capacity, "places")
+'''
+ler = """
+Three people in two places, and no error. The rule is still written in some method, but nobody went through it.
+
+Returning the inner list is handing over the driver's notebook. With it in hand, anyone can write.
+"""
+conserto = '''
+class Trip:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self._taken = {}
+    def taken(self):
+        return dict(self._taken)
+    def book(self, person, seat):
+        if seat in self._taken or len(self._taken) == self.capacity:
+            return False
+        self._taken[seat] = person
+        return True
+
+trip = Trip(2)
+for number, person in enumerate(["Ana", "Rui", "Eva"]):
+    trip.book(person, f"1{number}")
+trip.taken()["99"] = "intruder"
+print(len(trip.taken()), "people in", trip.capacity, "places")
+'''
+porque = "`dict(...)` returns a copy: writing to it does not change the trip. It is a shallow copy, which works here because the items are strings. Every change goes through `book`, where the rule is."
+
+[agora]
+pedido = "Now the transaction. The store keeps, for each trip, the version and how many places are taken. `save(code, version, how_many)` accepts only if the version is still the one you read; otherwise it raises `Conflict`. Show that two people on the same trip conflict, and on different trips they do not."
+dica = "Both people read first and save afterwards. When you save, add 1 to the version."
+solucao = '''
+class Conflict(Exception):
+    pass
+
+store = {"V1": (1, 0), "V2": (1, 0)}
+
+def save(code, version, how_many):
+    current, _ = store[code]
+    if current != version:
+        raise Conflict(f"{code}: I read version {version}, it is now at {current}")
+    store[code] = (version + 1, how_many)
+
+def attempt(first, second):
+    (version_a, count_a), (version_b, count_b) = store[first], store[second]
+    save(first, version_a, count_a + 1)
+    try:
+        save(second, version_b, count_b + 1)
+        print(first, second, "both saved")
+    except Conflict as error:
+        print(first, second, "conflict:", error)
+
+attempt("V1", "V2")
+attempt("V1", "V1")
+'''
+explica = "The conflict is the protection at work: without it, the second save would wipe out the first. Whoever lost reads again and tries once more. The size of the aggregate decides how often this happens. In a real database, comparing and saving is a single command, such as `UPDATE ... WHERE version = ?`."
+
+[lembrar]
+resumo = "What must be right at the same instant goes in the same aggregate; the rest can wait."
+[[lembrar.perguntas]]
+p = "How do you know whether something is an entity or a value?"
+r = "Ask whether it matters which one it is. One ten-pound note is as good as another for the payer: a value. For someone investigating forgery, the serial number matters: an entity."
+[[lembrar.perguntas]]
+p = "May one aggregate point to another?"
+r = "Yes, by its identifier. Keeping the whole object invites you to change both in the same transaction."
+[[lembrar.perguntas]]
+p = "When is it not worth designing aggregates?"
+r = "When records are independent and no rule involves several at once. A table with constraints will do."
+[[lembrar.perguntas]]
+p = "In an interview: a rule involves two aggregates. What do you do?"
+r = "First I ask whether it must hold at the same instant. If so, they may be a single aggregate. If it can wait a few seconds, I change one, record the fact and correct the other next, with a plan in case that fails."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2013), DDD Aggregate"
+url = "https://martinfowler.com/bliki/DDD_Aggregate.html"
+apoia = "The aggregate treated as one unit, with access through the root and transactions that do not cross its boundary."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Eric Evans (2015), Domain-Driven Design Reference"
+url = "https://www.domainlanguage.com/ddd/reference/"
+apoia = "The definitions of entity, value object and aggregate, with synchronous rules inside the boundary."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2017), Life beyond distributed transactions"
+url = "https://doi.org/10.1145/3009826"
+apoia = "Argues that, in systems that grow very large, each transaction should change a single entity, and entities should talk through messages. DOI 10.1145/3009826."
+
+[[visuais]]
+id = "van"
+secao = "imagine"
+titulo = "One notebook per van, and one person who writes"
+como = "Illustration. The dashed frame is the aggregate. Requests reach the driver, not the seats."
+alt = "A van seen from above with six seats, two taken; a green arrow reaches the driver with the notebook; a dashed red arrow heading straight for a seat is blocked"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="120" y="34" width="266" height="176" rx="18" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="8 6"/><rect x="134" y="50" width="238" height="144" rx="30" fill="#24485a" stroke="#6aaeff" stroke-width="3"/><g fill="#17202c" stroke="#94a3b8" stroke-width="2"><rect x="236" y="68" width="34" height="38" rx="7"/><rect x="280" y="68" width="34" height="38" rx="7" fill="#34d399"/><rect x="324" y="68" width="34" height="38" rx="7"/><rect x="236" y="138" width="34" height="38" rx="7" fill="#34d399"/><rect x="280" y="138" width="34" height="38" rx="7"/><rect x="324" y="138" width="34" height="38" rx="7"/></g><circle cx="176" cy="102" r="19" fill="#8d5a3a"/><path d="M157 98a19 19 0 0 1 38 0z" fill="#2b1a12"/><rect x="156" y="134" width="44" height="34" rx="3" fill="#f4f1e6"/><path d="M178 134v34M162 144h11M162 152h11M183 144h11M183 152h11" stroke="#8a94a3" stroke-width="2"/><path d="M14 102H146" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(146 102) rotate(0)"/><path d="M297 252V190" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(297 190) rotate(-90)"/><path d="M286 210l22 16M308 210l-22 16" stroke="#fb8b8b" stroke-width="4"/><text x="62" y="90" font-size="16" text-anchor="middle" fill="#34d399">book</text><text x="254" y="24" font-size="16" text-anchor="middle" fill="#facc15">aggregate: trip V1</text><text x="282" y="246" font-size="16" text-anchor="end" fill="#fb8b8b">straight to the seat</text><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.4s" repeatCount="indefinite" path="M14 102H152"/></circle></svg>
+'''
+
+[[visuais]]
+id = "igualdade"
+secao = "linhas"
+titulo = "Two ways of being equal"
+como = "Compare the rows. For a value, everything you see counts. For an entity, only the code counts."
+alt = "First row: seat 1A equals seat 1A, a value. Second row: trip V1 with 2 places equals trip V1 with 40, an entity. Third: V1 differs from V2"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="96" y="16" width="120" height="54" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="156" y="38.5" font-size="16" text-anchor="middle" fill="#e6edf3">row 1</text><text x="156" y="58.5" font-size="16" text-anchor="middle" fill="#e6edf3">letter A</text><rect x="270" y="16" width="120" height="54" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="330" y="38.5" font-size="16" text-anchor="middle" fill="#e6edf3">row 1</text><text x="330" y="58.5" font-size="16" text-anchor="middle" fill="#e6edf3">letter A</text><rect x="96" y="92" width="120" height="54" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="156" y="114.5" font-size="16" text-anchor="middle" fill="#e6edf3">V1</text><text x="156" y="134.5" font-size="16" text-anchor="middle" fill="#e6edf3">2 places</text><rect x="270" y="92" width="120" height="54" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="330" y="114.5" font-size="16" text-anchor="middle" fill="#e6edf3">V1</text><text x="330" y="134.5" font-size="16" text-anchor="middle" fill="#e6edf3">40 places</text><rect x="96" y="168" width="120" height="54" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="156" y="190.5" font-size="16" text-anchor="middle" fill="#e6edf3">V1</text><text x="156" y="210.5" font-size="16" text-anchor="middle" fill="#e6edf3">2 places</text><rect x="270" y="168" width="120" height="54" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="330" y="190.5" font-size="16" text-anchor="middle" fill="#e6edf3">V2</text><text x="330" y="210.5" font-size="16" text-anchor="middle" fill="#e6edf3">2 places</text><text x="46" y="48" font-size="16" text-anchor="middle" fill="#34d399">value</text><text x="46" y="124" font-size="16" text-anchor="middle" fill="#6aaeff">entity</text><text x="46" y="200" font-size="16" text-anchor="middle" fill="#6aaeff">entity</text><text x="243" y="52" font-size="26" text-anchor="middle" fill="#e6edf3">=</text><text x="243" y="128" font-size="26" text-anchor="middle" fill="#e6edf3">=</text><text x="243" y="204" font-size="26" text-anchor="middle" fill="#fb8b8b">≠</text></svg>
+'''

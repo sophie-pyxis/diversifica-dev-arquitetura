@@ -1,0 +1,215 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Para mudar algo que muita gente usa, coloque o novo ao lado do antigo, mova quem usa um por um e só então retire o antigo. São três fases: expandir, migrar e contrair."
+imagine = """
+Uma clínica vai trocar de telefone. Ela liga o número novo e mantém o antigo, que atende e avisa: "anote o número novo". Toda semana, alguém conta quantas pessoas ainda ligam para o antigo.
+
+Quando a contagem fica em zero por um bom tempo, a linha antiga é desligada. Se ninguém a desligasse, a clínica pagaria duas contas para sempre.
+"""
+
+[preveja]
+intro = "Duas telas usam `reservar(dia, mes)`. A forma nova recebe a data já escrita. A função antiga continua existindo, chama a nova e conta cada uso."
+codigo = '''
+usos = {"antiga": 0}
+
+def reservar_em(data):
+    return f"reserva em {data}"
+
+def reservar(dia, mes):
+    usos["antiga"] += 1
+    return reservar_em(f"{dia:02}/{mes:02}")
+
+tela_antiga = lambda: reservar(5, 3)
+tela_nova = lambda: reservar_em("05/03")
+for telas in [(tela_antiga, tela_antiga), (tela_nova, tela_antiga), (tela_nova, tela_nova)]:
+    usos["antiga"] = 0
+    respostas = [tela() for tela in telas]
+    print(respostas[0] == respostas[1], "usos da antiga:", usos["antiga"])
+'''
+pergunta = "O laço passa por três momentos da migração. A contagem de usos vai de 2 para 1 e para 0, ou fica em 2 até o fim?"
+resposta = "Vai de 2 para 1 e para 0, e a comparação mostra `True` sempre: as duas telas dão a mesma resposta em qualquer momento. Só no terceiro, com zero usos, a função antiga pode sair."
+
+[rodar]
+intro = "Olhe para `reservar`: ela não tem mais regra própria. Só traduz e repassa."
+
+[[linhas]]
+n = 1
+faz = "Cria um contador."
+porque = "Sem medir, \"ninguém mais usa\" é um palpite."
+[[linhas]]
+n = 3
+faz = "Define a forma nova."
+porque = "Esta é a fase de expandir: a nova entra sem tirar nada."
+[[linhas]]
+n = 4
+faz = "Escreve a reserva."
+porque = "A regra passou a morar só aqui."
+[[linhas]]
+n = 6
+faz = "Mantém a função antiga, com as mesmas entradas."
+porque = "Quem a chama não percebe nada."
+[[linhas]]
+n = 7
+faz = "Conta o uso."
+porque = "Em um serviço real, isto seria uma métrica com o nome de quem chama."
+[[linhas]]
+n = 8
+faz = "Traduz e chama a nova."
+porque = "Assim não há duas regras para manter iguais."
+[[linhas]]
+n = 10
+faz = "Uma tela que ainda não mudou."
+porque = "`lambda` cria uma função curta para simular a tela."
+[[linhas]]
+n = 11
+faz = "A mesma tela depois de mudar."
+porque = "Cada tela migra no próprio ritmo."
+[[linhas]]
+n = 12
+faz = "Percorre três momentos: nenhuma, uma e duas telas migradas."
+porque = "Esta é a fase de migrar."
+[[linhas]]
+n = 13
+faz = "Zera o contador a cada momento."
+porque = "Queremos o uso atual, e não o acumulado."
+[[linhas]]
+n = 14
+faz = "Usa as duas telas."
+porque = "Antiga e nova convivem no mesmo programa."
+[[linhas]]
+n = 15
+faz = "Compara as respostas e mostra os usos."
+porque = "`True` com 0 usos é o sinal verde para contrair."
+
+[arquitetura]
+decisao = "A equipe escolheu a mudança em paralelo, com contagem de usos e uma data para retirar a função antiga. A restrição: as duas telas são de times diferentes e publicam em dias diferentes. O preço é manter as duas formas por algumas semanas."
+validade = "Reveja se todos os usos estiverem no mesmo projeto e forem poucos: trocar tudo em um commit só é mais curto. Reveja também se a data chegar e a contagem não cair. Aí falta conversar com quem ainda usa, e não esperar mais."
+[[arquitetura.opcoes]]
+nome = "Expandir, migrar e contrair"
+ganha = "Cada time muda no seu dia, e sempre dá para voltar antes da retirada."
+custa = "Duas formas para manter e uma retirada para lembrar."
+motivo = "Escolhida: os times publicam em dias diferentes."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Trocar tudo de uma vez"
+ganha = "Nenhum código temporário."
+custa = "Todos precisam publicar no mesmo instante."
+motivo = "Recusada: um atraso de um time quebraria a tela do outro."
+[[arquitetura.opcoes]]
+nome = "Manter as duas para sempre"
+ganha = "Ninguém precisa migrar."
+custa = "Toda correção futura é feita e testada em dobro."
+motivo = "Recusada: o custo não termina."
+
+[quebre]
+intro = "Alguém contraiu cedo demais. Apagou a função antiga porque a busca no próprio projeto não achou mais ninguém."
+codigo = '''
+def reservar_em(data):
+    return f"reserva em {data}"
+
+def tela_nova():
+    return reservar_em("05/03")
+
+def tela_antiga():
+    return reservar(5, 3)
+
+print(tela_nova())
+print(tela_antiga())
+'''
+ler = """
+A primeira tela funcionou, e a segunda parou com `NameError`: o nome `reservar` não existe mais. A tela estava no projeto de outro time, onde a busca não chegou.
+
+O Python só reclama quando a linha roda. A falha pode aparecer semanas depois da retirada. A sugestão no fim da mensagem é só um nome parecido, e não a cura.
+"""
+conserto = '''
+usos = []
+
+def reservar_em(data):
+    return f"reserva em {data}"
+
+def reservar(dia, mes, quem="?"):
+    usos.append(quem)
+    return reservar_em(f"{dia:02}/{mes:02}")
+
+def tela_antiga():
+    return reservar(5, 3, quem="tela do balcão")
+
+print(tela_antiga())
+print("falta migrar:", usos)
+'''
+porque = "A função antiga voltou e agora diz quem a chama. A retirada deixa de depender de uma busca e passa a depender de uma lista vazia, observada por um período combinado."
+
+[agora]
+pedido = "Faça o mesmo com uma coluna. A tabela `produto` guarda `preco` com vírgula e precisa guardar `centavos` inteiros. Expanda com uma coluna vazia; escreva nas duas a partir de agora; preencha o que já existia; conte as linhas em que as duas divergem; e só com zero remova `preco`."
+dica = "Em SQL: `ALTER TABLE ... ADD COLUMN`, `UPDATE ... WHERE centavos IS NULL` e `ALTER TABLE ... DROP COLUMN`. `IS NOT` compara até com `NULL` no SQLite."
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE produto (nome TEXT, preco REAL)")
+banco.execute("INSERT INTO produto VALUES ('café', 19.99)")
+
+def gravar(nome, centavos):
+    with banco:
+        banco.execute("INSERT INTO produto VALUES (?, ?, ?)", (nome, centavos / 100, centavos))
+
+def divergentes():
+    consulta = "SELECT count(*) FROM produto WHERE centavos IS NOT CAST(round(preco * 100) AS INTEGER)"
+    return banco.execute(consulta).fetchone()[0]
+
+banco.execute("ALTER TABLE produto ADD COLUMN centavos INTEGER")
+gravar("pão", 850)
+print("antes de preencher:", divergentes())
+with banco:
+    banco.execute("UPDATE produto SET centavos = CAST(round(preco * 100) AS INTEGER) WHERE centavos IS NULL")
+print("depois de preencher:", divergentes())
+if divergentes() == 0:
+    banco.execute("ALTER TABLE produto DROP COLUMN preco")
+print(banco.execute("SELECT * FROM produto").fetchall())
+'''
+explica = "A linha antiga estava sem centavos: 1 divergência, depois 0. As duas colunas são escritas na mesma transação, então não há como gravar só uma. Remover a coluna é o único passo sem volta: em um banco real, faça cópia de segurança e espere os leitores pararem antes dele."
+
+[lembrar]
+resumo = "Adicione, mova, conte até zero e só então remova."
+[[lembrar.perguntas]]
+p = "Qual das três fases costuma ser esquecida?"
+r = "Contrair. O sistema funciona, a atenção vai para outra coisa e as duas formas ficam. Marque a data e o dono da retirada já no começo."
+[[lembrar.perguntas]]
+p = "Por que a função antiga chama a nova, e não o contrário?"
+r = "Para a regra existir em um lugar só. No fim, você apaga a casca antiga, sem mover regra nenhuma."
+[[lembrar.perguntas]]
+p = "Quando não vale a pena?"
+r = "Quando você controla todos os usos e pode mudá-los juntos com testes. Duas formas convivendo seriam trabalho sem ganho."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como renomear um campo de uma API usada por parceiros?"
+r = "Publico o campo novo ao lado do antigo, meço quem ainda lê o antigo, combino uma data com cada parceiro e removo em uma versão maior, quando o uso chegar a zero."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Danilo Sato (2014), Parallel Change"
+url = "https://martinfowler.com/bliki/ParallelChange.html"
+apoia = "As três fases e os usos em refatoração, banco de dados e implantação."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dig e Johnson (2006), How do APIs evolve? A story of refactoring"
+url = "https://doi.org/10.1002/smr.328"
+apoia = "Em quatro frameworks e uma biblioteca, mais de 80% das mudanças que quebravam aplicações eram refatorações. DOI 10.1002/smr.328."
+
+[[visuais]]
+id = "telefone"
+secao = "imagine"
+titulo = "O número antigo só sai quando ninguém mais liga"
+como = "Ilustração. Leia da esquerda para a direita: as ligações para o telefone antigo diminuem até zero."
+alt = "Três quadros: expandir com dois telefones e seis ligações no antigo; migrar com três ligações em cada; contrair com o telefone antigo riscado e seis ligações no novo"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g fill="#17202c" stroke="#475569" stroke-width="2"><rect x="8" y="44" width="122" height="196" rx="8"/><rect x="139" y="44" width="122" height="196" rx="8"/><rect x="270" y="44" width="122" height="196" rx="8"/></g><g fill="#94a3b8"><rect x="20" y="62" width="34" height="62" rx="6"/><rect x="151" y="62" width="34" height="62" rx="6"/><rect x="282" y="62" width="34" height="62" rx="6" opacity=".45"/></g><g fill="#34d399"><rect x="20" y="158" width="34" height="62" rx="6"/><rect x="151" y="158" width="34" height="62" rx="6"/><rect x="282" y="158" width="34" height="62" rx="6"/></g><g fill="#0f1419"><rect x="25" y="70" width="24" height="38"/><rect x="156" y="70" width="24" height="38"/><rect x="287" y="70" width="24" height="38"/><rect x="25" y="166" width="24" height="38"/><rect x="156" y="166" width="24" height="38"/><rect x="287" y="166" width="24" height="38"/></g><g fill="#facc15"><circle cx="72" cy="78" r="6"/><circle cx="90" cy="78" r="6"/><circle cx="108" cy="78" r="6"/><circle cx="72" cy="100" r="6"/><circle cx="90" cy="100" r="6"/><circle cx="108" cy="100" r="6"/><circle cx="203" cy="90" r="6"/><circle cx="221" cy="90" r="6"/><circle cx="239" cy="90" r="6"/><circle cx="203" cy="186" r="6"/><circle cx="221" cy="186" r="6"/><circle cx="239" cy="186" r="6"/><circle cx="334" cy="176" r="6"/><circle cx="352" cy="176" r="6"/><circle cx="370" cy="176" r="6"/><circle cx="334" cy="198" r="6"/><circle cx="352" cy="198" r="6"/><circle cx="370" cy="198" r="6"/></g><path d="M278 60l44 66M322 60l-44 66" stroke="#fb8b8b" stroke-width="4"/><text x="69" y="32" font-size="16" text-anchor="middle" fill="#e6edf3">expandir</text><text x="200" y="32" font-size="16" text-anchor="middle" fill="#e6edf3">migrar</text><text x="331" y="32" font-size="16" text-anchor="middle" fill="#e6edf3">contrair</text><text x="69" y="144" font-size="15" text-anchor="middle" fill="#94a3b8">antigo</text><text x="200" y="144" font-size="15" text-anchor="middle" fill="#94a3b8">antigo</text><text x="331" y="144" font-size="15" text-anchor="middle" fill="#94a3b8">antigo</text><text x="88" y="236" font-size="15" text-anchor="middle" fill="#34d399">novo</text><text x="219" y="236" font-size="15" text-anchor="middle" fill="#34d399">novo</text><text x="350" y="236" font-size="15" text-anchor="middle" fill="#34d399">novo</text></svg>
+'''
+
+[[visuais]]
+id = "usos"
+secao = "rodar"
+titulo = "A contagem autoriza a retirada"
+como = "Barras. Cada barra é um momento do laço: usos da função antiga com 0, 1 e 2 telas migradas."
+alt = "Gráfico de barras: 2 usos com nenhuma tela migrada, 1 uso com uma, 0 usos com duas"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"usos da função antiga","x":["0 telas migradas","1 tela migrada","2 telas migradas"],"series":[{"name":"Usos da antiga","values":[2,1,0]}]}'''

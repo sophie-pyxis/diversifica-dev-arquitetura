@@ -1,0 +1,201 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A pattern is a named solution to a problem that keeps coming back. Use it when the pressure already exists: a new case every month, a supplier with another format, a choice that changes by environment."
+imagine = """
+Travellers carry a plug adapter, because the hotel wall is different. Nobody fits ten adapters at home in case they travel one day.
+
+Code patterns work the same way. The trip is the pressure. Without it, you have one more piece between the socket and the lamp.
+"""
+
+[preveja]
+intro = "A bus cooperative charges different fares and creates a new one almost every month. In the **strategy** pattern, the part that varies comes in ready-made. In Python, it can be a function."
+codigo = '''
+def student(price):
+    return price / 2
+
+def charge_with_if(kind, price):
+    if kind == "student":
+        return price / 2
+    return price
+
+def charge(fare, price):
+    return fare(price)
+
+print(charge_with_if("student", 6), charge(student, 6))
+print(charge(lambda price: price - 1, 6))
+'''
+pergunta = "The last line uses a fare that did not exist when `charge` was written. Does it show 5, 6 or an error?"
+resposta = "It shows 5. `charge` knows no fare at all: it takes one and applies it. For the student fare, both forms give 3.0. The difference shows up in the next case, which does not force you to open `charge`."
+
+[rodar]
+intro = "Ask each version: if a Sunday fare appears tomorrow, which function do I edit?"
+
+[[linhas]]
+n = 1
+faz = "Defines one strategy."
+porque = "It has a name the cooperative recognises."
+[[linhas]]
+n = 2
+faz = "Works out half the fare."
+porque = "It can be tested on its own."
+[[linhas]]
+n = 4
+faz = "Defines the branching version."
+porque = "It knows every fare."
+[[linhas]]
+n = 5
+faz = "Asks which kind it is."
+porque = "Each new fare adds an `if` here."
+[[linhas]]
+n = 6
+faz = "Repeats the student sum."
+porque = "With two cases, this is clear and enough."
+[[linhas]]
+n = 7
+faz = "Returns the full price in all other cases."
+porque = "A misspelt kind also lands here, with no warning."
+[[linhas]]
+n = 9
+faz = "Defines the version that is given the fare."
+porque = "What varies has become a parameter."
+[[linhas]]
+n = 10
+faz = "Applies the function it was given."
+porque = "This line does not change when a fare appears."
+[[linhas]]
+n = 12
+faz = "Compares both forms for a student."
+porque = "`3.0 3.0`: the behaviour is the same."
+[[linhas]]
+n = 13
+faz = "Creates a fare on the spot and hands it over."
+porque = "It proves that `charge` accepts what did not exist yet."
+
+[arquitetura]
+decisao = "The cooperative chose functions in a dictionary, one per fare. The constraint is the pace: a new fare almost every month, requested by different people. The price is that the list of fares lives elsewhere, and whoever reads `charge` has to look for it."
+validade = "Review it if fares stop appearing: two stable cases fit in an `if`. Review it too if each fare starts to have state and several operations. Then one class per fare starts to pay for itself."
+[[arquitetura.opcoes]]
+nome = "One function per fare"
+ganha = "A new case without touching the old ones."
+custa = "The list of fares sits far from the code that charges."
+motivo = "Chosen: there is a new case almost every month."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One `if` per fare"
+ganha = "Everything in sight in one place."
+custa = "Every new fare touches the same function."
+motivo = "Refused today. It would be the best choice with two stable cases."
+[[arquitetura.opcoes]]
+nome = "One class per fare"
+ganha = "Room for state and several operations."
+custa = "More files and names to say the same sum."
+motivo = "Refused: each fare is a single sum with no state."
+
+[quebre]
+intro = "The old card had `debit(price)`, in pounds. The new company offers another name and another unit. Someone plugged the new card in directly."
+codigo = '''
+class NewCard:
+    def debit_pence(self, pence):
+        return f"{pence} pence"
+
+def ticket(card, price):
+    return card.debit(price)
+
+print(ticket(NewCard(), 6))
+'''
+ler = """
+The last line says that `NewCard` has no attribute `debit`. This time the error showed itself.
+
+Changing only the name in the call would be worse: `debit_pence(6)` would charge 6 pence instead of 6 pounds, with no error at all.
+"""
+conserto = '''
+class NewCard:
+    def debit_pence(self, pence):
+        return f"{pence} pence"
+
+class Adapter:
+    def __init__(self, new):
+        self.new = new
+    def debit(self, price):
+        return self.new.debit_pence(round(price * 100))
+
+def ticket(card, price):
+    return card.debit(price)
+
+print(ticket(Adapter(NewCard()), 6))
+'''
+porque = "The **adapter** translates name and unit in a single place. `ticket` did not change. The pressure was real: two interfaces that you cannot control at the same time."
+
+[agora]
+pedido = "In the test environment, the card must not charge anyone. Write a **factory**, `create_card(name)`, that returns the right card for `test` or `street` and refuses any other name. Show the charge in both environments and the refusal of `tesst`."
+dica = "A dictionary can hold classes: `{\"test\": FakeCard}`. Calling the value creates the object."
+solucao = '''
+class FakeCard:
+    def debit(self, price):
+        return f"nothing charged (would be {price})"
+
+class Card:
+    def debit(self, price):
+        return f"charged {price}"
+
+CARDS = {"test": FakeCard, "street": Card}
+
+def create_card(name):
+    if name not in CARDS:
+        raise ValueError(f"unknown environment: {name}")
+    return CARDS[name]()
+
+for name in ["test", "street", "tesst"]:
+    try:
+        print(name, create_card(name).debit(6))
+    except ValueError as error:
+        print(error)
+'''
+explica = "The factory gathers the decision \"which object to create\". Without the refusal, a mistyped name could charge real people during a test. If there were a single card for ever, `Card()` would be better than any factory."
+
+[lembrar]
+resumo = "Pressure first, pattern second."
+[[lembrar.perguntas]]
+p = "Strategy, adapter and factory: which question does each one answer?"
+r = "Strategy: how do I swap one part of the calculation? Adapter: how do I talk to something with another format? Factory: who decides which object to create?"
+[[lembrar.perguntas]]
+p = "In Python, does strategy need a class?"
+r = "No. A function is already a value. A class helps when the strategy keeps state or has more than one operation."
+[[lembrar.perguntas]]
+p = "When is a pattern not worth using?"
+r = "When the variation is a bet. Two stable cases in an `if` are shorter to read, and the `if` can become a strategy on the day the third case arrives."
+[[lembrar.perguntas]]
+p = "In an interview: tell us about a pattern you removed."
+r = "I state the pressure that justified it, how it went away and what got shorter. For example: a factory with a single product became a direct call, and the tests stayed the same."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Prechelt and others (2001), A controlled experiment in maintenance: comparing design patterns to simpler solutions"
+url = "https://doi.org/10.1109/32.988711"
+apoia = "Across nine tasks with professionals, the pattern helped or did no harm in most, and the more direct solution was better in a few. The authors suggest the pattern unless there is a clear reason for the simpler form. DOI 10.1109/32.988711."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Catalog of Refactorings"
+url = "https://refactoring.com/catalog/"
+apoia = "Named changes of shape, useful for arriving at a pattern from code that already exists."
+
+[[visuais]]
+id = "adaptador"
+secao = "quebre"
+titulo = "The adapter changes the fit and the unit"
+como = "Illustration. The round pin does not fit the square socket. The yellow piece takes one shape and gives out the other."
+alt = "On the left, the ticket with a round pin asking to debit 6; in the middle, the yellow adapter; on the right, the new card with a square socket that receives 600 pence"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><rect x="12" y="64" width="96" height="92" rx="10" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><rect x="106" y="98" width="34" height="24" rx="12" fill="#6aaeff"/><path d="M160 64h80v92h-80v-32h12a14 14 0 0 0 0-28h-12z" fill="#3d3413" stroke="#facc15" stroke-width="2"/><rect x="240" y="98" width="28" height="24" fill="#facc15"/><path d="M296 64h92v92h-92v-32h16v-28h-16z" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="60" y="104" font-size="16" text-anchor="middle" fill="#e6edf3">Ticket</text><text x="60" y="128" font-size="16" text-anchor="middle" fill="#6aaeff">asks 6</text><text x="210" y="104" font-size="16" text-anchor="middle" fill="#e6edf3">Swap</text><text x="204" y="142" font-size="16" text-anchor="middle" fill="#facc15">× 100</text><text x="350" y="90" font-size="16" text-anchor="middle" fill="#e6edf3">Card</text><text x="352" y="142" font-size="16" text-anchor="middle" fill="#34d399">600</text><text x="60" y="190" font-size="16" text-anchor="middle" fill="#6aaeff">debit()</text><text x="296" y="190" font-size="16" text-anchor="middle" fill="#34d399">debit_pence()</text></svg>
+'''
+
+[[visuais]]
+id = "quando"
+secao = "lembrar"
+titulo = "Each pattern answers one pressure"
+como = "Read from left to right: the pressure you feel and the pattern that helps. Without the pressure, keep the direct code."
+alt = "Three rows: a new case every month leads to strategy; a different outside format leads to adapter; an object that depends on the environment leads to factory"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="12" y="16" width="214" height="54" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="119" y="38.5" font-size="16" text-anchor="middle" fill="#e6edf3">a new case</text><text x="119" y="58.5" font-size="16" text-anchor="middle" fill="#e6edf3">every month</text><rect x="12" y="88" width="214" height="54" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="119" y="110.5" font-size="16" text-anchor="middle" fill="#e6edf3">the outside format</text><text x="119" y="130.5" font-size="16" text-anchor="middle" fill="#e6edf3">is different</text><rect x="12" y="160" width="214" height="54" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="119" y="182.5" font-size="16" text-anchor="middle" fill="#e6edf3">the object changes</text><text x="119" y="202.5" font-size="16" text-anchor="middle" fill="#e6edf3">by environment</text><rect x="278" y="16" width="110" height="54" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="333" y="48.5" font-size="16" text-anchor="middle" fill="#e6edf3">strategy</text><rect x="278" y="88" width="110" height="54" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="333" y="120.5" font-size="16" text-anchor="middle" fill="#e6edf3">adapter</text><rect x="278" y="160" width="110" height="54" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="333" y="192.5" font-size="16" text-anchor="middle" fill="#e6edf3">factory</text><path d="M226 43H266" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(266 43) rotate(0)"/><path d="M226 115H266" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(266 115) rotate(0)"/><path d="M226 187H266" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(266 187) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M226 115H270"/></circle></svg>
+'''

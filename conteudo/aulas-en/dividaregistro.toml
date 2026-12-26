@@ -1,0 +1,221 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Every rule meets a case it does not fit. Record the exception with a reason, an owner and a date, and let the test enforce the deadline. An exception without a date becomes the new rule."
+imagine = """
+A building site wants to put scaffolding on the pavement. The council allows it with a sign: reason, person in charge and removal date. Passers-by understand, and the inspector knows when to return.
+
+With no sign, nobody knows whether the scaffolding is from last week or from three years ago. And nobody feels entitled to remove it.
+"""
+
+[preveja]
+intro = "The project rule: only `screen.py` may use `print`. The test compares the files that break the rule with the list of deviations and with today's date, which comes in as a parameter."
+codigo = '''
+from datetime import date
+
+deviations = {
+    "loader.py": {"reason": "supplier reads the output", "owner": "Noemi", "until": date(2027, 3, 31)},
+}
+offenders = ["postage.py", "loader.py"]
+
+def check(today):
+    problems = []
+    for file in offenders:
+        if file not in deviations:
+            problems.append(f"{file}: no record")
+        elif today > deviations[file]["until"]:
+            problems.append(f"{file}: expired, ask {deviations[file]['owner']}")
+    return problems
+
+print(check(date(2027, 3, 31)))
+print(check(date(2027, 4, 1)))
+'''
+pergunta = "Between 31 March and 1 April, no code changed. Do the two lines show the same number of problems?"
+resposta = "No. On the 31st there is 1 problem: `postage.py` was never recorded. The next day there are 2, because the deadline for `loader.py` has passed. Time made the test fail, and that is what the team wanted."
+
+[rodar]
+intro = "Notice that the message for the expired one says whom to ask. A warning without an owner tends to go unanswered."
+
+[[linhas]]
+n = 1
+faz = "Brings in the date type."
+porque = "A deadline written as text does not compare well."
+[[linhas]]
+n = 3
+faz = "Opens the record of deviations."
+porque = "It lives in the project, next to the rule, and goes through review."
+[[linhas]]
+n = 4
+faz = "Records a deviation with a reason, an owner and a deadline."
+porque = "Those three answers are the price of leaving the rule."
+[[linhas]]
+n = 6
+faz = "Lists the files that break the rule today."
+porque = "It would come from a test that reads the code, as you have done before."
+[[linhas]]
+n = 8
+faz = "Defines the check, which takes the date."
+porque = "With the date as an input, you can test the future."
+[[linhas]]
+n = 9
+faz = "Starts with no problems."
+porque = "The function collects everything before it answers."
+[[linhas]]
+n = 10
+faz = "Goes through each file that breaks the rule."
+porque = "The test starts from the code, not from the list of pardons."
+[[linhas]]
+n = 11
+faz = "Looks for the record."
+porque = "A deviation nobody wrote down is not an accepted one."
+[[linhas]]
+n = 12
+faz = "Notes the missing record."
+porque = "The author fixes the file or explains why not."
+[[linhas]]
+n = 13
+faz = "Compares today with the deadline."
+porque = "`>` lets the last day count in full."
+[[linhas]]
+n = 14
+faz = "Notes the expired one and its owner."
+porque = "The conversation starts with the right person."
+[[linhas]]
+n = 15
+faz = "Returns the list."
+porque = "Empty means that everything follows the rule or is explained."
+[[linhas]]
+n = 17
+faz = "Checks on the last day of the deadline."
+porque = "The deviation still holds."
+[[linhas]]
+n = 18
+faz = "Checks on the next day."
+porque = "Only the date changed."
+
+[arquitetura]
+decisao = "The team accepts deviations recorded in the project, with a deadline of up to 90 days and a test that fails when it passes. The constraint: a supplier can only change its system in March, and the release cannot wait. The price is stopping to renew or fix when the test fails."
+validade = "Review the rule, not the deviation, if the same reason appears several times or if the deadline is always renewed. Many identical exceptions say that the rule no longer describes the project."
+[[arquitetura.opcoes]]
+nome = "Deviation with reason, owner and deadline"
+ganha = "The release goes out, and the return to the rule has a date."
+custa = "A test may fail on a day with no code change."
+motivo = "Chosen: it respects the supplier's date without forgetting the matter."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "No exceptions"
+ganha = "The rule is short to explain."
+custa = "Work stops until March."
+motivo = "Refused: the delay would cost more than one file outside the rule."
+[[arquitetura.opcoes]]
+nome = "A comment in the code"
+ganha = "It takes a minute."
+custa = "Nobody is warned, and there is no deadline."
+motivo = "Refused: it depends on someone happening to reread the file."
+
+[quebre]
+intro = "Another team has a list of exceptions too. But it keeps names and nothing else."
+codigo = '''
+exceptions = ["loader.py", "postage.py", "old.py"]
+offenders = ["postage.py", "loader.py"]
+
+problems = [file for file in offenders if file not in exceptions]
+print("problems:", problems)
+'''
+ler = """
+The list of problems comes out empty, and the dashboard is green. Yet two files break the rule, nobody knows why, and `old.py` no longer exists.
+
+A test that always passes has stopped measuring. The exception became permanent without anyone deciding so.
+"""
+conserto = '''
+from datetime import date
+
+deviations = {
+    "loader.py": date(2027, 3, 31),
+    "postage.py": date(2026, 12, 1),
+    "old.py": date(2027, 3, 31),
+}
+offenders = ["postage.py", "loader.py"]
+today = date(2026, 12, 26)
+
+print("expired:", [file for file in offenders if today > deviations[file]])
+print("stale:", [file for file in deviations if file not in offenders])
+'''
+porque = "The date makes the deviation expire on its own. The second list points to records that can go, so that the deviations file shrinks as the code improves. The reason and the owner stay alongside, as in the main example."
+
+[agora]
+pedido = "Validate the record on the way in. `validate(record, today)` returns the faults: a field missing from `reason`, `owner` and `until`; a reason with fewer than 10 letters; a deadline more than 90 days away. Test a good record, one without an owner and one with the reason \"later\" and a deadline a year away."
+dica = "The difference between two dates has `.days`. If a field is missing, return at once: the other tests need it."
+solucao = '''
+from datetime import date
+
+def validate(record, today):
+    missing = [field for field in ("reason", "owner", "until") if field not in record]
+    if missing:
+        return [f"missing {field}" for field in missing]
+    problems = []
+    if len(record["reason"]) < 10:
+        problems.append("reason too short")
+    if (record["until"] - today).days > 90:
+        problems.append("deadline over 90 days")
+    return problems
+
+today = date(2026, 12, 26)
+good = {"reason": "supplier changes in March", "owner": "Noemi", "until": date(2027, 3, 20)}
+print(validate(good, today))
+print(validate({"reason": "supplier changes in March", "until": date(2027, 3, 20)}, today))
+print(validate({"reason": "later", "owner": "Noemi", "until": date(2027, 12, 26)}, today))
+'''
+explica = "The test measures length, not quality: \"aaaaaaaaaa\" would pass. Review by a person is still needed to say whether the reason is convincing. The test guarantees there will be a text for them to read."
+
+[lembrar]
+resumo = "An accepted deviation is one with a reason, an owner and an end date."
+[[lembrar.perguntas]]
+p = "Why should the deadline make the test fail, and not only warn?"
+r = "Because a warning that stops nothing is ignored after a few days. The failure forces a choice: fix it or renew it with a new reason."
+[[lembrar.perguntas]]
+p = "What is the difference between a deviation and an architecture decision?"
+r = "A deviation is a temporary exit from a rule that still holds. If the rule no longer fits, write a new decision that replaces it."
+[[lembrar.perguntas]]
+p = "When is it not worth recording?"
+r = "When fixing takes less time than explaining. And in a one-person, one-week project, a note is enough to remember."
+[[lembrar.perguntas]]
+p = "In an interview: a team asks to break a security standard. What do you answer?"
+r = "I ask what stops them from meeting it, what the risk is and what reduces it in the meantime. If it makes sense, I approve it with an owner, a temporary control and a date. If it is permanent, the conversation is about changing the standard."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Potdar and Shihab (2014), An Exploratory Study on Self-Admitted Technical Debt"
+url = "https://doi.org/10.1109/icsme.2014.31"
+apoia = "In four open source projects, only between 26.3% and 63.5% of the debt admitted in comments was later removed. DOI 10.1109/icsme.2014.31."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Michael Nygard (2011), Documenting Architecture Decisions"
+url = "https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+apoia = "The short record with context, decision, status and consequences, kept with the project."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Architectural Decision Records"
+url = "https://adr.github.io/"
+apoia = "Templates and tools for recording decisions as text."
+
+[[visuais]]
+id = "andaime"
+secao = "imagine"
+titulo = "The sign says why, who and until when"
+como = "Illustration. Both pieces of scaffolding are the same. Only the one on the left has a date to go."
+alt = "Two yellow scaffolds in front of a wall; the left one has a sign with reason, owner and until 31 March; the right one has a question mark and cobwebs"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="0" y="20" width="400" height="196" fill="#2b2430"/><g stroke="#3f3547" stroke-width="2"><path d="M0 60H400M0 100H400M0 140H400M0 180H400"/></g><rect x="0" y="216" width="400" height="44" fill="#475569"/><g stroke="#facc15" stroke-width="5" fill="none"><path d="M20 226V36M180 226V36M20 60H180M20 130H180M20 130L100 60M100 130L180 60"/><path d="M220 226V36M380 226V36M220 60H380M220 130H380M220 130L300 60M300 130L380 60"/></g><rect x="36" y="142" width="128" height="78" rx="4" fill="#f4f1e6"/><g fill="#17202c" font-size="16" text-anchor="middle"><text x="100" y="163">repairs</text><text x="100" y="185">Noemi</text><text x="100" y="208" font-weight="700">until 31/03</text></g><g stroke="#a9b7c6" stroke-width="1.5" fill="none"><path d="M223 63l30 0M223 63l24 22M223 63l0 30M238 63q2 12-15 16M247 63q2 22-24 25"/></g><text x="300" y="196" font-size="48" text-anchor="middle" fill="#fb8b8b">?</text><text x="100" y="250" font-size="16" text-anchor="middle" fill="#e6edf3">recorded</text><text x="300" y="250" font-size="16" text-anchor="middle" fill="#e6edf3">nobody knows</text></svg>
+'''
+
+[[visuais]]
+id = "vida"
+secao = "lembrar"
+titulo = "A deviation ends in a fix, a renewal or a new rule"
+como = "States. Follow the arrows from \"open\". No path leaves the deviation forgotten."
+alt = "Open leads to expired when the date passes; expired leads to fixed, to renewed with a new reason, which goes back to open, or to rule reviewed"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="96" width="100" height="50" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="64" y="126.5" font-size="16" text-anchor="middle" fill="#e6edf3">open</text><rect x="156" y="96" width="100" height="50" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="206" y="126.5" font-size="16" text-anchor="middle" fill="#e6edf3">expired</text><rect x="290" y="24" width="100" height="50" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="340" y="54.5" font-size="16" text-anchor="middle" fill="#e6edf3">fixed</text><rect x="278" y="170" width="112" height="54" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="334" y="192.5" font-size="16" text-anchor="middle" fill="#e6edf3">rule</text><text x="334" y="212.5" font-size="16" text-anchor="middle" fill="#e6edf3">reviewed</text><path d="M114 121H144" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(144 121) rotate(0)"/><text x="128" y="86" font-size="15" text-anchor="middle" fill="#94a3b8">date passes</text><path d="M256 108L292 84" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(292 84) rotate(-34)"/><path d="M256 134L280 162" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(280 162) rotate(49)"/><path d="M206 146V206H64V158" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(64 158) rotate(-90)"/><text x="134" y="230" font-size="15" text-anchor="middle" fill="#facc15">renew with a reason</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M206 146V206H64V152"/></circle></svg>
+'''

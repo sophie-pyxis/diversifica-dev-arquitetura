@@ -1,0 +1,165 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Before you touch old code with no tests, record what it does today. The test does not ask whether it is right; it asks whether it changed."
+imagine = """
+A restorer is about to take apart an old mosaic to replace its base. Before lifting the first stone, she photographs every piece, including a blue stone that looks out of place.
+
+The photo does not say the blue stone is right. It guarantees that, if the stone moves, someone will have decided it.
+"""
+
+[preveja]
+intro = "This car park charges through a function nobody can explain. The function `photograph` keeps the answer for each input. This is called a **characterisation test**."
+codigo = '''
+def old_charge(minutes):
+    if minutes <= 15:
+        return 0
+    if minutes > 120:
+        return 20
+    return 5 + minutes // 60 * 3
+
+def photograph(function, inputs):
+    return {minutes: function(minutes) for minutes in inputs}
+
+photo = photograph(old_charge, [15, 16, 59, 60, 120, 121])
+print(photo)
+'''
+pergunta = "What does the photo record for 120 minutes: 8, 11 or 20?"
+resposta = "It records 11. `120 // 60` gives 2, and 5 + 2 × 3 is 11. One minute later, the charge jumps to 20. It may be a rule, it may be an old mistake. The photo keeps both sides of the jump so that you can ask."
+
+[rodar]
+intro = "Notice how the inputs were chosen: one on each side of the numbers that appear in the code."
+
+[[linhas]]
+n = 1
+faz = "Defines the old function, as it was found."
+porque = "No line changes before the photo."
+[[linhas]]
+n = 2
+faz = "Handles short stays."
+porque = "The limit of 15 calls for two inputs: 15 and 16."
+[[linhas]]
+n = 3
+faz = "Charges nothing."
+porque = "This is behaviour people already expect."
+[[linhas]]
+n = 4
+faz = "Handles long stays."
+porque = "The limit of 120 calls for 120 and 121."
+[[linhas]]
+n = 5
+faz = "Charges 20."
+porque = "Nobody knows where that number came from. It goes in the photo anyway."
+[[linhas]]
+n = 6
+faz = "Adds 5 plus 3 per full hour."
+porque = "`//` throws away the odd minutes, which is why 59 and 60 differ."
+[[linhas]]
+n = 8
+faz = "Defines the camera."
+porque = "It works for any function with one input."
+[[linhas]]
+n = 9
+faz = "Keeps each input with its answer."
+porque = "The dictionary lets you compare two photos with `==`."
+[[linhas]]
+n = 11
+faz = "Takes the photo at the limits."
+porque = "Six well-chosen inputs are worth more than a thousand in the middle."
+[[linhas]]
+n = 12
+faz = "Shows the photo."
+porque = "This text goes into the test file."
+
+[quebre]
+intro = "With the photo saved, someone rewrote the function to make it shorter. They read \"up to 15 minutes\" and wrote `<`."
+codigo = '''
+photo = {15: 0, 16: 5, 59: 5, 60: 8, 120: 11, 121: 20}
+
+def new_charge(minutes):
+    if minutes < 15:
+        return 0
+    return 20 if minutes > 120 else 5 + minutes // 60 * 3
+
+differences = {m: (photo[m], new_charge(m)) for m in photo if new_charge(m) != photo[m]}
+print("changed:", differences)
+'''
+ler = """
+The output shows `{15: (0, 5)}`: for 15 minutes it used to be 0 and now it is 5. The other five answers are unchanged.
+
+Without the input 15 in the photo, the comparison would come out empty, and the defect would go live. The net catches only where it has mesh.
+"""
+conserto = '''
+photo = {15: 0, 16: 5, 59: 5, 60: 8, 120: 11, 121: 20}
+
+def new_charge(minutes):
+    if minutes <= 15:
+        return 0
+    return 20 if minutes > 120 else 5 + minutes // 60 * 3
+
+differences = {m: (photo[m], new_charge(m)) for m in photo if new_charge(m) != photo[m]}
+print("changed:", differences)
+'''
+porque = "The shape changed, and the photo is still the same. If one day the owner decides that the jump from 11 to 20 is a mistake, that will be another change, with another test and the name of whoever decided it."
+
+[agora]
+pedido = "This function cannot be photographed: `receipt(minutes)` calls `datetime.now()` and writes the time in the text. Create a ***seam***, a place where the behaviour can be swapped: an optional parameter `now`, without changing anyone who already calls `receipt(30)`. Then take two photos at fixed times."
+dica = "Keep the function, not the value: `def receipt(minutes, now=datetime.now)`. In the test, pass `lambda: datetime(2026, 3, 5, 9, 0)`."
+solucao = '''
+from datetime import datetime
+
+def receipt(minutes, now=datetime.now):
+    return f"{minutes} min, out at {now():%H:%M}"
+
+for hour in [9, 23]:
+    moment = datetime(2026, 3, 5, hour, 0)
+    print(receipt(30, lambda: moment))
+print("old call still works:", receipt(30).startswith("30 min"))
+'''
+explica = "The only thing that changed in the function was the seam. In production, the real clock is still there. Writing `now=datetime.now()` with brackets would be a defect: the time would be read once, when the file loads."
+
+[lembrar]
+resumo = "Photograph today's behaviour, and only then change the shape."
+[[lembrar.perguntas]]
+p = "The photo shows a result that is clearly wrong. What do you do?"
+r = "Record it anyway and tell the owner. Fixing it means changing behaviour: do that in another step, with a test that states the new expected value."
+[[lembrar.perguntas]]
+p = "How do you choose the inputs?"
+r = "Look at the numbers and `if` statements in the code and use both sides of each limit. A coverage measure shows the lines that no input reached."
+[[lembrar.perguntas]]
+p = "When is it not worth it?"
+r = "When the function is about to be deleted, or when the rule is known and short. In that case write the test for the right behaviour straight away."
+[[lembrar.perguntas]]
+p = "In an interview: you inherit 5,000 lines without tests and need to change one rule. Where do you start?"
+r = "I do not test everything. I find the piece the change touches, create a seam for whatever is external, photograph the limits and only then make the change, in small steps."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2024), Legacy Seam"
+url = "https://martinfowler.com/bliki/LegacySeam.html"
+apoia = "The seam, a term from Michael Feathers, and its use for testing old code."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jalis (2002), Probe Tests: A Strategy for Growing Automated Tests around Legacy Code"
+url = "https://doi.org/10.1007/3-540-45672-4_12"
+apoia = "Deals with growing automated tests around old code. DOI 10.1007/3-540-45672-4_12."
+
+[[visuais]]
+id = "mosaico"
+secao = "imagine"
+titulo = "The photo keeps even the odd stone"
+como = "Illustration. The mosaic and its photo match, with the blue stone in the same place."
+alt = "On the left a mosaic of yellow and green stones with one blue stone out of pattern; in the middle a camera; on the right the photo with the same design"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="14" y="44" width="132" height="132" rx="6" fill="#2a3139"/><g fill="#facc15"><rect x="22" y="52" width="26" height="26"/><rect x="82" y="52" width="26" height="26"/><rect x="52" y="82" width="26" height="26"/><rect x="112" y="82" width="26" height="26"/><rect x="22" y="112" width="26" height="26"/><rect x="52" y="142" width="26" height="26"/><rect x="112" y="142" width="26" height="26"/></g><g fill="#34d399"><rect x="52" y="52" width="26" height="26"/><rect x="112" y="52" width="26" height="26"/><rect x="22" y="82" width="26" height="26"/><rect x="82" y="82" width="26" height="26"/><rect x="52" y="112" width="26" height="26"/><rect x="112" y="112" width="26" height="26"/><rect x="22" y="142" width="26" height="26"/><rect x="82" y="142" width="26" height="26"/></g><rect x="82" y="112" width="26" height="26" fill="#6aaeff"/><g><rect x="166" y="92" width="62" height="42" rx="6" fill="#64748b"/><rect x="182" y="84" width="22" height="10" rx="2" fill="#64748b"/><circle cx="197" cy="113" r="14" fill="#0f1419" stroke="#e6edf3" stroke-width="3"/></g><rect x="248" y="30" width="138" height="166" rx="4" fill="#f4f1e6"/><g transform="translate(243 -4) scale(1)"><g fill="#d6a90f"><rect x="16" y="46" width="26" height="26"/><rect x="76" y="46" width="26" height="26"/><rect x="46" y="76" width="26" height="26"/><rect x="106" y="76" width="26" height="26"/><rect x="16" y="106" width="26" height="26"/><rect x="46" y="136" width="26" height="26"/><rect x="106" y="136" width="26" height="26"/></g><g fill="#20966c"><rect x="46" y="46" width="26" height="26"/><rect x="106" y="46" width="26" height="26"/><rect x="16" y="76" width="26" height="26"/><rect x="76" y="76" width="26" height="26"/><rect x="46" y="106" width="26" height="26"/><rect x="106" y="106" width="26" height="26"/><rect x="16" y="136" width="26" height="26"/><rect x="76" y="136" width="26" height="26"/></g><rect x="76" y="106" width="26" height="26" fill="#2563eb"/></g><text x="317" y="184" font-size="16" fill="#17202c" text-anchor="middle">before</text><text x="80" y="204" font-size="16" text-anchor="middle" fill="#e6edf3">what exists</text><text x="317" y="220" font-size="16" text-anchor="middle" fill="#34d399">what to compare</text></svg>
+'''
+
+[[visuais]]
+id = "limites"
+secao = "rodar"
+titulo = "The inputs live on both sides of each jump"
+como = "Step chart. The yellow dots are the inputs in the photo. The stretch between 60 and 120 has no dot in the middle."
+alt = "Steps of the charge: 0 up to 15 minutes, 5 up to 59, 8 from 60, 11 at 120 and 20 after 120, with six dots at the limits"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M44 206H390" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M44 206V20" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M44 206H84" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M88 164H204" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M208 139H352" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M362 38H390" fill="none" stroke="#6aaeff" stroke-width="2.5"/><g stroke="#64748b" stroke-width="2" stroke-dasharray="4 5"><path d="M86 206V164M206 164V139M357 114V38"/></g><g fill="#facc15"><circle cx="84" cy="206" r="6"/><circle cx="91" cy="164" r="6"/><circle cx="202" cy="164" r="6"/><circle cx="210" cy="139" r="6"/><circle cx="355" cy="114" r="6"/><circle cx="364" cy="38" r="6"/></g><text x="36" y="44" font-size="15" text-anchor="end" fill="#e6edf3">20</text><text x="36" y="119" font-size="15" text-anchor="end" fill="#e6edf3">11</text><text x="36" y="144" font-size="15" text-anchor="end" fill="#e6edf3">8</text><text x="36" y="169" font-size="15" text-anchor="end" fill="#e6edf3">5</text><text x="36" y="211" font-size="15" text-anchor="end" fill="#e6edf3">0</text><text x="86" y="228" font-size="15" text-anchor="middle" fill="#e6edf3">15</text><text x="206" y="228" font-size="15" text-anchor="middle" fill="#e6edf3">60</text><text x="357" y="228" font-size="15" text-anchor="middle" fill="#e6edf3">120</text><text x="216" y="246" font-size="15" text-anchor="middle" fill="#94a3b8">minutes</text></svg>
+'''

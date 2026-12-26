@@ -1,0 +1,221 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Toda regra encontra um caso em que não serve. Registre a exceção com motivo, dono e data, e deixe o teste cobrar o prazo. Uma exceção sem data vira a regra nova."
+imagine = """
+Uma obra quer pôr um andaime na calçada. A prefeitura autoriza com uma placa: motivo, responsável e data de retirada. Quem passa entende, e o fiscal sabe quando voltar.
+
+Sem placa, ninguém sabe se o andaime é da semana passada ou de três anos atrás. E ninguém se sente no direito de tirar.
+"""
+
+[preveja]
+intro = "A regra do projeto: só `tela.py` pode usar `print`. O teste compara os arquivos fora da regra com a lista de desvios e com a data de hoje, que entra como parâmetro."
+codigo = '''
+from datetime import date
+
+desvios = {
+    "importar.py": {"motivo": "fornecedor lê a saída", "dono": "Noemi", "ate": date(2027, 3, 31)},
+}
+fora = ["frete.py", "importar.py"]
+
+def conferir(hoje):
+    problemas = []
+    for arquivo in fora:
+        if arquivo not in desvios:
+            problemas.append(f"{arquivo}: sem registro")
+        elif hoje > desvios[arquivo]["ate"]:
+            problemas.append(f"{arquivo}: venceu, falar com {desvios[arquivo]['dono']}")
+    return problemas
+
+print(conferir(date(2027, 3, 31)))
+print(conferir(date(2027, 4, 1)))
+'''
+pergunta = "Entre 31 de março e 1º de abril, nenhum código mudou. As duas linhas mostram o mesmo número de problemas?"
+resposta = "Não. No dia 31, há 1 problema: `frete.py` nunca foi registrado. No dia seguinte são 2, porque o prazo de `importar.py` venceu. O tempo fez o teste falhar, e era isso que a equipe queria."
+
+[rodar]
+intro = "Veja que a mensagem do vencido diz com quem falar. Um aviso sem dono costuma ficar sem resposta."
+
+[[linhas]]
+n = 1
+faz = "Traz o tipo de data."
+porque = "Prazo escrito como texto não se compara bem."
+[[linhas]]
+n = 3
+faz = "Abre o registro de desvios."
+porque = "Ele mora no projeto, ao lado da regra, e passa por revisão."
+[[linhas]]
+n = 4
+faz = "Registra um desvio com motivo, dono e prazo."
+porque = "As três respostas são o preço de sair da regra."
+[[linhas]]
+n = 6
+faz = "Lista os arquivos que quebram a regra hoje."
+porque = "Viria de um teste que lê o código, como você já fez."
+[[linhas]]
+n = 8
+faz = "Define a conferência, que recebe a data."
+porque = "Com a data como entrada, dá para testar o futuro."
+[[linhas]]
+n = 9
+faz = "Começa sem problemas."
+porque = "A função junta tudo antes de responder."
+[[linhas]]
+n = 10
+faz = "Passa por cada arquivo fora da regra."
+porque = "O teste parte do código, e não da lista de perdões."
+[[linhas]]
+n = 11
+faz = "Procura o registro."
+porque = "Um desvio que ninguém escreveu não é um desvio aceito."
+[[linhas]]
+n = 12
+faz = "Anota a falta de registro."
+porque = "A pessoa conserta o arquivo ou explica por que não."
+[[linhas]]
+n = 13
+faz = "Compara hoje com o prazo."
+porque = "`>` deixa o último dia valer inteiro."
+[[linhas]]
+n = 14
+faz = "Anota o vencido e o dono."
+porque = "A conversa já começa com a pessoa certa."
+[[linhas]]
+n = 15
+faz = "Devolve a lista."
+porque = "Vazia quer dizer que tudo está na regra ou explicado."
+[[linhas]]
+n = 17
+faz = "Confere no último dia do prazo."
+porque = "O desvio ainda vale."
+[[linhas]]
+n = 18
+faz = "Confere no dia seguinte."
+porque = "Só a data mudou."
+
+[arquitetura]
+decisao = "A equipe aceita desvios registrados no projeto, com prazo de até 90 dias e um teste que falha no vencimento. A restrição: um fornecedor só muda o sistema dele em março, e a entrega não pode esperar. O preço é parar para renovar ou consertar quando o teste falhar."
+validade = "Reveja a regra, e não o desvio, se o mesmo motivo aparecer várias vezes ou se o prazo for renovado sempre. Muitas exceções iguais dizem que a regra não descreve mais o projeto."
+[[arquitetura.opcoes]]
+nome = "Desvio com motivo, dono e prazo"
+ganha = "A entrega sai, e a volta à regra tem data."
+custa = "Um teste pode falhar em um dia sem mudança no código."
+motivo = "Escolhida: respeita a data do fornecedor sem esquecer o assunto."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Nenhuma exceção"
+ganha = "A regra é curta de explicar."
+custa = "Trabalho parado até março."
+motivo = "Recusada: o atraso custaria mais do que um arquivo fora da regra."
+[[arquitetura.opcoes]]
+nome = "Um comentário no código"
+ganha = "Leva um minuto."
+custa = "Ninguém é avisado, e o prazo não existe."
+motivo = "Recusada: depende de alguém reler o arquivo por acaso."
+
+[quebre]
+intro = "Outra equipe também tem uma lista de exceções. Só que ela guarda nomes, sem mais nada."
+codigo = '''
+excecoes = ["importar.py", "frete.py", "antigo.py"]
+fora = ["frete.py", "importar.py"]
+
+problemas = [arquivo for arquivo in fora if arquivo not in excecoes]
+print("problemas:", problemas)
+'''
+ler = """
+A lista de problemas sai vazia, e o painel fica verde. Só que dois arquivos quebram a regra, ninguém sabe por quê, e `antigo.py` nem existe mais.
+
+Um teste que sempre passa parou de medir. A exceção virou permanente sem que alguém decidisse isso.
+"""
+conserto = '''
+from datetime import date
+
+desvios = {
+    "importar.py": date(2027, 3, 31),
+    "frete.py": date(2026, 12, 1),
+    "antigo.py": date(2027, 3, 31),
+}
+fora = ["frete.py", "importar.py"]
+hoje = date(2026, 12, 26)
+
+print("vencidos:", [arquivo for arquivo in fora if hoje > desvios[arquivo]])
+print("sobrando:", [arquivo for arquivo in desvios if arquivo not in fora])
+'''
+porque = "A data faz o desvio vencer sozinho. A segunda lista aponta registros que já podem sair, para que o arquivo de desvios diminua quando o código melhora. O motivo e o dono ficam ao lado, como no exemplo principal."
+
+[agora]
+pedido = "Valide o registro na entrada. `validar(registro, hoje)` devolve os defeitos: campo que falta entre `motivo`, `dono` e `ate`; motivo com menos de 10 letras; prazo a mais de 90 dias. Teste um registro bom, um sem dono e um com o motivo \"depois\" e prazo de um ano."
+dica = "A diferença entre duas datas tem `.days`. Se faltar um campo, devolva logo: os outros testes precisam dele."
+solucao = '''
+from datetime import date
+
+def validar(registro, hoje):
+    faltam = [campo for campo in ("motivo", "dono", "ate") if campo not in registro]
+    if faltam:
+        return [f"falta {campo}" for campo in faltam]
+    problemas = []
+    if len(registro["motivo"]) < 10:
+        problemas.append("motivo curto demais")
+    if (registro["ate"] - hoje).days > 90:
+        problemas.append("prazo acima de 90 dias")
+    return problemas
+
+hoje = date(2026, 12, 26)
+bom = {"motivo": "fornecedor só muda em março", "dono": "Noemi", "ate": date(2027, 3, 20)}
+print(validar(bom, hoje))
+print(validar({"motivo": "fornecedor só muda em março", "ate": date(2027, 3, 20)}, hoje))
+print(validar({"motivo": "depois", "dono": "Noemi", "ate": date(2027, 12, 26)}, hoje))
+'''
+explica = "O teste mede tamanho, e não qualidade: \"aaaaaaaaaa\" passaria. A revisão por uma pessoa continua necessária para dizer se o motivo convence. O teste garante que haverá um texto para ela ler."
+
+[lembrar]
+resumo = "Desvio aceito é o que tem motivo, dono e data para acabar."
+[[lembrar.perguntas]]
+p = "Por que o prazo deve fazer o teste falhar, e não só avisar?"
+r = "Porque um aviso que não para nada é ignorado depois de alguns dias. A falha obriga a escolher: consertar ou renovar com um motivo novo."
+[[lembrar.perguntas]]
+p = "O que muda entre um desvio e uma decisão de arquitetura?"
+r = "O desvio é uma saída temporária de uma regra que continua valendo. Se a regra deixou de servir, escreva uma nova decisão que a substitua."
+[[lembrar.perguntas]]
+p = "Quando não vale a pena registrar?"
+r = "Quando consertar leva menos tempo do que explicar. E em um projeto de uma pessoa por uma semana, uma nota é suficiente."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: um time pede para furar um padrão de segurança. O que você responde?"
+r = "Pergunto o que os impede de cumprir, qual é o risco e o que o reduz enquanto isso. Se fizer sentido, aprovo com dono, controle provisório e data. Se for permanente, a conversa é sobre mudar o padrão."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Potdar e Shihab (2014), An Exploratory Study on Self-Admitted Technical Debt"
+url = "https://doi.org/10.1109/icsme.2014.31"
+apoia = "Em quatro projetos abertos, só entre 26,3% e 63,5% da dívida admitida em comentários foi removida depois. DOI 10.1109/icsme.2014.31."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Michael Nygard (2011), Documenting Architecture Decisions"
+url = "https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+apoia = "O registro curto com contexto, decisão, estado e consequências, guardado junto do projeto."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Architectural Decision Records"
+url = "https://adr.github.io/"
+apoia = "Modelos e ferramentas para registrar decisões em texto."
+
+[[visuais]]
+id = "andaime"
+secao = "imagine"
+titulo = "A placa diz por quê, quem e até quando"
+como = "Ilustração. Os dois andaimes são iguais. Só o da esquerda tem uma data para sair."
+alt = "Dois andaimes amarelos na frente de um muro; o da esquerda tem uma placa com motivo, dono e até 31 de março; o da direita tem um ponto de interrogação e teias"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="0" y="20" width="400" height="196" fill="#2b2430"/><g stroke="#3f3547" stroke-width="2"><path d="M0 60H400M0 100H400M0 140H400M0 180H400"/></g><rect x="0" y="216" width="400" height="44" fill="#475569"/><g stroke="#facc15" stroke-width="5" fill="none"><path d="M20 226V36M180 226V36M20 60H180M20 130H180M20 130L100 60M100 130L180 60"/><path d="M220 226V36M380 226V36M220 60H380M220 130H380M220 130L300 60M300 130L380 60"/></g><rect x="36" y="142" width="128" height="78" rx="4" fill="#f4f1e6"/><g fill="#17202c" font-size="16" text-anchor="middle"><text x="100" y="163">reforma</text><text x="100" y="185">Noemi</text><text x="100" y="208" font-weight="700">até 31/03</text></g><g stroke="#a9b7c6" stroke-width="1.5" fill="none"><path d="M223 63l30 0M223 63l24 22M223 63l0 30M238 63q2 12-15 16M247 63q2 22-24 25"/></g><text x="300" y="196" font-size="48" text-anchor="middle" fill="#fb8b8b">?</text><text x="100" y="250" font-size="16" text-anchor="middle" fill="#e6edf3">desvio registrado</text><text x="300" y="250" font-size="16" text-anchor="middle" fill="#e6edf3">ninguém sabe</text></svg>
+'''
+
+[[visuais]]
+id = "vida"
+secao = "lembrar"
+titulo = "Um desvio termina no conserto, na renovação ou em uma regra nova"
+como = "Estados. Siga as setas a partir de \"aberto\". Nenhum caminho deixa o desvio esquecido."
+alt = "Aberto leva a vencido quando a data passa; vencido leva a consertado, a renovado com motivo novo, que volta a aberto, ou a regra revista"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="96" width="100" height="50" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="64" y="126.5" font-size="16" text-anchor="middle" fill="#e6edf3">aberto</text><rect x="156" y="96" width="100" height="50" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="206" y="126.5" font-size="16" text-anchor="middle" fill="#e6edf3">vencido</text><rect x="290" y="24" width="100" height="50" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="340" y="54.5" font-size="16" text-anchor="middle" fill="#e6edf3">consertado</text><rect x="278" y="170" width="112" height="54" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="334" y="192.5" font-size="16" text-anchor="middle" fill="#e6edf3">regra</text><text x="334" y="212.5" font-size="16" text-anchor="middle" fill="#e6edf3">revista</text><path d="M114 121H144" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(144 121) rotate(0)"/><text x="128" y="86" font-size="15" text-anchor="middle" fill="#94a3b8">passa a data</text><path d="M256 108L292 84" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(292 84) rotate(-34)"/><path d="M256 134L280 162" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(280 162) rotate(49)"/><path d="M206 146V206H64V158" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(64 158) rotate(-90)"/><text x="134" y="230" font-size="15" text-anchor="middle" fill="#facc15">renova com motivo</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M206 146V206H64V152"/></circle></svg>
+'''

@@ -1,0 +1,261 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Página, comando de terminal e agente de IA são bordas: recebem um pedido, traduzem e chamam o mesmo núcleo. A regra existe uma vez só, e cada borda fica curta."
+imagine = """
+Em uma piscina pública, quem tem menos de 12 anos só entra com um adulto. A regra está em um quadro na sala da coordenação. O portão, o telefone e o quiosque consultam o mesmo quadro.
+
+Se cada um tivesse a própria cópia, uma mudança para 10 anos chegaria ao portão hoje e ao quiosque no mês que vem.
+"""
+
+[preveja]
+intro = "Três bordas para uma regra. A ferramenta é a função que um agente de IA chamaria com um dicionário de argumentos. Aqui nenhum modelo é chamado: nós fazemos o papel dele."
+codigo = '''
+import argparse
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+def pode_nadar(idade, com_adulto=False):
+    return idade >= 12 or com_adulto
+
+app = FastAPI()
+@app.get("/entrada")
+def rota(idade: int, com_adulto: bool = False):
+    return {"pode": pode_nadar(idade, com_adulto)}
+
+def comando(argumentos):
+    leitor = argparse.ArgumentParser()
+    leitor.add_argument("idade", type=int)
+    leitor.add_argument("--com_adulto", action="store_true")
+    return 0 if pode_nadar(**vars(leitor.parse_args(argumentos))) else 1
+
+def ferramenta(pedido):
+    return "pode" if pode_nadar(**pedido) else "precisa de um adulto"
+
+print(TestClient(app).get("/entrada?idade=11").json(), comando(["11"]), ferramenta({"idade": 11}))
+'''
+pergunta = "Uma pessoa de 11 anos chega sozinha pelas três bordas. O comando devolve 0 ou 1? E as três concordam?"
+resposta = "O comando devolve 1, que no terminal quer dizer \"não deu certo\". As três concordam: `False` na página, 1 no comando e \"precisa de um adulto\" na ferramenta. A decisão é uma só, em três formatos."
+
+[rodar]
+intro = "Procure o número 12 no código. Ele aparece uma vez."
+
+[[linhas]]
+n = 1
+faz = "Traz o leitor de argumentos do terminal."
+porque = "Ele só interessa a uma das bordas."
+[[linhas]]
+n = 2
+faz = "Traz o FastAPI."
+porque = "Também é assunto de borda."
+[[linhas]]
+n = 3
+faz = "Traz o cliente de teste."
+porque = "Ele faz pedidos à rota sem ligar um servidor."
+[[linhas]]
+n = 5
+faz = "Define o núcleo, com tipos comuns do Python."
+porque = "Não aparece pedido, código de resposta nem texto de tela."
+[[linhas]]
+n = 6
+faz = "Aplica a regra."
+porque = "É o único lugar para mudar a idade."
+[[linhas]]
+n = 8
+faz = "Cria a aplicação web."
+porque = "Começa a primeira borda."
+[[linhas]]
+n = 9
+faz = "Liga a rota a um endereço."
+porque = "O endereço é detalhe da borda."
+[[linhas]]
+n = 10
+faz = "Recebe e converte os parâmetros."
+porque = "O FastAPI transforma o texto \"11\" em número e recusa \"abc\"."
+[[linhas]]
+n = 11
+faz = "Chama o núcleo e devolve um dicionário."
+porque = "Uma linha: a borda é fina."
+[[linhas]]
+n = 13
+faz = "Define a borda do terminal."
+porque = "Recebe a lista de argumentos, para poder ser testada."
+[[linhas]]
+n = 14
+faz = "Cria o leitor."
+porque = "Ele também escreve a ajuda do comando."
+[[linhas]]
+n = 15
+faz = "Declara a idade como número."
+porque = "Aqui a conversão é do `argparse`."
+[[linhas]]
+n = 16
+faz = "Declara a opção do adulto."
+porque = "Ausente quer dizer `False`."
+[[linhas]]
+n = 17
+faz = "Chama o núcleo e traduz para 0 ou 1."
+porque = "É a língua do terminal: 0 é sucesso."
+[[linhas]]
+n = 19
+faz = "Define a borda do agente."
+porque = "Um modelo entende melhor uma frase do que um código."
+[[linhas]]
+n = 20
+faz = "Chama o núcleo e responde em palavras."
+porque = "O modelo pede; quem decide é a regra."
+[[linhas]]
+n = 22
+faz = "Faz o mesmo pedido às três."
+porque = "Resultados que concordam mostram que não há regra copiada."
+
+[arquitetura]
+decisao = "A piscina mantém um núcleo em Python comum e três bordas no mesmo projeto. A restrição: a idade mínima muda por portaria, com data marcada, e todos os canais precisam mudar no mesmo dia. O preço é publicar as três bordas juntas."
+validade = "Reveja se um canal precisar publicar em outro ritmo ou for escrito em outra linguagem. Aí o núcleo pode virar um serviço, com a rede e o contrato que isso traz."
+[[arquitetura.opcoes]]
+nome = "Um núcleo, três bordas finas"
+ganha = "A regra muda em um lugar e vale para todos."
+custa = "As três bordas são publicadas juntas."
+motivo = "Escolhida: a portaria muda tudo no mesmo dia."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Regra em cada borda"
+ganha = "Cada canal anda sozinho."
+custa = "Três cópias para mudar e comparar."
+motivo = "Recusada: um canal esquecido deixaria entrar quem não pode."
+[[arquitetura.opcoes]]
+nome = "Comando e agente chamam a rota web"
+ganha = "Uma porta só para tudo."
+custa = "O comando para de funcionar se a página cair."
+motivo = "Recusada: os três rodam na mesma máquina, sem motivo para passar pela rede."
+
+[quebre]
+intro = "Alguém escreveu a ferramenta do agente com pressa e copiou a regra para dentro dela. Compare as bordas para 11, 12 e 13 anos."
+codigo = '''
+def pode_nadar(idade, com_adulto=False):
+    return idade >= 12 or com_adulto
+
+def rota(idade):
+    return pode_nadar(idade)
+
+def ferramenta(idade):
+    return idade > 12
+
+for idade in [11, 12, 13]:
+    print(idade, rota(idade), ferramenta(idade))
+'''
+ler = """
+Para 12 anos, a página diz `True`, e a ferramenta diz `False`. Nos outros casos, concordam, e por isso um teste apressado passaria.
+
+A pessoa recebe uma resposta no site e outra na conversa com o assistente. Nenhuma das duas partes acusa erro.
+"""
+conserto = '''
+def pode_nadar(idade, com_adulto=False):
+    return idade >= 12 or com_adulto
+
+def rota(idade):
+    return pode_nadar(idade)
+
+def ferramenta(idade):
+    return pode_nadar(idade)
+
+for idade in [11, 12, 13]:
+    print(idade, rota(idade), ferramenta(idade))
+'''
+porque = "A borda voltou a traduzir e chamar. Agora o limite só existe no núcleo, e um teste do núcleo com 11 e 12 anos protege todos os canais."
+
+[agora]
+pedido = "Falta tratar o erro. O núcleo deve recusar idade negativa com um erro próprio, `IdadeInvalida`, sem saber quem chamou. Cada borda traduz: a rota responde 422, o comando devolve 2 e a ferramenta explica em uma frase. Teste as três com -1."
+dica = "No FastAPI, `@app.exception_handler(IdadeInvalida)` traduz o erro para todas as rotas de uma vez. Devolva um `JSONResponse`."
+solucao = '''
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+
+class IdadeInvalida(ValueError):
+    pass
+
+def pode_nadar(idade, com_adulto=False):
+    if idade < 0:
+        raise IdadeInvalida("idade não pode ser negativa")
+    return idade >= 12 or com_adulto
+
+app = FastAPI()
+
+@app.exception_handler(IdadeInvalida)
+def tratar(pedido, erro):
+    return JSONResponse({"erro": str(erro)}, status_code=422)
+
+@app.get("/entrada")
+def rota(idade: int):
+    return {"pode": pode_nadar(idade)}
+
+def comando(idade):
+    try:
+        return 0 if pode_nadar(idade) else 1
+    except IdadeInvalida:
+        return 2
+
+def ferramenta(idade):
+    try:
+        return "pode" if pode_nadar(idade) else "precisa de um adulto"
+    except IdadeInvalida as erro:
+        return f"pedido recusado: {erro}"
+
+resposta = TestClient(app).get("/entrada?idade=-1")
+print(resposta.status_code, resposta.json())
+print(comando(-1), "|", ferramenta(-1))
+'''
+explica = "O núcleo lança um erro do assunto dele. O número 422 e o código 2 ficam nas bordas que falam essas línguas. Se amanhã surgir uma quarta borda, ela terá de decidir só como contar o erro, e não o que é um erro."
+
+[lembrar]
+resumo = "A borda traduz; o núcleo decide."
+[[lembrar.perguntas]]
+p = "O que pode ficar na borda?"
+r = "Conversão de tipos, identificação de quem pede, formato da resposta e códigos do canal. Um `if` sobre o negócio é sinal de que algo vazou."
+[[lembrar.perguntas]]
+p = "A borda do agente precisa de cuidado especial?"
+r = "Sim. O modelo pode mandar argumentos errados ou tentar algo que a pessoa não pode fazer. A ferramenta valida e confere a permissão como qualquer outra borda."
+[[lembrar.perguntas]]
+p = "Quando não vale a pena separar?"
+r = "Quando há um canal só e a regra tem uma linha. Separe no dia em que surgir o segundo canal, ou quando testar pela borda ficar lento."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você prova que não há regra duplicada entre canais?"
+r = "Rodo a mesma tabela de casos por todas as bordas e comparo as respostas, com os limites incluídos. E um teste de importação garante que as bordas dependem do núcleo, e não o contrário."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Aniche e outros (2017), Code smells for Model-View-Controller architectures"
+url = "https://doi.org/10.1007/s10664-017-9540-2"
+apoia = "Um catálogo de seis cheiros próprios de aplicações web em MVC, feito com profissionais e ligado a mudanças e defeitos. DOI 10.1007/s10664-017-9540-2."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Alistair Cockburn (2005), Hexagonal architecture"
+url = "https://alistair.cockburn.us/hexagonal-architecture/"
+apoia = "O problema da regra que vaza para a interface, e a aplicação acionada por pessoas, programas, testes e lotes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Python: argparse"
+url = "https://docs.python.org/pt-br/3/library/argparse.html"
+apoia = "A borda de terminal: argumentos, opções e ajuda."
+
+[[visuais]]
+id = "bordas"
+secao = "rodar"
+titulo = "Três traduções, uma decisão"
+como = "Fluxo. Os três pedidos chegam ao núcleo; cada caixa colorida responde na língua do seu canal."
+alt = "Página, comando e agente à esquerda apontam para o núcleo idade 12 ou adulto; ao lado de cada um está a resposta: 200 com JSON, código 0 ou 1 e uma frase"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="12" y="20" width="130" height="52" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="77" y="51.5" font-size="16" text-anchor="middle" fill="#e6edf3">página</text><rect x="12" y="98" width="130" height="52" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="77" y="129.5" font-size="16" text-anchor="middle" fill="#e6edf3">comando</text><rect x="12" y="176" width="130" height="52" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="77" y="207.5" font-size="16" text-anchor="middle" fill="#e6edf3">agente</text><rect x="270" y="84" width="118" height="80" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="329" y="119.5" font-size="16" text-anchor="middle" fill="#e6edf3">núcleo</text><text x="329" y="139.5" font-size="16" text-anchor="middle" fill="#e6edf3">12 ou adulto</text><path d="M142 46L262 104" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#6aaeff" transform="translate(262 104) rotate(26)"/><path d="M142 124H258" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(258 124) rotate(0)"/><path d="M142 202L262 144" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(262 144) rotate(-26)"/><text x="212" y="50" font-size="15" text-anchor="start" fill="#6aaeff">JSON</text><text x="200" y="114" font-size="15" text-anchor="middle" fill="#facc15">0 ou 1</text><text x="212" y="212" font-size="15" text-anchor="start" fill="#c084fc">uma frase</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M142 124H264"/></circle></svg>
+'''
+
+[[visuais]]
+id = "quadro"
+secao = "imagine"
+titulo = "Um quadro para todos ou uma cópia para cada um"
+como = "Ilustração. À esquerda, os três olham o mesmo quadro. À direita, a cópia do quiosque ficou velha."
+alt = "À esquerda, um quadro com 10 anos ligado a portão, telefone e quiosque; à direita, cada um tem um papel, dois dizem 10 e o do quiosque diz 12, marcado em vermelho"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M200 16V236" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 6"/><rect x="46" y="22" width="108" height="66" rx="6" fill="#173a30" stroke="#b98552" stroke-width="6"/><text x="100" y="66" font-size="28" font-weight="700" text-anchor="middle" fill="#e6edf3">10</text><g fill="none" stroke="#34d399" stroke-width="2.5"><path d="M100 92V134M84 92L42 134M116 92L158 134"/></g><g fill="#24485a" stroke="#6aaeff" stroke-width="2"><rect x="18" y="138" width="50" height="60" rx="4"/><rect x="75" y="138" width="50" height="60" rx="8"/><rect x="132" y="138" width="50" height="60" rx="4"/></g><g stroke="#e6edf3" stroke-width="3" fill="none"><path d="M28 150V190M38 150V190M48 150V190M58 150V190"/><path d="M88 152q-6 16 8 28q8 8 16 2l-6-8-6 2q-6-6-4-14l4-4-6-8z"/><path d="M140 158H174M157 158V190"/></g><g fill="#f4f1e6"><rect x="222" y="30" width="60" height="50" rx="3"/><rect x="222" y="98" width="60" height="50" rx="3"/><rect x="222" y="166" width="60" height="50" rx="3" stroke="#ef4444" stroke-width="4"/></g><g font-size="24" font-weight="700" text-anchor="middle" fill="#17202c"><text x="252" y="64">10</text><text x="252" y="132">10</text><text x="252" y="200" fill="#dc2626">12</text></g><text x="100" y="226" font-size="16" text-anchor="middle" fill="#34d399">um quadro</text><text x="296" y="61" font-size="16" text-anchor="start" fill="#e6edf3">portão</text><text x="296" y="129" font-size="16" text-anchor="start" fill="#e6edf3">telefone</text><text x="296" y="190" font-size="16" text-anchor="start" fill="#e6edf3">quiosque</text><text x="296" y="211" font-size="15" text-anchor="start" fill="#fb8b8b">(cópia velha)</text></svg>
+'''

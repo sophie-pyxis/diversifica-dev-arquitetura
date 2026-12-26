@@ -1,0 +1,165 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Antes de mexer em código antigo sem testes, registre o que ele faz hoje. O teste não pergunta se está certo; pergunta se mudou."
+imagine = """
+Uma restauradora vai desmontar um mosaico antigo para trocar a base. Antes de tirar a primeira pedra, ela fotografa cada pedaço, inclusive uma pedra azul que parece fora do lugar.
+
+A foto não diz que a pedra azul está certa. Ela garante que, se a pedra mudar de lugar, alguém terá decidido isso.
+"""
+
+[preveja]
+intro = "Este estacionamento cobra por uma função que ninguém sabe explicar. A função `fotografar` guarda a resposta para cada entrada. Em inglês, isso se chama **characterization test**."
+codigo = '''
+def taxa_antiga(minutos):
+    if minutos <= 15:
+        return 0
+    if minutos > 120:
+        return 20
+    return 5 + minutos // 60 * 3
+
+def fotografar(funcao, entradas):
+    return {minutos: funcao(minutos) for minutos in entradas}
+
+foto = fotografar(taxa_antiga, [15, 16, 59, 60, 120, 121])
+print(foto)
+'''
+pergunta = "Quanto a foto registra para 120 minutos: 8, 11 ou 20?"
+resposta = "Registra 11. `120 // 60` dá 2, e 5 + 2 × 3 é 11. Um minuto depois, a taxa pula para 20. Talvez seja uma regra, talvez um engano antigo. A foto guarda os dois lados do pulo para você perguntar."
+
+[rodar]
+intro = "Veja como as entradas foram escolhidas: uma de cada lado dos números que aparecem no código."
+
+[[linhas]]
+n = 1
+faz = "Define a função antiga, como foi encontrada."
+porque = "Nenhuma linha muda antes da foto."
+[[linhas]]
+n = 2
+faz = "Trata a permanência curta."
+porque = "O limite 15 pede duas entradas: 15 e 16."
+[[linhas]]
+n = 3
+faz = "Não cobra nada."
+porque = "É um comportamento que as pessoas já esperam."
+[[linhas]]
+n = 4
+faz = "Trata a permanência longa."
+porque = "O limite 120 pede 120 e 121."
+[[linhas]]
+n = 5
+faz = "Cobra 20."
+porque = "Ninguém sabe de onde veio esse número. Ele entra na foto mesmo assim."
+[[linhas]]
+n = 6
+faz = "Soma 5 e mais 3 por hora completa."
+porque = "`//` joga fora os minutos quebrados, e por isso 59 e 60 diferem."
+[[linhas]]
+n = 8
+faz = "Define a câmera."
+porque = "Ela serve para qualquer função de uma entrada."
+[[linhas]]
+n = 9
+faz = "Guarda cada entrada com a resposta dela."
+porque = "O dicionário permite comparar duas fotos com `==`."
+[[linhas]]
+n = 11
+faz = "Tira a foto nos limites."
+porque = "Seis entradas bem escolhidas valem mais que mil no meio."
+[[linhas]]
+n = 12
+faz = "Mostra a foto."
+porque = "Este texto vai para o arquivo de teste."
+
+[quebre]
+intro = "Com a foto guardada, alguém reescreveu a função para ficar mais curta. Leu \"até 15 minutos\" e escreveu `<`."
+codigo = '''
+foto = {15: 0, 16: 5, 59: 5, 60: 8, 120: 11, 121: 20}
+
+def taxa_nova(minutos):
+    if minutos < 15:
+        return 0
+    return 20 if minutos > 120 else 5 + minutos // 60 * 3
+
+diferencas = {m: (foto[m], taxa_nova(m)) for m in foto if taxa_nova(m) != foto[m]}
+print("mudou:", diferencas)
+'''
+ler = """
+A saída mostra `{15: (0, 5)}`: para 15 minutos, antes era 0 e agora é 5. As outras cinco respostas continuam iguais.
+
+Sem a entrada 15 na foto, a comparação sairia vazia, e o defeito iria para a rua. A rede só segura onde tem malha.
+"""
+conserto = '''
+foto = {15: 0, 16: 5, 59: 5, 60: 8, 120: 11, 121: 20}
+
+def taxa_nova(minutos):
+    if minutos <= 15:
+        return 0
+    return 20 if minutos > 120 else 5 + minutos // 60 * 3
+
+diferencas = {m: (foto[m], taxa_nova(m)) for m in foto if taxa_nova(m) != foto[m]}
+print("mudou:", diferencas)
+'''
+porque = "A forma mudou, e a foto continua a mesma. Se um dia o dono decidir que o pulo de 11 para 20 é um engano, essa será outra mudança, com outro teste e o nome de quem decidiu."
+
+[agora]
+pedido = "Esta função não pode ser fotografada: `recibo(minutos)` chama `datetime.now()` e escreve a hora no texto. Crie um ponto de troca, chamado em inglês de **seam**: um parâmetro opcional `agora`, sem mudar quem já chama `recibo(30)`. Depois tire duas fotos com horas fixas."
+dica = "Guarde a função, e não o valor: `def recibo(minutos, agora=datetime.now)`. No teste, passe `lambda: datetime(2026, 3, 5, 9, 0)`."
+solucao = '''
+from datetime import datetime
+
+def recibo(minutos, agora=datetime.now):
+    return f"{minutos} min, saída às {agora():%H:%M}"
+
+for hora in [9, 23]:
+    instante = datetime(2026, 3, 5, hora, 0)
+    print(recibo(30, lambda: instante))
+print("chamada antiga funciona:", recibo(30).startswith("30 min"))
+'''
+explica = "O único texto que mudou na função foi o ponto de troca. Em produção, o relógio de verdade continua lá. Escrever `agora=datetime.now()` com parênteses seria um defeito: a hora seria lida uma vez, quando o arquivo carrega."
+
+[lembrar]
+resumo = "Fotografe o comportamento de hoje e só depois mude a forma."
+[[lembrar.perguntas]]
+p = "A foto mostra um resultado claramente errado. O que fazer?"
+r = "Registre assim mesmo e avise o dono. Corrigir é mudar comportamento: faça em outro passo, com um teste que diga o novo valor esperado."
+[[lembrar.perguntas]]
+p = "Como escolher as entradas?"
+r = "Olhe os números e os `if` do código e use os dois lados de cada limite. Uma medida de cobertura mostra as linhas que nenhuma entrada alcançou."
+[[lembrar.perguntas]]
+p = "Quando não vale a pena?"
+r = "Quando a função vai ser apagada, ou quando a regra é conhecida e curta. Aí escreva direto o teste do comportamento certo."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: você herdou 5 mil linhas sem teste e precisa mudar uma regra. Por onde começa?"
+r = "Não testo tudo. Acho o trecho que a mudança toca, crio um ponto de troca para o que é externo, fotografo os limites e só então mudo, em passos pequenos."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2024), Legacy Seam"
+url = "https://martinfowler.com/bliki/LegacySeam.html"
+apoia = "O ponto de troca, termo de Michael Feathers, e o uso dele para testar código antigo."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jalis (2002), Probe Tests: A Strategy for Growing Automated Tests around Legacy Code"
+url = "https://doi.org/10.1007/3-540-45672-4_12"
+apoia = "Trata de fazer crescer testes automáticos em volta de código antigo. DOI 10.1007/3-540-45672-4_12."
+
+[[visuais]]
+id = "mosaico"
+secao = "imagine"
+titulo = "A foto guarda até a pedra estranha"
+como = "Ilustração. O mosaico e a foto dele são iguais, com a pedra azul no mesmo lugar."
+alt = "À esquerda um mosaico de pedras amarelas e verdes com uma azul fora do padrão; no centro uma câmera; à direita a foto com o mesmo desenho"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="14" y="44" width="132" height="132" rx="6" fill="#2a3139"/><g fill="#facc15"><rect x="22" y="52" width="26" height="26"/><rect x="82" y="52" width="26" height="26"/><rect x="52" y="82" width="26" height="26"/><rect x="112" y="82" width="26" height="26"/><rect x="22" y="112" width="26" height="26"/><rect x="52" y="142" width="26" height="26"/><rect x="112" y="142" width="26" height="26"/></g><g fill="#34d399"><rect x="52" y="52" width="26" height="26"/><rect x="112" y="52" width="26" height="26"/><rect x="22" y="82" width="26" height="26"/><rect x="82" y="82" width="26" height="26"/><rect x="52" y="112" width="26" height="26"/><rect x="112" y="112" width="26" height="26"/><rect x="22" y="142" width="26" height="26"/><rect x="82" y="142" width="26" height="26"/></g><rect x="82" y="112" width="26" height="26" fill="#6aaeff"/><g><rect x="166" y="92" width="62" height="42" rx="6" fill="#64748b"/><rect x="182" y="84" width="22" height="10" rx="2" fill="#64748b"/><circle cx="197" cy="113" r="14" fill="#0f1419" stroke="#e6edf3" stroke-width="3"/></g><rect x="248" y="30" width="138" height="166" rx="4" fill="#f4f1e6"/><g transform="translate(243 -4) scale(1)"><g fill="#d6a90f"><rect x="16" y="46" width="26" height="26"/><rect x="76" y="46" width="26" height="26"/><rect x="46" y="76" width="26" height="26"/><rect x="106" y="76" width="26" height="26"/><rect x="16" y="106" width="26" height="26"/><rect x="46" y="136" width="26" height="26"/><rect x="106" y="136" width="26" height="26"/></g><g fill="#20966c"><rect x="46" y="46" width="26" height="26"/><rect x="106" y="46" width="26" height="26"/><rect x="16" y="76" width="26" height="26"/><rect x="76" y="76" width="26" height="26"/><rect x="46" y="106" width="26" height="26"/><rect x="106" y="106" width="26" height="26"/><rect x="16" y="136" width="26" height="26"/><rect x="76" y="136" width="26" height="26"/></g><rect x="76" y="106" width="26" height="26" fill="#2563eb"/></g><text x="317" y="184" font-size="16" fill="#17202c" text-anchor="middle">antes</text><text x="80" y="204" font-size="16" text-anchor="middle" fill="#e6edf3">o que existe</text><text x="317" y="220" font-size="16" text-anchor="middle" fill="#34d399">o que comparar</text></svg>
+'''
+
+[[visuais]]
+id = "limites"
+secao = "rodar"
+titulo = "As entradas moram dos dois lados de cada pulo"
+como = "Gráfico em degraus. Os pontos amarelos são as entradas da foto. O trecho entre 60 e 120 não tem ponto no meio."
+alt = "Degraus da taxa: 0 até 15 minutos, 5 até 59, 8 a partir de 60, 11 em 120 e 20 depois de 120, com seis pontos nos limites"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M44 206H390" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M44 206V20" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M44 206H84" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M88 164H204" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M208 139H352" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M362 38H390" fill="none" stroke="#6aaeff" stroke-width="2.5"/><g stroke="#64748b" stroke-width="2" stroke-dasharray="4 5"><path d="M86 206V164M206 164V139M357 114V38"/></g><g fill="#facc15"><circle cx="84" cy="206" r="6"/><circle cx="91" cy="164" r="6"/><circle cx="202" cy="164" r="6"/><circle cx="210" cy="139" r="6"/><circle cx="355" cy="114" r="6"/><circle cx="364" cy="38" r="6"/></g><text x="36" y="44" font-size="15" text-anchor="end" fill="#e6edf3">20</text><text x="36" y="119" font-size="15" text-anchor="end" fill="#e6edf3">11</text><text x="36" y="144" font-size="15" text-anchor="end" fill="#e6edf3">8</text><text x="36" y="169" font-size="15" text-anchor="end" fill="#e6edf3">5</text><text x="36" y="211" font-size="15" text-anchor="end" fill="#e6edf3">0</text><text x="86" y="228" font-size="15" text-anchor="middle" fill="#e6edf3">15</text><text x="206" y="228" font-size="15" text-anchor="middle" fill="#e6edf3">60</text><text x="357" y="228" font-size="15" text-anchor="middle" fill="#e6edf3">120</text><text x="216" y="246" font-size="15" text-anchor="middle" fill="#94a3b8">minutos</text></svg>
+'''

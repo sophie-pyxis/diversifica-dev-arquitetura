@@ -1,0 +1,232 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um monólito modular é um programa só, publicado de uma vez, com fronteiras de verdade por dentro. Cada módulo mostra uma entrada e esconde as tabelas, e um teste cobra isso a cada envio."
+imagine = """
+No mercado municipal, todas as bancas dividem o telhado, a luz e o horário. Mas cada uma tem o próprio balcão. Quem quer queijo pede no balcão; não entra por trás para mexer na geladeira.
+
+Se uma banca crescer demais, ela aluga uma loja na rua. Mudar é possível porque o balcão já existia.
+"""
+
+[preveja]
+intro = "O dicionário representa um projeto: nome do arquivo e o `import` que ele faz. A regra: de outro módulo, só se importa `api`."
+codigo = '''
+import ast
+
+projeto = {
+    "cobranca/api.py": "from turmas import api",
+    "cobranca/boleto.py": "from turmas import tabelas",
+    "turmas/api.py": "from turmas import tabelas",
+}
+
+def invasoes(projeto):
+    achadas = []
+    for arquivo, codigo in projeto.items():
+        modulo = arquivo.split("/")[0]
+        for no in ast.walk(ast.parse(codigo)):
+            if isinstance(no, ast.ImportFrom) and no.module != modulo:
+                achadas += [f"{arquivo} -> {no.module}.{nome.name}" for nome in no.names if nome.name != "api"]
+    return achadas
+
+print(invasoes(projeto))
+'''
+pergunta = "Dois arquivos importam `tabelas`. O teste acusa os dois, um ou nenhum?"
+resposta = "Acusa um: `cobranca/boleto.py`, que foi mexer nas tabelas de outro módulo. `turmas/api.py` usa as próprias tabelas, e isso é permitido. A fronteira diz quem pode, e não o que existe."
+
+[rodar]
+intro = "Troque mentalmente `tabelas` por `api` no segundo arquivo. É tudo o que falta para a lista ficar vazia."
+
+[[linhas]]
+n = 1
+faz = "Traz o leitor de código."
+porque = "O teste não executa o projeto."
+[[linhas]]
+n = 3
+faz = "Abre o projeto de exemplo."
+porque = "Em um projeto real, viria dos arquivos da pasta."
+[[linhas]]
+n = 4
+faz = "A cobrança usa a entrada de turmas."
+porque = "É o caminho combinado."
+[[linhas]]
+n = 5
+faz = "Outro arquivo da cobrança vai direto às tabelas."
+porque = "Funciona hoje, e prende os dois módulos."
+[[linhas]]
+n = 6
+faz = "Turmas usa as próprias tabelas."
+porque = "Dentro do módulo, tudo é permitido."
+[[linhas]]
+n = 9
+faz = "Define o teste de fronteira."
+porque = "Ele transforma um combinado em falha visível."
+[[linhas]]
+n = 10
+faz = "Começa sem achados."
+porque = "Vamos listar todos de uma vez."
+[[linhas]]
+n = 11
+faz = "Percorre cada arquivo."
+porque = "Nenhum fica de fora, nem o que foi criado ontem."
+[[linhas]]
+n = 12
+faz = "Descobre o módulo pela pasta."
+porque = "A estrutura das pastas passa a ter significado."
+[[linhas]]
+n = 13
+faz = "Percorre a árvore do código."
+porque = "Encontra o `import` em qualquer lugar do arquivo."
+[[linhas]]
+n = 14
+faz = "Fica só com o que vem de outro módulo."
+porque = "O que é interno não interessa ao teste."
+[[linhas]]
+n = 15
+faz = "Anota o que não for `api`."
+porque = "A mensagem diz quem invadiu e o quê."
+[[linhas]]
+n = 16
+faz = "Devolve a lista."
+porque = "Vazia significa fronteira respeitada."
+[[linhas]]
+n = 18
+faz = "Mostra o resultado."
+porque = "Na esteira, uma lista com itens pararia a publicação."
+
+[arquitetura]
+decisao = "A escola escolheu um monólito modular, com `turmas`, `cobranca` e `avisos` no mesmo programa. A restrição: uma equipe de cinco pessoas, sem ninguém de plantão para operar vários serviços. O preço é publicar tudo junto e parar tudo junto."
+validade = "Reveja quando um módulo precisar de escala própria, de outro ritmo de publicação ou de isolamento de falha, com medida que mostre isso. O módulo que já tem `api` e tabelas próprias sai primeiro."
+[[arquitetura.opcoes]]
+nome = "Monólito modular"
+ganha = "Uma publicação, transação local e fronteiras testadas."
+custa = "Uma falha grave derruba os três módulos."
+motivo = "Escolhida: cabe em cinco pessoas e deixa a porta aberta."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um serviço por módulo"
+ganha = "Escala e publicação separadas."
+custa = "Rede, contratos, painéis e plantão para três serviços."
+motivo = "Recusada: nenhum módulo tem hoje uma carga que peça isso."
+[[arquitetura.opcoes]]
+nome = "Um programa sem fronteiras"
+ganha = "Nenhuma regra para aprender."
+custa = "Qualquer mudança pode quebrar qualquer parte."
+motivo = "Recusada: já é assim, e cada entrega fica mais lenta."
+
+[quebre]
+intro = "A fronteira também passa pelo banco. A cobrança contou as alunas lendo a tabela de `turmas`. Depois, `turmas` renomeou uma coluna que era só dela."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE alunas (nome TEXT, turma TEXT)")
+banco.execute("INSERT INTO alunas VALUES ('Iara', 'A'), ('Davi', 'A')")
+
+def cobrar(turma):
+    consulta = "SELECT count(*) FROM alunas WHERE turma = ?"
+    return banco.execute(consulta, (turma,)).fetchone()[0] * 30
+
+print(cobrar("A"))
+banco.execute("ALTER TABLE alunas RENAME COLUMN turma TO grupo")
+print(cobrar("A"))
+'''
+ler = """
+A primeira cobrança deu 60. Depois da troca, `no such column: turma`. Ninguém mexeu na cobrança, e foi ela que parou.
+
+O teste de `import` não viu nada, porque a invasão estava dentro de um texto SQL. Pastas separadas com tabelas abertas são uma fronteira de fachada.
+"""
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE alunas (nome TEXT, grupo TEXT)")
+banco.execute("INSERT INTO alunas VALUES ('Iara', 'A'), ('Davi', 'A')")
+
+def contar_alunas(turma):
+    consulta = "SELECT count(*) FROM alunas WHERE grupo = ?"
+    return banco.execute(consulta, (turma,)).fetchone()[0]
+
+def cobrar(turma):
+    return contar_alunas(turma) * 30
+
+print(cobrar("A"))
+'''
+porque = "`contar_alunas` pertence a `turmas` e muda junto com a tabela. A cobrança só conhece a pergunta. Para tornar isso obrigatório, dê a cada módulo o próprio esquema no banco e um usuário sem acesso aos outros."
+
+[agora]
+pedido = "Fronteiras também se perdem em círculo. Escreva `tem_ciclo(depende)`, que recebe um dicionário \"módulo: de quem ele depende\". Teste com `cobranca` → `turmas` e `avisos` → `turmas`; depois acrescente `turmas` → `avisos` e teste de novo."
+dica = "`graphlib.TopologicalSorter(depende).prepare()` lança `CycleError` quando não existe uma ordem possível."
+solucao = '''
+from graphlib import CycleError, TopologicalSorter
+
+def tem_ciclo(depende):
+    try:
+        TopologicalSorter(depende).prepare()
+    except CycleError:
+        return True
+    return False
+
+depende = {"cobranca": {"turmas"}, "avisos": {"turmas"}, "turmas": set()}
+print("antes:", tem_ciclo(depende))
+novo = {**depende, "turmas": {"avisos"}}
+print("depois:", tem_ciclo(novo))
+'''
+explica = "Com o círculo, `turmas` e `avisos` só podem ser entendidos, testados e extraídos juntos: viraram um módulo com dois nomes. Uma saída é inverter a dependência. Outra, que vem ainda neste nível, é avisar com um evento."
+
+[lembrar]
+resumo = "Uma publicação, vários donos, e um teste em cada porta."
+[[lembrar.perguntas]]
+p = "O que separa um monólito modular de um monólito com pastas?"
+r = "A cobrança automática. Sem um teste que falhe, qualquer pressa atravessa a fronteira, e ninguém nota."
+[[lembrar.perguntas]]
+p = "Dois módulos podem usar o mesmo banco de dados?"
+r = "Podem dividir o servidor. O que não dividem é tabela: cada uma tem um dono, e os outros perguntam a ele."
+[[lembrar.perguntas]]
+p = "Quando não vale a pena?"
+r = "Em um programa pequeno de uma pessoa, em que os módulos teriam um arquivo cada. E também quando já há equipes que precisam publicar sem esperar umas pelas outras."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: por que não começar logo com microsserviços?"
+r = "Porque a fronteira certa costuma aparecer depois, e movê-la dentro de um programa é barato. Começo modular, meço e extraio o que tiver razão para sair."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Su e Li (2024), Modular Monolith: Is This the Trend in Software Architecture?"
+url = "https://doi.org/10.1145/3643657.3643911"
+apoia = "Revisão de textos da indústria: o estilo aparece como alternativa aos microsserviços e como possível etapa antes deles. DOI 10.1145/3643657.3643911."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2015), Monolith First"
+url = "https://martinfowler.com/bliki/MonolithFirst.html"
+apoia = "O argumento para começar por um monólito e a dificuldade de acertar as fronteiras no início."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Import Linter"
+url = "https://import-linter.readthedocs.io/en/stable/"
+apoia = "Uma ferramenta pronta para cobrar regras de importação entre módulos Python."
+
+[[fontes]]
+tipo = "autora"
+texto = "C4 | Como mostrar módulos que compartilham uma implantação"
+url = "https://dev.to/sophie-pyxis/c4-como-mostrar-modulos-que-compartilham-uma-implantacao-246m"
+apoia = "Como desenhar módulos que são publicados juntos."
+
+[[visuais]]
+id = "mercado"
+secao = "imagine"
+titulo = "Um telhado, três balcões"
+como = "Ilustração. Os pedidos chegam pelo balcão de cada banca. A geladeira atrás é só dela."
+alt = "Um telhado comprido cobre três bancas com toldos de cores diferentes; cada uma tem um balcão na frente e uma geladeira atrás"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M10 58L200 12L390 58z" fill="#7a5230"/><rect x="18" y="58" width="364" height="6" fill="#b98552"/><g fill="#2a3139" stroke="#94a3b8" stroke-width="2"><rect x="58" y="96" width="44" height="66" rx="4"/><rect x="178" y="96" width="44" height="66" rx="4"/><rect x="298" y="96" width="44" height="66" rx="4"/></g><g stroke="#94a3b8" stroke-width="3"><path d="M94 112v12M214 112v12M334 112v12M58 132h44M178 132h44M298 132h44"/></g><g><path d="M26 70h108l-8 20H34z" fill="#6aaeff"/><path d="M146 70h108l-8 20H154z" fill="#facc15"/><path d="M266 70h108l-8 20H274z" fill="#f472b6"/></g><g fill="#b98552"><rect x="26" y="168" width="108" height="36" rx="4"/><rect x="146" y="168" width="108" height="36" rx="4"/><rect x="266" y="168" width="108" height="36" rx="4"/></g><path d="M140 70V204M260 70V204" stroke="#475569" stroke-width="4"/><g font-size="16" font-weight="700" text-anchor="middle" fill="#0f1419"><text x="80" y="191">api</text><text x="200" y="191">api</text><text x="320" y="191">api</text></g><text x="80" y="232" font-size="16" text-anchor="middle" fill="#6aaeff">turmas</text><text x="200" y="232" font-size="16" text-anchor="middle" fill="#facc15">cobrança</text><text x="320" y="232" font-size="16" text-anchor="middle" fill="#f472b6">avisos</text></svg>
+'''
+
+[[visuais]]
+id = "fronteira"
+secao = "linhas"
+titulo = "A porta certa e a invasão"
+como = "Fluxo dentro de uma só implantação. A seta verde usa a entrada. A vermelha tracejada vai às tabelas, e o teste a acusa."
+alt = "Uma moldura com dois módulos; em cobrança, api aponta para a api de turmas; boleto aponta para as tabelas de turmas com seta vermelha marcada com xis"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="6" y="8" width="388" height="244" rx="14" fill="none" stroke="#e6edf3" stroke-width="2" stroke-dasharray="7 6"/><rect x="20" y="48" width="150" height="166" rx="12" fill="#3d3413" fill-opacity=".5" stroke="#facc15" stroke-width="2"/><rect x="230" y="48" width="150" height="166" rx="12" fill="#16283d" fill-opacity=".7" stroke="#6aaeff" stroke-width="2"/><text x="95" y="36" font-size="16" text-anchor="middle" fill="#facc15">cobrança</text><text x="305" y="36" font-size="16" text-anchor="middle" fill="#6aaeff">turmas</text><rect x="36" y="66" width="118" height="46" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="95" y="94.5" font-size="16" text-anchor="middle" fill="#e6edf3">api</text><rect x="36" y="150" width="118" height="46" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="95" y="178.5" font-size="16" text-anchor="middle" fill="#e6edf3">boleto</text><rect x="246" y="66" width="118" height="46" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="305" y="94.5" font-size="16" text-anchor="middle" fill="#e6edf3">api</text><rect x="246" y="150" width="118" height="46" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="305" y="178.5" font-size="16" text-anchor="middle" fill="#e6edf3">tabelas</text><path d="M154 89H234" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(234 89) rotate(0)"/><path d="M154 173H234" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(234 173) rotate(0)"/><path d="M305 112V138" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(305 138) rotate(90)"/><path d="M190 163l20 20M210 163l-20 20" stroke="#fb8b8b" stroke-width="4"/><text x="200" y="240" font-size="16" text-anchor="middle" fill="#e6edf3">uma implantação</text><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.4s" repeatCount="indefinite" path="M154 89H240"/></circle></svg>
+'''

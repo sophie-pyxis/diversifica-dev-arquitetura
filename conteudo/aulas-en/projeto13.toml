@@ -1,0 +1,330 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "You are going to rework the class API without changing what it does. The rule moves out of the route, the database becomes an adapter, and the same test proves that swapping the adapter changes nothing."
+imagine = """
+A theatre company goes on tour with the same play. In one town there is a revolving stage; in another, a platform in the square. The script is the same, and the crew adapts lights and set to each place.
+
+Before the curtain opens, they run the same short rehearsal on every stage. If a scene does not work on the platform, they find out there, not in front of the audience.
+"""
+
+[preveja]
+intro = "In the level 7 project, the route checked the repeated key, added the absence and saved, with SQL in the middle. Here the rule stands alone. `register` is the port: it says how many absences there are, returns an old receipt and saves."
+codigo = '''
+def mark_absence(name, key, register):
+    receipt = register.receipt(key)
+    if receipt is not None:
+        return receipt
+    total = register.absences(name) + 1
+    register.save(name, total, key)
+    return total
+
+class MemoryRegister:
+    def __init__(self, absences):
+        self._absences, self._receipts = dict(absences), {}
+    def receipt(self, key):
+        return self._receipts.get(key)
+    def absences(self, name):
+        return self._absences[name]
+    def save(self, name, total, key):
+        self._absences[name], self._receipts[key] = total, total
+
+register = MemoryRegister({"Davi": 4})
+print([mark_absence("Davi", key, register) for key in ["b-1", "b-1", "b-2"]])
+'''
+pergunta = "Davi has 4 absences. Three requests arrive, and the second repeats the first one's key. Is the list `[5, 6, 7]`, `[5, 5, 6]` or `[5, 5, 5]`?"
+resposta = "It is `[5, 5, 6]`. The repeated key returns the stored receipt and does not add. The new key adds. This is the same promise as the level 7 API, now checked with no server, header or SQL."
+
+[rodar]
+intro = "Read the whole of `mark_absence`. It would fit in a conversation with the school secretary."
+
+[[linhas]]
+n = 1
+faz = "Defines the rule, with the port as a parameter."
+porque = "This is the core of the project."
+[[linhas]]
+n = 2
+faz = "Looks for a receipt with this key."
+porque = "Whoever repeats the request should get the same answer."
+[[linhas]]
+n = 3
+faz = "Asks whether it found one."
+porque = "`is not None` matters: a receipt with the value 0 would still be a receipt."
+[[linhas]]
+n = 4
+faz = "Returns the old answer."
+porque = "Nothing is added a second time."
+[[linhas]]
+n = 5
+faz = "Adds one absence."
+porque = "The total comes from the register, not from the caller."
+[[linhas]]
+n = 6
+faz = "Saves total and key together."
+porque = "The port receives both at once, so that the adapter can save them in one transaction."
+[[linhas]]
+n = 7
+faz = "Returns the total."
+porque = "A number, not JSON."
+[[linhas]]
+n = 9
+faz = "Defines the first adapter."
+porque = "It serves the quick tests."
+[[linhas]]
+n = 10
+faz = "Takes the starting absences."
+porque = "Each test starts wherever it wants."
+[[linhas]]
+n = 11
+faz = "Copies the dictionary and creates the receipts."
+porque = "The copy stops one test from changing another's data."
+[[linhas]]
+n = 12
+faz = "Meets the first operation."
+porque = "It returns `None` when there is no receipt."
+[[linhas]]
+n = 13
+faz = "Fetches the receipt."
+porque = "`get` avoids an error for a new key."
+[[linhas]]
+n = 14
+faz = "Meets the second."
+porque = "It talks about students, not table rows."
+[[linhas]]
+n = 15
+faz = "Returns the absences."
+porque = "An unknown name raises `KeyError`. Keep that detail in mind."
+[[linhas]]
+n = 16
+faz = "Meets the third."
+porque = "With all three, the register is complete."
+[[linhas]]
+n = 17
+faz = "Updates both dictionaries."
+porque = "Total and receipt change together."
+[[linhas]]
+n = 19
+faz = "Creates the register with Davi."
+porque = "The scenario from the earlier project."
+[[linhas]]
+n = 20
+faz = "Marks three times."
+porque = "New, repeated and new."
+
+[arquitetura]
+decisao = "The project keeps a core, one port for the register and room for thin edges. The constraint: the level 6 dashboard uses the API every day, and no response may change. The price is one more adapter and a contract test that runs against both."
+validade = "Review it if the school keeps a single database for ever and the rule does not grow. In that case, the level 7 route with SQL was enough, and this version is an exercise."
+[[arquitetura.opcoes]]
+nome = "Core with one port"
+ganha = "A rule tested without a database and a proven adapter swap."
+custa = "More classes for the same response."
+motivo = "Chosen: the school will change databases next term."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Leave it as it is"
+ganha = "No risk today."
+custa = "Changing the database would touch every route."
+motivo = "Refused: the change already has a date."
+[[arquitetura.opcoes]]
+nome = "Rewrite everything as services"
+ganha = "Separate scaling for notices and absences."
+custa = "Network, contracts and operations for a single school."
+motivo = "Refused: no load calls for it."
+
+[quebre]
+intro = "The SQLite adapter was finished and passed the tests with Davi. Then someone marks an absence for a name that does not exist."
+codigo = '''
+import sqlite3
+
+class SQLiteRegister:
+    def __init__(self):
+        self.database = sqlite3.connect(":memory:")
+        self.database.execute("CREATE TABLE student (name TEXT, absences INTEGER)")
+        self.database.execute("INSERT INTO student VALUES ('Davi', 4)")
+    def absences(self, name):
+        row = self.database.execute("SELECT absences FROM student WHERE name = ?", (name,)).fetchone()
+        return row[0] if row else None
+
+register = SQLiteRegister()
+print(register.absences("Davi") + 1)
+print(register.absences("Zoe") + 1)
+'''
+ler = """
+Davi goes to 5. For Zoe, `TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'`. In the same case, the in-memory adapter would raise `KeyError`.
+
+Two adapters, two behaviours: the port never said what to do with an unknown name. The agreement was incomplete.
+"""
+conserto = '''
+import sqlite3
+
+class UnknownStudent(Exception):
+    pass
+
+class SQLiteRegister:
+    def __init__(self):
+        self.database = sqlite3.connect(":memory:")
+        self.database.execute("CREATE TABLE student (name TEXT, absences INTEGER)")
+        self.database.execute("INSERT INTO student VALUES ('Davi', 4)")
+    def absences(self, name):
+        row = self.database.execute("SELECT absences FROM student WHERE name = ?", (name,)).fetchone()
+        if row is None:
+            raise UnknownStudent(name)
+        return row[0]
+
+register = SQLiteRegister()
+print(register.absences("Davi") + 1)
+try:
+    register.absences("Zoe")
+except UnknownStudent as error:
+    print("unknown:", error)
+'''
+porque = "The error gained a name from the domain and joined the agreement. Both adapters must raise it, and the edge knows how to translate it into 404. Zoe's case goes into the contract test, so that a third adapter does not repeat the story."
+
+[agora]
+pedido = "Build the full version: the rule, both adapters with `UnknownStudent`, `create_app(register)` with the route `POST /students/{name}/absences` and a contract with three checks, run against both adapters. Then show that the API answers the same with either: 201 for Davi and 404 for Zoe."
+dica = "Keep the adapters as functions that create a new register: `{\"memory\": lambda: ...}`. Each check asks for a clean register. In SQLite, use `with self.database:` to save total and receipt together."
+solucao = '''
+import sqlite3
+from fastapi import FastAPI, Header
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+
+class UnknownStudent(Exception):
+    pass
+
+def mark_absence(name, key, register):
+    receipt = register.receipt(key)
+    if receipt is not None:
+        return receipt
+    total = register.absences(name) + 1
+    register.save(name, total, key)
+    return total
+
+class MemoryRegister:
+    def __init__(self, absences):
+        self._absences, self._receipts = dict(absences), {}
+    def receipt(self, key):
+        return self._receipts.get(key)
+    def absences(self, name):
+        if name not in self._absences:
+            raise UnknownStudent(name)
+        return self._absences[name]
+    def save(self, name, total, key):
+        self._absences[name], self._receipts[key] = total, total
+
+class SQLiteRegister:
+    def __init__(self, absences):
+        self.database = sqlite3.connect(":memory:", check_same_thread=False)
+        self.database.execute("CREATE TABLE student (name TEXT PRIMARY KEY, absences INTEGER)")
+        self.database.execute("CREATE TABLE receipt (key TEXT PRIMARY KEY, total INTEGER)")
+        self.database.executemany("INSERT INTO student VALUES (?, ?)", absences.items())
+        self.database.commit()
+    def receipt(self, key):
+        row = self.database.execute("SELECT total FROM receipt WHERE key = ?", (key,)).fetchone()
+        return row[0] if row else None
+    def absences(self, name):
+        row = self.database.execute("SELECT absences FROM student WHERE name = ?", (name,)).fetchone()
+        if row is None:
+            raise UnknownStudent(name)
+        return row[0]
+    def save(self, name, total, key):
+        with self.database:
+            self.database.execute("UPDATE student SET absences = ? WHERE name = ?", (total, name))
+            self.database.execute("INSERT INTO receipt VALUES (?, ?)", (key, total))
+
+def create_app(register):
+    app = FastAPI()
+
+    @app.exception_handler(UnknownStudent)
+    def handle(request, error):
+        return JSONResponse({"error": "student not found"}, status_code=404)
+
+    @app.post("/students/{name}/absences", status_code=201)
+    def route(name: str, idempotency_key: str = Header()):
+        return {"name": name, "absences": mark_absence(name, idempotency_key, register)}
+
+    return app
+
+def repeated_key_counts_once(register):
+    assert mark_absence("Davi", "b-1", register) == mark_absence("Davi", "b-1", register) == 5
+
+def new_key_adds(register):
+    mark_absence("Davi", "b-1", register)
+    assert mark_absence("Davi", "b-2", register) == 6
+
+def unknown_is_refused(register):
+    try:
+        mark_absence("Zoe", "b-1", register)
+    except UnknownStudent:
+        assert register.receipt("b-1") is None
+    else:
+        raise AssertionError("Zoe should be refused")
+
+contract = [repeated_key_counts_once, new_key_adds, unknown_is_refused]
+for name, create in {"memory": MemoryRegister, "SQLite": SQLiteRegister}.items():
+    for check in contract:
+        check(create({"Davi": 4}))
+    client = TestClient(create_app(create({"Davi": 4})))
+    requests = [("Davi", "b-1"), ("Zoe", "b-2")]
+    responses = [client.post(f"/students/{who}/absences", headers={"Idempotency-Key": key}) for who, key in requests]
+    print(name, len(contract), "checks", [(r.status_code, r.json()) for r in responses])
+'''
+explica = "Both lines show the same responses: the swap is proven for these cases. Before release, you need to bring back what this version left aside: the login, refusing the same key for another student (today, Zoe with the key `b-1` would get Davi's receipt) and the notice to the family, which can now be an event. Contention is missing too: two requests at the same instant read the same total, and that is solved in the adapter, with the sum inside the transaction."
+
+[lembrar]
+resumo = "Take the rule out of the route, write the port's contract and run the same test against each adapter."
+[[lembrar.perguntas]]
+p = "Why does the contract test run against the in-memory adapter too?"
+r = "Because the quick tests rely on it. If it behaves differently, they prove a rule that does not exist in production."
+[[lembrar.perguntas]]
+p = "Where does the transaction live: in the rule or in the adapter?"
+r = "In the adapter, which knows the database. The rule helps by handing over total and key in a single call, so that it is possible to save all or nothing."
+[[lembrar.perguntas]]
+p = "What would you leave out if this were a one-week project?"
+r = "The second implementation and the port. I would keep the rule in a separate function, because that costs little and already allows testing."
+[[lembrar.perguntas]]
+p = "In an interview: how would you make this change in a live system?"
+r = "I photograph the API's current responses, extract the rule in small steps, create the port with the SQL that already exists and only then write the second adapter. Each step goes live on its own and can be undone."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Alistair Cockburn (2005), Hexagonal architecture"
+url = "https://alistair.cockburn.us/hexagonal-architecture/"
+apoia = "The pattern used in the project, with ports, adapters and tests without a database."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2011), Contract Test"
+url = "https://martinfowler.com/bliki/ContractTest.html"
+apoia = "The need to check that the test double answers as the real service does."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Parnas (1972), On the criteria to be used in decomposing systems into modules"
+url = "https://doi.org/10.1145/361598.361623"
+apoia = "The criterion of the whole level: divide by the decisions that may change. Here, the decision is where to store. DOI 10.1145/361598.361623."
+
+[[fontes]]
+tipo = "oficial"
+texto = "FastAPI documentation: Testing"
+url = "https://fastapi.tiangolo.com/tutorial/testing/"
+apoia = "`TestClient`, which makes requests to the application without starting a server."
+
+[[visuais]]
+id = "antesdepois"
+secao = "rodar"
+titulo = "The rule moved out of the route"
+como = "Compare both sides. Before, one box with three subjects. After, three boxes, and the middle one does not know the other technologies."
+alt = "On the left, one large box with HTTP, rule and SQL together; on the right, route points to the rule, and the register, in memory or SQLite, connects to the rule's port"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><text x="84" y="28" font-size="16" text-anchor="middle" fill="#fb8b8b">before</text><text x="284" y="28" font-size="16" text-anchor="middle" fill="#34d399">after</text><rect x="16" y="42" width="136" height="230" rx="12" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><rect x="30" y="58" width="108" height="52" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="84" y="89.5" font-size="16" text-anchor="middle" fill="#e6edf3">HTTP</text><rect x="30" y="128" width="108" height="52" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="84" y="159.5" font-size="16" text-anchor="middle" fill="#e6edf3">rule</text><rect x="30" y="198" width="108" height="52" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="84" y="229.5" font-size="16" text-anchor="middle" fill="#e6edf3">SQL</text><path d="M172 16V278" fill="none" stroke="#94a3b8" stroke-width="2.5"/><rect x="204" y="42" width="160" height="46" rx="9" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="284" y="70.5" font-size="16" text-anchor="middle" fill="#e6edf3">route</text><rect x="204" y="120" width="160" height="52" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="284" y="151.5" font-size="16" text-anchor="middle" fill="#e6edf3">mark_absence</text><rect x="250" y="176" width="68" height="11" rx="4" fill="#facc15"/><rect x="186" y="232" width="94" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="233" y="260.5" font-size="16" text-anchor="middle" fill="#e6edf3">memory</text><rect x="292" y="232" width="94" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="339" y="260.5" font-size="16" text-anchor="middle" fill="#e6edf3">SQLite</text><path d="M284 88V108" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#94a3b8" transform="translate(284 108) rotate(90)"/><path d="M236 232L268 198" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(268 198) rotate(-47)"/><path d="M338 232L300 198" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(300 198) rotate(-138)"/><text x="326" y="196" font-size="15" text-anchor="start" fill="#facc15">port</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M284 88V114"/></circle></svg>
+'''
+
+[[visuais]]
+id = "contrato"
+secao = "agora"
+titulo = "The same contract on every stage"
+como = "Table. Each row is a promise; each column, an adapter. The swap counts only when the whole column is ticked."
+alt = "Three promises, repeated key counts once, new key adds and unknown is refused, all ticked in the memory and SQLite columns"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="196" y="12" width="92" height="42" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="242" y="38.5" font-size="16" text-anchor="middle" fill="#e6edf3">memory</text><rect x="298" y="12" width="92" height="42" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="344" y="38.5" font-size="16" text-anchor="middle" fill="#e6edf3">SQLite</text><rect x="10" y="64" width="176" height="48" rx="9" fill="#17202c" stroke="#e6edf3" stroke-width="2"/><text x="98" y="93.5" font-size="16" text-anchor="middle" fill="#e6edf3">repeated key: 5</text><rect x="10" y="122" width="176" height="48" rx="9" fill="#17202c" stroke="#e6edf3" stroke-width="2"/><text x="98" y="151.5" font-size="16" text-anchor="middle" fill="#e6edf3">new key: 6</text><rect x="10" y="180" width="176" height="48" rx="9" fill="#17202c" stroke="#e6edf3" stroke-width="2"/><text x="98" y="209.5" font-size="16" text-anchor="middle" fill="#e6edf3">unknown: 404</text><rect x="196" y="64" width="92" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="242" y="93.5" font-size="16" text-anchor="middle" fill="#e6edf3">✓</text><rect x="298" y="64" width="92" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="344" y="93.5" font-size="16" text-anchor="middle" fill="#e6edf3">✓</text><rect x="196" y="122" width="92" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="242" y="151.5" font-size="16" text-anchor="middle" fill="#e6edf3">✓</text><rect x="298" y="122" width="92" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="344" y="151.5" font-size="16" text-anchor="middle" fill="#e6edf3">✓</text><rect x="196" y="180" width="92" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="242" y="209.5" font-size="16" text-anchor="middle" fill="#e6edf3">✓</text><rect x="298" y="180" width="92" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="344" y="209.5" font-size="16" text-anchor="middle" fill="#e6edf3">✓</text></svg>
+'''
