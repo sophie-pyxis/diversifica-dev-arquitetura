@@ -137,6 +137,11 @@ class Leitor:
         saida = virgula2.sub(r"<mn>\1,\2</mn>", saida)
         return re.sub(r'\s*xmlns="[^"]+"', "", saida, count=1)
 
+    def na_linha(self, tex: str) -> str:
+        """Fórmula no meio da frase. A longa ganha uma caixa que rola no celular, em vez de vazar."""
+        pronta = self.formula(tex)
+        return f'<span class="flonga">{pronta}</span>' if len(tex) > 34 else pronta
+
     def citar(self, dentro: str) -> str:
         itens = []
         for pedaco in dentro.split(";"):
@@ -165,7 +170,7 @@ class Leitor:
 
         texto = re.sub(r"`([^`]+)`", lambda m: guardar(f"<code>{html.escape(m[1])}</code>"), texto)
         texto = texto.replace(r"\$", "\x01")
-        texto = re.sub(r"\$([^$]+)\$", lambda m: guardar(self.formula(m[1])), texto)
+        texto = re.sub(r"\$([^$]+)\$", lambda m: guardar(self.na_linha(m[1])), texto)
         texto = re.sub(r"\[(@[^\]]+)\]", lambda m: guardar(self.citar(m[1])), texto)
         texto = re.sub(r"\[aula:(\w+)\]", lambda m: guardar(self.ligar(m[1])), texto)
         texto = html.escape(texto, quote=False).replace("\x01", "$")
