@@ -1,0 +1,199 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "An infrastructure tool stays for years: it carries code, state and the team's skills. Compare licence, language and where the state lives against your constraints, and see which criterion really decides."
+imagine = """
+A neighbourhood team is looking for a pitch to train on. The club's pitch is good and comes with a clause: train as much as you like, but do not open a football school there that competes with the club's. The association's pitch has no such clause, and the residents themselves look after it.
+
+If you only want to train, both will do. If you plan to open a football school, the clause changes everything. The two pitches may have the same grass.
+"""
+
+[preveja]
+intro = "**The case.** Banco Alameda, a fictional bank, uses two clouds and already writes HCL, the language of Terraform and OpenTofu. The weights and the scores from 1 to 5 are invented. The second sum repeats the first with the licence weight at zero."
+codigo = '''
+weights = {"reach": 3, "licence": 2, "team": 3}
+scores = {
+    "Terraform": {"reach": 5, "licence": 3, "team": 4},
+    "OpenTofu": {"reach": 5, "licence": 5, "team": 4},
+    "CloudFormation": {"reach": 1, "licence": 4, "team": 2},
+}
+
+def total(name, weights):
+    return sum(weights[c] * scores[name][c] for c in weights)
+
+for case in [weights, weights | {"licence": 0}]:
+    print({name: total(name, case) for name in scores})
+'''
+pergunta = "Without the licence weight, who comes out ahead: Terraform, OpenTofu or is it a tie?"
+resposta = "It is a tie, at 27. With the licence, OpenTofu has 37 and Terraform 33. The whole decision hangs on one criterion, so that is what the conversation has to be about."
+
+[rodar]
+intro = "Compare the two lines that come out. The gap between the first two disappears; the gap to the third stays large, because of reach and team."
+
+[[linhas]]
+n = 1
+faz = "Sets the weight of each criterion."
+porque = "The weight writes down what matters before you look at the tools."
+[[linhas]]
+n = 2
+faz = "Opens the scores."
+porque = "Each score should come with a sentence that justifies it."
+[[linhas]]
+n = 3
+faz = "Scores Terraform."
+porque = "It talks to many clouds; the licence restricts those who sell a competing product."
+[[linhas]]
+n = 4
+faz = "Scores OpenTofu."
+porque = "The same reach and the same language, with an open licence."
+[[linhas]]
+n = 5
+faz = "Scores CloudFormation."
+porque = "It is an AWS service; the bank's second cloud would be left out."
+[[linhas]]
+n = 8
+faz = "Creates the function for the sum."
+porque = "Taking the weights as input lets you repeat the sum with others."
+[[linhas]]
+n = 9
+faz = "Adds up weight times score."
+porque = "It is a weighted average without the final division."
+[[linhas]]
+n = 11
+faz = "Tries two sets of weights."
+porque = "The `|` sign joins dictionaries, and the right-hand one wins. Only the licence changes."
+[[linhas]]
+n = 12
+faz = "Shows the totals."
+porque = "What matters is whether the order changes, more than the number."
+
+[arquitetura]
+decisao = "Banco Alameda chose OpenTofu. It serves both clouds, uses the language the team knows and has an open licence, under the Linux Foundation. The price is keeping up with the differences that appear between the two projects and doing without paid support from Terraform's owner."
+validade = """
+Review it if either licence changes, if one of the projects stops releasing versions or if the team needs a feature that exists only on the other side.
+
+The licence reading in this lesson is a technical one, made on 26 December 2026. In a company, the legal team has the final word.
+"""
+[[arquitetura.opcoes]]
+nome = "OpenTofu"
+ganha = "Open licence, HCL and many clouds. Encrypts the state by itself."
+custa = "Checking compatibility and differences at each version."
+motivo = "Chosen: independence from a single supplier matters to this bank."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Terraform"
+ganha = "HCL, many clouds and support from the company that maintains it."
+custa = "The licence forbids offering it to third parties to compete with the owner."
+motivo = "Turned down by a narrow margin. The current licence allows internal use."
+[[arquitetura.opcoes]]
+nome = "Each cloud's own tool"
+ganha = "The cloud keeps the record, and the integration runs deep."
+custa = "One language and one process per cloud."
+motivo = "Turned down: the bank would have two ways of doing the same thing."
+
+[quebre]
+intro = "The team wants to know which Terraform states OpenTofu says it accepts. Its FAQ page speaks of states created up to version 1.5. Someone compared the versions as text."
+codigo = '''
+states = {"network": "1.4", "database": "1.10"}
+
+for name, version in states.items():
+    if version <= "1.5":
+        print(name, version, "-> within what the page promises")
+    else:
+        print(name, version, "-> test on a copy first")
+'''
+ler = "There is no error, and the second line is wrong: version 1.10 is newer than 1.5. As text, the comparison goes character by character, and `1` comes before `5`. The team would migrate the database state without the care it needs."
+conserto = '''
+states = {"network": "1.4", "database": "1.10"}
+
+def parts(version):
+    return tuple(int(p) for p in version.split("."))
+
+for name, version in states.items():
+    if parts(version) <= (1, 5):
+        print(name, version, "-> within what the page promises")
+    else:
+        print(name, version, "-> test on a copy first")
+'''
+porque = "The comparison now uses numbers, and 10 is greater than 5. Changing tools goes through the state, so its compatibility is part of the decision. Even in the promised case, keep a copy and check that the plan comes out empty."
+
+[agora]
+pedido = "Redo the sum for another company: a cooperative that uses only AWS and has a team that already knows CloudFormation. There, every tool has enough reach, and the team weighs 4 times as much as the other criteria."
+dica = "Change the reach and team scores as well as the weights. Use `max` with `key` to find the highest."
+solucao = '''
+weights = {"reach": 1, "licence": 1, "team": 4}
+scores = {
+    "Terraform": {"reach": 5, "licence": 3, "team": 2},
+    "OpenTofu": {"reach": 5, "licence": 5, "team": 2},
+    "CloudFormation": {"reach": 5, "licence": 4, "team": 5},
+}
+totals = {name: sum(weights[c] * s[c] for c in weights) for name, s in scores.items()}
+print(totals)
+print("comes out ahead:", max(totals, key=totals.get))
+'''
+explica = "With 29 points, CloudFormation overtakes the other two, which have 16 and 18. The tool did not get better: the context changed. That is why one company's decision proves nothing for another."
+
+[lembrar]
+resumo = "Write down the criterion that decides and what would make you review the choice."
+[[lembrar.perguntas]]
+p = "What does Terraform's current licence restrict?"
+r = "Offering it to third parties to compete with the owner. Internal use within an organisation is allowed. Each version moves to an open licence, MPL 2.0, four years after it is published."
+[[lembrar.perguntas]]
+p = "Where does each option keep the state?"
+r = "Terraform and OpenTofu use a file that you protect. In CloudFormation, the service itself keeps the record of the stack."
+[[lembrar.perguntas]]
+p = "Why repeat the sum with one weight at zero?"
+r = "To find out whether the choice hangs on a single criterion. If it does, that one deserves more certainty than the others."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Guerriero, Garriga, Tamburri and Palomba (2019), Adoption, Support, and Challenges of Infrastructure-as-Code: Insights from Industry"
+url = "https://doi.org/10.1109/icsme.2019.00092"
+apoia = "Interviews with 44 senior developers, from 44 companies, about the tools in use, their advantages and what they lack. DOI 10.1109/icsme.2019.00092."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: licence file"
+url = "https://raw.githubusercontent.com/hashicorp/terraform/main/LICENSE"
+apoia = "Business Source License 1.1 for version 1.6.0 or later, with IBM as the licensor; internal use allowed and a change to MPL 2.0 after four years."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OpenTofu: licence file"
+url = "https://raw.githubusercontent.com/opentofu/opentofu/main/LICENSE"
+apoia = "Mozilla Public License 2.0, an open source licence."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OpenTofu: frequently asked questions"
+url = "https://opentofu.org/faq/"
+apoia = "The project's origin, its link with the Linux Foundation, the use of the same providers with a separate registry, and states accepted up to version 1.5."
+
+[[visuais]]
+id = "campos"
+secao = "imagine"
+titulo = "The grass is the same; the clause is not"
+como = "Illustration. Compare the signs, not the pitches."
+alt = "Two identical football pitches: the club's has a sign that forbids a competing school, and the association's has a sign for open use"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="18" y="96" width="168" height="104" rx="4" fill="#14532d" stroke="#e6edf3" stroke-width="3"/><path d="M102 96V200" fill="none" stroke="#e6edf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="102" cy="148" r="18" fill="none" stroke="#e6edf3" stroke-width="2"/><path d="M18 126h20v44h-20M186 126h-20v44h20" fill="none" stroke="#e6edf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="214" y="96" width="168" height="104" rx="4" fill="#14532d" stroke="#e6edf3" stroke-width="3"/><path d="M298 96V200" fill="none" stroke="#e6edf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="298" cy="148" r="18" fill="none" stroke="#e6edf3" stroke-width="2"/><path d="M214 126h20v44h-20M382 126h-20v44h20" fill="none" stroke="#e6edf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="24" y="22" width="156" height="46" rx="6" fill="#3b1d1d" stroke="#fb8b8b" stroke-width="2"/><rect x="220" y="22" width="156" height="46" rx="6" fill="#123528" stroke="#34d399" stroke-width="2"/><path d="M102 68V94" fill="none" stroke="#a9b7c6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M298 68V94" fill="none" stroke="#a9b7c6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="102" y="42" font-size="15" fill="#e6edf3" text-anchor="middle">train freely</text><text x="102" y="60" font-size="15" fill="#fb8b8b" text-anchor="middle">but do not compete</text><text x="298" y="42" font-size="15" fill="#e6edf3" text-anchor="middle">train freely</text><text x="298" y="60" font-size="15" fill="#34d399" text-anchor="middle">open use</text><circle cx="102" cy="148" r="6" fill="#facc15"/><circle cx="298" cy="148" r="6" fill="#facc15"/><text x="102" y="226" font-size="17" fill="#e6edf3" text-anchor="middle">the club&#x27;s pitch</text><text x="298" y="226" font-size="17" fill="#e6edf3" text-anchor="middle">the association&#x27;s</text></svg>
+'''
+
+[[visuais]]
+id = "tabela"
+secao = "linhas"
+titulo = "Three tools, three answers"
+como = "Comparison table. Read one row at a time. Checked on the official pages on 26 December 2026."
+alt = "Table: Terraform with a BSL licence, HCL and a state file; OpenTofu with an MPL licence, HCL and a state file; CloudFormation as an AWS service, JSON or YAML and a record held by AWS"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="96" y="14" width="94" height="34" rx="6" fill="#2a1f3d" stroke="#c084fc" stroke-width="2"/><text x="143" y="36" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Terraform</text><rect x="196" y="14" width="94" height="34" rx="6" fill="#3a3210" stroke="#facc15" stroke-width="2"/><text x="243" y="36" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">OpenTofu</text><rect x="296" y="14" width="94" height="34" rx="6" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="343" y="36" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="700">CloudForm.</text><text x="10" y="90" font-size="15" fill="#a9b7c6" text-anchor="start">licence</text><text x="10" y="150" font-size="15" fill="#a9b7c6" text-anchor="start">language</text><text x="10" y="210" font-size="15" fill="#a9b7c6" text-anchor="start">state</text><path d="M10 62H390" fill="none" stroke="#33404f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 118H390" fill="none" stroke="#33404f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 178H390" fill="none" stroke="#33404f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><text x="143" y="90" font-size="15" fill="#facc15" text-anchor="middle">BSL 1.1</text><text x="143" y="150" font-size="15" fill="#e6edf3" text-anchor="middle">HCL</text><text x="143" y="210" font-size="15" fill="#e6edf3" text-anchor="middle">file</text><text x="243" y="90" font-size="15" fill="#34d399" text-anchor="middle">MPL 2.0</text><text x="243" y="150" font-size="15" fill="#e6edf3" text-anchor="middle">HCL</text><text x="243" y="210" font-size="15" fill="#e6edf3" text-anchor="middle">file</text><text x="343" y="90" font-size="15" fill="#a9b7c6" text-anchor="middle">service</text><text x="343" y="150" font-size="15" fill="#e6edf3" text-anchor="middle">JSON, YAML</text><text x="343" y="210" font-size="15" fill="#6aaeff" text-anchor="middle">in AWS</text></svg>
+'''
+
+[[visuais]]
+id = "barras"
+secao = "rodar"
+titulo = "Without the licence, the first two tie"
+como = "Bars with the lesson's totals. Compare the first two bars in each group."
+alt = "With licence: Terraform 33, OpenTofu 37 and CloudFormation 17; without licence: 27, 27 and 9"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="14" y="24" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">with the licence weight</text><text x="14" y="51" font-size="15" fill="#a9b7c6" text-anchor="start">Terraform</text><rect x="136" y="37" width="184.79999999999998" height="19" rx="3" fill="#c084fc"/><text x="328.79999999999995" y="52" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">33</text><text x="14" y="79" font-size="15" fill="#a9b7c6" text-anchor="start">OpenTofu</text><rect x="136" y="65" width="207.2" height="19" rx="3" fill="#facc15"/><text x="351.2" y="80" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">37</text><text x="14" y="107" font-size="15" fill="#a9b7c6" text-anchor="start">CloudFormation</text><rect x="136" y="93" width="95.19999999999999" height="19" rx="3" fill="#6aaeff"/><text x="239.2" y="108" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">17</text><text x="14" y="148" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">without the licence weight</text><text x="14" y="175" font-size="15" fill="#a9b7c6" text-anchor="start">Terraform</text><rect x="136" y="161" width="151.2" height="19" rx="3" fill="#c084fc"/><text x="295.2" y="176" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">27</text><text x="14" y="203" font-size="15" fill="#a9b7c6" text-anchor="start">OpenTofu</text><rect x="136" y="189" width="151.2" height="19" rx="3" fill="#facc15"/><text x="295.2" y="204" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">27</text><text x="14" y="231" font-size="15" fill="#a9b7c6" text-anchor="start">CloudFormation</text><rect x="136" y="217" width="50.4" height="19" rx="3" fill="#6aaeff"/><text x="194.4" y="232" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">9</text></svg>
+'''

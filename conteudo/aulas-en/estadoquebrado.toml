@@ -1,0 +1,210 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "When the state disappears or goes back in time, the cloud is still there. Stop the changes, keep a copy of what is left, restore the last good version, and reopen only with a clean plan."
+imagine = """
+A library's index cards were lost in a flood. The books are still on the shelves. Buying everything again would fill the building with duplicates.
+
+The right job is a different one: close the desk for a while, fetch yesterday's copy of the cards and check it against the shelves. The state is the set of cards; the resources are the books.
+"""
+
+[preveja]
+intro = "The code simulates a store that keeps versions of the state, like a bucket with versioning. The latest version was written empty by mistake. The program looks for the newest version that matches the cloud."
+codigo = '''
+cloud = ["network", "database", "queue"]
+versions = [
+    {"serial": 12, "resources": ["network"]},
+    {"serial": 13, "resources": ["network", "database"]},
+    {"serial": 14, "resources": ["network", "database", "queue"]},
+    {"serial": 15, "resources": []},
+]
+
+def would_create(version):
+    return [name for name in cloud if name not in version["resources"]]
+
+print("the plan would now create:", would_create(versions[-1]))
+for version in reversed(versions):
+    missing = would_create(version)
+    print("serial", version["serial"], "missing", missing)
+    if not missing:
+        break
+print("restore serial", version["serial"])
+'''
+pergunta = "With an empty state, the plan wants to create three resources that already exist. Which serial does the program restore: 12, 13 or 14?"
+resposta = "Serial 14. It is the newest one that knows the three resources in the cloud. Serial 15 is empty, and the search stops before it reaches 13."
+
+[rodar]
+intro = "Look at `missing` on each turn. The empty list is the sign that record and cloud match."
+
+[[linhas]]
+n = 1
+faz = "Lists what really exists."
+porque = "In a real recovery, this inventory comes from the cloud itself."
+[[linhas]]
+n = 2
+faz = "Opens the list of kept versions."
+porque = "It exists only because versioning was turned on before the accident."
+[[linhas]]
+n = 3
+faz = "Keeps the oldest version."
+porque = "It dates from when there was only a network."
+[[linhas]]
+n = 4
+faz = "Keeps the next one."
+porque = "The database already appears."
+[[linhas]]
+n = 5
+faz = "Keeps the last good one."
+porque = "All three resources are recorded."
+[[linhas]]
+n = 6
+faz = "Keeps the damaged version."
+porque = "An interrupted write or a wrong command can leave the record like this."
+[[linhas]]
+n = 9
+faz = "Creates the function that imitates the plan."
+porque = "To the plan, whatever is not in the state needs to be created."
+[[linhas]]
+n = 10
+faz = "Returns what exists in the cloud and is missing from the record."
+porque = "This is the size of the damage if someone applies now."
+[[linhas]]
+n = 12
+faz = "Shows the plan with the current state."
+porque = "A plan that wants to create what already exists is the classic symptom."
+[[linhas]]
+n = 13
+faz = "Goes through the versions from newest to oldest."
+porque = "The newer the version, the less manual work is left."
+[[linhas]]
+n = 14
+faz = "Works out what would be missing with this version."
+porque = "The comparison is made before restoring."
+[[linhas]]
+n = 15
+faz = "Shows the serial and what is missing."
+porque = "It leaves a record of why the version was chosen."
+[[linhas]]
+n = 16
+faz = "Checks whether nothing is missing."
+porque = "This is the condition for stopping."
+[[linhas]]
+n = 17
+faz = "Ends the search."
+porque = "An older version would only make things worse."
+[[linhas]]
+n = 18
+faz = "Shows the chosen version."
+porque = "After restoring, you still have to run the plan and read the result."
+
+[quebre]
+intro = "Someone found serial 13 on a computer and tried to send it over the current record."
+codigo = '''
+current = {"lineage": "a1b2", "serial": 15}
+copy = {"lineage": "a1b2", "serial": 13}
+
+def push(new):
+    if new["lineage"] != current["lineage"]:
+        raise ValueError("this state belongs to other infrastructure")
+    if new["serial"] < current["serial"]:
+        raise ValueError(f"the destination is already at serial {current['serial']}")
+    current.update(new)
+
+push(copy)
+'''
+ler = "The last line is `ValueError: the destination is already at serial 15`. The refusal is a protection: a higher serial at the destination may hold changes that the copy does not know about. Terraform makes both checks, lineage and serial, in the `state push` command. The `-force` option turns both off."
+conserto = '''
+current = {"lineage": "a1b2", "serial": 15, "resources": []}
+good = {"lineage": "a1b2", "serial": 14, "resources": ["network", "database", "queue"]}
+
+kept = dict(current)
+if good["lineage"] == current["lineage"]:
+    current = {**good, "serial": current["serial"] + 1}
+print("copy of the damaged state: serial", kept["serial"])
+print("new record: serial", current["serial"], current["resources"])
+'''
+porque = "The good content comes back with a new number, higher than the current one. The copy of the damaged state is kept for the investigation. Nothing had to be forced."
+
+[agora]
+pedido = "Now the lock. Run 41 crashed halfway and left the lock stuck. Write a function that allows the release only if the lock has the identifier you were given and the run that owns it has finished."
+dica = "There are two questions, in this order: is it the right lock? Is the owner still working?"
+solucao = '''
+lock = {"id": "9f3c", "owner": "run 41"}
+
+def may_release(identifier, in_progress):
+    if identifier != lock["id"]:
+        return "no: this is another lock"
+    if lock["owner"] in in_progress:
+        return f"no: {lock['owner']} is still writing"
+    return "yes: release it and run the plan before applying"
+
+print(may_release("0000", []))
+print(may_release("9f3c", ["run 41"]))
+print(may_release("9f3c", ["run 42"]))
+'''
+explica = "The identifier stops you releasing the wrong lock, and the list of runs prevents two writers. After the release, the plan shows what the interrupted run left half done."
+
+[lembrar]
+resumo = "Freeze, copy, restore and check with a plan before reopening."
+[[lembrar.perguntas]]
+p = "The plan wants to create 400 resources that already exist. What do you not do?"
+r = "Apply it to see if it sorts itself out. The first step is to block any apply and keep a copy of the current state."
+[[lembrar.perguntas]]
+p = "What if there is no good version at all?"
+r = "Make an inventory of what exists and link each resource back to the text with `import` blocks, starting with the ones that hold data."
+[[lembrar.perguntas]]
+p = "When is it safe to release a lock by hand?"
+r = "When the run that owns it has really finished. Releasing it earlier allows two writes at once."
+
+[[fontes]]
+tipo = "norma"
+texto = "Swanson, Bowen, Phillips and others (2010), Contingency planning guide for federal information systems"
+url = "https://doi.org/10.6028/nist.sp.800-34r1"
+apoia = "A recovery plan includes copies, a written procedure and testing the restore. DOI 10.6028/nist.sp.800-34r1."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: the state push command"
+url = "https://developer.hashicorp.com/terraform/cli/commands/state/push"
+apoia = "The refusal when the lineage differs or the destination's serial is higher, and what the `-force` option turns off."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: the force-unlock command"
+url = "https://developer.hashicorp.com/terraform/cli/commands/force-unlock"
+apoia = "It releases the lock by its identifier and does not change the infrastructure."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: S3 backend"
+url = "https://developer.hashicorp.com/terraform/language/backend/s3"
+apoia = "The recommendation to turn on bucket versioning so that the state can be recovered."
+
+[[visuais]]
+id = "ficheiro"
+secao = "imagine"
+titulo = "Losing the cards is not losing the books"
+como = "Illustration. On the left, the record is lost. On the right, the resources are still in place."
+alt = "A card cabinet crossed out in red next to two shelves full of coloured books"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="26" y="30" width="130" height="170" rx="6" fill="#5b3a22" stroke="#c98a4b" stroke-width="3"/><rect x="40" y="42" width="102" height="44" rx="4" fill="#7a4f2f" stroke="#c98a4b" stroke-width="2"/><rect x="78" y="60" width="26" height="8" rx="3" fill="#facc15"/><rect x="40" y="94" width="102" height="44" rx="4" fill="#7a4f2f" stroke="#c98a4b" stroke-width="2"/><rect x="78" y="112" width="26" height="8" rx="3" fill="#facc15"/><rect x="40" y="146" width="102" height="44" rx="4" fill="#7a4f2f" stroke="#c98a4b" stroke-width="2"/><rect x="78" y="164" width="26" height="8" rx="3" fill="#facc15"/><path d="M30 34L152 196M152 34L30 196" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><text x="91" y="226" font-size="17" fill="#fb8b8b" text-anchor="middle">lost cards</text><path d="M206 118H380M206 200H380" fill="none" stroke="#8a5a35" stroke-width="9" stroke-linecap="round"/><rect x="214" y="44" width="16" height="70" rx="2" fill="#6aaeff"/><rect x="234" y="50" width="16" height="64" rx="2" fill="#34d399"/><rect x="254" y="56" width="16" height="58" rx="2" fill="#f472b6"/><rect x="274" y="44" width="16" height="70" rx="2" fill="#facc15"/><rect x="294" y="50" width="16" height="64" rx="2" fill="#c084fc"/><rect x="314" y="56" width="16" height="58" rx="2" fill="#fb8b8b"/><rect x="334" y="44" width="16" height="70" rx="2" fill="#6aaeff"/><rect x="354" y="50" width="16" height="64" rx="2" fill="#34d399"/><rect x="214" y="128" width="16" height="68" rx="2" fill="#6aaeff"/><rect x="234" y="134" width="16" height="62" rx="2" fill="#34d399"/><rect x="254" y="140" width="16" height="56" rx="2" fill="#f472b6"/><rect x="274" y="128" width="16" height="68" rx="2" fill="#facc15"/><rect x="294" y="134" width="16" height="62" rx="2" fill="#c084fc"/><rect x="314" y="140" width="16" height="56" rx="2" fill="#fb8b8b"/><rect x="334" y="128" width="16" height="68" rx="2" fill="#6aaeff"/><rect x="354" y="134" width="16" height="62" rx="2" fill="#34d399"/><text x="293" y="226" font-size="17" fill="#34d399" text-anchor="middle">books still there</text></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "Reopening is the last step, not the first"
+como = "States. Follow the arrows from the light circle. The target at the end marks the way out."
+alt = "Four stages joined by arrows: freeze, keep a copy, restore and clean plan"
+spec = '''
+{"title": "", "type": "state", "represents": "recovering the state", "states": [{"id": "c", "label": "Freeze", "col": 0, "row": 0, "initial": true}, {"id": "g", "label": "Keep a copy", "col": 0, "row": 1}, {"id": "v", "label": "Restore", "col": 1, "row": 1}, {"id": "p", "label": "Clean plan", "col": 1, "row": 0, "final": true}], "transitions": [{"from": "c", "to": "g", "label": "copy"}, {"from": "g", "to": "v", "label": "choose"}, {"from": "v", "to": "p", "label": "check"}]}
+'''
+
+[[visuais]]
+id = "solta"
+secao = "agora"
+titulo = "Two commands help and two make it worse"
+como = "Terraform commands shown for reading. Green checks, yellow asks for care, red turns a protection off."
+alt = "List of commands: state pull, plan with exit code and force-unlock with an identifier; in red, state push with force and apply without a lock"
+svg = '''
+<svg viewBox="0 0 400 245" font-family="system-ui"><rect width="400" height="245" fill="#0f1419"/><rect x="8" y="8" width="384" height="229" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># commands read in the documentation,</text><text x="20" y="56" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># not run here</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">terraform state pull &gt; copy.json</text><text x="20" y="102" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">terraform plan -detailed-exitcode</text><text x="20" y="125" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># only once the lock owner has stopped:</text><text x="20" y="148" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">terraform force-unlock LOCK_ID</text><text x="20" y="171" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># never as a shortcut:</text><text x="20" y="194" font-size="15" fill="#fb8b8b" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">terraform state push -force</text><text x="20" y="217" font-size="15" fill="#fb8b8b" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">terraform apply -lock=false</text></svg>
+'''

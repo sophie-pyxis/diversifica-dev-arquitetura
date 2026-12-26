@@ -1,0 +1,189 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Before anything changes, the plan says whether each resource will be created, updated in place, deleted or replaced by another. The kind of field you edited decides this, not the size of the edit."
+imagine = """
+In a tailor's workshop, swapping a button on a shirt takes minutes, and it is still the same shirt. Changing the fabric is another story: the tailor cuts a new shirt and throws the old one away.
+
+On paper, each request is one line long. Terraform makes the same distinction. Some fields change on the resource that already exists. Others force it to delete the resource and create another.
+"""
+
+[preveja]
+intro = "The code imitates only the plan's decision, with rules written for the lesson. In real Terraform, the one that knows which fields force a replacement is the **provider**, the piece that talks to each cloud. Nothing here runs Terraform."
+codigo = '''
+replaces = {"bucket": ["name"], "queue": ["name"]}
+state = {"bucket": {"name": "notes", "versions": False}, "queue": {"name": "notices", "days": 4}}
+text = {"bucket": {"name": "notes", "versions": True}, "queue": {"name": "alerts", "days": 4}}
+
+for resource, new in text.items():
+    old = state[resource]
+    changed = [field for field in new if new[field] != old[field]]
+    if any(field in replaces[resource] for field in changed):
+        action = "-/+ delete and create another"
+    elif changed:
+        action = "~ update in place"
+    else:
+        action = "no change"
+    print(resource, changed, action)
+'''
+pergunta = "The queue only gets a new name. What does the plan do with it: update it in place, or delete it and create another?"
+resposta = "It deletes it and creates another. The field `name` is in the queue's `replaces` list. The messages waiting in the old queue go with it, even though the edit is one word long."
+
+[rodar]
+intro = "Move forward to the second turn of the loop. Compare what is in `changed` with the `replaces` list of the same resource."
+
+[[linhas]]
+n = 1
+faz = "Lists, for each resource, the fields that cannot change in place."
+porque = "In Terraform this rule comes from the provider and shows up in the plan as `forces replacement`."
+[[linhas]]
+n = 2
+faz = "Keeps what exists today."
+porque = "The plan starts from what the tool knows it created."
+[[linhas]]
+n = 3
+faz = "Describes what should exist."
+porque = "There are two small edits: one turns on versions in the bucket, the other renames the queue."
+[[linhas]]
+n = 5
+faz = "Goes through the resources in the text."
+porque = "Each resource gets its own action."
+[[linhas]]
+n = 6
+faz = "Looks up the recorded version of the same resource."
+porque = "Without it there is nothing to compare with."
+[[linhas]]
+n = 7
+faz = "Lists the fields that differ."
+porque = "A reviewer cares about the difference, not the whole text."
+[[linhas]]
+n = 8
+faz = "Asks whether any changed field forces a replacement."
+porque = "One is enough to change the fate of the resource."
+[[linhas]]
+n = 9
+faz = "Marks the replacement."
+porque = "The `-/+` sign joins two actions: delete and create."
+[[linhas]]
+n = 10
+faz = "Checks whether an ordinary change is left."
+porque = "Only what missed the previous case gets here."
+[[linhas]]
+n = 11
+faz = "Marks the update in place."
+porque = "The resource stays the same, with the same contents."
+[[linhas]]
+n = 12
+faz = "Handles the unchanged resource."
+porque = "In most plans, many resources end up here."
+[[linhas]]
+n = 13
+faz = "Records that there is nothing to do."
+porque = "A plan with no changes confirms that text and reality match."
+[[linhas]]
+n = 14
+faz = "Shows the line of the plan."
+porque = "This is what the reviewer reads before approving."
+
+[quebre]
+intro = "A team decided to approve automatically every plan with up to two resources, because \"a small change carries no risk\"."
+codigo = '''
+customers = {"database": 1200, "queue": 0}
+plan = [("queue", ["create"]), ("database", ["delete", "create"])]
+
+if len(plan) <= 2:
+    for resource, actions in plan:
+        if "delete" in actions:
+            customers[resource] = 0
+        print("done:", resource, actions)
+print("customers in the database:", customers["database"])
+'''
+ler = "There is no error message. The database ended up with 0 customers. The program counted resources, and the risk was in the actions: `[\"delete\", \"create\"]` is a replacement, and it starts by deleting."
+conserto = '''
+customers = {"database": 1200, "queue": 0}
+plan = [("queue", ["create"]), ("database", ["delete", "create"])]
+
+dangerous = [resource for resource, actions in plan if "delete" in actions]
+if dangerous:
+    print("stopped for review:", dangerous)
+print("customers in the database:", customers["database"])
+'''
+porque = "The rule now looks at what would be lost. Terraform's plan in JSON carries the list of actions for each resource, so a pipeline can ask this same question."
+
+[agora]
+pedido = "A plan also has an order. The program uses the database, and the database uses the network. Work out the order in which the three are created and the order in which they are deleted."
+dica = "`graphlib.TopologicalSorter` takes a dictionary where each item points to what it depends on. The method `static_order()` returns first whatever depends on nothing."
+solucao = '''
+from graphlib import TopologicalSorter
+
+depends = {"program": ["database"], "database": ["network"], "network": []}
+create = list(TopologicalSorter(depends).static_order())
+print("create:", create)
+print("delete:", create[::-1])
+'''
+explica = "When creating, the base comes first. When deleting, it is the other way round: nobody removes the network while the database is on it. Terraform builds this graph from the references between resources."
+
+[lembrar]
+resumo = "Read the action on each resource, not the number of resources."
+[[lembrar.perguntas]]
+p = "What does `-/+` mean in a plan?"
+r = "The resource will be deleted and another created in its place. The old contents do not move to the new one by themselves."
+[[lembrar.perguntas]]
+p = "Who decides whether a field can change in place?"
+r = "The provider, based on what the cloud allows for that type of resource."
+[[lembrar.perguntas]]
+p = "Does a plan show everything that will happen?"
+r = "No. Values that exist only after creation appear as unknown, and a script called from inside Terraform does not show its effects."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Spielmann, Zakhour, Arnold and others (2026), Metamorphic Testing for Infrastructure-as-Code Engines"
+url = "https://doi.org/10.1145/3798226"
+apoia = "Terraform, OpenTofu and Pulumi read the description and coordinate the actions; the study analysed 43,593 Terraform programs and found that dependency graphs are typically small. DOI 10.1145/3798226."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: the plan command"
+url = "https://developer.hashicorp.com/terraform/cli/commands/plan"
+apoia = "The plan reads the real objects, compares them with the text and proposes actions, without carrying them out."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: lifecycle"
+url = "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
+apoia = "The tool destroys and re-creates when an argument has changed and the cloud cannot update it in place."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: JSON output format"
+url = "https://developer.hashicorp.com/terraform/internals/json-format"
+apoia = "The list of actions for each resource, which a pipeline can read."
+
+[[visuais]]
+id = "atelie"
+secao = "imagine"
+titulo = "A one-line request can be a repair or a brand new piece"
+como = "Illustration. On the left, the shirt stays the same. On the right, the old one is thrown away and another is made."
+alt = "Two shirts: the blue one only swaps its buttons and has a tilde sign; the red one, crossed out and dashed, changes fabric and has the delete and create sign"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M40 60L70 44H110L140 60L160 100L138 110L130 92V190H50V92L42 110L20 100Z" fill="#6aaeff"/><circle cx="90" cy="80" r="6" fill="#facc15" stroke="#1d2630" stroke-width="2"/><circle cx="90" cy="110" r="6" fill="#facc15" stroke="#1d2630" stroke-width="2"/><circle cx="90" cy="140" r="6" fill="#facc15" stroke="#1d2630" stroke-width="2"/><circle cx="90" cy="170" r="6" fill="#facc15" stroke="#1d2630" stroke-width="2"/><text x="90" y="222" font-size="17" fill="#e6edf3" text-anchor="middle">swap a button</text><text x="90" y="242" font-size="20" fill="#facc15" text-anchor="middle" font-weight="700">~</text><path d="M250 60L280 44H320L350 60L370 100L348 110L340 92V190H260V92L252 110L230 100Z" fill="#3a2226"/><path d="M250 60L280 44H320L350 60L370 100L348 110L340 92V190H260V92L252 110L230 100Z" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 5"/><path d="M238 70L362 180" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><text x="300" y="222" font-size="17" fill="#e6edf3" text-anchor="middle">change the fabric</text><text x="300" y="242" font-size="20" fill="#fb8b8b" text-anchor="middle" font-weight="700">-/+</text></svg>
+'''
+
+[[visuais]]
+id = "simbolos"
+secao = "rodar"
+titulo = "The plan warns you when it will replace a resource"
+como = "Part of a Terraform plan, written for the lesson and not run. Look for `-/+` and `forces replacement`: they are the replacement warnings."
+alt = "Part of a plan: bucket versions update in place; the notices queue is deleted and re-created because its name changed; the total is one addition, one change and one removal"
+svg = '''
+<svg viewBox="0 0 400 245" font-family="system-ui"><rect width="400" height="245" fill="#0f1419"/><rect x="8" y="8" width="384" height="229" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># part of a plan, not run here</text><text x="20" y="56" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">~ aws_s3_bucket_versioning.notes</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    update in-place</text><text x="20" y="102" font-size="15" fill="#fb8b8b" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">-/+ aws_sqs_queue.notices</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    name = "notices"</text><text x="20" y="148" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">      -&gt; "alerts"</text><text x="20" y="171" font-size="15" fill="#fb8b8b" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    # forces replacement</text><text x="20" y="194" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">Plan: 1 to add, 1 to change,</text><text x="20" y="217" font-size="15" fill="#fb8b8b" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  1 to destroy</text></svg>
+'''
+
+[[visuais]]
+id = "ordem"
+secao = "agora"
+titulo = "The base is created first and removed last"
+como = "Stack. Follow the green arrow, going up, to create. Follow the red one, going down, to delete."
+alt = "Three stacked blocks: network at the bottom, database in the middle and program on top; the create arrow goes up and the delete arrow goes down"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="110" y="20" width="180" height="48" rx="9" fill="#3a3413" stroke="#facc15" stroke-width="2"/><text x="200.0" y="49.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">program</text><rect x="110" y="100" width="180" height="48" rx="9" fill="#1b2e4a" stroke="#6aaeff" stroke-width="2"/><text x="200.0" y="129.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">database</text><rect x="110" y="180" width="180" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="209.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">network</text><path d="M70 220V30" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M2 0L-10 -6V6Z" fill="#34d399" transform="translate(70 30) rotate(-90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M70 220V30"/></circle><path d="M330 30V220" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M2 0L-10 -6V6Z" fill="#fb8b8b" transform="translate(330 220) rotate(90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M330 30V220"/></circle><text x="40" y="132" font-size="16" fill="#34d399" text-anchor="middle">create</text><text x="366" y="132" font-size="16" fill="#fb8b8b" text-anchor="middle">delete</text></svg>
+'''

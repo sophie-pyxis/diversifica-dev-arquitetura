@@ -1,0 +1,224 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "The state is the record of what the tool has created. It has to live in a shared place, and a lock lets only one person write at a time."
+imagine = """
+A choir has one rehearsal room and a single key. Whoever takes the key uses the room. Whoever arrives later waits, instead of walking in and undoing what the other group set up.
+
+The state lock is that key. Whoever starts a change takes the lock, writes the result and hands it back.
+"""
+
+[preveja]
+intro = "The state and the lock are dictionaries in memory. The program simulates two people in a fixed order. In a real service, both can arrive in the same millisecond, and the storage decides."
+codigo = '''
+saved = {"serial": 7, "resources": ["network"]}
+lock = {"owner": None}
+
+def open_state(person):
+    if lock["owner"]:
+        return f"{person}: wait, the lock belongs to {lock['owner']}"
+    lock["owner"] = person
+    return f"{person}: may write"
+
+def write(resource):
+    saved["resources"].append(resource)
+    saved["serial"] += 1
+    lock["owner"] = None
+
+print(open_state("Iara"))
+print(open_state("Caio"))
+write("queue")
+print(open_state("Caio"))
+print(saved)
+'''
+pergunta = "Iara takes the lock and Caio tries straight after. What does the second line show: Caio may write, or Caio waits?"
+resposta = "Caio waits. The lock has an owner until Iara writes. On the third line he gets it, and he already finds the queue Iara created, at serial 8."
+
+[rodar]
+intro = "Follow `lock` and `saved`. The `serial` number grows only when someone writes."
+
+[[linhas]]
+n = 1
+faz = "Keeps the state: a serial and the list of resources."
+porque = "The serial counts how many times the record has changed. It helps you tell which copy is newer."
+[[linhas]]
+n = 2
+faz = "Creates the lock, free."
+porque = "It lives next to the state, where everyone can see it."
+[[linhas]]
+n = 4
+faz = "Creates the function that asks for the lock."
+porque = "No write starts without going through here."
+[[linhas]]
+n = 5
+faz = "Checks whether there is an owner already."
+porque = "This is the question that prevents two writes at once."
+[[linhas]]
+n = 6
+faz = "Answers with the name of whoever is using it."
+porque = "Knowing the owner lets you talk to the person instead of forcing it."
+[[linhas]]
+n = 7
+faz = "Records the new owner."
+porque = "From here on, the others wait."
+[[linhas]]
+n = 8
+faz = "Allows the write."
+porque = "The answer confirms that the lock was obtained."
+[[linhas]]
+n = 10
+faz = "Creates the function that writes."
+porque = "Only the lock's owner should call it."
+[[linhas]]
+n = 11
+faz = "Adds the resource that was created."
+porque = "The record now reflects the cloud."
+[[linhas]]
+n = 12
+faz = "Increases the serial."
+porque = "An old copy can be spotted by its lower number."
+[[linhas]]
+n = 13
+faz = "Releases the lock."
+porque = "If this line never happens, the lock is stuck. That case has a lesson of its own."
+[[linhas]]
+n = 15
+faz = "Iara asks for the lock."
+porque = "She arrives first."
+[[linhas]]
+n = 16
+faz = "Caio asks next."
+porque = "His change is not lost: it only starts later."
+[[linhas]]
+n = 17
+faz = "Iara writes the queue."
+porque = "The serial goes from 7 to 8."
+[[linhas]]
+n = 18
+faz = "Caio asks again."
+porque = "Now he starts from the new state."
+[[linhas]]
+n = 19
+faz = "Shows the record."
+porque = "Network and queue are there, with nothing lost."
+
+[quebre]
+intro = "In a hurry, the team switched the lock off. Iara and Caio read the same copy and wrote one after the other."
+codigo = '''
+saved = {"serial": 7, "resources": ["network"]}
+cloud = ["network"]
+
+iara_copy = list(saved["resources"])
+caio_copy = list(saved["resources"])
+
+cloud.append("queue")
+saved = {"serial": 8, "resources": iara_copy + ["queue"]}
+cloud.append("bucket")
+saved = {"serial": 8, "resources": caio_copy + ["bucket"]}
+
+print("cloud:", cloud)
+print("state:", saved["resources"])
+'''
+ler = """
+No error appeared, and the two records do not match. The cloud has a queue and a bucket. The state has forgotten the queue, because Caio wrote over it with an old copy.
+
+The queue keeps running and costing money, but the tool no longer knows it exists.
+"""
+conserto = '''
+saved = {"serial": 7, "resources": ["network"]}
+
+def write(read, resources):
+    if saved["serial"] != read:
+        return f"refused: you read serial {read}, it is now {saved['serial']}"
+    saved.update(serial=read + 1, resources=resources)
+    return f"written at serial {saved['serial']}"
+
+print(write(7, ["network", "queue"]))
+print(write(7, ["network", "bucket"]))
+print(write(8, saved["resources"] + ["bucket"]))
+print(saved["resources"])
+'''
+porque = "The write now has a condition: it counts only if nobody has changed the record since you read it. The lock file in S3 uses a similar idea, a conditional write: creating the lock file succeeds only if it does not exist yet."
+
+[agora]
+pedido = "A lock that is too old deserves a warning. Write a function that takes the time the lock started, the current time and a limit in minutes, and says whether someone should investigate."
+dica = "Pass the times as parameters instead of reading the clock inside the function. That way the result is always the same and you can test it."
+solucao = '''
+from datetime import datetime
+
+def check_lock(owner, start, now, limit):
+    minutes = int((now - start).total_seconds() // 60)
+    if minutes > limit:
+        return f"{owner}: {minutes} min, investigate before releasing"
+    return f"{owner}: {minutes} min, as expected"
+
+start = datetime(2026, 12, 26, 9, 0)
+print(check_lock("pipeline 41", start, datetime(2026, 12, 26, 9, 12), 60))
+print(check_lock("pipeline 41", start, datetime(2026, 12, 26, 11, 30), 60))
+'''
+explica = "The warning does not release the lock. It calls a person, because releasing it while the owner is still writing brings back the problem from the previous part."
+
+[lembrar]
+resumo = "One shared record, one write at a time, and old copies kept."
+[[lembrar.perguntas]]
+p = "Why does the state not live on each person's computer?"
+r = "Each copy would tell a different story. A common place allows a lock, a history and access control."
+[[lembrar.perguntas]]
+p = "What does the lock not prevent?"
+r = "A change made outside the tool, such as in the cloud console. It only organises who writes to the state."
+[[lembrar.perguntas]]
+p = "Do Terraform and OpenTofu treat S3 locking the same way?"
+r = "Both accept a lock file in S3 itself. As of 26 December 2026, Terraform marks locking through DynamoDB as deprecated, and OpenTofu says it has no plans to remove it."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hassan, Salvador, Santu and Rahman (2024), State Reconciliation Defects in Infrastructure as Code"
+url = "https://doi.org/10.1145/3660790"
+apoia = "Defects in the comparison between the record and the infrastructure have large-scale consequences; the study analysed 5,110 of them. DOI 10.1145/3660790."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: state locking"
+url = "https://developer.hashicorp.com/terraform/language/state/locking"
+apoia = "Locking happens by itself on operations that could write, and the tool stops if it cannot get the lock."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: S3 backend"
+url = "https://developer.hashicorp.com/terraform/language/backend/s3"
+apoia = "`use_lockfile`, bucket versioning and DynamoDB locking marked as deprecated."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OpenTofu: S3 backend"
+url = "https://opentofu.org/docs/language/settings/backends/s3/"
+apoia = "Locking with conditional writes in S3 and the project's position on the two options."
+
+[[visuais]]
+id = "sala"
+secao = "imagine"
+titulo = "One key, one group in the room"
+como = "Illustration. The green person has the key and goes in. The pink person waits for a turn."
+alt = "Door of a rehearsal room with a padlock; one person holds the key and another waits beside them"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="40" y="30" width="110" height="180" rx="4" fill="#5b3a22" stroke="#c98a4b" stroke-width="3"/><rect x="56" y="48" width="78" height="60" rx="3" fill="#7a4f2f"/><rect x="56" y="122" width="78" height="72" rx="3" fill="#7a4f2f"/><path d="M121 116V102a13 13 0 0 1 26 0V116" fill="none" stroke="#facc15" stroke-width="5"/><rect x="113" y="116" width="42" height="32" rx="5" fill="#3a3413" stroke="#facc15" stroke-width="2.5"/><circle cx="134" cy="129" r="4" fill="#facc15"/><path d="M134 130V139" stroke="#facc15" stroke-width="3"/><text x="95" y="234" font-size="17" fill="#e6edf3" text-anchor="middle">rehearsal room</text><circle cx="220" cy="100" r="13" fill="#34d399"/><path d="M197 146V136a23 20 0 0 1 46 0V146Z" fill="#34d399"/><circle cx="256" cy="120" r="9" fill="none" stroke="#facc15" stroke-width="4"/><path d="M265 120H288M280 120V130M288 120V128" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"/><text x="228" y="176" font-size="16" fill="#34d399" text-anchor="middle">has the key</text><circle cx="340" cy="100" r="13" fill="#f472b6"/><path d="M317 146V136a23 20 0 0 1 46 0V146Z" fill="#f472b6"/><text x="340" y="176" font-size="16" fill="#f472b6" text-anchor="middle">waits</text><path d="M340 84V60H168V120" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M2 0L-10 -6V6Z" fill="#94a3b8" transform="translate(168 120) rotate(90)"/></svg>
+'''
+
+[[visuais]]
+id = "trava"
+secao = "rodar"
+titulo = "The second change starts after the first one writes"
+como = "Sequence. Read from top to bottom. The dashed line is the state's reply."
+alt = "Iara takes the lock, Caio tries and is told it is in use, Iara writes and lets go, then Caio takes the lock"
+spec = '''
+{"title": "", "type": "sequence", "represents": "two people and one state", "width": 640, "tipos": {"person": "Person", "gold": "Record"}, "participants": [{"id": "i", "label": "Iara", "kind": "person"}, {"id": "e", "label": "state", "kind": "gold"}, {"id": "c", "label": "Caio", "kind": "person"}], "messages": [{"from": "i", "to": "e", "label": "takes the lock", "kind": "sync"}, {"from": "c", "to": "e", "label": "tries to take it", "kind": "sync"}, {"from": "e", "to": "c", "label": "in use", "kind": "return"}, {"from": "i", "to": "e", "label": "writes, lets go", "kind": "sync"}, {"from": "c", "to": "e", "label": "takes the lock", "kind": "sync"}]}
+'''
+
+[[visuais]]
+id = "hcl"
+secao = "lembrar"
+titulo = "Two lines turn on encryption and locking"
+como = "A piece of HCL with invented names, not run here. In green, encryption at rest. In yellow, the lock file in S3 itself."
+alt = "S3 backend configuration with a bucket, a key per environment and domain, a region, encrypt set to true and use_lockfile set to true"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><rect x="8" y="8" width="384" height="252" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># where the state lives (not run)</text><text x="20" y="56" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">terraform {</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  backend "s3" {</text><text x="20" y="102" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    bucket  = "example-state"</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    key     = "prd/network.tfstate"</text><text x="20" y="148" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    region  = "sa-east-1"</text><text x="20" y="171" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    encrypt = true</text><text x="20" y="194" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    use_lockfile = true</text><text x="20" y="217" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  }</text><text x="20" y="240" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''

@@ -1,0 +1,229 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Marcar um valor como sensível esconde o texto da tela, e não do estado. Para o segredo ficar fora do registro, um cofre o guarda e a infraestrutura só entrega o valor ou aponta para ele."
+imagine = """
+Na portaria de uma escola há um armário trancado com as chaves das salas. No caderno, a porteira anota: "chave do laboratório, entregue a Nádia, 14h". Ela não desenha o formato da chave no caderno.
+
+Quem lê o caderno descobre que a chave existe e com quem está, mas não consegue abrir a porta. O estado é esse caderno. Uma senha escrita nele é o desenho da chave.
+"""
+
+[preveja]
+intro = "O código imita duas formas de criar a senha de um banco de dados. O cofre é um dicionário e a senha é inventada. Nada aqui executa o Terraform."
+codigo = '''
+import json
+
+cofre = {}
+
+def aplicar(modo):
+    senha = "azul-42"
+    if modo == "sensível":
+        print("tela: (valor sensível)")
+        return {"banco": {"senha": senha}}
+    cofre["banco/senha"] = senha
+    return {"banco": {"senha": None, "senha_versao": 1}}
+
+for modo in ["sensível", "somente escrita"]:
+    estado = json.dumps(aplicar(modo))
+    print(modo, "-> senha no estado?", "azul-42" in estado)
+'''
+pergunta = "No primeiro modo, a tela mostra `(valor sensível)`. A senha está no estado: sim ou não?"
+resposta = "Sim. A marca só mudou o que aparece na tela, e o primeiro teste mostra `True`. No segundo modo, o estado guarda `None` e um número de versão; a senha ficou no cofre."
+
+[rodar]
+intro = "Compare o que cada `return` devolve. É isso que vai para o estado, e qualquer pessoa com leitura do estado enxerga."
+
+[[linhas]]
+n = 1
+faz = "Traz o módulo que transforma dados em texto JSON."
+porque = "O estado do Terraform também é um arquivo JSON."
+[[linhas]]
+n = 3
+faz = "Cria o cofre, vazio."
+porque = "Em um caso real, ele é um serviço à parte, com permissão e registro de acesso próprios."
+[[linhas]]
+n = 5
+faz = "Cria a função que imita a aplicação."
+porque = "O que ela devolve é o que ficaria no estado."
+[[linhas]]
+n = 6
+faz = "Define uma senha inventada."
+porque = "Na prática ela é sorteada; aqui é fixa para o resultado não mudar."
+[[linhas]]
+n = 7
+faz = "Verifica se o modo é o que só esconde."
+porque = "São dois caminhos com aparência igual para quem olha a tela."
+[[linhas]]
+n = 8
+faz = "Mostra um texto no lugar da senha."
+porque = "Dá a impressão de que o segredo está protegido."
+[[linhas]]
+n = 9
+faz = "Devolve a senha para o estado."
+porque = "É aqui que o segredo vaza, sem nenhum aviso."
+[[linhas]]
+n = 10
+faz = "Guarda a senha no cofre."
+porque = "O cofre passa a ser o único lugar que conhece o valor."
+[[linhas]]
+n = 11
+faz = "Devolve um vazio e um número de versão."
+porque = "O número permite pedir uma troca de senha sem revelar a senha."
+[[linhas]]
+n = 13
+faz = "Percorre os dois modos."
+porque = "A mesma senha passa pelos dois caminhos."
+[[linhas]]
+n = 14
+faz = "Transforma o estado em texto."
+porque = "É assim que alguém com acesso ao arquivo o leria."
+[[linhas]]
+n = 15
+faz = "Procura a senha dentro do texto."
+porque = "Um teste assim serve também para a esteira."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, gera a senha durante a execução, grava no cofre e a entrega ao banco de dados por um argumento somente de escrita. O programa busca a senha no cofre com a própria identidade. O preço é depender de um provedor que ofereça esse tipo de argumento e controlar a troca por um número de versão."
+validade = """
+Reveja quando o serviço puder criar e trocar a senha sozinho, ou aceitar acesso por identidade, sem senha. Nos dois casos, a infraestrutura deixa de tocar no segredo.
+
+Se o provedor não oferecer o argumento de escrita, a defesa passa a ser o estado: cifrado, com leitura restrita e registro de quem leu.
+"""
+[[arquitetura.opcoes]]
+nome = "Cofre e argumento de escrita"
+ganha = "O segredo não entra no estado nem no plano."
+custa = "Exige suporte do provedor e uma versão para trocar a senha."
+motivo = "Escolhido: o estado é lido por mais gente do que o cofre."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só marcar como sensível"
+ganha = "Uma linha a mais no texto."
+custa = "A senha continua legível no estado e no plano salvo."
+motivo = "Recusado como proteção. Útil para não mostrar o valor na tela."
+[[arquitetura.opcoes]]
+nome = "Só cifrar o estado"
+ganha = "Protege todos os valores de uma vez."
+custa = "Quem tem a chave, inclusive a esteira, lê tudo."
+motivo = "Recusado como única medida. Mantido como segunda camada."
+
+[quebre]
+intro = "A equipe trocou a senha no cofre e rodou o plano. O plano veio vazio, e o programa parou de conectar."
+codigo = '''
+cofre = {"banco/senha": "verde-77"}
+banco = {"senha": "azul-42"}
+estado = {"senha_versao": 1}
+texto = {"senha_versao": 1}
+
+if texto["senha_versao"] == estado["senha_versao"]:
+    print("plano: sem mudanças")
+else:
+    banco["senha"] = cofre["banco/senha"]
+if banco["senha"] != cofre["banco/senha"]:
+    raise PermissionError("o banco recusou a senha do cofre")
+'''
+ler = "Primeiro aparece `plano: sem mudanças`, depois `PermissionError: o banco recusou a senha do cofre`. O plano não errou. Como a senha não está no estado, a ferramenta não tem com o que comparar. Ela só percebe a troca quando o número da versão muda."
+conserto = '''
+cofre = {"banco/senha": "verde-77"}
+banco = {"senha": "azul-42"}
+estado = {"senha_versao": 1}
+texto = {"senha_versao": 2}
+
+if texto["senha_versao"] == estado["senha_versao"]:
+    print("plano: sem mudanças")
+else:
+    print("plano: enviar a senha, versão", texto["senha_versao"])
+    banco["senha"] = cofre["banco/senha"]
+    estado["senha_versao"] = texto["senha_versao"]
+print("conecta?", banco["senha"] == cofre["banco/senha"])
+'''
+porque = "A troca no cofre e o aumento da versão agora fazem parte da mesma mudança. O plano mostra que uma senha será enviada, e não mostra qual."
+
+[agora]
+pedido = "Escreva uma busca que percorre um estado com vários níveis e mostra o caminho de cada segredo em claro, sem mostrar o valor. Um segredo vazio não conta."
+dica = "A função chama a si mesma quando encontra um dicionário dentro do outro. Guarde o caminho percorrido em um texto."
+solucao = '''
+suspeitos = {"senha", "token", "chave_privada"}
+
+def procurar(item, caminho=""):
+    achados = []
+    for nome, valor in item.items():
+        aqui = f"{caminho}/{nome}"
+        if isinstance(valor, dict):
+            achados += procurar(valor, aqui)
+        elif nome in suspeitos and valor is not None:
+            achados.append(aqui)
+    return achados
+
+estado = {
+    "banco": {"senha": None, "senha_versao": 2},
+    "parceiro": {"api": {"token": "inventado", "limite": 100}},
+}
+for caminho in procurar(estado):
+    print("segredo em claro:", caminho)
+'''
+explica = "Só o token do parceiro aparece. O próximo passo é trocá-lo na origem, porque apagar o valor do estado não desfaz a leitura de quem já o viu. As versões antigas do estado também guardam o segredo."
+
+[lembrar]
+resumo = "Sensível esconde da tela; cofre e argumento de escrita tiram do estado."
+[[lembrar.perguntas]]
+p = "O que a marca `sensitive` protege?"
+r = "Só a exibição do valor na tela. Ele continua gravado no estado e no arquivo de plano."
+[[lembrar.perguntas]]
+p = "Você achou uma senha no estado. Qual é a primeira ação?"
+r = "Trocar a senha. Depois, tirar a geração dela do estado e verificar quem leu o arquivo."
+[[lembrar.perguntas]]
+p = "Por que existe um número de versão ao lado do argumento de escrita?"
+r = "A ferramenta não guarda o valor e não consegue comparar. O número diz quando enviar de novo."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman, Barsha e Morrison (2021), Shhh!: 12 Practices for Secret Management in Infrastructure as Code"
+url = "https://doi.org/10.1109/secdev51306.2021.00024"
+apoia = "Doze práticas para cuidar de segredos em infraestrutura como código, reunidas de 38 textos técnicos; para o Terraform, inclui separar o estado. DOI 10.1109/secdev51306.2021.00024."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: dados sensíveis na configuração"
+url = "https://developer.hashicorp.com/terraform/language/manage-sensitive-data"
+apoia = "Valores marcados com `sensitive` continuam gravados no estado e no plano; quem lê esses arquivos lê os valores."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: argumentos somente de escrita"
+url = "https://developer.hashicorp.com/terraform/language/manage-sensitive-data/write-only"
+apoia = "Existem a partir da versão 1.11, dependem do provedor e usam um argumento de versão para indicar a troca."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OpenTofu: atributos somente de escrita"
+url = "https://opentofu.org/docs/language/ephemerality/write-only-attributes/"
+apoia = "O OpenTofu tem o mesmo recurso a partir da versão 1.11, com o valor sempre vazio no estado e no plano."
+
+[[visuais]]
+id = "portaria"
+secao = "imagine"
+titulo = "O caderno registra a entrega, não o formato da chave"
+como = "Ilustração. À esquerda, o armário trancado. À direita, o caderno que muita gente lê."
+alt = "Armário com três chaves e um cadeado ao lado de um caderno aberto com a anotação: laboratório, Nádia, 14h"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="30" y="40" width="140" height="150" rx="8" fill="#5b3a1e" stroke="#c98a4b" stroke-width="4"/><circle cx="62" cy="82" r="11" fill="none" stroke="#facc15" stroke-width="5"/><path d="M62 94V136M62 124h9M62 134h9" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="82" r="11" fill="none" stroke="#facc15" stroke-width="5"/><path d="M100 94V136M100 124h9M100 134h9" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="138" cy="82" r="11" fill="none" stroke="#facc15" stroke-width="5"/><path d="M138 94V136M138 124h9M138 134h9" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="86" y="164" width="28" height="22" rx="4" fill="#facc15"/><path d="M92 164v-7a8 8 0 0 1 16 0v7" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M212 52L292 62V190L212 180Z" fill="#f3ead2"/><path d="M372 52L292 62V190L372 180Z" fill="#e6dabb"/><path d="M292 62V190" fill="none" stroke="#b49a6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M224 76L280 83" fill="none" stroke="#b9ab88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M224 92L280 99" fill="none" stroke="#b9ab88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M224 108L280 115" fill="none" stroke="#b9ab88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M224 124L280 131" fill="none" stroke="#b9ab88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M224 140L280 147" fill="none" stroke="#b9ab88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M224 156L280 163" fill="none" stroke="#b9ab88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="332" y="92" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">lab.</text><text x="332" y="118" font-size="15" fill="#1d2630" text-anchor="middle">Nádia</text><text x="332" y="144" font-size="15" fill="#1d2630" text-anchor="middle">14h</text><text x="100" y="222" font-size="16" fill="#facc15" text-anchor="middle">o cofre guarda</text><text x="292" y="222" font-size="16" fill="#34d399" text-anchor="middle">o estado só anota</text></svg>
+'''
+
+[[visuais]]
+id = "hcl"
+secao = "linhas"
+titulo = "O valor passa pela execução e não fica no arquivo"
+como = "Trecho incompleto de HCL com nomes inventados, não executado. Em verde, o que não vai para o estado. Em amarelo, o número que vai."
+alt = "Bloco efêmero que gera uma senha e recurso de banco que a recebe em password_wo, com password_wo_version igual a um"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><rect x="8" y="8" width="384" height="252" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># não executado; faltam campos</text><text x="20" y="56" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">ephemeral &quot;random_password&quot; &quot;db&quot; {</text><text x="20" y="79" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  length = 16</text><text x="20" y="102" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">resource &quot;aws_db_instance&quot; &quot;main&quot; {</text><text x="20" y="148" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  password_wo = (</text><text x="20" y="171" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    ephemeral.random_password.db.result</text><text x="20" y="194" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  )</text><text x="20" y="217" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  password_wo_version = 1</text><text x="20" y="240" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''
+
+[[visuais]]
+id = "lugares"
+secao = "lembrar"
+titulo = "O valor e o registro moram em lugares diferentes"
+como = "Árvore. Siga o ramo da esquerda para achar a senha e o da direita para saber quando ela mudou."
+alt = "Árvore com a senha do banco no topo e dois ramos: o valor, no cofre, e a versão 1, no estado"
+spec = '''
+{"title": "", "type": "tree", "represents": "onde fica cada parte da senha", "tipos": {"platform": "Segredo", "gold": "No cofre", "silver": "No estado"}, "nodes": [{"id": "s", "label": "senha do banco", "kind": "platform"}, {"id": "v", "label": "o valor", "parent": "s", "kind": "gold"}, {"id": "n", "label": "versão 1", "parent": "s", "kind": "silver"}]}
+'''

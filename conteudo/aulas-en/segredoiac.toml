@@ -1,0 +1,229 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Marking a value as sensitive hides it from the screen, not from the state. To keep a secret out of the record, a vault holds it and the infrastructure only hands the value over or points to it."
+imagine = """
+At the front desk of a school there is a locked cabinet with the room keys. In the logbook, the caretaker writes: "lab key, handed to Nadia, 2 p.m.". She does not draw the shape of the key in the logbook.
+
+Anyone who reads it learns that the key exists and who has it, but cannot open the door. The state is that logbook. A password written in it is the drawing of the key.
+"""
+
+[preveja]
+intro = "The code imitates two ways of creating a database password. The vault is a dictionary and the password is invented. Nothing here runs Terraform."
+codigo = '''
+import json
+
+vault = {}
+
+def apply(mode):
+    password = "blue-42"
+    if mode == "sensitive":
+        print("screen: (sensitive value)")
+        return {"database": {"password": password}}
+    vault["database/password"] = password
+    return {"database": {"password": None, "password_version": 1}}
+
+for mode in ["sensitive", "write-only"]:
+    state = json.dumps(apply(mode))
+    print(mode, "-> password in the state?", "blue-42" in state)
+'''
+pergunta = "In the first mode, the screen shows `(sensitive value)`. Is the password in the state: yes or no?"
+resposta = "Yes. The mark changed only what appears on the screen, and the first check shows `True`. In the second mode, the state holds `None` and a version number; the password stayed in the vault."
+
+[rodar]
+intro = "Compare what each `return` gives back. That is what goes into the state, and anyone who can read the state sees it."
+
+[[linhas]]
+n = 1
+faz = "Brings in the module that turns data into JSON text."
+porque = "Terraform's state is a JSON file too."
+[[linhas]]
+n = 3
+faz = "Creates the vault, empty."
+porque = "In a real case it is a separate service, with its own permissions and access log."
+[[linhas]]
+n = 5
+faz = "Creates the function that imitates the apply."
+porque = "What it returns is what would be kept in the state."
+[[linhas]]
+n = 6
+faz = "Sets an invented password."
+porque = "In practice it is random; here it is fixed so that the result does not change."
+[[linhas]]
+n = 7
+faz = "Checks whether the mode is the one that only hides."
+porque = "The two paths look the same to someone watching the screen."
+[[linhas]]
+n = 8
+faz = "Shows some text in place of the password."
+porque = "It gives the impression that the secret is protected."
+[[linhas]]
+n = 9
+faz = "Returns the password to the state."
+porque = "This is where the secret leaks, with no warning."
+[[linhas]]
+n = 10
+faz = "Keeps the password in the vault."
+porque = "The vault becomes the only place that knows the value."
+[[linhas]]
+n = 11
+faz = "Returns an empty value and a version number."
+porque = "The number lets you ask for a new password without revealing it."
+[[linhas]]
+n = 13
+faz = "Goes through the two modes."
+porque = "The same password goes down both paths."
+[[linhas]]
+n = 14
+faz = "Turns the state into text."
+porque = "This is how someone with access to the file would read it."
+[[linhas]]
+n = 15
+faz = "Looks for the password inside the text."
+porque = "A check like this works in a pipeline too."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, generates the password during the run, stores it in the vault and hands it to the database through a write-only argument. The program fetches the password from the vault with its own identity. The price is depending on a provider that offers this kind of argument, and controlling changes through a version number."
+validade = """
+Review it when the service can create and change the password by itself, or accept access by identity with no password. In both cases, the infrastructure stops touching the secret.
+
+If the provider does not offer a write-only argument, the defence moves to the state: encrypted, with restricted reading and a record of who read it.
+"""
+[[arquitetura.opcoes]]
+nome = "Vault and write-only argument"
+ganha = "The secret enters neither the state nor the plan."
+custa = "Needs provider support and a version to change the password."
+motivo = "Chosen: more people can read the state than the vault."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Only mark it as sensitive"
+ganha = "One more line in the text."
+custa = "The password stays readable in the state and in the saved plan."
+motivo = "Turned down as protection. Useful for keeping the value off the screen."
+[[arquitetura.opcoes]]
+nome = "Only encrypt the state"
+ganha = "Protects every value at once."
+custa = "Whoever has the key, the pipeline included, reads everything."
+motivo = "Turned down as the only measure. Kept as a second layer."
+
+[quebre]
+intro = "The team changed the password in the vault and ran the plan. The plan came back empty, and the program stopped connecting."
+codigo = '''
+vault = {"database/password": "green-77"}
+database = {"password": "blue-42"}
+state = {"password_version": 1}
+text = {"password_version": 1}
+
+if text["password_version"] == state["password_version"]:
+    print("plan: no changes")
+else:
+    database["password"] = vault["database/password"]
+if database["password"] != vault["database/password"]:
+    raise PermissionError("the database refused the vault's password")
+'''
+ler = "First comes `plan: no changes`, then `PermissionError: the database refused the vault's password`. The plan was not wrong. As the password is not in the state, the tool has nothing to compare it with. It notices the change only when the version number changes."
+conserto = '''
+vault = {"database/password": "green-77"}
+database = {"password": "blue-42"}
+state = {"password_version": 1}
+text = {"password_version": 2}
+
+if text["password_version"] == state["password_version"]:
+    print("plan: no changes")
+else:
+    print("plan: send the password, version", text["password_version"])
+    database["password"] = vault["database/password"]
+    state["password_version"] = text["password_version"]
+print("connects?", database["password"] == vault["database/password"])
+'''
+porque = "Changing the vault and raising the version are now part of the same change. The plan shows that a password will be sent, and does not show which one."
+
+[agora]
+pedido = "Write a search that goes through a state with several levels and shows the path of each readable secret, without showing the value. An empty secret does not count."
+dica = "The function calls itself when it finds a dictionary inside another. Keep the path so far in a piece of text."
+solucao = '''
+suspects = {"password", "token", "private_key"}
+
+def search(item, path=""):
+    found = []
+    for name, value in item.items():
+        here = f"{path}/{name}"
+        if isinstance(value, dict):
+            found += search(value, here)
+        elif name in suspects and value is not None:
+            found.append(here)
+    return found
+
+state = {
+    "database": {"password": None, "password_version": 2},
+    "partner": {"api": {"token": "invented", "limit": 100}},
+}
+for path in search(state):
+    print("readable secret:", path)
+'''
+explica = "Only the partner's token appears. The next step is to change it at the source, because deleting the value from the state does not undo the reading by someone who has already seen it. Older versions of the state hold the secret too."
+
+[lembrar]
+resumo = "Sensitive hides from the screen; a vault and a write-only argument keep it out of the state."
+[[lembrar.perguntas]]
+p = "What does the `sensitive` mark protect?"
+r = "Only the display of the value on the screen. It is still written to the state and to the plan file."
+[[lembrar.perguntas]]
+p = "You found a password in the state. What is the first action?"
+r = "Change the password. Then move its creation out of the state and check who read the file."
+[[lembrar.perguntas]]
+p = "Why is there a version number next to the write-only argument?"
+r = "The tool does not keep the value and cannot compare it. The number says when to send it again."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman, Barsha and Morrison (2021), Shhh!: 12 Practices for Secret Management in Infrastructure as Code"
+url = "https://doi.org/10.1109/secdev51306.2021.00024"
+apoia = "Twelve practices for looking after secrets in infrastructure as code, gathered from 38 technical texts; for Terraform, they include separating the state. DOI 10.1109/secdev51306.2021.00024."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: sensitive data in the configuration"
+url = "https://developer.hashicorp.com/terraform/language/manage-sensitive-data"
+apoia = "Values marked `sensitive` are still stored in the state and the plan; anyone who can read those files can read the values."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: write-only arguments"
+url = "https://developer.hashicorp.com/terraform/language/manage-sensitive-data/write-only"
+apoia = "Available from version 1.11, they depend on the provider and use a version argument to signal a change."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OpenTofu: write-only attributes"
+url = "https://opentofu.org/docs/language/ephemerality/write-only-attributes/"
+apoia = "OpenTofu has the same feature from version 1.11, with the value always empty in the state and the plan."
+
+[[visuais]]
+id = "portaria"
+secao = "imagine"
+titulo = "The logbook records the handover, not the shape of the key"
+como = "Illustration. On the left, the locked cabinet. On the right, the logbook that many people read."
+alt = "Cabinet with three keys and a padlock next to an open logbook with the note: lab, Nadia, 2 p.m."
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="30" y="40" width="140" height="150" rx="8" fill="#5b3a1e" stroke="#c98a4b" stroke-width="4"/><circle cx="62" cy="82" r="11" fill="none" stroke="#facc15" stroke-width="5"/><path d="M62 94V136M62 124h9M62 134h9" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="82" r="11" fill="none" stroke="#facc15" stroke-width="5"/><path d="M100 94V136M100 124h9M100 134h9" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="138" cy="82" r="11" fill="none" stroke="#facc15" stroke-width="5"/><path d="M138 94V136M138 124h9M138 134h9" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="86" y="164" width="28" height="22" rx="4" fill="#facc15"/><path d="M92 164v-7a8 8 0 0 1 16 0v7" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M212 52L292 62V190L212 180Z" fill="#f3ead2"/><path d="M372 52L292 62V190L372 180Z" fill="#e6dabb"/><path d="M292 62V190" fill="none" stroke="#b49a6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M224 76L280 83" fill="none" stroke="#b9ab88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M224 92L280 99" fill="none" stroke="#b9ab88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M224 108L280 115" fill="none" stroke="#b9ab88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M224 124L280 131" fill="none" stroke="#b9ab88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M224 140L280 147" fill="none" stroke="#b9ab88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M224 156L280 163" fill="none" stroke="#b9ab88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="332" y="92" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">lab</text><text x="332" y="118" font-size="15" fill="#1d2630" text-anchor="middle">Nadia</text><text x="332" y="144" font-size="15" fill="#1d2630" text-anchor="middle">2 p.m.</text><text x="100" y="222" font-size="16" fill="#facc15" text-anchor="middle">the vault holds it</text><text x="292" y="222" font-size="16" fill="#34d399" text-anchor="middle">the state only notes it</text></svg>
+'''
+
+[[visuais]]
+id = "hcl"
+secao = "linhas"
+titulo = "The value goes through the run and does not stay in the file"
+como = "Incomplete piece of HCL with invented names, not run here. In green, what does not go into the state. In yellow, the number that does."
+alt = "Ephemeral block that generates a password and a database resource that receives it in password_wo, with password_wo_version equal to one"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><rect x="8" y="8" width="384" height="252" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># not run; some fields are missing</text><text x="20" y="56" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">ephemeral &quot;random_password&quot; &quot;db&quot; {</text><text x="20" y="79" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  length = 16</text><text x="20" y="102" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">resource &quot;aws_db_instance&quot; &quot;main&quot; {</text><text x="20" y="148" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  password_wo = (</text><text x="20" y="171" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    ephemeral.random_password.db.result</text><text x="20" y="194" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  )</text><text x="20" y="217" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  password_wo_version = 1</text><text x="20" y="240" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''
+
+[[visuais]]
+id = "lugares"
+secao = "lembrar"
+titulo = "The value and the record live in different places"
+como = "Tree. Follow the left branch to find the password and the right one to know when it changed."
+alt = "Tree with the database password at the top and two branches: the value, in the vault, and version 1, in the state"
+spec = '''
+{"title": "", "type": "tree", "represents": "where each part of the password lives", "tipos": {"platform": "Secret", "gold": "In the vault", "silver": "In the state"}, "nodes": [{"id": "s", "label": "database password", "kind": "platform"}, {"id": "v", "label": "the value", "parent": "s", "kind": "gold"}, {"id": "n", "label": "version 1", "parent": "s", "kind": "silver"}]}
+'''

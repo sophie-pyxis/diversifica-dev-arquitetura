@@ -1,0 +1,210 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Quando o estado some ou volta no tempo, a nuvem continua lá. Pare as mudanças, guarde uma cópia do que restou, volte a última versão boa e só reabra com um plano limpo."
+imagine = """
+As fichas de uma biblioteca se perderam em uma enchente. Os livros continuam nas estantes. Comprar tudo de novo encheria o prédio de repetidos.
+
+O trabalho certo é outro: fechar o balcão por um tempo, buscar a cópia das fichas de ontem e conferir com as estantes. O estado é o conjunto de fichas; os recursos são os livros.
+"""
+
+[preveja]
+intro = "O código simula um depósito que guarda versões do estado, como um balde com versionamento. A última versão foi gravada vazia por engano. O programa procura a versão mais nova que combina com a nuvem."
+codigo = '''
+nuvem = ["rede", "banco", "fila"]
+versoes = [
+    {"serie": 12, "recursos": ["rede"]},
+    {"serie": 13, "recursos": ["rede", "banco"]},
+    {"serie": 14, "recursos": ["rede", "banco", "fila"]},
+    {"serie": 15, "recursos": []},
+]
+
+def criaria(versao):
+    return [nome for nome in nuvem if nome not in versao["recursos"]]
+
+print("agora o plano criaria:", criaria(versoes[-1]))
+for versao in reversed(versoes):
+    faltam = criaria(versao)
+    print("série", versao["serie"], "faltam", faltam)
+    if not faltam:
+        break
+print("restaurar a série", versao["serie"])
+'''
+pergunta = "Com o estado vazio, o plano quer criar três recursos que já existem. Qual série o programa restaura: 12, 13 ou 14?"
+resposta = "A série 14. Ela é a mais nova que conhece os três recursos da nuvem. A 15 está vazia, e a busca para antes de chegar à 13."
+
+[rodar]
+intro = "Olhe `faltam` em cada volta. A lista vazia é o sinal de que registro e nuvem combinam."
+
+[[linhas]]
+n = 1
+faz = "Lista o que existe de verdade."
+porque = "Em uma recuperação real, este inventário vem da própria nuvem."
+[[linhas]]
+n = 2
+faz = "Abre a lista de versões guardadas."
+porque = "Ela só existe porque o versionamento foi ligado antes do acidente."
+[[linhas]]
+n = 3
+faz = "Guarda a versão mais antiga."
+porque = "Ela é de quando só havia rede."
+[[linhas]]
+n = 4
+faz = "Guarda a seguinte."
+porque = "O banco já aparece."
+[[linhas]]
+n = 5
+faz = "Guarda a última boa."
+porque = "Os três recursos estão registrados."
+[[linhas]]
+n = 6
+faz = "Guarda a versão estragada."
+porque = "Uma gravação interrompida ou um comando errado pode deixar o registro assim."
+[[linhas]]
+n = 9
+faz = "Cria a função que imita o plano."
+porque = "Para o plano, o que não está no estado precisa ser criado."
+[[linhas]]
+n = 10
+faz = "Devolve o que existe na nuvem e falta no registro."
+porque = "Este é o tamanho do estrago se alguém aplicar agora."
+[[linhas]]
+n = 12
+faz = "Mostra o plano com o estado atual."
+porque = "Um plano que quer criar o que já existe é o sintoma clássico."
+[[linhas]]
+n = 13
+faz = "Percorre as versões da mais nova para a mais velha."
+porque = "Quanto mais nova a versão, menos trabalho manual sobra."
+[[linhas]]
+n = 14
+faz = "Calcula o que faltaria com esta versão."
+porque = "A comparação é feita antes de restaurar."
+[[linhas]]
+n = 15
+faz = "Mostra a série e o que falta."
+porque = "Fica o registro de por que a versão foi escolhida."
+[[linhas]]
+n = 16
+faz = "Verifica se nada falta."
+porque = "É a condição de parada."
+[[linhas]]
+n = 17
+faz = "Encerra a busca."
+porque = "Uma versão mais antiga só pioraria."
+[[linhas]]
+n = 18
+faz = "Mostra a versão escolhida."
+porque = "Depois de restaurar, ainda é preciso rodar o plano e ler o resultado."
+
+[quebre]
+intro = "Alguém achou a série 13 em um computador e tentou enviá-la por cima do registro atual."
+codigo = '''
+atual = {"linhagem": "a1b2", "serie": 15}
+copia = {"linhagem": "a1b2", "serie": 13}
+
+def enviar(novo):
+    if novo["linhagem"] != atual["linhagem"]:
+        raise ValueError("este estado é de outra infraestrutura")
+    if novo["serie"] < atual["serie"]:
+        raise ValueError(f"o destino já está na série {atual['serie']}")
+    atual.update(novo)
+
+enviar(copia)
+'''
+ler = "A última linha é `ValueError: o destino já está na série 15`. A recusa é uma proteção: uma série maior no destino pode conter mudanças que a cópia não conhece. O Terraform faz as duas conferências, de linhagem e de série, no comando `state push`. A opção `-force` desliga as duas."
+conserto = '''
+atual = {"linhagem": "a1b2", "serie": 15, "recursos": []}
+boa = {"linhagem": "a1b2", "serie": 14, "recursos": ["rede", "banco", "fila"]}
+
+guardada = dict(atual)
+if boa["linhagem"] == atual["linhagem"]:
+    atual = {**boa, "serie": atual["serie"] + 1}
+print("cópia do estado estragado: série", guardada["serie"])
+print("registro novo: série", atual["serie"], atual["recursos"])
+'''
+porque = "O conteúdo bom volta com um número novo, maior que o atual. A cópia do estado estragado fica guardada para a investigação. Nada precisou ser forçado."
+
+[agora]
+pedido = "Agora a trava. A execução 41 caiu no meio e deixou a trava presa. Escreva uma função que só autoriza soltar se a trava tiver o identificador informado e se a execução dona dela tiver terminado."
+dica = "São duas perguntas, nesta ordem: é a trava certa? O dono ainda está trabalhando?"
+solucao = '''
+trava = {"id": "9f3c", "dono": "execução 41"}
+
+def pode_soltar(identificador, em_andamento):
+    if identificador != trava["id"]:
+        return "não: esta é outra trava"
+    if trava["dono"] in em_andamento:
+        return f"não: {trava['dono']} ainda está escrevendo"
+    return "sim: solte e rode o plano antes de aplicar"
+
+print(pode_soltar("0000", []))
+print(pode_soltar("9f3c", ["execução 41"]))
+print(pode_soltar("9f3c", ["execução 42"]))
+'''
+explica = "O identificador evita soltar a trava errada, e a lista de execuções evita dois escritores. Depois de soltar, o plano mostra o que a execução interrompida deixou pela metade."
+
+[lembrar]
+resumo = "Congele, copie, restaure e confira com um plano antes de reabrir."
+[[lembrar.perguntas]]
+p = "O plano quer criar 400 recursos que já existem. O que você não faz?"
+r = "Aplicar para ver se acerta. O primeiro passo é impedir qualquer aplicação e guardar uma cópia do estado atual."
+[[lembrar.perguntas]]
+p = "E se não houver nenhuma versão boa?"
+r = "Faça o inventário do que existe e religue cada recurso ao texto com blocos `import`, começando pelos que têm dados."
+[[lembrar.perguntas]]
+p = "Quando é seguro soltar uma trava à mão?"
+r = "Quando a execução dona dela terminou de verdade. Soltar antes permite duas escritas ao mesmo tempo."
+
+[[fontes]]
+tipo = "norma"
+texto = "Swanson, Bowen, Phillips e outros (2010), Contingency planning guide for federal information systems"
+url = "https://doi.org/10.6028/nist.sp.800-34r1"
+apoia = "O plano de recuperação inclui cópias, procedimento escrito e teste da restauração. DOI 10.6028/nist.sp.800-34r1."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: comando state push"
+url = "https://developer.hashicorp.com/terraform/cli/commands/state/push"
+apoia = "A recusa quando a linhagem é outra ou quando a série do destino é maior, e o que a opção `-force` desliga."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: comando force-unlock"
+url = "https://developer.hashicorp.com/terraform/cli/commands/force-unlock"
+apoia = "Solta a trava pelo identificador e não altera a infraestrutura."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: backend S3"
+url = "https://developer.hashicorp.com/terraform/language/backend/s3"
+apoia = "A recomendação de ligar o versionamento do balde para recuperar o estado."
+
+[[visuais]]
+id = "ficheiro"
+secao = "imagine"
+titulo = "Perder as fichas não é perder os livros"
+como = "Ilustração. À esquerda, o registro se perdeu. À direita, os recursos continuam no lugar."
+alt = "Um fichário riscado em vermelho ao lado de duas prateleiras cheias de livros coloridos"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="26" y="30" width="130" height="170" rx="6" fill="#5b3a22" stroke="#c98a4b" stroke-width="3"/><rect x="40" y="42" width="102" height="44" rx="4" fill="#7a4f2f" stroke="#c98a4b" stroke-width="2"/><rect x="78" y="60" width="26" height="8" rx="3" fill="#facc15"/><rect x="40" y="94" width="102" height="44" rx="4" fill="#7a4f2f" stroke="#c98a4b" stroke-width="2"/><rect x="78" y="112" width="26" height="8" rx="3" fill="#facc15"/><rect x="40" y="146" width="102" height="44" rx="4" fill="#7a4f2f" stroke="#c98a4b" stroke-width="2"/><rect x="78" y="164" width="26" height="8" rx="3" fill="#facc15"/><path d="M30 34L152 196M152 34L30 196" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><text x="91" y="226" font-size="17" fill="#fb8b8b" text-anchor="middle">fichas perdidas</text><path d="M206 118H380M206 200H380" fill="none" stroke="#8a5a35" stroke-width="9" stroke-linecap="round"/><rect x="214" y="44" width="16" height="70" rx="2" fill="#6aaeff"/><rect x="234" y="50" width="16" height="64" rx="2" fill="#34d399"/><rect x="254" y="56" width="16" height="58" rx="2" fill="#f472b6"/><rect x="274" y="44" width="16" height="70" rx="2" fill="#facc15"/><rect x="294" y="50" width="16" height="64" rx="2" fill="#c084fc"/><rect x="314" y="56" width="16" height="58" rx="2" fill="#fb8b8b"/><rect x="334" y="44" width="16" height="70" rx="2" fill="#6aaeff"/><rect x="354" y="50" width="16" height="64" rx="2" fill="#34d399"/><rect x="214" y="128" width="16" height="68" rx="2" fill="#6aaeff"/><rect x="234" y="134" width="16" height="62" rx="2" fill="#34d399"/><rect x="254" y="140" width="16" height="56" rx="2" fill="#f472b6"/><rect x="274" y="128" width="16" height="68" rx="2" fill="#facc15"/><rect x="294" y="134" width="16" height="62" rx="2" fill="#c084fc"/><rect x="314" y="140" width="16" height="56" rx="2" fill="#fb8b8b"/><rect x="334" y="128" width="16" height="68" rx="2" fill="#6aaeff"/><rect x="354" y="134" width="16" height="62" rx="2" fill="#34d399"/><text x="293" y="226" font-size="17" fill="#34d399" text-anchor="middle">livros no lugar</text></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "Reabrir é o último passo, não o primeiro"
+como = "Estados. Siga as setas a partir do círculo claro. O alvo no fim marca a saída."
+alt = "Quatro etapas ligadas por setas: congelar, guardar cópia, voltar versão e plano limpo"
+spec = '''
+{"title": "", "type": "state", "represents": "a recuperação do estado", "states": [{"id": "c", "label": "Congelar", "col": 0, "row": 0, "initial": true}, {"id": "g", "label": "Guardar cópia", "col": 0, "row": 1}, {"id": "v", "label": "Voltar versão", "col": 1, "row": 1}, {"id": "p", "label": "Plano limpo", "col": 1, "row": 0, "final": true}], "transitions": [{"from": "c", "to": "g", "label": "copia"}, {"from": "g", "to": "v", "label": "escolhe"}, {"from": "v", "to": "p", "label": "confere"}]}
+'''
+
+[[visuais]]
+id = "solta"
+secao = "agora"
+titulo = "Dois comandos ajudam e dois pioram"
+como = "Comandos do Terraform mostrados para leitura. Verde confere, amarelo pede cuidado, vermelho desliga uma proteção."
+alt = "Lista de comandos: state pull, plan com código de saída e force-unlock com identificador; em vermelho, state push com force e apply sem trava"
+svg = '''
+<svg viewBox="0 0 400 245" font-family="system-ui"><rect width="400" height="245" fill="#0f1419"/><rect x="8" y="8" width="384" height="229" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># comandos lidos na documentação,</text><text x="20" y="56" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># não executados aqui</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">terraform state pull &gt; copia.json</text><text x="20" y="102" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">terraform plan -detailed-exitcode</text><text x="20" y="125" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># só com o dono da trava parado:</text><text x="20" y="148" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">terraform force-unlock ID_DA_TRAVA</text><text x="20" y="171" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># nunca como atalho:</text><text x="20" y="194" font-size="15" fill="#fb8b8b" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">terraform state push -force</text><text x="20" y="217" font-size="15" fill="#fb8b8b" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">terraform apply -lock=false</text></svg>
+'''

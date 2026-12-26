@@ -1,0 +1,216 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Promoting means taking the same version of a module from one environment to the next. What changes between them is the configuration, and each environment has its own state and credential."
+imagine = """
+A play goes through rehearsal, dress rehearsal and opening night. The script is the same on all three nights. The costumes, the lights and the audience change.
+
+If someone rewrites a scene for opening night, the rehearsals no longer prove anything. The same happens with infrastructure.
+"""
+
+[preveja]
+intro = "The code decides whether a version may enter an environment. The short names are `dev` for development, `stg` for staging, where you rehearse, and `prd` for production. The rule: only what the previous environment already runs without failure may enter."
+codigo = '''
+order = ["dev", "stg", "prd"]
+environments = {
+    "dev": {"version": "2.4.0", "healthy": True},
+    "stg": {"version": "2.4.0", "healthy": False},
+    "prd": {"version": "2.3.0", "healthy": True},
+}
+
+def may_promote(version, target):
+    position = order.index(target)
+    if position == 0:
+        return True
+    previous = environments[order[position - 1]]
+    return previous["version"] == version and previous["healthy"]
+
+for target in order:
+    print(target, "accepts 2.4.0?", may_promote("2.4.0", target))
+'''
+pergunta = "Staging is already on 2.4.0, with a failure. Does production accept 2.4.0?"
+resposta = "No. The version reached staging, but it did not get through it in good health. Production stays on 2.3.0 until the failure is understood."
+
+[rodar]
+intro = "On the last turn, look at what `previous` is. The answer depends on both of its fields."
+
+[[linhas]]
+n = 1
+faz = "Sets the order of the environments."
+porque = "The order is a written rule, not a habit."
+[[linhas]]
+n = 2
+faz = "Opens the status of each environment."
+porque = "In a real case, this would come from the state and from monitoring."
+[[linhas]]
+n = 3
+faz = "Describes development."
+porque = "It already runs the new version and is fine."
+[[linhas]]
+n = 4
+faz = "Describes staging."
+porque = "It received the new version and showed a failure."
+[[linhas]]
+n = 5
+faz = "Describes production."
+porque = "It is still on the previous version."
+[[linhas]]
+n = 8
+faz = "Creates the function that decides."
+porque = "It takes the version and the target environment."
+[[linhas]]
+n = 9
+faz = "Finds the target's position."
+porque = "It is used to find what comes before."
+[[linhas]]
+n = 10
+faz = "Checks whether it is the first."
+porque = "The first environment has nothing before it."
+[[linhas]]
+n = 11
+faz = "Accepts."
+porque = "This is where a new version starts."
+[[linhas]]
+n = 12
+faz = "Looks up the previous environment."
+porque = "That is where the proof comes from."
+[[linhas]]
+n = 13
+faz = "Requires the same version and good health."
+porque = "One without the other proves nothing."
+[[linhas]]
+n = 15
+faz = "Goes through the three targets."
+porque = "The same version gets different answers."
+[[linhas]]
+n = 16
+faz = "Shows the answer."
+porque = "Development and staging accept; production does not."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, uses one folder per environment. Each folder has its own state, its own credential and the exact version of the modules. Promotion is a change of version, made through a pull request. The price is repeating a few lines in each folder and checking that they do not drift apart."
+validade = """
+Review it if the number of environments grows so much that the folders become hard to keep alike. Then it is worth generating the folders or assessing a deployment tool.
+
+Workspaces are still useful for short-lived copies of the test environment, with the same credential.
+"""
+[[arquitetura.opcoes]]
+nome = "One folder per environment"
+ganha = "State, credential and version are separate and visible in the repository."
+custa = "Repeated lines and the risk that folders diverge."
+motivo = "Chosen: production needs its own credential and approval."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Command-line workspaces"
+ganha = "A single text and a quick switch between environments."
+custa = "They all use the same backend, and a wrong name applies in the wrong place."
+motivo = "Turned down for production. The documentation says they are not suitable when access has to be separate."
+[[arquitetura.opcoes]]
+nome = "One text with many conditions per environment"
+ganha = "No repeated folders."
+custa = "The production path is never the one that was tested."
+motivo = "Turned down: each `if production` is a scene nobody rehearsed."
+
+[quebre]
+intro = "The team uses a single directory and switches environment with a command. On Friday, someone forgot to switch back."
+codigo = '''
+states = {"dev": ["network", "database"], "prd": ["network", "database"]}
+selected = "prd"
+
+def apply_clean_up():
+    states[selected].clear()
+    return f"clean-up done in {selected}"
+
+print("I want to clean up dev")
+print(apply_clean_up())
+print(states)
+'''
+ler = "The command worked, in the wrong environment. Production ended up empty. The environment was in an invisible selection, and the same credential reached both."
+conserto = '''
+states = {"dev": ["network", "database"], "prd": ["network", "database"]}
+permissions = {"dev-role": ["dev"], "prd-role": ["prd"]}
+
+def apply_clean_up(environment, role):
+    if environment not in permissions[role]:
+        return f"denied: {role} does not write to {environment}"
+    states[environment].clear()
+    return f"clean-up done in {environment}"
+
+print(apply_clean_up("prd", "dev-role"))
+print(apply_clean_up("dev", "dev-role"))
+print(states)
+'''
+porque = "The environment is now stated in every call, and the test credential does not reach production. The slip can still happen, but it ends in a refusal."
+
+[agora]
+pedido = "Folders can drift apart over time. Compare the staging configuration with production and show only the differences nobody authorised. Size and account may differ; the rest may not."
+dica = "Keep the fields that may vary in a set. Go through the fields and skip those."
+solucao = '''
+stg = {"module": "2.3.0", "size": "small", "account": "111", "encryption": True, "backups": 7}
+prd = {"module": "2.3.0", "size": "large", "account": "222", "encryption": True, "backups": 0}
+may_vary = {"size", "account"}
+
+for field in sorted(stg):
+    if field not in may_vary and stg[field] != prd[field]:
+        print(f"{field}: stg={stg[field]} prd={prd[field]}")
+'''
+explica = "Production has no backups, and staging has 7. The difference was not on the authorised list, so it shows up. This test fits in every pull request."
+
+[lembrar]
+resumo = "Same version, different configuration, separate access."
+[[lembrar.perguntas]]
+p = "What is promoted between environments?"
+r = "The version of the module that has been tested. Rewriting the code for production throws the proof away."
+[[lembrar.perguntas]]
+p = "Why do workspaces not isolate production?"
+r = "They use the same backend. Whoever reaches one reaches them all, and the selection can be wrong."
+[[lembrar.perguntas]]
+p = "What may differ between staging and production?"
+r = "Size, account and addresses, on a written list. Encryption, backups and version should be the same."
+
+[[fontes]]
+tipo = "norma"
+texto = "Joint Task Force Interagency Working Group (2020), Security and Privacy Controls for Information Systems and Organizations"
+url = "https://doi.org/10.6028/nist.sp.800-53r5"
+apoia = "Control CM-4(1): analyse the change in a separate test environment before taking it into operation. DOI 10.6028/nist.sp.800-53r5."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: command-line workspaces"
+url = "https://developer.hashicorp.com/terraform/cli/workspaces"
+apoia = "Workspaces use the same backend and are not suitable when credentials and access have to be separate."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: version constraints"
+url = "https://developer.hashicorp.com/terraform/language/expressions/version-constraints"
+apoia = "Requiring specific versions means updates happen when it is convenient to you."
+
+[[visuais]]
+id = "teatro"
+secao = "imagine"
+titulo = "The script stays the same; what surrounds it changes"
+como = "Illustration. From left to right, the same play gains costumes and an audience."
+alt = "Three stages: rehearsal in ordinary clothes, dress run in costume and opening night with a curtain and an audience"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g transform="translate(4 0)"><rect x="8" y="40" width="112" height="120" rx="6" fill="#17202c"/><circle cx="64" cy="100" r="13" fill="#94a3b8"/><path d="M41 146V136a23 20 0 0 1 46 0V146Z" fill="#94a3b8"/><path d="M14 160H114" stroke="#c98a4b" stroke-width="8"/></g><text x="68" y="190" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">rehearsal</text><text x="68" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">own clothes</text><g transform="translate(136 0)"><rect x="8" y="40" width="112" height="120" rx="6" fill="#231c38"/><circle cx="64" cy="100" r="13" fill="#c084fc"/><path d="M41 146V136a23 20 0 0 1 46 0V146Z" fill="#c084fc"/><path d="M50 84L64 66L78 84Z" fill="#c084fc"/><path d="M14 160H114" stroke="#c98a4b" stroke-width="8"/></g><text x="200" y="190" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">dress run</text><text x="200" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">in costume</text><g transform="translate(268 0)"><rect x="8" y="40" width="112" height="120" rx="6" fill="#3a2226"/><path d="M8 40H34C32 90 24 130 8 156ZM120 40H94C96 90 104 130 120 156Z" fill="#fb8b8b"/><circle cx="64" cy="100" r="13" fill="#facc15"/><path d="M41 146V136a23 20 0 0 1 46 0V146Z" fill="#facc15"/><path d="M50 84L64 66L78 84Z" fill="#facc15"/><path d="M14 160H114" stroke="#c98a4b" stroke-width="8"/></g><text x="332" y="190" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">opening</text><text x="332" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">with audience</text><text x="200" y="30" font-size="16" fill="#facc15" text-anchor="middle">the same script on all three nights</text><path d="M60 236H340" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M2 0L-10 -6V6Z" fill="#facc15" transform="translate(340 236) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M60 236H340"/></circle></svg>
+'''
+
+[[visuais]]
+id = "fila"
+secao = "rodar"
+titulo = "Version 2.4.0 stopped before production"
+como = "Stages. Read from left to right. The number below is the version in use in the lesson's example."
+alt = "Three stages in sequence: dev on version 2.4.0, stg on 2.4.0 and prd on 2.3.0"
+spec = '''
+{"title": "", "type": "chevrons", "represents": "the path of a version", "steps": [{"label": "dev", "sub": "2.4.0"}, {"label": "stg", "sub": "2.4.0"}, {"label": "prd", "sub": "2.3.0"}]}
+'''
+
+[[visuais]]
+id = "pastas"
+secao = "quebre"
+titulo = "Each folder carries its own access"
+como = "Tree. There is a single repository; each environment has its own folder."
+alt = "Tree with the infra folder and two children: dev/main.tf and prd/main.tf"
+spec = '''
+{"title": "", "type": "tree", "represents": "one folder per environment", "tipos": {"platform": "Repository", "gold": "Own credential"}, "nodes": [{"id": "r", "label": "infra", "kind": "platform"}, {"id": "d", "label": "dev/main.tf", "parent": "r", "kind": "gold"}, {"id": "p", "label": "prd/main.tf", "parent": "r", "kind": "gold"}]}
+'''

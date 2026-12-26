@@ -1,0 +1,209 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A new environment should be born whole in one go, with the foundations before whatever rests on them. The proof that the text is complete is creating everything again from nothing."
+imagine = """
+At a campsite, the groundsheet comes before the tent, and the tent comes before the sleeping bag. Get the order wrong and you take it down and start again.
+
+Then there is the mallet for the pegs. It is not on the packing list, because it has always lived in the boot of the same car. On the day the group goes in another car, the tent does not stay up.
+"""
+
+[preveja]
+intro = "The text says what each piece depends on. The `networkx` library builds the graph and splits the pieces into waves: everything in the same wave can be created at the same time."
+codigo = '''
+import networkx as nx
+
+depends = {
+    "network": [],
+    "keys": [],
+    "database": ["network", "keys"],
+    "program": ["database"],
+    "alarm": ["database"],
+}
+graph = nx.DiGraph()
+for piece, before in depends.items():
+    graph.add_node(piece)
+    for item in before:
+        graph.add_edge(item, piece)
+for number, wave in enumerate(nx.topological_generations(graph), 1):
+    print("wave", number, sorted(wave))
+'''
+pergunta = "There are five pieces. In how many waves is the environment ready: 2, 3 or 5?"
+resposta = "In 3. The network and the keys depend on nothing and are created together. The database waits for both. The program and the alarm wait only for the database, so they are created together too."
+
+[rodar]
+intro = "Look at `wave` in the three turns of the last loop. The order came from the dependencies, not from where the pieces sit in the text."
+
+[[linhas]]
+n = 1
+faz = "Brings in the graph library."
+porque = "It already knows how to order items that depend on one another."
+[[linhas]]
+n = 3
+faz = "Opens the description of the environment."
+porque = "Each line says only what the piece needs, without giving the order."
+[[linhas]]
+n = 4
+faz = "Describes the network, with no dependencies."
+porque = "It is part of the foundations."
+[[linhas]]
+n = 5
+faz = "Describes the encryption keys, with no dependencies."
+porque = "The database is born encrypted, so they come before it."
+[[linhas]]
+n = 6
+faz = "Describes the database and its two foundations."
+porque = "It waits for the slower of the two."
+[[linhas]]
+n = 7
+faz = "Describes the program."
+porque = "It needs the database's address."
+[[linhas]]
+n = 8
+faz = "Describes the alarm."
+porque = "It watches the database, not the program."
+[[linhas]]
+n = 10
+faz = "Creates a graph with arrows."
+porque = "The arrow has a direction: from what comes first to what comes after."
+[[linhas]]
+n = 11
+faz = "Goes through the pieces."
+porque = "The text becomes points and arrows."
+[[linhas]]
+n = 12
+faz = "Adds the piece."
+porque = "Without this, a piece connected to nothing would be left out."
+[[linhas]]
+n = 13
+faz = "Goes through its dependencies."
+porque = "Pieces that depend on nothing skip this part."
+[[linhas]]
+n = 14
+faz = "Links the dependency to the piece."
+porque = "Terraform does something similar when one resource refers to another."
+[[linhas]]
+n = 15
+faz = "Goes through the waves, counting from 1."
+porque = "Each wave starts only after the one before has finished."
+[[linhas]]
+n = 16
+faz = "Shows the pieces of the wave in alphabetical order."
+porque = "Inside a wave, the order does not matter."
+
+[quebre]
+intro = "The text has worked for two years in the old environment. Today the team tried to create an empty environment with it."
+codigo = '''
+text = {"network": [], "database": ["network"], "program": ["database", "certificate"]}
+
+def create(already_there):
+    ready = set(already_there)
+    for piece, before in text.items():
+        missing = [item for item in before if item not in ready]
+        if missing:
+            raise LookupError(f"{piece} needs {missing}")
+        ready.add(piece)
+    return "environment complete"
+
+print("old:", create(["certificate"]))
+print("empty:", create([]))
+'''
+ler = "The old environment answers `environment complete`. The empty one ends in `LookupError: program needs ['certificate']`. Someone created the certificate by hand two years ago, and nobody wrote it down. The old environment was hiding the gap."
+conserto = '''
+text = {"network": [], "certificate": [], "database": ["network"], "program": ["database", "certificate"]}
+
+def create(already_there):
+    ready = set(already_there)
+    new = []
+    for piece, before in text.items():
+        missing = [item for item in before if item not in ready]
+        if missing:
+            raise LookupError(f"{piece} needs {missing}")
+        if piece not in ready:
+            ready.add(piece)
+            new.append(piece)
+    return new
+
+first = create([])
+print("from nothing:", first)
+print("again:", create(first))
+'''
+porque = "The certificate is now in the text. The last two lines are the proof: from nothing, everything is created; the second time, nothing new is. Running this proof now and then, in a throwaway environment, finds the next manual step before an emergency does."
+
+[agora]
+pedido = "There is a classic knot in the foundations: the tool creates the bucket that holds the state, and needs that bucket to hold the state. Show the cycle in the graph. Then take the bucket out of the tool, with a separate first step, and show the order."
+dica = "`nx.is_directed_acyclic_graph` says whether the graph has no cycle. `remove_edge` takes an arrow away, and `topological_sort` gives the order."
+solucao = '''
+import networkx as nx
+
+graph = nx.DiGraph([
+    ("tool", "state bucket"),
+    ("state bucket", "tool"),
+    ("tool", "network"),
+])
+print("is there an order?", nx.is_directed_acyclic_graph(graph))
+graph.remove_edge("tool", "state bucket")
+graph.add_edge("first step", "state bucket")
+print("is there an order?", nx.is_directed_acyclic_graph(graph))
+print(" -> ".join(nx.topological_sort(graph)))
+'''
+explica = "With the cycle, no order is possible. The first step is small, runs once per account and is written down and versioned as well. Many cycles are solved this way: the piece that both sides need moves to an earlier stage."
+
+[lembrar]
+resumo = "Write down the dependencies, leave the order to the graph and prove it from nothing."
+[[lembrar.perguntas]]
+p = "Why test in an empty environment?"
+r = "An old environment already has whatever someone created by hand. Only an empty one shows what the text is missing."
+[[lembrar.perguntas]]
+p = "What does running it a second time prove?"
+r = "That the text and the environment agree: nothing new is created and nothing changes."
+[[lembrar.perguntas]]
+p = "Does recreating the infrastructure bring the data back?"
+r = "No. The text recreates an empty database. The data comes back from a copy, and restoring it needs a test of its own."
+
+[[fontes]]
+tipo = "norma"
+texto = "Swanson, Bowen, Phillips and others (2010), Contingency planning guide for federal information systems"
+url = "https://doi.org/10.6028/nist.sp.800-34r1"
+apoia = "Testing the plan includes recovering the system on another platform from copies, and the procedure should follow an order of steps. DOI 10.6028/nist.sp.800-34r1."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: dependency graph"
+url = "https://developer.hashicorp.com/terraform/internals/graph"
+apoia = "References between resources become dependencies in a graph, which the tool walks through in order to act."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: disaster recovery options"
+url = "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+apoia = "Without infrastructure as code, rebuilding the environment in another region can be complex and go past the agreed recovery time."
+
+[[visuais]]
+id = "barraca"
+secao = "imagine"
+titulo = "The mallet that nobody put on the list"
+como = "Illustration. The list has three items. The fourth exists only in someone's memory."
+alt = "Tent on a groundsheet, next to a list with groundsheet, tent and sleeping bag; a mallet appears dashed, off the list"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M24 184H224L206 198H42Z" fill="#3b7dd8"/><path d="M44 184L124 66L204 184Z" fill="#f59e0b"/><path d="M98 184L124 104L150 184Z" fill="#5b3a1e"/><path d="M124 66V52" fill="none" stroke="#a9b7c6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 184L22 200M204 184L228 200" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="204" cy="50" r="14" fill="#f3ead2"/><path d="M256 34H372V138H256Z" fill="#f3ead2"/><path d="M268 56l5 6 10-12" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="290" y="62" font-size="15" fill="#1d2630" text-anchor="start">sheet</text><path d="M268 86l5 6 10-12" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="290" y="92" font-size="15" fill="#1d2630" text-anchor="start">tent</text><path d="M268 116l5 6 10-12" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="290" y="122" font-size="15" fill="#1d2630" text-anchor="start">bag</text><rect x="280" y="154" width="60" height="24" rx="4" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 5"/><path d="M310 178V214" fill="none" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="310" y="236" font-size="16" fill="#fb8b8b" text-anchor="middle">off the list</text><text x="124" y="232" font-size="16" fill="#facc15" text-anchor="middle">1 sheet, 2 tent, 3 bag</text></svg>
+'''
+
+[[visuais]]
+id = "ondas"
+secao = "rodar"
+titulo = "Three waves go from nothing to a finished environment"
+como = "Waves. Read from top to bottom: each row starts only when the one above has finished."
+alt = "Three rows linked by arrows: network and keys, then database, then program and alarm"
+svg = '''
+<svg viewBox="0 0 400 244" font-family="system-ui"><rect width="400" height="244" fill="#0f1419"/><text x="14" y="48" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">wave 1</text><rect x="100.0" y="14" width="137.0" height="54" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="168.5" y="47" font-size="17" fill="#e6edf3" text-anchor="middle">network</text><rect x="249.0" y="14" width="137.0" height="54" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="317.5" y="47" font-size="17" fill="#e6edf3" text-anchor="middle">keys</text><path d="M243 72L243 88" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M243 88L247.3 80.1L238.7 80.1Z" fill="#facc15" stroke="#facc15" stroke-width="2"/><text x="14" y="128" font-size="16" fill="#c084fc" text-anchor="start" font-weight="700">wave 2</text><rect x="100.0" y="94" width="286.0" height="54" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="243.0" y="127" font-size="17" fill="#e6edf3" text-anchor="middle">database</text><path d="M243 152L243 168" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M243 168L247.3 160.1L238.7 160.1Z" fill="#facc15" stroke="#facc15" stroke-width="2"/><text x="14" y="208" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">wave 3</text><rect x="100.0" y="174" width="137.0" height="54" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="168.5" y="207" font-size="17" fill="#e6edf3" text-anchor="middle">program</text><rect x="249.0" y="174" width="137.0" height="54" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="317.5" y="207" font-size="17" fill="#e6edf3" text-anchor="middle">alarm</text></svg>
+'''
+
+[[visuais]]
+id = "hcl"
+secao = "linhas"
+titulo = "Referring to another resource already creates the dependency"
+como = "A piece of HCL with invented names, not run here. The yellow line makes the subnet wait for the network."
+alt = "Two resources: a network and a subnet, which uses the network's identifier"
+svg = '''
+<svg viewBox="0 0 400 222" font-family="system-ui"><rect width="400" height="222" fill="#0f1419"/><rect x="8" y="8" width="384" height="206" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># not run in the lesson</text><text x="20" y="56" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">resource &quot;aws_vpc&quot; &quot;alameda&quot; {</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  cidr_block = &quot;10.0.0.0/16&quot;</text><text x="20" y="102" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">resource &quot;aws_subnet&quot; &quot;data&quot; {</text><text x="20" y="148" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  vpc_id     = aws_vpc.alameda.id</text><text x="20" y="171" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  cidr_block = &quot;10.0.1.0/24&quot;</text><text x="20" y="194" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''

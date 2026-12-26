@@ -1,0 +1,235 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Decide in advance what happens to each resource when the environment is deleted. In production, whatever holds data stays, together with what is needed to read it. In testing, everything goes, so that no cost is left behind."
+imagine = """
+When a concert ends, the crew takes the stage down, returns the lights and sweeps the floor. The recording of the concert does not go in the rubbish lorry: someone keeps it, with a label and a date.
+
+Forgetting the recording means losing something that will not happen again. Forgetting the lights in the rented warehouse means paying rent for a stage that no longer exists.
+"""
+
+[preveja]
+intro = "The code decides what to do with each resource when an environment is deleted. It is a simulation: nothing is really deleted."
+codigo = '''
+resources = {"database": True, "bucket": True, "queue": False, "program": False}
+
+def outcome(environment, holds_data):
+    if holds_data and environment == "prd":
+        return "keep"
+    return "delete"
+
+for environment in ["test", "prd"]:
+    kept = []
+    for name, holds_data in resources.items():
+        if outcome(environment, holds_data) == "keep":
+            kept.append(name)
+    print(f"{environment}: {len(resources) - len(kept)} go, kept {kept}")
+'''
+pergunta = "The test environment has the same four resources. How many are left after it is deleted: 0, 2 or 4?"
+resposta = "None. The rule keeps something only when both conditions hold: it stores data and it is in production. In production, the database and the bucket stay."
+
+[rodar]
+intro = "Compare `kept` at the end of each turn of the outer loop. The same database has two outcomes."
+
+[[linhas]]
+n = 1
+faz = "Says which resources hold data."
+porque = "This answer comes from whoever knows the resource, and it has to be written down."
+[[linhas]]
+n = 3
+faz = "Creates the function that decides."
+porque = "A single rule avoids deciding in a rush on the day."
+[[linhas]]
+n = 4
+faz = "Requires both conditions."
+porque = "Test data is invented and can go; production data belongs to someone."
+[[linhas]]
+n = 5
+faz = "Orders it to be kept."
+porque = "The resource leaves the environment's control and continues to exist."
+[[linhas]]
+n = 6
+faz = "Orders it to be deleted."
+porque = "This is the default, so that nothing is left behind by accident."
+[[linhas]]
+n = 8
+faz = "Goes through the two environments."
+porque = "The resources are the same; the consequence changes."
+[[linhas]]
+n = 9
+faz = "Starts an empty list."
+porque = "It becomes the inventory of what goes on existing."
+[[linhas]]
+n = 10
+faz = "Goes through the resources."
+porque = "Each one gets a decision, with no silent exception."
+[[linhas]]
+n = 11
+faz = "Asks for the outcome."
+porque = "The decision is in the function, not scattered around the loop."
+[[linhas]]
+n = 12
+faz = "Notes what stays."
+porque = "Whatever stays needs a known owner, end date and cost."
+[[linhas]]
+n = 13
+faz = "Shows the summary."
+porque = "Whoever approves the removal reads this line first."
+
+[arquitetura]
+decisao = "At Banco Alameda, a fictional bank, resources with production data are kept when the environment is deleted, and move to a list with an owner and an end date. In testing, everything is deleted, invented data included. The price is looking after that list and paying for what stayed until the date arrives."
+validade = """
+Keeping is not storing for ever. When the period for the data ends, it has to be disposed of, and the rule for each type of data comes from the legal and privacy teams.
+
+Review it as well if a test environment starts to receive real data. That is a different problem, and it comes first: the data should not be there.
+"""
+[[arquitetura.opcoes]]
+nome = "Keep data only in production"
+ganha = "The data that matters survives, and testing leaves no cost."
+custa = "A list of kept resources to look after."
+motivo = "Chosen: the size of the loss is different in each environment."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Keep in all of them"
+ganha = "Nothing is lost by mistake."
+custa = "Leftovers from each test, with names taken and a bill to pay."
+motivo = "Turned down: in the lesson, the second creation fails because of a leftover."
+[[arquitetura.opcoes]]
+nome = "Delete in all of them"
+ganha = "No leftovers."
+custa = "One command in the wrong environment takes the data away."
+motivo = "Turned down: the backup would become the only defence."
+
+[quebre]
+intro = "Alarmed by an incident, the team started keeping the data in every environment. The test environment is deleted and recreated every night."
+codigo = '''
+cloud = []
+
+def create(name):
+    if name in cloud:
+        raise FileExistsError(f"already exists: {name}")
+    cloud.append(name)
+
+def delete(name, keep):
+    if not keep:
+        cloud.remove(name)
+
+create("test-notes")
+delete("test-notes", keep=True)
+print("left over:", cloud)
+create("test-notes")
+'''
+ler = "First comes `left over: ['test-notes']`, then `FileExistsError: already exists: test-notes`. The bucket stayed, but left the tool's record. For the tool, it has to be created; for the cloud, it already exists. If the name changed every night, there would be no error: there would be one new leftover a day."
+conserto = '''
+cloud = []
+
+def create(name):
+    if name in cloud:
+        raise FileExistsError(f"already exists: {name}")
+    cloud.append(name)
+
+def delete(name):
+    if name.startswith("prd-"):
+        return f"{name}: kept, note the owner and end date"
+    cloud.remove(name)
+    return f"{name}: deleted"
+
+for name in ["test-notes", "prd-notes"]:
+    create(name)
+    print(delete(name))
+create("test-notes")
+print("in the cloud:", cloud)
+'''
+porque = "The rule now looks at the environment. The test one is recreated with no clash, and the production bucket is still there. In a real project, use a setting per environment or a checked tag instead of relying on the name alone."
+
+[agora]
+pedido = "The database was kept, and the key that encrypts it was deleted with everything else. The data stayed, unreadable. Write a function that starts from the resources with data and finds everything that has to stay with them."
+dica = "Keep a list of what is left to visit. Take an item, keep it, and add whatever it depends on."
+solucao = '''
+uses = {
+    "program": ["database", "queue"],
+    "database": ["key"],
+    "bucket": ["key"],
+    "key": [],
+    "queue": [],
+}
+
+def keep(with_data):
+    kept, to_visit = set(), list(with_data)
+    while to_visit:
+        item = to_visit.pop()
+        if item not in kept:
+            kept.add(item)
+            to_visit += uses[item]
+    return kept
+
+kept = keep(["database", "bucket"])
+print("stay:", sorted(kept))
+print("go:  ", sorted(set(uses) - kept))
+'''
+explica = "The key stays, even though it holds no data. Without it, keeping the database is useless. In AWS, deleting a KMS key is irreversible and makes the data it encrypted unrecoverable; that is why the service imposes a wait of 7 to 30 days."
+
+[lembrar]
+resumo = "In production, keep the data and what makes it readable; in testing, clear everything."
+[[lembrar.perguntas]]
+p = "Does Terraform's `prevent_destroy` always protect?"
+r = "No. It rejects a plan that would destroy the resource, but the protection goes away if the whole block is removed from the text. Combine it with the cloud's own protection."
+[[lembrar.perguntas]]
+p = "What happens to a kept resource?"
+r = "It goes on existing and charging, outside the tool's record. It needs an owner and an end date."
+[[lembrar.perguntas]]
+p = "Does keeping replace a backup?"
+r = "No. Keeping avoids losing the resource along with the environment. A backup protects against data damaged or deleted from the inside."
+
+[[fontes]]
+tipo = "norma"
+texto = "Chandramouli and Pinhas (2020), Security Guidelines for Storage Infrastructure"
+url = "https://doi.org/10.6028/nist.sp.800-209"
+apoia = "Retention may come from operational, legal or regulatory requirements, and is part of a cycle in which data is kept and later disposed of. DOI 10.6028/nist.sp.800-209."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: lifecycle"
+url = "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
+apoia = "What `prevent_destroy` rejects, and the warning that it does not protect when the resource's configuration is removed."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CloudFormation: DeletionPolicy"
+url = "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-attribute-deletionpolicy.html"
+apoia = "The options to delete, retain or take a snapshot, and the fact that a retained resource goes on being charged for."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS KMS: deleting a key"
+url = "https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html"
+apoia = "Deleting the key makes the encrypted data unrecoverable, with exceptions described on the page, and requires a wait of 7 to 30 days."
+
+[[visuais]]
+id = "show"
+secao = "imagine"
+titulo = "The stage goes; the recording stays"
+como = "Illustration. The red dashes show what is taken down. The green shows what is kept."
+alt = "Stage with lights in red dashes next to a recording tape with an end-date label in green"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M28 170V54H204V170" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 7"/><path d="M16 170H216V194H16Z" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 7"/><path d="M54 58h20l6 18h-32Z" fill="#3b1d1d" stroke="#fb8b8b" stroke-width="2.5"/><path d="M106 58h20l6 18h-32Z" fill="#3b1d1d" stroke="#fb8b8b" stroke-width="2.5"/><path d="M158 58h20l6 18h-32Z" fill="#3b1d1d" stroke="#fb8b8b" stroke-width="2.5"/><path d="M52 80L40 164H88L76 80Z" fill="#facc15" opacity="0.16"/><path d="M104 80L92 164H140L128 80Z" fill="#facc15" opacity="0.16"/><path d="M156 80L144 164H192L180 80Z" fill="#facc15" opacity="0.16"/><rect x="250" y="66" width="128" height="82" rx="9" fill="#123528" stroke="#34d399" stroke-width="4"/><circle cx="286" cy="104" r="16" fill="#0f1419" stroke="#34d399" stroke-width="3"/><circle cx="286" cy="104" r="5" fill="#34d399"/><circle cx="342" cy="104" r="16" fill="#0f1419" stroke="#34d399" stroke-width="3"/><circle cx="342" cy="104" r="5" fill="#34d399"/><path d="M302 104H326" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="270" y="128" width="88" height="14" rx="3" fill="#0f1419" stroke="#34d399" stroke-width="2"/><rect x="262" y="160" width="104" height="30" rx="4" fill="#f3ead2"/><text x="314" y="181" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">until 2031</text><text x="116" y="226" font-size="17" fill="#fb8b8b" text-anchor="middle">take it all down</text><text x="314" y="226" font-size="17" fill="#34d399" text-anchor="middle">keep, with a date</text></svg>
+'''
+
+[[visuais]]
+id = "destinos"
+secao = "rodar"
+titulo = "The outcome depends on the environment and the content"
+como = "Tree. Only the branch that holds production data ends in keeping."
+alt = "Tree: production with data leads to keeping; everything else leads to deleting"
+spec = '''
+{"title": "", "type": "tree", "represents": "what happens to a resource", "tipos": {"decision": "Question", "gold": "Keep", "risk": "Delete"}, "nodes": [{"id": "q", "label": "Production data?", "kind": "decision"}, {"id": "s", "label": "yes, with its key", "parent": "q", "kind": "gold"}, {"id": "n", "label": "no, clear it", "parent": "q", "kind": "risk"}]}
+'''
+
+[[visuais]]
+id = "codigo"
+secao = "lembrar"
+titulo = "The decision is written next to the resource"
+como = "Two incomplete pieces, not run here. Terraform above, CloudFormation below. In green, the protection."
+alt = "Terraform bucket with prevent_destroy true and CloudFormation bucket with DeletionPolicy Retain"
+svg = '''
+<svg viewBox="0 0 400 291" font-family="system-ui"><rect width="400" height="291" fill="#0f1419"/><rect x="8" y="8" width="384" height="275" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># Terraform: rejects a destroying plan</text><text x="20" y="56" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">resource &quot;aws_s3_bucket&quot; &quot;notes&quot; {</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  lifecycle {</text><text x="20" y="102" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    prevent_destroy = true</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  }</text><text x="20" y="148" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text><text x="20" y="171" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># CloudFormation: keeps on deletion</text><text x="20" y="194" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">Resources:</text><text x="20" y="217" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  NotesBucket:</text><text x="20" y="240" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    Type: AWS::S3::Bucket</text><text x="20" y="263" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    DeletionPolicy: Retain</text></svg>
+'''

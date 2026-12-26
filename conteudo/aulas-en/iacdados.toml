@@ -1,0 +1,235 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A data platform fits in versioned text too: which tables exist, who may read or write, and what runs at what time. The text holds the definition, not the rows in the tables."
+imagine = """
+A community radio station has a sheet on the studio wall. It says which programmes exist, who may use the mixing desk and what time each programme goes on air.
+
+The sheet does not contain the music. Even so, with it, a new team can get the station running. Without it, each person remembers a different version of the story.
+"""
+
+[preveja]
+intro = "The YAML text declares three parts: tables, permissions and scheduled tasks, the **jobs**. The `actual` dictionary imitates what exists on the platform. The program compares the parts."
+codigo = '''
+import yaml
+
+text = yaml.safe_load("""
+tables: [sales, customers]
+permissions: {analysis-group: read, pipeline: write}
+jobs: {load: "06:00"}
+""")
+actual = {
+    "tables": ["sales", "customers"],
+    "permissions": {"analysis-group": "read", "pipeline": "write", "renata": "write"},
+    "jobs": {"load": "06:00"},
+}
+for part, declared in text.items():
+    extra = [item for item in actual[part] if item not in declared]
+    print(part, "ok" if actual[part] == declared else f"extra: {extra}")
+'''
+pergunta = "Tables and times match the text. Which part has something extra: tables, permissions or jobs?"
+resposta = "The permissions. `renata` can write, and nobody declared it. It may be access given in a hurry and forgotten. Without the text, the question would not even come up."
+
+[rodar]
+intro = "Look at `declared` and `extra` on the second turn. The same comparison works for three quite different things."
+
+[[linhas]]
+n = 1
+faz = "Brings in the YAML reader."
+porque = "YAML is a common format for this kind of declaration."
+[[linhas]]
+n = 3
+faz = "Reads the text and turns it into a dictionary."
+porque = "`safe_load` reads only data, without creating arbitrary objects."
+[[linhas]]
+n = 4
+faz = "Declares the tables."
+porque = "This is the catalogue part: what exists and under what name."
+[[linhas]]
+n = 5
+faz = "Declares who may do what."
+porque = "A group reads; the pipeline writes."
+[[linhas]]
+n = 6
+faz = "Declares the task and its time."
+porque = "The quotation marks keep the time as text."
+[[linhas]]
+n = 7
+faz = "Closes the text."
+porque = "In a project, it would live in its own file in the repository."
+[[linhas]]
+n = 8
+faz = "Opens what exists on the platform."
+porque = "In a real case, this would come from a query to the catalogue."
+[[linhas]]
+n = 9
+faz = "Lists the actual tables."
+porque = "They are the same as in the text."
+[[linhas]]
+n = 10
+faz = "Lists the actual permissions."
+porque = "There is a person whom the text does not mention."
+[[linhas]]
+n = 11
+faz = "Lists the actual jobs."
+porque = "The time is the declared one."
+[[linhas]]
+n = 13
+faz = "Goes through the parts of the text."
+porque = "The text drives the comparison."
+[[linhas]]
+n = 14
+faz = "Picks out what exists without being declared."
+porque = "With data, extra access is usually more worrying than an extra table."
+[[linhas]]
+n = 15
+faz = "Shows the situation."
+porque = "It becomes one line per part in the daily report."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, splits by owner. The platform team declares the catalogue and permissions in an infrastructure tool. Each data team declares its jobs in its own project, with the tool that comes with the platform. The price is having two texts, and a request whenever a job needs new access."
+validade = """
+Review it if almost every job change needs a permission change: the roles may be too narrow, or the border may be in the wrong place.
+
+In a small team, with a single owner for everything, one text may be enough.
+"""
+[[arquitetura.opcoes]]
+nome = "Two texts, one owner per resource"
+ganha = "Jobs change every day without the power to alter access."
+custa = "One more request when a job needs new access."
+motivo = "Chosen: permissions and jobs have different risks and paces."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One text for everything"
+ganha = "A single place to look."
+custa = "Whoever adjusts a time gains power over the catalogue."
+motivo = "Turned down: it mixes the daily change with the one that exposes data."
+[[arquitetura.opcoes]]
+nome = "Set it up on screen"
+ganha = "Quick for trying things out."
+custa = "No history, no review and hard to repeat."
+motivo = "Turned down in production. Accepted in a testing space."
+
+[quebre]
+intro = "Two texts declared the same permission, with different values. Each pipeline believes it is right."
+codigo = '''
+from_platform = {"analysis-group": "read"}
+from_project = {"analysis-group": "write"}
+actual = {}
+
+for day in ["Monday", "Tuesday"]:
+    actual.update(from_platform)
+    print(day, "morning:", actual)
+    actual.update(from_project)
+    print(day, "afternoon:", actual)
+'''
+ler = "Neither pipeline fails. The permission goes back and forth: in the morning the group reads, in the afternoon it writes. For the analysts, the problem seems random, because it depends on the time of day. With two owners for the same resource, each one undoes the other's work."
+conserto = '''
+from_platform = {"permission:analysis-group": "read"}
+from_project = {"permission:analysis-group": "write", "job:load": "06:00"}
+owner = {"permission": "platform", "job": "project"}
+
+def accept(who, text):
+    accepted = {}
+    for key, value in text.items():
+        kind = key.split(":")[0]
+        if owner[kind] == who:
+            accepted[key] = value
+        else:
+            print(f"{who} does not look after {key}")
+    return accepted
+
+print(accept("platform", from_platform) | accept("project", from_project))
+'''
+porque = "Each type of resource has an owner, and the pipeline refuses what is not its own. The conflict shows up in the pull request, with a name, rather than in the middle of the afternoon. If the group really has to write, the request goes to whoever looks after permissions."
+
+[agora]
+pedido = "Write two rules for the permissions text: only groups and services receive access, never a person; and only a service writes to a production table. Show each violation."
+dica = "Use the start of the name to find the type: `group:`, `service:` or `person:`. The same line may break both rules."
+solucao = '''
+permissions = [
+    ("group:analysis", "prd.sales", "read"),
+    ("service:pipeline", "prd.sales", "write"),
+    ("person:renata", "prd.sales", "write"),
+    ("group:science", "test.sales", "write"),
+]
+
+def violations(who, table, action):
+    kind = who.split(":")[0]
+    found = []
+    if kind == "person":
+        found.append("access given to a person")
+    if table.startswith("prd.") and action == "write" and kind != "service":
+        found.append("writing to production without a service")
+    return found
+
+for line in permissions:
+    for reason in violations(*line):
+        print(line[0], "->", reason)
+'''
+explica = "Only Renata's line appears, with two reasons. The science group writes to the test table, which is allowed. The documentation of `Unity Catalog` recommends the same path: ownership for groups and production writes for service identities."
+
+[lembrar]
+resumo = "Catalogue, permissions and jobs as text, with one owner for each type."
+[[lembrar.perguntas]]
+p = "What does the versioned text not bring back?"
+r = "The rows in the tables. It recreates the structure; the data comes from a copy or a new load."
+[[lembrar.perguntas]]
+p = "How do you split between the infrastructure tool and the one for jobs?"
+r = "By owner and risk. What seldom changes and needs a lot of power stays with the platform; what changes every day stays with the data team."
+[[lembrar.perguntas]]
+p = "Which change in this text needs the most care?"
+r = "Removing or renaming a table. The tool may read it as a deletion and take the data with it."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chandra, Chen, Matharu and others (2025), Unity Catalog: Open and Universal Governance for the Lakehouse and Beyond"
+url = "https://doi.org/10.1145/3722212.3724459"
+apoia = "The catalogue plays a central part in a lakehouse and has to govern tables, unstructured data and AI models in a consistent way. DOI 10.1145/3722212.3724459."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: infrastructure as code"
+url = "https://docs.databricks.com/aws/en/lakehouse-architecture/deployment-guide/iac"
+apoia = "Terraform for workspaces, networks and Unity Catalog; Declarative Automation Bundles for jobs, pipelines and models."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: Unity Catalog best practices"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices"
+apoia = "Ownership of production catalogues and schemas for groups, and direct writing to production tables reserved for service identities."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: bundle deployment modes"
+url = "https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes"
+apoia = "Development mode pauses the schedules; production mode runs checks and recommends a service identity."
+
+[[visuais]]
+id = "radio"
+secao = "imagine"
+titulo = "One sheet says what exists, who may and when"
+como = "Illustration. The three rows on the sheet are the three parts of the lesson's text."
+alt = "Microphone next to a sheet with three rows: programmes, mixing desk and time"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="54" y="48" width="48" height="82" rx="24" fill="#3b4654" stroke="#a9b7c6" stroke-width="3"/><path d="M62 72H94" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 88H94" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 104H94" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 104v10a38 38 0 0 0 76 0v-10" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 152V188M52 190H104" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 60q10 18 0 36" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M136 50q16 28 0 56" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 60q-10 18 0 36" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 50q-16 28 0 56" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="172" y="28" width="208" height="166" rx="5" fill="#f3ead2"/><text x="188" y="52" font-size="15" fill="#6b5c3a" text-anchor="start">what exists</text><text x="188" y="72" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Samba, News</text><text x="188" y="104" font-size="15" fill="#6b5c3a" text-anchor="start">who may</text><text x="188" y="124" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">desk group</text><text x="188" y="156" font-size="15" fill="#6b5c3a" text-anchor="start">when</text><text x="188" y="176" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Samba at 6 p.m.</text><path d="M184 84H368" fill="none" stroke="#c9b98a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M184 136H368" fill="none" stroke="#c9b98a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><text x="200" y="226" font-size="17" fill="#facc15" text-anchor="middle">the music is not on the sheet</text></svg>
+'''
+
+[[visuais]]
+id = "divisao"
+secao = "linhas"
+titulo = "Each part has a single owner"
+como = "Tree. On the left, what seldom changes and needs more power. On the right, what changes every day."
+alt = "Tree of the data platform with two branches: catalogue and access, owned by the platform, and jobs, owned by the data team"
+spec = '''
+{"title": "", "type": "tree", "represents": "who declares each part", "tipos": {"platform": "As text", "control": "Platform team", "app": "Data team"}, "nodes": [{"id": "p", "label": "the bank's data", "kind": "platform"}, {"id": "c", "label": "tables and access", "parent": "p", "kind": "control"}, {"id": "j", "label": "jobs and times", "parent": "p", "kind": "app"}]}
+'''
+
+[[visuais]]
+id = "yaml"
+secao = "agora"
+titulo = "A job fits in text too"
+como = "Incomplete piece of a Databricks bundle, with invented names and not run here. In yellow, the time. In green, the environment's mode."
+alt = "File databricks.yml with a load job scheduled for 6 a.m. and a production target with mode equal to production"
+svg = '''
+<svg viewBox="0 0 400 360" font-family="system-ui"><rect width="400" height="360" fill="#0f1419"/><rect x="8" y="8" width="384" height="344" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># databricks.yml (not run here)</text><text x="20" y="56" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">bundle:</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  name: sales</text><text x="20" y="102" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">resources:</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  jobs:</text><text x="20" y="148" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    load:</text><text x="20" y="171" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">      name: load-sales</text><text x="20" y="194" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">      schedule:</text><text x="20" y="217" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">        quartz_cron_expression:</text><text x="20" y="240" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">          &quot;0 0 6 * * ?&quot;</text><text x="20" y="263" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">        timezone_id: America/Sao_Paulo</text><text x="20" y="286" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">targets:</text><text x="20" y="309" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  prod:</text><text x="20" y="332" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    mode: production</text></svg>
+'''

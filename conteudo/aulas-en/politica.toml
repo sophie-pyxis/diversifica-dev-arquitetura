@@ -1,0 +1,197 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Policy as code is a written rule that a program applies to the plan. The insecure change stops before it exists, always by the same criterion."
+imagine = """
+At the entrance to the roller coaster there is a ruler with a line on it. Anyone who does not reach the line cannot ride yet. Nobody argues with the ruler, and it does not get tired at the end of the day.
+
+A rule on paper depends on someone remembering it. The ruler at the entrance checks everyone.
+"""
+
+[preveja]
+intro = "The dictionary has the same names as Terraform's plan in JSON: `resource_changes`, `address`, `change`, `actions` and `after`. The contents were invented and cut down for the lesson."
+codigo = '''
+plan = {"resource_changes": [
+    {"address": "bucket.notes", "change": {"actions": ["create"], "after": {"public": False}}},
+    {"address": "bucket.photos", "change": {"actions": ["create"], "after": {"public": True}}},
+    {"address": "database.accounts", "change": {"actions": ["delete"], "after": None}},
+]}
+
+def evaluate(item):
+    change = item["change"]
+    if "delete" in change["actions"]:
+        return "blocked: deletes a resource"
+    if change["after"]["public"]:
+        return "blocked: public access"
+    return "allowed"
+
+for item in plan["resource_changes"]:
+    print(item["address"], "->", evaluate(item))
+'''
+pergunta = "The photos bucket would be created with public access. When does the rule block it: before it exists, or after?"
+resposta = "Before. The rule reads the plan, which describes what is still going to happen. Of the three items, only `bucket.notes` is allowed."
+
+[rodar]
+intro = "See which `return` each item reaches. The database stops at the first one, without ever reading `after`."
+
+[[linhas]]
+n = 1
+faz = "Opens the plan."
+porque = "It arrives as data, not as text for a person to read."
+[[linhas]]
+n = 2
+faz = "Describes a closed bucket."
+porque = "`after` shows what the resource would look like."
+[[linhas]]
+n = 3
+faz = "Describes an open bucket."
+porque = "The value may have come from a variable; in the plan it is already resolved."
+[[linhas]]
+n = 4
+faz = "Describes a removal."
+porque = "There is no \"after\" for something that will be deleted, so the value is `None`."
+[[linhas]]
+n = 7
+faz = "Creates the rule's function."
+porque = "A function with no side effects can be tested like any other."
+[[linhas]]
+n = 8
+faz = "Takes out the change part."
+porque = "It keeps the next lines shorter."
+[[linhas]]
+n = 9
+faz = "Looks for a removal."
+porque = "It comes first because, in a removal, `after` is empty."
+[[linhas]]
+n = 10
+faz = "Blocks with the reason."
+porque = "The message has to say what to correct or whom to ask."
+[[linhas]]
+n = 11
+faz = "Checks for public access."
+porque = "This is the insecure configuration the rule wants to prevent."
+[[linhas]]
+n = 12
+faz = "Blocks with another reason."
+porque = "Separate reasons help you count which rule fires most."
+[[linhas]]
+n = 13
+faz = "Allows it."
+porque = "Only what respects both rules gets here."
+[[linhas]]
+n = 15
+faz = "Goes through the changes."
+porque = "They are all evaluated, and the person sees every problem at once."
+[[linhas]]
+n = 16
+faz = "Shows the decision."
+porque = "In the pipeline, a single \"blocked\" stops the apply."
+
+[quebre]
+intro = "Not every value is known at plan time. Here, access depends on something that exists only after creation."
+codigo = '''
+item = {
+    "address": "bucket.reports",
+    "change": {"actions": ["create"], "after": {}, "after_unknown": {"public": True}},
+}
+
+def evaluate(item):
+    if item["change"]["after"].get("public"):
+        return "blocked: public access"
+    return "allowed"
+
+print(item["address"], "->", evaluate(item))
+'''
+ler = "The rule said \"allowed\" without knowing the answer. The field was not in `after`, `.get` returned `None`, and `None` counts as false. In Terraform's plan, `after_unknown` marks with true the fields whose value is not known yet."
+conserto = '''
+item = {
+    "address": "bucket.reports",
+    "change": {"actions": ["create"], "after": {}, "after_unknown": {"public": True}},
+}
+
+def evaluate(item):
+    change = item["change"]
+    if change["after_unknown"].get("public"):
+        return "no answer in the plan: ask for a review"
+    if change["after"].get("public"):
+        return "blocked: public access"
+    return "allowed"
+
+print(item["address"], "->", evaluate(item))
+'''
+porque = "Not knowing has become an answer of its own. A security rule that stays quiet when in doubt gives false confidence. That is why the rule needs tests too: one case that is allowed, one that is blocked and one that is unknown."
+
+[agora]
+pedido = "Not every rule carries the same weight. Create three levels: `warn` allows and records it; `require` allows only with an approved exception; `never` accepts no exception. Try the same failure at all three."
+dica = "The function takes the level and whether there is an exception. Start with the strictest case."
+solucao = '''
+def decide(level, exception):
+    if level == "never":
+        return "blocked"
+    if level == "require":
+        return "allowed with a recorded exception" if exception else "blocked"
+    return "allowed with a warning"
+
+for level in ["warn", "require", "never"]:
+    print(level, "| no exception:", decide(level, False), "| with one:", decide(level, True))
+'''
+explica = "HashiCorp's Sentinel tool uses three levels with the same idea. A new rule can start as a warning: you measure how many teams it affects before you block anyone."
+
+[lembrar]
+resumo = "The rule reads the plan, blocks with a reason and does not pretend to know what it does not."
+[[lembrar.perguntas]]
+p = "Why evaluate the plan and not only the text?"
+r = "The plan has already resolved variables and modules, and it says whether the action is to create, change or delete."
+[[lembrar.perguntas]]
+p = "What does this rule not catch?"
+r = "Anything created outside the pipeline. For that there is a control in the cloud itself, which refuses the action wherever it comes from."
+[[lembrar.perguntas]]
+p = "What does a good blocking message contain?"
+r = "The resource, the rule, how to correct it and how to ask for an exception."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Xu, Zhang, Huang and others (2013), Do not blame users for misconfigurations"
+url = "https://doi.org/10.1145/2517349.2522727"
+apoia = "Systems should detect and handle wrong configuration instead of blaming whoever configured them. DOI 10.1145/2517349.2522727."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Open Policy Agent: Terraform"
+url = "https://www.openpolicyagent.org/docs/terraform"
+apoia = "How to turn the plan into JSON, evaluate it with rules and deal with values that are still unknown."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Sentinel: enforcement levels"
+url = "https://developer.hashicorp.com/sentinel/docs/concepts/enforcement-levels"
+apoia = "The advisory, soft mandatory and hard mandatory levels."
+
+[[visuais]]
+id = "regua"
+secao = "imagine"
+titulo = "The ruler decides the same way for everyone"
+como = "Illustration. The red line is the criterion. It was there before the queue formed."
+alt = "Ruler with a line at one metre twenty; one person reaches it and goes in, another does not reach it yet"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="60" y="24" width="46" height="180" rx="5" fill="#f3ead2"/><path d="M60 44H82" fill="none" stroke="#1d2630" stroke-width="2" stroke-linecap="round"/><path d="M60 64H82" fill="none" stroke="#1d2630" stroke-width="2" stroke-linecap="round"/><path d="M60 84H82" fill="none" stroke="#1d2630" stroke-width="2" stroke-linecap="round"/><path d="M60 104H82" fill="none" stroke="#1d2630" stroke-width="2" stroke-linecap="round"/><path d="M60 124H82" fill="none" stroke="#1d2630" stroke-width="2" stroke-linecap="round"/><path d="M60 144H82" fill="none" stroke="#1d2630" stroke-width="2" stroke-linecap="round"/><path d="M60 164H82" fill="none" stroke="#1d2630" stroke-width="2" stroke-linecap="round"/><path d="M60 184H82" fill="none" stroke="#1d2630" stroke-width="2" stroke-linecap="round"/><path d="M60 90H250" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><text x="300" y="96" font-size="20" fill="#fb8b8b" text-anchor="middle" font-weight="700">1.20 m</text><circle cx="160" cy="112" r="14" fill="#f472b6"/><path d="M138 204V146a22 20 0 0 1 44 0V204Z" fill="#f472b6"/><circle cx="222" cy="72" r="15" fill="#34d399"/><path d="M198 204V110a24 22 0 0 1 48 0V204Z" fill="#34d399"/><path d="M40 206H376" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><text x="160" y="232" font-size="17" fill="#f472b6" text-anchor="middle">not yet</text><text x="250" y="232" font-size="17" fill="#34d399" text-anchor="middle">goes in</text><text x="330" y="180" font-size="15" fill="#a9b7c6" text-anchor="middle">the same rule</text><text x="330" y="198" font-size="15" fill="#a9b7c6" text-anchor="middle">for everyone</text></svg>
+'''
+
+[[visuais]]
+id = "rego"
+secao = "linhas"
+titulo = "The same rule, in a language made for the job"
+como = "A piece of Rego, for reading. The red line asks the question that decides."
+alt = "Rego rule that goes through the changes in the plan and denies when the list of actions contains delete"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><rect x="8" y="8" width="384" height="252" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># Rego, the OPA language</text><text x="20" y="56" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># (not run in the lesson)</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">package terraform.rules</text><text x="20" y="102" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"></text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">deny contains msg if {</text><text x="20" y="148" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  some r in input.resource_changes</text><text x="20" y="171" font-size="15" fill="#fb8b8b" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  "delete" in r.change.actions</text><text x="20" y="194" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  msg := sprintf("deletes %s",</text><text x="20" y="217" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    [r.address])</text><text x="20" y="240" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''
+
+[[visuais]]
+id = "portoes"
+secao = "lembrar"
+titulo = "Two independent barriers for the same rule"
+como = "Tree. The plan branch catches it early. The cloud branch catches what did not go through the pipeline."
+alt = "Tree with the rule nothing public and two branches: on the plan, before creating, and in the cloud, outside the pipeline"
+spec = '''
+{"title": "", "type": "tree", "represents": "where the same rule can act", "tipos": {"platform": "Rule", "app": "Before creating", "control": "Outside the pipeline"}, "nodes": [{"id": "r", "label": "nothing public", "kind": "platform"}, {"id": "p", "label": "on the plan", "parent": "r", "kind": "app"}, {"id": "n", "label": "in the cloud", "parent": "r", "kind": "control"}]}
+'''

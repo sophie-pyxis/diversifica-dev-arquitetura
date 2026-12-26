@@ -1,0 +1,198 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "The state is the unit of writing, locking and permission. Splitting it by environment and by domain shrinks what a single mistake can reach."
+imagine = """
+The fuse box of a house has one breaker per area. A short circuit in the kitchen turns off the kitchen, and the bedroom light stays on. With a single breaker, any fault leaves the whole house in the dark.
+
+A single state is that lonely breaker. Splitting the state means fitting more breakers.
+"""
+
+[preveja]
+intro = "**The case.** Banco Alameda is a fictional bank with 200 resources, a number invented for the lesson. Someone makes a mistake in the cards domain of the development environment. The code counts how many resources share the same state as the mistake."
+codigo = '''
+resources = [("prd", "network", 40), ("prd", "cards", 60), ("dev", "network", 40), ("dev", "cards", 60)]
+
+def reach(split, environment, domain):
+    target = split(environment, domain)
+    return sum(n for env, dom, n in resources if split(env, dom) == target)
+
+splits = {
+    "one state": lambda env, dom: "everything",
+    "by environment": lambda env, dom: env,
+    "environment and domain": lambda env, dom: (env, dom),
+}
+for name, split in splits.items():
+    print(f"{name}: {reach(split, 'dev', 'cards')} resources within reach")
+'''
+pergunta = "With one state per environment, how many resources are within reach of the mistake: 200, 100 or 60?"
+resposta = "There are 100: the development network and cards share the same state. Production is out of reach. With the split by environment and domain, 60 are left."
+
+[rodar]
+intro = "Look at the value of `target` in each call. It is the name of the state where the mistake happened."
+
+[[linhas]]
+n = 1
+faz = "Lists environment, domain and number of resources."
+porque = "There are two environments with two domains each."
+[[linhas]]
+n = 3
+faz = "Creates the function that measures the reach of a mistake."
+porque = "It takes the splitting rule as an argument."
+[[linhas]]
+n = 4
+faz = "Finds which state the mistake fell into."
+porque = "The name of the state comes from the splitting rule."
+[[linhas]]
+n = 5
+faz = "Adds up the resources that fall into the same state."
+porque = "Whatever shares the state shares the lock, the permission and the risk."
+[[linhas]]
+n = 7
+faz = "Opens the dictionary of splitting rules."
+porque = "Each rule is a different architecture decision."
+[[linhas]]
+n = 8
+faz = "Puts everything in the same state."
+porque = "`lambda` is a short function with no name. This one always returns the same text."
+[[linhas]]
+n = 9
+faz = "Uses the environment as the name of the state."
+porque = "Production and development no longer share the same fate."
+[[linhas]]
+n = 10
+faz = "Uses environment and domain together."
+porque = "The tuple makes one name for each combination."
+[[linhas]]
+n = 12
+faz = "Goes through the three rules."
+porque = "The same mistake is measured in each one."
+[[linhas]]
+n = 13
+faz = "Shows how many resources the mistake can reach."
+porque = "This number has a name: the **blast radius**."
+
+[arquitetura]
+decisao = "Banco Alameda chose one state per environment and per domain, each with its own role for writing. The role that publishes cards in development cannot write to production or to the network. The price is more configurations, and values that have to pass from one state to another."
+validade = """
+Review the split if two states always change together: perhaps they are one.
+
+Review it as well if a state becomes slow to plan or has a queue waiting for its lock. Then it is asking for another split.
+"""
+[[arquitetura.opcoes]]
+nome = "By environment and domain"
+ganha = "Mistakes, locks and credentials stay within one combination."
+custa = "More states to maintain and values to publish between them."
+motivo = "Chosen: the bank has separate teams and does not accept a test reaching production."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A single state"
+ganha = "One run and no values to exchange between states."
+custa = "One mistake reaches 200 resources, and every team waits for the same lock."
+motivo = "Turned down: it mixes production and testing under the same credential."
+[[arquitetura.opcoes]]
+nome = "One state per resource"
+ganha = "The smallest reach possible."
+custa = "Hundreds of states, an order of execution kept by hand and a lot of coordination."
+motivo = "Turned down: it trades the risk of one big mistake for many mistakes of order."
+
+[quebre]
+intro = "Carried away, the team split too far and started applying the states in alphabetical order."
+codigo = '''
+published = {}
+states = {
+    "database": {"uses": "subnet", "publishes": "address"},
+    "network": {"uses": None, "publishes": "subnet"},
+}
+for name in sorted(states):
+    uses = states[name]["uses"]
+    if uses:
+        print(name, "uses", published[uses])
+    published[states[name]["publishes"]] = f"{name}-ready"
+'''
+ler = "The last line is `KeyError: 'subnet'`. The database state asked for a value that the network had not published yet. In a single state, the tool looked after that order. Between states, the order becomes the team's responsibility."
+conserto = '''
+from graphlib import TopologicalSorter
+
+states = {
+    "database": {"uses": "network", "publishes": "address"},
+    "network": {"uses": None, "publishes": "subnet"},
+}
+graph = {name: [s["uses"]] if s["uses"] else [] for name, s in states.items()}
+for name in TopologicalSorter(graph).static_order():
+    print(name, "publishes", states[name]["publishes"])
+'''
+porque = "The dependency between states is now written down, and the order comes from it. If the list of dependencies grows too long, the split has probably gone too far."
+
+[agora]
+pedido = "Splitting also shortens the queue. With a single state, each plan takes 12 minutes and there are 10 changes a day. After the split, each plan takes 2 minutes and the changes are shared out like this: 5 in cards, 3 in accounts and 2 in the network. Compare the total wait on the busiest lock."
+dica = "Whoever shares a lock waits in line. After the split, look at the state with the most changes, not at the sum."
+solucao = '''
+before = 10 * 12
+changes = {"cards": 5, "accounts": 3, "network": 2}
+minutes = {name: n * 2 for name, n in changes.items()}
+worst = max(minutes, key=minutes.get)
+print("one state:", before, "minutes in the same queue")
+print("after the split:", minutes)
+print("longest queue:", worst, minutes[worst], "minutes")
+'''
+explica = "The longest queue falls from 120 to 10 minutes. The numbers are invented, and the sum assumes that plans take the same time. The shape of the gain is real: different states do not compete for the same lock."
+
+[lembrar]
+resumo = "Split by what may fail together: the environment first, then the domain."
+[[lembrar.perguntas]]
+p = "Why split by environment first?"
+r = "Production needs a different credential and different access control. A mistake in testing should not even have permission to get there."
+[[lembrar.perguntas]]
+p = "How does one state use a value from another?"
+r = "The owner publishes the value in a place of its own, with its own permission. Reading someone else's whole state also exposes what is sensitive."
+[[lembrar.perguntas]]
+p = "What is the sign that you have split too far?"
+r = "Two states always change together, or someone has to memorise the order of execution."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer and Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/PROC.1975.9939"
+apoia = "The principle of least privilege, which limits the damage from an accident or error. DOI 10.1109/PROC.1975.9939."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: command-line workspaces"
+url = "https://developer.hashicorp.com/terraform/cli/workspaces"
+apoia = "Larger systems should have separate configurations that follow the boundaries of the architecture, each with its own backend."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: reading another configuration's state"
+url = "https://developer.hashicorp.com/terraform/language/state/remote-state-data"
+apoia = "Anyone who uses `terraform_remote_state` needs access to the entire state snapshot, which often contains sensitive data."
+
+[[visuais]]
+id = "quadro"
+secao = "imagine"
+titulo = "Each area has its own breaker"
+como = "Illustration. The red breaker has tripped. The green ones are still on."
+alt = "Fuse box with four breakers: lounge, bedroom and bath on in green, and kitchen off in red"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="24" y="20" width="352" height="166" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><rect x="44" y="46" width="62" height="98" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><rect x="64" y="62" width="22" height="26" rx="3" fill="#34d399"/><text x="75" y="170" font-size="15" fill="#e6edf3" text-anchor="middle">lounge</text><rect x="126" y="46" width="62" height="98" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><rect x="146" y="62" width="22" height="26" rx="3" fill="#34d399"/><text x="157" y="170" font-size="15" fill="#e6edf3" text-anchor="middle">bedroom</text><rect x="208" y="46" width="62" height="98" rx="6" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5"/><rect x="228" y="104" width="22" height="26" rx="3" fill="#fb8b8b"/><text x="239" y="170" font-size="15" fill="#e6edf3" text-anchor="middle">kitchen</text><rect x="290" y="46" width="62" height="98" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><rect x="310" y="62" width="22" height="26" rx="3" fill="#34d399"/><text x="321" y="170" font-size="15" fill="#e6edf3" text-anchor="middle">bath</text><text x="200" y="216" font-size="17" fill="#e6edf3" text-anchor="middle">a kitchen fault turns off the kitchen</text><text x="200" y="238" font-size="16" fill="#34d399" text-anchor="middle">the rest of the house stays lit</text></svg>
+'''
+
+[[visuais]]
+id = "alcance"
+secao = "rodar"
+titulo = "Each split takes resources out of the mistake's path"
+como = "Funnel. Each band is a way of splitting. The number is how many resources the same mistake can reach."
+alt = "Funnel with 200 resources in one state, 100 by environment and 60 by environment and domain"
+spec = '''
+{"title": "", "type": "funnel", "represents": "resources within reach of the same mistake", "stages": [{"label": "one state", "value": 200}, {"label": "by environment", "value": 100}, {"label": "with domain", "value": 60}]}
+'''
+
+[[visuais]]
+id = "grade"
+secao = "lembrar"
+titulo = "In production, each domain has its own state and role"
+como = "Tree. The environment comes first; below it, one state per domain."
+alt = "Tree with the production environment at the top and two states below it: network and cards"
+spec = '''
+{"title": "", "type": "tree", "represents": "the split by environment and by domain", "tipos": {"platform": "Environment", "silver": "State"}, "nodes": [{"id": "p", "label": "production", "kind": "platform"}, {"id": "r", "label": "network", "parent": "p", "kind": "silver"}, {"id": "c", "label": "cards", "parent": "p", "kind": "silver"}]}
+'''

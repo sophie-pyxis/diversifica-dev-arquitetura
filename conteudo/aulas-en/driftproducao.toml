@@ -1,0 +1,221 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "In production, a difference can be an open risk or the fix that kept the service up overnight. Classify it before acting: contain what exposes, adopt what helps and undo the rest."
+imagine = """
+In the morning, the building manager finds the water valve closed. The rules say it stays open. If she opens it straight away, the third floor floods: someone closed it at 3 a.m. because a pipe burst.
+
+The right move is to ask first. The closed valve breaks the rule and, at the same time, is what protects the building.
+"""
+
+[preveja]
+intro = "**The case.** At Banco Alameda, a fictional bank, the scheduled 2 a.m. plan came back with code 2 and found three differences. The code classifies each one. The order of the questions is part of the decision."
+codigo = '''
+findings = [
+    {"name": "database port open", "exposes": True, "helps": False},
+    {"name": "memory from 2 to 8", "exposes": False, "helps": True},
+    {"name": "label deleted", "exposes": False, "helps": False},
+]
+
+def decide(finding):
+    if finding["exposes"]:
+        return "contain now and open an incident"
+    if finding["helps"]:
+        return "keep it and bring it into the text today"
+    return "undo it through the pipeline"
+
+for finding in findings:
+    print(finding["name"], "->", decide(finding))
+'''
+pergunta = "The memory went up during an incident and the service depends on it. What does the program decide: undo it, keep it and bring it into the text, or open an incident?"
+resposta = "Keep it and bring it into the text the same day. Undoing it would bring the failure back. Leaving it only in the cloud does not work either: the next time the old text is applied, the adjustment is undone without anyone noticing."
+
+[rodar]
+intro = "See which `if` stops each finding. The question about exposure comes first for all of them."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of what the plan found."
+porque = "Each item has already been discussed with whoever was on call."
+[[linhas]]
+n = 2
+faz = "Describes the open port."
+porque = "It exposes data and helps nobody."
+[[linhas]]
+n = 3
+faz = "Describes the extra memory."
+porque = "It is what kept the service up."
+[[linhas]]
+n = 4
+faz = "Describes the deleted label."
+porque = "It neither exposes nor helps."
+[[linhas]]
+n = 7
+faz = "Creates the function that decides."
+porque = "Written rules prevent decisions made in a panic."
+[[linhas]]
+n = 8
+faz = "Asks first whether there is exposure."
+porque = "A change that exposes data and also helps still has to be contained."
+[[linhas]]
+n = 9
+faz = "Says to contain it and open an incident."
+porque = "Someone may already have got in, and that has to be investigated."
+[[linhas]]
+n = 10
+faz = "Asks whether the change holds the service up."
+porque = "It makes sense only once the bigger risk is ruled out."
+[[linhas]]
+n = 11
+faz = "Says to keep it and record it in the text."
+porque = "The short deadline stops the adjustment being forgotten."
+[[linhas]]
+n = 12
+faz = "Says to undo it through the pipeline."
+porque = "Even going back passes through a plan and an approval."
+[[linhas]]
+n = 14
+faz = "Goes through the findings."
+porque = "They all get a decision, even the small ones."
+[[linhas]]
+n = 15
+faz = "Shows the decision."
+porque = "This list goes into the change record."
+
+[arquitetura]
+decisao = "Banco Alameda classifies each difference within an hour: it contains what exposes data, adopts the same day what holds the service up, and undoes the rest through the pipeline. Whoever made the change overnight joins the conversation. The price is having someone on call with the authority to decide."
+validade = """
+Review it if the differences go beyond a few a week. At that volume, deciding case by case becomes a queue, and the cause has to be tackled first.
+
+For low-risk fields with no emergency use, automatic correction may become worthwhile.
+"""
+[[arquitetura.opcoes]]
+nome = "Classify, then decide"
+ganha = "It does not undo a good fix and does not leave a risk open."
+custa = "A person available and a short deadline."
+motivo = "Chosen: in production, the same difference can be a defect or a protection."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Undo everything automatically"
+ganha = "The environment goes back to the text within minutes."
+custa = "An adjustment made during an incident vanishes the next night."
+motivo = "Turned down: in the lesson's simulation, the service goes down again."
+[[arquitetura.opcoes]]
+nome = "Accept everything into the record"
+ganha = "The warning goes quiet."
+custa = "The risk stays open and the text no longer counts."
+motivo = "Turned down: recording an open port does not close it."
+
+[quebre]
+intro = "The team scheduled a task that undoes every difference at 4 a.m. The memory adjustment was made at 3 a.m., to bring the service back."
+codigo = '''
+text = {"memory": 2}
+cloud = {"memory": 8}
+needed = 5
+
+def undo_everything():
+    cloud.update(text)
+
+def serve():
+    if cloud["memory"] < needed:
+        raise RuntimeError(f"service down: needs {needed}, has {cloud['memory']}")
+    return "service up"
+
+print("3 a.m.:", serve())
+undo_everything()
+print("4 a.m.:", serve())
+'''
+ler = "The first line shows the service up. Then comes `RuntimeError: service down: needs 5, has 2`. The task followed the rule and brought the service down, because the text did not know about the incident yet."
+conserto = '''
+text = {"memory": 2}
+cloud = {"memory": 8}
+needed = 5
+
+def adopt(field, reason):
+    text[field] = cloud[field]
+    return f"the text now asks for {text[field]} ({reason})"
+
+print(adopt("memory", "incident 77"))
+cloud.update(text)
+print("service up:", cloud["memory"] >= needed)
+print("differences:", [f for f in text if text[f] != cloud[f]])
+'''
+porque = "The text received the value that worked, along with the reason. Applying now changes nothing, and the next pipeline run does not undo the fix."
+
+[agora]
+pedido = "There is a third option that confuses many people: updating only the record, with `-refresh-only`. Show what happens to the next plan on each path: undo, update only the record, and adopt."
+dica = "Keep three values: text, state and cloud. The next plan wants to change the cloud whenever the text differs from it."
+solucao = '''
+def next_plan(path):
+    text, state, cloud = 2, 2, 8
+    if path == "undo":
+        cloud = state = text
+    elif path == "record only":
+        state = cloud
+    elif path == "adopt":
+        text = state = cloud
+    return "empty" if text == cloud else f"wants to change {cloud} to {text}"
+
+for path in ["undo", "record only", "adopt"]:
+    print(path, "->", next_plan(path))
+'''
+explica = "Updating the record does not settle the difference with the text: the next plan still wants to go back to 2. That mode is for the record to catch up with the cloud, not for approving the change."
+
+[lembrar]
+resumo = "Does it expose? Contain it. Does it help? Adopt it today. Neither? Undo it through the pipeline."
+[[lembrar.perguntas]]
+p = "What is the first question about drift in production?"
+r = "Whether it exposes data or widens access. If so, it is an incident before it is an infrastructure matter."
+[[lembrar.perguntas]]
+p = "Why adopt it the same day?"
+r = "Until the text changes, any apply can undo the adjustment."
+[[lembrar.perguntas]]
+p = "What do you do after dealing with the difference?"
+r = "Ask why the official path did not work at 3 a.m., and shorten it for the next emergency."
+
+[[fontes]]
+tipo = "norma"
+texto = "Johnson, Dempsey, Ross and others (2019), Guide for security-focused configuration management of information systems"
+url = "https://doi.org/10.6028/nist.sp.800-128"
+apoia = "Monitoring finds unauthorised changes; unscheduled changes are reviewed and resolved soon after they are made. DOI 10.6028/nist.sp.800-128."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: the plan command"
+url = "https://developer.hashicorp.com/terraform/cli/commands/plan"
+apoia = "The `-refresh-only` mode, which updates the state to follow changes made outside the tool, and the exit codes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CloudFormation: drift detection"
+url = "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html"
+apoia = "The limits of detection: only declared values are compared, and some resources are not checked."
+
+[[visuais]]
+id = "registro"
+secao = "imagine"
+titulo = "Against the rules and still protecting the building"
+como = "Illustration. The red cross is the closed valve. On the right, the pipe that burst."
+alt = "Water pipe with a closed red valve in the middle and drops falling from a hole on the right-hand side"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 150H400" fill="none" stroke="#6aaeff" stroke-width="20" stroke-linecap="round"/><rect x="164" y="126" width="72" height="48" rx="6" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><path d="M200 126V92" fill="none" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/><path d="M164 88H236" fill="none" stroke="#fb8b8b" stroke-width="11" stroke-linecap="round"/><path d="M184 74L216 102M216 74L184 102" fill="none" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><path d="M250 150H400" fill="none" stroke="#17202c" stroke-width="12" stroke-linecap="round"/><path d="M330 176c-7 10-9 14-9 18a9 9 0 0 0 18 0c0-4-2-8-9-18Z" fill="#6aaeff"/><path d="M350 186c-7 10-9 14-9 18a9 9 0 0 0 18 0c0-4-2-8-9-18Z" fill="#6aaeff"/><path d="M312 188c-7 10-9 14-9 18a9 9 0 0 0 18 0c0-4-2-8-9-18Z" fill="#6aaeff"/><text x="80" y="110" font-size="17" fill="#6aaeff" text-anchor="middle">water</text><text x="330" y="120" font-size="17" fill="#fb8b8b" text-anchor="middle">leaking pipe</text><text x="200" y="32" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">valve closed at 3 a.m.</text><text x="200" y="238" font-size="17" fill="#facc15" text-anchor="middle">opening it now floods the block</text></svg>
+'''
+
+[[visuais]]
+id = "mapa"
+secao = "rodar"
+titulo = "Each difference asks for its own answer"
+como = "Quadrant. The higher up, the more it exposes data. The further right, the more it helps the service."
+alt = "Open port at the top left, more memory at the bottom right and label at the bottom left"
+spec = '''
+{"title": "", "type": "quadrant", "represents": "three differences found overnight", "x": {"label": "Helps the service", "low": "no", "high": "yes"}, "y": {"label": "Exposes data", "low": "no", "high": "yes"}, "points": [{"label": "open port", "x": 0.2, "y": 0.8}, {"label": "more memory", "x": 0.72, "y": 0.25}, {"label": "label", "x": 0.2, "y": 0.25}]}
+'''
+
+[[visuais]]
+id = "tres"
+secao = "agora"
+titulo = "Only one of the paths approves the change"
+como = "Terraform commands for reading. The green path starts with an edit to the text and ends with code 0."
+alt = "Three paths: a plan to undo, a refresh-only plan for the record and, after editing the text, a plan with an expected exit code of zero"
+svg = '''
+<svg viewBox="0 0 400 222" font-family="system-ui"><rect width="400" height="222" fill="#0f1419"/><rect x="8" y="8" width="384" height="206" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># three paths (not run here)</text><text x="20" y="56" font-size="15" fill="#fb8b8b" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># undo: the cloud returns to the text</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">terraform plan -out=undo.plan</text><text x="20" y="102" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># accept in the record only</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">terraform plan -refresh-only</text><text x="20" y="148" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># adopt: edit the text first</text><text x="20" y="171" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">terraform plan -detailed-exitcode</text><text x="20" y="194" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># expected: code 0</text></svg>
+'''

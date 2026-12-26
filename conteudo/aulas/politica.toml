@@ -1,0 +1,197 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Política como código é uma regra escrita que um programa aplica ao plano. A mudança insegura para antes de existir, sempre pelo mesmo critério."
+imagine = """
+Na entrada da montanha-russa há uma régua com um traço. Quem não alcança o traço ainda não entra. Ninguém discute com a régua, e ela não fica cansada no fim do dia.
+
+Uma regra no papel depende de alguém lembrar dela. A régua na entrada confere todas as pessoas.
+"""
+
+[preveja]
+intro = "O dicionário tem os mesmos nomes do plano em JSON do Terraform: `resource_changes`, `address`, `change`, `actions` e `after`. O conteúdo foi inventado e reduzido para a aula."
+codigo = '''
+plano = {"resource_changes": [
+    {"address": "balde.notas", "change": {"actions": ["create"], "after": {"publico": False}}},
+    {"address": "balde.fotos", "change": {"actions": ["create"], "after": {"publico": True}}},
+    {"address": "banco.contas", "change": {"actions": ["delete"], "after": None}},
+]}
+
+def avaliar(item):
+    mudanca = item["change"]
+    if "delete" in mudanca["actions"]:
+        return "barrado: apaga um recurso"
+    if mudanca["after"]["publico"]:
+        return "barrado: acesso público"
+    return "passa"
+
+for item in plano["resource_changes"]:
+    print(item["address"], "->", avaliar(item))
+'''
+pergunta = "O balde de fotos seria criado com acesso público. Em que momento a regra o barra: antes de ele existir ou depois?"
+resposta = "Antes. A regra lê o plano, que descreve o que ainda vai acontecer. Dos três itens, só `balde.notas` passa."
+
+[rodar]
+intro = "Veja qual `return` cada item alcança. O banco para no primeiro, sem chegar a ler `after`."
+
+[[linhas]]
+n = 1
+faz = "Abre o plano."
+porque = "Ele chega como dados, não como texto para uma pessoa ler."
+[[linhas]]
+n = 2
+faz = "Descreve um balde fechado."
+porque = "`after` mostra como o recurso ficaria."
+[[linhas]]
+n = 3
+faz = "Descreve um balde aberto."
+porque = "O valor pode ter vindo de uma variável; no plano ele já está resolvido."
+[[linhas]]
+n = 4
+faz = "Descreve uma remoção."
+porque = "Não existe \"depois\" para o que será apagado, então o valor é `None`."
+[[linhas]]
+n = 7
+faz = "Cria a função da regra."
+porque = "Uma função sem efeitos pode ser testada como qualquer outra."
+[[linhas]]
+n = 8
+faz = "Separa a parte da mudança."
+porque = "Deixa as próximas linhas mais curtas."
+[[linhas]]
+n = 9
+faz = "Procura uma remoção."
+porque = "Vem primeiro porque, em uma remoção, `after` está vazio."
+[[linhas]]
+n = 10
+faz = "Barra com o motivo."
+porque = "A mensagem precisa dizer o que corrigir ou a quem pedir."
+[[linhas]]
+n = 11
+faz = "Confere o acesso público."
+porque = "Esta é a configuração insegura que a regra quer evitar."
+[[linhas]]
+n = 12
+faz = "Barra com outro motivo."
+porque = "Motivos separados ajudam a contar qual regra mais dispara."
+[[linhas]]
+n = 13
+faz = "Deixa passar."
+porque = "Só chega aqui quem respeitou as duas regras."
+[[linhas]]
+n = 15
+faz = "Percorre as mudanças."
+porque = "Todas são avaliadas, e a pessoa vê todos os problemas de uma vez."
+[[linhas]]
+n = 16
+faz = "Mostra a decisão."
+porque = "Na esteira, um único \"barrado\" impede a aplicação."
+
+[quebre]
+intro = "Nem todo valor é conhecido na hora do plano. Aqui, o acesso depende de algo que só existe depois da criação."
+codigo = '''
+item = {
+    "address": "balde.relatorios",
+    "change": {"actions": ["create"], "after": {}, "after_unknown": {"publico": True}},
+}
+
+def avaliar(item):
+    if item["change"]["after"].get("publico"):
+        return "barrado: acesso público"
+    return "passa"
+
+print(item["address"], "->", avaliar(item))
+'''
+ler = "A regra disse \"passa\" sem saber a resposta. O campo não estava em `after`, `.get` devolveu `None`, e `None` conta como falso. No plano do Terraform, `after_unknown` marca com verdadeiro os campos cujo valor ainda não se conhece."
+conserto = '''
+item = {
+    "address": "balde.relatorios",
+    "change": {"actions": ["create"], "after": {}, "after_unknown": {"publico": True}},
+}
+
+def avaliar(item):
+    mudanca = item["change"]
+    if mudanca["after_unknown"].get("publico"):
+        return "sem resposta no plano: pedir revisão"
+    if mudanca["after"].get("publico"):
+        return "barrado: acesso público"
+    return "passa"
+
+print(item["address"], "->", avaliar(item))
+'''
+porque = "Não saber virou uma resposta própria. Uma regra de segurança que se cala na dúvida dá uma confiança falsa. Por isso a regra também precisa de testes: um caso que passa, um que barra e um desconhecido."
+
+[agora]
+pedido = "Nem toda regra tem o mesmo peso. Crie três níveis: `aviso` deixa passar e registra; `exige` só passa com uma exceção aprovada; `nunca` não aceita exceção. Teste a mesma falha nos três."
+dica = "A função recebe o nível e se existe exceção. Comece pelo caso mais rígido."
+solucao = '''
+def decidir(nivel, excecao):
+    if nivel == "nunca":
+        return "barrado"
+    if nivel == "exige":
+        return "passa com exceção registrada" if excecao else "barrado"
+    return "passa com aviso"
+
+for nivel in ["aviso", "exige", "nunca"]:
+    print(nivel, "| sem exceção:", decidir(nivel, False), "| com exceção:", decidir(nivel, True))
+'''
+explica = "A ferramenta Sentinel, da HashiCorp, usa três níveis com a mesma ideia. Uma regra nova pode começar como aviso: você mede quantos times ela atinge antes de barrar alguém."
+
+[lembrar]
+resumo = "A regra lê o plano, barra com motivo e não finge saber o que não sabe."
+[[lembrar.perguntas]]
+p = "Por que avaliar o plano e não só o texto?"
+r = "O plano já resolveu variáveis e módulos, e diz se a ação é criar, mudar ou apagar."
+[[lembrar.perguntas]]
+p = "O que essa regra não pega?"
+r = "O que foi criado fora da esteira. Para isso existe o controle na própria nuvem, que recusa a ação venha ela de onde vier."
+[[lembrar.perguntas]]
+p = "O que uma boa mensagem de bloqueio traz?"
+r = "O recurso, a regra, como corrigir e como pedir uma exceção."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Xu, Zhang, Huang e outros (2013), Do not blame users for misconfigurations"
+url = "https://doi.org/10.1145/2517349.2522727"
+apoia = "Sistemas devem detectar e tratar a configuração errada, em vez de culpar quem configurou. DOI 10.1145/2517349.2522727."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Open Policy Agent: Terraform"
+url = "https://www.openpolicyagent.org/docs/terraform"
+apoia = "Como transformar o plano em JSON, avaliá-lo com regras e lidar com valores ainda desconhecidos."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Sentinel: níveis de aplicação"
+url = "https://developer.hashicorp.com/sentinel/docs/concepts/enforcement-levels"
+apoia = "Os níveis advisory, soft mandatory e hard mandatory."
+
+[[visuais]]
+id = "regua"
+secao = "imagine"
+titulo = "A régua decide igual para todas as pessoas"
+como = "Ilustração. A linha vermelha é o critério. Ele estava lá antes de a fila começar."
+alt = "Régua com um traço em um metro e vinte; uma pessoa alcança e entra, outra ainda não alcança"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="60" y="24" width="46" height="180" rx="5" fill="#f3ead2"/><path d="M60 44H82" fill="none" stroke="#1d2630" stroke-width="2" stroke-linecap="round"/><path d="M60 64H82" fill="none" stroke="#1d2630" stroke-width="2" stroke-linecap="round"/><path d="M60 84H82" fill="none" stroke="#1d2630" stroke-width="2" stroke-linecap="round"/><path d="M60 104H82" fill="none" stroke="#1d2630" stroke-width="2" stroke-linecap="round"/><path d="M60 124H82" fill="none" stroke="#1d2630" stroke-width="2" stroke-linecap="round"/><path d="M60 144H82" fill="none" stroke="#1d2630" stroke-width="2" stroke-linecap="round"/><path d="M60 164H82" fill="none" stroke="#1d2630" stroke-width="2" stroke-linecap="round"/><path d="M60 184H82" fill="none" stroke="#1d2630" stroke-width="2" stroke-linecap="round"/><path d="M60 90H250" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><text x="300" y="96" font-size="20" fill="#fb8b8b" text-anchor="middle" font-weight="700">1,20 m</text><circle cx="160" cy="112" r="14" fill="#f472b6"/><path d="M138 204V146a22 20 0 0 1 44 0V204Z" fill="#f472b6"/><circle cx="222" cy="72" r="15" fill="#34d399"/><path d="M198 204V110a24 22 0 0 1 48 0V204Z" fill="#34d399"/><path d="M40 206H376" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><text x="160" y="232" font-size="17" fill="#f472b6" text-anchor="middle">ainda não</text><text x="250" y="232" font-size="17" fill="#34d399" text-anchor="middle">entra</text><text x="330" y="180" font-size="15" fill="#a9b7c6" text-anchor="middle">a mesma régua</text><text x="330" y="198" font-size="15" fill="#a9b7c6" text-anchor="middle">para todos</text></svg>
+'''
+
+[[visuais]]
+id = "rego"
+secao = "linhas"
+titulo = "A mesma regra, em uma linguagem feita para isso"
+como = "Trecho em Rego, para leitura. A linha vermelha faz a pergunta que decide."
+alt = "Regra Rego que percorre as mudanças do plano e nega quando a lista de ações contém delete"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><rect x="8" y="8" width="384" height="252" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># Rego, a linguagem do OPA</text><text x="20" y="56" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># (não executado na aula)</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">package terraform.regras</text><text x="20" y="102" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"></text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">deny contains msg if {</text><text x="20" y="148" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  some r in input.resource_changes</text><text x="20" y="171" font-size="15" fill="#fb8b8b" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  "delete" in r.change.actions</text><text x="20" y="194" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  msg := sprintf("apaga %s",</text><text x="20" y="217" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    [r.address])</text><text x="20" y="240" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''
+
+[[visuais]]
+id = "portoes"
+secao = "lembrar"
+titulo = "Duas barreiras independentes para a mesma regra"
+como = "Árvore. O ramo do plano pega cedo. O ramo da nuvem pega o que não passou pela esteira."
+alt = "Árvore com a regra nada público e dois ramos: no plano, antes de criar, e na nuvem, fora da esteira"
+spec = '''
+{"title": "", "type": "tree", "represents": "onde a mesma regra pode entrar", "tipos": {"platform": "Regra", "app": "Antes de criar", "control": "Fora da esteira"}, "nodes": [{"id": "r", "label": "nada público", "kind": "platform"}, {"id": "p", "label": "no plano", "parent": "r", "kind": "app"}, {"id": "n", "label": "na nuvem", "parent": "r", "kind": "control"}]}
+'''

@@ -1,0 +1,191 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Static scanning reads the infrastructure text and points out problems without creating anything. Its value depends on triage: new and serious blocks, justified is recorded, old goes into a queue."
+imagine = """
+Before each trip, the school bus goes through an inspection with a list: tyre, light, door. A broken light keeps the bus in. The scratch on the paint, which was already there, goes on the workshop's list.
+
+If the list complained about the paint every day, with the same alarm as the light, the driver would stop reading the list.
+"""
+
+[preveja]
+intro = "The imagined tool found four problems. One of them was already known and another has a justification. The code decides whether the pipeline stops."
+codigo = '''
+findings = [
+    ("NETWORK", "queue.notices", "high"),
+    ("ENCRYPTION", "bucket.notes", "high"),
+    ("LABEL", "bucket.photos", "low"),
+    ("LABEL", "queue.notices", "low"),
+]
+known = [("LABEL", "bucket.photos")]
+justified = {("NETWORK", "queue.notices"): "receives partner notices, review in 2027-03"}
+
+blocking = []
+for rule, resource, severity in findings:
+    key = (rule, resource)
+    if key in justified or key in known:
+        continue
+    if severity == "high":
+        blocking.append(key)
+print("blocking the pipeline:", blocking)
+'''
+pergunta = "There are two findings of high severity. How many stop the pipeline: none, one or two?"
+resposta = "One: the missing encryption on `bucket.notes`. The other serious finding has a written justification, for that resource, with a review date."
+
+[rodar]
+intro = "Follow `key` and `blocking`. Only one item reaches the last line of the loop."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of findings."
+porque = "Each one has a rule, a resource and a severity."
+[[linhas]]
+n = 2
+faz = "Keeps a network rule."
+porque = "The resource accepts access from outside."
+[[linhas]]
+n = 3
+faz = "Keeps a missing encryption."
+porque = "It is new and serious."
+[[linhas]]
+n = 4
+faz = "Keeps a missing label."
+porque = "It was there before scanning was turned on."
+[[linhas]]
+n = 5
+faz = "Keeps another missing label."
+porque = "It is new, but of low severity."
+[[linhas]]
+n = 7
+faz = "Lists what was already known."
+porque = "This snapshot of the first day has a name: the **baseline**. Without it, the team would start with a stopped pipeline."
+[[linhas]]
+n = 8
+faz = "Lists the exceptions with a reason."
+porque = "The key joins rule and resource, so the exception does not apply anywhere else."
+[[linhas]]
+n = 10
+faz = "Starts with nothing blocking."
+porque = "The default is to carry on."
+[[linhas]]
+n = 11
+faz = "Goes through the findings."
+porque = "They all pass through the same triage."
+[[linhas]]
+n = 12
+faz = "Joins rule and resource."
+porque = "This is the identity of the finding."
+[[linhas]]
+n = 13
+faz = "Checks whether it has been dealt with."
+porque = "Justified and known items get out of the way, but stay in the report."
+[[linhas]]
+n = 14
+faz = "Skips to the next one."
+porque = "It does not spend the attention of someone with a change in hand."
+[[linhas]]
+n = 15
+faz = "Looks at the severity."
+porque = "Only what is serious and new interrupts the work."
+[[linhas]]
+n = 16
+faz = "Keeps the blocker."
+porque = "The list shows everything at once."
+[[linhas]]
+n = 17
+faz = "Shows the result."
+porque = "A short list is more likely to be read."
+
+[quebre]
+intro = "The network rule was annoying because of one queue that has to be public. Someone switched the whole rule off."
+codigo = '''
+findings = [("NETWORK", "queue.notices"), ("NETWORK", "database.accounts")]
+rules_off = {"NETWORK"}
+
+blocking = [f for f in findings if f[0] not in rules_off]
+print("blocking the pipeline:", blocking)
+'''
+ler = "The list is empty, and the accounts database is open to the network. The exception was given to the rule, not to the queue. Every future resource with the same problem will also pass in silence."
+conserto = '''
+findings = [("NETWORK", "queue.notices"), ("NETWORK", "database.accounts")]
+justified = {("NETWORK", "queue.notices"): "receives partner notices, review in 2027-03"}
+
+for finding in findings:
+    if finding in justified:
+        print("exception:", finding, "-", justified[finding])
+blocking = [f for f in findings if f not in justified]
+print("blocking the pipeline:", blocking)
+'''
+porque = "The exception now applies to one resource and appears in the report with its reason. Tools such as Checkov accept a comment inside the resource itself with the rule and the explanation."
+
+[agora]
+pedido = "A rule that is often wrong teaches people to ignore them all. Using the month's triage, work out the share of correct findings for each rule and point out those below 50%."
+dica = "The share of correct findings is the number of real problems divided by the rule's total findings."
+solucao = '''
+triage = {"ENCRYPTION": (18, 20), "NETWORK": (12, 16), "NAME": (3, 24)}
+
+for rule, (real, total) in triage.items():
+    share = real / total
+    status = "review the rule" if share < 0.5 else "keep"
+    print(f"{rule}: {share:.1%} correct, {status}")
+'''
+explica = "The name rule is right 3 times in 24, or 12.5%. It wastes time and wears down trust in the other two. Adjust it, turn it into a warning or remove it. The numbers are invented."
+
+[lembrar]
+resumo = "Block what is new and serious, justify per resource, and look after the quality of the rules."
+[[lembrar.perguntas]]
+p = "Why start with a baseline?"
+r = "So that the pipeline does not stop on day one because of old problems. What is new blocks; what is old goes into a queue with an owner and a deadline."
+[[lembrar.perguntas]]
+p = "Where should the exception live?"
+r = "In the resource itself, with the rule, the reason and a review date, so that it goes through the same review as the code."
+[[lembrar.perguntas]]
+p = "What does scanning not see?"
+r = "What exists only once variables are resolved, what was created by hand, and whether the configuration really works."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman, Parnin and Williams (2019), The Seven Sins: Security Smells in Infrastructure as Code Scripts"
+url = "https://doi.org/10.1109/ICSE.2019.00033"
+apoia = "Seven insecure patterns searched for in 15,232 public scripts, with 21,201 occurrences, of which 1,326 were passwords written in the code. DOI 10.1109/ICSE.2019.00033."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Johnson, Song, Murphy-Hill and Bowdidge (2013), Why don't software developers use static analysis tools to find bugs?"
+url = "https://doi.org/10.1109/ICSE.2013.6606613"
+apoia = "In interviews with 20 people, false alarms and the way warnings are presented came up as barriers to use. DOI 10.1109/ICSE.2013.6606613."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Checkov: suppressing and skipping policies"
+url = "https://www.checkov.io/2.Basics/Suppressing%20and%20Skipping%20Policies.html"
+apoia = "The exception made by a comment inside the resource and the option of skipping a whole rule."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "The list separates what stops the trip from what can wait"
+como = "Illustration. The X marks the broken light, which keeps the bus in the garage."
+alt = "Yellow school bus with a red light next to a list: tyre and door checked, light failed"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="26" y="50" width="226" height="116" rx="14" fill="#facc15"/><rect x="40" y="68" width="40" height="36" rx="4" fill="#1b2e4a"/><rect x="88" y="68" width="40" height="36" rx="4" fill="#1b2e4a"/><rect x="136" y="68" width="40" height="36" rx="4" fill="#1b2e4a"/><rect x="184" y="68" width="40" height="36" rx="4" fill="#1b2e4a"/><rect x="26" y="118" width="226" height="8" fill="#1d2630"/><circle cx="80" cy="168" r="21" fill="#1d2630" stroke="#94a3b8" stroke-width="5"/><circle cx="200" cy="168" r="21" fill="#1d2630" stroke="#94a3b8" stroke-width="5"/><circle cx="242" cy="146" r="8" fill="#fb8b8b"/><path d="M276 40H366L384 58V172H276Z" fill="#f3ead2"/><path d="M366 40V58H384" fill="#d8c9a0"/><path d="M288 70l6 7 11-14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round"/><path d="M288 134l6 7 11-14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round"/><path d="M289 96L303 110M303 96L289 110" fill="none" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/><text x="340" y="76" font-size="16" fill="#1d2630" text-anchor="middle">tyre</text><text x="340" y="109" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">light</text><text x="340" y="140" font-size="16" fill="#1d2630" text-anchor="middle">door</text><text x="200" y="218" font-size="17" fill="#facc15" text-anchor="middle">the light keeps the bus in</text><text x="200" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">the paint scratch goes on the list</text></svg>
+'''
+
+[[visuais]]
+id = "triagem"
+secao = "rodar"
+titulo = "Out of 120 findings, 15 need action today"
+como = "Waterfall with invented numbers. Each orange bar takes a group off the pile."
+alt = "Waterfall that starts at 120 findings, takes away 25 false alarms, 30 justified and 50 known, and ends with 15 to fix now"
+spec = '''
+{"title": "", "type": "waterfall", "represents": "120 findings from an invented scan", "steps": [{"label": "Findings", "value": 120, "total": true}, {"label": "False alarm", "value": -25}, {"label": "Justified", "value": -30}, {"label": "Known", "value": -50}, {"label": "Fix now", "value": 15, "total": true}]}
+'''
+
+[[visuais]]
+id = "hcl"
+secao = "quebre"
+titulo = "The exception lives next to the resource"
+como = "A piece of HCL for reading. The green comment was split over two lines to fit; in the file it takes one."
+alt = "Shopfront bucket with a Checkov comment that skips rule CKV_AWS_20 because it is a public site, with a review date"
+svg = '''
+<svg viewBox="0 0 400 199" font-family="system-ui"><rect width="400" height="199" fill="#0f1419"/><rect x="8" y="8" width="384" height="183" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># exception on a single resource</text><text x="20" y="56" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># (not run in the lesson)</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">resource "aws_s3_bucket" "shopfront" {</text><text x="20" y="102" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  #checkov:skip=CKV_AWS_20:public</text><text x="20" y="125" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    site, review in 2027-03</text><text x="20" y="148" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  bucket = "alameda-shopfront"</text><text x="20" y="171" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''

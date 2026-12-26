@@ -1,0 +1,216 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Promover é levar a mesma versão de um módulo de um ambiente para o seguinte. O que muda entre eles é a configuração, e cada ambiente tem estado e credencial próprios."
+imagine = """
+Uma peça de teatro passa pelo ensaio, pelo ensaio geral e pela estreia. O texto é o mesmo nas três noites. Mudam o figurino, a luz e o público.
+
+Se alguém reescreve uma cena para a estreia, os ensaios deixam de provar qualquer coisa. Com infraestrutura acontece igual.
+"""
+
+[preveja]
+intro = "O código decide se uma versão pode entrar em um ambiente. As siglas são `dev` para desenvolvimento, `hml` para homologação, onde se ensaia, e `prd` para produção. A regra: só entra o que o ambiente anterior já usa sem falha."
+codigo = '''
+ordem = ["dev", "hml", "prd"]
+ambientes = {
+    "dev": {"versao": "2.4.0", "saudavel": True},
+    "hml": {"versao": "2.4.0", "saudavel": False},
+    "prd": {"versao": "2.3.0", "saudavel": True},
+}
+
+def pode_promover(versao, destino):
+    posicao = ordem.index(destino)
+    if posicao == 0:
+        return True
+    anterior = ambientes[ordem[posicao - 1]]
+    return anterior["versao"] == versao and anterior["saudavel"]
+
+for destino in ordem:
+    print(destino, "aceita 2.4.0?", pode_promover("2.4.0", destino))
+'''
+pergunta = "A homologação já está na 2.4.0, com falha. Produção aceita a 2.4.0?"
+resposta = "Não. A versão chegou à homologação, mas não passou por ela com saúde. Produção continua na 2.3.0 até a falha ser entendida."
+
+[rodar]
+intro = "Na última volta, veja quem é `anterior`. A resposta depende dos dois campos dele."
+
+[[linhas]]
+n = 1
+faz = "Define a ordem dos ambientes."
+porque = "A ordem é uma regra escrita, não um costume."
+[[linhas]]
+n = 2
+faz = "Abre a situação de cada ambiente."
+porque = "Em um caso real, isto viria do estado e do monitoramento."
+[[linhas]]
+n = 3
+faz = "Descreve o desenvolvimento."
+porque = "Ele já usa a versão nova e está bem."
+[[linhas]]
+n = 4
+faz = "Descreve a homologação."
+porque = "Ela recebeu a versão nova e apresentou falha."
+[[linhas]]
+n = 5
+faz = "Descreve a produção."
+porque = "Continua na versão anterior."
+[[linhas]]
+n = 8
+faz = "Cria a função que decide."
+porque = "Ela recebe a versão e o ambiente de destino."
+[[linhas]]
+n = 9
+faz = "Encontra a posição do destino."
+porque = "Serve para achar quem vem antes."
+[[linhas]]
+n = 10
+faz = "Verifica se é o primeiro."
+porque = "O primeiro ambiente não tem anterior."
+[[linhas]]
+n = 11
+faz = "Aceita."
+porque = "É nele que uma versão nova começa."
+[[linhas]]
+n = 12
+faz = "Busca o ambiente anterior."
+porque = "É ele que traz a prova."
+[[linhas]]
+n = 13
+faz = "Exige a mesma versão e boa saúde."
+porque = "Uma das duas sozinha não prova nada."
+[[linhas]]
+n = 15
+faz = "Percorre os três destinos."
+porque = "A mesma versão recebe respostas diferentes."
+[[linhas]]
+n = 16
+faz = "Mostra a resposta."
+porque = "Desenvolvimento e homologação aceitam; produção não."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, usa uma pasta por ambiente. Cada pasta tem seu estado, sua credencial e a versão exata dos módulos. A promoção é uma mudança de versão, feita por pull request. O preço é repetir algumas linhas em cada pasta e conferir se elas não se afastam."
+validade = """
+Reveja se a quantidade de ambientes crescer tanto que as pastas fiquem difíceis de manter iguais. Aí vale gerar as pastas ou avaliar uma ferramenta de implantações.
+
+Workspaces continuam úteis para cópias curtas do ambiente de teste, com a mesma credencial.
+"""
+[[arquitetura.opcoes]]
+nome = "Uma pasta por ambiente"
+ganha = "Estado, credencial e versão separados e visíveis no repositório."
+custa = "Linhas repetidas e risco de as pastas divergirem."
+motivo = "Escolhido: produção precisa de credencial e aprovação próprias."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Workspaces da linha de comando"
+ganha = "Um só texto e troca rápida de ambiente."
+custa = "Todos usam o mesmo backend, e um nome errado aplica no lugar errado."
+motivo = "Recusado para produção. A documentação diz que eles não servem quando os acessos precisam ser distintos."
+[[arquitetura.opcoes]]
+nome = "Um texto com muitas condições por ambiente"
+ganha = "Nenhuma pasta repetida."
+custa = "O caminho de produção nunca é o que foi testado."
+motivo = "Recusado: cada `se for produção` é uma cena que ninguém ensaiou."
+
+[quebre]
+intro = "A equipe usa um só diretório e troca de ambiente com um comando. Na sexta-feira, alguém esqueceu de trocar de volta."
+codigo = '''
+estados = {"dev": ["rede", "banco"], "prd": ["rede", "banco"]}
+selecionado = "prd"
+
+def aplicar_limpeza():
+    estados[selecionado].clear()
+    return f"limpeza feita em {selecionado}"
+
+print("quero limpar o dev")
+print(aplicar_limpeza())
+print(estados)
+'''
+ler = "O comando funcionou, no ambiente errado. Produção ficou vazia. O ambiente estava em uma seleção invisível, e a mesma credencial alcançava os dois."
+conserto = '''
+estados = {"dev": ["rede", "banco"], "prd": ["rede", "banco"]}
+permissoes = {"papel-dev": ["dev"], "papel-prd": ["prd"]}
+
+def aplicar_limpeza(ambiente, papel):
+    if ambiente not in permissoes[papel]:
+        return f"negado: {papel} não escreve em {ambiente}"
+    estados[ambiente].clear()
+    return f"limpeza feita em {ambiente}"
+
+print(aplicar_limpeza("prd", "papel-dev"))
+print(aplicar_limpeza("dev", "papel-dev"))
+print(estados)
+'''
+porque = "O ambiente agora é dito a cada chamada, e a credencial de teste não alcança produção. O engano ainda pode acontecer, mas termina em uma recusa."
+
+[agora]
+pedido = "As pastas podem se afastar com o tempo. Compare a configuração de homologação com a de produção e mostre só as diferenças que ninguém autorizou. Tamanho e conta podem ser diferentes; o resto, não."
+dica = "Guarde em um conjunto os campos que podem variar. Percorra os campos e ignore esses."
+solucao = '''
+hml = {"modulo": "2.3.0", "tamanho": "pequeno", "conta": "111", "cifra": True, "copias": 7}
+prd = {"modulo": "2.3.0", "tamanho": "grande", "conta": "222", "cifra": True, "copias": 0}
+podem_variar = {"tamanho", "conta"}
+
+for campo in sorted(hml):
+    if campo not in podem_variar and hml[campo] != prd[campo]:
+        print(f"{campo}: hml={hml[campo]} prd={prd[campo]}")
+'''
+explica = "Produção está sem cópias de segurança, e a homologação tem 7. A diferença não estava na lista autorizada, então aparece. Este teste cabe em cada pull request."
+
+[lembrar]
+resumo = "Mesma versão, configuração diferente, acesso separado."
+[[lembrar.perguntas]]
+p = "O que é promovido entre ambientes?"
+r = "A versão já testada do módulo. Reescrever o código para produção joga fora a prova."
+[[lembrar.perguntas]]
+p = "Por que workspaces não separam produção?"
+r = "Eles usam o mesmo backend. Quem alcança um alcança todos, e a seleção pode estar errada."
+[[lembrar.perguntas]]
+p = "O que pode ser diferente entre homologação e produção?"
+r = "Tamanho, conta e endereços, em uma lista escrita. Cifra, cópias e versão devem ser iguais."
+
+[[fontes]]
+tipo = "norma"
+texto = "Joint Task Force Interagency Working Group (2020), Security and Privacy Controls for Information Systems and Organizations"
+url = "https://doi.org/10.6028/nist.sp.800-53r5"
+apoia = "O controle CM-4(1): analisar a mudança em um ambiente de teste separado antes de levá-la à operação. DOI 10.6028/nist.sp.800-53r5."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: workspaces da linha de comando"
+url = "https://developer.hashicorp.com/terraform/cli/workspaces"
+apoia = "Workspaces usam o mesmo backend e não são indicados quando credenciais e acessos precisam ser distintos."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: restrições de versão"
+url = "https://developer.hashicorp.com/terraform/language/expressions/version-constraints"
+apoia = "Exigir versões específicas faz a atualização acontecer quando for conveniente para você."
+
+[[visuais]]
+id = "teatro"
+secao = "imagine"
+titulo = "O texto não muda; muda o que está em volta"
+como = "Ilustração. Da esquerda para a direita, a mesma peça ganha figurino e público."
+alt = "Três palcos: ensaio com roupa comum, ensaio geral com figurino e estreia com cortina e público"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g transform="translate(4 0)"><rect x="8" y="40" width="112" height="120" rx="6" fill="#17202c"/><circle cx="64" cy="100" r="13" fill="#94a3b8"/><path d="M41 146V136a23 20 0 0 1 46 0V146Z" fill="#94a3b8"/><path d="M14 160H114" stroke="#c98a4b" stroke-width="8"/></g><text x="68" y="190" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">ensaio</text><text x="68" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">roupa comum</text><g transform="translate(136 0)"><rect x="8" y="40" width="112" height="120" rx="6" fill="#231c38"/><circle cx="64" cy="100" r="13" fill="#c084fc"/><path d="M41 146V136a23 20 0 0 1 46 0V146Z" fill="#c084fc"/><path d="M50 84L64 66L78 84Z" fill="#c084fc"/><path d="M14 160H114" stroke="#c98a4b" stroke-width="8"/></g><text x="200" y="190" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">ensaio geral</text><text x="200" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">com figurino</text><g transform="translate(268 0)"><rect x="8" y="40" width="112" height="120" rx="6" fill="#3a2226"/><path d="M8 40H34C32 90 24 130 8 156ZM120 40H94C96 90 104 130 120 156Z" fill="#fb8b8b"/><circle cx="64" cy="100" r="13" fill="#facc15"/><path d="M41 146V136a23 20 0 0 1 46 0V146Z" fill="#facc15"/><path d="M50 84L64 66L78 84Z" fill="#facc15"/><path d="M14 160H114" stroke="#c98a4b" stroke-width="8"/></g><text x="332" y="190" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">estreia</text><text x="332" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">com público</text><text x="200" y="30" font-size="16" fill="#facc15" text-anchor="middle">o mesmo texto nas três noites</text><path d="M60 236H340" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M2 0L-10 -6V6Z" fill="#facc15" transform="translate(340 236) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M60 236H340"/></circle></svg>
+'''
+
+[[visuais]]
+id = "fila"
+secao = "rodar"
+titulo = "A 2.4.0 parou antes da produção"
+como = "Etapas. Leia da esquerda para a direita. O número embaixo é a versão em uso no exemplo da aula."
+alt = "Três etapas em sequência: dev na versão 2.4.0, hml na 2.4.0 e prd na 2.3.0"
+spec = '''
+{"title": "", "type": "chevrons", "represents": "o caminho de uma versão", "steps": [{"label": "dev", "sub": "2.4.0"}, {"label": "hml", "sub": "2.4.0"}, {"label": "prd", "sub": "2.3.0"}]}
+'''
+
+[[visuais]]
+id = "pastas"
+secao = "quebre"
+titulo = "Cada pasta leva o seu acesso"
+como = "Árvore. O repositório é um só; cada ambiente tem a própria pasta."
+alt = "Árvore com a pasta infra e dois filhos: dev/main.tf e prd/main.tf"
+spec = '''
+{"title": "", "type": "tree", "represents": "uma pasta por ambiente", "tipos": {"platform": "Repositório", "gold": "Credencial própria"}, "nodes": [{"id": "r", "label": "infra", "kind": "platform"}, {"id": "d", "label": "dev/main.tf", "parent": "r", "kind": "gold"}, {"id": "p", "label": "prd/main.tf", "parent": "r", "kind": "gold"}]}
+'''

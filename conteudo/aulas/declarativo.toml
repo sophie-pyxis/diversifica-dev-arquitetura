@@ -1,0 +1,216 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "No modo imperativo você escreve os passos. No declarativo, escreve o resultado, e a ferramenta calcula os passos a partir do que já existe."
+imagine = """
+Você entra em um táxi e pode falar de dois jeitos. "Vire à esquerda, siga duas quadras, vire à direita" só funciona se o carro estiver onde você imagina. "Rua das Flores, 12" funciona de qualquer esquina.
+
+A infraestrutura também começa de esquinas diferentes: um ambiente novo, outro que parou na metade, outro que alguém mudou à mão.
+"""
+
+[preveja]
+intro = "As duas funções querem a mesma coisa: uma fila e um balde. A primeira segue passos. A segunda olha o que existe. É uma simulação com listas, sem nuvem."
+codigo = '''
+def passos(nuvem):
+    nuvem.append("fila")
+    nuvem.append("balde")
+
+def resultado(nuvem):
+    for item in ["fila", "balde"]:
+        if item not in nuvem:
+            nuvem.append(item)
+
+for inicio in [[], ["fila"], ["fila", "balde"]]:
+    a, b = list(inicio), list(inicio)
+    passos(a)
+    resultado(b)
+    print(f"começou com {len(inicio)}: passos={len(a)} resultado={len(b)}")
+'''
+pergunta = "Na última volta, a fila e o balde já existem. Com quantos recursos termina o modo dos passos: 2, 3 ou 4?"
+resposta = "Termina com 4: os passos criam tudo outra vez. O modo do resultado termina com 2 nas três voltas, porque só cria o que falta."
+
+[rodar]
+intro = "Compare `a` e `b` em cada volta. Os dois começam iguais e só `a` cresce sem olhar o que já tinha."
+
+[[linhas]]
+n = 1
+faz = "Cria a versão imperativa."
+porque = "O texto dela é uma sequência de ordens."
+[[linhas]]
+n = 2
+faz = "Manda criar a fila."
+porque = "Não pergunta se já existe uma."
+[[linhas]]
+n = 3
+faz = "Manda criar o balde."
+porque = "O acerto depende de a lista ter começado vazia."
+[[linhas]]
+n = 5
+faz = "Cria a versão declarativa."
+porque = "Ela parte do resultado desejado."
+[[linhas]]
+n = 6
+faz = "Percorre o que deve existir."
+porque = "Esta lista é a descrição; o resto é mecanismo."
+[[linhas]]
+n = 7
+faz = "Verifica se o item falta."
+porque = "Comparar antes de agir é o que permite repetir sem estragar."
+[[linhas]]
+n = 8
+faz = "Cria só o que falta."
+porque = "Da segunda vez, nada entra aqui."
+[[linhas]]
+n = 10
+faz = "Testa três pontos de partida."
+porque = "Vazio, pela metade e completo são situações comuns em um ambiente real."
+[[linhas]]
+n = 11
+faz = "Faz duas cópias do mesmo começo."
+porque = "Sem a cópia, uma função mexeria na lista da outra."
+[[linhas]]
+n = 12
+faz = "Aplica os passos na primeira cópia."
+porque = "O resultado muda conforme o começo."
+[[linhas]]
+n = 13
+faz = "Aplica o resultado na segunda."
+porque = "Chega ao mesmo lugar a partir de qualquer começo."
+[[linhas]]
+n = 14
+faz = "Mostra os dois tamanhos."
+porque = "Chegar sempre ao mesmo estado tem nome: **convergência**."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, usa o modo declarativo com plano para tudo o que pode ser criado e comparado. Cargas de dados e trocas com efeito colateral ficam em scripts versionados, com verificação e volta. O preço é manter dois jeitos de trabalhar e uma regra clara de quando usar cada um."
+validade = """
+A decisão se apoia em uma pergunta: o plano consegue dizer a verdade sobre esta mudança? Se a resposta mudar, o jeito muda.
+
+Reveja também se as correções manuais ficarem tão frequentes que valha a pena corrigir o ambiente o tempo todo, com um laço de reconciliação.
+"""
+[[arquitetura.opcoes]]
+nome = "Declarativo com plano"
+ganha = "Uma diferença para revisar antes de agir e o mesmo resultado de qualquer ponto de partida."
+custa = "Só corrige quando alguém executa, e o plano não enxerga o que um script faz por dentro."
+motivo = "Escolhido: o banco precisa aprovar mudanças antes que elas aconteçam."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Scripts de passos para tudo"
+ganha = "Controle total da ordem e nenhuma ferramenta nova."
+custa = "Cada script precisa tratar ambiente vazio, pela metade e já pronto."
+motivo = "Recusado como padrão. Continua em uso para cargas de dados e trocas irreversíveis."
+[[arquitetura.opcoes]]
+nome = "Laço que corrige o tempo todo"
+ganha = "A diferença some sem esperar uma pessoa."
+custa = "Exige operar mais uma plataforma e desfaz também o ajuste de emergência que estava certo."
+motivo = "Recusado por enquanto: a equipe ainda não opera um cluster para isso."
+
+[quebre]
+intro = "Alguém pôs um script de carga dentro da descrição declarativa, para \"resolver tudo junto\". O script roda cada vez que o recurso é recriado."
+codigo = '''
+tabela = []
+
+def aplicar():
+    print("plano: 1 catálogo a criar")
+    for linha in [("BR", "Brasil"), ("PT", "Portugal")]:
+        tabela.append(linha)
+
+aplicar()
+aplicar()
+print("linhas na tabela:", len(tabela))
+'''
+ler = """
+Não há erro. O plano falou de um catálogo e nada disse sobre linhas. Mesmo assim a tabela ficou com 4 linhas, e só existem 2 países.
+
+Quem aprovou leu um plano incompleto. A documentação do Terraform pede que você esgote as alternativas antes de usar esses scripts, os `provisioners`, porque a ferramenta não consegue prever o que eles fazem.
+"""
+conserto = '''
+tabela = {}
+
+def aplicar():
+    print("plano: 1 catálogo a criar")
+
+def carregar():
+    for sigla, nome in [("BR", "Brasil"), ("PT", "Portugal")]:
+        tabela[sigla] = nome
+
+aplicar()
+carregar()
+carregar()
+print("linhas na tabela:", len(tabela))
+'''
+porque = "A carga saiu da descrição e virou uma etapa própria, que grava por chave. Rodar duas vezes dá o mesmo resultado, e o plano volta a contar tudo o que ele faz."
+
+[agora]
+pedido = "Escreva `convergir(atual, desejado)`, que devolve o que criar e o que apagar. Teste com três pontos de partida e mostre que, depois de aplicar, a segunda chamada não devolve nada."
+dica = "Use conjuntos: `desejado - atual` é o que falta e `atual - desejado` é o que sobra. Ordene antes de mostrar."
+solucao = '''
+def convergir(atual, desejado):
+    return sorted(desejado - atual), sorted(atual - desejado)
+
+desejado = {"fila", "balde"}
+for atual in [set(), {"fila"}, {"fila", "balde", "sobra"}]:
+    criar, apagar = convergir(atual, desejado)
+    depois = (atual | set(criar)) - set(apagar)
+    print("criar", criar, "apagar", apagar, "segunda vez", convergir(depois, desejado))
+'''
+explica = "A segunda chamada sempre devolve duas listas vazias. Testar a partir de vários começos encontra o defeito que o teste em um ambiente vazio esconde."
+
+[lembrar]
+resumo = "Descreva o resultado; escreva passos só para o que o plano não consegue contar."
+[[lembrar.perguntas]]
+p = "Por que um script de passos falha em um ambiente pela metade?"
+r = "Ele supõe um ponto de partida. Se parte do trabalho já foi feita, repetir os passos duplica ou dá erro."
+[[lembrar.perguntas]]
+p = "Quando o modo imperativo é a escolha certa?"
+r = "Quando a mudança não pode ser comparada nem desfeita com facilidade, como uma carga de dados ou a troca de uma senha em uso."
+[[lembrar.perguntas]]
+p = "Declarativo é o mesmo que corrigir sozinho?"
+r = "Não. Com plano, a ferramenta só age quando alguém executa. A correção contínua é outro modelo."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hummer, Rosenberg, Oliveira e Eilam (2013), Testing Idempotence for Infrastructure as Code"
+url = "https://doi.org/10.1007/978-3-642-45065-5_19"
+apoia = "Por que automações de infraestrutura devem poder repetir e convergir ao mesmo estado a partir de começos diferentes, e um método para testar isso. DOI 10.1007/978-3-642-45065-5_19."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: comando plan"
+url = "https://developer.hashicorp.com/terraform/cli/commands/plan"
+apoia = "O plano propõe ações para que os objetos reais fiquem iguais à descrição."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: provisioners"
+url = "https://developer.hashicorp.com/terraform/language/provisioners"
+apoia = "Por que esgotar as alternativas antes de pôr um script na descrição: o comportamento dele não entra no modelo da ferramenta."
+
+[[visuais]]
+id = "taxi"
+secao = "imagine"
+titulo = "O endereço vale de qualquer esquina; as curvas, só de uma"
+como = "Ilustração. À esquerda, uma lista de curvas. À direita, o destino marcado no mapa."
+alt = "Dois mapas de rua: o da esquerda tem só instruções de virar; o da direita tem um táxi e um pino verde no endereço de destino"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M30 40H140V110H60V190H170" fill="none" stroke="#94a3b8" stroke-width="16" stroke-linecap="round"/><path d="M30 40H140V110H60V190H170" fill="none" stroke="#0f1419" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 5"/><rect x="18" y="206" width="164" height="34" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><text x="100.0" y="228.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">esquerda, direita...</text><path d="M230 190V110H310V50H360" fill="none" stroke="#94a3b8" stroke-width="16" stroke-linecap="round"/><path d="M230 190V110H310V50H360" fill="none" stroke="#0f1419" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 5"/><path d="M360 58C344 36 346 14 360 14S376 36 360 58Z" fill="#34d399"/><circle cx="360" cy="30" r="6" fill="#0f1419"/><g><rect x="215" y="176" width="32" height="20" rx="5" fill="#facc15"/><rect x="221" y="168" width="20" height="10" rx="3" fill="#facc15"/><circle cx="222" cy="198" r="4" fill="#e6edf3"/><circle cx="240" cy="198" r="4" fill="#e6edf3"/></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M230 170V110H310V50H352"/></circle><rect x="222" y="206" width="164" height="34" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="304.0" y="228.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Rua das Flores, 12</text></svg>
+'''
+
+[[visuais]]
+id = "partidas"
+secao = "rodar"
+titulo = "Os passos crescem com o começo; o resultado não muda"
+como = "Linhas. No eixo de baixo, o que já existia no começo. Na altura, quantos recursos sobraram no fim."
+alt = "Duas linhas: começando vazio, os dois modos terminam com 2; com a fila pronta, passos terminam com 3; com os dois prontos, passos terminam com 4; o modo do resultado fica sempre em 2"
+spec = '''
+{"title": "", "type": "chart", "mode": "line", "represents": "recursos ao final, por ponto de partida", "x": ["vazio", "só a fila", "os dois"], "series": [{"name": "Passos", "values": [2, 3, 4]}, {"name": "Resultado", "values": [2, 2, 2]}]}
+'''
+
+[[visuais]]
+id = "hcl"
+secao = "quebre"
+titulo = "O bloco vermelho faz algo que o plano não mostra"
+como = "Trecho de HCL, a linguagem do Terraform, resumido e não executado. Em vermelho, o script escondido dentro da descrição."
+alt = "Código com um recurso de fila descrito por nome e, abaixo, um provisioner local-exec que chama um script de carga"
+svg = '''
+<svg viewBox="0 0 400 222" font-family="system-ui"><rect width="400" height="222" fill="#0f1419"/><rect x="8" y="8" width="384" height="206" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># HCL: descreve, não ordena passos</text><text x="20" y="56" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">resource "aws_sqs_queue" "avisos" {</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  name = "avisos"</text><text x="20" y="102" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  # aqui o plano deixa de contar tudo</text><text x="20" y="125" font-size="15" fill="#fb8b8b" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  provisioner "local-exec" {</text><text x="20" y="148" font-size="15" fill="#fb8b8b" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    command = "./carrega.sh"</text><text x="20" y="171" font-size="15" fill="#fb8b8b" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  }</text><text x="20" y="194" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''

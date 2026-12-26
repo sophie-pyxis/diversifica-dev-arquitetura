@@ -1,0 +1,191 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A varredura estática lê o texto da infraestrutura e aponta problemas sem criar nada. O valor dela depende da triagem: novo e grave barra, justificado fica registrado, antigo vai para uma fila."
+imagine = """
+Antes de cada viagem, o ônibus escolar passa por uma vistoria com lista: pneu, farol, porta. Farol queimado impede a saída. O risco na pintura, que já estava lá, vai para a lista da oficina.
+
+Se a lista reclamasse da pintura todo dia, com o mesmo alarme do farol, a motorista deixaria de ler a lista.
+"""
+
+[preveja]
+intro = "A ferramenta imaginada achou quatro problemas. Um deles já era conhecido e outro tem justificativa. O código decide se a esteira para."
+codigo = '''
+achados = [
+    ("REDE", "fila.avisos", "alta"),
+    ("CIFRA", "balde.notas", "alta"),
+    ("ETIQUETA", "balde.fotos", "baixa"),
+    ("ETIQUETA", "fila.avisos", "baixa"),
+]
+conhecidos = [("ETIQUETA", "balde.fotos")]
+justificados = {("REDE", "fila.avisos"): "recebe avisos de parceiros, rever em 2027-03"}
+
+barram = []
+for regra, recurso, gravidade in achados:
+    chave = (regra, recurso)
+    if chave in justificados or chave in conhecidos:
+        continue
+    if gravidade == "alta":
+        barram.append(chave)
+print("barram a esteira:", barram)
+'''
+pergunta = "Há dois achados de gravidade alta. Quantos param a esteira: nenhum, um ou dois?"
+resposta = "Um: a falta de cifra em `balde.notas`. O outro achado grave tem justificativa escrita, para aquele recurso, com data de revisão."
+
+[rodar]
+intro = "Acompanhe `chave` e `barram`. Só um item chega à última linha do laço."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de achados."
+porque = "Cada um traz regra, recurso e gravidade."
+[[linhas]]
+n = 2
+faz = "Guarda uma regra de rede."
+porque = "O recurso aceita acesso de fora."
+[[linhas]]
+n = 3
+faz = "Guarda uma falta de cifra."
+porque = "É nova e grave."
+[[linhas]]
+n = 4
+faz = "Guarda uma etiqueta ausente."
+porque = "Já existia antes de a varredura ser ligada."
+[[linhas]]
+n = 5
+faz = "Guarda outra etiqueta ausente."
+porque = "É nova, mas de gravidade baixa."
+[[linhas]]
+n = 7
+faz = "Lista o que já era conhecido."
+porque = "Esta foto do primeiro dia tem nome: **linha de base**. Sem ela, a equipe começaria com a esteira parada."
+[[linhas]]
+n = 8
+faz = "Lista as exceções com motivo."
+porque = "A chave junta regra e recurso, então a exceção não vale para outro lugar."
+[[linhas]]
+n = 10
+faz = "Começa sem bloqueios."
+porque = "O padrão é seguir."
+[[linhas]]
+n = 11
+faz = "Percorre os achados."
+porque = "Todos passam pela mesma triagem."
+[[linhas]]
+n = 12
+faz = "Junta regra e recurso."
+porque = "É a identidade do achado."
+[[linhas]]
+n = 13
+faz = "Verifica se já foi tratado."
+porque = "Justificado e conhecido saem do caminho, mas continuam no relatório."
+[[linhas]]
+n = 14
+faz = "Pula para o próximo."
+porque = "Não gasta a atenção de quem está com uma mudança na mão."
+[[linhas]]
+n = 15
+faz = "Olha a gravidade."
+porque = "Só o que é grave e novo interrompe o trabalho."
+[[linhas]]
+n = 16
+faz = "Guarda o bloqueio."
+porque = "A lista mostra tudo de uma vez."
+[[linhas]]
+n = 17
+faz = "Mostra o resultado."
+porque = "Uma lista curta tem mais chance de ser lida."
+
+[quebre]
+intro = "A regra de rede incomodava por causa de uma fila que precisa ser pública. Alguém desligou a regra inteira."
+codigo = '''
+achados = [("REDE", "fila.avisos"), ("REDE", "banco.contas")]
+regras_desligadas = {"REDE"}
+
+barram = [a for a in achados if a[0] not in regras_desligadas]
+print("barram a esteira:", barram)
+'''
+ler = "A lista está vazia, e o banco de contas está aberto para a rede. A exceção foi dada para a regra, não para a fila. Todo recurso futuro com o mesmo problema também vai passar em silêncio."
+conserto = '''
+achados = [("REDE", "fila.avisos"), ("REDE", "banco.contas")]
+justificados = {("REDE", "fila.avisos"): "recebe avisos de parceiros, rever em 2027-03"}
+
+for achado in achados:
+    if achado in justificados:
+        print("exceção:", achado, "-", justificados[achado])
+barram = [a for a in achados if a not in justificados]
+print("barram a esteira:", barram)
+'''
+porque = "A exceção agora vale para um recurso e aparece no relatório com o motivo. Ferramentas como o Checkov aceitam um comentário dentro do próprio recurso com a regra e a explicação."
+
+[agora]
+pedido = "Uma regra que erra muito ensina as pessoas a ignorar todas. Com o resultado da triagem do mês, calcule a parcela de acertos de cada regra e aponte as que ficam abaixo de 50%."
+dica = "Parcela de acertos é o número de problemas verdadeiros dividido pelo total de achados da regra."
+solucao = '''
+triagem = {"CIFRA": (18, 20), "REDE": (12, 16), "NOME": (3, 24)}
+
+for regra, (verdadeiros, total) in triagem.items():
+    acerto = verdadeiros / total
+    situacao = "rever a regra" if acerto < 0.5 else "manter"
+    print(f"{regra}: {acerto:.1%} de acerto, {situacao}")
+'''
+explica = "A regra de nome acerta 3 em 24, ou 12,5%. Ela gasta tempo e desgasta a confiança nas outras duas. Ajuste, rebaixe para aviso ou retire. Os números são inventados."
+
+[lembrar]
+resumo = "Barre o novo e grave, justifique por recurso, e cuide da qualidade das regras."
+[[lembrar.perguntas]]
+p = "Por que começar com uma linha de base?"
+r = "Para a esteira não parar por problemas antigos no primeiro dia. O que é novo barra; o que é antigo entra em uma fila com dono e prazo."
+[[lembrar.perguntas]]
+p = "Onde a exceção deve ficar?"
+r = "No próprio recurso, com regra, motivo e data de revisão, para passar pela mesma revisão que o código."
+[[lembrar.perguntas]]
+p = "O que a varredura não vê?"
+r = "O que só existe depois de resolver variáveis, o que foi criado à mão e se a configuração funciona de verdade."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman, Parnin e Williams (2019), The Seven Sins: Security Smells in Infrastructure as Code Scripts"
+url = "https://doi.org/10.1109/ICSE.2019.00033"
+apoia = "Sete padrões inseguros procurados em 15.232 scripts públicos, com 21.201 ocorrências, das quais 1.326 eram senhas escritas no código. DOI 10.1109/ICSE.2019.00033."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Johnson, Song, Murphy-Hill e Bowdidge (2013), Why don't software developers use static analysis tools to find bugs?"
+url = "https://doi.org/10.1109/ICSE.2013.6606613"
+apoia = "Em entrevistas com 20 pessoas, alarmes falsos e a forma de apresentar os avisos apareceram como barreiras ao uso. DOI 10.1109/ICSE.2013.6606613."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Checkov: suprimir e pular regras"
+url = "https://www.checkov.io/2.Basics/Suppressing%20and%20Skipping%20Policies.html"
+apoia = "A exceção por comentário dentro do recurso e a opção de pular uma regra inteira."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "A lista separa o que impede a viagem do que pode esperar"
+como = "Ilustração. O X marca o farol queimado, que segura o ônibus na garagem."
+alt = "Ônibus escolar amarelo com um farol vermelho ao lado de uma lista: pneu e porta conferidos, farol reprovado"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="26" y="50" width="226" height="116" rx="14" fill="#facc15"/><rect x="40" y="68" width="40" height="36" rx="4" fill="#1b2e4a"/><rect x="88" y="68" width="40" height="36" rx="4" fill="#1b2e4a"/><rect x="136" y="68" width="40" height="36" rx="4" fill="#1b2e4a"/><rect x="184" y="68" width="40" height="36" rx="4" fill="#1b2e4a"/><rect x="26" y="118" width="226" height="8" fill="#1d2630"/><circle cx="80" cy="168" r="21" fill="#1d2630" stroke="#94a3b8" stroke-width="5"/><circle cx="200" cy="168" r="21" fill="#1d2630" stroke="#94a3b8" stroke-width="5"/><circle cx="242" cy="146" r="8" fill="#fb8b8b"/><path d="M276 40H366L384 58V172H276Z" fill="#f3ead2"/><path d="M366 40V58H384" fill="#d8c9a0"/><path d="M288 70l6 7 11-14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round"/><path d="M288 134l6 7 11-14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round"/><path d="M289 96L303 110M303 96L289 110" fill="none" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/><text x="340" y="76" font-size="16" fill="#1d2630" text-anchor="middle">pneu</text><text x="340" y="109" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">farol</text><text x="340" y="140" font-size="16" fill="#1d2630" text-anchor="middle">porta</text><text x="200" y="218" font-size="17" fill="#facc15" text-anchor="middle">o farol impede a saída</text><text x="200" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">o risco na pintura vai para a lista</text></svg>
+'''
+
+[[visuais]]
+id = "triagem"
+secao = "rodar"
+titulo = "De 120 achados, 15 pedem ação hoje"
+como = "Cascata com números inventados. Cada barra laranja retira um grupo da pilha."
+alt = "Cascata que começa em 120 achados, retira 25 alarmes falsos, 30 justificados e 50 antigos, e termina em 15 para tratar já"
+spec = '''
+{"title": "", "type": "waterfall", "represents": "120 achados de uma varredura inventada", "steps": [{"label": "Achados", "value": 120, "total": true}, {"label": "Alarme falso", "value": -25}, {"label": "Justificado", "value": -30}, {"label": "Antigo", "value": -50}, {"label": "Tratar já", "value": 15, "total": true}]}
+'''
+
+[[visuais]]
+id = "hcl"
+secao = "quebre"
+titulo = "A exceção mora ao lado do recurso"
+como = "Trecho de HCL para leitura. O comentário verde foi quebrado em duas linhas para caber; no arquivo ele ocupa uma."
+alt = "Balde de vitrine com um comentário do Checkov que pula a regra CKV_AWS_20 por ser um site público, com data de revisão"
+svg = '''
+<svg viewBox="0 0 400 199" font-family="system-ui"><rect width="400" height="199" fill="#0f1419"/><rect x="8" y="8" width="384" height="183" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># exceção em um só recurso</text><text x="20" y="56" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># (não executado na aula)</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">resource "aws_s3_bucket" "vitrine" {</text><text x="20" y="102" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  #checkov:skip=CKV_AWS_20:site</text><text x="20" y="125" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    público, revisar em 2027-03</text><text x="20" y="148" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  bucket = "alameda-vitrine"</text><text x="20" y="171" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''

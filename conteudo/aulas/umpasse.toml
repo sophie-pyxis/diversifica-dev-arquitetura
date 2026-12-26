@@ -1,0 +1,209 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um ambiente novo deveria nascer inteiro de uma só vez, com a fundação antes do que se apoia nela. A prova de que o texto está completo é criar tudo de novo a partir do vazio."
+imagine = """
+No acampamento, a lona do chão vem antes da barraca, e a barraca vem antes do saco de dormir. Quem inverte a ordem desmonta e começa de novo.
+
+E há o martelo das estacas. Ele não está na lista de bagagem, porque sempre morou no porta-malas do mesmo carro. No dia em que o grupo vai em outro carro, a barraca não para em pé.
+"""
+
+[preveja]
+intro = "O texto diz de que cada peça depende. A biblioteca `networkx` monta o grafo e separa as peças em ondas: tudo o que está na mesma onda pode nascer ao mesmo tempo."
+codigo = '''
+import networkx as nx
+
+depende = {
+    "rede": [],
+    "chaves": [],
+    "banco": ["rede", "chaves"],
+    "programa": ["banco"],
+    "alarme": ["banco"],
+}
+grafo = nx.DiGraph()
+for peca, antes in depende.items():
+    grafo.add_node(peca)
+    for item in antes:
+        grafo.add_edge(item, peca)
+for numero, onda in enumerate(nx.topological_generations(grafo), 1):
+    print("onda", numero, sorted(onda))
+'''
+pergunta = "São cinco peças. Em quantas ondas o ambiente fica pronto: 2, 3 ou 5?"
+resposta = "Em 3. Rede e chaves não dependem de nada e nascem juntas. O banco espera as duas. Programa e alarme só esperam o banco, então também nascem juntos."
+
+[rodar]
+intro = "Olhe `onda` nas três voltas do último laço. A ordem veio das dependências, e não da posição das peças no texto."
+
+[[linhas]]
+n = 1
+faz = "Traz a biblioteca de grafos."
+porque = "Ela já sabe ordenar itens que dependem uns dos outros."
+[[linhas]]
+n = 3
+faz = "Abre a descrição do ambiente."
+porque = "Cada linha diz só o que a peça precisa, sem dizer a ordem."
+[[linhas]]
+n = 4
+faz = "Descreve a rede, sem dependências."
+porque = "É parte da fundação."
+[[linhas]]
+n = 5
+faz = "Descreve as chaves de cifra, sem dependências."
+porque = "O banco nasce cifrado, então elas vêm antes dele."
+[[linhas]]
+n = 6
+faz = "Descreve o banco e suas duas bases."
+porque = "Ele espera a mais lenta das duas."
+[[linhas]]
+n = 7
+faz = "Descreve o programa."
+porque = "Ele precisa do endereço do banco."
+[[linhas]]
+n = 8
+faz = "Descreve o alarme."
+porque = "Ele vigia o banco, e não o programa."
+[[linhas]]
+n = 10
+faz = "Cria um grafo com setas."
+porque = "A seta tem sentido: de quem vem antes para quem vem depois."
+[[linhas]]
+n = 11
+faz = "Percorre as peças."
+porque = "O texto vira pontos e setas."
+[[linhas]]
+n = 12
+faz = "Acrescenta a peça."
+porque = "Sem isto, uma peça que não se liga a nada ficaria de fora."
+[[linhas]]
+n = 13
+faz = "Percorre as dependências dela."
+porque = "Quem não depende de nada pula esta parte."
+[[linhas]]
+n = 14
+faz = "Liga a dependência à peça."
+porque = "O Terraform faz algo parecido quando um recurso cita outro."
+[[linhas]]
+n = 15
+faz = "Percorre as ondas, contando a partir de 1."
+porque = "Cada onda só começa depois que a anterior terminou."
+[[linhas]]
+n = 16
+faz = "Mostra as peças da onda em ordem alfabética."
+porque = "Dentro da onda, a ordem não importa."
+
+[quebre]
+intro = "O texto funciona há dois anos no ambiente antigo. Hoje a equipe tentou criar um ambiente vazio com ele."
+codigo = '''
+texto = {"rede": [], "banco": ["rede"], "programa": ["banco", "certificado"]}
+
+def criar(ja_existe):
+    prontos = set(ja_existe)
+    for peca, antes in texto.items():
+        faltam = [item for item in antes if item not in prontos]
+        if faltam:
+            raise LookupError(f"{peca} precisa de {faltam}")
+        prontos.add(peca)
+    return "ambiente completo"
+
+print("antigo:", criar(["certificado"]))
+print("vazio:", criar([]))
+'''
+ler = "O ambiente antigo responde `ambiente completo`. O vazio termina em `LookupError: programa precisa de ['certificado']`. Alguém criou o certificado à mão, dois anos atrás, e ninguém escreveu. O ambiente antigo escondia a falta."
+conserto = '''
+texto = {"rede": [], "certificado": [], "banco": ["rede"], "programa": ["banco", "certificado"]}
+
+def criar(ja_existe):
+    prontos = set(ja_existe)
+    novos = []
+    for peca, antes in texto.items():
+        faltam = [item for item in antes if item not in prontos]
+        if faltam:
+            raise LookupError(f"{peca} precisa de {faltam}")
+        if peca not in prontos:
+            prontos.add(peca)
+            novos.append(peca)
+    return novos
+
+primeira = criar([])
+print("do vazio:", primeira)
+print("de novo:", criar(primeira))
+'''
+porque = "O certificado entrou no texto. As duas últimas linhas são a prova: do vazio, tudo nasce; na segunda vez, nada novo é criado. Rodar essa prova de tempos em tempos, em um ambiente descartável, acha o próximo passo manual antes de uma emergência."
+
+[agora]
+pedido = "Há um nó clássico na fundação: a ferramenta cria o balde que guarda o estado, e precisa desse balde para guardar o estado. Mostre o ciclo no grafo. Depois, tire o balde da ferramenta, com um passo inicial separado, e mostre a ordem."
+dica = "`nx.is_directed_acyclic_graph` diz se o grafo não tem ciclo. `remove_edge` tira uma seta, e `topological_sort` dá a ordem."
+solucao = '''
+import networkx as nx
+
+grafo = nx.DiGraph([
+    ("ferramenta", "balde do estado"),
+    ("balde do estado", "ferramenta"),
+    ("ferramenta", "rede"),
+])
+print("tem ordem?", nx.is_directed_acyclic_graph(grafo))
+grafo.remove_edge("ferramenta", "balde do estado")
+grafo.add_edge("passo inicial", "balde do estado")
+print("tem ordem?", nx.is_directed_acyclic_graph(grafo))
+print(" -> ".join(nx.topological_sort(grafo)))
+'''
+explica = "Com o ciclo, não existe ordem possível. O passo inicial é pequeno, roda uma vez por conta e também fica escrito e versionado. Muitos ciclos se resolvem assim: a peça que os dois lados precisam sai para uma etapa anterior."
+
+[lembrar]
+resumo = "Escreva as dependências, deixe a ordem para o grafo e prove a partir do vazio."
+[[lembrar.perguntas]]
+p = "Por que testar em um ambiente vazio?"
+r = "Um ambiente antigo já tem o que alguém criou à mão. Só o vazio mostra o que falta no texto."
+[[lembrar.perguntas]]
+p = "O que rodar a segunda vez prova?"
+r = "Que o texto e o ambiente combinam: nada novo é criado e nada muda."
+[[lembrar.perguntas]]
+p = "Recriar a infraestrutura recupera os dados?"
+r = "Não. O texto recria o banco vazio. Os dados voltam de uma cópia, e a restauração precisa de teste próprio."
+
+[[fontes]]
+tipo = "norma"
+texto = "Swanson, Bowen, Phillips e outros (2010), Contingency planning guide for federal information systems"
+url = "https://doi.org/10.6028/nist.sp.800-34r1"
+apoia = "O teste do plano inclui recuperar o sistema em outra plataforma a partir de cópias, e o procedimento deve seguir uma ordem de passos. DOI 10.6028/nist.sp.800-34r1."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: grafo de dependências"
+url = "https://developer.hashicorp.com/terraform/internals/graph"
+apoia = "Referências entre recursos viram dependências em um grafo, que a ferramenta percorre para agir."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: opções de recuperação de desastres"
+url = "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+apoia = "Sem infraestrutura como código, refazer o ambiente em outra região pode ser complexo e passar do tempo de recuperação combinado."
+
+[[visuais]]
+id = "barraca"
+secao = "imagine"
+titulo = "O martelo que ninguém pôs na lista"
+como = "Ilustração. A lista tem três itens. O quarto só existe na memória de alguém."
+alt = "Barraca sobre uma lona, ao lado de uma lista com lona, barraca e saco de dormir; um martelo aparece tracejado, fora da lista"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M24 184H224L206 198H42Z" fill="#3b7dd8"/><path d="M44 184L124 66L204 184Z" fill="#f59e0b"/><path d="M98 184L124 104L150 184Z" fill="#5b3a1e"/><path d="M124 66V52" fill="none" stroke="#a9b7c6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 184L22 200M204 184L228 200" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="204" cy="50" r="14" fill="#f3ead2"/><path d="M256 34H372V138H256Z" fill="#f3ead2"/><path d="M268 56l5 6 10-12" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="290" y="62" font-size="15" fill="#1d2630" text-anchor="start">lona</text><path d="M268 86l5 6 10-12" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="290" y="92" font-size="15" fill="#1d2630" text-anchor="start">barraca</text><path d="M268 116l5 6 10-12" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="290" y="122" font-size="15" fill="#1d2630" text-anchor="start">saco</text><rect x="280" y="154" width="60" height="24" rx="4" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 5"/><path d="M310 178V214" fill="none" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="310" y="236" font-size="16" fill="#fb8b8b" text-anchor="middle">fora da lista</text><text x="124" y="232" font-size="16" fill="#facc15" text-anchor="middle">1 lona, 2 barraca, 3 saco</text></svg>
+'''
+
+[[visuais]]
+id = "ondas"
+secao = "rodar"
+titulo = "Três ondas levam do vazio ao ambiente pronto"
+como = "Ondas. Leia de cima para baixo: cada linha só começa quando a de cima termina."
+alt = "Três linhas ligadas por setas: rede e chaves, depois banco, depois programa e alarme"
+svg = '''
+<svg viewBox="0 0 400 244" font-family="system-ui"><rect width="400" height="244" fill="#0f1419"/><text x="14" y="48" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">onda 1</text><rect x="100.0" y="14" width="137.0" height="54" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="168.5" y="47" font-size="17" fill="#e6edf3" text-anchor="middle">rede</text><rect x="249.0" y="14" width="137.0" height="54" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="317.5" y="47" font-size="17" fill="#e6edf3" text-anchor="middle">chaves</text><path d="M243 72L243 88" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M243 88L247.3 80.1L238.7 80.1Z" fill="#facc15" stroke="#facc15" stroke-width="2"/><text x="14" y="128" font-size="16" fill="#c084fc" text-anchor="start" font-weight="700">onda 2</text><rect x="100.0" y="94" width="286.0" height="54" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="243.0" y="127" font-size="17" fill="#e6edf3" text-anchor="middle">banco</text><path d="M243 152L243 168" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M243 168L247.3 160.1L238.7 160.1Z" fill="#facc15" stroke="#facc15" stroke-width="2"/><text x="14" y="208" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">onda 3</text><rect x="100.0" y="174" width="137.0" height="54" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="168.5" y="207" font-size="17" fill="#e6edf3" text-anchor="middle">programa</text><rect x="249.0" y="174" width="137.0" height="54" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="317.5" y="207" font-size="17" fill="#e6edf3" text-anchor="middle">alarme</text></svg>
+'''
+
+[[visuais]]
+id = "hcl"
+secao = "linhas"
+titulo = "Citar outro recurso já cria a dependência"
+como = "Trecho de HCL com nomes inventados, não executado. A linha amarela faz a sub-rede esperar a rede."
+alt = "Dois recursos: uma rede e uma sub-rede, que usa o identificador da rede"
+svg = '''
+<svg viewBox="0 0 400 222" font-family="system-ui"><rect width="400" height="222" fill="#0f1419"/><rect x="8" y="8" width="384" height="206" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># não executado na aula</text><text x="20" y="56" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">resource &quot;aws_vpc&quot; &quot;alameda&quot; {</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  cidr_block = &quot;10.0.0.0/16&quot;</text><text x="20" y="102" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">resource &quot;aws_subnet&quot; &quot;dados&quot; {</text><text x="20" y="148" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  vpc_id     = aws_vpc.alameda.id</text><text x="20" y="171" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  cidr_block = &quot;10.0.1.0/24&quot;</text><text x="20" y="194" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''

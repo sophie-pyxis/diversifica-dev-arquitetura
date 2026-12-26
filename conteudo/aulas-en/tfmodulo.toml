@@ -1,0 +1,221 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A module is a piece of infrastructure with a contract: what it takes, what it returns, what it promises and which version it is."
+imagine = """
+In a bicycle workshop, almost any pedal fits almost any adult bicycle, because the thread follows a standard. The pedal maker does not need to know the frame, and the fitter does not need to open the pedal.
+
+A good module has that thread. A module that does everything is a bicycle welded into a single piece: to change the pedal, you change it all.
+"""
+
+[preveja]
+intro = "The function imitates a bucket module. It checks the input, applies the house promise and returns only what others need. The real text in HCL is in the drawing further down."
+codigo = '''
+def bucket_module(name, days, encrypted=True):
+    if not 30 <= days <= 3650:
+        raise ValueError("days must be between 30 and 3650")
+    if not encrypted:
+        raise ValueError("this module creates only encrypted buckets")
+    resource = {"name": f"alameda-{name}", "days": days, "encrypted": True, "public": False}
+    return {"address": f"bucket://{resource['name']}"}
+
+output = bucket_module("notes", 90)
+print(output)
+for request in [("photos", 7, True), ("statements", 365, False)]:
+    try:
+        print(bucket_module(*request))
+    except ValueError as error:
+        print(request[0], "->", error)
+'''
+pergunta = "Someone using the module asks for a statements bucket with no encryption. What happens: the bucket is created open, it is created encrypted, or the request is refused?"
+resposta = "The request is refused, with the reason. The promise is part of the contract. Refusing is better than silently creating it encrypted, because the person asking finds out that they misunderstood something."
+
+[rodar]
+intro = "Notice what comes out of the function: only the address. The other fields exist in `resource`, but they stay inside the module."
+
+[[linhas]]
+n = 1
+faz = "Creates the module with three inputs."
+porque = "The inputs are half of the contract."
+[[linhas]]
+n = 2
+faz = "Checks the retention period."
+porque = "The error appears before anything is created, not later in the cloud console."
+[[linhas]]
+n = 3
+faz = "Refuses with a sentence that helps."
+porque = "The reader knows what to correct."
+[[linhas]]
+n = 4
+faz = "Checks the encryption."
+porque = "This is the promise the module makes to the whole company."
+[[linhas]]
+n = 5
+faz = "Refuses the request without encryption."
+porque = "A silent exception would put an end to the promise."
+[[linhas]]
+n = 6
+faz = "Builds the resource with the house standard."
+porque = "Name, access and encryption come out the same for every team."
+[[linhas]]
+n = 7
+faz = "Returns only the address."
+porque = "Whatever comes out becomes a commitment. The less that comes out, the freer the module's maintainers are."
+[[linhas]]
+n = 9
+faz = "Uses the module with a valid request."
+porque = "The caller does not need to know how the bucket is made."
+[[linhas]]
+n = 10
+faz = "Shows the output."
+porque = "This is how another piece connects to this one."
+[[linhas]]
+n = 11
+faz = "Prepares two bad requests."
+porque = "One has too short a period; the other has no encryption."
+[[linhas]]
+n = 12
+faz = "Tries each one."
+porque = "The program carries on after a refusal."
+[[linhas]]
+n = 13
+faz = "Calls the module with the three values."
+porque = "The asterisk spreads the tuple over the inputs, in order."
+[[linhas]]
+n = 14
+faz = "Catches only the expected error."
+porque = "Any other kind of error would still show up."
+[[linhas]]
+n = 15
+faz = "Shows the reason for the refusal."
+porque = "The message is part of the contract too."
+
+[arquitetura]
+decisao = "The platform team at Banco Alameda, a fictional bank, publishes small modules, each with one responsibility, and each team combines them. The version is pinned to a commit. The price is writing a little more wiring between pieces and updating versions on purpose."
+validade = """
+Review it if a module has a single user and rarely changes: copying may cost less than maintaining a contract.
+
+Review it as well when two modules are always used together with the same values. A ready-made composition for that case saves work.
+"""
+[[arquitetura.opcoes]]
+nome = "Small modules that combine"
+ganha = "Each piece can be tested and replaced on its own."
+custa = "More wiring to write in each project."
+motivo = "Chosen: the teams have different needs on top of the same base."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One module that does everything"
+ganha = "A single block in the user's project."
+custa = "Dozens of inputs, combinations nobody has tested and a change that hits everyone."
+motivo = "Turned down: updating the bucket would mean planning the network and the database too."
+[[arquitetura.opcoes]]
+nome = "Copy and paste between projects"
+ganha = "No dependency between teams."
+custa = "A security fix has to be repeated in every copy."
+motivo = "Turned down for company standards. Accepted for a short-lived test."
+
+[quebre]
+intro = "The team used the module without pinning the version. Their text did not change, and today's plan came out different from yesterday's."
+codigo = '''
+yesterday = {"main": {"days": 90}, "a1f9": {"days": 90}}
+today = {"main": {"days": 30}, "a1f9": {"days": 90}}
+
+def plan(repository, ref):
+    return repository[ref]
+
+print("plan approved yesterday:", plan(yesterday, "main"))
+print("plan applied today:     ", plan(today, "main"))
+'''
+ler = "There is no error message. The retention period fell from 90 to 30 days without anyone on the team editing a line. `main` is a branch: it points to the newest commit, and the newest commit changed."
+conserto = '''
+yesterday = {"main": {"days": 90}, "a1f9": {"days": 90}}
+today = {"main": {"days": 30}, "a1f9": {"days": 90}}
+
+def plan(repository, ref):
+    return repository[ref]
+
+print("plan approved yesterday:", plan(yesterday, "a1f9"))
+print("plan applied today:     ", plan(today, "a1f9"))
+'''
+porque = "The commit identifier always points to the same content. A tag such as `v2.3.0` is better than a branch, but Git allows it to be moved. When the version changes, the change is now an edit of yours, and someone reviews it."
+
+[agora]
+pedido = "Combine two modules without either knowing the other's insides. The queue module returns an address, and the alarm module takes an address to watch. The project is what connects them."
+dica = "The alarm module neither creates the queue nor looks for it. It receives the finished address as an input."
+solucao = '''
+def queue_module(name):
+    return {"address": f"queue://{name}"}
+
+def alarm_module(address, limit):
+    return {"rule": f"warn if {address} goes over {limit}"}
+
+queue = queue_module("notices")
+print(alarm_module(queue["address"], 100))
+print(alarm_module("queue://old", 50))
+'''
+explica = "The second alarm watches a queue the module never created. Receiving the dependency, instead of creating it, is what lets the piece fit in more places."
+
+[lembrar]
+resumo = "Checked inputs, few outputs, a written promise and a fixed version."
+[[lembrar.perguntas]]
+p = "What is the sign that a module does too much?"
+r = "Many inputs that only switch parts on or off, and users who never need half of it."
+[[lembrar.perguntas]]
+p = "Why return few outputs?"
+r = "Each output becomes something another team depends on. Changing it later breaks that team."
+[[lembrar.perguntas]]
+p = "A version tag or a commit?"
+r = "The commit is the firmest reference. A tag reads better but can be moved; if you use tags, protect them against changes."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rapaport, Pautet, Tardieu and others (2026), Mutating the \"Immutable\": A Large-Scale Study of Git Tag Alterations"
+url = "https://doi.org/10.1145/3820002.3828585"
+apoia = "Git tags are altered in practice: 10.2 million alterations across 189 thousand repositories; the study recommends pinning to the commit. DOI 10.1145/3820002.3828585."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: module composition"
+url = "https://developer.hashicorp.com/terraform/language/modules/develop/composition"
+apoia = "The recommendation of a flat tree and of receiving dependencies instead of creating them."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: use modules in your configuration"
+url = "https://developer.hashicorp.com/terraform/language/modules/sources"
+apoia = "The `ref` parameter accepts a branch, a tag or a commit; without it, the default branch applies."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: the variable block"
+url = "https://developer.hashicorp.com/terraform/language/block/variable"
+apoia = "The `validation` block checks a value before the plan is ready."
+
+[[visuais]]
+id = "bicicleta"
+secao = "imagine"
+titulo = "With an agreed thread, the piece fits without opening the other"
+como = "Illustration. The yellow label shows the measure that both sides respect."
+alt = "A blue bicycle with its pedal highlighted and a label with the thread size, nine sixteenths of an inch"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><circle cx="92" cy="150" r="56" fill="none" stroke="#94a3b8" stroke-width="7"/><circle cx="250" cy="150" r="56" fill="none" stroke="#94a3b8" stroke-width="7"/><path d="M92 150L128 78H214L170 150Z" fill="none" stroke="#6aaeff" stroke-width="7" stroke-linecap="round"/><path d="M170 150L122 62M214 78L250 150M214 78L206 52H236" fill="none" stroke="#6aaeff" stroke-width="7" stroke-linecap="round"/><path d="M104 58H138" fill="none" stroke="#e6edf3" stroke-width="9" stroke-linecap="round"/><circle cx="170" cy="150" r="13" fill="#0f1419" stroke="#facc15" stroke-width="5"/><path d="M170 150L188 184" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round"/><rect x="170" y="184" width="40" height="14" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><rect x="296" y="212" width="74" height="32" rx="9" fill="#3a3413" stroke="#facc15" stroke-width="2"/><text x="333.0" y="233.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">9/16"</text><path d="M296 228H190V204" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M2 0L-10 -6V6Z" fill="#facc15" transform="translate(190 204) rotate(-90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M296 228H190V204"/></circle><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle">the thread is the agreement</text></svg>
+'''
+
+[[visuais]]
+id = "contrato"
+secao = "linhas"
+titulo = "The contract is what goes in, what comes out and what is promised"
+como = "Diagram. The blue arrows are inputs, the green one is the output and the yellow band is the promise."
+alt = "Box of the bucket module at version 2.3.0 with the inputs name and days, the output address and the promise of being encrypted and closed"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="110" y="54" width="180" height="120" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200.0" y="110.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">bucket module</text><text x="200.0" y="131.0" font-size="15" fill="#a9b7c6" text-anchor="middle">version 2.3.0</text><path d="M20 90H106" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M2 0L-10 -6V6Z" fill="#6aaeff" transform="translate(106 90) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M20 90H106"/></circle><path d="M20 140H106" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M2 0L-10 -6V6Z" fill="#6aaeff" transform="translate(106 140) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M20 140H106"/></circle><path d="M294 114H380" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M2 0L-10 -6V6Z" fill="#34d399" transform="translate(380 114) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M294 114H380"/></circle><text x="56" y="80" font-size="15" fill="#6aaeff" text-anchor="middle">name</text><text x="56" y="130" font-size="15" fill="#6aaeff" text-anchor="middle">days</text><text x="338" y="104" font-size="15" fill="#34d399" text-anchor="middle">address</text><rect x="60" y="196" width="280" height="40" rx="9" fill="#3a3413" stroke="#facc15" stroke-width="2"/><text x="200.0" y="221.5" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">promises: encrypted, closed</text><path d="M200 176V196" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round"/></svg>
+'''
+
+[[visuais]]
+id = "hcl"
+secao = "quebre"
+titulo = "A pinned version keeps the change in your hands"
+como = "A piece of HCL with an invented address, not run here. The address was split over two lines to fit the drawing. The green points to a commit."
+alt = "Module call sourced from a Git repository pinned to a commit, two inputs and a warning that using the main branch changes without notice"
+svg = '''
+<svg viewBox="0 0 400 222" font-family="system-ui"><rect width="400" height="222" fill="#0f1419"/><rect x="8" y="8" width="384" height="206" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># version pinned to a commit</text><text x="20" y="56" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">module "bucket" {</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  source = "git::https://git.example/</text><text x="20" y="102" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    bucket.git?ref=51d4629..."</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  name = "notes"</text><text x="20" y="148" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  days = 90</text><text x="20" y="171" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text><text x="20" y="194" font-size="15" fill="#fb8b8b" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># ref=main changes without warning</text></svg>
+'''

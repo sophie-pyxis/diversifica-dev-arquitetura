@@ -1,0 +1,215 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A new cloud account can be born from a written request: the team states the name, the owner and the budget, and the automation applies the same standards for everyone. People ask, and nobody builds an account by hand."
+imagine = """
+At a swimming school, enrolment is a form: name, class and an emergency phone number. Once the form is complete, every pupil gets the same cap, a locker and the pool rules.
+
+Without an emergency number, the form goes back. Whoever is at reception does not decide case by case whether the number matters. The form has already decided.
+"""
+
+[preveja]
+intro = "The code imitates a queue of account requests. Three teams ask, and two of the requests have a problem. No real account is created."
+codigo = '''
+standards = {"logging": "central", "public_access": False, "spending_alert": True}
+groups = ["cards-group", "credit-group"]
+
+def open_account(request):
+    missing = [f for f in ["name", "owner", "budget"] if f not in request]
+    if missing:
+        return f"returned, missing {missing}"
+    if request["owner"] not in groups:
+        return f"returned, {request['owner']} is not a group"
+    account = request | standards
+    return f"{account['name']} ready with {len(standards)} standards"
+
+print(open_account({"name": "cards-dev", "owner": "cards-group", "budget": 800}))
+print(open_account({"name": "credit-dev", "owner": "credit-group"}))
+print(open_account({"name": "tests", "owner": "renata", "budget": 100}))
+'''
+pergunta = "Renata filled in all three fields. Is her account created, or does the request come back?"
+resposta = "It comes back. The owner has to be a group, because a person may leave the company or change teams, and the account would be left with nobody responsible. The second request comes back too, for lack of a budget."
+
+[rodar]
+intro = "Follow `missing` in the three calls. Only the first request reaches the line that joins the standards."
+
+[[linhas]]
+n = 1
+faz = "Keeps the standards for every account."
+porque = "They live in one place; a change here changes the next accounts."
+[[linhas]]
+n = 2
+faz = "Lists the groups that can be owners."
+porque = "In a real case, the list would come from the identity system."
+[[linhas]]
+n = 4
+faz = "Creates the function that handles a request."
+porque = "Every request takes the same path."
+[[linhas]]
+n = 5
+faz = "Lists the missing fields."
+porque = "It gathers them all at once, so nobody has to come back three times."
+[[linhas]]
+n = 6
+faz = "Checks whether any is missing."
+porque = "An empty list counts as false."
+[[linhas]]
+n = 7
+faz = "Returns the request with the list."
+porque = "The message says what to correct."
+[[linhas]]
+n = 8
+faz = "Checks that the owner is a group."
+porque = "A group is still there when a person leaves."
+[[linhas]]
+n = 9
+faz = "Returns it with another reason."
+porque = "Each refusal teaches one rule."
+[[linhas]]
+n = 10
+faz = "Joins the request and the standards."
+porque = "The right-hand side wins, so the request cannot switch a standard off."
+[[linhas]]
+n = 11
+faz = "Reports that the account is ready."
+porque = "The team receives the account with logging and alerts already on."
+[[linhas]]
+n = 13
+faz = "Sends a complete request."
+porque = "This should be the most common path."
+[[linhas]]
+n = 14
+faz = "Sends a request with no budget."
+porque = "Without it, there is no way to warn that spending went past the agreed amount."
+[[linhas]]
+n = 15
+faz = "Sends a request with a person as owner."
+porque = "The fields are complete, but the rule was not respected."
+
+[arquitetura]
+decisao = "At Banco Alameda, a fictional bank, each account is born from a request file in a repository. Someone else approves the pull request, and the pipeline creates the account with the standards. The price is building and maintaining that pipeline, which now holds a lot of power and needs protection of its own."
+validade = """
+With few accounts and no new request for months, a reviewed list of steps may be enough for a while. Automation pays off when requests become routine.
+
+Review it as well if most requests need an exception: the standards no longer match the work the teams do.
+"""
+[[arquitetura.opcoes]]
+nome = "Written request and pipeline"
+ganha = "Identical accounts, and a history of who asked and who approved."
+custa = "A pipeline to maintain, with permission to create accounts."
+motivo = "Chosen: the bank opens several accounts a month."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ticket and manual creation"
+ganha = "Nothing to build."
+custa = "Each account comes out slightly different, and the wait grows with the requests."
+motivo = "Turned down: a forgotten standard shows up only in the incident."
+[[arquitetura.opcoes]]
+nome = "One big account for everyone"
+ganha = "No request to make."
+custa = "Everyone's permissions, limits and spending mixed together."
+motivo = "Turned down: one team's mistake reaches the others."
+
+[quebre]
+intro = "The creation took a while and the pipeline tried again. The first request had worked."
+codigo = '''
+accounts = []
+
+def process(request):
+    accounts.append({"number": len(accounts) + 1, "name": request["name"]})
+
+request = {"name": "cards-dev"}
+process(request)
+process(request)
+print(len(accounts), "accounts:", [a["name"] for a in accounts])
+'''
+ler = "There is no error. There are two accounts for a single request. The team will use one, and the other keeps its permissions and its bill with nobody watching. The defect shows up when the network fails, so an ordinary test does not reveal it."
+conserto = '''
+accounts = {}
+
+def process(request):
+    name = request["name"]
+    if name in accounts:
+        return f"{name} already exists, number {accounts[name]}"
+    accounts[name] = len(accounts) + 1
+    return f"{name} created, number {accounts[name]}"
+
+request = {"name": "cards-dev"}
+print(process(request))
+print(process(request))
+print(len(accounts), "account")
+'''
+porque = "The name became the identity of the request. The second attempt finds the account and returns the same number. Repeating is now safe, and the pipeline can try again without fear."
+
+[agora]
+pedido = "Standards change too. The base is at version 3, and each account keeps the version it received. Show which accounts are behind, from the oldest version to the newest, and how many are up to date."
+dica = "Filter the accounts with a version lower than the current one and sort them with `sorted` and `key`."
+solucao = '''
+current = 3
+accounts = {"cards-dev": 3, "credit-dev": 1, "cards-prd": 2, "data-prd": 3}
+
+behind = [name for name in accounts if accounts[name] < current]
+for name in sorted(behind, key=accounts.get):
+    print(f"{name}: base {accounts[name]}, versions missing: {current - accounts[name]}")
+print("up to date:", len(accounts) - len(behind), "of", len(accounts))
+'''
+explica = "Two accounts are behind. Creating them well is half the work; the other half is taking the new standards to the accounts that already exist. Without that, the oldest account becomes the weakest."
+
+[lembrar]
+resumo = "A complete request, an owner that is a group, and standards the request cannot switch off."
+[[lembrar.perguntas]]
+p = "What does an account request need to contain?"
+r = "Name, owning group, budget, purpose and how sensitive the data is. These decide the standards and who approves."
+[[lembrar.perguntas]]
+p = "Why does repeating the request have to be safe?"
+r = "A network failure makes the pipeline try again. Without an identity for each request, a second account is born."
+[[lembrar.perguntas]]
+p = "Should this automation create the team's resources as well?"
+r = "No. It delivers the account with its base. The documentation of the AWS tool warns that it is not meant for deploying the application's resources."
+
+[[fontes]]
+tipo = "norma"
+texto = "Johnson, Dempsey, Ross and others (2019), Guide for security-focused configuration management of information systems"
+url = "https://doi.org/10.6028/nist.sp.800-128"
+apoia = "The baseline configuration is reviewed and agreed, changes through a control procedure and is the starting point for what is built later. DOI 10.6028/nist.sp.800-128."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Control Tower: Account Factory for Terraform"
+url = "https://docs.aws.amazon.com/controltower/latest/userguide/aft-overview.html"
+apoia = "Accounts created from a request file sent with `git push`, with a history, and the warning that it is not for application resources."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure: subscription vending"
+url = "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-area/subscription-vending"
+apoia = "The request gathers budget, owners, network needs and classification; the platform creates the subscription and hands it over to the team."
+
+[[visuais]]
+id = "matricula"
+secao = "imagine"
+titulo = "Once the form is complete, the kit is the same for everyone"
+como = "Illustration. On the left, the form with three fields. On the right, what every pupil gets."
+alt = "Enrolment form with three ticked fields, an arrow and a kit with a cap, a locker and a rules sign"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M26 40H132L150 58V196H26Z" fill="#f3ead2"/><path d="M40 84l6 7 12-14" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="68" y="90" font-size="16" fill="#1d2630" text-anchor="start">name</text><path d="M40 124l6 7 12-14" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="68" y="130" font-size="16" fill="#1d2630" text-anchor="start">class</text><path d="M40 164l6 7 12-14" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="68" y="170" font-size="16" fill="#1d2630" text-anchor="start">phone</text><text x="86" y="62" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">enrolment</text><path d="M160 118L206 118" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M206 118L198.1 113.7L198.1 122.3Z" fill="#facc15" stroke="#facc15" stroke-width="2"/><path d="M222 92a32 30 0 0 1 64 0Z" fill="#6aaeff"/><rect x="218" y="90" width="72" height="10" rx="4" fill="#3b7dd8"/><rect x="318" y="50" width="48" height="72" rx="4" fill="#2a3139" stroke="#a9b7c6" stroke-width="3"/><path d="M328 66h28M328 76h28" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="356" cy="94" r="4" fill="#facc15"/><rect x="252" y="136" width="96" height="52" rx="6" fill="#123528" stroke="#34d399" stroke-width="3"/><path d="M268 154q8-8 16 0t16 0t16 0t16 0M268 170q8-8 16 0t16 0t16 0t16 0" fill="none" stroke="#6aaeff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="88" y="226" font-size="17" fill="#facc15" text-anchor="middle">the team asks</text><text x="296" y="226" font-size="17" fill="#34d399" text-anchor="middle">the account has these</text></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "From request to account with no manual work"
+como = "Stages. Follow the numbers. The smaller text says who acts."
+alt = "Four stages: ask, done by the team; approve, done by someone else; create, done by the pipeline; and use, done by the team"
+svg = '''
+<svg viewBox="0 0 400 244" font-family="system-ui"><rect width="400" height="244" fill="#0f1419"/><rect x="16" y="20" width="160" height="84" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><circle cx="36" cy="40" r="12" fill="#6aaeff"/><text x="36" y="45" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">1</text><text x="100" y="64" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">Ask</text><text x="96" y="89" font-size="16" fill="#a9b7c6" text-anchor="middle">the team</text><rect x="224" y="20" width="160" height="84" rx="10" fill="#17202c" stroke="#f472b6" stroke-width="2.5"/><circle cx="244" cy="40" r="12" fill="#f472b6"/><text x="244" y="45" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">2</text><text x="308" y="64" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">Approve</text><text x="304" y="89" font-size="16" fill="#a9b7c6" text-anchor="middle">someone else</text><rect x="224" y="140" width="160" height="84" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><circle cx="244" cy="160" r="12" fill="#c084fc"/><text x="244" y="165" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">3</text><text x="308" y="184" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">Create</text><text x="304" y="209" font-size="16" fill="#a9b7c6" text-anchor="middle">the pipeline</text><rect x="16" y="140" width="160" height="84" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><circle cx="36" cy="160" r="12" fill="#34d399"/><text x="36" y="165" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">4</text><text x="100" y="184" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">Use</text><text x="96" y="209" font-size="16" fill="#a9b7c6" text-anchor="middle">the team</text><path d="M180 62L218 62" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M218 62L210.1 57.7L210.1 66.3Z" fill="#facc15" stroke="#facc15" stroke-width="2"/><path d="M304 108L304 134" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M304 134L308.3 126.1L299.7 126.1Z" fill="#facc15" stroke="#facc15" stroke-width="2"/><path d="M220 182L182 182" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M182 182L189.9 186.3L189.9 177.7Z" fill="#facc15" stroke="#facc15" stroke-width="2"/></svg>
+'''
+
+[[visuais]]
+id = "hcl"
+secao = "agora"
+titulo = "The request is a short file that someone else reviews"
+como = "Incomplete piece of a request for AFT, the AWS tool, with invented names and not run here. In yellow, what the team fills in."
+alt = "Account request module with the account name, organisational unit and tags for owner and budget"
+svg = '''
+<svg viewBox="0 0 400 360" font-family="system-ui"><rect width="400" height="360" fill="#0f1419"/><rect x="8" y="8" width="384" height="344" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># shortened request, not run here</text><text x="20" y="56" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">module &quot;cards_dev&quot; {</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  source = (</text><text x="20" y="102" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    &quot;./modules/aft-account-request&quot;</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  )</text><text x="20" y="148" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  control_tower_parameters = {</text><text x="20" y="171" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    AccountName = &quot;cards-dev&quot;</text><text x="20" y="194" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    # ...other required fields</text><text x="20" y="217" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  }</text><text x="20" y="240" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  account_tags = {</text><text x="20" y="263" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    owner  = &quot;cards-group&quot;</text><text x="20" y="286" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    budget = &quot;800&quot;</text><text x="20" y="309" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  }</text><text x="20" y="332" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''

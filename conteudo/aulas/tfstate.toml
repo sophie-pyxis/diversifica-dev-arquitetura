@@ -1,0 +1,224 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "O estado é o registro do que a ferramenta criou. Ele precisa morar em um lugar compartilhado, e uma trava deixa só uma pessoa escrever por vez."
+imagine = """
+Um coral tem uma sala de ensaio e uma única chave. Quem pega a chave usa a sala. Quem chega depois espera, em vez de entrar e desmontar o que o outro grupo preparou.
+
+A trava do estado é essa chave. Quem começa uma mudança pega a trava, grava o resultado e devolve.
+"""
+
+[preveja]
+intro = "O estado e a trava são dicionários em memória. O programa simula duas pessoas em uma ordem fixa. Em um serviço real, as duas podem chegar no mesmo milissegundo, e quem decide é o armazenamento."
+codigo = '''
+guardado = {"serie": 7, "recursos": ["rede"]}
+trava = {"dono": None}
+
+def abrir(pessoa):
+    if trava["dono"]:
+        return f"{pessoa}: espera, a trava é de {trava['dono']}"
+    trava["dono"] = pessoa
+    return f"{pessoa}: pode escrever"
+
+def gravar(recurso):
+    guardado["recursos"].append(recurso)
+    guardado["serie"] += 1
+    trava["dono"] = None
+
+print(abrir("Iara"))
+print(abrir("Caio"))
+gravar("fila")
+print(abrir("Caio"))
+print(guardado)
+'''
+pergunta = "Iara pega a trava e Caio tenta logo depois. O que a segunda linha mostra: Caio pode escrever ou Caio espera?"
+resposta = "Caio espera. A trava tem dono até Iara gravar. Na terceira linha ele consegue, e já encontra a fila que Iara criou, na série 8."
+
+[rodar]
+intro = "Acompanhe `trava` e `guardado`. O número `serie` só cresce quando alguém grava."
+
+[[linhas]]
+n = 1
+faz = "Guarda o estado: uma série e a lista de recursos."
+porque = "A série conta quantas vezes o registro mudou. Ela ajuda a saber qual cópia é mais nova."
+[[linhas]]
+n = 2
+faz = "Cria a trava, livre."
+porque = "Ela mora junto do estado, onde todas as pessoas a enxergam."
+[[linhas]]
+n = 4
+faz = "Cria a função que pede a trava."
+porque = "Nenhuma escrita começa sem passar por aqui."
+[[linhas]]
+n = 5
+faz = "Verifica se já existe dono."
+porque = "Esta é a pergunta que evita duas escritas ao mesmo tempo."
+[[linhas]]
+n = 6
+faz = "Responde com o nome de quem está usando."
+porque = "Saber o dono permite combinar com a pessoa, em vez de forçar."
+[[linhas]]
+n = 7
+faz = "Registra o novo dono."
+porque = "A partir daqui, os outros esperam."
+[[linhas]]
+n = 8
+faz = "Libera a escrita."
+porque = "A resposta confirma que a trava foi obtida."
+[[linhas]]
+n = 10
+faz = "Cria a função que grava."
+porque = "Só quem tem a trava deveria chamá-la."
+[[linhas]]
+n = 11
+faz = "Acrescenta o recurso criado."
+porque = "O registro passa a refletir a nuvem."
+[[linhas]]
+n = 12
+faz = "Aumenta a série."
+porque = "Uma cópia antiga pode ser reconhecida pelo número menor."
+[[linhas]]
+n = 13
+faz = "Solta a trava."
+porque = "Se esta linha não acontecer, a trava fica presa. Esse caso tem uma aula própria."
+[[linhas]]
+n = 15
+faz = "Iara pede a trava."
+porque = "Ela chega primeiro."
+[[linhas]]
+n = 16
+faz = "Caio pede em seguida."
+porque = "A mudança dele não se perde: ela só começa depois."
+[[linhas]]
+n = 17
+faz = "Iara grava a fila."
+porque = "A série vai de 7 para 8."
+[[linhas]]
+n = 18
+faz = "Caio pede de novo."
+porque = "Agora ele parte do estado novo."
+[[linhas]]
+n = 19
+faz = "Mostra o registro."
+porque = "Rede e fila estão lá, sem perda."
+
+[quebre]
+intro = "Com pressa, a equipe desligou a trava. Iara e Caio leram a mesma cópia e gravaram um depois do outro."
+codigo = '''
+guardado = {"serie": 7, "recursos": ["rede"]}
+nuvem = ["rede"]
+
+copia_iara = list(guardado["recursos"])
+copia_caio = list(guardado["recursos"])
+
+nuvem.append("fila")
+guardado = {"serie": 8, "recursos": copia_iara + ["fila"]}
+nuvem.append("balde")
+guardado = {"serie": 8, "recursos": copia_caio + ["balde"]}
+
+print("nuvem: ", nuvem)
+print("estado:", guardado["recursos"])
+'''
+ler = """
+Nenhum erro apareceu, e os dois registros não batem. A nuvem tem fila e balde. O estado esqueceu a fila, porque Caio gravou por cima com uma cópia antiga.
+
+A fila continua funcionando e custando dinheiro, mas a ferramenta não sabe mais que ela existe.
+"""
+conserto = '''
+guardado = {"serie": 7, "recursos": ["rede"]}
+
+def gravar(lida, recursos):
+    if guardado["serie"] != lida:
+        return f"recusado: você leu a série {lida}, agora é {guardado['serie']}"
+    guardado.update(serie=lida + 1, recursos=recursos)
+    return f"gravado na série {guardado['serie']}"
+
+print(gravar(7, ["rede", "fila"]))
+print(gravar(7, ["rede", "balde"]))
+print(gravar(8, guardado["recursos"] + ["balde"]))
+print(guardado["recursos"])
+'''
+porque = "A escrita passou a ter uma condição: só vale se ninguém mudou o registro desde a leitura. A trava com arquivo no S3 usa uma ideia parecida, a escrita condicional: criar o arquivo de trava só dá certo se ele ainda não existe."
+
+[agora]
+pedido = "Uma trava antiga demais merece um aviso. Escreva uma função que recebe a hora em que a trava começou, a hora atual e um limite em minutos, e diz se é preciso investigar."
+dica = "Passe as horas como parâmetros, em vez de ler o relógio dentro da função. Assim o resultado é sempre o mesmo e dá para testar."
+solucao = '''
+from datetime import datetime
+
+def conferir_trava(dono, inicio, agora, limite):
+    minutos = int((agora - inicio).total_seconds() // 60)
+    if minutos > limite:
+        return f"{dono}: {minutos} min, investigar antes de soltar"
+    return f"{dono}: {minutos} min, dentro do esperado"
+
+inicio = datetime(2026, 12, 26, 9, 0)
+print(conferir_trava("esteira 41", inicio, datetime(2026, 12, 26, 9, 12), 60))
+print(conferir_trava("esteira 41", inicio, datetime(2026, 12, 26, 11, 30), 60))
+'''
+explica = "O aviso não solta a trava. Ele chama uma pessoa, porque soltar enquanto o dono ainda escreve traz de volta o problema da parte anterior."
+
+[lembrar]
+resumo = "Um registro compartilhado, uma escrita por vez e cópias antigas guardadas."
+[[lembrar.perguntas]]
+p = "Por que o estado não fica no computador de cada pessoa?"
+r = "Cada cópia contaria uma história. Um lugar comum permite trava, histórico e controle de acesso."
+[[lembrar.perguntas]]
+p = "O que a trava não evita?"
+r = "Uma mudança feita fora da ferramenta, como no console da nuvem. Ela só organiza quem escreve no estado."
+[[lembrar.perguntas]]
+p = "Terraform e OpenTofu tratam a trava do S3 do mesmo jeito?"
+r = "Os dois aceitam o arquivo de trava no próprio S3. Em 26 de dezembro de 2026, o Terraform marca a trava por DynamoDB como obsoleta, e o OpenTofu diz não ter planos de retirá-la."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hassan, Salvador, Santu e Rahman (2024), State Reconciliation Defects in Infrastructure as Code"
+url = "https://doi.org/10.1145/3660790"
+apoia = "Defeitos na comparação entre o registro e a infraestrutura têm consequências em larga escala; o estudo analisou 5.110 deles. DOI 10.1145/3660790."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: trava do estado"
+url = "https://developer.hashicorp.com/terraform/language/state/locking"
+apoia = "A trava acontece sozinha nas operações que podem escrever, e a ferramenta para se não conseguir obtê-la."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: backend S3"
+url = "https://developer.hashicorp.com/terraform/language/backend/s3"
+apoia = "`use_lockfile`, versões do balde e a trava por DynamoDB marcada como obsoleta."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OpenTofu: backend S3"
+url = "https://opentofu.org/docs/language/settings/backends/s3/"
+apoia = "A trava com escrita condicional no S3 e a posição do projeto sobre as duas opções."
+
+[[visuais]]
+id = "sala"
+secao = "imagine"
+titulo = "Uma chave, um grupo na sala"
+como = "Ilustração. A pessoa verde tem a chave e entra. A pessoa rosa espera a vez dela."
+alt = "Porta de uma sala de ensaio com cadeado; uma pessoa segura a chave e outra espera ao lado"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="40" y="30" width="110" height="180" rx="4" fill="#5b3a22" stroke="#c98a4b" stroke-width="3"/><rect x="56" y="48" width="78" height="60" rx="3" fill="#7a4f2f"/><rect x="56" y="122" width="78" height="72" rx="3" fill="#7a4f2f"/><path d="M121 116V102a13 13 0 0 1 26 0V116" fill="none" stroke="#facc15" stroke-width="5"/><rect x="113" y="116" width="42" height="32" rx="5" fill="#3a3413" stroke="#facc15" stroke-width="2.5"/><circle cx="134" cy="129" r="4" fill="#facc15"/><path d="M134 130V139" stroke="#facc15" stroke-width="3"/><text x="95" y="234" font-size="17" fill="#e6edf3" text-anchor="middle">sala de ensaio</text><circle cx="220" cy="100" r="13" fill="#34d399"/><path d="M197 146V136a23 20 0 0 1 46 0V146Z" fill="#34d399"/><circle cx="256" cy="120" r="9" fill="none" stroke="#facc15" stroke-width="4"/><path d="M265 120H288M280 120V130M288 120V128" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"/><text x="228" y="176" font-size="16" fill="#34d399" text-anchor="middle">tem a chave</text><circle cx="340" cy="100" r="13" fill="#f472b6"/><path d="M317 146V136a23 20 0 0 1 46 0V146Z" fill="#f472b6"/><text x="340" y="176" font-size="16" fill="#f472b6" text-anchor="middle">espera</text><path d="M340 84V60H168V120" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M2 0L-10 -6V6Z" fill="#94a3b8" transform="translate(168 120) rotate(90)"/></svg>
+'''
+
+[[visuais]]
+id = "trava"
+secao = "rodar"
+titulo = "A segunda mudança começa depois que a primeira grava"
+como = "Sequência. Leia de cima para baixo. A linha tracejada é a resposta do estado."
+alt = "Iara pega a trava, Caio tenta e recebe a resposta ocupada, Iara grava e solta, Caio então pega a trava"
+spec = '''
+{"title": "", "type": "sequence", "represents": "duas pessoas e um estado", "width": 640, "tipos": {"person": "Pessoa", "gold": "Registro"}, "participants": [{"id": "i", "label": "Iara", "kind": "person"}, {"id": "e", "label": "estado", "kind": "gold"}, {"id": "c", "label": "Caio", "kind": "person"}], "messages": [{"from": "i", "to": "e", "label": "pega a trava", "kind": "sync"}, {"from": "c", "to": "e", "label": "tenta pegar", "kind": "sync"}, {"from": "e", "to": "c", "label": "ocupada", "kind": "return"}, {"from": "i", "to": "e", "label": "grava e solta", "kind": "sync"}, {"from": "c", "to": "e", "label": "pega a trava", "kind": "sync"}]}
+'''
+
+[[visuais]]
+id = "hcl"
+secao = "lembrar"
+titulo = "Duas linhas ligam a cifra e a trava"
+como = "Trecho de HCL com nomes inventados, não executado. Em verde, a cifra em repouso. Em amarelo, a trava por arquivo no próprio S3."
+alt = "Configuração de backend S3 com balde, chave por ambiente e domínio, região, encrypt verdadeiro e use_lockfile verdadeiro"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><rect x="8" y="8" width="384" height="252" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># onde o estado mora (não executado)</text><text x="20" y="56" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">terraform {</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  backend "s3" {</text><text x="20" y="102" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    bucket  = "estado-exemplo"</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    key     = "prd/rede.tfstate"</text><text x="20" y="148" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    region  = "sa-east-1"</text><text x="20" y="171" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    encrypt = true</text><text x="20" y="194" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    use_lockfile = true</text><text x="20" y="217" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  }</text><text x="20" y="240" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''

@@ -1,0 +1,235 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Decida antes o que acontece com cada recurso quando o ambiente é apagado. Em produção, o que guarda dados fica, junto com o que é preciso para lê-los. Em teste, tudo sai, para não sobrar custo."
+imagine = """
+Quando um show termina, a equipe desmonta o palco, devolve as luzes e varre o chão. A gravação do show não vai para o caminhão do lixo: alguém a guarda, com etiqueta e prazo.
+
+Esquecer a gravação é perder algo que não se repete. Esquecer as luzes no galpão alugado é pagar aluguel por um palco que não existe mais.
+"""
+
+[preveja]
+intro = "O código decide o que fazer com cada recurso ao apagar um ambiente. É uma simulação: nada é apagado de verdade."
+codigo = '''
+recursos = {"banco": True, "balde": True, "fila": False, "programa": False}
+
+def destino(ambiente, guarda_dados):
+    if guarda_dados and ambiente == "prd":
+        return "reter"
+    return "apagar"
+
+for ambiente in ["teste", "prd"]:
+    ficam = []
+    for nome, guarda_dados in recursos.items():
+        if destino(ambiente, guarda_dados) == "reter":
+            ficam.append(nome)
+    print(f"{ambiente}: saem {len(recursos) - len(ficam)}, ficam {ficam}")
+'''
+pergunta = "O ambiente de teste tem os mesmos quatro recursos. Quantos sobram depois de apagá-lo: 0, 2 ou 4?"
+resposta = "Nenhum. A regra só retém quando as duas condições valem: guarda dados e está em produção. Em produção, ficam o banco e o balde."
+
+[rodar]
+intro = "Compare `ficam` no fim de cada volta do laço de fora. O mesmo banco tem dois destinos."
+
+[[linhas]]
+n = 1
+faz = "Diz quais recursos guardam dados."
+porque = "Esta resposta vem de quem conhece o recurso, e precisa estar escrita."
+[[linhas]]
+n = 3
+faz = "Cria a função que decide."
+porque = "Uma regra só evita decidir na pressa do dia de apagar."
+[[linhas]]
+n = 4
+faz = "Exige as duas condições."
+porque = "Dado de teste é inventado e pode ir embora; o de produção pertence a alguém."
+[[linhas]]
+n = 5
+faz = "Manda reter."
+porque = "O recurso sai do controle do ambiente e continua existindo."
+[[linhas]]
+n = 6
+faz = "Manda apagar."
+porque = "É o padrão, para nada sobrar por esquecimento."
+[[linhas]]
+n = 8
+faz = "Percorre os dois ambientes."
+porque = "Os recursos são os mesmos; muda a consequência."
+[[linhas]]
+n = 9
+faz = "Começa uma lista vazia."
+porque = "Ela vira o inventário do que continua existindo."
+[[linhas]]
+n = 10
+faz = "Percorre os recursos."
+porque = "Cada um recebe uma decisão, sem exceção silenciosa."
+[[linhas]]
+n = 11
+faz = "Pergunta o destino."
+porque = "A decisão está na função, e não espalhada no laço."
+[[linhas]]
+n = 12
+faz = "Anota o que fica."
+porque = "O que fica precisa de dono, prazo e custo conhecidos."
+[[linhas]]
+n = 13
+faz = "Mostra o resumo."
+porque = "Quem aprova a remoção lê esta linha antes."
+
+[arquitetura]
+decisao = "No Banco Alameda, fictício, os recursos com dados de produção são retidos ao apagar o ambiente e passam para uma lista com dono e prazo. Em teste, tudo é apagado, inclusive os dados inventados. O preço é cuidar dessa lista e pagar pelo que ficou enquanto o prazo não vence."
+validade = """
+Reter não é guardar para sempre. Quando o prazo do dado terminar, ele precisa ser eliminado, e a regra de cada tipo de dado vem do jurídico e da área de privacidade.
+
+Reveja também se um ambiente de teste passar a receber dados reais. Aí o problema é outro, e vem antes: eles não deveriam estar ali.
+"""
+[[arquitetura.opcoes]]
+nome = "Reter dados só em produção"
+ganha = "O dado que importa sobrevive, e o teste não deixa custo."
+custa = "Uma lista de recursos retidos para cuidar."
+motivo = "Escolhido: o tamanho da perda é diferente em cada ambiente."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Reter em todos"
+ganha = "Nada se perde por engano."
+custa = "Sobras de cada teste, com nome ocupado e cobrança."
+motivo = "Recusado: na aula, a segunda criação falha por causa da sobra."
+[[arquitetura.opcoes]]
+nome = "Apagar em todos"
+ganha = "Nenhuma sobra."
+custa = "Um comando no ambiente errado leva os dados embora."
+motivo = "Recusado: a cópia de segurança viraria a única defesa."
+
+[quebre]
+intro = "Assustada com um incidente, a equipe passou a reter os dados em todos os ambientes. O ambiente de teste é apagado e recriado toda noite."
+codigo = '''
+nuvem = []
+
+def criar(nome):
+    if nome in nuvem:
+        raise FileExistsError(f"já existe: {nome}")
+    nuvem.append(nome)
+
+def apagar(nome, reter):
+    if not reter:
+        nuvem.remove(nome)
+
+criar("teste-notas")
+apagar("teste-notas", reter=True)
+print("sobrou:", nuvem)
+criar("teste-notas")
+'''
+ler = "Primeiro aparece `sobrou: ['teste-notas']`, depois `FileExistsError: já existe: teste-notas`. O balde ficou, mas saiu do registro da ferramenta. Para ela, falta criar; para a nuvem, já existe. Se o nome mudasse a cada noite, não haveria erro: haveria uma sobra nova por dia."
+conserto = '''
+nuvem = []
+
+def criar(nome):
+    if nome in nuvem:
+        raise FileExistsError(f"já existe: {nome}")
+    nuvem.append(nome)
+
+def apagar(nome):
+    if nome.startswith("prd-"):
+        return f"{nome}: retido, anotar dono e prazo"
+    nuvem.remove(nome)
+    return f"{nome}: apagado"
+
+for nome in ["teste-notas", "prd-notas"]:
+    criar(nome)
+    print(apagar(nome))
+criar("teste-notas")
+print("na nuvem:", nuvem)
+'''
+porque = "A regra passou a olhar o ambiente. O teste se recria sem conflito, e o balde de produção continua lá. Em um projeto real, use uma configuração por ambiente ou uma etiqueta conferida, em vez de confiar só no nome."
+
+[agora]
+pedido = "O banco foi retido, e a chave que o cifra foi apagada junto com o resto. Os dados ficaram, ilegíveis. Escreva uma função que, a partir dos recursos com dados, descobre tudo o que precisa ficar com eles."
+dica = "Mantenha uma lista do que falta visitar. Tire um item, guarde-o e acrescente aquilo de que ele depende."
+solucao = '''
+usa = {
+    "programa": ["banco", "fila"],
+    "banco": ["chave"],
+    "balde": ["chave"],
+    "chave": [],
+    "fila": [],
+}
+
+def reter(com_dados):
+    ficam, visitar = set(), list(com_dados)
+    while visitar:
+        item = visitar.pop()
+        if item not in ficam:
+            ficam.add(item)
+            visitar += usa[item]
+    return ficam
+
+ficam = reter(["banco", "balde"])
+print("ficam:", sorted(ficam))
+print("saem: ", sorted(set(usa) - ficam))
+'''
+explica = "A chave fica, embora não guarde dados. Sem ela, reter o banco não serve para nada. Na AWS, apagar uma chave do KMS é irreversível e torna os dados cifrados por ela irrecuperáveis; por isso o serviço impõe uma espera de 7 a 30 dias."
+
+[lembrar]
+resumo = "Em produção, retenha o dado e o que o torna legível; em teste, limpe tudo."
+[[lembrar.perguntas]]
+p = "O `prevent_destroy` do Terraform protege sempre?"
+r = "Não. Ele recusa um plano que destruiria o recurso, mas a proteção some se o bloco inteiro for retirado do texto. Combine com a proteção da própria nuvem."
+[[lembrar.perguntas]]
+p = "O que acontece com um recurso retido?"
+r = "Ele continua existindo e cobrando, fora do registro da ferramenta. Precisa de dono e prazo."
+[[lembrar.perguntas]]
+p = "Reter substitui a cópia de segurança?"
+r = "Não. Reter evita perder o recurso junto com o ambiente. A cópia protege contra dado estragado ou apagado por dentro."
+
+[[fontes]]
+tipo = "norma"
+texto = "Chandramouli e Pinhas (2020), Security Guidelines for Storage Infrastructure"
+url = "https://doi.org/10.6028/nist.sp.800-209"
+apoia = "A retenção pode vir de exigência operacional, legal ou regulatória, e faz parte do ciclo em que o dado é guardado e depois descartado. DOI 10.6028/nist.sp.800-209."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: lifecycle"
+url = "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
+apoia = "O que `prevent_destroy` recusa, e o aviso de que ele não protege quando a configuração do recurso é removida."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CloudFormation: DeletionPolicy"
+url = "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-attribute-deletionpolicy.html"
+apoia = "As opções de apagar, reter ou tirar um retrato, e o fato de que um recurso retido continua sendo cobrado."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS KMS: apagar uma chave"
+url = "https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html"
+apoia = "Apagar a chave torna os dados cifrados irrecuperáveis, com exceções descritas na página, e exige uma espera de 7 a 30 dias."
+
+[[visuais]]
+id = "show"
+secao = "imagine"
+titulo = "O palco sai; a gravação fica"
+como = "Ilustração. O tracejado vermelho mostra o que é desmontado. O verde mostra o que é guardado."
+alt = "Palco com luzes em tracejado vermelho ao lado de uma fita de gravação com etiqueta de prazo em verde"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M28 170V54H204V170" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 7"/><path d="M16 170H216V194H16Z" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 7"/><path d="M54 58h20l6 18h-32Z" fill="#3b1d1d" stroke="#fb8b8b" stroke-width="2.5"/><path d="M106 58h20l6 18h-32Z" fill="#3b1d1d" stroke="#fb8b8b" stroke-width="2.5"/><path d="M158 58h20l6 18h-32Z" fill="#3b1d1d" stroke="#fb8b8b" stroke-width="2.5"/><path d="M52 80L40 164H88L76 80Z" fill="#facc15" opacity="0.16"/><path d="M104 80L92 164H140L128 80Z" fill="#facc15" opacity="0.16"/><path d="M156 80L144 164H192L180 80Z" fill="#facc15" opacity="0.16"/><rect x="250" y="66" width="128" height="82" rx="9" fill="#123528" stroke="#34d399" stroke-width="4"/><circle cx="286" cy="104" r="16" fill="#0f1419" stroke="#34d399" stroke-width="3"/><circle cx="286" cy="104" r="5" fill="#34d399"/><circle cx="342" cy="104" r="16" fill="#0f1419" stroke="#34d399" stroke-width="3"/><circle cx="342" cy="104" r="5" fill="#34d399"/><path d="M302 104H326" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="270" y="128" width="88" height="14" rx="3" fill="#0f1419" stroke="#34d399" stroke-width="2"/><rect x="262" y="160" width="104" height="30" rx="4" fill="#f3ead2"/><text x="314" y="181" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">até 2031</text><text x="116" y="226" font-size="17" fill="#fb8b8b" text-anchor="middle">desmontar tudo</text><text x="314" y="226" font-size="17" fill="#34d399" text-anchor="middle">guardar com prazo</text></svg>
+'''
+
+[[visuais]]
+id = "destinos"
+secao = "rodar"
+titulo = "O destino depende do ambiente e do conteúdo"
+como = "Árvore. Só o ramo que guarda dados de produção termina em retenção."
+alt = "Árvore: produção com dados leva a reter; o resto leva a apagar"
+spec = '''
+{"title": "", "type": "tree", "represents": "o destino de um recurso", "tipos": {"decision": "Pergunta", "gold": "Reter", "risk": "Apagar"}, "nodes": [{"id": "q", "label": "Dado de produção?", "kind": "decision"}, {"id": "s", "label": "sim, com a chave", "parent": "q", "kind": "gold"}, {"id": "n", "label": "não, limpar", "parent": "q", "kind": "risk"}]}
+'''
+
+[[visuais]]
+id = "codigo"
+secao = "lembrar"
+titulo = "A decisão fica escrita junto do recurso"
+como = "Dois trechos incompletos, não executados. Em cima, Terraform. Embaixo, CloudFormation. Em verde, a proteção."
+alt = "Balde do Terraform com prevent_destroy verdadeiro e balde do CloudFormation com DeletionPolicy Retain"
+svg = '''
+<svg viewBox="0 0 400 291" font-family="system-ui"><rect width="400" height="291" fill="#0f1419"/><rect x="8" y="8" width="384" height="275" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># Terraform: recusa o plano que destrói</text><text x="20" y="56" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">resource &quot;aws_s3_bucket&quot; &quot;notas&quot; {</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  lifecycle {</text><text x="20" y="102" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    prevent_destroy = true</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  }</text><text x="20" y="148" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text><text x="20" y="171" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># CloudFormation: retém ao apagar</text><text x="20" y="194" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">Resources:</text><text x="20" y="217" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  BaldeNotas:</text><text x="20" y="240" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    Type: AWS::S3::Bucket</text><text x="20" y="263" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    DeletionPolicy: Retain</text></svg>
+'''

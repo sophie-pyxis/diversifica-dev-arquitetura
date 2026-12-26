@@ -1,0 +1,175 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "The state links an address in the text to a real object. If you change the address without saying so, the tool deletes the object and creates another. The `moved`, `import` and `removed` blocks are how you say so."
+imagine = """
+A museum rearranges its rooms. The painting that was "room 2, number 7" becomes "room 5, number 3" in the catalogue. Nobody burns the painting and paints another because of that.
+
+But someone has to note that the old number became the new one. Without the note, whoever checks the catalogue thinks one painting has vanished and another has to be bought.
+"""
+
+[preveja]
+intro = "In the code, the state links each address to the object's real identifier. The new text replaced `bucket.data` with `bucket.bronze`. The function imitates the plan, with and without the note about the move."
+codigo = '''
+state = {"bucket.data": "id-77", "queue.notices": "id-12"}
+text = ["bucket.bronze", "queue.notices"]
+
+def plan(state, text, moved={}):
+    current = {moved.get(address, address): real for address, real in state.items()}
+    create = [a for a in text if a not in current]
+    delete = [f"{a} ({real})" for a, real in current.items() if a not in text]
+    return create, delete
+
+print("without a note:", plan(state, text))
+print("with a note:   ", plan(state, text, {"bucket.data": "bucket.bronze"}))
+'''
+pergunta = "Without any note, what does the plan do with the object `id-77`: nothing, rename it or delete it?"
+resposta = "It deletes it. To the tool, `bucket.data` left the text and `bucket.bronze` is new. With the note, both lists are empty and the same `id-77` answers to the new name."
+
+[rodar]
+intro = "Compare `current` in the two calls. The identifier is the same; only the address changes."
+
+[[linhas]]
+n = 1
+faz = "Keeps the state: address on the left, real object on the right."
+porque = "The address is an internal name. The real object does not even know it exists."
+[[linhas]]
+n = 2
+faz = "Keeps the addresses in the new text."
+porque = "Someone thought `bronze` was a better name."
+[[linhas]]
+n = 4
+faz = "Creates the function that plans."
+porque = "The third parameter brings the notes about moves. It is never changed here, so the empty default causes no surprise."
+[[linhas]]
+n = 5
+faz = "Applies the notes before comparing."
+porque = "This is what the `moved` block does: it looks for the object at the old address and treats it as renamed."
+[[linhas]]
+n = 6
+faz = "Lists what is in the text and missing from the state."
+porque = "These are the creations."
+[[linhas]]
+n = 7
+faz = "Lists what is in the state and has left the text."
+porque = "These are the removals, with the real object that would be lost."
+[[linhas]]
+n = 8
+faz = "Returns both lists."
+porque = "Nothing has been carried out yet."
+[[linhas]]
+n = 10
+faz = "Plans without a note."
+porque = "One creation and one removal for what was only a change of name."
+[[linhas]]
+n = 11
+faz = "Plans with the note."
+porque = "Two empty lists: no real object is touched."
+
+[quebre]
+intro = "The note worked in development, and someone deleted it to \"tidy the code\". Production takes changes only on Thursdays and was still at the old address."
+codigo = '''
+states = {"dev": {"bucket.bronze": "id-20"}, "prd": {"bucket.data": "id-77"}}
+text = ["bucket.bronze"]
+
+for environment, state in states.items():
+    delete = [real for address, real in state.items() if address not in text]
+    print(environment, "will delete", delete)
+'''
+ler = "There is no error, and the production list is not empty: `['id-77']`. In development, the state already knew the new name. In production, it did not yet. Terraform's documentation calls removing a `moved` block a breaking change for anyone still at the old address."
+conserto = '''
+states = {"dev": {"bucket.bronze": "id-20"}, "prd": {"bucket.data": "id-77"}}
+old = "bucket.data"
+
+behind = [env for env, state in states.items() if old in state]
+if behind:
+    print("keep the moved block, still behind:", behind)
+else:
+    print("no state uses", old, "any more")
+'''
+porque = "The rule for removing the note is no longer \"it has been a while\". It is now a fact you can check: no state has the old address. In a module used by other teams, the safest choice is not to remove it."
+
+[agora]
+pedido = "There is a bucket created by hand, with the identifier `alameda-landing`. Bring it into the state without re-creating it. First, check that the text describes the bucket as it is: if anything differs, the import would come with a hidden change."
+dica = "Compare the text with the real object field by field. Import only when the list of differences is empty."
+solucao = '''
+real = {"alameda-landing": {"versions": True, "days": 90}}
+state = {}
+
+def import_it(address, identifier, text):
+    thing = real[identifier]
+    differences = {f: (text[f], thing[f]) for f in text if text[f] != thing[f]}
+    if differences:
+        return f"correct the text first: {differences}"
+    state[address] = identifier
+    return f"imported: {state}"
+
+print(import_it("bucket.landing", "alameda-landing", {"versions": True, "days": 30}))
+print(import_it("bucket.landing", "alameda-landing", {"versions": True, "days": 90}))
+'''
+explica = "On the first try, the text said 30 days, and applying it would cut the real bucket's retention. A good import plan shows only the imported resource, with no changes at all."
+
+[lembrar]
+resumo = "The name changed: `moved`. You now manage it: `import`. You stopped managing it: `removed` with `destroy = false`."
+[[lembrar.perguntas]]
+p = "What happens if you only delete the resource from the text?"
+r = "The plan proposes destroying the real object. To let go without destroying, use `removed` with `destroy = false`."
+[[lembrar.perguntas]]
+p = "Why use blocks instead of commands that edit the state?"
+r = "Blocks live in the repository, go through review and apply to every environment. A command changes one state and leaves no trace in the code."
+[[lembrar.perguntas]]
+p = "When should you remove a `moved` block?"
+r = "When no state uses the old address any more. In shared modules, prefer to keep it."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Drosos, Sotiropoulos, Alexopoulos and others (2024), When Your Infrastructure Is a Buggy Program: Understanding Faults in Infrastructure as Code Ecosystems"
+url = "https://doi.org/10.1145/3689799"
+apoia = "A study of 360 bugs in infrastructure programs that also looks at the system state needed to reproduce them. DOI 10.1145/3689799."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: refactoring modules"
+url = "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring"
+apoia = "How `moved` avoids destroying and re-creating, and why removing it is a breaking change."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: the import block"
+url = "https://developer.hashicorp.com/terraform/language/block/import"
+apoia = "It links an object that already exists, by its identifier, to an address in the text."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: the removed block"
+url = "https://developer.hashicorp.com/terraform/language/block/removed"
+apoia = "With `destroy` set to false, the resource leaves the state and the real object continues to exist."
+
+[[visuais]]
+id = "museu"
+secao = "imagine"
+titulo = "Changing the label is not replacing the painting"
+como = "Illustration. The label at the top was crossed out and gave way to the one below. The painting is the same."
+alt = "Painting of a landscape beside two labels: room 2 number 7, crossed out, and room 5 number 3"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="60" y="24" width="180" height="130" rx="4" fill="#c98a4b"/><rect x="74" y="38" width="152" height="102" fill="#1b2e4a"/><circle cx="190" cy="66" r="13" fill="#facc15"/><path d="M74 140L118 82L146 112L170 92L226 140Z" fill="#34d399"/><path d="M262 40H362L380 58V86H262Z" fill="#f3ead2"/><path d="M362 40V58H380" fill="#d8c9a0"/><path d="M270 66H360" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><text x="316" y="72" font-size="15" fill="#1d2630" text-anchor="middle">room 2, no. 7</text><path d="M262 108H362L380 126V154H262Z" fill="#f3ead2"/><path d="M362 108V126H380" fill="#d8c9a0"/><text x="316" y="140" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">room 5, no. 3</text><path d="M321 88V104" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M2 0L-10 -6V6Z" fill="#facc15" transform="translate(321 104) rotate(90)"/><text x="200" y="190" font-size="18" fill="#facc15" text-anchor="middle">the label changes</text><text x="200" y="218" font-size="18" fill="#34d399" text-anchor="middle">the painting stays on the wall</text></svg>
+'''
+
+[[visuais]]
+id = "blocos"
+secao = "rodar"
+titulo = "Each block announces a different change"
+como = "A piece of HCL with invented names, not run here. Yellow renames, green adopts, purple lets go without deleting."
+alt = "Three blocks: moved from data to bronze, import of the landing bucket by its identifier, and removed for the old bucket with destroy set to false"
+svg = '''
+<svg viewBox="0 0 400 383" font-family="system-ui"><rect width="400" height="383" fill="#0f1419"/><rect x="8" y="8" width="384" height="367" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># three blocks, not run here</text><text x="20" y="56" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">moved {</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  from = aws_s3_bucket.data</text><text x="20" y="102" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  to   = aws_s3_bucket.bronze</text><text x="20" y="125" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text><text x="20" y="148" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">import {</text><text x="20" y="171" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  to = aws_s3_bucket.landing</text><text x="20" y="194" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  id = "alameda-landing"</text><text x="20" y="217" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text><text x="20" y="240" font-size="15" fill="#c084fc" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">removed {</text><text x="20" y="263" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  from = aws_s3_bucket.old</text><text x="20" y="286" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  lifecycle {</text><text x="20" y="309" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    destroy = false</text><text x="20" y="332" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  }</text><text x="20" y="355" font-size="15" fill="#c084fc" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''
+
+[[visuais]]
+id = "escolha"
+secao = "lembrar"
+titulo = "The right question picks the block"
+como = "Tree. Start with the question and follow the branch that describes your change."
+alt = "Decision tree: the name changed leads to moved, now I manage it leads to import, I stopped leads to removed"
+spec = '''
+{"title": "", "type": "tree", "represents": "which block to use", "tipos": {"decision": "Question", "gold": "moved", "silver": "import", "app": "removed"}, "nodes": [{"id": "q", "label": "What changed?", "kind": "decision"}, {"id": "m", "label": "the name", "parent": "q", "kind": "gold"}, {"id": "i", "label": "now I manage it", "parent": "q", "kind": "silver"}, {"id": "r", "label": "I stopped", "parent": "q", "kind": "app"}]}
+'''

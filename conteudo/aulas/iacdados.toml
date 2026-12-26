@@ -1,0 +1,235 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Uma plataforma de dados também cabe em texto versionado: quais tabelas existem, quem pode ler ou escrever e o que roda em que horário. O texto guarda a definição, e não as linhas das tabelas."
+imagine = """
+Uma rádio comunitária tem uma folha na parede do estúdio. Ela diz quais programas existem, quem pode usar a mesa de som e a que horas cada programa entra no ar.
+
+A folha não contém as músicas. Mesmo assim, com ela, uma equipe nova põe a rádio para funcionar. Sem ela, cada pessoa lembra uma versão da história.
+"""
+
+[preveja]
+intro = "O texto em YAML declara três partes: tabelas, permissões e tarefas agendadas, os **jobs**. O dicionário `real` imita o que existe na plataforma. O programa compara as partes."
+codigo = '''
+import yaml
+
+texto = yaml.safe_load("""
+tabelas: [vendas, clientes]
+permissoes: {grupo-analise: ler, esteira: escrever}
+jobs: {carga: "06:00"}
+""")
+real = {
+    "tabelas": ["vendas", "clientes"],
+    "permissoes": {"grupo-analise": "ler", "esteira": "escrever", "renata": "escrever"},
+    "jobs": {"carga": "06:00"},
+}
+for parte, declarado in texto.items():
+    sobra = [item for item in real[parte] if item not in declarado]
+    print(parte, "ok" if real[parte] == declarado else f"a mais: {sobra}")
+'''
+pergunta = "Tabelas e horários batem com o texto. Qual parte tem algo a mais: tabelas, permissões ou jobs?"
+resposta = "As permissões. `renata` pode escrever, e ninguém declarou isso. Pode ser um acesso dado às pressas e esquecido. Sem o texto, essa pergunta nem apareceria."
+
+[rodar]
+intro = "Veja `declarado` e `sobra` na segunda volta. A mesma comparação serve para três coisas bem diferentes."
+
+[[linhas]]
+n = 1
+faz = "Traz o leitor de YAML."
+porque = "YAML é um formato comum para esse tipo de declaração."
+[[linhas]]
+n = 3
+faz = "Lê o texto e o transforma em dicionário."
+porque = "`safe_load` lê só dados, sem criar objetos arbitrários."
+[[linhas]]
+n = 4
+faz = "Declara as tabelas."
+porque = "É a parte do catálogo: o que existe e com que nome."
+[[linhas]]
+n = 5
+faz = "Declara quem pode o quê."
+porque = "Quem lê é um grupo; quem escreve é a esteira."
+[[linhas]]
+n = 6
+faz = "Declara a tarefa e o horário."
+porque = "As aspas mantêm o horário como texto."
+[[linhas]]
+n = 7
+faz = "Fecha o texto."
+porque = "Em um projeto, ele ficaria em um arquivo próprio no repositório."
+[[linhas]]
+n = 8
+faz = "Abre o que existe na plataforma."
+porque = "Em um caso real, isto viria de uma consulta ao catálogo."
+[[linhas]]
+n = 9
+faz = "Lista as tabelas reais."
+porque = "São as mesmas do texto."
+[[linhas]]
+n = 10
+faz = "Lista as permissões reais."
+porque = "Há uma pessoa que o texto não menciona."
+[[linhas]]
+n = 11
+faz = "Lista os jobs reais."
+porque = "O horário é o declarado."
+[[linhas]]
+n = 13
+faz = "Percorre as partes do texto."
+porque = "O texto comanda a comparação."
+[[linhas]]
+n = 14
+faz = "Separa o que existe sem ter sido declarado."
+porque = "Em dados, o acesso a mais costuma preocupar mais do que a tabela a mais."
+[[linhas]]
+n = 15
+faz = "Mostra a situação."
+porque = "Vira uma linha por parte no relatório diário."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, separa por dono. A plataforma declara catálogo e permissões em uma ferramenta de infraestrutura. Cada time de dados declara seus jobs no próprio projeto, com a ferramenta que acompanha a plataforma. O preço é ter dois textos e um pedido quando um job precisa de acesso novo."
+validade = """
+Reveja se quase toda mudança de job pedir uma mudança de permissão: os papéis podem estar estreitos demais, ou a fronteira no lugar errado.
+
+Em um time pequeno, com um só dono para tudo, um texto só pode ser suficiente.
+"""
+[[arquitetura.opcoes]]
+nome = "Dois textos, um dono por recurso"
+ganha = "Jobs mudam todo dia sem poder de mexer em acesso."
+custa = "Um pedido a mais quando o job precisa de acesso novo."
+motivo = "Escolhido: permissão e job têm risco e ritmo diferentes."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um texto para tudo"
+ganha = "Um só lugar para olhar."
+custa = "Quem ajusta um horário ganha poder sobre o catálogo."
+motivo = "Recusado: mistura a mudança diária com a que expõe dados."
+[[arquitetura.opcoes]]
+nome = "Configurar pela tela"
+ganha = "Rápido para experimentar."
+custa = "Sem histórico, sem revisão e difícil de repetir."
+motivo = "Recusado em produção. Aceito em um espaço de testes."
+
+[quebre]
+intro = "Dois textos declararam a mesma permissão, com valores diferentes. Cada esteira acha que está certa."
+codigo = '''
+da_plataforma = {"grupo-analise": "ler"}
+do_projeto = {"grupo-analise": "escrever"}
+real = {}
+
+for dia in ["segunda", "terça"]:
+    real.update(da_plataforma)
+    print(dia, "manhã:", real)
+    real.update(do_projeto)
+    print(dia, "tarde:", real)
+'''
+ler = "Nenhuma esteira falha. A permissão vai e volta: de manhã o grupo lê, à tarde escreve. O problema de quem analisa parece aleatório, porque depende da hora. Dois donos para o mesmo recurso fazem um desfazer o trabalho do outro."
+conserto = '''
+da_plataforma = {"permissao:grupo-analise": "ler"}
+do_projeto = {"permissao:grupo-analise": "escrever", "job:carga": "06:00"}
+dono = {"permissao": "plataforma", "job": "projeto"}
+
+def aceitar(quem, texto):
+    aceitos = {}
+    for chave, valor in texto.items():
+        tipo = chave.split(":")[0]
+        if dono[tipo] == quem:
+            aceitos[chave] = valor
+        else:
+            print(f"{quem} não cuida de {chave}")
+    return aceitos
+
+print(aceitar("plataforma", da_plataforma) | aceitar("projeto", do_projeto))
+'''
+porque = "Cada tipo de recurso tem um dono, e a esteira recusa o que não é dela. O conflito aparece no pull request, com nome, e não no meio da tarde. Se o grupo precisa mesmo escrever, o pedido vai para quem cuida de permissões."
+
+[agora]
+pedido = "Escreva duas regras para o texto de permissões: só grupos e serviços recebem acesso, nunca uma pessoa; e só um serviço escreve em tabela de produção. Mostre cada violação."
+dica = "Use o começo do nome para saber o tipo: `grupo:`, `servico:` ou `pessoa:`. Uma mesma linha pode violar as duas regras."
+solucao = '''
+permissoes = [
+    ("grupo:analise", "prd.vendas", "ler"),
+    ("servico:esteira", "prd.vendas", "escrever"),
+    ("pessoa:renata", "prd.vendas", "escrever"),
+    ("grupo:ciencia", "teste.vendas", "escrever"),
+]
+
+def violacoes(quem, tabela, acao):
+    tipo = quem.split(":")[0]
+    achados = []
+    if tipo == "pessoa":
+        achados.append("acesso dado a uma pessoa")
+    if tabela.startswith("prd.") and acao == "escrever" and tipo != "servico":
+        achados.append("escrita em produção sem serviço")
+    return achados
+
+for linha in permissoes:
+    for motivo in violacoes(*linha):
+        print(linha[0], "->", motivo)
+'''
+explica = "Só a linha de Renata aparece, com dois motivos. O grupo de ciência escreve em teste, e isso é permitido. A documentação do Unity Catalog recomenda o mesmo caminho: posse para grupos e escrita em produção para identidades de serviço."
+
+[lembrar]
+resumo = "Catálogo, permissão e job em texto, com um dono para cada tipo."
+[[lembrar.perguntas]]
+p = "O que o texto versionado não recupera?"
+r = "As linhas das tabelas. Ele recria a estrutura; os dados vêm de uma cópia ou de uma nova carga."
+[[lembrar.perguntas]]
+p = "Como dividir entre a ferramenta de infraestrutura e a dos jobs?"
+r = "Por dono e risco. O que muda pouco e exige muito poder fica com a plataforma; o que muda todo dia fica com o time de dados."
+[[lembrar.perguntas]]
+p = "Que mudança neste texto pede mais cuidado?"
+r = "Retirar ou renomear uma tabela. A ferramenta pode entender como apagar, e levar os dados junto."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chandra, Chen, Matharu e outros (2025), Unity Catalog: Open and Universal Governance for the Lakehouse and Beyond"
+url = "https://doi.org/10.1145/3722212.3724459"
+apoia = "O catálogo tem papel central em um lakehouse e precisa governar de modo consistente tabelas, dados sem estrutura e modelos de IA. DOI 10.1145/3722212.3724459."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: infraestrutura como código"
+url = "https://docs.databricks.com/aws/en/lakehouse-architecture/deployment-guide/iac"
+apoia = "Terraform para workspaces, redes e Unity Catalog; Declarative Automation Bundles para jobs, pipelines e modelos."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: boas práticas do Unity Catalog"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices"
+apoia = "Posse de catálogos e esquemas de produção para grupos, e escrita direta em tabelas de produção reservada a identidades de serviço."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: modos de implantação dos bundles"
+url = "https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes"
+apoia = "O modo de desenvolvimento pausa os agendamentos; o de produção faz conferências e recomenda identidade de serviço."
+
+[[visuais]]
+id = "radio"
+secao = "imagine"
+titulo = "Uma folha diz o que existe, quem pode e quando"
+como = "Ilustração. As três linhas da folha são as três partes do texto da aula."
+alt = "Microfone ao lado de uma folha com três linhas: programas, mesa de som e horário"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="54" y="48" width="48" height="82" rx="24" fill="#3b4654" stroke="#a9b7c6" stroke-width="3"/><path d="M62 72H94" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 88H94" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 104H94" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 104v10a38 38 0 0 0 76 0v-10" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 152V188M52 190H104" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 60q10 18 0 36" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M136 50q16 28 0 56" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 60q-10 18 0 36" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 50q-16 28 0 56" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="172" y="28" width="208" height="166" rx="5" fill="#f3ead2"/><text x="188" y="52" font-size="15" fill="#6b5c3a" text-anchor="start">o que existe</text><text x="188" y="72" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Samba, Notícias</text><text x="188" y="104" font-size="15" fill="#6b5c3a" text-anchor="start">quem pode</text><text x="188" y="124" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">grupo da mesa</text><text x="188" y="156" font-size="15" fill="#6b5c3a" text-anchor="start">quando</text><text x="188" y="176" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Samba às 18h</text><path d="M184 84H368" fill="none" stroke="#c9b98a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M184 136H368" fill="none" stroke="#c9b98a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><text x="200" y="226" font-size="17" fill="#facc15" text-anchor="middle">as músicas não estão na folha</text></svg>
+'''
+
+[[visuais]]
+id = "divisao"
+secao = "linhas"
+titulo = "Cada parte tem um só dono"
+como = "Árvore. À esquerda, o que muda pouco e pede mais poder. À direita, o que muda todo dia."
+alt = "Árvore da plataforma de dados com dois ramos: catálogo e acesso, da plataforma, e jobs, do time de dados"
+spec = '''
+{"title": "", "type": "tree", "represents": "quem declara cada parte", "tipos": {"platform": "Em texto", "control": "Time da plataforma", "app": "Time de dados"}, "nodes": [{"id": "p", "label": "dados do banco", "kind": "platform"}, {"id": "c", "label": "tabelas e acesso", "parent": "p", "kind": "control"}, {"id": "j", "label": "jobs e horários", "parent": "p", "kind": "app"}]}
+'''
+
+[[visuais]]
+id = "yaml"
+secao = "agora"
+titulo = "Um job também cabe em texto"
+como = "Trecho incompleto de um bundle da Databricks, com nomes inventados e não executado. Em amarelo, o horário. Em verde, o modo do ambiente."
+alt = "Arquivo databricks.yml com um job de carga agendado para as 6h e um destino de produção com mode igual a production"
+svg = '''
+<svg viewBox="0 0 400 360" font-family="system-ui"><rect width="400" height="360" fill="#0f1419"/><rect x="8" y="8" width="384" height="344" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># databricks.yml (não executado)</text><text x="20" y="56" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">bundle:</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  name: vendas</text><text x="20" y="102" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">resources:</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  jobs:</text><text x="20" y="148" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    carga:</text><text x="20" y="171" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">      name: carga-vendas</text><text x="20" y="194" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">      schedule:</text><text x="20" y="217" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">        quartz_cron_expression:</text><text x="20" y="240" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">          &quot;0 0 6 * * ?&quot;</text><text x="20" y="263" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">        timezone_id: America/Sao_Paulo</text><text x="20" y="286" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">targets:</text><text x="20" y="309" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  prod:</text><text x="20" y="332" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    mode: production</text></svg>
+'''

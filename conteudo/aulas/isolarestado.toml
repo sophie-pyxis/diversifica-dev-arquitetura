@@ -1,0 +1,198 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "O estado é a unidade de escrita, de trava e de permissão. Dividi-lo por ambiente e por domínio diminui o que um único erro consegue atingir."
+imagine = """
+No quadro de luz de uma casa há um disjuntor por área. Um curto na cozinha desliga a cozinha, e o quarto continua aceso. Com um disjuntor só, qualquer defeito apaga a casa inteira.
+
+Um estado único é esse disjuntor solitário. Dividir o estado é instalar disjuntores.
+"""
+
+[preveja]
+intro = "**O caso.** O Banco Alameda é fictício e tem 200 recursos, número inventado para a aula. Alguém comete um erro no domínio de cartões do ambiente de desenvolvimento. O código conta quantos recursos dividem o mesmo estado com o erro."
+codigo = '''
+recursos = [("prd", "rede", 40), ("prd", "cartoes", 60), ("dev", "rede", 40), ("dev", "cartoes", 60)]
+
+def alcance(corte, ambiente, dominio):
+    alvo = corte(ambiente, dominio)
+    return sum(n for amb, dom, n in recursos if corte(amb, dom) == alvo)
+
+cortes = {
+    "um estado só": lambda amb, dom: "tudo",
+    "por ambiente": lambda amb, dom: amb,
+    "ambiente e domínio": lambda amb, dom: (amb, dom),
+}
+for nome, corte in cortes.items():
+    print(f"{nome}: {alcance(corte, 'dev', 'cartoes')} recursos ao alcance")
+'''
+pergunta = "Com um estado por ambiente, quantos recursos ficam ao alcance do erro: 200, 100 ou 60?"
+resposta = "São 100: a rede e os cartões de desenvolvimento dividem o mesmo estado. Produção ficou de fora. Com o corte por ambiente e domínio, sobram 60."
+
+[rodar]
+intro = "Veja o valor de `alvo` em cada chamada. Ele é o nome do estado onde o erro aconteceu."
+
+[[linhas]]
+n = 1
+faz = "Lista ambiente, domínio e quantidade de recursos."
+porque = "São dois ambientes com dois domínios cada."
+[[linhas]]
+n = 3
+faz = "Cria a função que mede o alcance de um erro."
+porque = "Ela recebe a regra de divisão como argumento."
+[[linhas]]
+n = 4
+faz = "Descobre em que estado o erro caiu."
+porque = "O nome do estado vem da regra de corte."
+[[linhas]]
+n = 5
+faz = "Soma os recursos que caem no mesmo estado."
+porque = "Quem divide o estado divide a trava, a permissão e o risco."
+[[linhas]]
+n = 7
+faz = "Abre o dicionário das regras de corte."
+porque = "Cada regra é uma decisão de arquitetura diferente."
+[[linhas]]
+n = 8
+faz = "Põe tudo no mesmo estado."
+porque = "`lambda` é uma função curta, sem nome. Esta sempre devolve o mesmo texto."
+[[linhas]]
+n = 9
+faz = "Usa o ambiente como nome do estado."
+porque = "Produção e desenvolvimento deixam de dividir o destino."
+[[linhas]]
+n = 10
+faz = "Usa ambiente e domínio juntos."
+porque = "A tupla forma um nome para cada combinação."
+[[linhas]]
+n = 12
+faz = "Percorre as três regras."
+porque = "O mesmo erro é medido em cada uma."
+[[linhas]]
+n = 13
+faz = "Mostra quantos recursos o erro alcança."
+porque = "Este número tem nome: **raio de explosão**."
+
+[arquitetura]
+decisao = "O Banco Alameda escolheu um estado por ambiente e por domínio, cada um com seu papel de escrita. O papel que publica cartões em desenvolvimento não consegue gravar em produção nem na rede. O preço são mais configurações e valores que precisam passar de um estado para outro."
+validade = """
+Reveja o corte se dois estados sempre mudarem juntos: talvez sejam um só.
+
+Reveja também se um estado ficar lento para planejar ou tiver fila de espera pela trava. Aí ele pede mais uma divisão.
+"""
+[[arquitetura.opcoes]]
+nome = "Por ambiente e domínio"
+ganha = "Erro, trava e credencial ficam restritos a uma combinação."
+custa = "Mais estados para manter e valores a publicar entre eles."
+motivo = "Escolhido: o banco tem equipes separadas e não aceita que um teste alcance produção."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um estado só"
+ganha = "Uma execução e nenhuma troca de valores entre estados."
+custa = "Um erro alcança 200 recursos, e todas as equipes esperam a mesma trava."
+motivo = "Recusado: mistura produção e teste sob a mesma credencial."
+[[arquitetura.opcoes]]
+nome = "Um estado por recurso"
+ganha = "O menor alcance possível."
+custa = "Centenas de estados, ordem de execução feita à mão e muita coordenação."
+motivo = "Recusado: troca o risco de um erro grande pelo de muitos erros de ordem."
+
+[quebre]
+intro = "Empolgada, a equipe dividiu demais e passou a aplicar os estados em ordem alfabética."
+codigo = '''
+publicado = {}
+estados = {
+    "banco": {"usa": "subrede", "publica": "endereco"},
+    "rede": {"usa": None, "publica": "subrede"},
+}
+for nome in sorted(estados):
+    usa = estados[nome]["usa"]
+    if usa:
+        print(nome, "usa", publicado[usa])
+    publicado[estados[nome]["publica"]] = f"{nome}-pronto"
+'''
+ler = "A última linha é `KeyError: 'subrede'`. O estado do banco pediu um valor que a rede ainda não tinha publicado. No estado único, a ferramenta cuidava dessa ordem. Entre estados, a ordem passa a ser responsabilidade da equipe."
+conserto = '''
+from graphlib import TopologicalSorter
+
+estados = {
+    "banco": {"usa": "rede", "publica": "endereco"},
+    "rede": {"usa": None, "publica": "subrede"},
+}
+grafo = {nome: [e["usa"]] if e["usa"] else [] for nome, e in estados.items()}
+for nome in TopologicalSorter(grafo).static_order():
+    print(nome, "publica", estados[nome]["publica"])
+'''
+porque = "A dependência entre estados ficou escrita, e a ordem vem dela. Se a lista de dependências crescer demais, o corte provavelmente passou do ponto."
+
+[agora]
+pedido = "Dividir também reduz a fila. Com um estado só, cada plano leva 12 minutos e há 10 mudanças por dia. Depois do corte, cada plano leva 2 minutos e as mudanças se dividem assim: 5 em cartões, 3 em contas e 2 na rede. Compare o tempo total de espera na trava mais disputada."
+dica = "Quem divide a trava espera em fila. No corte, olhe para o estado com mais mudanças, não para a soma."
+solucao = '''
+antes = 10 * 12
+mudancas = {"cartoes": 5, "contas": 3, "rede": 2}
+minutos = {nome: n * 2 for nome, n in mudancas.items()}
+pior = max(minutos, key=minutos.get)
+print("um estado só:", antes, "minutos na mesma fila")
+print("depois do corte:", minutos)
+print("maior fila:", pior, minutos[pior], "minutos")
+'''
+explica = "A maior fila cai de 120 para 10 minutos. Os números são inventados e a conta supõe planos de mesma duração. A forma do ganho é real: estados diferentes não disputam a mesma trava."
+
+[lembrar]
+resumo = "Corte por quem pode errar junto: primeiro o ambiente, depois o domínio."
+[[lembrar.perguntas]]
+p = "Por que separar primeiro por ambiente?"
+r = "Produção precisa de outra credencial e de outro controle de acesso. Um erro de teste não deve nem ter permissão para chegar lá."
+[[lembrar.perguntas]]
+p = "Como um estado usa um valor de outro?"
+r = "O dono publica o valor em um lugar próprio, com permissão própria. Ler o estado alheio inteiro expõe também o que é sensível."
+[[lembrar.perguntas]]
+p = "Qual o sinal de que você dividiu demais?"
+r = "Dois estados mudam sempre juntos, ou alguém precisa decorar a ordem de execução."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer e Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/PROC.1975.9939"
+apoia = "O princípio do menor privilégio, que limita o dano de um acidente ou erro. DOI 10.1109/PROC.1975.9939."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: workspaces da linha de comando"
+url = "https://developer.hashicorp.com/terraform/cli/workspaces"
+apoia = "Sistemas maiores devem ter configurações separadas, que sigam as fronteiras da arquitetura, cada uma com seu backend."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: ler o estado de outra configuração"
+url = "https://developer.hashicorp.com/terraform/language/state/remote-state-data"
+apoia = "Quem usa `terraform_remote_state` precisa ter acesso ao retrato inteiro do estado, que costuma conter dados sensíveis."
+
+[[visuais]]
+id = "quadro"
+secao = "imagine"
+titulo = "Cada área tem o seu disjuntor"
+como = "Ilustração. O disjuntor vermelho caiu. Os verdes continuam ligados."
+alt = "Quadro de luz com quatro disjuntores: sala, quarto e banho ligados em verde e cozinha desligada em vermelho"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="24" y="20" width="352" height="166" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><rect x="44" y="46" width="62" height="98" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><rect x="64" y="62" width="22" height="26" rx="3" fill="#34d399"/><text x="75" y="170" font-size="15" fill="#e6edf3" text-anchor="middle">sala</text><rect x="126" y="46" width="62" height="98" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><rect x="146" y="62" width="22" height="26" rx="3" fill="#34d399"/><text x="157" y="170" font-size="15" fill="#e6edf3" text-anchor="middle">quarto</text><rect x="208" y="46" width="62" height="98" rx="6" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5"/><rect x="228" y="104" width="22" height="26" rx="3" fill="#fb8b8b"/><text x="239" y="170" font-size="15" fill="#e6edf3" text-anchor="middle">cozinha</text><rect x="290" y="46" width="62" height="98" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><rect x="310" y="62" width="22" height="26" rx="3" fill="#34d399"/><text x="321" y="170" font-size="15" fill="#e6edf3" text-anchor="middle">banho</text><text x="200" y="216" font-size="17" fill="#e6edf3" text-anchor="middle">um curto na cozinha desliga a cozinha</text><text x="200" y="238" font-size="16" fill="#34d399" text-anchor="middle">o resto da casa continua aceso</text></svg>
+'''
+
+[[visuais]]
+id = "alcance"
+secao = "rodar"
+titulo = "Cada corte tira recursos do caminho do erro"
+como = "Funil. Cada faixa é uma forma de dividir. O número é a quantidade de recursos ao alcance do mesmo erro."
+alt = "Funil com 200 recursos em um estado só, 100 por ambiente e 60 por ambiente e domínio"
+spec = '''
+{"title": "", "type": "funnel", "represents": "recursos ao alcance do mesmo erro", "stages": [{"label": "um estado só", "value": 200}, {"label": "por ambiente", "value": 100}, {"label": "com domínio", "value": 60}]}
+'''
+
+[[visuais]]
+id = "grade"
+secao = "lembrar"
+titulo = "Em produção, cada domínio tem estado e papel próprios"
+como = "Árvore. O ambiente vem primeiro; abaixo dele, um estado por domínio."
+alt = "Árvore com o ambiente de produção no topo e dois estados abaixo: rede e cartões"
+spec = '''
+{"title": "", "type": "tree", "represents": "o corte por ambiente e por domínio", "tipos": {"platform": "Ambiente", "silver": "Estado"}, "nodes": [{"id": "p", "label": "produção", "kind": "platform"}, {"id": "r", "label": "rede", "parent": "p", "kind": "silver"}, {"id": "c", "label": "cartões", "parent": "p", "kind": "silver"}]}
+'''

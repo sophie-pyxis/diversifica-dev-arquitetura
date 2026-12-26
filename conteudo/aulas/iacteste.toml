@@ -1,0 +1,217 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Cada nível de teste enxerga um tipo de falha e tem um preço. Rode os baratos em toda mudança e guarde os que criam recursos de verdade para onde o erro custa mais."
+imagine = """
+Você vai fazer um bolo para cem pessoas. Ler a receita mostra que falta o fermento, sem gastar nada. Assar um bolinho mostra que ficou doce demais. Só o bolo inteiro mostra que ele não cabe no forno.
+
+Ninguém assa o bolo grande para descobrir que faltava fermento. Também não dá para saber do forno lendo a receita.
+"""
+
+[preveja]
+intro = "O código procura o nível mais barato que pega cada falha. Os custos são inventados. A lista do que cada nível pega resume a ideia; uma ferramenta real tem mais detalhes."
+codigo = '''
+niveis = [
+    ("validate", 0, ["campo com nome errado"]),
+    ("plano simulado", 1, ["campo com nome errado", "balde sem cifra"]),
+    ("conta de teste", 40, ["campo com nome errado", "balde sem cifra", "permissão negada"]),
+]
+
+def mais_barato(falha):
+    for nome, custo, pega in niveis:
+        if falha in pega:
+            return f"{nome}, custo {custo}"
+    return "nenhum destes níveis"
+
+for falha in ["balde sem cifra", "permissão negada", "cota da produção"]:
+    print(falha, "->", mais_barato(falha))
+'''
+pergunta = "Um balde foi descrito sem cifra. Qual é o nível mais barato que descobre: `validate`, plano simulado ou conta de teste?"
+resposta = "O plano simulado, com custo 1. Para `validate`, o texto está bem escrito, então passa. A permissão negada só aparece quando algo é criado de verdade, e a cota da produção não aparece em nenhum dos três."
+
+[rodar]
+intro = "Na última volta, veja o laço passar pelos três níveis sem encontrar a falha. Esse resultado também é uma informação."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de níveis, do mais barato ao mais caro."
+porque = "A ordem faz a busca parar no primeiro que serve."
+[[linhas]]
+n = 2
+faz = "Descreve a conferência do texto."
+porque = "`terraform validate` confere se a configuração é coerente, sem falar com a nuvem."
+[[linhas]]
+n = 3
+faz = "Descreve o teste sobre o plano."
+porque = "Com um provedor simulado, ele não pede credencial nem cria recurso."
+[[linhas]]
+n = 4
+faz = "Descreve o teste que cria de verdade."
+porque = "Ele roda em uma conta separada, paga e apagada depois."
+[[linhas]]
+n = 7
+faz = "Cria a função de busca."
+porque = "Ela responde pelo tipo de falha, não pelo gosto da equipe."
+[[linhas]]
+n = 8
+faz = "Percorre os níveis na ordem."
+porque = "O mais barato tem a primeira chance."
+[[linhas]]
+n = 9
+faz = "Pergunta se o nível pega a falha."
+porque = "A lista torna explícito o que cada nível promete."
+[[linhas]]
+n = 10
+faz = "Devolve o nível e o preço."
+porque = "O `return` encerra a busca."
+[[linhas]]
+n = 11
+faz = "Responde que nenhum serve."
+porque = "Assumir o limite evita confiar demais nos testes."
+[[linhas]]
+n = 13
+faz = "Percorre três falhas."
+porque = "Cada uma mora em um nível diferente."
+[[linhas]]
+n = 14
+faz = "Mostra a resposta."
+porque = "Esta tabela ajuda a decidir o que rodar em cada mudança."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, roda `validate` e testes sobre o plano em todo pull request. Módulos que guardam dados ou que muitos projetos usam também passam por uma conta de teste, uma vez por dia. O preço é manter essa conta, com limite de gasto e limpeza automática."
+validade = """
+Reveja se uma falha chegar à produção depois de passar por todos os níveis: falta um teste, ou ele está no nível errado.
+
+Reveja também se a espera no pull request fizer as pessoas pularem os testes.
+"""
+[[arquitetura.opcoes]]
+nome = "Níveis conforme o risco"
+ganha = "Resposta rápida em toda mudança e prova real onde importa."
+custa = "Classificar os módulos e manter uma conta de teste."
+motivo = "Escolhido: o gasto acompanha o tamanho do estrago possível."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Criar tudo de verdade sempre"
+ganha = "A prova mais próxima da produção."
+custa = "Minutos de espera e dinheiro em cada mudança de etiqueta."
+motivo = "Recusado: um teste lento demais acaba desligado."
+[[arquitetura.opcoes]]
+nome = "Só conferir o texto"
+ganha = "Segundos, sem credencial."
+custa = "Não vê permissão, limite nem comportamento."
+motivo = "Recusado sozinho: texto correto não prova que funciona."
+
+[quebre]
+intro = "Os testes com simulação passaram. Na conta de teste, a criação foi recusada. O código imita a regra do Amazon S3 que não aceita letra maiúscula em nome de balde."
+codigo = '''
+def criar_simulado(nome):
+    return f"{nome} criado"
+
+def criar_na_nuvem(nome):
+    if nome != nome.lower():
+        raise ValueError(f"nome recusado: {nome}")
+    return f"{nome} criado"
+
+print("simulação:", criar_simulado("Notas-2026"))
+print("conta de teste:", criar_na_nuvem("Notas-2026"))
+'''
+ler = "A simulação responde `Notas-2026 criado`. Depois vem `ValueError: nome recusado: Notas-2026`. A simulação só sabe o que alguém ensinou a ela. Ela prova que o seu módulo monta o nome, e não que a nuvem o aceita."
+conserto = '''
+def modulo_balde(nome):
+    if nome != nome.lower():
+        raise ValueError(f"use minúsculas: {nome}")
+    return f"{nome} criado"
+
+def deve_recusar(nome):
+    try:
+        modulo_balde(nome)
+    except ValueError:
+        return True
+    return False
+
+print("recusa maiúscula:", deve_recusar("Notas-2026"))
+print("aceita minúscula:", modulo_balde("notas-2026"))
+'''
+porque = "A falha cara virou uma regra no módulo e um teste barato. Agora ela aparece em segundos. No Terraform, `expect_failures` faz o mesmo papel: o teste passa quando a validação recusa a entrada ruim."
+
+[agora]
+pedido = "Escreva a regra que escolhe os níveis de cada módulo. Todos passam pelos dois baratos. Vai para a conta de teste quem guarda dados ou é usado por mais de 10 projetos. Mostre também os minutos gastos."
+dica = "Comece com uma lista de dois níveis e acrescente o terceiro com `append` quando a condição for verdadeira."
+solucao = '''
+minutos = {"validate": 1, "plano simulado": 3, "conta de teste": 25}
+modulos = {
+    "etiquetas": {"projetos": 2, "guarda_dados": False},
+    "rede": {"projetos": 40, "guarda_dados": False},
+    "banco": {"projetos": 3, "guarda_dados": True},
+}
+
+def escolher(modulo):
+    niveis = ["validate", "plano simulado"]
+    if modulo["guarda_dados"] or modulo["projetos"] > 10:
+        niveis.append("conta de teste")
+    return niveis
+
+for nome, modulo in modulos.items():
+    niveis = escolher(modulo)
+    print(f"{nome}: {len(niveis)} níveis, {sum(minutos[n] for n in niveis)} min")
+'''
+explica = "Etiquetas gastam 4 minutos; rede e banco, 29. O banco tem poucos usuários e mesmo assim sobe de nível, porque um erro ali pode apagar dados. Os tempos e o limite de 10 projetos são inventados: ajuste ao seu caso."
+
+[lembrar]
+resumo = "Escolha o nível mais barato que consegue ver a falha."
+[[lembrar.perguntas]]
+p = "O que um provedor simulado não prova?"
+r = "Que a nuvem aceita o pedido. Permissão, limite e regra de nome só aparecem contra o serviço de verdade."
+[[lembrar.perguntas]]
+p = "Qual é o cuidado com testes que criam recursos?"
+r = "A limpeza. Se o teste cair no meio, algo pode ficar ligado e cobrando. Use conta separada, limite de gasto e uma varredura do que sobrou."
+[[lembrar.perguntas]]
+p = "O que fazer quando uma falha escapa?"
+r = "Escrever um teste no nível mais barato que consiga vê-la."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sokolowski, Spielmann e Salvaneschi (2024), Automated Infrastructure as Code Program Testing"
+url = "https://doi.org/10.1109/tse.2024.3393070"
+apoia = "Em agosto de 2022, menos de 1% dos programas públicos de Pulumi no GitHub tinham testes; os autores propõem simular os recursos para testar muitas configurações depressa. DOI 10.1109/tse.2024.3393070."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: testes"
+url = "https://developer.hashicorp.com/terraform/language/tests"
+apoia = "Disponíveis a partir da versão 1.6; por padrão criam infraestrutura real, e `command = plan` evita a criação."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: simulação de provedores nos testes"
+url = "https://developer.hashicorp.com/terraform/language/tests/mocking"
+apoia = "A partir da versão 1.7, `mock_provider` testa partes do módulo sem criar recursos nem pedir credencial."
+
+[[visuais]]
+id = "bolo"
+secao = "imagine"
+titulo = "Cada tentativa mostra o que a anterior não vê"
+como = "Ilustração. Da esquerda para a direita, o custo sobe e a prova fica mais próxima da realidade."
+alt = "Uma folha de receita, um bolinho e um bolo de três andares, com os custos nada, pouco e muito"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M30 70H94L108 84V176H30Z" fill="#f3ead2"/><path d="M42 96H92" fill="none" stroke="#8a7a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 114H96" fill="none" stroke="#8a7a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 132H82" fill="none" stroke="#8a7a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 150H90" fill="none" stroke="#8a7a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M160 134H224L214 176H170Z" fill="#c98a4b"/><path d="M154 134a38 30 0 0 1 76 0Z" fill="#f472b6"/><circle cx="192" cy="100" r="6" fill="#fb8b8b"/><path d="M176 138L180 172" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M192 138L192 172" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M208 138L204 172" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="268" y="140" width="112" height="36" rx="5" fill="#c98a4b"/><rect x="284" y="106" width="80" height="34" rx="5" fill="#f472b6"/><rect x="300" y="74" width="48" height="32" rx="5" fill="#f3ead2"/><path d="M324 74V56" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="324" cy="50" r="6" fill="#facc15"/><path d="M20 178H384" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="69" y="204" font-size="16" fill="#e6edf3" text-anchor="middle">receita</text><text x="192" y="204" font-size="16" fill="#e6edf3" text-anchor="middle">bolinho</text><text x="324" y="204" font-size="16" fill="#e6edf3" text-anchor="middle">bolo inteiro</text><text x="69" y="228" font-size="15" fill="#34d399" text-anchor="middle">custo: nada</text><text x="192" y="228" font-size="15" fill="#facc15" text-anchor="middle">custo: pouco</text><text x="324" y="228" font-size="15" fill="#fb8b8b" text-anchor="middle">custo: muito</text><text x="200" y="34" font-size="17" fill="#e6edf3" text-anchor="middle">quanto mais real, mais caro</text></svg>
+'''
+
+[[visuais]]
+id = "piramide"
+secao = "rodar"
+titulo = "Muitos testes baratos embaixo, poucos caros em cima"
+como = "Pirâmide. A largura mostra a quantidade de testes, e não a importância."
+alt = "Pirâmide com conta de teste no topo, plano simulado no meio e validate na base"
+spec = '''
+{"title": "", "type": "pyramid", "represents": "níveis de teste de infraestrutura", "levels": [{"label": "Conta de teste", "sub": "por dia"}, {"label": "Plano simulado", "sub": "toda mudança"}, {"label": "Validate", "sub": "toda mudança"}]}
+'''
+
+[[visuais]]
+id = "hcl"
+secao = "quebre"
+titulo = "Um teste que não cria nada"
+como = "Arquivo de teste do Terraform com nomes inventados, não executado. As linhas verdes evitam a criação de recursos."
+alt = "Arquivo notas.tftest.hcl com provedor simulado, command igual a plan e uma afirmação sobre o nome do balde"
+svg = '''
+<svg viewBox="0 0 400 383" font-family="system-ui"><rect width="400" height="383" fill="#0f1419"/><rect x="8" y="8" width="384" height="367" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># notas.tftest.hcl (não executado)</text><text x="20" y="56" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">mock_provider &quot;aws&quot; {}</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">run &quot;nome_do_balde&quot; {</text><text x="20" y="102" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  command = plan</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  variables {</text><text x="20" y="148" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    nome = &quot;notas&quot;</text><text x="20" y="171" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  }</text><text x="20" y="194" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  assert {</text><text x="20" y="217" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    condition = (</text><text x="20" y="240" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">      aws_s3_bucket.este.bucket</text><text x="20" y="263" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">      == &quot;alameda-notas&quot;</text><text x="20" y="286" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    )</text><text x="20" y="309" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    error_message = &quot;Nome errado.&quot;</text><text x="20" y="332" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  }</text><text x="20" y="355" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''

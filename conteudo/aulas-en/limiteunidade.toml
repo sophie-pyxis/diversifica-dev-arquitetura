@@ -1,0 +1,217 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A deployment unit gathers what has the same owner and changes at the same pace. What others need to know about it is published by the owner under a stable name, and nobody reads what is inside."
+imagine = """
+At the health centre, the pharmacy writes its opening hours on the noticeboard at the entrance. Reception reads the board and tells people. Nobody from reception opens the pharmacy's drawers to find out what time it closes.
+
+If the pharmacy moves its drawers around, nothing changes for reception. If it changes its hours, it updates the board.
+"""
+
+[preveja]
+intro = "**The case.** At Banco Alameda, a fictional bank, five pieces have three owners. The code compares three ways of cutting and counts how many uses cross the border between units. Each crossing is a value that someone has to publish."
+codigo = '''
+owner = {"network": "platform", "keys": "platform", "database": "cards",
+         "program": "cards", "dashboard": "data"}
+uses = [("database", "network"), ("database", "keys"), ("program", "database"),
+        ("program", "network"), ("dashboard", "database")]
+cuts = {
+    "all together": {piece: "single" for piece in owner},
+    "by owner": owner,
+    "one per piece": {piece: piece for piece in owner},
+}
+for name, cut in cuts.items():
+    units = len(set(cut.values()))
+    crossings = sum(cut[a] != cut[b] for a, b in uses)
+    print(f"{name}: units {units}, crossings {crossings}")
+'''
+pergunta = "There are five uses between the pieces. In the cut by owner, how many cross the border: 0, 4 or 5?"
+resposta = "Four cross it. Only the program's use of the database stays inside a unit, because both belong to the cards team. All together gives 0 crossings, but puts three owners in the same queue."
+
+[rodar]
+intro = "Compare the two numbers on each line. More units give independence and charge for it in crossings."
+
+[[linhas]]
+n = 1
+faz = "Links the first three pieces to their owner."
+porque = "The owner is whoever decides the change and answers when something fails."
+[[linhas]]
+n = 2
+faz = "Completes it with the other two."
+porque = "There are five pieces and three owners."
+[[linhas]]
+n = 3
+faz = "Lists who uses what."
+porque = "The first name in each pair needs the second."
+[[linhas]]
+n = 4
+faz = "Completes the list of uses."
+porque = "These uses exist in any cut; only the position of the border changes."
+[[linhas]]
+n = 5
+faz = "Opens the ways of cutting."
+porque = "Each cut says which unit each piece belongs to."
+[[linhas]]
+n = 6
+faz = "Puts them all in the same unit."
+porque = "Nothing to publish, and everyone waits for everyone."
+[[linhas]]
+n = 7
+faz = "Uses the owner as the unit."
+porque = "Whoever changes it is whoever answers for it."
+[[linhas]]
+n = 8
+faz = "Gives each piece its own unit."
+porque = "This is the opposite extreme."
+[[linhas]]
+n = 10
+faz = "Goes through the cuts."
+porque = "The same uses are counted in each one."
+[[linhas]]
+n = 11
+faz = "Counts the different units."
+porque = "The set removes repeats."
+[[linhas]]
+n = 12
+faz = "Counts the uses between different units."
+porque = "Each true comparison counts as 1 in the sum."
+[[linhas]]
+n = 13
+faz = "Shows the two numbers."
+porque = "The cut is a trade between them."
+
+[arquitetura]
+decisao = "Banco Alameda cuts by owner and by pace: the platform looks after the network and the keys, which seldom change; cards looks after the database and the program; data looks after the dashboard. Each owner publishes the values that others use. The price is four crossings, which need a name, a permission and care when they change."
+validade = """
+Review it if two units always change together: the border is in the wrong place.
+
+Review it as well when an owner splits into two teams, or when a part that holds data needs more protection than the program that uses it.
+"""
+[[arquitetura.opcoes]]
+nome = "By owner and pace"
+ganha = "Each team changes what is theirs, when it suits them."
+custa = "Four published values to maintain."
+motivo = "Chosen: three teams with different calendars."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "By type of resource"
+ganha = "All the databases together, looked after by specialists."
+custa = "One cards change goes through three units and three queues."
+motivo = "Turned down: it separates what changes together."
+[[arquitetura.opcoes]]
+nome = "Everything in one unit"
+ganha = "No value to publish."
+custa = "A dashboard change goes through the same plan that touches the network."
+motivo = "Turned down: one team's mistake reaches all three."
+
+[quebre]
+intro = "To avoid waiting for the platform, the cards team read the subnet identifier straight from the platform's state. Later, the platform added a router."
+codigo = '''
+network_state = [{"type": "subnet", "id": "sub-11"}]
+
+def connect_database():
+    return "database connected to " + network_state[0]["id"]
+
+print(connect_database())
+network_state.insert(0, {"type": "router", "id": "rou-02"})
+print(connect_database())
+'''
+ler = "There is no error in the program. On the second line, the database tries to connect to `rou-02`, which is a router. The platform changed something that was only its own and broke another team without knowing. The cards team depended on a position in a list, which nobody had promised to keep."
+conserto = '''
+network_state = [{"type": "subnet", "id": "sub-11"}]
+published = {}
+
+def publish():
+    for item in network_state:
+        if item["type"] == "subnet":
+            published["network/subnet"] = item["id"]
+
+def connect_database():
+    return "database connected to " + published["network/subnet"]
+
+publish()
+print(connect_database())
+network_state.insert(0, {"type": "router", "id": "rou-02"})
+publish()
+print(connect_database())
+'''
+porque = "The platform publishes `network/subnet` and commits to that name. Inside, it changes whatever it likes. Readers need permission only for the published value, not for the whole state, which may contain sensitive data."
+
+[agora]
+pedido = "The platform wants to stop publishing a value. Write a function that allows it only if nobody uses it, and that says who still does. Keep a record of who reads each value as well."
+dica = "Keep a dictionary from value to list of readers. An empty list counts as false."
+solucao = '''
+readers = {"network/subnet": ["cards", "data"], "network/old": []}
+
+def withdraw(value):
+    if value not in readers:
+        return f"{value}: not published"
+    if readers[value]:
+        return f"{value}: wait, in use by {', '.join(readers[value])}"
+    del readers[value]
+    return f"{value}: withdrawn"
+
+print(withdraw("network/subnet"))
+print(withdraw("network/old"))
+print(sorted(readers))
+'''
+explica = "The answer names the teams, so the platform knows whom to talk to. In CloudFormation, a reference with `Fn::ImportValue` works as this guard: the service does not let you delete the stack that exports a value while another imports it."
+
+[lembrar]
+resumo = "Cut by owner and by pace; cross the border only through a published value."
+[[lembrar.perguntas]]
+p = "Which two questions help you find the border?"
+r = "Who answers for this? And what changes together with this?"
+[[lembrar.perguntas]]
+p = "Why not read another team's state?"
+r = "Its internal layout may change, and access to the whole state shows more than you need."
+[[lembrar.perguntas]]
+p = "What makes a published value reliable?"
+r = "A stable name, an owner and the list of readers, so that they are warned before a change."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sokolowski, Weisenburger and Salvaneschi (2021), Automating serverless deployments for DevOps organizations"
+url = "https://doi.org/10.1145/3468264.3468575"
+apoia = "In a study with 73 professionals, teams that depend on one another resorted to manual coordination to get the deployment order right. DOI 10.1145/3468264.3468575."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CloudFormation: best practices"
+url = "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/best-practices.html"
+apoia = "Organising stacks by lifecycle and ownership, and sharing values through references between stacks."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: reading another configuration's state"
+url = "https://developer.hashicorp.com/terraform/language/state/remote-state-data"
+apoia = "The recommendation to publish values in a place of their own instead of giving access to the whole state snapshot."
+
+[[visuais]]
+id = "mural"
+secao = "imagine"
+titulo = "Reception reads the board, not the drawers"
+como = "Illustration. The yellow arrow is the agreed path. The red path, to the drawers, is closed."
+alt = "Person at reception looking at a board with the pharmacy's hours; on the right, a cabinet with drawers and a red X on the way to it"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><circle cx="56" cy="96" r="15.6" fill="#f472b6"/><path d="M32.0 158.4V139.2a24.0 21.599999999999998 0 0 1 48.0 0V158.4Z" fill="#f472b6"/><rect x="136" y="34" width="124" height="92" rx="6" fill="#7a5230" stroke="#c98a4b" stroke-width="5"/><rect x="150" y="48" width="96" height="64" rx="3" fill="#f3ead2"/><text x="198" y="74" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">pharmacy</text><text x="198" y="98" font-size="15" fill="#1d2630" text-anchor="middle">until 5 p.m.</text><rect x="306" y="58" width="76" height="124" rx="5" fill="#2a3139" stroke="#a9b7c6" stroke-width="3"/><rect x="314" y="66" width="60" height="30" rx="3" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><circle cx="344" cy="81" r="4" fill="#facc15"/><rect x="314" y="104" width="60" height="30" rx="3" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><circle cx="344" cy="119" r="4" fill="#facc15"/><rect x="314" y="142" width="60" height="30" rx="3" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><circle cx="344" cy="157" r="4" fill="#facc15"/><path d="M88 92L128 82" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 82L119.3 79.7L121.4 88.1Z" fill="#facc15" stroke="#facc15" stroke-width="2"/><path d="M88 150C150 196 220 196 298 156" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/><path d="M184 172L204 194M204 172L184 194" fill="none" stroke="#fb8b8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="56" y="186" font-size="16" fill="#f472b6" text-anchor="middle">reception</text><text x="344" y="206" font-size="16" fill="#a9b7c6" text-anchor="middle">drawers</text><text x="198" y="232" font-size="17" fill="#facc15" text-anchor="middle">the owner posts it on the board</text></svg>
+'''
+
+[[visuais]]
+id = "donos"
+secao = "rodar"
+titulo = "Three owners, three units"
+como = "Diagram. Each big box is a unit. The yellow arrows are the four crossings; the green one stays inside."
+alt = "Cards unit with program and database, platform unit with network and keys, and data unit with dashboard; four arrows cross the borders"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="30" width="164" height="108" rx="8" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><rect x="222" y="30" width="164" height="190" rx="8" fill="#3a3210" stroke="#facc15" stroke-width="2"/><rect x="14" y="164" width="164" height="56" rx="8" fill="#2d1a2a" stroke="#f472b6" stroke-width="2"/><text x="96" y="20" font-size="15" fill="#6aaeff" text-anchor="middle">cards</text><text x="304" y="20" font-size="15" fill="#facc15" text-anchor="middle">platform</text><text x="96" y="238" font-size="15" fill="#f472b6" text-anchor="middle">data</text><rect x="40" y="42" width="112" height="32" rx="5" fill="#17202c" stroke="#a9b7c6" stroke-width="1.5"/><text x="96.0" y="63" font-size="15" fill="#e6edf3" text-anchor="middle">program</text><rect x="40" y="96" width="112" height="32" rx="5" fill="#17202c" stroke="#a9b7c6" stroke-width="1.5"/><text x="96.0" y="117" font-size="15" fill="#e6edf3" text-anchor="middle">database</text><rect x="250" y="42" width="110" height="32" rx="5" fill="#17202c" stroke="#a9b7c6" stroke-width="1.5"/><text x="305.0" y="63" font-size="15" fill="#e6edf3" text-anchor="middle">network</text><rect x="250" y="150" width="110" height="32" rx="5" fill="#17202c" stroke="#a9b7c6" stroke-width="1.5"/><text x="305.0" y="171" font-size="15" fill="#e6edf3" text-anchor="middle">keys</text><rect x="40" y="176" width="112" height="32" rx="5" fill="#17202c" stroke="#a9b7c6" stroke-width="1.5"/><text x="96.0" y="197" font-size="15" fill="#e6edf3" text-anchor="middle">dashboard</text><path d="M96 76L96 93" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 93L100.3 85.1L91.7 85.1Z" fill="#34d399" stroke="#34d399" stroke-width="2"/><path d="M154 58L247 56" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M247 56L239.0 51.9L239.2 60.5Z" fill="#facc15" stroke="#facc15" stroke-width="2"/><path d="M154 106L247 70" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M247 70L238.1 68.8L241.2 76.9Z" fill="#facc15" stroke="#facc15" stroke-width="2"/><path d="M154 118L247 162" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M247 162L241.7 154.7L238.0 162.5Z" fill="#facc15" stroke="#facc15" stroke-width="2"/><path d="M96 174L96 132" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 132L91.7 139.9L100.3 139.9Z" fill="#facc15" stroke="#facc15" stroke-width="2"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M154 106L247 70"/></circle></svg>
+'''
+
+[[visuais]]
+id = "hcl"
+secao = "quebre"
+titulo = "The owner publishes; the user reads by name"
+como = "A piece of HCL with invented names, not run here. In yellow, the agreed name, the same on both sides."
+alt = "A parameter resource writes the subnet identifier and a data source, in another unit, reads the same name"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><rect x="8" y="8" width="384" height="252" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># the platform publishes (not run here)</text><text x="20" y="56" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">resource &quot;aws_ssm_parameter&quot; &quot;subnet&quot; {</text><text x="20" y="79" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  name  = &quot;/alameda/network/subnet&quot;</text><text x="20" y="102" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  type  = &quot;String&quot;</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  value = aws_subnet.data.id</text><text x="20" y="148" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text><text x="20" y="171" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># cards reads, in another unit</text><text x="20" y="194" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">data &quot;aws_ssm_parameter&quot; &quot;subnet&quot; {</text><text x="20" y="217" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  name = &quot;/alameda/network/subnet&quot;</text><text x="20" y="240" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''

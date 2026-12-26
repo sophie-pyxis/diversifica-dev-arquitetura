@@ -1,0 +1,175 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "O estado liga um endereço no texto a um objeto real. Se você muda o endereço sem avisar, a ferramenta apaga o objeto e cria outro. Os blocos `moved`, `import` e `removed` são o aviso."
+imagine = """
+Um museu reorganiza as salas. O quadro que era "sala 2, número 7" passa a ser "sala 5, número 3" no catálogo. Ninguém queima o quadro e pinta outro por causa disso.
+
+Mas alguém precisa anotar que o número antigo virou o novo. Sem a anotação, quem confere o catálogo acha que um quadro sumiu e que falta comprar outro.
+"""
+
+[preveja]
+intro = "No código, o estado liga cada endereço ao identificador real do objeto. O texto novo trocou `balde.dados` por `balde.bronze`. A função imita o plano, com e sem a anotação de mudança."
+codigo = '''
+estado = {"balde.dados": "id-77", "fila.avisos": "id-12"}
+texto = ["balde.bronze", "fila.avisos"]
+
+def planejar(estado, texto, mudou={}):
+    atual = {mudou.get(endereco, endereco): real for endereco, real in estado.items()}
+    criar = [e for e in texto if e not in atual]
+    apagar = [f"{e} ({real})" for e, real in atual.items() if e not in texto]
+    return criar, apagar
+
+print("sem aviso:", planejar(estado, texto))
+print("com aviso:", planejar(estado, texto, {"balde.dados": "balde.bronze"}))
+'''
+pergunta = "Sem nenhum aviso, o que o plano faz com o objeto `id-77`: nada, muda o nome dele ou apaga?"
+resposta = "Apaga. Para a ferramenta, `balde.dados` saiu do texto e `balde.bronze` é novo. Com o aviso, as duas listas ficam vazias e o mesmo `id-77` atende pelo nome novo."
+
+[rodar]
+intro = "Compare `atual` nas duas chamadas. O identificador é o mesmo; só o endereço muda."
+
+[[linhas]]
+n = 1
+faz = "Guarda o estado: endereço à esquerda, objeto real à direita."
+porque = "O endereço é um nome interno. O objeto real nem sabe que ele existe."
+[[linhas]]
+n = 2
+faz = "Guarda os endereços do texto novo."
+porque = "Alguém achou `bronze` um nome melhor."
+[[linhas]]
+n = 4
+faz = "Cria a função que planeja."
+porque = "O terceiro parâmetro traz os avisos de mudança. Ele nunca é alterado aqui, então o padrão vazio não causa surpresa."
+[[linhas]]
+n = 5
+faz = "Aplica os avisos antes de comparar."
+porque = "É isto que o bloco `moved` faz: procura o objeto no endereço antigo e o trata como renomeado."
+[[linhas]]
+n = 6
+faz = "Lista o que está no texto e falta no estado."
+porque = "São as criações."
+[[linhas]]
+n = 7
+faz = "Lista o que está no estado e saiu do texto."
+porque = "São as remoções, com o objeto real que seria perdido."
+[[linhas]]
+n = 8
+faz = "Devolve as duas listas."
+porque = "Nada foi executado ainda."
+[[linhas]]
+n = 10
+faz = "Planeja sem aviso."
+porque = "Uma criação e uma remoção para o que era só uma troca de nome."
+[[linhas]]
+n = 11
+faz = "Planeja com o aviso."
+porque = "Duas listas vazias: nenhum objeto real é tocado."
+
+[quebre]
+intro = "O aviso funcionou em desenvolvimento, e alguém o apagou para \"limpar o código\". A produção só recebe mudanças às quintas e ainda estava no endereço antigo."
+codigo = '''
+estados = {"dev": {"balde.bronze": "id-20"}, "prd": {"balde.dados": "id-77"}}
+texto = ["balde.bronze"]
+
+for ambiente, estado in estados.items():
+    apagar = [real for endereco, real in estado.items() if endereco not in texto]
+    print(ambiente, "vai apagar", apagar)
+'''
+ler = "Não há erro, e a lista de produção não está vazia: `['id-77']`. Em desenvolvimento, o estado já conhecia o nome novo. Em produção, ainda não. A documentação do Terraform chama a retirada de um `moved` de mudança que quebra quem ainda usa o endereço antigo."
+conserto = '''
+estados = {"dev": {"balde.bronze": "id-20"}, "prd": {"balde.dados": "id-77"}}
+antigo = "balde.dados"
+
+atrasados = [amb for amb, estado in estados.items() if antigo in estado]
+if atrasados:
+    print("manter o moved, faltam:", atrasados)
+else:
+    print("nenhum estado usa mais", antigo)
+'''
+porque = "O critério para retirar o aviso deixou de ser \"já faz tempo\" e virou um fato que dá para conferir: nenhum estado tem o endereço antigo. Em um módulo usado por outras equipes, o mais seguro é não retirar."
+
+[agora]
+pedido = "Existe um balde criado à mão, com o identificador `alameda-chegada`. Traga-o para o estado sem recriar. Antes, confira se o texto descreve o balde como ele é: se algo for diferente, a importação viria com uma alteração escondida."
+dica = "Compare campo por campo o texto com o objeto real. Só importe quando a lista de diferenças estiver vazia."
+solucao = '''
+real = {"alameda-chegada": {"versoes": True, "dias": 90}}
+estado = {}
+
+def importar(endereco, identificador, texto):
+    objeto = real[identificador]
+    diferencas = {c: (texto[c], objeto[c]) for c in texto if texto[c] != objeto[c]}
+    if diferencas:
+        return f"ajuste o texto antes: {diferencas}"
+    estado[endereco] = identificador
+    return f"importado: {estado}"
+
+print(importar("balde.chegada", "alameda-chegada", {"versoes": True, "dias": 30}))
+print(importar("balde.chegada", "alameda-chegada", {"versoes": True, "dias": 90}))
+'''
+explica = "Na primeira tentativa, o texto dizia 30 dias, e aplicar cortaria o prazo do balde real. O plano bom de uma importação mostra só o recurso importado, sem nenhuma alteração."
+
+[lembrar]
+resumo = "Mudou o nome, `moved`. Passou a cuidar, `import`. Parou de cuidar, `removed` com `destroy = false`."
+[[lembrar.perguntas]]
+p = "O que acontece se você só apagar o recurso do texto?"
+r = "O plano propõe destruir o objeto real. Para largar sem destruir, use `removed` com `destroy = false`."
+[[lembrar.perguntas]]
+p = "Por que usar blocos em vez de comandos que editam o estado?"
+r = "Os blocos ficam no repositório, passam por revisão e valem para todos os ambientes. O comando muda um estado e não deixa rastro no código."
+[[lembrar.perguntas]]
+p = "Quando retirar um `moved`?"
+r = "Quando nenhum estado usar mais o endereço antigo. Em módulos compartilhados, prefira manter."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Drosos, Sotiropoulos, Alexopoulos e outros (2024), When Your Infrastructure Is a Buggy Program: Understanding Faults in Infrastructure as Code Ecosystems"
+url = "https://doi.org/10.1145/3689799"
+apoia = "Um estudo de 360 defeitos em programas de infraestrutura que olha também para o estado do sistema necessário para reproduzi-los. DOI 10.1145/3689799."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: refatoração de módulos"
+url = "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring"
+apoia = "Como `moved` evita destruir e recriar, e por que retirá-lo é uma mudança que quebra."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: bloco import"
+url = "https://developer.hashicorp.com/terraform/language/block/import"
+apoia = "Liga um objeto que já existe, pelo identificador, a um endereço do texto."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: bloco removed"
+url = "https://developer.hashicorp.com/terraform/language/block/removed"
+apoia = "Com `destroy` falso, o recurso sai do estado e o objeto real continua existindo."
+
+[[visuais]]
+id = "museu"
+secao = "imagine"
+titulo = "Mudar a etiqueta não é trocar o quadro"
+como = "Ilustração. A etiqueta de cima foi riscada e deu lugar à de baixo. O quadro é o mesmo."
+alt = "Quadro com paisagem ao lado de duas etiquetas: sala 2 número 7, riscada, e sala 5 número 3"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="60" y="24" width="180" height="130" rx="4" fill="#c98a4b"/><rect x="74" y="38" width="152" height="102" fill="#1b2e4a"/><circle cx="190" cy="66" r="13" fill="#facc15"/><path d="M74 140L118 82L146 112L170 92L226 140Z" fill="#34d399"/><path d="M262 40H362L380 58V86H262Z" fill="#f3ead2"/><path d="M362 40V58H380" fill="#d8c9a0"/><path d="M270 66H360" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><text x="316" y="72" font-size="15" fill="#1d2630" text-anchor="middle">sala 2, nº 7</text><path d="M262 108H362L380 126V154H262Z" fill="#f3ead2"/><path d="M362 108V126H380" fill="#d8c9a0"/><text x="316" y="140" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">sala 5, nº 3</text><path d="M321 88V104" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M2 0L-10 -6V6Z" fill="#facc15" transform="translate(321 104) rotate(90)"/><text x="200" y="190" font-size="18" fill="#facc15" text-anchor="middle">a etiqueta muda</text><text x="200" y="218" font-size="18" fill="#34d399" text-anchor="middle">o quadro continua na parede</text></svg>
+'''
+
+[[visuais]]
+id = "blocos"
+secao = "rodar"
+titulo = "Cada bloco avisa uma mudança diferente"
+como = "Trecho de HCL com nomes inventados, não executado. Amarelo renomeia, verde adota, roxo larga sem apagar."
+alt = "Três blocos: moved de dados para bronze, import do balde de chegada pelo identificador e removed do balde antigo com destroy falso"
+svg = '''
+<svg viewBox="0 0 400 383" font-family="system-ui"><rect width="400" height="383" fill="#0f1419"/><rect x="8" y="8" width="384" height="367" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># três blocos, não executados</text><text x="20" y="56" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">moved {</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  from = aws_s3_bucket.dados</text><text x="20" y="102" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  to   = aws_s3_bucket.bronze</text><text x="20" y="125" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text><text x="20" y="148" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">import {</text><text x="20" y="171" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  to = aws_s3_bucket.chegada</text><text x="20" y="194" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  id = "alameda-chegada"</text><text x="20" y="217" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text><text x="20" y="240" font-size="15" fill="#c084fc" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">removed {</text><text x="20" y="263" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  from = aws_s3_bucket.antigo</text><text x="20" y="286" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  lifecycle {</text><text x="20" y="309" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    destroy = false</text><text x="20" y="332" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  }</text><text x="20" y="355" font-size="15" fill="#c084fc" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''
+
+[[visuais]]
+id = "escolha"
+secao = "lembrar"
+titulo = "A pergunta certa escolhe o bloco"
+como = "Árvore. Comece pela pergunta e siga o ramo que descreve a sua mudança."
+alt = "Árvore de decisão: mudou o nome leva a moved, passei a cuidar leva a import, parei de cuidar leva a removed"
+spec = '''
+{"title": "", "type": "tree", "represents": "qual bloco usar", "tipos": {"decision": "Pergunta", "gold": "moved", "silver": "import", "app": "removed"}, "nodes": [{"id": "q", "label": "O que mudou?", "kind": "decision"}, {"id": "m", "label": "o nome", "parent": "q", "kind": "gold"}, {"id": "i", "label": "passei a cuidar", "parent": "q", "kind": "silver"}, {"id": "r", "label": "parei de cuidar", "parent": "q", "kind": "app"}]}
+'''

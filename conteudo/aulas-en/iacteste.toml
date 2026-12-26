@@ -1,0 +1,217 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Each level of testing sees one kind of failure and has a price. Run the cheap ones on every change and keep the ones that create real resources for where a mistake costs more."
+imagine = """
+You are going to bake a cake for a hundred people. Reading the recipe shows that the baking powder is missing, at no cost. Baking a cupcake shows that it came out too sweet. Only the whole cake shows that it does not fit in the oven.
+
+Nobody bakes the big cake to find out that the baking powder was missing. Reading the recipe will not tell you about the oven either.
+"""
+
+[preveja]
+intro = "The code looks for the cheapest level that catches each failure. The costs are invented. The list of what each level catches sums up the idea; a real tool has more detail."
+codigo = '''
+levels = [
+    ("validate", 0, ["misspelt field"]),
+    ("simulated plan", 1, ["misspelt field", "unencrypted bucket"]),
+    ("test account", 40, ["misspelt field", "unencrypted bucket", "permission denied"]),
+]
+
+def cheapest(failure):
+    for name, cost, catches in levels:
+        if failure in catches:
+            return f"{name}, cost {cost}"
+    return "none of these levels"
+
+for failure in ["unencrypted bucket", "permission denied", "production quota"]:
+    print(failure, "->", cheapest(failure))
+'''
+pergunta = "A bucket was described without encryption. Which is the cheapest level that finds out: `validate`, simulated plan or test account?"
+resposta = "The simulated plan, at a cost of 1. For `validate`, the text is well written, so it passes. The denied permission appears only when something is really created, and the production quota appears in none of the three."
+
+[rodar]
+intro = "On the last turn, watch the loop go through all three levels without finding the failure. That result is information too."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of levels, from cheapest to dearest."
+porque = "The order makes the search stop at the first one that works."
+[[linhas]]
+n = 2
+faz = "Describes the check of the text."
+porque = "`terraform validate` checks that the configuration is consistent, without talking to the cloud."
+[[linhas]]
+n = 3
+faz = "Describes the test on the plan."
+porque = "With a simulated provider, it needs no credential and creates no resource."
+[[linhas]]
+n = 4
+faz = "Describes the test that really creates things."
+porque = "It runs in a separate account, paid for and cleaned up afterwards."
+[[linhas]]
+n = 7
+faz = "Creates the search function."
+porque = "It answers by type of failure, not by the team's taste."
+[[linhas]]
+n = 8
+faz = "Goes through the levels in order."
+porque = "The cheapest gets the first chance."
+[[linhas]]
+n = 9
+faz = "Asks whether the level catches the failure."
+porque = "The list spells out what each level promises."
+[[linhas]]
+n = 10
+faz = "Returns the level and the price."
+porque = "The `return` ends the search."
+[[linhas]]
+n = 11
+faz = "Answers that none works."
+porque = "Admitting the limit avoids trusting the tests too much."
+[[linhas]]
+n = 13
+faz = "Goes through three failures."
+porque = "Each one lives at a different level."
+[[linhas]]
+n = 14
+faz = "Shows the answer."
+porque = "This table helps you decide what to run on each change."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, runs `validate` and plan tests on every pull request. Modules that hold data, or that many projects use, also go through a test account once a day. The price is maintaining that account, with a spending limit and automatic clean-up."
+validade = """
+Review it if a failure reaches production after passing every level: a test is missing, or it is at the wrong level.
+
+Review it as well if the wait on the pull request makes people skip the tests.
+"""
+[[arquitetura.opcoes]]
+nome = "Levels according to risk"
+ganha = "A quick answer on every change and real proof where it matters."
+custa = "Classifying the modules and maintaining a test account."
+motivo = "Chosen: spending follows the size of the possible damage."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Always create everything for real"
+ganha = "The proof closest to production."
+custa = "Minutes of waiting and money on every label change."
+motivo = "Turned down: a test that is too slow ends up switched off."
+[[arquitetura.opcoes]]
+nome = "Only check the text"
+ganha = "Seconds, with no credential."
+custa = "Sees no permission, limit or behaviour."
+motivo = "Turned down on its own: correct text does not prove that it works."
+
+[quebre]
+intro = "The simulated tests passed. In the test account, the creation was refused. The code imitates the Amazon S3 rule that does not accept capital letters in a bucket name."
+codigo = '''
+def create_simulated(name):
+    return f"{name} created"
+
+def create_in_cloud(name):
+    if name != name.lower():
+        raise ValueError(f"name refused: {name}")
+    return f"{name} created"
+
+print("simulation:", create_simulated("Notes-2026"))
+print("test account:", create_in_cloud("Notes-2026"))
+'''
+ler = "The simulation answers `Notes-2026 created`. Then comes `ValueError: name refused: Notes-2026`. The simulation knows only what someone taught it. It proves that your module builds the name, not that the cloud accepts it."
+conserto = '''
+def bucket_module(name):
+    if name != name.lower():
+        raise ValueError(f"use lower case: {name}")
+    return f"{name} created"
+
+def must_refuse(name):
+    try:
+        bucket_module(name)
+    except ValueError:
+        return True
+    return False
+
+print("refuses capitals:", must_refuse("Notes-2026"))
+print("accepts lower case:", bucket_module("notes-2026"))
+'''
+porque = "The expensive failure became a rule in the module and a cheap test. Now it shows up in seconds. In Terraform, `expect_failures` plays the same part: the test passes when the validation refuses the bad input."
+
+[agora]
+pedido = "Write the rule that chooses the levels for each module. All of them go through the two cheap ones. A module goes to the test account if it holds data or is used by more than 10 projects. Show the minutes spent as well."
+dica = "Start with a list of two levels and add the third with `append` when the condition is true."
+solucao = '''
+minutes = {"validate": 1, "simulated plan": 3, "test account": 25}
+modules = {
+    "labels": {"projects": 2, "holds_data": False},
+    "network": {"projects": 40, "holds_data": False},
+    "database": {"projects": 3, "holds_data": True},
+}
+
+def choose(module):
+    levels = ["validate", "simulated plan"]
+    if module["holds_data"] or module["projects"] > 10:
+        levels.append("test account")
+    return levels
+
+for name, module in modules.items():
+    levels = choose(module)
+    print(f"{name}: {len(levels)} levels, {sum(minutes[n] for n in levels)} min")
+'''
+explica = "Labels take 4 minutes; network and database, 29. The database has few users and still moves up a level, because a mistake there can delete data. The times and the limit of 10 projects are invented: adjust them to your case."
+
+[lembrar]
+resumo = "Choose the cheapest level that can see the failure."
+[[lembrar.perguntas]]
+p = "What does a simulated provider not prove?"
+r = "That the cloud accepts the request. Permissions, limits and naming rules appear only against the real service."
+[[lembrar.perguntas]]
+p = "What needs care in tests that create resources?"
+r = "The clean-up. If the test fails halfway, something may stay on and keep charging. Use a separate account, a spending limit and a sweep for leftovers."
+[[lembrar.perguntas]]
+p = "What do you do when a failure gets through?"
+r = "Write a test at the cheapest level that can see it."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sokolowski, Spielmann and Salvaneschi (2024), Automated Infrastructure as Code Program Testing"
+url = "https://doi.org/10.1109/tse.2024.3393070"
+apoia = "In August 2022, fewer than 1% of public Pulumi programs on GitHub had tests; the authors propose simulating the resources to test many configurations quickly. DOI 10.1109/tse.2024.3393070."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: tests"
+url = "https://developer.hashicorp.com/terraform/language/tests"
+apoia = "Available from version 1.6; by default they create real infrastructure, and `command = plan` avoids creating it."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: mocking providers in tests"
+url = "https://developer.hashicorp.com/terraform/language/tests/mocking"
+apoia = "From version 1.7, `mock_provider` tests parts of a module without creating resources or needing credentials."
+
+[[visuais]]
+id = "bolo"
+secao = "imagine"
+titulo = "Each attempt shows what the one before cannot see"
+como = "Illustration. From left to right, the cost goes up and the proof gets closer to reality."
+alt = "A recipe sheet, a cupcake and a three-tier cake, with the costs none, low and high"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M30 70H94L108 84V176H30Z" fill="#f3ead2"/><path d="M42 96H92" fill="none" stroke="#8a7a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 114H96" fill="none" stroke="#8a7a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 132H82" fill="none" stroke="#8a7a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 150H90" fill="none" stroke="#8a7a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M160 134H224L214 176H170Z" fill="#c98a4b"/><path d="M154 134a38 30 0 0 1 76 0Z" fill="#f472b6"/><circle cx="192" cy="100" r="6" fill="#fb8b8b"/><path d="M176 138L180 172" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M192 138L192 172" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M208 138L204 172" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="268" y="140" width="112" height="36" rx="5" fill="#c98a4b"/><rect x="284" y="106" width="80" height="34" rx="5" fill="#f472b6"/><rect x="300" y="74" width="48" height="32" rx="5" fill="#f3ead2"/><path d="M324 74V56" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="324" cy="50" r="6" fill="#facc15"/><path d="M20 178H384" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="69" y="204" font-size="16" fill="#e6edf3" text-anchor="middle">recipe</text><text x="192" y="204" font-size="16" fill="#e6edf3" text-anchor="middle">cupcake</text><text x="324" y="204" font-size="16" fill="#e6edf3" text-anchor="middle">whole cake</text><text x="69" y="228" font-size="15" fill="#34d399" text-anchor="middle">cost: none</text><text x="192" y="228" font-size="15" fill="#facc15" text-anchor="middle">cost: low</text><text x="324" y="228" font-size="15" fill="#fb8b8b" text-anchor="middle">cost: high</text><text x="200" y="34" font-size="17" fill="#e6edf3" text-anchor="middle">the more real, the dearer</text></svg>
+'''
+
+[[visuais]]
+id = "piramide"
+secao = "rodar"
+titulo = "Many cheap tests at the bottom, few expensive ones at the top"
+como = "Pyramid. The width shows how many tests there are, not how important they are."
+alt = "Pyramid with the test account at the top, the simulated plan in the middle and validate at the base"
+spec = '''
+{"title": "", "type": "pyramid", "represents": "levels of infrastructure testing", "levels": [{"label": "Test account", "sub": "daily"}, {"label": "Simulated plan", "sub": "every change"}, {"label": "Validate", "sub": "every change"}]}
+'''
+
+[[visuais]]
+id = "hcl"
+secao = "quebre"
+titulo = "A test that creates nothing"
+como = "Terraform test file with invented names, not run here. The green lines avoid creating resources."
+alt = "File notes.tftest.hcl with a mock provider, command equal to plan and an assertion about the bucket name"
+svg = '''
+<svg viewBox="0 0 400 383" font-family="system-ui"><rect width="400" height="383" fill="#0f1419"/><rect x="8" y="8" width="384" height="367" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="33" font-size="15" fill="#a9b7c6" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve"># notes.tftest.hcl (not run here)</text><text x="20" y="56" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">mock_provider &quot;aws&quot; {}</text><text x="20" y="79" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">run &quot;bucket_name&quot; {</text><text x="20" y="102" font-size="15" fill="#34d399" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  command = plan</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  variables {</text><text x="20" y="148" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    name = &quot;notes&quot;</text><text x="20" y="171" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  }</text><text x="20" y="194" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  assert {</text><text x="20" y="217" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    condition = (</text><text x="20" y="240" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">      aws_s3_bucket.this.bucket</text><text x="20" y="263" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">      == &quot;alameda-notes&quot;</text><text x="20" y="286" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    )</text><text x="20" y="309" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">    error_message = &quot;Wrong name.&quot;</text><text x="20" y="332" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">  }</text><text x="20" y="355" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace,Menlo,monospace" xml:space="preserve">}</text></svg>
+'''
