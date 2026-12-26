@@ -1,0 +1,165 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "The cost the business cares about is that of each answer that solved the problem. It includes the model and also the people who redo what the model did not solve."
+imagine = """
+The electric shower has broken. One electrician charges 60 a visit and has to come back three times; in the end, you call someone else. The other charges 150 and fixes it first time. Anyone comparing only the price of a visit picks the more expensive one.
+
+The same happens with models. The price per **token** is the price of the visit. The **cost per resolved answer** adds up everything spent and divides it by what was solved.
+"""
+
+[preveja]
+codigo = '''
+models = {
+    "A": {"call": 0.02, "solves": 0.50},
+    "B": {"call": 0.05, "solves": 0.80},
+}
+questions, human_help = 1000, 4.00
+for name, m in models.items():
+    resolved = questions * m["solves"]
+    model = questions * m["call"]
+    people = (questions - resolved) * human_help
+    per_resolved = (model + people) / resolved
+    print(f"{name}: model {model:.0f}, people {people:.0f}, per resolved {per_resolved:.2f}")
+'''
+pergunta = "Model B costs two and a half times as much as A per call. Which is cheaper per question resolved: A, B or is it a tie?"
+resposta = "B, at 1.06 against 4.04. The model accounts for 20 or 50 of the total; people account for 2,000 or 800. Saving 30 on model A cost 1,200 more in human help."
+
+[rodar]
+intro = "Every price and rate is invented. On each line of the output, compare `model` with `people`."
+
+[[linhas]]
+n = 1
+faz = "Opens the two models."
+porque = "They will be compared on the same task."
+[[linhas]]
+n = 2
+faz = "A costs little and solves half."
+porque = "The rate comes from your own measured cases, not from the supplier's announcement."
+[[linhas]]
+n = 3
+faz = "B costs more and solves 80%."
+porque = "The 30-point difference decides the sum."
+[[linhas]]
+n = 5
+faz = "Sets the volume and the cost of one request handled by a person."
+porque = "That cost comes from the support team. Ask them for the figure."
+[[linhas]]
+n = 6
+faz = "Goes through the models."
+porque = "The same sum for both."
+[[linhas]]
+n = 7
+faz = "Works out how many were resolved."
+porque = "It goes into the divisor. The smaller it is, the more each one costs."
+[[linhas]]
+n = 8
+faz = "Works out the spending on the model."
+porque = "Every call is charged, including the ones that failed."
+[[linhas]]
+n = 9
+faz = "Works out the spending on people."
+porque = "Each unresolved question becomes a request costing 4.00."
+[[linhas]]
+n = 10
+faz = "Adds up and divides by the resolved ones."
+porque = "This is the number you can compare across models."
+[[linhas]]
+n = 11
+faz = "Shows the three parts."
+porque = "Seeing the parts tells you where to act first."
+
+[arquitetura]
+decisao = "A fictional energy company keeps model B and invests in resolving more. The price is paying 30 more per thousand questions for the model."
+validade = "Redo the sum when one of the three numbers changes: model price, cost of human help or resolution rate. At these rates, the two tie if each request handled by a person costs 0.03; below that, model A is cheaper."
+[[arquitetura.opcoes]]
+nome = "Model B, with more resolved"
+ganha = "1.06 per resolved answer."
+custa = "50 per thousand questions for the model."
+motivo = "Chosen: it reduces the largest part of the bill."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Model A, with the lower price"
+ganha = "20 per thousand questions for the model."
+custa = "4.04 per resolved answer and longer queues for human help."
+motivo = "Turned down: it saves 30 and spends 1,200."
+[[arquitetura.opcoes]]
+nome = "People only"
+ganha = "Solves difficult cases."
+custa = "4.00 per question, including the repeated ones."
+motivo = "Turned down: half of the questions ask for a copy of the bill."
+
+[quebre]
+intro = "The dashboard counts as resolved every conversation that did not reach a person. Many people, however, gave up and came back the next day."
+codigo = '''
+conversations, went_to_a_person = 1000, 220
+spent = 930
+resolved = conversations - went_to_a_person
+print(f"Resolved: {resolved}. Cost: {spent / resolved:.2f}")
+'''
+ler = "The program shows 780 resolved at 1.19. But not talking to a person is different from leaving with the problem solved. Anyone who hides the \"talk to someone\" button improves this number without helping anybody."
+conserto = '''
+conversations, went_to_a_person, came_back = 1000, 220, 160
+spent = 930
+no_person = conversations - went_to_a_person
+resolved = no_person - came_back
+print(f"No person: {no_person / conversations:.0%}")
+print(f"Resolved: {resolved / conversations:.0%}. Cost: {spent / resolved:.2f}")
+'''
+porque = "Taking off the 160 who came back, it is 62% and 1.50 per resolved answer. Write the definition before you measure, for example: no person and no new contact about the same subject within seven days. The period is a product choice."
+
+[agora]
+pedido = "One call uses 2,400 input tokens and 300 output tokens, at 10 and 40 per million. Today 70% are resolved and each failure costs 4.00. What lowers the cost per resolved answer more: halving the input or resolving 75%?"
+dica = "Write a function that takes input tokens and the resolution rate. The cost per question adds the model and the share that goes to people."
+solucao = '''
+def per_resolved(input_tokens, solves):
+    model = (input_tokens * 10 + 300 * 40) / 1_000_000
+    people = (1 - solves) * 4.00
+    return (model + people) / solves
+
+print(f"Today: {per_resolved(2400, 0.70):.2f}")
+print(f"Half the input: {per_resolved(1200, 0.70):.2f}")
+print(f"Resolving 75%: {per_resolved(2400, 0.75):.2f}")
+'''
+explica = "Halving the input takes it from 1.77 to 1.75. Resolving 5 points more takes it to 1.38. That holds for these numbers, where human help dominates. If nobody handled the failures, tokens would be almost the whole bill. Redo it with yours."
+
+[lembrar]
+resumo = "Add model and people, divide by what was resolved and write down what \"resolved\" means."
+[[lembrar.perguntas]]
+p = "Why is the price per token not enough to choose a model?"
+r = "Because it ignores how many answers are useful. A cheap wrong answer still creates a request for a person."
+[[lembrar.perguntas]]
+p = "What else can go into the sum?"
+r = "Document search, guardrails, the sample scored by a judge or by people and the time of the team that maintains it all."
+[[lembrar.perguntas]]
+p = "When do tokens start to dominate?"
+r = "When volume is huge, the text is long and few failures create human work, as in overnight summaries."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen, Zaharia and Zou (2023), FrugalGPT: how to use large language models while reducing cost and improving performance"
+url = "https://doi.org/10.48550/arXiv.2305.05176"
+apoia = "The prices of the APIs assessed could differ by a factor of one hundred, and cost and accuracy were treated together. arXiv version, read as a preprint. DOI 10.48550/arXiv.2305.05176."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: Amazon Bedrock pricing"
+url = "https://aws.amazon.com/bedrock/pricing/"
+apoia = "One example of a price list that charges input and output tokens separately. Check the day's prices; this lesson does not use them."
+
+[[visuais]]
+id = "partes"
+secao = "rodar"
+titulo = "The pink part decides; the blue one is barely visible"
+como = "Each column is the spending on 1,000 questions. The yellow number is the cost per resolved answer."
+alt = "Model A: 20 for the model and 2,000 for people, 4.04 per resolved answer; model B: 50 for the model and 800 for people, 1.06 per resolved answer"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="70" y="47.5" width="100" height="148.5" fill="#f472b6"/><rect x="70" y="196.0" width="100" height="4.0" fill="#6aaeff"/><text x="120" y="127.7" font-size="18" fill="#0f1419" text-anchor="middle" font-weight="700">2000</text><text x="120" y="37.5" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">4.04 each</text><text x="120" y="222" font-size="16" fill="#e6edf3" text-anchor="middle">model A</text><rect x="230" y="136.6" width="100" height="59.4" fill="#f472b6"/><rect x="230" y="196.0" width="100" height="4.0" fill="#6aaeff"/><text x="280" y="172.3" font-size="18" fill="#0f1419" text-anchor="middle" font-weight="700">800</text><text x="280" y="126.6" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">1.06 each</text><text x="280" y="222" font-size="16" fill="#e6edf3" text-anchor="middle">model B</text><path d="M40 200H360" fill="none" stroke="#a9b7c6" stroke-width="2"/><rect x="60" y="240" width="14" height="14" fill="#f472b6"/><text x="80" y="253" font-size="16" fill="#e6edf3" text-anchor="start">people</text><rect x="210" y="240" width="14" height="14" fill="#6aaeff"/><text x="230" y="253" font-size="16" fill="#e6edf3" text-anchor="start">model: 20 and 50</text></svg>
+'''
+[[visuais]]
+id = "funil"
+secao = "quebre"
+titulo = "No person does not mean resolved"
+como = "Read from top to bottom. The difference between yellow and green is the people who came back."
+alt = "Out of 1,000 questions, 780 never reached a person and 620 were resolved; 160 came back"
+svg = '''
+<svg viewBox="0 0 400 246" font-family="system-ui"><rect width="400" height="246" fill="#0f1419"/><rect x="20" y="20" width="360" height="54" rx="6" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="200" y="44" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">1,000</text><text x="200" y="65" font-size="15" fill="#a9b7c6" text-anchor="middle">questions</text><rect x="59.6" y="88" width="280.8" height="54" rx="6" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="200" y="112" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">780</text><text x="200" y="133" font-size="15" fill="#a9b7c6" text-anchor="middle">never reached a person</text><rect x="88.4" y="156" width="223.2" height="54" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="180" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">620</text><text x="200" y="201" font-size="15" fill="#a9b7c6" text-anchor="middle">resolved</text><text x="200" y="234" font-size="15" fill="#fb8b8b" text-anchor="middle">160 came back with the same problem</text></svg>
+'''

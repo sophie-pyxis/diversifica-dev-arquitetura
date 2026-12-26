@@ -1,0 +1,193 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A gateway is the single door between the applications and the models. It holds the keys, each team's quota, the cost and the record of who asked for what."
+imagine = """
+At a training workshop, each class bought its own drill. Nobody knew how many there were, and the bill arrived with no name on it. The school set up a tool counter: you say who you are, take the tool, return it, and the notebook records it. If your class has used up its share, the counter tells you.
+
+The **model gateway** is that counter. Applications ask for a type of model, and it knows the key, the limit and the address. The counter can also close, and then every class stops: that is part of the price.
+"""
+
+[preveja]
+codigo = '''
+quota = {"sales": 1000, "support": 300}
+log = []
+
+def gateway(team, tokens):
+    code = 200 if tokens <= quota[team] else 429
+    if code == 200:
+        quota[team] -= tokens
+    log.append((team, tokens, code))
+    return code
+
+for team, tokens in [("support", 200), ("support", 200), ("sales", 200)]:
+    print(team, gateway(team, tokens))
+print("Left:", quota)
+print("Lines in the log:", len(log))
+'''
+pergunta = "Support has a quota of 300 tokens and makes two requests of 200. What does the sales request get next: 200 or 429?"
+resposta = "200. The second support request got 429, the HTTP code for too many requests, and the sales quota was untouched. The log has three lines: the refusal was recorded too."
+
+[rodar]
+intro = "The gateway is a function, and no model is called. Look at `quota` after each request."
+
+[[linhas]]
+n = 1
+faz = "Sets each team's quota, in tokens."
+porque = "Tokens measure spending better than the number of requests: one request may be a hundred times larger than another."
+[[linhas]]
+n = 2
+faz = "Opens the log."
+porque = "It is the source of the cost per team and of the answer to an audit."
+[[linhas]]
+n = 4
+faz = "Defines the single door."
+porque = "The teams do not know the supplier's key."
+[[linhas]]
+n = 5
+faz = "Decides the code: 200 if it fits, 429 if it is over the quota."
+porque = "The decision comes before sending, while nothing has been spent."
+[[linhas]]
+n = 6
+faz = "Checks whether the request was accepted."
+porque = "A refused request does not use up quota."
+[[linhas]]
+n = 7
+faz = "Takes off the tokens."
+porque = "In a live gateway, the output is known only at the end: it estimates first and corrects afterwards."
+[[linhas]]
+n = 8
+faz = "Notes team, size and result."
+porque = "Accepted and refused requests both go in."
+[[linhas]]
+n = 9
+faz = "Returns the code."
+porque = "With a 429, the application knows it should wait, not repeat without pause."
+[[linhas]]
+n = 11
+faz = "Makes three requests from two teams."
+porque = "All are the same size."
+[[linhas]]
+n = 12
+faz = "Shows the team and the code."
+porque = "The second is the refusal."
+[[linhas]]
+n = 13
+faz = "Shows what is left."
+porque = "Support still has 100: it did not spend what was refused."
+[[linhas]]
+n = 14
+faz = "Counts the lines in the log."
+porque = "Three requests, three lines."
+
+[arquitetura]
+decisao = "A fictional company with 12 applications sets up a gateway in two copies. The price is one more step on each request and a team of two people to look after it."
+validade = "Review it if only one or two applications remain: the door costs more than it organises. Review it too if the extra step goes above 5% of the time to the first word or if the supplier already offers quota and cost per team."
+[[arquitetura.opcoes]]
+nome = "Own or contracted gateway"
+ganha = "One key per supplier, cost per team and model changes in one place."
+custa = "One more part that must not go down."
+motivo = "Chosen: there are 12 applications and three suppliers."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Each application calls directly"
+ganha = "No extra step."
+custa = "Twelve places holding a key and no total per team."
+motivo = "Turned down: a leaked key would have no clear owner."
+[[arquitetura.opcoes]]
+nome = "A single supplier, with its own dashboard"
+ganha = "Ready-made quota and cost."
+custa = "No reserve if it goes down or changes its price."
+motivo = "Turned down: two tasks passed the evaluation only with another model."
+
+[quebre]
+intro = "The main model is down. The gateway moves on to the next on the list, and nobody checked whether it was evaluated for that task."
+codigo = '''
+route = ["model-1", "model-2", "model-3"]
+down = {"model-1"}
+chosen = next(m for m in route if m not in down)
+print("Answer sent by", chosen)
+'''
+ler = "The service stayed up with `model-2`. Nobody was warned, and that model never went through the cases for this task. The dashboard shows all green while quality, or the rule about where the data goes, may have been broken."
+conserto = '''
+route = ["model-1", "model-2", "model-3"]
+down = {"model-1"}
+approved = {"model-1", "model-3"}
+
+def choose():
+    for model in route:
+        if model not in down and model in approved:
+            return model
+    return None
+
+chosen = choose()
+print("Answer sent by", chosen or "a person")
+print("Warning: reserve route in use" if chosen != route[0] else "Normal route")
+'''
+porque = "The reserve uses only a model approved for the task, and using it raises a warning. If none will do, the request goes to a person. A worse answer with no warning often costs more than a wait people know about."
+
+[agora]
+pedido = "Use the log to split the cost: add it up by team, at 20 per million tokens, and warn anyone over 80% of the month's budget."
+dica = "Add the tokens in a dictionary with `defaultdict(int)`. Then convert to money and compare with the budget."
+solucao = '''
+from collections import defaultdict
+
+log = [("sales", 900_000), ("support", 2_000_000), ("sales", 300_000), ("support", 2_500_000)]
+budget = {"sales": 60, "support": 100}
+used = defaultdict(int)
+for team, tokens in log:
+    used[team] += tokens
+for team, tokens in used.items():
+    cost = tokens * 20 / 1_000_000
+    share = cost / budget[team]
+    print(f"{team}: {cost:.0f} of {budget[team]} ({share:.0%})")
+    if share > 0.8:
+        print("  warn the team")
+'''
+explica = "Support has used 90 of 100 and gets the warning while there is still time to act. A warning at 80% and a block at 100% are different things: decide beforehand which uses may stop and which continue with someone's approval. A single price is a simplification; the actual one separates input and output."
+
+[lembrar]
+resumo = "One door for key, quota, cost and log, with a reserve that has been evaluated too."
+[[lembrar.perguntas]]
+p = "What does the gateway centralise?"
+r = "The suppliers' keys, the quota, the route to each model, the cost per team and the log."
+[[lembrar.perguntas]]
+p = "Why does the quota count tokens?"
+r = "Because requests vary a great deal in size, and billing follows tokens."
+[[lembrar.perguntas]]
+p = "What new risk does it create?"
+r = "It becomes a point that stops every application if it goes down. It needs more than one copy, monitoring and a plan for when it fails."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 6585, Additional HTTP Status Codes"
+url = "https://www.rfc-editor.org/rfc/rfc6585"
+apoia = "The 429 code, for anyone who has sent too many requests in a given time."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sheng and others (2024), Fairness in serving large language models"
+url = "https://doi.org/10.48550/arXiv.2401.00588"
+apoia = "Limiting only the number of requests shares capacity badly; the study counts input and output tokens. arXiv version, read as a preprint. DOI 10.48550/arXiv.2401.00588."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: quotas for Amazon Bedrock"
+url = "https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html"
+apoia = "One example of a supplier that controls use through token quotas. The gateway shares that quota among the teams."
+
+[[visuais]]
+id = "balcao"
+secao = "imagine"
+titulo = "Three teams, three models and one door"
+como = "Go from top to bottom. No line goes straight from a team to a model."
+alt = "Sales, support and archive connected to the gateway, which handles key, quota, cost and log and sends to three models"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><rect x="10" y="14" width="116" height="40" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="68" y="39.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">sales</text><path d="M68 54V74H200V94" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><rect x="142" y="14" width="116" height="40" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="39.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">support</text><path d="M200 54V74H200V94" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><rect x="274" y="14" width="116" height="40" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="332" y="39.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">archive</text><path d="M332 54V74H200V94" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 170V190H68V204" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M61 203h14l-7 12z" fill="#a9b7c6"/><rect x="10" y="216" width="116" height="40" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="68" y="241.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">model 1</text><path d="M200 170V190H200V204" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M193 203h14l-7 12z" fill="#a9b7c6"/><rect x="142" y="216" width="116" height="40" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="200" y="241.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">model 2</text><path d="M200 170V190H332V204" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M325 203h14l-7 12z" fill="#a9b7c6"/><rect x="274" y="216" width="116" height="40" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="332" y="241.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">model 3</text><path d="M193 91h14l-7 12z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M68 54V74H200V96"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M200 170V190H332V206"/></circle><rect x="60" y="104" width="280" height="66" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="200" y="131.98" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">gateway</text><text x="200" y="154.98" font-size="17" fill="#a9b7c6" text-anchor="middle">key, quota, cost, log</text></svg>
+'''
+[[visuais]]
+id = "cotas"
+secao = "rodar"
+titulo = "One team's quota runs out without affecting the other"
+como = "The outline is the quota; blue is what was used. The dashed red is the refused request."
+alt = "Sales used 200 of 1,000; support used 200 of 300 and had a second request for 200 refused"
+svg = '''
+<svg viewBox="0 0 400 216" font-family="system-ui"><rect width="400" height="216" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#a9b7c6" text-anchor="middle">tokens of each team</text><text x="20" y="50" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">sales: quota of 1,000</text><rect x="20" y="60" width="72" height="32" rx="4" fill="#6aaeff"/><text x="56" y="82" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">200</text><rect x="20" y="60" width="360" height="32" rx="4" fill="none" stroke="#e6edf3" stroke-width="2.5"/><text x="200" y="82" font-size="16" fill="#e6edf3" text-anchor="middle">800 left</text><text x="20" y="126" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">support: quota of 300</text><rect x="92" y="136" width="72" height="32" rx="4" fill="#432529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><text x="174" y="158" font-size="16" fill="#fb8b8b" text-anchor="start">the other 200 do not fit</text><rect x="20" y="136" width="72" height="32" rx="4" fill="#6aaeff"/><text x="56" y="158" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">200</text><rect x="20" y="136" width="108" height="32" rx="4" fill="none" stroke="#e6edf3" stroke-width="2.5"/><text x="200" y="200" font-size="15" fill="#a9b7c6" text-anchor="middle">one team does not spend another's quota</text></svg>
+'''

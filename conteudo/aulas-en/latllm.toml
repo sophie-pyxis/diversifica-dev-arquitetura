@@ -1,0 +1,142 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "The wait a person feels runs from sending the question to the first word. The time to write the rest is another number. Measuring the two separately tells you what to fix."
+imagine = """
+At a talk in another language, there are two kinds of interpreter. A consecutive one listens to everything, takes notes and only then speaks: the audience sits in silence for minutes. A simultaneous one starts seconds after the first sentence. The two talks finish at almost the same time, and they feel very different.
+
+Showing the answer while it is being written is called **streaming**. The time to the first word is the **TTFT**, short for time to first token.
+"""
+
+[preveja]
+codigo = '''
+def wait(first, per_second, tokens, live):
+    end = first + (tokens - 1) / per_second
+    return (first if live else end), end
+
+for name, live in [("All at once", False), ("Live", True)]:
+    feels, end = wait(0.8, 50, 301, live)
+    print(f"{name}: empty screen for {feels:.1f} s, ends at {end:.1f} s")
+feels, end = wait(0.8, 50, 151, False)
+print(f"Half the text: ends at {end:.1f} s")
+'''
+pergunta = "Does showing the answer live make the text finish earlier: yes or no?"
+resposta = "No. Both finish at 6.8 seconds. What changes is the empty screen, which drops from 6.8 to 0.8. To finish earlier, it had to write less: half the text ends at 3.8."
+
+[rodar]
+intro = "The times are invented, and nothing is really measured. Compare `feels` and `end` on both turns."
+
+[[linhas]]
+n = 1
+faz = "Defines the sum, with four inputs."
+porque = "First word, speed, length and way of showing it."
+[[linhas]]
+n = 2
+faz = "Adds the first word to the writing of the rest."
+porque = "The first token is already counted; hence tokens minus 1."
+[[linhas]]
+n = 3
+faz = "Returns the empty screen and the end."
+porque = "Without streaming, the screen stays empty until the end."
+[[linhas]]
+n = 5
+faz = "Tries both ways."
+porque = "Same model, same text, same speed."
+[[linhas]]
+n = 6
+faz = "Calculates with 0.8 s, 50 tokens per second and 301 tokens."
+porque = "The remaining 300 tokens take 6 seconds."
+[[linhas]]
+n = 7
+faz = "Shows both times."
+porque = "They are two measurements, with different names."
+[[linhas]]
+n = 8
+faz = "Repeats with half of the text."
+porque = "Now there are 150 tokens left, in 3 seconds."
+[[linhas]]
+n = 9
+faz = "Shows the earlier end."
+porque = "Asking for short answers is often the most direct cut in writing time."
+
+[quebre]
+intro = "The team measures the average time to the first word over 20 requests and celebrates."
+codigo = '''
+times = [0.6] * 17 + [5.0, 7.0, 9.0]
+average = sum(times) / len(times)
+print(f"Average: {average:.2f} s")
+print("2 s target met" if average <= 2 else "Target missed")
+'''
+ler = "The average is 1.56 and the target looks met. Three of the 20 people waited 5 seconds or more, and nobody waited 1.56. The average describes someone who does not exist and hides the tail."
+conserto = '''
+import math
+
+times = sorted([0.6] * 17 + [5.0, 7.0, 9.0])
+
+def percentile(p):
+    return times[math.ceil(p / 100 * len(times)) - 1]
+
+print(f"p50: {percentile(50)} s, p95: {percentile(95)} s")
+print("2 s target met" if percentile(95) <= 2 else "Target missed at p95")
+'''
+porque = "The p50 is 0.6 and the p95 is 7. Half of the people are well served, and 1 in 20 waits 7 seconds or more. With only 20 measurements, the p95 depends on a single value: in production, use many more."
+
+[agora]
+pedido = "Before the first word, the answer goes through entry (0.1 s), search (0.3 s), guardrail (0.2 s) and model (0.6 s). The target is 1 second. See what changes if search and guardrail run at the same time."
+dica = "In sequence, add everything. In parallel, the double stage lasts as long as the slower one: use `max`."
+solucao = '''
+entry, search, guardrail, model = 0.1, 0.3, 0.2, 0.6
+plans = {
+    "in sequence": entry + search + guardrail + model,
+    "search and guardrail together": entry + max(search, guardrail) + model,
+}
+for name, time in plans.items():
+    print(f"{name}: {time:.1f} s, on target? {round(time, 2) <= 1.0}")
+'''
+explica = "From 1.2 down to 1.0 second, without changing the model. The price: if the guardrail blocks the question, the search was done for nothing. And one rule remains: the model starts only after both have finished."
+
+[lembrar]
+resumo = "Measure the first word and the end separately, and look at the p95 of both."
+[[lembrar.perguntas]]
+p = "What reduces the writing time?"
+r = "Writing fewer tokens or using a faster model. Cutting the question tends to affect the first word more."
+[[lembrar.perguntas]]
+p = "When can streaming not be used?"
+r = "When the whole answer has to be checked before it appears. A middle way is to check it sentence by sentence."
+[[lembrar.perguntas]]
+p = "What about a report that runs overnight?"
+r = "Nobody is watching for the first word. What counts there is the end and the cost."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Liu and others (2024), Andes: defining and enhancing quality-of-experience in LLM-based text streaming services"
+url = "https://doi.org/10.48550/arXiv.2404.16283"
+apoia = "Assesses the experience by the first word and the pace of the following ones, not only by the total time. Preprint, not peer reviewed in this version. DOI 10.48550/arXiv.2404.16283."
+[[fontes]]
+tipo = "cientifica"
+texto = "Dean and Barroso (2013), The tail at scale"
+url = "https://doi.org/10.1145/2408776.2408794"
+apoia = "The variation in response time has to be dealt with in large services. DOI 10.1145/2408776.2408794."
+[[fontes]]
+tipo = "oficial"
+texto = "OpenAI: latency optimization"
+url = "https://developers.openai.com/api/docs/guides/latency-optimization"
+apoia = "One example of a guide that separates the first word from the total time and compares p50 and p95."
+
+[[visuais]]
+id = "telas"
+secao = "rodar"
+titulo = "The end is the same; the empty screen is not"
+como = "The dot moves through time. Grey is an empty screen; green is text appearing."
+alt = "All at once, the screen stays empty until 6.8 seconds; live, the text starts at 0.8 and ends at 6.8"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><text x="20" y="44" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">all at once</text><rect x="20" y="54" width="340" height="34" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="190" y="77" font-size="16" fill="#e6edf3" text-anchor="middle">empty screen</text><text x="20" y="128" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">live</text><rect x="20" y="138" width="40" height="34" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><rect x="60" y="138" width="300" height="34" fill="#34d399" stroke="#34d399" stroke-width="2"/><text x="210" y="161" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">the person is already reading</text><path d="M20 190H370" fill="none" stroke="#a9b7c6" stroke-width="2"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="6.8s" repeatCount="indefinite" path="M20 190H360"/></circle><text x="20" y="212" font-size="15" fill="#a9b7c6" text-anchor="start">0 s</text><text x="74" y="212" font-size="15" fill="#34d399" text-anchor="middle">0.8 s</text><text x="360" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">6.8 s</text></svg>
+'''
+[[visuais]]
+id = "etapas"
+secao = "agora"
+titulo = "Half of the wait comes before the model"
+como = "Each bar starts where the previous one ended. The last one shows the sum."
+alt = "Entry 0.1, search 0.3, guardrail 0.2 and model 0.6 seconds add up to 1.2 seconds"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><text x="14" y="42" font-size="16" fill="#e6edf3" text-anchor="start">entry</text><rect x="108" y="22" width="20" height="28" rx="3" fill="#94a3b8"/><text x="136" y="42" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">0.1 s</text><path d="M128 50V62" fill="none" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="6 5"/><text x="14" y="82" font-size="16" fill="#e6edf3" text-anchor="start">search</text><rect x="128" y="62" width="60" height="28" rx="3" fill="#6aaeff"/><text x="196" y="82" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">0.3 s</text><path d="M188 90V102" fill="none" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="6 5"/><text x="14" y="122" font-size="16" fill="#e6edf3" text-anchor="start">guardrail</text><rect x="188" y="102" width="40" height="28" rx="3" fill="#c084fc"/><text x="236" y="122" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">0.2 s</text><path d="M228 130V142" fill="none" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="6 5"/><text x="14" y="162" font-size="16" fill="#e6edf3" text-anchor="start">model</text><rect x="228" y="142" width="120" height="28" rx="3" fill="#facc15"/><text x="356" y="162" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">0.6 s</text><path d="M348 170V182" fill="none" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="6 5"/><text x="14" y="202" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">total</text><rect x="108" y="182" width="240" height="28" rx="3" fill="#34d399"/><text x="356" y="202" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">1.2 s</text></svg>
+'''

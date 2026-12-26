@@ -1,0 +1,197 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A cache avoids paying twice for the same answer. Routing sends each task to the cheapest model that still does it well. Both are only worthwhile if quality is measured afterwards."
+imagine = """
+At the health centre, the question "what time do vaccinations start?" has a poster on the door. Anyone who needs a dressing sees the nursing assistant. The doctor sees what only the doctor can. Nobody went without care, and the doctor's queue got shorter.
+
+The poster is the **cache**: a stored answer. The triage is the **routing**. The risk is similar too: an old poster gives wrong information, and a hurried triage sends a serious case to the wrong queue.
+"""
+
+[preveja]
+codigo = '''
+cache = {}
+calls = {"small": 0, "large": 0}
+
+def answer(question):
+    key = question.lower().strip(" ?")
+    if key not in cache:
+        model = "large" if "compare" in key else "small"
+        calls[model] += 1
+        cache[key] = f"answer from {model}"
+    return cache[key]
+
+for q in ["When do you open?", "when do you open", "Compare the vaccines", "When do you open?"]:
+    print(q, "->", answer(q))
+print(calls)
+'''
+pergunta = "Four questions arrive. How many calls to the models take place: two, three or four?"
+resposta = "Two. The three questions about opening hours become the same key, and only the first calls the small model. The comparison goes to the large one."
+
+[rodar]
+intro = "The models are pretend ones and return a fixed sentence. Follow `cache` and `calls` at each question."
+
+[[linhas]]
+n = 1
+faz = "Creates the cache, empty."
+porque = "It links a question to a stored answer."
+[[linhas]]
+n = 2
+faz = "Starts the count of calls."
+porque = "Each call is money. The count shows the saving."
+[[linhas]]
+n = 4
+faz = "Defines the function that answers."
+porque = "Cache and routing sit behind it; whoever asks does not notice."
+[[linhas]]
+n = 5
+faz = "Standardises the question."
+porque = "Capital letters and question marks no longer create different keys."
+[[linhas]]
+n = 6
+faz = "Checks whether the key does not exist yet."
+porque = "Only a new question gets past this point."
+[[linhas]]
+n = 7
+faz = "Chooses the model by the task."
+porque = "One word is a poor rule. Real projects use measured rules or a classifier."
+[[linhas]]
+n = 8
+faz = "Adds one call to the chosen model."
+porque = "This is where the spending happens."
+[[linhas]]
+n = 9
+faz = "Stores the answer."
+porque = "An expiry date is missing here. If the opening time changes, the cache keeps the old one."
+[[linhas]]
+n = 10
+faz = "Returns what is stored."
+porque = "It works for the new question and for the repeated one."
+[[linhas]]
+n = 12
+faz = "Goes through four questions."
+porque = "Three say the same thing, written differently."
+[[linhas]]
+n = 13
+faz = "Shows each answer."
+porque = "Compare the matching lines."
+[[linhas]]
+n = 14
+faz = "Shows the calls."
+porque = "One for each model."
+
+[arquitetura]
+decisao = "A fictional network of health centres uses a cache only for public answers, valid for one day, and routes by measured task. The price is maintaining two evaluations, one per model, and accepting information up to a day old."
+validade = "Review it if a model changes version, if the simple task falls below 90% or if the price gap shrinks to the point where it no longer pays for the second evaluation. During a vaccination campaign, one day is too long."
+[[arquitetura.opcoes]]
+nome = "Public cache and routing by task"
+ganha = "3,200 instead of 12,000, in invented units."
+custa = "Two evaluations and a routing rule to maintain."
+motivo = "Chosen: 80% of the questions are simple and public."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Everything on the large model"
+ganha = "A single evaluation and no wrong route."
+custa = "Almost four times the cost."
+motivo = "Turned down: the gain on simple questions is 1 point."
+[[arquitetura.opcoes]]
+nome = "Everything on the small model"
+ganha = "The lowest cost per call."
+custa = "39% wrong on comparisons."
+motivo = "Turned down: getting vaccine comparisons wrong puts people at risk."
+
+[quebre]
+intro = "The cache was a success, and the team switched it on for everything. The key is still only the question."
+codigo = '''
+appointments = {"Iara": "Tuesday, 9am", "Caio": "Friday, 2pm"}
+cache = {}
+
+def when(person, question):
+    if question not in cache:
+        cache[question] = appointments[person]
+    return cache[question]
+
+print("Iara:", when("Iara", "When is my appointment?"))
+print("Caio:", when("Caio", "When is my appointment?"))
+'''
+ler = "Caio received Iara's appointment. Besides being wrong, the program showed one person's health data to another. The question is the same; the right answer depends on who asks, and the key did not know that."
+conserto = '''
+appointments = {"Iara": "Tuesday, 9am", "Caio": "Friday, 2pm"}
+cache = {}
+
+def when(person, question):
+    if "my" in question.split():
+        return appointments[person] + " (no cache)"
+    return cache.setdefault(question, "from 8am to 5pm")
+
+print("Iara:", when("Iara", "When is my appointment?"))
+print("Caio:", when("Caio", "When is my appointment?"))
+print("Caio:", when("Caio", "When do you open?"))
+'''
+porque = "Personal answers stay out of the shared cache; the public one remains in it. Looking for a word is a teaching shortcut. The safe path is to decide by type of data: only what is public goes into the cache, and the rest stays out until someone proves otherwise."
+
+[agora]
+pedido = "Choose the model by task using measured quality: take the cheapest one that gets at least 90% right."
+dica = "Filter the models that pass 0.90 on that task and use `min` with the price."
+solucao = '''
+price = {"small": 1, "large": 12}
+right = {
+    "opening hours": {"small": 0.97, "large": 0.98},
+    "comparisons": {"small": 0.61, "large": 0.93},
+}
+volume = {"opening hours": 800, "comparisons": 200}
+total = 0
+for task, scores in right.items():
+    suitable = [m for m, score in scores.items() if score >= 0.90]
+    chosen = min(suitable, key=price.get)
+    total += volume[task] * price[chosen]
+    print(task, "->", chosen)
+print(f"Cost {total}, against {1000 * price['large']} with everything on the large one")
+'''
+explica = "The cost falls from 12,000 to 3,200 without using the small model where it gets things wrong. The small model's overall average would be 90%, and it would hide the 61% on comparisons. Measure by task and repeat it when one of the models changes."
+
+[lembrar]
+resumo = "Store only what is public and has an expiry date; send each task to the cheapest model that passed the measurement."
+[[lembrar.perguntas]]
+p = "What is the difference between storing answers and the supplier's cache?"
+r = "Storing answers avoids the call. The supplier's prefix cache still calls the model, but charges less for the repeated start of the text."
+[[lembrar.perguntas]]
+p = "Why does the fixed part of the prompt come first?"
+r = "Because reuse lasts for as long as the start is the same. A date at the top changes everything after it."
+[[lembrar.perguntas]]
+p = "Does a cache always save money?"
+r = "No. Some suppliers charge more to write to the cache. With few repeats, writing costs more than reading gives back."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bang (2023), GPTCache: an open-source semantic cache for LLM applications enabling faster answers and cost savings"
+url = "https://doi.org/10.18653/v1/2023.nlposs-1.24"
+apoia = "A cache that stores answers and avoids new calls to the model. DOI 10.18653/v1/2023.nlposs-1.24."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ong and others (2024), RouteLLM: learning to route LLMs with preference data"
+url = "https://doi.org/10.48550/arXiv.2406.18665"
+apoia = "Choosing between a stronger and a weaker model at each request lowered cost in the study's tests. arXiv version, read as a preprint. DOI 10.48550/arXiv.2406.18665."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: prompt caching in Amazon Bedrock"
+url = "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html"
+apoia = "One example of a prefix cache: fixed content at the start, an expiry time and no guarantee of a hit."
+
+[[visuais]]
+id = "caminhos"
+secao = "rodar"
+titulo = "Only a new question spends, and not always on the large model"
+como = "Go from top to bottom. On the left, the stored answer; on the right, the choice of model."
+alt = "The question goes through the cache; if it was answered before, a copy comes back; if not, the task decides between the small and the large model"
+svg = '''
+<svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M200 54V109H68V206"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M200 54V179H336V206"/></circle><rect x="130" y="12" width="140" height="42" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="39.12" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">question</text><path d="M200 54V74" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M193 73h14l-7 12z" fill="#a9b7c6"/><rect x="115" y="86" width="170" height="46" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="200" y="115.12" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">answered before?</text><path d="M115 109H68V200" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M61 201h14l-7 12z" fill="#a9b7c6"/><rect x="8" y="214" width="120" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="68" y="232.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">copy</text><text x="68" y="253.26" font-size="15" fill="#a9b7c6" text-anchor="middle">no call</text><text x="90" y="100" font-size="15" fill="#a9b7c6" text-anchor="middle">yes</text><path d="M200 132V148" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M193 147h14l-7 12z" fill="#a9b7c6"/><text x="216" y="150" font-size="15" fill="#a9b7c6" text-anchor="start">no</text><rect x="140" y="160" width="150" height="38" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="215" y="184.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">which task?</text><path d="M200 198V204" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M193 203h14l-7 12z" fill="#a9b7c6"/><path d="M290 179H336V202" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M329 201h14l-7 12z" fill="#a9b7c6"/><rect x="142" y="214" width="116" height="46" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="200" y="232.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">small</text><text x="200" y="253.26" font-size="15" fill="#a9b7c6" text-anchor="middle">facts</text><rect x="272" y="214" width="120" height="46" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="332" y="232.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">large</text><text x="332" y="253.26" font-size="15" fill="#a9b7c6" text-anchor="middle">comparison</text></svg>
+'''
+[[visuais]]
+id = "prefixo"
+secao = "lembrar"
+titulo = "A date at the top ruins the reuse"
+como = "Each row is a prompt. Reuse runs from the left up to the first difference."
+alt = "With the fixed text first, instructions and manual are reused; with the date first, nothing is"
+svg = '''
+<svg viewBox="0 0 400 224" font-family="system-ui"><rect width="400" height="224" fill="#0f1419"/><text x="14" y="38" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">fixed part first</text><rect x="14" y="48" width="240" height="38" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="134" y="72.4" font-size="15" fill="#e6edf3" text-anchor="middle">instructions and manual</text><rect x="258" y="48" width="50" height="38" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="283" y="72.4" font-size="15" fill="#e6edf3" text-anchor="middle">date</text><rect x="312" y="48" width="76" height="38" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="350" y="72.4" font-size="15" fill="#e6edf3" text-anchor="middle">question</text><text x="14" y="106" font-size="15" fill="#34d399" text-anchor="start">reuses the green part</text><text x="14" y="136" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">date first</text><rect x="14" y="146" width="50" height="38" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="39" y="170.4" font-size="15" fill="#e6edf3" text-anchor="middle">date</text><rect x="68" y="146" width="240" height="38" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/><text x="188" y="170.4" font-size="15" fill="#e6edf3" text-anchor="middle">instructions and manual</text><rect x="312" y="146" width="76" height="38" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="350" y="170.4" font-size="15" fill="#e6edf3" text-anchor="middle">question</text><text x="14" y="204" font-size="15" fill="#fb8b8b" text-anchor="start">the start changed: nothing is reused</text></svg>
+'''

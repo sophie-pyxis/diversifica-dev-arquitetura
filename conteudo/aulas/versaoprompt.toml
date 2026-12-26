@@ -1,0 +1,177 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Publicar um prompt é apontar um apelido para uma versão que não muda mais. Voltar é apontar o apelido para a versão anterior."
+imagine = """
+Em uma rádio comunitária, cada programa gravado fica em uma pasta numerada. Na mesa de som há uma plaquinha: "NO AR". Para trocar de programa, alguém move a plaquinha. Se a gravação nova tiver um defeito, a plaquinha volta para a pasta anterior, que continua no mesmo lugar.
+
+O **apelido** (alias) é essa plaquinha. O aplicativo pede "a versão de produção", e uma tabela diz qual é. As versões ficam guardadas e ninguém escreve por cima delas.
+"""
+
+[preveja]
+codigo = '''
+registro = {1: "Responda em uma frase.", 2: "Responda em uma frase e cite o prazo."}
+apelidos = {"producao": 1}
+historico = []
+
+def publicar(versao):
+    historico.append(apelidos["producao"])
+    apelidos["producao"] = versao
+
+publicar(2)
+print("No ar:", registro[apelidos["producao"]])
+publicar(historico[-1])
+print("No ar:", registro[apelidos["producao"]])
+print("Guardadas:", len(registro), "| caminho:", historico)
+'''
+pergunta = "Depois da volta, quantas versões continuam guardadas: nenhuma, uma ou duas?"
+resposta = "Duas. A volta não apagou a versão 2: ela trocou um número. A versão com problema fica disponível para estudo, e o caminho mostra por onde a produção passou."
+
+[rodar]
+intro = "Olhe `apelidos` antes e depois de cada chamada. O `registro` não muda em nenhum momento."
+
+[[linhas]]
+n = 1
+faz = "Guarda duas versões, cada uma com um número."
+porque = "Aqui guardamos só o texto. Em um projeto real, cada versão leva também modelo e parâmetros."
+[[linhas]]
+n = 2
+faz = "Aponta o apelido para a versão 1."
+porque = "O aplicativo conhece o apelido, e não o número."
+[[linhas]]
+n = 3
+faz = "Começa o caminho, vazio."
+porque = "Sem ele, a volta depende de alguém lembrar qual era a anterior."
+[[linhas]]
+n = 5
+faz = "Define a publicação."
+porque = "Uma porta só: toda troca passa por aqui."
+[[linhas]]
+n = 6
+faz = "Anota a versão que estava no ar."
+porque = "A anotação vem antes da troca, para existir mesmo se algo falhar depois."
+[[linhas]]
+n = 7
+faz = "Move o apelido."
+porque = "É a publicação inteira. Nenhum aplicativo foi instalado de novo."
+[[linhas]]
+n = 9
+faz = "Publica a versão 2."
+porque = "Em um projeto real, ela já teria revisão e avaliação."
+[[linhas]]
+n = 10
+faz = "Mostra o texto que o aplicativo recebe."
+porque = "O caminho é apelido, número, texto."
+[[linhas]]
+n = 11
+faz = "Volta para a última versão anotada."
+porque = "Voltar usa a mesma função que publicar. Um caminho que se usa sempre falha menos na emergência."
+[[linhas]]
+n = 12
+faz = "Mostra o texto de novo."
+porque = "É o da versão 1."
+[[linhas]]
+n = 13
+faz = "Mostra o que ficou guardado e o caminho."
+porque = "O caminho 1, 2 conta que a versão 2 esteve no ar."
+
+[arquitetura]
+decisao = "Uma loja fictícia guarda cada versão no repositório e publica por apelido. O preço é manter uma tabela de apelidos e consultá-la a cada poucos segundos, em troca de voltar sem instalar o aplicativo de novo."
+validade = "Reveja se o prompt mudar poucas vezes por ano: aí o número fixo no código resolve com menos peças. Reveja também se vários produtos usarem o mesmo prompt, porque um apelido só mudaria todos ao mesmo tempo."
+[[arquitetura.opcoes]]
+nome = "Versão imutável com apelido"
+ganha = "Volta em segundos e histórico completo."
+custa = "Uma tabela a mais, com permissão para poucas pessoas."
+motivo = "Escolhida: a loja muda o prompt toda semana."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Número fixo no código"
+ganha = "Nenhuma peça nova."
+custa = "Voltar exige publicar o aplicativo inteiro."
+motivo = "Recusada: a publicação da loja leva 40 minutos, número inventado."
+[[arquitetura.opcoes]]
+nome = "Editar o texto na tela de produção"
+ganha = "Correção imediata."
+custa = "Sem revisão, sem histórico e sem prova."
+motivo = "Recusada: apaga o que foi respondido ontem."
+
+[quebre]
+intro = "Com pressa, alguém corrigiu o texto da versão 2 sem criar a 3."
+codigo = '''
+registro = {2: "O prazo de troca é de 7 dias."}
+trace_de_ontem = {"versao": 2, "resposta": "Você tem 7 dias."}
+registro[2] = "O prazo de troca é de 10 dias."
+print("Resposta de ontem:", trace_de_ontem["resposta"])
+print("Regra da versão 2:", registro[trace_de_ontem["versao"]])
+'''
+ler = "Não há erro na tela. O registro de ontem aponta para a versão 2, e a versão 2 agora diz outra coisa. Quem investigar vai concluir que o modelo desobedeceu. A prova foi apagada pela correção."
+conserto = '''
+registro = {2: "O prazo de troca é de 7 dias."}
+
+def registrar(numero, texto):
+    if numero in registro:
+        return f"Versão {numero} já existe. Crie a {max(registro) + 1}."
+    registro[numero] = texto
+    return f"Versão {numero} criada."
+
+print(registrar(2, "O prazo de troca é de 10 dias."))
+print(registrar(3, "O prazo de troca é de 10 dias."))
+print("Regra da versão 2:", registro[2])
+'''
+porque = "Uma versão publicada não muda mais. Corrigir é criar a próxima. Ferramentas de registro de prompt costumam impor isso; se a sua não impõe, a regra precisa estar no código."
+
+[agora]
+pedido = "Coloque uma porta antes da publicação. A candidata só passa se nenhum grupo de casos piorar mais de 2 acertos, mesmo que o total melhore."
+dica = "Compare grupo a grupo e junte os que pioraram em uma lista."
+solucao = '''
+atual = {"prazo": 7, "troca": 40, "recusa": 20}
+candidata = {"prazo": 12, "troca": 46, "recusa": 15}
+print("Total:", sum(atual.values()), "->", sum(candidata.values()))
+pioraram = [g for g in atual if atual[g] - candidata[g] > 2]
+if pioraram:
+    print("Não publicar. Piorou em:", pioraram)
+else:
+    print("Pode publicar")
+'''
+explica = "O total subiu de 67 para 73, e mesmo assim a porta fechou. A candidata passou a responder o que deveria recusar. Uma média melhor pode esconder um grupo pior, e esse grupo pode ser o mais arriscado. Os números são inventados."
+
+[lembrar]
+resumo = "Versão não muda, apelido muda, e voltar usa a mesma porta que publicar."
+[[lembrar.perguntas]]
+p = "O que é um apelido de produção?"
+r = "Um nome estável que aponta para uma versão numerada. O aplicativo usa o nome; a equipe troca o número."
+[[lembrar.perguntas]]
+p = "Por que cada resposta deve guardar o número, e não o apelido?"
+r = "Porque o apelido vai apontar para outra versão amanhã. O número continua dizendo qual texto estava em uso."
+[[lembrar.perguntas]]
+p = "Voltar o prompt sempre desfaz o problema?"
+r = "Não. Se o fornecedor trocou o modelo ou os documentos mudaram, o texto antigo pode responder de outro jeito. Por isso a versão guarda o conjunto."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen, Zaharia e Zou (2024), How is ChatGPT's behavior changing over time?"
+url = "https://doi.org/10.1162/99608f92.5317da47"
+apoia = "O mesmo serviço, em março e em junho de 2023, deu resultados muito diferentes nas mesmas tarefas. DOI 10.1162/99608f92.5317da47."
+[[fontes]]
+tipo = "oficial"
+texto = "MLflow: registro de prompts"
+url = "https://mlflow.org/docs/latest/genai/prompt-registry/"
+apoia = "Um exemplo de ferramenta com versões que não mudam e apelidos que podem mudar."
+
+[[visuais]]
+id = "apelido"
+secao = "rodar"
+titulo = "Voltar é mover a seta"
+como = "A seta cheia mostra a versão no ar. A tracejada mostra onde o apelido estava antes da volta."
+alt = "O apelido producao aponta para a versão 1, de novo no ar; a versão 2 está fora do ar e continua guardada no registro"
+svg = '''
+<svg viewBox="0 0 400 244" font-family="system-ui"><rect width="400" height="244" fill="#0f1419"/><rect x="20" y="20" width="150" height="48" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="95" y="39.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">apelido</text><text x="95" y="60.26" font-size="15" fill="#a9b7c6" text-anchor="middle">producao</text><rect x="236" y="20" width="150" height="48" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="311" y="39.4" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">registro</text><text x="311" y="59.4" font-size="15" fill="#a9b7c6" text-anchor="middle">nada é apagado</text><rect x="236" y="100" width="150" height="48" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="311" y="119.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">versão 1</text><text x="311" y="140.26" font-size="15" fill="#a9b7c6" text-anchor="middle">de novo no ar</text><rect x="236" y="176" width="150" height="48" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="311" y="195.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">versão 2</text><text x="311" y="216.26" font-size="15" fill="#a9b7c6" text-anchor="middle">guardada</text><path d="M95 68V124H222" fill="none" stroke="#facc15" stroke-width="3"/><path d="M223 117v14l12-7z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M95 68V124H224"/></circle><path d="M95 124V200H222" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M223 193v14l12-7z" fill="#a9b7c6"/><text x="18" y="232" font-size="15" fill="#a9b7c6" text-anchor="start">só a seta mudou</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "agora"
+titulo = "Nenhuma versão vai ao ar sem passar pelos casos"
+como = "Siga as setas a partir do rascunho. O nome na seta é o que faz a versão mudar de estado."
+alt = "Estados de uma versão: rascunho, avaliada, no ar e guardada"
+svg = '''
+<svg viewBox="0 0 400 244" font-family="system-ui"><rect width="400" height="244" fill="#0f1419"/><rect x="16" y="24" width="150" height="56" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="91" y="58.48" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">rascunho</text><rect x="234" y="24" width="150" height="56" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="309" y="58.48" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">avaliada</text><rect x="234" y="164" width="150" height="56" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="309" y="198.48" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">no ar</text><rect x="16" y="164" width="150" height="56" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="91" y="198.48" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">guardada</text><path d="M166 52H222" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M223 45v14l12-7z" fill="#a9b7c6"/><text x="198" y="40" font-size="15" fill="#a9b7c6" text-anchor="middle">casos</text><path d="M309 80V152" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M302 153h14l-7 12z" fill="#a9b7c6"/><text x="298" y="124" font-size="15" fill="#a9b7c6" text-anchor="end">move o apelido</text><path d="M234 192H178" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M177 185v14l-12-7z" fill="#a9b7c6"/><text x="200" y="216" font-size="15" fill="#a9b7c6" text-anchor="middle">troca</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M166 52H309V192H166"/></circle></svg>
+'''

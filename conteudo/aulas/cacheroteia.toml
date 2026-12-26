@@ -1,0 +1,197 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Cache evita pagar duas vezes pela mesma resposta. Roteamento manda cada tarefa para o modelo mais barato que ainda a faz bem. Os dois só valem se a qualidade for medida depois."
+imagine = """
+No posto de saúde, a pergunta "que horas abre a vacina?" tem um cartaz na porta. Quem precisa de curativo fala com a técnica de enfermagem. A médica atende o que só ela pode atender. Ninguém ficou sem cuidado, e a fila da médica diminuiu.
+
+O cartaz é o **cache**: uma resposta guardada. A triagem é o **roteamento**. O risco também se parece: um cartaz velho informa errado, e uma triagem apressada manda um caso grave para a fila errada.
+"""
+
+[preveja]
+codigo = '''
+cache = {}
+chamadas = {"pequeno": 0, "grande": 0}
+
+def responder(pergunta):
+    chave = pergunta.lower().strip(" ?")
+    if chave not in cache:
+        modelo = "grande" if "compare" in chave else "pequeno"
+        chamadas[modelo] += 1
+        cache[chave] = f"resposta do {modelo}"
+    return cache[chave]
+
+for p in ["Que horas abre?", "que horas abre", "Compare as vacinas", "Que horas abre?"]:
+    print(p, "->", responder(p))
+print(chamadas)
+'''
+pergunta = "Chegam quatro perguntas. Quantas chamadas aos modelos acontecem: duas, três ou quatro?"
+resposta = "Duas. As três perguntas sobre horário viram a mesma chave, e só a primeira chama o modelo pequeno. A comparação vai para o grande."
+
+[rodar]
+intro = "Os modelos são de mentira e devolvem uma frase fixa. Acompanhe `cache` e `chamadas` a cada pergunta."
+
+[[linhas]]
+n = 1
+faz = "Cria o cache, vazio."
+porque = "Ele liga uma pergunta a uma resposta guardada."
+[[linhas]]
+n = 2
+faz = "Começa a contagem de chamadas."
+porque = "Cada chamada é dinheiro. A contagem mostra a economia."
+[[linhas]]
+n = 4
+faz = "Define a função que responde."
+porque = "Cache e roteamento ficam atrás dela; quem pergunta não percebe."
+[[linhas]]
+n = 5
+faz = "Padroniza a pergunta."
+porque = "Maiúsculas e interrogação deixam de criar chaves diferentes."
+[[linhas]]
+n = 6
+faz = "Verifica se a chave ainda não existe."
+porque = "Só uma pergunta nova passa daqui."
+[[linhas]]
+n = 7
+faz = "Escolhe o modelo pela tarefa."
+porque = "Uma palavra é uma regra pobre. Projetos reais usam regras medidas ou um classificador."
+[[linhas]]
+n = 8
+faz = "Soma uma chamada ao modelo escolhido."
+porque = "Aqui o gasto acontece."
+[[linhas]]
+n = 9
+faz = "Guarda a resposta."
+porque = "Falta aqui um prazo de validade. Se o horário mudar, o cache continua com o antigo."
+[[linhas]]
+n = 10
+faz = "Devolve o que está guardado."
+porque = "Serve para a pergunta nova e para a repetida."
+[[linhas]]
+n = 12
+faz = "Percorre quatro perguntas."
+porque = "Três dizem a mesma coisa, com escrita diferente."
+[[linhas]]
+n = 13
+faz = "Mostra cada resposta."
+porque = "Compare as linhas iguais."
+[[linhas]]
+n = 14
+faz = "Mostra as chamadas."
+porque = "Uma para cada modelo."
+
+[arquitetura]
+decisao = "Uma rede fictícia de postos usa cache só para respostas públicas, com validade de um dia, e roteia por tarefa medida. O preço é manter duas avaliações, uma por modelo, e aceitar informação com até um dia de atraso."
+validade = "Reveja se um modelo mudar de versão, se a tarefa simples ficar abaixo de 90% ou se a diferença de preço cair a ponto de não pagar a segunda avaliação. Em campanha de vacina, a validade de um dia é longa demais."
+[[arquitetura.opcoes]]
+nome = "Cache público e rota por tarefa"
+ganha = "3.200 no lugar de 12.000, em unidades inventadas."
+custa = "Duas avaliações e uma regra de rota para manter."
+motivo = "Escolhida: 80% das perguntas são simples e públicas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tudo no modelo grande"
+ganha = "Uma avaliação só e nenhuma rota errada."
+custa = "Quase quatro vezes o custo."
+motivo = "Recusada: o ganho nas perguntas simples é de 1 ponto."
+[[arquitetura.opcoes]]
+nome = "Tudo no modelo pequeno"
+ganha = "O menor custo por chamada."
+custa = "39% de erro nas comparações."
+motivo = "Recusada: comparar vacinas errado traz risco para as pessoas."
+
+[quebre]
+intro = "O cache fez sucesso, e a equipe ligou para tudo. A chave continua sendo só a pergunta."
+codigo = '''
+consultas = {"Iara": "terça, 9h", "Caio": "sexta, 14h"}
+cache = {}
+
+def quando(pessoa, pergunta):
+    if pergunta not in cache:
+        cache[pergunta] = consultas[pessoa]
+    return cache[pergunta]
+
+print("Iara:", quando("Iara", "Quando é a minha consulta?"))
+print("Caio:", quando("Caio", "Quando é a minha consulta?"))
+'''
+ler = "Caio recebeu o horário de Iara. Além de errado, o programa mostrou dado de saúde de uma pessoa para outra. A pergunta é igual; a resposta certa depende de quem pergunta, e a chave não sabia disso."
+conserto = '''
+consultas = {"Iara": "terça, 9h", "Caio": "sexta, 14h"}
+cache = {}
+
+def quando(pessoa, pergunta):
+    if "minha" in pergunta or "meu" in pergunta:
+        return consultas[pessoa] + " (sem cache)"
+    return cache.setdefault(pergunta, "das 8h às 17h")
+
+print("Iara:", quando("Iara", "Quando é a minha consulta?"))
+print("Caio:", quando("Caio", "Quando é a minha consulta?"))
+print("Caio:", quando("Caio", "Que horas abre?"))
+'''
+porque = "Resposta pessoal ficou fora do cache compartilhado; a pública continua nele. Procurar a palavra é uma redução didática. O caminho seguro é decidir por tipo de dado: só entra no cache o que é público, e o resto fica de fora até alguém provar o contrário."
+
+[agora]
+pedido = "Escolha o modelo por tarefa com a qualidade medida: fique com o mais barato que acerta pelo menos 90%."
+dica = "Filtre os modelos que passam de 0,90 naquela tarefa e use `min` com o preço."
+solucao = '''
+preco = {"pequeno": 1, "grande": 12}
+acerto = {
+    "horários": {"pequeno": 0.97, "grande": 0.98},
+    "comparações": {"pequeno": 0.61, "grande": 0.93},
+}
+volume = {"horários": 800, "comparações": 200}
+total = 0
+for tarefa, notas in acerto.items():
+    servem = [m for m, nota in notas.items() if nota >= 0.90]
+    escolhido = min(servem, key=preco.get)
+    total += volume[tarefa] * preco[escolhido]
+    print(tarefa, "->", escolhido)
+print(f"Custo {total}, contra {1000 * preco['grande']} com tudo no grande")
+'''
+explica = "O custo cai de 12.000 para 3.200 sem usar o pequeno onde ele erra. A média geral do pequeno seria 90%, e ela esconderia os 61% nas comparações. Meça por tarefa e repita a medida quando um dos modelos mudar."
+
+[lembrar]
+resumo = "Guarde só o que é público e tem validade; mande cada tarefa ao mais barato que passou na medida."
+[[lembrar.perguntas]]
+p = "Que diferença há entre guardar respostas e o cache do fornecedor?"
+r = "Guardar respostas evita a chamada. O cache de prefixo do fornecedor ainda chama o modelo, mas cobra menos pelo começo repetido do texto."
+[[lembrar.perguntas]]
+p = "Por que a parte fixa do prompt vem primeiro?"
+r = "Porque o reaproveitamento vale enquanto o começo for igual. Uma data no topo muda tudo o que vem depois."
+[[lembrar.perguntas]]
+p = "Cache sempre economiza?"
+r = "Não. Alguns fornecedores cobram mais para gravar no cache. Com poucas repetições, a gravação custa mais do que a leitura devolve."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bang (2023), GPTCache: an open-source semantic cache for LLM applications enabling faster answers and cost savings"
+url = "https://doi.org/10.18653/v1/2023.nlposs-1.24"
+apoia = "Um cache que guarda respostas e evita novas chamadas ao modelo. DOI 10.18653/v1/2023.nlposs-1.24."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ong e outros (2024), RouteLLM: learning to route LLMs with preference data"
+url = "https://doi.org/10.48550/arXiv.2406.18665"
+apoia = "Escolher entre um modelo mais forte e um mais fraco a cada pedido reduziu o custo nos testes do estudo. Versão do arXiv, lida como preprint. DOI 10.48550/arXiv.2406.18665."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: cache de prompt no Amazon Bedrock"
+url = "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html"
+apoia = "Um exemplo de cache de prefixo: conteúdo fixo no começo, prazo de validade e nenhuma garantia de acerto."
+
+[[visuais]]
+id = "caminhos"
+secao = "rodar"
+titulo = "Só a pergunta nova gasta, e nem sempre no modelo grande"
+como = "Siga de cima para baixo. À esquerda, a resposta guardada; à direita, a escolha do modelo."
+alt = "A pergunta passa pelo cache; se já foi respondida, volta a cópia; se não, a tarefa decide entre modelo pequeno e modelo grande"
+svg = '''
+<svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M200 54V109H68V206"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M200 54V179H336V206"/></circle><rect x="130" y="12" width="140" height="42" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="39.12" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">pergunta</text><path d="M200 54V74" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M193 73h14l-7 12z" fill="#a9b7c6"/><rect x="115" y="86" width="170" height="46" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="200" y="115.12" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">já respondi?</text><path d="M115 109H68V200" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M61 201h14l-7 12z" fill="#a9b7c6"/><rect x="8" y="214" width="120" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="68" y="232.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">cópia</text><text x="68" y="253.26" font-size="15" fill="#a9b7c6" text-anchor="middle">custo zero</text><text x="90" y="100" font-size="15" fill="#a9b7c6" text-anchor="middle">sim</text><path d="M200 132V148" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M193 147h14l-7 12z" fill="#a9b7c6"/><text x="216" y="150" font-size="15" fill="#a9b7c6" text-anchor="start">não</text><rect x="140" y="160" width="150" height="38" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="215" y="184.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">que tarefa é?</text><path d="M200 198V204" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M193 203h14l-7 12z" fill="#a9b7c6"/><path d="M290 179H336V202" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M329 201h14l-7 12z" fill="#a9b7c6"/><rect x="142" y="214" width="116" height="46" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="200" y="232.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">pequeno</text><text x="200" y="253.26" font-size="15" fill="#a9b7c6" text-anchor="middle">fatos</text><rect x="272" y="214" width="120" height="46" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="332" y="232.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">grande</text><text x="332" y="253.26" font-size="15" fill="#a9b7c6" text-anchor="middle">comparação</text></svg>
+'''
+[[visuais]]
+id = "prefixo"
+secao = "lembrar"
+titulo = "A data no topo estraga o reaproveitamento"
+como = "Cada linha é um prompt. O reaproveitamento anda da esquerda até a primeira diferença."
+alt = "Com o texto fixo primeiro, instruções e manual são reaproveitados; com a data primeiro, nada é"
+svg = '''
+<svg viewBox="0 0 400 224" font-family="system-ui"><rect width="400" height="224" fill="#0f1419"/><text x="14" y="38" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">fixo primeiro</text><rect x="14" y="48" width="240" height="38" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="134" y="72.4" font-size="15" fill="#e6edf3" text-anchor="middle">instruções e manual</text><rect x="258" y="48" width="50" height="38" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="283" y="72.4" font-size="15" fill="#e6edf3" text-anchor="middle">data</text><rect x="312" y="48" width="76" height="38" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="350" y="72.4" font-size="15" fill="#e6edf3" text-anchor="middle">pergunta</text><text x="14" y="106" font-size="15" fill="#34d399" text-anchor="start">reaproveita o trecho verde</text><text x="14" y="136" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">data primeiro</text><rect x="14" y="146" width="50" height="38" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="39" y="170.4" font-size="15" fill="#e6edf3" text-anchor="middle">data</text><rect x="68" y="146" width="240" height="38" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/><text x="188" y="170.4" font-size="15" fill="#e6edf3" text-anchor="middle">instruções e manual</text><rect x="312" y="146" width="76" height="38" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="350" y="170.4" font-size="15" fill="#e6edf3" text-anchor="middle">pergunta</text><text x="14" y="204" font-size="15" fill="#fb8b8b" text-anchor="start">o começo mudou: nada se reaproveita</text></svg>
+'''

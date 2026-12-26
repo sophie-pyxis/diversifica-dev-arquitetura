@@ -1,0 +1,158 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Your own GPU costs the same whether it is full or empty. It becomes cheaper than the API only when it is busy most of the time, and you can calculate the turning point."
+imagine = """
+A musicians' cooperative is thinking of buying a van. The van costs insurance, parking and servicing every month, with or without a show. A taxi charges only for the ride. With one show a week, a taxi. With two shows a day, a van. The question that decides it is: how many days would the van stand idle?
+
+The **GPU** is the van: the card that runs the model, rented or bought by the hour. The **API** is the taxi. The **utilisation** rate is the share of the time the machine is working.
+"""
+
+[preveja]
+codigo = '''
+gpu, operations = 100, 30
+capacity = 4000
+api = 0.045
+for use in [0.25, 0.50, 0.75, 1.00]:
+    own = (gpu + operations) / (capacity * use)
+    winner = "own GPU" if own < api else "API"
+    print(f"At {use:.0%} use: {own:.3f} against {api}. Winner: {winner}")
+turning_point = (gpu + operations) / (capacity * api)
+print(f"Turning point: {turning_point:.0%}")
+'''
+pergunta = "With the machine busy half of the time, which is cheaper per request: your own GPU, the API or is it a tie?"
+resposta = "The API. At 50% use, each request on your own machine costs 0.065, against 0.045. The machine wins only above 72% use, all day long."
+
+[rodar]
+intro = "All the values are invented and hourly. See `own` fall as use grows: the spending is the same, divided by more requests."
+
+[[linhas]]
+n = 1
+faz = "Stores the hourly cost of the machine and of the people who look after it."
+porque = "Operations include on-call, security, updates and monitoring."
+[[linhas]]
+n = 2
+faz = "Stores how many requests it can handle per hour at most."
+porque = "This number comes from a load test with your own texts, not from the card's data sheet."
+[[linhas]]
+n = 3
+faz = "Stores the price per request on the API."
+porque = "It has to be a model that does as well on your cases."
+[[linhas]]
+n = 4
+faz = "Tries four utilisation rates."
+porque = "Use is the variable that differs most between companies."
+[[linhas]]
+n = 5
+faz = "Divides the hourly cost by the requests handled."
+porque = "Half the use doubles the cost of each request."
+[[linhas]]
+n = 6
+faz = "Compares with the API."
+porque = "Only the price counts here. Data and deadline rules are left for the decision."
+[[linhas]]
+n = 7
+faz = "Shows the comparison."
+porque = "Read the middle column from top to bottom."
+[[linhas]]
+n = 8
+faz = "Works out the use at which both cost the same."
+porque = "On top, the cost of the hour; below, what the API would charge for a full hour."
+[[linhas]]
+n = 9
+faz = "Shows the turning point."
+porque = "Compare this number with the use you measured, not with the one you hope for."
+
+[arquitetura]
+decisao = "A fictional publisher stays with the API and measures use for three months before returning to the subject. The price is paying more per request if volume grows fast in that period."
+validade = "Redo it when the measured average use goes above 72%, when the price of the API or of the GPU changes or when better software raises the capacity of the same card. A rule that forbids the data from leaving changes the question: then price no longer decides alone."
+[[arquitetura.opcoes]]
+nome = "API, with use measured"
+ganha = "No machine to look after."
+custa = "0.045 per request and a version decided by the supplier."
+motivo = "Chosen: estimated use is 40%."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Own GPU, always on"
+ganha = "A fixed version and data kept in-house."
+custa = "0.081 per request at 40% use, plus the on-call rota."
+motivo = "Turned down: it costs almost twice as much."
+[[arquitetura.opcoes]]
+nome = "GPU in working hours only"
+ganha = "90% use while it is on."
+custa = "The risk of finding no free machine in the morning."
+motivo = "Turned down for now: without measurement, the size of the risk is unknown."
+
+[quebre]
+intro = "An internal study shows the turning point at 56% use. It forgot one item."
+codigo = '''
+gpu, capacity, api = 100, 4000, 0.045
+measured_use = 0.60
+turning_point = gpu / (capacity * api)
+print(f"Turning point at {turning_point:.0%}. Use of {measured_use:.0%}.")
+print("Buy" if measured_use > turning_point else "Stay with the API")
+'''
+ler = "The program says to buy, because 60% is above 56%. The sum has only the card. Whoever answers the alert at night, fixes security flaws and updates the model also costs money, and that turns up months later in another team's budget."
+conserto = '''
+gpu, operations, capacity, api = 100, 30, 4000, 0.045
+measured_use = 0.60
+turning_point = (gpu + operations) / (capacity * api)
+per_request = (gpu + operations) / (capacity * measured_use)
+print(f"Turning point at {turning_point:.0%}. Use of {measured_use:.0%}.")
+print(f"Own: {per_request:.3f}. API: {api}")
+print("Buy" if measured_use > turning_point else "Stay with the API")
+'''
+porque = "With operations included, the turning point rises to 72% and the decision flips. Ask for the operations figure from whoever will do the work. If nobody can answer, the sum is not ready."
+
+[agora]
+pedido = "The machine works from 8am to 6pm at 90% use and is almost idle, at 5%, for the other 14 hours. Work out the average use. Then see what changes if it can be switched off at night."
+dica = "That is 10 hours at 90% and 14 at 5%. Divide the sum by 24. Switched off at night, the average covers only the 10 hours."
+solucao = '''
+turning_point = 0.72
+whole_day = (10 * 0.90 + 14 * 0.05) / 24
+daytime_only = 0.90
+for name, use in [("On for 24 hours", whole_day), ("On for 10 hours", daytime_only)]:
+    print(f"{name}: {use:.0%} use, worth it? {use > turning_point}")
+'''
+explica = "On all day, the average is 40% and it is not worth it, despite the 90% peak. Switched off at night, it is, if three things are true: the rental is hourly, a machine will be free in the morning and the few night requests can go to the API."
+
+[lembrar]
+resumo = "Add operations, measure use over the whole day and only then compare with the API."
+[[lembrar.perguntas]]
+p = "Why is the peak misleading?"
+r = "Because you also pay for the empty hours. What goes into the sum is the average of all the hours you pay for."
+[[lembrar.perguntas]]
+p = "Is reserving capacity with a supplier the same as hosting?"
+r = "The utilisation sum is similar: you pay by the hour, with or without tokens. Running the machine, however, stays with the supplier."
+[[lembrar.perguntas]]
+p = "Can price lose to another reason?"
+r = "Yes. Data that may not leave or a version that may not change can justify paying more. Write down that this is the reason."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kwon and others (2023), Efficient memory management for large language model serving with PagedAttention"
+url = "https://doi.org/10.1145/3600006.3613165"
+apoia = "The software that serves the model changes how many requests the same card handles: 2 to 4 times in the paper's tests. DOI 10.1145/3600006.3613165."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft: provisioned throughput in Foundry"
+url = "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/provisioned-throughput"
+apoia = "One example of capacity billed by the hour, whatever the number of tokens used."
+
+[[visuais]]
+id = "curva"
+secao = "rodar"
+titulo = "The curve crosses the API only after 72% use"
+como = "The blue line is the cost per request on your own machine. The further right, the busier it is."
+alt = "Curve of the cost of your own GPU, which falls with use, and a flat line for the API; the two cross at 72%"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><path d="M50 24V200H390" fill="none" stroke="#a9b7c6" stroke-width="2"/><polyline points="132.5,31.0 149.0,59.2 165.5,79.3 182.0,94.4 198.5,106.1 215.0,115.5 231.5,123.2 248.0,129.6 264.5,135.0 281.0,139.6 297.5,143.7 314.0,147.2 330.5,150.3 347.0,153.1 363.5,155.5 380.0,157.8" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M50 141.5H380" fill="none" stroke="#facc15" stroke-width="4"/><path d="M288.3 141.5V200" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><circle cx="288.3" cy="141.5" r="7" fill="#34d399"/><text x="150" y="52" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">own GPU</text><text x="62" y="132.5" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">API</text><text x="288.26" y="220" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">72%</text><text x="132.5" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">25%</text><text x="376" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">100%</text><text x="215" y="244" font-size="15" fill="#a9b7c6" text-anchor="middle">how much of the machine is used</text><text x="44" y="18" font-size="15" fill="#a9b7c6" text-anchor="middle">cost</text></svg>
+'''
+[[visuais]]
+id = "dia"
+secao = "agora"
+titulo = "A busy day still has an empty night"
+como = "Each bar is an hour. The dashed line is the average, which is what goes into the sum. Invented values."
+alt = "Bars of use by hour, at 90% from 8am to 6pm and at 5% the rest of the time, with an average of 40%"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><text x="200" y="28" font-size="16" fill="#a9b7c6" text-anchor="middle">GPU use in each hour of the day</text><rect x="22" y="60" width="362" height="120" fill="#94a3b8" opacity=".16"/><path d="M20 180H384" fill="none" stroke="#a9b7c6" stroke-width="2"/><rect x="24" y="174" width="12" height="6" fill="#6aaeff"/><rect x="39" y="174" width="12" height="6" fill="#6aaeff"/><rect x="54" y="174" width="12" height="6" fill="#6aaeff"/><rect x="69" y="174" width="12" height="6" fill="#6aaeff"/><rect x="84" y="174" width="12" height="6" fill="#6aaeff"/><rect x="99" y="174" width="12" height="6" fill="#6aaeff"/><rect x="114" y="174" width="12" height="6" fill="#6aaeff"/><rect x="129" y="174" width="12" height="6" fill="#6aaeff"/><rect x="144" y="72" width="12" height="108" fill="#6aaeff"/><rect x="159" y="72" width="12" height="108" fill="#6aaeff"/><rect x="174" y="72" width="12" height="108" fill="#6aaeff"/><rect x="189" y="72" width="12" height="108" fill="#6aaeff"/><rect x="204" y="72" width="12" height="108" fill="#6aaeff"/><rect x="219" y="72" width="12" height="108" fill="#6aaeff"/><rect x="234" y="72" width="12" height="108" fill="#6aaeff"/><rect x="249" y="72" width="12" height="108" fill="#6aaeff"/><rect x="264" y="72" width="12" height="108" fill="#6aaeff"/><rect x="279" y="72" width="12" height="108" fill="#6aaeff"/><rect x="294" y="174" width="12" height="6" fill="#6aaeff"/><rect x="309" y="174" width="12" height="6" fill="#6aaeff"/><rect x="324" y="174" width="12" height="6" fill="#6aaeff"/><rect x="339" y="174" width="12" height="6" fill="#6aaeff"/><rect x="354" y="174" width="12" height="6" fill="#6aaeff"/><rect x="369" y="174" width="12" height="6" fill="#6aaeff"/><path d="M20 131.5H384" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/><text x="26" y="123.5" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">average: 40%</text><text x="30" y="200" font-size="15" fill="#a9b7c6" text-anchor="start">0:00</text><text x="204" y="200" font-size="15" fill="#a9b7c6" text-anchor="middle">12:00</text><text x="382" y="200" font-size="15" fill="#a9b7c6" text-anchor="end">23:00</text><text x="200" y="226" font-size="15" fill="#a9b7c6" text-anchor="middle">the grey area is paid for all the same</text></svg>
+'''

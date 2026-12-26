@@ -1,0 +1,172 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "The trace of an answer tells you where it has been: version, model, tokens, time and outcome. You can prove all of that without storing what the person wrote."
+imagine = """
+A parcel goes missing on the way. The tracking shows when it left, the depots it passed through and who signed for it. Nobody had to open the box to find out at which stage it stopped.
+
+The **trace** is that tracking for an answer. Each stage, such as searching for a document or calling the model, is a **span**, with a start, an end and notes. The conversation is the box: opening it may be necessary, but with a reason, a time limit and few hands.
+"""
+
+[preveja]
+codigo = '''
+request = {
+    "text": "I am Rita, ID number 000-000-000, and my membership card has expired",
+    "version": "desk@7", "model": "m-2026-03",
+    "input": 410, "output": 60, "seconds": 2.4, "outcome": "escalated",
+}
+allowed = ["version", "model", "input", "output", "seconds", "outcome"]
+trace = {field: request[field] for field in allowed}
+trace["letters_in_text"] = len(request["text"])
+print(trace)
+print("Can work out the cost?", "input" in trace and "output" in trace)
+print("Shows the ID number?", "000-000" in str(trace))
+'''
+pergunta = "The person's text was not stored. Can you still find out which version answered and what it cost: yes or no?"
+resposta = "Yes. Version, model and tokens are in the trace, and the ID number is not. What was lost is the content of the question: to study the subject, you would need a sample handled separately."
+
+[rodar]
+intro = "The person, the ID number and the figures are invented. Look at the `allowed` list: only what someone chose goes into the trace."
+
+[[linhas]]
+n = 1
+faz = "Opens the data of one request."
+porque = "All of this passes through the program's memory. Recording it is a separate decision."
+[[linhas]]
+n = 2
+faz = "Holds what the person wrote."
+porque = "People give their name, ID number and health details without being asked."
+[[linhas]]
+n = 3
+faz = "Holds the prompt version and the model."
+porque = "Note the model the service says it used, not only the one you asked for."
+[[linhas]]
+n = 4
+faz = "Holds tokens, time and outcome."
+porque = "The outcome says whether the person needed another person."
+[[linhas]]
+n = 6
+faz = "Lists the fields that may be recorded."
+porque = "A list of what is allowed is safer than a list of what is not: a new field stays out until someone decides."
+[[linhas]]
+n = 7
+faz = "Copies only those fields."
+porque = "The text does not reach the log."
+[[linhas]]
+n = 8
+faz = "Stores the length of the text."
+porque = "The length helps to explain delay and cost without revealing the content."
+[[linhas]]
+n = 9
+faz = "Shows the trace."
+porque = "This is what someone will see three weeks from now."
+[[linhas]]
+n = 10
+faz = "Checks whether there is data for the cost."
+porque = "Price times tokens completes the sum."
+[[linhas]]
+n = 11
+faz = "Searches the trace for the ID number."
+porque = "A check like this fits in an automated test."
+
+[arquitetura]
+decisao = "A fictional library records the light fields of every request for 12 months and the masked text of a 2% sample for 15 days. The price is that, for some complaints, the conversation cannot be read again. The periods are invented."
+validade = "Review it if the assistant starts making decisions about people: they may ask for an explanation, and you will need to keep what the decision used. Review it too if a law or a contract sets another period."
+[[arquitetura.opcoes]]
+nome = "Light fields for all, text by sample"
+ganha = "Cost, version and time of any answer."
+custa = "Not every conversation can be read again."
+motivo = "Chosen: it answers the most common questions with little personal data."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Everything in clear, for ever"
+ganha = "Any conversation can be read again."
+custa = "A second register of people, with no owner and no time limit."
+motivo = "Turned down: it keeps more than the purpose needs."
+[[arquitetura.opcoes]]
+nome = "Record nothing"
+ganha = "No data to protect."
+custa = "No cost per version, no investigation and no evidence."
+motivo = "Turned down: the first serious mistake would go unexplained."
+
+[quebre]
+intro = "The team decided to store the text and mask the ID number with a rule. The rule knows only one format."
+codigo = '''
+import re
+
+texts = ["ID 000-000-000", "ID 000000000", "my ID is zero zero zero"]
+for text in texts:
+    print(re.sub(r"\d{3}-\d{3}-\d{3}", "[id]", text))
+'''
+ler = "Only the first line came out masked. The same number without hyphens went through whole, and so did the one written in words. Masking is a sieve: it holds back what has the expected shape. The program does not say what it let through."
+conserto = '''
+import re
+
+texts = ["ID 000-000-000", "ID 000000000", "my ID is zero zero zero"]
+for text in texts:
+    masked = re.sub(r"\d[\d.\- ]{6,}\d", "[number]", text)
+    keep = "[number]" in masked
+    print(masked if keep else "[text not stored: review]")
+'''
+porque = "The rule is now wider, and whatever it does not recognise is not stored. No mask finds everything. That is why the default is not to record the text, and the exception is a small, masked sample with a deletion date and few readers."
+
+[agora]
+pedido = "A trace has several spans. Find out which stage took longest and which required field is missing."
+dica = "Use `max` with the difference between end and start. For the fields, compare with a list of required ones."
+solucao = '''
+spans = [
+    {"stage": "search", "start": 0.2, "end": 0.9, "documents": ["policy-12"]},
+    {"stage": "model", "start": 0.9, "end": 2.3, "model": "m-2026-03", "input": 410},
+]
+slowest = max(spans, key=lambda s: s["end"] - s["start"])
+print(f"Slowest: {slowest['stage']}, {slowest['end'] - slowest['start']:.1f} s")
+required = ["model", "input", "output"]
+print("Missing from the model span:", [f for f in required if f not in spans[1]])
+'''
+explica = "The model took 1.4 seconds, and the number of output tokens is missing. Without it, the cost cannot be worked out. The search stored the document's code, not its full text: whoever has permission opens the policy by its code."
+
+[lembrar]
+resumo = "Record the path by default and the content by exception."
+[[lembrar.perguntas]]
+p = "Which fields help you rebuild an answer?"
+r = "Version of the set, model returned, tokens, time per stage, documents consulted, guardrails triggered and outcome."
+[[lembrar.perguntas]]
+p = "Does a trace without text stop being personal data?"
+r = "Not always. A customer or session code may still link the record to someone. Handle it with a time limit and access control."
+[[lembrar.perguntas]]
+p = "Why not record only 1% of requests?"
+r = "Rare errors would nearly always be left out. Record the light fields for all of them and the content for a chosen sample."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OpenTelemetry: semantic conventions for generative AI"
+url = "https://github.com/open-telemetry/semantic-conventions-genai"
+apoia = "Common names for model, tokens and time, still in development on 26 December 2026. The guidance is not to record instructions, inputs and outputs by default."
+[[fontes]]
+tipo = "norma"
+texto = "Law 13,709/2018 (LGPD, Brazil's data protection law), article 6"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "The principles of necessity and security, which limit what is kept to the minimum for the purpose."
+[[fontes]]
+tipo = "cientifica"
+texto = "Dong, Lu and Zhu (2024), AgentOps: enabling observability of LLM agents"
+url = "https://doi.org/10.48550/arXiv.2411.05285"
+apoia = "Gathers what existing tools record over the life of an agent. Preprint, not peer reviewed. DOI 10.48550/arXiv.2411.05285."
+
+[[visuais]]
+id = "spans"
+secao = "agora"
+titulo = "The model took more than half of the time"
+como = "Each bar is a span. Its position shows when it started; its length, how long it lasted."
+alt = "Timeline of 2.4 seconds with guardrail, search, model and output check; the model is the longest bar, at 1.4 seconds"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="14" y="42" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">whole answer</text><rect x="138" y="22" width="240" height="28" rx="4" fill="#94a3b8"/><text x="14" y="82" font-size="15" fill="#e6edf3" text-anchor="start">guardrail</text><rect x="138" y="62" width="20" height="28" rx="4" fill="#c084fc"/><text x="14" y="122" font-size="15" fill="#e6edf3" text-anchor="start">search</text><rect x="158" y="102" width="70" height="28" rx="4" fill="#6aaeff"/><text x="14" y="162" font-size="15" fill="#e6edf3" text-anchor="start">model</text><rect x="228" y="142" width="140" height="28" rx="4" fill="#facc15"/><text x="14" y="202" font-size="15" fill="#e6edf3" text-anchor="start">check output</text><rect x="368" y="182" width="10" height="28" rx="4" fill="#34d399"/><path d="M138 226H378" fill="none" stroke="#a9b7c6" stroke-width="2"/><text x="138" y="244" font-size="15" fill="#a9b7c6" text-anchor="middle">0 s</text><text x="362" y="244" font-size="15" fill="#a9b7c6" text-anchor="middle">2.4 s</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M138 226H378"/></circle></svg>
+'''
+[[visuais]]
+id = "grava"
+secao = "quebre"
+titulo = "The path is always recorded; the content, only with a rule"
+como = "Compare the columns. The dashed boxes go in only with masking, a time limit and restricted access."
+alt = "On the left, version, model, tokens, time and outcome; on the right, texts, name and ID number, which depend on a rule"
+svg = '''
+<svg viewBox="0 0 400 246" font-family="system-ui"><rect width="400" height="246" fill="#0f1419"/><text x="102" y="28" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">always records</text><text x="298" y="28" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">only with a rule</text><rect x="10" y="42" width="184" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="102" y="67.4" font-size="15" fill="#e6edf3" text-anchor="middle">prompt version</text><rect x="10" y="90" width="184" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="102" y="115.4" font-size="15" fill="#e6edf3" text-anchor="middle">model that answered</text><rect x="10" y="138" width="184" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="102" y="163.4" font-size="15" fill="#e6edf3" text-anchor="middle">tokens and time</text><rect x="10" y="186" width="184" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="102" y="211.4" font-size="15" fill="#e6edf3" text-anchor="middle">outcome</text><rect x="206" y="42" width="184" height="40" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2" stroke-dasharray="6 4"/><text x="298" y="67.4" font-size="15" fill="#e6edf3" text-anchor="middle">question text</text><rect x="206" y="90" width="184" height="40" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2" stroke-dasharray="6 4"/><text x="298" y="115.4" font-size="15" fill="#e6edf3" text-anchor="middle">answer text</text><rect x="206" y="138" width="184" height="40" rx="9" fill="#432529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><text x="298" y="163.4" font-size="15" fill="#e6edf3" text-anchor="middle">name and ID number</text><text x="298" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">masking, time limit</text><text x="298" y="232" font-size="15" fill="#a9b7c6" text-anchor="middle">and few readers</text></svg>
+'''

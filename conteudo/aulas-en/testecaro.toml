@@ -1,0 +1,181 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A test that calls a paid model spends money on every run. It needs a tag, a separate place and a yes from a person before it runs."
+imagine = """
+At the pottery studio, each firing burns gas all night. Nobody lights the kiln to check whether the clay is smooth: you do that by hand, for free, as many times as you need. The kiln has a key, a list of who may authorise it and a number of firings per month.
+
+Tests follow the same logic. The ones that run with a **pretend model**, which returns fixed answers, are the hand on the clay. The ones that call the live service are the kiln.
+"""
+
+[preveja]
+codigo = '''
+import os
+
+tests = [("format", 0.0), ("live_model", 1.5), ("live_judge", 4.0)]
+authorised = os.environ.get("PAY_FOR_TESTS") == "yes"
+spent = 0.0
+for name, price in tests:
+    if price > 0 and not authorised:
+        print(f"{name}: skipped, would cost {price:.2f}")
+        continue
+    spent += price
+    print(f"{name}: ran")
+print(f"Spent: {spent:.2f}")
+'''
+pergunta = "Nobody has set `PAY_FOR_TESTS`. How many tests run: one, two or three?"
+resposta = "One, the format test. The two paid ones were skipped, and the program said how much they would cost. Without permission, the normal path is not to spend."
+
+[rodar]
+intro = "No service is called and the prices are invented. Look at `spent` on each turn and at the sentence for the skipped tests."
+
+[[linhas]]
+n = 1
+faz = "Brings in access to the environment settings."
+porque = "The permission stays outside the code, so it does not end up in the repository."
+[[linhas]]
+n = 3
+faz = "Lists the tests with the price of each."
+porque = "Writing the price is the tag. A paid test without a tag looks like all the others."
+[[linhas]]
+n = 4
+faz = "Looks for the permission and compares it with \"yes\"."
+porque = "If the setting does not exist, the result is false. The default is the cheap side."
+[[linhas]]
+n = 5
+faz = "Starts the bill at zero."
+porque = "It appears at the end of every run."
+[[linhas]]
+n = 6
+faz = "Goes through the tests."
+porque = "They all go through the same rule."
+[[linhas]]
+n = 7
+faz = "Checks whether the test costs money and nobody authorised it."
+porque = "There are two conditions: a free test is never blocked."
+[[linhas]]
+n = 8
+faz = "Says it skipped the test and what it would cost."
+porque = "Skipping in silence would make the team think everything had been checked."
+[[linhas]]
+n = 9
+faz = "Moves on to the next test."
+porque = "The price does not go on the bill."
+[[linhas]]
+n = 10
+faz = "Adds the price of the test that ran."
+porque = "Today it adds zero, because only the free one gets here."
+[[linhas]]
+n = 11
+faz = "Shows that it ran."
+porque = "Ran and skipped are different results in the report."
+[[linhas]]
+n = 12
+faz = "Shows the total."
+porque = "Whoever reads the report sees the money next to the result."
+
+[arquitetura]
+decisao = "A fictional teaching hospital runs the free tests on every change and the paid ones once a week, with permission and a ceiling. The price is finding out up to seven days late that the model got worse."
+validade = "Review it if the assistant starts answering patients: seven days becomes too long. Review it too when the supplier announces a new version, because then the paid run comes before the switch."
+[[arquitetura.opcoes]]
+nome = "Paid ones tagged, weekly and with a ceiling"
+ganha = "Predictable spending and a true signal from the model."
+custa = "A delay of up to a week and someone to authorise."
+motivo = "Chosen: use is internal and changes little."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Paid ones on every pull request"
+ganha = "A warning on the same day."
+custa = "At 40 changes a week and 5.50 each, that is 220 a week, in invented numbers."
+motivo = "Turned down: most changes do not touch the model."
+[[arquitetura.opcoes]]
+nome = "Only the pretend model"
+ganha = "Zero cost."
+custa = "Nobody notices when the live model changes."
+motivo = "Turned down: it would go months with no contact with the live service."
+
+[quebre]
+intro = "To switch off the paid tests, someone set the variable to \"no\". The code asks only whether it exists."
+codigo = '''
+import os
+
+os.environ["PAY_FOR_TESTS"] = "no"
+if os.environ.get("PAY_FOR_TESTS"):
+    print("Running paid tests: 5.50")
+else:
+    print("Paid tests skipped")
+'''
+ler = "The program spends money, although the setting says \"no\". Every environment variable is text, and a text with anything inside counts as true in an `if`. Even `\"0\"` and `\"False\"` would switch the tests on."
+conserto = '''
+import os
+
+def authorised(value):
+    if value not in (None, "yes", "no"):
+        raise ValueError(f"use yes or no, not {value!r}")
+    return value == "yes"
+
+for value in ["no", None, "yes"]:
+    os.environ.pop("PAY_FOR_TESTS", None)
+    if value:
+        os.environ["PAY_FOR_TESTS"] = value
+    print(value, "->", authorised(os.environ.get("PAY_FOR_TESTS")))
+'''
+porque = "Only the exact word releases the money. A missing setting does not spend, and a strange value stops with a message. When a mistake costs money, doubt should fall on the side that does not spend."
+
+[agora]
+pedido = "A person authorised up to 5.00. Each test repeats a few times, because the answer varies. Stop before going over the ceiling and say what was left out."
+dica = "Work out the cost before running: price times repetitions. Compare it with what is left."
+solucao = '''
+tests = [("summary", 0.40, 5), ("refusal", 0.30, 5), ("judge", 0.80, 5)]
+ceiling, spent = 5.00, 0.0
+for name, price, times in tests:
+    cost = price * times
+    if spent + cost > ceiling:
+        print(f"{name}: did not run, short by {spent + cost - ceiling:.2f}")
+        continue
+    spent += cost
+    print(f"{name}: ran {times} times for {cost:.2f}")
+print(f"Spent: {spent:.2f} of {ceiling:.2f}")
+'''
+explica = "The judge was left out because it was 2.50 short. The sum comes before the call: after it, the money is gone. In pytest, the tag is `@pytest.mark.paid`, and `pytest -m \"not paid\"` runs only what is free."
+
+[lembrar]
+resumo = "Tag what costs money, leave it off by default and ask for the yes with the price in view."
+[[lembrar.perguntas]]
+p = "Why not run the paid tests on every pull request?"
+r = "Because the spending grows with the number of pull requests and repetitions, and most of them change parts the pretend model already checks."
+[[lembrar.perguntas]]
+p = "What can the pretend model not show?"
+r = "Whether the live model changed, slowed down or started answering worse. That is what the authorised run is for."
+[[lembrar.perguntas]]
+p = "Who should authorise it?"
+r = "A person who answers for the budget, with the estimated price and the ceiling in view. An integration bot does not decide this alone."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rothermel and Harrold (1997), A safe, efficient regression test selection technique"
+url = "https://doi.org/10.1145/248233.248262"
+apoia = "Repeating tests is expensive and necessary; you can choose the ones a change may affect. The paper is about ordinary programs, not models. DOI 10.1145/248233.248262."
+[[fontes]]
+tipo = "oficial"
+texto = "pytest: marking test functions"
+url = "https://docs.pytest.org/en/stable/how-to/mark.html"
+apoia = "How to register your own tag, select by it and reject unknown tags."
+
+[[visuais]]
+id = "camadas"
+secao = "imagine"
+titulo = "The more a test costs, the less often it runs"
+como = "The width shows how many tests there are in each layer. Only the top one spends."
+alt = "Three layers: live model at the top, with permission; pretend model in the middle, on every change; format and rules at the base, on every save"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="125" y="20" width="150" height="58" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="200" y="44.12" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">live model</text><text x="200" y="66.12" font-size="16" fill="#a9b7c6" text-anchor="middle">with permission</text><rect x="75" y="90" width="250" height="58" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="200" y="114.12" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">pretend model</text><text x="200" y="136.12" font-size="16" fill="#a9b7c6" text-anchor="middle">on every change</text><rect x="20" y="160" width="360" height="58" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="184.12" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">format and rules</text><text x="200" y="206.12" font-size="16" fill="#a9b7c6" text-anchor="middle">on every save</text></svg>
+'''
+[[visuais]]
+id = "porta"
+secao = "agora"
+titulo = "With no tag and no permission, the test does not even reach the ceiling"
+como = "Go from top to bottom. Both boxes at the top are needed; then comes the sum."
+alt = "A marked test and a person's permission lead to the question of whether it fits the ceiling; if yes, it runs; if not, it stops"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><rect x="20" y="14" width="170" height="50" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="105" y="34.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">marked test</text><text x="105" y="55.26" font-size="15" fill="#a9b7c6" text-anchor="middle">costs 1.50</text><rect x="210" y="14" width="170" height="50" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="295" y="34.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">permission</text><text x="295" y="55.26" font-size="15" fill="#a9b7c6" text-anchor="middle">from a person</text><path d="M105 64V104H200M295 64V104H200V120" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M193 119h14l-7 12z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M105 64V104H200V122"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M295 64V104H200V122"/></circle><rect x="110" y="132" width="180" height="50" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="200" y="152.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">under the ceiling?</text><text x="200" y="173.26" font-size="15" fill="#a9b7c6" text-anchor="middle">ceiling of 5.00</text><path d="M110 157H70V192" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M63 191h14l-7 12z" fill="#a9b7c6"/><path d="M290 157H330V192" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M323 191h14l-7 12z" fill="#a9b7c6"/><rect x="10" y="204" width="120" height="42" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="70" y="230.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">runs</text><rect x="270" y="204" width="120" height="42" rx="9" fill="#432529" stroke="#fb8b8b" stroke-width="2"/><text x="330" y="230.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">stops</text><text x="82" y="148" font-size="15" fill="#a9b7c6" text-anchor="middle">yes</text><text x="316" y="148" font-size="15" fill="#a9b7c6" text-anchor="middle">no</text></svg>
+'''

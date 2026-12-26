@@ -1,0 +1,149 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "An evaluation set is a fixed list of cases with the expected answer. It is only worth something if the cases resemble real use, including the rare and the risky ones."
+imagine = """
+A goalkeeper trains only on penalties to the right corner, because that is where they save best. In training, they stop nine out of ten. In the match, the shots come from everywhere, and the training score helps nobody.
+
+The **evaluation set** (golden set) is the training that imitates the match. Each case carries the question, what is expected of the answer, the subject, the risk and who is responsible for it. At every change of prompt or model, you run the same cases and compare.
+"""
+
+[preveja]
+codigo = '''
+from collections import Counter
+
+use = {"opening": 50, "renew": 30, "fine": 15, "complaint": 5}
+cases = ["opening"] * 16 + ["renew"] * 4
+count = Counter(cases)
+no_case = 0
+for subject, share in use.items():
+    in_set = 100 * count[subject] / len(cases)
+    if count[subject] == 0:
+        no_case += share
+    print(f"{subject}: use {share}%, set {in_set:.0f}%")
+print(f"Use that nobody measures: {no_case}%")
+'''
+pergunta = "The library's assistant was evaluated on 20 cases. What share of the real questions did nobody measure: 0%, 5% or 20%?"
+resposta = "20%. Fines and complaints add up to 20% of use and have no case at all. In the set, 80% of the questions are about opening hours, the ones that take least work to write and to get right."
+
+[rodar]
+intro = "The percentages of use are invented. Follow `no_case` on each turn: it grows when a real subject has no case."
+
+[[linhas]]
+n = 1
+faz = "Brings in the counter."
+porque = "It counts how many times each subject appears."
+[[linhas]]
+n = 3
+faz = "Notes each subject's share of real use."
+porque = "This comes from the front desk and the logs, not from the team's imagination."
+[[linhas]]
+n = 4
+faz = "Builds the set with 20 cases."
+porque = "Whoever wrote the cases also wrote the prompt, and remembered only what they already knew."
+[[linhas]]
+n = 5
+faz = "Counts the cases by subject."
+porque = "A subject that does not appear counts as zero in `Counter`."
+[[linhas]]
+n = 6
+faz = "Starts the total of what is missing."
+porque = "This is the number an average score never shows."
+[[linhas]]
+n = 7
+faz = "Goes through the subjects of real use."
+porque = "Going through the set would hide the missing ones."
+[[linhas]]
+n = 8
+faz = "Works out the subject's share of the set."
+porque = "This puts both measures on the same scale."
+[[linhas]]
+n = 9
+faz = "Checks whether there is no case at all."
+porque = "Zero cases means no information, not no errors."
+[[linhas]]
+n = 10
+faz = "Adds the unmeasured share."
+porque = "Fines add 15 and complaints add 5."
+[[linhas]]
+n = 11
+faz = "Compares use and set."
+porque = "The difference shows where to write the next cases."
+[[linhas]]
+n = 12
+faz = "Shows the unmeasured total."
+porque = "Take this number along with the score."
+
+[quebre]
+intro = "The prompt was adjusted by looking at these cases until all of them were right. Then the team measured the score on the same cases. A pretend model, which memorises, stands in for the adjustment."
+codigo = '''
+tuning = {"When do you open?": "9am", "Is there a fine?": "yes"}
+exam = {"When do you open?": "9am", "Is there a fine?": "yes"}
+memorised = dict(tuning)
+right = sum(memorised.get(q) == a for q, a in exam.items())
+print(f"Got {right} out of {len(exam)}")
+'''
+ler = "The result looks perfect: 2 out of 2. The exam, however, is a copy of what had already been seen. The score says the prompt memorises these two cases well and says nothing about the next one."
+conserto = '''
+tuning = {"When do you open?": "9am", "Is there a fine?": "yes"}
+exam = {"What time can I come in?": "9am", "When do you open?": "9am", "I am late, do I pay?": "yes"}
+repeated = tuning.keys() & exam.keys()
+print("Out of the exam:", sorted(repeated))
+clean = {q: a for q, a in exam.items() if q not in repeated}
+memorised = dict(tuning)
+right = sum(memorised.get(q) == a for q, a in clean.items())
+print(f"Got {right} out of {len(clean)}")
+'''
+porque = "Zero out of 2: this pretend model only memorises, so the drop is total. A real model would drop less. Keep some cases that nobody uses to adjust the prompt, and replace them when they become familiar."
+
+[agora]
+pedido = "Distribute 20 cases according to use, with one more rule: no subject may have fewer than 2 cases."
+dica = "Multiply the share by 20, round it and use `max` with 2."
+solucao = '''
+use = {"opening": 50, "renew": 30, "fine": 15, "complaint": 5}
+plan = {s: max(2, round(20 * share / 100)) for s, share in use.items()}
+print(plan)
+print("Total cases:", sum(plan.values()))
+'''
+explica = "That makes 21 cases, one more than planned, because complaints went from 1 to 2. Since complaints now weigh more than they do in real use, show the score by subject next to the average. Two cases are still few: they remind you that the subject exists, they do not prove quality."
+
+[lembrar]
+resumo = "Compare the set with real use before you believe the score."
+[[lembrar.perguntas]]
+p = "What kinds of case does the set need?"
+r = "The common ones, the borderline ones, the attacks, the ones that must be refused and the mistakes that have already happened."
+[[lembrar.perguntas]]
+p = "Can you copy a real conversation into the set?"
+r = "Only after removing what identifies the person. The set passes through many hands and is kept for a long time."
+[[lembrar.perguntas]]
+p = "Why keep cases that nobody uses for adjusting?"
+r = "To measure what is new. If you adjust until everything is right, the score starts to measure memory."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ribeiro and others (2020), Beyond accuracy: behavioral testing of NLP models with CheckList"
+url = "https://doi.org/10.18653/v1/2020.acl-main.442"
+apoia = "The average score on held-out data tends to overestimate performance; building cases by capability found new failures in models already tested. DOI 10.18653/v1/2020.acl-main.442."
+[[fontes]]
+tipo = "oficial"
+texto = "OpenAI: evaluation best practices"
+url = "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+apoia = "One example of a guide that asks for typical, edge and adversarial cases, labelled by people who know the subject."
+
+[[visuais]]
+id = "cobertura"
+secao = "rodar"
+titulo = "The set measures a lot of what already goes well"
+como = "Bars in pairs. Compare use and set for each subject; where the set is at 0%, nobody measured."
+alt = "Bars by subject: opening has 50% of use and 80% of the set; renew, 30% and 20%; fine, 15% and zero; complaint, 5% and zero"
+svg = '''
+<svg viewBox="0 0 400 226" font-family="system-ui"><rect width="400" height="226" fill="#0f1419"/><rect x="96" y="14" width="14" height="14" fill="#6aaeff"/><text x="116" y="27" font-size="16" fill="#e6edf3" text-anchor="start">use</text><rect x="216" y="14" width="14" height="14" fill="#facc15"/><text x="236" y="27" font-size="16" fill="#e6edf3" text-anchor="start">set</text><path d="M20 190H380" fill="none" stroke="#a9b7c6" stroke-width="2"/><rect x="31" y="108.8" width="32" height="81.2" rx="3" fill="#6aaeff"/><text x="47" y="101.8" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">50%</text><rect x="67" y="60.0" width="32" height="130.0" rx="3" fill="#facc15"/><text x="83" y="53" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">80%</text><text x="65" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">opening</text><rect x="121" y="141.2" width="32" height="48.8" rx="3" fill="#6aaeff"/><text x="137" y="134.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">30%</text><rect x="157" y="157.5" width="32" height="32.5" rx="3" fill="#facc15"/><text x="173" y="150.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">20%</text><text x="155" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">renew</text><rect x="211" y="165.6" width="32" height="24.4" rx="3" fill="#6aaeff"/><text x="227" y="158.6" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">15%</text><text x="263" y="183" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">0%</text><text x="245" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">fine</text><rect x="301" y="181.9" width="32" height="8.1" rx="3" fill="#6aaeff"/><text x="317" y="174.9" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">5%</text><text x="353" y="183" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">0%</text><text x="335" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">complaint</text></svg>
+'''
+[[visuais]]
+id = "ficha"
+secao = "lembrar"
+titulo = "A case is more than a question"
+como = "Read it like a card. The yellow column is the field; next to it is what was filled in."
+alt = "Card for one case with question, expected answer, subject, risk, origin and responsible team"
+svg = '''
+<svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><rect x="10" y="10" width="380" height="232" rx="12" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="26" y="42" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">question</text><text x="120" y="42" font-size="16" fill="#e6edf3" text-anchor="start">I am 3 days late. Now what?</text><path d="M26 54H374" fill="none" stroke="#2a3139" stroke-width="1"/><text x="26" y="78" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">expected</text><text x="120" y="78" font-size="16" fill="#e6edf3" text-anchor="start">gives the sum and how to pay</text><path d="M26 90H374" fill="none" stroke="#2a3139" stroke-width="1"/><text x="26" y="114" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">subject</text><text x="120" y="114" font-size="16" fill="#e6edf3" text-anchor="start">fine</text><path d="M26 126H374" fill="none" stroke="#2a3139" stroke-width="1"/><text x="26" y="150" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">risk</text><text x="120" y="150" font-size="16" fill="#e6edf3" text-anchor="start">medium: involves money</text><path d="M26 162H374" fill="none" stroke="#2a3139" stroke-width="1"/><text x="26" y="186" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">origin</text><text x="120" y="186" font-size="16" fill="#e6edf3" text-anchor="start">front desk, no names</text><path d="M26 198H374" fill="none" stroke="#2a3139" stroke-width="1"/><text x="26" y="222" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">owner</text><text x="120" y="222" font-size="16" fill="#e6edf3" text-anchor="start">lending team</text></svg>
+'''

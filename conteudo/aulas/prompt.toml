@@ -1,0 +1,145 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A versão de um prompt é a versão do conjunto: texto, modelo e parâmetros. Se um deles muda, a resposta pode mudar, e alguém precisa revisar."
+imagine = """
+Um coral ensaia com partituras. A regente anota a lápis "mais devagar" em uma delas e esquece de avisar. No sábado, metade do grupo canta em um andamento e metade em outro. A música é a mesma; o combinado, não.
+
+Um **prompt** é o texto de instrução que vai para o modelo. Ele funciona como a partitura, junto com o modelo escolhido e a temperatura. Trate esse conjunto como código: fica no repositório, muda por pull request e tem um identificador.
+"""
+
+[preveja]
+codigo = '''
+import hashlib
+import json
+
+def versao(receita):
+    texto = json.dumps(receita, sort_keys=True)
+    return hashlib.sha256(texto.encode()).hexdigest()[:8]
+
+atual = {"prompt": "Responda em uma frase.", "modelo": "m-2026-03", "temperatura": 0.2}
+nova = {**atual, "temperatura": 0.9}
+print("Mesmo texto?", atual["prompt"] == nova["prompt"])
+print("Mesma versão?", versao(atual) == versao(nova))
+'''
+pergunta = "Só a temperatura mudou. O programa diz que é a mesma versão: sim ou não?"
+resposta = "Não. O texto é igual, mas o código é calculado sobre o conjunto inteiro. Quem compara só o texto conclui que nada mudou e procura a causa no lugar errado."
+
+[rodar]
+intro = "Nenhum modelo é chamado, e `m-2026-03` é um nome inventado. Olhe `atual` e `nova` lado a lado antes das duas últimas linhas."
+
+[[linhas]]
+n = 1
+faz = "Traz funções de resumo criptográfico."
+porque = "Um hash transforma qualquer texto em um código de tamanho fixo."
+[[linhas]]
+n = 2
+faz = "Traz o JSON."
+porque = "Ele escreve o conjunto como um texto só."
+[[linhas]]
+n = 4
+faz = "Define como calcular a versão."
+porque = "O identificador nasce do conteúdo, e não da memória de alguém."
+[[linhas]]
+n = 5
+faz = "Transforma o conjunto em texto, com as chaves em ordem."
+porque = "Sem ordem fixa, o mesmo conjunto poderia dar dois códigos."
+[[linhas]]
+n = 6
+faz = "Calcula o hash e guarda 8 letras."
+porque = "Oito são suficientes para ler em um registro. Guarde o código inteiro quando precisar de prova."
+[[linhas]]
+n = 8
+faz = "Descreve o que está em uso."
+porque = "O modelo aparece com data. Um apelido como \"o mais novo\" muda sem avisar."
+[[linhas]]
+n = 9
+faz = "Copia tudo e troca só a temperatura."
+porque = "É a mudança que costuma ser chamada de \"ajuste pequeno\"."
+[[linhas]]
+n = 10
+faz = "Compara os textos."
+porque = "Esta comparação sozinha esconde a mudança."
+[[linhas]]
+n = 11
+faz = "Compara as versões."
+porque = "O código do conjunto mostra que algo mudou. O pull request mostra o quê."
+
+[quebre]
+intro = "Alguém melhorou o texto do prompt e trocou `{nome}` por `{pessoa}`. O programa que preenche o texto não foi avisado."
+codigo = '''
+prompt = "Escreva um lembrete para {pessoa} sobre o ensaio de {dia}."
+dados = {"nome": "Iara", "dia": "sábado"}
+print(prompt.format(**dados))
+'''
+ler = "Leia a última linha: `KeyError: 'pessoa'`. O texto pede um campo que os dados não têm. O português do prompt está ótimo, e mesmo assim nenhum lembrete sai. Um prompt com campos tem um contrato com o código."
+conserto = '''
+from string import Formatter
+
+prompt = "Escreva um lembrete para {pessoa} sobre o ensaio de {dia}."
+combinados = {"nome", "dia"}
+usados = {campo for _, campo, _, _ in Formatter().parse(prompt) if campo}
+print("Sobram no prompt:", usados - combinados)
+print("Faltam no prompt:", combinados - usados)
+print("Pode publicar?", usados == combinados)
+'''
+porque = "Esta conferência roda no pull request, antes de qualquer pessoa receber o erro. Ela não custa nada e não chama o modelo. Quem quiser mudar o campo muda o texto e o código na mesma revisão."
+
+[agora]
+pedido = "Mostre o que mudou entre duas versões de um prompt, como em um pull request. Descubra qual regra sumiu sem ninguém comentar."
+dica = "`difflib.unified_diff` recebe duas listas de linhas. Use `lineterm=\"\"` e `n=0`."
+solucao = '''
+import difflib
+
+v1 = ["Responda em português.", "Use até três frases.", "Se não souber, diga que não sabe."]
+v2 = ["Responda em português.", "Use uma frase curta."]
+for linha in difflib.unified_diff(v1, v2, "v1", "v2", lineterm="", n=0):
+    print(linha)
+'''
+explica = "O pedido dizia \"deixar mais curto\". A comparação mostra que a regra de admitir que não sabe também saiu. Uma linha que some do prompt é uma mudança de comportamento, e a revisão existe para alguém perguntar por ela."
+
+[lembrar]
+resumo = "Versione o conjunto que produz a resposta, e não só o texto."
+[[lembrar.perguntas]]
+p = "O que entra na versão além do texto?"
+r = "O modelo com data, os parâmetros e, quando existirem, as ferramentas, as proteções e a versão dos documentos consultados."
+[[lembrar.perguntas]]
+p = "Por que guardar o prompt no repositório?"
+r = "Para ter histórico, revisão e autoria. Um texto editado direto em uma tela de produção perde os três."
+[[lembrar.perguntas]]
+p = "A mesma versão garante a mesma resposta?"
+r = "Não. O modelo pode variar de uma chamada para outra. A versão garante que você sabe o que foi pedido."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sclar e outros (2023), Quantifying language models' sensitivity to spurious features in prompt design"
+url = "https://doi.org/10.48550/arXiv.2310.11324"
+apoia = "Mudanças de formato que não alteram o sentido mudaram muito o acerto dos modelos abertos testados. Versão do arXiv, lida como preprint. DOI 10.48550/arXiv.2310.11324."
+[[fontes]]
+tipo = "cientifica"
+texto = "Tafreshipour e outros (2024), Prompting in the wild: an empirical study of prompt evolution in software repositories"
+url = "https://doi.org/10.48550/arXiv.2412.17298"
+apoia = "Em 243 repositórios, só 21,9% das mudanças de prompt estavam explicadas na mensagem do commit. Preprint, sem revisão por pares nesta versão. DOI 10.48550/arXiv.2412.17298."
+[[fontes]]
+tipo = "oficial"
+texto = "OpenAI: guia de engenharia de prompt"
+url = "https://developers.openai.com/api/docs/guides/prompt-engineering"
+apoia = "Um exemplo de fornecedor que recomenda fixar a versão do modelo em produção e medir o prompt a cada mudança."
+
+[[visuais]]
+id = "conjunto"
+secao = "linhas"
+titulo = "A versão sai das quatro caixas juntas"
+como = "Leia de cima para baixo. Cada caixa entra no cálculo; trocar qualquer uma muda o código."
+alt = "Texto, modelo, temperatura e limite apontam para uma única versão, calculada sobre o conjunto"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="6" y="30" width="80" height="50" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="46" y="60.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">texto</text><path d="M46 80V112H200V136" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M46 80V112H200V136"/></circle><rect x="94" y="30" width="86" height="50" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="137" y="60.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">modelo</text><path d="M137 80V112H200V136" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.6s" repeatCount="indefinite" path="M137 80V112H200V136"/></circle><rect x="188" y="30" width="116" height="50" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="246" y="60.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">temperatura</text><path d="M246 80V112H200V136" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M246 80V112H200V136"/></circle><rect x="312" y="30" width="82" height="50" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="353" y="60.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">limite</text><path d="M353 80V112H200V136" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.7999999999999998s" repeatCount="indefinite" path="M353 80V112H200V136"/></circle><path d="M193 135h14l-7 12z" fill="#a9b7c6"/><rect x="110" y="148" width="180" height="54" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="170.12" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">uma versão</text><text x="200" y="192.12" font-size="16" fill="#a9b7c6" text-anchor="middle">código do conjunto</text><text x="200" y="226" font-size="15" fill="#a9b7c6" text-anchor="middle">mudou uma caixa, mudou a versão</text></svg>
+'''
+[[visuais]]
+id = "revisao"
+secao = "agora"
+titulo = "Duas linhas saíram, e o pedido falava de uma"
+como = "O sinal − marca o que saiu e o sinal + o que entrou. Pergunte por cada −."
+alt = "Comparação de prompts: saem a regra de três frases e a regra de dizer que não sabe; entra a regra de uma frase curta"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><text x="20" y="28" font-size="15" fill="#a9b7c6" text-anchor="start">o que a pessoa revisora vê</text><rect x="14" y="42" width="372" height="38" rx="6" fill="#2a3139" stroke="#94a3b8" stroke-width="1"/><text x="34" y="67" font-size="20" fill="#94a3b8" text-anchor="middle" font-weight="700"> </text><text x="54" y="67" font-size="16" fill="#e6edf3" text-anchor="start">Responda em português.</text><rect x="14" y="88" width="372" height="38" rx="6" fill="#432529" stroke="#fb8b8b" stroke-width="2"/><text x="34" y="113" font-size="20" fill="#fb8b8b" text-anchor="middle" font-weight="700">−</text><text x="54" y="113" font-size="16" fill="#e6edf3" text-anchor="start">Use até três frases.</text><rect x="14" y="134" width="372" height="38" rx="6" fill="#432529" stroke="#fb8b8b" stroke-width="2"/><text x="34" y="159" font-size="20" fill="#fb8b8b" text-anchor="middle" font-weight="700">−</text><text x="54" y="159" font-size="16" fill="#e6edf3" text-anchor="start">Se não souber, diga que não sabe.</text><rect x="14" y="180" width="372" height="38" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="34" y="205" font-size="20" fill="#34d399" text-anchor="middle" font-weight="700">+</text><text x="54" y="205" font-size="16" fill="#e6edf3" text-anchor="start">Use uma frase curta.</text></svg>
+'''

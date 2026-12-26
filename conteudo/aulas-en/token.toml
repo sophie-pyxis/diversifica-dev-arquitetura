@@ -1,0 +1,180 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A language model writes one piece of text at a time, choosing what usually comes next. Usually coming next and being true are two different things."
+imagine = """
+Someone has read thousands of recipes but has never set foot in a kitchen. You start the sentence "bake in the oven for" and they finish it at once: "40 minutes". It sounds right, because that is what recipes usually say. They have not tasted your cake.
+
+A language model does something similar with **tokens**, the pieces a text is cut into: whole words, parts of words, spaces and punctuation.
+"""
+
+[preveja]
+codigo = '''
+from collections import Counter, defaultdict
+
+read = [
+    "the capital of scotland is edinburgh",
+    "the festival city of scotland is edinburgh",
+    "the capital of england is london",
+]
+following = defaultdict(Counter)
+for sentence in read:
+    words = sentence.split()
+    for current, after in zip(words, words[1:]):
+        following[current][after] += 1
+sentence = "the capital of wales is"
+options = following[sentence.split()[-1]]
+guess, times = options.most_common(1)[0]
+print(f"{sentence} {guess} ({times / options.total():.0%})")
+'''
+pergunta = "The program has never read anything about Wales. Does it finish with the right answer, Cardiff, with Edinburgh or with an error?"
+resposta = "It finishes with edinburgh, and even shows 67%. After \"is\" came edinburgh in 2 of the 3 sentences it read. The sentence is well written and wrong: the capital of Wales is Cardiff. The 67% measures habit, not truth."
+
+[rodar]
+intro = "This is a toy model that counts words. Stop at line 14 and look at `options`: that is everything it knows when it decides."
+
+[[linhas]]
+n = 1
+faz = "Brings in a counter and a dictionary that creates any missing value."
+porque = "They keep how many times each word came after another."
+[[linhas]]
+n = 3
+faz = "Opens the list of sentences read."
+porque = "This is the training text. Whatever is not here, the model has not seen."
+[[linhas]]
+n = 4
+faz = "First sentence, with a capital city."
+porque = "After \"is\" comes edinburgh."
+[[linhas]]
+n = 5
+faz = "Second sentence, on another subject."
+porque = "It also ends in edinburgh and pushes the count up."
+[[linhas]]
+n = 6
+faz = "Third sentence, with another capital."
+porque = "London appears only once."
+[[linhas]]
+n = 8
+faz = "Creates the counting table, empty."
+porque = "Each word will point to the ones that came right after it."
+[[linhas]]
+n = 9
+faz = "Goes through the sentences read."
+porque = "This is where the training of this model happens."
+[[linhas]]
+n = 10
+faz = "Cuts the sentence at the spaces."
+porque = "Here each word is one token. A real model cuts into smaller pieces."
+[[linhas]]
+n = 11
+faz = "Pairs each word with the next one."
+porque = "`words[1:]` is the same list from the second word on."
+[[linhas]]
+n = 12
+faz = "Adds 1 for that pair."
+porque = "The count becomes the model's memory."
+[[linhas]]
+n = 13
+faz = "Writes the start of the new sentence."
+porque = "Wales never appeared in training."
+[[linhas]]
+n = 14
+faz = "Looks up what usually follows the last word."
+porque = "This model looks back only one word. A real model looks at all the text it received."
+[[linhas]]
+n = 15
+faz = "Takes the most frequent word and its count."
+porque = "No line checks whether the answer is true."
+[[linhas]]
+n = 16
+faz = "Shows the finished sentence and the frequency."
+porque = "A high percentage looks like certainty."
+
+[quebre]
+intro = "The clinic's team has a limit of 4 tokens per message and counts **words** to see whether the text fits."
+codigo = '''
+text = "rebooking appointments"
+limit = 4
+count = len(text.split())
+print(f"{count} tokens")
+print("Fits" if count <= limit else "Does not fit")
+'''
+ler = "The program does not fail. It says there are 2 tokens and that the text fits. The model, however, does not count words: it cuts the text with its own vocabulary. The text would be refused or cut off when it was used."
+conserto = '''
+pieces = ["re", "book", "ing", "appoint", "ments", " "]
+
+def cut(text):
+    out = []
+    while text:
+        fitting = [p for p in pieces if text.startswith(p)]
+        longest = max(fitting, key=len, default=text[0])
+        out.append(longest)
+        text = text[len(longest):]
+    return out
+
+tokens = cut("rebooking appointments")
+print(tokens)
+print("Fits" if len(tokens) <= 4 else "Does not fit")
+'''
+porque = "There are 6 tokens. This vocabulary is invented, and the rule of taking the longest piece is a cut-down version. In a real project, use the model's own counter: each one cuts in its own way, and the same text can give different numbers."
+
+[agora]
+pedido = "Make the toy model say \"I do not know\" when the sentence has any word it has never read. Test it with Wales and with England."
+dica = "Collect every word read in a set. Then look for words in the sentence that are outside it."
+solucao = '''
+read = ["the capital of scotland is edinburgh", "the capital of england is london"]
+seen = {word for sentence in read for word in sentence.split()}
+for sentence in ["the capital of wales is", "the capital of england is"]:
+    new = [w for w in sentence.split() if w not in seen]
+    if new:
+        print(f"{sentence}: I do not know, I have never read {new}")
+    else:
+        print(f"{sentence}: I can try")
+'''
+explica = "The program refuses Wales and tries England. \"I can try\" still does not mean \"I will be right\". A real model has no such check built in: it has read almost every word. That is why an answer needs a source, an evaluation and a way to say it does not know."
+
+[lembrar]
+resumo = "The model chooses what usually comes next; checking whether it is true is your job."
+[[lembrar.perguntas]]
+p = "What is a token?"
+r = "A piece of text from the model's vocabulary: a word, part of one, a space or a punctuation mark."
+[[lembrar.perguntas]]
+p = "Why can a fluent answer be wrong?"
+r = "Because the choice follows what is likely in the text it read. Likely and true do not always match."
+[[lembrar.perguntas]]
+p = "What does this toy model not reproduce?"
+r = "A real model uses a neural network and all the text it received, not a count that looks back one word. What the two share is producing the next token by probability."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Shannon (1951), Prediction and entropy of printed English"
+url = "https://doi.org/10.1002/j.1538-7305.1951.tb01366.x"
+apoia = "The idea of estimating the next letter or word from the text before it. DOI 10.1002/j.1538-7305.1951.tb01366.x."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sennrich, Haddow and Birch (2016), Neural machine translation of rare words with subword units"
+url = "https://doi.org/10.18653/v1/P16-1162"
+apoia = "Cutting rare words into smaller pieces, called subwords. DOI 10.18653/v1/P16-1162."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ji and others (2023), Survey of hallucination in natural language generation"
+url = "https://doi.org/10.1145/3571730"
+apoia = "Generated text can be fluent and, at the same time, unsupported by the source. DOI 10.1145/3571730."
+
+[[visuais]]
+id = "palpite"
+secao = "rodar"
+titulo = "The most common word wins, and the right one is not even in the race"
+como = "Bars. Each bar is the share of times the word came after \"is\" in the sentences read."
+alt = "Three bars: edinburgh at 67%, london at 33% and cardiff at 0%"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><text x="200" y="28" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">What came after “is”?</text><path d="M22 190H378" fill="none" stroke="#a9b7c6" stroke-width="2"/><rect x="51.5" y="70.0" width="70.3" height="120.0" rx="3" fill="#facc15"/><text x="86.7" y="62" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">67%</text><text x="86.7" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">edinburgh</text><rect x="164.9" y="130.0" width="70.3" height="60.0" rx="3" fill="#6aaeff"/><text x="200" y="122" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">33%</text><text x="200" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">london</text><rect x="278.2" y="189.9" width="70.3" height="0.1" rx="3" fill="#34d399"/><text x="313.3" y="181.9" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">0%</text><text x="313.3" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">cardiff</text><text x="200" y="244" font-size="15" fill="#a9b7c6" text-anchor="middle">the right one was never in the text read</text></svg>
+'''
+[[visuais]]
+id = "pedacos"
+secao = "quebre"
+titulo = "Counting words misleads: the model counts pieces"
+como = "Read from top to bottom. The text goes in whole and comes out cut. The ␣ sign is a space, which counts too."
+alt = "The text rebooking appointments cut into six pieces: re, book, ing, space, appoint and ments"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><text x="200" y="34" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">“rebooking appointments”</text><path d="M200 48V92" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M193 91h14l-7 12z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 48V96"/></circle><rect x="12" y="112" width="44" height="44" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="34" y="139.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">re</text><text x="34" y="180" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">1</text><rect x="60" y="112" width="66" height="44" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="93" y="139.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">book</text><text x="93" y="180" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">2</text><rect x="130" y="112" width="52" height="44" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="156" y="139.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">ing</text><text x="156" y="180" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">3</text><rect x="186" y="112" width="30" height="44" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="201" y="139.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">␣</text><text x="201" y="180" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">4</text><rect x="220" y="112" width="86" height="44" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="263" y="139.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">appoint</text><text x="263" y="180" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">5</text><rect x="310" y="112" width="74" height="44" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="347" y="139.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">ments</text><text x="347" y="180" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">6</text><text x="200" y="216" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">2 words, 6 tokens</text></svg>
+'''

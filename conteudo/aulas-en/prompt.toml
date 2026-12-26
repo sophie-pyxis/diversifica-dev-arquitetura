@@ -1,0 +1,145 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "The version of a prompt is the version of the whole set: text, model and parameters. If one of them changes, the answer may change, and someone needs to review it."
+imagine = """
+A choir rehearses from sheet music. The conductor pencils "slower" on one copy and forgets to tell anyone. On Saturday, half the group sings at one tempo and half at another. The song is the same; the agreement is not.
+
+A **prompt** is the instruction text that goes to the model. It works like the sheet music, together with the chosen model and the temperature. Treat that set as code: it lives in the repository, changes by pull request and has an identifier.
+"""
+
+[preveja]
+codigo = '''
+import hashlib
+import json
+
+def version(recipe):
+    text = json.dumps(recipe, sort_keys=True)
+    return hashlib.sha256(text.encode()).hexdigest()[:8]
+
+current = {"prompt": "Answer in one sentence.", "model": "m-2026-03", "temperature": 0.2}
+new = {**current, "temperature": 0.9}
+print("Same text?", current["prompt"] == new["prompt"])
+print("Same version?", version(current) == version(new))
+'''
+pergunta = "Only the temperature changed. Does the program say it is the same version: yes or no?"
+resposta = "No. The text is the same, but the code is calculated over the whole set. Anyone who compares only the text concludes that nothing changed and looks for the cause in the wrong place."
+
+[rodar]
+intro = "No model is called, and `m-2026-03` is an invented name. Look at `current` and `new` side by side before the last two lines."
+
+[[linhas]]
+n = 1
+faz = "Brings in cryptographic hash functions."
+porque = "A hash turns any text into a code of fixed length."
+[[linhas]]
+n = 2
+faz = "Brings in JSON."
+porque = "It writes the whole set as a single text."
+[[linhas]]
+n = 4
+faz = "Defines how to work out the version."
+porque = "The identifier comes from the content, not from someone's memory."
+[[linhas]]
+n = 5
+faz = "Turns the set into text, with the keys in order."
+porque = "Without a fixed order, the same set could give two codes."
+[[linhas]]
+n = 6
+faz = "Calculates the hash and keeps 8 characters."
+porque = "Eight are enough to read in a log. Keep the full code when you need proof."
+[[linhas]]
+n = 8
+faz = "Describes what is in use."
+porque = "The model appears with a date. A nickname such as \"the latest\" changes without warning."
+[[linhas]]
+n = 9
+faz = "Copies everything and changes only the temperature."
+porque = "This is the change people tend to call a \"small tweak\"."
+[[linhas]]
+n = 10
+faz = "Compares the texts."
+porque = "On its own, this comparison hides the change."
+[[linhas]]
+n = 11
+faz = "Compares the versions."
+porque = "The code of the set shows that something changed. The pull request shows what."
+
+[quebre]
+intro = "Someone improved the prompt text and changed `{name}` to `{person}`. The program that fills in the text was not told."
+codigo = '''
+prompt = "Write a reminder for {person} about the rehearsal on {day}."
+data = {"name": "Iara", "day": "Saturday"}
+print(prompt.format(**data))
+'''
+ler = "Read the last line: `KeyError: 'person'`. The text asks for a field the data does not have. The wording of the prompt is fine, and still no reminder goes out. A prompt with fields has a contract with the code."
+conserto = '''
+from string import Formatter
+
+prompt = "Write a reminder for {person} about the rehearsal on {day}."
+agreed = {"name", "day"}
+used = {field for _, field, _, _ in Formatter().parse(prompt) if field}
+print("Extra in the prompt:", used - agreed)
+print("Missing from the prompt:", agreed - used)
+print("Can it be published?", used == agreed)
+'''
+porque = "This check runs on the pull request, before anyone receives the error. It costs nothing and does not call the model. Whoever wants to change the field changes the text and the code in the same review."
+
+[agora]
+pedido = "Show what changed between two versions of a prompt, as in a pull request. Find out which rule vanished without anyone mentioning it."
+dica = "`difflib.unified_diff` takes two lists of lines. Use `lineterm=\"\"` and `n=0`."
+solucao = '''
+import difflib
+
+v1 = ["Answer in English.", "Use up to three sentences.", "If you do not know, say so."]
+v2 = ["Answer in English.", "Use one short sentence."]
+for line in difflib.unified_diff(v1, v2, "v1", "v2", lineterm="", n=0):
+    print(line)
+'''
+explica = "The request said \"make it shorter\". The comparison shows that the rule about admitting it does not know went too. A line that disappears from the prompt is a change of behaviour, and review exists so that someone asks about it."
+
+[lembrar]
+resumo = "Version the whole set that produces the answer, not only the text."
+[[lembrar.perguntas]]
+p = "What goes into the version besides the text?"
+r = "The dated model, the parameters and, where they exist, the tools, the guardrails and the version of the documents consulted."
+[[lembrar.perguntas]]
+p = "Why keep the prompt in the repository?"
+r = "To have history, review and authorship. A text edited straight on a production screen loses all three."
+[[lembrar.perguntas]]
+p = "Does the same version guarantee the same answer?"
+r = "No. The model may vary from one call to the next. The version guarantees that you know what was asked."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sclar and others (2023), Quantifying language models' sensitivity to spurious features in prompt design"
+url = "https://doi.org/10.48550/arXiv.2310.11324"
+apoia = "Formatting changes that keep the meaning changed accuracy a great deal in the open models tested. arXiv version, read as a preprint. DOI 10.48550/arXiv.2310.11324."
+[[fontes]]
+tipo = "cientifica"
+texto = "Tafreshipour and others (2024), Prompting in the wild: an empirical study of prompt evolution in software repositories"
+url = "https://doi.org/10.48550/arXiv.2412.17298"
+apoia = "Across 243 repositories, only 21.9% of prompt changes were explained in the commit message. Preprint, not peer reviewed in this version. DOI 10.48550/arXiv.2412.17298."
+[[fontes]]
+tipo = "oficial"
+texto = "OpenAI: prompt engineering guide"
+url = "https://developers.openai.com/api/docs/guides/prompt-engineering"
+apoia = "One example of a supplier that recommends pinning the model version in production and measuring the prompt at each change."
+
+[[visuais]]
+id = "conjunto"
+secao = "linhas"
+titulo = "The version comes from all four boxes together"
+como = "Read from top to bottom. Each box goes into the calculation; changing any one changes the code."
+alt = "Text, model, temperature and limit all point to a single version, calculated over the whole set"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="6" y="30" width="80" height="50" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="46" y="60.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">text</text><path d="M46 80V112H200V136" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M46 80V112H200V136"/></circle><rect x="94" y="30" width="86" height="50" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="137" y="60.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">model</text><path d="M137 80V112H200V136" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.6s" repeatCount="indefinite" path="M137 80V112H200V136"/></circle><rect x="188" y="30" width="116" height="50" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="246" y="60.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">temperature</text><path d="M246 80V112H200V136" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M246 80V112H200V136"/></circle><rect x="312" y="30" width="82" height="50" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="353" y="60.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">limit</text><path d="M353 80V112H200V136" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.7999999999999998s" repeatCount="indefinite" path="M353 80V112H200V136"/></circle><path d="M193 135h14l-7 12z" fill="#a9b7c6"/><rect x="110" y="148" width="180" height="54" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="170.12" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">one version</text><text x="200" y="192.12" font-size="16" fill="#a9b7c6" text-anchor="middle">code of the whole set</text><text x="200" y="226" font-size="15" fill="#a9b7c6" text-anchor="middle">change one box, change the version</text></svg>
+'''
+[[visuais]]
+id = "revisao"
+secao = "agora"
+titulo = "Two lines went, and the request mentioned one"
+como = "The − sign marks what went and the + sign what came in. Ask about every −."
+alt = "Prompt comparison: the three-sentence rule and the say-you-do-not-know rule go; the one-short-sentence rule comes in"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><text x="20" y="28" font-size="15" fill="#a9b7c6" text-anchor="start">what the reviewer sees</text><rect x="14" y="42" width="372" height="38" rx="6" fill="#2a3139" stroke="#94a3b8" stroke-width="1"/><text x="34" y="67" font-size="20" fill="#94a3b8" text-anchor="middle" font-weight="700"> </text><text x="54" y="67" font-size="16" fill="#e6edf3" text-anchor="start">Answer in English.</text><rect x="14" y="88" width="372" height="38" rx="6" fill="#432529" stroke="#fb8b8b" stroke-width="2"/><text x="34" y="113" font-size="20" fill="#fb8b8b" text-anchor="middle" font-weight="700">−</text><text x="54" y="113" font-size="16" fill="#e6edf3" text-anchor="start">Use up to three sentences.</text><rect x="14" y="134" width="372" height="38" rx="6" fill="#432529" stroke="#fb8b8b" stroke-width="2"/><text x="34" y="159" font-size="20" fill="#fb8b8b" text-anchor="middle" font-weight="700">−</text><text x="54" y="159" font-size="16" fill="#e6edf3" text-anchor="start">If you do not know, say so.</text><rect x="14" y="180" width="372" height="38" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="34" y="205" font-size="20" fill="#34d399" text-anchor="middle" font-weight="700">+</text><text x="54" y="205" font-size="16" fill="#e6edf3" text-anchor="start">Use one short sentence.</text></svg>
+'''

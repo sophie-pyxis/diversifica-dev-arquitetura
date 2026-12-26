@@ -1,0 +1,181 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um teste que chama um modelo pago gasta dinheiro a cada execução. Ele precisa de uma marca, de um lugar separado e do sim de uma pessoa antes de rodar."
+imagine = """
+No ateliê de cerâmica, cada queima gasta gás a noite inteira. Ninguém liga o forno para conferir se a massa está lisa: isso se vê com a mão, de graça, quantas vezes for preciso. O forno tem uma chave, uma lista de quem autoriza e um número de queimas por mês.
+
+Testes seguem a mesma lógica. Os que rodam com um **modelo de mentira**, que devolve respostas fixas, são a mão na massa. Os que chamam o serviço de verdade são o forno.
+"""
+
+[preveja]
+codigo = '''
+import os
+
+testes = [("formato", 0.0), ("modelo_real", 1.5), ("juiz_real", 4.0)]
+autorizado = os.environ.get("PAGAR_TESTES") == "sim"
+gasto = 0.0
+for nome, preco in testes:
+    if preco > 0 and not autorizado:
+        print(f"{nome}: pulado, custaria {preco:.2f}")
+        continue
+    gasto += preco
+    print(f"{nome}: rodou")
+print(f"Gasto: {gasto:.2f}")
+'''
+pergunta = "Ninguém configurou `PAGAR_TESTES`. Quantos testes rodam: um, dois ou três?"
+resposta = "Um, o de formato. Os dois pagos foram pulados, e o programa disse quanto custariam. Sem autorização, o caminho normal é não gastar."
+
+[rodar]
+intro = "Nenhum serviço é chamado e os preços são inventados. Olhe `gasto` em cada volta e a frase dos testes pulados."
+
+[[linhas]]
+n = 1
+faz = "Traz acesso às configurações do ambiente."
+porque = "A autorização fica fora do código, para não ir parar no repositório."
+[[linhas]]
+n = 3
+faz = "Lista os testes com o preço de cada um."
+porque = "Escrever o preço é a marca. Um teste pago sem marca parece igual aos outros."
+[[linhas]]
+n = 4
+faz = "Procura a autorização e compara com \"sim\"."
+porque = "Se a configuração não existe, o resultado é falso. O padrão é o lado barato."
+[[linhas]]
+n = 5
+faz = "Começa a conta em zero."
+porque = "Ela aparece no fim de toda execução."
+[[linhas]]
+n = 6
+faz = "Percorre os testes."
+porque = "Todos passam pela mesma regra."
+[[linhas]]
+n = 7
+faz = "Verifica se o teste custa e ninguém autorizou."
+porque = "São duas condições: um teste gratuito nunca é bloqueado."
+[[linhas]]
+n = 8
+faz = "Avisa que pulou e quanto custaria."
+porque = "Pular em silêncio faria a equipe pensar que tudo foi conferido."
+[[linhas]]
+n = 9
+faz = "Vai para o próximo teste."
+porque = "O preço não entra na conta."
+[[linhas]]
+n = 10
+faz = "Soma o preço do teste que rodou."
+porque = "Hoje soma zero, porque só o gratuito chega aqui."
+[[linhas]]
+n = 11
+faz = "Mostra que rodou."
+porque = "Rodou e pulado são resultados diferentes no relatório."
+[[linhas]]
+n = 12
+faz = "Mostra o total."
+porque = "Quem lê o relatório vê o dinheiro junto do resultado."
+
+[arquitetura]
+decisao = "Um hospital-escola fictício roda os testes gratuitos em toda mudança e os pagos uma vez por semana, com autorização e teto. O preço é descobrir uma piora do modelo com até sete dias de atraso."
+validade = "Reveja se o assistente passar a responder a pacientes: sete dias viram tempo demais. Reveja também quando o fornecedor anunciar uma versão nova, porque aí a rodada paga vem antes da troca."
+[[arquitetura.opcoes]]
+nome = "Pagos marcados, semanais e com teto"
+ganha = "Gasto previsto e sinal real do modelo."
+custa = "Atraso de até uma semana e alguém que autorize."
+motivo = "Escolhida: o uso é interno e muda pouco."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Pagos em todo pull request"
+ganha = "Aviso no mesmo dia."
+custa = "Com 40 mudanças por semana a 5,50, são 220 por semana, em números inventados."
+motivo = "Recusada: quase todas as mudanças não tocam no modelo."
+[[arquitetura.opcoes]]
+nome = "Só o modelo de mentira"
+ganha = "Custo zero."
+custa = "Ninguém percebe quando o modelo de verdade muda."
+motivo = "Recusada: passaria meses sem nenhum contato com o real."
+
+[quebre]
+intro = "Para desligar os testes pagos, alguém configurou a variável com \"nao\". O código só pergunta se ela existe."
+codigo = '''
+import os
+
+os.environ["PAGAR_TESTES"] = "nao"
+if os.environ.get("PAGAR_TESTES"):
+    print("Rodando testes pagos: 5.50")
+else:
+    print("Testes pagos pulados")
+'''
+ler = "O programa gasta, embora a configuração diga \"nao\". Toda variável de ambiente é texto, e um texto com qualquer coisa dentro conta como verdadeiro no `if`. Até `\"0\"` e `\"False\"` ligariam os testes."
+conserto = '''
+import os
+
+def autorizado(valor):
+    if valor not in (None, "sim", "nao"):
+        raise ValueError(f"use sim ou nao, e não {valor!r}")
+    return valor == "sim"
+
+for valor in ["nao", None, "sim"]:
+    os.environ.pop("PAGAR_TESTES", None)
+    if valor:
+        os.environ["PAGAR_TESTES"] = valor
+    print(valor, "->", autorizado(os.environ.get("PAGAR_TESTES")))
+'''
+porque = "Só a palavra exata libera o gasto. A falta de configuração não gasta, e um valor estranho para com uma mensagem. Quando o engano custa dinheiro, a dúvida deve cair do lado que não gasta."
+
+[agora]
+pedido = "Uma pessoa autorizou até 5,00. Cada teste repete algumas vezes, porque a resposta varia. Pare antes de passar do teto e diga o que ficou de fora."
+dica = "Calcule o custo antes de rodar: preço vezes repetições. Compare com o que ainda resta."
+solucao = '''
+testes = [("resumo", 0.40, 5), ("recusa", 0.30, 5), ("juiz", 0.80, 5)]
+teto, gasto = 5.00, 0.0
+for nome, preco, vezes in testes:
+    custo = preco * vezes
+    if gasto + custo > teto:
+        print(f"{nome}: não rodou, faltam {gasto + custo - teto:.2f}")
+        continue
+    gasto += custo
+    print(f"{nome}: rodou {vezes} vezes por {custo:.2f}")
+print(f"Gasto: {gasto:.2f} de {teto:.2f}")
+'''
+explica = "O juiz ficou de fora porque faltavam 2,50. A conta vem antes da chamada: depois dela, o dinheiro já foi. No pytest, a marca é `@pytest.mark.pago`, e `pytest -m \"not pago\"` roda só o que é gratuito."
+
+[lembrar]
+resumo = "Marque o que custa, deixe desligado por padrão e peça o sim com o preço na frente."
+[[lembrar.perguntas]]
+p = "Por que não rodar os testes pagos a cada pull request?"
+r = "Porque o gasto cresce com o número de pull requests e de repetições, e quase todos mudam partes que o modelo de mentira já confere."
+[[lembrar.perguntas]]
+p = "O que o modelo de mentira não consegue mostrar?"
+r = "Se o modelo de verdade mudou, ficou lento ou passou a responder pior. Para isso existe a rodada autorizada."
+[[lembrar.perguntas]]
+p = "Quem deve autorizar?"
+r = "Uma pessoa que responde pelo orçamento, com o preço estimado e o teto à vista. Um robô de integração não decide isso sozinho."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rothermel e Harrold (1997), A safe, efficient regression test selection technique"
+url = "https://doi.org/10.1145/248233.248262"
+apoia = "Repetir testes é caro e necessário; dá para escolher os que a mudança pode afetar. O artigo trata de programas comuns, não de modelos. DOI 10.1145/248233.248262."
+[[fontes]]
+tipo = "oficial"
+texto = "pytest: marcar funções de teste"
+url = "https://docs.pytest.org/en/stable/how-to/mark.html"
+apoia = "Como registrar uma marca própria, escolher por ela e recusar marcas desconhecidas."
+
+[[visuais]]
+id = "camadas"
+secao = "imagine"
+titulo = "Quanto mais caro o teste, menos ele roda"
+como = "A largura mostra quantos testes há em cada camada. Só a de cima gasta."
+alt = "Três camadas: modelo real no topo, com autorização; modelo de mentira no meio, a cada mudança; formato e regras na base, a cada gravação"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="125" y="20" width="150" height="58" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="200" y="44.12" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">modelo real</text><text x="200" y="66.12" font-size="16" fill="#a9b7c6" text-anchor="middle">com autorização</text><rect x="75" y="90" width="250" height="58" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="200" y="114.12" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">modelo de mentira</text><text x="200" y="136.12" font-size="16" fill="#a9b7c6" text-anchor="middle">a cada mudança</text><rect x="20" y="160" width="360" height="58" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="184.12" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">formato e regras</text><text x="200" y="206.12" font-size="16" fill="#a9b7c6" text-anchor="middle">a cada gravação</text></svg>
+'''
+[[visuais]]
+id = "porta"
+secao = "agora"
+titulo = "Sem marca e sem autorização, o teste nem chega ao teto"
+como = "Siga de cima para baixo. As duas caixas do topo são necessárias; depois vem a conta."
+alt = "Teste marcado e autorização de uma pessoa levam à pergunta se cabe no teto; se sim, roda; se não, para"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><rect x="20" y="14" width="170" height="50" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="105" y="34.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">teste marcado</text><text x="105" y="55.26" font-size="15" fill="#a9b7c6" text-anchor="middle">custa 1,50</text><rect x="210" y="14" width="170" height="50" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="295" y="34.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">autorização</text><text x="295" y="55.26" font-size="15" fill="#a9b7c6" text-anchor="middle">de uma pessoa</text><path d="M105 64V104H200M295 64V104H200V120" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M193 119h14l-7 12z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M105 64V104H200V122"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M295 64V104H200V122"/></circle><rect x="110" y="132" width="180" height="50" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="200" y="152.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">cabe no teto?</text><text x="200" y="173.26" font-size="15" fill="#a9b7c6" text-anchor="middle">teto de 5,00</text><path d="M110 157H70V192" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M63 191h14l-7 12z" fill="#a9b7c6"/><path d="M290 157H330V192" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M323 191h14l-7 12z" fill="#a9b7c6"/><rect x="10" y="204" width="120" height="42" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="70" y="230.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">roda</text><rect x="270" y="204" width="120" height="42" rx="9" fill="#432529" stroke="#fb8b8b" stroke-width="2"/><text x="330" y="230.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">para</text><text x="82" y="148" font-size="15" fill="#a9b7c6" text-anchor="middle">sim</text><text x="316" y="148" font-size="15" fill="#a9b7c6" text-anchor="middle">não</text></svg>
+'''

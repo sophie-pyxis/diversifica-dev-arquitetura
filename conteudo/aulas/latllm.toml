@@ -1,0 +1,142 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A espera que a pessoa sente vai do envio até a primeira palavra. O tempo de escrever o resto é outro número. Medir os dois separados diz o que consertar."
+imagine = """
+Em uma palestra em outra língua, há dois tipos de intérprete. O consecutivo ouve tudo, toma notas e só depois fala: a plateia fica minutos em silêncio. A simultânea começa segundos depois da primeira frase. As duas palestras terminam quase na mesma hora, e a sensação é bem diferente.
+
+Mostrar a resposta enquanto ela é escrita se chama **streaming**. O tempo até a primeira palavra é o **TTFT**, sigla em inglês para tempo até o primeiro token.
+"""
+
+[preveja]
+codigo = '''
+def espera(primeiro, por_segundo, tokens, ao_vivo):
+    fim = primeiro + (tokens - 1) / por_segundo
+    return (primeiro if ao_vivo else fim), fim
+
+for nome, ao_vivo in [("De uma vez", False), ("Ao vivo", True)]:
+    sente, fim = espera(0.8, 50, 301, ao_vivo)
+    print(f"{nome}: tela vazia por {sente:.1f} s, fim em {fim:.1f} s")
+sente, fim = espera(0.8, 50, 151, False)
+print(f"Metade do texto: fim em {fim:.1f} s")
+'''
+pergunta = "Mostrar a resposta ao vivo faz o texto terminar antes: sim ou não?"
+resposta = "Não. Os dois terminam em 6,8 segundos. Muda a tela vazia, que cai de 6,8 para 0,8. Para terminar antes, foi preciso escrever menos: metade do texto acaba em 3,8."
+
+[rodar]
+intro = "Os tempos são inventados, e nada é medido de verdade. Compare `sente` e `fim` nas duas voltas."
+
+[[linhas]]
+n = 1
+faz = "Define a conta, com quatro dados."
+porque = "Primeira palavra, velocidade, tamanho e forma de mostrar."
+[[linhas]]
+n = 2
+faz = "Soma a primeira palavra com a escrita do resto."
+porque = "O primeiro token já está contado; por isso, tokens menos 1."
+[[linhas]]
+n = 3
+faz = "Devolve a tela vazia e o fim."
+porque = "Sem streaming, a tela fica vazia até o fim."
+[[linhas]]
+n = 5
+faz = "Testa os dois modos."
+porque = "Mesmo modelo, mesmo texto, mesma velocidade."
+[[linhas]]
+n = 6
+faz = "Calcula com 0,8 s, 50 tokens por segundo e 301 tokens."
+porque = "Os 300 tokens restantes levam 6 segundos."
+[[linhas]]
+n = 7
+faz = "Mostra os dois tempos."
+porque = "São duas medidas, com nomes diferentes."
+[[linhas]]
+n = 8
+faz = "Refaz com metade do texto."
+porque = "Agora são 150 tokens restantes, em 3 segundos."
+[[linhas]]
+n = 9
+faz = "Mostra o fim mais cedo."
+porque = "Pedir respostas curtas costuma ser o corte mais direto do tempo de escrita."
+
+[quebre]
+intro = "A equipe mede a média do tempo até a primeira palavra em 20 atendimentos e comemora."
+codigo = '''
+tempos = [0.6] * 17 + [5.0, 7.0, 9.0]
+media = sum(tempos) / len(tempos)
+print(f"Média: {media:.2f} s")
+print("Meta de 2 s cumprida" if media <= 2 else "Fora da meta")
+'''
+ler = "A média é 1,56 e a meta aparece cumprida. Três das 20 pessoas esperaram 5 segundos ou mais, e nenhuma esperou 1,56. A média descreve alguém que não existe e esconde a cauda."
+conserto = '''
+import math
+
+tempos = sorted([0.6] * 17 + [5.0, 7.0, 9.0])
+
+def percentil(p):
+    return tempos[math.ceil(p / 100 * len(tempos)) - 1]
+
+print(f"p50: {percentil(50)} s, p95: {percentil(95)} s")
+print("Meta de 2 s cumprida" if percentil(95) <= 2 else "Fora da meta no p95")
+'''
+porque = "O p50 é 0,6 e o p95 é 7. Metade das pessoas está bem servida, e 1 em cada 20 espera 7 segundos ou mais. Com só 20 medidas, o p95 depende de um único valor: em produção, use muitas mais."
+
+[agora]
+pedido = "Até a primeira palavra, a resposta passa por entrada (0,1 s), busca (0,3 s), proteção (0,2 s) e modelo (0,6 s). A meta é 1 segundo. Veja o que muda se busca e proteção rodarem ao mesmo tempo."
+dica = "Em sequência, some tudo. Em paralelo, a etapa dupla dura o tempo da mais lenta: use `max`."
+solucao = '''
+entrada, busca, protecao, modelo = 0.1, 0.3, 0.2, 0.6
+planos = {
+    "em sequência": entrada + busca + protecao + modelo,
+    "busca e proteção juntas": entrada + max(busca, protecao) + modelo,
+}
+for nome, tempo in planos.items():
+    print(f"{nome}: {tempo:.1f} s, na meta? {round(tempo, 2) <= 1.0}")
+'''
+explica = "De 1,2 para 1,0 segundo, sem trocar de modelo. O preço: se a proteção barrar a pergunta, a busca já foi feita à toa. E fica uma regra: o modelo só começa depois que as duas terminam."
+
+[lembrar]
+resumo = "Meça a primeira palavra e o fim em separado, e olhe o p95 dos dois."
+[[lembrar.perguntas]]
+p = "O que reduz o tempo de escrita?"
+r = "Escrever menos tokens ou usar um modelo mais rápido. Cortar a pergunta costuma mexer mais na primeira palavra."
+[[lembrar.perguntas]]
+p = "Quando o streaming não pode ser usado?"
+r = "Quando a resposta inteira precisa ser conferida antes de aparecer. Um meio-termo é conferir frase por frase."
+[[lembrar.perguntas]]
+p = "E um relatório que roda de madrugada?"
+r = "Ninguém olha a primeira palavra. Ali contam o fim e o custo."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Liu e outros (2024), Andes: defining and enhancing quality-of-experience in LLM-based text streaming services"
+url = "https://doi.org/10.48550/arXiv.2404.16283"
+apoia = "Avalia a experiência pela primeira palavra e pelo ritmo das seguintes, e não só pelo tempo total. Preprint, sem revisão por pares nesta versão. DOI 10.48550/arXiv.2404.16283."
+[[fontes]]
+tipo = "cientifica"
+texto = "Dean e Barroso (2013), The tail at scale"
+url = "https://doi.org/10.1145/2408776.2408794"
+apoia = "A variação do tempo de resposta precisa ser tratada em serviços grandes. DOI 10.1145/2408776.2408794."
+[[fontes]]
+tipo = "oficial"
+texto = "OpenAI: otimização de latência"
+url = "https://developers.openai.com/api/docs/guides/latency-optimization"
+apoia = "Um exemplo de guia que separa a primeira palavra do tempo total e compara p50 e p95."
+
+[[visuais]]
+id = "telas"
+secao = "rodar"
+titulo = "O fim é o mesmo; a tela vazia não"
+como = "O ponto anda no tempo. Cinza é tela vazia; verde é texto aparecendo."
+alt = "De uma vez, a tela fica vazia até 6,8 segundos; ao vivo, o texto começa em 0,8 e termina em 6,8"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><text x="20" y="44" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">de uma vez</text><rect x="20" y="54" width="340" height="34" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="190" y="77" font-size="16" fill="#e6edf3" text-anchor="middle">tela vazia</text><text x="20" y="128" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">ao vivo</text><rect x="20" y="138" width="40" height="34" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><rect x="60" y="138" width="300" height="34" fill="#34d399" stroke="#34d399" stroke-width="2"/><text x="210" y="161" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">a pessoa já está lendo</text><path d="M20 190H370" fill="none" stroke="#a9b7c6" stroke-width="2"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="6.8s" repeatCount="indefinite" path="M20 190H360"/></circle><text x="20" y="212" font-size="15" fill="#a9b7c6" text-anchor="start">0 s</text><text x="74" y="212" font-size="15" fill="#34d399" text-anchor="middle">0,8 s</text><text x="360" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">6,8 s</text></svg>
+'''
+[[visuais]]
+id = "etapas"
+secao = "agora"
+titulo = "Metade da espera vem antes do modelo"
+como = "Cada barra começa onde a anterior terminou. A última mostra a soma."
+alt = "Entrada 0,1, busca 0,3, proteção 0,2 e modelo 0,6 segundo somam 1,2 segundo"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><text x="14" y="42" font-size="16" fill="#e6edf3" text-anchor="start">entrada</text><rect x="108" y="22" width="20" height="28" rx="3" fill="#94a3b8"/><text x="136" y="42" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">0,1 s</text><path d="M128 50V62" fill="none" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="6 5"/><text x="14" y="82" font-size="16" fill="#e6edf3" text-anchor="start">busca</text><rect x="128" y="62" width="60" height="28" rx="3" fill="#6aaeff"/><text x="196" y="82" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">0,3 s</text><path d="M188 90V102" fill="none" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="6 5"/><text x="14" y="122" font-size="16" fill="#e6edf3" text-anchor="start">proteção</text><rect x="188" y="102" width="40" height="28" rx="3" fill="#c084fc"/><text x="236" y="122" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">0,2 s</text><path d="M228 130V142" fill="none" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="6 5"/><text x="14" y="162" font-size="16" fill="#e6edf3" text-anchor="start">modelo</text><rect x="228" y="142" width="120" height="28" rx="3" fill="#facc15"/><text x="356" y="162" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">0,6 s</text><path d="M348 170V182" fill="none" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="6 5"/><text x="14" y="202" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">total</text><rect x="108" y="182" width="240" height="28" rx="3" fill="#34d399"/><text x="356" y="202" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">1,2 s</text></svg>
+'''

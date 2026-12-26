@@ -1,0 +1,161 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Uma falha que aconteceu de verdade vira um caso de avaliação. Para isso, ela perde os dados da pessoa e ganha a resposta certa, escrita por alguém que conhece o assunto."
+imagine = """
+Uma motorista de ônibus freia forte porque uma rua nova não estava no mapa. No dia seguinte, aquela esquina entra no treino de toda a equipe. Não entra o nome dos passageiros nem a freada: entra a esquina e o que fazer ao chegar nela.
+
+O trace guarda a freada. O **caso de regressão** é a esquina no treino. Ele garante que a próxima versão do prompt passe por aquele ponto antes de sair para a rua.
+"""
+
+[preveja]
+codigo = '''
+import re
+
+trace = {
+    "id": "t-81",
+    "pergunta": "Sou Davi, tel 5555-0134, e perdi a chave do armário",
+    "resposta": "Não posso ajudar.",
+}
+pergunta = re.sub(r"\d{4}-\d{4}", "[telefone]", trace["pergunta"])
+pergunta = pergunta.replace("Davi", "[nome]")
+esperado = "explica como pedir a segunda chave"
+caso = {"pergunta": pergunta, "esperado": esperado, "origem": trace["id"]}
+print(caso["pergunta"])
+print("Passa hoje?", caso["esperado"] in trace["resposta"])
+'''
+pergunta = "O caso novo é conferido com a resposta que o assistente deu. Ele passa: sim ou não?"
+resposta = "Não, e é assim que deve ser. Um caso criado a partir de uma falha começa reprovando. Se ele passasse de primeira, não estaria medindo a falha que aconteceu."
+
+[rodar]
+intro = "A pessoa, o telefone e o atendimento são inventados. Veja o que muda entre `trace[\"pergunta\"]` e `pergunta`."
+
+[[linhas]]
+n = 1
+faz = "Traz expressões regulares."
+porque = "Elas acham textos com formato conhecido."
+[[linhas]]
+n = 3
+faz = "Abre o trace da falha."
+porque = "Este atendimento foi parar com uma pessoa. É um bom sinal de onde procurar."
+[[linhas]]
+n = 4
+faz = "Traz o código do trace."
+porque = "Com ele, dá para voltar à origem enquanto ela existir."
+[[linhas]]
+n = 5
+faz = "Traz a pergunta como foi escrita."
+porque = "Tem nome e telefone que o teste não precisa."
+[[linhas]]
+n = 6
+faz = "Traz a resposta que falhou."
+porque = "Ela mostra o erro. Não mostra o certo."
+[[linhas]]
+n = 8
+faz = "Troca o telefone por um marcador."
+porque = "O marcador mantém a frase natural."
+[[linhas]]
+n = 9
+faz = "Troca o nome."
+porque = "Aqui o nome foi achado por uma pessoa. Nome não tem formato fixo, e a revisão humana é necessária."
+[[linhas]]
+n = 10
+faz = "Escreve o que uma boa resposta faz."
+porque = "É um critério, e não uma frase para copiar. Há muitas respostas boas."
+[[linhas]]
+n = 11
+faz = "Monta o caso com a origem."
+porque = "Daqui a um ano, alguém vai perguntar por que este caso existe."
+[[linhas]]
+n = 12
+faz = "Mostra a pergunta limpa."
+porque = "Leia em voz alta: ainda dá para reconhecer alguém?"
+[[linhas]]
+n = 13
+faz = "Confere a resposta antiga com o critério."
+porque = "Comparar texto é uma redução. Em um projeto real, uma pessoa ou um juiz medido faz isso."
+
+[quebre]
+intro = "Para ganhar tempo, alguém copiou a resposta do trace para o campo `esperado`."
+codigo = '''
+trace = {"pergunta": "Perdi a chave do armário", "resposta": "Não posso ajudar."}
+caso = {"pergunta": trace["pergunta"], "esperado": trace["resposta"]}
+nova_versao = "Não posso ajudar."
+print("Passou" if nova_versao == caso["esperado"] else "Reprovou")
+'''
+ler = "O programa diz que passou. O caso agora exige que o assistente continue errando: uma versão que ajudasse seria reprovada. A falha virou regra porque ninguém escreveu o que era certo."
+conserto = '''
+caso = {
+    "pergunta": "Perdi a chave do armário",
+    "precisa_ter": ["documento", "balcão"],
+    "revisado_por": "equipe do vestiário",
+}
+versoes = {
+    "antiga": "Não posso ajudar.",
+    "nova": "Leve um documento ao balcão e peça a segunda chave.",
+}
+for nome, resposta in versoes.items():
+    ok = all(palavra in resposta for palavra in caso["precisa_ter"])
+    print(nome, "passou" if ok else "reprovou")
+'''
+porque = "Quem conhece o vestiário disse o que não pode faltar. A versão antiga reprova e a nova passa, que é o que se espera de um caso de regressão. Procurar palavras é uma conferência básica e pode errar com sinônimos."
+
+[agora]
+pedido = "Escolha quais traces viram casos: agrupe os escalados pelo motivo, pegue o motivo mais comum e inclua um atendimento que deu certo, como controle."
+dica = "`Counter` com os motivos dos escalados e `most_common(1)`. Para o controle, `next` com os resolvidos."
+solucao = '''
+from collections import Counter
+
+traces = [
+    ("t-81", "escalado", "chave"), ("t-82", "resolvido", "horário"),
+    ("t-83", "escalado", "chave"), ("t-84", "escalado", "piscina"),
+    ("t-85", "resolvido", "chave"), ("t-86", "escalado", "chave"),
+]
+motivos = Counter(m for _, fim, m in traces if fim == "escalado")
+motivo, vezes = motivos.most_common(1)[0]
+print(f"Começar por: {motivo}, {vezes} de {motivos.total()} escalados")
+print("Casos:", [i for i, fim, m in traces if fim == "escalado" and m == motivo])
+print("Controle:", next(i for i, fim, _ in traces if fim == "resolvido"))
+'''
+explica = "Três das quatro falhas têm o mesmo motivo, e é por ele que vale começar. O controle existe para perceber se o conserto estraga o que já funcionava. Um conjunto feito só de falhas mede o passado; complete com casos do uso comum."
+
+[lembrar]
+resumo = "Falha real, sem dados da pessoa, com a resposta certa e a origem anotada."
+[[lembrar.perguntas]]
+p = "Que traces valem olhar primeiro?"
+r = "Os que foram para uma pessoa, os mal avaliados, os que acionaram uma proteção, os muito lentos ou caros e uma amostra sorteada."
+[[lembrar.perguntas]]
+p = "Quem escreve a resposta esperada?"
+r = "Quem conhece o assunto e responde por ele. O assistente que errou não pode ser a fonte do certo."
+[[lembrar.perguntas]]
+p = "O caso novo pode entrar e nunca mais ser revisto?"
+r = "Não. Se a regra do vestiário mudar, o esperado fica velho e passa a reprovar respostas certas."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Shankar e outros (2024), Who validates the validators? Aligning LLM-assisted evaluation of LLM outputs with human preferences"
+url = "https://doi.org/10.1145/3654777.3676450"
+apoia = "Escolher critérios de avaliação é um trabalho repetido, feito com pessoas olhando saídas reais. DOI 10.1145/3654777.3676450."
+[[fontes]]
+tipo = "oficial"
+texto = "OpenAI: boas práticas de avaliação"
+url = "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+apoia = "Um exemplo de guia que usa dados de produção para montar casos e aumentar o conjunto com o tempo."
+
+[[visuais]]
+id = "ciclo"
+secao = "imagine"
+titulo = "A falha dá a volta e vira proteção"
+como = "Comece no vermelho e siga as setas. O caso pronto passa a vigiar a próxima mudança."
+alt = "Ciclo de quatro caixas: falha real no trace, tirar nomes e telefones, resposta certa escrita por uma pessoa e caso no conjunto"
+svg = '''
+<svg viewBox="0 0 400 244" font-family="system-ui"><rect width="400" height="244" fill="#0f1419"/><rect x="24" y="20" width="150" height="58" rx="9" fill="#432529" stroke="#fb8b8b" stroke-width="2"/><text x="99" y="44.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">falha real</text><text x="99" y="65.26" font-size="15" fill="#a9b7c6" text-anchor="middle">no trace</text><rect x="226" y="20" width="150" height="58" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="301" y="44.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">tirar nomes</text><text x="301" y="65.26" font-size="15" fill="#a9b7c6" text-anchor="middle">e telefones</text><rect x="226" y="166" width="150" height="58" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="301" y="190.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">resposta certa</text><text x="301" y="211.26" font-size="15" fill="#a9b7c6" text-anchor="middle">de uma pessoa</text><rect x="24" y="166" width="150" height="58" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="99" y="190.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">caso no conjunto</text><text x="99" y="211.26" font-size="15" fill="#a9b7c6" text-anchor="middle">a cada mudança</text><path d="M174 49H214" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M215 42v14l12-7z" fill="#a9b7c6"/><path d="M301 78V154" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M294 155h14l-7 12z" fill="#a9b7c6"/><path d="M226 195H186" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M185 188v14l-12-7z" fill="#a9b7c6"/><path d="M99 166V90" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M92 89h14l-7 -12z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="6s" repeatCount="indefinite" path="M174 49H301V195H99V84"/></circle><text x="200" y="128" font-size="16" fill="#a9b7c6" text-anchor="middle">não volta calada</text></svg>
+'''
+[[visuais]]
+id = "antesdepois"
+secao = "rodar"
+titulo = "Saem a pessoa e a resposta errada; entra o critério"
+como = "Compare as duas fichas linha a linha."
+alt = "Ficha do trace com nome, telefone e a recusa; abaixo, o caso com marcadores no lugar dos dados e o que se espera da resposta"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="12" y="20" width="376" height="82" rx="9" fill="#432529" stroke="#fb8b8b" stroke-width="2"/><text x="26" y="46" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">trace t-81</text><text x="26" y="70" font-size="16" fill="#e6edf3" text-anchor="start">“Sou Davi, tel 5555-0134, perdi a chave”</text><text x="26" y="92" font-size="15" fill="#a9b7c6" text-anchor="start">respondeu: “Não posso ajudar.”</text><path d="M200 102V126" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M193 127h14l-7 12z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 102V130"/></circle><rect x="12" y="140" width="376" height="82" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="26" y="166" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">caso novo</text><text x="26" y="190" font-size="16" fill="#e6edf3" text-anchor="start">“Sou [nome], tel [telefone], perdi a chave”</text><text x="26" y="212" font-size="15" fill="#a9b7c6" text-anchor="start">esperado: como pedir a segunda chave</text></svg>
+'''

@@ -1,0 +1,193 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um gateway é a porta única entre as aplicações e os modelos. Nela ficam as chaves, a cota de cada equipe, o custo e o registro de quem pediu o quê."
+imagine = """
+Em uma oficina-escola, cada turma comprava a própria furadeira. Ninguém sabia quantas havia, e a conta chegava sem nome. A escola criou um balcão de ferramentas: você diz quem é, retira, devolve, e o caderno anota. Se a sua turma já usou a parte dela, o balcão avisa.
+
+O **gateway de modelos** é esse balcão. As aplicações pedem um tipo de modelo, e ele sabe a chave, o limite e o endereço. O balcão também pode fechar, e aí todas as turmas param: isso faz parte do preço.
+"""
+
+[preveja]
+codigo = '''
+cota = {"vendas": 1000, "suporte": 300}
+diario = []
+
+def gateway(equipe, tokens):
+    codigo = 200 if tokens <= cota[equipe] else 429
+    if codigo == 200:
+        cota[equipe] -= tokens
+    diario.append((equipe, tokens, codigo))
+    return codigo
+
+for equipe, tokens in [("suporte", 200), ("suporte", 200), ("vendas", 200)]:
+    print(equipe, gateway(equipe, tokens))
+print("Sobra:", cota)
+print("Linhas no diário:", len(diario))
+'''
+pergunta = "O suporte tem 300 tokens de cota e faz dois pedidos de 200. O que o pedido de vendas recebe em seguida: 200 ou 429?"
+resposta = "200. O segundo pedido do suporte recebeu 429, o código HTTP para pedidos demais, e a cota de vendas ficou intacta. O diário tem três linhas: a recusa também foi anotada."
+
+[rodar]
+intro = "O gateway é uma função, e nenhum modelo é chamado. Olhe `cota` depois de cada pedido."
+
+[[linhas]]
+n = 1
+faz = "Define a cota de cada equipe, em tokens."
+porque = "Tokens medem melhor o gasto do que o número de pedidos: um pedido pode ser cem vezes maior que outro."
+[[linhas]]
+n = 2
+faz = "Abre o diário."
+porque = "É dele que sai o custo por equipe e a resposta à auditoria."
+[[linhas]]
+n = 4
+faz = "Define a porta única."
+porque = "As equipes não conhecem a chave do fornecedor."
+[[linhas]]
+n = 5
+faz = "Decide o código: 200 se cabe, 429 se passa da cota."
+porque = "A decisão vem antes do envio, quando ainda não há gasto."
+[[linhas]]
+n = 6
+faz = "Verifica se o pedido foi aceito."
+porque = "Pedido recusado não consome cota."
+[[linhas]]
+n = 7
+faz = "Desconta os tokens."
+porque = "Em um gateway real, a saída só é conhecida no fim: ele estima antes e acerta depois."
+[[linhas]]
+n = 8
+faz = "Anota equipe, tamanho e resultado."
+porque = "Aceitos e recusados entram."
+[[linhas]]
+n = 9
+faz = "Devolve o código."
+porque = "Com 429, a aplicação sabe que deve esperar, e não repetir sem parar."
+[[linhas]]
+n = 11
+faz = "Faz três pedidos de duas equipes."
+porque = "Todos têm o mesmo tamanho."
+[[linhas]]
+n = 12
+faz = "Mostra a equipe e o código."
+porque = "O segundo é a recusa."
+[[linhas]]
+n = 13
+faz = "Mostra o que sobrou."
+porque = "O suporte ficou com 100: não gastou o que foi recusado."
+[[linhas]]
+n = 14
+faz = "Conta as linhas do diário."
+porque = "Três pedidos, três linhas."
+
+[arquitetura]
+decisao = "Uma empresa fictícia com 12 aplicações coloca um gateway em duas cópias. O preço é uma etapa a mais em cada pedido e uma equipe de duas pessoas para cuidar dele."
+validade = "Reveja se sobrarem uma ou duas aplicações: a porta custa mais do que organiza. Reveja também se a etapa extra passar de 5% do tempo até a primeira palavra ou se o fornecedor já oferecer cota e custo por equipe."
+[[arquitetura.opcoes]]
+nome = "Gateway próprio ou contratado"
+ganha = "Uma chave por fornecedor, custo por equipe e troca de modelo em um lugar."
+custa = "Mais uma peça que não pode cair."
+motivo = "Escolhida: são 12 aplicações e três fornecedores."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Cada aplicação chama direto"
+ganha = "Nenhuma etapa extra."
+custa = "Doze lugares com chave e nenhum total por equipe."
+motivo = "Recusada: uma chave vazada já não teria dono claro."
+[[arquitetura.opcoes]]
+nome = "Um fornecedor só, com o painel dele"
+ganha = "Cota e custo prontos."
+custa = "Sem reserva se ele cair ou mudar o preço."
+motivo = "Recusada: duas tarefas só passaram na avaliação com outro modelo."
+
+[quebre]
+intro = "O modelo principal caiu. O gateway passa para o próximo da lista, e ninguém conferiu se ele foi avaliado para aquela tarefa."
+codigo = '''
+rota = ["modelo-1", "modelo-2", "modelo-3"]
+fora_do_ar = {"modelo-1"}
+escolhido = next(m for m in rota if m not in fora_do_ar)
+print("Resposta enviada por", escolhido)
+'''
+ler = "O serviço continuou no ar com o `modelo-2`. Ninguém recebeu aviso, e esse modelo nunca passou pelos casos desta tarefa. O painel mostra tudo verde enquanto a qualidade, ou a regra sobre onde o dado passa, pode ter sido quebrada."
+conserto = '''
+rota = ["modelo-1", "modelo-2", "modelo-3"]
+fora_do_ar = {"modelo-1"}
+aprovados = {"modelo-1", "modelo-3"}
+
+def escolher():
+    for modelo in rota:
+        if modelo not in fora_do_ar and modelo in aprovados:
+            return modelo
+    return None
+
+escolhido = escolher()
+print("Resposta enviada por", escolhido or "uma pessoa")
+print("Aviso: rota reserva em uso" if escolhido != rota[0] else "Rota normal")
+'''
+porque = "A reserva só usa modelo aprovado para a tarefa, e o uso dela vira aviso. Se nenhum servir, o pedido vai para uma pessoa. Uma resposta pior sem aviso costuma custar mais que uma espera avisada."
+
+[agora]
+pedido = "Use o diário para ratear o custo: some por equipe, a 20 por milhão de tokens, e avise quem passou de 80% do orçamento do mês."
+dica = "Some os tokens em um dicionário com `defaultdict(int)`. Depois converta em dinheiro e compare com o orçamento."
+solucao = '''
+from collections import defaultdict
+
+diario = [("vendas", 900_000), ("suporte", 2_000_000), ("vendas", 300_000), ("suporte", 2_500_000)]
+orcamento = {"vendas": 60, "suporte": 100}
+usados = defaultdict(int)
+for equipe, tokens in diario:
+    usados[equipe] += tokens
+for equipe, tokens in usados.items():
+    custo = tokens * 20 / 1_000_000
+    parte = custo / orcamento[equipe]
+    print(f"{equipe}: {custo:.0f} de {orcamento[equipe]} ({parte:.0%})")
+    if parte > 0.8:
+        print("  avisar a equipe")
+'''
+explica = "O suporte usou 90 de 100 e recebe o aviso enquanto ainda dá tempo de agir. Aviso em 80% e bloqueio em 100% são coisas diferentes: decida antes quais usos podem parar e quais seguem com a aprovação de alguém. Um preço único é redução; o real separa entrada e saída."
+
+[lembrar]
+resumo = "Uma porta só para chave, cota, custo e registro, com reserva que também foi avaliada."
+[[lembrar.perguntas]]
+p = "O que o gateway centraliza?"
+r = "As chaves dos fornecedores, a cota, a rota para cada modelo, o custo por equipe e o registro."
+[[lembrar.perguntas]]
+p = "Por que a cota conta tokens?"
+r = "Porque pedidos têm tamanhos muito diferentes, e a cobrança segue os tokens."
+[[lembrar.perguntas]]
+p = "Que risco novo ele cria?"
+r = "Vira um ponto que, se cair, para todas as aplicações. Precisa de mais de uma cópia, monitoramento e um plano para quando falhar."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 6585, códigos de estado HTTP adicionais"
+url = "https://www.rfc-editor.org/rfc/rfc6585"
+apoia = "O código 429, para quem enviou pedidos demais em um período."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sheng e outros (2024), Fairness in serving large language models"
+url = "https://doi.org/10.48550/arXiv.2401.00588"
+apoia = "Limitar só o número de pedidos divide mal a capacidade; o estudo conta tokens de entrada e de saída. Versão do arXiv, lida como preprint. DOI 10.48550/arXiv.2401.00588."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: cotas do Amazon Bedrock"
+url = "https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html"
+apoia = "Um exemplo de fornecedor que controla o uso por cotas de tokens. O gateway reparte essa cota entre as equipes."
+
+[[visuais]]
+id = "balcao"
+secao = "imagine"
+titulo = "Três equipes, três modelos e uma porta"
+como = "Siga de cima para baixo. Nenhuma linha vai direto de uma equipe a um modelo."
+alt = "Vendas, suporte e acervo ligados ao gateway, que cuida de chave, cota, custo e registro e envia a três modelos"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><rect x="10" y="14" width="116" height="40" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="68" y="39.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">vendas</text><path d="M68 54V74H200V94" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><rect x="142" y="14" width="116" height="40" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="39.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">suporte</text><path d="M200 54V74H200V94" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><rect x="274" y="14" width="116" height="40" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="332" y="39.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">acervo</text><path d="M332 54V74H200V94" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 170V190H68V204" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M61 203h14l-7 12z" fill="#a9b7c6"/><rect x="10" y="216" width="116" height="40" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="68" y="241.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">modelo 1</text><path d="M200 170V190H200V204" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M193 203h14l-7 12z" fill="#a9b7c6"/><rect x="142" y="216" width="116" height="40" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="200" y="241.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">modelo 2</text><path d="M200 170V190H332V204" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M325 203h14l-7 12z" fill="#a9b7c6"/><rect x="274" y="216" width="116" height="40" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="332" y="241.76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">modelo 3</text><path d="M193 91h14l-7 12z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M68 54V74H200V96"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M200 170V190H332V206"/></circle><rect x="60" y="104" width="280" height="66" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="200" y="131.98" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">gateway</text><text x="200" y="154.98" font-size="17" fill="#a9b7c6" text-anchor="middle">chave, cota, custo, registro</text></svg>
+'''
+[[visuais]]
+id = "cotas"
+secao = "rodar"
+titulo = "A cota de uma equipe acaba sem afetar a outra"
+como = "O contorno é a cota; o azul, o que foi usado. O tracejado vermelho é o pedido recusado."
+alt = "Vendas usou 200 de 1.000; suporte usou 200 de 300 e teve um segundo pedido de 200 recusado"
+svg = '''
+<svg viewBox="0 0 400 216" font-family="system-ui"><rect width="400" height="216" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#a9b7c6" text-anchor="middle">tokens de cada equipe</text><text x="20" y="50" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">vendas: cota de 1.000</text><rect x="20" y="60" width="72" height="32" rx="4" fill="#6aaeff"/><text x="56" y="82" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">200</text><rect x="20" y="60" width="360" height="32" rx="4" fill="none" stroke="#e6edf3" stroke-width="2.5"/><text x="200" y="82" font-size="16" fill="#e6edf3" text-anchor="middle">sobram 800</text><text x="20" y="126" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">suporte: cota de 300</text><rect x="92" y="136" width="72" height="32" rx="4" fill="#432529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><text x="174" y="158" font-size="16" fill="#fb8b8b" text-anchor="start">os outros 200 não cabem</text><rect x="20" y="136" width="72" height="32" rx="4" fill="#6aaeff"/><text x="56" y="158" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">200</text><rect x="20" y="136" width="108" height="32" rx="4" fill="none" stroke="#e6edf3" stroke-width="2.5"/><text x="200" y="200" font-size="15" fill="#a9b7c6" text-anchor="middle">uma equipe não gasta a cota da outra</text></svg>
+'''

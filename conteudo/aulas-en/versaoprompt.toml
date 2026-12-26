@@ -1,0 +1,177 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Releasing a prompt means pointing an alias at a version that no longer changes. Rolling back means pointing the alias at the previous version."
+imagine = """
+At a community radio station, each recorded programme sits in a numbered folder. On the mixing desk there is a small sign: "ON AIR". To change programmes, someone moves the sign. If the new recording has a fault, the sign goes back to the previous folder, which is still in the same place.
+
+The **alias** is that sign. The app asks for "the production version", and a table says which one it is. The versions stay stored and nobody writes over them.
+"""
+
+[preveja]
+codigo = '''
+registry = {1: "Answer in one sentence.", 2: "Answer in one sentence and give the deadline."}
+aliases = {"production": 1}
+history = []
+
+def release(version):
+    history.append(aliases["production"])
+    aliases["production"] = version
+
+release(2)
+print("Live:", registry[aliases["production"]])
+release(history[-1])
+print("Live:", registry[aliases["production"]])
+print("Stored:", len(registry), "| path:", history)
+'''
+pergunta = "After the rollback, how many versions are still stored: none, one or two?"
+resposta = "Two. The rollback did not delete version 2: it changed one number. The version with the problem stays available for study, and the path shows where production has been."
+
+[rodar]
+intro = "Look at `aliases` before and after each call. The `registry` never changes."
+
+[[linhas]]
+n = 1
+faz = "Stores two versions, each with a number."
+porque = "Here we store only the text. In a real project, each version also carries the model and the parameters."
+[[linhas]]
+n = 2
+faz = "Points the alias at version 1."
+porque = "The app knows the alias, not the number."
+[[linhas]]
+n = 3
+faz = "Starts the path, empty."
+porque = "Without it, a rollback depends on someone remembering which one came before."
+[[linhas]]
+n = 5
+faz = "Defines the release."
+porque = "A single door: every change goes through here."
+[[linhas]]
+n = 6
+faz = "Notes the version that was live."
+porque = "The note comes before the change, so it exists even if something fails later."
+[[linhas]]
+n = 7
+faz = "Moves the alias."
+porque = "This is the whole release. No app was installed again."
+[[linhas]]
+n = 9
+faz = "Releases version 2."
+porque = "In a real project, it would already have a review and an evaluation."
+[[linhas]]
+n = 10
+faz = "Shows the text the app receives."
+porque = "The route is alias, number, text."
+[[linhas]]
+n = 11
+faz = "Goes back to the last version noted."
+porque = "Rolling back uses the same function as releasing. A path you use all the time fails less in an emergency."
+[[linhas]]
+n = 12
+faz = "Shows the text again."
+porque = "It is the one from version 1."
+[[linhas]]
+n = 13
+faz = "Shows what is stored and the path."
+porque = "The path 1, 2 tells you that version 2 was live."
+
+[arquitetura]
+decisao = "A fictional shop keeps each version in the repository and releases by alias. The price is maintaining a table of aliases and reading it every few seconds, in exchange for rolling back without installing the app again."
+validade = "Review it if the prompt changes only a few times a year: then a fixed number in the code does the job with fewer parts. Review it too if several products share the prompt, because a single alias would change them all at once."
+[[arquitetura.opcoes]]
+nome = "Immutable version with an alias"
+ganha = "Rollback within seconds and a full history."
+custa = "One more table, with access for only a few people."
+motivo = "Chosen: the shop changes the prompt every week."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Fixed number in the code"
+ganha = "No new parts."
+custa = "Rolling back means releasing the whole app."
+motivo = "Turned down: the shop's release takes 40 minutes, an invented figure."
+[[arquitetura.opcoes]]
+nome = "Edit the text on the production screen"
+ganha = "An immediate correction."
+custa = "No review, no history and no evidence."
+motivo = "Turned down: it erases what was answered yesterday."
+
+[quebre]
+intro = "In a hurry, someone corrected the text of version 2 without creating version 3."
+codigo = '''
+registry = {2: "Exchanges are accepted for 7 days."}
+yesterday = {"version": 2, "answer": "You have 7 days."}
+registry[2] = "Exchanges are accepted for 10 days."
+print("Yesterday's answer:", yesterday["answer"])
+print("Rule in version 2:", registry[yesterday["version"]])
+'''
+ler = "There is no error on the screen. Yesterday's record points to version 2, and version 2 now says something else. Whoever investigates will conclude that the model disobeyed. The correction erased the evidence."
+conserto = '''
+registry = {2: "Exchanges are accepted for 7 days."}
+
+def register(number, text):
+    if number in registry:
+        return f"Version {number} already exists. Create {max(registry) + 1}."
+    registry[number] = text
+    return f"Version {number} created."
+
+print(register(2, "Exchanges are accepted for 10 days."))
+print(register(3, "Exchanges are accepted for 10 days."))
+print("Rule in version 2:", registry[2])
+'''
+porque = "A released version no longer changes. To correct it is to create the next one. Prompt registry tools usually enforce this; if yours does not, the rule has to be in the code."
+
+[agora]
+pedido = "Put a gate before the release. The candidate passes only if no group of cases gets worse by more than 2 right answers, even if the total improves."
+dica = "Compare group by group and collect the ones that got worse in a list."
+solucao = '''
+current = {"deadline": 7, "exchange": 40, "refusal": 20}
+candidate = {"deadline": 12, "exchange": 46, "refusal": 15}
+print("Total:", sum(current.values()), "->", sum(candidate.values()))
+worse = [g for g in current if current[g] - candidate[g] > 2]
+if worse:
+    print("Do not release. Worse in:", worse)
+else:
+    print("Can be released")
+'''
+explica = "The total rose from 67 to 73, and the gate still closed. The candidate started answering what it should refuse. A better average can hide a worse group, and that group may be the riskiest. The numbers are invented."
+
+[lembrar]
+resumo = "Versions do not change, aliases do, and rolling back uses the same door as releasing."
+[[lembrar.perguntas]]
+p = "What is a production alias?"
+r = "A stable name that points at a numbered version. The app uses the name; the team changes the number."
+[[lembrar.perguntas]]
+p = "Why should each answer store the number and not the alias?"
+r = "Because the alias will point at another version tomorrow. The number keeps telling you which text was in use."
+[[lembrar.perguntas]]
+p = "Does rolling back the prompt always undo the problem?"
+r = "No. If the supplier changed the model or the documents changed, the old text may answer in another way. That is why the version stores the whole set."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen, Zaharia and Zou (2024), How is ChatGPT's behavior changing over time?"
+url = "https://doi.org/10.1162/99608f92.5317da47"
+apoia = "The same service, in March and in June 2023, gave very different results on the same tasks. DOI 10.1162/99608f92.5317da47."
+[[fontes]]
+tipo = "oficial"
+texto = "MLflow: prompt registry"
+url = "https://mlflow.org/docs/latest/genai/prompt-registry/"
+apoia = "One example of a tool with versions that do not change and aliases that can."
+
+[[visuais]]
+id = "apelido"
+secao = "rodar"
+titulo = "Rolling back means moving the arrow"
+como = "The solid arrow shows the live version. The dashed one shows where the alias was before the rollback."
+alt = "The production alias points at version 1, live again; version 2 is off and still stored in the registry"
+svg = '''
+<svg viewBox="0 0 400 244" font-family="system-ui"><rect width="400" height="244" fill="#0f1419"/><rect x="20" y="20" width="150" height="48" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="95" y="39.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">alias</text><text x="95" y="60.26" font-size="15" fill="#a9b7c6" text-anchor="middle">production</text><rect x="236" y="20" width="150" height="48" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="311" y="39.4" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">registry</text><text x="311" y="59.4" font-size="15" fill="#a9b7c6" text-anchor="middle">nothing is deleted</text><rect x="236" y="100" width="150" height="48" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="311" y="119.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">version 1</text><text x="311" y="140.26" font-size="15" fill="#a9b7c6" text-anchor="middle">live again</text><rect x="236" y="176" width="150" height="48" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="311" y="195.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">version 2</text><text x="311" y="216.26" font-size="15" fill="#a9b7c6" text-anchor="middle">still stored</text><path d="M95 68V124H222" fill="none" stroke="#facc15" stroke-width="3"/><path d="M223 117v14l12-7z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M95 68V124H224"/></circle><path d="M95 124V200H222" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M223 193v14l12-7z" fill="#a9b7c6"/><text x="18" y="232" font-size="15" fill="#a9b7c6" text-anchor="start">only the arrow moved</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "agora"
+titulo = "No version goes live without passing the cases"
+como = "Follow the arrows from the draft. The name on the arrow is what moves the version to another state."
+alt = "States of a version: draft, evaluated, live and stored"
+svg = '''
+<svg viewBox="0 0 400 244" font-family="system-ui"><rect width="400" height="244" fill="#0f1419"/><rect x="16" y="24" width="150" height="56" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="91" y="58.48" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">draft</text><rect x="234" y="24" width="150" height="56" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="309" y="58.48" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">evaluated</text><rect x="234" y="164" width="150" height="56" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="309" y="198.48" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">live</text><rect x="16" y="164" width="150" height="56" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="91" y="198.48" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">stored</text><path d="M166 52H222" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M223 45v14l12-7z" fill="#a9b7c6"/><text x="198" y="40" font-size="15" fill="#a9b7c6" text-anchor="middle">cases</text><path d="M309 80V152" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M302 153h14l-7 12z" fill="#a9b7c6"/><text x="298" y="124" font-size="15" fill="#a9b7c6" text-anchor="end">move the alias</text><path d="M234 192H178" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M177 185v14l-12-7z" fill="#a9b7c6"/><text x="200" y="216" font-size="15" fill="#a9b7c6" text-anchor="middle">switch</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M166 52H309V192H166"/></circle></svg>
+'''

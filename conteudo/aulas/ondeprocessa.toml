@@ -1,0 +1,179 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Guardar o dado em um país e processar o prompt nele são duas promessas diferentes. Siga cada peça do caminho e peça as duas por escrito."
+imagine = """
+Você deixa um vestido na lavanderia da esquina. Ele fica guardado ali, no cabide com o seu nome. A lavagem, porém, acontece em uma central de outra cidade, e a peça viaja à noite. A frase "seu vestido fica aqui na loja" é verdadeira e não responde à sua pergunta.
+
+Com um modelo de linguagem, o cabide é o **armazenamento** e a central é o **processamento**: a máquina que lê o prompt e escreve a resposta. O nome da região no contrato pode falar só do cabide.
+"""
+
+[preveja]
+codigo = '''
+caminho = [
+    ("aplicativo", "Brasil", "processa"),
+    ("modelo", "Estados Unidos", "processa"),
+    ("registro", "Brasil", "guarda"),
+    ("cópia de segurança", "Irlanda", "guarda"),
+]
+combinado = {"Brasil"}
+fora = [(peca, pais) for peca, pais, _ in caminho if pais not in combinado]
+print("O registro fica no Brasil?", caminho[2][1] == "Brasil")
+for peca, pais in fora:
+    print(f"Fora do combinado: {peca}, {pais}")
+'''
+pergunta = "O fornecedor garante que o registro fica no Brasil. Quantas peças do caminho tratam o dado em outro país: nenhuma, uma ou duas?"
+resposta = "Duas: o modelo, que processa nos Estados Unidos, e a cópia de segurança, guardada na Irlanda. A garantia sobre o registro era verdadeira e cobria uma peça de quatro."
+
+[rodar]
+intro = "O caminho é inventado. Leia a terceira coluna: ela separa quem processa de quem guarda."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de peças, na ordem em que o dado passa."
+porque = "Escrever a lista já revela peças que ninguém lembrava."
+[[linhas]]
+n = 2
+faz = "O aplicativo processa no Brasil."
+porque = "É a parte que a equipe controla."
+[[linhas]]
+n = 3
+faz = "O modelo processa nos Estados Unidos."
+porque = "O texto da pessoa vai até lá, mesmo que nada fique guardado."
+[[linhas]]
+n = 4
+faz = "O registro fica guardado no Brasil."
+porque = "Era a peça citada na reunião."
+[[linhas]]
+n = 5
+faz = "A cópia de segurança fica na Irlanda."
+porque = "Cópias costumam ser esquecidas, porque só aparecem no dia do desastre."
+[[linhas]]
+n = 7
+faz = "Define os países combinados."
+porque = "Quem define é quem responde por contrato e por dados pessoais."
+[[linhas]]
+n = 8
+faz = "Junta as peças que estão em outro país."
+porque = "Processar e guardar contam: os dois são tratamento do dado."
+[[linhas]]
+n = 9
+faz = "Confere a frase do fornecedor."
+porque = "Ela é verdadeira. O problema é o que ela não diz."
+[[linhas]]
+n = 10
+faz = "Percorre o que ficou fora."
+porque = "Cada item vira uma pergunta com resposta por escrito."
+[[linhas]]
+n = 11
+faz = "Mostra peça e país."
+porque = "Fora do combinado não quer dizer proibido: quer dizer que alguém precisa decidir."
+
+[arquitetura]
+decisao = "Uma clínica fictícia usa a rota limitada ao país combinado, mesmo com menos modelos, e testa só com dado inventado. O preço é ficar sem o modelo mais novo por alguns meses."
+validade = "Reveja se o fornecedor mudar a lista de regiões ou de empresas parceiras, se a clínica passar a enviar só texto sem identificação ou se o jurídico aprovar outro país com garantias em contrato."
+[[arquitetura.opcoes]]
+nome = "Rota limitada ao país"
+ganha = "Resposta curta e com prova para o paciente e para a auditoria."
+custa = "Menos modelos e, às vezes, preço maior."
+motivo = "Escolhida: o texto traz dado de saúde."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Rota global"
+ganha = "Modelos mais novos e mais capacidade."
+custa = "O país de cada pedido não é garantido."
+motivo = "Recusada: ninguém conseguiria dizer onde o dado passou."
+[[arquitetura.opcoes]]
+nome = "Modelo hospedado na clínica"
+ganha = "O texto não sai do prédio."
+custa = "Máquina, plantão e atualização por conta da clínica."
+motivo = "Recusada por ora: não há equipe para operar."
+
+[quebre]
+intro = "O código libera o envio quando o endereço do serviço tem o nome da região certa. Os nomes são inventados."
+codigo = '''
+endereco = "modelo.regiao-brasil.example"
+if "regiao-brasil" in endereco:
+    print("Pode enviar: o processamento é no Brasil")
+'''
+ler = "O programa libera por causa de um nome. O endereço diz onde o pedido **entra**. Alguns serviços recebem em uma região e escolhem outra para processar, conforme a rota contratada. Nada no endereço conta isso."
+conserto = '''
+rotas = {
+    "global": {"Brasil", "Estados Unidos", "Japão"},
+    "só no Brasil": {"Brasil"},
+}
+combinado = {"Brasil"}
+for rota, destinos in rotas.items():
+    sobra = sorted(destinos - combinado)
+    print(f"Rota {rota}:", f"barrada, pode ir a {sobra}" if sobra else "liberada")
+'''
+porque = "A conferência agora olha todos os destinos possíveis da rota, que vêm da documentação do fornecedor. Um único destino fora já barra. Guarde a página e a data, porque a lista de regiões muda."
+
+[agora]
+pedido = "Monte a lista de perguntas para o fornecedor e mostre quais ainda não têm resposta por escrito."
+dica = "Use um dicionário de pergunta para resposta e `None` para o que falta. \"Falaram na reunião\" não conta."
+solucao = '''
+respostas = {
+    "Onde o prompt é processado?": None,
+    "Onde o registro fica guardado?": "contrato, cláusula 8",
+    "Por quanto tempo o fornecedor retém o texto?": None,
+    "Que outras empresas recebem o dado?": "anexo 2",
+    "Como o dado é devolvido e apagado no fim?": "contrato, cláusula 15",
+}
+abertas = [p for p, r in respostas.items() if r is None]
+print(f"{len(abertas)} de {len(respostas)} sem resposta por escrito")
+for pergunta in abertas:
+    print("-", pergunta)
+'''
+explica = "Faltam o lugar do processamento e a retenção, as duas que mais somem. O fornecedor pode guardar textos por um período para investigar abuso, e isso também é uma cópia. Enquanto faltar resposta, envie dado inventado ou já sem identificação."
+
+[lembrar]
+resumo = "Pergunte onde guarda, onde processa e quem retém, e aceite só resposta escrita."
+[[lembrar.perguntas]]
+p = "Dado pessoal pode ser processado fora do Brasil?"
+r = "A LGPD permite a transferência internacional nos casos do artigo 33, como país com proteção adequada ou garantias em contrato. Quem confirma o caso é o jurídico."
+[[lembrar.perguntas]]
+p = "O que muda para um banco?"
+r = "A Resolução CMN 4.893/2021 pede que o contrato de serviço relevante indique países e regiões onde o dado pode ser guardado e processado. Leia o texto atualizado: ela já foi alterada."
+[[lembrar.perguntas]]
+p = "Por que a chave de testes também entra na conta?"
+r = "Porque um teste com dado real em uma rota global manda o mesmo dado para o mesmo lugar. Use dado inventado."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei 13.709/2018 (LGPD), artigo 33"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Os casos em que a transferência internacional de dados pessoais é permitida."
+[[fontes]]
+tipo = "norma"
+texto = "Resolução CMN 4.893/2021, artigos 15 a 17, em inglês"
+url = "https://www.bcb.gov.br/content/about/legislation_norms_docs/CMN_Resolution_No_4,893_2021.pdf"
+apoia = "Países e regiões na comunicação e no contrato de serviços relevantes. É a tradução do texto de 2021, sem as mudanças posteriores."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft: tipos de implantação no Foundry Models"
+url = "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types"
+apoia = "Um exemplo em que o dado guardado fica em uma área e o processamento depende do tipo escolhido."
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: residência de dados na plataforma Gemini"
+url = "https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/data-residency"
+apoia = "Outro exemplo que trata armazenamento e processamento em separado, com a rota global sem garantia de lugar."
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "A garantia cobria uma caixa de quatro"
+como = "Siga o ponto do aplicativo até a cópia. Verde está no país combinado; tracejado, fora dele."
+alt = "Aplicativo e registro no Brasil; modelo nos Estados Unidos e cópia de segurança na Irlanda"
+svg = '''
+<svg viewBox="0 0 400 246" font-family="system-ui"><rect width="400" height="246" fill="#0f1419"/><rect x="14" y="20" width="172" height="62" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="100" y="46.12" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">aplicativo</text><text x="100" y="68.12" font-size="16" fill="#a9b7c6" text-anchor="middle">Brasil</text><rect x="214" y="20" width="172" height="62" rx="9" fill="#432529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><text x="300" y="46.12" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">modelo</text><text x="300" y="68.12" font-size="16" fill="#a9b7c6" text-anchor="middle">Estados Unidos</text><rect x="14" y="150" width="172" height="62" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="100" y="176.12" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">registro</text><text x="100" y="198.12" font-size="16" fill="#a9b7c6" text-anchor="middle">Brasil</text><rect x="214" y="150" width="172" height="62" rx="9" fill="#432529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><text x="300" y="176.12" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">cópia</text><text x="300" y="198.12" font-size="16" fill="#a9b7c6" text-anchor="middle">Irlanda</text><path d="M186 51H204" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M203 44v14l12-7z" fill="#a9b7c6"/><path d="M300 82V116H100V140" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M93 139h14l-7 12z" fill="#a9b7c6"/><path d="M186 181H204" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M203 174v14l12-7z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="6s" repeatCount="indefinite" path="M186 51H300V116H100V181H208"/></circle><text x="200" y="236" font-size="15" fill="#fb8b8b" text-anchor="middle">tracejado: fora do país combinado</text></svg>
+'''
+[[visuais]]
+id = "perguntas"
+secao = "lembrar"
+titulo = "Três perguntas, três respostas por escrito"
+como = "Cada caixa é uma pergunta diferente. A resposta de uma não serve para as outras."
+alt = "Onde fica guardado, onde é processado e quem retém e até quando"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="30" y="14" width="340" height="62" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="200" y="39.98" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Onde fica guardado?</text><text x="200" y="62.98" font-size="17" fill="#a9b7c6" text-anchor="middle">banco, registro, cópia</text><rect x="30" y="90" width="340" height="62" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="200" y="115.98" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Onde é processado?</text><text x="200" y="138.98" font-size="17" fill="#a9b7c6" text-anchor="middle">a máquina que lê o prompt</text><rect x="30" y="166" width="340" height="62" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="191.98" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Quem retém, e até quando?</text><text x="200" y="214.98" font-size="17" fill="#a9b7c6" text-anchor="middle">fornecedor e parceiros dele</text></svg>
+'''

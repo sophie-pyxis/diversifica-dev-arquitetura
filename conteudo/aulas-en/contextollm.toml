@@ -1,0 +1,171 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "The model only uses the text that fits in its context window. The parameters change how it chooses and how much it writes, but they do not bring back what was left out."
+imagine = """
+A sewing bench has a fixed size. To open a new piece of cloth, someone takes the oldest one off. The person sewing works with what is on the bench, not with what has passed over it.
+
+The **context window** is that bench: the total number of tokens the model takes into account at once, usually adding up what goes in and what it writes. **Temperature** is something else: it says how much risk the draw of the next word takes.
+"""
+
+[preveja]
+codigo = '''
+import math
+
+scores = {"rain": 2.0, "sun": 1.5, "snow": 0.0}
+for temperature in [0.2, 1.0, 2.0]:
+    weights = {w: math.exp(s / temperature) for w, s in scores.items()}
+    total = sum(weights.values())
+    chances = {w: round(100 * weight / total) for w, weight in weights.items()}
+    print(f"Temperature {temperature}: {chances}")
+window, answer = 12, 4
+chat = ["I am allergic to peanuts", "I live in Leeds", "suggest a party cake"]
+words = " ".join(chat).split()
+visible = words[-(window - answer):]
+print("The model reads:", " ".join(visible))
+'''
+pergunta = "Each word counts as one token. When it suggests the cake, does the model read the allergy warning: yes or no?"
+resposta = "No. The window has 12 tokens and 4 are kept for the answer. That leaves 8, and the program keeps the last 8. The warning was left out with no error message at all."
+
+[rodar]
+intro = "In the first part, compare the three lines of chances. In the second, look at `visible` and search for the word that is missing."
+
+[[linhas]]
+n = 1
+faz = "Brings in maths functions."
+porque = "We need the exponential."
+[[linhas]]
+n = 3
+faz = "Gives each possible word a score."
+porque = "In a real model, the network works out these scores. Here they are invented."
+[[linhas]]
+n = 4
+faz = "Tries three temperatures."
+porque = "The scores are the same. Only the way they become chances changes."
+[[linhas]]
+n = 5
+faz = "Divides each score by the temperature and applies the exponential."
+porque = "Dividing by a small number widens the gap between the scores."
+[[linhas]]
+n = 6
+faz = "Adds up the weights."
+porque = "The total turns weights into parts of 100."
+[[linhas]]
+n = 7
+faz = "Turns each weight into a percentage."
+porque = "This calculation is called softmax. Rounding can make the sum come to 99 or 101."
+[[linhas]]
+n = 8
+faz = "Shows the chances at that temperature."
+porque = "At 0.2, rain comes out nearly always. At 2.0, snow starts to appear."
+[[linhas]]
+n = 9
+faz = "Sets the size of the window and the share for the answer."
+porque = "The question and the answer share the same space. The numbers are invented."
+[[linhas]]
+n = 10
+faz = "Keeps the chat, from the oldest message to the newest."
+porque = "The most important fact is in the first one."
+[[linhas]]
+n = 11
+faz = "Joins everything and cuts it into words."
+porque = "Here one word counts as one token."
+[[linhas]]
+n = 12
+faz = "Keeps the 8 most recent tokens."
+porque = "Many applications cut this way. Some services refuse the request instead of cutting."
+[[linhas]]
+n = 13
+faz = "Shows what the model receives."
+porque = "This is the text that counts. The rest of the chat does not exist for the model."
+
+[quebre]
+intro = "The app asks for an answer in JSON and limits the output to 4 tokens to spend less."
+codigo = '''
+import json
+
+answer = '{ "cake": "carrot", "serves": 12 }'.split()
+limit = 4
+text = " ".join(answer[:limit])
+print("Received:", text)
+print(json.loads(text)["serves"])
+'''
+ler = "The error is `JSONDecodeError: Expecting value`. The text stopped after `\"serves\":`, in the middle of the structure. The JSON was not badly written: it was **cut off** by the output limit. The limit does not ask for a short answer; it interrupts the one being written."
+conserto = '''
+import json
+
+answer = '{ "cake": "carrot", "serves": 12 }'.split()
+for limit in [4, 8]:
+    text = " ".join(answer[:limit])
+    reason = "limit" if len(answer) > limit else "end"
+    if reason == "limit":
+        print(f"Limit {limit}: answer cut off, I will not read it")
+    else:
+        print(f"Limit {limit}: serves {json.loads(text)['serves']} people")
+'''
+porque = "Model services usually return the reason the text stopped. Read that field before you use the text. For short answers, ask for brevity in the instruction and leave some slack in the limit."
+
+[agora]
+pedido = "Build the context another way: the allergy always stays, and the other messages go in from newest to oldest while they fit in 9 tokens."
+dica = "Start with the fixed fact and take off its size. Go through the list with `reversed`."
+solucao = '''
+fixed = "I am allergic to peanuts"
+messages = ["I live in Leeds", "suggest a party cake"]
+space = 9 - len(fixed.split())
+included = []
+for message in reversed(messages):
+    size = len(message.split())
+    if size > space:
+        print("Left out:", message)
+        break
+    included.insert(0, message)
+    space -= size
+print("The model reads:", " | ".join([fixed] + included))
+'''
+explica = "The city was left out, and the allergy stayed in. Whoever writes the application decides what must not go. Even in large windows, position matters: a 2024 study saw models make worse use of information placed in the middle of long texts."
+
+[lembrar]
+resumo = "Context is what the model reads; temperature is how much it risks; the limit is where the writing stops."
+[[lembrar.perguntas]]
+p = "Does lowering the temperature make the model right more often?"
+r = "Not on its own. It reduces variation. If the most likely word is wrong, the mistake repeats itself."
+[[lembrar.perguntas]]
+p = "Does every model let you change the temperature?"
+r = "No. Some fix the value or ignore the parameter. Check the documentation for the version you use."
+[[lembrar.perguntas]]
+p = "What happens to a message that leaves the window?"
+r = "The model does not take it into account. If it matters, the application has to store it and put it back in the context."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Vaswani and others (2017), Attention is all you need"
+url = "https://doi.org/10.48550/arXiv.1706.03762"
+apoia = "The model that relates the positions of a text to one another and uses softmax. Published at NeurIPS 2017; the link is to the arXiv version. DOI 10.48550/arXiv.1706.03762."
+[[fontes]]
+tipo = "cientifica"
+texto = "Holtzman and others (2019), The curious case of neural text degeneration"
+url = "https://doi.org/10.48550/arXiv.1904.09751"
+apoia = "The way the next word is chosen changes the text a great deal, with the same model. Published at ICLR 2020; the link is to the arXiv version. DOI 10.48550/arXiv.1904.09751."
+[[fontes]]
+tipo = "cientifica"
+texto = "Liu and others (2024), Lost in the middle: how language models use long contexts"
+url = "https://doi.org/10.1162/tacl_a_00638"
+apoia = "In the models tested, information at the start or the end of the context was used better than information in the middle. DOI 10.1162/tacl_a_00638."
+
+[[visuais]]
+id = "temperatura"
+secao = "rodar"
+titulo = "A higher temperature spreads the chances out"
+como = "Each band adds up to about 100. Go down from 0.2 to 2.0 and see the blue part shrink and the pink one appear."
+alt = "Three bands: at temperature 0.2, rain 92 and sun 8; at 1.0, rain 57, sun 35 and snow 8; at 2.0, rain 47, sun 36 and snow 17"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><text x="16" y="30" font-size="16" fill="#a9b7c6" text-anchor="start">temperature and chance of each word, in %</text><text x="16" y="78" font-size="18" fill="#e6edf3" text-anchor="start" font-weight="700">0.2</text><rect x="70" y="52" width="276" height="40" fill="#6aaeff"/><text x="208" y="78" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">92</text><rect x="346" y="52" width="24" height="40" fill="#facc15"/><text x="358" y="78" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">8</text><text x="16" y="140" font-size="18" fill="#e6edf3" text-anchor="start" font-weight="700">1.0</text><rect x="70" y="114" width="171" height="40" fill="#6aaeff"/><text x="155.5" y="140" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">57</text><rect x="241" y="114" width="105" height="40" fill="#facc15"/><text x="293.5" y="140" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">35</text><rect x="346" y="114" width="24" height="40" fill="#f472b6"/><text x="358" y="140" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">8</text><text x="16" y="202" font-size="18" fill="#e6edf3" text-anchor="start" font-weight="700">2.0</text><rect x="70" y="176" width="141" height="40" fill="#6aaeff"/><text x="140.5" y="202" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">47</text><rect x="211" y="176" width="108" height="40" fill="#facc15"/><text x="265" y="202" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">36</text><rect x="319" y="176" width="51" height="40" fill="#f472b6"/><text x="344.5" y="202" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">17</text><rect x="76" y="240" width="14" height="14" fill="#6aaeff"/><text x="96" y="253" font-size="16" fill="#e6edf3" text-anchor="start">rain</text><rect x="176" y="240" width="14" height="14" fill="#facc15"/><text x="196" y="253" font-size="16" fill="#e6edf3" text-anchor="start">sun</text><rect x="266" y="240" width="14" height="14" fill="#f472b6"/><text x="286" y="253" font-size="16" fill="#e6edf3" text-anchor="start">snow</text></svg>
+'''
+[[visuais]]
+id = "janela"
+secao = "linhas"
+titulo = "The oldest warning was the first to go"
+como = "The yellow outline is the window. What is inside reaches the model; the dashed red box was left out."
+alt = "The peanut allergy message is outside the window; inside are the city, the cake request and the space for the answer"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="105" y="30" font-size="16" fill="#fb8b8b" text-anchor="middle">outside the window</text><rect x="14" y="44" width="182" height="62" rx="9" fill="#432529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><text x="105" y="70.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">I am allergic</text><text x="105" y="91.26" font-size="15" fill="#a9b7c6" text-anchor="middle">to peanuts</text><rect x="6" y="118" width="388" height="76" rx="12" fill="none" stroke="#facc15" stroke-width="3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="6s" repeatCount="indefinite" path="M14 118H386V194H14Z"/></circle><rect x="14" y="126" width="120" height="60" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="74" y="151.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">I live</text><text x="74" y="172.26" font-size="15" fill="#a9b7c6" text-anchor="middle">in Leeds</text><rect x="140" y="126" width="150" height="60" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="215" y="151.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">suggest</text><text x="215" y="172.26" font-size="15" fill="#a9b7c6" text-anchor="middle">a party cake</text><rect x="296" y="126" width="90" height="60" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2" stroke-dasharray="6 4"/><text x="341" y="151.26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">answer</text><text x="341" y="172.26" font-size="15" fill="#a9b7c6" text-anchor="middle">4 tokens</text><text x="200" y="226" font-size="16" fill="#facc15" text-anchor="middle">window: 12 tokens, 4 kept for the answer</text></svg>
+'''
