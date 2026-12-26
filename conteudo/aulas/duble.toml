@@ -1,0 +1,185 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um dublê ocupa o lugar de uma dependência lenta ou externa durante o teste. O que você confere continua sendo a sua função, nunca o dublê."
+imagine = """
+No cinema, a atriz diz o texto e a dublê cai do telhado. A dublê existe para que a cena possa ser filmada com segurança. Ninguém dá a ela o prêmio de atuação pelo filme.
+
+No teste, a atriz é a sua função. O serviço de previsão do tempo, que depende da internet, dá lugar a uma dublê com a resposta combinada.
+"""
+
+[preveja]
+intro = "A função recebe, como parâmetro, outra função que busca a previsão. No programa real, seria a que consulta a internet. No teste, é a nossa."
+codigo = '''
+def levar_guarda_chuva(cidade, buscar_previsao):
+    previsao = buscar_previsao(cidade)
+    return previsao["chuva"] >= 60
+
+pedidas = []
+
+def previsao_falsa(cidade):
+    pedidas.append(cidade)
+    return {"chuva": 80}
+
+resposta = levar_guarda_chuva("Belém", previsao_falsa)
+assert resposta is True
+assert pedidas == ["Belém"]
+print("O teste passou sem internet")
+'''
+pergunta = "Quantas vezes este programa consulta um serviço de previsão de verdade: nenhuma, uma ou duas?"
+resposta = "Nenhuma. `levar_guarda_chuva` chama o que recebeu, e recebeu `previsao_falsa`. A decisão de comparar com 60 é a de verdade."
+
+[rodar]
+intro = "Avance até a chamada e olhe a caixa `pedidas`. O dublê anota a cidade que recebeu."
+
+[[linhas]]
+n = 1
+faz = "Cria a função que decide. Ela recebe quem busca a previsão."
+porque = "Se ela chamasse a internet por conta própria, o teste não teria onde pôr o dublê."
+[[linhas]]
+n = 2
+faz = "Pede a previsão da cidade."
+porque = "A função não sabe se quem responde é o serviço ou o dublê."
+[[linhas]]
+n = 3
+faz = "Decide: 60% de chance ou mais pede guarda-chuva."
+porque = "Esta é a regra que queremos provar."
+[[linhas]]
+n = 5
+faz = "Cria uma lista vazia para as anotações."
+porque = "Ela vai guardar com qual cidade o dublê foi chamado."
+[[linhas]]
+n = 7
+faz = "Cria o dublê, com o mesmo parâmetro da função real."
+porque = "Se os parâmetros forem diferentes, o teste prova um encaixe que não existe."
+[[linhas]]
+n = 8
+faz = "Anota a cidade pedida."
+porque = "Serve para conferir que a função perguntou pela cidade certa."
+[[linhas]]
+n = 9
+faz = "Devolve sempre 80% de chuva."
+porque = "A resposta é fixa. Assim o teste dá o mesmo resultado com sol ou com chuva lá fora."
+[[linhas]]
+n = 11
+faz = "Chama a função real e entrega o dublê."
+porque = "O dublê entra sem parênteses: passamos a função, não o resultado dela."
+[[linhas]]
+n = 12
+faz = "Confere a decisão."
+porque = "80 é maior que 60, então a resposta é verdadeira."
+[[linhas]]
+n = 13
+faz = "Confere a pergunta feita."
+porque = "Um defeito que perguntasse sempre por outra cidade passaria pelo `assert` anterior."
+[[linhas]]
+n = 14
+faz = "Mostra que tudo passou."
+porque = "O programa rodou inteiro sem rede."
+
+[quebre]
+intro = "Alguém inverteu a comparação na função. O teste abaixo não percebe, porque confere a pessoa errada."
+codigo = '''
+def levar_guarda_chuva(cidade, buscar_previsao):
+    previsao = buscar_previsao(cidade)
+    return previsao["chuva"] < 60
+
+def previsao_falsa(cidade):
+    return {"chuva": 80}
+
+def test_guarda_chuva():
+    previsao = previsao_falsa("Belém")
+    assert previsao["chuva"] == 80
+
+test_guarda_chuva()
+print("O teste passou")
+print("Leva com 80% de chuva?", levar_guarda_chuva("Belém", previsao_falsa))
+'''
+ler = """
+Não há erro na tela. O teste passou, e a linha seguinte mostra `False`: com 80% de chuva, o programa manda sair sem guarda-chuva.
+
+O teste chamou o dublê e conferiu a resposta que nós mesmos escrevemos nele. A função `levar_guarda_chuva` nem apareceu no teste.
+"""
+conserto = '''
+def levar_guarda_chuva(cidade, buscar_previsao):
+    previsao = buscar_previsao(cidade)
+    return previsao["chuva"] >= 60
+
+def previsao_falsa(cidade):
+    return {"chuva": 80}
+
+def test_chuva_de_80_pede_guarda_chuva():
+    assert levar_guarda_chuva("Belém", previsao_falsa) is True
+
+test_chuva_de_80_pede_guarda_chuva()
+print("O teste passou")
+print("Leva com 80% de chuva?", levar_guarda_chuva("Belém", previsao_falsa))
+'''
+porque = "Procure no teste a chamada à função real. Se ela não está lá, o teste não prova nada sobre o seu programa."
+
+[agora]
+pedido = "O serviço de previsão pode estar fora do ar. Mude a função para devolver `True` quando a busca provocar um `ConnectionError`: na dúvida, leve o guarda-chuva. Teste com um dublê que falha e com outro que responde 10% de chuva."
+dica = "Um dublê também pode usar `raise`. Derrubar o serviço real para testar seria bem mais difícil."
+solucao = '''
+def levar_guarda_chuva(cidade, buscar_previsao):
+    try:
+        previsao = buscar_previsao(cidade)
+    except ConnectionError:
+        return True
+    return previsao["chuva"] >= 60
+
+def servico_fora_do_ar(cidade):
+    raise ConnectionError("sem resposta")
+
+def dia_seco(cidade):
+    return {"chuva": 10}
+
+assert levar_guarda_chuva("Belém", servico_fora_do_ar) is True
+assert levar_guarda_chuva("Belém", dia_seco) is False
+print("Falha e dia seco conferidos")
+'''
+explica = "Os dublês criam situações raras quando você quiser. O caso do dia seco é necessário: sem ele, uma função que devolvesse sempre `True` passaria."
+
+[lembrar]
+resumo = "Troque o que está em volta. Confira o que é seu."
+[[lembrar.perguntas]]
+p = "Que dependências costumam pedir um dublê?"
+r = "As lentas, as que custam dinheiro, as que saem da máquina e as que são difíceis de fazer falhar de propósito."
+[[lembrar.perguntas]]
+p = "Como saber se o teste está conferindo o próprio dublê?"
+r = "Apague a função real em pensamento. Se o teste ainda passaria, ele só confere o dublê."
+[[lembrar.perguntas]]
+p = "O que um dublê não prova?"
+r = "Que o serviço real responde daquele jeito. Se o serviço mudar o nome do campo, o dublê continua com o nome antigo. Para isso, tenha alguns testes com o serviço de verdade."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Mocks Aren't Stubs (em inglês)"
+url = "https://martinfowler.com/articles/mocksArentStubs.html"
+apoia = "O nome dublê de teste e os tipos de dublê, dos que só respondem aos que conferem as chamadas."
+[[fontes]]
+tipo = "cientifica"
+texto = "Spadini e outros (2017), To mock or not to mock? An empirical study on mocking practices"
+url = "https://doi.org/10.1109/MSR.2017.61"
+apoia = "Estudo de mais de 2.000 dependências de testes: quais as equipes trocam por objetos simulados e por quê. DOI 10.1109/MSR.2017.61."
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca do Python: unittest.mock (em inglês)"
+url = "https://docs.python.org/3/library/unittest.mock.html"
+apoia = "A ferramenta da biblioteca padrão que cria dublês prontos. Nesta aula, uma função comum foi suficiente."
+
+[[visuais]]
+id = "cinema"
+secao = "imagine"
+titulo = "A dublê cai; quem é avaliada é a atriz"
+como = "Ilustração de uma filmagem. As duas usam a mesma roupa. A dublê faz a queda, e a câmera avalia a atriz."
+alt = "Uma câmera aponta para a atriz, à esquerda; à direita, a dublê com a mesma roupa pula de um telhado sobre um colchão"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 214H400" stroke="#64748b" stroke-width="3"/><path d="M14 104h58v40H14z" fill="#94a3b8"/><path d="M72 116l24-12v40l-24-12z" fill="#64748b"/><circle cx="28" cy="92" r="13" fill="#64748b"/><circle cx="58" cy="92" r="13" fill="#64748b"/><path d="M42 144L20 214M42 144l22 70" stroke="#94a3b8" stroke-width="5"/><path d="M100 104L142 90V176L100 142Z" fill="#facc15" opacity=".25"/><circle cx="164" cy="104" r="17" fill="#c98f6b"/><path d="M147 104q-2-24 17-24t17 24q-8-12-17-12t-17 12z" fill="#3b2417"/><path d="M144 178l8-54h24l8 54z" fill="#f472b6"/><path d="M156 178v36M172 178v36" stroke="#c98f6b" stroke-width="7"/><path d="M316 60H400V214H316Z" fill="#2a3646"/><path d="M306 60L358 26H400V60Z" fill="#8a5a35"/><g fill="#facc15"><rect x="336" y="84" width="20" height="24"/><rect x="336" y="134" width="20" height="24"/></g><rect x="222" y="190" width="84" height="24" rx="8" fill="#6aaeff"/><g class="move"><g transform="rotate(-28 264 116)"><circle cx="264" cy="84" r="15" fill="#c98f6b"/><path d="M249 84q-2-21 15-21t15 21q-7-10-15-10t-15 10z" fill="#3b2417"/><path d="M247 148l7-46h20l7 46z" fill="#f472b6"/><path d="M250 106l-22-16M278 106l22-16M257 148l-6 24M271 148l8 24" stroke="#c98f6b" stroke-width="6" stroke-linecap="round"/></g><animateTransform attributeName="transform" type="translate" values="16 -34;0 4;0 4" keyTimes="0;.6;1" dur="3s" repeatCount="indefinite"/></g><g text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3"><text x="164" y="238">sua função</text><text x="276" y="238">dublê</text></g></svg>
+'''
+[[visuais]]
+id = "troca"
+secao = "linhas"
+titulo = "Só uma peça muda entre o teste e o uso real"
+como = "Fluxo. Leia de cima para baixo. No teste, a função pergunta ao dublê; no uso real, ao serviço."
+alt = "Fluxo: a função que decide pergunta ao dublê no teste e ao serviço de previsão no uso real"
+spec = '''{"title":"","represents":"quem responde à função","layout":"flow","tipos":{"control":"Conferência","app":"Seu código","gold":"Resposta fixa","external":"Internet"},"nodes":[{"id":"t","label":"Teste","sub":"confere a decisão","kind":"control","col":0,"icon":false},{"id":"f","label":"Regra dos 60%","sub":"decide","kind":"app","col":1,"focus":true,"icon":false},{"id":"d","label":"Dublê","sub":"no teste","kind":"gold","col":2,"icon":false},{"id":"s","label":"Serviço real","sub":"no uso real","kind":"external","col":2,"icon":false}],"edges":[{"from":"t","to":"f","label":"chama"},{"from":"f","to":"d","label":"pergunta"},{"from":"f","to":"s","label":"pergunta"}]}'''

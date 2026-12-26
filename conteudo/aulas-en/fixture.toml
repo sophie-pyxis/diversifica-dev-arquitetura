@@ -1,0 +1,232 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A fixture is a function that sets the scene. pytest calls it before each test that asks for it, so every test starts afresh."
+imagine = """
+Before each game of chess, someone puts the pieces back in their starting position. If the second game began with the board left over from the first, its result would depend on whoever played before.
+
+The fixture is the one who sets up the board.
+"""
+
+[preveja]
+intro = "Two tests use an address book kept in a file. The first one adds a name. `tmp_path` is a fixture that comes with pytest: a new temporary folder for each test."
+codigo = '''
+from pathlib import Path
+import pytest
+
+Path("test_contacts.py").write_text("""
+import pytest
+
+@pytest.fixture
+def contacts(tmp_path):
+    file = tmp_path / "contacts.txt"
+    file.write_text("Ana,Bento")
+    return file
+
+def test_adds_a_name(contacts):
+    contacts.write_text(contacts.read_text() + ",Caio")
+    assert contacts.read_text() == "Ana,Bento,Caio"
+
+def test_starts_with_two_names(contacts):
+    assert contacts.read_text() == "Ana,Bento"
+""")
+pytest.main(["-qq", "-rA", "--tb=no", "test_contacts.py"])
+'''
+pergunta = "The first test writes Caio to the address book. How many names does the second test find: 2 or 3?"
+resposta = "It finds 2, and both tests pass. The fixture ran again before the second test and created another file, in another folder."
+
+[rodar]
+intro = "Look at the output: two dots and two `PASSED` lines. pytest called the tests and the fixture, so there are no calls written in the file."
+
+[[linhas]]
+n = 1
+faz = "Brings in the piece that writes files."
+porque = "We are going to write the test file."
+[[linhas]]
+n = 2
+faz = "Brings in pytest."
+porque = "It will run the file at the end."
+[[linhas]]
+n = 4
+faz = "Starts writing the test file."
+porque = "Everything up to the next triple quotes goes into it."
+[[linhas]]
+n = 5
+faz = "Brings in pytest inside the file."
+porque = "The `@pytest.fixture` on the next line needs it."
+[[linhas]]
+n = 7
+faz = "Marks the function below as a fixture."
+porque = "Without this mark, pytest would not know where to get `contacts`."
+[[linhas]]
+n = 8
+faz = "Creates the fixture and asks for another one: `tmp_path`."
+porque = "A fixture can use another. pytest connects the two by the name of the parameter."
+[[linhas]]
+n = 9
+faz = "Builds the path of the file inside the temporary folder."
+porque = "This way the test never touches anyone's real files."
+[[linhas]]
+n = 10
+faz = "Writes two names."
+porque = "This is the starting scene, always the same."
+[[linhas]]
+n = 11
+faz = "Hands the path to whoever asked for it."
+porque = "The test receives this value in the `contacts` parameter."
+[[linhas]]
+n = 13
+faz = "Creates the first test and asks for the fixture by name."
+porque = "The parameter has the same name as the fixture. That is how pytest knows what to hand over."
+[[linhas]]
+n = 14
+faz = "Reads the address book, adds Caio and writes it back."
+porque = "This test changes the scene. That is safe only because the file belongs to this test alone."
+[[linhas]]
+n = 15
+faz = "Checks the three names."
+porque = "It proves that the addition worked."
+[[linhas]]
+n = 17
+faz = "Creates the second test with the same fixture."
+porque = "The request is the same, but the file it gets is a different one."
+[[linhas]]
+n = 18
+faz = "Checks that there are two names."
+porque = "It proves that the first test left no trace."
+[[linhas]]
+n = 19
+faz = "Ends the test file."
+porque = "The tests are written, but have not run yet."
+[[linhas]]
+n = 20
+faz = "Runs the file with pytest."
+porque = "The options keep the output short and list each test."
+
+[quebre]
+intro = "Without a fixture, the two tests share the same file, created once at the start."
+codigo = '''
+from pathlib import Path
+import pytest
+
+Path("test_contacts.py").write_text("""
+from pathlib import Path
+
+contacts = Path("contacts.txt")
+contacts.write_text("Ana,Bento")
+
+def test_adds_a_name():
+    contacts.write_text(contacts.read_text() + ",Caio")
+    assert contacts.read_text() == "Ana,Bento,Caio"
+
+def test_starts_with_two_names():
+    assert contacts.read_text() == "Ana,Bento"
+""")
+pytest.main(["-qq", "-rA", "--tb=no", "test_contacts.py"])
+'''
+ler = """
+The second test failed, and the defect is not in it. The first one wrote Caio to the file, and the second read what was left behind.
+
+Run the second one alone and it passes. When a test passes alone and fails in company, look for something they share: a file, a list, a database.
+"""
+conserto = '''
+from pathlib import Path
+import pytest
+
+Path("test_contacts.py").write_text("""
+import pytest
+
+@pytest.fixture
+def contacts(tmp_path):
+    file = tmp_path / "contacts.txt"
+    file.write_text("Ana,Bento")
+    return file
+
+def test_adds_a_name(contacts):
+    contacts.write_text(contacts.read_text() + ",Caio")
+    assert contacts.read_text() == "Ana,Bento,Caio"
+
+def test_starts_with_two_names(contacts):
+    assert contacts.read_text() == "Ana,Bento"
+""")
+pytest.main(["-qq", "-rA", "--tb=no", "test_contacts.py"])
+'''
+porque = "Each test gets its own file. Swapping the order of the tests would hide the failure, but they would still be tied to each other."
+
+[agora]
+pedido = "A cooperative keeps its stock in a JSON file. Write `sell(file, item)`, which takes away 1 unit and saves. Create the fixture `stock` with 2 baskets and 1 hammock, and two tests: selling a basket leaves 1, and selling a hammock does not touch the baskets."
+dica = "Use `json.dumps` to write and `json.loads` to read. The fixture receives `tmp_path` and returns the path."
+solucao = '''
+from pathlib import Path
+import pytest
+
+Path("test_stock.py").write_text("""
+import json
+import pytest
+
+def sell(file, item):
+    data = json.loads(file.read_text())
+    data[item] = data[item] - 1
+    file.write_text(json.dumps(data))
+
+@pytest.fixture
+def stock(tmp_path):
+    file = tmp_path / "stock.json"
+    file.write_text(json.dumps({"basket": 2, "hammock": 1}))
+    return file
+
+def test_selling_a_basket_leaves_one(stock):
+    sell(stock, "basket")
+    assert json.loads(stock.read_text())["basket"] == 1
+
+def test_selling_a_hammock_leaves_the_baskets_alone(stock):
+    sell(stock, "hammock")
+    assert json.loads(stock.read_text()) == {"basket": 2, "hammock": 0}
+""")
+pytest.main(["-qq", "-rA", "--tb=no", "test_stock.py"])
+'''
+explica = "The second test finds 2 baskets, although the first one sold one. One decision is missing: what `sell` does when an item has run out. Today the stock would go negative."
+
+[lembrar]
+resumo = "The fixture sets up the board before each game."
+[[lembrar.perguntas]]
+p = "How does a test ask for a fixture?"
+r = "With a parameter of the same name. pytest calls the fixture and hands over the value it returns."
+[[lembrar.perguntas]]
+p = "Why use `tmp_path` rather than a fixed folder?"
+r = "Because each test gets a new folder. No test deletes or reads another's file, or anyone's real files."
+[[lembrar.perguntas]]
+p = "A test passes alone and fails with the others. What is your first suspect?"
+r = "Something they share, which one changes and the other reads."
+
+[[fontes]]
+tipo = "oficial"
+texto = "pytest documentation: using fixtures"
+url = "https://docs.pytest.org/en/stable/how-to/fixtures.html"
+apoia = "Asking by parameter name, and a fresh run for each test, which is the default."
+[[fontes]]
+tipo = "oficial"
+texto = "pytest documentation: temporary directories"
+url = "https://docs.pytest.org/en/stable/how-to/tmp_path.html"
+apoia = "The `tmp_path` fixture and the folder that each test gets."
+[[fontes]]
+tipo = "cientifica"
+texto = "Greiler, van Deursen and Storey (2013), Automated detection of test fixture strategies and smells"
+url = "https://doi.org/10.1109/ICST.2013.45"
+apoia = "The choice between setting up in each test and reusing the set-up, and the trouble with fixtures that are too general. DOI 10.1109/ICST.2013.45."
+
+[[visuais]]
+id = "xadrez"
+secao = "imagine"
+titulo = "Every game starts with the board set up"
+como = "Illustration. On the left, the end of a game. The arrow is the fixture. On the right, the starting position again."
+alt = "Two small boards: on the left the pieces are scattered; an arrow leads to the one on the right, with the pieces lined up at both ends"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="18" y="50" width="140" height="140" fill="#d9c7a0"/><path d="M46 50h28v28h-28zM102 50h28v28h-28zM18 78h28v28h-28zM74 78h28v28h-28zM130 78h28v28h-28zM46 106h28v28h-28zM102 106h28v28h-28zM18 134h28v28h-28zM74 134h28v28h-28zM130 134h28v28h-28zM46 162h28v28h-28zM102 162h28v28h-28z" fill="#7a5b3a"/><rect x="242" y="50" width="140" height="140" fill="#d9c7a0"/><path d="M270 50h28v28h-28zM326 50h28v28h-28zM242 78h28v28h-28zM298 78h28v28h-28zM354 78h28v28h-28zM270 106h28v28h-28zM326 106h28v28h-28zM242 134h28v28h-28zM298 134h28v28h-28zM354 134h28v28h-28zM270 162h28v28h-28zM326 162h28v28h-28z" fill="#7a5b3a"/><g fill="#f8fafc" stroke="#1d2630" stroke-width="2"><circle cx="60" cy="143" r="6"/><path d="M52 158q8-16 16 0z"/></g><g fill="#f8fafc" stroke="#1d2630" stroke-width="2"><circle cx="116" cy="87" r="6"/><path d="M108 102q8-16 16 0z"/></g><g fill="#f8fafc" stroke="#1d2630" stroke-width="2"><circle cx="144" cy="171" r="6"/><path d="M136 186q8-16 16 0z"/></g><g fill="#f8fafc" stroke="#1d2630" stroke-width="2"><circle cx="256" cy="171" r="6"/><path d="M248 186q8-16 16 0z"/></g><g fill="#f8fafc" stroke="#1d2630" stroke-width="2"><circle cx="284" cy="171" r="6"/><path d="M276 186q8-16 16 0z"/></g><g fill="#f8fafc" stroke="#1d2630" stroke-width="2"><circle cx="312" cy="171" r="6"/><path d="M304 186q8-16 16 0z"/></g><g fill="#f8fafc" stroke="#1d2630" stroke-width="2"><circle cx="340" cy="171" r="6"/><path d="M332 186q8-16 16 0z"/></g><g fill="#f8fafc" stroke="#1d2630" stroke-width="2"><circle cx="368" cy="171" r="6"/><path d="M360 186q8-16 16 0z"/></g><g fill="#1d2630" stroke="#e6edf3" stroke-width="2"><circle cx="32" cy="87" r="6"/><path d="M24 102q8-16 16 0z"/></g><g fill="#1d2630" stroke="#e6edf3" stroke-width="2"><circle cx="88" cy="59" r="6"/><path d="M80 74q8-16 16 0z"/></g><g fill="#1d2630" stroke="#e6edf3" stroke-width="2"><circle cx="116" cy="143" r="6"/><path d="M108 158q8-16 16 0z"/></g><g fill="#1d2630" stroke="#e6edf3" stroke-width="2"><circle cx="256" cy="59" r="6"/><path d="M248 74q8-16 16 0z"/></g><g fill="#1d2630" stroke="#e6edf3" stroke-width="2"><circle cx="284" cy="59" r="6"/><path d="M276 74q8-16 16 0z"/></g><g fill="#1d2630" stroke="#e6edf3" stroke-width="2"><circle cx="312" cy="59" r="6"/><path d="M304 74q8-16 16 0z"/></g><g fill="#1d2630" stroke="#e6edf3" stroke-width="2"><circle cx="340" cy="59" r="6"/><path d="M332 74q8-16 16 0z"/></g><g fill="#1d2630" stroke="#e6edf3" stroke-width="2"><circle cx="368" cy="59" r="6"/><path d="M360 74q8-16 16 0z"/></g><path d="M170 120H224" stroke="#facc15" stroke-width="5"/><path d="M220 108l18 12-18 12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M170 120H224"/></circle><text x="200" y="28" text-anchor="middle" font-size="18" font-weight="700" fill="#facc15">fixture</text><g text-anchor="middle" font-size="16" fill="#e6edf3"><text x="88" y="218">end of the game</text><text x="312" y="218">new game</text></g></svg>
+'''
+[[visuais]]
+id = "pedido"
+secao = "linhas"
+titulo = "The fixture runs once for each test"
+como = "Sequence. Time runs downwards. pytest sets the scene, hands it to the test and repeats everything for the next one."
+alt = "Sequence: pytest asks the fixture for the scene, receives file 1 and hands it to test 1; then it asks again, receives file 2 and hands it to test 2"
+spec = '''{"type":"sequence","title":"","represents":"two tests with the same fixture","width":640,"tipos":{"platform":"Tool","gold":"Scene","app":"Check"},"participants":[{"id":"f","label":"contacts","kind":"gold"},{"id":"p","label":"pytest","kind":"platform"},{"id":"t","label":"Tests","kind":"app"}],"messages":[{"from":"p","to":"f","label":"set up","kind":"sync"},{"from":"f","to":"p","label":"file 1","kind":"return"},{"from":"p","to":"t","label":"run test 1","kind":"sync"},{"from":"p","to":"f","label":"set up again","kind":"sync"},{"from":"f","to":"p","label":"file 2","kind":"return"},{"from":"p","to":"t","label":"run test 2","kind":"sync"}]}'''

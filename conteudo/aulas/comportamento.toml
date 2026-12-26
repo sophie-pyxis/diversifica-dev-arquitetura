@@ -1,0 +1,190 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um bom teste pergunta o que a função entrega, não quais passos ela usa. Assim você melhora o código por dentro e o teste continua valendo."
+imagine = """
+Você entra em um táxi e pede para ir à rodoviária. A rua de sempre está em obras, e a motorista usa outra. Você chega ao lugar certo, e a corrida foi boa.
+
+Quem confere a corrida olha o destino. Se a regra fosse "tem de passar pela rua das Flores", uma corrida perfeita seria reprovada.
+"""
+
+[preveja]
+intro = "Os pedidos de uma papelaria chegam como texto: `3x lápis`. Há duas versões da função que soma as quantidades. Mudar o código por dentro sem mudar o que ele entrega se chama **refatorar**."
+codigo = '''
+def total_com_laco(pedidos):
+    total = 0
+    for pedido in pedidos:
+        quantidade, nome = pedido.split("x ")
+        total = total + int(quantidade)
+    return total
+
+def total_em_uma_linha(pedidos):
+    return sum([int(p.split("x ")[0]) for p in pedidos])
+
+def test_soma_as_quantidades(funcao):
+    assert funcao(["3x lápis", "2x borracha"]) == 5
+
+for versao in [total_com_laco, total_em_uma_linha]:
+    test_soma_as_quantidades(versao)
+    print("passou:", versao.__name__)
+'''
+pergunta = "As duas versões foram escritas de jeitos diferentes. Quantas passam no mesmo teste: nenhuma, uma ou duas?"
+resposta = "As duas passam. O teste entrega uma lista e confere o total. Ele não sabe se houve laço ou lista em uma linha, e não precisa saber."
+
+[rodar]
+intro = "Avance até o laço do fim. O mesmo teste roda duas vezes, uma para cada versão."
+
+[[linhas]]
+n = 1
+faz = "Cria a primeira versão, com laço."
+porque = "É o jeito mais direto de escrever a soma na primeira vez."
+[[linhas]]
+n = 2
+faz = "Começa o total em zero."
+porque = "É um detalhe interno. Ninguém de fora vê esta variável."
+[[linhas]]
+n = 3
+faz = "Percorre os pedidos."
+porque = "Também é interno: a outra versão percorre de outro jeito."
+[[linhas]]
+n = 4
+faz = "Separa `3x lápis` em `3` e `lápis`."
+porque = "O `split` corta no texto `x `, com o espaço."
+[[linhas]]
+n = 5
+faz = "Soma a quantidade ao total."
+porque = "O `int` converte o texto `3` em número."
+[[linhas]]
+n = 6
+faz = "Devolve o total."
+porque = "Este é o comportamento visível: entra uma lista, sai um número."
+[[linhas]]
+n = 8
+faz = "Cria a segunda versão."
+porque = "Ela promete o mesmo resultado com menos linhas."
+[[linhas]]
+n = 9
+faz = "Monta uma lista só com as quantidades e soma."
+porque = "Os passos mudaram. O resultado não pode mudar."
+[[linhas]]
+n = 11
+faz = "Cria o teste, que recebe a função a conferir."
+porque = "Receber a função permite usar o mesmo teste nas duas versões."
+[[linhas]]
+n = 12
+faz = "Afirma que 3 lápis e 2 borrachas somam 5."
+porque = "Só aparecem entrada e saída. Nada fala de laço ou de `split`."
+[[linhas]]
+n = 14
+faz = "Percorre as duas versões."
+porque = "Em um projeto real, a versão nova toma o lugar da antiga, e o teste fica."
+[[linhas]]
+n = 15
+faz = "Roda o teste na versão da vez."
+porque = "Se ela entregasse outro total, o programa pararia aqui."
+[[linhas]]
+n = 16
+faz = "Mostra qual versão passou."
+porque = "O nome vem da própria função."
+
+[quebre]
+intro = "O total está certo. Mas o teste confere a função auxiliar `separar`, e alguém trocou a tupla dela por um dicionário."
+codigo = '''
+def separar(pedido):
+    quantidade, nome = pedido.split("x ")
+    return {"nome": nome, "quantidade": int(quantidade)}
+
+def total(pedidos):
+    return sum([separar(p)["quantidade"] for p in pedidos])
+
+def test_total():
+    assert separar("3x lápis") == ("lápis", 3)
+
+print("Total:", total(["3x lápis", "2x borracha"]))
+test_total()
+'''
+ler = """
+A primeira linha mostra `Total: 5`, que é o resultado certo. Mesmo assim, vem um `AssertionError`.
+
+A linha apontada compara um dicionário com uma tupla. O teste reprovou uma escolha interna, e nenhuma pessoa que usa a papelaria seria afetada. Esse alarme falso custa tempo e ensina a equipe a desconfiar dos testes.
+"""
+conserto = '''
+def separar(pedido):
+    quantidade, nome = pedido.split("x ")
+    return {"nome": nome, "quantidade": int(quantidade)}
+
+def total(pedidos):
+    return sum([separar(p)["quantidade"] for p in pedidos])
+
+def test_total_soma_as_quantidades():
+    assert total(["3x lápis", "2x borracha"]) == 5
+
+test_total_soma_as_quantidades()
+print("O teste passou")
+'''
+porque = "O teste agora entra pela função que o resto do programa usa. Se `separar` errar a quantidade, o total sai errado e o teste percebe. Uma função auxiliar merece teste próprio quando outras partes do sistema dependem do formato dela."
+
+[agora]
+pedido = "Escreva `maior_pedido(pedidos)`, que devolve o nome do item com a maior quantidade. Faça duas versões: uma com laço e outra com `max` e uma função de critério. Um único teste deve servir às duas."
+dica = "`max(lista, key=funcao)` devolve o item para o qual a função dá o maior valor. É o mesmo `key` do `sorted`."
+solucao = '''
+def quantidade(pedido):
+    return int(pedido.split("x ")[0])
+
+def maior_com_laco(pedidos):
+    maior = pedidos[0]
+    for pedido in pedidos:
+        if quantidade(pedido) > quantidade(maior):
+            maior = pedido
+    return maior.split("x ")[1]
+
+def maior_com_max(pedidos):
+    return max(pedidos, key=quantidade).split("x ")[1]
+
+def test_devolve_o_item_com_maior_quantidade(funcao):
+    assert funcao(["3x lápis", "12x caneta", "5x cola"]) == "caneta"
+
+for versao in [maior_com_laco, maior_com_max]:
+    test_devolve_o_item_com_maior_quantidade(versao)
+    print("passou:", versao.__name__)
+'''
+explica = "O número 12 está no teste de propósito. Se alguém comparar textos em vez de números, `5` ganha de `12`, e o teste percebe em qualquer versão."
+
+[lembrar]
+resumo = "Teste a entrada e a saída que outras pessoas usam. Deixe os passos internos livres para mudar."
+[[lembrar.perguntas]]
+p = "O que é refatorar?"
+r = "Mudar o código por dentro sem mudar o que ele entrega."
+[[lembrar.perguntas]]
+p = "Você refatorou, o resultado continua certo e um teste falhou. O que isso sugere?"
+r = "Que o teste estava preso a um detalhe interno. Reescreva-o para conferir o resultado."
+[[lembrar.perguntas]]
+p = "Quando um teste deve mudar?"
+r = "Quando a regra muda. Se o que a função promete é outro, o teste precisa contar a promessa nova."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Software Engineering at Google, capítulo 12: testes de unidade (em inglês)"
+url = "https://abseil.io/resources/swe-book/html/ch12.html"
+apoia = "Buscar testes que não precisam mudar, usar as funções públicas e testar comportamentos."
+[[fontes]]
+tipo = "cientifica"
+texto = "Pinto, Sinha e Orso (2012), Understanding myths and realities of test-suite evolution"
+url = "https://doi.org/10.1145/2393596.2393634"
+apoia = "Testes deixam de funcionar por causa de mudanças no código, e consertá-los à mão consome tempo. DOI 10.1145/2393596.2393634."
+
+[[visuais]]
+id = "taxi"
+secao = "imagine"
+titulo = "Dois caminhos, o mesmo destino"
+como = "Mapa. As linhas são dois caminhos possíveis e os pontos amarelos são o táxi. O teste olha só a chegada."
+alt = "Mapa de ruas com uma rota por cima e outra por baixo, as duas ligando a casa à rodoviária; a de cima tem uma placa de obra"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g fill="#1d2937"><rect x="96" y="84" width="92" height="76" rx="6"/><rect x="208" y="84" width="92" height="76" rx="6"/><rect x="96" y="6" width="204" height="24" rx="6"/><rect x="96" y="220" width="204" height="24" rx="6"/></g><g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M50 98V56H346V96" stroke="#c084fc" stroke-dasharray="14 12"/><path d="M50 156V192H346V158" stroke="#34d399"/></g><path d="M22 124l28-24 28 24v32H22z" fill="#6aaeff"/><rect x="43" y="134" width="14" height="22" fill="#0f1419"/><rect x="312" y="100" width="70" height="54" rx="8" fill="#facc15"/><text x="347" y="137" text-anchor="middle" font-size="30" font-weight="700" fill="#14181d">✓</text><path d="M198 34l22 36h-44z" fill="#fb8b8b"/><text x="198" y="64" text-anchor="middle" font-size="20" font-weight="700" fill="#14181d">!</text><g font-size="16" text-anchor="middle" fill="#e6edf3"><text x="142" y="118">pela rua</text><text x="142" y="138">de sempre</text><text x="254" y="118">pela rua</text><text x="254" y="138">de baixo</text></g><text x="346" y="240" text-anchor="middle" font-size="16" font-weight="700" fill="#facc15">rodoviária</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="0s" repeatCount="indefinite" path="M50 98V56H346V96"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M50 156V192H346V158"/></circle></svg>
+'''
+[[visuais]]
+id = "presos"
+secao = "quebre"
+titulo = "O mesmo teste, solto dos detalhes"
+como = "Antes e depois. À esquerda, o teste que quebra a cada refatoração. À direita, o que só quebra quando a promessa quebra."
+alt = "Comparação: o teste preso ao como confere a tupla da função auxiliar; o teste preso ao que faz confere o total"
+spec = '''{"type":"compare","title":"","represents":"o mesmo teste, antes e depois","columns":[{"title":"Confere o como","items":["Olha a função auxiliar","Exige uma tupla","Falha com total certo"],"kind":"risk"},{"title":"Confere o que faz","items":["Olha a função usada","Exige o total 5","Falha com total errado"],"kind":"gold"}]}'''

@@ -1,0 +1,218 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Cada defeito tem um lugar mais barato onde pode ser visto. Prove a regra com teste de unidade, a ligação com o serviço real e o caminho completo com poucas jornadas."
+imagine = """
+Em uma oficina de bicicletas, a mecânica testa o freio na bancada, sozinho. Depois monta a roda, põe a bicicleta no suporte e gira o pedal. No fim, dá uma volta no quarteirão.
+
+Ninguém dá a volta no quarteirão para descobrir se um parafuso é do tamanho certo. E ninguém entrega a bicicleta sem ter andado nela uma vez.
+"""
+
+[preveja]
+intro = """
+Três conferências, três camadas. A de **unidade** chama uma função sozinha. A de **serviço real** usa a peça externa de verdade, que aqui é um arquivo no disco. A de **jornada** percorre o caminho de quem usa o programa.
+
+A função `total` tem um defeito: esquece o último item.
+"""
+codigo = '''
+import json
+from pathlib import Path
+
+def total(itens):
+    return sum(itens[:-1])
+
+def gravar(arquivo, pedido):
+    arquivo.write_text(json.dumps(pedido))
+
+def comprar(arquivo, itens):
+    gravar(arquivo, {"total": total(itens)})
+    return json.loads(arquivo.read_text())["total"]
+
+arquivo = Path("pedido.json")
+print("Unidade certa?", total([5, 7]) == 12)
+gravar(arquivo, {"total": 12})
+print("Serviço real certo?", json.loads(arquivo.read_text()) == {"total": 12})
+print("Jornada certa?", comprar(arquivo, [5, 7]) == 12)
+'''
+pergunta = "Quais conferências percebem o defeito de `total`: só a unidade, unidade e jornada ou as três?"
+resposta = "Unidade e jornada mostram `False`. O serviço real mostra `True`, porque gravar e ler funcionam bem. A unidade aponta a função culpada. A jornada só diz que algo no caminho quebrou."
+
+[rodar]
+intro = "Compare as três respostas na tela. A combinação delas diz onde procurar."
+
+[[linhas]]
+n = 1
+faz = "Traz o módulo que converte dados em JSON."
+porque = "É o formato do arquivo."
+[[linhas]]
+n = 2
+faz = "Traz a peça que cuida de arquivos."
+porque = "O arquivo faz o papel do serviço externo."
+[[linhas]]
+n = 4
+faz = "Cria a regra do total."
+porque = "Não toca em arquivo nem em tela. É a candidata ideal para um teste de unidade."
+[[linhas]]
+n = 5
+faz = "Soma tudo menos o último item."
+porque = "Este é o defeito: a fatia `[:-1]` deixa o último de fora."
+[[linhas]]
+n = 7
+faz = "Cria a função que grava."
+porque = "Ela depende de algo fora do programa."
+[[linhas]]
+n = 8
+faz = "Converte em JSON e escreve no disco."
+porque = "Só um arquivo de verdade prova que o texto gravado pode ser lido depois."
+[[linhas]]
+n = 10
+faz = "Cria o caminho completo da compra."
+porque = "Ele junta a regra e a gravação."
+[[linhas]]
+n = 11
+faz = "Calcula e grava o pedido."
+porque = "Usa as duas funções anteriores."
+[[linhas]]
+n = 12
+faz = "Lê o que foi gravado e devolve o total."
+porque = "É o que a pessoa veria no recibo."
+[[linhas]]
+n = 14
+faz = "Escolhe o arquivo."
+porque = "Em um teste de verdade, ficaria em `tmp_path`."
+[[linhas]]
+n = 15
+faz = "Confere a unidade."
+porque = "5 mais 7 dá 12, e a função devolve 5. É a conferência mais rápida das três."
+[[linhas]]
+n = 16
+faz = "Grava um pedido pronto."
+porque = "O valor 12 foi escrito à mão, para não depender de `total`."
+[[linhas]]
+n = 17
+faz = "Confere a ida e a volta no arquivo."
+porque = "Prova a ligação, sem misturar a regra do total."
+[[linhas]]
+n = 18
+faz = "Confere a jornada."
+porque = "Passa por tudo. Percebe o defeito, mas não diz em qual função ele está."
+
+[quebre]
+intro = "Agora o contrário: a unidade passa com um dublê, e o defeito mora na ligação com o arquivo. As vagas de um bicicletário são numeradas."
+codigo = '''
+import json
+from pathlib import Path
+
+def ler_vagas():
+    return json.loads(Path("vagas.json").read_text())
+
+def quem_ocupa(numero, ler):
+    return ler().get(numero, "vazia")
+
+def leitura_falsa():
+    return {7: "Ana"}
+
+assert quem_ocupa(7, leitura_falsa) == "Ana"
+print("O teste com dublê passou")
+Path("vagas.json").write_text(json.dumps({7: "Ana"}))
+print("Com o arquivo real, a vaga 7 está:", quem_ocupa(7, ler_vagas))
+'''
+ler = """
+O teste com dublê passou, e a linha seguinte diz que a vaga 7 está vazia. Ana perdeu o lugar.
+
+Em JSON, toda chave é texto. O número `7` foi gravado como `"7"`, e a busca por `7` não achou nada. O dublê devolvia um dicionário que nunca passou pelo JSON, por isso guardava uma chave que o arquivo real não tem.
+"""
+conserto = '''
+import json
+from pathlib import Path
+
+def ler_vagas():
+    return json.loads(Path("vagas.json").read_text())
+
+def quem_ocupa(numero, ler):
+    return ler().get(str(numero), "vazia")
+
+Path("vagas.json").write_text(json.dumps({7: "Ana"}))
+assert quem_ocupa(7, ler_vagas) == "Ana"
+assert quem_ocupa(8, ler_vagas) == "vazia"
+print("O teste com o arquivo real passou")
+print("Com o arquivo real, a vaga 7 está:", quem_ocupa(7, ler_vagas))
+'''
+porque = "A função agora procura a chave como texto. O teste subiu uma camada, porque só o arquivo de verdade mostra o que o JSON faz com a chave."
+
+[agora]
+pedido = 'Duas regras novas para a loja. Primeira: um pedido sem itens é recusado com `ValueError`. Segunda: o nome "São João" precisa voltar do arquivo com os acentos. Escreva um teste para cada uma, na camada mais barata que prova a regra.'
+dica = "Pergunte se a regra depende de algo fora do Python. Se não depende, a unidade resolve."
+solucao = '''
+import json
+from pathlib import Path
+
+def total(itens):
+    if not itens:
+        raise ValueError("pedido sem itens")
+    return sum(itens)
+
+def gravar(arquivo, pedido):
+    arquivo.write_text(json.dumps(pedido, ensure_ascii=False), encoding="utf-8")
+
+def ler(arquivo):
+    return json.loads(arquivo.read_text(encoding="utf-8"))
+
+recusou = False
+try:
+    total([])
+except ValueError:
+    recusou = True
+assert recusou
+print("Unidade: pedido vazio recusado")
+
+arquivo = Path("pedido.json")
+gravar(arquivo, {"loja": "São João"})
+assert ler(arquivo) == {"loja": "São João"}
+print("Serviço real: acentos preservados")
+'''
+explica = "A recusa é uma regra pura, e a unidade a prova sem disco. Os acentos dependem da codificação usada para gravar e ler, por isso o teste usa o arquivo. O `ensure_ascii=False` grava as letras acentuadas como elas são. Nenhuma das duas precisou de uma jornada."
+
+[lembrar]
+resumo = "Regra na unidade, ligação no serviço real, caminho completo em poucas jornadas."
+[[lembrar.perguntas]]
+p = "O que um teste de unidade com dublê não consegue provar?"
+r = "Que o serviço real se comporta como o dublê. Formatos, permissões e regras do serviço ficam de fora."
+[[lembrar.perguntas]]
+p = "Por que não testar tudo por jornadas?"
+r = "Elas costumam ser mais lentas, falham por mais motivos e dizem pouco sobre onde está o defeito."
+[[lembrar.perguntas]]
+p = "A pirâmide de testes fixa uma proporção?"
+r = "Não. Ela lembra que os testes de baixo são mais baratos. Um programa que quase só liga serviços pode precisar de mais testes no meio."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Ham Vocke, no site de Martin Fowler: The Practical Test Pyramid (em inglês)"
+url = "https://martinfowler.com/articles/practical-test-pyramid.html"
+apoia = "As camadas de teste e a ideia de levar cada conferência para a camada mais baixa possível."
+[[fontes]]
+tipo = "cientifica"
+texto = "Trautsch, Herbold e Grabowski (2020), Are unit and integration test definitions still valid for modern Java projects?"
+url = "https://doi.org/10.1016/j.jss.2019.110421"
+apoia = "Estudo que investiga se as definições clássicas de teste de unidade e de integração ainda valem em projetos atuais. DOI 10.1016/j.jss.2019.110421."
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca do Python: json (em inglês)"
+url = "https://docs.python.org/3/library/json.html"
+apoia = "As chaves de um dicionário viram texto no JSON, e a volta pode ser diferente do original."
+
+[[visuais]]
+id = "oficina"
+secao = "imagine"
+titulo = "Bancada, suporte e volta no quarteirão"
+como = "Ilustração. Da esquerda para a direita: a peça sozinha, a bicicleta presa no suporte e a volta na rua."
+alt = "Três cenas: uma roda sobre a bancada, uma bicicleta erguida em um suporte e uma pessoa andando de bicicleta na rua"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M132 20V214M264 20V214" stroke="#2a3646" stroke-width="3"/><path d="M12 158H120" stroke="#8a5a35" stroke-width="12"/><path d="M26 164V206M106 164V206" stroke="#8a5a35" stroke-width="8"/><g fill="none" stroke="#e6edf3" stroke-width="5"><circle cx="66" cy="116" r="34"/></g><path d="M66 82V150M32 116H100M42 92l48 48M90 92l-48 48" stroke="#94a3b8" stroke-width="2"/><circle cx="66" cy="116" r="6" fill="#facc15"/><g transform="translate(167 138)"><g fill="none" stroke="#e6edf3" stroke-width="4"><circle cx="0" cy="0" r="20"/><circle cx="62" cy="0" r="20"/></g><path d="M0 0L20 -32H50L28 0H0M28 0L20 -32M50 -32L62 0M50 -32l-3 -12h12M12 -38h16" fill="none" stroke="#6aaeff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(300 178)"><g fill="none" stroke="#e6edf3" stroke-width="4"><circle cx="0" cy="0" r="20"/><circle cx="62" cy="0" r="20"/></g><path d="M0 0L20 -32H50L28 0H0M28 0L20 -32M50 -32L62 0M50 -32l-3 -12h12M12 -38h16" fill="none" stroke="#6aaeff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M196 138V204M174 206H218" stroke="#facc15" stroke-width="6" stroke-linecap="round"/><path d="M272 204H394" stroke="#64748b" stroke-width="4"/><g stroke="#f472b6" stroke-width="9" stroke-linecap="round" fill="none"><path d="M320 132L334 98"/><path d="M334 102L356 128" stroke-width="6"/><path d="M322 134L340 154 330 176" stroke="#c084fc" stroke-width="7"/></g><circle cx="340" cy="78" r="13" fill="#8a5a3c"/><path d="M326 76q2-16 16-15 12 1 13 15z" fill="#facc15"/><g text-anchor="middle" font-size="16" fill="#e6edf3"><text x="66" y="236">unidade</text><text x="198" y="236">serviço real</text><text x="332" y="236">jornada</text></g></svg>
+'''
+[[visuais]]
+id = "piramide"
+secao = "lembrar"
+titulo = "Muitos testes baratos, poucos caros"
+como = "Pirâmide. Quanto mais alto, mais peças de verdade e mais custo por teste. A largura sugere a quantidade."
+alt = "Pirâmide com três níveis: jornada no alto, com poucos testes; serviço real no meio; unidade na base, com muitos"
+spec = '''{"type":"pyramid","title":"","represents":"as camadas de teste","levels":[{"label":"Jornada","sub":"o caminho funciona?"},{"label":"Serviço real","sub":"a ligação funciona?"},{"label":"Unidade","sub":"a regra está certa?"}]}'''

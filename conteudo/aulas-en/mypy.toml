@@ -1,0 +1,181 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "mypy is a type checker: it reads your file without running it and points out where a value does not match the type hint."
+imagine = """
+Before printing 500 posters for the school fair, someone reads the proof carefully. The proofreader does not go to the fair or hand out posters. She reads, circles the mistake and gives it back.
+
+Correcting one letter on the proof takes a minute. After printing, it costs 500 sheets.
+"""
+
+[preveja]
+intro = "The program writes `shop.py`, which contains a mistake: the quantity arrived as text. Then it hands the file to mypy. In the terminal, the matching command is `python -m mypy shop.py`."
+codigo = '''
+from pathlib import Path
+from mypy import api
+
+Path("shop.py").write_text("""
+def total_price(price: float, quantity: int) -> float:
+    return price * quantity
+
+typed_in = "3"
+print(total_price(12.5, typed_in))
+""")
+report, problems, code = api.run(["--no-incremental", "shop.py"])
+print(report)
+print("Exit code:", code)
+'''
+pergunta = "The file has a `print` that would show the price. What appears on the screen: 37.5, a warning from mypy, or both?"
+resposta = "The warning only. mypy read `shop.py` as text and did not run any of its lines, not even the `print`. The warning points to line 6 of the file, because the first line written is blank."
+
+[rodar]
+intro = "Read the warning from left to right: file, line, explanation and, in square brackets, the name of the rule."
+
+[[linhas]]
+n = 1
+faz = "Brings in the piece that writes files."
+porque = "mypy checks files."
+[[linhas]]
+n = 2
+faz = "Brings in mypy's entry point for programs."
+porque = "This lets us see the result right here. Day to day, you use the terminal or your editor."
+[[linhas]]
+n = 4
+faz = "Starts writing the file to check."
+porque = "The triple quotes open text that spans several lines."
+[[linhas]]
+n = 5
+faz = "Inside the file, creates the function with its hints."
+porque = "The hints are what mypy compares."
+[[linhas]]
+n = 6
+faz = "Multiplies the price by the quantity."
+porque = "`float` times `int` gives `float`, as the hint promises."
+[[linhas]]
+n = 8
+faz = "Stores some text."
+porque = "Even without a hint, mypy works out that `typed_in` is `str`."
+[[linhas]]
+n = 9
+faz = "Calls the function with the text."
+porque = 'This is the mistake. When run, `12.5 * "3"` would raise a `TypeError`.'
+[[linhas]]
+n = 10
+faz = "Ends the file."
+porque = "The file is on the disk and has not been run."
+[[linhas]]
+n = 11
+faz = "Hands the file to mypy and receives three values."
+porque = "`--no-incremental` asks for a full read, without reusing saved results."
+[[linhas]]
+n = 12
+faz = "Shows the report."
+porque = "It says what arrived, `str`, and what was expected, `int`."
+[[linhas]]
+n = 13
+faz = "Shows the exit code."
+porque = "Zero means no problems. Any other number lets an automated process stop and raise the alarm."
+
+[quebre]
+intro = "The same mistake, in a function without hints. Notice what mypy replies."
+codigo = '''
+from pathlib import Path
+from mypy import api
+
+Path("shop.py").write_text("""
+def total_price(price, quantity):
+    return price * quantity
+
+typed_in = "3"
+print(total_price(12.5, typed_in))
+""")
+report, problems, code = api.run(["--no-incremental", "shop.py"])
+print(report)
+'''
+ler = """
+`Success: no issues found` sounds like good news. But the mistake is still there: if you run `shop.py`, it stops with a `TypeError`.
+
+Without hints, mypy does not know what the function expects. By default, it accepts any value there. The silence here is a lack of information, not approval.
+"""
+conserto = '''
+from pathlib import Path
+from mypy import api
+
+Path("shop.py").write_text("""
+def total_price(price: float, quantity: int) -> float:
+    return price * quantity
+
+typed_in = "3"
+print(total_price(12.5, int(typed_in)))
+""")
+options = ["--no-incremental", "--disallow-untyped-defs", "shop.py"]
+report, problems, code = api.run(options)
+print("With hints required:")
+print(report)
+'''
+porque = "The option `--disallow-untyped-defs` complains about every function without complete hints. With it, silence is worth more, because no function is left out of the check. `int(typed_in)` fixes the value at the entrance."
+
+[agora]
+pedido = 'Write a file `choir.py` with the annotated function `duration(minutes: list[int]) -> int`, which adds up the length of the songs. Call it with `[4, 5]` and also with `[4, "5"]`. Show only the number of report lines that contain the word `error:`.'
+dica = "`report.splitlines()` returns a list of lines. Count with a loop or a comprehension."
+solucao = '''
+from pathlib import Path
+from mypy import api
+
+Path("choir.py").write_text("""
+def duration(minutes: list[int]) -> int:
+    return sum(minutes)
+
+print(duration([4, 5]))
+print(duration([4, "5"]))
+""")
+report, problems, code = api.run(["--no-incremental", "choir.py"])
+errors = [line for line in report.splitlines() if "error:" in line]
+print("Mistakes found:", len(errors))
+print(errors[0])
+'''
+explica = "mypy accepts line 5 and points to line 6. It even looks inside the list: the item in position 1 is text, and the hint asks for whole numbers."
+
+[lembrar]
+resumo = "mypy reads without running. The more hints there are, the more it can see."
+[[lembrar.perguntas]]
+p = "What is the difference between mypy and a test?"
+r = "mypy reads the code and compares types. A test runs the code and compares values. A price worked out with the wrong sum gets past mypy."
+[[lembrar.perguntas]]
+p = "mypy replied `Success` for a file without hints. What does that prove?"
+r = "Almost nothing. By default, it does not check the inside of functions without hints."
+[[lembrar.perguntas]]
+p = "What is the exit code for?"
+r = "It lets another tool decide by itself: zero carries on, any other number stops."
+
+[[fontes]]
+tipo = "oficial"
+texto = "mypy documentation: getting started"
+url = "https://mypy.readthedocs.io/en/stable/getting_started.html"
+apoia = "By default, mypy does not check functions without hints."
+[[fontes]]
+tipo = "cientifica"
+texto = "Khan and others (2022), An empirical study of type-related defects in Python projects"
+url = "https://doi.org/10.1109/TSE.2021.3082068"
+apoia = "A study of 210 Python projects: how many type defects mypy would have pointed out if there had been hints. DOI 10.1109/TSE.2021.3082068."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rak-amnouykit and others (2020), Python 3 types in the wild: a tale of two type systems"
+url = "https://doi.org/10.1145/3426422.3426981"
+apoia = "Checkers also raise false alarms, and point out many useful errors. DOI 10.1145/3426422.3426981."
+
+[[visuais]]
+id = "prova"
+secao = "imagine"
+titulo = "The mistake shows up on the proof, before printing"
+como = "Illustration. The magnifying glass is mypy. The circle marks the part that does not fit with the rest."
+alt = "Proof of a school fair poster; a magnifying glass passes over the time, written in letters where a number should be and circled in red; the printer waits next to it"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="28" y="16" width="190" height="218" fill="#f3ead2"/><path d="M28 16H218V30H28z" fill="#f472b6"/><g text-anchor="middle" fill="#1d2630"><text x="123" y="66" font-size="24" font-weight="700">FAIR</text><text x="123" y="90" font-size="17">at school</text><text x="123" y="134" font-size="18">day: 12</text><text x="123" y="172" font-size="18">time: "three"</text><text x="123" y="214" font-size="16">bring a dish</text></g><ellipse cx="123" cy="166" rx="74" ry="20" fill="none" stroke="#dc2626" stroke-width="4"/><g class="move"><circle cx="186" cy="150" r="30" fill="#6aaeff" fill-opacity=".18" stroke="#6aaeff" stroke-width="7"/><path d="M208 172L238 204" stroke="#6aaeff" stroke-width="12" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0 -26;0 16;0 -26" dur="5s" repeatCount="indefinite"/></g><g><rect x="268" y="112" width="112" height="60" rx="8" fill="#94a3b8"/><rect x="286" y="76" width="76" height="38" fill="#e6edf3"/><rect x="284" y="150" width="80" height="10" fill="#1d2630"/><circle cx="364" cy="128" r="5" fill="#facc15"/></g><g text-anchor="middle" font-size="16" fill="#e6edf3"><text x="324" y="198">printer</text><text x="324" y="218">waiting</text></g></svg>
+'''
+[[visuais]]
+id = "cedo"
+secao = "lembrar"
+titulo = "Each step a mistake climbs, it reaches more people"
+como = "Staircase. Read from left to right. The marker shows where mypy works."
+alt = "Staircase with three steps: reading the code, running the tests and in use; the mypy marker is on the first"
+spec = '''{"type":"staircase","title":"","represents":"where the mistake shows up","width":640,"steps":[{"label":"Reading the code"},{"label":"Running tests"},{"label":"In use"}],"markers":[{"at":0,"label":"mypy"}]}'''

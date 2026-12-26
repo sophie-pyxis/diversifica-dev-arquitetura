@@ -1,0 +1,159 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "When a function may have no answer, say so in the type with `| None`. Whoever calls it is warned that the missing case needs handling."
+imagine = """
+In a block of flats, each flat has a letterbox. One is empty. Another holds an envelope with a blank sheet. The third holds a note that says "0".
+
+These are three different situations. The empty box is `None`: nothing arrived. The blank sheet and the zero are answers.
+"""
+
+[preveja]
+intro = 'The type `str | None` reads as "text or nothing". The `get` method returns `None` when the key does not exist.'
+codigo = '''
+def phone(contacts: dict[str, str], name: str) -> str | None:
+    return contacts.get(name)
+
+contacts = {"Ana": "9 1234"}
+for name in ["Ana", "Rui"]:
+    number = phone(contacts, name)
+    if number is None:
+        print(name, "is not in the contacts")
+    else:
+        print(name, "answers on", number.replace(" ", "-"))
+'''
+pergunta = "Rui is not in the contacts. Does the program stop with an error, or does it show a sentence for him?"
+resposta = "It shows `Rui is not in the contacts`. The `if` set the missing case apart before anything tried to use the number as text."
+
+[rodar]
+intro = "Watch the `number` box: in the first turn it holds text; in the second, `None`."
+
+[[linhas]]
+n = 1
+faz = "Creates the function that promises text or `None`."
+porque = 'The bar `|` reads as "or". The warning is on the first line, where every caller can see it.'
+[[linhas]]
+n = 2
+faz = "Looks up the name without raising an error."
+porque = "With square brackets, a missing name would give a `KeyError`. `get` returns `None`."
+[[linhas]]
+n = 4
+faz = "Creates contacts with one person."
+porque = "Rui is left out on purpose."
+[[linhas]]
+n = 5
+faz = "Goes through two names."
+porque = "One exists and the other does not. These are the two cases that the type announces."
+[[linhas]]
+n = 6
+faz = "Stores the answer."
+porque = "At this point, nobody knows yet whether text came back."
+[[linhas]]
+n = 7
+faz = "Asks whether nothing came back."
+porque = "`is None` matches the missing case only. An empty text does not end up here."
+[[linhas]]
+n = 8
+faz = "Handles the missing case with a sentence."
+porque = "The person using the program understands what happened."
+[[linhas]]
+n = 9
+faz = "Opens the other path."
+porque = "From here on, `number` can only be text. mypy follows this reasoning too."
+[[linhas]]
+n = 10
+faz = "Uses the number as text."
+porque = "`replace` is safe, because the missing case has already gone down the other path."
+
+[quebre]
+intro = "Someone tested only with names that exist, and removed the `if`."
+codigo = '''
+def phone(contacts: dict[str, str], name: str) -> str | None:
+    return contacts.get(name)
+
+contacts = {"Ana": "9 1234"}
+for name in ["Ana", "Rui"]:
+    number = phone(contacts, name)
+    print(name, "answers on", number.replace(" ", "-"))
+'''
+ler = """
+The last line says `'NoneType' object has no attribute 'replace'`. `NoneType` is the type of `None`. The program tried to use the `replace` method on a value that is not text.
+
+The message points to line 7, but the missing value came from line 6. When you see `NoneType`, ask where the `None` came from.
+
+mypy would warn you earlier: it reports that the `None` in `str | None` has no `replace`.
+"""
+conserto = '''
+def phone(contacts: dict[str, str], name: str) -> str | None:
+    return contacts.get(name)
+
+contacts = {"Ana": "9 1234"}
+for name in ["Ana", "Rui"]:
+    number = phone(contacts, name)
+    if number is None:
+        print(name, "is not in the contacts")
+        continue
+    print(name, "answers on", number.replace(" ", "-"))
+'''
+porque = '`continue` gets the missing case out of the way early. Returning text such as `"unknown"` in place of `None` would silence the error, and someone would try to call that number.'
+
+[agora]
+pedido = "A thermometer records the temperature every hour, and sometimes does not answer. Write `average(readings: list[float | None]) -> float | None`, which ignores the missing readings and returns `None` if there are none at all. Zero degrees is a valid reading. Test it with `[0.0, None, 10.0]` and with `[None]`."
+dica = "`if reading` would throw the zero away, because it counts as false. Compare using `is not None`."
+solucao = '''
+def average(readings: list[float | None]) -> float | None:
+    valid = [value for value in readings if value is not None]
+    if not valid:
+        return None
+    return sum(valid) / len(valid)
+
+assert average([0.0, None, 10.0]) == 5.0
+assert average([None]) is None
+print("Average with one gap:", average([0.0, None, 10.0]))
+print("Gaps only:", average([None]))
+'''
+explica = "With `if value`, the zero would drop out and the average would be 10, twice the right answer. For the list of valid readings, `if not valid` works, because there the question is whether the list is empty."
+
+[lembrar]
+resumo = "If it can be missing, write `| None` and handle it before use."
+[[lembrar.perguntas]]
+p = "How do you read `int | None`?"
+r = "A whole number or nothing. Whoever receives it has to tell the two cases apart."
+[[lembrar.perguntas]]
+p = "Why is `if value is None` safer than `if not value`?"
+r = "Because `not value` also catches zero, empty text and an empty list, which may be valid answers."
+[[lembrar.perguntas]]
+p = "When should you use `raise` instead of returning `None`?"
+r = "When the missing value is an error and the program must not carry on. `None` fits when a missing value is a normal situation."
+
+[[fontes]]
+tipo = "oficial"
+texto = "PEP 604: writing unions of types with a bar"
+url = "https://peps.python.org/pep-0604/"
+apoia = "The form `X | Y`, accepted since Python 3.10. In older code, you will see `Optional[str]` with the same meaning."
+[[fontes]]
+tipo = "oficial"
+texto = "mypy documentation: kinds of types and None values"
+url = "https://mypy.readthedocs.io/en/stable/kinds_of_types.html"
+apoia = "mypy follows the `if` and knows that, after it, the value is not `None`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kimura and others (2014), Does return null matter?"
+url = "https://doi.org/10.1109/CSMR-WCRE.2014.6747176"
+apoia = "In 14 open-source projects, null returns were modified more often than other returns. Null in those languages is similar to `None`. DOI 10.1109/CSMR-WCRE.2014.6747176."
+
+[[visuais]]
+id = "caixas"
+secao = "imagine"
+titulo = "Empty, blank and zero are three different things"
+como = "Illustration. Each open box shows what arrived, with the Python value below it."
+alt = "Three open letterboxes: the first is empty and stands for None; the second holds a blank sheet and stands for empty text; the third holds a note with a zero"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 72q0-34 52-34t52 34v96H20z" fill="#34516e" stroke="#8fb6d9" stroke-width="3"/><rect x="32" y="78" width="80" height="78" fill="#0a0e12"/><path d="M66 168h12v34h-12z" fill="#8a5a35"/><path d="M148 72q0-34 52-34t52 34v96H148z" fill="#34516e" stroke="#8fb6d9" stroke-width="3"/><rect x="160" y="78" width="80" height="78" fill="#0a0e12"/><path d="M194 168h12v34h-12z" fill="#8a5a35"/><path d="M276 72q0-34 52-34t52 34v96H276z" fill="#34516e" stroke="#8fb6d9" stroke-width="3"/><rect x="288" y="78" width="80" height="78" fill="#0a0e12"/><path d="M322 168h12v34h-12z" fill="#8a5a35"/><g transform="rotate(-4 200 118)"><rect x="172" y="90" width="56" height="62" fill="#f8fafc"/></g><g transform="rotate(4 328 118)"><rect x="300" y="90" width="56" height="62" fill="#f8fafc"/><text x="328" y="134" text-anchor="middle" font-size="36" font-weight="700" fill="#1d2630">0</text></g><g stroke="#3a4a5c" stroke-width="3"><path d="M42 150h60"/></g><g text-anchor="middle" font-size="20" font-weight="700" font-family="monospace"><text x="72" y="226" fill="#fb8b8b">None</text><text x="200" y="226" fill="#facc15">""</text><text x="328" y="226" fill="#34d399">0</text></g><g text-anchor="middle" font-size="16" fill="#e6edf3"><text x="72" y="26">nothing</text><text x="200" y="26">blank</text><text x="328" y="26">zero</text></g></svg>
+'''
+[[visuais]]
+id = "caminhos"
+secao = "linhas"
+titulo = "After the if, the doubt is gone"
+como = "Flow. Read from top to bottom. Each path receives a value of a definite type."
+alt = "Flow: the function returns text or None; the question is None splits into two paths, report the missing value or use the text"
+spec = '''{"title":"","represents":"the path of a value that may be missing","layout":"flow","tipos":{"app":"Function","decision":"Question","risk":"Missing","gold":"Definitely text"},"nodes":[{"id":"f","label":"phone","sub":"str or None","kind":"app","col":0,"icon":false},{"id":"q","label":"is None?","sub":"splits the cases","kind":"decision","col":1,"focus":true,"icon":false},{"id":"n","label":"Report","sub":"not in the contacts","kind":"risk","col":2,"icon":false},{"id":"s","label":"Use it","sub":"replace is safe","kind":"gold","col":2,"icon":false}],"edges":[{"from":"f","to":"q","label":"returns"},{"from":"q","to":"n","label":"yes"},{"from":"q","to":"s","label":"no"}]}'''

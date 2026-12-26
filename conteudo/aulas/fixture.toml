@@ -1,0 +1,232 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Uma fixture é uma função que prepara o cenário. O pytest a chama antes de cada teste que pede por ela, e cada teste começa do zero."
+imagine = """
+Antes de cada partida de xadrez, alguém recoloca as peças na posição inicial. Se a segunda partida começasse com o tabuleiro da primeira, o resultado dela dependeria de quem jogou antes.
+
+A fixture é quem arruma o tabuleiro.
+"""
+
+[preveja]
+intro = "Dois testes usam uma agenda em arquivo. O primeiro acrescenta um nome. `tmp_path` é uma fixture que já vem com o pytest: uma pasta temporária nova para cada teste."
+codigo = '''
+from pathlib import Path
+import pytest
+
+Path("test_agenda.py").write_text("""
+import pytest
+
+@pytest.fixture
+def agenda(tmp_path):
+    arquivo = tmp_path / "agenda.txt"
+    arquivo.write_text("Ana,Bento")
+    return arquivo
+
+def test_acrescenta_nome(agenda):
+    agenda.write_text(agenda.read_text() + ",Caio")
+    assert agenda.read_text() == "Ana,Bento,Caio"
+
+def test_comeca_com_dois_nomes(agenda):
+    assert agenda.read_text() == "Ana,Bento"
+""")
+pytest.main(["-qq", "-rA", "--tb=no", "test_agenda.py"])
+'''
+pergunta = "O primeiro teste grava Caio na agenda. Quantos nomes o segundo teste encontra: 2 ou 3?"
+resposta = "Encontra 2, e os dois testes passam. A fixture rodou de novo antes do segundo teste e criou outro arquivo, em outra pasta."
+
+[rodar]
+intro = "Olhe a saída: dois pontos e dois `PASSED`. Quem chamou os testes e a fixture foi o pytest, por isso não há chamadas escritas no arquivo."
+
+[[linhas]]
+n = 1
+faz = "Traz a peça que grava arquivos."
+porque = "Vamos gravar o arquivo de teste."
+[[linhas]]
+n = 2
+faz = "Traz o pytest."
+porque = "É ele quem vai rodar o arquivo no fim."
+[[linhas]]
+n = 4
+faz = "Começa a gravar o arquivo de teste."
+porque = "Tudo até as próximas três aspas vai para dentro dele."
+[[linhas]]
+n = 5
+faz = "Traz o pytest dentro do arquivo."
+porque = "O `@pytest.fixture` da linha seguinte precisa dele."
+[[linhas]]
+n = 7
+faz = "Avisa que a função abaixo é uma fixture."
+porque = "Sem este aviso, o pytest não saberia de onde tirar `agenda`."
+[[linhas]]
+n = 8
+faz = "Cria a fixture e pede outra: `tmp_path`."
+porque = "Uma fixture pode usar outra. O pytest liga as duas pelo nome do parâmetro."
+[[linhas]]
+n = 9
+faz = "Monta o caminho do arquivo dentro da pasta temporária."
+porque = "Assim o teste não toca nos arquivos de verdade da pessoa."
+[[linhas]]
+n = 10
+faz = "Grava dois nomes."
+porque = "Este é o cenário inicial, sempre igual."
+[[linhas]]
+n = 11
+faz = "Entrega o caminho a quem pediu."
+porque = "O teste recebe este valor no parâmetro `agenda`."
+[[linhas]]
+n = 13
+faz = "Cria o primeiro teste e pede a fixture pelo nome."
+porque = "O parâmetro tem o mesmo nome da fixture. É assim que o pytest sabe o que entregar."
+[[linhas]]
+n = 14
+faz = "Lê a agenda, junta Caio e grava de novo."
+porque = "Este teste mexe no cenário. Isso só é seguro porque o arquivo é só dele."
+[[linhas]]
+n = 15
+faz = "Confere os três nomes."
+porque = "Prova que o acréscimo funcionou."
+[[linhas]]
+n = 17
+faz = "Cria o segundo teste com a mesma fixture."
+porque = "O pedido é igual, mas o arquivo entregue é outro."
+[[linhas]]
+n = 18
+faz = "Confere que há dois nomes."
+porque = "Prova que o primeiro teste não deixou rastro."
+[[linhas]]
+n = 19
+faz = "Termina o arquivo de teste."
+porque = "Os testes estão escritos, mas ainda não rodaram."
+[[linhas]]
+n = 20
+faz = "Roda o arquivo com o pytest."
+porque = "As opções deixam a saída curta e listam cada teste."
+
+[quebre]
+intro = "Sem fixture, os dois testes dividem o mesmo arquivo, criado uma vez só no começo."
+codigo = '''
+from pathlib import Path
+import pytest
+
+Path("test_agenda.py").write_text("""
+from pathlib import Path
+
+agenda = Path("agenda.txt")
+agenda.write_text("Ana,Bento")
+
+def test_acrescenta_nome():
+    agenda.write_text(agenda.read_text() + ",Caio")
+    assert agenda.read_text() == "Ana,Bento,Caio"
+
+def test_comeca_com_dois_nomes():
+    assert agenda.read_text() == "Ana,Bento"
+""")
+pytest.main(["-qq", "-rA", "--tb=no", "test_agenda.py"])
+'''
+ler = """
+O segundo teste falhou, e o defeito não está nele. O primeiro gravou Caio no arquivo, e o segundo leu o que sobrou.
+
+Rode só o segundo e ele passa. Quando um teste passa sozinho e falha acompanhado, procure algo que os dois dividem: um arquivo, uma lista, um banco de dados.
+"""
+conserto = '''
+from pathlib import Path
+import pytest
+
+Path("test_agenda.py").write_text("""
+import pytest
+
+@pytest.fixture
+def agenda(tmp_path):
+    arquivo = tmp_path / "agenda.txt"
+    arquivo.write_text("Ana,Bento")
+    return arquivo
+
+def test_acrescenta_nome(agenda):
+    agenda.write_text(agenda.read_text() + ",Caio")
+    assert agenda.read_text() == "Ana,Bento,Caio"
+
+def test_comeca_com_dois_nomes(agenda):
+    assert agenda.read_text() == "Ana,Bento"
+""")
+pytest.main(["-qq", "-rA", "--tb=no", "test_agenda.py"])
+'''
+porque = "Cada teste ganha o próprio arquivo. Trocar a ordem dos testes no arquivo esconderia a falha, mas eles continuariam presos um ao outro."
+
+[agora]
+pedido = "O estoque de uma cooperativa fica em um arquivo JSON. Escreva `vender(arquivo, item)`, que tira 1 unidade e grava. Crie a fixture `estoque` com 2 cestos e 1 rede, e dois testes: vender um cesto deixa 1, e vender uma rede não mexe nos cestos."
+dica = "Use `json.dumps` para gravar e `json.loads` para ler. A fixture recebe `tmp_path` e devolve o caminho."
+solucao = '''
+from pathlib import Path
+import pytest
+
+Path("test_estoque.py").write_text("""
+import json
+import pytest
+
+def vender(arquivo, item):
+    dados = json.loads(arquivo.read_text())
+    dados[item] = dados[item] - 1
+    arquivo.write_text(json.dumps(dados))
+
+@pytest.fixture
+def estoque(tmp_path):
+    arquivo = tmp_path / "estoque.json"
+    arquivo.write_text(json.dumps({"cesto": 2, "rede": 1}))
+    return arquivo
+
+def test_vender_cesto_deixa_um(estoque):
+    vender(estoque, "cesto")
+    assert json.loads(estoque.read_text())["cesto"] == 1
+
+def test_vender_rede_nao_mexe_nos_cestos(estoque):
+    vender(estoque, "rede")
+    assert json.loads(estoque.read_text()) == {"cesto": 2, "rede": 0}
+""")
+pytest.main(["-qq", "-rA", "--tb=no", "test_estoque.py"])
+'''
+explica = "O segundo teste encontra 2 cestos, embora o primeiro tenha vendido um. Falta decidir o que `vender` faz quando o item acabou: hoje o estoque ficaria negativo."
+
+[lembrar]
+resumo = "A fixture arruma o tabuleiro antes de cada partida."
+[[lembrar.perguntas]]
+p = "Como um teste pede uma fixture?"
+r = "Com um parâmetro de mesmo nome. O pytest chama a fixture e entrega o valor devolvido."
+[[lembrar.perguntas]]
+p = "Por que usar `tmp_path` e não uma pasta fixa?"
+r = "Porque cada teste recebe uma pasta nova. Ninguém apaga nem lê o arquivo do outro, nem os arquivos reais da pessoa."
+[[lembrar.perguntas]]
+p = "Um teste passa sozinho e falha com os outros. Qual é a primeira suspeita?"
+r = "Algo compartilhado entre eles, que um muda e o outro lê."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do pytest: usar fixtures (em inglês)"
+url = "https://docs.pytest.org/en/stable/how-to/fixtures.html"
+apoia = "O pedido pelo nome do parâmetro e a execução nova para cada teste, que é o padrão."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do pytest: pastas temporárias (em inglês)"
+url = "https://docs.pytest.org/en/stable/how-to/tmp_path.html"
+apoia = "A fixture `tmp_path` e a pasta própria de cada teste."
+[[fontes]]
+tipo = "cientifica"
+texto = "Greiler, van Deursen e Storey (2013), Automated detection of test fixture strategies and smells"
+url = "https://doi.org/10.1109/ICST.2013.45"
+apoia = "A escolha entre preparar o cenário em cada teste ou reaproveitá-lo, e os problemas de fixtures gerais demais. DOI 10.1109/ICST.2013.45."
+
+[[visuais]]
+id = "xadrez"
+secao = "imagine"
+titulo = "Cada partida começa com o tabuleiro arrumado"
+como = "Ilustração. À esquerda, o fim de uma partida. A seta é a fixture. À direita, a posição inicial de novo."
+alt = "Dois tabuleiros pequenos: no da esquerda as peças estão espalhadas; uma seta leva ao da direita, com as peças alinhadas nas pontas"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="18" y="50" width="140" height="140" fill="#d9c7a0"/><path d="M46 50h28v28h-28zM102 50h28v28h-28zM18 78h28v28h-28zM74 78h28v28h-28zM130 78h28v28h-28zM46 106h28v28h-28zM102 106h28v28h-28zM18 134h28v28h-28zM74 134h28v28h-28zM130 134h28v28h-28zM46 162h28v28h-28zM102 162h28v28h-28z" fill="#7a5b3a"/><rect x="242" y="50" width="140" height="140" fill="#d9c7a0"/><path d="M270 50h28v28h-28zM326 50h28v28h-28zM242 78h28v28h-28zM298 78h28v28h-28zM354 78h28v28h-28zM270 106h28v28h-28zM326 106h28v28h-28zM242 134h28v28h-28zM298 134h28v28h-28zM354 134h28v28h-28zM270 162h28v28h-28zM326 162h28v28h-28z" fill="#7a5b3a"/><g fill="#f8fafc" stroke="#1d2630" stroke-width="2"><circle cx="60" cy="143" r="6"/><path d="M52 158q8-16 16 0z"/></g><g fill="#f8fafc" stroke="#1d2630" stroke-width="2"><circle cx="116" cy="87" r="6"/><path d="M108 102q8-16 16 0z"/></g><g fill="#f8fafc" stroke="#1d2630" stroke-width="2"><circle cx="144" cy="171" r="6"/><path d="M136 186q8-16 16 0z"/></g><g fill="#f8fafc" stroke="#1d2630" stroke-width="2"><circle cx="256" cy="171" r="6"/><path d="M248 186q8-16 16 0z"/></g><g fill="#f8fafc" stroke="#1d2630" stroke-width="2"><circle cx="284" cy="171" r="6"/><path d="M276 186q8-16 16 0z"/></g><g fill="#f8fafc" stroke="#1d2630" stroke-width="2"><circle cx="312" cy="171" r="6"/><path d="M304 186q8-16 16 0z"/></g><g fill="#f8fafc" stroke="#1d2630" stroke-width="2"><circle cx="340" cy="171" r="6"/><path d="M332 186q8-16 16 0z"/></g><g fill="#f8fafc" stroke="#1d2630" stroke-width="2"><circle cx="368" cy="171" r="6"/><path d="M360 186q8-16 16 0z"/></g><g fill="#1d2630" stroke="#e6edf3" stroke-width="2"><circle cx="32" cy="87" r="6"/><path d="M24 102q8-16 16 0z"/></g><g fill="#1d2630" stroke="#e6edf3" stroke-width="2"><circle cx="88" cy="59" r="6"/><path d="M80 74q8-16 16 0z"/></g><g fill="#1d2630" stroke="#e6edf3" stroke-width="2"><circle cx="116" cy="143" r="6"/><path d="M108 158q8-16 16 0z"/></g><g fill="#1d2630" stroke="#e6edf3" stroke-width="2"><circle cx="256" cy="59" r="6"/><path d="M248 74q8-16 16 0z"/></g><g fill="#1d2630" stroke="#e6edf3" stroke-width="2"><circle cx="284" cy="59" r="6"/><path d="M276 74q8-16 16 0z"/></g><g fill="#1d2630" stroke="#e6edf3" stroke-width="2"><circle cx="312" cy="59" r="6"/><path d="M304 74q8-16 16 0z"/></g><g fill="#1d2630" stroke="#e6edf3" stroke-width="2"><circle cx="340" cy="59" r="6"/><path d="M332 74q8-16 16 0z"/></g><g fill="#1d2630" stroke="#e6edf3" stroke-width="2"><circle cx="368" cy="59" r="6"/><path d="M360 74q8-16 16 0z"/></g><path d="M170 120H224" stroke="#facc15" stroke-width="5"/><path d="M220 108l18 12-18 12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M170 120H224"/></circle><text x="200" y="28" text-anchor="middle" font-size="18" font-weight="700" fill="#facc15">fixture</text><g text-anchor="middle" font-size="16" fill="#e6edf3"><text x="88" y="218">fim da partida</text><text x="312" y="218">partida nova</text></g></svg>
+'''
+[[visuais]]
+id = "pedido"
+secao = "linhas"
+titulo = "A fixture roda uma vez para cada teste"
+como = "Sequência. O tempo desce. O pytest prepara o cenário, entrega ao teste e repete tudo para o próximo."
+alt = "Sequência: o pytest pede o cenário à fixture, recebe o arquivo 1 e o entrega ao teste 1; depois pede de novo, recebe o arquivo 2 e o entrega ao teste 2"
+spec = '''{"type":"sequence","title":"","represents":"dois testes com a mesma fixture","width":640,"tipos":{"platform":"Ferramenta","gold":"Cenário","app":"Conferência"},"participants":[{"id":"f","label":"agenda","kind":"gold"},{"id":"p","label":"pytest","kind":"platform"},{"id":"t","label":"Testes","kind":"app"}],"messages":[{"from":"p","to":"f","label":"prepara","kind":"sync"},{"from":"f","to":"p","label":"arquivo 1","kind":"return"},{"from":"p","to":"t","label":"roda o teste 1","kind":"sync"},{"from":"p","to":"f","label":"prepara de novo","kind":"sync"},{"from":"f","to":"p","label":"arquivo 2","kind":"return"},{"from":"p","to":"t","label":"roda o teste 2","kind":"sync"}]}'''

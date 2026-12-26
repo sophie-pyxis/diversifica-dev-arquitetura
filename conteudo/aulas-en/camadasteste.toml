@@ -1,0 +1,218 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Every defect has a cheapest place where it can be seen. Prove the rule with a unit test, the connection with the real service, and the whole path with a few journeys."
+imagine = """
+In a bicycle workshop, the mechanic tests the brake on the bench, on its own. Then she fits the wheel, puts the bicycle on the stand and turns the pedals. At the end, she rides it round the block.
+
+Nobody rides round the block to find out whether a screw is the right size. And nobody hands over a bicycle without having ridden it once.
+"""
+
+[preveja]
+intro = """
+Three checks, three layers. The **unit** check calls one function on its own. The **real service** check uses the actual external piece, which here is a file on disk. The **journey** check follows the path of a person using the program.
+
+The function `total` has a defect: it forgets the last item.
+"""
+codigo = '''
+import json
+from pathlib import Path
+
+def total(items):
+    return sum(items[:-1])
+
+def save(file, order):
+    file.write_text(json.dumps(order))
+
+def buy(file, items):
+    save(file, {"total": total(items)})
+    return json.loads(file.read_text())["total"]
+
+file = Path("order.json")
+print("Unit right?", total([5, 7]) == 12)
+save(file, {"total": 12})
+print("Real service right?", json.loads(file.read_text()) == {"total": 12})
+print("Journey right?", buy(file, [5, 7]) == 12)
+'''
+pergunta = "Which checks notice the defect in `total`: the unit only, the unit and the journey, or all three?"
+resposta = "The unit and the journey show `False`. The real service shows `True`, because saving and reading work well. The unit check points to the guilty function. The journey only says that something along the path broke."
+
+[rodar]
+intro = "Compare the three answers on the screen. Together they tell you where to look."
+
+[[linhas]]
+n = 1
+faz = "Brings in the module that turns data into JSON."
+porque = "It is the format of the file."
+[[linhas]]
+n = 2
+faz = "Brings in the piece that handles files."
+porque = "The file plays the part of the external service."
+[[linhas]]
+n = 4
+faz = "Creates the rule for the total."
+porque = "It touches neither a file nor the screen. It is the ideal candidate for a unit test."
+[[linhas]]
+n = 5
+faz = "Adds up everything except the last item."
+porque = "This is the defect: the slice `[:-1]` leaves the last one out."
+[[linhas]]
+n = 7
+faz = "Creates the function that saves."
+porque = "It depends on something outside the program."
+[[linhas]]
+n = 8
+faz = "Converts to JSON and writes to disk."
+porque = "Only a real file proves that the saved text can be read later."
+[[linhas]]
+n = 10
+faz = "Creates the whole path of a purchase."
+porque = "It joins the rule and the saving."
+[[linhas]]
+n = 11
+faz = "Works out and saves the order."
+porque = "It uses the two functions above."
+[[linhas]]
+n = 12
+faz = "Reads what was saved and returns the total."
+porque = "This is what the customer would see on the receipt."
+[[linhas]]
+n = 14
+faz = "Chooses the file."
+porque = "In a real test, it would live in `tmp_path`."
+[[linhas]]
+n = 15
+faz = "Checks the unit."
+porque = "5 plus 7 is 12, and the function returns 5. It is the quickest of the three checks."
+[[linhas]]
+n = 16
+faz = "Saves a ready-made order."
+porque = "The value 12 was written by hand, so that it does not depend on `total`."
+[[linhas]]
+n = 17
+faz = "Checks the round trip through the file."
+porque = "It proves the connection, without mixing in the rule for the total."
+[[linhas]]
+n = 18
+faz = "Checks the journey."
+porque = "It goes through everything. It notices the defect, but does not say which function it is in."
+
+[quebre]
+intro = "Now the opposite: the unit passes with a double, and the defect lives in the connection with the file. The spaces in a bicycle park are numbered."
+codigo = '''
+import json
+from pathlib import Path
+
+def read_spaces():
+    return json.loads(Path("spaces.json").read_text())
+
+def who_is_in(number, read):
+    return read().get(number, "empty")
+
+def fake_read():
+    return {7: "Ana"}
+
+assert who_is_in(7, fake_read) == "Ana"
+print("The test with the double passed")
+Path("spaces.json").write_text(json.dumps({7: "Ana"}))
+print("With the real file, space 7 is:", who_is_in(7, read_spaces))
+'''
+ler = """
+The test with the double passed, and the next line says that space 7 is empty. Ana has lost her place.
+
+In JSON, every key is text. The number `7` was saved as `"7"`, and looking up `7` found nothing. The double returned a dictionary that had never been through JSON, so it held a key that the real file does not have.
+"""
+conserto = '''
+import json
+from pathlib import Path
+
+def read_spaces():
+    return json.loads(Path("spaces.json").read_text())
+
+def who_is_in(number, read):
+    return read().get(str(number), "empty")
+
+Path("spaces.json").write_text(json.dumps({7: "Ana"}))
+assert who_is_in(7, read_spaces) == "Ana"
+assert who_is_in(8, read_spaces) == "empty"
+print("The test with the real file passed")
+print("With the real file, space 7 is:", who_is_in(7, read_spaces))
+'''
+porque = "The function now looks up the key as text. The test moved up one layer, because only the real file shows what JSON does to the key."
+
+[agora]
+pedido = 'Two new rules for the shop. First: an order without items is refused with a `ValueError`. Second: the name "São João" has to come back from the file with its accents. Write one test for each, in the cheapest layer that proves the rule.'
+dica = "Ask whether the rule depends on anything outside Python. If it does not, a unit test will do."
+solucao = '''
+import json
+from pathlib import Path
+
+def total(items):
+    if not items:
+        raise ValueError("order without items")
+    return sum(items)
+
+def save(file, order):
+    file.write_text(json.dumps(order, ensure_ascii=False), encoding="utf-8")
+
+def read(file):
+    return json.loads(file.read_text(encoding="utf-8"))
+
+refused = False
+try:
+    total([])
+except ValueError:
+    refused = True
+assert refused
+print("Unit: empty order refused")
+
+file = Path("order.json")
+save(file, {"shop": "São João"})
+assert read(file) == {"shop": "São João"}
+print("Real service: accents preserved")
+'''
+explica = "The refusal is a pure rule, and a unit test proves it without a disk. The accents depend on the encoding used to write and read, so the test uses the file. `ensure_ascii=False` writes the accented letters as they are. Neither of them needed a journey."
+
+[lembrar]
+resumo = "Rules in unit tests, connections against the real service, the whole path in a few journeys."
+[[lembrar.perguntas]]
+p = "What can a unit test with a double not prove?"
+r = "That the real service behaves like the double. The service's formats, permissions and rules are left out."
+[[lembrar.perguntas]]
+p = "Why not test everything through journeys?"
+r = "They tend to be slower, fail for more reasons and say little about where the defect is."
+[[lembrar.perguntas]]
+p = "Does the test pyramid set a fixed proportion?"
+r = "No. It is a reminder that the tests at the bottom are cheaper. A program that mostly connects services may need more tests in the middle."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Ham Vocke, on Martin Fowler's site: The Practical Test Pyramid"
+url = "https://martinfowler.com/articles/practical-test-pyramid.html"
+apoia = "The layers of tests and the idea of moving each check to the lowest layer possible."
+[[fontes]]
+tipo = "cientifica"
+texto = "Trautsch, Herbold and Grabowski (2020), Are unit and integration test definitions still valid for modern Java projects?"
+url = "https://doi.org/10.1016/j.jss.2019.110421"
+apoia = "A study that investigates whether the classic definitions of unit and integration tests still hold in current projects. DOI 10.1016/j.jss.2019.110421."
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: json"
+url = "https://docs.python.org/3/library/json.html"
+apoia = "The keys of a dictionary become text in JSON, and what comes back may differ from the original."
+
+[[visuais]]
+id = "oficina"
+secao = "imagine"
+titulo = "Bench, stand and a ride round the block"
+como = "Illustration. From left to right: the part on its own, the bicycle held on a stand and the ride in the street."
+alt = "Three scenes: a wheel on a bench, a bicycle raised on a stand and a person riding a bicycle in the street"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M132 20V214M264 20V214" stroke="#2a3646" stroke-width="3"/><path d="M12 158H120" stroke="#8a5a35" stroke-width="12"/><path d="M26 164V206M106 164V206" stroke="#8a5a35" stroke-width="8"/><g fill="none" stroke="#e6edf3" stroke-width="5"><circle cx="66" cy="116" r="34"/></g><path d="M66 82V150M32 116H100M42 92l48 48M90 92l-48 48" stroke="#94a3b8" stroke-width="2"/><circle cx="66" cy="116" r="6" fill="#facc15"/><g transform="translate(167 138)"><g fill="none" stroke="#e6edf3" stroke-width="4"><circle cx="0" cy="0" r="20"/><circle cx="62" cy="0" r="20"/></g><path d="M0 0L20 -32H50L28 0H0M28 0L20 -32M50 -32L62 0M50 -32l-3 -12h12M12 -38h16" fill="none" stroke="#6aaeff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(300 178)"><g fill="none" stroke="#e6edf3" stroke-width="4"><circle cx="0" cy="0" r="20"/><circle cx="62" cy="0" r="20"/></g><path d="M0 0L20 -32H50L28 0H0M28 0L20 -32M50 -32L62 0M50 -32l-3 -12h12M12 -38h16" fill="none" stroke="#6aaeff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M196 138V204M174 206H218" stroke="#facc15" stroke-width="6" stroke-linecap="round"/><path d="M272 204H394" stroke="#64748b" stroke-width="4"/><g stroke="#f472b6" stroke-width="9" stroke-linecap="round" fill="none"><path d="M320 132L334 98"/><path d="M334 102L356 128" stroke-width="6"/><path d="M322 134L340 154 330 176" stroke="#c084fc" stroke-width="7"/></g><circle cx="340" cy="78" r="13" fill="#8a5a3c"/><path d="M326 76q2-16 16-15 12 1 13 15z" fill="#facc15"/><g text-anchor="middle" font-size="16" fill="#e6edf3"><text x="66" y="236">unit</text><text x="198" y="236">real service</text><text x="332" y="236">journey</text></g></svg>
+'''
+[[visuais]]
+id = "piramide"
+secao = "lembrar"
+titulo = "Many cheap tests, few costly ones"
+como = "Pyramid. The higher you go, the more real pieces and the greater the cost per test. The width suggests the quantity."
+alt = "Pyramid with three levels: journey at the top, with few tests; real service in the middle; unit at the base, with many"
+spec = '''{"type":"pyramid","title":"","represents":"the test layers","levels":[{"label":"Journey","sub":"does the path work?"},{"label":"Real service","sub":"does the link work?"},{"label":"Unit","sub":"is the rule right?"}]}'''

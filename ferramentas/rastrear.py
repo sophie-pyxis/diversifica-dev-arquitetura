@@ -124,7 +124,7 @@ def rastrear(codigo: str) -> dict:
 
         erro = None
         try:
-            compilado = compile(codigo, ARQUIVO, "exec")
+            compilado = compile(codigo, ARQUIVO, "exec", dont_inherit=True)
             lacos.update(_lacos(codigo))
             with contextlib.redirect_stdout(saida):
                 sys.settrace(seguir)

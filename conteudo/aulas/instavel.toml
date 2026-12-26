@@ -1,0 +1,203 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um teste instável passa e falha sem ninguém mudar o código. A falha tem uma causa, e repetir o teste até passar só a esconde."
+imagine = """
+A lâmpada do corredor às vezes acende e às vezes não. Você aperta o interruptor três vezes e ela acende. Parece resolvido, mas há um fio solto atrás da parede.
+
+Quem chega à noite com as mãos ocupadas vai encontrar o corredor escuro. O conserto está no fio, não no número de tentativas.
+"""
+
+[preveja]
+intro = "Dois testes usam a mesma lista `carrinho`. O programa roda os dois em uma ordem e depois na ordem contrária."
+codigo = '''
+carrinho = []
+
+def test_adicionar_pao():
+    carrinho.append("pão")
+    assert "pão" in carrinho
+
+def test_comeca_vazio():
+    assert carrinho == []
+
+ida = [test_comeca_vazio, test_adicionar_pao]
+for ordem in [ida, ida[::-1]]:
+    carrinho.clear()
+    for teste in ordem:
+        try:
+            teste()
+            print("passou:", teste.__name__)
+        except AssertionError:
+            print("falhou:", teste.__name__)
+'''
+pergunta = "São os mesmos testes e o mesmo código. Quantas falhas aparecem nas quatro execuções: 0, 1 ou 2?"
+resposta = "Uma. Na primeira ordem, tudo passa. Na segunda, `test_adicionar_pao` roda antes e deixa o pão no carrinho, e `test_comeca_vazio` falha."
+
+[rodar]
+intro = "Olhe a caixa `carrinho` na segunda volta. O pão já está lá quando o teste do carrinho vazio começa."
+
+[[linhas]]
+n = 1
+faz = "Cria uma lista que os dois testes usam."
+porque = "Aqui está o fio solto: um estado compartilhado, que um muda e o outro lê."
+[[linhas]]
+n = 3
+faz = "Cria o teste que adiciona."
+porque = "Sozinho, ele passa sempre."
+[[linhas]]
+n = 4
+faz = "Põe o pão na lista compartilhada."
+porque = "O pão continua lá depois que o teste termina."
+[[linhas]]
+n = 5
+faz = "Confere que o pão entrou."
+porque = "O teste cumpre o que promete, mas não limpa o que mudou."
+[[linhas]]
+n = 7
+faz = "Cria o teste do carrinho vazio."
+porque = "Ele supõe que ninguém mexeu na lista antes."
+[[linhas]]
+n = 8
+faz = "Confere que a lista está vazia."
+porque = "O resultado depende de quem rodou antes."
+[[linhas]]
+n = 10
+faz = "Guarda os testes em uma ordem."
+porque = "É a ordem em que tudo parece bem."
+[[linhas]]
+n = 11
+faz = "Percorre a ordem de ida e a de volta."
+porque = "A fatia `[::-1]` devolve a lista ao contrário. Variar a ordem é um jeito de provocar a falha de propósito."
+[[linhas]]
+n = 12
+faz = "Esvazia o carrinho antes de cada ordem."
+porque = "Cada rodada começa limpa. O problema está dentro da rodada."
+[[linhas]]
+n = 13
+faz = "Percorre os testes da ordem atual."
+porque = "São dois por rodada."
+[[linhas]]
+n = 14
+faz = "Abre um trecho que pode falhar."
+porque = "Queremos ver o resultado dos quatro."
+[[linhas]]
+n = 15
+faz = "Roda o teste da vez."
+porque = "O mesmo teste é chamado nas duas rodadas."
+[[linhas]]
+n = 16
+faz = "Mostra o teste que passou."
+porque = "Anotar a ordem ajuda a reproduzir a falha depois."
+[[linhas]]
+n = 17
+faz = "Captura a falha."
+porque = "O programa segue para o teste seguinte."
+[[linhas]]
+n = 18
+faz = "Mostra o teste que falhou."
+porque = "Ele aparece uma vez só, na segunda rodada."
+
+[quebre]
+intro = "Um serviço de horários de ônibus não promete a ordem da lista. As duas respostas abaixo imitam duas consultas. Quem escreveu o teste decidiu repetir até passar."
+codigo = '''
+def proximo_onibus(horarios):
+    return horarios[0]
+
+respostas = [["09:00", "08:00"], ["08:00", "09:00"]]
+
+for tentativa, horarios in enumerate(respostas, start=1):
+    if proximo_onibus(horarios) == "08:00":
+        print(f"O teste passou na tentativa {tentativa}")
+        break
+
+print("Na primeira consulta, o passageiro viu:", proximo_onibus(respostas[0]))
+'''
+ler = """
+A tela diz que o teste passou na tentativa 2. Isso quer dizer que a tentativa 1 falhou, e ninguém olhou o motivo.
+
+A última linha mostra a consequência. O próximo ônibus era o das 08:00, e o passageiro viu 09:00. O defeito está no programa: `horarios[0]` pega o primeiro da lista, não o mais cedo.
+"""
+conserto = '''
+def proximo_onibus(horarios):
+    return min(horarios)
+
+respostas = [["09:00", "08:00"], ["08:00", "09:00"]]
+
+for horarios in respostas:
+    assert proximo_onibus(horarios) == "08:00"
+
+print("O teste passou nas duas ordens, sem repetir")
+print("Na primeira consulta, o passageiro viu:", proximo_onibus(respostas[0]))
+'''
+porque = "Agora o teste exige sucesso em todas as ordens, e a função escolhe o mais cedo. Comparar os textos funciona aqui porque todos têm o formato `HH:MM` com dois dígitos."
+
+[agora]
+pedido = "`test_agenda_vazia` falha só quando roda com os outros. Escreva um programa que descubra o culpado: para cada um dos outros testes, limpe a agenda, rode esse teste, rode o da agenda vazia e mostre quem deixou rastro."
+dica = "Rode um suspeito por vez. Se a vítima falhar logo depois dele, você achou a causa."
+solucao = '''
+agenda = []
+
+def test_soma_dias():
+    assert 7 * 2 == 14
+
+def test_marca_consulta():
+    agenda.append("consulta")
+    assert len(agenda) == 1
+
+def test_agenda_vazia():
+    assert agenda == []
+
+for suspeito in [test_soma_dias, test_marca_consulta]:
+    agenda.clear()
+    suspeito()
+    try:
+        test_agenda_vazia()
+        print("não deixou rastro:", suspeito.__name__)
+    except AssertionError:
+        print("deixou rastro:", suspeito.__name__)
+'''
+explica = "O conserto definitivo é dar uma agenda nova a cada teste, com uma fixture. Achar o culpado antes evita mexer no teste errado."
+
+[lembrar]
+resumo = "Reproduza a falha, ache a causa e conserte. Repetir não é consertar."
+[[lembrar.perguntas]]
+p = "Quais são quatro causas comuns de teste instável?"
+r = "Ordem dos testes, relógio, sorteio sem semente e espera por algo externo, como a rede."
+[[lembrar.perguntas]]
+p = "Repetir um teste serve para alguma coisa?"
+r = "Sim, para investigar: mostra com que frequência ele falha e em que condição. Não serve como critério para aprovar."
+[[lembrar.perguntas]]
+p = "O que fazer se a causa não aparecer hoje?"
+r = "Registre o caso com responsável e prazo e tire o teste do caminho de aprovação às claras. Um teste ignorado em segredo dá falsa confiança."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gruber e outros (2021), An empirical study of flaky tests in Python"
+url = "https://doi.org/10.1109/ICST49551.2021.00026"
+apoia = "Em 22.352 projetos Python, a dependência da ordem causou 59% dos 7.571 testes instáveis encontrados. DOI 10.1109/ICST49551.2021.00026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Luo e outros (2014), An empirical analysis of flaky tests"
+url = "https://doi.org/10.1145/2635868.2635920"
+apoia = "As causas mais comuns e as formas de provocar e consertar a instabilidade, a partir de 201 consertos. DOI 10.1145/2635868.2635920."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do pytest: testes instáveis (em inglês)"
+url = "https://docs.pytest.org/en/stable/explanation/flaky.html"
+apoia = "O teste instável costuma depender de um estado do sistema que não está controlado."
+
+[[visuais]]
+id = "lampada"
+secao = "imagine"
+titulo = "O defeito está no fio, não no interruptor"
+como = "Ilustração com a parede aberta. A linha é o fio. O trecho vermelho mostra a emenda solta."
+alt = "Uma lâmpada no teto ligada por um fio a um interruptor; no meio do caminho, dentro da parede, a emenda do fio está solta"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="0" width="400" height="26" fill="#2a3646"/><rect x="214" y="26" width="186" height="224" fill="#22303f"/><path d="M226 74q40-22 84-8 40 14 62-2v120q-36 16-70 4-44-14-76 6z" fill="#0f1419" stroke="#64748b" stroke-width="3" stroke-dasharray="7 5"/><g fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round"><path d="M110 62V14H296V104"/><path d="M296 150V212H262"/></g><g fill="none" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"><path d="M296 104q-4 10-14 12M296 104q2 8 12 10"/><path d="M296 150q-2-10-12-12M296 150q4-8 14-8"/></g><path d="M94 62h32v14H94z" fill="#94a3b8"/><path d="M94 76h32q26 16 18 44-12 26-34 26t-34-26q-8-28 18-44z" fill="#3a3f35" stroke="#a9b7c6" stroke-width="3"/><path d="M98 80l6 30 6-12 6 12 6-30" fill="none" stroke="#a9b7c6" stroke-width="3"/><rect x="232" y="190" width="30" height="44" rx="5" fill="#e6edf3"/><rect x="241" y="200" width="12" height="22" rx="3" fill="#94a3b8"/><g font-size="16" fill="#e6edf3"><text x="110" y="178" text-anchor="middle">às vezes acende</text><text x="142" y="226" text-anchor="middle">interruptor</text></g><path d="M192 220H226" stroke="#a9b7c6" stroke-width="2"/><text x="312" y="133" font-size="16" font-weight="700" fill="#fb8b8b">solto</text></svg>
+'''
+[[visuais]]
+id = "causas"
+secao = "lembrar"
+titulo = "Quatro lugares para procurar a causa"
+como = "Espinha de peixe. Cada ramo é uma família de causas, com um exemplo. À direita, o efeito."
+alt = "Quatro causas de teste instável: ordem, com estado compartilhado; relógio, com a data de hoje; sorte, sem semente; e espera, com a rede lenta"
+spec = '''{"type":"fishbone","title":"","represents":"causas de um teste instável","effect":"Teste instável","categories":[{"label":"Ordem","causes":["Lista dividida"]},{"label":"Relógio","causes":["Data de hoje"]},{"label":"Sorte","causes":["Sem semente"]},{"label":"Espera","causes":["Rede lenta"]}]}'''

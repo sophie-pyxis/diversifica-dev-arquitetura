@@ -1,0 +1,187 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Today's date and random picks change on every run. Take both as parameters, and the test chooses the day and the luck."
+imagine = """
+In a play, the scene takes place at midnight. The show starts at eight. The crew does not wait four hours: the clock on the set is made of cardboard and shows whatever time the scene needs.
+
+The real clock is still there in the foyer. Inside the play, the one on the set is what counts.
+"""
+
+[preveja]
+intro = "`random.Random(7)` creates a random generator that starts from the **seed** 7. The seed is the number that sets the whole sequence of picks."
+codigo = '''
+from datetime import date
+import random
+
+def expired(best_before, today):
+    return today > best_before
+
+def pick(names, generator):
+    return generator.choice(names)
+
+best_before = date(2026, 3, 10)
+assert expired(best_before, today=date(2026, 3, 10)) is False
+assert expired(best_before, today=date(2026, 3, 11)) is True
+names = ["Ana", "Bento", "Caio"]
+first = pick(names, random.Random(7))
+second = pick(names, random.Random(7))
+print("Same name in both picks?", first == second)
+'''
+pergunta = "Both picks use new generators with the same seed. Is the chosen name always the same, always different, or down to luck?"
+resposta = "It is always the same, and `True` appears. The generator does arithmetic starting from the seed. The same seed, the same code and the same version of Python give the same sequence."
+
+[rodar]
+intro = "Watch the `first` and `second` boxes: the same name appears in both. Notice too that no line asks what day it is."
+
+[[linhas]]
+n = 1
+faz = "Brings in the `date` type."
+porque = "We are going to build fixed dates."
+[[linhas]]
+n = 2
+faz = "Brings in the module for random picks."
+porque = "It comes with Python."
+[[linhas]]
+n = 4
+faz = "Creates the function, which receives today's date."
+porque = "It does not go looking for a clock. Whoever calls it supplies the date."
+[[linhas]]
+n = 5
+faz = "Compares the two dates."
+porque = "With `>`, the product is still good on the best-before date itself."
+[[linhas]]
+n = 7
+faz = "Creates the function that picks, which receives the generator."
+porque = "It is the same idea: the source of luck comes from outside."
+[[linhas]]
+n = 8
+faz = "Asks the generator for a name from the list."
+porque = "`choice` picks one item."
+[[linhas]]
+n = 10
+faz = "Stores the best-before date."
+porque = "It is a fact about the product and never changes."
+[[linhas]]
+n = 11
+faz = "Checks the best-before date itself."
+porque = 'It is the last good day. The test chose what "today" is.'
+[[linhas]]
+n = 12
+faz = "Checks the day after."
+porque = "It is the first expired day. There was no need to wait for it."
+[[linhas]]
+n = 13
+faz = "Creates the list of names."
+porque = "These are the people in the draw."
+[[linhas]]
+n = 14
+faz = "Picks with a new generator seeded with 7."
+porque = "The generator starts its sequence from the beginning."
+[[linhas]]
+n = 15
+faz = "Picks again, with another generator seeded with 7."
+porque = "This one starts from the beginning too, so it repeats the result."
+[[linhas]]
+n = 16
+faz = "Shows whether the names are the same."
+porque = "A result that repeats can be tested."
+
+[quebre]
+intro = "This function goes looking for the clock by itself. The test was written on 10 March 2026 and passed that day."
+codigo = '''
+from datetime import date
+
+def expired(best_before):
+    return date.today() > best_before
+
+def test_still_good_on_the_best_before_date():
+    assert expired(date(2026, 3, 10)) is False
+
+test_still_good_on_the_best_before_date()
+print("The test passed")
+'''
+ler = """
+An `AssertionError` on the `assert` line. Nobody touched the code. What changed was the calendar: `date.today()` is now past 10 March, and the function answered that the product has expired.
+
+The answer is right for today. The test wanted to ask about another day and had no way of saying so.
+"""
+conserto = '''
+from datetime import date
+
+def expired(best_before, today):
+    return today > best_before
+
+def test_still_good_on_the_best_before_date():
+    assert expired(date(2026, 3, 10), today=date(2026, 3, 10)) is False
+
+test_still_good_on_the_best_before_date()
+print("The test passed")
+'''
+porque = "The real program calls `expired(best_before, date.today())`. The clock is read in one place, at the edge of the program, and the rule is free of it. Moving the test's date further into the future would only postpone the failure."
+
+[agora]
+pedido = "Write `split(names, generator)`, which shuffles four people and returns two teams of two. Test what has to be true in **any** draw: each team has two people, and nobody is missing or repeated. Run the test with the seeds 0 to 4."
+dica = "`generator.sample(names, 4)` returns a new shuffled list. Compare the sorted lists with `sorted`."
+solucao = '''
+import random
+
+def split(names, generator):
+    order = generator.sample(names, len(names))
+    return order[:2], order[2:]
+
+names = ["Ana", "Bento", "Caio", "Dalva"]
+for seed in range(5):
+    team_a, team_b = split(names, random.Random(seed))
+    assert len(team_a) == 2
+    assert len(team_b) == 2
+    assert sorted(team_a + team_b) == names
+print("Five draws checked")
+'''
+explica = "The test does not say who ended up in which team. That is on purpose: the `sample` method may change between versions of Python, and the rule about the teams still holds."
+
+[lembrar]
+resumo = "The clock and the luck come in through the door, like any other data."
+[[lembrar.perguntas]]
+p = "Why pass `today` as a parameter?"
+r = "So that the test can choose the day, including the day before and the day after, and give the same result on any date."
+[[lembrar.perguntas]]
+p = "Where does the real program read the clock?"
+r = "At the edge, in one place. It passes the date inwards, and the rules receive it ready to use."
+[[lembrar.perguntas]]
+p = "Why avoid a test that demands the exact name picked with seed 7?"
+r = "Because `choice` may change in another version of Python. Prefer to check what holds for any draw."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: random"
+url = "https://docs.python.org/3/library/random.html"
+apoia = "Seeds, separate generators and the note on reproducibility, which does not guarantee the same result from every method across versions."
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: datetime"
+url = "https://docs.python.org/3/library/datetime.html"
+apoia = "The `date` type, comparing dates and `date.today()`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Matsumoto and Nishimura (1998), Mersenne twister"
+url = "https://doi.org/10.1145/272991.272995"
+apoia = "The algorithm behind Python's generator: numbers that look random but come from arithmetic. DOI 10.1145/272991.272995."
+
+[[visuais]]
+id = "palco"
+secao = "imagine"
+titulo = "On stage, the clock on the set is what counts"
+como = "Illustration. The large clock, on stage, shows the time of the scene. The small one, in the foyer, shows the real time."
+alt = "Stage with red curtains and a large clock showing midnight; to the side, off stage, a small clock shows eight o'clock"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="16" width="268" height="180" fill="#1e2a4a"/><rect x="6" y="196" width="284" height="22" fill="#8a5a35"/><path d="M14 16h62q4 90-34 180H14zM282 16h-62q-4 90 34 180h28z" fill="#b8324a"/><path d="M14 16H282V38Q262 54 238 38 214 54 190 38 168 54 148 38 128 54 106 38 82 54 58 38 34 54 14 38Z" fill="#d8455e"/><circle cx="148" cy="118" r="48" fill="#f3ead2" stroke="#facc15" stroke-width="6"/><path d="M148 118V84" stroke="#1d2630" stroke-width="7" stroke-linecap="round"/><path d="M148 118V76" stroke="#1d2630" stroke-width="3" stroke-linecap="round"/><g stroke="#1d2630" stroke-width="4"><path d="M148 74v6M148 156v6M104 118h6M186 118h6"/></g><circle cx="346" cy="96" r="30" fill="#e6edf3" stroke="#94a3b8" stroke-width="4"/><path d="M346 96V74" stroke="#1d2630" stroke-width="3" stroke-linecap="round"/><path d="M346 96L333 104" stroke="#1d2630" stroke-width="5" stroke-linecap="round"/><g text-anchor="middle" font-size="16" fill="#e6edf3"><text x="148" y="240">in the test: scene time</text><text x="346" y="152">in the foyer</text><text x="346" y="172">real time</text></g></svg>
+'''
+[[visuais]]
+id = "calendario"
+secao = "linhas"
+titulo = "The test chooses which day it is"
+como = "Calendar for March 2026. The dashed line is the best-before limit. The markers show the today of each test."
+alt = "Four days: 9 and 10 March are good, 11 and 12 are expired; the tests use the 10th and the 11th, one on each side of the limit"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g stroke-width="2"><rect x="18" y="86" width="84" height="80" rx="8" fill="#173a30" stroke="#34d399"/><rect x="110" y="86" width="84" height="80" rx="8" fill="#173a30" stroke="#34d399"/><rect x="206" y="86" width="84" height="80" rx="8" fill="#3a2226" stroke="#fb8b8b"/><rect x="298" y="86" width="84" height="80" rx="8" fill="#3a2226" stroke="#fb8b8b"/></g><g text-anchor="middle" font-size="32" font-weight="700" fill="#e6edf3"><text x="60" y="130">9</text><text x="152" y="130">10</text><text x="248" y="130">11</text><text x="340" y="130">12</text></g><g text-anchor="middle" font-size="16"><g fill="#34d399"><text x="60" y="154">good</text><text x="152" y="154">good</text></g><g fill="#fb8b8b"><text x="248" y="154">expired</text><text x="340" y="154">expired</text></g></g><path d="M200 60V196" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/><text x="200" y="222" text-anchor="middle" font-size="16" font-weight="700" fill="#facc15">best-before limit</text><g fill="#c084fc"><path d="M144 66h16l-8 14zM240 66h16l-8 14z"/></g><g text-anchor="middle" font-size="16" font-weight="700" fill="#c084fc"><text x="142" y="52">today, test 1</text><text x="264" y="52">today, test 2</text></g></svg>
+'''

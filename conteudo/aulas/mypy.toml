@@ -1,0 +1,181 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "O mypy é um verificador de tipos: lê o seu arquivo sem executá-lo e aponta onde um valor não combina com a anotação."
+imagine = """
+Antes de imprimir 500 cartazes da festa da escola, alguém lê a prova com calma. A revisora não participa da festa nem distribui cartazes. Ela lê, circula o erro e devolve.
+
+Corrigir uma letra na prova custa um minuto. Depois da impressão, custa 500 folhas.
+"""
+
+[preveja]
+intro = "O programa grava `loja.py`, que tem um engano: a quantidade chegou como texto. Depois entrega o arquivo ao mypy. No terminal, o comando equivalente é `python -m mypy loja.py`."
+codigo = '''
+from pathlib import Path
+from mypy import api
+
+Path("loja.py").write_text("""
+def preco_total(preco: float, quantidade: int) -> float:
+    return preco * quantidade
+
+digitado = "3"
+print(preco_total(12.5, digitado))
+""")
+relatorio, falhas, codigo = api.run(["--no-incremental", "loja.py"])
+print(relatorio)
+print("Código de saída:", codigo)
+'''
+pergunta = "O arquivo tem um `print` que mostraria o preço. O que aparece na tela: 37.5, um aviso do mypy ou os dois?"
+resposta = "Só o aviso. O mypy leu `loja.py` como texto e não executou nenhuma linha dele, nem o `print`. O aviso aponta a linha 6 do arquivo, porque a primeira linha gravada está em branco."
+
+[rodar]
+intro = "Leia o aviso da esquerda para a direita: arquivo, linha, explicação e, entre colchetes, o nome da regra. As mensagens do mypy são em inglês: `incompatible type` quer dizer tipo que não combina."
+
+[[linhas]]
+n = 1
+faz = "Traz a peça que grava arquivos."
+porque = "O mypy confere arquivos."
+[[linhas]]
+n = 2
+faz = "Traz a porta de entrada do mypy para programas."
+porque = "Assim vemos o resultado aqui mesmo. No dia a dia, você usa o terminal ou o editor."
+[[linhas]]
+n = 4
+faz = "Começa a gravar o arquivo a conferir."
+porque = "As três aspas abrem um texto de várias linhas."
+[[linhas]]
+n = 5
+faz = "Dentro do arquivo, cria a função anotada."
+porque = "As anotações são o que o mypy compara."
+[[linhas]]
+n = 6
+faz = "Multiplica o preço pela quantidade."
+porque = "`float` vezes `int` dá `float`, como a anotação promete."
+[[linhas]]
+n = 8
+faz = "Guarda um texto."
+porque = "Mesmo sem anotação, o mypy deduz que `digitado` é `str`."
+[[linhas]]
+n = 9
+faz = "Chama a função com o texto."
+porque = 'Este é o engano. Em execução, `12.5 * "3"` provocaria um `TypeError`.'
+[[linhas]]
+n = 10
+faz = "Termina o arquivo."
+porque = "O arquivo está no disco, sem ter sido executado."
+[[linhas]]
+n = 11
+faz = "Entrega o arquivo ao mypy e recebe três valores."
+porque = "`--no-incremental` pede uma leitura completa, sem aproveitar resultados guardados."
+[[linhas]]
+n = 12
+faz = "Mostra o relatório."
+porque = "Ele diz o que chegou, `str`, e o que se esperava, `int`."
+[[linhas]]
+n = 13
+faz = "Mostra o código de saída."
+porque = "Zero quer dizer sem problemas. Outro número permite que uma automação pare e avise."
+
+[quebre]
+intro = "O mesmo engano, em uma função sem anotações. Repare no que o mypy responde."
+codigo = '''
+from pathlib import Path
+from mypy import api
+
+Path("loja.py").write_text("""
+def preco_total(preco, quantidade):
+    return preco * quantidade
+
+digitado = "3"
+print(preco_total(12.5, digitado))
+""")
+relatorio, falhas, codigo = api.run(["--no-incremental", "loja.py"])
+print(relatorio)
+'''
+ler = """
+`Success: no issues found` quer dizer que nenhum problema foi encontrado. Mas o engano continua lá: se você rodar `loja.py`, ele para com um `TypeError`.
+
+Sem anotações, o mypy não sabe o que a função espera. Por padrão, ele aceita qualquer valor nela. O silêncio aqui é falta de informação, não aprovação.
+"""
+conserto = '''
+from pathlib import Path
+from mypy import api
+
+Path("loja.py").write_text("""
+def preco_total(preco: float, quantidade: int) -> float:
+    return preco * quantidade
+
+digitado = "3"
+print(preco_total(12.5, int(digitado)))
+""")
+opcoes = ["--no-incremental", "--disallow-untyped-defs", "loja.py"]
+relatorio, falhas, codigo = api.run(opcoes)
+print("Com anotações obrigatórias:")
+print(relatorio)
+'''
+porque = "A opção `--disallow-untyped-defs` reclama de toda função sem anotação completa. Com ela, o silêncio passa a valer mais, porque nenhuma função fica fora da conferência. O `int(digitado)` conserta o valor na entrada."
+
+[agora]
+pedido = 'Grave um arquivo `coral.py` com a função anotada `duracao(minutos: list[int]) -> int`, que soma os minutos das músicas. Chame-a com `[4, 5]` e também com `[4, "5"]`. Mostre só a quantidade de linhas do relatório que têm a palavra `error:`.'
+dica = "`relatorio.splitlines()` devolve uma lista de linhas. Conte com um laço ou com uma compreensão."
+solucao = '''
+from pathlib import Path
+from mypy import api
+
+Path("coral.py").write_text("""
+def duracao(minutos: list[int]) -> int:
+    return sum(minutos)
+
+print(duracao([4, 5]))
+print(duracao([4, "5"]))
+""")
+relatorio, falhas, codigo = api.run(["--no-incremental", "coral.py"])
+erros = [linha for linha in relatorio.splitlines() if "error:" in linha]
+print("Enganos encontrados:", len(erros))
+print(erros[0])
+'''
+explica = "O mypy aceita a linha 5 e aponta a 6. Ele olha até dentro da lista: o item de posição 1 é texto, e a anotação pede inteiros."
+
+[lembrar]
+resumo = "O mypy lê sem rodar. Quanto mais anotações, mais ele enxerga."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre o mypy e um teste?"
+r = "O mypy lê o código e compara tipos. O teste executa o código e compara valores. Um preço calculado com a conta errada passa no mypy."
+[[lembrar.perguntas]]
+p = "O mypy respondeu `Success` em um arquivo sem anotações. O que isso prova?"
+r = "Quase nada. Por padrão, ele não confere o interior de funções sem anotação."
+[[lembrar.perguntas]]
+p = "Para que serve o código de saída?"
+r = "Para outra ferramenta decidir sozinha: zero segue, outro número para."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do mypy: primeiros passos (em inglês)"
+url = "https://mypy.readthedocs.io/en/stable/getting_started.html"
+apoia = "Por padrão, o mypy não confere funções sem anotações."
+[[fontes]]
+tipo = "cientifica"
+texto = "Khan e outros (2022), An empirical study of type-related defects in Python projects"
+url = "https://doi.org/10.1109/TSE.2021.3082068"
+apoia = "Estudo de 210 projetos Python: quantos defeitos de tipo o mypy teria apontado se houvesse anotações. DOI 10.1109/TSE.2021.3082068."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rak-amnouykit e outros (2020), Python 3 types in the wild: a tale of two type systems"
+url = "https://doi.org/10.1145/3426422.3426981"
+apoia = "Verificadores também dão alarmes falsos, e apontam muitos erros úteis. DOI 10.1145/3426422.3426981."
+
+[[visuais]]
+id = "prova"
+secao = "imagine"
+titulo = "O erro aparece na prova, antes da impressão"
+como = "Ilustração. A lupa é o mypy. O círculo marca o trecho que não combina com o resto."
+alt = "Prova de um cartaz de festa da escola; uma lupa passa sobre a hora, escrita como letras no lugar de número e circulada em vermelho; ao lado, a impressora espera"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="28" y="16" width="190" height="218" fill="#f3ead2"/><path d="M28 16H218V30H28z" fill="#f472b6"/><g text-anchor="middle" fill="#1d2630"><text x="123" y="66" font-size="24" font-weight="700">FESTA</text><text x="123" y="90" font-size="17">da escola</text><text x="123" y="134" font-size="18">dia: 12</text><text x="123" y="172" font-size="18">hora: "três"</text><text x="123" y="214" font-size="16">traga um prato</text></g><ellipse cx="123" cy="166" rx="74" ry="20" fill="none" stroke="#dc2626" stroke-width="4"/><g class="move"><circle cx="186" cy="150" r="30" fill="#6aaeff" fill-opacity=".18" stroke="#6aaeff" stroke-width="7"/><path d="M208 172L238 204" stroke="#6aaeff" stroke-width="12" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0 -26;0 16;0 -26" dur="5s" repeatCount="indefinite"/></g><g><rect x="268" y="112" width="112" height="60" rx="8" fill="#94a3b8"/><rect x="286" y="76" width="76" height="38" fill="#e6edf3"/><rect x="284" y="150" width="80" height="10" fill="#1d2630"/><circle cx="364" cy="128" r="5" fill="#facc15"/></g><g text-anchor="middle" font-size="16" fill="#e6edf3"><text x="324" y="198">impressora</text><text x="324" y="218">esperando</text></g></svg>
+'''
+[[visuais]]
+id = "cedo"
+secao = "lembrar"
+titulo = "Cada degrau que o engano sobe atinge mais gente"
+como = "Escada. Leia da esquerda para a direita. O marcador mostra onde o mypy trabalha."
+alt = "Escada com três degraus: lendo o código, rodando os testes e em uso; o marcador do mypy está no primeiro"
+spec = '''{"type":"staircase","title":"","represents":"onde o engano aparece","width":640,"steps":[{"label":"Lendo o código"},{"label":"Rodando os testes"},{"label":"Em uso"}],"markers":[{"at":0,"label":"mypy"}]}'''

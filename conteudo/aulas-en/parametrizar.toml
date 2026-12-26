@@ -1,0 +1,208 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "When the check is the same and only the values change, write one test and give it a table of cases. Each row becomes a separate test."
+imagine = """
+At a school eye test, there is one letter chart on the wall. The children queue up, and each of them reads the same chart. If the second child has trouble seeing it, the third still takes the test, and each name gets its own result.
+
+The chart is the test. The queue is the table of cases.
+"""
+
+[preveja]
+intro = '''
+Now meet **pytest**, the tool that finds and runs tests. It reads tests from a file. So the program below first writes the file `test_weather.py` and then calls pytest. The triple quotes `"""` hold text that spans several lines.
+
+The rule: below 18 degrees is cold; 18 and above is mild. The function has a defect.
+'''
+codigo = '''
+from pathlib import Path
+import pytest
+
+Path("test_weather.py").write_text("""
+import pytest
+
+def weather(degrees):
+    if degrees <= 18:
+        return "cold"
+    return "mild"
+
+@pytest.mark.parametrize("degrees, expected", [(10, "cold"), (18, "mild"), (25, "mild")])
+def test_weather(degrees, expected):
+    assert weather(degrees) == expected
+""")
+pytest.main(["-qq", "-rA", "--tb=no", "test_weather.py"])
+'''
+pergunta = "The middle case, 18 degrees, fails. Does pytest stop there, or does it still run the 25-degree case?"
+resposta = "It runs all three. There are two `PASSED` lines and one `FAILED`. The case that failed shows its values in square brackets: `[18-mild]`."
+
+[rodar]
+intro = "Look at the output. The first line has one sign per case: a dot is a pass and `F` is a failure. Then comes a summary with a name for each case. pytest cuts a line that does not fit the screen and ends it with dots."
+
+[[linhas]]
+n = 1
+faz = "Brings in the piece that writes files."
+porque = "pytest will read the test from a file."
+[[linhas]]
+n = 2
+faz = "Brings pytest into this program."
+porque = "Day to day, you type `python -m pytest` in the terminal. Here the program calls the tool so that you can see everything in one place."
+[[linhas]]
+n = 4
+faz = "Starts writing the test file."
+porque = "The name starts with `test_` so that pytest can find it on its own."
+[[linhas]]
+n = 5
+faz = "Inside the file, brings in pytest."
+porque = "The file is a separate program and needs its own imports."
+[[linhas]]
+n = 7
+faz = "Creates the function being checked."
+porque = "In a project, it would live in another module, and the test would import it."
+[[linhas]]
+n = 8
+faz = "Compares using `<=`."
+porque = "This is the defect: 18 degrees ends up in the cold group."
+[[linhas]]
+n = 9
+faz = "Returns `cold`."
+porque = "Right for 10, wrong for 18."
+[[linhas]]
+n = 10
+faz = "Returns `mild`."
+porque = "This is the path for 25 degrees."
+[[linhas]]
+n = 12
+faz = "Attaches the table of cases to the test below it."
+porque = "The `@` sign above a function hands that function over to a tool. The first text names the columns, and each tuple is a row of the table."
+[[linhas]]
+n = 13
+faz = "Creates the test with one parameter for each column."
+porque = "The names must match those in the text on the line above."
+[[linhas]]
+n = 14
+faz = "Checks one case."
+porque = "A single `assert` serves all three rows of the table."
+[[linhas]]
+n = 15
+faz = "Ends the text and the file."
+porque = "Nothing has been tested so far: there is a new file on the disk."
+[[linhas]]
+n = 16
+faz = "Asks pytest to run the file."
+porque = "`-qq` removes the header, `-rA` lists every case in the summary and `--tb=no` hides the details of the failure. Without these options, the output is longer."
+
+[quebre]
+intro = "Here the test uses a loop in place of the table. The function has **two** defects: one at 18 and another at 28 degrees, which should be hot."
+codigo = '''
+from pathlib import Path
+import pytest
+
+Path("test_weather.py").write_text("""
+def weather(degrees):
+    if degrees <= 18:
+        return "cold"
+    if degrees <= 28:
+        return "mild"
+    return "hot"
+
+def test_weather():
+    for degrees, expected in [(18, "mild"), (28, "hot")]:
+        assert weather(degrees) == expected
+""")
+pytest.main(["-qq", "-rA", "--tb=no", "test_weather.py"])
+'''
+ler = """
+There is one failure only, and the name `test_weather` does not say which temperature went wrong. The comparison shows `cold` where `mild` was expected, which is the 18-degree case.
+
+The 28-degree defect does not appear anywhere. The first false `assert` stopped the function, and the loop never reached its second turn. You would fix one defect and only then find the other.
+"""
+conserto = '''
+from pathlib import Path
+import pytest
+
+Path("test_weather.py").write_text("""
+import pytest
+
+def weather(degrees):
+    if degrees < 18:
+        return "cold"
+    if degrees < 28:
+        return "mild"
+    return "hot"
+
+@pytest.mark.parametrize("degrees, expected", [(18, "mild"), (28, "hot")])
+def test_weather(degrees, expected):
+    assert weather(degrees) == expected
+""")
+pytest.main(["-qq", "-rA", "--tb=no", "test_weather.py"])
+'''
+porque = "With the table, each case runs separately and has its own name. A failure at 18 does not hide the failure at 28."
+
+[agora]
+pedido = 'A launderette charges 12 pounds for up to 5 kilos and 2 more for each kilo above that. Write `price(kilos)` and one test with four cases: 3, 5, 6 and 10 kilos. Give each case a name with `pytest.param(..., id="name")`.'
+dica = '`pytest.param(3, 12, id="light")` takes the place of the tuple `(3, 12)`. The `id` appears in square brackets.'
+solucao = '''
+from pathlib import Path
+import pytest
+
+Path("test_price.py").write_text("""
+import pytest
+
+def price(kilos):
+    if kilos <= 5:
+        return 12
+    return 12 + (kilos - 5) * 2
+
+cases = [
+    pytest.param(3, 12, id="light"),
+    pytest.param(5, 12, id="at_the_limit"),
+    pytest.param(6, 14, id="one_above"),
+    pytest.param(10, 22, id="heavy"),
+]
+
+@pytest.mark.parametrize("kilos, expected", cases)
+def test_price(kilos, expected):
+    assert price(kilos) == expected
+""")
+pytest.main(["-qq", "-rA", "--tb=no", "test_price.py"])
+'''
+explica = "The table can live in a variable. With the `id`, a failure would say `test_price[at_the_limit]`, which tells you more than two numbers."
+
+[lembrar]
+resumo = "One check, one table of cases, one result for each row."
+[[lembrar.perguntas]]
+p = "What is the difference between a loop of `assert` lines and `parametrize`?"
+r = "In the loop, the first failure stops everything. With `parametrize`, each case is a separate test."
+[[lembrar.perguntas]]
+p = "When is parametrising the wrong choice?"
+r = "When the cases need different checks. If the test needs an `if` to choose what to check, write two tests."
+[[lembrar.perguntas]]
+p = "What does `test_weather[18-mild]` mean?"
+r = "It is the test `test_weather` with the values 18 and `mild`. The square brackets identify the case."
+
+[[fontes]]
+tipo = "oficial"
+texto = "pytest documentation: parametrising tests"
+url = "https://docs.pytest.org/en/stable/how-to/parametrize.html"
+apoia = "The `parametrize` decorator runs the test function once for each set of values."
+[[fontes]]
+tipo = "cientifica"
+texto = "Tillmann and Schulte (2005), Parameterized unit tests"
+url = "https://doi.org/10.1145/1081706.1081749"
+apoia = "The paper proposes tests with parameters, which separate the expected behaviour from the cases used to check it. DOI 10.1145/1081706.1081749."
+
+[[visuais]]
+id = "exame"
+secao = "imagine"
+titulo = "One chart, one queue, one result per person"
+como = "Illustration. The chart is the test. Each person in the queue is a case, with their result underneath."
+alt = "An eye chart next to three children in a queue; the first and third have a tick, the second has a cross"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="22" y="22" width="110" height="190" rx="6" fill="#f3ead2"/><g fill="#1d2630" text-anchor="middle" font-weight="700" font-family="monospace"><text x="77" y="78" font-size="50">E</text><text x="77" y="118" font-size="32">F P</text><text x="77" y="150" font-size="24">T O Z</text><text x="77" y="178" font-size="18">L P E D</text><text x="77" y="200" font-size="15">P E C F D</text></g><g><circle cx="190" cy="92" r="19" fill="#c98f6b"/><circle cx="268" cy="98" r="19" fill="#8a5a3c"/><circle cx="346" cy="88" r="19" fill="#f0c8a4"/></g><g><path d="M162 168q0-50 28-50t28 50z" fill="#6aaeff"/><path d="M240 168q0-46 28-46t28 46z" fill="#c084fc"/><path d="M318 168q0-54 28-54t28 54z" fill="#f472b6"/></g><g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M178 192l9 9 16-18M334 192l9 9 16-18" stroke="#34d399"/><path d="M259 184l18 18M277 184l-18 18" stroke="#fb8b8b"/></g><g text-anchor="middle" font-size="17" fill="#e6edf3"><text x="190" y="232">10</text><text x="268" y="232">18</text><text x="346" y="232">25</text></g><g class="move"><path d="M140 60H176" stroke="#facc15" stroke-width="4" stroke-dasharray="8 6"/><animateTransform attributeName="transform" type="translate" values="0 0;78 0;156 0;156 0" keyTimes="0;.35;.7;1" dur="4.5s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "quadro"
+secao = "quebre"
+titulo = "The loop hides the second defect"
+como = "Matrix for the defective function. Read by row: what each way of testing tells you about that case."
+alt = "Matrix: in the loop, 18 degrees fails and 28 never runs; with parametrize, both cases fail and show up"
+spec = '''{"type":"matrix","title":"","represents":"what each way of testing shows","width":640,"labelWidth":170,"rows":["18 degrees","28 degrees"],"cols":["Loop of asserts","parametrize"],"cells":{"18 degrees|Loop of asserts":"F","28 degrees|Loop of asserts":"?","18 degrees|parametrize":"F","28 degrees|parametrize":"F"},"values":{"F":"risk","?":"env"},"legend":{"F":"visible failure","?":"never ran"}}'''

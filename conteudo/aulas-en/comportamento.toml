@@ -1,0 +1,190 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A good test asks what the function delivers, not which steps it uses. That way you can improve the code on the inside and the test still holds."
+imagine = """
+You get into a taxi and ask for the coach station. The usual street is closed for roadworks, and the driver takes another one. You arrive at the right place, and it was a good ride.
+
+Whoever checks the ride looks at the destination. If the rule were "you must go down Flower Street", a perfect ride would be marked as a failure.
+"""
+
+[preveja]
+intro = "Orders at a stationery shop arrive as text: `3x pencils`. There are two versions of the function that adds up the quantities. Changing code on the inside without changing what it delivers is called **refactoring**."
+codigo = '''
+def total_with_loop(orders):
+    total = 0
+    for order in orders:
+        quantity, name = order.split("x ")
+        total = total + int(quantity)
+    return total
+
+def total_in_one_line(orders):
+    return sum([int(o.split("x ")[0]) for o in orders])
+
+def test_adds_up_the_quantities(function):
+    assert function(["3x pencils", "2x rubbers"]) == 5
+
+for version in [total_with_loop, total_in_one_line]:
+    test_adds_up_the_quantities(version)
+    print("passed:", version.__name__)
+'''
+pergunta = "The two versions are written in different ways. How many pass the same test: none, one or both?"
+resposta = "Both pass. The test hands over a list and checks the total. It does not know whether there was a loop or a one-line list, and it does not need to."
+
+[rodar]
+intro = "Move forward to the loop at the end. The same test runs twice, once for each version."
+
+[[linhas]]
+n = 1
+faz = "Creates the first version, with a loop."
+porque = "It is the most direct way to write the sum the first time."
+[[linhas]]
+n = 2
+faz = "Starts the total at zero."
+porque = "This is an internal detail. Nobody outside can see this variable."
+[[linhas]]
+n = 3
+faz = "Goes through the orders."
+porque = "This is internal too: the other version goes through them in another way."
+[[linhas]]
+n = 4
+faz = "Splits `3x pencils` into `3` and `pencils`."
+porque = "`split` cuts at the text `x `, including the space."
+[[linhas]]
+n = 5
+faz = "Adds the quantity to the total."
+porque = "`int` turns the text `3` into a number."
+[[linhas]]
+n = 6
+faz = "Returns the total."
+porque = "This is the visible behaviour: a list goes in, a number comes out."
+[[linhas]]
+n = 8
+faz = "Creates the second version."
+porque = "It promises the same result in fewer lines."
+[[linhas]]
+n = 9
+faz = "Builds a list with the quantities only and adds it up."
+porque = "The steps have changed. The result must not."
+[[linhas]]
+n = 11
+faz = "Creates the test, which receives the function to check."
+porque = "Taking the function as a parameter lets us use the same test on both versions."
+[[linhas]]
+n = 12
+faz = "Claims that 3 pencils and 2 rubbers add up to 5."
+porque = "Only input and output appear. Nothing mentions a loop or `split`."
+[[linhas]]
+n = 14
+faz = "Goes through the two versions."
+porque = "In a real project, the new version replaces the old one, and the test stays."
+[[linhas]]
+n = 15
+faz = "Runs the test on the current version."
+porque = "If it delivered a different total, the program would stop here."
+[[linhas]]
+n = 16
+faz = "Shows which version passed."
+porque = "The name comes from the function itself."
+
+[quebre]
+intro = "The total is right. But the test checks the helper function `split_order`, and someone replaced its tuple with a dictionary."
+codigo = '''
+def split_order(order):
+    quantity, name = order.split("x ")
+    return {"name": name, "quantity": int(quantity)}
+
+def total(orders):
+    return sum([split_order(o)["quantity"] for o in orders])
+
+def test_total():
+    assert split_order("3x pencils") == ("pencils", 3)
+
+print("Total:", total(["3x pencils", "2x rubbers"]))
+test_total()
+'''
+ler = """
+The first line shows `Total: 5`, which is the right result. Even so, an `AssertionError` follows.
+
+The line it points to compares a dictionary with a tuple. The test failed an internal choice, and nobody who uses the shop would be affected. This false alarm costs time and teaches the team to distrust its tests.
+"""
+conserto = '''
+def split_order(order):
+    quantity, name = order.split("x ")
+    return {"name": name, "quantity": int(quantity)}
+
+def total(orders):
+    return sum([split_order(o)["quantity"] for o in orders])
+
+def test_total_adds_up_the_quantities():
+    assert total(["3x pencils", "2x rubbers"]) == 5
+
+test_total_adds_up_the_quantities()
+print("The test passed")
+'''
+porque = "The test now goes in through the function that the rest of the program uses. If `split_order` gets the quantity wrong, the total is wrong and the test notices. A helper deserves its own test when other parts of the system depend on its format."
+
+[agora]
+pedido = "Write `largest_order(orders)`, which returns the name of the item with the largest quantity. Make two versions: one with a loop, and one with `max` and a key function. A single test must work for both."
+dica = "`max(items, key=function)` returns the item for which the function gives the largest value. It is the same `key` as in `sorted`."
+solucao = '''
+def quantity(order):
+    return int(order.split("x ")[0])
+
+def largest_with_loop(orders):
+    largest = orders[0]
+    for order in orders:
+        if quantity(order) > quantity(largest):
+            largest = order
+    return largest.split("x ")[1]
+
+def largest_with_max(orders):
+    return max(orders, key=quantity).split("x ")[1]
+
+def test_returns_the_item_with_the_largest_quantity(function):
+    assert function(["3x pencils", "12x pens", "5x glue"]) == "pens"
+
+for version in [largest_with_loop, largest_with_max]:
+    test_returns_the_item_with_the_largest_quantity(version)
+    print("passed:", version.__name__)
+'''
+explica = "The number 12 is in the test on purpose. If someone compares text instead of numbers, `5` beats `12`, and the test notices in either version."
+
+[lembrar]
+resumo = "Test the input and output that others rely on. Leave the internal steps free to change."
+[[lembrar.perguntas]]
+p = "What is refactoring?"
+r = "Changing the code on the inside without changing what it delivers."
+[[lembrar.perguntas]]
+p = "You refactored, the result is still right and a test failed. What does that suggest?"
+r = "That the test was tied to an internal detail. Rewrite it so that it checks the result."
+[[lembrar.perguntas]]
+p = "When should a test change?"
+r = "When the rule changes. If the function promises something else, the test has to state the new promise."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Software Engineering at Google, chapter 12: unit testing"
+url = "https://abseil.io/resources/swe-book/html/ch12.html"
+apoia = "Aim for tests that do not need to change, use the public functions and test behaviours."
+[[fontes]]
+tipo = "cientifica"
+texto = "Pinto, Sinha and Orso (2012), Understanding myths and realities of test-suite evolution"
+url = "https://doi.org/10.1145/2393596.2393634"
+apoia = "Tests stop working because of changes in the code, and repairing them by hand takes time. DOI 10.1145/2393596.2393634."
+
+[[visuais]]
+id = "taxi"
+secao = "imagine"
+titulo = "Two routes, the same destination"
+como = "Map. The lines are two possible routes and the yellow dots are the taxi. The test looks at the arrival only."
+alt = "Street map with one route above and another below, both linking the house to the coach station; the upper one has a roadworks sign"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g fill="#1d2937"><rect x="96" y="84" width="92" height="76" rx="6"/><rect x="208" y="84" width="92" height="76" rx="6"/><rect x="96" y="6" width="204" height="24" rx="6"/><rect x="96" y="220" width="204" height="24" rx="6"/></g><g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M50 98V56H346V96" stroke="#c084fc" stroke-dasharray="14 12"/><path d="M50 156V192H346V158" stroke="#34d399"/></g><path d="M22 124l28-24 28 24v32H22z" fill="#6aaeff"/><rect x="43" y="134" width="14" height="22" fill="#0f1419"/><rect x="312" y="100" width="70" height="54" rx="8" fill="#facc15"/><text x="347" y="137" text-anchor="middle" font-size="30" font-weight="700" fill="#14181d">✓</text><path d="M198 34l22 36h-44z" fill="#fb8b8b"/><text x="198" y="64" text-anchor="middle" font-size="20" font-weight="700" fill="#14181d">!</text><g font-size="16" text-anchor="middle" fill="#e6edf3"><text x="142" y="118">by the usual</text><text x="142" y="138">street</text><text x="254" y="118">by the other</text><text x="254" y="138">street</text></g><text x="346" y="240" text-anchor="middle" font-size="16" font-weight="700" fill="#facc15">station</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="0s" repeatCount="indefinite" path="M50 98V56H346V96"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M50 156V192H346V158"/></circle></svg>
+'''
+[[visuais]]
+id = "presos"
+secao = "quebre"
+titulo = "The same test, set free from the details"
+como = "Before and after. On the left, the test that breaks with every refactoring. On the right, the one that breaks only when the promise is broken."
+alt = "Comparison: the test tied to the how checks the helper's tuple; the test tied to the what checks the total"
+spec = '''{"type":"compare","title":"","represents":"the same test, before and after","columns":[{"title":"Checks the how","items":["Looks at the helper","Demands a tuple","Fails on a right total"],"kind":"risk"},{"title":"Checks the what","items":["Looks at the used function","Demands the total 5","Fails on a wrong total"],"kind":"gold"}]}'''

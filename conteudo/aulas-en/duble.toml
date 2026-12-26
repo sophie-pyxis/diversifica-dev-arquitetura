@@ -1,0 +1,185 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A test double stands in for a slow or external dependency during the test. What you check is still your own function, never the double."
+imagine = """
+In a film, the actor speaks the lines and the stunt double falls off the roof. The double is there so that the scene can be filmed safely. Nobody gives the double the acting award for the film.
+
+In a test, the actor is your function. The weather service, which depends on the internet, is replaced by a double with an agreed answer.
+"""
+
+[preveja]
+intro = "The function receives, as a parameter, another function that fetches the forecast. In the real program, it would be the one that goes to the internet. In the test, it is ours."
+codigo = '''
+def take_umbrella(city, fetch_forecast):
+    forecast = fetch_forecast(city)
+    return forecast["rain"] >= 60
+
+requested = []
+
+def fake_forecast(city):
+    requested.append(city)
+    return {"rain": 80}
+
+answer = take_umbrella("Cardiff", fake_forecast)
+assert answer is True
+assert requested == ["Cardiff"]
+print("The test passed without the internet")
+'''
+pergunta = "How many times does this program contact a real forecast service: none, once or twice?"
+resposta = "None. `take_umbrella` calls whatever it received, and it received `fake_forecast`. The decision to compare with 60 is the real one."
+
+[rodar]
+intro = "Move forward to the call and watch the `requested` box. The double notes the city it was given."
+
+[[linhas]]
+n = 1
+faz = "Creates the function that decides. It receives whatever fetches the forecast."
+porque = "If it went to the internet by itself, the test would have nowhere to put the double."
+[[linhas]]
+n = 2
+faz = "Asks for the city's forecast."
+porque = "The function does not know whether the service or the double is answering."
+[[linhas]]
+n = 3
+faz = "Decides: a chance of 60% or more calls for an umbrella."
+porque = "This is the rule we want to prove."
+[[linhas]]
+n = 5
+faz = "Creates an empty list for the notes."
+porque = "It will record which city the double was called with."
+[[linhas]]
+n = 7
+faz = "Creates the double, with the same parameter as the real function."
+porque = "If the parameters differ, the test proves a fit that does not exist."
+[[linhas]]
+n = 8
+faz = "Notes the requested city."
+porque = "It lets us check that the function asked about the right city."
+[[linhas]]
+n = 9
+faz = "Always returns 80% rain."
+porque = "The answer is fixed. So the test gives the same result whether it is sunny or raining outside."
+[[linhas]]
+n = 11
+faz = "Calls the real function and hands it the double."
+porque = "The double goes in without brackets: we pass the function, not its result."
+[[linhas]]
+n = 12
+faz = "Checks the decision."
+porque = "80 is greater than 60, so the answer is true."
+[[linhas]]
+n = 13
+faz = "Checks the question that was asked."
+porque = "A defect that always asked about another city would get past the previous `assert`."
+[[linhas]]
+n = 14
+faz = "Shows that everything passed."
+porque = "The whole program ran without a network."
+
+[quebre]
+intro = "Someone reversed the comparison in the function. The test below does not notice, because it checks the wrong one."
+codigo = '''
+def take_umbrella(city, fetch_forecast):
+    forecast = fetch_forecast(city)
+    return forecast["rain"] < 60
+
+def fake_forecast(city):
+    return {"rain": 80}
+
+def test_umbrella():
+    forecast = fake_forecast("Cardiff")
+    assert forecast["rain"] == 80
+
+test_umbrella()
+print("The test passed")
+print("Take it with 80% rain?", take_umbrella("Cardiff", fake_forecast))
+'''
+ler = """
+There is no error on the screen. The test passed, and the next line shows `False`: with 80% rain, the program sends you out without an umbrella.
+
+The test called the double and checked the answer that we wrote into it ourselves. The function `take_umbrella` did not even appear in the test.
+"""
+conserto = '''
+def take_umbrella(city, fetch_forecast):
+    forecast = fetch_forecast(city)
+    return forecast["rain"] >= 60
+
+def fake_forecast(city):
+    return {"rain": 80}
+
+def test_80_per_cent_rain_calls_for_an_umbrella():
+    assert take_umbrella("Cardiff", fake_forecast) is True
+
+test_80_per_cent_rain_calls_for_an_umbrella()
+print("The test passed")
+print("Take it with 80% rain?", take_umbrella("Cardiff", fake_forecast))
+'''
+porque = "Look for the call to the real function in the test. If it is not there, the test proves nothing about your program."
+
+[agora]
+pedido = "The forecast service may be down. Change the function so that it returns `True` when the fetch raises a `ConnectionError`: if in doubt, take the umbrella. Test it with a double that fails and with another that answers 10% rain."
+dica = "A double can also use `raise`. Taking down the real service for a test would be much harder."
+solucao = '''
+def take_umbrella(city, fetch_forecast):
+    try:
+        forecast = fetch_forecast(city)
+    except ConnectionError:
+        return True
+    return forecast["rain"] >= 60
+
+def service_down(city):
+    raise ConnectionError("no answer")
+
+def dry_day(city):
+    return {"rain": 10}
+
+assert take_umbrella("Cardiff", service_down) is True
+assert take_umbrella("Cardiff", dry_day) is False
+print("Failure and dry day checked")
+'''
+explica = "Doubles create rare situations whenever you want them. The dry-day case is needed: without it, a function that always returned `True` would pass."
+
+[lembrar]
+resumo = "Replace what is around your code. Check what is yours."
+[[lembrar.perguntas]]
+p = "Which dependencies usually call for a double?"
+r = "Those that are slow, that cost money, that leave the machine, and that are hard to make fail on purpose."
+[[lembrar.perguntas]]
+p = "How can you tell that a test is checking the double itself?"
+r = "Delete the real function in your mind. If the test would still pass, it checks only the double."
+[[lembrar.perguntas]]
+p = "What does a double fail to prove?"
+r = "That the real service answers that way. If the service renames the field, the double keeps the old name. For that, keep a few tests against the real service."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Mocks Aren't Stubs"
+url = "https://martinfowler.com/articles/mocksArentStubs.html"
+apoia = "The name test double and its kinds, from those that only answer to those that check the calls."
+[[fontes]]
+tipo = "cientifica"
+texto = "Spadini and others (2017), To mock or not to mock? An empirical study on mocking practices"
+url = "https://doi.org/10.1109/MSR.2017.61"
+apoia = "A study of more than 2,000 test dependencies: which ones teams replace with simulated objects, and why. DOI 10.1109/MSR.2017.61."
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: unittest.mock"
+url = "https://docs.python.org/3/library/unittest.mock.html"
+apoia = "The standard library tool that creates ready-made doubles. In this lesson, an ordinary function was enough."
+
+[[visuais]]
+id = "cinema"
+secao = "imagine"
+titulo = "The double takes the fall; the actor is the one we judge"
+como = "Illustration of a film set. Both wear the same costume. The double does the fall, and the camera judges the actor."
+alt = "A camera points at the actor on the left; on the right, the double in the same costume jumps off a roof onto a mattress"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 214H400" stroke="#64748b" stroke-width="3"/><path d="M14 104h58v40H14z" fill="#94a3b8"/><path d="M72 116l24-12v40l-24-12z" fill="#64748b"/><circle cx="28" cy="92" r="13" fill="#64748b"/><circle cx="58" cy="92" r="13" fill="#64748b"/><path d="M42 144L20 214M42 144l22 70" stroke="#94a3b8" stroke-width="5"/><path d="M100 104L142 90V176L100 142Z" fill="#facc15" opacity=".25"/><circle cx="164" cy="104" r="17" fill="#c98f6b"/><path d="M147 104q-2-24 17-24t17 24q-8-12-17-12t-17 12z" fill="#3b2417"/><path d="M144 178l8-54h24l8 54z" fill="#f472b6"/><path d="M156 178v36M172 178v36" stroke="#c98f6b" stroke-width="7"/><path d="M316 60H400V214H316Z" fill="#2a3646"/><path d="M306 60L358 26H400V60Z" fill="#8a5a35"/><g fill="#facc15"><rect x="336" y="84" width="20" height="24"/><rect x="336" y="134" width="20" height="24"/></g><rect x="222" y="190" width="84" height="24" rx="8" fill="#6aaeff"/><g class="move"><g transform="rotate(-28 264 116)"><circle cx="264" cy="84" r="15" fill="#c98f6b"/><path d="M249 84q-2-21 15-21t15 21q-7-10-15-10t-15 10z" fill="#3b2417"/><path d="M247 148l7-46h20l7 46z" fill="#f472b6"/><path d="M250 106l-22-16M278 106l22-16M257 148l-6 24M271 148l8 24" stroke="#c98f6b" stroke-width="6" stroke-linecap="round"/></g><animateTransform attributeName="transform" type="translate" values="16 -34;0 4;0 4" keyTimes="0;.6;1" dur="3s" repeatCount="indefinite"/></g><g text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3"><text x="164" y="238">your function</text><text x="276" y="238">double</text></g></svg>
+'''
+[[visuais]]
+id = "troca"
+secao = "linhas"
+titulo = "Only one piece changes between the test and real use"
+como = "Flow. Read from top to bottom. In the test, the function asks the double; in real use, it asks the service."
+alt = "Flow: the function that decides asks the double in the test and the forecast service in real use"
+spec = '''{"title":"","represents":"who answers the function","layout":"flow","tipos":{"control":"Check","app":"Your code","gold":"Fixed answer","external":"Internet"},"nodes":[{"id":"t","label":"Test","sub":"checks the decision","kind":"control","col":0,"icon":false},{"id":"f","label":"The 60% rule","sub":"decides","kind":"app","col":1,"focus":true,"icon":false},{"id":"d","label":"Double","sub":"in the test","kind":"gold","col":2,"icon":false},{"id":"s","label":"Real service","sub":"in real use","kind":"external","col":2,"icon":false}],"edges":[{"from":"t","to":"f","label":"calls"},{"from":"f","to":"d","label":"asks"},{"from":"f","to":"s","label":"asks"}]}'''

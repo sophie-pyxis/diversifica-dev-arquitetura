@@ -1,0 +1,203 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A flaky test passes and fails while nobody changes the code. The failure has a cause, and rerunning the test until it passes only hides it."
+imagine = """
+The hallway light sometimes comes on and sometimes does not. You flick the switch three times and it lights up. It looks solved, but there is a loose wire behind the wall.
+
+Whoever comes home at night with their hands full will find the hallway dark. The repair is in the wire, not in the number of attempts.
+"""
+
+[preveja]
+intro = "Two tests use the same list, `basket`. The program runs them in one order and then in the opposite order."
+codigo = '''
+basket = []
+
+def test_add_bread():
+    basket.append("bread")
+    assert "bread" in basket
+
+def test_starts_empty():
+    assert basket == []
+
+forward = [test_starts_empty, test_add_bread]
+for order in [forward, forward[::-1]]:
+    basket.clear()
+    for test in order:
+        try:
+            test()
+            print("passed:", test.__name__)
+        except AssertionError:
+            print("failed:", test.__name__)
+'''
+pergunta = "The tests are the same and so is the code. How many failures appear in the four runs: 0, 1 or 2?"
+resposta = "One. In the first order, everything passes. In the second, `test_add_bread` runs first and leaves the bread in the basket, and `test_starts_empty` fails."
+
+[rodar]
+intro = "Watch the `basket` box in the second turn. The bread is already there when the empty-basket test starts."
+
+[[linhas]]
+n = 1
+faz = "Creates a list that both tests use."
+porque = "Here is the loose wire: shared state, which one test changes and the other reads."
+[[linhas]]
+n = 3
+faz = "Creates the test that adds an item."
+porque = "On its own, it always passes."
+[[linhas]]
+n = 4
+faz = "Puts the bread in the shared list."
+porque = "The bread is still there after the test ends."
+[[linhas]]
+n = 5
+faz = "Checks that the bread went in."
+porque = "The test does what it promises, but does not clean up what it changed."
+[[linhas]]
+n = 7
+faz = "Creates the empty-basket test."
+porque = "It assumes that nobody has touched the list before."
+[[linhas]]
+n = 8
+faz = "Checks that the list is empty."
+porque = "The result depends on whatever ran before."
+[[linhas]]
+n = 10
+faz = "Stores the tests in one order."
+porque = "This is the order in which all seems well."
+[[linhas]]
+n = 11
+faz = "Goes through the order forwards and backwards."
+porque = "The slice `[::-1]` returns the list reversed. Changing the order is one way to provoke the failure on purpose."
+[[linhas]]
+n = 12
+faz = "Empties the basket before each order."
+porque = "Each round starts clean. The problem is inside the round."
+[[linhas]]
+n = 13
+faz = "Goes through the tests in the current order."
+porque = "There are two per round."
+[[linhas]]
+n = 14
+faz = "Opens a section that may fail."
+porque = "We want to see all four results."
+[[linhas]]
+n = 15
+faz = "Runs the current test."
+porque = "The same test is called in both rounds."
+[[linhas]]
+n = 16
+faz = "Shows the test that passed."
+porque = "Noting the order helps you reproduce the failure later."
+[[linhas]]
+n = 17
+faz = "Catches the failure."
+porque = "The program moves on to the next test."
+[[linhas]]
+n = 18
+faz = "Shows the test that failed."
+porque = "It appears once only, in the second round."
+
+[quebre]
+intro = "A bus timetable service makes no promise about the order of its list. The two replies below imitate two requests. Whoever wrote the test decided to repeat it until it passed."
+codigo = '''
+def next_bus(times):
+    return times[0]
+
+replies = [["09:00", "08:00"], ["08:00", "09:00"]]
+
+for attempt, times in enumerate(replies, start=1):
+    if next_bus(times) == "08:00":
+        print(f"The test passed on attempt {attempt}")
+        break
+
+print("On the first request, the passenger saw:", next_bus(replies[0]))
+'''
+ler = """
+The screen says that the test passed on attempt 2. That means attempt 1 failed, and nobody looked into why.
+
+The last line shows the consequence. The next bus was at 08:00, and the passenger saw 09:00. The defect is in the program: `times[0]` takes the first in the list, not the earliest.
+"""
+conserto = '''
+def next_bus(times):
+    return min(times)
+
+replies = [["09:00", "08:00"], ["08:00", "09:00"]]
+
+for times in replies:
+    assert next_bus(times) == "08:00"
+
+print("The test passed in both orders, with no repeats")
+print("On the first request, the passenger saw:", next_bus(replies[0]))
+'''
+porque = "Now the test demands success in every order, and the function picks the earliest. Comparing the texts works here because they all use the `HH:MM` format with two digits."
+
+[agora]
+pedido = "`test_diary_empty` fails only when it runs with the others. Write a program that finds the culprit: for each of the other tests, clear the diary, run that test, run the empty-diary test and show which one left a trace."
+dica = "Run one suspect at a time. If the victim fails right after it, you have found the cause."
+solucao = '''
+diary = []
+
+def test_adds_days():
+    assert 7 * 2 == 14
+
+def test_books_appointment():
+    diary.append("appointment")
+    assert len(diary) == 1
+
+def test_diary_empty():
+    assert diary == []
+
+for suspect in [test_adds_days, test_books_appointment]:
+    diary.clear()
+    suspect()
+    try:
+        test_diary_empty()
+        print("left no trace:", suspect.__name__)
+    except AssertionError:
+        print("left a trace:", suspect.__name__)
+'''
+explica = "The lasting fix is to give each test a new diary, with a fixture. Finding the culprit first keeps you from changing the wrong test."
+
+[lembrar]
+resumo = "Reproduce the failure, find the cause and fix it. Repeating is not fixing."
+[[lembrar.perguntas]]
+p = "What are four common causes of a flaky test?"
+r = "The order of the tests, the clock, unseeded random picks, and waiting for something external, such as the network."
+[[lembrar.perguntas]]
+p = "Is rerunning a test ever useful?"
+r = "Yes, to investigate: it shows how often it fails and under which condition. It does not work as a reason to approve."
+[[lembrar.perguntas]]
+p = "What can you do if the cause does not turn up today?"
+r = "Record it with an owner and a deadline, and take the test out of the approval path openly. A test ignored in secret gives false confidence."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gruber and others (2021), An empirical study of flaky tests in Python"
+url = "https://doi.org/10.1109/ICST49551.2021.00026"
+apoia = "In 22,352 Python projects, order dependency caused 59% of the 7,571 flaky tests found. DOI 10.1109/ICST49551.2021.00026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Luo and others (2014), An empirical analysis of flaky tests"
+url = "https://doi.org/10.1145/2635868.2635920"
+apoia = "The most common causes, and ways to provoke and fix flakiness, based on 201 fixes. DOI 10.1145/2635868.2635920."
+[[fontes]]
+tipo = "oficial"
+texto = "pytest documentation: flaky tests"
+url = "https://docs.pytest.org/en/stable/explanation/flaky.html"
+apoia = "A flaky test usually depends on some system state that is not under control."
+
+[[visuais]]
+id = "lampada"
+secao = "imagine"
+titulo = "The fault is in the wire, not in the switch"
+como = "Illustration with the wall opened up. The line is the wire. The red section shows the loose joint."
+alt = "A ceiling light connected by a wire to a switch; halfway along, inside the wall, the joint in the wire is loose"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="0" width="400" height="26" fill="#2a3646"/><rect x="214" y="26" width="186" height="224" fill="#22303f"/><path d="M226 74q40-22 84-8 40 14 62-2v120q-36 16-70 4-44-14-76 6z" fill="#0f1419" stroke="#64748b" stroke-width="3" stroke-dasharray="7 5"/><g fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round"><path d="M110 62V14H296V104"/><path d="M296 150V212H262"/></g><g fill="none" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"><path d="M296 104q-4 10-14 12M296 104q2 8 12 10"/><path d="M296 150q-2-10-12-12M296 150q4-8 14-8"/></g><path d="M94 62h32v14H94z" fill="#94a3b8"/><path d="M94 76h32q26 16 18 44-12 26-34 26t-34-26q-8-28 18-44z" fill="#3a3f35" stroke="#a9b7c6" stroke-width="3"/><path d="M98 80l6 30 6-12 6 12 6-30" fill="none" stroke="#a9b7c6" stroke-width="3"/><rect x="232" y="190" width="30" height="44" rx="5" fill="#e6edf3"/><rect x="241" y="200" width="12" height="22" rx="3" fill="#94a3b8"/><g font-size="16" fill="#e6edf3"><text x="110" y="178" text-anchor="middle">works sometimes</text><text x="142" y="226" text-anchor="middle">switch</text></g><path d="M192 220H226" stroke="#a9b7c6" stroke-width="2"/><text x="312" y="133" font-size="16" font-weight="700" fill="#fb8b8b">loose</text></svg>
+'''
+[[visuais]]
+id = "causas"
+secao = "lembrar"
+titulo = "Four places to look for the cause"
+como = "Fishbone. Each branch is a family of causes, with an example. The effect is on the right."
+alt = "Four causes of a flaky test: order, with shared state; clock, with today's date; luck, with no seed; and waiting, with a slow network"
+spec = '''{"type":"fishbone","title":"","represents":"causes of a flaky test","effect":"Flaky test","categories":[{"label":"Order","causes":["Shared list"]},{"label":"Clock","causes":["Today"]},{"label":"Luck","causes":["No seed"]},{"label":"Waiting","causes":["Slow network"]}]}'''
