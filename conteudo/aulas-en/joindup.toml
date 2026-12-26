@@ -1,0 +1,160 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "When a value lives in one row and the join repeats that row, the sum counts the same money more than once. No message warns you."
+imagine = """
+A bicycle workshop charges 100 pounds for the labour on a repair. The repair used three parts. To keep things tidy, someone photocopies the receipt and staples one copy to each part.
+
+At the end of the month, someone else adds up the stapled receipts: 300 pounds of labour. The money didn't triple. The receipt did.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE jobs (id INTEGER, labour INTEGER);
+INSERT INTO jobs VALUES (1, 100), (2, 80), (3, 100);
+CREATE TABLE parts (job_id INTEGER, part VARCHAR, price INTEGER);
+INSERT INTO parts VALUES
+  (1, 'tyre', 30), (1, 'brake', 20), (1, 'cable', 10),
+  (2, 'chain', 50),
+  (3, 'saddle', 40);
+'''
+
+[preveja]
+intro = "Each repair job has one labour charge and one or more parts. Job 1 has three parts."
+codigo = '''
+SELECT j.id,
+       count(*) AS line_count,
+       sum(j.labour) AS labour,
+       sum(p.price) AS parts_total
+FROM jobs AS j
+JOIN parts AS p ON p.job_id = j.id
+GROUP BY j.id
+ORDER BY j.id;
+'''
+pergunta = "The labour on job 1 cost 100. How much does the result show: 100 or 300?"
+resposta = "It shows 300. The join created three rows for job 1, one per part, and each row carries the full labour charge. The total for parts, 60, is right."
+
+[rodar]
+intro = "Look at the column that counts rows. Where it goes above 1, the labour was multiplied by that number."
+
+[[linhas]]
+n = 1
+faz = "Shows the job number."
+porque = "One row of the result will be one job."
+[[linhas]]
+n = 2
+faz = "Counts how many rows the join created for each job."
+porque = "This is the problem detector: the job should count only once."
+[[linhas]]
+n = 3
+faz = "Adds up the labour over the joined rows."
+porque = "The labour belongs to the job, but the sum goes over parts. For job 1 it adds 100 three times."
+[[linhas]]
+n = 4
+faz = "Adds up the price of the parts."
+porque = "The price belongs to the part, and there is one row per part. This sum is right."
+[[linhas]]
+n = 5
+faz = "Starts from the jobs."
+porque = "Here there is one row per job: the value is still unique."
+[[linhas]]
+n = 6
+faz = "Joins the parts of each job."
+porque = "From here on there is one row per part. What was unique is repeated."
+[[linhas]]
+n = 7
+faz = "Groups back by job."
+porque = "Grouping afterwards doesn't undo the repetition: the sum already receives the repeated rows."
+[[linhas]]
+n = 8
+faz = "Sorts by job number."
+porque = "It helps you compare with the original table."
+
+[quebre]
+intro = "Someone notices the repetition and tries to solve it with `DISTINCT` in the grand total."
+codigo = '''
+SELECT sum(DISTINCT j.labour) AS labour,
+       sum(p.price) AS parts_total
+FROM jobs AS j
+JOIN parts AS p ON p.job_id = j.id;
+'''
+ler = """
+The total came to 180. The right figure is 280: 100 + 80 + 100.
+
+`DISTINCT` throws away equal values, not repeated rows. Jobs 1 and 3 happened to cost 100 each, and one of them vanished. The patch swaps an overcount for an undercount.
+"""
+conserto = '''
+SELECT sum(j.labour) AS labour,
+       sum(p.parts_total) AS parts_total
+FROM jobs AS j
+LEFT JOIN (
+    SELECT job_id, sum(price) AS parts_total
+    FROM parts
+    GROUP BY job_id
+) AS p ON p.job_id = j.id;
+'''
+porque = "Add up the parts **before** joining. The query in brackets returns one row per job, and the join becomes one to one. `LEFT JOIN` also keeps a job that used no parts."
+
+[agora]
+pedido = "Write a **check**: the total labour in the jobs table, the same sum after the join with parts, and the difference between the two."
+dica = "Write two queries in brackets, each returning a single row. `CROSS JOIN` combines every row on one side with every row on the other; one with one gives one."
+solucao = '''
+SELECT a.correct, b.joined, b.joined - a.correct AS extra
+FROM (SELECT sum(labour) AS correct FROM jobs) AS a
+CROSS JOIN (
+    SELECT sum(j.labour) AS joined
+    FROM jobs AS j
+    JOIN parts AS p ON p.job_id = j.id
+) AS b;
+'''
+explica = "The difference of 200 is the labour on job 1 counted two extra times. A check like this, with the rule \"the difference must be zero\", catches the error before the report does."
+
+[lembrar]
+resumo = "Add up each value at the level where it lives, and only then join."
+[[lembrar.perguntas]]
+p = "How can you tell, before adding up, whether a join multiplies rows?"
+r = "Check whether the key is unique on the other side: `GROUP BY job_id HAVING count(*) > 1`. If any row comes out, there is repetition."
+[[lembrar.perguntas]]
+p = "Why did the parts total come out right and the labour total wrong?"
+r = "After the join there is one row per part. The price belongs to the part; the labour belongs to the job."
+[[lembrar.perguntas]]
+p = "Is `count(DISTINCT j.id)` after the join safe?"
+r = "For counting jobs, yes, because the `id` is unique per job. For adding money, `DISTINCT` looks at the value and may merge two different jobs."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Mazón, Lechtenbörger and Trujillo (2009), A survey on summarizability issues in multidimensional modeling"
+url = "https://doi.org/10.1016/j.datak.2009.07.010"
+apoia = "The conditions for a total worked out from parts to be right, which the article reviews. DOI 10.1016/j.datak.2009.07.010."
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB documentation: FROM and JOIN"
+url = "https://duckdb.org/docs/2.0/sql/query_syntax/from.html"
+apoia = "How the join condition forms the pairs of rows."
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB documentation: aggregate functions"
+url = "https://duckdb.org/docs/2.0/sql/functions/aggregates.html"
+apoia = "The effect of `DISTINCT` inside a sum: it works on repeated values."
+
+[[visuais]]
+id = "recibos"
+secao = "imagine"
+titulo = "A copy of the receipt isn't new money"
+como = "Illustration. The receipt with a green edge is the original; the two with a red edge are copies stapled to the other parts."
+alt = "Three identical receipts for 100, each attached to a part: tyre, brake and cable; only the first is the original"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><g opacity="1"><path d="M30 50h84v92l-10.5-8-10.5 8-10.5-8-10.5 8-10.5-8-10.5 8-10.5-8-10.5 8z" fill="#f3ead2" stroke="#34d399" stroke-width="3"/><text x="72" y="78" fill="#1d2630" font-size="15" text-anchor="middle" font-weight="700">job 1</text><text x="72" y="108" fill="#1d2630" font-size="18" text-anchor="middle" font-weight="700">£100</text></g><g opacity="1"><path d="M158 50h84v92l-10.5-8-10.5 8-10.5-8-10.5 8-10.5-8-10.5 8-10.5-8-10.5 8z" fill="#f3ead2" stroke="#fb8b8b" stroke-width="3"/><text x="200" y="78" fill="#1d2630" font-size="15" text-anchor="middle" font-weight="700">job 1</text><text x="200" y="108" fill="#1d2630" font-size="18" text-anchor="middle" font-weight="700">£100</text></g><g opacity="1"><path d="M286 50h84v92l-10.5-8-10.5 8-10.5-8-10.5 8-10.5-8-10.5 8-10.5-8-10.5 8z" fill="#f3ead2" stroke="#fb8b8b" stroke-width="3"/><text x="328" y="78" fill="#1d2630" font-size="15" text-anchor="middle" font-weight="700">job 1</text><text x="328" y="108" fill="#1d2630" font-size="18" text-anchor="middle" font-weight="700">£100</text></g><g stroke="#a9b7c6" stroke-width="4" stroke-linecap="round"><path d="M64 46h16M192 46h16M320 46h16"/></g><text x="72" y="30" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">original</text><text x="200" y="30" fill="#fb8b8b" font-size="16" text-anchor="middle" font-weight="700">copy</text><text x="328" y="30" fill="#fb8b8b" font-size="16" text-anchor="middle" font-weight="700">copy</text><rect x="30" y="166" width="84" height="32" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="72" y="187" fill="#e6edf3" font-size="16" text-anchor="middle">tyre</text><rect x="158" y="166" width="84" height="32" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="200" y="187" fill="#e6edf3" font-size="16" text-anchor="middle">brake</text><rect x="286" y="166" width="84" height="32" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="328" y="187" fill="#e6edf3" font-size="16" text-anchor="middle">cable</text><text x="200" y="226" fill="#facc15" font-size="17" text-anchor="middle" font-weight="700">adding all three: 300</text></svg>
+'''
+[[visuais]]
+id = "relacao"
+secao = "linhas"
+titulo = "One job has many parts, so the job is repeated"
+como = "Entity diagram. The bar marks the \"one\" side; the crow's foot marks the \"many\" side. The value that lives on the \"one\" side is the one at risk."
+alt = "Job entity with id and labour, linked to many parts with job_id, part and price"
+spec = '''{"type": "er", "title": "", "represents": "job and parts", "entities": [{"id": "o", "label": "job", "fields": [{"name": "id", "type": "int", "pk": true}, {"name": "labour", "type": "int"}]}, {"id": "i", "label": "part", "fields": [{"name": "job_id", "type": "int", "fk": true}, {"name": "part", "type": "text"}, {"name": "price", "type": "int"}]}], "rels": [{"from": "o", "to": "i", "card": "1:n", "label": "uses"}]}'''
+[[visuais]]
+id = "sobra"
+secao = "lembrar"
+titulo = "Two extra copies add 200 that doesn't exist"
+como = "Waterfall. Start at the right figure, see what the repetition adds and arrive at the wrong total."
+alt = "Waterfall: right figure 280, plus 200 from repeating job 1, wrong total 480"
+spec = '''{"type": "waterfall", "title": "", "represents": "labour summed after the join", "steps": [{"label": "Right", "value": 280, "total": true}, {"label": "Repeats", "value": 200}, {"label": "Wrong", "value": 480, "total": true}]}'''

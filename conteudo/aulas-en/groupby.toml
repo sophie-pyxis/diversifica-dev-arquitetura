@@ -1,0 +1,154 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "`GROUP BY` gathers the rows that share a value and returns one row per group. Each summary function has its own rule for counting."
+imagine = """
+A campaign collects bags of food. At the end of the day the team sorts the bags into crates, one per area, and only then counts and weighs each crate.
+
+After sorting, the question changes. You no longer ask how much a bag weighs, but how much the crate weighs. A bag that nobody weighed still counts as a bag, but it has no weight to add.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE donations (area VARCHAR, donor VARCHAR, kg INTEGER);
+INSERT INTO donations VALUES
+  ('Centre', 'Ana', 10), ('Centre', 'Bia', NULL), ('Centre', 'Ana', 5),
+  ('Lake', 'Caio', 8), ('Lake', 'Davi', 4), ('Hill', 'Eva', 3);
+'''
+
+[preveja]
+intro = "There are six deliveries. Ana delivered twice, and Bia's bag was never weighed."
+codigo = '''
+SELECT area,
+       count(*) AS deliveries,
+       count(DISTINCT donor) AS people,
+       sum(kg) AS total_kg
+FROM donations
+GROUP BY area
+HAVING sum(kg) > 5
+ORDER BY area;
+'''
+pergunta = "How many deliveries appear for Centre: 1, 2 or 3?"
+resposta = "It shows 3. `count(*)` counts rows, including the bag without a weight. There are 2 people, because Ana counts only once, and the total is 15 kg. Hill is left out: 3 kg doesn't pass the `HAVING`."
+
+[rodar]
+intro = "Six rows went in and two came out. Look at the Centre row: three different numbers, each with its own counting rule."
+
+[[linhas]]
+n = 1
+faz = "Shows the name of the group."
+porque = "The column is in the `GROUP BY`, so it has a single value in each group."
+[[linhas]]
+n = 2
+faz = "Counts the rows in each group."
+porque = "The asterisk means \"rows\". `count(kg)` would count only the weighed bags, and would give 2 for Centre."
+[[linhas]]
+n = 3
+faz = "Counts how many different people donated."
+porque = "`DISTINCT` removes repeats before counting."
+[[linhas]]
+n = 4
+faz = "Adds up the known weights."
+porque = "`sum` ignores `NULL`. The total of 15 kg is the least we know, not the real weight for Centre."
+[[linhas]]
+n = 5
+faz = "Reads the six deliveries."
+porque = "The grouping works on the rows that arrive from here."
+[[linhas]]
+n = 6
+faz = "Gathers the rows from the same area."
+porque = "From here on, each row of the result is an area, not a delivery."
+[[linhas]]
+n = 7
+faz = "Keeps the groups with more than 5 kg."
+porque = "`WHERE` filters rows before grouping. `HAVING` filters groups after the sum."
+[[linhas]]
+n = 8
+faz = "Sorts the groups by name."
+porque = "Grouping doesn't guarantee any order in the result."
+
+[quebre]
+intro = "Someone also wants to see who donated and adds the `donor` column only to the `SELECT`."
+codigo = '''
+SELECT area, donor, sum(kg) AS total_kg
+FROM donations
+GROUP BY area
+ORDER BY area;
+'''
+ler = """
+The message says that the column `donor` must appear in the `GROUP BY` clause or inside an aggregate function.
+
+Centre has two people in a single group. Which name should the Centre row show? The database refuses to choose for you.
+"""
+conserto = '''
+SELECT area, donor, sum(kg) AS total_kg
+FROM donations
+GROUP BY area, donor
+ORDER BY area, donor;
+'''
+porque = "Now each row is a pair of area and person. That changes the question: decide first what one row of the result stands for. Bia's row shows `NULL`, because the sum of no known values isn't zero."
+
+[agora]
+pedido = "Work out two averages per area: the average of the **weighed** bags and the total weight divided by **all** the deliveries. In which area do they differ?"
+dica = "`avg(kg)` ignores `NULL`. For the second one, divide `sum(kg)` by `count(*)`."
+solucao = '''
+SELECT area,
+       avg(kg) AS avg_weighed,
+       sum(kg) / count(*) AS per_delivery
+FROM donations
+GROUP BY area
+ORDER BY area;
+'''
+explica = "Only Centre differs: 7.5 against 5.0. Both sums are right, for different questions. The second treats the unweighed bag as if it weighed zero."
+
+[lembrar]
+resumo = "Before you add anything up, say out loud what each row of the result stands for."
+[[lembrar.perguntas]]
+p = "What is the difference between `WHERE` and `HAVING`?"
+r = "`WHERE` filters rows before grouping. `HAVING` filters groups, and so it can use `sum` and `count`."
+[[lembrar.perguntas]]
+p = "Can `count(*)` and `count(kg)` give different numbers?"
+r = "Yes, when some `kg` values are missing. The first counts rows; the second counts values that are present."
+[[lembrar.perguntas]]
+p = "How many rows come out of `GROUP BY area`, without `HAVING`?"
+r = "One for each different value of `area`, plus one if any area is `NULL`, because missing values form a group."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray and others (1997), Data cube: a relational aggregation operator generalizing group-by, cross-tab, and sub-totals"
+url = "https://doi.org/10.1023/A:1009726021843"
+apoia = "The role of `GROUP BY` and summary functions in data analysis. DOI 10.1023/A:1009726021843."
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB documentation: GROUP BY"
+url = "https://duckdb.org/docs/2.0/sql/query_syntax/groupby.html"
+apoia = "Which columns may appear in the `SELECT` of a grouped query."
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB documentation: aggregate functions"
+url = "https://duckdb.org/docs/2.0/sql/functions/aggregates.html"
+apoia = "What `count`, `sum` and `avg` do with `NULL` values."
+
+[[visuais]]
+id = "caixotes"
+secao = "imagine"
+titulo = "Sort first, then count"
+como = "Illustration. Each block is a bag; each crate is an area. The yellow bag was never weighed."
+alt = "Three crates: Centre with three bags, one of them yellow with a question mark, Lake with two and Hill with one"
+svg = '''
+<svg viewBox="0 0 400 225" font-family="system-ui"><rect width="400" height="225" fill="#0f1419"/><path d="M22 110h100l-8 70h-84z" fill="#8a5a35" stroke="#c9925f" stroke-width="2.5"/><path d="M26 134h92M28 158h88" stroke="#5f3c20" stroke-width="3"/><rect x="34" y="80" width="22" height="28" rx="4" fill="#34d399" stroke="#0f1419"/><rect x="60" y="80" width="22" height="28" rx="4" fill="#34d399" stroke="#0f1419"/><rect x="86" y="80" width="22" height="28" rx="4" fill="#34d399" stroke="#0f1419"/><text x="72" y="206" fill="#e6edf3" font-size="17" text-anchor="middle" font-weight="700">Centre</text><path d="M150 110h100l-8 70h-84z" fill="#8a5a35" stroke="#c9925f" stroke-width="2.5"/><path d="M154 134h92M156 158h88" stroke="#5f3c20" stroke-width="3"/><rect x="162" y="80" width="22" height="28" rx="4" fill="#6aaeff" stroke="#0f1419"/><rect x="188" y="80" width="22" height="28" rx="4" fill="#6aaeff" stroke="#0f1419"/><text x="200" y="206" fill="#e6edf3" font-size="17" text-anchor="middle" font-weight="700">Lake</text><path d="M278 110h100l-8 70h-84z" fill="#8a5a35" stroke="#c9925f" stroke-width="2.5"/><path d="M282 134h92M284 158h88" stroke="#5f3c20" stroke-width="3"/><rect x="290" y="80" width="22" height="28" rx="4" fill="#c084fc" stroke="#0f1419"/><text x="328" y="206" fill="#e6edf3" font-size="17" text-anchor="middle" font-weight="700">Hill</text><rect x="86" y="80" width="22" height="28" rx="4" fill="#facc15" stroke="#0f1419"/><text x="97" y="100" fill="#0f1419" font-size="17" text-anchor="middle" font-weight="700">?</text><text x="200" y="36" fill="#a9b7c6" font-size="17" text-anchor="middle">6 bags, 3 groups</text></svg>
+'''
+[[visuais]]
+id = "juntar"
+secao = "linhas"
+titulo = "Six rows become three groups, and one of them goes"
+como = "On the left, the deliveries. On the right, the summary. `HAVING` removes the red row, which adds up to 3 kg."
+alt = "Table with six deliveries linked to a table with three groups: Centre 15 kilos, Lake 12 and Hill 3, which is marked to leave"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="12" y="34" width="190" height="196" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="12" y="34" width="190" height="28" rx="5" fill="#6aaeff" opacity=".28"/><text x="19" y="53" fill="#6aaeff" font-size="15" font-weight="700">area</text><text x="93" y="53" fill="#6aaeff" font-size="15" font-weight="700">donor</text><text x="155" y="53" fill="#6aaeff" font-size="15" font-weight="700">kg</text><rect x="14" y="64" width="186" height="24" rx="4" fill="#34d399" opacity=".3"/><text x="19" y="81" fill="#e6edf3" font-size="15">Centre</text><text x="93" y="81" fill="#e6edf3" font-size="15">Ana</text><text x="155" y="81" fill="#e6edf3" font-size="15">10</text><rect x="14" y="92" width="186" height="24" rx="4" fill="#34d399" opacity=".3"/><text x="19" y="109" fill="#e6edf3" font-size="15">Centre</text><text x="93" y="109" fill="#e6edf3" font-size="15">Bia</text><text x="155" y="109" fill="#e6edf3" font-size="15">NULL</text><rect x="14" y="120" width="186" height="24" rx="4" fill="#34d399" opacity=".3"/><text x="19" y="137" fill="#e6edf3" font-size="15">Centre</text><text x="93" y="137" fill="#e6edf3" font-size="15">Ana</text><text x="155" y="137" fill="#e6edf3" font-size="15">5</text><rect x="14" y="148" width="186" height="24" rx="4" fill="#6aaeff" opacity=".3"/><text x="19" y="165" fill="#e6edf3" font-size="15">Lake</text><text x="93" y="165" fill="#e6edf3" font-size="15">Caio</text><text x="155" y="165" fill="#e6edf3" font-size="15">8</text><rect x="14" y="176" width="186" height="24" rx="4" fill="#6aaeff" opacity=".3"/><text x="19" y="193" fill="#e6edf3" font-size="15">Lake</text><text x="93" y="193" fill="#e6edf3" font-size="15">Davi</text><text x="155" y="193" fill="#e6edf3" font-size="15">4</text><rect x="14" y="204" width="186" height="24" rx="4" fill="#fb8b8b" opacity=".3"/><text x="19" y="221" fill="#e6edf3" font-size="15">Hill</text><text x="93" y="221" fill="#e6edf3" font-size="15">Eva</text><text x="155" y="221" fill="#e6edf3" font-size="15">3</text><rect x="256" y="64" width="132" height="152" rx="5" fill="#17202c" stroke="#c084fc" stroke-width="1.5"/><rect x="256" y="64" width="132" height="38" rx="5" fill="#c084fc" opacity=".28"/><text x="263" y="90" fill="#c084fc" font-size="15" font-weight="700">area</text><text x="337" y="90" fill="#c084fc" font-size="15" font-weight="700">sum</text><rect x="258" y="104" width="128" height="34" rx="4" fill="#34d399" opacity=".3"/><text x="263" y="128" fill="#e6edf3" font-size="15">Centre</text><text x="337" y="128" fill="#e6edf3" font-size="15">15</text><rect x="258" y="142" width="128" height="34" rx="4" fill="#6aaeff" opacity=".3"/><text x="263" y="166" fill="#e6edf3" font-size="15">Lake</text><text x="337" y="166" fill="#e6edf3" font-size="15">12</text><rect x="258" y="180" width="128" height="34" rx="4" fill="#fb8b8b" opacity=".3"/><text x="263" y="204" fill="#e6edf3" font-size="15">Hill</text><text x="337" y="204" fill="#e6edf3" font-size="15">3</text><g stroke="#a9b7c6" stroke-width="2" fill="none"><path d="M204 104L252 118M204 160L252 158M204 216L252 200"/></g><path d="M260 198H384" stroke="#fb8b8b" stroke-width="3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M204 104L252 118"/></circle><text x="322" y="242" fill="#fb8b8b" font-size="15" text-anchor="middle" font-weight="700">HAVING > 5</text></svg>
+'''
+[[visuais]]
+id = "total"
+secao = "lembrar"
+titulo = "The 5 kg limit separates the areas that stay"
+como = "Bars with the sum for each area before `HAVING`. Only those above 5 get through."
+alt = "Bar chart: Centre 15, Lake 12 and Hill 3 kilos"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "kilos per area", "x": ["Centre", "Lake", "Hill"], "series": [{"name": "kg", "values": [15, 12, 3]}]}'''

@@ -1,0 +1,186 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Cada coisa do mundo ganha uma tabela, e cada linha ganha uma chave. As relações são guardadas como referências a essas chaves, sem copiar os dados."
+imagine = """
+No teatro, você deixa o casaco na chapelaria e recebe uma ficha com o número 27. O número não descreve o casaco. Ele só identifica, sem dúvida, qual é o seu.
+
+Se alguém pergunta de quem é o casaco, o caderno aponta para a ficha 27. Ninguém copia no caderno a cor, o tamanho e a marca. Se houver no caderno uma ficha que não existe no cabide, há um erro, e um bom sistema não deixa isso ser escrito.
+"""
+linguagem = "sql"
+
+[preveja]
+intro = "O caso é uma escola de música. Uma **entidade** é algo de que guardamos dados: aluno, curso. Um aluno faz vários cursos, e um curso tem vários alunos. Essa relação de **muitos para muitos** ganha uma tabela própria, a das matrículas."
+codigo = '''
+CREATE TABLE alunos (id INTEGER PRIMARY KEY, nome VARCHAR NOT NULL);
+CREATE TABLE cursos (id INTEGER PRIMARY KEY, nome VARCHAR NOT NULL);
+CREATE TABLE matriculas (
+    aluno_id INTEGER REFERENCES alunos (id),
+    curso_id INTEGER REFERENCES cursos (id),
+    PRIMARY KEY (aluno_id, curso_id)
+);
+INSERT INTO alunos VALUES (1, 'Nina'), (2, 'Omar');
+INSERT INTO cursos VALUES (10, 'violão'), (20, 'canto');
+INSERT INTO matriculas VALUES (1, 10), (1, 20), (2, 20);
+SELECT a.nome, c.nome AS curso
+FROM matriculas AS m
+JOIN alunos AS a ON a.id = m.aluno_id
+JOIN cursos AS c ON c.id = m.curso_id
+ORDER BY a.nome, c.nome;
+'''
+pergunta = "Nina faz dois cursos. Quantas vezes o nome dela está guardado: 1 ou 2?"
+resposta = "Uma vez. As matrículas guardam só o número 1, duas vezes. O nome aparece duas vezes na tela porque a junção foi buscá-lo. Para corrigir o nome, você muda uma linha."
+
+[rodar]
+intro = "Avance comando por comando e olhe as três tabelas crescerem ao lado. A de matrículas só tem números."
+
+[[linhas]]
+n = 1
+faz = "Cria a tabela de alunos com uma chave primária."
+porque = "`PRIMARY KEY` garante que o `id` não se repete e não fica vazio. Dois alunos podem se chamar Nina; dois não podem ser o número 1."
+[[linhas]]
+n = 2
+faz = "Cria a tabela de cursos, do mesmo jeito."
+porque = "Curso existe mesmo sem aluno nenhum. Por isso é outra entidade."
+[[linhas]]
+n = 3
+faz = "Abre a tabela que liga as duas."
+porque = "Uma relação de muitos para muitos não cabe em uma coluna de nenhuma das pontas."
+[[linhas]]
+n = 4
+faz = "Aponta para um aluno."
+porque = "`REFERENCES` cria uma **chave estrangeira**: o banco só aceita um número que exista em `alunos`."
+[[linhas]]
+n = 5
+faz = "Aponta para um curso."
+porque = "A ligação guarda o número, e não o nome, que pode mudar."
+[[linhas]]
+n = 6
+faz = "Usa o par como chave."
+porque = "A mesma pessoa não se matricula duas vezes no mesmo curso. A regra fica no banco, e não na memória de quem digita."
+[[linhas]]
+n = 8
+faz = "Grava dois alunos."
+porque = "As entidades vêm antes das ligações."
+[[linhas]]
+n = 9
+faz = "Grava dois cursos."
+porque = "Os números 10 e 20 são livres. O que importa é que não se repitam."
+[[linhas]]
+n = 10
+faz = "Grava três matrículas."
+porque = "Nina, número 1, faz os dois cursos. Omar faz canto."
+[[linhas]]
+n = 11
+faz = "Pede os nomes para a tela."
+porque = "A pessoa lê nomes; o banco guarda chaves."
+[[linhas]]
+n = 12
+faz = "Começa pela tabela de ligação."
+porque = "Cada matrícula vira uma linha do resultado."
+[[linhas]]
+n = 13
+faz = "Busca o aluno de cada matrícula."
+porque = "Como o `id` é único, esta junção não multiplica linhas."
+[[linhas]]
+n = 14
+faz = "Busca o curso de cada matrícula."
+porque = "Duas junções por chave refazem a informação completa."
+[[linhas]]
+n = 15
+faz = "Ordena por aluno e curso."
+porque = "O resultado fica igual em toda execução."
+
+[quebre]
+intro = "Alguém matricula a aluna 9 antes de cadastrá-la."
+codigo = '''
+CREATE TABLE alunos (id INTEGER PRIMARY KEY, nome VARCHAR NOT NULL);
+CREATE TABLE matriculas (aluno_id INTEGER REFERENCES alunos (id), curso VARCHAR);
+INSERT INTO alunos VALUES (1, 'Nina');
+INSERT INTO matriculas VALUES (9, 'canto');
+'''
+ler = """
+A mensagem é `Constraint Error`: a chave `id: 9` não existe na tabela referenciada.
+
+O banco recusou a linha. Sem a chave estrangeira, ela entraria em silêncio, e o erro só apareceria semanas depois, em um relatório com uma matrícula sem dono.
+"""
+conserto = '''
+CREATE TABLE alunos (id INTEGER PRIMARY KEY, nome VARCHAR NOT NULL);
+CREATE TABLE matriculas (aluno_id INTEGER REFERENCES alunos (id), curso VARCHAR);
+INSERT INTO alunos VALUES (1, 'Nina'), (9, 'Rosa');
+INSERT INTO matriculas VALUES (9, 'canto');
+SELECT a.nome, m.curso
+FROM matriculas AS m
+JOIN alunos AS a ON a.id = m.aluno_id;
+'''
+porque = "Cadastre a entidade antes da ligação. Tirar a restrição para \"fazer passar\" troca um erro claro, hoje, por um dado órfão que ninguém vai notar."
+
+[agora]
+pedido = "Cada curso tem **um** professor, e um professor pode dar vários cursos. Modele isso, permita um curso ainda sem professor e liste todos os cursos com o nome de quem ensina."
+dica = "Na relação de um para muitos, a chave estrangeira mora no lado \"muitos\". Aqui, é o curso que aponta para o professor. Sem `NOT NULL`, a coluna aceita `NULL`."
+solucao = '''
+CREATE TABLE professores (id INTEGER PRIMARY KEY, nome VARCHAR NOT NULL);
+CREATE TABLE cursos (
+    id INTEGER PRIMARY KEY,
+    nome VARCHAR NOT NULL,
+    professor_id INTEGER REFERENCES professores (id)
+);
+INSERT INTO professores VALUES (1, 'Iara');
+INSERT INTO cursos VALUES (10, 'violão', 1), (20, 'canto', 1), (30, 'flauta', NULL);
+SELECT c.nome AS curso, p.nome AS professor
+FROM cursos AS c
+LEFT JOIN professores AS p ON p.id = c.professor_id
+ORDER BY c.nome;
+'''
+explica = "Aqui não foi preciso uma terceira tabela, porque cada curso tem no máximo um professor. Se um dia a escola tiver aulas em dupla, a relação passa a ser de muitos para muitos, e o modelo precisa mudar."
+
+[lembrar]
+resumo = "Uma tabela por entidade, uma chave por linha, e relações guardadas por chave."
+[[lembrar.perguntas]]
+p = "Por que não usar o CPF ou o e-mail como chave primária?"
+r = "Porque eles mudam, são digitados errado e são dados pessoais que se espalhariam por todas as tabelas. Use um número sem significado e marque o e-mail como único."
+[[lembrar.perguntas]]
+p = "Onde fica a chave estrangeira em uma relação de um para muitos?"
+r = "No lado \"muitos\". O curso guarda o professor, e não o contrário."
+[[lembrar.perguntas]]
+p = "Todo banco verifica a chave estrangeira?"
+r = "Não. Alguns bancos analíticos aceitam a declaração e não conferem as linhas. Leia a documentação do seu e, nesse caso, escreva um teste que procure órfãos."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Codd (1970), A relational model of data for large shared data banks"
+url = "https://doi.org/10.1145/362384.362685"
+apoia = "Dados como relações, com chave primária e chave estrangeira. DOI 10.1145/362384.362685."
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen (1976), The entity-relationship model: toward a unified view of data"
+url = "https://doi.org/10.1145/320434.320440"
+apoia = "Desenhar entidades e relações antes das tabelas. DOI 10.1145/320434.320440."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB 2.0: restrições"
+url = "https://duckdb.org/docs/2.0/sql/constraints.html"
+apoia = "O que chave primária e chave estrangeira garantem."
+[[fontes]]
+tipo = "autora"
+texto = "DDD: identifique onde uma palavra muda de significado"
+url = "https://dev.to/sophie-pyxis/ddd-identifique-onde-uma-palavra-muda-de-significado-3h74"
+apoia = "Antes de criar a entidade, combine o que o nome dela quer dizer para cada área."
+
+[[visuais]]
+id = "chapelaria"
+secao = "imagine"
+titulo = "O caderno guarda o número, e não o casaco"
+como = "Ilustração. As fichas nos cabides são chaves primárias. O caderno aponta para elas. A ficha 99, em vermelho, não existe em cabide nenhum."
+alt = "Três casacos em cabides com fichas 26, 27 e 28 e um caderno com 27 ligado ao casaco e 99 sem ligação"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M20 36H240" stroke="#a9b7c6" stroke-width="6" stroke-linecap="round"/><path d="M52 36v14M26 66q26-26 52 0" stroke="#a9b7c6" stroke-width="3" fill="none"/><path d="M24 66l-10 60h14v44h48v-44h14l-10-60q-28-14-56 0z" fill="#6aaeff" stroke="#0f1419" stroke-width="2"/><rect x="35" y="104" width="34" height="26" rx="5" fill="#facc15"/><text x="52" y="123" fill="#1d2630" font-size="17" text-anchor="middle" font-weight="700">26</text><path d="M130 36v14M104 66q26-26 52 0" stroke="#a9b7c6" stroke-width="3" fill="none"/><path d="M102 66l-10 60h14v44h48v-44h14l-10-60q-28-14-56 0z" fill="#34d399" stroke="#0f1419" stroke-width="2"/><rect x="113" y="104" width="34" height="26" rx="5" fill="#facc15"/><text x="130" y="123" fill="#1d2630" font-size="17" text-anchor="middle" font-weight="700">27</text><path d="M208 36v14M182 66q26-26 52 0" stroke="#a9b7c6" stroke-width="3" fill="none"/><path d="M180 66l-10 60h14v44h48v-44h14l-10-60q-28-14-56 0z" fill="#c084fc" stroke="#0f1419" stroke-width="2"/><rect x="191" y="104" width="34" height="26" rx="5" fill="#facc15"/><text x="208" y="123" fill="#1d2630" font-size="17" text-anchor="middle" font-weight="700">28</text><rect x="284" y="60" width="100" height="124" rx="6" fill="#f3ead2"/><path d="M300 60v124" stroke="#d98686" stroke-width="2"/><text x="310" y="92" fill="#1d2630" font-size="16" text-anchor="start">Nina</text><text x="376" y="92" fill="#1d2630" font-size="17" text-anchor="end" font-weight="700">27</text><text x="310" y="150" fill="#1d2630" font-size="16" text-anchor="start">Omar</text><text x="376" y="150" fill="#b91c1c" font-size="17" text-anchor="end" font-weight="700">99</text><path d="M284 88Q230 80 150 112" fill="none" stroke="#facc15" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M284 88Q230 80 150 112"/></circle><text x="330" y="212" fill="#fb8b8b" font-size="16" text-anchor="middle" font-weight="700">99 não existe</text><text x="130" y="212" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">chaves</text></svg>
+'''
+[[visuais]]
+id = "modelo"
+secao = "linhas"
+titulo = "A tabela do meio transforma \"muitos para muitos\" em duas relações"
+como = "Diagrama de entidades. `PK` é chave primária e `FK` é chave estrangeira. O pé de galinha marca o lado \"muitos\"."
+alt = "Alunos com id e nome, matrículas com aluno_id e curso_id, e cursos com id e nome; uma aluna tem muitas matrículas e um curso também"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="10" y="30" width="152" height="84" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="10" y="30" width="152" height="28" rx="5" fill="#6aaeff" opacity=".28"/><text x="17" y="49" fill="#6aaeff" font-size="15" font-weight="700">alunos</text><text x="103" y="49" fill="#6aaeff" font-size="15" font-weight="700"></text><text x="17" y="77" fill="#e6edf3" font-size="15">PK id</text><text x="103" y="77" fill="#e6edf3" font-size="15">int</text><text x="17" y="105" fill="#e6edf3" font-size="15">nome</text><text x="103" y="105" fill="#e6edf3" font-size="15">texto</text><rect x="238" y="30" width="152" height="84" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="238" y="30" width="152" height="28" rx="5" fill="#6aaeff" opacity=".28"/><text x="245" y="49" fill="#6aaeff" font-size="15" font-weight="700">cursos</text><text x="331" y="49" fill="#6aaeff" font-size="15" font-weight="700"></text><text x="245" y="77" fill="#e6edf3" font-size="15">PK id</text><text x="331" y="77" fill="#e6edf3" font-size="15">int</text><text x="245" y="105" fill="#e6edf3" font-size="15">nome</text><text x="331" y="105" fill="#e6edf3" font-size="15">texto</text><rect x="114" y="196" width="172" height="84" rx="5" fill="#17202c" stroke="#facc15" stroke-width="1.5"/><rect x="114" y="196" width="172" height="28" rx="5" fill="#facc15" opacity=".28"/><text x="121" y="215" fill="#facc15" font-size="15" font-weight="700">matriculas</text><text x="237" y="215" fill="#facc15" font-size="15" font-weight="700"></text><text x="121" y="243" fill="#e6edf3" font-size="15">FK aluno_id</text><text x="237" y="243" fill="#e6edf3" font-size="15">int</text><text x="121" y="271" fill="#e6edf3" font-size="15">FK curso_id</text><text x="237" y="271" fill="#e6edf3" font-size="15">int</text><g fill="none" stroke="#a9b7c6" stroke-width="2.5"><path d="M86 114V238H114M78 126h16M100 238l14-9M100 238l14 9"/><path d="M314 114V238H286M306 126h16M300 238l-14-9M300 238l-14 9"/></g><text x="74" y="172" fill="#e6edf3" font-size="16" text-anchor="end">faz</text><text x="326" y="172" fill="#e6edf3" font-size="16" text-anchor="start">recebe</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M86 114V238H114"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M314 114V238H286"/></circle></svg>
+'''

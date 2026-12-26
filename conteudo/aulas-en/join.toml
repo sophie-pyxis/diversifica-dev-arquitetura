@@ -1,0 +1,143 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A join combines rows from two tables when a condition is true. The type of join decides what happens to the rows that have no match."
+imagine = """
+At the door of a day-trip coach there are two sheets. One lists the people in the group. The other lists the activities each person signed up for.
+
+You run your finger down the people and look for each one on the other sheet. Anyone signed up for two activities is called twice. Anyone signed up for nothing: do you skip them or call them anyway? That choice is the type of join.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE people (id INTEGER, name VARCHAR);
+INSERT INTO people VALUES (1, 'Ana'), (2, 'Bruno'), (3, 'Célia'), (4, 'Davi');
+CREATE TABLE signups (person_id INTEGER, activity VARCHAR);
+INSERT INTO signups VALUES
+  (1, 'canoe'), (1, 'hike'), (2, 'hike'), (5, 'canoe');
+'''
+
+[preveja]
+intro = "There are four people and four signups. Ana has two, Célia and Davi have none, and one signup belongs to person 5, who isn't on the list."
+codigo = '''
+SELECT p.name, s.activity
+FROM people AS p
+LEFT JOIN signups AS s
+  ON s.person_id = p.id
+ORDER BY p.name, s.activity;
+'''
+pergunta = "How many rows come out: 3, 4 or 5?"
+resposta = "5 rows come out. Ana appears twice, Bruno once, and Célia and Davi once each, with `NULL` as the activity. The signup for person 5 doesn't appear, because the side that is kept is the people."
+
+[rodar]
+intro = "Count the rows for each person. Anyone with more than one match is repeated; anyone without a match stays, with `NULL`."
+
+[[linhas]]
+n = 1
+faz = "Asks for the name from one table and the activity from the other."
+porque = "The prefix `p.` or `s.` says which table the column comes from. That avoids doubt when both have the same column name."
+[[linhas]]
+n = 2
+faz = "Starts with the people table and calls it `p`."
+porque = "This is the table on the left. It is the one `LEFT` will preserve."
+[[linhas]]
+n = 3
+faz = "Joins the signups without losing any person."
+porque = "With `JOIN` on its own, which is the same as `INNER JOIN`, only people with a signup would stay: 3 rows."
+[[linhas]]
+n = 4
+faz = "Says when two rows form a match."
+porque = "The match is made by the identifier, not by position or by name. Two equal names may be different people."
+[[linhas]]
+n = 5
+faz = "Sorts by name and, for ties, by activity."
+porque = "Ana's two rows always come out in the same order."
+
+[quebre]
+intro = "The request was: \"everyone, with the hike next to those who are going\". Someone put the hike filter in the `WHERE`."
+codigo = '''
+SELECT p.name, s.activity
+FROM people AS p
+LEFT JOIN signups AS s
+  ON s.person_id = p.id
+WHERE s.activity = 'hike'
+ORDER BY p.name;
+'''
+ler = """
+There is no error, but only 2 rows come out. Célia and Davi have gone.
+
+`LEFT JOIN` kept both of them with `NULL` as the activity. Then `WHERE` compared `NULL` with `'hike'`, the result wasn't true, and the rows were dropped. In practice, the left join became an inner join.
+"""
+conserto = '''
+SELECT p.name, s.activity
+FROM people AS p
+LEFT JOIN signups AS s
+  ON s.person_id = p.id AND s.activity = 'hike'
+ORDER BY p.name;
+'''
+porque = "In the `ON`, the condition decides who forms a match. In the `WHERE`, it decides who stays in the result. A filter on the right-hand table that must not remove anyone belongs in the `ON`."
+
+[agora]
+pedido = "Find the **orphan** signups: the ones that point to a person who isn't on the list."
+dica = "Start from the signups table. After a `LEFT JOIN`, a row that found no match has `NULL` in the other table's `id`."
+solucao = '''
+SELECT s.person_id, s.activity
+FROM signups AS s
+LEFT JOIN people AS p
+  ON p.id = s.person_id
+WHERE p.id IS NULL
+ORDER BY s.person_id;
+'''
+explica = "Here the `WHERE` after the join is deliberate: it looks for exactly the rows left without a match. This query is a good test to run before you trust a join."
+
+[lembrar]
+resumo = "Before you join, predict the number of rows: the matches, plus the unmatched rows you decided to keep."
+[[lembrar.perguntas]]
+p = "Can an inner join return more rows than the larger of the two tables?"
+r = "Yes. If the key is repeated on both sides, each repeat on one side matches every repeat on the other. Three with three become nine."
+[[lembrar.perguntas]]
+p = "What is the difference between `LEFT JOIN` and `FULL JOIN`?"
+r = "`LEFT` keeps the unmatched rows from the left. `FULL` keeps those from both sides: here it would give 6 rows."
+[[lembrar.perguntas]]
+p = "Does a row with `NULL` in the key find a match?"
+r = "With `=`, no. `NULL = NULL` isn't true, so the row has no match."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Mishra and Eich (1992), Join processing in relational databases"
+url = "https://doi.org/10.1145/128762.128764"
+apoia = "The join as a combination of rows from two relations, and its types. DOI 10.1145/128762.128764."
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB documentation: FROM and JOIN"
+url = "https://duckdb.org/docs/2.0/sql/query_syntax/from.html"
+apoia = "The types of join and what each one preserves."
+[[fontes]]
+tipo = "oficial"
+texto = "PostgreSQL tutorial: joins between tables"
+url = "https://www.postgresql.org/docs/current/tutorial-join.html"
+apoia = "The left outer join, with empty values for rows without a match."
+
+[[visuais]]
+id = "folhas"
+secao = "imagine"
+titulo = "Anyone with two matches is called twice"
+como = "Each line links a person to a signup. People without a line and the signup without a line are the cases the join type decides."
+alt = "List of four people linked by lines to four signups: Ana has two lines, Bruno one, and Célia, Davi and the signup for person 5 have none"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="16" y="44" width="126" height="190" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="16" y="44" width="126" height="38" rx="5" fill="#6aaeff" opacity=".28"/><text x="23" y="70" fill="#6aaeff" font-size="15" font-weight="700">id</text><text x="57" y="70" fill="#6aaeff" font-size="15" font-weight="700">name</text><text x="23" y="108" fill="#e6edf3" font-size="15">1</text><text x="57" y="108" fill="#e6edf3" font-size="15">Ana</text><text x="23" y="146" fill="#e6edf3" font-size="15">2</text><text x="57" y="146" fill="#e6edf3" font-size="15">Bruno</text><rect x="18" y="160" width="122" height="34" rx="4" fill="#facc15" opacity=".3"/><text x="23" y="184" fill="#e6edf3" font-size="15">3</text><text x="57" y="184" fill="#e6edf3" font-size="15">Célia</text><rect x="18" y="198" width="122" height="34" rx="4" fill="#facc15" opacity=".3"/><text x="23" y="222" fill="#e6edf3" font-size="15">4</text><text x="57" y="222" fill="#e6edf3" font-size="15">Davi</text><rect x="226" y="44" width="158" height="190" rx="5" fill="#17202c" stroke="#c084fc" stroke-width="1.5"/><rect x="226" y="44" width="158" height="38" rx="5" fill="#c084fc" opacity=".28"/><text x="233" y="70" fill="#c084fc" font-size="15" font-weight="700">id</text><text x="287" y="70" fill="#c084fc" font-size="15" font-weight="700">activity</text><text x="233" y="108" fill="#e6edf3" font-size="15">1</text><text x="287" y="108" fill="#e6edf3" font-size="15">canoe</text><text x="233" y="146" fill="#e6edf3" font-size="15">1</text><text x="287" y="146" fill="#e6edf3" font-size="15">hike</text><text x="233" y="184" fill="#e6edf3" font-size="15">2</text><text x="287" y="184" fill="#e6edf3" font-size="15">hike</text><rect x="228" y="198" width="154" height="34" rx="4" fill="#fb8b8b" opacity=".3"/><text x="233" y="222" fill="#e6edf3" font-size="15">5</text><text x="287" y="222" fill="#e6edf3" font-size="15">canoe</text><g stroke="#34d399" stroke-width="3" fill="none"><path d="M144 101H224"/><path d="M144 101L224 139"/><path d="M144 139L224 177"/></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M144 101H224"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M144 101L224 139"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M144 139L224 177"/></circle><text x="79" y="30" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">people</text><text x="305" y="30" fill="#c084fc" font-size="16" text-anchor="middle" font-weight="700">signups</text></svg>
+'''
+[[visuais]]
+id = "resultado"
+secao = "linhas"
+titulo = "Five rows: three matches and two people without one"
+como = "The result of the `LEFT JOIN`. Green: match found. Yellow: person kept without a match."
+alt = "Table with five rows: Ana with canoe, Ana with hike, Bruno with hike, Célia with NULL and Davi with NULL"
+svg = '''
+<svg viewBox="0 0 400 225" font-family="system-ui"><rect width="400" height="225" fill="#0f1419"/><rect x="40" y="18" width="320" height="186" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="40" y="18" width="320" height="31" rx="5" fill="#6aaeff" opacity=".28"/><text x="47" y="39" fill="#6aaeff" font-size="15" font-weight="700">name</text><text x="167" y="39" fill="#6aaeff" font-size="15" font-weight="700">activity</text><text x="287" y="39" fill="#6aaeff" font-size="15" font-weight="700">match?</text><rect x="42" y="51" width="316" height="27" rx="4" fill="#34d399" opacity=".3"/><text x="47" y="70" fill="#e6edf3" font-size="15">Ana</text><text x="167" y="70" fill="#e6edf3" font-size="15">canoe</text><text x="287" y="70" fill="#e6edf3" font-size="15">yes</text><rect x="42" y="82" width="316" height="27" rx="4" fill="#34d399" opacity=".3"/><text x="47" y="101" fill="#e6edf3" font-size="15">Ana</text><text x="167" y="101" fill="#e6edf3" font-size="15">hike</text><text x="287" y="101" fill="#e6edf3" font-size="15">yes</text><rect x="42" y="113" width="316" height="27" rx="4" fill="#34d399" opacity=".3"/><text x="47" y="132" fill="#e6edf3" font-size="15">Bruno</text><text x="167" y="132" fill="#e6edf3" font-size="15">hike</text><text x="287" y="132" fill="#e6edf3" font-size="15">yes</text><rect x="42" y="144" width="316" height="27" rx="4" fill="#facc15" opacity=".3"/><text x="47" y="163" fill="#e6edf3" font-size="15">Célia</text><text x="167" y="163" fill="#e6edf3" font-size="15">NULL</text><text x="287" y="163" fill="#e6edf3" font-size="15">no</text><rect x="42" y="175" width="316" height="27" rx="4" fill="#facc15" opacity=".3"/><text x="47" y="194" fill="#e6edf3" font-size="15">Davi</text><text x="167" y="194" fill="#e6edf3" font-size="15">NULL</text><text x="287" y="194" fill="#e6edf3" font-size="15">no</text></svg>
+'''
+[[visuais]]
+id = "tipos"
+secao = "lembrar"
+titulo = "The join type changes the count"
+como = "Bars with the rows that come out of the same two tables. `CROSS` combines all with all, with no condition."
+alt = "Bar chart: INNER 3 rows, LEFT 5, RIGHT 4, FULL 6 and CROSS 16"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "rows per join type", "x": ["INNER", "LEFT", "RIGHT", "FULL", "CROSS"], "series": [{"name": "Rows", "values": [3, 5, 4, 6, 16]}]}'''

@@ -1,0 +1,136 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "The grain says what one row of the table stands for. Write that sentence before you choose any column, because it decides what can be added up."
+imagine = """
+At a street party, someone puts together an album. Is the rule one photo per person or one photo per family? With one photo per person, counting photos gives the number of guests. With one per family, it gives something else.
+
+If the two rules are mixed in the same album, the count is useless, and no single photo is wrong. What was missing was an agreement on what each page stands for.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE receipts (payment INTEGER, contract VARCHAR, instalment INTEGER, amount INTEGER);
+INSERT INTO receipts VALUES (1, 'C1', 1, 100), (2, 'C1', 2, 60), (3, 'C1', 2, 40), (4, 'C2', 1, 50);
+CREATE TABLE mixed (level VARCHAR, contract VARCHAR, amount INTEGER);
+INSERT INTO mixed VALUES
+  ('payment', 'C1', 100), ('payment', 'C1', 60), ('payment', 'C1', 40),
+  ('payment', 'C2', 50), ('contract', 'C1', 200), ('contract', 'C2', 50);
+'''
+
+[preveja]
+intro = "A dental clinic is paid for treatments in instalments. The table's documentation says \"one row per instalment\". The query checks whether that is true."
+codigo = '''
+SELECT count(*) AS row_count,
+       count(DISTINCT (contract, instalment)) AS instalments,
+       count(DISTINCT payment) AS payments,
+       sum(amount) AS received
+FROM receipts;
+'''
+pergunta = "The table has 4 rows. How many different instalments are there: 3 or 4?"
+resposta = "There are 3. Instalment 2 of contract C1 was paid in two goes and takes up two rows. What has 4 different values is the payment. The true grain is **one row per payment received**, and the documentation was wrong."
+
+[rodar]
+intro = "Compare the row count with the other two. The column that matches it is a candidate for stating the grain."
+
+[[linhas]]
+n = 1
+faz = "Counts the rows in the table."
+porque = "This is the reference: the identifier of the grain must have as many different values as there are rows."
+[[linhas]]
+n = 2
+faz = "Counts the different pairs of contract and instalment."
+porque = "The brackets join the two columns into a single value. It came out lower than the rows: an instalment is repeated."
+[[linhas]]
+n = 3
+faz = "Counts the different payments."
+porque = "It matches the rows. Each row is a payment."
+[[linhas]]
+n = 4
+faz = "Adds up the money received."
+porque = "At this grain, adding is safe: each pound came in once."
+[[linhas]]
+n = 5
+faz = "Reads the whole table."
+porque = "The test has to look at everything. A sample might not include the instalment paid in two goes."
+
+[quebre]
+intro = "To \"help the dashboard\", someone put the payments and a row with each contract's total in the same table."
+codigo = '''
+SELECT contract, sum(amount) AS received
+FROM mixed
+GROUP BY contract
+ORDER BY contract;
+'''
+ler = """
+Each contract shows double: 400 and 100, instead of 200 and 50. No message warns you.
+
+The table has two grains. Some rows are payments, and others are already the sum of them. Anyone who adds up the column counts the same money at both levels.
+"""
+conserto = '''
+SELECT contract, sum(amount) AS received
+FROM receipts
+GROUP BY contract
+ORDER BY contract;
+'''
+porque = "Keep one grain per table and work out the total when you need it. If a ready-made total is needed for speed, it gets a table of its own, with its grain in the name."
+
+[agora]
+pedido = "Raise the grain to **one row per contract**: show the total received and across how many different instalments it was paid. Can you make the trip back?"
+dica = "Group by contract. For the instalments, count only different values."
+solucao = '''
+SELECT contract,
+       sum(amount) AS received,
+       count(DISTINCT instalment) AS instalments
+FROM receipts
+GROUP BY contract
+ORDER BY contract;
+'''
+explica = "There is no way back. From 200 across two instalments, nobody can find out that there was one payment of 60 and another of 40. That is why you store the finest grain the process records, and the summaries come from it."
+
+[lembrar]
+resumo = "Complete the sentence \"one row is...\" before you create the table."
+[[lembrar.perguntas]]
+p = "What goes into a good statement of grain?"
+r = "What is measured and what identifies each row: \"one payment received, identified by the payment number\"."
+[[lembrar.perguntas]]
+p = "How do you test the grain every day?"
+r = "Compare the row count with the count of different identifiers. If they don't match, stop the load."
+[[lembrar.perguntas]]
+p = "The business asked for a column that doesn't exist at this grain. What now?"
+r = "It goes into another table. A discount on the whole contract doesn't fit in a payment row without being repeated."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Mazón, Lechtenbörger and Trujillo (2009), A survey on summarizability issues in multidimensional modeling"
+url = "https://doi.org/10.1016/j.datak.2009.07.010"
+apoia = "Problems with sums when the model doesn't make the levels of the data clear. DOI 10.1016/j.datak.2009.07.010."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: grain"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/"
+apoia = "Grain comes before dimensions and facts, and each grain needs its own table."
+
+[[visuais]]
+id = "album"
+secao = "imagine"
+titulo = "Counting photos only works if each photo counts the same"
+como = "Illustration. On the left, one photo per person. On the right, one per family. They are the same four people."
+alt = "Four photos with one person each, next to two photos with two people each"
+svg = '''
+<svg viewBox="0 0 400 225" font-family="system-ui"><rect width="400" height="225" fill="#0f1419"/><rect x="16" y="16" width="72" height="74" rx="4" fill="#f3ead2"/><rect x="22" y="22" width="60" height="56" fill="#24405a"/><circle cx="52" cy="40" r="8.8" fill="#6aaeff"/><path d="M39.2 75.2q0-30 12.8-30t12.8 30z" fill="#6aaeff"/><rect x="100" y="16" width="72" height="74" rx="4" fill="#f3ead2"/><rect x="106" y="22" width="60" height="56" fill="#24405a"/><circle cx="136" cy="40" r="8.8" fill="#34d399"/><path d="M123.2 75.2q0-30 12.8-30t12.8 30z" fill="#34d399"/><rect x="16" y="102" width="72" height="74" rx="4" fill="#f3ead2"/><rect x="22" y="108" width="60" height="56" fill="#24405a"/><circle cx="52" cy="126" r="8.8" fill="#c084fc"/><path d="M39.2 161.2q0-30 12.8-30t12.8 30z" fill="#c084fc"/><rect x="100" y="102" width="72" height="74" rx="4" fill="#f3ead2"/><rect x="106" y="108" width="60" height="56" fill="#24405a"/><circle cx="136" cy="126" r="8.8" fill="#f472b6"/><path d="M123.2 161.2q0-30 12.8-30t12.8 30z" fill="#f472b6"/><rect x="230" y="16" width="146" height="74" rx="4" fill="#f3ead2"/><rect x="236" y="22" width="134" height="56" fill="#24405a"/><circle cx="280" cy="40" r="8.8" fill="#6aaeff"/><path d="M267.2 75.2q0-30 12.8-30t12.8 30z" fill="#6aaeff"/><circle cx="326" cy="40" r="8.8" fill="#34d399"/><path d="M313.2 75.2q0-30 12.8-30t12.8 30z" fill="#34d399"/><rect x="230" y="102" width="146" height="74" rx="4" fill="#f3ead2"/><rect x="236" y="108" width="134" height="56" fill="#24405a"/><circle cx="280" cy="126" r="8.8" fill="#c084fc"/><path d="M267.2 161.2q0-30 12.8-30t12.8 30z" fill="#c084fc"/><circle cx="326" cy="126" r="8.8" fill="#f472b6"/><path d="M313.2 161.2q0-30 12.8-30t12.8 30z" fill="#f472b6"/><text x="94" y="206" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">per person: 4</text><text x="303" y="206" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">per family: 2</text></svg>
+'''
+[[visuais]]
+id = "teste"
+secao = "linhas"
+titulo = "Instalment 2 takes up two rows: the grain is the payment"
+como = "Read the yellow rows. Contract and instalment repeat; the payment number doesn't."
+alt = "Table with four payments; numbers 2 and 3 both belong to contract C1, instalment 2, with 60 and 40"
+svg = '''
+<svg viewBox="0 0 400 215" font-family="system-ui"><rect width="400" height="215" fill="#0f1419"/><rect x="16" y="16" width="368" height="160" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="16" y="16" width="368" height="32" rx="5" fill="#6aaeff" opacity=".28"/><text x="23" y="38" fill="#6aaeff" font-size="15" font-weight="700">payment</text><text x="127" y="38" fill="#6aaeff" font-size="15" font-weight="700">contract</text><text x="217" y="38" fill="#6aaeff" font-size="15" font-weight="700">instalment</text><text x="319" y="38" fill="#6aaeff" font-size="15" font-weight="700">amount</text><text x="23" y="70" fill="#e6edf3" font-size="15">1</text><text x="127" y="70" fill="#e6edf3" font-size="15">C1</text><text x="217" y="70" fill="#e6edf3" font-size="15">1</text><text x="319" y="70" fill="#e6edf3" font-size="15">100</text><rect x="18" y="82" width="364" height="28" rx="4" fill="#facc15" opacity=".3"/><text x="23" y="102" fill="#e6edf3" font-size="15">2</text><text x="127" y="102" fill="#e6edf3" font-size="15">C1</text><text x="217" y="102" fill="#e6edf3" font-size="15">2</text><text x="319" y="102" fill="#e6edf3" font-size="15">60</text><rect x="18" y="114" width="364" height="28" rx="4" fill="#facc15" opacity=".3"/><text x="23" y="134" fill="#e6edf3" font-size="15">3</text><text x="127" y="134" fill="#e6edf3" font-size="15">C1</text><text x="217" y="134" fill="#e6edf3" font-size="15">2</text><text x="319" y="134" fill="#e6edf3" font-size="15">40</text><text x="23" y="166" fill="#e6edf3" font-size="15">4</text><text x="127" y="166" fill="#e6edf3" font-size="15">C2</text><text x="217" y="166" fill="#e6edf3" font-size="15">1</text><text x="319" y="166" fill="#e6edf3" font-size="15">50</text><text x="68" y="204" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">4 values</text><text x="210" y="204" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">3 pairs</text></svg>
+'''
+[[visuais]]
+id = "niveis"
+secao = "lembrar"
+titulo = "From fine you can reach coarse, not the reverse"
+como = "Pyramid. The base is the finest grain. Each level above is a summary of the one below."
+alt = "Pyramid with contract at the top, instalment in the middle and payment at the base"
+spec = '''{"type": "pyramid", "title": "", "represents": "three possible grains", "levels": [{"label": "Contract", "sub": "2 rows"}, {"label": "Instalment", "sub": "3 rows"}, {"label": "Payment", "sub": "4 rows"}]}'''

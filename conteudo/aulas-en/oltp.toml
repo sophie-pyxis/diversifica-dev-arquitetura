@@ -1,0 +1,200 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Operating means touching a few rows, many times a second. Analysing means reading many rows of a few columns, a few times. The two workloads want different layouts on disk."
+imagine = """
+At a supermarket till, each person wants their shopping through in seconds. At the end of the month, the team closes an aisle and counts the entire stock.
+
+If the count happens in front of the tills on a Saturday, the queue grows. Both tasks use the same shelves, but at a different pace. **OLTP** is the till: short transactions. **OLAP** is the stock-take: long questions about everything.
+"""
+
+[preveja]
+intro = "The code stores the same eight products in two ways: row by row and column by column. It counts how many values each way has to touch. It is a paper model: a real database reads blocks, compresses and uses a cache."
+codigo = '''
+rows = [(n, f"item {n}", n * 2, n * 10) for n in range(1, 9)]
+ids, names, prices, stocks = zip(*rows)
+read_by_row = 0
+total = 0
+for row in rows:
+    read_by_row += len(row)
+    total += row[3]
+read_by_column = len(stocks)
+print(f"Total stock: {total}")
+print(f"Values read: {read_by_row} by row, {read_by_column} by column")
+item = rows[4]
+rebuilt = (ids[4], names[4], prices[4], stocks[4])
+print(f"One whole item: 1 place by row, {len(rebuilt)} by column")
+'''
+pergunta = "There are 8 products with 4 fields. To add up the stock reading by row, how many values are touched: 8 or 32?"
+resposta = "32. Reading the row brings the number, the name and the price along with it. By column it is 8. To fetch one whole product, the advantage flips: 1 place against 4."
+
+[rodar]
+intro = "Look at the last two printed lines together. Neither layout wins at both tasks."
+
+[[linhas]]
+n = 1
+faz = "Builds eight products, each as a tuple of four values."
+porque = "This is the row layout: the data for one product sits side by side."
+[[linhas]]
+n = 2
+faz = "Rearranges the same data into four sequences."
+porque = "`zip(*rows)` turns the table on its side. This is the column layout: all the stock values sit together."
+[[linhas]]
+n = 3
+faz = "Prepares the counter of values read."
+porque = "Counting what was touched shows the effort, which the result hides."
+[[linhas]]
+n = 4
+faz = "Prepares the sum."
+porque = "Both ways arrive at the same total."
+[[linhas]]
+n = 5
+faz = "Goes through every product."
+porque = "The question \"how much is there in total\" is analytical: no row escapes being read."
+[[linhas]]
+n = 6
+faz = "Counts the four fields in the row."
+porque = "By row, the name and the price come along, even though they aren't used."
+[[linhas]]
+n = 7
+faz = "Adds only the stock."
+porque = "One useful value for every four read."
+[[linhas]]
+n = 8
+faz = "Counts the values in the stock column."
+porque = "By column, the read touches only what the question uses."
+[[linhas]]
+n = 9
+faz = "Shows the total."
+porque = "The answer is the same in both layouts. What changes is the cost."
+[[linhas]]
+n = 10
+faz = "Compares the effort."
+porque = "With 40 columns instead of 4, the gap would be ten times wider."
+[[linhas]]
+n = 11
+faz = "Fetches the fifth product by row."
+porque = "This is what the till does: one product, all fields, a single place."
+[[linhas]]
+n = 12
+faz = "Rebuilds the same product from the columns."
+porque = "Four different places for one row. Storing a sale would also touch all four."
+[[linhas]]
+n = 13
+faz = "Shows the opposite comparison."
+porque = "That is why there is no \"fastest layout\" without saying for which question."
+
+[quebre]
+intro = "**The wrong decision.** On Saturday, the report runs on the till database and takes up half the capacity. The numbers are made up for the lesson."
+codigo = '''
+arriving, capacity, report = 100, 120, 60
+queue = 0
+for second in range(1, 6):
+    queue = max(0, queue + arriving - (capacity - report))
+    print(f"Second {second}: {queue} sales waiting")
+'''
+ler = """
+Every second 100 sales arrive, and the database can only handle 60. The queue grows by 40 a second and reaches 200 in five seconds.
+
+The system didn't crash or show an error. It became slow for the people shopping, because of someone who isn't even in the shop.
+"""
+conserto = '''
+arriving, capacity, report = 100, 120, 0
+queue = 0
+for second in range(1, 6):
+    queue = max(0, queue + arriving - (capacity - report))
+    print(f"Second {second}: {queue} sales waiting")
+'''
+porque = "With the report on the copy, there is room for 20 more sales a second. Running it at night would also help, until the day someone needs the report at noon."
+
+[agora]
+pedido = "Sort four workloads by **access pattern**: record a sale, look up an order, add up the year's sales and list the best sellers. Use the rows touched to decide."
+dica = "Keep each workload in a tuple with its name and the rows touched. Pick a limit, 1,000 for example, and say that it is your own choice."
+solucao = '''
+workloads = [
+    ("record a sale", 3),
+    ("look up an order", 12),
+    ("add up the year", 9_000_000),
+    ("list best sellers", 9_000_000),
+]
+for name, touched in workloads:
+    kind = "OLTP" if touched < 1000 else "OLAP"
+    print(f"{name}: {kind}")
+'''
+explica = "The kind doesn't depend on who is asking or on the tool. Looking up an order is a read, but it is operational: it touches few rows and someone is waiting for the answer at the counter."
+
+[arquitetura]
+decisao = "The supermarket separates the workloads: the till database stores by row and serves sales; a column-based copy, refreshed every hour, serves the reports. The price is running the copy and accepting numbers up to an hour old."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The volume is small.** With a few thousand rows and one report a day, a single database serves both workloads.
+
+**The report needs this very moment.** If the decision depends on the stock right now, an hour's delay won't do.
+
+**Nobody checks the copy.** A copy that drifts from the source is worse than a slow report.
+"""
+[[arquitetura.opcoes]]
+nome = "Two databases, one per workload"
+ganha = "Protected tills, and reports that read only the columns they use."
+custa = "A copy to maintain, check and pay for, up to an hour behind."
+motivo = "Chosen: the queue at the tills is the constraint that can't give."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One database for everything"
+ganha = "Fewer parts and data that is always current."
+custa = "The report competes with sales for disk and memory."
+motivo = "Rejected: the month-end close falls on the busiest day."
+[[arquitetura.opcoes]]
+nome = "More indexes on the till database"
+ganha = "Some reports get faster with no new part."
+custa = "Every sale now has to update every index."
+motivo = "Rejected: adding up the stock reads the whole table, and an index doesn't avoid that."
+
+[lembrar]
+resumo = "Describe the access before you choose the database: how many rows, how many columns, how often."
+[[lembrar.perguntas]]
+p = "Why does the column layout compress better?"
+r = "Because similar values sit side by side: the same city a thousand times fits in a short record that says \"Leeds, a thousand times\"."
+[[lembrar.perguntas]]
+p = "Why is the source usually normalised and the analytical copy not?"
+r = "In the source, one place per fact avoids contradictory writes. In the copy, repetition avoids joins on every read, and it can be rebuilt."
+[[lembrar.perguntas]]
+p = "\"Columnar is always faster.\" What do you answer?"
+r = "It depends on the question. For adding up a few columns over many rows, yes. For writing or fetching one whole row, in general no."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chaudhuri and Dayal (1997), An overview of data warehousing and OLAP technology"
+url = "https://doi.org/10.1145/248603.248616"
+apoia = "The contrast between short transactions and complex queries over history. DOI 10.1145/248603.248616."
+[[fontes]]
+tipo = "cientifica"
+texto = "Abadi, Madden and Hachem (2008), Column-stores vs. row-stores: how different are they really?"
+url = "https://doi.org/10.1145/1376616.1376712"
+apoia = "Where the advantage of the column layout comes from in analytical queries. DOI 10.1145/1376616.1376712."
+
+[[visuais]]
+id = "mercado"
+secao = "imagine"
+titulo = "Counting stock in front of the till stops the queue"
+como = "Illustration. On the left, the till: a few items at a time. On the right, the stock-take: every shelf."
+alt = "A till belt with three items and, next to it, a full set of shelves with a counting clipboard"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><rect x="14" y="126" width="168" height="18" rx="9" fill="#64748b"/><rect x="20" y="144" width="156" height="34" fill="#334155"/><g class="move"><rect x="28" y="104" width="22" height="22" rx="3" fill="#facc15"/><circle cx="82" cy="115" r="11" fill="#fb8b8b"/><rect x="112" y="96" width="16" height="30" rx="4" fill="#34d399"/><animateTransform attributeName="transform" type="translate" values="0 0;32 0;0 0" dur="5s" repeatCount="indefinite"/></g><rect x="140" y="58" width="46" height="34" rx="4" fill="#17202c" stroke="#6aaeff" stroke-width="3"/><path d="M163 92v34" stroke="#6aaeff" stroke-width="4"/><text x="163" y="81" fill="#6aaeff" font-size="18" text-anchor="middle" font-weight="700">3</text><rect x="226" y="40" width="112" height="138" rx="4" fill="none" stroke="#c9925f" stroke-width="5"/><path d="M226 86h112M226 132h112" stroke="#c9925f" stroke-width="5"/><rect x="236" y="59" width="15" height="24" rx="2" fill="#facc15"/><rect x="256" y="59" width="15" height="24" rx="2" fill="#fb8b8b"/><rect x="276" y="59" width="15" height="24" rx="2" fill="#34d399"/><rect x="296" y="59" width="15" height="24" rx="2" fill="#6aaeff"/><rect x="316" y="59" width="15" height="24" rx="2" fill="#c084fc"/><rect x="236" y="105" width="15" height="24" rx="2" fill="#facc15"/><rect x="256" y="105" width="15" height="24" rx="2" fill="#fb8b8b"/><rect x="276" y="105" width="15" height="24" rx="2" fill="#34d399"/><rect x="296" y="105" width="15" height="24" rx="2" fill="#6aaeff"/><rect x="316" y="105" width="15" height="24" rx="2" fill="#c084fc"/><rect x="236" y="150" width="15" height="24" rx="2" fill="#facc15"/><rect x="256" y="150" width="15" height="24" rx="2" fill="#fb8b8b"/><rect x="276" y="150" width="15" height="24" rx="2" fill="#34d399"/><rect x="296" y="150" width="15" height="24" rx="2" fill="#6aaeff"/><rect x="316" y="150" width="15" height="24" rx="2" fill="#c084fc"/><rect x="348" y="86" width="40" height="54" rx="4" fill="#f3ead2"/><path d="M355 102h26M355 114h26M355 126h26" stroke="#1d2630" stroke-width="2.5"/><text x="98" y="206" fill="#6aaeff" font-size="18" text-anchor="middle" font-weight="700">OLTP</text><text x="300" y="206" fill="#34d399" font-size="18" text-anchor="middle" font-weight="700">OLAP</text></svg>
+'''
+[[visuais]]
+id = "formatos"
+secao = "linhas"
+titulo = "Adding up the stock touches 32 values by row and 8 by column"
+como = "Each square is a value. Yellow: what the sum uses. Struck-through grey: what is read but not used."
+alt = "On the left, eight rows of four squares, all read; on the right, four columns of which only the stock one is read"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><text x="92" y="26" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">by row: 32</text><text x="306" y="26" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">by column: 8</text><rect x="20" y="40" width="32" height="18" rx="3" fill="#475569"/><path d="M24 54l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="57" y="40" width="32" height="18" rx="3" fill="#475569"/><path d="M61 54l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="94" y="40" width="32" height="18" rx="3" fill="#475569"/><path d="M98 54l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="131" y="40" width="32" height="18" rx="3" fill="#facc15"/><rect x="20" y="63" width="32" height="18" rx="3" fill="#475569"/><path d="M24 77l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="57" y="63" width="32" height="18" rx="3" fill="#475569"/><path d="M61 77l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="94" y="63" width="32" height="18" rx="3" fill="#475569"/><path d="M98 77l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="131" y="63" width="32" height="18" rx="3" fill="#facc15"/><rect x="20" y="86" width="32" height="18" rx="3" fill="#475569"/><path d="M24 100l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="57" y="86" width="32" height="18" rx="3" fill="#475569"/><path d="M61 100l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="94" y="86" width="32" height="18" rx="3" fill="#475569"/><path d="M98 100l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="131" y="86" width="32" height="18" rx="3" fill="#facc15"/><rect x="20" y="109" width="32" height="18" rx="3" fill="#475569"/><path d="M24 123l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="57" y="109" width="32" height="18" rx="3" fill="#475569"/><path d="M61 123l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="94" y="109" width="32" height="18" rx="3" fill="#475569"/><path d="M98 123l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="131" y="109" width="32" height="18" rx="3" fill="#facc15"/><rect x="20" y="132" width="32" height="18" rx="3" fill="#475569"/><path d="M24 146l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="57" y="132" width="32" height="18" rx="3" fill="#475569"/><path d="M61 146l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="94" y="132" width="32" height="18" rx="3" fill="#475569"/><path d="M98 146l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="131" y="132" width="32" height="18" rx="3" fill="#facc15"/><rect x="20" y="155" width="32" height="18" rx="3" fill="#475569"/><path d="M24 169l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="57" y="155" width="32" height="18" rx="3" fill="#475569"/><path d="M61 169l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="94" y="155" width="32" height="18" rx="3" fill="#475569"/><path d="M98 169l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="131" y="155" width="32" height="18" rx="3" fill="#facc15"/><rect x="20" y="178" width="32" height="18" rx="3" fill="#475569"/><path d="M24 192l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="57" y="178" width="32" height="18" rx="3" fill="#475569"/><path d="M61 192l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="94" y="178" width="32" height="18" rx="3" fill="#475569"/><path d="M98 192l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="131" y="178" width="32" height="18" rx="3" fill="#facc15"/><rect x="20" y="201" width="32" height="18" rx="3" fill="#475569"/><path d="M24 215l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="57" y="201" width="32" height="18" rx="3" fill="#475569"/><path d="M61 215l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="94" y="201" width="32" height="18" rx="3" fill="#475569"/><path d="M98 215l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="131" y="201" width="32" height="18" rx="3" fill="#facc15"/><rect x="222" y="40" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="266" y="40" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="310" y="40" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="354" y="40" width="32" height="18" rx="3" fill="#facc15" stroke="#facc15" stroke-width="1.5"/><rect x="222" y="63" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="266" y="63" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="310" y="63" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="354" y="63" width="32" height="18" rx="3" fill="#facc15" stroke="#facc15" stroke-width="1.5"/><rect x="222" y="86" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="266" y="86" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="310" y="86" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="354" y="86" width="32" height="18" rx="3" fill="#facc15" stroke="#facc15" stroke-width="1.5"/><rect x="222" y="109" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="266" y="109" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="310" y="109" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="354" y="109" width="32" height="18" rx="3" fill="#facc15" stroke="#facc15" stroke-width="1.5"/><rect x="222" y="132" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="266" y="132" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="310" y="132" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="354" y="132" width="32" height="18" rx="3" fill="#facc15" stroke="#facc15" stroke-width="1.5"/><rect x="222" y="155" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="266" y="155" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="310" y="155" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="354" y="155" width="32" height="18" rx="3" fill="#facc15" stroke="#facc15" stroke-width="1.5"/><rect x="222" y="178" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="266" y="178" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="310" y="178" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="354" y="178" width="32" height="18" rx="3" fill="#facc15" stroke="#facc15" stroke-width="1.5"/><rect x="222" y="201" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="266" y="201" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="310" y="201" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="354" y="201" width="32" height="18" rx="3" fill="#facc15" stroke="#facc15" stroke-width="1.5"/><text x="147" y="246" fill="#facc15" font-size="15" text-anchor="middle">stock</text><text x="370" y="246" fill="#facc15" font-size="15" text-anchor="middle">stock</text><text x="72" y="246" fill="#a9b7c6" font-size="15" text-anchor="middle">read in vain</text><text x="270" y="246" fill="#a9b7c6" font-size="15" text-anchor="middle">untouched</text></svg>
+'''
+[[visuais]]
+id = "mapa"
+secao = "lembrar"
+titulo = "The access pattern separates the workloads"
+como = "Quadrant. To the right, more rows touched per question. Upwards, more times per second."
+alt = "A sale and an order lookup sit at the top left; stock-take and ranking sit at the bottom right"
+spec = '''{"type": "quadrant", "title": "", "represents": "four supermarket workloads", "tipos": {"risk": "Workload"}, "x": {"label": "Rows touched", "low": "few", "high": "many"}, "y": {"label": "Frequency", "low": "rare", "high": "high"}, "points": [{"label": "Sale", "x": 0.12, "y": 0.88}, {"label": "Order", "x": 0.22, "y": 0.68}, {"label": "Ranking", "x": 0.7, "y": 0.3}, {"label": "Stock-take", "x": 0.78, "y": 0.12}]}'''

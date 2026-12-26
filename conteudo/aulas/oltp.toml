@@ -1,0 +1,200 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Operar é mexer em poucas linhas, muitas vezes por segundo. Analisar é ler muitas linhas de poucas colunas, poucas vezes. As duas cargas pedem formatos diferentes no disco."
+imagine = """
+No caixa do mercado, cada pessoa quer passar as suas compras em segundos. No fim do mês, a equipe fecha uma ala e conta o estoque inteiro.
+
+Se a contagem acontece na frente dos caixas, em pleno sábado, a fila cresce. As duas tarefas usam as mesmas prateleiras, mas o ritmo é outro. **OLTP** é o caixa: transações curtas. **OLAP** é o balanço: perguntas longas sobre tudo.
+"""
+
+[preveja]
+intro = "O código guarda os mesmos oito produtos de dois jeitos: linha por linha e coluna por coluna. Ele conta quantos valores cada jeito precisa tocar. É um modelo de papel: um banco real lê blocos, comprime e usa memória cache."
+codigo = '''
+linhas = [(n, f"item {n}", n * 2, n * 10) for n in range(1, 9)]
+ids, nomes, precos, estoques = zip(*linhas)
+lidos_por_linha = 0
+total = 0
+for linha in linhas:
+    lidos_por_linha += len(linha)
+    total += linha[3]
+lidos_por_coluna = len(estoques)
+print(f"Estoque total: {total}")
+print(f"Valores lidos: {lidos_por_linha} por linha, {lidos_por_coluna} por coluna")
+item = linhas[4]
+montado = (ids[4], nomes[4], precos[4], estoques[4])
+print(f"Um item inteiro: 1 lugar por linha, {len(montado)} por coluna")
+'''
+pergunta = "São 8 produtos com 4 campos. Para somar o estoque lendo por linha, quantos valores são tocados: 8 ou 32?"
+resposta = "São 32. Quem lê a linha traz junto o código, o nome e o preço. Por coluna são 8. Para buscar um produto inteiro, a vantagem se inverte: 1 lugar contra 4."
+
+[rodar]
+intro = "Olhe as duas últimas linhas impressas juntas. Nenhum formato ganha nas duas tarefas."
+
+[[linhas]]
+n = 1
+faz = "Monta oito produtos, cada um como uma tupla de quatro valores."
+porque = "É o formato por linha: os dados de um produto ficam lado a lado."
+[[linhas]]
+n = 2
+faz = "Reorganiza os mesmos dados em quatro sequências."
+porque = "`zip(*linhas)` vira a tabela de lado. É o formato por coluna: todos os estoques ficam juntos."
+[[linhas]]
+n = 3
+faz = "Prepara o contador de valores lidos."
+porque = "Contar o que foi tocado mostra o esforço, que o resultado esconde."
+[[linhas]]
+n = 4
+faz = "Prepara a soma."
+porque = "As duas formas chegam ao mesmo total."
+[[linhas]]
+n = 5
+faz = "Passa por todos os produtos."
+porque = "A pergunta \"quanto há no total\" é analítica: ninguém escapa da leitura."
+[[linhas]]
+n = 6
+faz = "Conta os quatro campos da linha."
+porque = "Por linha, o nome e o preço vêm junto, mesmo sem uso."
+[[linhas]]
+n = 7
+faz = "Soma só o estoque."
+porque = "Um valor útil para cada quatro lidos."
+[[linhas]]
+n = 8
+faz = "Conta os valores da coluna de estoque."
+porque = "Por coluna, a leitura toca só o que a pergunta usa."
+[[linhas]]
+n = 9
+faz = "Mostra o total."
+porque = "A resposta é a mesma nos dois formatos. O que muda é o custo."
+[[linhas]]
+n = 10
+faz = "Compara o esforço."
+porque = "Com 40 colunas em vez de 4, a diferença seria dez vezes maior."
+[[linhas]]
+n = 11
+faz = "Busca o quinto produto por linha."
+porque = "É a operação do caixa: um produto, todos os campos, um lugar só."
+[[linhas]]
+n = 12
+faz = "Remonta o mesmo produto a partir das colunas."
+porque = "Quatro lugares diferentes para uma linha. Gravar uma venda também mexeria nos quatro."
+[[linhas]]
+n = 13
+faz = "Mostra a comparação inversa."
+porque = "Por isso não existe \"o formato mais rápido\" sem dizer para qual pergunta."
+
+[quebre]
+intro = "**A decisão errada.** No sábado, o relatório roda no banco dos caixas e consome metade da capacidade. Números inventados para a aula."
+codigo = '''
+chegam, capacidade, relatorio = 100, 120, 60
+fila = 0
+for segundo in range(1, 6):
+    fila = max(0, fila + chegam - (capacidade - relatorio))
+    print(f"Segundo {segundo}: {fila} vendas esperando")
+'''
+ler = """
+A cada segundo chegam 100 vendas, e o banco só dá conta de 60. A fila cresce 40 por segundo e chega a 200 em cinco segundos.
+
+O sistema não caiu nem mostrou erro. Ele ficou lento para quem está comprando, por causa de alguém que nem está na loja.
+"""
+conserto = '''
+chegam, capacidade, relatorio = 100, 120, 0
+fila = 0
+for segundo in range(1, 6):
+    fila = max(0, fila + chegam - (capacidade - relatorio))
+    print(f"Segundo {segundo}: {fila} vendas esperando")
+'''
+porque = "Com o relatório na cópia, sobram 20 vendas por segundo de folga. Rodar de madrugada também aliviaria, até o dia em que alguém precisar do relatório ao meio-dia."
+
+[agora]
+pedido = "Classifique quatro cargas pelo **padrão de acesso**: registrar uma venda, consultar um pedido, somar vendas do ano e listar os mais vendidos. Use as linhas tocadas para decidir."
+dica = "Guarde cada carga em uma tupla com nome e linhas tocadas. Escolha um limite, por exemplo 1.000, e diga que ele é uma escolha sua."
+solucao = '''
+cargas = [
+    ("registrar uma venda", 3),
+    ("consultar um pedido", 12),
+    ("somar vendas do ano", 9_000_000),
+    ("listar os mais vendidos", 9_000_000),
+]
+for nome, tocadas in cargas:
+    tipo = "OLTP" if tocadas < 1000 else "OLAP"
+    print(f"{nome}: {tipo}")
+'''
+explica = "O tipo não depende de quem pergunta nem da ferramenta. Consultar um pedido é leitura, mas é operacional: toca poucas linhas e alguém espera a resposta no balcão."
+
+[arquitetura]
+decisao = "O mercado separa as cargas: o banco dos caixas guarda por linha e atende vendas; uma cópia por coluna, atualizada de hora em hora, atende os relatórios. O preço é operar a cópia e aceitar números de até uma hora atrás."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O volume é pequeno.** Com alguns milhares de linhas e um relatório por dia, um banco só atende as duas cargas.
+
+**O relatório precisa do instante.** Se a decisão depende do estoque de agora, uma hora de atraso não serve.
+
+**Ninguém confere a cópia.** Uma cópia que diverge da origem é pior do que um relatório lento.
+"""
+[[arquitetura.opcoes]]
+nome = "Dois bancos, um para cada carga"
+ganha = "Caixa protegido e relatórios que leem só as colunas usadas."
+custa = "Uma cópia para manter, conferir e pagar, com até uma hora de atraso."
+motivo = "Escolhida: a fila do caixa é a restrição que não pode ceder."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um banco só para tudo"
+ganha = "Menos peças e dado sempre atual."
+custa = "O relatório disputa disco e memória com as vendas."
+motivo = "Recusada: o fechamento do mês cai no dia de maior movimento."
+[[arquitetura.opcoes]]
+nome = "Mais índices no banco dos caixas"
+ganha = "Alguns relatórios ficam mais rápidos sem peça nova."
+custa = "Cada venda passa a atualizar todos os índices."
+motivo = "Recusada: a soma do estoque lê a tabela inteira, e índice não evita isso."
+
+[lembrar]
+resumo = "Descreva o acesso antes de escolher o banco: quantas linhas, quantas colunas, quantas vezes."
+[[lembrar.perguntas]]
+p = "Por que o formato por coluna comprime melhor?"
+r = "Porque valores parecidos ficam lado a lado: mil vezes a mesma cidade cabe em um registro curto que diz \"Recife, mil vezes\"."
+[[lembrar.perguntas]]
+p = "Por que a origem costuma ser normalizada e a cópia analítica não?"
+r = "Na origem, cada fato em um lugar evita gravação contraditória. Na cópia, repetir evita junções a cada leitura, e ela pode ser refeita."
+[[lembrar.perguntas]]
+p = "\"Colunar é sempre mais rápido.\" O que você responde?"
+r = "Depende da pergunta. Para somar poucas colunas de muitas linhas, sim. Para gravar ou buscar uma linha inteira, em geral não."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chaudhuri e Dayal (1997), An overview of data warehousing and OLAP technology"
+url = "https://doi.org/10.1145/248603.248616"
+apoia = "O contraste entre transações curtas e consultas complexas sobre histórico. DOI 10.1145/248603.248616."
+[[fontes]]
+tipo = "cientifica"
+texto = "Abadi, Madden e Hachem (2008), Column-stores vs. row-stores: how different are they really?"
+url = "https://doi.org/10.1145/1376616.1376712"
+apoia = "De onde vem a vantagem do formato por coluna em consultas analíticas. DOI 10.1145/1376616.1376712."
+
+[[visuais]]
+id = "mercado"
+secao = "imagine"
+titulo = "Contar o estoque na frente do caixa para a fila"
+como = "Ilustração. À esquerda, o caixa: poucos itens por vez. À direita, o balanço: todas as prateleiras."
+alt = "Uma esteira de caixa com três itens e, ao lado, uma estante cheia com uma prancheta de contagem"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><rect x="14" y="126" width="168" height="18" rx="9" fill="#64748b"/><rect x="20" y="144" width="156" height="34" fill="#334155"/><g class="move"><rect x="28" y="104" width="22" height="22" rx="3" fill="#facc15"/><circle cx="82" cy="115" r="11" fill="#fb8b8b"/><rect x="112" y="96" width="16" height="30" rx="4" fill="#34d399"/><animateTransform attributeName="transform" type="translate" values="0 0;32 0;0 0" dur="5s" repeatCount="indefinite"/></g><rect x="140" y="58" width="46" height="34" rx="4" fill="#17202c" stroke="#6aaeff" stroke-width="3"/><path d="M163 92v34" stroke="#6aaeff" stroke-width="4"/><text x="163" y="81" fill="#6aaeff" font-size="18" text-anchor="middle" font-weight="700">3</text><rect x="226" y="40" width="112" height="138" rx="4" fill="none" stroke="#c9925f" stroke-width="5"/><path d="M226 86h112M226 132h112" stroke="#c9925f" stroke-width="5"/><rect x="236" y="59" width="15" height="24" rx="2" fill="#facc15"/><rect x="256" y="59" width="15" height="24" rx="2" fill="#fb8b8b"/><rect x="276" y="59" width="15" height="24" rx="2" fill="#34d399"/><rect x="296" y="59" width="15" height="24" rx="2" fill="#6aaeff"/><rect x="316" y="59" width="15" height="24" rx="2" fill="#c084fc"/><rect x="236" y="105" width="15" height="24" rx="2" fill="#facc15"/><rect x="256" y="105" width="15" height="24" rx="2" fill="#fb8b8b"/><rect x="276" y="105" width="15" height="24" rx="2" fill="#34d399"/><rect x="296" y="105" width="15" height="24" rx="2" fill="#6aaeff"/><rect x="316" y="105" width="15" height="24" rx="2" fill="#c084fc"/><rect x="236" y="150" width="15" height="24" rx="2" fill="#facc15"/><rect x="256" y="150" width="15" height="24" rx="2" fill="#fb8b8b"/><rect x="276" y="150" width="15" height="24" rx="2" fill="#34d399"/><rect x="296" y="150" width="15" height="24" rx="2" fill="#6aaeff"/><rect x="316" y="150" width="15" height="24" rx="2" fill="#c084fc"/><rect x="348" y="86" width="40" height="54" rx="4" fill="#f3ead2"/><path d="M355 102h26M355 114h26M355 126h26" stroke="#1d2630" stroke-width="2.5"/><text x="98" y="206" fill="#6aaeff" font-size="18" text-anchor="middle" font-weight="700">OLTP</text><text x="300" y="206" fill="#34d399" font-size="18" text-anchor="middle" font-weight="700">OLAP</text></svg>
+'''
+[[visuais]]
+id = "formatos"
+secao = "linhas"
+titulo = "Somar o estoque toca 32 valores por linha e 8 por coluna"
+como = "Cada quadrado é um valor. Amarelo: o que a soma usa. Cinza riscado: o que é lido sem uso."
+alt = "À esquerda, oito linhas de quatro quadrados, todos lidos; à direita, quatro colunas em que só a de estoque é lida"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><text x="92" y="26" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">por linha: 32</text><text x="306" y="26" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">por coluna: 8</text><rect x="20" y="40" width="32" height="18" rx="3" fill="#475569"/><path d="M24 54l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="57" y="40" width="32" height="18" rx="3" fill="#475569"/><path d="M61 54l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="94" y="40" width="32" height="18" rx="3" fill="#475569"/><path d="M98 54l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="131" y="40" width="32" height="18" rx="3" fill="#facc15"/><rect x="20" y="63" width="32" height="18" rx="3" fill="#475569"/><path d="M24 77l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="57" y="63" width="32" height="18" rx="3" fill="#475569"/><path d="M61 77l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="94" y="63" width="32" height="18" rx="3" fill="#475569"/><path d="M98 77l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="131" y="63" width="32" height="18" rx="3" fill="#facc15"/><rect x="20" y="86" width="32" height="18" rx="3" fill="#475569"/><path d="M24 100l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="57" y="86" width="32" height="18" rx="3" fill="#475569"/><path d="M61 100l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="94" y="86" width="32" height="18" rx="3" fill="#475569"/><path d="M98 100l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="131" y="86" width="32" height="18" rx="3" fill="#facc15"/><rect x="20" y="109" width="32" height="18" rx="3" fill="#475569"/><path d="M24 123l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="57" y="109" width="32" height="18" rx="3" fill="#475569"/><path d="M61 123l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="94" y="109" width="32" height="18" rx="3" fill="#475569"/><path d="M98 123l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="131" y="109" width="32" height="18" rx="3" fill="#facc15"/><rect x="20" y="132" width="32" height="18" rx="3" fill="#475569"/><path d="M24 146l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="57" y="132" width="32" height="18" rx="3" fill="#475569"/><path d="M61 146l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="94" y="132" width="32" height="18" rx="3" fill="#475569"/><path d="M98 146l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="131" y="132" width="32" height="18" rx="3" fill="#facc15"/><rect x="20" y="155" width="32" height="18" rx="3" fill="#475569"/><path d="M24 169l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="57" y="155" width="32" height="18" rx="3" fill="#475569"/><path d="M61 169l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="94" y="155" width="32" height="18" rx="3" fill="#475569"/><path d="M98 169l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="131" y="155" width="32" height="18" rx="3" fill="#facc15"/><rect x="20" y="178" width="32" height="18" rx="3" fill="#475569"/><path d="M24 192l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="57" y="178" width="32" height="18" rx="3" fill="#475569"/><path d="M61 192l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="94" y="178" width="32" height="18" rx="3" fill="#475569"/><path d="M98 192l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="131" y="178" width="32" height="18" rx="3" fill="#facc15"/><rect x="20" y="201" width="32" height="18" rx="3" fill="#475569"/><path d="M24 215l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="57" y="201" width="32" height="18" rx="3" fill="#475569"/><path d="M61 215l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="94" y="201" width="32" height="18" rx="3" fill="#475569"/><path d="M98 215l24-10" stroke="#a9b7c6" stroke-width="2"/><rect x="131" y="201" width="32" height="18" rx="3" fill="#facc15"/><rect x="222" y="40" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="266" y="40" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="310" y="40" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="354" y="40" width="32" height="18" rx="3" fill="#facc15" stroke="#facc15" stroke-width="1.5"/><rect x="222" y="63" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="266" y="63" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="310" y="63" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="354" y="63" width="32" height="18" rx="3" fill="#facc15" stroke="#facc15" stroke-width="1.5"/><rect x="222" y="86" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="266" y="86" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="310" y="86" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="354" y="86" width="32" height="18" rx="3" fill="#facc15" stroke="#facc15" stroke-width="1.5"/><rect x="222" y="109" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="266" y="109" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="310" y="109" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="354" y="109" width="32" height="18" rx="3" fill="#facc15" stroke="#facc15" stroke-width="1.5"/><rect x="222" y="132" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="266" y="132" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="310" y="132" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="354" y="132" width="32" height="18" rx="3" fill="#facc15" stroke="#facc15" stroke-width="1.5"/><rect x="222" y="155" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="266" y="155" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="310" y="155" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="354" y="155" width="32" height="18" rx="3" fill="#facc15" stroke="#facc15" stroke-width="1.5"/><rect x="222" y="178" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="266" y="178" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="310" y="178" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="354" y="178" width="32" height="18" rx="3" fill="#facc15" stroke="#facc15" stroke-width="1.5"/><rect x="222" y="201" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="266" y="201" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="310" y="201" width="32" height="18" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><rect x="354" y="201" width="32" height="18" rx="3" fill="#facc15" stroke="#facc15" stroke-width="1.5"/><text x="147" y="246" fill="#facc15" font-size="15" text-anchor="middle">estoque</text><text x="370" y="246" fill="#facc15" font-size="15" text-anchor="middle">estoque</text><text x="72" y="246" fill="#a9b7c6" font-size="15" text-anchor="middle">lidos à toa</text><text x="270" y="246" fill="#a9b7c6" font-size="15" text-anchor="middle">nem tocados</text></svg>
+'''
+[[visuais]]
+id = "mapa"
+secao = "lembrar"
+titulo = "O padrão de acesso separa as cargas"
+como = "Quadrante. Para a direita, mais linhas tocadas por pergunta. Para cima, mais vezes por segundo."
+alt = "Venda e consulta de pedido ficam no alto à esquerda; balanço e ranking ficam embaixo à direita"
+spec = '''{"type": "quadrant", "title": "", "represents": "quatro cargas do mercado", "tipos": {"risk": "Carga"}, "x": {"label": "Linhas tocadas", "low": "poucas", "high": "muitas"}, "y": {"label": "Frequência", "low": "rara", "high": "alta"}, "points": [{"label": "Venda", "x": 0.12, "y": 0.88}, {"label": "Pedido", "x": 0.22, "y": 0.68}, {"label": "Ranking", "x": 0.7, "y": 0.3}, {"label": "Balanço", "x": 0.78, "y": 0.12}]}'''

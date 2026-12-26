@@ -1,0 +1,152 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Data Vault separates three things: who exists (hub), who is linked to whom (link) and how each one was on each date (satellite). Nothing is changed; everything is added."
+imagine = """
+A registry office keeps three kinds of book. One lists the people, each with their own entry. Another lists the ties: who married whom, who owns which house. The third holds the statements, with the date and the name of whoever made them.
+
+When someone changes address, the office doesn't erase the old statement. It files another one. Years later, you can still ask: what was on record here on 10 March?
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE hub_customer (hk_customer VARCHAR, customer VARCHAR, loaded_on DATE, source VARCHAR);
+INSERT INTO hub_customer VALUES ('h1', 'CL1', '2026-03-01', 'app'), ('h2', 'CL2', '2026-03-01', 'app');
+CREATE TABLE hub_policy (hk_policy VARCHAR, loaded_on DATE, source VARCHAR);
+INSERT INTO hub_policy VALUES ('a7', '2026-03-01', 'app');
+CREATE TABLE link_holder (hk_customer VARCHAR, hk_policy VARCHAR, loaded_on DATE, source VARCHAR);
+INSERT INTO link_holder VALUES ('h1', 'a7', '2026-03-01', 'app'), ('h2', 'a7', '2026-03-01', 'app');
+CREATE TABLE sat_customer (hk_customer VARCHAR, segment VARCHAR, loaded_on DATE, source VARCHAR);
+INSERT INTO sat_customer VALUES
+  ('h2', 'basic', '2026-03-01', 'app'), ('h2', 'full', '2026-03-15', 'app');
+'''
+
+[preveja]
+intro = """
+Farol Insurance is fictional. The keys `h1`, `h2` and `a7` are short to fit the screen; the next lesson shows how they are generated.
+
+Customer CL2 was on the basic plan. The load on 15 March brought the full plan. An audit asks what the company knew on 10 March.
+"""
+codigo = '''
+SELECT h.customer, s.segment, s.loaded_on, s.source
+FROM hub_customer AS h
+JOIN sat_customer AS s ON s.hk_customer = h.hk_customer
+WHERE h.customer = 'CL2'
+  AND s.loaded_on <= DATE '2026-03-10'
+ORDER BY s.loaded_on DESC
+LIMIT 1;
+'''
+pergunta = "Is the answer for 10 March `basic` or `full`?"
+resposta = "It is `basic`. The 15 March row hadn't arrived yet. The satellite keeps the load date and the source of each version, so the answer comes with its evidence."
+
+[rodar]
+intro = "Look at the last two columns: when the data arrived and from which system. They are what an audit rests on."
+
+[[linhas]]
+n = 1
+faz = "Asks for the plan, with load date and source."
+porque = "Every record in the vault carries these two fields. Without them, the answer would be an opinion."
+[[linhas]]
+n = 2
+faz = "Starts from the hub."
+porque = "The hub holds only the business key. It says that CL2 exists, and nothing else."
+[[linhas]]
+n = 3
+faz = "Fetches the versions from the satellite."
+porque = "There is one row for each change received. The join brings them all."
+[[linhas]]
+n = 4
+faz = "Chooses the customer by business key."
+porque = "It is the code people know, the same in any source system."
+[[linhas]]
+n = 5
+faz = "Discards what arrived after the date."
+porque = "The question is about what was known, not about what is known today."
+[[linhas]]
+n = 6
+faz = "Puts the most recent version first."
+porque = "Among those that had already arrived, the last one counts."
+[[linhas]]
+n = 7
+faz = "Keeps one row."
+porque = "It is the picture on that day."
+
+[quebre]
+intro = "To \"save space\", someone updates the satellite instead of inserting."
+codigo = '''
+DELETE FROM sat_customer WHERE loaded_on = '2026-03-15';
+UPDATE sat_customer SET segment = 'full' WHERE hk_customer = 'h2';
+SELECT segment, loaded_on
+FROM sat_customer
+WHERE hk_customer = 'h2' AND loaded_on <= DATE '2026-03-10'
+ORDER BY loaded_on DESC
+LIMIT 1;
+'''
+ler = """
+The query now answers `full`, loaded on 1 March. That is false: on that day the system sent `basic`.
+
+The first statement only recreates the situation before the second load. The damage is in the `UPDATE`: it changed the content and left the old date. The audit gets a wrong answer that looks like evidence.
+"""
+conserto = '''
+DELETE FROM sat_customer WHERE loaded_on = '2026-03-15';
+INSERT INTO sat_customer VALUES ('h2', 'full', '2026-03-15', 'app');
+SELECT segment, loaded_on
+FROM sat_customer
+WHERE hk_customer = 'h2' AND loaded_on <= DATE '2026-03-10'
+ORDER BY loaded_on DESC
+LIMIT 1;
+'''
+porque = "In the vault, a change is a new row. Take `UPDATE` and `DELETE` permission on these tables away from the load routine, and the rule no longer depends on memory. A request to erase personal data follows its own recorded process."
+
+[agora]
+pedido = "A new source has arrived: the call centre, with customers' phone numbers. Add it **without touching** any existing table and list every customer with a phone, if there is one."
+dica = "Create another satellite attached to the same hub. To list everyone, use `LEFT JOIN`."
+solucao = '''
+CREATE TABLE sat_phone (hk_customer VARCHAR, phone VARCHAR, loaded_on DATE, source VARCHAR);
+INSERT INTO sat_phone VALUES ('h1', '5555', '2026-04-02', 'call centre');
+SELECT h.customer, t.phone, t.source
+FROM hub_customer AS h
+LEFT JOIN sat_phone AS t ON t.hk_customer = h.hk_customer
+ORDER BY h.customer;
+'''
+explica = "The old loads never noticed. Personal data in a satellite of its own also helps you restrict access and apply a retention period."
+
+[lembrar]
+resumo = "The hub says who, the link says with whom, the satellite says how it was and when we knew."
+[[lembrar.perguntas]]
+p = "Why does the link accept two holders without a change of structure?"
+r = "Because each row is a pair. Policy a7 has two rows, one per holder. The rule \"one holder only\" isn't built into the design."
+[[lembrar.perguntas]]
+p = "Should a business user query the vault directly?"
+r = "In general, no. There are many tables and joins. Consumption comes in a layer above, often as a star."
+[[lembrar.perguntas]]
+p = "What makes a business key a poor choice for a hub?"
+r = "Changing over time, being reused or having a different format in each system. The same person would become two records."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Giebler and others (2019), Modeling data lakes with Data Vault: practical experiences, assessment, and lessons learned"
+url = "https://doi.org/10.1007/978-3-030-33223-5_7"
+apoia = "Practical experience of using Data Vault to model data from varied sources. DOI 10.1007/978-3-030-33223-5_7."
+[[fontes]]
+tipo = "tecnica"
+texto = "Linstedt and Olschimke (2016), Data Vault 2.0 modeling, a chapter of the method's reference book"
+url = "https://doi.org/10.1016/b978-0-12-802510-9.00004-0"
+apoia = "The chapter that presents modelling with hubs, links and satellites. DOI 10.1016/b978-0-12-802510-9.00004-0."
+
+[[visuais]]
+id = "cartorio"
+secao = "imagine"
+titulo = "Three books, and none of them is erased"
+como = "Illustration. The blue book lists who exists, the yellow one lists the ties and the green one receives dated statements."
+alt = "Three books on a desk: people, ties and statements, with a new page arriving at the third"
+svg = '''
+<svg viewBox="0 0 400 225" font-family="system-ui"><rect width="400" height="225" fill="#0f1419"/><rect x="14" y="58" width="108" height="118" rx="6" fill="#6aaeff"/><rect x="14" y="58" width="14" height="118" rx="4" fill="#0f1419" opacity=".35"/><rect x="38" y="72" width="74" height="86" rx="3" fill="#f3ead2"/><rect x="146" y="58" width="108" height="118" rx="6" fill="#facc15"/><rect x="146" y="58" width="14" height="118" rx="4" fill="#0f1419" opacity=".35"/><rect x="170" y="72" width="74" height="86" rx="3" fill="#f3ead2"/><rect x="278" y="58" width="108" height="118" rx="6" fill="#34d399"/><rect x="278" y="58" width="14" height="118" rx="4" fill="#0f1419" opacity=".35"/><rect x="302" y="72" width="74" height="86" rx="3" fill="#f3ead2"/><text x="75" y="102" fill="#1d2630" font-size="17" text-anchor="middle" font-weight="700">CL1</text><text x="75" y="132" fill="#1d2630" font-size="17" text-anchor="middle" font-weight="700">CL2</text><text x="207" y="102" fill="#1d2630" font-size="16" text-anchor="middle" font-weight="700">CL1-a7</text><text x="207" y="132" fill="#1d2630" font-size="16" text-anchor="middle" font-weight="700">CL2-a7</text><text x="339" y="98" fill="#1d2630" font-size="15" text-anchor="middle">1 Mar</text><text x="339" y="122" fill="#1d2630" font-size="15" text-anchor="middle">15 Mar</text><g class="move"><rect x="304" y="14" width="70" height="26" rx="3" fill="#f3ead2" stroke="#34d399" stroke-width="2"/><path d="M314 24h50M314 31h34" stroke="#1d2630" stroke-width="2"/><animateTransform attributeName="transform" type="translate" values="0 0;0 26;0 0" dur="4s" repeatCount="indefinite"/></g><path d="M8 178H392" stroke="#8a5a35" stroke-width="8"/><text x="68" y="208" fill="#6aaeff" font-size="18" text-anchor="middle" font-weight="700">hub</text><text x="200" y="208" fill="#facc15" font-size="18" text-anchor="middle" font-weight="700">link</text><text x="332" y="208" fill="#34d399" font-size="18" text-anchor="middle" font-weight="700">satellite</text></svg>
+'''
+[[visuais]]
+id = "pecas"
+secao = "linhas"
+titulo = "Satellites sit around; the hubs hardly change"
+como = "Blue: hub. Yellow: link. Green: satellite. The dashed satellite is the new source in the challenge: it slots in without moving the others."
+alt = "Customer hub linked by a holder link to the policy hub; the customer hub has the plan and phone satellites, the latter dashed"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g stroke="#a9b7c6" stroke-width="2.5"><path d="M74 146H200M200 146H326M74 146V60M74 146V222"/></g><ellipse cx="74" cy="146" rx="48" ry="36" fill="#17202c" stroke="#6aaeff" stroke-width="4"/><text x="74" y="151" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">customer</text><ellipse cx="326" cy="146" rx="48" ry="36" fill="#17202c" stroke="#6aaeff" stroke-width="4"/><text x="326" y="151" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">policy</text><path d="M200 104l52 42-52 42-52-42z" fill="#17202c" stroke="#facc15" stroke-width="4"/><text x="200" y="151" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">holder</text><rect x="24" y="22" width="100" height="40" rx="8" fill="#17202c" stroke="#34d399" stroke-width="3"/><rect x="24" y="202" width="100" height="38" rx="8" fill="#17202c" stroke="#34d399" stroke-width="3" stroke-dasharray="7 5"/><text x="74" y="47" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">plan</text><text x="74" y="226" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">phone</text><text x="136" y="226" fill="#34d399" font-size="15" text-anchor="start">new source</text><text x="136" y="47" fill="#a9b7c6" font-size="15" text-anchor="start">date and source</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M122 146H150"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M278 146H250"/></circle></svg>
+'''

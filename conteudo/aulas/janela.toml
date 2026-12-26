@@ -1,0 +1,150 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Uma função de janela olha as linhas vizinhas para calcular um valor, mas mantém todas as linhas no resultado."
+imagine = """
+Em uma fila, cada pessoa pode olhar para quem está na frente, contar quantas já passaram e ver a sua posição. Ninguém sai da fila para fazer isso.
+
+O `GROUP BY` junta a fila inteira em uma pessoa só. A função de janela deixa a fila como está e escreve um número na mão de cada pessoa.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE treinos (pessoa VARCHAR, semana INTEGER, km INTEGER);
+INSERT INTO treinos VALUES
+  ('Lia', 1, 20), ('Lia', 2, 30), ('Lia', 3, 25),
+  ('Raí', 1, 30), ('Raí', 2, 10), ('Raí', 3, 40);
+'''
+
+[preveja]
+intro = "Duas pessoas pedalaram por três semanas. A consulta calcula três coisas para cada semana: o acumulado, a diferença para a semana anterior e a posição geral."
+codigo = '''
+SELECT pessoa, semana, km,
+       sum(km) OVER (PARTITION BY pessoa ORDER BY semana) AS acumulado,
+       km - lag(km) OVER (PARTITION BY pessoa ORDER BY semana) AS diferenca,
+       rank() OVER (ORDER BY km DESC) AS posicao
+FROM treinos
+ORDER BY pessoa, semana;
+'''
+pergunta = "A tabela tem 6 linhas e 2 pessoas. Quantas linhas saem: 2 ou 6?"
+resposta = "Saem 6. A janela calcula sobre um grupo de linhas sem juntá-las. O acumulado recomeça em Raí, porque cada pessoa é uma partição."
+
+[rodar]
+intro = "Olhe três pontos: o acumulado que recomeça, a primeira diferença de cada pessoa em `NULL` e as duas marcas de 30 km empatadas na posição 2."
+
+[[linhas]]
+n = 1
+faz = "Mostra as colunas originais."
+porque = "Com janela, o detalhe continua disponível ao lado do cálculo."
+[[linhas]]
+n = 2
+faz = "Soma os quilômetros da pessoa, da primeira semana até a atual."
+porque = "`OVER` transforma a soma em janela. `PARTITION BY` separa as pessoas e `ORDER BY` diz até onde a soma já andou."
+[[linhas]]
+n = 3
+faz = "Subtrai o valor da semana anterior da mesma pessoa."
+porque = "`lag` busca a linha de trás. Na primeira semana não há anterior, e o resultado é `NULL`, não zero."
+[[linhas]]
+n = 4
+faz = "Dá a posição de cada treino entre todos, do maior para o menor."
+porque = "Sem `PARTITION BY`, a janela é a tabela inteira. `rank` dá a mesma posição aos empates e pula a seguinte: 2, 2, 4."
+[[linhas]]
+n = 5
+faz = "Lê os seis treinos."
+porque = "As três janelas trabalham sobre as mesmas linhas."
+[[linhas]]
+n = 6
+faz = "Ordena o resultado final."
+porque = "A ordem dentro de `OVER` serve ao cálculo. A ordem da tela é esta aqui."
+
+[quebre]
+intro = "Alguém quer a melhor semana de cada pessoa e filtra pela posição dentro do `WHERE`."
+codigo = '''
+SELECT pessoa, semana, km
+FROM treinos
+WHERE row_number() OVER (PARTITION BY pessoa ORDER BY km DESC) = 1
+ORDER BY pessoa;
+'''
+ler = """
+A mensagem diz que o `WHERE` não pode conter funções de janela.
+
+O motivo é a ordem do trabalho: o banco filtra as linhas primeiro e só depois calcula as janelas. Quando o `WHERE` roda, a posição ainda não existe.
+"""
+conserto = '''
+WITH marcados AS (
+    SELECT pessoa, semana, km,
+           row_number() OVER (PARTITION BY pessoa ORDER BY km DESC, semana) AS ordem
+    FROM treinos
+)
+SELECT pessoa, semana, km
+FROM marcados
+WHERE ordem = 1
+ORDER BY pessoa;
+'''
+porque = "Calcule a janela em uma etapa e filtre na seguinte. O conserto também desempata pela semana, para o resultado não depender da sorte. O DuckDB tem o atalho `QUALIFY`, que não existe em todos os bancos."
+
+[agora]
+pedido = "Calcule a **média móvel de duas semanas** de cada pessoa: a semana atual e a anterior."
+dica = "Dentro de `OVER`, depois da ordem, diga quais linhas entram: `ROWS BETWEEN 1 PRECEDING AND CURRENT ROW`."
+solucao = '''
+SELECT pessoa, semana,
+       avg(km) OVER (
+           PARTITION BY pessoa ORDER BY semana
+           ROWS BETWEEN 1 PRECEDING AND CURRENT ROW
+       ) AS media_2
+FROM treinos
+ORDER BY pessoa, semana;
+'''
+explica = "Na primeira semana a janela tem uma linha só, então a média é o próprio valor: 20 para Lia e 30 para Raí. Se o relatório precisa de duas semanas completas, trate essa linha à parte."
+
+[lembrar]
+resumo = "`GROUP BY` junta linhas; a janela calcula e deixa as linhas como estão."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre `rank`, `dense_rank` e `row_number`?"
+r = "Com um empate no segundo lugar: `rank` dá 2, 2, 4; `dense_rank` dá 2, 2, 3; `row_number` dá 2, 3, 4 e escolhe um dos empatados para vir antes."
+[[lembrar.perguntas]]
+p = "Por que um acumulado pode dar um salto quando a coluna de ordem tem valores repetidos?"
+r = "Porque a janela padrão com `ORDER BY` inclui todas as linhas empatadas com a atual. Desempate a ordem ou escreva `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`."
+[[lembrar.perguntas]]
+p = "Quando usar janela em vez de `GROUP BY`?"
+r = "Quando você precisa do detalhe e do resumo lado a lado, como cada venda e o total do dia."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Leis e outros (2015), Efficient processing of window functions in analytical SQL queries"
+url = "https://doi.org/10.14778/2794367.2794375"
+apoia = "Ranking, média móvel e soma acumulada como usos de janela, e como calculá-las. DOI 10.14778/2794367.2794375."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB: funções de janela"
+url = "https://duckdb.org/docs/2.0/sql/functions/window_functions.html"
+apoia = "Partição, ordem, a janela padrão e as funções `lag`, `rank` e `row_number`."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB: cláusula QUALIFY"
+url = "https://duckdb.org/docs/2.0/sql/query_syntax/qualify.html"
+apoia = "O filtro sobre o resultado de uma janela."
+
+[[visuais]]
+id = "fila"
+secao = "imagine"
+titulo = "Cada pessoa vê quem veio antes sem sair da fila"
+como = "Ilustração. A moldura amarela é a janela: a pessoa atual e quem veio antes. Ela anda, e a fila continua inteira."
+alt = "Quatro pessoas em fila com uma moldura amarela em volta de duas delas, e um número na frente de cada uma"
+svg = '''
+<svg viewBox="0 0 400 225" font-family="system-ui"><rect width="400" height="225" fill="#0f1419"/><circle cx="62" cy="92" r="17" fill="#6aaeff"/><path d="M38 176q0-60 24-60t24 60z" fill="#6aaeff"/><text x="62" y="204" fill="#e6edf3" font-size="17" text-anchor="middle" font-weight="700">1</text><circle cx="154" cy="92" r="17" fill="#34d399"/><path d="M130 176q0-60 24-60t24 60z" fill="#34d399"/><text x="154" y="204" fill="#e6edf3" font-size="17" text-anchor="middle" font-weight="700">2</text><circle cx="246" cy="92" r="17" fill="#c084fc"/><path d="M222 176q0-60 24-60t24 60z" fill="#c084fc"/><text x="246" y="204" fill="#e6edf3" font-size="17" text-anchor="middle" font-weight="700">3</text><circle cx="338" cy="92" r="17" fill="#f472b6"/><path d="M314 176q0-60 24-60t24 60z" fill="#f472b6"/><text x="338" y="204" fill="#e6edf3" font-size="17" text-anchor="middle" font-weight="700">4</text><path d="M20 180H380" stroke="#64748b" stroke-width="3"/><rect class="move" x="30" y="60" width="156" height="126" rx="12" fill="none" stroke="#facc15" stroke-width="4"><animate attributeName="x" values="30;30;122;122;214;214;30" keyTimes="0;.25;.33;.58;.66;.95;1" dur="7s" repeatCount="indefinite"/></rect><text x="200" y="38" fill="#facc15" font-size="17" text-anchor="middle">a janela anda, a fila fica</text></svg>
+'''
+[[visuais]]
+id = "particoes"
+secao = "linhas"
+titulo = "O acumulado recomeça a cada pessoa"
+como = "As cores separam as partições. Compare a última coluna na troca de Lia para Raí."
+alt = "Tabela de seis treinos com quilômetros e acumulado: Lia 20, 50, 75; Raí 30, 40, 80"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><rect x="30" y="18" width="340" height="196" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="30" y="18" width="340" height="28" rx="5" fill="#6aaeff" opacity=".28"/><text x="37" y="37" fill="#6aaeff" font-size="15" font-weight="700">pessoa</text><text x="117" y="37" fill="#6aaeff" font-size="15" font-weight="700">semana</text><text x="207" y="37" fill="#6aaeff" font-size="15" font-weight="700">km</text><text x="267" y="37" fill="#6aaeff" font-size="15" font-weight="700">acumulado</text><rect x="32" y="48" width="336" height="24" rx="4" fill="#6aaeff" opacity=".3"/><text x="37" y="65" fill="#e6edf3" font-size="15">Lia</text><text x="117" y="65" fill="#e6edf3" font-size="15">1</text><text x="207" y="65" fill="#e6edf3" font-size="15">20</text><text x="267" y="65" fill="#e6edf3" font-size="15">20</text><rect x="32" y="76" width="336" height="24" rx="4" fill="#6aaeff" opacity=".3"/><text x="37" y="93" fill="#e6edf3" font-size="15">Lia</text><text x="117" y="93" fill="#e6edf3" font-size="15">2</text><text x="207" y="93" fill="#e6edf3" font-size="15">30</text><text x="267" y="93" fill="#e6edf3" font-size="15">50</text><rect x="32" y="104" width="336" height="24" rx="4" fill="#6aaeff" opacity=".3"/><text x="37" y="121" fill="#e6edf3" font-size="15">Lia</text><text x="117" y="121" fill="#e6edf3" font-size="15">3</text><text x="207" y="121" fill="#e6edf3" font-size="15">25</text><text x="267" y="121" fill="#e6edf3" font-size="15">75</text><rect x="32" y="132" width="336" height="24" rx="4" fill="#34d399" opacity=".3"/><text x="37" y="149" fill="#e6edf3" font-size="15">Raí</text><text x="117" y="149" fill="#e6edf3" font-size="15">1</text><text x="207" y="149" fill="#e6edf3" font-size="15">30</text><text x="267" y="149" fill="#e6edf3" font-size="15">30</text><rect x="32" y="160" width="336" height="24" rx="4" fill="#34d399" opacity=".3"/><text x="37" y="177" fill="#e6edf3" font-size="15">Raí</text><text x="117" y="177" fill="#e6edf3" font-size="15">2</text><text x="207" y="177" fill="#e6edf3" font-size="15">10</text><text x="267" y="177" fill="#e6edf3" font-size="15">40</text><rect x="32" y="188" width="336" height="24" rx="4" fill="#34d399" opacity=".3"/><text x="37" y="205" fill="#e6edf3" font-size="15">Raí</text><text x="117" y="205" fill="#e6edf3" font-size="15">3</text><text x="207" y="205" fill="#e6edf3" font-size="15">40</text><text x="267" y="205" fill="#e6edf3" font-size="15">80</text><path d="M30 130H370" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/></svg>
+'''
+[[visuais]]
+id = "linhas"
+secao = "lembrar"
+titulo = "Raí desacelerou na semana 2 e passou Lia na 3"
+como = "Linhas com o acumulado de cada pessoa. A inclinação é o quanto ela pedalou naquela semana."
+alt = "Gráfico de linhas: Lia vai de 20 a 50 e 75; Raí vai de 30 a 40 e 80"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "quilômetros acumulados", "x": ["sem 1", "sem 2", "sem 3"], "series": [{"name": "Lia", "values": [20, 50, 75]}, {"name": "Raí", "values": [30, 40, 80]}]}'''

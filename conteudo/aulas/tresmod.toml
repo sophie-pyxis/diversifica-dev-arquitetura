@@ -1,0 +1,236 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A mesma pergunta pode ter a mesma resposta em três modelos. O que muda é o custo de perguntar, o custo de gravar e o que cada modelo ainda lembra."
+imagine = """
+Uma mesma viagem cabe em três papéis. O mapa de ruas mostra cada esquina e serve a quem dirige. O mapa do metrô esconde as ruas e responde depressa "quantas estações faltam". O diário de bordo anota cada parada com hora e testemunha.
+
+Ninguém pergunta qual papel está certo. Cada um foi feito para uma pergunta, e os três precisam concordar sobre onde você chegou.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE produto (id INTEGER, nome VARCHAR);
+INSERT INTO produto VALUES (1, 'consignado'), (2, 'giro');
+CREATE TABLE contrato (id VARCHAR, produto_id INTEGER);
+INSERT INTO contrato VALUES ('C1', 2), ('C2', 1), ('C3', 1), ('C4', 2);
+CREATE TABLE parcela (contrato_id VARCHAR, vencimento DATE, saldo INTEGER);
+INSERT INTO parcela VALUES ('C1', '2026-10-10', 8000), ('C2', '2026-06-27', 5000),
+  ('C3', '2026-07-17', 12000), ('C4', '2026-06-02', 3000);
+CREATE TABLE dim_produto AS SELECT * FROM produto;
+CREATE TABLE fato_posicao (dia DATE, produto_id INTEGER, contrato VARCHAR, saldo INTEGER, dias_atraso INTEGER);
+INSERT INTO fato_posicao VALUES ('2026-09-30', 2, 'C1', 8000, 0), ('2026-09-30', 1, 'C2', 5000, 95),
+  ('2026-09-30', 1, 'C3', 12000, 75), ('2026-09-30', 2, 'C4', 3000, 120);
+CREATE TABLE hub_contrato (hk VARCHAR, contrato VARCHAR);
+INSERT INTO hub_contrato VALUES ('h2', 'C2');
+CREATE TABLE sat_posicao (hk VARCHAR, carga DATE, saldo INTEGER, origem VARCHAR);
+INSERT INTO sat_posicao VALUES ('h2', '2026-09-01', 5000, 'central'),
+  ('h2', '2026-09-15', 4000, 'central'), ('h2', '2026-09-28', 5000, 'ajuste');
+'''
+
+[preveja]
+intro = """
+O Banco Alameda é fictício, e cada contrato tem uma só parcela em aberto, para caber na tela. A pergunta: quanto está vencido há **mais de 90 dias**, por produto, em 30 de setembro de 2026?
+
+A primeira consulta usa a terceira forma normal (3FN), como no sistema de origem. A segunda usa a estrela, em que o atraso já foi calculado na carga.
+"""
+codigo = '''
+SELECT p.nome, sum(x.saldo) AS vencido
+FROM parcela AS x
+JOIN contrato AS k ON k.id = x.contrato_id
+JOIN produto AS p ON p.id = k.produto_id
+WHERE DATE '2026-09-30' - x.vencimento > 90
+GROUP BY p.nome
+ORDER BY p.nome;
+
+SELECT p.nome, sum(f.saldo) AS vencido
+FROM fato_posicao AS f
+JOIN dim_produto AS p ON p.id = f.produto_id
+WHERE f.dia = DATE '2026-09-30' AND f.dias_atraso > 90
+GROUP BY p.nome
+ORDER BY p.nome;
+'''
+pergunta = "O contrato C3 deve 12.000 e está 75 dias atrasado. Ele entra na soma: em nenhuma, em uma ou nas duas consultas?"
+resposta = "Em nenhuma. As duas usam o corte de 90 dias e chegam ao mesmo resultado: 5.000 no consignado e 3.000 no giro. Elas concordam porque a regra é a mesma, e não porque os modelos garantam isso."
+
+[rodar]
+intro = "Confira que os dois resultados são iguais. Depois compare onde está a conta do atraso: dentro da primeira consulta e fora da segunda."
+
+[[linhas]]
+n = 1
+faz = "Pede o produto e o valor vencido."
+porque = "É a mesma pergunta que a segunda consulta vai fazer."
+[[linhas]]
+n = 2
+faz = "Começa pelas parcelas."
+porque = "Na 3FN, o saldo mora na parcela, e o produto está a duas tabelas."
+[[linhas]]
+n = 3
+faz = "Sobe para o contrato."
+porque = "A primeira junção."
+[[linhas]]
+n = 4
+faz = "Sobe para o produto."
+porque = "A segunda junção. Com cliente e segmento, seriam mais."
+[[linhas]]
+n = 5
+faz = "Calcula o atraso na hora e aplica o corte."
+porque = "Subtrair datas dá a quantidade de dias. A regra fica escrita dentro da consulta, e cada pessoa que a copia pode mudá-la."
+[[linhas]]
+n = 6
+faz = "Soma por produto."
+porque = "O resultado sai no grão pedido."
+[[linhas]]
+n = 7
+faz = "Ordena."
+porque = "Para comparar com a outra."
+[[linhas]]
+n = 9
+faz = "Repete a pergunta na estrela."
+porque = "Mesmo resultado, outro caminho."
+[[linhas]]
+n = 10
+faz = "Lê a foto diária da carteira."
+porque = "O grão é um contrato por dia. O saldo e o atraso já são colunas."
+[[linhas]]
+n = 11
+faz = "Junta uma dimensão."
+porque = "Uma junção em vez de duas."
+[[linhas]]
+n = 12
+faz = "Escolhe o dia e aplica o corte."
+porque = "O cálculo do atraso foi feito uma vez, na carga. Quem consulta não precisa repeti-lo."
+[[linhas]]
+n = 13
+faz = "Soma por produto."
+porque = "Sem o filtro do dia, a foto somaria o mesmo saldo várias vezes."
+[[linhas]]
+n = 14
+faz = "Ordena."
+porque = "Os dois resultados ficam lado a lado."
+
+[quebre]
+intro = "O banco passa a contar como vencido o que tem mais de 60 dias. Alguém muda a consulta da estrela e esquece a outra."
+codigo = '''
+SELECT '3FN' AS modelo, sum(saldo) AS vencido
+FROM parcela
+WHERE DATE '2026-09-30' - vencimento > 90
+UNION ALL
+SELECT 'estrela' AS modelo, sum(saldo) AS vencido
+FROM fato_posicao
+WHERE dias_atraso > 60
+ORDER BY modelo;
+'''
+ler = """
+Duas respostas para a mesma pergunta: 8.000 e 20.000. Os dados são iguais e nenhuma consulta falhou.
+
+A diferença é o contrato C3, com 75 dias. O defeito está na definição, escrita em dois lugares. Trocar de modelo não resolveria.
+"""
+conserto = '''
+CREATE VIEW regra AS SELECT 60 AS corte;
+SELECT '3FN' AS modelo, sum(saldo) AS vencido
+FROM parcela CROSS JOIN regra
+WHERE DATE '2026-09-30' - vencimento > corte
+UNION ALL
+SELECT 'estrela' AS modelo, sum(saldo) AS vencido
+FROM fato_posicao CROSS JOIN regra
+WHERE dias_atraso > corte
+ORDER BY modelo;
+'''
+porque = "O corte mora em um lugar só, e os dois modelos o leem. Além disso, uma conferência diária deve comparar os totais e parar a publicação quando eles diferirem."
+
+[agora]
+pedido = "Agora a pergunta da auditoria: qual saldo do contrato C2 o banco **conhecia em 20 de setembro**, e de qual sistema ele veio? Use o hub e o satélite."
+dica = "Procure a carga mais recente até a data. É a mesma receita da aula do Data Vault."
+solucao = '''
+SELECT h.contrato, s.saldo, s.carga, s.origem
+FROM hub_contrato AS h
+JOIN sat_posicao AS s ON s.hk = h.hk
+WHERE h.contrato = 'C2' AND s.carga <= DATE '2026-09-20'
+ORDER BY s.carga DESC
+LIMIT 1;
+'''
+explica = "O banco conhecia 4.000. Em 28 de setembro uma correção voltou o saldo para 5.000. A 3FN só mostra o valor de hoje. A estrela mostraria 4.000 se a foto do dia 20 existisse e nunca tivesse sido refeita. O vault guarda cada valor que chegou, com data e origem."
+
+[arquitetura]
+decisao = "O Banco Alameda tem seis sistemas de origem e uma auditoria anual que pede o passado. Escolheu um modelo por papel: 3FN onde se grava, vault no núcleo de crédito auditado e estrela, gerada a partir dele, para consulta. O preço é conferir todo dia se os três chegam ao mesmo total."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**As fontes caírem para uma ou duas.** A camada do vault perde a razão de existir.
+
+**A conferência diária falhar com frequência.** Modelos que divergem gastam mais confiança do que poupam trabalho.
+
+**O desempenho mudar a conta.** Se o motor responder bem direto sobre tabelas normalizadas, a estrela pode virar uma visão, sem cópia.
+"""
+[[arquitetura.opcoes]]
+nome = "Um modelo por papel, com conferência entre eles"
+ganha = "Gravação segura, auditoria possível e consulta curta."
+custa = "Três estruturas para manter e uma conferência diária."
+motivo = "Escolhida: seis fontes e auditoria anual pagam a camada a mais."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só a 3FN, para tudo"
+ganha = "Uma estrutura, sem cópia."
+custa = "Cada relatório refaz a regra de atraso e disputa recursos com a operação."
+motivo = "Recusada: já havia três definições de atraso em uso."
+[[arquitetura.opcoes]]
+nome = "3FN e estrela, sem vault"
+ganha = "Menos tabelas e entrega mais cedo."
+custa = "Provar o que cada sistema enviou exige outro arquivo histórico."
+motivo = "Recusada: a auditoria pede a origem de cada valor."
+
+[lembrar]
+resumo = "3FN para gravar, estrela para perguntar, vault para provar; uma definição para os três."
+[[lembrar.perguntas]]
+p = "As três consultas dão o mesmo número. Então os modelos são equivalentes?"
+r = "Só para essa pergunta, hoje. Eles diferem no custo de consultar, no custo de mudar e no que ainda lembram do passado."
+[[lembrar.perguntas]]
+p = "Onde deve morar a regra dos 90 dias?"
+r = "Em um lugar só, com dono e versão, lido por todos os modelos. Copiada em cada consulta, ela vira várias regras."
+[[lembrar.perguntas]]
+p = "Por que não somar os saldos da foto de todos os dias do mês?"
+r = "Porque o saldo é uma medida de estado. Trinta fotos do mesmo contrato somam trinta vezes a mesma dívida."
+[[lembrar.perguntas]]
+p = "Uma fonte nova chegou. Qual modelo sente menos?"
+r = "O vault, que ganha satélites. Na 3FN, a estrutura costuma mudar; na estrela, mudam a dimensão e a carga."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Yessad e Labiod (2016), Comparative study of data warehouses modeling approaches: Inmon, Kimball and Data Vault"
+url = "https://doi.org/10.1109/ICSRS.2016.7815845"
+apoia = "Estudo comparativo que inclui a abordagem normalizada, a estrela e o Data Vault. DOI 10.1109/ICSRS.2016.7815845."
+[[fontes]]
+tipo = "cientifica"
+texto = "Chaudhuri e Dayal (1997), An overview of data warehousing and OLAP technology"
+url = "https://doi.org/10.1145/248603.248616"
+apoia = "Por que a consulta analítica pede um modelo diferente do operacional. DOI 10.1145/248603.248616."
+[[fontes]]
+tipo = "tecnica"
+texto = "Linstedt e Olschimke (2016), Data Vault 2.0 modeling, capítulo do livro de referência do método"
+url = "https://doi.org/10.1016/b978-0-12-802510-9.00004-0"
+apoia = "O capítulo que apresenta a modelagem com hub, link e satélite. DOI 10.1016/b978-0-12-802510-9.00004-0."
+
+[[visuais]]
+id = "papeis"
+secao = "imagine"
+titulo = "Três papéis para a mesma viagem"
+como = "Ilustração. Da esquerda para a direita: o mapa de ruas, o mapa do metrô e o diário de bordo. O destino é o mesmo."
+alt = "Um mapa quadriculado de ruas, um mapa de metrô com três estações e um diário com três horários"
+svg = '''
+<svg viewBox="0 0 400 225" font-family="system-ui"><rect width="400" height="225" fill="#0f1419"/><rect x="12" y="40" width="116" height="126" rx="6" fill="#24405a"/><g stroke="#a9b7c6" stroke-width="3"><path d="M12 72h116M12 104h116M12 136h116M44 40v126M84 40v126"/></g><path d="M20 156V136H44V104H84V72H112V52" fill="none" stroke="#facc15" stroke-width="5"/><rect x="142" y="40" width="116" height="126" rx="6" fill="#f3ead2"/><path d="M162 146L200 104L240 60" stroke="#2563eb" stroke-width="7" fill="none"/><g fill="#fff" stroke="#1d2630" stroke-width="3"><circle cx="162" cy="146" r="8"/><circle cx="200" cy="104" r="8"/><circle cx="240" cy="60" r="8"/></g><rect x="272" y="40" width="116" height="126" rx="6" fill="#f3ead2"/><path d="M290 40v126" stroke="#d98686" stroke-width="2"/><text x="300" y="74" fill="#1d2630" font-size="15" text-anchor="start">8h saída</text><text x="300" y="106" fill="#1d2630" font-size="15" text-anchor="start">9h ponte</text><text x="300" y="138" fill="#1d2630" font-size="15" text-anchor="start">10h fim</text><text x="70" y="192" fill="#6aaeff" font-size="18" text-anchor="middle" font-weight="700">3FN</text><text x="200" y="192" fill="#facc15" font-size="18" text-anchor="middle" font-weight="700">estrela</text><text x="330" y="192" fill="#34d399" font-size="18" text-anchor="middle" font-weight="700">vault</text><text x="70" y="214" fill="#a9b7c6" font-size="15" text-anchor="middle">gravar</text><text x="200" y="214" fill="#a9b7c6" font-size="15" text-anchor="middle">perguntar</text><text x="330" y="214" fill="#a9b7c6" font-size="15" text-anchor="middle">provar</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M20 156V136H44V104H84V72H112V52"/></circle></svg>
+'''
+[[visuais]]
+id = "divergencia"
+secao = "quebre"
+titulo = "Um contrato de 75 dias separa 8.000 de 20.000"
+como = "Cascata. Começa no total com corte de 90 dias e soma o contrato que só entra com o corte de 60."
+alt = "Cascata: 8000 com corte de 90 dias, mais 12000 do contrato C3, total de 20000 com corte de 60"
+spec = '''{"type": "waterfall", "title": "", "represents": "vencido segundo cada corte", "steps": [{"label": "Corte 90", "value": 8000, "total": true}, {"label": "C3", "value": 12000}, {"label": "Corte 60", "value": 20000, "total": true}]}'''
+[[visuais]]
+id = "lado"
+secao = "lembrar"
+titulo = "Cada modelo ganha em uma pergunta e perde em outra"
+como = "Leia por linha. Verde: ponto forte. Vermelho: ponto fraco. A última linha vale para os três."
+alt = "Tabela com gravar, perguntar e provar nas linhas e 3FN, estrela e vault nas colunas; cada modelo tem um ponto forte diferente"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><rect x="12" y="18" width="376" height="170" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="12" y="18" width="376" height="34" rx="5" fill="#6aaeff" opacity=".28"/><text x="19" y="41" fill="#6aaeff" font-size="15" font-weight="700">tarefa</text><text x="127" y="41" fill="#6aaeff" font-size="15" font-weight="700">3FN</text><text x="215" y="41" fill="#6aaeff" font-size="15" font-weight="700">estrela</text><text x="303" y="41" fill="#6aaeff" font-size="15" font-weight="700">vault</text><text x="19" y="75" fill="#e6edf3" font-size="15">gravar</text><rect x="122" y="54" width="84" height="30" rx="4" fill="#34d399" opacity=".38"/><text x="127" y="75" fill="#e6edf3" font-size="15">direto</text><rect x="210" y="54" width="84" height="30" rx="4" fill="#fb8b8b" opacity=".38"/><text x="215" y="75" fill="#e6edf3" font-size="15">repete</text><text x="303" y="75" fill="#e6edf3" font-size="15">só insere</text><text x="19" y="109" fill="#e6edf3" font-size="15">perguntar</text><text x="127" y="109" fill="#e6edf3" font-size="15">2 junções</text><rect x="210" y="88" width="84" height="30" rx="4" fill="#34d399" opacity=".38"/><text x="215" y="109" fill="#e6edf3" font-size="15">1 junção</text><rect x="298" y="88" width="88" height="30" rx="4" fill="#fb8b8b" opacity=".38"/><text x="303" y="109" fill="#e6edf3" font-size="15">muitas</text><text x="19" y="143" fill="#e6edf3" font-size="15">provar</text><rect x="122" y="122" width="84" height="30" rx="4" fill="#fb8b8b" opacity=".38"/><text x="127" y="143" fill="#e6edf3" font-size="15">só hoje</text><text x="215" y="143" fill="#e6edf3" font-size="15">por foto</text><rect x="298" y="122" width="88" height="30" rx="4" fill="#34d399" opacity=".38"/><text x="303" y="143" fill="#e6edf3" font-size="15">tudo</text><text x="19" y="177" fill="#e6edf3" font-size="15">nova fonte</text><rect x="122" y="156" width="84" height="30" rx="4" fill="#fb8b8b" opacity=".38"/><text x="127" y="177" fill="#e6edf3" font-size="15">reforma</text><text x="215" y="177" fill="#e6edf3" font-size="15">ajuste</text><rect x="298" y="156" width="88" height="30" rx="4" fill="#34d399" opacity=".38"/><text x="303" y="177" fill="#e6edf3" font-size="15">acréscimo</text><text x="200" y="220" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">a regra do atraso é uma só</text></svg>
+'''

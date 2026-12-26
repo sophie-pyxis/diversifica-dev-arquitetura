@@ -1,0 +1,152 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O Data Vault separa três coisas: quem existe (hub), quem se liga a quem (link) e como cada um era em cada data (satélite). Nada é alterado; tudo é acrescentado."
+imagine = """
+Um cartório guarda três tipos de livro. Um lista as pessoas, cada uma com o seu registro. Outro lista os vínculos: quem se casou com quem, quem é dono de qual imóvel. O terceiro guarda as declarações, com data e nome de quem declarou.
+
+Quando alguém muda de endereço, o cartório não apaga a declaração antiga. Arquiva outra. Anos depois, ainda se pode perguntar: o que constava aqui em 10 de março?
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE hub_cliente (hk_cliente VARCHAR, cliente VARCHAR, carga DATE, origem VARCHAR);
+INSERT INTO hub_cliente VALUES ('h1', 'CL1', '2026-03-01', 'app'), ('h2', 'CL2', '2026-03-01', 'app');
+CREATE TABLE hub_apolice (hk_apolice VARCHAR, carga DATE, origem VARCHAR);
+INSERT INTO hub_apolice VALUES ('a7', '2026-03-01', 'app');
+CREATE TABLE link_titular (hk_cliente VARCHAR, hk_apolice VARCHAR, carga DATE, origem VARCHAR);
+INSERT INTO link_titular VALUES ('h1', 'a7', '2026-03-01', 'app'), ('h2', 'a7', '2026-03-01', 'app');
+CREATE TABLE sat_cliente (hk_cliente VARCHAR, segmento VARCHAR, carga DATE, origem VARCHAR);
+INSERT INTO sat_cliente VALUES
+  ('h2', 'básico', '2026-03-01', 'app'), ('h2', 'pleno', '2026-03-15', 'app');
+'''
+
+[preveja]
+intro = """
+A Seguradora Farol é fictícia. As chaves `h1`, `h2` e `a7` são curtas para caber na tela; a próxima aula mostra como elas são geradas.
+
+O cliente CL2 era do plano básico. A carga de 15 de março trouxe o plano pleno. Uma auditoria pergunta o que a empresa sabia em 10 de março.
+"""
+codigo = '''
+SELECT h.cliente, s.segmento, s.carga, s.origem
+FROM hub_cliente AS h
+JOIN sat_cliente AS s ON s.hk_cliente = h.hk_cliente
+WHERE h.cliente = 'CL2'
+  AND s.carga <= DATE '2026-03-10'
+ORDER BY s.carga DESC
+LIMIT 1;
+'''
+pergunta = "A resposta sobre 10 de março é `básico` ou `pleno`?"
+resposta = "É `básico`. A linha de 15 de março ainda não tinha chegado. O satélite guarda a data de carga e a origem de cada versão, então a resposta vem com a prova."
+
+[rodar]
+intro = "Olhe as duas últimas colunas: quando o dado chegou e de qual sistema. São elas que sustentam uma auditoria."
+
+[[linhas]]
+n = 1
+faz = "Pede o plano, com data de carga e origem."
+porque = "Todo registro do vault carrega esses dois campos. Sem eles, a resposta seria uma opinião."
+[[linhas]]
+n = 2
+faz = "Começa pelo hub."
+porque = "O hub só tem a chave do negócio. Ele diz que CL2 existe, e mais nada."
+[[linhas]]
+n = 3
+faz = "Busca as versões no satélite."
+porque = "Há uma linha para cada mudança recebida. A junção traz todas."
+[[linhas]]
+n = 4
+faz = "Escolhe o cliente pela chave do negócio."
+porque = "É o código que as pessoas conhecem, igual em qualquer sistema de origem."
+[[linhas]]
+n = 5
+faz = "Descarta o que chegou depois da data."
+porque = "A pergunta é sobre o que se sabia, e não sobre o que se sabe hoje."
+[[linhas]]
+n = 6
+faz = "Põe a versão mais recente primeiro."
+porque = "Entre as que já tinham chegado, vale a última."
+[[linhas]]
+n = 7
+faz = "Fica com uma linha."
+porque = "É o retrato daquele dia."
+
+[quebre]
+intro = "Para \"poupar espaço\", alguém atualiza o satélite em vez de inserir."
+codigo = '''
+DELETE FROM sat_cliente WHERE carga = '2026-03-15';
+UPDATE sat_cliente SET segmento = 'pleno' WHERE hk_cliente = 'h2';
+SELECT segmento, carga
+FROM sat_cliente
+WHERE hk_cliente = 'h2' AND carga <= DATE '2026-03-10'
+ORDER BY carga DESC
+LIMIT 1;
+'''
+ler = """
+A consulta agora responde `pleno`, com carga em 1º de março. É falso: naquele dia o sistema enviou `básico`.
+
+O primeiro comando só refaz a situação antes da segunda carga. O estrago está no `UPDATE`: ele trocou o conteúdo e deixou a data antiga. A auditoria recebe uma resposta errada com aparência de prova.
+"""
+conserto = '''
+DELETE FROM sat_cliente WHERE carga = '2026-03-15';
+INSERT INTO sat_cliente VALUES ('h2', 'pleno', '2026-03-15', 'app');
+SELECT segmento, carga
+FROM sat_cliente
+WHERE hk_cliente = 'h2' AND carga <= DATE '2026-03-10'
+ORDER BY carga DESC
+LIMIT 1;
+'''
+porque = "No vault, mudança é linha nova. Tire da rotina de carga a permissão de `UPDATE` e `DELETE` nessas tabelas, e a regra deixa de depender de memória. Um pedido de eliminação de dado pessoal segue um processo próprio, registrado."
+
+[agora]
+pedido = "Chegou uma fonte nova: a central de atendimento, com o telefone dos clientes. Acrescente-a **sem mexer** em nenhuma tabela que existe e liste todos os clientes com telefone, se houver."
+dica = "Crie outro satélite ligado ao mesmo hub. Para listar todos, use `LEFT JOIN`."
+solucao = '''
+CREATE TABLE sat_telefone (hk_cliente VARCHAR, telefone VARCHAR, carga DATE, origem VARCHAR);
+INSERT INTO sat_telefone VALUES ('h1', '5555', '2026-04-02', 'central');
+SELECT h.cliente, t.telefone, t.origem
+FROM hub_cliente AS h
+LEFT JOIN sat_telefone AS t ON t.hk_cliente = h.hk_cliente
+ORDER BY h.cliente;
+'''
+explica = "As cargas antigas nem souberam da novidade. Dado pessoal em um satélite só dele também facilita restringir o acesso e aplicar prazo de guarda."
+
+[lembrar]
+resumo = "Hub diz quem, link diz com quem, satélite diz como era e quando soubemos."
+[[lembrar.perguntas]]
+p = "Por que o link aceita dois titulares sem mudar de estrutura?"
+r = "Porque cada linha é um par. A apólice a7 tem duas linhas, uma por titular. A regra \"um só titular\" não está gravada no desenho."
+[[lembrar.perguntas]]
+p = "Uma pessoa de negócio deve consultar o vault direto?"
+r = "Em geral, não. São muitas tabelas e junções. O consumo vem em uma camada acima, muitas vezes em estrela."
+[[lembrar.perguntas]]
+p = "O que faz uma chave de negócio ser ruim para um hub?"
+r = "Mudar com o tempo, ser reaproveitada ou ter um formato em cada sistema. A mesma pessoa viraria dois registros."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Giebler e outros (2019), Modeling data lakes with Data Vault: practical experiences, assessment, and lessons learned"
+url = "https://doi.org/10.1007/978-3-030-33223-5_7"
+apoia = "Experiências práticas de uso do Data Vault para modelar dados de fontes variadas. DOI 10.1007/978-3-030-33223-5_7."
+[[fontes]]
+tipo = "tecnica"
+texto = "Linstedt e Olschimke (2016), Data Vault 2.0 modeling, capítulo do livro de referência do método"
+url = "https://doi.org/10.1016/b978-0-12-802510-9.00004-0"
+apoia = "O capítulo que apresenta a modelagem com hub, link e satélite. DOI 10.1016/b978-0-12-802510-9.00004-0."
+
+[[visuais]]
+id = "cartorio"
+secao = "imagine"
+titulo = "Três livros, e nenhum deles se apaga"
+como = "Ilustração. O livro azul lista quem existe, o amarelo lista os vínculos e o verde recebe declarações com data."
+alt = "Três livros em uma mesa: pessoas, vínculos e declarações, com uma folha nova chegando ao terceiro"
+svg = '''
+<svg viewBox="0 0 400 225" font-family="system-ui"><rect width="400" height="225" fill="#0f1419"/><rect x="14" y="58" width="108" height="118" rx="6" fill="#6aaeff"/><rect x="14" y="58" width="14" height="118" rx="4" fill="#0f1419" opacity=".35"/><rect x="38" y="72" width="74" height="86" rx="3" fill="#f3ead2"/><rect x="146" y="58" width="108" height="118" rx="6" fill="#facc15"/><rect x="146" y="58" width="14" height="118" rx="4" fill="#0f1419" opacity=".35"/><rect x="170" y="72" width="74" height="86" rx="3" fill="#f3ead2"/><rect x="278" y="58" width="108" height="118" rx="6" fill="#34d399"/><rect x="278" y="58" width="14" height="118" rx="4" fill="#0f1419" opacity=".35"/><rect x="302" y="72" width="74" height="86" rx="3" fill="#f3ead2"/><text x="75" y="102" fill="#1d2630" font-size="17" text-anchor="middle" font-weight="700">CL1</text><text x="75" y="132" fill="#1d2630" font-size="17" text-anchor="middle" font-weight="700">CL2</text><text x="207" y="102" fill="#1d2630" font-size="16" text-anchor="middle" font-weight="700">CL1-a7</text><text x="207" y="132" fill="#1d2630" font-size="16" text-anchor="middle" font-weight="700">CL2-a7</text><text x="339" y="98" fill="#1d2630" font-size="15" text-anchor="middle">1 mar</text><text x="339" y="122" fill="#1d2630" font-size="15" text-anchor="middle">15 mar</text><g class="move"><rect x="304" y="14" width="70" height="26" rx="3" fill="#f3ead2" stroke="#34d399" stroke-width="2"/><path d="M314 24h50M314 31h34" stroke="#1d2630" stroke-width="2"/><animateTransform attributeName="transform" type="translate" values="0 0;0 26;0 0" dur="4s" repeatCount="indefinite"/></g><path d="M8 178H392" stroke="#8a5a35" stroke-width="8"/><text x="68" y="208" fill="#6aaeff" font-size="18" text-anchor="middle" font-weight="700">hub</text><text x="200" y="208" fill="#facc15" font-size="18" text-anchor="middle" font-weight="700">link</text><text x="332" y="208" fill="#34d399" font-size="18" text-anchor="middle" font-weight="700">satélite</text></svg>
+'''
+[[visuais]]
+id = "pecas"
+secao = "linhas"
+titulo = "Os satélites ficam em volta; os hubs quase não mudam"
+como = "Azul: hub. Amarelo: link. Verde: satélite. O satélite tracejado é a fonte nova do desafio: ele se encaixa sem mover os outros."
+alt = "Hub cliente ligado por um link titular ao hub apólice; o hub cliente tem os satélites plano e telefone, este tracejado"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g stroke="#a9b7c6" stroke-width="2.5"><path d="M74 146H200M200 146H326M74 146V60M74 146V222"/></g><ellipse cx="74" cy="146" rx="48" ry="36" fill="#17202c" stroke="#6aaeff" stroke-width="4"/><text x="74" y="151" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">cliente</text><ellipse cx="326" cy="146" rx="48" ry="36" fill="#17202c" stroke="#6aaeff" stroke-width="4"/><text x="326" y="151" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">apólice</text><path d="M200 104l52 42-52 42-52-42z" fill="#17202c" stroke="#facc15" stroke-width="4"/><text x="200" y="151" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">titular</text><rect x="24" y="22" width="100" height="40" rx="8" fill="#17202c" stroke="#34d399" stroke-width="3"/><rect x="24" y="202" width="100" height="38" rx="8" fill="#17202c" stroke="#34d399" stroke-width="3" stroke-dasharray="7 5"/><text x="74" y="47" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">plano</text><text x="74" y="226" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">telefone</text><text x="136" y="226" fill="#34d399" font-size="15" text-anchor="start">fonte nova</text><text x="136" y="47" fill="#a9b7c6" font-size="15" text-anchor="start">data e origem</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M122 146H150"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M278 146H250"/></circle></svg>
+'''

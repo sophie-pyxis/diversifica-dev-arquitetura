@@ -1,0 +1,185 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O Data Vault paga quando há muitas fontes que mudam e alguém exige prova do que se sabia. Com poucas fontes e equipe pequena, o custo chega antes do benefício."
+imagine = """
+Um forno industrial assa duzentos pães por hora. Ele pede instalação elétrica própria, manutenção e gente treinada. Em uma padaria grande, ele se paga. Em uma casa que assa um bolo no domingo, ele ocupa a cozinha.
+
+O forno não é bom nem ruim. A pergunta é quantos pães você assa. No Data Vault, a pergunta é quantas fontes você integra e quem vai cobrar a história delas.
+"""
+
+[preveja]
+intro = """
+A rede de clínicas Aurora é fictícia. Ela modela 5 entidades (paciente, médico, clínica, exame e convênio) e 4 relações entre elas.
+
+O código conta tabelas. Ele supõe que cada fonte traz dados de todas as entidades e ganha um satélite por entidade, o que é um caso alto. A estrela equivalente tem 6 tabelas.
+"""
+codigo = '''
+entidades = 5
+relacoes = 4
+estrela = 6
+for fontes in [1, 2, 6]:
+    hubs = entidades
+    links = relacoes
+    satelites = entidades * fontes
+    vault = hubs + links + satelites
+    print(f"Fontes: {fontes}. Vault: {vault} tabelas. Estrela: {estrela}.")
+'''
+pergunta = "Com 2 fontes, quantas tabelas tem o vault: 9, 14 ou 19?"
+resposta = "São 19: 5 hubs, 4 links e 10 satélites. E a estrela não some da conta, porque as pessoas ainda precisam dela para consultar. Somadas as duas, são 25 tabelas."
+
+[rodar]
+intro = "Veja qual parte cresce: os hubs e os links ficam iguais, e só os satélites aumentam com as fontes. É a força e o custo do modelo."
+
+[[linhas]]
+n = 1
+faz = "Define as entidades do negócio."
+porque = "Cada uma vira um hub, com a sua chave."
+[[linhas]]
+n = 2
+faz = "Define as relações entre elas."
+porque = "Cada uma vira um link."
+[[linhas]]
+n = 3
+faz = "Registra o tamanho da estrela equivalente."
+porque = "Sem um termo de comparação, 19 não diz nada."
+[[linhas]]
+n = 4
+faz = "Testa uma, duas e seis fontes."
+porque = "A quantidade de fontes é a variável que decide o caso."
+[[linhas]]
+n = 5
+faz = "Conta os hubs."
+porque = "Não dependem das fontes: paciente é paciente em qualquer sistema."
+[[linhas]]
+n = 6
+faz = "Conta os links."
+porque = "Também ficam parados quando uma fonte nova fala das mesmas relações."
+[[linhas]]
+n = 7
+faz = "Conta os satélites."
+porque = "Cada fonte descreve cada entidade do seu jeito, e cada jeito é guardado em separado."
+[[linhas]]
+n = 8
+faz = "Soma as tabelas do vault."
+porque = "Cada tabela é também uma carga para escrever, testar e vigiar."
+[[linhas]]
+n = 9
+faz = "Mostra a comparação."
+porque = "A contagem não decide sozinha, mas mostra o que a equipe vai sustentar."
+
+[quebre]
+intro = "**A decisão errada.** O vault foi construído, o prazo apertou, e o BI foi ligado direto nele, sem a estrela."
+codigo = '''
+envolvidas = 3
+fontes = 2
+paineis = 40
+hubs, links = envolvidas, envolvidas - 1
+satelites = envolvidas * fontes
+juncoes = hubs + links + satelites - 1
+print(f"Junções por pergunta: {juncoes}")
+print(f"Junções escritas em {paineis} painéis: {juncoes * paineis}")
+'''
+ler = """
+Uma pergunta sobre três entidades passa por 11 tabelas, com 10 junções. Em 40 painéis, são 400 junções escritas por pessoas diferentes, cada uma escolhendo a versão válida do seu jeito.
+
+O vault cumpre o papel dele, que é integrar e guardar. O erro foi pedir a ele o papel de consulta.
+"""
+conserto = '''
+envolvidas = 3
+paineis = 40
+juncoes = envolvidas
+print(f"Junções por pergunta: {juncoes}")
+print(f"Junções escritas em {paineis} painéis: {juncoes * paineis}")
+'''
+porque = "Com uma estrela gerada a partir do vault, a pergunta junta o fato a três dimensões. A regra da versão válida fica em um lugar só, na carga. Se o prazo não cobre essa camada, ele também não cobre o vault."
+
+[agora]
+pedido = "Ache o **ponto de virada**. Estimativa inventada, em horas: o vault custa 300 para começar e 20 por fonte; a estrela custa 100 para começar e 70 por fonte. A partir de quantas fontes o vault deixa de ser mais caro?"
+dica = "Calcule os dois custos para 1 a 6 fontes e compare."
+solucao = '''
+vault_inicial, vault_fonte = 300, 20
+estrela_inicial, estrela_fonte = 100, 70
+for n in range(1, 7):
+    custo_vault = vault_inicial + vault_fonte * n
+    custo_estrela = estrela_inicial + estrela_fonte * n
+    melhor = "vault" if custo_vault < custo_estrela else "estrela"
+    if custo_vault == custo_estrela:
+        melhor = "empate"
+    print(f"{n}: vault {custo_vault}, estrela {custo_estrela} -> {melhor}")
+'''
+explica = "O empate é na quarta fonte, com 380 horas. Troque os números pelos da sua equipe antes de usar a conclusão: sem gerador de código, o custo por fonte do vault sobe, e o ponto de virada se afasta."
+
+[arquitetura]
+decisao = "A Aurora tem duas fontes estáveis, duas pessoas na equipe e dez semanas para o primeiro painel. Escolheu guardar o dado bruto como chegou, sem alterar, e publicar uma estrela com histórico tipo 2. O preço é uma reforma maior se surgirem muitas fontes novas."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**A quarta fonte entrar no plano.** Pelas horas estimadas no desafio, é ali que os custos se igualam.
+
+**Uma auditoria pedir a origem de cada valor.** Se o dado bruto guardado não responder em tempo razoável, o vault volta à mesa.
+
+**A equipe ganhar um gerador de código.** Com cargas geradas por modelo, o custo de cada tabela cai.
+"""
+[[arquitetura.opcoes]]
+nome = "Dado bruto imutável e estrela com histórico"
+ganha = "Primeiro painel no prazo e poucas tabelas para manter."
+custa = "Cada fonte nova mexe em tabelas que já existem."
+motivo = "Escolhida: cabe em duas pessoas e dez semanas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Data Vault completo, com estrela por cima"
+ganha = "Fonte nova vira acréscimo, com origem e data em cada linha."
+custa = "25 tabelas e cargas antes do primeiro número na tela."
+motivo = "Recusada agora: duas fontes estáveis não pagam essa estrutura."
+[[arquitetura.opcoes]]
+nome = "Só a estrela, sem guardar o bruto"
+ganha = "O menor esforço inicial."
+custa = "Um erro de carga não pode ser refeito, porque a origem já mudou."
+motivo = "Recusada: economiza pouco e perde a chance de corrigir."
+
+[lembrar]
+resumo = "Conte as fontes, as exigências de prova e as pessoas antes de escolher o vault."
+[[lembrar.perguntas]]
+p = "Alguém diz que banco é obrigado a usar Data Vault. O que você responde?"
+r = "Os princípios de Basileia para dados de risco pedem dados exatos, completos e conciliados com as fontes. Eles descrevem o resultado, e não citam esse modelo. O vault é um dos caminhos."
+[[lembrar.perguntas]]
+p = "Quais sinais favorecem o vault?"
+r = "Muitas fontes que se contradizem, fontes novas com frequência, exigência de reproduzir o passado e cargas geradas por modelo."
+[[lembrar.perguntas]]
+p = "Existe meio-termo?"
+r = "Sim. Usar o vault só no núcleo que é auditado e tem muitas fontes, e modelos mais curtos no resto."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Giebler e outros (2019), Modeling data lakes with Data Vault: practical experiences, assessment, and lessons learned"
+url = "https://doi.org/10.1007/978-3-030-33223-5_7"
+apoia = "Avaliação prática do Data Vault, com lições sobre onde ele ajuda. DOI 10.1007/978-3-030-33223-5_7."
+[[fontes]]
+tipo = "norma"
+texto = "Comitê de Basileia (2013), princípios para agregação de dados de risco e relatórios de risco (BCBS 239)"
+url = "https://www.bis.org/publ/bcbs239.htm"
+apoia = "Exatidão, completude e conciliação dos dados de risco com as fontes do banco."
+
+[[visuais]]
+id = "forno"
+secao = "imagine"
+titulo = "O forno certo depende de quantos pães você assa"
+como = "Ilustração. À esquerda, um forno doméstico e um bolo. À direita, um forno industrial, que só se paga cheio."
+alt = "Um forno pequeno com um bolo ao lado de um forno grande com várias prateleiras de pães"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="34" y="96" width="104" height="92" rx="8" fill="#64748b"/><rect x="46" y="120" width="80" height="54" rx="5" fill="#1d2630"/><g fill="#facc15"><circle cx="58" cy="108" r="5"/><circle cx="78" cy="108" r="5"/></g><path d="M66 166v-18q20-14 40 0v18z" fill="#c9925f"/><rect x="196" y="26" width="180" height="162" rx="8" fill="#64748b"/><rect x="208" y="40" width="156" height="136" rx="5" fill="#1d2630"/><g stroke="#a9b7c6" stroke-width="3"><path d="M208 82h156M208 126h156M208 170h156"/></g><ellipse cx="230" cy="72" rx="16" ry="9" fill="#c9925f"/><ellipse cx="267" cy="72" rx="16" ry="9" fill="#c9925f"/><ellipse cx="304" cy="72" rx="16" ry="9" fill="#c9925f"/><ellipse cx="341" cy="72" rx="16" ry="9" fill="#c9925f"/><ellipse cx="230" cy="116" rx="16" ry="9" fill="#c9925f"/><ellipse cx="267" cy="116" rx="16" ry="9" fill="#c9925f"/><ellipse cx="304" cy="116" rx="16" ry="9" fill="#c9925f"/><ellipse cx="341" cy="116" rx="16" ry="9" fill="#c9925f"/><ellipse cx="230" cy="160" rx="16" ry="9" fill="#c9925f"/><ellipse cx="267" cy="160" rx="16" ry="9" fill="#c9925f"/><ellipse cx="304" cy="160" rx="16" ry="9" fill="#c9925f"/><ellipse cx="341" cy="160" rx="16" ry="9" fill="#c9925f"/><text x="86" y="214" fill="#6aaeff" font-size="17" text-anchor="middle" font-weight="700">2 fontes</text><text x="286" y="214" fill="#34d399" font-size="17" text-anchor="middle" font-weight="700">muitas fontes</text></svg>
+'''
+[[visuais]]
+id = "virada"
+secao = "agora"
+titulo = "Os custos se encontram na quarta fonte"
+como = "Linhas de custo, em horas inventadas. Antes do cruzamento, a estrela custa menos; depois dele, o vault."
+alt = "Duas linhas de custo: a estrela vai de 170 a 520 e o vault de 320 a 420; as duas passam por 380 na quarta fonte"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "horas por quantidade de fontes", "x": ["1", "2", "3", "4", "5", "6"], "series": [{"name": "Vault", "values": [320, 340, 360, 380, 400, 420]}, {"name": "Estrela", "values": [170, 240, 310, 380, 450, 520]}]}'''
+[[visuais]]
+id = "sinais"
+secao = "lembrar"
+titulo = "Fontes e exigência de prova puxam para o vault"
+como = "Quadrante. No alto à direita, o vault tende a pagar. Embaixo à esquerda, ele tende a sobrar."
+alt = "Quadrante com quantidade de fontes na horizontal e exigência de prova na vertical; Aurora fica embaixo à esquerda e um núcleo auditado no alto à direita"
+spec = '''{"type": "quadrant", "title": "", "represents": "onde o vault tende a pagar", "tipos": {"risk": "Caso"}, "x": {"label": "Fontes", "low": "poucas", "high": "muitas"}, "y": {"label": "Prova", "low": "pouca", "high": "muita"}, "points": [{"label": "Aurora", "x": 0.18, "y": 0.25}, {"label": "Núcleo auditado", "x": 0.72, "y": 0.85}]}'''

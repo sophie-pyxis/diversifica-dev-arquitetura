@@ -1,0 +1,219 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Há três caminhos para analisar dados sem pesar no banco que atende as pessoas: uma réplica de leitura, uma cópia alimentada pelo log (CDC) ou um banco que faz as duas coisas (HTAP)."
+imagine = """
+Uma padaria tem um balcão só. Se quem faz o balanço do mês espalha os cadernos ali, a fila para.
+
+Há três saídas. Abrir um segundo balcão igual, que serve para consultas rápidas. Mandar cópia de cada nota para uma sala nos fundos, com estantes feitas para somar. Ou reformar o balcão para ter um lado de venda e um lado de contas, tudo na mesma bancada.
+"""
+
+[preveja]
+intro = """
+**O caso.** A rede de farmácias Boa Rua é fictícia. O banco de vendas atende os caixas. A diretoria quer um painel que some três anos de vendas, com no máximo 5 minutos de atraso, e há 3.000 reais por mês para isso. Os números são inventados para a aula.
+
+**CDC** é a captura de mudanças: um programa lê o log do banco e envia cada mudança para outro sistema. **HTAP** é um banco que guarda os dados por linha, para vender, e por coluna, para somar.
+"""
+codigo = '''
+opcoes = [
+    ("réplica de leitura", 5, "linha", 900),
+    ("CDC e cópia colunar", 120, "coluna", 2600),
+    ("HTAP", 1, "coluna", 5200),
+]
+atraso_aceito, orcamento = 300, 3000
+varredura_grande = True
+for nome, atraso, formato, custo in opcoes:
+    motivo = "serve"
+    if atraso > atraso_aceito:
+        motivo = "chega tarde"
+    elif varredura_grande and formato == "linha":
+        motivo = "lê colunas demais"
+    elif custo > orcamento:
+        motivo = "passa do orçamento"
+    print(f"{nome}: {motivo}")
+'''
+pergunta = "A réplica é a mais barata e tem só 5 segundos de atraso. Ela serve: sim ou não?"
+resposta = "Não. Ela atende ao prazo e ao orçamento, mas guarda os dados por linha, como o banco original. Somar três anos de vendas ali lê muito mais do que precisa. Quem serve é a cópia alimentada por CDC."
+
+[rodar]
+intro = "Olhe o motivo de cada opção. Uma escolha de arquitetura se defende pela restrição que eliminou as outras."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de opções."
+porque = "Pôr as três lado a lado, com os mesmos campos, evita comparar vantagens de uma com defeitos de outra."
+[[linhas]]
+n = 2
+faz = "Descreve a réplica: 5 segundos de atraso, dados por linha, 900 por mês."
+porque = "A réplica copia o banco como ele é, com o mesmo formato e os mesmos limites."
+[[linhas]]
+n = 3
+faz = "Descreve a cópia por CDC: 120 segundos, por coluna, 2.600 por mês."
+porque = "O destino escolhe o próprio formato. Em troca, há um caminho de dados para operar."
+[[linhas]]
+n = 4
+faz = "Descreve o HTAP: 1 segundo, por coluna, 5.200 por mês."
+porque = "Quase sem atraso e sem caminho separado, mas as duas cargas disputam a mesma casa."
+[[linhas]]
+n = 6
+faz = "Fixa o atraso aceito, em segundos, e o orçamento."
+porque = "As restrições vêm antes das opções. Mudá-las depois é escolher a resposta."
+[[linhas]]
+n = 7
+faz = "Registra que o painel varre muitas linhas."
+porque = "É o padrão de acesso que decide o formato, e não a moda."
+[[linhas]]
+n = 8
+faz = "Passa pelas três opções."
+porque = "Todas enfrentam o mesmo teste, na mesma ordem."
+[[linhas]]
+n = 9
+faz = "Começa supondo que a opção serve."
+porque = "Cada regra abaixo tenta provar o contrário."
+[[linhas]]
+n = 10
+faz = "Verifica o prazo."
+porque = "Um número certo que chega depois da decisão não ajuda."
+[[linhas]]
+n = 11
+faz = "Anota a reprovação por atraso."
+porque = "Nenhuma das três cai aqui, mas a regra fica escrita para a próxima."
+[[linhas]]
+n = 12
+faz = "Verifica se a varredura encontra dados por linha."
+porque = "Ler três colunas de uma tabela por linha obriga a passar por todas as outras."
+[[linhas]]
+n = 13
+faz = "Anota esse motivo."
+porque = "É o que elimina a réplica neste caso. Para uma busca por código de venda, ela serviria."
+[[linhas]]
+n = 14
+faz = "Verifica o custo mensal."
+porque = "Custo é restrição de projeto, e não detalhe para depois."
+[[linhas]]
+n = 15
+faz = "Anota o estouro."
+porque = "Se o orçamento dobrar, esta linha deixa de valer e a decisão precisa ser revista."
+[[linhas]]
+n = 16
+faz = "Mostra a opção e o motivo."
+porque = "O registro do motivo é o que permite rever a decisão depois."
+
+[quebre]
+intro = "**A decisão errada.** Para economizar, alguém roda a soma de 40 minutos na réplica e liga a opção que evita o cancelamento da consulta. O banco principal passa a guardar as versões antigas enquanto ela roda."
+codigo = '''
+mudancas = 200
+minutos = 40
+versoes = mudancas * minutos * 60
+print(f"Versões antigas presas: {versoes}")
+'''
+ler = """
+Não há erro no programa. O problema é o número: 480.000 versões antigas presas no banco dos caixas, por causa de uma consulta que nem roda nele.
+
+No PostgreSQL, essa opção se chama `hot_standby_feedback`. A documentação avisa que ela evita o cancelamento e pode inchar as tabelas do primário. Sem ela, a réplica cancela a consulta ou se atrasa. Não há saída de graça.
+"""
+conserto = '''
+mudancas = 200
+minutos = 1
+versoes = mudancas * minutos * 60
+print(f"Versões antigas presas: {versoes}")
+'''
+porque = "Enquanto a cópia por CDC não fica pronta, o relatório roda em fatias de 1 minuto, uma por mês de venda, e segura no máximo 12.000 versões. É um remédio temporário. A decisão de fundo continua a ser tirar a varredura dali."
+
+[agora]
+pedido = "A captura leva 40 segundos, e cada carga na cópia dura 50. A equipe pode iniciar uma carga a cada 60, 120, 180 ou 240 segundos. Qual é o **maior intervalo** que ainda respeita os 300 segundos de atraso?"
+dica = "No pior caso, uma venda chega logo depois de uma carga começar: espera a captura, o intervalo inteiro e a carga seguinte."
+solucao = '''
+captura, carga, limite = 40, 50, 300
+for intervalo in [60, 120, 180, 240]:
+    pior = captura + intervalo + carga
+    print(f"A cada {intervalo} s: pior atraso {pior} s, cumpre: {pior <= limite}")
+'''
+explica = "O maior é 180 segundos, com pior caso de 270. Sobram 30 segundos de folga, então o alarme de atraso deve tocar antes disso, por exemplo em 240."
+
+[arquitetura]
+decisao = "A rede escolheu CDC com uma cópia colunar. O painel aceita 5 minutos de atraso e varre três anos, e o orçamento cobre a cópia. O preço é operar mais um caminho de dados, tolerar mudanças repetidas depois de uma queda e vigiar o atraso, porque o serviço de CDC não o garante."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O atraso aceito cair para poucos segundos.** A cópia não acompanha, e o HTAP volta à mesa.
+
+**O volume for pequeno.** Se a soma lê alguns milhares de linhas, uma réplica resolve com menos peças.
+
+**Ninguém puder operar o caminho.** Um leitor de log parado obriga o banco de origem a guardar o log, e o disco dele enche.
+"""
+[[arquitetura.opcoes]]
+nome = "CDC para uma cópia colunar"
+ganha = "Leitura feita para somar, longe dos caixas, com histórico de vários sistemas."
+custa = "Um caminho para operar, atraso sem garantia e eventos que podem se repetir."
+motivo = "Escolhida: cabe no atraso, no orçamento e no padrão de acesso."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Réplica de leitura"
+ganha = "Poucas peças e segundos de atraso."
+custa = "Mesmo formato por linha. No PostgreSQL, a consulta longa é cancelada, atrasa a réplica ou incha o primário."
+motivo = "Recusada: a varredura de três anos não combina com ela."
+[[arquitetura.opcoes]]
+nome = "Banco HTAP"
+ganha = "Dado de um segundo atrás, sem caminho separado."
+custa = "Mais caro, preso a um produto, e as duas cargas dividem recursos."
+motivo = "Recusada: paga por um frescor que o painel não pediu."
+
+[lembrar]
+resumo = "Escreva o atraso aceito, o padrão de acesso e o custo antes de citar um produto."
+[[lembrar.perguntas]]
+p = "Quando a réplica de leitura é a melhor escolha?"
+r = "Quando as consultas são curtas, o volume é pequeno e o formato por linha serve, como um relatório de um só pedido."
+[[lembrar.perguntas]]
+p = "O que acontece se o leitor de CDC ficar parado no PostgreSQL?"
+r = "O banco guarda o log que ele ainda não leu, e o disco pode encher. Por isso se vigia a posição de leitura e se remove o que foi abandonado."
+[[lembrar.perguntas]]
+p = "HTAP elimina a disputa entre vender e analisar?"
+r = "Não por completo. Ele mantém duas cópias, por linha e por coluna, e precisa sincronizá-las e dividir os recursos."
+[[lembrar.perguntas]]
+p = "Uma mudança pode chegar duas vezes pelo CDC?"
+r = "Sim, depois de uma queda. A gravação na cópia precisa dar o mesmo resultado quando se repete."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Zhang e outros (2024), HTAP databases: a survey"
+url = "https://doi.org/10.1109/TKDE.2024.3389693"
+apoia = "Quatro arquiteturas de HTAP que combinam linha e coluna. DOI 10.1109/TKDE.2024.3389693."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do PostgreSQL: réplica que aceita consultas"
+url = "https://www.postgresql.org/docs/current/hot-standby.html"
+apoia = "O conflito entre a consulta na réplica e a limpeza no primário, e o preço de cada ajuste."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do PostgreSQL: conceitos de decodificação lógica"
+url = "https://www.postgresql.org/docs/current/logicaldecoding-explanation.html"
+apoia = "Mudanças que podem se repetir após uma queda, e o log guardado para um leitor parado."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do AWS DMS: replicação contínua (CDC)"
+url = "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html"
+apoia = "O serviço não oferece garantia de atraso para o CDC (consulta em dezembro de 2026)."
+
+[[visuais]]
+id = "padaria"
+secao = "imagine"
+titulo = "Quem faz contas no balcão para a fila"
+como = "Ilustração. À esquerda, o balcão atende. As cópias das notas seguem para a sala dos fundos, onde as somas acontecem."
+alt = "Balcão de padaria com pães e uma pessoa atendendo; notas viajam por uma seta até uma sala com estantes e gráfico de barras"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="16" y="120" width="160" height="70" rx="6" fill="#8a5a35"/><rect x="10" y="110" width="172" height="14" rx="4" fill="#c9925f"/><g fill="#facc15"><ellipse cx="50" cy="104" rx="22" ry="11"/><ellipse cx="96" cy="104" rx="22" ry="11"/></g><circle cx="146" cy="62" r="15" fill="#c98a5f"/><path d="M122 110q0-32 24-32t24 32z" fill="#6aaeff"/><rect x="258" y="40" width="126" height="150" rx="8" fill="#17202c" stroke="#34d399" stroke-width="3"/><g fill="#34d399"><rect x="276" y="130" width="20" height="44"/><rect x="306" y="100" width="20" height="74"/><rect x="336" y="66" width="20" height="108"/></g><path d="M270 176h100" stroke="#a9b7c6" stroke-width="3"/><path d="M182 96H246" stroke="#a9b7c6" stroke-width="2.5"/><path d="M244 89l12 7-12 7z" fill="#a9b7c6"/><g><rect x="-9" y="-12" width="18" height="24" fill="#f3ead2"/><path d="M-5-5h10M-5 1h10" stroke="#1d2630" stroke-width="2"/><animateMotion dur="3s" repeatCount="indefinite" path="M190 96H244"/></g><text x="96" y="214" fill="#6aaeff" font-size="17" text-anchor="middle" font-weight="700">atender</text><text x="321" y="214" fill="#34d399" font-size="17" text-anchor="middle" font-weight="700">somar</text><text x="216" y="72" fill="#a9b7c6" font-size="16" text-anchor="middle">cópia</text></svg>
+'''
+[[visuais]]
+id = "notas"
+secao = "linhas"
+titulo = "A cópia por CDC equilibra as quatro restrições"
+como = "Matriz de decisão. Círculo cheio atende por completo. As notas são inventadas para este caso; em outro, mudam."
+alt = "Matriz com réplica, CDC e HTAP avaliados em atraso, varredura, custo e operação; CDC tem o maior total"
+spec = '''{"type": "decision", "title": "", "represents": "as três opções no caso das farmácias", "criteria": [{"name": "Varredura", "weight": 3}, {"name": "Atraso", "weight": 1}, {"name": "Custo", "weight": 2}, {"name": "Operação", "weight": 1}], "options": [{"name": "Réplica", "scores": [1, 4, 4, 3]}, {"name": "CDC", "scores": [4, 3, 3, 2], "chosen": true}, {"name": "HTAP", "scores": [3, 4, 1, 3]}]}'''
+[[visuais]]
+id = "atraso"
+secao = "lembrar"
+titulo = "O pior atraso é a soma das esperas"
+como = "Cascata, em segundos. Cada barra é uma espera da mudança até aparecer no painel. O limite é 300."
+alt = "Cascata: captura 40, intervalo 180 e carga 50 somam 270 segundos"
+spec = '''{"type": "waterfall", "title": "", "represents": "pior atraso com carga a cada 180 s", "steps": [{"label": "Captura", "value": 40}, {"label": "Intervalo", "value": 180}, {"label": "Carga", "value": 50}, {"label": "Pior caso", "value": 270, "total": true}]}'''

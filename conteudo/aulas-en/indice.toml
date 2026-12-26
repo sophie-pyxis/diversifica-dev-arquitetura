@@ -1,0 +1,171 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The query plan shows the route the database chose: read the whole table or go straight in through an index. Look at the plan before you create the index and again after."
+imagine = """
+A cookbook has a thousand dishes. To find the pudding without an index, you turn page after page. With the index at the back, in alphabetical order, you find the word, read the page number and go straight there.
+
+The index takes up paper, and every new recipe forces someone to update it. An alphabetical index is also no help to someone looking for "dishes that take 20 minutes".
+"""
+
+[preveja]
+intro = "We use SQLite, the database you already know from level 7. `EXPLAIN QUERY PLAN` in front of a query doesn't run it: it shows the planned route. The text of the plan is the fourth item of the answer."
+codigo = '''
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE recipes (id INTEGER, dish TEXT, minutes INTEGER)")
+rows = [(n, f"dish {n}", n % 60) for n in range(1, 101)]
+db.executemany("INSERT INTO recipes VALUES (?, ?, ?)", rows)
+question = "EXPLAIN QUERY PLAN SELECT minutes FROM recipes WHERE dish = 'dish 70'"
+print(db.execute(question).fetchone()[3])
+db.execute("CREATE INDEX by_dish ON recipes (dish)")
+print(db.execute(question).fetchone()[3])
+'''
+pergunta = "Does the second plan start with `SCAN`, which reads everything, or with `SEARCH`, which goes straight there?"
+resposta = "With `SEARCH`. The query didn't change, and neither did the result. The route did: `SEARCH recipes USING INDEX by_dish (dish=?)`."
+
+[rodar]
+intro = "Compare the two printed lines. The first visits all 100 recipes. The second uses the index to reach the right one."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite."
+porque = "It runs inside the program and shows short plans, which are good for learning."
+[[linhas]]
+n = 3
+faz = "Opens a database in memory."
+porque = "Nothing stays on the disk after the lesson."
+[[linhas]]
+n = 4
+faz = "Creates the table without any index."
+porque = "The `dish` column has no shortcut: to find a value, the database has to look at every row."
+[[linhas]]
+n = 5
+faz = "Builds a hundred made-up recipes."
+porque = "With a hundred rows you wouldn't notice the difference in time, but the plan already changes. The gain grows with the table."
+[[linhas]]
+n = 6
+faz = "Stores the hundred rows."
+porque = "`executemany` repeats the statement for each item in the list."
+[[linhas]]
+n = 7
+faz = "Keeps the query with the request for a plan in front."
+porque = "Using the same text twice makes it a fair comparison."
+[[linhas]]
+n = 8
+faz = "Shows the plan without an index."
+porque = "`SCAN` means going through the table: the work grows along with it."
+[[linhas]]
+n = 9
+faz = "Creates an index on the column being searched."
+porque = "The database builds a tree sorted by `dish`. From now on, every write also updates that tree."
+[[linhas]]
+n = 10
+faz = "Shows the plan again."
+porque = "`SEARCH ... USING INDEX` confirms that the index serves this query. Creating an index doesn't guarantee it is used: check."
+
+[quebre]
+intro = "To accept upper and lower case, someone applies `upper` to the column. The index is still there."
+codigo = '''
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE recipes (dish TEXT, minutes INTEGER)")
+db.execute("CREATE INDEX by_dish ON recipes (dish)")
+question = "SELECT minutes FROM recipes WHERE upper(dish) = 'PUDDING'"
+print(db.execute("EXPLAIN QUERY PLAN " + question).fetchone()[3])
+'''
+ler = """
+The plan says `SCAN` again. The result would be right, but the database would read the whole table.
+
+The index is sorted by `dish`, not by `upper(dish)`. To apply the function, the database has to work out the value for every row. It is like searching the index of a book by the second letter of the word.
+"""
+conserto = '''
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE recipes (dish TEXT, minutes INTEGER)")
+db.execute("CREATE INDEX by_upper ON recipes (upper(dish))")
+question = "SELECT minutes FROM recipes WHERE upper(dish) = 'PUDDING'"
+print(db.execute("EXPLAIN QUERY PLAN " + question).fetchone()[3])
+'''
+porque = "The index has to hold the same thing the filter looks for. Another way out is to store the name already standardised in a column and index that column. PostgreSQL also accepts an index on an expression."
+
+[agora]
+pedido = "Create an index on **two columns**, `(cuisine, minutes)`, and look at the plan for three conditions: by cuisine only, by both, and by minutes only. Which of them can't use the index?"
+dica = "Think of a phone book sorted by surname and then by first name. Go through a list of conditions with `for`."
+solucao = '''
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE recipes (dish TEXT, cuisine TEXT, minutes INTEGER)")
+db.execute("CREATE INDEX by_cuisine ON recipes (cuisine, minutes)")
+conditions = ["cuisine = 'x'", "cuisine = 'x' AND minutes = 20", "minutes = 20"]
+for condition in conditions:
+    question = "EXPLAIN QUERY PLAN SELECT dish FROM recipes WHERE " + condition
+    plan = db.execute(question).fetchone()[3]
+    print(condition, "->", plan)
+'''
+explica = "The condition on minutes alone does a `SCAN`: minutes are sorted within each cuisine, not across the whole table. The order of the columns in the index is part of the decision. Some databases, such as recent PostgreSQL, can skip the first column in certain cases; the plan tells you whether that happened."
+
+[lembrar]
+resumo = "Read the plan, create the index, read the plan again."
+[[lembrar.perguntas]]
+p = "Why not create an index on every column?"
+r = "Each index takes up space and has to be updated on every write. An index nobody uses only costs you."
+[[lembrar.perguntas]]
+p = "The index exists, but the database chose to read the whole table. Is that a fault?"
+r = "Not always. If the filter returns a large part of the table, reading it all in sequence costs less than going back and forth through the index."
+[[lembrar.perguntas]]
+p = "What does this look like in PostgreSQL?"
+r = "`EXPLAIN` shows `Seq Scan` or `Index Scan`, with estimated cost and rows. `EXPLAIN ANALYZE` really runs the statement and also shows the actual time and rows."
+[[lembrar.perguntas]]
+p = "Does an index fix a report that adds up the whole table?"
+r = "In general, no. A query that reads almost everything has nothing to skip. That workload needs another storage format, which comes up in the next lessons."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Selinger and others (1979), Access path selection in a relational database management system"
+url = "https://doi.org/10.1145/582095.582099"
+apoia = "The database compares access paths and chooses by estimated cost. DOI 10.1145/582095.582099."
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite documentation: EXPLAIN QUERY PLAN"
+url = "https://www.sqlite.org/eqp.html"
+apoia = "The meaning of `SCAN` and `SEARCH`, and the warning that the text format may change between versions."
+[[fontes]]
+tipo = "oficial"
+texto = "PostgreSQL documentation: using EXPLAIN"
+url = "https://www.postgresql.org/docs/current/using-explain.html"
+apoia = "Estimated cost and rows, and what `EXPLAIN ANALYZE` adds."
+[[fontes]]
+tipo = "oficial"
+texto = "PostgreSQL documentation: multicolumn indexes"
+url = "https://www.postgresql.org/docs/current/indexes-multicolumn.html"
+apoia = "Why column order matters, and skipping the first column in certain cases."
+
+[[visuais]]
+id = "livro"
+secao = "imagine"
+titulo = "The index takes you to the page without turning the others"
+como = "Illustration. On the left, the index in alphabetical order. The arrow goes straight to page 412."
+alt = "Open book with the alphabetical index on one side and page 412 on the other, linked by an arrow"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M200 34Q110 14 24 34v176q86-20 176 0zM200 34q90-20 176 0v176q-86-20-176 0z" fill="#f3ead2" stroke="#8a5a35" stroke-width="4"/><path d="M200 34v176" stroke="#8a5a35" stroke-width="3"/><rect x="38" y="112" width="148" height="26" rx="4" fill="#facc15"/><text x="46" y="62" fill="#1d2630" font-size="16" text-anchor="start" font-weight="700">INDEX</text><text x="46" y="94" fill="#1d2630" font-size="16" text-anchor="start">bread ..... 88</text><text x="46" y="131" fill="#1d2630" font-size="16" text-anchor="start" font-weight="700">pudding . 412</text><text x="46" y="166" fill="#1d2630" font-size="16" text-anchor="start">soup ....... 137</text><text x="288" y="72" fill="#1d2630" font-size="16" text-anchor="middle" font-weight="700">page 412</text><path d="M250 150h76q-4 34-38 34t-38-34z" fill="#c9925f"/><path d="M258 148q30-52 60 0z" fill="#8a5a35"/><ellipse cx="288" cy="150" rx="40" ry="6" fill="#fff" opacity=".8"/><path d="M186 125Q214 100 244 122" fill="none" stroke="#2563eb" stroke-width="3"/><path d="M238 114l12 11-16 4z" fill="#2563eb"/><circle class="pulso" r="5" fill="#2563eb"><animateMotion dur="2.4s" repeatCount="indefinite" path="M186 125Q214 100 244 122"/></circle></svg>
+'''
+[[visuais]]
+id = "arvore"
+secao = "linhas"
+titulo = "At each step, the search discards part of the index"
+como = "Simplified tree. Start at the top and follow it down to the leaf that holds \"pudding\". A real tree has many more branches at each step."
+alt = "Tree with the root A to Z, two branches, A to L and M to Z, and, below M to Z, the leaves M to R, with pudding, and S to Z"
+spec = '''{"type": "tree", "title": "", "represents": "the index by dish name", "tipos": {"platform": "Root", "app": "Branch", "gold": "Leaf"}, "nodes": [{"id": "r", "label": "A to Z", "kind": "platform"}, {"id": "a", "label": "A to L", "parent": "r", "kind": "app"}, {"id": "b", "label": "M to Z", "parent": "r", "kind": "app"}, {"id": "c", "label": "M to R: pudding", "parent": "b", "kind": "gold"}, {"id": "d", "label": "S to Z", "parent": "b", "kind": "gold"}]}'''
+[[visuais]]
+id = "troca"
+secao = "lembrar"
+titulo = "The index speeds up reading and charges on every write"
+como = "Scales. On one side, what you gain; on the other, what you pay. Which side is heavier depends on your workload."
+alt = "A pair of scales: on one pan, fast searches; on the other, disk space and slower writes"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M200 40V196M150 198h100" stroke="#a9b7c6" stroke-width="6" stroke-linecap="round"/><path class="move" d="M90 62L200 48L310 62" fill="none" stroke="#facc15" stroke-width="5"/><g stroke="#a9b7c6" stroke-width="2"><path d="M90 62L50 120M90 62L130 120M310 62L270 120M310 62L350 120"/></g><path d="M36 120h108q-10 26-54 26t-54-26z" fill="#34d399"/><path d="M256 120h108q-10 26-54 26t-54-26z" fill="#fb8b8b"/><circle cx="200" cy="42" r="9" fill="#facc15"/><text x="90" y="174" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">direct search</text><text x="310" y="174" fill="#fb8b8b" font-size="16" text-anchor="middle" font-weight="700">disk space</text><text x="310" y="196" fill="#fb8b8b" font-size="16" text-anchor="middle" font-weight="700">+ every write</text></svg>
+'''

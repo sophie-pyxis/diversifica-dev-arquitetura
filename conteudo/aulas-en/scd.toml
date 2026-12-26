@@ -1,0 +1,194 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "When an attribute changes, you can overwrite the old value or keep both with dates. The choice decides whether last year's report stays true."
+imagine = """
+In an old address book, when someone moves, there are two habits. One is to rub it out and write over it. The other is to cross it out lightly, note "until March" and write the new address below.
+
+Whoever uses the rubber always has today's address. Whoever notes the dates also knows where February's letter was sent.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE dim_member (sk INTEGER, member VARCHAR, area VARCHAR, valid_from DATE, valid_to DATE);
+INSERT INTO dim_member VALUES
+  (1, 'Téo', 'North', '2024-01-10', '2026-03-15'),
+  (2, 'Téo', 'South', '2026-03-15', '9999-12-31');
+CREATE TABLE donations (member VARCHAR, day DATE, amount INTEGER);
+INSERT INTO donations VALUES ('Téo', '2026-02-20', 50), ('Téo', '2026-04-10', 70);
+'''
+
+[preveja]
+intro = """
+Téo belongs to an association and moved from North to South on 15 March. The dimension keeps one row for each version of him. This is called **SCD type 2**, short for slowly changing dimension.
+
+The `sk` column is a **surrogate key**: it identifies the version, not the person. The period includes the start and excludes the end.
+"""
+codigo = '''
+SELECT d.area, sum(g.amount) AS total
+FROM donations AS g
+JOIN dim_member AS d
+  ON d.member = g.member
+ AND g.day >= d.valid_from
+ AND g.day < d.valid_to
+GROUP BY d.area
+ORDER BY d.area;
+'''
+pergunta = "Téo lives in South today. Does the donation of 50, from February, appear under North or South?"
+resposta = "Under North. The join found the version of Téo that was valid on the day of the donation. North keeps 50 and South 70, and February's report doesn't change because he moved."
+
+[rodar]
+intro = "Check the sum: 50 plus 70 is 120, the total of the donations. Each one found one version, and only one."
+
+[[linhas]]
+n = 1
+faz = "Asks for the area and the sum."
+porque = "The area comes from the dimension; the money comes from the facts."
+[[linhas]]
+n = 2
+faz = "Starts from the donations."
+porque = "Each row is a fact with a date. The date will choose the version."
+[[linhas]]
+n = 3
+faz = "Joins with the member's versions."
+porque = "The dimension has two rows for Téo. Without care, each donation would match both."
+[[linhas]]
+n = 4
+faz = "Looks for the same person."
+porque = "This is the business key, which doesn't change with the address."
+[[linhas]]
+n = 5
+faz = "Requires the version to be valid already."
+porque = "The first day counts: on 15 March itself, Téo already belongs to South."
+[[linhas]]
+n = 6
+faz = "Requires the version to be still valid."
+porque = "The sign is `<`, not `<=`. That way a day never falls in two versions or in none."
+[[linhas]]
+n = 7
+faz = "Groups by area."
+porque = "Each amount is now under the area of its time."
+[[linhas]]
+n = 8
+faz = "Sorts the result."
+porque = "The same output on every run."
+
+[quebre]
+intro = "Someone joins only by the member's name and forgets the period."
+codigo = '''
+SELECT d.area, sum(g.amount) AS total
+FROM donations AS g
+JOIN dim_member AS d
+  ON d.member = g.member
+GROUP BY d.area
+ORDER BY d.area;
+'''
+ler = """
+Each area shows 120. Together they give 240, twice what was received.
+
+Each donation matched both versions of Téo. It is the join that duplicates money, this time because of the history.
+"""
+conserto = '''
+SELECT d.area, sum(g.amount) AS total
+FROM donations AS g
+JOIN dim_member AS d
+  ON d.member = g.member
+ AND g.day >= d.valid_from
+ AND g.day < d.valid_to
+GROUP BY d.area
+ORDER BY d.area;
+'''
+porque = "In many warehouses this search by date happens once, during the load: the fact stores the `sk` of the right version. After that the query joins only by `sk`, and nobody has to remember the period."
+
+[agora]
+pedido = "Téo moves again, to East, on 1 June 2026. Apply the change as type 2: **close** the current version and **open** another. Show all three versions."
+dica = "It takes two statements: an `UPDATE` on `valid_to` for the row valid until 9999, and an `INSERT` with `sk` 3. The end of one is the start of the other."
+solucao = '''
+UPDATE dim_member SET valid_to = '2026-06-01'
+WHERE member = 'Téo' AND valid_to = '9999-12-31';
+INSERT INTO dim_member VALUES (3, 'Téo', 'East', '2026-06-01', '9999-12-31');
+SELECT sk, area, valid_from, valid_to
+FROM dim_member
+ORDER BY sk;
+'''
+explica = "The two statements must count together, inside a transaction. If only the first one runs, Téo is left without a current version, and June's donations vanish from the report."
+
+[arquitetura]
+decisao = "The association keeps the area as type 2, because the money passed to each area depends on where the member lived on the date. Typing corrections follow type 1. The price is a larger dimension and a join that has to look at the date."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The attribute changes every day.** A score that keeps moving would create one version a day; it deserves its own table.
+
+**Nobody needs the past.** With no question about "how it was", type 1 costs less.
+
+**A request to erase personal data arrives.** The history holds personal data too and needs a retention rule.
+"""
+[[arquitetura.opcoes]]
+nome = "Type 2: a new row with dates"
+ganha = "The past stays explainable, however many changes there are."
+custa = "More rows, a surrogate key and care in the join."
+motivo = "Chosen: the money follows the area at the time."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Type 1: overwrite"
+ganha = "One row per member and a direct join."
+custa = "February's report changes on its own in March."
+motivo = "Rejected for the area; kept for fixing mistakes."
+[[arquitetura.opcoes]]
+nome = "Type 3: a column with the previous value"
+ganha = "Compares before and after without new rows."
+custa = "Keeps only one change and doesn't say when it happened."
+motivo = "Rejected: some people move more than once."
+
+[lembrar]
+resumo = "Overwrite to fix a mistake; create a version to record a change."
+[[lembrar.perguntas]]
+p = "How do you show the total by today's area instead of the area at the time?"
+r = "Join each fact to the person's current version, the one that ends in 9999. Some models also keep a column with the current value: that is type 6."
+[[lembrar.perguntas]]
+p = "Does type 2 record every change there was?"
+r = "Only the ones the load saw. If the address changed twice between two loads, the middle version is lost."
+[[lembrar.perguntas]]
+p = "Which tests would you put on a type 2 dimension?"
+r = "A single current version per person, no overlapping periods, no gaps between versions and no fact without a version."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Faisal and Sarwar (2014), Handling slowly changing dimensions in data warehouses"
+url = "https://doi.org/10.1016/j.jss.2014.03.072"
+apoia = "A study devoted to handling slowly changing dimensions. DOI 10.1016/j.jss.2014.03.072."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: type 2, add new row"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/"
+apoia = "The new row, the surrogate key and the validity dates."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: type 1, overwrite"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-1/"
+apoia = "Overwriting is direct and destroys history."
+
+[[visuais]]
+id = "caderneta"
+secao = "imagine"
+titulo = "Crossing out with a date keeps both truths"
+como = "Illustration. On the left, the address was rubbed out and rewritten. On the right, the old one is still readable, with its end date."
+alt = "Two address-book pages: one shows only South; the other shows North crossed out, until March, and South"
+svg = '''
+<svg viewBox="0 0 400 225" font-family="system-ui"><rect width="400" height="225" fill="#0f1419"/><rect x="18" y="42" width="166" height="140" rx="6" fill="#f3ead2"/><path d="M42 42v140" stroke="#d98686" stroke-width="2"/><text x="54" y="72" fill="#1d2630" font-size="18" text-anchor="start" font-weight="700">Téo</text><rect x="216" y="42" width="166" height="140" rx="6" fill="#f3ead2"/><path d="M240 42v140" stroke="#d98686" stroke-width="2"/><text x="252" y="72" fill="#1d2630" font-size="18" text-anchor="start" font-weight="700">Téo</text><rect x="50" y="92" width="112" height="34" rx="4" fill="#d9cfb4"/><text x="58" y="117" fill="#1d2630" font-size="20" text-anchor="start" font-weight="700">South</text><g class="move"><rect x="118" y="132" width="46" height="22" rx="5" fill="#f472b6" transform="rotate(-18 140 143)"/></g><text x="252" y="106" fill="#7c6f55" font-size="18" text-anchor="start">North</text><path d="M250 100h56" stroke="#b91c1c" stroke-width="3"/><text x="252" y="128" fill="#b91c1c" font-size="15" text-anchor="start">until 15 Mar</text><text x="252" y="162" fill="#1d2630" font-size="20" text-anchor="start" font-weight="700">South</text><text x="101" y="28" fill="#f472b6" font-size="16" text-anchor="middle" font-weight="700">type 1: rubber</text><text x="299" y="28" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">type 2: dates</text><text x="101" y="208" fill="#a9b7c6" font-size="16" text-anchor="middle">only today</text><text x="299" y="208" fill="#a9b7c6" font-size="16" text-anchor="middle">today and before</text></svg>
+'''
+[[visuais]]
+id = "tempo"
+secao = "linhas"
+titulo = "Each donation falls in one version only"
+como = "Timeline. The bars are the versions of Téo; the circles are the donations. The boundary on 15 March belongs to South."
+alt = "North bar until 15 March, with the donation of 50 in February, followed by the South bar, with the one of 70 in April"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><rect x="16" y="104" width="180" height="42" rx="6" fill="#6aaeff"/><rect x="200" y="104" width="184" height="42" rx="6" fill="#34d399"/><text x="30" y="131" fill="#0f1419" font-size="17" text-anchor="start" font-weight="700">North (sk 1)</text><text x="214" y="131" fill="#0f1419" font-size="17" text-anchor="start" font-weight="700">South (sk 2)</text><path d="M198 92V160" stroke="#facc15" stroke-width="3"/><path d="M146 66V100M270 66V100" stroke="#a9b7c6" stroke-width="2.5"/><circle cx="146" cy="44" r="22" fill="#facc15"/><circle cx="270" cy="44" r="22" fill="#facc15"/><text x="146" y="50" fill="#0f1419" font-size="17" text-anchor="middle" font-weight="700">50</text><text x="270" y="50" fill="#0f1419" font-size="17" text-anchor="middle" font-weight="700">70</text><text x="198" y="182" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">15 Mar</text><text x="100" y="182" fill="#a9b7c6" font-size="15" text-anchor="middle">20 Feb</text><text x="300" y="182" fill="#a9b7c6" font-size="15" text-anchor="middle">10 Apr</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M146 66V100"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M270 66V100"/></circle></svg>
+'''
+[[visuais]]
+id = "antesdepois"
+secao = "lembrar"
+titulo = "The change closes one row and opens another"
+como = "Before and after the move to East. Nothing was erased: the South version gained an end date."
+alt = "Before: South is current. After: South until 1 June and East is current"
+spec = '''{"type": "compare", "title": "", "represents": "the dimension before and after", "columns": [{"title": "Before", "items": ["sk 1: North", "sk 2: South, current"], "kind": "app"}, {"title": "After", "items": ["sk 1: North", "sk 2: South, to 1 June", "sk 3: East, current"], "kind": "gold"}]}'''

@@ -1,0 +1,174 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "To normalise is to store each fact in one place only. When a value is repeated across many rows, a half-finished correction creates two truths."
+imagine = """
+The caretaker's phone number is on a slip of paper on the door of every flat. There are forty slips. The number changes, and someone replaces thirty-eight.
+
+Now the building has two numbers for the same person, and nobody knows which one is right. If every slip said "see the board in the entrance hall", there would be a single number to change.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE rota (volunteer VARCHAR, shift VARCHAR, lead VARCHAR, phone VARCHAR);
+INSERT INTO rota VALUES
+  ('Ana', 'morning', 'Rita', '1111'), ('Beto', 'morning', 'Rita', '1111'),
+  ('Ana', 'evening', 'Rita', '1111'), ('Caio', 'afternoon', 'Saulo', '2222');
+CREATE TABLE contacts (person VARCHAR, phones VARCHAR);
+INSERT INTO contacts VALUES ('Rita', '1111;5555'), ('Saulo', '2222');
+'''
+
+[preveja]
+intro = """
+The setup creates a festival's volunteer rota in a single table. Each row is one person on one shift: the pair `(volunteer, shift)` is the key.
+
+The shift lead depends **only on the shift**, and the phone depends **on the lead**. To keep it short, names act as keys here; in a real system, use a number.
+"""
+codigo = '''
+CREATE TABLE leads AS
+SELECT DISTINCT lead, phone FROM rota;
+CREATE TABLE shifts AS
+SELECT DISTINCT shift, lead FROM rota;
+CREATE TABLE signups AS
+SELECT volunteer, shift FROM rota;
+UPDATE leads SET phone = '5555' WHERE lead = 'Rita';
+SELECT s.volunteer, s.shift, l.phone
+FROM signups AS s
+JOIN shifts AS h ON h.shift = s.shift
+JOIN leads AS l ON l.lead = h.lead
+ORDER BY s.volunteer, s.shift;
+'''
+pergunta = "Rita's phone was in three rows of the rota. How many rows does the `UPDATE` change now: 1 or 3?"
+resposta = "One. The phone now lives only in the leads table. The three rows in the result show 5555 because they all look in the same place."
+
+[rodar]
+intro = "Follow the new tables at the side: 2 leads, 3 shifts and 4 signups. Each fact now has one address."
+
+[[linhas]]
+n = 1
+faz = "Creates the leads table."
+porque = "`CREATE TABLE ... AS` stores the result of a query as a table."
+[[linhas]]
+n = 2
+faz = "Takes each pair of lead and phone once."
+porque = "The phone depends on the lead, which isn't a key of the rota. Moving it out leads to **third normal form**."
+[[linhas]]
+n = 3
+faz = "Creates the shifts table."
+porque = "A shift exists even before anyone signs up."
+[[linhas]]
+n = 4
+faz = "Takes each shift with its lead."
+porque = "The lead depends on half of the key, the shift. Separating it leads to **second normal form**."
+[[linhas]]
+n = 5
+faz = "Creates the signups table."
+porque = "Only what depends on the whole key stays here."
+[[linhas]]
+n = 6
+faz = "Stores who is on which shift."
+porque = "There are still four rows. No information was lost."
+[[linhas]]
+n = 7
+faz = "Changes Rita's phone."
+porque = "It is a single row. You can't forget the others, because there are none."
+[[linhas]]
+n = 8
+faz = "Asks for the full view."
+porque = "Normalising separates what you store, not what you show."
+[[linhas]]
+n = 9
+faz = "Starts from the signups."
+porque = "One result row per signup."
+[[linhas]]
+n = 10
+faz = "Finds the lead for the shift."
+porque = "This is the price: reading needs joins the single table didn't ask for."
+[[linhas]]
+n = 11
+faz = "Finds the lead's phone."
+porque = "The correction made in one place appears in all of them."
+[[linhas]]
+n = 12
+faz = "Sorts so that you can compare."
+porque = "Ana, with two shifts, appears twice, and the phone is the same."
+
+[quebre]
+intro = "In the single table, someone corrects Rita's phone only for the morning shift, which was the one on the screen."
+codigo = '''
+UPDATE rota SET phone = '5555' WHERE shift = 'morning';
+SELECT DISTINCT lead, phone
+FROM rota
+ORDER BY lead, phone;
+'''
+ler = """
+There is no error. But Rita appears with two phones: 1111, on the evening shift, and 5555, on the morning one.
+
+This is called an **update anomaly**. The database accepted it, because the table allows the same fact to have two values. Which one is right? The data can no longer tell you.
+"""
+conserto = '''
+CREATE TABLE leads (lead VARCHAR PRIMARY KEY, phone VARCHAR);
+INSERT INTO leads SELECT DISTINCT lead, phone FROM rota;
+UPDATE leads SET phone = '5555' WHERE lead = 'Rita';
+SELECT lead, phone
+FROM leads
+ORDER BY lead;
+'''
+porque = "With the primary key on `lead`, two phones for Rita are no longer possible. The structure prevents the mistake, instead of relying on the attention of whoever edits."
+
+[agora]
+pedido = "The `contacts` table holds two phones in the same cell: `1111;5555`. That breaks **first normal form**, which asks for one value per cell. Return one row for each phone."
+dica = "`string_split(text, ';')` splits the text into a list. `unnest` turns each item of the list into a row."
+solucao = '''
+SELECT person, unnest(string_split(phones, ';')) AS phone
+FROM contacts
+ORDER BY person, phone;
+'''
+explica = "With one phone per row, you can search by number, count and prevent repeats. With the semicolons in a cell, every query would have to split the text again."
+
+[lembrar]
+resumo = "Each column depends on the key, the whole key and nothing but the key."
+[[lembrar.perguntas]]
+p = "What does each of the three normal forms forbid?"
+r = "The first, lists inside a cell. The second, a column that depends on part of the key. The third, a column that depends on another column that isn't a key."
+[[lembrar.perguntas]]
+p = "Is every repeated value a normalisation error?"
+r = "No. The price charged on a sale may equal the one in the price list, but it is a different fact: how much was charged that day. It mustn't change when the price does."
+[[lembrar.perguntas]]
+p = "When does it make sense to repeat on purpose?"
+r = "In a copy made for reading, generated by a program from the normalised source. If something goes wrong, you rebuild the copy. Nobody edits it by hand."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kent (1983), A simple guide to five normal forms in relational database theory"
+url = "https://doi.org/10.1145/358024.358054"
+apoia = "The normal forms explained by the anomalies they avoid. DOI 10.1145/358024.358054."
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB 2.0 documentation: constraints"
+url = "https://duckdb.org/docs/2.0/sql/constraints.html"
+apoia = "The primary key as a guarantee of one row per lead."
+
+[[visuais]]
+id = "portas"
+secao = "imagine"
+titulo = "One number on forty doors is hard to correct"
+como = "Illustration. On the left, the repeated number, with one forgotten door in red. On the right, the doors point to a single board."
+alt = "On the left, three doors with 5555, 5555 and 1111; on the right, three doors linked to one board with 5555"
+svg = '''
+<svg viewBox="0 0 400 235" font-family="system-ui"><rect width="400" height="235" fill="#0f1419"/><rect x="8" y="44" width="54" height="96" rx="4" fill="#8a5a35" stroke="#c9925f" stroke-width="3"/><circle cx="52" cy="98" r="4" fill="#facc15"/><rect x="12" y="60" width="46" height="24" fill="#f3ead2"/><text x="35" y="78" fill="#1d2630" font-size="15" text-anchor="middle" font-weight="700">5555</text><rect x="68" y="44" width="54" height="96" rx="4" fill="#8a5a35" stroke="#c9925f" stroke-width="3"/><circle cx="112" cy="98" r="4" fill="#facc15"/><rect x="72" y="60" width="46" height="24" fill="#f3ead2"/><text x="95" y="78" fill="#1d2630" font-size="15" text-anchor="middle" font-weight="700">5555</text><rect x="128" y="44" width="54" height="96" rx="4" fill="#8a5a35" stroke="#fb8b8b" stroke-width="3"/><circle cx="172" cy="98" r="4" fill="#facc15"/><rect x="132" y="60" width="46" height="24" fill="#f3ead2"/><text x="155" y="78" fill="#b91c1c" font-size="15" text-anchor="middle" font-weight="700">1111</text><rect x="216" y="44" width="50" height="66" rx="4" fill="#8a5a35" stroke="#c9925f" stroke-width="3"/><circle cx="257" cy="82" r="4" fill="#facc15"/><path d="M241 110L306 154" stroke="#34d399" stroke-width="2.5"/><rect x="281" y="44" width="50" height="66" rx="4" fill="#8a5a35" stroke="#c9925f" stroke-width="3"/><circle cx="322" cy="82" r="4" fill="#facc15"/><path d="M306 110L306 154" stroke="#34d399" stroke-width="2.5"/><rect x="346" y="44" width="50" height="66" rx="4" fill="#8a5a35" stroke="#c9925f" stroke-width="3"/><circle cx="387" cy="82" r="4" fill="#facc15"/><path d="M371 110L306 154" stroke="#34d399" stroke-width="2.5"/><rect x="256" y="154" width="100" height="40" rx="6" fill="#f3ead2" stroke="#34d399" stroke-width="4"/><text x="306" y="181" fill="#1d2630" font-size="20" text-anchor="middle" font-weight="700">5555</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M241 110L306 154"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M371 110L306 154"/></circle><text x="95" y="28" fill="#fb8b8b" font-size="16" text-anchor="middle" font-weight="700">repeated</text><text x="306" y="28" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">one place</text><text x="95" y="172" fill="#fb8b8b" font-size="16" text-anchor="middle">which is right?</text><text x="306" y="220" fill="#34d399" font-size="16" text-anchor="middle">hall board</text></svg>
+'''
+[[visuais]]
+id = "dependencias"
+secao = "linhas"
+titulo = "Follow the arrow: what depends on what decides the table"
+como = "The yellow boxes are the key of the rota. The red arrow starts from half of the key. The pink one starts from a column that isn't a key at all."
+alt = "Volunteer and shift form the key; shift points to lead, and lead points to phone"
+svg = '''
+<svg viewBox="0 0 400 255" font-family="system-ui"><rect width="400" height="255" fill="#0f1419"/><rect x="10" y="30" width="164" height="150" rx="12" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><text x="92" y="22" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">key</text><rect x="24" y="46" width="136" height="46" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="92.0" y="74.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">volunteer</text><rect x="24" y="118" width="136" height="46" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="92.0" y="146.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">shift</text><rect x="254" y="118" width="136" height="46" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="322.0" y="146.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">lead</text><rect x="254" y="204" width="136" height="46" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2"/><text x="322.0" y="232.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">phone</text><path d="M160 141H242" stroke="#fb8b8b" stroke-width="3"/><path d="M240 134l12 7-12 7z" fill="#fb8b8b"/><path d="M322 164V192" stroke="#f472b6" stroke-width="3"/><path d="M315 190h14l-7 12z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M160 141H246"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M322 164V196"/></circle><text x="214" y="108" fill="#fb8b8b" font-size="16" text-anchor="middle">2nd form</text><text x="242" y="190" fill="#f472b6" font-size="16" text-anchor="end">3rd form</text></svg>
+'''
+[[visuais]]
+id = "degraus"
+secao = "lembrar"
+titulo = "Each form builds on the one before"
+como = "Staircase. Climb from left to right. There are further forms after the third, for less common cases."
+alt = "Staircase with three steps: one value per cell, the whole key and only the key"
+spec = '''{"type": "staircase", "title": "", "represents": "the first three normal forms", "width": 640, "steps": [{"label": "1st: one per cell"}, {"label": "2nd: the whole key"}, {"label": "3rd: only the key"}], "markers": [{"at": 2, "label": "this lesson"}]}'''

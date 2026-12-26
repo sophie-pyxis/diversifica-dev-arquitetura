@@ -1,0 +1,174 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Normalizar é guardar cada fato em um só lugar. Quando um valor se repete em muitas linhas, uma correção pela metade cria duas verdades."
+imagine = """
+O telefone do síndico está escrito em um papel na porta de cada apartamento. São quarenta papéis. O número muda, e alguém troca trinta e oito.
+
+Agora o prédio tem dois telefones para a mesma pessoa, e ninguém sabe qual vale. Se cada papel dissesse "veja o quadro da portaria", haveria um só número para trocar.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE escala (voluntario VARCHAR, turno VARCHAR, coordenador VARCHAR, telefone VARCHAR);
+INSERT INTO escala VALUES
+  ('Ana', 'manhã', 'Rita', '1111'), ('Beto', 'manhã', 'Rita', '1111'),
+  ('Ana', 'noite', 'Rita', '1111'), ('Caio', 'tarde', 'Saulo', '2222');
+CREATE TABLE contatos (pessoa VARCHAR, telefones VARCHAR);
+INSERT INTO contatos VALUES ('Rita', '1111;5555'), ('Saulo', '2222');
+'''
+
+[preveja]
+intro = """
+A preparação cria a escala de voluntários de um festival em uma tabela só. Cada linha é uma pessoa em um turno: o par `(voluntario, turno)` é a chave.
+
+O coordenador depende **só do turno**, e o telefone depende **do coordenador**. Para simplificar, os nomes servem de chave aqui; em um sistema real, use um número.
+"""
+codigo = '''
+CREATE TABLE coordenadores AS
+SELECT DISTINCT coordenador, telefone FROM escala;
+CREATE TABLE turnos AS
+SELECT DISTINCT turno, coordenador FROM escala;
+CREATE TABLE inscritos AS
+SELECT voluntario, turno FROM escala;
+UPDATE coordenadores SET telefone = '5555' WHERE coordenador = 'Rita';
+SELECT i.voluntario, i.turno, c.telefone
+FROM inscritos AS i
+JOIN turnos AS t ON t.turno = i.turno
+JOIN coordenadores AS c ON c.coordenador = t.coordenador
+ORDER BY i.voluntario, i.turno;
+'''
+pergunta = "O telefone de Rita estava em três linhas da escala. Quantas linhas o `UPDATE` muda agora: 1 ou 3?"
+resposta = "Uma. O telefone passou a morar só na tabela de coordenadores. As três linhas do resultado mostram 5555 porque todas consultam o mesmo lugar."
+
+[rodar]
+intro = "Acompanhe as tabelas novas ao lado: 2 coordenadores, 3 turnos e 4 inscrições. Cada fato ficou com um endereço."
+
+[[linhas]]
+n = 1
+faz = "Cria a tabela de coordenadores."
+porque = "`CREATE TABLE ... AS` guarda o resultado de uma consulta como tabela."
+[[linhas]]
+n = 2
+faz = "Pega cada par de coordenador e telefone uma vez."
+porque = "O telefone depende do coordenador, que não é chave da escala. Tirá-lo daqui leva à **terceira forma normal**."
+[[linhas]]
+n = 3
+faz = "Cria a tabela de turnos."
+porque = "O turno existe mesmo antes de alguém se inscrever."
+[[linhas]]
+n = 4
+faz = "Pega cada turno com o seu coordenador."
+porque = "O coordenador depende de metade da chave, o turno. Separá-lo leva à **segunda forma normal**."
+[[linhas]]
+n = 5
+faz = "Cria a tabela de inscritos."
+porque = "Aqui fica só o que depende da chave inteira."
+[[linhas]]
+n = 6
+faz = "Guarda quem está em qual turno."
+porque = "As linhas continuam sendo quatro. Nenhuma informação se perdeu."
+[[linhas]]
+n = 7
+faz = "Muda o telefone de Rita."
+porque = "É uma linha só. Não há como esquecer as outras, porque não há outras."
+[[linhas]]
+n = 8
+faz = "Pede a visão completa."
+porque = "Normalizar separa o que se guarda, e não o que se mostra."
+[[linhas]]
+n = 9
+faz = "Começa pelas inscrições."
+porque = "Uma linha do resultado por inscrição."
+[[linhas]]
+n = 10
+faz = "Acha o coordenador do turno."
+porque = "Este é o preço: a leitura precisa de junções que a tabela única não pedia."
+[[linhas]]
+n = 11
+faz = "Acha o telefone do coordenador."
+porque = "A correção feita em um lugar aparece em todos."
+[[linhas]]
+n = 12
+faz = "Ordena para comparar."
+porque = "Ana, com dois turnos, aparece duas vezes, e o telefone é o mesmo."
+
+[quebre]
+intro = "Na tabela única, alguém corrige o telefone de Rita só no turno da manhã, que era o que estava na tela."
+codigo = '''
+UPDATE escala SET telefone = '5555' WHERE turno = 'manhã';
+SELECT DISTINCT coordenador, telefone
+FROM escala
+ORDER BY coordenador, telefone;
+'''
+ler = """
+Não há erro. Mas Rita aparece com dois telefones: 1111, no turno da noite, e 5555, no da manhã.
+
+Isso se chama **anomalia de atualização**. O banco aceitou, porque a tabela permite que o mesmo fato tenha dois valores. Qual é o certo? Os dados já não respondem.
+"""
+conserto = '''
+CREATE TABLE coordenadores (coordenador VARCHAR PRIMARY KEY, telefone VARCHAR);
+INSERT INTO coordenadores SELECT DISTINCT coordenador, telefone FROM escala;
+UPDATE coordenadores SET telefone = '5555' WHERE coordenador = 'Rita';
+SELECT coordenador, telefone
+FROM coordenadores
+ORDER BY coordenador;
+'''
+porque = "Com a chave primária em `coordenador`, dois telefones para Rita deixam de ser possíveis. A estrutura impede o erro, em vez de contar com a atenção de quem edita."
+
+[agora]
+pedido = "A tabela `contatos` guarda dois telefones na mesma célula: `1111;5555`. Isso quebra a **primeira forma normal**, que pede um valor por célula. Devolva uma linha para cada telefone."
+dica = "`string_split(texto, ';')` parte o texto em uma lista. `unnest` transforma cada item da lista em uma linha."
+solucao = '''
+SELECT pessoa, unnest(string_split(telefones, ';')) AS telefone
+FROM contatos
+ORDER BY pessoa, telefone;
+'''
+explica = "Com um telefone por linha, dá para procurar por número, contar e impedir repetição. Na célula com ponto e vírgula, cada consulta precisaria partir o texto de novo."
+
+[lembrar]
+resumo = "Cada coluna depende da chave, da chave inteira e de nada além da chave."
+[[lembrar.perguntas]]
+p = "O que cada uma das três formas normais proíbe?"
+r = "A primeira, listas dentro de uma célula. A segunda, coluna que depende de parte da chave. A terceira, coluna que depende de outra coluna que não é chave."
+[[lembrar.perguntas]]
+p = "Toda repetição de valor é um erro de normalização?"
+r = "Não. O preço cobrado em uma venda pode ser igual ao da tabela de preços, mas é outro fato: quanto foi cobrado naquele dia. Ele não deve mudar quando o preço muda."
+[[lembrar.perguntas]]
+p = "Quando faz sentido repetir de propósito?"
+r = "Em uma cópia feita para leitura, gerada por programa a partir da fonte normalizada. Se algo sair errado, você refaz a cópia. Ninguém a edita à mão."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kent (1983), A simple guide to five normal forms in relational database theory"
+url = "https://doi.org/10.1145/358024.358054"
+apoia = "As formas normais explicadas pelas anomalias que evitam. DOI 10.1145/358024.358054."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB 2.0: restrições"
+url = "https://duckdb.org/docs/2.0/sql/constraints.html"
+apoia = "A chave primária como garantia de uma linha por coordenador."
+
+[[visuais]]
+id = "portas"
+secao = "imagine"
+titulo = "Um número em quarenta portas é difícil de corrigir"
+como = "Ilustração. À esquerda, o telefone repetido, com uma porta esquecida em vermelho. À direita, as portas apontam para um quadro só."
+alt = "À esquerda, três portas com 5555, 5555 e 1111; à direita, três portas ligadas a um quadro com 5555"
+svg = '''
+<svg viewBox="0 0 400 235" font-family="system-ui"><rect width="400" height="235" fill="#0f1419"/><rect x="8" y="44" width="54" height="96" rx="4" fill="#8a5a35" stroke="#c9925f" stroke-width="3"/><circle cx="52" cy="98" r="4" fill="#facc15"/><rect x="12" y="60" width="46" height="24" fill="#f3ead2"/><text x="35" y="78" fill="#1d2630" font-size="15" text-anchor="middle" font-weight="700">5555</text><rect x="68" y="44" width="54" height="96" rx="4" fill="#8a5a35" stroke="#c9925f" stroke-width="3"/><circle cx="112" cy="98" r="4" fill="#facc15"/><rect x="72" y="60" width="46" height="24" fill="#f3ead2"/><text x="95" y="78" fill="#1d2630" font-size="15" text-anchor="middle" font-weight="700">5555</text><rect x="128" y="44" width="54" height="96" rx="4" fill="#8a5a35" stroke="#fb8b8b" stroke-width="3"/><circle cx="172" cy="98" r="4" fill="#facc15"/><rect x="132" y="60" width="46" height="24" fill="#f3ead2"/><text x="155" y="78" fill="#b91c1c" font-size="15" text-anchor="middle" font-weight="700">1111</text><rect x="216" y="44" width="50" height="66" rx="4" fill="#8a5a35" stroke="#c9925f" stroke-width="3"/><circle cx="257" cy="82" r="4" fill="#facc15"/><path d="M241 110L306 154" stroke="#34d399" stroke-width="2.5"/><rect x="281" y="44" width="50" height="66" rx="4" fill="#8a5a35" stroke="#c9925f" stroke-width="3"/><circle cx="322" cy="82" r="4" fill="#facc15"/><path d="M306 110L306 154" stroke="#34d399" stroke-width="2.5"/><rect x="346" y="44" width="50" height="66" rx="4" fill="#8a5a35" stroke="#c9925f" stroke-width="3"/><circle cx="387" cy="82" r="4" fill="#facc15"/><path d="M371 110L306 154" stroke="#34d399" stroke-width="2.5"/><rect x="256" y="154" width="100" height="40" rx="6" fill="#f3ead2" stroke="#34d399" stroke-width="4"/><text x="306" y="181" fill="#1d2630" font-size="20" text-anchor="middle" font-weight="700">5555</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M241 110L306 154"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M371 110L306 154"/></circle><text x="95" y="28" fill="#fb8b8b" font-size="16" text-anchor="middle" font-weight="700">repetido</text><text x="306" y="28" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">um lugar só</text><text x="95" y="172" fill="#fb8b8b" font-size="16" text-anchor="middle">qual vale?</text><text x="306" y="220" fill="#34d399" font-size="16" text-anchor="middle">quadro da portaria</text></svg>
+'''
+[[visuais]]
+id = "dependencias"
+secao = "linhas"
+titulo = "Siga a seta: quem depende de quem decide a tabela"
+como = "As caixas amarelas são a chave da escala. A seta vermelha parte de metade da chave. A rosa parte de uma coluna que nem é chave."
+alt = "Voluntário e turno formam a chave; turno aponta para coordenador, e coordenador aponta para telefone"
+svg = '''
+<svg viewBox="0 0 400 255" font-family="system-ui"><rect width="400" height="255" fill="#0f1419"/><rect x="10" y="30" width="164" height="150" rx="12" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><text x="92" y="22" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">chave</text><rect x="24" y="46" width="136" height="46" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="92.0" y="74.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">voluntário</text><rect x="24" y="118" width="136" height="46" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="92.0" y="146.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">turno</text><rect x="254" y="118" width="136" height="46" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="322.0" y="146.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">coordenador</text><rect x="254" y="204" width="136" height="46" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2"/><text x="322.0" y="232.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">telefone</text><path d="M160 141H242" stroke="#fb8b8b" stroke-width="3"/><path d="M240 134l12 7-12 7z" fill="#fb8b8b"/><path d="M322 164V192" stroke="#f472b6" stroke-width="3"/><path d="M315 190h14l-7 12z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M160 141H246"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M322 164V196"/></circle><text x="214" y="108" fill="#fb8b8b" font-size="16" text-anchor="middle">2ª forma</text><text x="242" y="190" fill="#f472b6" font-size="16" text-anchor="end">3ª forma</text></svg>
+'''
+[[visuais]]
+id = "degraus"
+secao = "lembrar"
+titulo = "Cada forma parte da anterior"
+como = "Escada. Suba da esquerda para a direita. Existem outras formas depois da terceira, para casos menos comuns."
+alt = "Escada com três degraus: um valor por célula, a chave inteira e só a chave"
+spec = '''{"type": "staircase", "title": "", "represents": "as três primeiras formas normais", "width": 640, "steps": [{"label": "1ª: um por célula"}, {"label": "2ª: chave inteira"}, {"label": "3ª: só a chave"}], "markers": [{"at": 2, "label": "a aula para aqui"}]}'''

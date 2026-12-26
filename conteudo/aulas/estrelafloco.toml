@@ -1,0 +1,220 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A estrela repete a hierarquia dentro da dimensão, e o floco de neve a divide em várias tabelas. Kimball e Inmon divergem em outra questão: o que construir primeiro."
+imagine = """
+Uma cidade precisa de água encanada em dez bairros. Um plano cava primeiro a rede principal inteira e só depois liga as casas. O outro entrega um bairro por vez, com a condição de que todos usem canos da mesma medida.
+
+O primeiro lembra a **fábrica corporativa** de Inmon: um repositório central integrado, do qual saem os recortes de cada área. O segundo lembra o **barramento** de Kimball: um processo por vez, com dimensões conformadas.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE fato_venda (produto_id INTEGER, valor INTEGER);
+INSERT INTO fato_venda VALUES (1, 30), (2, 50), (3, 20), (1, 10);
+CREATE TABLE floco_setor (id INTEGER, nome VARCHAR);
+INSERT INTO floco_setor VALUES (1, 'Livros'), (2, 'Papelaria');
+CREATE TABLE floco_categoria (id INTEGER, nome VARCHAR, setor_id INTEGER);
+INSERT INTO floco_categoria VALUES (1, 'Poesia', 1), (2, 'Romance', 1), (3, 'Cadernos', 2);
+CREATE TABLE floco_produto (id INTEGER, categoria_id INTEGER);
+INSERT INTO floco_produto VALUES (1, 1), (2, 2), (3, 3);
+CREATE TABLE estrela_produto (id INTEGER, categoria VARCHAR, setor VARCHAR);
+INSERT INTO estrela_produto VALUES
+  (1, 'Poesia', 'Livros'), (2, 'Romance', 'Livros'), (3, 'Cadernos', 'Papelaria');
+'''
+
+[preveja]
+intro = "Uma livraria quer o total por setor. Os mesmos dados estão em estrela, com o setor na linha do produto, e em floco, com o setor a duas tabelas de distância."
+codigo = '''
+SELECT p.setor, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN estrela_produto AS p ON p.id = f.produto_id
+GROUP BY p.setor
+ORDER BY p.setor;
+
+SELECT s.nome AS setor, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN floco_produto AS p ON p.id = f.produto_id
+JOIN floco_categoria AS c ON c.id = p.categoria_id
+JOIN floco_setor AS s ON s.id = c.setor_id
+GROUP BY s.nome
+ORDER BY s.nome;
+'''
+pergunta = "A primeira consulta faz 1 junção, e a segunda, 3. Os totais saem iguais ou diferentes?"
+resposta = "Iguais: 90 para livros e 20 para papelaria. O conteúdo é o mesmo. A diferença está em quantas junções cada pergunta pede e em quantos lugares cada nome está escrito."
+
+[rodar]
+intro = "Compare os dois resultados e depois o texto das duas consultas. Quem escreve relatórios todos os dias sente a diferença no texto."
+
+[[linhas]]
+n = 1
+faz = "Pede o setor direto da dimensão."
+porque = "Na estrela, o setor está na linha do produto."
+[[linhas]]
+n = 2
+faz = "Começa pelas vendas."
+porque = "A tabela de fatos é igual nos dois modelos."
+[[linhas]]
+n = 3
+faz = "Faz a única junção."
+porque = "Uma dimensão, uma junção. O desenho lembra uma estrela: o fato no centro e as dimensões em volta."
+[[linhas]]
+n = 4
+faz = "Agrupa por setor."
+porque = "O nome \"Livros\" está repetido em cada livro, e o agrupamento conta com que ele esteja sempre igual."
+[[linhas]]
+n = 5
+faz = "Ordena o resultado."
+porque = "Para comparar com a outra consulta."
+[[linhas]]
+n = 7
+faz = "Pede o setor na tabela de setores."
+porque = "No floco, o nome está escrito uma vez só."
+[[linhas]]
+n = 8
+faz = "Começa pelas mesmas vendas."
+porque = "Os fatos não mudaram."
+[[linhas]]
+n = 9
+faz = "Vai ao produto."
+porque = "Aqui só há o número da categoria."
+[[linhas]]
+n = 10
+faz = "Sobe para a categoria."
+porque = "Mais um degrau da hierarquia, mais uma junção."
+[[linhas]]
+n = 11
+faz = "Sobe para o setor."
+porque = "Quem consulta precisa conhecer o caminho todo."
+[[linhas]]
+n = 12
+faz = "Agrupa pelo nome do setor."
+porque = "O resultado é o mesmo, com mais passos."
+[[linhas]]
+n = 13
+faz = "Ordena do mesmo jeito."
+porque = "As duas tabelas ficam comparáveis."
+
+[quebre]
+intro = "Na estrela, alguém corrigiu à mão o setor de um só produto e escreveu com outra grafia."
+codigo = '''
+UPDATE estrela_produto SET setor = 'livros' WHERE id = 2;
+SELECT p.setor, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN estrela_produto AS p ON p.id = f.produto_id
+GROUP BY p.setor
+ORDER BY p.setor;
+'''
+ler = """
+Agora há três setores: `Livros` com 40, `livros` com 50 e a papelaria. O total geral está certo, mas o de livros se partiu em dois.
+
+É o risco da repetição: o nome mora em muitas linhas, e uma edição alcançou só uma. A estrela não protege contra isso.
+"""
+conserto = '''
+CREATE TABLE estrela_nova AS
+SELECT p.id, c.nome AS categoria, s.nome AS setor
+FROM floco_produto AS p
+JOIN floco_categoria AS c ON c.id = p.categoria_id
+JOIN floco_setor AS s ON s.id = c.setor_id;
+SELECT p.setor, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN estrela_nova AS p ON p.id = f.produto_id
+GROUP BY p.setor
+ORDER BY p.setor;
+'''
+porque = "A estrela deve ser **gerada** a partir de tabelas normalizadas, e nunca editada à mão. É também uma forma comum de combinar as duas escolas: integrar em tabelas normalizadas e entregar em estrela."
+
+[agora]
+pedido = "O setor \"Livros\" vai mudar de nome. Conte **quantas linhas** precisariam ser alteradas em cada modelo."
+dica = "Faça uma contagem em cada tabela que guarda o nome. `UNION ALL` empilha o resultado de duas consultas com as mesmas colunas."
+solucao = '''
+SELECT 'estrela' AS modelo, count(*) AS linhas
+FROM estrela_produto
+WHERE setor = 'Livros'
+UNION ALL
+SELECT 'floco' AS modelo, count(*) AS linhas
+FROM floco_setor
+WHERE nome = 'Livros'
+ORDER BY modelo;
+'''
+explica = "São 2 linhas na estrela e 1 no floco. Com milhares de produtos, a estrela reescreveria milhares de linhas. Como ela é gerada por programa, isso costuma ser aceitável; se fosse editada à mão, não seria."
+
+[arquitetura]
+decisao = "A livraria tem duas áreas, uma equipe de três pessoas e precisa do primeiro painel em oito semanas. Escolheu estrelas entregues por processo, com dimensões conformadas desde a primeira. O preço é negociar cada dimensão antes de ter visão de tudo, e refazer parte dela se o acordo mudar."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**As fontes se multiplicarem.** Com muitos sistemas que se contradizem, integrar primeiro em um repositório normalizado pode sair mais barato.
+
+**As dimensões perderem o dono.** Sem quem decida, as estrelas viram ilhas, e a comparação entre áreas acaba.
+
+**A hierarquia mudar toda semana.** Uma tabela própria para ela, no estilo floco, evita reescrever a dimensão inteira.
+"""
+[[arquitetura.opcoes]]
+nome = "Estrelas por processo, com dimensões conformadas (Kimball)"
+ganha = "Primeira entrega cedo e consultas curtas."
+custa = "Acordo constante sobre as dimensões comuns."
+motivo = "Escolhida: poucas fontes e prazo de oito semanas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Repositório corporativo normalizado primeiro (Inmon)"
+ganha = "Uma base integrada, da qual saem todos os recortes."
+custa = "Mais modelagem antes do primeiro painel."
+motivo = "Recusada agora: o prazo venceria antes de alguém ver um número."
+[[arquitetura.opcoes]]
+nome = "Cada área com o seu modelo"
+ganha = "Ninguém espera por ninguém."
+custa = "\"Cliente\" e \"produto\" com um sentido em cada área."
+motivo = "Recusada: a diretoria quer comparar as duas áreas."
+
+[lembrar]
+resumo = "Estrela ou floco é a forma da dimensão; Kimball ou Inmon é a ordem da construção."
+[[lembrar.perguntas]]
+p = "Por que o grupo Kimball recomenda evitar o floco?"
+r = "Porque quem consulta tem mais dificuldade para entender e navegar, e as junções a mais podem custar desempenho. A dimensão achatada tem a mesma informação."
+[[lembrar.perguntas]]
+p = "Kimball ou Inmon: qual você escolhe?"
+r = "Pergunto quantas fontes há, qual é o prazo e quem decide as definições. Poucas fontes e prazo curto favorecem estrelas por processo. Muitas fontes em conflito favorecem integrar primeiro."
+[[lembrar.perguntas]]
+p = "Dá para combinar as duas?"
+r = "Sim. Muitas plataformas integram em tabelas normalizadas e publicam estrelas para consulta. O importante é que a estrela seja derivada, e não uma segunda fonte."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Yessad e Labiod (2016), Comparative study of data warehouses modeling approaches: Inmon, Kimball and Data Vault"
+url = "https://doi.org/10.1109/ICSRS.2016.7815845"
+apoia = "Comparação das três abordagens, com recomendações para escolher. DOI 10.1109/ICSRS.2016.7815845."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ariyachandra e Watson (2010), Key organizational factors in data warehouse architecture selection"
+url = "https://doi.org/10.1016/j.dss.2010.02.006"
+apoia = "A escolha da arquitetura depende também de fatores da organização. DOI 10.1016/j.dss.2010.02.006."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: dimensão em floco de neve"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/snowflake-dimension/"
+apoia = "O que é o floco e por que evitá-lo em geral."
+
+[[visuais]]
+id = "agua"
+secao = "imagine"
+titulo = "Rede inteira primeiro ou um bairro por vez"
+como = "Ilustração. À esquerda, a rede principal sem casa ligada. À direita, um bairro já com água e o próximo em obra, com a mesma medida de cano."
+alt = "À esquerda, um cano central com ramais vazios; à direita, uma casa com água e outra com cano tracejado"
+svg = '''
+<svg viewBox="0 0 400 235" font-family="system-ui"><rect width="400" height="235" fill="#0f1419"/><path d="M100 46V180M100 80H40M100 80H160M100 140H40M100 140H160" stroke="#6aaeff" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="100" cy="40" r="17" fill="#6aaeff"/><g stroke="#64748b" stroke-width="2.5" stroke-dasharray="5 4" fill="none"><path d="M22 72v-24l16-14 16 14v24zM146 72v-24l16-14 16 14v24z"/></g><path d="M198 20V190" stroke="#334155" stroke-width="2"/><path d="M226 170H310" stroke="#34d399" stroke-width="12" stroke-linecap="round"/><path d="M310 170H376" stroke="#34d399" stroke-width="8" stroke-dasharray="8 8"/><path d="M262 170V130M346 170V130" stroke="#34d399" stroke-width="8"/><path d="M234 130v-40l28-24 28 24v40z" fill="#8a5a35" stroke="#c9925f" stroke-width="3"/><rect x="252" y="100" width="20" height="30" fill="#facc15"/><path d="M318 130v-40l28-24 28 24v40z" fill="none" stroke="#c9925f" stroke-width="3" stroke-dasharray="6 5"/><circle class="pulso" r="5" fill="#e6edf3"><animateMotion dur="2.4s" repeatCount="indefinite" path="M226 170H262V130"/></circle><text x="100" y="216" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">Inmon: base primeiro</text><text x="302" y="216" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">Kimball: por parte</text></svg>
+'''
+[[visuais]]
+id = "formas"
+secao = "linhas"
+titulo = "Do fato ao setor: um passo na estrela, três no floco"
+como = "Siga os pontos a partir da venda. Cada linha é uma junção."
+alt = "Na estrela, venda liga-se a produto, que já tem o setor; no floco, venda liga-se a produto, categoria e setor em sequência"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><g stroke="#a9b7c6" stroke-width="2.5"><path d="M92 74V150"/><path d="M300 60V250"/></g><rect x="46.0" y="40.0" width="92" height="32" rx="7" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="92" y="61" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">venda</text><rect x="26" y="150" width="132" height="92" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="92" y="174" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">produto</text><text x="92" y="200" fill="#e6edf3" font-size="15" text-anchor="middle">categoria</text><text x="92" y="224" fill="#facc15" font-size="15" text-anchor="middle" font-weight="700">setor</text><rect x="254.0" y="40.0" width="92" height="32" rx="7" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="300" y="61" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">venda</text><rect x="245.0" y="104.0" width="110" height="32" rx="7" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="300" y="125" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">produto</text><rect x="245.0" y="168.0" width="110" height="32" rx="7" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="300" y="189" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">categoria</text><rect x="245.0" y="232.0" width="110" height="32" rx="7" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="300" y="253" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">setor</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M92 74V148"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M300 74V103"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M300 138V167"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M300 202V231"/></circle><text x="92" y="24" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">estrela: 1 junção</text><text x="300" y="24" fill="#c084fc" font-size="16" text-anchor="middle" font-weight="700">floco: 3 junções</text></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "lembrar"
+titulo = "Para a livraria, prazo e poucas fontes decidiram"
+como = "Matriz de decisão com notas inventadas para este caso. Em uma empresa com dezenas de fontes, os pesos mudam."
+alt = "Matriz com Kimball, Inmon e modelos separados avaliados em prazo, integração e esforço; Kimball tem o maior total"
+spec = '''{"type": "decision", "title": "", "represents": "a escolha da livraria", "criteria": [{"name": "Prazo", "weight": 3}, {"name": "Integração", "weight": 2}, {"name": "Pouco esforço", "weight": 1}], "options": [{"name": "Kimball", "scores": [3, 3, 2], "chosen": true}, {"name": "Inmon", "scores": [1, 4, 1]}, {"name": "Separados", "scores": [4, 0, 3]}]}'''

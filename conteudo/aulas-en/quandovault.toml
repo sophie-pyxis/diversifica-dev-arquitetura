@@ -1,0 +1,185 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Data Vault pays off when there are many changing sources and someone demands proof of what was known. With few sources and a small team, the cost arrives before the benefit."
+imagine = """
+An industrial oven bakes two hundred loaves an hour. It needs its own wiring, maintenance and trained staff. In a large bakery, it pays for itself. In a home that bakes one cake on a Sunday, it fills the kitchen.
+
+The oven is neither good nor bad. The question is how many loaves you bake. With Data Vault, the question is how many sources you integrate and who will ask for their history.
+"""
+
+[preveja]
+intro = """
+The Aurora chain of clinics is fictional. It models 5 entities (patient, doctor, clinic, test and insurer) and 4 relationships between them.
+
+The code counts tables. It assumes that every source brings data on all the entities and gets one satellite per entity, which is a high case. The equivalent star has 6 tables.
+"""
+codigo = '''
+entities = 5
+relationships = 4
+star = 6
+for sources in [1, 2, 6]:
+    hubs = entities
+    links = relationships
+    satellites = entities * sources
+    vault = hubs + links + satellites
+    print(f"Sources: {sources}. Vault: {vault} tables. Star: {star}.")
+'''
+pergunta = "With 2 sources, how many tables does the vault have: 9, 14 or 19?"
+resposta = "19: 5 hubs, 4 links and 10 satellites. And the star doesn't drop out of the sum, because people still need it for querying. Together, that makes 25 tables."
+
+[rodar]
+intro = "See which part grows: the hubs and links stay the same, and only the satellites increase with the sources. That is the model's strength and its cost."
+
+[[linhas]]
+n = 1
+faz = "Sets the business entities."
+porque = "Each one becomes a hub, with its key."
+[[linhas]]
+n = 2
+faz = "Sets the relationships between them."
+porque = "Each one becomes a link."
+[[linhas]]
+n = 3
+faz = "Records the size of the equivalent star."
+porque = "Without something to compare it with, 19 says nothing."
+[[linhas]]
+n = 4
+faz = "Tries one, two and six sources."
+porque = "The number of sources is the variable that settles the case."
+[[linhas]]
+n = 5
+faz = "Counts the hubs."
+porque = "They don't depend on the sources: a patient is a patient in any system."
+[[linhas]]
+n = 6
+faz = "Counts the links."
+porque = "They also stay put when a new source talks about the same relationships."
+[[linhas]]
+n = 7
+faz = "Counts the satellites."
+porque = "Each source describes each entity in its own way, and each way is stored separately."
+[[linhas]]
+n = 8
+faz = "Adds up the tables in the vault."
+porque = "Each table is also a load to write, test and watch."
+[[linhas]]
+n = 9
+faz = "Shows the comparison."
+porque = "The count doesn't decide on its own, but it shows what the team will have to sustain."
+
+[quebre]
+intro = "**The wrong decision.** The vault was built, the deadline got tight, and the BI tool was connected straight to it, without the star."
+codigo = '''
+involved = 3
+sources = 2
+dashboards = 40
+hubs, links = involved, involved - 1
+satellites = involved * sources
+joins = hubs + links + satellites - 1
+print(f"Joins per question: {joins}")
+print(f"Joins written across {dashboards} dashboards: {joins * dashboards}")
+'''
+ler = """
+One question about three entities goes through 11 tables, with 10 joins. Across 40 dashboards, that is 400 joins written by different people, each choosing the valid version in their own way.
+
+The vault is doing its job, which is to integrate and keep. The mistake was asking it to do the job of querying.
+"""
+conserto = '''
+involved = 3
+dashboards = 40
+joins = involved
+print(f"Joins per question: {joins}")
+print(f"Joins written across {dashboards} dashboards: {joins * dashboards}")
+'''
+porque = "With a star generated from the vault, the question joins the fact to three dimensions. The rule for the valid version stays in one place, in the load. If the deadline doesn't cover that layer, it doesn't cover the vault either."
+
+[agora]
+pedido = "Find the **break-even point**. Made-up estimate, in hours: the vault costs 300 to start and 20 per source; the star costs 100 to start and 70 per source. From how many sources is the vault no longer more expensive?"
+dica = "Work out both costs for 1 to 6 sources and compare."
+solucao = '''
+vault_start, vault_per_source = 300, 20
+star_start, star_per_source = 100, 70
+for n in range(1, 7):
+    vault_cost = vault_start + vault_per_source * n
+    star_cost = star_start + star_per_source * n
+    better = "vault" if vault_cost < star_cost else "star"
+    if vault_cost == star_cost:
+        better = "tie"
+    print(f"{n}: vault {vault_cost}, star {star_cost} -> {better}")
+'''
+explica = "The tie comes at the fourth source, at 380 hours. Swap in your own team's numbers before you use the conclusion: without a code generator, the vault's cost per source goes up, and the break-even point moves away."
+
+[arquitetura]
+decisao = "Aurora has two stable sources, two people on the team and ten weeks to the first dashboard. It chose to keep the raw data as it arrived, unchanged, and publish a star with type 2 history. The price is a larger rebuild if many new sources appear."
+validade = """
+Review the decision if one of these conditions appears:
+
+**A fourth source enters the plan.** By the hours estimated in the challenge, that is where the costs meet.
+
+**An audit asks for the origin of every value.** If the stored raw data can't answer in reasonable time, the vault is back on the table.
+
+**The team gets a code generator.** With loads generated from a template, the cost of each table falls.
+"""
+[[arquitetura.opcoes]]
+nome = "Immutable raw data and a star with history"
+ganha = "A first dashboard on time and few tables to maintain."
+custa = "Each new source touches tables that already exist."
+motivo = "Chosen: it fits two people and ten weeks."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Full Data Vault, with a star on top"
+ganha = "A new source becomes an addition, with source and date on every row."
+custa = "25 tables and loads before the first number on screen."
+motivo = "Rejected for now: two stable sources don't pay for that structure."
+[[arquitetura.opcoes]]
+nome = "Star only, without keeping the raw data"
+ganha = "The smallest initial effort."
+custa = "A faulty load can't be redone, because the source has already changed."
+motivo = "Rejected: it saves little and loses the chance to correct."
+
+[lembrar]
+resumo = "Count the sources, the demands for proof and the people before you choose the vault."
+[[lembrar.perguntas]]
+p = "Someone says banks are obliged to use Data Vault. What do you answer?"
+r = "The Basel principles for risk data ask for data that is accurate, complete and reconciled with its sources. They describe the result and don't name this model. The vault is one of the ways."
+[[lembrar.perguntas]]
+p = "Which signs favour the vault?"
+r = "Many sources that contradict each other, frequent new sources, a demand to reproduce the past and loads generated from a template."
+[[lembrar.perguntas]]
+p = "Is there a middle way?"
+r = "Yes. Use the vault only in the core that is audited and has many sources, and shorter models elsewhere."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Giebler and others (2019), Modeling data lakes with Data Vault: practical experiences, assessment, and lessons learned"
+url = "https://doi.org/10.1007/978-3-030-33223-5_7"
+apoia = "A practical assessment of Data Vault, with lessons on where it helps. DOI 10.1007/978-3-030-33223-5_7."
+[[fontes]]
+tipo = "norma"
+texto = "Basel Committee (2013), Principles for effective risk data aggregation and risk reporting (BCBS 239)"
+url = "https://www.bis.org/publ/bcbs239.htm"
+apoia = "Accuracy, completeness and reconciliation of risk data with the bank's sources."
+
+[[visuais]]
+id = "forno"
+secao = "imagine"
+titulo = "The right oven depends on how many loaves you bake"
+como = "Illustration. On the left, a home oven and one cake. On the right, an industrial oven, which only pays off when full."
+alt = "A small oven with one cake next to a large oven with several shelves of loaves"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="34" y="96" width="104" height="92" rx="8" fill="#64748b"/><rect x="46" y="120" width="80" height="54" rx="5" fill="#1d2630"/><g fill="#facc15"><circle cx="58" cy="108" r="5"/><circle cx="78" cy="108" r="5"/></g><path d="M66 166v-18q20-14 40 0v18z" fill="#c9925f"/><rect x="196" y="26" width="180" height="162" rx="8" fill="#64748b"/><rect x="208" y="40" width="156" height="136" rx="5" fill="#1d2630"/><g stroke="#a9b7c6" stroke-width="3"><path d="M208 82h156M208 126h156M208 170h156"/></g><ellipse cx="230" cy="72" rx="16" ry="9" fill="#c9925f"/><ellipse cx="267" cy="72" rx="16" ry="9" fill="#c9925f"/><ellipse cx="304" cy="72" rx="16" ry="9" fill="#c9925f"/><ellipse cx="341" cy="72" rx="16" ry="9" fill="#c9925f"/><ellipse cx="230" cy="116" rx="16" ry="9" fill="#c9925f"/><ellipse cx="267" cy="116" rx="16" ry="9" fill="#c9925f"/><ellipse cx="304" cy="116" rx="16" ry="9" fill="#c9925f"/><ellipse cx="341" cy="116" rx="16" ry="9" fill="#c9925f"/><ellipse cx="230" cy="160" rx="16" ry="9" fill="#c9925f"/><ellipse cx="267" cy="160" rx="16" ry="9" fill="#c9925f"/><ellipse cx="304" cy="160" rx="16" ry="9" fill="#c9925f"/><ellipse cx="341" cy="160" rx="16" ry="9" fill="#c9925f"/><text x="86" y="214" fill="#6aaeff" font-size="17" text-anchor="middle" font-weight="700">2 sources</text><text x="286" y="214" fill="#34d399" font-size="17" text-anchor="middle" font-weight="700">many sources</text></svg>
+'''
+[[visuais]]
+id = "virada"
+secao = "agora"
+titulo = "The costs meet at the fourth source"
+como = "Cost lines, in made-up hours. Before they cross, the star costs less; after that, the vault does."
+alt = "Two cost lines: the star goes from 170 to 520 and the vault from 320 to 420; both pass through 380 at the fourth source"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "hours by number of sources", "x": ["1", "2", "3", "4", "5", "6"], "series": [{"name": "Vault", "values": [320, 340, 360, 380, 400, 420]}, {"name": "Star", "values": [170, 240, 310, 380, 450, 520]}]}'''
+[[visuais]]
+id = "sinais"
+secao = "lembrar"
+titulo = "Sources and demands for proof pull towards the vault"
+como = "Quadrant. At the top right, the vault tends to pay off. At the bottom left, it tends to be too much."
+alt = "Quadrant with number of sources across and demand for proof upwards; Aurora sits at the bottom left and an audited core at the top right"
+spec = '''{"type": "quadrant", "title": "", "represents": "where the vault tends to pay off", "tipos": {"risk": "Case"}, "x": {"label": "Sources", "low": "few", "high": "many"}, "y": {"label": "Proof", "low": "little", "high": "a lot"}, "points": [{"label": "Aurora", "x": 0.18, "y": 0.25}, {"label": "Audited core", "x": 0.72, "y": 0.85}]}'''

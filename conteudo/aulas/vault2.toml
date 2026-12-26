@@ -1,0 +1,189 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Se a chave é calculada a partir do próprio código do cliente, qualquer carga chega à mesma chave. Rodar duas vezes não duplica nada."
+imagine = """
+Uma rede de ônibus tem um balcão de achados e perdidos em cada terminal. A etiqueta de um objeto não é um número da vez. Ela segue uma regra: tipo, cor e data, sempre em maiúsculas e nessa ordem.
+
+Dois terminais que etiquetam a mesma mochila escrevem a mesma etiqueta sem telefonar um para o outro. Mas a regra precisa ser idêntica: se um escreve "azul" e o outro "AZUL ", a mochila vira duas.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE hub_cliente (hk VARCHAR, cliente VARCHAR);
+CREATE TABLE carga (codigo VARCHAR);
+INSERT INTO carga VALUES ('cl2'), (' CL2 '), ('CL3');
+CREATE TABLE contratos (contrato VARCHAR, cliente VARCHAR);
+INSERT INTO contratos VALUES ('1', '12'), ('11', '2');
+CREATE TABLE sat_cadastro (hk VARCHAR, carregado DATE, segmento VARCHAR);
+INSERT INTO sat_cadastro VALUES ('h2', '2026-03-01', 'básico'), ('h2', '2026-03-15', 'pleno');
+CREATE TABLE sat_nota (hk VARCHAR, carregado DATE, nota INTEGER);
+INSERT INTO sat_nota VALUES ('h2', '2026-09-01', 7), ('h2', '2026-10-02', 9);
+'''
+
+[preveja]
+intro = """
+Um **hash** é uma função que transforma um texto de qualquer tamanho em um código de tamanho fixo. O mesmo texto dá sempre o mesmo código.
+
+A carga trouxe o cliente CL2 escrito de dois jeitos. O código cria a regra da chave e roda a mesma carga **duas vezes**.
+"""
+codigo = '''
+CREATE MACRO chave(x) AS md5(upper(trim(x)));
+INSERT INTO hub_cliente
+SELECT DISTINCT chave(codigo), upper(trim(codigo))
+FROM carga
+WHERE chave(codigo) NOT IN (SELECT hk FROM hub_cliente);
+INSERT INTO hub_cliente
+SELECT DISTINCT chave(codigo), upper(trim(codigo))
+FROM carga
+WHERE chave(codigo) NOT IN (SELECT hk FROM hub_cliente);
+SELECT cliente, left(hk, 8) AS inicio
+FROM hub_cliente
+ORDER BY cliente;
+'''
+pergunta = "A carga tem 3 linhas e roda 2 vezes. Quantos clientes ficam no hub: 2, 3 ou 6?"
+resposta = "Ficam 2. `cl2` e ` CL2 ` viram `CL2` antes do hash e dão a mesma chave. Na segunda execução, as duas chaves já existem, e nada entra."
+
+[rodar]
+intro = "Olhe a caixa de tabelas depois de cada `INSERT`: o hub vai a 2 linhas e continua em 2. Isso é uma carga **repetível**."
+
+[[linhas]]
+n = 1
+faz = "Guarda a regra da chave com um nome."
+porque = "`trim` tira espaços das pontas, `upper` põe em maiúsculas e `md5` calcula o hash. Uma regra só, usada por todas as cargas."
+[[linhas]]
+n = 2
+faz = "Vai inserir no hub."
+porque = "O hub só recebe linhas novas."
+[[linhas]]
+n = 3
+faz = "Calcula a chave e o código padronizado."
+porque = "`DISTINCT` junta as duas grafias de CL2, que agora são iguais."
+[[linhas]]
+n = 4
+faz = "Lê a carga do dia."
+porque = "O dado chega como veio, com espaço e minúscula."
+[[linhas]]
+n = 5
+faz = "Deixa de fora as chaves que já existem."
+porque = "É isto que torna a carga repetível. Na primeira vez o hub está vazio, e tudo entra."
+[[linhas]]
+n = 6
+faz = "Roda a mesma carga de novo."
+porque = "Simula uma nova tentativa depois de uma queda."
+[[linhas]]
+n = 7
+faz = "Calcula as mesmas chaves."
+porque = "Nenhum contador, nenhuma ordem de chegada: a chave só depende do texto."
+[[linhas]]
+n = 8
+faz = "Lê a mesma carga."
+porque = "Os dados não mudaram."
+[[linhas]]
+n = 9
+faz = "Agora as duas chaves já estão no hub."
+porque = "Nenhuma linha passa, e o hub continua igual."
+[[linhas]]
+n = 10
+faz = "Mostra o cliente e o começo da chave."
+porque = "O hash inteiro tem 32 caracteres. Oito servem para olhar, e não para juntar tabelas."
+[[linhas]]
+n = 11
+faz = "Lê o hub."
+porque = "Duas linhas, depois de duas cargas."
+[[linhas]]
+n = 12
+faz = "Ordena pelo código."
+porque = "A ordem do hash não tem sentido nenhum."
+
+[quebre]
+intro = "A chave de um link junta dois códigos. Alguém os cola sem nada no meio."
+codigo = '''
+SELECT contrato, cliente, left(md5(contrato || cliente), 8) AS inicio
+FROM contratos
+ORDER BY contrato;
+'''
+ler = """
+As duas linhas têm a **mesma chave**, e são contratos diferentes.
+
+O operador `||` cola textos. `1` com `12` dá `112`, e `11` com `2` também dá `112`. O hash recebeu dois textos iguais e fez o seu trabalho. O segundo vínculo seria descartado como repetido.
+"""
+conserto = '''
+SELECT contrato, cliente, left(md5(concat_ws('|', contrato, cliente)), 8) AS inicio
+FROM contratos
+ORDER BY contrato;
+'''
+porque = "`concat_ws` põe um separador entre as partes: `1|12` e `11|2`. Escolha um separador que não apareça nos códigos. Decida também o que fazer com `NULL`: `concat_ws` o pula, e duas chaves diferentes podem voltar a coincidir."
+
+[agora]
+pedido = "Consultar dois satélites em uma data exige achar a versão certa em cada um. Monte uma tabela **PIT**, sigla em inglês de \"ponto no tempo\", para 30 de setembro: ela guarda a data da versão válida em cada satélite. Depois use-a para mostrar plano e nota."
+dica = "Para cada satélite, pegue o `max(carregado)` até a data. Com as duas datas guardadas, as junções usam só igualdade."
+solucao = '''
+CREATE TABLE pit AS
+SELECT c.hk, DATE '2026-09-30' AS dia, max(c.carregado) AS cadastro_em,
+       (SELECT max(n.carregado) FROM sat_nota AS n
+        WHERE n.hk = c.hk AND n.carregado <= DATE '2026-09-30') AS nota_em
+FROM sat_cadastro AS c
+WHERE c.carregado <= DATE '2026-09-30'
+GROUP BY c.hk;
+SELECT p.dia, c.segmento, n.nota
+FROM pit AS p
+JOIN sat_cadastro AS c ON c.hk = p.hk AND c.carregado = p.cadastro_em
+JOIN sat_nota AS n ON n.hk = p.hk AND n.carregado = p.nota_em;
+'''
+explica = "Sai o plano pleno, de março, e a nota 7, de setembro. A nota 9 é de outubro e ficou de fora. A PIT não traz dado novo: é um atalho que pode ser apagado e refeito. A **bridge** faz algo parecido para relações, guardando prontos os caminhos entre hubs e links."
+
+[lembrar]
+resumo = "Padronize, separe as partes, calcule o hash e insira só o que falta."
+[[lembrar.perguntas]]
+p = "Por que a chave por hash permite carregar hubs, links e satélites em paralelo?"
+r = "Porque ninguém precisa consultar o hub para descobrir a chave. Cada carga a calcula sozinha a partir do código."
+[[lembrar.perguntas]]
+p = "O MD5 é seguro?"
+r = "Não para proteger dados nem para assinar. Aqui ele só identifica. Uma colisão é muito improvável, mas possível, e quem quer mais margem usa SHA-256, com chaves maiores."
+[[lembrar.perguntas]]
+p = "O hash de um CPF deixa o dado anônimo?"
+r = "Não. O número tem poucos dígitos, e dá para calcular o hash de todos os valores possíveis e comparar. Continua sendo dado pessoal."
+[[lembrar.perguntas]]
+p = "Quem mantém a tabela PIT?"
+r = "A própria rotina de carga, a cada data de referência. Uma PIT esquecida responde com datas velhas e não avisa."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 6151 (2011), considerações de segurança atualizadas para o MD5"
+url = "https://www.rfc-editor.org/rfc/rfc6151"
+apoia = "O MD5 não serve onde colisões são um risco, como em assinaturas digitais."
+[[fontes]]
+tipo = "tecnica"
+texto = "Linstedt e Olschimke (2016), Advanced Data Vault modeling, capítulo do livro de referência do método"
+url = "https://doi.org/10.1016/b978-0-12-802510-9.00006-4"
+apoia = "O capítulo de modelagem avançada do método. DOI 10.1016/b978-0-12-802510-9.00006-4."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB 2.0: CREATE MACRO"
+url = "https://duckdb.org/docs/2.0/sql/statements/create_macro.html"
+apoia = "Uma expressão com nome, reutilizada em várias consultas."
+
+[[visuais]]
+id = "etiqueta"
+secao = "imagine"
+titulo = "A mesma regra dá a mesma etiqueta nos dois terminais"
+como = "Ilustração. Dois balcões, a mesma mochila e uma regra. As etiquetas saem iguais sem ninguém telefonar."
+alt = "Duas mochilas iguais, uma em cada terminal, ligadas a uma regra no centro, com etiquetas idênticas"
+svg = '''
+<svg viewBox="0 0 400 235" font-family="system-ui"><rect width="400" height="235" fill="#0f1419"/><path d="M52 62q0-20 14-20t14 20" fill="none" stroke="#a9b7c6" stroke-width="5"/><rect x="28" y="60" width="76" height="92" rx="18" fill="#6aaeff"/><rect x="40" y="104" width="52" height="36" rx="7" fill="#3b82d6"/><path d="M46 84h40" stroke="#1e4f86" stroke-width="4"/><rect x="14" y="164" width="104" height="30" rx="5" fill="#f3ead2"/><text x="66" y="184" fill="#1d2630" font-size="16" text-anchor="middle" font-weight="700">f293...</text><text x="66" y="28" fill="#a9b7c6" font-size="16" text-anchor="middle">terminal A</text><path d="M320 62q0-20 14-20t14 20" fill="none" stroke="#a9b7c6" stroke-width="5"/><rect x="296" y="60" width="76" height="92" rx="18" fill="#6aaeff"/><rect x="308" y="104" width="52" height="36" rx="7" fill="#3b82d6"/><path d="M314 84h40" stroke="#1e4f86" stroke-width="4"/><rect x="282" y="164" width="104" height="30" rx="5" fill="#f3ead2"/><text x="334" y="184" fill="#1d2630" font-size="16" text-anchor="middle" font-weight="700">f293...</text><text x="334" y="28" fill="#a9b7c6" font-size="16" text-anchor="middle">terminal B</text><rect x="136" y="72" width="128" height="78" rx="10" fill="#17202c" stroke="#facc15" stroke-width="3"/><text x="200" y="98" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">a regra</text><text x="200" y="120" fill="#e6edf3" font-size="15" text-anchor="middle">trim, upper</text><text x="200" y="140" fill="#e6edf3" font-size="15" text-anchor="middle">md5</text><path d="M136 111H108M264 111H292" stroke="#facc15" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M136 111H108"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M264 111H292"/></circle><text x="200" y="220" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">CL2 dá sempre f293...</text></svg>
+'''
+[[visuais]]
+id = "carga"
+secao = "linhas"
+titulo = "A segunda carga não encontra nada para inserir"
+como = "Linhas no hub depois de cada passo. A barra não cresce na repetição."
+alt = "Gráfico de barras: 0 linhas antes, 2 depois da primeira carga e 2 depois da segunda"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "linhas no hub", "x": ["Antes", "1ª carga", "2ª carga"], "series": [{"name": "Linhas", "values": [0, 2, 2]}]}'''
+[[visuais]]
+id = "pit"
+secao = "agora"
+titulo = "A PIT anota qual versão valia em cada satélite"
+como = "Linhas do tempo dos dois satélites. A linha amarela é 30 de setembro: para cada satélite, vale o último ponto à esquerda dela."
+alt = "Plano com versões em 1 e 15 de março, nota com versões em 1 de setembro e 2 de outubro; a data de 30 de setembro escolhe 15 de março e 1 de setembro"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M90 80H385M90 150H385" stroke="#64748b" stroke-width="3"/><path d="M306 34V186" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/><text x="12" y="86" fill="#e6edf3" font-size="16" text-anchor="start" font-weight="700">plano</text><text x="12" y="156" fill="#e6edf3" font-size="16" text-anchor="start" font-weight="700">nota</text><circle cx="112" cy="80" r="10" fill="#64748b"/><circle cx="162" cy="80" r="11" fill="#34d399"/><circle cx="254" cy="150" r="11" fill="#34d399"/><circle cx="358" cy="150" r="10" fill="#64748b"/><text x="100" y="58" fill="#a9b7c6" font-size="15" text-anchor="middle">1/3</text><text x="166" y="58" fill="#34d399" font-size="15" text-anchor="middle" font-weight="700">15/3</text><text x="250" y="128" fill="#34d399" font-size="15" text-anchor="middle" font-weight="700">1/9</text><text x="358" y="128" fill="#a9b7c6" font-size="15" text-anchor="middle">2/10</text><text x="306" y="24" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">30 de setembro</text><text x="200" y="216" fill="#34d399" font-size="17" text-anchor="middle" font-weight="700">PIT: 15/3 e 1/9</text></svg>
+'''

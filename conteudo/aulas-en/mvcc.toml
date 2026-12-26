@@ -1,0 +1,208 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A reader sees a photograph of the database taken when the reading began. A writer carries on working. The price is keeping old versions for as long as someone may still need them."
+imagine = """
+At the reception desk of a health centre there is a board with the free slots for the day. You take a photo of the board to write a report. Meanwhile, the receptionist rubs out one number and writes another.
+
+Your photo doesn't change, and the receptionist didn't have to wait for you. The whole report uses numbers from the same instant. It isn't the board as it is now, and that is fine, as long as you know it.
+"""
+
+[preveja]
+intro = "Two connections open the same file: one writes, the other reads. SQLite's `WAL` mode writes the changes to a file on the side, so reading and writing don't block each other."
+codigo = '''
+import sqlite3
+
+writer = sqlite3.connect("clinic.db", isolation_level=None)
+writer.execute("PRAGMA journal_mode = WAL")
+writer.execute("CREATE TABLE slots (day TEXT, free INTEGER)")
+writer.execute("INSERT INTO slots VALUES ('Monday', 10)")
+reader = sqlite3.connect("clinic.db", isolation_level=None)
+question = "SELECT free FROM slots"
+reader.execute("BEGIN")
+print("The report starts:", reader.execute(question).fetchone()[0])
+writer.execute("UPDATE slots SET free = 9")
+print("The report goes on:", reader.execute(question).fetchone()[0])
+reader.execute("COMMIT")
+print("A new report:", reader.execute(question).fetchone()[0])
+'''
+pergunta = "The receptionist has already stored 9. What does the report that goes on show: 9 or 10?"
+resposta = "It shows 10. The reading began before the change and sees the same photograph until it finishes. Only the new report sees 9."
+
+[rodar]
+intro = "Move forward to line 11: the write finishes at once, without waiting for the reader. Then compare the three printed numbers."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite."
+porque = "It has snapshot isolation in `WAL` mode, enough to see the idea."
+[[linhas]]
+n = 3
+faz = "Opens the connection that writes."
+porque = "`isolation_level=None` makes each statement count at once, and you control `BEGIN` and `COMMIT`."
+[[linhas]]
+n = 4
+faz = "Turns on write-ahead logging, the `WAL`."
+porque = "In SQLite's older mode, writers and readers can block each other."
+[[linhas]]
+n = 5
+faz = "Creates the table of slots."
+porque = "One row is enough for the experiment."
+[[linhas]]
+n = 6
+faz = "Stores 10 slots for Monday."
+porque = "This is the state the photograph will keep."
+[[linhas]]
+n = 7
+faz = "Opens another connection to the same file."
+porque = "It is another person using the same database, with their own transaction."
+[[linhas]]
+n = 8
+faz = "Keeps the text of the query."
+porque = "All three reads use the same question. Only the moment changes."
+[[linhas]]
+n = 9
+faz = "Opens a read transaction."
+porque = "In SQLite, the photograph is taken at the first read after `BEGIN`, not at `BEGIN` itself."
+[[linhas]]
+n = 10
+faz = "Reads and shows 10."
+porque = "Here the photograph becomes tied to this transaction."
+[[linhas]]
+n = 11
+faz = "The other connection stores 9."
+porque = "It doesn't wait. The version with 10 is kept for whoever is still reading."
+[[linhas]]
+n = 12
+faz = "Reads again, in the same transaction."
+porque = "The number is the same as in the first read. A report with several queries stays consistent."
+[[linhas]]
+n = 13
+faz = "Ends the read."
+porque = "This is what frees the database to throw the old version away."
+[[linhas]]
+n = 14
+faz = "Reads outside the old transaction."
+porque = "Each new read takes a new photograph."
+
+[quebre]
+intro = "The report read 10 and now tries to store 9 based on that photo. But the receptionist has already changed the row."
+codigo = '''
+import sqlite3
+
+writer = sqlite3.connect("clinic.db", isolation_level=None)
+writer.execute("PRAGMA journal_mode = WAL")
+writer.execute("CREATE TABLE slots (free INTEGER)")
+writer.execute("INSERT INTO slots VALUES (10)")
+reader = sqlite3.connect("clinic.db", isolation_level=None)
+reader.execute("BEGIN")
+free = reader.execute("SELECT free FROM slots").fetchone()[0]
+writer.execute("UPDATE slots SET free = 8")
+reader.execute("UPDATE slots SET free = ?", (free - 1,))
+'''
+ler = """
+The last line says `database is locked`. The message talks about a lock, but the cause here is different: the photo is out of date.
+
+If the database accepted it, the 9 would overwrite the 8, and a taken slot would look free again. That fault is called a **lost update**. The database refused in order to protect the data.
+"""
+conserto = '''
+import sqlite3
+
+writer = sqlite3.connect("clinic.db", isolation_level=None)
+writer.execute("PRAGMA journal_mode = WAL")
+writer.execute("CREATE TABLE slots (free INTEGER)")
+writer.execute("INSERT INTO slots VALUES (10)")
+reader = sqlite3.connect("clinic.db", isolation_level=None)
+writer.execute("UPDATE slots SET free = 8")
+reader.execute("BEGIN IMMEDIATE")
+reader.execute("UPDATE slots SET free = free - 1")
+reader.execute("COMMIT")
+print("Slots:", reader.execute("SELECT free FROM slots").fetchone()[0])
+'''
+porque = "`BEGIN IMMEDIATE` says from the start that the transaction will write, and `free - 1` uses the current value. In PostgreSQL, under `Repeatable Read`, the similar case ends in a serialisation error, and the program should repeat the whole transaction."
+
+[agora]
+pedido = "Show the **cost of a long query**. With a read open, store 50 changes and ask for the `WAL` file to be cleaned up. Then close the read and ask again."
+dica = "`PRAGMA wal_checkpoint(TRUNCATE)` returns 1 in the first item when it couldn't finish. Open the writing connection with `timeout=0`, so that it doesn't sit waiting."
+solucao = '''
+import os
+import sqlite3
+
+writer = sqlite3.connect("clinic.db", isolation_level=None, timeout=0)
+writer.execute("PRAGMA journal_mode = WAL")
+writer.execute("CREATE TABLE slots (free INTEGER)")
+writer.execute("INSERT INTO slots VALUES (10)")
+reader = sqlite3.connect("clinic.db", isolation_level=None)
+reader.execute("BEGIN")
+reader.execute("SELECT free FROM slots").fetchone()
+for n in range(50):
+    writer.execute("UPDATE slots SET free = ?", (n,))
+for warning in ["read open", "read closed"]:
+    busy = writer.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]
+    cleaned = os.path.getsize("clinic.db-wal") == 0
+    print(warning, "| pending:", busy, "| file empty:", cleaned)
+    if busy:
+        reader.execute("COMMIT")
+'''
+explica = "One idle read stopped the clean-up of 50 changes it never even used. In a busy database, that turns into a full disk and slowness for everyone. The remedy is to read in short pieces, set a time limit and close the transaction."
+
+[lembrar]
+resumo = "The photograph lets reading and writing go on together; a long read costs you in stored versions."
+[[lembrar.perguntas]]
+p = "What does MVCC mean?"
+r = "Multi-version concurrency control: a write creates a new version, and each transaction sees the versions from its own instant."
+[[lembrar.perguntas]]
+p = "In PostgreSQL, do two queries in a row in the same transaction always see the same data?"
+r = "At the default level, `Read Committed`, no: each statement takes its own photograph. Under `Repeatable Read`, the photo from the first statement holds for the whole transaction."
+[[lembrar.perguntas]]
+p = "A 40-minute query only reads. How does it get in the way of writers in PostgreSQL?"
+r = "It holds back the clean-up of old versions, done by `VACUUM`. Tables and indexes bloat, and other queries read more than they need."
+[[lembrar.perguntas]]
+p = "Is a snapshot the same as `Serializable`?"
+r = "No. Two transactions may read the same photo, write to different rows and, together, break a rule. `Serializable` detects this and may ask for a retry."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Berenson and others (1995), A critique of ANSI SQL isolation levels"
+url = "https://doi.org/10.1145/223784.223785"
+apoia = "Isolation levels, the lost update and snapshot isolation. DOI 10.1145/223784.223785."
+[[fontes]]
+tipo = "cientifica"
+texto = "Wu and others (2017), An empirical evaluation of in-memory multi-version concurrency control"
+url = "https://doi.org/10.14778/3067421.3067427"
+apoia = "The design decisions in MVCC, including the clean-up of old versions. DOI 10.14778/3067421.3067427."
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite documentation: isolation"
+url = "https://www.sqlite.org/isolation.html"
+apoia = "The snapshot in `WAL` mode and the error when writing from an old one."
+[[fontes]]
+tipo = "oficial"
+texto = "PostgreSQL documentation: transaction isolation"
+url = "https://www.postgresql.org/docs/current/transaction-iso.html"
+apoia = "PostgreSQL's levels and when each one takes its snapshot."
+
+[[visuais]]
+id = "foto"
+secao = "imagine"
+titulo = "The photo keeps the 10; the board already shows 9"
+como = "Illustration. On the left, the photo for the report. On the right, the current board, which changed afterwards."
+alt = "A camera and the photo with 10 slots next to a board with 9 slots"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><rect x="30" y="46" width="130" height="86" rx="6" fill="#e6edf3" stroke="#facc15" stroke-width="5"/><text x="95" y="76" fill="#1d2630" font-size="16" text-anchor="middle">slots</text><text x="95" y="114" fill="#1d2630" font-size="32" text-anchor="middle" font-weight="700">10</text><text x="95" y="30" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">9 am photo</text><rect x="240" y="46" width="130" height="86" rx="6" fill="#e6edf3" stroke="#34d399" stroke-width="5"/><text x="305" y="76" fill="#1d2630" font-size="16" text-anchor="middle">slots</text><text x="305" y="114" fill="#1d2630" font-size="32" text-anchor="middle" font-weight="700">9</text><text x="305" y="30" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">board now</text><rect x="64" y="158" width="62" height="40" rx="6" fill="#64748b"/><rect x="82" y="150" width="24" height="10" rx="3" fill="#64748b"/><circle cx="95" cy="178" r="13" fill="#17202c" stroke="#a9b7c6" stroke-width="3"/><path d="M286 150l34 40" stroke="#6aaeff" stroke-width="9" stroke-linecap="round"/><path class="move" d="M322 192l8 10-14-4z" fill="#e6edf3"/><text x="150" y="184" fill="#a9b7c6" font-size="16" text-anchor="start">reader</text><text x="334" y="184" fill="#a9b7c6" font-size="16" text-anchor="start">writer</text></svg>
+'''
+[[visuais]]
+id = "conversa"
+secao = "linhas"
+titulo = "The write didn't wait, and the read didn't change"
+como = "Sequence. Read from top to bottom. The database answers the report with the version in the photo."
+alt = "The report reads 10, reception stores 9, the report reads again and gets 10, ends, and a new read gets 9"
+spec = '''{"type": "sequence", "title": "", "represents": "two connections to one database", "width": 640, "tipos": {"app": "Reader", "platform": "Keeps versions", "person": "Writer"}, "participants": [{"id": "r", "label": "Report", "kind": "app"}, {"id": "b", "label": "Database", "kind": "platform"}, {"id": "w", "label": "Reception", "kind": "person"}], "messages": [{"from": "r", "to": "b", "label": "reads: 10", "kind": "sync"}, {"from": "w", "to": "b", "label": "stores 9", "kind": "sync"}, {"from": "r", "to": "b", "label": "reads: still 10", "kind": "sync"}, {"from": "r", "to": "b", "label": "COMMIT", "kind": "sync"}, {"from": "r", "to": "b", "label": "reads: 9", "kind": "sync"}]}'''
+[[visuais]]
+id = "niveis"
+secao = "lembrar"
+titulo = "Each PostgreSQL level prevents more problems"
+como = "Table from the PostgreSQL 19 documentation. Red: can happen. Green: doesn't happen. The more green, the more the program must be ready to retry."
+alt = "Table with three isolation levels and three problems: a read that changes, a row that appears and a serialisation anomaly"
+svg = '''
+<svg viewBox="0 0 400 190" font-family="system-ui"><rect width="400" height="190" fill="#0f1419"/><rect x="10" y="20" width="380" height="144" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="10" y="20" width="380" height="36" rx="5" fill="#6aaeff" opacity=".28"/><text x="17" y="44" fill="#6aaeff" font-size="15" font-weight="700">level</text><text x="163" y="44" fill="#6aaeff" font-size="15" font-weight="700">reread</text><text x="237" y="44" fill="#6aaeff" font-size="15" font-weight="700">new row</text><text x="311" y="44" fill="#6aaeff" font-size="15" font-weight="700">anomaly</text><text x="17" y="80" fill="#e6edf3" font-size="15">Read Committed</text><rect x="158" y="58" width="70" height="32" rx="4" fill="#fb8b8b" opacity=".38"/><text x="163" y="80" fill="#e6edf3" font-size="15">changes</text><rect x="232" y="58" width="70" height="32" rx="4" fill="#fb8b8b" opacity=".38"/><text x="237" y="80" fill="#e6edf3" font-size="15">can</text><rect x="306" y="58" width="82" height="32" rx="4" fill="#fb8b8b" opacity=".38"/><text x="311" y="80" fill="#e6edf3" font-size="15">can</text><text x="17" y="116" fill="#e6edf3" font-size="15">Repeatable Read</text><rect x="158" y="94" width="70" height="32" rx="4" fill="#34d399" opacity=".38"/><text x="163" y="116" fill="#e6edf3" font-size="15">no</text><rect x="232" y="94" width="70" height="32" rx="4" fill="#34d399" opacity=".38"/><text x="237" y="116" fill="#e6edf3" font-size="15">no</text><rect x="306" y="94" width="82" height="32" rx="4" fill="#fb8b8b" opacity=".38"/><text x="311" y="116" fill="#e6edf3" font-size="15">can</text><text x="17" y="152" fill="#e6edf3" font-size="15">Serializable</text><rect x="158" y="130" width="70" height="32" rx="4" fill="#34d399" opacity=".38"/><text x="163" y="152" fill="#e6edf3" font-size="15">no</text><rect x="232" y="130" width="70" height="32" rx="4" fill="#34d399" opacity=".38"/><text x="237" y="152" fill="#e6edf3" font-size="15">no</text><rect x="306" y="130" width="82" height="32" rx="4" fill="#34d399" opacity=".38"/><text x="311" y="152" fill="#e6edf3" font-size="15">no</text></svg>
+'''

@@ -1,0 +1,161 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A DataFrame is a table in the program's memory, with column names and a label on each row. Check types and missing values before you calculate."
+imagine = """
+At the side of the track, the coach writes the times on a clipboard. Each row is an athlete, each column is a measure. If an athlete didn't run, the box is left blank.
+
+Before working out the average, she looks over the sheet: is every value a number? Is anyone missing? The DataFrame is that clipboard inside the program, and the questions are the same.
+"""
+
+[preveja]
+intro = "The text with commas plays the part of a CSV file. `io.StringIO` presents it to pandas as if it were an open file. Bia's time is missing."
+codigo = '''
+import io
+import pandas as pd
+
+text = "athlete,time\nAna,61\nBia,\nCaio,58\n"
+times = pd.read_csv(io.StringIO(text))
+print(times["time"].dtype)
+print("No time:", times["time"].isna().sum())
+print("Mean:", times["time"].mean())
+fast = times[times["time"] < 60]
+print(fast)
+'''
+pergunta = "In the file, the times are whole numbers, 61 and 58. What is the type of the column: `int64` or `float64`?"
+resposta = "It is `float64`. pandas marks the missing value with `NaN`, a special value for numbers with a decimal point, so it converted the whole column. One missing value changed the type of them all."
+
+[rodar]
+intro = "Look at the mean: 59.5, worked out from two athletes, not three. Then look at the number to the left of Caio: it is label 2, the one from the original table."
+
+[[linhas]]
+n = 1
+faz = "Brings in the tools to treat text as a file."
+porque = "That way the lesson doesn't depend on a file on disk."
+[[linhas]]
+n = 2
+faz = "Brings in pandas under the name `pd`."
+porque = "It is the name used in the official documentation, and people reading your code recognise it."
+[[linhas]]
+n = 4
+faz = "Writes the content of the CSV."
+porque = "After `Bia,` there is nothing: the value is missing, it isn't zero."
+[[linhas]]
+n = 5
+faz = "Reads the text and builds the DataFrame."
+porque = "pandas uses the first line as names and works out the type of each column."
+[[linhas]]
+n = 6
+faz = "Shows the type of the time column."
+porque = "Checking the type right after reading reveals missing values and text among the numbers."
+[[linhas]]
+n = 7
+faz = "Counts the missing values."
+porque = "`isna()` returns true or false for each row, and `sum()` counts the true ones."
+[[linhas]]
+n = 8
+faz = "Shows the mean of the known times."
+porque = "pandas skips missing values by default. It needs the same care as `avg` in SQL: say how many values went in."
+[[linhas]]
+n = 9
+faz = "Keeps the rows with a time below 60."
+porque = "The comparison creates a list of trues and falses, and the brackets keep the trues. `NaN < 60` is false."
+[[linhas]]
+n = 10
+faz = "Shows the result of the filter."
+porque = "The row's label travels with it. It isn't the position in the result."
+
+[quebre]
+intro = "Bia ran later, in 60 seconds. Someone filters her row and stores the time in the filtered result."
+codigo = '''
+import pandas as pd
+
+times = pd.DataFrame({"athlete": ["Ana", "Bia"], "time": [61, None]})
+times[times["athlete"] == "Bia"]["time"] = 60
+print(times)
+'''
+ler = """
+Bia's time is still `NaN`. The program carried on, and the value was lost.
+
+The first pair of brackets creates a new table with Bia's row. The 60 was stored in that copy, which nobody kept. pandas gives a warning, `ChainedAssignmentError`, but a warning goes unnoticed in the middle of a log.
+"""
+conserto = '''
+import pandas as pd
+
+times = pd.DataFrame({"athlete": ["Ana", "Bia"], "time": [61, None]})
+times.loc[times["athlete"] == "Bia", "time"] = 60
+print(times)
+'''
+porque = "`.loc[rows, column]` selects and stores in a single step, in the original table. Since pandas 3, storing in two steps never changes the original."
+
+[agora]
+pedido = "Join each athlete's club to the times. Make pandas **refuse** the join if a name appears twice in the clubs table, and check that the number of rows didn't change."
+dica = "`merge` accepts `how=\"left\"` and `validate=\"many_to_one\"`. Compare the two `len` values with `assert`."
+solucao = '''
+import pandas as pd
+
+times = pd.DataFrame({"athlete": ["Ana", "Bia", "Ana"], "time": [61, 60, 59]})
+clubs = pd.DataFrame({"athlete": ["Ana", "Bia"], "club": ["Tide", "Hill"]})
+joined = times.merge(clubs, on="athlete", how="left", validate="many_to_one")
+assert len(joined) == len(times)
+print(joined)
+'''
+explica = "`many_to_one` says that the table on the right has one row per athlete. If someone duplicates Ana in the clubs, the program stops with a `MergeError` instead of multiplying her times."
+
+[lembrar]
+resumo = "Read, check types and missing values, transform and check again."
+[[lembrar.perguntas]]
+p = "When should you use pandas and when SQL?"
+r = "SQL to join and summarise tables close to where they live. pandas for steps in Python, with data that fits in memory. The two can work together."
+[[lembrar.perguntas]]
+p = "What happens if the file is bigger than the memory?"
+r = "pandas loads everything and may fail. Read in chunks, choose only the columns you need or use an engine such as DuckDB."
+[[lembrar.perguntas]]
+p = "How do you keep whole numbers in a column with missing values?"
+r = "Ask for the type `Int64`, with a capital I. It stores the missing value as `<NA>`, without turning into a decimal."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "McKinney (2010), Data structures for statistical computing in Python"
+url = "https://doi.org/10.25080/Majora-92bf1922-00a"
+apoia = "The origin of the pandas DataFrame, with columns and row labels. DOI 10.25080/majora-92bf1922-00a."
+[[fontes]]
+tipo = "oficial"
+texto = "pandas guide: missing data"
+url = "https://pandas.pydata.org/docs/user_guide/missing_data.html"
+apoia = "The conversion to `float64` and what summaries do with `NaN`."
+[[fontes]]
+tipo = "oficial"
+texto = "pandas guide: migration to pandas 3"
+url = "https://pandas.pydata.org/docs/user_guide/migration.html"
+apoia = "Why assignment in two steps never changes the original table."
+[[fontes]]
+tipo = "oficial"
+texto = "pandas guide: merge and join"
+url = "https://pandas.pydata.org/docs/user_guide/merging.html"
+apoia = "The `validate` argument, which checks that the key is unique."
+
+[[visuais]]
+id = "prancheta"
+secao = "imagine"
+titulo = "Rows, columns and one blank box that changes the type"
+como = "Illustration. On the left, the row labels. At the top, the column names. The yellow box is the missing value."
+alt = "Clipboard with three athletes and their times: Ana 61, Bia NaN in yellow and Caio 58, with labels 0, 1 and 2"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="80" y="24" width="240" height="204" rx="12" fill="#8a5a35"/><rect x="96" y="46" width="208" height="170" rx="4" fill="#f3ead2"/><rect x="160" y="12" width="80" height="26" rx="8" fill="#94a3b8"/><path d="M96 82H304M96 126H304M96 170H304M134 46V216M224 46V216" stroke="#c9925f" stroke-width="2"/><rect x="226" y="128" width="76" height="40" fill="#facc15"/><text x="146" y="70" fill="#1d2630" font-size="16" text-anchor="start" font-weight="700">athlete</text><text x="236" y="70" fill="#1d2630" font-size="16" text-anchor="start" font-weight="700">time</text><text x="115" y="110" fill="#7c4a1e" font-size="17" text-anchor="middle" font-weight="700">0</text><text x="146" y="110" fill="#1d2630" font-size="17" text-anchor="start">Ana</text><text x="236" y="110" fill="#1d2630" font-size="17" text-anchor="start">61.0</text><text x="115" y="154" fill="#7c4a1e" font-size="17" text-anchor="middle" font-weight="700">1</text><text x="146" y="154" fill="#1d2630" font-size="17" text-anchor="start">Bia</text><text x="236" y="154" fill="#1d2630" font-size="17" text-anchor="start">NaN</text><text x="115" y="198" fill="#7c4a1e" font-size="17" text-anchor="middle" font-weight="700">2</text><text x="146" y="198" fill="#1d2630" font-size="17" text-anchor="start">Caio</text><text x="236" y="198" fill="#1d2630" font-size="17" text-anchor="start">58.0</text><text x="40" y="154" fill="#facc15" font-size="16" text-anchor="middle">label</text><path d="M66 148H92" stroke="#facc15" stroke-width="2.5"/></svg>
+'''
+[[visuais]]
+id = "mascara"
+secao = "linhas"
+titulo = "The filter is a column of trues and falses"
+como = "Read from left to right: the comparison produces the middle column, and only the `True` row reaches the result, with its original label."
+alt = "Three times compared with 60: 61 gives False, NaN gives False and 58 gives True; the result is row 2, Caio"
+svg = '''
+<svg viewBox="0 0 400 190" font-family="system-ui"><rect width="400" height="190" fill="#0f1419"/><rect x="6" y="30" width="152" height="136" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="6" y="30" width="152" height="34" rx="5" fill="#6aaeff" opacity=".28"/><text x="13" y="53" fill="#6aaeff" font-size="15" font-weight="700"></text><text x="41" y="53" fill="#6aaeff" font-size="15" font-weight="700">name</text><text x="103" y="53" fill="#6aaeff" font-size="15" font-weight="700">time</text><text x="13" y="87" fill="#e6edf3" font-size="15">0</text><text x="41" y="87" fill="#e6edf3" font-size="15">Ana</text><text x="103" y="87" fill="#e6edf3" font-size="15">61.0</text><text x="13" y="121" fill="#e6edf3" font-size="15">1</text><text x="41" y="121" fill="#e6edf3" font-size="15">Bia</text><text x="103" y="121" fill="#e6edf3" font-size="15">NaN</text><text x="13" y="155" fill="#e6edf3" font-size="15">2</text><text x="41" y="155" fill="#e6edf3" font-size="15">Caio</text><text x="103" y="155" fill="#e6edf3" font-size="15">58.0</text><rect x="176" y="30" width="64" height="136" rx="5" fill="#17202c" stroke="#facc15" stroke-width="1.5"/><rect x="176" y="30" width="64" height="34" rx="5" fill="#facc15" opacity=".28"/><text x="183" y="53" fill="#facc15" font-size="15" font-weight="700">< 60</text><rect x="178" y="66" width="60" height="30" rx="4" fill="#fb8b8b" opacity=".3"/><text x="183" y="87" fill="#e6edf3" font-size="15">False</text><rect x="178" y="100" width="60" height="30" rx="4" fill="#fb8b8b" opacity=".3"/><text x="183" y="121" fill="#e6edf3" font-size="15">False</text><rect x="178" y="134" width="60" height="30" rx="4" fill="#34d399" opacity=".3"/><text x="183" y="155" fill="#e6edf3" font-size="15">True</text><rect x="282" y="98" width="104" height="68" rx="5" fill="#17202c" stroke="#34d399" stroke-width="1.5"/><rect x="282" y="98" width="104" height="34" rx="5" fill="#34d399" opacity=".28"/><text x="289" y="121" fill="#34d399" font-size="15" font-weight="700"></text><text x="319" y="121" fill="#34d399" font-size="15" font-weight="700">name</text><rect x="284" y="134" width="100" height="30" rx="4" fill="#34d399" opacity=".3"/><text x="289" y="155" fill="#e6edf3" font-size="15">2</text><text x="319" y="155" fill="#e6edf3" font-size="15">Caio</text><path d="M242 149H272" stroke="#34d399" stroke-width="3"/><path d="M270 142l10 7-10 7z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M158 149H276"/></circle></svg>
+'''
+[[visuais]]
+id = "ciclo"
+secao = "lembrar"
+titulo = "Checking appears twice"
+como = "Steps from left to right. The second check catches the error the transformation created."
+alt = "Four steps: read, check, transform and check again"
+spec = '''{"type": "chevrons", "title": "", "represents": "working with a DataFrame", "width": 640, "steps": [{"label": "Read", "sub": "read_csv"}, {"label": "Check", "sub": "dtype, isna"}, {"label": "Change", "sub": "loc, merge"}, {"label": "Check", "sub": "len, assert"}]}'''

@@ -1,0 +1,161 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um DataFrame é uma tabela na memória do programa, com nomes de colunas e um rótulo em cada linha. Confira tipos e ausências antes de calcular."
+imagine = """
+Na beira da pista, a treinadora anota os tempos em uma prancheta. Cada linha é uma atleta, cada coluna é uma medida. Se uma atleta não correu, o quadrado fica em branco.
+
+Antes de calcular a média, ela olha a folha: todos os valores são números? Falta alguém? O DataFrame é essa prancheta dentro do programa, e as perguntas são as mesmas.
+"""
+
+[preveja]
+intro = "O texto com vírgulas faz o papel de um arquivo CSV. `io.StringIO` o apresenta ao pandas como se fosse um arquivo aberto. Falta o tempo de Bia."
+codigo = '''
+import io
+import pandas as pd
+
+texto = "atleta,tempo\nAna,61\nBia,\nCaio,58\n"
+tempos = pd.read_csv(io.StringIO(texto))
+print(tempos["tempo"].dtype)
+print("Sem tempo:", tempos["tempo"].isna().sum())
+print("Média:", tempos["tempo"].mean())
+rapidos = tempos[tempos["tempo"] < 60]
+print(rapidos)
+'''
+pergunta = "No arquivo, os tempos são inteiros, 61 e 58. Qual é o tipo da coluna: `int64` ou `float64`?"
+resposta = "É `float64`. O pandas marca a ausência com `NaN`, um valor especial dos números com ponto decimal, e por isso converteu a coluna inteira. Uma ausência mudou o tipo de todos."
+
+[rodar]
+intro = "Veja a média: 59.5, calculada com duas atletas, e não com três. Depois veja o número à esquerda de Caio: é o rótulo 2, o da tabela original."
+
+[[linhas]]
+n = 1
+faz = "Traz as ferramentas para tratar texto como arquivo."
+porque = "Assim a aula não depende de um arquivo no disco."
+[[linhas]]
+n = 2
+faz = "Traz o pandas com o apelido `pd`."
+porque = "É o apelido usado na documentação oficial, e quem lê seu código o reconhece."
+[[linhas]]
+n = 4
+faz = "Escreve o conteúdo do CSV."
+porque = "Depois de `Bia,` não há nada: o valor está ausente, e não é zero."
+[[linhas]]
+n = 5
+faz = "Lê o texto e monta o DataFrame."
+porque = "O pandas usa a primeira linha como nomes e deduz o tipo de cada coluna."
+[[linhas]]
+n = 6
+faz = "Mostra o tipo da coluna de tempos."
+porque = "Conferir o tipo logo após ler revela ausências e textos no meio dos números."
+[[linhas]]
+n = 7
+faz = "Conta as ausências."
+porque = "`isna()` devolve verdadeiro ou falso para cada linha, e `sum()` conta os verdadeiros."
+[[linhas]]
+n = 8
+faz = "Mostra a média dos tempos conhecidos."
+porque = "O pandas pula as ausências por padrão. É o mesmo cuidado do `avg` no SQL: diga quantos valores entraram."
+[[linhas]]
+n = 9
+faz = "Guarda as linhas com tempo abaixo de 60."
+porque = "A comparação cria uma lista de verdadeiros e falsos, e os colchetes ficam com os verdadeiros. `NaN < 60` é falso."
+[[linhas]]
+n = 10
+faz = "Mostra o resultado do filtro."
+porque = "O rótulo da linha viaja junto com ela. Ele não é a posição no resultado."
+
+[quebre]
+intro = "Bia correu depois, em 60 segundos. Alguém filtra a linha dela e grava o tempo no resultado do filtro."
+codigo = '''
+import pandas as pd
+
+tempos = pd.DataFrame({"atleta": ["Ana", "Bia"], "tempo": [61, None]})
+tempos[tempos["atleta"] == "Bia"]["tempo"] = 60
+print(tempos)
+'''
+ler = """
+O tempo de Bia continua `NaN`. O programa seguiu, e o valor se perdeu.
+
+O primeiro par de colchetes cria uma tabela nova com a linha de Bia. O 60 foi gravado nessa cópia, que ninguém guardou. O pandas emite um aviso, `ChainedAssignmentError`, mas um aviso passa despercebido no meio de um log.
+"""
+conserto = '''
+import pandas as pd
+
+tempos = pd.DataFrame({"atleta": ["Ana", "Bia"], "tempo": [61, None]})
+tempos.loc[tempos["atleta"] == "Bia", "tempo"] = 60
+print(tempos)
+'''
+porque = "`.loc[linhas, coluna]` escolhe e grava em um passo só, na tabela original. Desde o pandas 3, gravar em dois passos nunca altera a original."
+
+[agora]
+pedido = "Junte aos tempos o clube de cada atleta. Faça o pandas **recusar** a junção se um nome aparecer duas vezes na tabela de clubes, e confira que a quantidade de linhas não mudou."
+dica = "`merge` aceita `how=\"left\"` e `validate=\"many_to_one\"`. Compare os dois `len` com `assert`."
+solucao = '''
+import pandas as pd
+
+tempos = pd.DataFrame({"atleta": ["Ana", "Bia", "Ana"], "tempo": [61, 60, 59]})
+clubes = pd.DataFrame({"atleta": ["Ana", "Bia"], "clube": ["Maré", "Serra"]})
+juntos = tempos.merge(clubes, on="atleta", how="left", validate="many_to_one")
+assert len(juntos) == len(tempos)
+print(juntos)
+'''
+explica = "`many_to_one` diz que a tabela da direita tem uma linha por atleta. Se alguém duplicar Ana nos clubes, o programa para com `MergeError` em vez de multiplicar os tempos dela."
+
+[lembrar]
+resumo = "Leia, confira tipos e ausências, transforme e confira de novo."
+[[lembrar.perguntas]]
+p = "Quando usar pandas e quando usar SQL?"
+r = "SQL para juntar e resumir tabelas perto de onde elas estão. pandas para passos em Python, com dados que cabem na memória. Os dois podem trabalhar juntos."
+[[lembrar.perguntas]]
+p = "O que acontece se o arquivo for maior do que a memória?"
+r = "O pandas carrega tudo e pode falhar. Leia em partes, escolha só as colunas necessárias ou use um motor como o DuckDB."
+[[lembrar.perguntas]]
+p = "Como manter inteiros em uma coluna com ausências?"
+r = "Peça o tipo `Int64`, com I maiúsculo. Ele guarda a ausência como `<NA>`, sem virar decimal."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "McKinney (2010), Data structures for statistical computing in Python"
+url = "https://doi.org/10.25080/Majora-92bf1922-00a"
+apoia = "A origem do DataFrame do pandas, com colunas e rótulos de linha. DOI 10.25080/majora-92bf1922-00a."
+[[fontes]]
+tipo = "oficial"
+texto = "Guia do pandas: valores ausentes"
+url = "https://pandas.pydata.org/docs/user_guide/missing_data.html"
+apoia = "A conversão para `float64` e o que os resumos fazem com `NaN`."
+[[fontes]]
+tipo = "oficial"
+texto = "Guia do pandas: mudanças do pandas 3"
+url = "https://pandas.pydata.org/docs/user_guide/migration.html"
+apoia = "Por que a atribuição em dois passos nunca altera a tabela original."
+[[fontes]]
+tipo = "oficial"
+texto = "Guia do pandas: juntar tabelas"
+url = "https://pandas.pydata.org/docs/user_guide/merging.html"
+apoia = "O argumento `validate`, que confere se a chave é única."
+
+[[visuais]]
+id = "prancheta"
+secao = "imagine"
+titulo = "Linhas, colunas e um quadrado em branco que muda o tipo"
+como = "Ilustração. À esquerda, os rótulos das linhas. No alto, os nomes das colunas. O quadrado amarelo é a ausência."
+alt = "Prancheta com três atletas e seus tempos: Ana 61, Bia NaN em amarelo e Caio 58, com rótulos 0, 1 e 2"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="80" y="24" width="240" height="204" rx="12" fill="#8a5a35"/><rect x="96" y="46" width="208" height="170" rx="4" fill="#f3ead2"/><rect x="160" y="12" width="80" height="26" rx="8" fill="#94a3b8"/><path d="M96 82H304M96 126H304M96 170H304M134 46V216M224 46V216" stroke="#c9925f" stroke-width="2"/><rect x="226" y="128" width="76" height="40" fill="#facc15"/><text x="146" y="70" fill="#1d2630" font-size="16" text-anchor="start" font-weight="700">atleta</text><text x="236" y="70" fill="#1d2630" font-size="16" text-anchor="start" font-weight="700">tempo</text><text x="115" y="110" fill="#7c4a1e" font-size="17" text-anchor="middle" font-weight="700">0</text><text x="146" y="110" fill="#1d2630" font-size="17" text-anchor="start">Ana</text><text x="236" y="110" fill="#1d2630" font-size="17" text-anchor="start">61.0</text><text x="115" y="154" fill="#7c4a1e" font-size="17" text-anchor="middle" font-weight="700">1</text><text x="146" y="154" fill="#1d2630" font-size="17" text-anchor="start">Bia</text><text x="236" y="154" fill="#1d2630" font-size="17" text-anchor="start">NaN</text><text x="115" y="198" fill="#7c4a1e" font-size="17" text-anchor="middle" font-weight="700">2</text><text x="146" y="198" fill="#1d2630" font-size="17" text-anchor="start">Caio</text><text x="236" y="198" fill="#1d2630" font-size="17" text-anchor="start">58.0</text><text x="40" y="154" fill="#facc15" font-size="16" text-anchor="middle">rótulo</text><path d="M66 148H92" stroke="#facc15" stroke-width="2.5"/></svg>
+'''
+[[visuais]]
+id = "mascara"
+secao = "linhas"
+titulo = "O filtro é uma coluna de verdadeiros e falsos"
+como = "Leia da esquerda para a direita: a comparação gera a coluna do meio, e só a linha `True` chega ao resultado, com o rótulo original."
+alt = "Três tempos comparados com 60: 61 dá False, NaN dá False e 58 dá True; o resultado é a linha 2, Caio"
+svg = '''
+<svg viewBox="0 0 400 190" font-family="system-ui"><rect width="400" height="190" fill="#0f1419"/><rect x="6" y="30" width="152" height="136" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="6" y="30" width="152" height="34" rx="5" fill="#6aaeff" opacity=".28"/><text x="13" y="53" fill="#6aaeff" font-size="15" font-weight="700"></text><text x="41" y="53" fill="#6aaeff" font-size="15" font-weight="700">atleta</text><text x="103" y="53" fill="#6aaeff" font-size="15" font-weight="700">tempo</text><text x="13" y="87" fill="#e6edf3" font-size="15">0</text><text x="41" y="87" fill="#e6edf3" font-size="15">Ana</text><text x="103" y="87" fill="#e6edf3" font-size="15">61.0</text><text x="13" y="121" fill="#e6edf3" font-size="15">1</text><text x="41" y="121" fill="#e6edf3" font-size="15">Bia</text><text x="103" y="121" fill="#e6edf3" font-size="15">NaN</text><text x="13" y="155" fill="#e6edf3" font-size="15">2</text><text x="41" y="155" fill="#e6edf3" font-size="15">Caio</text><text x="103" y="155" fill="#e6edf3" font-size="15">58.0</text><rect x="176" y="30" width="64" height="136" rx="5" fill="#17202c" stroke="#facc15" stroke-width="1.5"/><rect x="176" y="30" width="64" height="34" rx="5" fill="#facc15" opacity=".28"/><text x="183" y="53" fill="#facc15" font-size="15" font-weight="700">< 60</text><rect x="178" y="66" width="60" height="30" rx="4" fill="#fb8b8b" opacity=".3"/><text x="183" y="87" fill="#e6edf3" font-size="15">False</text><rect x="178" y="100" width="60" height="30" rx="4" fill="#fb8b8b" opacity=".3"/><text x="183" y="121" fill="#e6edf3" font-size="15">False</text><rect x="178" y="134" width="60" height="30" rx="4" fill="#34d399" opacity=".3"/><text x="183" y="155" fill="#e6edf3" font-size="15">True</text><rect x="282" y="98" width="104" height="68" rx="5" fill="#17202c" stroke="#34d399" stroke-width="1.5"/><rect x="282" y="98" width="104" height="34" rx="5" fill="#34d399" opacity=".28"/><text x="289" y="121" fill="#34d399" font-size="15" font-weight="700"></text><text x="319" y="121" fill="#34d399" font-size="15" font-weight="700">atleta</text><rect x="284" y="134" width="100" height="30" rx="4" fill="#34d399" opacity=".3"/><text x="289" y="155" fill="#e6edf3" font-size="15">2</text><text x="319" y="155" fill="#e6edf3" font-size="15">Caio</text><path d="M242 149H272" stroke="#34d399" stroke-width="3"/><path d="M270 142l10 7-10 7z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M158 149H276"/></circle></svg>
+'''
+[[visuais]]
+id = "ciclo"
+secao = "lembrar"
+titulo = "Conferir aparece duas vezes"
+como = "Etapas da esquerda para a direita. A segunda conferência pega o erro que a transformação criou."
+alt = "Quatro etapas: ler, conferir, transformar e conferir de novo"
+spec = '''{"type": "chevrons", "title": "", "represents": "o trabalho com um DataFrame", "width": 640, "steps": [{"label": "Ler", "sub": "read_csv"}, {"label": "Conferir", "sub": "dtype, isna"}, {"label": "Mudar", "sub": "loc, merge"}, {"label": "Conferir", "sub": "len, assert"}]}'''

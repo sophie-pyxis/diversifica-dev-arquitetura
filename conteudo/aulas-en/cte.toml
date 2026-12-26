@@ -1,0 +1,179 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A CTE gives a name to one step of a query. You read the query from top to bottom, like a recipe, instead of opening brackets inside brackets."
+imagine = """
+In a well-run kitchen, the cook sorts the ingredients into bowls before turning on the heat: one with the chopped onion, another with the finished sauce. Each bowl has a name and is used in the next step.
+
+A large query can be written the same way. Each bowl is a **CTE**, short for common table expression: a result with a name, which exists while the statement runs.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE trips (route VARCHAR, passengers INTEGER);
+INSERT INTO trips VALUES
+  ('Blue', 30), ('Blue', 20), ('Green', 40),
+  ('Green', 45), ('Pink', 10), ('Pink', 15);
+'''
+
+[preveja]
+intro = "We want the bus routes that carried at least half as many passengers as the busiest route. There are two named steps and a final query."
+codigo = '''
+WITH totals AS (
+    SELECT route, sum(passengers) AS total
+    FROM trips
+    GROUP BY route
+),
+busiest AS (
+    SELECT max(total) AS top_total
+    FROM totals
+)
+SELECT t.route, t.total
+FROM totals AS t
+CROSS JOIN busiest AS m
+WHERE t.total >= m.top_total / 2
+ORDER BY t.route;
+'''
+pergunta = "The totals are Blue 50, Green 85 and Pink 25. How many bus routes appear: 1, 2 or 3?"
+resposta = "2 appear: Blue and Green. Half of 85 is 42.5, and Pink, with 25, is left out."
+
+[rodar]
+intro = "Read the query in the order of its steps: `totals`, then `busiest`, then the final one. Each uses only what came before it."
+
+[[linhas]]
+n = 1
+faz = "Opens the first step and calls it `totals`."
+porque = "A name that states the content does the work of a comment."
+[[linhas]]
+n = 2
+faz = "Adds up the passengers on each bus route."
+porque = "The alias `total` becomes a column of the step and can be used further on."
+[[linhas]]
+n = 3
+faz = "Reads the trips."
+porque = "Only this step touches the original table. If the source changes, there is one place to adjust."
+[[linhas]]
+n = 4
+faz = "Makes one row per bus route."
+porque = "From here on, the step has three rows: Blue, Green and Pink."
+[[linhas]]
+n = 6
+faz = "Opens the second step."
+porque = "Steps are separated by commas, and the word `WITH` appears only once."
+[[linhas]]
+n = 7
+faz = "Takes the largest total."
+porque = "You couldn't write `max(sum(...))` directly: the database doesn't accept one summary inside another at the same level."
+[[linhas]]
+n = 8
+faz = "Reads the previous step, not the table."
+porque = "A step can use the ones that came before it. That is what makes the recipe."
+[[linhas]]
+n = 10
+faz = "Starts the final query."
+porque = "Only this one returns rows to you."
+[[linhas]]
+n = 11
+faz = "Uses `totals` again."
+porque = "The same step serves two uses. The rule for the sum is written once."
+[[linhas]]
+n = 12
+faz = "Puts the largest total next to each row."
+porque = "`CROSS JOIN` combines all with all. Because `busiest` has a single row, nothing is multiplied."
+[[linhas]]
+n = 13
+faz = "Keeps the routes with at least half of the largest."
+porque = "The comparison uses a calculated value, not a hand-written number that goes stale."
+[[linhas]]
+n = 14
+faz = "Sorts by name."
+porque = "Steps don't keep an order. The final query does the sorting."
+
+[quebre]
+intro = "Someone runs the query, likes the `totals` step and tries to use it in the next statement."
+codigo = '''
+WITH totals AS (
+    SELECT route, sum(passengers) AS total
+    FROM trips
+    GROUP BY route
+)
+SELECT max(total) AS top_total FROM totals;
+
+SELECT route, total FROM totals ORDER BY route;
+'''
+ler = """
+The first statement worked and showed 85. The second failed with a `Catalog Error`: there is no table called `totals`.
+
+The catalogue is the list of objects the database knows about. The CTE was never in it. It exists only inside the statement that created it, up to the semicolon.
+"""
+conserto = '''
+CREATE VIEW totals AS
+SELECT route, sum(passengers) AS total
+FROM trips
+GROUP BY route;
+
+SELECT max(total) AS top_total FROM totals;
+
+SELECT route, total FROM totals ORDER BY route;
+'''
+porque = "A **view** is a query stored under a name in the catalogue, and other statements can use it. Use a CTE for a step in a single query; use a view when several queries need the same rule."
+
+[agora]
+pedido = "Show each bus route's share of all passengers, as a **percentage** with one decimal place. Use one step for the totals and another for the overall sum."
+dica = "The second step looks like `busiest`, but with `sum`. Use `round(value, 1)`."
+solucao = '''
+WITH totals AS (
+    SELECT route, sum(passengers) AS total
+    FROM trips
+    GROUP BY route
+),
+overall AS (
+    SELECT sum(total) AS grand
+    FROM totals
+)
+SELECT t.route, round(100 * t.total / g.grand, 1) AS pct
+FROM totals AS t
+CROSS JOIN overall AS g
+ORDER BY t.route;
+'''
+explica = "The exact value for the Blue route is 31.25, and the screen shows 31.3. Here the three parts add up to 100, but with other numbers the rounded values may add up to 99.9 or 100.1. So round only when you display."
+
+[lembrar]
+resumo = "Name each step and read the query like a recipe."
+[[lembrar.perguntas]]
+p = "Does a CTE make the query faster?"
+r = "Not by itself. The gain is in reading. The database may calculate the step once and keep it, or fold it into the final query; that varies by database and version."
+[[lembrar.perguntas]]
+p = "What is the difference between a CTE and a view?"
+r = "A CTE is valid inside one statement. A view is stored in the catalogue and serves other statements."
+[[lembrar.perguntas]]
+p = "How do you debug a query with five steps?"
+r = "Replace the final query with `SELECT * FROM` one step at a time and check the number of rows."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "El-Helw and others (2015), Optimization of common table expressions in MPP database systems"
+url = "https://doi.org/10.14778/2824032.2824068"
+apoia = "CTEs simplify queries with repeated parts, and how to run them is the optimiser's decision. DOI 10.14778/2824032.2824068."
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB documentation: the WITH clause"
+url = "https://duckdb.org/docs/2.0/sql/query_syntax/with.html"
+apoia = "Steps that use earlier steps, and when DuckDB 2.0 stores or inlines the CTE."
+
+[[visuais]]
+id = "tigelas"
+secao = "imagine"
+titulo = "Each bowl has a name and feeds the next step"
+como = "Illustration. The bowls are the steps; the pan is the final query."
+alt = "Two bowls, totals and busiest, with arrows to a pan on the heat called final query"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M24 50h84q-4 44-42 44t-42-44z" fill="#6aaeff" stroke="#0f1419" stroke-width="2"/><ellipse cx="66" cy="50" rx="42" ry="9" fill="#6aaeff" stroke="#0f1419" stroke-width="2"/><text x="66" y="114" fill="#e6edf3" font-size="16" text-anchor="middle">totals</text><path d="M24 158h84q-4 44-42 44t-42-44z" fill="#c084fc" stroke="#0f1419" stroke-width="2"/><ellipse cx="66" cy="158" rx="42" ry="9" fill="#c084fc" stroke="#0f1419" stroke-width="2"/><text x="66" y="222" fill="#e6edf3" font-size="16" text-anchor="middle">busiest</text><rect x="226" y="98" width="120" height="66" rx="10" fill="#94a3b8" stroke="#0f1419" stroke-width="2"/><rect x="344" y="110" width="46" height="12" rx="6" fill="#64748b"/><ellipse cx="286" cy="98" rx="60" ry="10" fill="#facc15"/><path class="move" d="M250 186q-8-12 0-20q8 8 0 20M286 190q-10-14 0-24q10 10 0 24M322 186q-8-12 0-20q8 8 0 20" fill="#fb8b8b"/><rect x="216" y="192" width="140" height="8" rx="4" fill="#64748b"/><text x="286" y="226" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">final query</text><g fill="none" stroke="#a9b7c6" stroke-width="2.5"><path d="M116 66Q180 66 218 104"/><path d="M116 174Q170 174 218 146"/><path d="M66 124V142"/></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M116 66Q180 66 218 104"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M116 174Q170 174 218 146"/></circle></svg>
+'''
+[[visuais]]
+id = "etapas"
+secao = "linhas"
+titulo = "Each step uses only the earlier ones"
+como = "Follow the arrows: what feeds what. The final query receives from both steps."
+alt = "The trips table feeds the totals step, which feeds the busiest step and the final query"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><g fill="none" stroke="#a9b7c6" stroke-width="2.5"><path d="M98 62V104"/><path d="M168 128H226"/><path d="M98 152V206"/><path d="M300 152V206"/></g><g fill="#a9b7c6"><path d="M91 98h14l-7 12zM222 121v14l12-7zM91 200h14l-7 12zM293 200h14l-7 12z"/></g><rect x="28" y="14" width="140" height="48" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="98.0" y="43.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">trips</text><rect x="28" y="108" width="140" height="44" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="98.0" y="135.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">totals</text><rect x="234" y="108" width="132" height="44" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="300.0" y="135.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">busiest</text><rect x="28" y="210" width="338" height="52" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="197.0" y="241.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">final query</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M98 62V104"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M168 128H226"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M98 152V206"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M300 152V206"/></circle></svg>
+'''

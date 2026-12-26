@@ -1,0 +1,179 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Uma CTE dá nome a uma etapa da consulta. Você lê a consulta de cima para baixo, como uma receita, em vez de abrir parênteses dentro de parênteses."
+imagine = """
+Em uma cozinha organizada, a pessoa separa os ingredientes em tigelas antes de acender o fogo: uma com a cebola picada, outra com o molho pronto. Cada tigela tem um nome e serve para o passo seguinte.
+
+Uma consulta grande pode ser escrita do mesmo jeito. Cada tigela é uma **CTE**, sigla em inglês de expressão de tabela comum: um resultado com nome, que existe enquanto o comando roda.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE viagens (linha VARCHAR, passageiros INTEGER);
+INSERT INTO viagens VALUES
+  ('Azul', 30), ('Azul', 20), ('Verde', 40),
+  ('Verde', 45), ('Rosa', 10), ('Rosa', 15);
+'''
+
+[preveja]
+intro = "Queremos as linhas de ônibus que levaram pelo menos metade dos passageiros da linha mais cheia. São duas etapas com nome e uma consulta final."
+codigo = '''
+WITH totais AS (
+    SELECT linha, sum(passageiros) AS total
+    FROM viagens
+    GROUP BY linha
+),
+maior AS (
+    SELECT max(total) AS topo
+    FROM totais
+)
+SELECT t.linha, t.total
+FROM totais AS t
+CROSS JOIN maior AS m
+WHERE t.total >= m.topo / 2
+ORDER BY t.linha;
+'''
+pergunta = "Os totais são Azul 50, Verde 85 e Rosa 25. Quantas linhas de ônibus aparecem: 1, 2 ou 3?"
+resposta = "Aparecem 2: Azul e Verde. A metade de 85 é 42.5, e a Rosa, com 25, fica de fora."
+
+[rodar]
+intro = "Leia a consulta na ordem das etapas: `totais`, depois `maior`, depois a final. Cada uma só usa o que veio antes."
+
+[[linhas]]
+n = 1
+faz = "Abre a primeira etapa e a chama de `totais`."
+porque = "Um nome que diz o conteúdo vale por um comentário."
+[[linhas]]
+n = 2
+faz = "Soma os passageiros de cada linha de ônibus."
+porque = "O apelido `total` vira uma coluna da etapa e pode ser usado adiante."
+[[linhas]]
+n = 3
+faz = "Lê as viagens."
+porque = "Só esta etapa toca a tabela original. Se a origem mudar, há um lugar para ajustar."
+[[linhas]]
+n = 4
+faz = "Faz uma linha por linha de ônibus."
+porque = "A partir daqui, a etapa tem três linhas: Azul, Verde e Rosa."
+[[linhas]]
+n = 6
+faz = "Abre a segunda etapa."
+porque = "As etapas são separadas por vírgula, e a palavra `WITH` aparece uma vez só."
+[[linhas]]
+n = 7
+faz = "Pega o maior total."
+porque = "Não dava para escrever `max(sum(...))` direto: o banco não aceita um resumo dentro de outro no mesmo nível."
+[[linhas]]
+n = 8
+faz = "Lê a etapa anterior, e não a tabela."
+porque = "Uma etapa pode usar as que vieram antes. É isso que forma a receita."
+[[linhas]]
+n = 10
+faz = "Começa a consulta final."
+porque = "Só ela devolve linhas para você."
+[[linhas]]
+n = 11
+faz = "Usa `totais` outra vez."
+porque = "A mesma etapa serve a dois usos. A regra da soma está escrita uma vez."
+[[linhas]]
+n = 12
+faz = "Põe o maior total ao lado de cada linha."
+porque = "`CROSS JOIN` combina todas com todas. Como `maior` tem uma linha só, nada se multiplica."
+[[linhas]]
+n = 13
+faz = "Mantém as linhas com pelo menos metade do maior."
+porque = "A comparação usa um valor calculado, e não um número escrito à mão que envelhece."
+[[linhas]]
+n = 14
+faz = "Ordena pelo nome."
+porque = "As etapas não guardam ordem. Quem ordena é a consulta final."
+
+[quebre]
+intro = "Alguém roda a consulta, gosta da etapa `totais` e tenta usá-la no comando seguinte."
+codigo = '''
+WITH totais AS (
+    SELECT linha, sum(passageiros) AS total
+    FROM viagens
+    GROUP BY linha
+)
+SELECT max(total) AS topo FROM totais;
+
+SELECT linha, total FROM totais ORDER BY linha;
+'''
+ler = """
+O primeiro comando funcionou e mostrou 85. O segundo falhou com `Catalog Error`: não existe tabela chamada `totais`.
+
+O catálogo é a lista de objetos que o banco conhece. A CTE nunca entrou nele. Ela existe só dentro do comando que a criou, até o ponto e vírgula.
+"""
+conserto = '''
+CREATE VIEW totais AS
+SELECT linha, sum(passageiros) AS total
+FROM viagens
+GROUP BY linha;
+
+SELECT max(total) AS topo FROM totais;
+
+SELECT linha, total FROM totais ORDER BY linha;
+'''
+porque = "Uma **view** é uma consulta guardada com nome no catálogo, e outros comandos podem usá-la. Use CTE para uma etapa de uma consulta só; use view quando várias consultas precisam da mesma regra."
+
+[agora]
+pedido = "Mostre a participação de cada linha de ônibus no total de passageiros, em **porcentagem** com uma casa decimal. Use uma etapa para os totais e outra para a soma geral."
+dica = "A segunda etapa é parecida com `maior`, mas com `sum`. Use `round(valor, 1)`."
+solucao = '''
+WITH totais AS (
+    SELECT linha, sum(passageiros) AS total
+    FROM viagens
+    GROUP BY linha
+),
+geral AS (
+    SELECT sum(total) AS soma
+    FROM totais
+)
+SELECT t.linha, round(100 * t.total / g.soma, 1) AS pct
+FROM totais AS t
+CROSS JOIN geral AS g
+ORDER BY t.linha;
+'''
+explica = "O valor exato da linha Azul é 31,25, e a tela mostra 31.3. Aqui as três partes somam 100, mas com outros números os valores arredondados podem somar 99,9 ou 100,1. Por isso, arredonde só na hora de mostrar."
+
+[lembrar]
+resumo = "Dê nome a cada etapa e leia a consulta como uma receita."
+[[lembrar.perguntas]]
+p = "Usar CTE deixa a consulta mais rápida?"
+r = "Não por si. O ganho é de leitura. O banco pode calcular a etapa uma vez e guardar, ou misturá-la à consulta final; isso muda com o banco e a versão."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre CTE e view?"
+r = "A CTE vale dentro de um comando. A view fica guardada no catálogo e serve a outros comandos."
+[[lembrar.perguntas]]
+p = "Como você depura uma consulta de cinco etapas?"
+r = "Troque a consulta final por `SELECT * FROM` de uma etapa por vez e confira a quantidade de linhas."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "El-Helw e outros (2015), Optimization of common table expressions in MPP database systems"
+url = "https://doi.org/10.14778/2824032.2824068"
+apoia = "CTEs simplificam consultas com partes repetidas, e a forma de executá-las é decisão do otimizador. DOI 10.14778/2824032.2824068."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB: cláusula WITH"
+url = "https://duckdb.org/docs/2.0/sql/query_syntax/with.html"
+apoia = "Etapas que usam etapas anteriores, e quando o DuckDB 2.0 guarda ou embute a CTE."
+
+[[visuais]]
+id = "tigelas"
+secao = "imagine"
+titulo = "Cada tigela tem nome e serve ao próximo passo"
+como = "Ilustração. As tigelas são as etapas; a panela é a consulta final."
+alt = "Duas tigelas, totais e maior, com setas para uma panela no fogo chamada consulta final"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M24 50h84q-4 44-42 44t-42-44z" fill="#6aaeff" stroke="#0f1419" stroke-width="2"/><ellipse cx="66" cy="50" rx="42" ry="9" fill="#6aaeff" stroke="#0f1419" stroke-width="2"/><text x="66" y="114" fill="#e6edf3" font-size="16" text-anchor="middle">totais</text><path d="M24 158h84q-4 44-42 44t-42-44z" fill="#c084fc" stroke="#0f1419" stroke-width="2"/><ellipse cx="66" cy="158" rx="42" ry="9" fill="#c084fc" stroke="#0f1419" stroke-width="2"/><text x="66" y="222" fill="#e6edf3" font-size="16" text-anchor="middle">maior</text><rect x="226" y="98" width="120" height="66" rx="10" fill="#94a3b8" stroke="#0f1419" stroke-width="2"/><rect x="344" y="110" width="46" height="12" rx="6" fill="#64748b"/><ellipse cx="286" cy="98" rx="60" ry="10" fill="#facc15"/><path class="move" d="M250 186q-8-12 0-20q8 8 0 20M286 190q-10-14 0-24q10 10 0 24M322 186q-8-12 0-20q8 8 0 20" fill="#fb8b8b"/><rect x="216" y="192" width="140" height="8" rx="4" fill="#64748b"/><text x="286" y="226" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">consulta final</text><g fill="none" stroke="#a9b7c6" stroke-width="2.5"><path d="M116 66Q180 66 218 104"/><path d="M116 174Q170 174 218 146"/><path d="M66 124V142"/></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M116 66Q180 66 218 104"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M116 174Q170 174 218 146"/></circle></svg>
+'''
+[[visuais]]
+id = "etapas"
+secao = "linhas"
+titulo = "Cada etapa só usa as anteriores"
+como = "Siga as setas: quem alimenta quem. A consulta final recebe das duas etapas."
+alt = "A tabela viagens alimenta a etapa totais, que alimenta a etapa maior e a consulta final"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><g fill="none" stroke="#a9b7c6" stroke-width="2.5"><path d="M98 62V104"/><path d="M168 128H226"/><path d="M98 152V206"/><path d="M300 152V206"/></g><g fill="#a9b7c6"><path d="M91 98h14l-7 12zM222 121v14l12-7zM91 200h14l-7 12zM293 200h14l-7 12z"/></g><rect x="28" y="14" width="140" height="48" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="98.0" y="43.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">viagens</text><rect x="28" y="108" width="140" height="44" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="98.0" y="135.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">totais</text><rect x="234" y="108" width="132" height="44" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="300.0" y="135.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">maior</text><rect x="28" y="210" width="338" height="52" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="197.0" y="241.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">consulta final</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M98 62V104"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M168 128H226"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M98 152V206"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M300 152V206"/></circle></svg>
+'''

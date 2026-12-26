@@ -1,0 +1,154 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "`GROUP BY` junta as linhas que têm o mesmo valor e devolve uma linha por grupo. Cada função de resumo tem a sua regra para contar."
+imagine = """
+Uma campanha recebe sacolas de alimentos. No fim do dia, a equipe separa as sacolas em caixotes, um por bairro, e só então conta e pesa cada caixote.
+
+Depois de separar, a pergunta muda. Já não se pergunta quanto pesa uma sacola, e sim quanto pesa o caixote. Uma sacola que ninguém pesou conta como sacola, mas não tem peso para somar.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE doacoes (bairro VARCHAR, doador VARCHAR, kg INTEGER);
+INSERT INTO doacoes VALUES
+  ('Centro', 'Ana', 10), ('Centro', 'Bia', NULL), ('Centro', 'Ana', 5),
+  ('Lago', 'Caio', 8), ('Lago', 'Davi', 4), ('Serra', 'Eva', 3);
+'''
+
+[preveja]
+intro = "São seis entregas. Ana entregou duas vezes, e a sacola de Bia ficou sem pesar."
+codigo = '''
+SELECT bairro,
+       count(*) AS entregas,
+       count(DISTINCT doador) AS pessoas,
+       sum(kg) AS total_kg
+FROM doacoes
+GROUP BY bairro
+HAVING sum(kg) > 5
+ORDER BY bairro;
+'''
+pergunta = "Quantas entregas aparecem no Centro: 1, 2 ou 3?"
+resposta = "Aparecem 3. `count(*)` conta linhas, inclusive a sacola sem peso. As pessoas são 2, porque Ana conta uma vez só, e o total é 15 kg. A Serra ficou de fora: 3 kg não passam no `HAVING`."
+
+[rodar]
+intro = "Seis linhas entraram e duas saíram. Olhe a linha do Centro: três números diferentes, cada um com a sua regra de contagem."
+
+[[linhas]]
+n = 1
+faz = "Mostra o nome do grupo."
+porque = "A coluna está no `GROUP BY`, então tem um valor só em cada grupo."
+[[linhas]]
+n = 2
+faz = "Conta as linhas de cada grupo."
+porque = "O asterisco quer dizer \"linhas\". `count(kg)` contaria só as pesadas, e daria 2 no Centro."
+[[linhas]]
+n = 3
+faz = "Conta quantas pessoas diferentes doaram."
+porque = "`DISTINCT` elimina repetições antes de contar."
+[[linhas]]
+n = 4
+faz = "Soma os pesos conhecidos."
+porque = "`sum` ignora `NULL`. O total de 15 kg é o mínimo que sabemos, e não o peso real do Centro."
+[[linhas]]
+n = 5
+faz = "Lê as seis entregas."
+porque = "O agrupamento trabalha sobre as linhas que chegam daqui."
+[[linhas]]
+n = 6
+faz = "Junta as linhas do mesmo bairro."
+porque = "É a partir daqui que cada linha do resultado passa a ser um bairro, e não uma entrega."
+[[linhas]]
+n = 7
+faz = "Mantém os grupos com mais de 5 kg."
+porque = "`WHERE` filtra linhas antes de agrupar. `HAVING` filtra grupos depois da soma."
+[[linhas]]
+n = 8
+faz = "Ordena os grupos pelo nome."
+porque = "O agrupamento não garante ordem nenhuma no resultado."
+
+[quebre]
+intro = "Alguém quer ver também quem doou e acrescenta a coluna `doador` só no `SELECT`."
+codigo = '''
+SELECT bairro, doador, sum(kg) AS total_kg
+FROM doacoes
+GROUP BY bairro
+ORDER BY bairro;
+'''
+ler = """
+A mensagem diz que a coluna `doador` precisa aparecer no `GROUP BY` ou dentro de uma função de resumo.
+
+O Centro tem duas pessoas em um grupo só. A linha do Centro teria de mostrar qual nome? O banco se recusa a escolher por você.
+"""
+conserto = '''
+SELECT bairro, doador, sum(kg) AS total_kg
+FROM doacoes
+GROUP BY bairro, doador
+ORDER BY bairro, doador;
+'''
+porque = "Agora cada linha é um par de bairro e pessoa. Isso muda a pergunta: decida primeiro o que uma linha do resultado representa. A linha de Bia mostra `NULL`, porque a soma de nenhum valor conhecido não é zero."
+
+[agora]
+pedido = "Calcule duas médias por bairro: a média das sacolas **pesadas** e o peso total dividido por **todas** as entregas. Em qual bairro elas são diferentes?"
+dica = "`avg(kg)` ignora `NULL`. Para a segunda conta, divida `sum(kg)` por `count(*)`."
+solucao = '''
+SELECT bairro,
+       avg(kg) AS media_pesadas,
+       sum(kg) / count(*) AS por_entrega
+FROM doacoes
+GROUP BY bairro
+ORDER BY bairro;
+'''
+explica = "Só o Centro difere: 7.5 contra 5.0. As duas contas estão certas, para perguntas diferentes. A segunda trata a sacola sem peso como se pesasse zero."
+
+[lembrar]
+resumo = "Antes de somar, diga em voz alta o que cada linha do resultado representa."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre `WHERE` e `HAVING`?"
+r = "`WHERE` filtra linhas antes de agrupar. `HAVING` filtra grupos, e por isso pode usar `sum` e `count`."
+[[lembrar.perguntas]]
+p = "`count(*)` e `count(kg)` podem dar números diferentes?"
+r = "Sim, quando há `kg` ausente. O primeiro conta linhas; o segundo conta valores presentes."
+[[lembrar.perguntas]]
+p = "Quantas linhas saem de um `GROUP BY bairro`, sem `HAVING`?"
+r = "Uma para cada valor diferente de `bairro`, e mais uma se houver bairro `NULL`, porque os ausentes formam um grupo."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray e outros (1997), Data cube: a relational aggregation operator generalizing group-by, cross-tab, and sub-totals"
+url = "https://doi.org/10.1023/A:1009726021843"
+apoia = "O papel do `GROUP BY` e das funções de resumo na análise de dados. DOI 10.1023/A:1009726021843."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB: GROUP BY"
+url = "https://duckdb.org/docs/2.0/sql/query_syntax/groupby.html"
+apoia = "Quais colunas podem aparecer no `SELECT` de uma consulta agrupada."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB: funções de agregação"
+url = "https://duckdb.org/docs/2.0/sql/functions/aggregates.html"
+apoia = "O que `count`, `sum` e `avg` fazem com valores `NULL`."
+
+[[visuais]]
+id = "caixotes"
+secao = "imagine"
+titulo = "Primeiro separar, depois contar"
+como = "Ilustração. Cada bloco é uma sacola; cada caixote é um bairro. A sacola amarela não foi pesada."
+alt = "Três caixotes: Centro com três sacolas, uma delas amarela com interrogação, Lago com duas e Serra com uma"
+svg = '''
+<svg viewBox="0 0 400 225" font-family="system-ui"><rect width="400" height="225" fill="#0f1419"/><path d="M22 110h100l-8 70h-84z" fill="#8a5a35" stroke="#c9925f" stroke-width="2.5"/><path d="M26 134h92M28 158h88" stroke="#5f3c20" stroke-width="3"/><rect x="34" y="80" width="22" height="28" rx="4" fill="#34d399" stroke="#0f1419"/><rect x="60" y="80" width="22" height="28" rx="4" fill="#34d399" stroke="#0f1419"/><rect x="86" y="80" width="22" height="28" rx="4" fill="#34d399" stroke="#0f1419"/><text x="72" y="206" fill="#e6edf3" font-size="17" text-anchor="middle" font-weight="700">Centro</text><path d="M150 110h100l-8 70h-84z" fill="#8a5a35" stroke="#c9925f" stroke-width="2.5"/><path d="M154 134h92M156 158h88" stroke="#5f3c20" stroke-width="3"/><rect x="162" y="80" width="22" height="28" rx="4" fill="#6aaeff" stroke="#0f1419"/><rect x="188" y="80" width="22" height="28" rx="4" fill="#6aaeff" stroke="#0f1419"/><text x="200" y="206" fill="#e6edf3" font-size="17" text-anchor="middle" font-weight="700">Lago</text><path d="M278 110h100l-8 70h-84z" fill="#8a5a35" stroke="#c9925f" stroke-width="2.5"/><path d="M282 134h92M284 158h88" stroke="#5f3c20" stroke-width="3"/><rect x="290" y="80" width="22" height="28" rx="4" fill="#c084fc" stroke="#0f1419"/><text x="328" y="206" fill="#e6edf3" font-size="17" text-anchor="middle" font-weight="700">Serra</text><rect x="86" y="80" width="22" height="28" rx="4" fill="#facc15" stroke="#0f1419"/><text x="97" y="100" fill="#0f1419" font-size="17" text-anchor="middle" font-weight="700">?</text><text x="200" y="36" fill="#a9b7c6" font-size="17" text-anchor="middle">6 sacolas, 3 grupos</text></svg>
+'''
+[[visuais]]
+id = "juntar"
+secao = "linhas"
+titulo = "Seis linhas viram três grupos, e um deles sai"
+como = "À esquerda, as entregas. À direita, o resumo. O `HAVING` retira a linha vermelha, que soma 3 kg."
+alt = "Tabela com seis entregas ligada a uma tabela com três grupos: Centro 15 quilos, Lago 12 e Serra 3, esta marcada para sair"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="12" y="34" width="190" height="196" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="12" y="34" width="190" height="28" rx="5" fill="#6aaeff" opacity=".28"/><text x="19" y="53" fill="#6aaeff" font-size="15" font-weight="700">bairro</text><text x="93" y="53" fill="#6aaeff" font-size="15" font-weight="700">doador</text><text x="155" y="53" fill="#6aaeff" font-size="15" font-weight="700">kg</text><rect x="14" y="64" width="186" height="24" rx="4" fill="#34d399" opacity=".3"/><text x="19" y="81" fill="#e6edf3" font-size="15">Centro</text><text x="93" y="81" fill="#e6edf3" font-size="15">Ana</text><text x="155" y="81" fill="#e6edf3" font-size="15">10</text><rect x="14" y="92" width="186" height="24" rx="4" fill="#34d399" opacity=".3"/><text x="19" y="109" fill="#e6edf3" font-size="15">Centro</text><text x="93" y="109" fill="#e6edf3" font-size="15">Bia</text><text x="155" y="109" fill="#e6edf3" font-size="15">NULL</text><rect x="14" y="120" width="186" height="24" rx="4" fill="#34d399" opacity=".3"/><text x="19" y="137" fill="#e6edf3" font-size="15">Centro</text><text x="93" y="137" fill="#e6edf3" font-size="15">Ana</text><text x="155" y="137" fill="#e6edf3" font-size="15">5</text><rect x="14" y="148" width="186" height="24" rx="4" fill="#6aaeff" opacity=".3"/><text x="19" y="165" fill="#e6edf3" font-size="15">Lago</text><text x="93" y="165" fill="#e6edf3" font-size="15">Caio</text><text x="155" y="165" fill="#e6edf3" font-size="15">8</text><rect x="14" y="176" width="186" height="24" rx="4" fill="#6aaeff" opacity=".3"/><text x="19" y="193" fill="#e6edf3" font-size="15">Lago</text><text x="93" y="193" fill="#e6edf3" font-size="15">Davi</text><text x="155" y="193" fill="#e6edf3" font-size="15">4</text><rect x="14" y="204" width="186" height="24" rx="4" fill="#fb8b8b" opacity=".3"/><text x="19" y="221" fill="#e6edf3" font-size="15">Serra</text><text x="93" y="221" fill="#e6edf3" font-size="15">Eva</text><text x="155" y="221" fill="#e6edf3" font-size="15">3</text><rect x="256" y="64" width="132" height="152" rx="5" fill="#17202c" stroke="#c084fc" stroke-width="1.5"/><rect x="256" y="64" width="132" height="38" rx="5" fill="#c084fc" opacity=".28"/><text x="263" y="90" fill="#c084fc" font-size="15" font-weight="700">bairro</text><text x="337" y="90" fill="#c084fc" font-size="15" font-weight="700">sum</text><rect x="258" y="104" width="128" height="34" rx="4" fill="#34d399" opacity=".3"/><text x="263" y="128" fill="#e6edf3" font-size="15">Centro</text><text x="337" y="128" fill="#e6edf3" font-size="15">15</text><rect x="258" y="142" width="128" height="34" rx="4" fill="#6aaeff" opacity=".3"/><text x="263" y="166" fill="#e6edf3" font-size="15">Lago</text><text x="337" y="166" fill="#e6edf3" font-size="15">12</text><rect x="258" y="180" width="128" height="34" rx="4" fill="#fb8b8b" opacity=".3"/><text x="263" y="204" fill="#e6edf3" font-size="15">Serra</text><text x="337" y="204" fill="#e6edf3" font-size="15">3</text><g stroke="#a9b7c6" stroke-width="2" fill="none"><path d="M204 104L252 118M204 160L252 158M204 216L252 200"/></g><path d="M260 198H384" stroke="#fb8b8b" stroke-width="3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M204 104L252 118"/></circle><text x="322" y="242" fill="#fb8b8b" font-size="15" text-anchor="middle" font-weight="700">HAVING > 5</text></svg>
+'''
+[[visuais]]
+id = "total"
+secao = "lembrar"
+titulo = "O limite de 5 kg separa os bairros que ficam"
+como = "Barras com a soma de cada bairro antes do `HAVING`. Só passam as maiores que 5."
+alt = "Gráfico de barras: Centro 15, Lago 12 e Serra 3 quilos"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "quilos por bairro", "x": ["Centro", "Lago", "Serra"], "series": [{"name": "kg", "values": [15, 12, 3]}]}'''

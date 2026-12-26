@@ -1,0 +1,160 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Quando um valor mora em uma linha e a junção repete essa linha, a soma conta o mesmo dinheiro mais de uma vez. Nenhuma mensagem avisa."
+imagine = """
+Uma oficina de bicicletas cobra 100 reais pela mão de obra de um conserto. O conserto usou três peças. Para organizar, alguém fotocopia o recibo e grampeia uma cópia em cada peça.
+
+No fim do mês, outra pessoa soma os recibos grampeados: 300 reais de mão de obra. O dinheiro não triplicou. O recibo, sim.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE ordens (id INTEGER, mao_de_obra INTEGER);
+INSERT INTO ordens VALUES (1, 100), (2, 80), (3, 100);
+CREATE TABLE itens (ordem_id INTEGER, peca VARCHAR, valor INTEGER);
+INSERT INTO itens VALUES
+  (1, 'pneu', 30), (1, 'freio', 20), (1, 'cabo', 10),
+  (2, 'corrente', 50),
+  (3, 'selim', 40);
+'''
+
+[preveja]
+intro = "Cada ordem de serviço tem um valor de mão de obra e uma ou mais peças. A ordem 1 tem três peças."
+codigo = '''
+SELECT o.id,
+       count(*) AS linhas,
+       sum(o.mao_de_obra) AS mao_de_obra,
+       sum(i.valor) AS pecas
+FROM ordens AS o
+JOIN itens AS i ON i.ordem_id = o.id
+GROUP BY o.id
+ORDER BY o.id;
+'''
+pergunta = "A mão de obra da ordem 1 custou 100. Quanto aparece no resultado: 100 ou 300?"
+resposta = "Aparece 300. A junção criou três linhas para a ordem 1, uma por peça, e cada linha carrega a mão de obra inteira. A soma das peças, 60, está certa."
+
+[rodar]
+intro = "Olhe a coluna que conta linhas. Onde ela passa de 1, a mão de obra foi multiplicada por esse número."
+
+[[linhas]]
+n = 1
+faz = "Mostra o número da ordem."
+porque = "Uma linha do resultado será uma ordem."
+[[linhas]]
+n = 2
+faz = "Conta quantas linhas a junção criou para cada ordem."
+porque = "É o detector do problema: a ordem deveria valer uma vez só."
+[[linhas]]
+n = 3
+faz = "Soma a mão de obra das linhas juntadas."
+porque = "A mão de obra pertence à ordem, mas a soma percorre peças. Na ordem 1, ela soma 100 três vezes."
+[[linhas]]
+n = 4
+faz = "Soma o valor das peças."
+porque = "O valor pertence à peça, e há uma linha por peça. Esta soma está certa."
+[[linhas]]
+n = 5
+faz = "Começa pelas ordens."
+porque = "Aqui há uma linha por ordem: o valor ainda está único."
+[[linhas]]
+n = 6
+faz = "Junta as peças de cada ordem."
+porque = "A partir daqui há uma linha por peça. O que era único se repete."
+[[linhas]]
+n = 7
+faz = "Agrupa de volta por ordem."
+porque = "Agrupar depois não desfaz a repetição: a soma já recebe as linhas repetidas."
+[[linhas]]
+n = 8
+faz = "Ordena pelo número da ordem."
+porque = "Facilita comparar com a tabela original."
+
+[quebre]
+intro = "Alguém percebe a repetição e tenta resolver com `DISTINCT` no total geral."
+codigo = '''
+SELECT sum(DISTINCT o.mao_de_obra) AS mao_de_obra,
+       sum(i.valor) AS pecas
+FROM ordens AS o
+JOIN itens AS i ON i.ordem_id = o.id;
+'''
+ler = """
+O total deu 180. O certo é 280: 100 + 80 + 100.
+
+`DISTINCT` descarta valores iguais, e não linhas repetidas. As ordens 1 e 3 custaram 100 cada uma, por coincidência, e uma delas sumiu. O remendo troca um erro para mais por um erro para menos.
+"""
+conserto = '''
+SELECT sum(o.mao_de_obra) AS mao_de_obra,
+       sum(i.pecas) AS pecas
+FROM ordens AS o
+LEFT JOIN (
+    SELECT ordem_id, sum(valor) AS pecas
+    FROM itens
+    GROUP BY ordem_id
+) AS i ON i.ordem_id = o.id;
+'''
+porque = "Some as peças **antes** de juntar. A consulta entre parênteses devolve uma linha por ordem, e a junção passa a ser de um para um. O `LEFT JOIN` ainda guarda a ordem que não usou peça nenhuma."
+
+[agora]
+pedido = "Escreva uma **conferência**: a mão de obra total na tabela de ordens, a mesma soma depois da junção com itens, e a diferença entre as duas."
+dica = "Faça duas consultas entre parênteses, cada uma com uma linha só. `CROSS JOIN` combina toda linha de um lado com toda linha do outro; uma com uma dá uma."
+solucao = '''
+SELECT a.certo, b.depois, b.depois - a.certo AS sobra
+FROM (SELECT sum(mao_de_obra) AS certo FROM ordens) AS a
+CROSS JOIN (
+    SELECT sum(o.mao_de_obra) AS depois
+    FROM ordens AS o
+    JOIN itens AS i ON i.ordem_id = o.id
+) AS b;
+'''
+explica = "A diferença de 200 é a mão de obra da ordem 1 contada duas vezes a mais. Uma conferência assim, com a regra \"a diferença deve ser zero\", pega o erro antes do relatório."
+
+[lembrar]
+resumo = "Some cada valor no nível em que ele mora, e só depois junte."
+[[lembrar.perguntas]]
+p = "Como saber, antes de somar, se uma junção multiplica linhas?"
+r = "Verifique se a chave é única do outro lado: `GROUP BY ordem_id HAVING count(*) > 1`. Se sair alguma linha, há repetição."
+[[lembrar.perguntas]]
+p = "Por que o valor das peças saiu certo e o da mão de obra não?"
+r = "Depois da junção há uma linha por peça. O preço é da peça; a mão de obra é da ordem."
+[[lembrar.perguntas]]
+p = "`count(DISTINCT o.id)` depois da junção é seguro?"
+r = "Para contar ordens, sim, porque o `id` é único por ordem. Para somar dinheiro, `DISTINCT` olha o valor e pode juntar duas ordens diferentes."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Mazón, Lechtenbörger e Trujillo (2009), A survey on summarizability issues in multidimensional modeling"
+url = "https://doi.org/10.1016/j.datak.2009.07.010"
+apoia = "As condições para que um total calculado a partir de partes esteja certo, assunto que o artigo revisa. DOI 10.1016/j.datak.2009.07.010."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB: FROM e JOIN"
+url = "https://duckdb.org/docs/2.0/sql/query_syntax/from.html"
+apoia = "Como a condição da junção forma os pares de linhas."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB: funções de agregação"
+url = "https://duckdb.org/docs/2.0/sql/functions/aggregates.html"
+apoia = "O efeito de `DISTINCT` dentro de uma soma: ele atua sobre valores repetidos."
+
+[[visuais]]
+id = "recibos"
+secao = "imagine"
+titulo = "A cópia do recibo não é dinheiro novo"
+como = "Ilustração. O recibo com borda verde é o original; os dois com borda vermelha são cópias grampeadas nas outras peças."
+alt = "Três recibos iguais de 100, cada um preso a uma peça: pneu, freio e cabo; só o primeiro é original"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><g opacity="1"><path d="M30 50h84v92l-10.5-8-10.5 8-10.5-8-10.5 8-10.5-8-10.5 8-10.5-8-10.5 8z" fill="#f3ead2" stroke="#34d399" stroke-width="3"/><text x="72" y="78" fill="#1d2630" font-size="15" text-anchor="middle" font-weight="700">ordem 1</text><text x="72" y="108" fill="#1d2630" font-size="18" text-anchor="middle" font-weight="700">R$ 100</text></g><g opacity="1"><path d="M158 50h84v92l-10.5-8-10.5 8-10.5-8-10.5 8-10.5-8-10.5 8-10.5-8-10.5 8z" fill="#f3ead2" stroke="#fb8b8b" stroke-width="3"/><text x="200" y="78" fill="#1d2630" font-size="15" text-anchor="middle" font-weight="700">ordem 1</text><text x="200" y="108" fill="#1d2630" font-size="18" text-anchor="middle" font-weight="700">R$ 100</text></g><g opacity="1"><path d="M286 50h84v92l-10.5-8-10.5 8-10.5-8-10.5 8-10.5-8-10.5 8-10.5-8-10.5 8z" fill="#f3ead2" stroke="#fb8b8b" stroke-width="3"/><text x="328" y="78" fill="#1d2630" font-size="15" text-anchor="middle" font-weight="700">ordem 1</text><text x="328" y="108" fill="#1d2630" font-size="18" text-anchor="middle" font-weight="700">R$ 100</text></g><g stroke="#a9b7c6" stroke-width="4" stroke-linecap="round"><path d="M64 46h16M192 46h16M320 46h16"/></g><text x="72" y="30" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">original</text><text x="200" y="30" fill="#fb8b8b" font-size="16" text-anchor="middle" font-weight="700">cópia</text><text x="328" y="30" fill="#fb8b8b" font-size="16" text-anchor="middle" font-weight="700">cópia</text><rect x="30" y="166" width="84" height="32" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="72" y="187" fill="#e6edf3" font-size="16" text-anchor="middle">pneu</text><rect x="158" y="166" width="84" height="32" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="200" y="187" fill="#e6edf3" font-size="16" text-anchor="middle">freio</text><rect x="286" y="166" width="84" height="32" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="328" y="187" fill="#e6edf3" font-size="16" text-anchor="middle">cabo</text><text x="200" y="226" fill="#facc15" font-size="17" text-anchor="middle" font-weight="700">somar os três: 300</text></svg>
+'''
+[[visuais]]
+id = "relacao"
+secao = "linhas"
+titulo = "Uma ordem tem muitos itens; por isso a ordem se repete"
+como = "Diagrama de entidades. A barra marca o lado \"um\"; o pé de galinha marca o lado \"muitos\". O valor que mora no lado \"um\" é o que corre risco."
+alt = "Entidade ordem com id e mão de obra, ligada a muitos itens com ordem_id, peça e valor"
+spec = '''{"type": "er", "title": "", "represents": "ordem e itens", "entities": [{"id": "o", "label": "ordem", "fields": [{"name": "id", "type": "int", "pk": true}, {"name": "mao_de_obra", "type": "int"}]}, {"id": "i", "label": "item", "fields": [{"name": "ordem_id", "type": "int", "fk": true}, {"name": "peca", "type": "texto"}, {"name": "valor", "type": "int"}]}], "rels": [{"from": "o", "to": "i", "card": "1:n", "label": "usa"}]}'''
+[[visuais]]
+id = "sobra"
+secao = "lembrar"
+titulo = "Duas cópias a mais somam 200 que não existem"
+como = "Cascata. Comece no valor certo, veja o que a repetição acrescenta e chegue ao total errado."
+alt = "Cascata: valor certo 280, mais 200 de repetição da ordem 1, total errado 480"
+spec = '''{"type": "waterfall", "title": "", "represents": "mão de obra somada depois da junção", "steps": [{"label": "Certo", "value": 280, "total": true}, {"label": "Repetição", "value": 200}, {"label": "Errado", "value": 480, "total": true}]}'''

@@ -1,0 +1,220 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A star repeats the hierarchy inside the dimension, and a snowflake splits it into several tables. Kimball and Inmon differ on another question: what to build first."
+imagine = """
+A town needs piped water in ten districts. One plan digs the whole main network first and only then connects the houses. The other delivers one district at a time, on condition that they all use pipes of the same size.
+
+The first resembles Inmon's **corporate information factory**: one integrated central store, from which each area's slice is drawn. The second resembles Kimball's **bus**: one process at a time, with conformed dimensions.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE fact_sale (product_id INTEGER, amount INTEGER);
+INSERT INTO fact_sale VALUES (1, 30), (2, 50), (3, 20), (1, 10);
+CREATE TABLE snow_department (id INTEGER, name VARCHAR);
+INSERT INTO snow_department VALUES (1, 'Books'), (2, 'Stationery');
+CREATE TABLE snow_category (id INTEGER, name VARCHAR, department_id INTEGER);
+INSERT INTO snow_category VALUES (1, 'Poetry', 1), (2, 'Novels', 1), (3, 'Notebooks', 2);
+CREATE TABLE snow_product (id INTEGER, category_id INTEGER);
+INSERT INTO snow_product VALUES (1, 1), (2, 2), (3, 3);
+CREATE TABLE star_product (id INTEGER, category VARCHAR, department VARCHAR);
+INSERT INTO star_product VALUES
+  (1, 'Poetry', 'Books'), (2, 'Novels', 'Books'), (3, 'Notebooks', 'Stationery');
+'''
+
+[preveja]
+intro = "A bookshop wants the total per department. The same data is in a star, with the department on the product row, and in a snowflake, with the department two tables away."
+codigo = '''
+SELECT p.department, sum(f.amount) AS total
+FROM fact_sale AS f
+JOIN star_product AS p ON p.id = f.product_id
+GROUP BY p.department
+ORDER BY p.department;
+
+SELECT s.name AS department, sum(f.amount) AS total
+FROM fact_sale AS f
+JOIN snow_product AS p ON p.id = f.product_id
+JOIN snow_category AS c ON c.id = p.category_id
+JOIN snow_department AS s ON s.id = c.department_id
+GROUP BY s.name
+ORDER BY s.name;
+'''
+pergunta = "The first query makes 1 join, and the second makes 3. Do the totals come out equal or different?"
+resposta = "Equal: 90 for books and 20 for stationery. The content is the same. The difference lies in how many joins each question needs and in how many places each name is written."
+
+[rodar]
+intro = "Compare the two results and then the text of the two queries. Anyone who writes reports every day feels the difference in the text."
+
+[[linhas]]
+n = 1
+faz = "Asks for the department straight from the dimension."
+porque = "In the star, the department is on the product row."
+[[linhas]]
+n = 2
+faz = "Starts from the sales."
+porque = "The fact table is the same in both models."
+[[linhas]]
+n = 3
+faz = "Makes the only join."
+porque = "One dimension, one join. The drawing looks like a star: the fact in the centre and the dimensions around it."
+[[linhas]]
+n = 4
+faz = "Groups by department."
+porque = "The name \"Books\" is repeated on each book, and the grouping relies on it always being the same."
+[[linhas]]
+n = 5
+faz = "Sorts the result."
+porque = "So that you can compare it with the other query."
+[[linhas]]
+n = 7
+faz = "Asks for the department in the departments table."
+porque = "In the snowflake, the name is written only once."
+[[linhas]]
+n = 8
+faz = "Starts from the same sales."
+porque = "The facts haven't changed."
+[[linhas]]
+n = 9
+faz = "Goes to the product."
+porque = "There is only the category number here."
+[[linhas]]
+n = 10
+faz = "Climbs to the category."
+porque = "One more step in the hierarchy, one more join."
+[[linhas]]
+n = 11
+faz = "Climbs to the department."
+porque = "Whoever writes the query needs to know the whole path."
+[[linhas]]
+n = 12
+faz = "Groups by the department name."
+porque = "The result is the same, with more steps."
+[[linhas]]
+n = 13
+faz = "Sorts in the same way."
+porque = "The two tables are comparable."
+
+[quebre]
+intro = "In the star, someone corrected the department of a single product by hand and wrote it with a different spelling."
+codigo = '''
+UPDATE star_product SET department = 'books' WHERE id = 2;
+SELECT p.department, sum(f.amount) AS total
+FROM fact_sale AS f
+JOIN star_product AS p ON p.id = f.product_id
+GROUP BY p.department
+ORDER BY p.department;
+'''
+ler = """
+Now there are three departments: `Books` with 40, `books` with 50 and stationery. The grand total is right, but the one for books has split in two.
+
+This is the risk of repetition: the name lives in many rows, and one edit reached only one of them. The star doesn't protect you from that.
+"""
+conserto = '''
+CREATE TABLE new_star AS
+SELECT p.id, c.name AS category, s.name AS department
+FROM snow_product AS p
+JOIN snow_category AS c ON c.id = p.category_id
+JOIN snow_department AS s ON s.id = c.department_id;
+SELECT p.department, sum(f.amount) AS total
+FROM fact_sale AS f
+JOIN new_star AS p ON p.id = f.product_id
+GROUP BY p.department
+ORDER BY p.department;
+'''
+porque = "The star should be **generated** from normalised tables and never edited by hand. It is also a common way to combine the two schools: integrate in normalised tables and deliver as a star."
+
+[agora]
+pedido = "The \"Books\" department is going to change its name. Count **how many rows** would have to change in each model."
+dica = "Do one count in each table that holds the name. `UNION ALL` stacks the results of two queries that have the same columns."
+solucao = '''
+SELECT 'star' AS model, count(*) AS row_count
+FROM star_product
+WHERE department = 'Books'
+UNION ALL
+SELECT 'snowflake' AS model, count(*) AS row_count
+FROM snow_department
+WHERE name = 'Books'
+ORDER BY model;
+'''
+explica = "It is 2 rows in the star and 1 in the snowflake. With thousands of products, the star would rewrite thousands of rows. Because a program generates it, that is usually acceptable; if it were edited by hand, it wouldn't be."
+
+[arquitetura]
+decisao = "The bookshop has two areas, a team of three and needs its first dashboard in eight weeks. It chose stars delivered one process at a time, with conformed dimensions from the first one. The price is negotiating each dimension before seeing the whole picture, and redoing part of it if the agreement changes."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The sources multiply.** With many systems that contradict each other, integrating first in a normalised store may turn out cheaper.
+
+**The dimensions lose their owner.** With nobody to decide, the stars become islands, and comparison between areas ends.
+
+**The hierarchy changes every week.** A table of its own for it, in snowflake style, avoids rewriting the whole dimension.
+"""
+[[arquitetura.opcoes]]
+nome = "Stars by process, with conformed dimensions (Kimball)"
+ganha = "An early first delivery and short queries."
+custa = "Constant agreement on the shared dimensions."
+motivo = "Chosen: few sources and an eight-week deadline."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Normalised corporate store first (Inmon)"
+ganha = "One integrated base that feeds every slice."
+custa = "More modelling before the first dashboard."
+motivo = "Rejected for now: the deadline would pass before anyone saw a number."
+[[arquitetura.opcoes]]
+nome = "Each area with its own model"
+ganha = "Nobody waits for anybody."
+custa = "\"Customer\" and \"product\" mean something different in each area."
+motivo = "Rejected: management wants to compare the two areas."
+
+[lembrar]
+resumo = "Star or snowflake is the shape of the dimension; Kimball or Inmon is the order of construction."
+[[lembrar.perguntas]]
+p = "Why does the Kimball Group recommend avoiding snowflakes?"
+r = "Because users find them harder to understand and navigate, and the extra joins may cost performance. A flattened dimension holds the same information."
+[[lembrar.perguntas]]
+p = "Kimball or Inmon: which do you choose?"
+r = "I ask how many sources there are, what the deadline is and who decides the definitions. Few sources and a short deadline favour stars by process. Many conflicting sources favour integrating first."
+[[lembrar.perguntas]]
+p = "Can you combine the two?"
+r = "Yes. Many platforms integrate in normalised tables and publish stars for querying. What matters is that the star is derived, not a second source."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Yessad and Labiod (2016), Comparative study of data warehouses modeling approaches: Inmon, Kimball and Data Vault"
+url = "https://doi.org/10.1109/ICSRS.2016.7815845"
+apoia = "A comparison of the three approaches, with recommendations for choosing. DOI 10.1109/ICSRS.2016.7815845."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ariyachandra and Watson (2010), Key organizational factors in data warehouse architecture selection"
+url = "https://doi.org/10.1016/j.dss.2010.02.006"
+apoia = "The choice of architecture also depends on organisational factors. DOI 10.1016/j.dss.2010.02.006."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: snowflaked dimensions"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/snowflake-dimension/"
+apoia = "What a snowflake is and why to avoid it in general."
+
+[[visuais]]
+id = "agua"
+secao = "imagine"
+titulo = "The whole network first or one district at a time"
+como = "Illustration. On the left, the main network with no house connected. On the right, one district already has water and the next is under way, with the same size of pipe."
+alt = "On the left, a central pipe with empty branches; on the right, one house with water and another with a dashed pipe"
+svg = '''
+<svg viewBox="0 0 400 235" font-family="system-ui"><rect width="400" height="235" fill="#0f1419"/><path d="M100 46V180M100 80H40M100 80H160M100 140H40M100 140H160" stroke="#6aaeff" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="100" cy="40" r="17" fill="#6aaeff"/><g stroke="#64748b" stroke-width="2.5" stroke-dasharray="5 4" fill="none"><path d="M22 72v-24l16-14 16 14v24zM146 72v-24l16-14 16 14v24z"/></g><path d="M198 20V190" stroke="#334155" stroke-width="2"/><path d="M226 170H310" stroke="#34d399" stroke-width="12" stroke-linecap="round"/><path d="M310 170H376" stroke="#34d399" stroke-width="8" stroke-dasharray="8 8"/><path d="M262 170V130M346 170V130" stroke="#34d399" stroke-width="8"/><path d="M234 130v-40l28-24 28 24v40z" fill="#8a5a35" stroke="#c9925f" stroke-width="3"/><rect x="252" y="100" width="20" height="30" fill="#facc15"/><path d="M318 130v-40l28-24 28 24v40z" fill="none" stroke="#c9925f" stroke-width="3" stroke-dasharray="6 5"/><circle class="pulso" r="5" fill="#e6edf3"><animateMotion dur="2.4s" repeatCount="indefinite" path="M226 170H262V130"/></circle><text x="100" y="216" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">Inmon: base first</text><text x="302" y="216" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">Kimball: in parts</text></svg>
+'''
+[[visuais]]
+id = "formas"
+secao = "linhas"
+titulo = "From fact to department: one step in the star, three in the snowflake"
+como = "Follow the dots from the sale. Each line is a join."
+alt = "In the star, sale links to product, which already has the department; in the snowflake, sale links to product, category and department in sequence"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><g stroke="#a9b7c6" stroke-width="2.5"><path d="M92 74V150"/><path d="M300 60V250"/></g><rect x="46.0" y="40.0" width="92" height="32" rx="7" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="92" y="61" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">sale</text><rect x="26" y="150" width="132" height="92" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="92" y="174" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">product</text><text x="92" y="200" fill="#e6edf3" font-size="15" text-anchor="middle">category</text><text x="92" y="224" fill="#facc15" font-size="15" text-anchor="middle" font-weight="700">department</text><rect x="254.0" y="40.0" width="92" height="32" rx="7" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="300" y="61" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">sale</text><rect x="245.0" y="104.0" width="110" height="32" rx="7" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="300" y="125" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">product</text><rect x="245.0" y="168.0" width="110" height="32" rx="7" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="300" y="189" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">category</text><rect x="245.0" y="232.0" width="110" height="32" rx="7" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="300" y="253" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">department</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M92 74V148"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M300 74V103"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M300 138V167"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M300 202V231"/></circle><text x="92" y="24" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">star: 1 join</text><text x="300" y="24" fill="#c084fc" font-size="16" text-anchor="middle" font-weight="700">snowflake: 3 joins</text></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "lembrar"
+titulo = "For the bookshop, the deadline and few sources decided"
+como = "Decision matrix with scores made up for this case. In a company with dozens of sources, the weights change."
+alt = "Matrix with Kimball, Inmon and separate models rated on deadline, integration and effort; Kimball has the highest total"
+spec = '''{"type": "decision", "title": "", "represents": "the bookshop's choice", "criteria": [{"name": "Deadline", "weight": 3}, {"name": "Integration", "weight": 2}, {"name": "Low effort", "weight": 1}], "options": [{"name": "Kimball", "scores": [3, 3, 2], "chosen": true}, {"name": "Inmon", "scores": [1, 4, 1]}, {"name": "Separate", "scores": [4, 0, 3]}]}'''

@@ -1,0 +1,171 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O plano de execução mostra o caminho que o banco escolheu: ler a tabela inteira ou ir direto por um índice. Olhe o plano antes de criar o índice e depois."
+imagine = """
+Um livro de receitas tem mil pratos. Para achar o pudim sem índice, você vira página por página. Com o índice do fim do livro, em ordem alfabética, você acha a palavra, lê o número da página e vai direto.
+
+O índice ocupa folhas, e cada receita nova obriga alguém a atualizá-lo. Um índice por ordem alfabética também não ajuda quem procura "pratos de 20 minutos".
+"""
+
+[preveja]
+intro = "Usamos o SQLite, o banco que você já conhece do nível 7. `EXPLAIN QUERY PLAN` antes de uma consulta não a executa: mostra o caminho planejado. O texto do plano fica no quarto item da resposta."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE receitas (id INTEGER, prato TEXT, minutos INTEGER)")
+linhas = [(n, f"prato {n}", n % 60) for n in range(1, 101)]
+banco.executemany("INSERT INTO receitas VALUES (?, ?, ?)", linhas)
+pergunta = "EXPLAIN QUERY PLAN SELECT minutos FROM receitas WHERE prato = 'prato 70'"
+print(banco.execute(pergunta).fetchone()[3])
+banco.execute("CREATE INDEX por_prato ON receitas (prato)")
+print(banco.execute(pergunta).fetchone()[3])
+'''
+pergunta = "O segundo plano começa com `SCAN`, que lê tudo, ou com `SEARCH`, que vai direto?"
+resposta = "Com `SEARCH`. A consulta não mudou, e o resultado também não. Mudou o caminho: `SEARCH receitas USING INDEX por_prato (prato=?)`."
+
+[rodar]
+intro = "Compare as duas linhas impressas. A primeira visita as 100 receitas. A segunda usa o índice para chegar à receita certa."
+
+[[linhas]]
+n = 1
+faz = "Traz o SQLite."
+porque = "Ele roda dentro do programa e mostra planos curtos, bons para aprender."
+[[linhas]]
+n = 3
+faz = "Abre um banco na memória."
+porque = "Nada fica no disco depois da aula."
+[[linhas]]
+n = 4
+faz = "Cria a tabela sem índice nenhum."
+porque = "A coluna `prato` não tem atalho: para achar um valor, o banco precisa olhar todas as linhas."
+[[linhas]]
+n = 5
+faz = "Monta cem receitas inventadas."
+porque = "Com cem linhas, a diferença de tempo nem se percebe, mas o plano já muda. O ganho cresce com a tabela."
+[[linhas]]
+n = 6
+faz = "Grava as cem linhas."
+porque = "`executemany` repete o comando para cada item da lista."
+[[linhas]]
+n = 7
+faz = "Guarda a consulta com o pedido de plano na frente."
+porque = "Usar o mesmo texto duas vezes garante uma comparação justa."
+[[linhas]]
+n = 8
+faz = "Mostra o plano sem índice."
+porque = "`SCAN` quer dizer varredura: o trabalho cresce junto com a tabela."
+[[linhas]]
+n = 9
+faz = "Cria um índice sobre a coluna da busca."
+porque = "O banco monta uma árvore ordenada por `prato`. A partir daqui, cada gravação também atualiza essa árvore."
+[[linhas]]
+n = 10
+faz = "Mostra o plano outra vez."
+porque = "`SEARCH ... USING INDEX` confirma que o índice serve a esta consulta. Criar um índice não garante o uso: confira."
+
+[quebre]
+intro = "Para aceitar maiúsculas e minúsculas, alguém aplica `upper` na coluna. O índice continua lá."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE receitas (prato TEXT, minutos INTEGER)")
+banco.execute("CREATE INDEX por_prato ON receitas (prato)")
+pergunta = "SELECT minutos FROM receitas WHERE upper(prato) = 'PUDIM'"
+print(banco.execute("EXPLAIN QUERY PLAN " + pergunta).fetchone()[3])
+'''
+ler = """
+O plano voltou a dizer `SCAN`. O resultado sairia certo, mas o banco leria a tabela inteira.
+
+O índice está ordenado por `prato`, e não por `upper(prato)`. Para usar a função, o banco precisa calcular o valor em cada linha. É como procurar no índice do livro pela segunda letra da palavra.
+"""
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE receitas (prato TEXT, minutos INTEGER)")
+banco.execute("CREATE INDEX por_maiuscula ON receitas (upper(prato))")
+pergunta = "SELECT minutos FROM receitas WHERE upper(prato) = 'PUDIM'"
+print(banco.execute("EXPLAIN QUERY PLAN " + pergunta).fetchone()[3])
+'''
+porque = "O índice precisa guardar o mesmo que o filtro procura. Outra saída é gravar o nome já padronizado em uma coluna e indexar essa coluna. O PostgreSQL também aceita índice sobre uma expressão."
+
+[agora]
+pedido = "Crie um índice com **duas colunas**, `(cozinha, minutos)`, e veja o plano de três filtros: só pela cozinha, pelas duas, e só pelos minutos. Qual deles não aproveita o índice?"
+dica = "Pense em uma lista telefônica ordenada por sobrenome e depois por nome. Percorra uma lista de filtros com `for`."
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE receitas (prato TEXT, cozinha TEXT, minutos INTEGER)")
+banco.execute("CREATE INDEX por_cozinha ON receitas (cozinha, minutos)")
+filtros = ["cozinha = 'x'", "cozinha = 'x' AND minutos = 20", "minutos = 20"]
+for filtro in filtros:
+    pergunta = "EXPLAIN QUERY PLAN SELECT prato FROM receitas WHERE " + filtro
+    plano = banco.execute(pergunta).fetchone()[3]
+    print(filtro, "->", plano)
+'''
+explica = "O filtro só por minutos faz `SCAN`: os minutos estão ordenados dentro de cada cozinha, e não na tabela toda. A ordem das colunas no índice é parte da decisão. Alguns bancos, como o PostgreSQL recente, conseguem saltar a primeira coluna em certos casos; o plano diz se isso aconteceu."
+
+[lembrar]
+resumo = "Leia o plano, crie o índice, leia o plano de novo."
+[[lembrar.perguntas]]
+p = "Por que não criar um índice em cada coluna?"
+r = "Cada índice ocupa espaço e precisa ser atualizado a cada gravação. Um índice que ninguém usa só cobra."
+[[lembrar.perguntas]]
+p = "O índice existe, mas o banco escolheu ler a tabela toda. É defeito?"
+r = "Nem sempre. Se o filtro devolve boa parte da tabela, ler tudo em sequência custa menos do que ir e voltar pelo índice."
+[[lembrar.perguntas]]
+p = "Como fica no PostgreSQL?"
+r = "`EXPLAIN` mostra `Seq Scan` ou `Index Scan`, com custo e linhas estimados. `EXPLAIN ANALYZE` executa de verdade o comando e mostra também o tempo e as linhas reais."
+[[lembrar.perguntas]]
+p = "Um índice resolve o relatório que soma a tabela inteira?"
+r = "Em geral, não. Quem lê quase tudo não tem o que saltar. Essa carga pede outro formato de armazenamento, assunto das próximas aulas."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Selinger e outros (1979), Access path selection in a relational database management system"
+url = "https://doi.org/10.1145/582095.582099"
+apoia = "O banco compara caminhos de acesso e escolhe pelo custo estimado. DOI 10.1145/582095.582099."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do SQLite: EXPLAIN QUERY PLAN"
+url = "https://www.sqlite.org/eqp.html"
+apoia = "O significado de `SCAN` e `SEARCH`, e o aviso de que o formato do texto pode mudar entre versões."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do PostgreSQL: usar EXPLAIN"
+url = "https://www.postgresql.org/docs/current/using-explain.html"
+apoia = "Custo e linhas estimados, e o que `EXPLAIN ANALYZE` acrescenta."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do PostgreSQL: índices de várias colunas"
+url = "https://www.postgresql.org/docs/current/indexes-multicolumn.html"
+apoia = "O peso da ordem das colunas e o salto da primeira coluna em certos casos."
+
+[[visuais]]
+id = "livro"
+secao = "imagine"
+titulo = "O índice leva à página sem virar as outras"
+como = "Ilustração. À esquerda, o índice em ordem alfabética. A seta leva direto à página 412."
+alt = "Livro aberto com o índice alfabético de um lado e a página 412 do outro, ligados por uma seta"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M200 34Q110 14 24 34v176q86-20 176 0zM200 34q90-20 176 0v176q-86-20-176 0z" fill="#f3ead2" stroke="#8a5a35" stroke-width="4"/><path d="M200 34v176" stroke="#8a5a35" stroke-width="3"/><rect x="38" y="112" width="148" height="26" rx="4" fill="#facc15"/><text x="46" y="62" fill="#1d2630" font-size="16" text-anchor="start" font-weight="700">ÍNDICE</text><text x="46" y="94" fill="#1d2630" font-size="16" text-anchor="start">pão ......... 88</text><text x="46" y="131" fill="#1d2630" font-size="16" text-anchor="start" font-weight="700">pudim ... 412</text><text x="46" y="166" fill="#1d2630" font-size="16" text-anchor="start">sopa ...... 137</text><text x="288" y="72" fill="#1d2630" font-size="16" text-anchor="middle" font-weight="700">página 412</text><path d="M250 150h76q-4 34-38 34t-38-34z" fill="#c9925f"/><path d="M258 148q30-52 60 0z" fill="#8a5a35"/><ellipse cx="288" cy="150" rx="40" ry="6" fill="#fff" opacity=".8"/><path d="M186 125Q214 100 244 122" fill="none" stroke="#2563eb" stroke-width="3"/><path d="M238 114l12 11-16 4z" fill="#2563eb"/><circle class="pulso" r="5" fill="#2563eb"><animateMotion dur="2.4s" repeatCount="indefinite" path="M186 125Q214 100 244 122"/></circle></svg>
+'''
+[[visuais]]
+id = "arvore"
+secao = "linhas"
+titulo = "A cada degrau, a busca descarta uma parte do índice"
+como = "Árvore simplificada. Comece no alto e siga até a folha que guarda \"pudim\". Uma árvore real tem muito mais divisões por degrau."
+alt = "Árvore com a raiz de A a Z, dois ramos, A a L e M a Z, e, abaixo de M a Z, as folhas M a R, com pudim, e S a Z"
+spec = '''{"type": "tree", "title": "", "represents": "o índice por nome do prato", "tipos": {"platform": "Raiz", "app": "Ramo", "gold": "Folha"}, "nodes": [{"id": "r", "label": "A até Z", "kind": "platform"}, {"id": "a", "label": "A até L", "parent": "r", "kind": "app"}, {"id": "b", "label": "M até Z", "parent": "r", "kind": "app"}, {"id": "c", "label": "M a R: pudim", "parent": "b", "kind": "gold"}, {"id": "d", "label": "S até Z", "parent": "b", "kind": "gold"}]}'''
+[[visuais]]
+id = "troca"
+secao = "lembrar"
+titulo = "O índice acelera a leitura e cobra em cada gravação"
+como = "Balança. De um lado, o que você ganha; do outro, o que paga. O lado que pesa mais depende da sua carga."
+alt = "Uma balança de dois pratos: em um, buscas rápidas; no outro, espaço em disco e gravações mais lentas"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M200 40V196M150 198h100" stroke="#a9b7c6" stroke-width="6" stroke-linecap="round"/><path class="move" d="M90 62L200 48L310 62" fill="none" stroke="#facc15" stroke-width="5"/><g stroke="#a9b7c6" stroke-width="2"><path d="M90 62L50 120M90 62L130 120M310 62L270 120M310 62L350 120"/></g><path d="M36 120h108q-10 26-54 26t-54-26z" fill="#34d399"/><path d="M256 120h108q-10 26-54 26t-54-26z" fill="#fb8b8b"/><circle cx="200" cy="42" r="9" fill="#facc15"/><text x="90" y="174" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">busca direta</text><text x="310" y="174" fill="#fb8b8b" font-size="16" text-anchor="middle" font-weight="700">espaço em disco</text><text x="310" y="196" fill="#fb8b8b" font-size="16" text-anchor="middle" font-weight="700">+ cada gravação</text></svg>
+'''

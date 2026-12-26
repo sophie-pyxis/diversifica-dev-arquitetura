@@ -1,0 +1,236 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "The same question can have the same answer in three models. What changes is the cost of asking, the cost of writing and what each model still remembers."
+imagine = """
+One journey fits on three pieces of paper. The street map shows every corner and suits whoever is driving. The underground map hides the streets and quickly answers "how many stops to go". The travel log notes each stop with the time and a witness.
+
+Nobody asks which paper is right. Each was made for one kind of question, and all three have to agree on where you ended up.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE product (id INTEGER, name VARCHAR);
+INSERT INTO product VALUES (1, 'payroll loan'), (2, 'business loan');
+CREATE TABLE loan (id VARCHAR, product_id INTEGER);
+INSERT INTO loan VALUES ('C1', 2), ('C2', 1), ('C3', 1), ('C4', 2);
+CREATE TABLE instalment (loan_id VARCHAR, due_date DATE, balance INTEGER);
+INSERT INTO instalment VALUES ('C1', '2026-10-10', 8000), ('C2', '2026-06-27', 5000),
+  ('C3', '2026-07-17', 12000), ('C4', '2026-06-02', 3000);
+CREATE TABLE dim_product AS SELECT * FROM product;
+CREATE TABLE fact_position (day DATE, product_id INTEGER, loan VARCHAR, balance INTEGER, days_late INTEGER);
+INSERT INTO fact_position VALUES ('2026-09-30', 2, 'C1', 8000, 0), ('2026-09-30', 1, 'C2', 5000, 95),
+  ('2026-09-30', 1, 'C3', 12000, 75), ('2026-09-30', 2, 'C4', 3000, 120);
+CREATE TABLE hub_loan (hk VARCHAR, loan VARCHAR);
+INSERT INTO hub_loan VALUES ('h2', 'C2');
+CREATE TABLE sat_position (hk VARCHAR, loaded_on DATE, balance INTEGER, source VARCHAR);
+INSERT INTO sat_position VALUES ('h2', '2026-09-01', 5000, 'core'),
+  ('h2', '2026-09-15', 4000, 'core'), ('h2', '2026-09-28', 5000, 'correction');
+'''
+
+[preveja]
+intro = """
+Alameda Bank is fictional, and each loan has a single open instalment, to fit the screen. The question: how much is **more than 90 days** overdue, per product, on 30 September 2026?
+
+The first query uses third normal form (3NF), as in the source system. The second uses the star, where the lateness was already calculated during the load.
+"""
+codigo = '''
+SELECT p.name, sum(i.balance) AS overdue
+FROM instalment AS i
+JOIN loan AS l ON l.id = i.loan_id
+JOIN product AS p ON p.id = l.product_id
+WHERE DATE '2026-09-30' - i.due_date > 90
+GROUP BY p.name
+ORDER BY p.name;
+
+SELECT p.name, sum(f.balance) AS overdue
+FROM fact_position AS f
+JOIN dim_product AS p ON p.id = f.product_id
+WHERE f.day = DATE '2026-09-30' AND f.days_late > 90
+GROUP BY p.name
+ORDER BY p.name;
+'''
+pergunta = "Loan C3 owes 12,000 and is 75 days late. Is it in the sum: in neither, in one or in both queries?"
+resposta = "In neither. Both use the 90-day cut-off and arrive at the same result: 5,000 for payroll loans and 3,000 for business loans. They agree because the rule is the same, not because the models guarantee it."
+
+[rodar]
+intro = "Check that the two results are equal. Then compare where the lateness is worked out: inside the first query and outside the second."
+
+[[linhas]]
+n = 1
+faz = "Asks for the product and the overdue amount."
+porque = "It is the same question the second query will ask."
+[[linhas]]
+n = 2
+faz = "Starts from the instalments."
+porque = "In 3NF, the balance lives in the instalment, and the product is two tables away."
+[[linhas]]
+n = 3
+faz = "Climbs to the loan."
+porque = "The first join."
+[[linhas]]
+n = 4
+faz = "Climbs to the product."
+porque = "The second join. With customer and segment there would be more."
+[[linhas]]
+n = 5
+faz = "Works out the lateness on the spot and applies the cut-off."
+porque = "Subtracting dates gives the number of days. The rule is written inside the query, and each person who copies it may change it."
+[[linhas]]
+n = 6
+faz = "Adds up per product."
+porque = "The result comes out at the requested grain."
+[[linhas]]
+n = 7
+faz = "Sorts."
+porque = "So that you can compare it with the other."
+[[linhas]]
+n = 9
+faz = "Repeats the question on the star."
+porque = "Same result, different route."
+[[linhas]]
+n = 10
+faz = "Reads the daily snapshot of the portfolio."
+porque = "The grain is one loan per day. The balance and the lateness are already columns."
+[[linhas]]
+n = 11
+faz = "Joins one dimension."
+porque = "One join instead of two."
+[[linhas]]
+n = 12
+faz = "Chooses the day and applies the cut-off."
+porque = "The lateness was calculated once, in the load. Whoever queries doesn't have to repeat it."
+[[linhas]]
+n = 13
+faz = "Adds up per product."
+porque = "Without the filter on the day, the snapshot would add the same balance several times."
+[[linhas]]
+n = 14
+faz = "Sorts."
+porque = "The two results sit side by side."
+
+[quebre]
+intro = "The bank starts counting as overdue anything over 60 days. Someone changes the star query and forgets the other."
+codigo = '''
+SELECT '3NF' AS model, sum(balance) AS overdue
+FROM instalment
+WHERE DATE '2026-09-30' - due_date > 90
+UNION ALL
+SELECT 'star' AS model, sum(balance) AS overdue
+FROM fact_position
+WHERE days_late > 60
+ORDER BY model;
+'''
+ler = """
+Two answers to the same question: 8,000 and 20,000. The data is the same and neither query failed.
+
+The difference is loan C3, at 75 days. The fault is in the definition, written in two places. Switching models wouldn't fix it.
+"""
+conserto = '''
+CREATE VIEW rule AS SELECT 60 AS cutoff;
+SELECT '3NF' AS model, sum(balance) AS overdue
+FROM instalment CROSS JOIN rule
+WHERE DATE '2026-09-30' - due_date > cutoff
+UNION ALL
+SELECT 'star' AS model, sum(balance) AS overdue
+FROM fact_position CROSS JOIN rule
+WHERE days_late > cutoff
+ORDER BY model;
+'''
+porque = "The cut-off lives in a single place, and both models read it. On top of that, a daily check should compare the totals and stop publication when they differ."
+
+[agora]
+pedido = "Now the audit's question: what balance for loan C2 did the bank **know about on 20 September**, and which system did it come from? Use the hub and the satellite."
+dica = "Look for the most recent load up to the date. It is the same recipe as in the Data Vault lesson."
+solucao = '''
+SELECT h.loan, s.balance, s.loaded_on, s.source
+FROM hub_loan AS h
+JOIN sat_position AS s ON s.hk = h.hk
+WHERE h.loan = 'C2' AND s.loaded_on <= DATE '2026-09-20'
+ORDER BY s.loaded_on DESC
+LIMIT 1;
+'''
+explica = "The bank knew 4,000. On 28 September a correction put the balance back to 5,000. 3NF shows only today's value. The star would show 4,000 if the snapshot for the 20th existed and had never been rebuilt. The vault keeps every value that arrived, with date and source."
+
+[arquitetura]
+decisao = "Alameda Bank has six source systems and a yearly audit that asks about the past. It chose one model per role: 3NF where data is written, a vault in the audited lending core and a star, generated from it, for querying. The price is checking every day that all three reach the same total."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The sources drop to one or two.** The vault layer loses its reason to exist.
+
+**The daily check fails often.** Models that drift apart spend more trust than they save in work.
+
+**Performance changes the sum.** If the engine answers well straight from normalised tables, the star can become a view, with no copy.
+"""
+[[arquitetura.opcoes]]
+nome = "One model per role, with a check between them"
+ganha = "Safe writes, possible audits and short queries."
+custa = "Three structures to maintain and a daily check."
+motivo = "Chosen: six sources and a yearly audit pay for the extra layer."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "3NF only, for everything"
+ganha = "One structure, no copy."
+custa = "Each report redoes the lateness rule and competes with operations for resources."
+motivo = "Rejected: three definitions of lateness were already in use."
+[[arquitetura.opcoes]]
+nome = "3NF and star, without a vault"
+ganha = "Fewer tables and an earlier delivery."
+custa = "Proving what each system sent requires another historical archive."
+motivo = "Rejected: the audit asks for the origin of each value."
+
+[lembrar]
+resumo = "3NF for writing, star for asking, vault for proving; one definition for all three."
+[[lembrar.perguntas]]
+p = "All three queries give the same number. So are the models equivalent?"
+r = "Only for that question, today. They differ in the cost of querying, the cost of changing and what they still remember about the past."
+[[lembrar.perguntas]]
+p = "Where should the 90-day rule live?"
+r = "In one place, with an owner and a version, read by every model. Copied into each query, it becomes several rules."
+[[lembrar.perguntas]]
+p = "Why not add up the snapshot balances for every day of the month?"
+r = "Because a balance is a measure of state. Thirty snapshots of the same loan add the same debt thirty times."
+[[lembrar.perguntas]]
+p = "A new source has arrived. Which model feels it least?"
+r = "The vault, which gains satellites. In 3NF, the structure usually changes; in the star, the dimension and the load change."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Yessad and Labiod (2016), Comparative study of data warehouses modeling approaches: Inmon, Kimball and Data Vault"
+url = "https://doi.org/10.1109/ICSRS.2016.7815845"
+apoia = "A comparative study that covers the normalised approach, the star and Data Vault. DOI 10.1109/ICSRS.2016.7815845."
+[[fontes]]
+tipo = "cientifica"
+texto = "Chaudhuri and Dayal (1997), An overview of data warehousing and OLAP technology"
+url = "https://doi.org/10.1145/248603.248616"
+apoia = "Why analytical querying asks for a different model from operations. DOI 10.1145/248603.248616."
+[[fontes]]
+tipo = "tecnica"
+texto = "Linstedt and Olschimke (2016), Data Vault 2.0 modeling, a chapter of the method's reference book"
+url = "https://doi.org/10.1016/b978-0-12-802510-9.00004-0"
+apoia = "The chapter that presents modelling with hubs, links and satellites. DOI 10.1016/b978-0-12-802510-9.00004-0."
+
+[[visuais]]
+id = "papeis"
+secao = "imagine"
+titulo = "Three papers for the same journey"
+como = "Illustration. From left to right: the street map, the underground map and the travel log. The destination is the same."
+alt = "A grid street map, an underground map with three stations and a log with three times"
+svg = '''
+<svg viewBox="0 0 400 225" font-family="system-ui"><rect width="400" height="225" fill="#0f1419"/><rect x="12" y="40" width="116" height="126" rx="6" fill="#24405a"/><g stroke="#a9b7c6" stroke-width="3"><path d="M12 72h116M12 104h116M12 136h116M44 40v126M84 40v126"/></g><path d="M20 156V136H44V104H84V72H112V52" fill="none" stroke="#facc15" stroke-width="5"/><rect x="142" y="40" width="116" height="126" rx="6" fill="#f3ead2"/><path d="M162 146L200 104L240 60" stroke="#2563eb" stroke-width="7" fill="none"/><g fill="#fff" stroke="#1d2630" stroke-width="3"><circle cx="162" cy="146" r="8"/><circle cx="200" cy="104" r="8"/><circle cx="240" cy="60" r="8"/></g><rect x="272" y="40" width="116" height="126" rx="6" fill="#f3ead2"/><path d="M290 40v126" stroke="#d98686" stroke-width="2"/><text x="300" y="74" fill="#1d2630" font-size="15" text-anchor="start">8 am start</text><text x="300" y="106" fill="#1d2630" font-size="15" text-anchor="start">9 am bridge</text><text x="300" y="138" fill="#1d2630" font-size="15" text-anchor="start">10 am end</text><text x="70" y="192" fill="#6aaeff" font-size="18" text-anchor="middle" font-weight="700">3NF</text><text x="200" y="192" fill="#facc15" font-size="18" text-anchor="middle" font-weight="700">star</text><text x="330" y="192" fill="#34d399" font-size="18" text-anchor="middle" font-weight="700">vault</text><text x="70" y="214" fill="#a9b7c6" font-size="15" text-anchor="middle">write</text><text x="200" y="214" fill="#a9b7c6" font-size="15" text-anchor="middle">ask</text><text x="330" y="214" fill="#a9b7c6" font-size="15" text-anchor="middle">prove</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M20 156V136H44V104H84V72H112V52"/></circle></svg>
+'''
+[[visuais]]
+id = "divergencia"
+secao = "quebre"
+titulo = "One loan at 75 days separates 8,000 from 20,000"
+como = "Waterfall. It starts at the total with the 90-day cut-off and adds the loan that only counts with the 60-day one."
+alt = "Waterfall: 8000 with the 90-day cut-off, plus 12000 from loan C3, total of 20000 with the 60-day cut-off"
+spec = '''{"type": "waterfall", "title": "", "represents": "overdue under each cut-off", "steps": [{"label": "Cut-off 90", "value": 8000, "total": true}, {"label": "C3", "value": 12000}, {"label": "Cut-off 60", "value": 20000, "total": true}]}'''
+[[visuais]]
+id = "lado"
+secao = "lembrar"
+titulo = "Each model wins on one question and loses on another"
+como = "Read along the rows. Green: strength. Red: weakness. The last row applies to all three."
+alt = "Table with write, ask and prove in the rows and 3NF, star and vault in the columns; each model has a different strength"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><rect x="12" y="18" width="376" height="170" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="12" y="18" width="376" height="34" rx="5" fill="#6aaeff" opacity=".28"/><text x="19" y="41" fill="#6aaeff" font-size="15" font-weight="700">task</text><text x="127" y="41" fill="#6aaeff" font-size="15" font-weight="700">3NF</text><text x="215" y="41" fill="#6aaeff" font-size="15" font-weight="700">star</text><text x="303" y="41" fill="#6aaeff" font-size="15" font-weight="700">vault</text><text x="19" y="75" fill="#e6edf3" font-size="15">write</text><rect x="122" y="54" width="84" height="30" rx="4" fill="#34d399" opacity=".38"/><text x="127" y="75" fill="#e6edf3" font-size="15">direct</text><rect x="210" y="54" width="84" height="30" rx="4" fill="#fb8b8b" opacity=".38"/><text x="215" y="75" fill="#e6edf3" font-size="15">repeats</text><text x="303" y="75" fill="#e6edf3" font-size="15">insert only</text><text x="19" y="109" fill="#e6edf3" font-size="15">ask</text><text x="127" y="109" fill="#e6edf3" font-size="15">2 joins</text><rect x="210" y="88" width="84" height="30" rx="4" fill="#34d399" opacity=".38"/><text x="215" y="109" fill="#e6edf3" font-size="15">1 join</text><rect x="298" y="88" width="88" height="30" rx="4" fill="#fb8b8b" opacity=".38"/><text x="303" y="109" fill="#e6edf3" font-size="15">many</text><text x="19" y="143" fill="#e6edf3" font-size="15">prove</text><rect x="122" y="122" width="84" height="30" rx="4" fill="#fb8b8b" opacity=".38"/><text x="127" y="143" fill="#e6edf3" font-size="15">today</text><text x="215" y="143" fill="#e6edf3" font-size="15">snapshot</text><rect x="298" y="122" width="88" height="30" rx="4" fill="#34d399" opacity=".38"/><text x="303" y="143" fill="#e6edf3" font-size="15">all</text><text x="19" y="177" fill="#e6edf3" font-size="15">new source</text><rect x="122" y="156" width="84" height="30" rx="4" fill="#fb8b8b" opacity=".38"/><text x="127" y="177" fill="#e6edf3" font-size="15">rework</text><text x="215" y="177" fill="#e6edf3" font-size="15">adjust</text><rect x="298" y="156" width="88" height="30" rx="4" fill="#34d399" opacity=".38"/><text x="303" y="177" fill="#e6edf3" font-size="15">add</text><text x="200" y="220" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">one single rule for lateness</text></svg>
+'''

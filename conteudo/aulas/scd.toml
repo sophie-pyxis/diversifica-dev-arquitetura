@@ -1,0 +1,194 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Quando um atributo muda, você pode apagar o valor antigo ou guardar os dois com datas. A escolha decide se o relatório do passado continua verdadeiro."
+imagine = """
+Em uma caderneta de endereços antiga, quando alguém se muda, há dois hábitos. Um é apagar com borracha e escrever por cima. O outro é riscar de leve, anotar "até março" e escrever o endereço novo embaixo.
+
+Quem usa a borracha sempre tem o endereço de hoje. Quem anota as datas também sabe para onde a carta de fevereiro foi enviada.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE dim_socio (sk INTEGER, socio VARCHAR, bairro VARCHAR, inicio DATE, fim DATE);
+INSERT INTO dim_socio VALUES
+  (1, 'Téo', 'Norte', '2024-01-10', '2026-03-15'),
+  (2, 'Téo', 'Sul', '2026-03-15', '9999-12-31');
+CREATE TABLE contribuicoes (socio VARCHAR, dia DATE, valor INTEGER);
+INSERT INTO contribuicoes VALUES ('Téo', '2026-02-20', 50), ('Téo', '2026-04-10', 70);
+'''
+
+[preveja]
+intro = """
+Téo é sócio de uma associação e se mudou do Norte para o Sul em 15 de março. A dimensão guarda uma linha para cada versão dele. Isso se chama **SCD tipo 2**, sigla em inglês de dimensão que muda devagar.
+
+A coluna `sk` é uma **chave substituta**: identifica a versão, e não a pessoa. O período inclui o início e exclui o fim.
+"""
+codigo = '''
+SELECT d.bairro, sum(c.valor) AS total
+FROM contribuicoes AS c
+JOIN dim_socio AS d
+  ON d.socio = c.socio
+ AND c.dia >= d.inicio
+ AND c.dia < d.fim
+GROUP BY d.bairro
+ORDER BY d.bairro;
+'''
+pergunta = "Hoje Téo mora no Sul. A contribuição de 50, de fevereiro, aparece no Norte ou no Sul?"
+resposta = "No Norte. A junção achou a versão de Téo que valia no dia da contribuição. O Norte fica com 50 e o Sul com 70, e o relatório de fevereiro não muda porque ele se mudou."
+
+[rodar]
+intro = "Confira a soma: 50 mais 70 dá 120, o total das contribuições. Cada uma encontrou uma versão, e só uma."
+
+[[linhas]]
+n = 1
+faz = "Pede o bairro e a soma."
+porque = "O bairro vem da dimensão; o dinheiro vem dos fatos."
+[[linhas]]
+n = 2
+faz = "Começa pelas contribuições."
+porque = "Cada linha é um fato com data. É a data que vai escolher a versão."
+[[linhas]]
+n = 3
+faz = "Junta com as versões do sócio."
+porque = "A dimensão tem duas linhas de Téo. Sem cuidado, cada contribuição acharia as duas."
+[[linhas]]
+n = 4
+faz = "Procura a mesma pessoa."
+porque = "Esta é a chave do negócio, que não muda com o endereço."
+[[linhas]]
+n = 5
+faz = "Exige que a versão já valesse."
+porque = "O dia do início conta: no próprio 15 de março, Téo já é do Sul."
+[[linhas]]
+n = 6
+faz = "Exige que a versão ainda valesse."
+porque = "O sinal é `<`, e não `<=`. Assim, um dia nunca cai em duas versões nem fica sem nenhuma."
+[[linhas]]
+n = 7
+faz = "Agrupa por bairro."
+porque = "Agora cada valor está no bairro da época."
+[[linhas]]
+n = 8
+faz = "Ordena o resultado."
+porque = "A mesma saída em toda execução."
+
+[quebre]
+intro = "Alguém junta só pelo nome do sócio e esquece o período."
+codigo = '''
+SELECT d.bairro, sum(c.valor) AS total
+FROM contribuicoes AS c
+JOIN dim_socio AS d
+  ON d.socio = c.socio
+GROUP BY d.bairro
+ORDER BY d.bairro;
+'''
+ler = """
+Cada bairro aparece com 120. Somados, dão 240, o dobro do que foi recebido.
+
+Cada contribuição encontrou as duas versões de Téo. É a junção que duplica dinheiro, agora por causa do histórico.
+"""
+conserto = '''
+SELECT d.bairro, sum(c.valor) AS total
+FROM contribuicoes AS c
+JOIN dim_socio AS d
+  ON d.socio = c.socio
+ AND c.dia >= d.inicio
+ AND c.dia < d.fim
+GROUP BY d.bairro
+ORDER BY d.bairro;
+'''
+porque = "Em muitos armazéns, essa busca por data acontece uma vez, na carga: o fato guarda a `sk` da versão certa. Depois a consulta junta só por `sk`, e ninguém precisa lembrar do período."
+
+[agora]
+pedido = "Téo se muda de novo, para o Leste, em 1º de junho de 2026. Aplique a mudança como tipo 2: **feche** a versão atual e **abra** outra. Mostre as três versões."
+dica = "São dois comandos: um `UPDATE` no `fim` da linha que vale até 9999, e um `INSERT` com a `sk` 3. O fim de uma é o início da outra."
+solucao = '''
+UPDATE dim_socio SET fim = '2026-06-01'
+WHERE socio = 'Téo' AND fim = '9999-12-31';
+INSERT INTO dim_socio VALUES (3, 'Téo', 'Leste', '2026-06-01', '9999-12-31');
+SELECT sk, bairro, inicio, fim
+FROM dim_socio
+ORDER BY sk;
+'''
+explica = "Os dois comandos precisam valer juntos, dentro de uma transação. Se só o primeiro rodar, Téo fica sem versão atual, e as contribuições de junho somem do relatório."
+
+[arquitetura]
+decisao = "A associação guarda o bairro como tipo 2, porque o repasse a cada bairro depende de onde o sócio morava na data. Correções de digitação seguem o tipo 1. O preço é uma dimensão maior e uma junção que precisa olhar a data."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O atributo mudar todo dia.** Uma nota que muda sempre criaria uma versão por dia; ela merece uma tabela própria.
+
+**Ninguém precisar do passado.** Sem pergunta sobre "como era", o tipo 1 custa menos.
+
+**Um pedido de eliminação de dados pessoais chegar.** O histórico também guarda dado pessoal e precisa de regra de retenção.
+"""
+[[arquitetura.opcoes]]
+nome = "Tipo 2: nova linha com datas"
+ganha = "O passado continua explicável, com quantas mudanças houver."
+custa = "Mais linhas, chave substituta e cuidado na junção."
+motivo = "Escolhida: o repasse usa o bairro da época."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tipo 1: sobrescrever"
+ganha = "Uma linha por sócio e junção direta."
+custa = "O relatório de fevereiro muda sozinho em março."
+motivo = "Recusada para o bairro; mantida para corrigir erros."
+[[arquitetura.opcoes]]
+nome = "Tipo 3: coluna com o valor anterior"
+ganha = "Compara antes e depois sem linhas novas."
+custa = "Guarda uma mudança só e não diz quando ela ocorreu."
+motivo = "Recusada: há quem se mude mais de uma vez."
+
+[lembrar]
+resumo = "Sobrescreva para corrigir um erro; crie versão para registrar uma mudança."
+[[lembrar.perguntas]]
+p = "Como mostrar o total pelo bairro de hoje, e não pelo da época?"
+r = "Junte cada fato à versão atual da pessoa, a que tem fim em 9999. Alguns modelos guardam também uma coluna com o valor atual: é o tipo 6."
+[[lembrar.perguntas]]
+p = "O tipo 2 registra toda mudança que houve?"
+r = "Só as que a carga viu. Se o endereço mudou duas vezes entre duas cargas, a versão do meio se perde."
+[[lembrar.perguntas]]
+p = "Que testes você poria em uma dimensão tipo 2?"
+r = "Uma só versão atual por pessoa, nenhum período sobreposto, nenhum buraco entre versões e nenhum fato sem versão."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Faisal e Sarwar (2014), Handling slowly changing dimensions in data warehouses"
+url = "https://doi.org/10.1016/j.jss.2014.03.072"
+apoia = "Um estudo dedicado ao tratamento de dimensões que mudam devagar. DOI 10.1016/j.jss.2014.03.072."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: tipo 2, acrescentar linha"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/"
+apoia = "A linha nova, a chave substituta e as datas de vigência."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: tipo 1, sobrescrever"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-1/"
+apoia = "Sobrescrever é direto e destrói a história."
+
+[[visuais]]
+id = "caderneta"
+secao = "imagine"
+titulo = "Riscar com data guarda as duas verdades"
+como = "Ilustração. À esquerda, o endereço foi apagado e reescrito. À direita, o antigo continua legível, com o prazo."
+alt = "Duas folhas de caderneta: em uma só se lê Sul; na outra se lê Norte riscado, até março, e Sul"
+svg = '''
+<svg viewBox="0 0 400 225" font-family="system-ui"><rect width="400" height="225" fill="#0f1419"/><rect x="18" y="42" width="166" height="140" rx="6" fill="#f3ead2"/><path d="M42 42v140" stroke="#d98686" stroke-width="2"/><text x="54" y="72" fill="#1d2630" font-size="18" text-anchor="start" font-weight="700">Téo</text><rect x="216" y="42" width="166" height="140" rx="6" fill="#f3ead2"/><path d="M240 42v140" stroke="#d98686" stroke-width="2"/><text x="252" y="72" fill="#1d2630" font-size="18" text-anchor="start" font-weight="700">Téo</text><rect x="50" y="92" width="112" height="34" rx="4" fill="#d9cfb4"/><text x="58" y="117" fill="#1d2630" font-size="20" text-anchor="start" font-weight="700">Sul</text><g class="move"><rect x="118" y="132" width="46" height="22" rx="5" fill="#f472b6" transform="rotate(-18 140 143)"/></g><text x="252" y="106" fill="#7c6f55" font-size="18" text-anchor="start">Norte</text><path d="M250 100h56" stroke="#b91c1c" stroke-width="3"/><text x="252" y="128" fill="#b91c1c" font-size="15" text-anchor="start">até 15 mar</text><text x="252" y="162" fill="#1d2630" font-size="20" text-anchor="start" font-weight="700">Sul</text><text x="101" y="28" fill="#f472b6" font-size="16" text-anchor="middle" font-weight="700">tipo 1: borracha</text><text x="299" y="28" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">tipo 2: datas</text><text x="101" y="208" fill="#a9b7c6" font-size="16" text-anchor="middle">só o hoje</text><text x="299" y="208" fill="#a9b7c6" font-size="16" text-anchor="middle">hoje e ontem</text></svg>
+'''
+[[visuais]]
+id = "tempo"
+secao = "linhas"
+titulo = "Cada contribuição cai em uma versão só"
+como = "Linha do tempo. As barras são as versões de Téo; os círculos são as contribuições. O limite de 15 de março pertence ao Sul."
+alt = "Barra do Norte até 15 de março, com a contribuição de 50 em fevereiro, seguida da barra do Sul, com a de 70 em abril"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><rect x="16" y="104" width="180" height="42" rx="6" fill="#6aaeff"/><rect x="200" y="104" width="184" height="42" rx="6" fill="#34d399"/><text x="30" y="131" fill="#0f1419" font-size="17" text-anchor="start" font-weight="700">Norte (sk 1)</text><text x="214" y="131" fill="#0f1419" font-size="17" text-anchor="start" font-weight="700">Sul (sk 2)</text><path d="M198 92V160" stroke="#facc15" stroke-width="3"/><path d="M146 66V100M270 66V100" stroke="#a9b7c6" stroke-width="2.5"/><circle cx="146" cy="44" r="22" fill="#facc15"/><circle cx="270" cy="44" r="22" fill="#facc15"/><text x="146" y="50" fill="#0f1419" font-size="17" text-anchor="middle" font-weight="700">50</text><text x="270" y="50" fill="#0f1419" font-size="17" text-anchor="middle" font-weight="700">70</text><text x="198" y="182" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">15 mar</text><text x="100" y="182" fill="#a9b7c6" font-size="15" text-anchor="middle">20 fev</text><text x="300" y="182" fill="#a9b7c6" font-size="15" text-anchor="middle">10 abr</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M146 66V100"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M270 66V100"/></circle></svg>
+'''
+[[visuais]]
+id = "antesdepois"
+secao = "lembrar"
+titulo = "A mudança fecha uma linha e abre outra"
+como = "Antes e depois da mudança para o Leste. Nada foi apagado: a versão do Sul ganhou uma data de fim."
+alt = "Antes: Sul vigente. Depois: Sul até 1º de junho e Leste vigente"
+spec = '''{"type": "compare", "title": "", "represents": "a dimensão antes e depois", "columns": [{"title": "Antes", "items": ["sk 1: Norte", "sk 2: Sul, vigente"], "kind": "app"}, {"title": "Depois", "items": ["sk 1: Norte", "sk 2: Sul, até 1/6", "sk 3: Leste, vigente"], "kind": "gold"}]}'''

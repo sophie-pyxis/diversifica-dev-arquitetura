@@ -1,0 +1,195 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Uma tabela de fatos pode guardar um acontecimento, uma foto do estado ou um processo com etapas. A pergunta decide qual delas você precisa."
+imagine = """
+Uma estação de bicicletas compartilhadas deixa três tipos de registro. A catraca anota cada retirada. Uma câmera tira uma foto do pátio toda noite. Na oficina, cada bicicleta tem uma ficha que ganha uma data quando entra e outra quando sai.
+
+A catraca responde o que aconteceu. A foto responde como estava. A ficha responde quanto tempo levou. Nenhuma das três substitui as outras sem esforço.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE fato_retirada (retirada INTEGER, dia INTEGER, estacao VARCHAR);
+INSERT INTO fato_retirada VALUES
+  (1, 1, 'Norte'), (2, 1, 'Sul'), (3, 2, 'Norte'), (4, 3, 'Norte'), (5, 3, 'Sul');
+CREATE TABLE foto_estacao (dia INTEGER, estacao VARCHAR, bicicletas INTEGER);
+INSERT INTO foto_estacao VALUES
+  (1, 'Norte', 10), (1, 'Sul', 6), (2, 'Norte', 8), (2, 'Sul', 7),
+  (3, 'Norte', 9), (3, 'Sul', 5);
+CREATE TABLE ciclo_conserto (conserto INTEGER, entrada INTEGER, saida INTEGER);
+INSERT INTO ciclo_conserto VALUES (1, 1, 4), (2, 2, NULL);
+'''
+
+[preveja]
+intro = "Cada consulta usa um tipo de tabela de fatos: **transação** (uma linha por retirada), **foto periódica** (uma linha por estação e dia) e **foto acumulada** (uma linha por conserto, atualizada a cada etapa)."
+codigo = '''
+SELECT count(*) AS retiradas
+FROM fato_retirada;
+
+SELECT dia, sum(bicicletas) AS no_patio
+FROM foto_estacao
+GROUP BY dia
+ORDER BY dia;
+
+SELECT conserto, saida - entrada AS dias
+FROM ciclo_conserto
+ORDER BY conserto;
+'''
+pergunta = "O conserto 2 entrou no dia 2 e ainda não saiu. O que aparece em `dias`: 0, 2 ou `NULL`?"
+resposta = "Aparece `NULL`. A etapa ainda não aconteceu, então a duração não existe. A linha continua aberta e será atualizada quando a bicicleta sair."
+
+[rodar]
+intro = "São três respostas a três perguntas: quantas retiradas houve, quantas bicicletas havia por dia e quanto durou cada conserto."
+
+[[linhas]]
+n = 1
+faz = "Conta os acontecimentos."
+porque = "Na tabela de transação, uma linha é uma retirada. Contar linhas é contar fatos."
+[[linhas]]
+n = 2
+faz = "Lê a tabela de transação."
+porque = "Ela só recebe linhas novas. Se ninguém retira bicicleta, não há linha."
+[[linhas]]
+n = 4
+faz = "Soma as bicicletas das estações, dia a dia."
+porque = "Somar Norte e Sul no mesmo dia faz sentido: são bicicletas diferentes."
+[[linhas]]
+n = 5
+faz = "Lê a foto periódica."
+porque = "Há uma linha por estação e dia mesmo que nada mude. É o estado, pronto para consulta."
+[[linhas]]
+n = 6
+faz = "Separa por dia."
+porque = "Sem isto, a soma misturaria fotos de noites diferentes."
+[[linhas]]
+n = 7
+faz = "Ordena os dias."
+porque = "A sequência mostra a evolução do pátio."
+[[linhas]]
+n = 9
+faz = "Calcula a duração de cada conserto."
+porque = "As datas das etapas estão na mesma linha. Uma subtração responde."
+[[linhas]]
+n = 10
+faz = "Lê a foto acumulada."
+porque = "É a única das três cujas linhas voltam a ser alteradas, uma vez por etapa."
+[[linhas]]
+n = 11
+faz = "Ordena os consertos."
+porque = "O que está aberto fica visível, com `NULL`."
+
+[quebre]
+intro = "Alguém quer saber quantas bicicletas cada estação tem e soma a coluna da foto."
+codigo = '''
+SELECT estacao, sum(bicicletas) AS bicicletas
+FROM foto_estacao
+GROUP BY estacao
+ORDER BY estacao;
+'''
+ler = """
+O resultado diz 27 bicicletas em uma estação que nunca teve mais de 10. A soma juntou três noites, e as mesmas bicicletas foram contadas três vezes.
+
+Uma medida assim é **semiaditiva**: pode ser somada entre estações, mas não ao longo do tempo. O saldo de uma conta se comporta igual.
+"""
+conserto = '''
+SELECT estacao, bicicletas
+FROM foto_estacao
+WHERE dia = (SELECT max(dia) FROM foto_estacao)
+ORDER BY estacao;
+'''
+porque = "Para o estado atual, escolha a última foto. Para um período, use a média ou o maior valor, e diga no título qual deles foi."
+
+[agora]
+pedido = "A bicicleta do conserto 2 saiu no dia 7. **Atualize** a linha dela e calcule a duração média dos consertos terminados."
+dica = "Use `UPDATE ... SET ... WHERE`. Para a média, considere só linhas em que a saída existe."
+solucao = '''
+UPDATE ciclo_conserto SET saida = 7 WHERE conserto = 2;
+SELECT count(*) AS terminados, avg(saida - entrada) AS media
+FROM ciclo_conserto
+WHERE saida IS NOT NULL;
+'''
+explica = "As durações são 3 e 5, e a média é 4. Atualizar a linha é próprio da foto acumulada. Em uma tabela de transação, corrigir assim apagaria o registro do que aconteceu."
+
+[arquitetura]
+decisao = "O sistema guarda as três tabelas, porque há três perguntas de negócio: quanto se usa, quanto há no pátio e quanto demora o conserto. A de transação vem primeiro, por ser a mais detalhada. O preço é manter três cargas e conferir uma contra a outra."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**A foto puder ser recalculada na hora.** Com pouco histórico, somar as transações dá o estado sem uma tabela a mais.
+
+**O processo não tiver etapas previsíveis.** Sem começo, meio e fim conhecidos, a foto acumulada enche de colunas vazias.
+"""
+[[arquitetura.opcoes]]
+nome = "As três tabelas, uma por pergunta"
+ganha = "Cada pergunta vira uma consulta curta."
+custa = "Três cargas e uma conferência entre elas."
+motivo = "Escolhida: as três perguntas são feitas toda semana."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só transações"
+ganha = "Uma carga, com o máximo de detalhe."
+custa = "O estado de um dia exige somar todo o passado, com entradas e saídas."
+motivo = "Recusada: ninguém registra as bicicletas que a equipe move de caminhão, então a soma não fecha."
+[[arquitetura.opcoes]]
+nome = "Só a foto diária"
+ganha = "Tabela pequena e estado pronto."
+custa = "Perde o que aconteceu entre uma foto e outra."
+motivo = "Recusada: não responde quantas retiradas houve no horário de pico."
+
+[lembrar]
+resumo = "O que aconteceu, como estava, quanto levou: uma tabela para cada pergunta."
+[[lembrar.perguntas]]
+p = "Dê um exemplo de medida aditiva, semiaditiva e não aditiva."
+r = "Valor pago é aditivo. Saldo é semiaditivo. Taxa de juros é não aditiva: some o numerador e o denominador e divida no fim."
+[[lembrar.perguntas]]
+p = "Por que a foto diária tem linha em dia sem movimento?"
+r = "Porque ela registra estado, e o estado existe todo dia. A falta da linha pareceria estação vazia ou carga perdida."
+[[lembrar.perguntas]]
+p = "O que é diferente na foto acumulada?"
+r = "Ela tem uma data para cada etapa, e a linha volta a ser alterada conforme o processo anda."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Golfarelli, Maio e Rizzi (1998), The dimensional fact model: a conceptual model for data warehouses"
+url = "https://doi.org/10.1142/S0218843098000118"
+apoia = "Um modelo conceitual para fatos e dimensões, derivado dos dados operacionais. DOI 10.1142/S0218843098000118."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: foto periódica"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/periodic-snapshot-fact-table/"
+apoia = "O grão é o período, e há linha mesmo sem atividade."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: foto acumulada"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/accumulating-snapshot-fact-table/"
+apoia = "Uma data por etapa, e a linha que volta a ser atualizada."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: fatos aditivos, semiaditivos e não aditivos"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/additive-semi-additive-non-additive-fact/"
+apoia = "Saldos somam em todas as dimensões, menos no tempo."
+
+[[visuais]]
+id = "registros"
+secao = "imagine"
+titulo = "Três registros do mesmo lugar respondem a três perguntas"
+como = "Ilustração. Da esquerda para a direita: a catraca, a câmera e a ficha da oficina."
+alt = "Uma catraca com contador, uma câmera e uma ficha com duas datas, uma delas vazia"
+svg = '''
+<svg viewBox="0 0 400 225" font-family="system-ui"><rect width="400" height="225" fill="#0f1419"/><rect x="24" y="50" width="26" height="110" rx="5" fill="#64748b"/><g class="move"><path d="M50 84h56" stroke="#facc15" stroke-width="8" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" values="0 50 84;-35 50 84;0 50 84" dur="4s" repeatCount="indefinite"/></g><rect x="54" y="116" width="52" height="30" rx="4" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="80" y="137" fill="#6aaeff" font-size="19" text-anchor="middle" font-weight="700">5</text><rect x="148" y="72" width="104" height="70" rx="10" fill="#475569"/><rect x="178" y="58" width="44" height="18" rx="5" fill="#475569"/><circle cx="200" cy="108" r="25" fill="#17202c" stroke="#a9b7c6" stroke-width="4"/><circle cx="200" cy="108" r="11" fill="#34d399"/><rect x="286" y="46" width="94" height="112" rx="6" fill="#f3ead2"/><path d="M296 78h74M296 118h74" stroke="#c9925f" stroke-width="2"/><text x="296" y="70" fill="#1d2630" font-size="15" text-anchor="start" font-weight="700">conserto 2</text><text x="296" y="104" fill="#1d2630" font-size="15" text-anchor="start">entrou: 2</text><text x="296" y="144" fill="#b91c1c" font-size="15" text-anchor="start" font-weight="700">saiu: ?</text><text x="66" y="186" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">aconteceu</text><text x="200" y="186" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">estava</text><text x="332" y="186" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">levou</text><text x="66" y="208" fill="#a9b7c6" font-size="15" text-anchor="middle">transação</text><text x="200" y="208" fill="#a9b7c6" font-size="15" text-anchor="middle">foto periódica</text><text x="332" y="208" fill="#a9b7c6" font-size="15" text-anchor="middle">acumulada</text></svg>
+'''
+[[visuais]]
+id = "patio"
+secao = "linhas"
+titulo = "O estado sobe e desce; ele não se acumula"
+como = "Linhas com as bicicletas no pátio em cada noite. Some as duas no mesmo dia, nunca os dias de uma linha."
+alt = "Gráfico de linhas: Norte com 10, 8 e 9 bicicletas; Sul com 6, 7 e 5"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "bicicletas por noite", "x": ["dia 1", "dia 2", "dia 3"], "series": [{"name": "Norte", "values": [10, 8, 9]}, {"name": "Sul", "values": [6, 7, 5]}]}'''
+[[visuais]]
+id = "escolha"
+secao = "lembrar"
+titulo = "A pergunta escolhe a tabela"
+como = "Leia cada linha: a pergunta à esquerda, o tipo de tabela ao centro e o que acontece com as linhas à direita."
+alt = "Tabela: o que aconteceu, transação, só entra; como estava, foto periódica, só entra; quanto levou, foto acumulada, é atualizada"
+svg = '''
+<svg viewBox="0 0 400 180" font-family="system-ui"><rect width="400" height="180" fill="#0f1419"/><rect x="10" y="18" width="380" height="140" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="10" y="18" width="380" height="35" rx="5" fill="#6aaeff" opacity=".28"/><text x="17" y="42" fill="#6aaeff" font-size="15" font-weight="700">pergunta</text><text x="151" y="42" fill="#6aaeff" font-size="15" font-weight="700">tabela</text><text x="281" y="42" fill="#6aaeff" font-size="15" font-weight="700">linhas</text><text x="17" y="77" fill="#e6edf3" font-size="15">o que houve?</text><rect x="146" y="55" width="126" height="31" rx="4" fill="#6aaeff" opacity=".38"/><text x="151" y="77" fill="#e6edf3" font-size="15">transação</text><text x="281" y="77" fill="#e6edf3" font-size="15">só entram</text><text x="17" y="112" fill="#e6edf3" font-size="15">como estava?</text><rect x="146" y="90" width="126" height="31" rx="4" fill="#34d399" opacity=".38"/><text x="151" y="112" fill="#e6edf3" font-size="15">foto periódica</text><text x="281" y="112" fill="#e6edf3" font-size="15">só entram</text><text x="17" y="147" fill="#e6edf3" font-size="15">quanto levou?</text><rect x="146" y="125" width="126" height="31" rx="4" fill="#facc15" opacity=".38"/><text x="151" y="147" fill="#e6edf3" font-size="15">foto acumulada</text><rect x="276" y="125" width="112" height="31" rx="4" fill="#facc15" opacity=".38"/><text x="281" y="147" fill="#e6edf3" font-size="15">mudam</text></svg>
+'''

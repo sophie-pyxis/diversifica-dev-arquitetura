@@ -1,0 +1,195 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A fact table can store an event, a snapshot of a state or a process with steps. The question decides which one you need."
+imagine = """
+A shared-bike station leaves three kinds of record. The gate notes each hire. A camera takes a photo of the docks every night. In the workshop, each bike has a card that gets one date when it comes in and another when it leaves.
+
+The gate answers what happened. The photo answers how things stood. The card answers how long it took. None of the three replaces the others without effort.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE fact_hire (hire INTEGER, day INTEGER, station VARCHAR);
+INSERT INTO fact_hire VALUES
+  (1, 1, 'North'), (2, 1, 'South'), (3, 2, 'North'), (4, 3, 'North'), (5, 3, 'South');
+CREATE TABLE station_snapshot (day INTEGER, station VARCHAR, bikes INTEGER);
+INSERT INTO station_snapshot VALUES
+  (1, 'North', 10), (1, 'South', 6), (2, 'North', 8), (2, 'South', 7),
+  (3, 'North', 9), (3, 'South', 5);
+CREATE TABLE repair_cycle (repair INTEGER, received INTEGER, returned INTEGER);
+INSERT INTO repair_cycle VALUES (1, 1, 4), (2, 2, NULL);
+'''
+
+[preveja]
+intro = "Each query uses one kind of fact table: **transaction** (one row per hire), **periodic snapshot** (one row per station and day) and **accumulating snapshot** (one row per repair, updated at each step)."
+codigo = '''
+SELECT count(*) AS hires
+FROM fact_hire;
+
+SELECT day, sum(bikes) AS docked
+FROM station_snapshot
+GROUP BY day
+ORDER BY day;
+
+SELECT repair, returned - received AS days
+FROM repair_cycle
+ORDER BY repair;
+'''
+pergunta = "Repair 2 came in on day 2 and hasn't left yet. What appears in `days`: 0, 2 or `NULL`?"
+resposta = "It shows `NULL`. The step hasn't happened yet, so there is no duration. The row stays open and will be updated when the bike leaves."
+
+[rodar]
+intro = "These are three answers to three questions: how many hires there were, how many bikes were docked each day and how long each repair took."
+
+[[linhas]]
+n = 1
+faz = "Counts the events."
+porque = "In the transaction table, one row is one hire. Counting rows is counting facts."
+[[linhas]]
+n = 2
+faz = "Reads the transaction table."
+porque = "It only receives new rows. If nobody hires a bike, there is no row."
+[[linhas]]
+n = 4
+faz = "Adds up the bikes at the stations, day by day."
+porque = "Adding North and South on the same day makes sense: they are different bikes."
+[[linhas]]
+n = 5
+faz = "Reads the periodic snapshot."
+porque = "There is a row per station and day even if nothing changes. It is the state, ready to query."
+[[linhas]]
+n = 6
+faz = "Separates by day."
+porque = "Without this, the sum would mix photos from different nights."
+[[linhas]]
+n = 7
+faz = "Sorts the days."
+porque = "The sequence shows how the docks changed."
+[[linhas]]
+n = 9
+faz = "Works out how long each repair took."
+porque = "The dates of the steps are in the same row. One subtraction answers."
+[[linhas]]
+n = 10
+faz = "Reads the accumulating snapshot."
+porque = "It is the only one of the three whose rows are changed again, once per step."
+[[linhas]]
+n = 11
+faz = "Sorts the repairs."
+porque = "The open one is visible, with `NULL`."
+
+[quebre]
+intro = "Someone wants to know how many bikes each station has and adds up the snapshot column."
+codigo = '''
+SELECT station, sum(bikes) AS bikes
+FROM station_snapshot
+GROUP BY station
+ORDER BY station;
+'''
+ler = """
+The result says 27 bikes at a station that never had more than 10. The sum joined three nights, and the same bikes were counted three times.
+
+A measure like this is **semi-additive**: it can be added across stations, but not over time. An account balance behaves the same way.
+"""
+conserto = '''
+SELECT station, bikes
+FROM station_snapshot
+WHERE day = (SELECT max(day) FROM station_snapshot)
+ORDER BY station;
+'''
+porque = "For the current state, pick the latest photo. For a period, use the average or the highest value, and say in the title which one it was."
+
+[agora]
+pedido = "The bike in repair 2 left on day 7. **Update** its row and work out the average length of the finished repairs."
+dica = "Use `UPDATE ... SET ... WHERE`. For the average, consider only rows where the return date exists."
+solucao = '''
+UPDATE repair_cycle SET returned = 7 WHERE repair = 2;
+SELECT count(*) AS finished, avg(returned - received) AS mean
+FROM repair_cycle
+WHERE returned IS NOT NULL;
+'''
+explica = "The lengths are 3 and 5, and the average is 4. Updating the row is proper to the accumulating snapshot. In a transaction table, correcting it this way would erase the record of what happened."
+
+[arquitetura]
+decisao = "The scheme keeps all three tables, because there are three business questions: how much is used, how much is docked and how long repairs take. The transaction table comes first, being the most detailed. The price is running three loads and checking one against another."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The snapshot can be worked out on the spot.** With little history, adding up the transactions gives the state without another table.
+
+**The process has no predictable steps.** Without a known beginning, middle and end, the accumulating snapshot fills up with empty columns.
+"""
+[[arquitetura.opcoes]]
+nome = "All three tables, one per question"
+ganha = "Each question becomes a short query."
+custa = "Three loads and a check between them."
+motivo = "Chosen: all three questions are asked every week."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Transactions only"
+ganha = "One load, with the most detail."
+custa = "The state on a given day means adding up the entire past, both in and out."
+motivo = "Rejected: nobody records the bikes the team moves by van, so the sum doesn't add up."
+[[arquitetura.opcoes]]
+nome = "Daily snapshot only"
+ganha = "A small table with the state ready to use."
+custa = "Loses what happened between one photo and the next."
+motivo = "Rejected: it can't say how many hires there were at rush hour."
+
+[lembrar]
+resumo = "What happened, how it stood, how long it took: one table for each question."
+[[lembrar.perguntas]]
+p = "Give an example of an additive, a semi-additive and a non-additive measure."
+r = "Amount paid is additive. A balance is semi-additive. An interest rate is non-additive: add up the numerator and the denominator and divide at the end."
+[[lembrar.perguntas]]
+p = "Why does the daily snapshot have a row on a day with no activity?"
+r = "Because it records a state, and the state exists every day. A missing row would look like an empty station or a lost load."
+[[lembrar.perguntas]]
+p = "What is different about the accumulating snapshot?"
+r = "It has a date for each step, and the row is changed again as the process moves on."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Golfarelli, Maio and Rizzi (1998), The dimensional fact model: a conceptual model for data warehouses"
+url = "https://doi.org/10.1142/S0218843098000118"
+apoia = "A conceptual model for facts and dimensions, derived from operational data. DOI 10.1142/S0218843098000118."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: periodic snapshot fact tables"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/periodic-snapshot-fact-table/"
+apoia = "The grain is the period, and there is a row even without activity."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: accumulating snapshot fact tables"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/accumulating-snapshot-fact-table/"
+apoia = "One date per step, and the row that is updated again."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: additive, semi-additive and non-additive facts"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/additive-semi-additive-non-additive-fact/"
+apoia = "Balances add across all dimensions except time."
+
+[[visuais]]
+id = "registros"
+secao = "imagine"
+titulo = "Three records of the same place answer three questions"
+como = "Illustration. From left to right: the gate, the camera and the workshop card."
+alt = "A gate with a counter, a camera and a card with two dates, one of them empty"
+svg = '''
+<svg viewBox="0 0 400 225" font-family="system-ui"><rect width="400" height="225" fill="#0f1419"/><rect x="24" y="50" width="26" height="110" rx="5" fill="#64748b"/><g class="move"><path d="M50 84h56" stroke="#facc15" stroke-width="8" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" values="0 50 84;-35 50 84;0 50 84" dur="4s" repeatCount="indefinite"/></g><rect x="54" y="116" width="52" height="30" rx="4" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="80" y="137" fill="#6aaeff" font-size="19" text-anchor="middle" font-weight="700">5</text><rect x="148" y="72" width="104" height="70" rx="10" fill="#475569"/><rect x="178" y="58" width="44" height="18" rx="5" fill="#475569"/><circle cx="200" cy="108" r="25" fill="#17202c" stroke="#a9b7c6" stroke-width="4"/><circle cx="200" cy="108" r="11" fill="#34d399"/><rect x="286" y="46" width="94" height="112" rx="6" fill="#f3ead2"/><path d="M296 78h74M296 118h74" stroke="#c9925f" stroke-width="2"/><text x="296" y="70" fill="#1d2630" font-size="15" text-anchor="start" font-weight="700">repair 2</text><text x="296" y="104" fill="#1d2630" font-size="15" text-anchor="start">in: 2</text><text x="296" y="144" fill="#b91c1c" font-size="15" text-anchor="start" font-weight="700">out: ?</text><text x="66" y="186" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">happened</text><text x="200" y="186" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">stood</text><text x="332" y="186" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">took</text><text x="66" y="208" fill="#a9b7c6" font-size="15" text-anchor="middle">transaction</text><text x="200" y="208" fill="#a9b7c6" font-size="15" text-anchor="middle">snapshot</text><text x="332" y="208" fill="#a9b7c6" font-size="15" text-anchor="middle">accumulating</text></svg>
+'''
+[[visuais]]
+id = "patio"
+secao = "linhas"
+titulo = "The state goes up and down; it doesn't build up"
+como = "Lines with the bikes docked each night. Add the two on the same day, never the days along one line."
+alt = "Line chart: North with 10, 8 and 9 bikes; South with 6, 7 and 5"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "bikes per night", "x": ["day 1", "day 2", "day 3"], "series": [{"name": "North", "values": [10, 8, 9]}, {"name": "South", "values": [6, 7, 5]}]}'''
+[[visuais]]
+id = "escolha"
+secao = "lembrar"
+titulo = "The question chooses the table"
+como = "Read each row: the question on the left, the kind of table in the middle and what happens to the rows on the right."
+alt = "Table: what happened, transaction, insert only; how it stood, periodic, insert only; how long, accumulating, updated"
+svg = '''
+<svg viewBox="0 0 400 180" font-family="system-ui"><rect width="400" height="180" fill="#0f1419"/><rect x="10" y="18" width="380" height="140" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="10" y="18" width="380" height="35" rx="5" fill="#6aaeff" opacity=".28"/><text x="17" y="42" fill="#6aaeff" font-size="15" font-weight="700">question</text><text x="151" y="42" fill="#6aaeff" font-size="15" font-weight="700">table</text><text x="281" y="42" fill="#6aaeff" font-size="15" font-weight="700">rows</text><text x="17" y="77" fill="#e6edf3" font-size="15">what happened?</text><rect x="146" y="55" width="126" height="31" rx="4" fill="#6aaeff" opacity=".38"/><text x="151" y="77" fill="#e6edf3" font-size="15">transaction</text><text x="281" y="77" fill="#e6edf3" font-size="15">insert only</text><text x="17" y="112" fill="#e6edf3" font-size="15">how it stood?</text><rect x="146" y="90" width="126" height="31" rx="4" fill="#34d399" opacity=".38"/><text x="151" y="112" fill="#e6edf3" font-size="15">periodic</text><text x="281" y="112" fill="#e6edf3" font-size="15">insert only</text><text x="17" y="147" fill="#e6edf3" font-size="15">how long?</text><rect x="146" y="125" width="126" height="31" rx="4" fill="#facc15" opacity=".38"/><text x="151" y="147" fill="#e6edf3" font-size="15">accumulating</text><rect x="276" y="125" width="112" height="31" rx="4" fill="#facc15" opacity=".38"/><text x="281" y="147" fill="#e6edf3" font-size="15">updated</text></svg>
+'''

@@ -1,0 +1,189 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "If the key is calculated from the customer's own code, every load arrives at the same key. Running twice duplicates nothing."
+imagine = """
+A bus company has a lost property desk at each station. An item's label isn't the next number in line. It follows a rule: type, colour and date, always in capitals and in that order.
+
+Two stations labelling the same rucksack write the same label without phoning each other. But the rule has to be identical: if one writes "blue" and the other "BLUE ", the rucksack becomes two.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE hub_customer (hk VARCHAR, customer VARCHAR);
+CREATE TABLE batch (code VARCHAR);
+INSERT INTO batch VALUES ('cl2'), (' CL2 '), ('CL3');
+CREATE TABLE contracts (contract VARCHAR, customer VARCHAR);
+INSERT INTO contracts VALUES ('1', '12'), ('11', '2');
+CREATE TABLE sat_profile (hk VARCHAR, loaded_on DATE, segment VARCHAR);
+INSERT INTO sat_profile VALUES ('h2', '2026-03-01', 'basic'), ('h2', '2026-03-15', 'full');
+CREATE TABLE sat_score (hk VARCHAR, loaded_on DATE, score INTEGER);
+INSERT INTO sat_score VALUES ('h2', '2026-09-01', 7), ('h2', '2026-10-02', 9);
+'''
+
+[preveja]
+intro = """
+A **hash** is a function that turns text of any length into a code of fixed length. The same text always gives the same code.
+
+The batch brought customer CL2 written in two ways. The code creates the key rule and runs the same load **twice**.
+"""
+codigo = '''
+CREATE MACRO hash_key(x) AS md5(upper(trim(x)));
+INSERT INTO hub_customer
+SELECT DISTINCT hash_key(code), upper(trim(code))
+FROM batch
+WHERE hash_key(code) NOT IN (SELECT hk FROM hub_customer);
+INSERT INTO hub_customer
+SELECT DISTINCT hash_key(code), upper(trim(code))
+FROM batch
+WHERE hash_key(code) NOT IN (SELECT hk FROM hub_customer);
+SELECT customer, left(hk, 8) AS hash_start
+FROM hub_customer
+ORDER BY customer;
+'''
+pergunta = "The batch has 3 rows and runs twice. How many customers end up in the hub: 2, 3 or 6?"
+resposta = "2 end up there. `cl2` and ` CL2 ` become `CL2` before the hash and give the same key. On the second run, both keys already exist, and nothing goes in."
+
+[rodar]
+intro = "Look at the tables box after each `INSERT`: the hub goes to 2 rows and stays at 2. That is a **repeatable** load."
+
+[[linhas]]
+n = 1
+faz = "Stores the key rule under a name."
+porque = "`trim` removes spaces at the ends, `upper` puts it in capitals and `md5` calculates the hash. One rule, used by every load."
+[[linhas]]
+n = 2
+faz = "Is about to insert into the hub."
+porque = "The hub only receives new rows."
+[[linhas]]
+n = 3
+faz = "Calculates the key and the standardised code."
+porque = "`DISTINCT` merges the two spellings of CL2, which are now equal."
+[[linhas]]
+n = 4
+faz = "Reads the day's batch."
+porque = "The data arrives as it came, with spaces and lower case."
+[[linhas]]
+n = 5
+faz = "Leaves out the keys that already exist."
+porque = "This is what makes the load repeatable. The first time, the hub is empty and everything goes in."
+[[linhas]]
+n = 6
+faz = "Runs the same load again."
+porque = "It simulates a retry after a crash."
+[[linhas]]
+n = 7
+faz = "Calculates the same keys."
+porque = "No counter, no order of arrival: the key depends only on the text."
+[[linhas]]
+n = 8
+faz = "Reads the same batch."
+porque = "The data hasn't changed."
+[[linhas]]
+n = 9
+faz = "Now both keys are already in the hub."
+porque = "No row passes, and the hub stays the same."
+[[linhas]]
+n = 10
+faz = "Shows the customer and the start of the key."
+porque = "The whole hash has 32 characters. Eight will do for looking, not for joining tables."
+[[linhas]]
+n = 11
+faz = "Reads the hub."
+porque = "Two rows, after two loads."
+[[linhas]]
+n = 12
+faz = "Sorts by code."
+porque = "The order of the hash has no meaning at all."
+
+[quebre]
+intro = "The key of a link joins two codes. Someone glues them together with nothing in between."
+codigo = '''
+SELECT contract, customer, left(md5(contract || customer), 8) AS hash_start
+FROM contracts
+ORDER BY contract;
+'''
+ler = """
+The two rows have the **same key**, and they are different contracts.
+
+The `||` operator glues text. `1` with `12` gives `112`, and `11` with `2` also gives `112`. The hash received two equal texts and did its job. The second link would be thrown away as a repeat.
+"""
+conserto = '''
+SELECT contract, customer, left(md5(concat_ws('|', contract, customer)), 8) AS hash_start
+FROM contracts
+ORDER BY contract;
+'''
+porque = "`concat_ws` puts a separator between the parts: `1|12` and `11|2`. Choose a separator that doesn't appear in the codes. Decide what to do with `NULL` as well: `concat_ws` skips it, and two different keys may coincide again."
+
+[agora]
+pedido = "Querying two satellites on a date means finding the right version in each. Build a **PIT** table, short for \"point in time\", for 30 September: it stores the date of the valid version in each satellite. Then use it to show the plan and the score."
+dica = "For each satellite, take the `max(loaded_on)` up to the date. With both dates stored, the joins use only equality."
+solucao = '''
+CREATE TABLE pit AS
+SELECT c.hk, DATE '2026-09-30' AS snapshot_date, max(c.loaded_on) AS profile_on,
+       (SELECT max(n.loaded_on) FROM sat_score AS n
+        WHERE n.hk = c.hk AND n.loaded_on <= DATE '2026-09-30') AS score_date
+FROM sat_profile AS c
+WHERE c.loaded_on <= DATE '2026-09-30'
+GROUP BY c.hk;
+SELECT p.snapshot_date, c.segment, n.score
+FROM pit AS p
+JOIN sat_profile AS c ON c.hk = p.hk AND c.loaded_on = p.profile_on
+JOIN sat_score AS n ON n.hk = p.hk AND n.loaded_on = p.score_date;
+'''
+explica = "Out come the full plan, from March, and the score 7, from September. The score 9 is from October and was left out. The PIT brings no new data: it is a shortcut that can be deleted and rebuilt. A **bridge** does something similar for relationships, storing ready-made paths between hubs and links."
+
+[lembrar]
+resumo = "Standardise, separate the parts, calculate the hash and insert only what is missing."
+[[lembrar.perguntas]]
+p = "Why does a hash key let you load hubs, links and satellites in parallel?"
+r = "Because nobody has to look up the hub to find the key. Each load calculates it on its own from the code."
+[[lembrar.perguntas]]
+p = "Is MD5 secure?"
+r = "Not for protecting data or for signing. Here it only identifies. A collision is very unlikely but possible, and those who want more margin use SHA-256, with longer keys."
+[[lembrar.perguntas]]
+p = "Does hashing a tax number make the data anonymous?"
+r = "No. The number has few digits, and it is possible to calculate the hash of every possible value and compare. It is still personal data."
+[[lembrar.perguntas]]
+p = "Who maintains the PIT table?"
+r = "The load routine itself, for each reference date. A forgotten PIT answers with old dates and doesn't warn you."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 6151 (2011), updated security considerations for the MD5 message-digest"
+url = "https://www.rfc-editor.org/rfc/rfc6151"
+apoia = "MD5 isn't acceptable where collisions are a risk, as in digital signatures."
+[[fontes]]
+tipo = "tecnica"
+texto = "Linstedt and Olschimke (2016), Advanced Data Vault modeling, a chapter of the method's reference book"
+url = "https://doi.org/10.1016/b978-0-12-802510-9.00006-4"
+apoia = "The chapter on advanced modelling in the method. DOI 10.1016/b978-0-12-802510-9.00006-4."
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB 2.0 documentation: CREATE MACRO"
+url = "https://duckdb.org/docs/2.0/sql/statements/create_macro.html"
+apoia = "A named expression, reused in several queries."
+
+[[visuais]]
+id = "etiqueta"
+secao = "imagine"
+titulo = "The same rule gives the same label at both stations"
+como = "Illustration. Two desks, the same rucksack and one rule. The labels come out equal without a phone call."
+alt = "Two identical rucksacks, one at each station, linked to a rule in the centre, with identical labels"
+svg = '''
+<svg viewBox="0 0 400 235" font-family="system-ui"><rect width="400" height="235" fill="#0f1419"/><path d="M52 62q0-20 14-20t14 20" fill="none" stroke="#a9b7c6" stroke-width="5"/><rect x="28" y="60" width="76" height="92" rx="18" fill="#6aaeff"/><rect x="40" y="104" width="52" height="36" rx="7" fill="#3b82d6"/><path d="M46 84h40" stroke="#1e4f86" stroke-width="4"/><rect x="14" y="164" width="104" height="30" rx="5" fill="#f3ead2"/><text x="66" y="184" fill="#1d2630" font-size="16" text-anchor="middle" font-weight="700">f293...</text><text x="66" y="28" fill="#a9b7c6" font-size="16" text-anchor="middle">station A</text><path d="M320 62q0-20 14-20t14 20" fill="none" stroke="#a9b7c6" stroke-width="5"/><rect x="296" y="60" width="76" height="92" rx="18" fill="#6aaeff"/><rect x="308" y="104" width="52" height="36" rx="7" fill="#3b82d6"/><path d="M314 84h40" stroke="#1e4f86" stroke-width="4"/><rect x="282" y="164" width="104" height="30" rx="5" fill="#f3ead2"/><text x="334" y="184" fill="#1d2630" font-size="16" text-anchor="middle" font-weight="700">f293...</text><text x="334" y="28" fill="#a9b7c6" font-size="16" text-anchor="middle">station B</text><rect x="136" y="72" width="128" height="78" rx="10" fill="#17202c" stroke="#facc15" stroke-width="3"/><text x="200" y="98" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">the rule</text><text x="200" y="120" fill="#e6edf3" font-size="15" text-anchor="middle">trim, upper</text><text x="200" y="140" fill="#e6edf3" font-size="15" text-anchor="middle">md5</text><path d="M136 111H108M264 111H292" stroke="#facc15" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M136 111H108"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M264 111H292"/></circle><text x="200" y="220" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">CL2 always gives f293...</text></svg>
+'''
+[[visuais]]
+id = "carga"
+secao = "linhas"
+titulo = "The second load finds nothing to insert"
+como = "Rows in the hub after each step. The bar doesn't grow on the repeat."
+alt = "Bar chart: 0 rows before, 2 after the first load and 2 after the second"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "rows in the hub", "x": ["Before", "1st load", "2nd load"], "series": [{"name": "Rows", "values": [0, 2, 2]}]}'''
+[[visuais]]
+id = "pit"
+secao = "agora"
+titulo = "The PIT notes which version was valid in each satellite"
+como = "Timelines of the two satellites. The yellow line is 30 September: for each satellite, the last point to its left is the valid one."
+alt = "Plan with versions on 1 and 15 March, score with versions on 1 September and 2 October; 30 September picks 15 March and 1 September"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M90 80H385M90 150H385" stroke="#64748b" stroke-width="3"/><path d="M306 34V186" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/><text x="12" y="86" fill="#e6edf3" font-size="16" text-anchor="start" font-weight="700">plan</text><text x="12" y="156" fill="#e6edf3" font-size="16" text-anchor="start" font-weight="700">score</text><circle cx="112" cy="80" r="10" fill="#64748b"/><circle cx="162" cy="80" r="11" fill="#34d399"/><circle cx="254" cy="150" r="11" fill="#34d399"/><circle cx="358" cy="150" r="10" fill="#64748b"/><text x="100" y="58" fill="#a9b7c6" font-size="15" text-anchor="middle">1 Mar</text><text x="166" y="58" fill="#34d399" font-size="15" text-anchor="middle" font-weight="700">15 Mar</text><text x="250" y="128" fill="#34d399" font-size="15" text-anchor="middle" font-weight="700">1 Sep</text><text x="358" y="128" fill="#a9b7c6" font-size="15" text-anchor="middle">2 Oct</text><text x="306" y="24" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">30 September</text><text x="200" y="216" fill="#34d399" font-size="17" text-anchor="middle" font-weight="700">PIT: 15 Mar and 1 Sep</text></svg>
+'''

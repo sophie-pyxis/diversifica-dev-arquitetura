@@ -1,0 +1,135 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "`NULL` marca a ausência de um valor. Comparar qualquer coisa com `NULL` não dá verdadeiro nem falso: dá `NULL`, que aqui quer dizer \"não sei\"."
+imagine = """
+Uma horta comunitária mede a chuva em um copo graduado. Na segunda, o copo marcou 12 milímetros. Na terça, zero: alguém olhou, e não choveu. Na quarta, ninguém foi medir.
+
+Choveu zero na quarta? Ninguém sabe. Escrever 0 no caderno seria inventar uma medida. O campo vazio conta a verdade: falta a informação.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE chuva (dia INTEGER, mm INTEGER);
+INSERT INTO chuva VALUES (1, 12), (2, 0), (3, NULL), (4, 8);
+'''
+
+[preveja]
+intro = "No dia 2 mediram zero. No dia 3 ninguém mediu. A consulta faz duas perguntas sobre cada dia."
+codigo = '''
+SELECT dia, mm,
+       mm = 0 AS igual_a_zero,
+       mm IS NULL AS sem_medida
+FROM chuva
+ORDER BY dia;
+'''
+pergunta = "No dia 3, o que aparece na coluna `igual_a_zero`: `true`, `false` ou `NULL`?"
+resposta = "Aparece `NULL`. O banco não sabe a medida do dia 3, então não pode afirmar que ela é zero nem que não é. Já `IS NULL` pergunta se falta valor, e isso ele sabe responder: `true`."
+
+[rodar]
+intro = "Compare as linhas 2 e 3 do resultado. Zero é uma medida. `NULL` é a falta dela."
+
+[[linhas]]
+n = 1
+faz = "Mostra o dia e a medida."
+porque = "Ver o valor original ao lado das perguntas ajuda a conferir a resposta."
+[[linhas]]
+n = 2
+faz = "Pergunta se a medida é igual a zero e dá um nome à coluna."
+porque = "`AS` dá um apelido ao resultado. Uma comparação também é um valor, e pode ser `true`, `false` ou `NULL`."
+[[linhas]]
+n = 3
+faz = "Pergunta se falta a medida."
+porque = "`IS NULL` nunca responde `NULL`. É a forma certa de procurar ausência."
+[[linhas]]
+n = 4
+faz = "Lê a tabela de medidas."
+porque = "Os dois tipos de dia, medido e não medido, estão na mesma tabela."
+[[linhas]]
+n = 5
+faz = "Ordena pelo dia."
+porque = "Assim a linha 3 do resultado é o dia 3."
+
+[quebre]
+intro = "Alguém quer a lista de dias sem medida e compara com `= NULL`."
+codigo = '''
+SELECT dia
+FROM chuva
+WHERE mm = NULL;
+'''
+ler = """
+Não há mensagem de erro. O resultado tem **zero linhas**, embora o dia 3 exista.
+
+Para cada linha, `mm = NULL` dá `NULL`. O `WHERE` só deixa passar o que é verdadeiro, e "não sei" não é verdadeiro. Um resultado vazio e silencioso é mais perigoso do que um erro.
+"""
+conserto = '''
+SELECT dia
+FROM chuva
+WHERE mm IS NULL;
+'''
+porque = "`IS NULL` pergunta pela ausência em si. Para o contrário, use `IS NOT NULL`."
+
+[agora]
+pedido = "Liste os dias em que **não dá para afirmar que a chuva foi zero**: os que tiveram chuva e os que ninguém mediu. Primeiro teste `WHERE mm <> 0` e veja qual dia some."
+dica = "`<>` quer dizer diferente. Junte duas condições com `OR`, ou procure por `IS DISTINCT FROM`, que trata `NULL` como um valor comparável."
+solucao = '''
+SELECT dia, mm
+FROM chuva
+WHERE mm <> 0 OR mm IS NULL
+ORDER BY dia;
+'''
+explica = "Só com `mm <> 0`, o dia 3 some, porque `NULL <> 0` também dá `NULL`. `WHERE mm IS DISTINCT FROM 0` devolve os mesmos três dias."
+
+[lembrar]
+resumo = "Zero é um valor; `NULL` é a falta de um. Procure a falta com `IS NULL`."
+[[lembrar.perguntas]]
+p = "`NULL = NULL` dá verdadeiro?"
+r = "Não. Dá `NULL`. Dois valores desconhecidos podem ser iguais ou diferentes, e o banco não sabe."
+[[lembrar.perguntas]]
+p = "Por que `WHERE x = 5` e `WHERE x <> 5` juntos podem não cobrir a tabela inteira?"
+r = "Porque as linhas com `x` ausente ficam fora das duas consultas."
+[[lembrar.perguntas]]
+p = "Posso trocar todo `NULL` por zero com `coalesce(mm, 0)`?"
+r = "Só se zero for a verdade. `coalesce` devolve o primeiro valor que não é `NULL`; aqui ele inventaria um dia seco e mudaria a média."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Libkin (2016), SQL’s three-valued logic and certain answers"
+url = "https://doi.org/10.1145/2877206"
+apoia = "A lógica de três valores do SQL e as respostas que ela pode dar quando há valores ausentes. DOI 10.1145/2877206."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB: valores NULL"
+url = "https://duckdb.org/docs/2.0/sql/data_types/nulls.html"
+apoia = "Comparações com `NULL`, `IS NULL` e o efeito em funções."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do PostgreSQL: funções e operadores de comparação"
+url = "https://www.postgresql.org/docs/current/functions-comparison.html"
+apoia = "Por que não escrever `= NULL`, e o que faz `IS DISTINCT FROM`."
+
+[[visuais]]
+id = "copos"
+secao = "imagine"
+titulo = "Copo vazio e copo que ninguém olhou não são a mesma coisa"
+como = "Ilustração. Quatro dias, quatro copos. O terceiro está coberto por uma interrogação: não há medida."
+alt = "Quatro copos graduados: 12 milímetros, zero, um com ponto de interrogação e NULL, e 8 milímetros"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="28" y="50" width="60" height="120" rx="8" fill="#17202c" stroke="#a9b7c6" stroke-width="2.5"/><path d="M28 80h12M28 110h12M28 140h12" stroke="#a9b7c6" stroke-width="2"/><rect x="31" y="71" width="54" height="96" rx="4" fill="#6aaeff"/><text x="58" y="196" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">12 mm</text><rect x="122" y="50" width="60" height="120" rx="8" fill="#17202c" stroke="#a9b7c6" stroke-width="2.5"/><path d="M122 80h12M122 110h12M122 140h12" stroke="#a9b7c6" stroke-width="2"/><text x="152" y="196" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">0 mm</text><rect x="216" y="50" width="60" height="120" rx="8" fill="#17202c" stroke="#a9b7c6" stroke-width="2.5"/><path d="M216 80h12M216 110h12M216 140h12" stroke="#a9b7c6" stroke-width="2"/><text x="246" y="196" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">NULL</text><rect x="310" y="50" width="60" height="120" rx="8" fill="#17202c" stroke="#a9b7c6" stroke-width="2.5"/><path d="M310 80h12M310 110h12M310 140h12" stroke="#a9b7c6" stroke-width="2"/><rect x="313" y="103" width="54" height="64" rx="4" fill="#6aaeff"/><text x="340" y="196" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">8 mm</text><rect x="219" y="53" width="54" height="114" rx="6" fill="#facc15" opacity=".18"/><text x="246" y="128" fill="#facc15" font-size="50" text-anchor="middle" font-weight="700">?</text><text x="58" y="34" fill="#a9b7c6" font-size="15" text-anchor="middle">dia 1</text><text x="152" y="34" fill="#a9b7c6" font-size="15" text-anchor="middle">dia 2</text><text x="246" y="34" fill="#a9b7c6" font-size="15" text-anchor="middle">dia 3</text><text x="340" y="34" fill="#a9b7c6" font-size="15" text-anchor="middle">dia 4</text><text x="152" y="220" fill="#a9b7c6" font-size="15" text-anchor="middle">mediram: zero</text><text x="306" y="220" fill="#facc15" font-size="15" text-anchor="middle">ninguém mediu</text></svg>
+'''
+[[visuais]]
+id = "porteiro"
+secao = "linhas"
+titulo = "O WHERE só deixa passar o verdadeiro"
+como = "Siga cada dia da esquerda para a direita, na pergunta `mm = 0`. Só uma resposta passa pela porta."
+alt = "Quatro dias com a resposta da comparação: falso, verdadeiro, NULL e falso; só o verdadeiro atravessa a porta"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="22" width="96" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="62.0" y="47.0" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">12 = 0</text><path d="M112 42H150" stroke="#a9b7c6" stroke-width="2"/><text x="156" y="48" fill="#fb8b8b" font-size="17" text-anchor="start" font-weight="700">false</text><path d="M250 42H284" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="4 4"/><rect x="14" y="76" width="96" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="62.0" y="101.0" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">0 = 0</text><path d="M112 96H150" stroke="#a9b7c6" stroke-width="2"/><text x="156" y="102" fill="#34d399" font-size="17" text-anchor="start" font-weight="700">true</text><path d="M250 96H284" stroke="#34d399" stroke-width="2.5" /><rect x="14" y="130" width="96" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="62.0" y="155.0" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">NULL = 0</text><path d="M112 150H150" stroke="#a9b7c6" stroke-width="2"/><text x="156" y="156" fill="#facc15" font-size="17" text-anchor="start" font-weight="700">NULL</text><path d="M250 150H284" stroke="#facc15" stroke-width="2.5" stroke-dasharray="4 4"/><rect x="14" y="184" width="96" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="62.0" y="209.0" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">8 = 0</text><path d="M112 204H150" stroke="#a9b7c6" stroke-width="2"/><text x="156" y="210" fill="#fb8b8b" font-size="17" text-anchor="start" font-weight="700">false</text><path d="M250 204H284" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="4 4"/><rect x="286" y="14" width="12" height="70" fill="#a9b7c6"/><rect x="286" y="108" width="12" height="124" fill="#a9b7c6"/><path d="M286 96H346" stroke="#34d399" stroke-width="2.5"/><path d="M344 89l12 7-12 7z" fill="#34d399"/><text x="342" y="128" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">passa</text><text x="342" y="190" fill="#a9b7c6" font-size="16" text-anchor="middle" font-weight="700">WHERE</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M112 96H350"/></circle></svg>
+'''
+[[visuais]]
+id = "verdade"
+secao = "lembrar"
+titulo = "Com NULL, o AND e o OR ainda sabem algumas respostas"
+como = "Mapa de três valores. Leia a linha e a coluna: `false AND NULL` é `false`, porque um falso já decide. `true OR NULL` é `true` pelo mesmo motivo."
+alt = "Duas tabelas, para AND e para OR, com os resultados entre true, false e NULL"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="30" y="36" width="340" height="104" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="30" y="36" width="340" height="26" rx="5" fill="#6aaeff" opacity=".28"/><text x="37" y="54" fill="#6aaeff" font-size="15" font-weight="700">AND</text><text x="127" y="54" fill="#6aaeff" font-size="15" font-weight="700">true</text><text x="207" y="54" fill="#6aaeff" font-size="15" font-weight="700">false</text><text x="287" y="54" fill="#6aaeff" font-size="15" font-weight="700">NULL</text><text x="37" y="80" fill="#e6edf3" font-size="15">true</text><rect x="122" y="64" width="76" height="22" rx="4" fill="#34d399" opacity=".38"/><text x="127" y="80" fill="#e6edf3" font-size="15">true</text><text x="207" y="80" fill="#e6edf3" font-size="15">false</text><rect x="282" y="64" width="86" height="22" rx="4" fill="#facc15" opacity=".38"/><text x="287" y="80" fill="#e6edf3" font-size="15">NULL</text><text x="37" y="106" fill="#e6edf3" font-size="15">false</text><text x="127" y="106" fill="#e6edf3" font-size="15">false</text><text x="207" y="106" fill="#e6edf3" font-size="15">false</text><text x="287" y="106" fill="#e6edf3" font-size="15">false</text><text x="37" y="132" fill="#e6edf3" font-size="15">NULL</text><rect x="122" y="116" width="76" height="22" rx="4" fill="#facc15" opacity=".38"/><text x="127" y="132" fill="#e6edf3" font-size="15">NULL</text><text x="207" y="132" fill="#e6edf3" font-size="15">false</text><rect x="282" y="116" width="86" height="22" rx="4" fill="#facc15" opacity=".38"/><text x="287" y="132" fill="#e6edf3" font-size="15">NULL</text><rect x="30" y="154" width="340" height="104" rx="5" fill="#17202c" stroke="#c084fc" stroke-width="1.5"/><rect x="30" y="154" width="340" height="26" rx="5" fill="#c084fc" opacity=".28"/><text x="37" y="172" fill="#c084fc" font-size="15" font-weight="700">OR</text><text x="127" y="172" fill="#c084fc" font-size="15" font-weight="700">true</text><text x="207" y="172" fill="#c084fc" font-size="15" font-weight="700">false</text><text x="287" y="172" fill="#c084fc" font-size="15" font-weight="700">NULL</text><text x="37" y="198" fill="#e6edf3" font-size="15">true</text><rect x="122" y="182" width="76" height="22" rx="4" fill="#34d399" opacity=".38"/><text x="127" y="198" fill="#e6edf3" font-size="15">true</text><rect x="202" y="182" width="76" height="22" rx="4" fill="#34d399" opacity=".38"/><text x="207" y="198" fill="#e6edf3" font-size="15">true</text><rect x="282" y="182" width="86" height="22" rx="4" fill="#34d399" opacity=".38"/><text x="287" y="198" fill="#e6edf3" font-size="15">true</text><text x="37" y="224" fill="#e6edf3" font-size="15">false</text><rect x="122" y="208" width="76" height="22" rx="4" fill="#34d399" opacity=".38"/><text x="127" y="224" fill="#e6edf3" font-size="15">true</text><text x="207" y="224" fill="#e6edf3" font-size="15">false</text><rect x="282" y="208" width="86" height="22" rx="4" fill="#facc15" opacity=".38"/><text x="287" y="224" fill="#e6edf3" font-size="15">NULL</text><text x="37" y="250" fill="#e6edf3" font-size="15">NULL</text><rect x="122" y="234" width="76" height="22" rx="4" fill="#34d399" opacity=".38"/><text x="127" y="250" fill="#e6edf3" font-size="15">true</text><rect x="202" y="234" width="76" height="22" rx="4" fill="#facc15" opacity=".38"/><text x="207" y="250" fill="#e6edf3" font-size="15">NULL</text><rect x="282" y="234" width="86" height="22" rx="4" fill="#facc15" opacity=".38"/><text x="287" y="250" fill="#e6edf3" font-size="15">NULL</text></svg>
+'''

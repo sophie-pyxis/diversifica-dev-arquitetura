@@ -1,0 +1,219 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "There are three ways to analyse data without weighing down the database that serves people: a read replica, a copy fed by the log (CDC), or one database that does both jobs (HTAP)."
+imagine = """
+A bakery has a single counter. If the person doing the monthly accounts spreads the ledgers out there, the queue stops.
+
+There are three ways out. Open a second identical counter, which suits quick questions. Send a copy of every receipt to a back room with shelves made for adding up. Or rebuild the counter with a sales side and an accounts side, all on the same worktop.
+"""
+
+[preveja]
+intro = """
+**The case.** The Boa Rua pharmacy chain is fictional. The sales database serves the tills. Management wants a dashboard that adds up three years of sales, at most 5 minutes behind, and there is 3,000 pounds a month for it. The numbers are made up for the lesson.
+
+**CDC** is change data capture: a program reads the database log and sends each change to another system. **HTAP** is a database that keeps the data by row, for selling, and by column, for adding up.
+"""
+codigo = '''
+options = [
+    ("read replica", 5, "row", 900),
+    ("CDC and column copy", 120, "column", 2600),
+    ("HTAP", 1, "column", 5200),
+]
+allowed_delay, budget = 300, 3000
+big_scan = True
+for name, delay, layout, cost in options:
+    reason = "fits"
+    if delay > allowed_delay:
+        reason = "arrives late"
+    elif big_scan and layout == "row":
+        reason = "reads too many columns"
+    elif cost > budget:
+        reason = "over budget"
+    print(f"{name}: {reason}")
+'''
+pergunta = "The replica is the cheapest and is only 5 seconds behind. Does it fit: yes or no?"
+resposta = "No. It meets the delay and the budget, but it stores the data by row, like the original database. Adding up three years of sales there reads far more than it needs. The copy fed by CDC is the one that fits."
+
+[rodar]
+intro = "Look at the reason for each option. You defend an architecture choice by the constraint that ruled out the others."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of options."
+porque = "Putting all three side by side, with the same fields, stops you comparing the strengths of one with the faults of another."
+[[linhas]]
+n = 2
+faz = "Describes the replica: 5 seconds behind, data by row, 900 a month."
+porque = "A replica copies the database as it is, with the same layout and the same limits."
+[[linhas]]
+n = 3
+faz = "Describes the CDC copy: 120 seconds, by column, 2,600 a month."
+porque = "The destination chooses its own layout. In return, there is a data pipeline to run."
+[[linhas]]
+n = 4
+faz = "Describes HTAP: 1 second, by column, 5,200 a month."
+porque = "Almost no delay and no separate pipeline, but the two workloads compete under one roof."
+[[linhas]]
+n = 6
+faz = "Sets the allowed delay, in seconds, and the budget."
+porque = "The constraints come before the options. Changing them afterwards is choosing the answer."
+[[linhas]]
+n = 7
+faz = "Records that the dashboard scans many rows."
+porque = "The access pattern decides the layout, not fashion."
+[[linhas]]
+n = 8
+faz = "Goes through the three options."
+porque = "They all face the same test, in the same order."
+[[linhas]]
+n = 9
+faz = "Starts by assuming the option fits."
+porque = "Each rule below tries to prove the opposite."
+[[linhas]]
+n = 10
+faz = "Checks the delay."
+porque = "A correct number that arrives after the decision is no help."
+[[linhas]]
+n = 11
+faz = "Notes a rejection for delay."
+porque = "None of the three falls here, but the rule is written down for the next one."
+[[linhas]]
+n = 12
+faz = "Checks whether the scan meets data stored by row."
+porque = "Reading three columns from a row-based table means passing over all the others."
+[[linhas]]
+n = 13
+faz = "Notes that reason."
+porque = "This is what rules out the replica here. For a search by sale number, it would do."
+[[linhas]]
+n = 14
+faz = "Checks the monthly cost."
+porque = "Cost is a design constraint, not a detail for later."
+[[linhas]]
+n = 15
+faz = "Notes that it is over."
+porque = "If the budget doubles, this line no longer holds and the decision has to be reviewed."
+[[linhas]]
+n = 16
+faz = "Shows the option and the reason."
+porque = "Recording the reason is what makes it possible to review the decision later."
+
+[quebre]
+intro = "**The wrong decision.** To save money, someone runs the 40-minute sum on the replica and turns on the option that stops the query being cancelled. The main database now keeps old versions while it runs."
+codigo = '''
+changes = 200
+minutes = 40
+versions = changes * minutes * 60
+print(f"Old versions held: {versions}")
+'''
+ler = """
+There is no error in the program. The problem is the number: 480,000 old versions held in the tills' database, because of a query that doesn't even run there.
+
+In PostgreSQL, that option is called `hot_standby_feedback`. The documentation warns that it avoids the cancellation and may bloat the tables on the primary. Without it, the replica cancels the query or falls behind. None of the ways out is free.
+"""
+conserto = '''
+changes = 200
+minutes = 1
+versions = changes * minutes * 60
+print(f"Old versions held: {versions}")
+'''
+porque = "Until the CDC copy is ready, the report runs in 1-minute slices, one per month of sales, and holds at most 12,000 versions. It is a temporary remedy. The underlying decision is still to move the scan elsewhere."
+
+[agora]
+pedido = "Capture takes 40 seconds, and each load into the copy lasts 50. The team can start a load every 60, 120, 180 or 240 seconds. What is the **longest interval** that still respects the 300-second delay?"
+dica = "In the worst case, a sale arrives right after a load has started: it waits for the capture, the whole interval and the next load."
+solucao = '''
+capture, load, limit = 40, 50, 300
+for interval in [60, 120, 180, 240]:
+    worst = capture + interval + load
+    print(f"Every {interval} s: worst delay {worst} s, within limit: {worst <= limit}")
+'''
+explica = "The longest is 180 seconds, with a worst case of 270. That leaves 30 seconds to spare, so the delay alarm should ring before that, at 240 for example."
+
+[arquitetura]
+decisao = "The chain chose CDC with a column-based copy. The dashboard accepts a 5-minute delay and scans three years, and the budget covers the copy. The price is running one more data pipeline, tolerating repeated changes after a crash and watching the delay, because the CDC service doesn't guarantee it."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The allowed delay drops to a few seconds.** The copy can't keep up, and HTAP is back on the table.
+
+**The volume is small.** If the sum reads a few thousand rows, a replica does the job with fewer parts.
+
+**Nobody can run the pipeline.** A stopped log reader forces the source database to keep its log, and its disk fills up.
+"""
+[[arquitetura.opcoes]]
+nome = "CDC to a column-based copy"
+ganha = "Reading built for adding up, away from the tills, with history from several systems."
+custa = "A pipeline to run, a delay with no guarantee and events that may repeat."
+motivo = "Chosen: it fits the delay, the budget and the access pattern."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Read replica"
+ganha = "Few parts and only seconds of delay."
+custa = "The same row layout. In PostgreSQL, a long query is cancelled, delays the replica or bloats the primary."
+motivo = "Rejected: a three-year scan doesn't suit it."
+[[arquitetura.opcoes]]
+nome = "HTAP database"
+ganha = "Data from a second ago, with no separate pipeline."
+custa = "More expensive, tied to one product, and the two workloads share resources."
+motivo = "Rejected: it pays for freshness the dashboard didn't ask for."
+
+[lembrar]
+resumo = "Write down the allowed delay, the access pattern and the cost before you name a product."
+[[lembrar.perguntas]]
+p = "When is a read replica the best choice?"
+r = "When the queries are short, the volume is small and the row layout suits them, such as a report on a single order."
+[[lembrar.perguntas]]
+p = "What happens if the CDC reader stops in PostgreSQL?"
+r = "The database keeps the log it hasn't read yet, and the disk may fill up. That is why you watch the read position and remove what has been abandoned."
+[[lembrar.perguntas]]
+p = "Does HTAP remove the contest between selling and analysing?"
+r = "Not entirely. It keeps two copies, by row and by column, and has to synchronise them and share out the resources."
+[[lembrar.perguntas]]
+p = "Can a change arrive twice through CDC?"
+r = "Yes, after a crash. Writing to the copy must give the same result when it is repeated."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Zhang and others (2024), HTAP databases: a survey"
+url = "https://doi.org/10.1109/TKDE.2024.3389693"
+apoia = "Four HTAP architectures that combine row and column stores. DOI 10.1109/TKDE.2024.3389693."
+[[fontes]]
+tipo = "oficial"
+texto = "PostgreSQL documentation: hot standby"
+url = "https://www.postgresql.org/docs/current/hot-standby.html"
+apoia = "The conflict between a query on the replica and clean-up on the primary, and the price of each setting."
+[[fontes]]
+tipo = "oficial"
+texto = "PostgreSQL documentation: logical decoding concepts"
+url = "https://www.postgresql.org/docs/current/logicaldecoding-explanation.html"
+apoia = "Changes that may repeat after a crash, and the log kept for a stopped reader."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS DMS documentation: ongoing replication (CDC)"
+url = "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html"
+apoia = "The service offers no guarantee on CDC delay (checked in December 2026)."
+
+[[visuais]]
+id = "padaria"
+secao = "imagine"
+titulo = "Doing the accounts at the counter stops the queue"
+como = "Illustration. On the left, the counter serves. Copies of the receipts go to the back room, where the adding up happens."
+alt = "Bakery counter with loaves and a person serving; receipts travel along an arrow to a room with shelves and a bar chart"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="16" y="120" width="160" height="70" rx="6" fill="#8a5a35"/><rect x="10" y="110" width="172" height="14" rx="4" fill="#c9925f"/><g fill="#facc15"><ellipse cx="50" cy="104" rx="22" ry="11"/><ellipse cx="96" cy="104" rx="22" ry="11"/></g><circle cx="146" cy="62" r="15" fill="#c98a5f"/><path d="M122 110q0-32 24-32t24 32z" fill="#6aaeff"/><rect x="258" y="40" width="126" height="150" rx="8" fill="#17202c" stroke="#34d399" stroke-width="3"/><g fill="#34d399"><rect x="276" y="130" width="20" height="44"/><rect x="306" y="100" width="20" height="74"/><rect x="336" y="66" width="20" height="108"/></g><path d="M270 176h100" stroke="#a9b7c6" stroke-width="3"/><path d="M182 96H246" stroke="#a9b7c6" stroke-width="2.5"/><path d="M244 89l12 7-12 7z" fill="#a9b7c6"/><g><rect x="-9" y="-12" width="18" height="24" fill="#f3ead2"/><path d="M-5-5h10M-5 1h10" stroke="#1d2630" stroke-width="2"/><animateMotion dur="3s" repeatCount="indefinite" path="M190 96H244"/></g><text x="96" y="214" fill="#6aaeff" font-size="17" text-anchor="middle" font-weight="700">serve</text><text x="321" y="214" fill="#34d399" font-size="17" text-anchor="middle" font-weight="700">add up</text><text x="216" y="72" fill="#a9b7c6" font-size="16" text-anchor="middle">copy</text></svg>
+'''
+[[visuais]]
+id = "notas"
+secao = "linhas"
+titulo = "The CDC copy balances the four constraints"
+como = "Decision matrix. A full circle meets the need completely. The scores are made up for this case; in another, they change."
+alt = "Matrix with replica, CDC and HTAP rated on delay, scanning, cost and operation; CDC has the highest total"
+spec = '''{"type": "decision", "title": "", "represents": "the three options for the pharmacies", "criteria": [{"name": "Scanning", "weight": 3}, {"name": "Delay", "weight": 1}, {"name": "Cost", "weight": 2}, {"name": "Operation", "weight": 1}], "options": [{"name": "Replica", "scores": [1, 4, 4, 3]}, {"name": "CDC", "scores": [4, 3, 3, 2], "chosen": true}, {"name": "HTAP", "scores": [3, 4, 1, 3]}]}'''
+[[visuais]]
+id = "atraso"
+secao = "lembrar"
+titulo = "The worst delay is the sum of the waits"
+como = "Waterfall, in seconds. Each bar is one wait before the change appears on the dashboard. The limit is 300."
+alt = "Waterfall: capture 40, interval 180 and load 50 add up to 270 seconds"
+spec = '''{"type": "waterfall", "title": "", "represents": "worst delay with a load every 180 s", "steps": [{"label": "Capture", "value": 40}, {"label": "Interval", "value": 180}, {"label": "Load", "value": 50}, {"label": "Worst case", "value": 270, "total": true}]}'''

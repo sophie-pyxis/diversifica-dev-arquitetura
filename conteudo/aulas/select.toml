@@ -1,0 +1,139 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Uma consulta em SQL descreve o resultado que você quer: quais colunas, quais linhas e em que ordem. O banco decide como buscar."
+imagine = """
+Você chega ao balcão de uma biblioteca e pede: "quero o título e o número de páginas dos livros de 2010 para cá, do mais longo para o mais curto, só os dois primeiros".
+
+Você não diz em qual corredor procurar nem em que ordem abrir as gavetas. Descreve o resultado, e a pessoa do balcão escolhe o caminho. Em SQL é assim também: você faz o pedido, e o banco escolhe o caminho.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE livros (titulo VARCHAR, ano INTEGER, paginas INTEGER);
+INSERT INTO livros VALUES
+  ('Rio acima', 2004, 310),
+  ('Horta na janela', 2015, 120),
+  ('Mapa do som', 2021, 240),
+  ('Noite de feira', 2010, 180),
+  ('Ponte velha', 1998, 420),
+  ('Casa de barro', 2015, 90);
+'''
+
+[preveja]
+intro = "A preparação cria uma tabela com seis livros inventados. Uma **tabela** tem colunas com nome e linhas com valores. A consulta abaixo é um único comando, escrito em cinco linhas."
+codigo = '''
+SELECT titulo, paginas
+FROM livros
+WHERE ano >= 2010
+ORDER BY paginas DESC
+LIMIT 2;
+'''
+pergunta = "Qual livro aparece primeiro: Ponte velha, com 420 páginas, ou Mapa do som, com 240?"
+resposta = "Mapa do som. Ponte velha é de 1998, então o `WHERE` a retirou antes da ordenação. Sobraram quatro livros, e o `LIMIT` ficou com os dois mais longos."
+
+[rodar]
+intro = "Rode e conte: o resultado tem duas colunas e duas linhas. A coluna `ano` serviu para filtrar, mas não aparece, porque não está no `SELECT`."
+
+[[linhas]]
+n = 1
+faz = "Escolhe as colunas que aparecem no resultado."
+porque = "Pedir só o necessário deixa claro para que a consulta serve. `SELECT *` traz todas, e o resultado muda quando alguém acrescenta uma coluna."
+[[linhas]]
+n = 2
+faz = "Diz de qual tabela vêm as linhas."
+porque = "O texto começa pelo `SELECT`, mas o raciocínio começa aqui: primeiro a tabela, depois o resto."
+[[linhas]]
+n = 3
+faz = "Mantém as linhas em que a condição é verdadeira."
+porque = "O filtro olha uma linha por vez. A coluna do filtro não precisa estar no `SELECT`."
+[[linhas]]
+n = 4
+faz = "Ordena da maior quantidade de páginas para a menor."
+porque = "`DESC` quer dizer decrescente. Sem `ORDER BY`, o banco pode devolver as linhas em qualquer ordem, e ela pode mudar de um dia para o outro."
+[[linhas]]
+n = 5
+faz = "Fica com as duas primeiras linhas."
+porque = "\"As duas primeiras\" só tem sentido depois de ordenar. O ponto e vírgula termina o comando."
+
+[quebre]
+intro = "Alguém procura um livro pelo título e escreve o texto entre aspas duplas, como faria em Python."
+codigo = '''
+SELECT titulo, ano
+FROM livros
+WHERE titulo = "Horta na janela";
+'''
+ler = """
+A mensagem fala em **coluna**, e não em texto: o banco procurou uma coluna chamada `Horta na janela` e não achou.
+
+No padrão SQL, aspas duplas marcam nomes de colunas e tabelas. Aspas simples marcam texto. Um `Binder Error` do DuckDB quer dizer que o comando está bem escrito, mas um nome não foi encontrado.
+"""
+conserto = '''
+SELECT titulo, ano
+FROM livros
+WHERE titulo = 'Horta na janela';
+'''
+porque = "Use aspas simples para texto. Alguns bancos aceitam aspas duplas como texto por tolerância, e a consulta quebra quando muda de banco."
+
+[agora]
+pedido = "Mostre o título e o ano dos livros com **menos de 200 páginas**, do mais antigo para o mais novo. Dois livros são do mesmo ano: faça o empate sair sempre na mesma ordem."
+dica = "O `ORDER BY` aceita mais de uma coluna, separadas por vírgula. A segunda decide os empates da primeira."
+solucao = '''
+SELECT titulo, ano
+FROM livros
+WHERE paginas < 200
+ORDER BY ano, titulo;
+'''
+explica = "Sem o título na ordenação, os dois livros de 2015 poderiam trocar de lugar entre uma execução e outra. Sem `DESC`, a ordem é crescente."
+
+[lembrar]
+resumo = "Escolha a tabela, filtre as linhas, escolha as colunas e diga a ordem."
+[[lembrar.perguntas]]
+p = "Uma consulta sem `ORDER BY` saiu em ordem dez vezes. Posso contar com isso?"
+r = "Não. A ordem foi coincidência do modo como o banco leu os dados. Outro volume, outra versão ou outro plano pode mudar tudo."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre `SELECT` e `WHERE`?"
+r = "O `SELECT` escolhe colunas. O `WHERE` escolhe linhas."
+[[lembrar.perguntas]]
+p = "Por que `LIMIT` sem `ORDER BY` é um risco?"
+r = "Porque o banco devolve algumas linhas quaisquer. Você pode ver dois livros diferentes a cada execução."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Codd (1970), A relational model of data for large shared data banks"
+url = "https://doi.org/10.1145/362384.362685"
+apoia = "Descrever o dado sem depender da ordem nem do caminho em que ele está guardado. DOI 10.1145/362384.362685."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB: comando SELECT"
+url = "https://duckdb.org/docs/2.0/sql/statements/select.html"
+apoia = "As partes do comando e o que cada uma faz."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do PostgreSQL: ordenar linhas"
+url = "https://www.postgresql.org/docs/current/queries-order.html"
+apoia = "Sem `ORDER BY`, a ordem não é especificada e não se deve contar com ela."
+
+[[visuais]]
+id = "estante"
+secao = "imagine"
+titulo = "O pedido descreve os livros, e não o corredor"
+como = "Ilustração. Os livros com borda amarela atendem ao pedido; os outros ficam na estante."
+alt = "Uma estante com seis livros de alturas diferentes; quatro têm borda amarela e dois saem marcados como primeiro e segundo"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="190" width="360" height="12" rx="3" fill="#8a5a35"/><rect x="40" y="85" width="40" height="105" rx="3" fill="#6b7785"/><path d="M44 99h32M44 176h32" stroke="#0f1419" stroke-width="2" opacity=".5"/><rect x="94" y="128" width="34" height="62" rx="3" fill="#34d399"/><path d="M98 142h26M98 176h26" stroke="#0f1419" stroke-width="2" opacity=".5"/><rect x="142" y="60" width="42" height="130" rx="3" fill="#c084fc"/><path d="M146 74h34M146 176h34" stroke="#0f1419" stroke-width="2" opacity=".5"/><rect x="198" y="98" width="38" height="92" rx="3" fill="#6aaeff"/><path d="M202 112h30M202 176h30" stroke="#0f1419" stroke-width="2" opacity=".5"/><rect x="250" y="40" width="46" height="150" rx="3" fill="#6b7785"/><path d="M254 54h38M254 176h38" stroke="#0f1419" stroke-width="2" opacity=".5"/><rect x="310" y="136" width="34" height="54" rx="3" fill="#f472b6"/><path d="M314 150h26M314 176h26" stroke="#0f1419" stroke-width="2" opacity=".5"/><g fill="none" stroke="#facc15" stroke-width="3"><rect x="91" y="125" width="40" height="68" rx="4"/><rect x="139" y="57" width="48" height="136" rx="4"/><rect x="195" y="95" width="44" height="98" rx="4"/><rect x="307" y="133" width="40" height="60" rx="4"/></g><g fill="#facc15"><circle cx="163" cy="34" r="16"/><circle cx="217" cy="72" r="16"/></g><text x="163" y="40" fill="#0f1419" font-size="17" text-anchor="middle" font-weight="700">1</text><text x="217" y="78" fill="#0f1419" font-size="17" text-anchor="middle" font-weight="700">2</text><text x="200" y="232" fill="#facc15" font-size="16" text-anchor="middle">amarelo = de 2010 para cá</text></svg>
+'''
+[[visuais]]
+id = "recorte"
+secao = "linhas"
+titulo = "O filtro corta linhas; o SELECT corta colunas"
+como = "Leia a tabela de cima para baixo. As linhas verdes passaram no filtro. As colunas azuis foram pedidas no `SELECT`."
+alt = "Tabela de seis livros: quatro linhas verdes passam no filtro de ano e duas não; as colunas título e páginas estão marcadas"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><rect x="30" y="44" width="340" height="196" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="30" y="44" width="340" height="28" rx="5" fill="#6aaeff" opacity=".28"/><text x="37" y="63" fill="#6aaeff" font-size="15" font-weight="700">título</text><text x="207" y="63" fill="#6aaeff" font-size="15" font-weight="700">ano</text><text x="277" y="63" fill="#6aaeff" font-size="15" font-weight="700">páginas</text><text x="37" y="91" fill="#e6edf3" font-size="15">Rio acima</text><text x="207" y="91" fill="#e6edf3" font-size="15">2004</text><text x="277" y="91" fill="#e6edf3" font-size="15">310</text><rect x="32" y="102" width="336" height="24" rx="4" fill="#34d399" opacity=".3"/><text x="37" y="119" fill="#e6edf3" font-size="15">Horta na janela</text><text x="207" y="119" fill="#e6edf3" font-size="15">2015</text><text x="277" y="119" fill="#e6edf3" font-size="15">120</text><rect x="32" y="130" width="336" height="24" rx="4" fill="#34d399" opacity=".3"/><text x="37" y="147" fill="#e6edf3" font-size="15">Mapa do som</text><text x="207" y="147" fill="#e6edf3" font-size="15">2021</text><text x="277" y="147" fill="#e6edf3" font-size="15">240</text><rect x="32" y="158" width="336" height="24" rx="4" fill="#34d399" opacity=".3"/><text x="37" y="175" fill="#e6edf3" font-size="15">Noite de feira</text><text x="207" y="175" fill="#e6edf3" font-size="15">2010</text><text x="277" y="175" fill="#e6edf3" font-size="15">180</text><text x="37" y="203" fill="#e6edf3" font-size="15">Ponte velha</text><text x="207" y="203" fill="#e6edf3" font-size="15">1998</text><text x="277" y="203" fill="#e6edf3" font-size="15">420</text><rect x="32" y="214" width="336" height="24" rx="4" fill="#34d399" opacity=".3"/><text x="37" y="231" fill="#e6edf3" font-size="15">Casa de barro</text><text x="207" y="231" fill="#e6edf3" font-size="15">2015</text><text x="277" y="231" fill="#e6edf3" font-size="15">90</text><g fill="none" stroke="#6aaeff" stroke-width="3"><path d="M34 34H196M274 34H366"/></g><text x="115" y="26" fill="#6aaeff" font-size="15" text-anchor="middle" font-weight="700">SELECT</text><text x="320" y="26" fill="#6aaeff" font-size="15" text-anchor="middle" font-weight="700">SELECT</text><text x="200" y="260" fill="#34d399" font-size="15" text-anchor="middle">verde = passou no WHERE</text></svg>
+'''
+[[visuais]]
+id = "funil"
+secao = "lembrar"
+titulo = "Cada parte deixa menos linhas"
+como = "Funil. De cima para baixo, quantas linhas sobram depois de cada parte da consulta."
+alt = "Funil com 6 linhas na tabela, 4 depois do WHERE e 2 depois do LIMIT"
+spec = '''{"type": "funnel", "title": "", "represents": "linhas em cada etapa", "stages": [{"label": "FROM", "value": 6}, {"label": "WHERE", "value": 4}, {"label": "LIMIT", "value": 2}]}'''

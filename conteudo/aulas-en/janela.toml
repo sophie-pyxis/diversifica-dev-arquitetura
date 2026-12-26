@@ -1,0 +1,150 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A window function looks at neighbouring rows to calculate a value, but keeps every row in the result."
+imagine = """
+In a queue, each person can look at whoever is in front, count how many have already gone and see their own place. Nobody leaves the queue to do that.
+
+`GROUP BY` squashes the whole queue into a single person. A window function leaves the queue as it is and writes a number on each person's hand.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE rides (rider VARCHAR, week INTEGER, km INTEGER);
+INSERT INTO rides VALUES
+  ('Lia', 1, 20), ('Lia', 2, 30), ('Lia', 3, 25),
+  ('Raí', 1, 30), ('Raí', 2, 10), ('Raí', 3, 40);
+'''
+
+[preveja]
+intro = "Two people cycled for three weeks. The query calculates three things for each week: the running total, the change since the week before and the overall position."
+codigo = '''
+SELECT rider, week, km,
+       sum(km) OVER (PARTITION BY rider ORDER BY week) AS running,
+       km - lag(km) OVER (PARTITION BY rider ORDER BY week) AS change,
+       rank() OVER (ORDER BY km DESC) AS position
+FROM rides
+ORDER BY rider, week;
+'''
+pergunta = "The table has 6 rows and 2 people. How many rows come out: 2 or 6?"
+resposta = "6 come out. The window calculates over a group of rows without merging them. The running total starts again at Raí, because each rider is a partition."
+
+[rodar]
+intro = "Look at three spots: the running total that starts again, the first change for each rider as `NULL`, and the two 30 km rides tied in position 2."
+
+[[linhas]]
+n = 1
+faz = "Shows the original columns."
+porque = "With a window, the detail is still there next to the calculation."
+[[linhas]]
+n = 2
+faz = "Adds up the rider's kilometres, from the first week to the current one."
+porque = "`OVER` turns the sum into a window. `PARTITION BY` separates the riders and `ORDER BY` says how far the sum has got."
+[[linhas]]
+n = 3
+faz = "Subtracts the same rider's value for the week before."
+porque = "`lag` fetches the row behind. In the first week there is none, and the result is `NULL`, not zero."
+[[linhas]]
+n = 4
+faz = "Gives the position of each ride among all of them, from longest to shortest."
+porque = "Without `PARTITION BY`, the window is the whole table. `rank` gives ties the same position and skips the next one: 2, 2, 4."
+[[linhas]]
+n = 5
+faz = "Reads the six rides."
+porque = "All three windows work on the same rows."
+[[linhas]]
+n = 6
+faz = "Sorts the final result."
+porque = "The order inside `OVER` serves the calculation. The order on the screen is this one."
+
+[quebre]
+intro = "Someone wants each rider's best week and filters by position inside the `WHERE`."
+codigo = '''
+SELECT rider, week, km
+FROM rides
+WHERE row_number() OVER (PARTITION BY rider ORDER BY km DESC) = 1
+ORDER BY rider;
+'''
+ler = """
+The message says that the `WHERE` clause cannot contain window functions.
+
+The reason is the order of the work: the database filters the rows first and only then calculates the windows. When `WHERE` runs, the position doesn't exist yet.
+"""
+conserto = '''
+WITH numbered AS (
+    SELECT rider, week, km,
+           row_number() OVER (PARTITION BY rider ORDER BY km DESC, week) AS place
+    FROM rides
+)
+SELECT rider, week, km
+FROM numbered
+WHERE place = 1
+ORDER BY rider;
+'''
+porque = "Calculate the window in one step and filter in the next. The fix also breaks ties by week, so the result doesn't depend on luck. DuckDB has a shortcut, `QUALIFY`, which not every database offers."
+
+[agora]
+pedido = "Work out each rider's **two-week moving average**: the current week and the one before."
+dica = "Inside `OVER`, after the order, say which rows are included: `ROWS BETWEEN 1 PRECEDING AND CURRENT ROW`."
+solucao = '''
+SELECT rider, week,
+       avg(km) OVER (
+           PARTITION BY rider ORDER BY week
+           ROWS BETWEEN 1 PRECEDING AND CURRENT ROW
+       ) AS avg_2
+FROM rides
+ORDER BY rider, week;
+'''
+explica = "In the first week the window has a single row, so the average is the value itself: 20 for Lia and 30 for Raí. If the report needs two full weeks, handle that row separately."
+
+[lembrar]
+resumo = "`GROUP BY` merges rows; a window calculates and leaves the rows as they are."
+[[lembrar.perguntas]]
+p = "What is the difference between `rank`, `dense_rank` and `row_number`?"
+r = "With a tie for second place: `rank` gives 2, 2, 4; `dense_rank` gives 2, 2, 3; `row_number` gives 2, 3, 4 and picks one of the tied rows to go first."
+[[lembrar.perguntas]]
+p = "Why might a running total jump when the ordering column has repeated values?"
+r = "Because the default window with `ORDER BY` includes every row tied with the current one. Break the ties or write `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`."
+[[lembrar.perguntas]]
+p = "When should you use a window instead of `GROUP BY`?"
+r = "When you need the detail and the summary side by side, such as each sale and the day's total."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Leis and others (2015), Efficient processing of window functions in analytical SQL queries"
+url = "https://doi.org/10.14778/2794367.2794375"
+apoia = "Ranking, moving averages and cumulative sums as uses of windows, and how to compute them. DOI 10.14778/2794367.2794375."
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB documentation: window functions"
+url = "https://duckdb.org/docs/2.0/sql/functions/window_functions.html"
+apoia = "Partition, order, the default window and the functions `lag`, `rank` and `row_number`."
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB documentation: the QUALIFY clause"
+url = "https://duckdb.org/docs/2.0/sql/query_syntax/qualify.html"
+apoia = "Filtering on the result of a window."
+
+[[visuais]]
+id = "fila"
+secao = "imagine"
+titulo = "Each person sees who came before without leaving the queue"
+como = "Illustration. The yellow frame is the window: the current person and whoever came before. It moves, and the queue stays whole."
+alt = "Four people in a queue with a yellow frame around two of them, and a number below each one"
+svg = '''
+<svg viewBox="0 0 400 225" font-family="system-ui"><rect width="400" height="225" fill="#0f1419"/><circle cx="62" cy="92" r="17" fill="#6aaeff"/><path d="M38 176q0-60 24-60t24 60z" fill="#6aaeff"/><text x="62" y="204" fill="#e6edf3" font-size="17" text-anchor="middle" font-weight="700">1</text><circle cx="154" cy="92" r="17" fill="#34d399"/><path d="M130 176q0-60 24-60t24 60z" fill="#34d399"/><text x="154" y="204" fill="#e6edf3" font-size="17" text-anchor="middle" font-weight="700">2</text><circle cx="246" cy="92" r="17" fill="#c084fc"/><path d="M222 176q0-60 24-60t24 60z" fill="#c084fc"/><text x="246" y="204" fill="#e6edf3" font-size="17" text-anchor="middle" font-weight="700">3</text><circle cx="338" cy="92" r="17" fill="#f472b6"/><path d="M314 176q0-60 24-60t24 60z" fill="#f472b6"/><text x="338" y="204" fill="#e6edf3" font-size="17" text-anchor="middle" font-weight="700">4</text><path d="M20 180H380" stroke="#64748b" stroke-width="3"/><rect class="move" x="30" y="60" width="156" height="126" rx="12" fill="none" stroke="#facc15" stroke-width="4"><animate attributeName="x" values="30;30;122;122;214;214;30" keyTimes="0;.25;.33;.58;.66;.95;1" dur="7s" repeatCount="indefinite"/></rect><text x="200" y="38" fill="#facc15" font-size="17" text-anchor="middle">the window moves, the queue stays</text></svg>
+'''
+[[visuais]]
+id = "particoes"
+secao = "linhas"
+titulo = "The running total starts again for each rider"
+como = "The colours separate the partitions. Compare the last column at the change from Lia to Raí."
+alt = "Table of six rides with kilometres and running total: Lia 20, 50, 75; Raí 30, 40, 80"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><rect x="30" y="18" width="340" height="196" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="30" y="18" width="340" height="28" rx="5" fill="#6aaeff" opacity=".28"/><text x="37" y="37" fill="#6aaeff" font-size="15" font-weight="700">rider</text><text x="117" y="37" fill="#6aaeff" font-size="15" font-weight="700">week</text><text x="207" y="37" fill="#6aaeff" font-size="15" font-weight="700">km</text><text x="267" y="37" fill="#6aaeff" font-size="15" font-weight="700">running</text><rect x="32" y="48" width="336" height="24" rx="4" fill="#6aaeff" opacity=".3"/><text x="37" y="65" fill="#e6edf3" font-size="15">Lia</text><text x="117" y="65" fill="#e6edf3" font-size="15">1</text><text x="207" y="65" fill="#e6edf3" font-size="15">20</text><text x="267" y="65" fill="#e6edf3" font-size="15">20</text><rect x="32" y="76" width="336" height="24" rx="4" fill="#6aaeff" opacity=".3"/><text x="37" y="93" fill="#e6edf3" font-size="15">Lia</text><text x="117" y="93" fill="#e6edf3" font-size="15">2</text><text x="207" y="93" fill="#e6edf3" font-size="15">30</text><text x="267" y="93" fill="#e6edf3" font-size="15">50</text><rect x="32" y="104" width="336" height="24" rx="4" fill="#6aaeff" opacity=".3"/><text x="37" y="121" fill="#e6edf3" font-size="15">Lia</text><text x="117" y="121" fill="#e6edf3" font-size="15">3</text><text x="207" y="121" fill="#e6edf3" font-size="15">25</text><text x="267" y="121" fill="#e6edf3" font-size="15">75</text><rect x="32" y="132" width="336" height="24" rx="4" fill="#34d399" opacity=".3"/><text x="37" y="149" fill="#e6edf3" font-size="15">Raí</text><text x="117" y="149" fill="#e6edf3" font-size="15">1</text><text x="207" y="149" fill="#e6edf3" font-size="15">30</text><text x="267" y="149" fill="#e6edf3" font-size="15">30</text><rect x="32" y="160" width="336" height="24" rx="4" fill="#34d399" opacity=".3"/><text x="37" y="177" fill="#e6edf3" font-size="15">Raí</text><text x="117" y="177" fill="#e6edf3" font-size="15">2</text><text x="207" y="177" fill="#e6edf3" font-size="15">10</text><text x="267" y="177" fill="#e6edf3" font-size="15">40</text><rect x="32" y="188" width="336" height="24" rx="4" fill="#34d399" opacity=".3"/><text x="37" y="205" fill="#e6edf3" font-size="15">Raí</text><text x="117" y="205" fill="#e6edf3" font-size="15">3</text><text x="207" y="205" fill="#e6edf3" font-size="15">40</text><text x="267" y="205" fill="#e6edf3" font-size="15">80</text><path d="M30 130H370" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/></svg>
+'''
+[[visuais]]
+id = "linhas"
+secao = "lembrar"
+titulo = "Raí slowed in week 2 and overtook Lia in week 3"
+como = "Lines with each rider's running total. The slope is how much they cycled that week."
+alt = "Line chart: Lia goes from 20 to 50 and 75; Raí goes from 30 to 40 and 80"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "running kilometres", "x": ["wk 1", "wk 2", "wk 3"], "series": [{"name": "Lia", "values": [20, 50, 75]}, {"name": "Raí", "values": [30, 40, 80]}]}'''

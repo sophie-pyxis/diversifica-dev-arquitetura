@@ -1,0 +1,140 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "DuckDB runs inside your program and asks SQL questions of files directly. You don't need to install a server or load a table first."
+imagine = """
+Someone hands you a box with the month's market receipts. You could rent a storeroom, put up shelves, file every receipt and only then do the sums. Or you could open the box on the table, with a magnifying glass, and answer now.
+
+DuckDB is the magnifying glass. It reads the file where it is, answers and closes it. When the work grows and several people write at the same time, the storeroom makes sense again.
+"""
+linguagem = "sql"
+preparo = '''
+COPY (SELECT * FROM (VALUES ('kiwi', 3.5), ('grape', 2.0), ('kiwi', 1.5))
+      AS t (product, kilos)) TO 'market.csv' (HEADER);
+COPY (SELECT * FROM (VALUES ('kiwi', '3.5'), ('grape', 'n/a'))
+      AS t (product, kilos)) TO 'scales.csv' (HEADER);
+COPY (SELECT 'kiwi' AS product, 4 AS kilos) TO 'day_1.csv' (HEADER);
+COPY (SELECT 'grape' AS product, 6 AS kilos) TO 'day_2.csv' (HEADER);
+'''
+
+[preveja]
+intro = "The setup writes a few CSV files to the lesson folder, as if someone had sent them to you. Notice that the code has no `CREATE TABLE`."
+codigo = '''
+SELECT product, sum(kilos) AS kilos
+FROM 'market.csv'
+GROUP BY product
+ORDER BY product;
+
+COPY (SELECT * FROM 'market.csv') TO 'market.parquet';
+
+SELECT count(*) AS row_count, max(typeof(kilos)) AS type
+FROM 'market.parquet';
+'''
+pergunta = "At the end, how many tables exist in the database: 0, 1 or 2?"
+resposta = "None. The queries read the files directly, and `COPY` created another file, not a table. The database acted as an engine, not as a store."
+
+[rodar]
+intro = "Look at the tables box on the side: it stays empty from start to finish. The last result shows that the number reached Parquet as a number, `DOUBLE`."
+
+[[linhas]]
+n = 1
+faz = "Asks for the sum of kilos per product."
+porque = "It is the same SQL as in the previous lessons. Only the origin of the rows changes."
+[[linhas]]
+n = 2
+faz = "Uses the file name in place of a table."
+porque = "DuckDB opens the CSV, reads a sample and works out the column names and types. A CSV stores only text."
+[[linhas]]
+n = 3
+faz = "Groups by product."
+porque = "The two kiwi rows become one."
+[[linhas]]
+n = 4
+faz = "Sorts the result."
+porque = "A file doesn't guarantee reading order either."
+[[linhas]]
+n = 6
+faz = "Writes the content of the CSV to a Parquet file."
+porque = "Parquet stores the data by column and writes the types inside the file. The guessing is done only once."
+[[linhas]]
+n = 8
+faz = "Counts the rows and shows the type of the kilos column."
+porque = "Checking the count and the type after a conversion is a short test that avoids surprises."
+[[linhas]]
+n = 9
+faz = "Reads the new file."
+porque = "For a query that uses few columns, DuckDB reads only the requested columns from Parquet."
+
+[quebre]
+intro = "Another file has arrived from the scales. Whoever filled it in wrote `n/a` when nothing was weighed."
+codigo = '''
+SELECT sum(kilos) AS kilos
+FROM 'scales.csv';
+'''
+ler = """
+The message says there is no `sum(VARCHAR)`: the sum doesn't accept text. Then comes the list of types it does accept.
+
+A single `n/a` made the whole column stop looking like numbers, and DuckDB read it as text. The error is a good thing: another program might swap the `n/a` for zero without telling you.
+"""
+conserto = '''
+SELECT sum(kilos) AS kilos
+FROM read_csv('scales.csv', nullstr = 'n/a');
+'''
+porque = "`nullstr` says which text means a missing value. The column becomes numeric again and the unweighed value becomes `NULL`. State it when you read, instead of editing the file by hand."
+
+[agora]
+pedido = "There is one file per day: `day_1.csv` and `day_2.csv`. Add up the kilos in **each file** with a single query."
+dica = "An asterisk stands for any text in the name: `day_*.csv`. The option `filename = true` in `read_csv` creates a column with the file name."
+solucao = '''
+SELECT filename, sum(kilos) AS kilos
+FROM read_csv('day_*.csv', filename = true)
+GROUP BY filename
+ORDER BY filename;
+'''
+explica = "The files were read as if they were a single table. Keeping the file name on each row lets you find out where a strange value came from."
+
+[lembrar]
+resumo = "Read the file where it is; create a table only when you need to keep it."
+[[lembrar.perguntas]]
+p = "When is DuckDB not the right choice?"
+r = "When many programs write to the same database at the same time, as in an app with customers. That is a job for a transactional database."
+[[lembrar.perguntas]]
+p = "Why convert CSV to Parquet if the query already works on the CSV?"
+r = "Because Parquet stores the types, compresses better and lets you read only some columns. A CSV has to be read and interpreted in full for every query."
+[[lembrar.perguntas]]
+p = "What should you check right after reading someone else's CSV?"
+r = "The number of rows, the type of each column and which text was used to say a value is missing."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Raasveldt and Mühleisen (2019), DuckDB: an embeddable analytical database"
+url = "https://doi.org/10.1145/3299869.3320212"
+apoia = "A database for analytical queries that runs inside another process. DOI 10.1145/3299869.3320212."
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB 2.0 documentation: CSV import"
+url = "https://duckdb.org/docs/2.0/data/csv/overview.html"
+apoia = "Type detection, `nullstr` and the column with the file name."
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB 2.0 documentation: reading and writing Parquet"
+url = "https://duckdb.org/docs/2.0/data/parquet/overview.html"
+apoia = "Only the requested columns are read from the Parquet file."
+
+[[visuais]]
+id = "lupa"
+secao = "imagine"
+titulo = "The magnifying glass goes to the file; the file stays put"
+como = "Illustration. The magnifying glass moves over the files and the answer appears beside them. No table was created."
+alt = "A magnifying glass over two files, a CSV and a Parquet, with an arrow to the answer: kiwi 5 kilos"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><path d="M20 34h70l18 18v82h-88z" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><path d="M90 34v18h18" fill="none" stroke="#6aaeff" stroke-width="2.5"/><text x="30" y="74" fill="#a9b7c6" font-size="15" text-anchor="start">kiwi,3.5</text><text x="30" y="94" fill="#a9b7c6" font-size="15" text-anchor="start">grape,2.0</text><text x="30" y="114" fill="#a9b7c6" font-size="15" text-anchor="start">kiwi,1.5</text><text x="64" y="156" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">market.csv</text><path d="M130 34h70l18 18v82h-88z" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><path d="M200 34v18h18" fill="none" stroke="#34d399" stroke-width="2.5"/><text x="140" y="74" fill="#a9b7c6" font-size="15" text-anchor="start">name</text><text x="140" y="94" fill="#a9b7c6" font-size="15" text-anchor="start">kilos</text><text x="140" y="114" fill="#a9b7c6" font-size="15" text-anchor="start">types</text><text x="174" y="156" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">.parquet</text><g class="move"><circle cx="70" cy="88" r="34" fill="#facc15" fill-opacity=".14" stroke="#facc15" stroke-width="5"/><path d="M95 112l28 30" stroke="#facc15" stroke-width="9" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0 0;106 0;0 0" dur="6s" repeatCount="indefinite"/></g><path d="M232 88H276" stroke="#a9b7c6" stroke-width="2.5"/><path d="M274 81l12 7-12 7z" fill="#a9b7c6"/><rect x="290" y="60" width="96" height="56" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="338.0" y="85.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">kiwi: 5</text><text x="338.0" y="105.0" fill="#a9b7c6" font-size="15" text-anchor="middle">kg</text></svg>
+'''
+[[visuais]]
+id = "tipos"
+secao = "linhas"
+titulo = "CSV stores text; Parquet stores text and type"
+como = "Compare the two panels. On top, each CSV line is one string. Below, Parquet separates the columns and writes the type of each one."
+alt = "On top, three lines of comma-separated text; below, two columns with the types VARCHAR and DOUBLE"
+svg = '''
+<svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><text x="20" y="28" fill="#6aaeff" font-size="17" text-anchor="start" font-weight="700">CSV</text><rect x="20" y="38" width="360" height="82" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g font-family="monospace"><text x="34" y="62" fill="#e6edf3" font-size="16" text-anchor="start">kiwi,3.5</text><text x="34" y="84" fill="#e6edf3" font-size="16" text-anchor="start">grape,2.0</text><text x="34" y="106" fill="#e6edf3" font-size="16" text-anchor="start">kiwi,1.5</text></g><text x="366" y="84" fill="#a9b7c6" font-size="15" text-anchor="end">reads all, always</text><text x="20" y="150" fill="#34d399" font-size="17" text-anchor="start" font-weight="700">Parquet</text><rect x="20" y="160" width="172" height="98" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="34" y="182" fill="#34d399" font-size="15" text-anchor="start" font-weight="700">product: VARCHAR</text><text x="34" y="204" fill="#e6edf3" font-size="16" text-anchor="start">kiwi</text><text x="34" y="224" fill="#e6edf3" font-size="16" text-anchor="start">grape</text><text x="34" y="244" fill="#e6edf3" font-size="16" text-anchor="start">kiwi</text><rect x="208" y="160" width="172" height="98" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="222" y="182" fill="#34d399" font-size="15" text-anchor="start" font-weight="700">kilos: DOUBLE</text><text x="222" y="204" fill="#e6edf3" font-size="16" text-anchor="start">3.5</text><text x="222" y="224" fill="#e6edf3" font-size="16" text-anchor="start">2.0</text><text x="222" y="244" fill="#e6edf3" font-size="16" text-anchor="start">1.5</text></svg>
+'''

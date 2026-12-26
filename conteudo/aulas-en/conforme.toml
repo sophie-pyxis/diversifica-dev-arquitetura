@@ -1,0 +1,180 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Two areas can compare numbers only when they use the same dimension, with the same names and the same values. The bus matrix shows where that agreement is needed."
+imagine = """
+On an underground map, two lines cross at a station with the same name on both signs. That is why you can change trains.
+
+If one line called the station "Centre" and the other "Market Square", the trains would stop at the same place and nobody would know how to change. A **conformed dimension** is the station with a single name.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE dim_patient (id INTEGER, district VARCHAR);
+INSERT INTO dim_patient VALUES (1, 'Centre'), (2, 'Centre'), (3, 'Lake'), (4, 'Hill');
+CREATE TABLE visits (patient_id INTEGER);
+INSERT INTO visits VALUES (1), (1), (2), (3);
+CREATE TABLE pickups (patient_id INTEGER, boxes INTEGER);
+INSERT INTO pickups VALUES (1, 2), (3, 1), (4, 5);
+CREATE TABLE visit_summary (district VARCHAR, visits INTEGER);
+INSERT INTO visit_summary VALUES ('Centre', 3), ('Lake', 1);
+CREATE TABLE pharmacy_summary (district VARCHAR, boxes INTEGER);
+INSERT INTO pharmacy_summary VALUES ('CENTRE', 2), ('The Lake', 1);
+CREATE TABLE bus_matrix (process VARCHAR, dimension VARCHAR);
+INSERT INTO bus_matrix VALUES
+  ('visit', 'date'), ('visit', 'patient'), ('visit', 'doctor'),
+  ('pharmacy', 'date'), ('pharmacy', 'patient'), ('pharmacy', 'medicine'),
+  ('vaccine', 'date'), ('vaccine', 'patient');
+'''
+
+[preveja]
+intro = "A health centre has two processes: visits and pharmacy. Both point to the same patient table. The query summarises each one in a step and only then puts them side by side."
+codigo = '''
+WITH clinic AS (
+    SELECT p.district, count(*) AS visits
+    FROM visits AS c JOIN dim_patient AS p ON p.id = c.patient_id
+    GROUP BY p.district
+),
+pharmacy AS (
+    SELECT p.district, sum(u.boxes) AS boxes
+    FROM pickups AS u JOIN dim_patient AS p ON p.id = u.patient_id
+    GROUP BY p.district
+)
+SELECT district, a.visits, f.boxes
+FROM clinic AS a
+FULL JOIN pharmacy AS f USING (district)
+ORDER BY district;
+'''
+pergunta = "Hill had no visits, but picked up 5 boxes. Does it disappear from the result or appear with `NULL`?"
+resposta = "It appears, with `NULL` for visits. `FULL JOIN` keeps both sides. With an inner join, the district that only uses the pharmacy would disappear, and nobody would notice."
+
+[rodar]
+intro = "Each row of the result brings together numbers from two processes. That only works because \"Centre\" is written the same way in both."
+
+[[linhas]]
+n = 1
+faz = "Opens the summary of visits."
+porque = "Each process is summarised on its own before it meets the other."
+[[linhas]]
+n = 2
+faz = "Counts the visits per district."
+porque = "The grain changes from \"one visit\" to \"one district\"."
+[[linhas]]
+n = 3
+faz = "Fetches the district from the patient dimension."
+porque = "The district isn't in the fact. It comes from a single table, for everyone."
+[[linhas]]
+n = 4
+faz = "Makes one row per district."
+porque = "Without this step, joining the two facts would multiply rows."
+[[linhas]]
+n = 6
+faz = "Opens the pharmacy summary."
+porque = "The same recipe, another process."
+[[linhas]]
+n = 7
+faz = "Adds up the boxes picked up per district."
+porque = "The measure is different, but the district is the same."
+[[linhas]]
+n = 8
+faz = "Uses the same patient dimension."
+porque = "This is what conforming means: both teams read the district from the same place."
+[[linhas]]
+n = 9
+faz = "Also reduces it to one row per district."
+porque = "Now the two summaries have the same grain and can meet."
+[[linhas]]
+n = 11
+faz = "Asks for both measures side by side."
+porque = "Reading across facts like this is called **drill across**."
+[[linhas]]
+n = 12
+faz = "Starts from the visits summary."
+porque = "The order doesn't matter here, because both sides will be kept."
+[[linhas]]
+n = 13
+faz = "Joins by district without losing anyone."
+porque = "`USING (district)` joins on the column of that name and shows it once."
+[[linhas]]
+n = 14
+faz = "Sorts by district."
+porque = "The table comes out ready for the dashboard."
+
+[quebre]
+intro = "Now each area has sent its own ready-made summary, with the district written in its own way."
+codigo = '''
+SELECT district, a.visits, f.boxes
+FROM visit_summary AS a
+FULL JOIN pharmacy_summary AS f USING (district)
+ORDER BY district;
+'''
+ler = """
+Four rows come out, and none has both numbers. To the database, `CENTRE` and `Centre` are different texts, and `The Lake` isn't `Lake`.
+
+Both areas have a column called `district`. The column name is the same, but the content isn't. Conforming only the name doesn't solve it.
+"""
+conserto = '''
+CREATE TABLE district_map (written VARCHAR, correct VARCHAR);
+INSERT INTO district_map VALUES ('CENTRE', 'Centre'), ('The Lake', 'Lake');
+SELECT a.district, a.visits, f.boxes
+FROM visit_summary AS a
+JOIN district_map AS d ON d.correct = a.district
+JOIN pharmacy_summary AS f ON f.district = d.written
+ORDER BY a.district;
+'''
+porque = "The mapping table fixes today's report. The lasting repair is another: agree on a single list of districts, with someone responsible for it, and have both areas use it."
+
+[agora]
+pedido = "The `bus_matrix` table lists which dimensions each process uses. Show the dimensions used by **more than one process**: these are the ones that need an agreement between areas."
+dica = "Group by dimension and filter the groups with `HAVING`."
+solucao = '''
+SELECT dimension, count(*) AS processes
+FROM bus_matrix
+GROUP BY dimension
+HAVING count(*) > 1
+ORDER BY dimension;
+'''
+explica = "Date and patient serve three processes: an agreement on them pays off three times. Doctor and medicine can stay with whoever uses them, until another process needs them."
+
+[lembrar]
+resumo = "Same column, same content, same owner: then the numbers can talk."
+[[lembrar.perguntas]]
+p = "Why summarise each fact before joining the two?"
+r = "Because a patient has several visits and several pickups. Joining them directly would combine all with all and inflate the sums."
+[[lembrar.perguntas]]
+p = "How do you read the bus matrix?"
+r = "Each row is a business process, each column is a dimension. A column with several marks is a dimension to conform."
+[[lembrar.perguntas]]
+p = "Two areas have different, legitimate definitions of customer. What do you do?"
+r = "I give them different names: customer with an account and customer who bought. I conform what they share and don't force one word to carry two meanings."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Cuzzocrea (2025), Drill-CODA: a framework for supporting drill-across multidimensional big data analytics over big co-occurrence aggregate hierarchical data"
+url = "https://doi.org/10.1007/s42979-025-04440-0"
+apoia = "Drill across as an analysis operation that spans more than one set of data. DOI 10.1007/s42979-025-04440-0."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: conformed dimensions"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/conformed-dimension/"
+apoia = "The same column names and the same content, to align different facts."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: enterprise data warehouse bus matrix"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/enterprise-data-warehouse-bus-matrix/"
+apoia = "Processes in the rows, dimensions in the columns, and delivery one row at a time."
+
+[[visuais]]
+id = "metro"
+secao = "imagine"
+titulo = "The shared station lets you change lines"
+como = "Illustration. Each coloured line is a process. The white station is the dimension both use."
+alt = "Underground map with the blue line for visits and the green line for the pharmacy, crossing at the Patient station"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M24 70H140L260 170H376" fill="none" stroke="#6aaeff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 170H140L260 70H376" fill="none" stroke="#34d399" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><g fill="#0f1419" stroke="#e6edf3" stroke-width="3"><circle cx="70" cy="70" r="8"/><circle cx="70" cy="170" r="8"/><circle cx="326" cy="70" r="8"/><circle cx="326" cy="170" r="8"/></g><circle cx="200" cy="120" r="19" fill="#e6edf3" stroke="#facc15" stroke-width="6"/><text x="24" y="48" fill="#6aaeff" font-size="17" text-anchor="start" font-weight="700">visits</text><text x="24" y="204" fill="#34d399" font-size="17" text-anchor="start" font-weight="700">pharmacy</text><text x="200" y="66" fill="#facc15" font-size="18" text-anchor="middle" font-weight="700">Patient</text><text x="326" y="48" fill="#a9b7c6" font-size="16" text-anchor="middle">medicine</text><text x="326" y="204" fill="#a9b7c6" font-size="16" text-anchor="middle">doctor</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M24 70H140L260 170H376"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M24 170H140L260 70H376"/></circle></svg>
+'''
+[[visuais]]
+id = "matriz"
+secao = "linhas"
+titulo = "Date and patient need an agreement between three areas"
+como = "Bus matrix. Read down the columns: the more marks, the more areas depend on the same definition."
+alt = "Matrix with visit, pharmacy and vaccine in the rows and date, patient, doctor and medicine in the columns; date and patient are marked in all three"
+spec = '''{"type": "matrix", "title": "", "represents": "the health centre's processes and dimensions", "width": 640, "labelWidth": 130, "rows": ["Visit", "Pharmacy", "Vaccine"], "cols": ["Date", "Patient", "Doctor", "Medicine"], "cells": {"Visit|Date": "uses", "Visit|Patient": "uses", "Visit|Doctor": "uses", "Pharmacy|Date": "uses", "Pharmacy|Patient": "uses", "Pharmacy|Medicine": "uses", "Vaccine|Date": "uses", "Vaccine|Patient": "uses"}, "values": {"uses": "consumer"}, "legend": {"uses": "uses the dimension"}}'''

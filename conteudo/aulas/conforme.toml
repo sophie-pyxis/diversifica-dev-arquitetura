@@ -1,0 +1,180 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Duas áreas só podem comparar números quando usam a mesma dimensão, com os mesmos nomes e os mesmos valores. A matriz de barramento mostra onde esse acordo é necessário."
+imagine = """
+Em um mapa de metrô, duas linhas se cruzam em uma estação com o mesmo nome nas duas placas. É por isso que você consegue trocar de linha.
+
+Se uma linha chamasse a estação de "Centro" e a outra de "Praça Central", os trens passariam no mesmo lugar e ninguém saberia fazer a baldeação. Uma **dimensão conformada** é a estação com um nome só.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE dim_paciente (id INTEGER, bairro VARCHAR);
+INSERT INTO dim_paciente VALUES (1, 'Centro'), (2, 'Centro'), (3, 'Lago'), (4, 'Serra');
+CREATE TABLE consultas (paciente_id INTEGER);
+INSERT INTO consultas VALUES (1), (1), (2), (3);
+CREATE TABLE retiradas (paciente_id INTEGER, caixas INTEGER);
+INSERT INTO retiradas VALUES (1, 2), (3, 1), (4, 5);
+CREATE TABLE resumo_consultas (bairro VARCHAR, consultas INTEGER);
+INSERT INTO resumo_consultas VALUES ('Centro', 3), ('Lago', 1);
+CREATE TABLE resumo_farmacia (bairro VARCHAR, caixas INTEGER);
+INSERT INTO resumo_farmacia VALUES ('CENTRO', 2), ('Lagoa', 1);
+CREATE TABLE matriz (processo VARCHAR, dimensao VARCHAR);
+INSERT INTO matriz VALUES
+  ('consulta', 'data'), ('consulta', 'paciente'), ('consulta', 'médico'),
+  ('farmácia', 'data'), ('farmácia', 'paciente'), ('farmácia', 'remédio'),
+  ('vacina', 'data'), ('vacina', 'paciente');
+'''
+
+[preveja]
+intro = "Um posto de saúde tem dois processos: consultas e farmácia. Os dois apontam para a mesma tabela de pacientes. A consulta resume cada um em uma etapa e só depois os põe lado a lado."
+codigo = '''
+WITH atendimento AS (
+    SELECT p.bairro, count(*) AS consultas
+    FROM consultas AS c JOIN dim_paciente AS p ON p.id = c.paciente_id
+    GROUP BY p.bairro
+),
+farmacia AS (
+    SELECT p.bairro, sum(r.caixas) AS caixas
+    FROM retiradas AS r JOIN dim_paciente AS p ON p.id = r.paciente_id
+    GROUP BY p.bairro
+)
+SELECT bairro, a.consultas, f.caixas
+FROM atendimento AS a
+FULL JOIN farmacia AS f USING (bairro)
+ORDER BY bairro;
+'''
+pergunta = "A Serra não teve consulta, mas retirou 5 caixas. Ela some do resultado ou aparece com `NULL`?"
+resposta = "Aparece, com `NULL` em consultas. O `FULL JOIN` guarda os dois lados. Com uma junção interna, o bairro que só usa a farmácia sumiria, e ninguém perceberia."
+
+[rodar]
+intro = "Cada linha do resultado junta números de dois processos. Isso só funciona porque \"Centro\" é escrito do mesmo jeito nos dois."
+
+[[linhas]]
+n = 1
+faz = "Abre o resumo das consultas."
+porque = "Cada processo é resumido sozinho antes de se encontrar com o outro."
+[[linhas]]
+n = 2
+faz = "Conta as consultas por bairro."
+porque = "O grão muda de \"uma consulta\" para \"um bairro\"."
+[[linhas]]
+n = 3
+faz = "Busca o bairro na dimensão de pacientes."
+porque = "O bairro não está no fato. Vem de uma tabela só, para todo mundo."
+[[linhas]]
+n = 4
+faz = "Faz uma linha por bairro."
+porque = "Sem essa redução, juntar os dois fatos multiplicaria linhas."
+[[linhas]]
+n = 6
+faz = "Abre o resumo da farmácia."
+porque = "Mesma receita, outro processo."
+[[linhas]]
+n = 7
+faz = "Soma as caixas retiradas por bairro."
+porque = "A medida é outra, mas o bairro é o mesmo."
+[[linhas]]
+n = 8
+faz = "Usa a mesma dimensão de pacientes."
+porque = "Aqui está a conformidade: as duas áreas leem o bairro do mesmo lugar."
+[[linhas]]
+n = 9
+faz = "Também reduz a uma linha por bairro."
+porque = "Agora os dois resumos têm o mesmo grão e podem se encontrar."
+[[linhas]]
+n = 11
+faz = "Pede as duas medidas lado a lado."
+porque = "Essa leitura entre fatos se chama **drill across**."
+[[linhas]]
+n = 12
+faz = "Começa pelo resumo de consultas."
+porque = "A ordem não importa aqui, porque os dois lados serão guardados."
+[[linhas]]
+n = 13
+faz = "Junta pelo bairro, sem perder ninguém."
+porque = "`USING (bairro)` junta pela coluna de mesmo nome e mostra uma só."
+[[linhas]]
+n = 14
+faz = "Ordena por bairro."
+porque = "A tabela sai pronta para o painel."
+
+[quebre]
+intro = "Agora cada área mandou o seu resumo pronto, com o bairro escrito do seu jeito."
+codigo = '''
+SELECT bairro, a.consultas, f.caixas
+FROM resumo_consultas AS a
+FULL JOIN resumo_farmacia AS f USING (bairro)
+ORDER BY bairro;
+'''
+ler = """
+Saem quatro linhas, e nenhuma tem os dois números. Para o banco, `CENTRO` e `Centro` são textos diferentes, e `Lagoa` não é `Lago`.
+
+As duas áreas têm uma coluna chamada `bairro`. O nome da coluna é igual, mas o conteúdo não é. Conformar só o nome não resolve.
+"""
+conserto = '''
+CREATE TABLE de_para (escrito VARCHAR, correto VARCHAR);
+INSERT INTO de_para VALUES ('CENTRO', 'Centro'), ('Lagoa', 'Lago');
+SELECT a.bairro, a.consultas, f.caixas
+FROM resumo_consultas AS a
+JOIN de_para AS d ON d.correto = a.bairro
+JOIN resumo_farmacia AS f ON f.bairro = d.escrito
+ORDER BY a.bairro;
+'''
+porque = "A tabela de correspondência resolve o relatório de hoje. O conserto durável é outro: combinar uma lista única de bairros, com uma pessoa responsável, e fazer as duas áreas a usarem."
+
+[agora]
+pedido = "A tabela `matriz` lista quais dimensões cada processo usa. Mostre as dimensões usadas por **mais de um processo**: são elas que precisam de acordo entre as áreas."
+dica = "Agrupe por dimensão e filtre os grupos com `HAVING`."
+solucao = '''
+SELECT dimensao, count(*) AS processos
+FROM matriz
+GROUP BY dimensao
+HAVING count(*) > 1
+ORDER BY dimensao;
+'''
+explica = "Data e paciente servem a três processos: um acordo sobre elas vale três vezes. Médico e remédio podem ficar com quem os usa, até outro processo precisar."
+
+[lembrar]
+resumo = "Mesma coluna, mesmo conteúdo, mesmo dono: aí os números conversam."
+[[lembrar.perguntas]]
+p = "Por que resumir cada fato antes de juntar os dois?"
+r = "Porque um paciente tem várias consultas e várias retiradas. Juntar direto combinaria todas com todas e inflaria as somas."
+[[lembrar.perguntas]]
+p = "Como se lê a matriz de barramento?"
+r = "Cada linha é um processo de negócio, cada coluna é uma dimensão. Uma coluna com várias marcas é uma dimensão a conformar."
+[[lembrar.perguntas]]
+p = "Duas áreas têm definições diferentes e legítimas de cliente. O que você faz?"
+r = "Dou nomes diferentes: cliente com conta e cliente que comprou. Conformo o que é comum às duas e não forço uma palavra a ter dois sentidos."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Cuzzocrea (2025), Drill-CODA: a framework for supporting drill-across multidimensional big data analytics over big co-occurrence aggregate hierarchical data"
+url = "https://doi.org/10.1007/s42979-025-04440-0"
+apoia = "Drill across como operação de análise que atravessa mais de um conjunto de dados. DOI 10.1007/s42979-025-04440-0."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: dimensões conformadas"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/conformed-dimension/"
+apoia = "Mesmos nomes de coluna e mesmo conteúdo, para alinhar fatos diferentes."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: matriz de barramento"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/enterprise-data-warehouse-bus-matrix/"
+apoia = "Processos nas linhas, dimensões nas colunas, e a ordem de entrega por linha."
+
+[[visuais]]
+id = "metro"
+secao = "imagine"
+titulo = "A estação comum permite trocar de linha"
+como = "Ilustração. Cada linha colorida é um processo. A estação branca é a dimensão que os dois usam."
+alt = "Mapa de metrô com a linha azul das consultas e a linha verde da farmácia, que se cruzam na estação Paciente"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M24 70H140L260 170H376" fill="none" stroke="#6aaeff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 170H140L260 70H376" fill="none" stroke="#34d399" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><g fill="#0f1419" stroke="#e6edf3" stroke-width="3"><circle cx="70" cy="70" r="8"/><circle cx="70" cy="170" r="8"/><circle cx="326" cy="70" r="8"/><circle cx="326" cy="170" r="8"/></g><circle cx="200" cy="120" r="19" fill="#e6edf3" stroke="#facc15" stroke-width="6"/><text x="24" y="48" fill="#6aaeff" font-size="17" text-anchor="start" font-weight="700">consultas</text><text x="24" y="204" fill="#34d399" font-size="17" text-anchor="start" font-weight="700">farmácia</text><text x="200" y="66" fill="#facc15" font-size="18" text-anchor="middle" font-weight="700">Paciente</text><text x="326" y="48" fill="#a9b7c6" font-size="16" text-anchor="middle">remédio</text><text x="326" y="204" fill="#a9b7c6" font-size="16" text-anchor="middle">médico</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M24 70H140L260 170H376"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M24 170H140L260 70H376"/></circle></svg>
+'''
+[[visuais]]
+id = "matriz"
+secao = "linhas"
+titulo = "Data e paciente pedem acordo entre as três áreas"
+como = "Matriz de barramento. Leia por coluna: quanto mais marcas, mais áreas dependem da mesma definição."
+alt = "Matriz com consulta, farmácia e vacina nas linhas e data, paciente, médico e remédio nas colunas; data e paciente estão marcadas nas três"
+spec = '''{"type": "matrix", "title": "", "represents": "processos e dimensões do posto", "width": 640, "labelWidth": 130, "rows": ["Consulta", "Farmácia", "Vacina"], "cols": ["Data", "Paciente", "Médico", "Remédio"], "cells": {"Consulta|Data": "usa", "Consulta|Paciente": "usa", "Consulta|Médico": "usa", "Farmácia|Data": "usa", "Farmácia|Paciente": "usa", "Farmácia|Remédio": "usa", "Vacina|Data": "usa", "Vacina|Paciente": "usa"}, "values": {"usa": "consumer"}, "legend": {"usa": "usa a dimensão"}}'''

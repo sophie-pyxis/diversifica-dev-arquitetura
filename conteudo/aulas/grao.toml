@@ -1,0 +1,136 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "O grão diz o que uma linha da tabela representa. Escreva essa frase antes de escolher qualquer coluna, porque ela decide o que pode ser somado."
+imagine = """
+Em uma festa de bairro, alguém monta um álbum. A regra é uma foto por pessoa ou uma foto por família? Com uma foto por pessoa, contar fotos dá o número de convidados. Com uma por família, dá outra coisa.
+
+Se as duas regras se misturam no mesmo álbum, a contagem não serve para nada, e nenhuma foto está errada. O que faltou foi combinar o que cada página representa.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE recebimentos (pagamento INTEGER, contrato VARCHAR, parcela INTEGER, valor INTEGER);
+INSERT INTO recebimentos VALUES (1, 'C1', 1, 100), (2, 'C1', 2, 60), (3, 'C1', 2, 40), (4, 'C2', 1, 50);
+CREATE TABLE misturada (nivel VARCHAR, contrato VARCHAR, valor INTEGER);
+INSERT INTO misturada VALUES
+  ('pagamento', 'C1', 100), ('pagamento', 'C1', 60), ('pagamento', 'C1', 40),
+  ('pagamento', 'C2', 50), ('contrato', 'C1', 200), ('contrato', 'C2', 50);
+'''
+
+[preveja]
+intro = "Uma clínica odontológica recebe tratamentos em parcelas. A documentação da tabela diz \"uma linha por parcela\". A consulta confere se isso é verdade."
+codigo = '''
+SELECT count(*) AS linhas,
+       count(DISTINCT (contrato, parcela)) AS parcelas,
+       count(DISTINCT pagamento) AS pagamentos,
+       sum(valor) AS recebido
+FROM recebimentos;
+'''
+pergunta = "A tabela tem 4 linhas. Quantas parcelas diferentes há: 3 ou 4?"
+resposta = "São 3. A parcela 2 do contrato C1 foi paga em duas vezes e ocupa duas linhas. O que tem 4 valores diferentes é o pagamento. O grão verdadeiro é **uma linha por pagamento recebido**, e a documentação estava errada."
+
+[rodar]
+intro = "Compare a contagem de linhas com as outras duas. A coluna que empata com ela é candidata a dizer o grão."
+
+[[linhas]]
+n = 1
+faz = "Conta as linhas da tabela."
+porque = "É a referência: o identificador do grão precisa ter tantos valores diferentes quanto há linhas."
+[[linhas]]
+n = 2
+faz = "Conta os pares diferentes de contrato e parcela."
+porque = "Os parênteses juntam as duas colunas em um valor só. Deu menos do que as linhas: há parcela repetida."
+[[linhas]]
+n = 3
+faz = "Conta os pagamentos diferentes."
+porque = "Empata com as linhas. Cada linha é um pagamento."
+[[linhas]]
+n = 4
+faz = "Soma o dinheiro recebido."
+porque = "Neste grão, somar é seguro: cada real entrou uma vez."
+[[linhas]]
+n = 5
+faz = "Lê a tabela inteira."
+porque = "O teste precisa olhar tudo. Uma amostra pode não ter a parcela paga em duas vezes."
+
+[quebre]
+intro = "Para \"ajudar o painel\", alguém pôs na mesma tabela os pagamentos e uma linha com o total de cada contrato."
+codigo = '''
+SELECT contrato, sum(valor) AS recebido
+FROM misturada
+GROUP BY contrato
+ORDER BY contrato;
+'''
+ler = """
+Cada contrato aparece com o dobro: 400 e 100, em vez de 200 e 50. Nenhuma mensagem avisa.
+
+A tabela tem dois grãos. Umas linhas são pagamentos, e outras já são a soma deles. Quem soma a coluna conta o mesmo dinheiro nos dois níveis.
+"""
+conserto = '''
+SELECT contrato, sum(valor) AS recebido
+FROM recebimentos
+GROUP BY contrato
+ORDER BY contrato;
+'''
+porque = "Guarde um grão por tabela e calcule o total quando precisar. Se o total pronto for necessário por desempenho, ele ganha uma tabela própria, com o grão dele no nome."
+
+[agora]
+pedido = "Suba o grão para **uma linha por contrato**: mostre o total recebido e em quantas parcelas diferentes ele foi pago. Dá para fazer o caminho de volta?"
+dica = "Agrupe por contrato. Para as parcelas, conte só valores diferentes."
+solucao = '''
+SELECT contrato,
+       sum(valor) AS recebido,
+       count(DISTINCT parcela) AS parcelas
+FROM recebimentos
+GROUP BY contrato
+ORDER BY contrato;
+'''
+explica = "Não dá para voltar. De 200 em duas parcelas ninguém descobre que houve um pagamento de 60 e outro de 40. Por isso se guarda o grão mais fino que o processo registra, e os resumos saem dele."
+
+[lembrar]
+resumo = "Complete a frase \"uma linha é...\" antes de criar a tabela."
+[[lembrar.perguntas]]
+p = "O que faz parte de uma boa declaração de grão?"
+r = "O que é medido e o que identifica cada linha: \"um pagamento recebido, identificado pelo número do pagamento\"."
+[[lembrar.perguntas]]
+p = "Como testar o grão todos os dias?"
+r = "Compare a contagem de linhas com a contagem de identificadores diferentes. Se não empatar, pare a carga."
+[[lembrar.perguntas]]
+p = "O negócio pediu uma coluna que não existe nesse grão. E agora?"
+r = "Ela vai para outra tabela. O desconto do contrato inteiro não cabe em uma linha de pagamento sem se repetir."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Mazón, Lechtenbörger e Trujillo (2009), A survey on summarizability issues in multidimensional modeling"
+url = "https://doi.org/10.1016/j.datak.2009.07.010"
+apoia = "Problemas de soma quando o modelo não deixa claros os níveis dos dados. DOI 10.1016/j.datak.2009.07.010."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kimball Group: grão"
+url = "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/"
+apoia = "O grão vem antes das dimensões e dos fatos, e cada grão pede a sua tabela."
+
+[[visuais]]
+id = "album"
+secao = "imagine"
+titulo = "Contar fotos só funciona se cada foto valer o mesmo"
+como = "Ilustração. À esquerda, uma foto por pessoa. À direita, uma por família. São as mesmas quatro pessoas."
+alt = "Quatro fotos com uma pessoa cada, ao lado de duas fotos com duas pessoas cada"
+svg = '''
+<svg viewBox="0 0 400 225" font-family="system-ui"><rect width="400" height="225" fill="#0f1419"/><rect x="16" y="16" width="72" height="74" rx="4" fill="#f3ead2"/><rect x="22" y="22" width="60" height="56" fill="#24405a"/><circle cx="52" cy="40" r="8.8" fill="#6aaeff"/><path d="M39.2 75.2q0-30 12.8-30t12.8 30z" fill="#6aaeff"/><rect x="100" y="16" width="72" height="74" rx="4" fill="#f3ead2"/><rect x="106" y="22" width="60" height="56" fill="#24405a"/><circle cx="136" cy="40" r="8.8" fill="#34d399"/><path d="M123.2 75.2q0-30 12.8-30t12.8 30z" fill="#34d399"/><rect x="16" y="102" width="72" height="74" rx="4" fill="#f3ead2"/><rect x="22" y="108" width="60" height="56" fill="#24405a"/><circle cx="52" cy="126" r="8.8" fill="#c084fc"/><path d="M39.2 161.2q0-30 12.8-30t12.8 30z" fill="#c084fc"/><rect x="100" y="102" width="72" height="74" rx="4" fill="#f3ead2"/><rect x="106" y="108" width="60" height="56" fill="#24405a"/><circle cx="136" cy="126" r="8.8" fill="#f472b6"/><path d="M123.2 161.2q0-30 12.8-30t12.8 30z" fill="#f472b6"/><rect x="230" y="16" width="146" height="74" rx="4" fill="#f3ead2"/><rect x="236" y="22" width="134" height="56" fill="#24405a"/><circle cx="280" cy="40" r="8.8" fill="#6aaeff"/><path d="M267.2 75.2q0-30 12.8-30t12.8 30z" fill="#6aaeff"/><circle cx="326" cy="40" r="8.8" fill="#34d399"/><path d="M313.2 75.2q0-30 12.8-30t12.8 30z" fill="#34d399"/><rect x="230" y="102" width="146" height="74" rx="4" fill="#f3ead2"/><rect x="236" y="108" width="134" height="56" fill="#24405a"/><circle cx="280" cy="126" r="8.8" fill="#c084fc"/><path d="M267.2 161.2q0-30 12.8-30t12.8 30z" fill="#c084fc"/><circle cx="326" cy="126" r="8.8" fill="#f472b6"/><path d="M313.2 161.2q0-30 12.8-30t12.8 30z" fill="#f472b6"/><text x="94" y="206" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">por pessoa: 4</text><text x="303" y="206" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">por família: 2</text></svg>
+'''
+[[visuais]]
+id = "teste"
+secao = "linhas"
+titulo = "A parcela 2 ocupa duas linhas: o grão é o pagamento"
+como = "Leia as linhas amarelas. Contrato e parcela se repetem; o número do pagamento, não."
+alt = "Tabela com quatro pagamentos; os de número 2 e 3 são ambos do contrato C1, parcela 2, com 60 e 40"
+svg = '''
+<svg viewBox="0 0 400 215" font-family="system-ui"><rect width="400" height="215" fill="#0f1419"/><rect x="16" y="16" width="368" height="160" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="16" y="16" width="368" height="32" rx="5" fill="#6aaeff" opacity=".28"/><text x="23" y="38" fill="#6aaeff" font-size="15" font-weight="700">pagamento</text><text x="127" y="38" fill="#6aaeff" font-size="15" font-weight="700">contrato</text><text x="217" y="38" fill="#6aaeff" font-size="15" font-weight="700">parcela</text><text x="319" y="38" fill="#6aaeff" font-size="15" font-weight="700">valor</text><text x="23" y="70" fill="#e6edf3" font-size="15">1</text><text x="127" y="70" fill="#e6edf3" font-size="15">C1</text><text x="217" y="70" fill="#e6edf3" font-size="15">1</text><text x="319" y="70" fill="#e6edf3" font-size="15">100</text><rect x="18" y="82" width="364" height="28" rx="4" fill="#facc15" opacity=".3"/><text x="23" y="102" fill="#e6edf3" font-size="15">2</text><text x="127" y="102" fill="#e6edf3" font-size="15">C1</text><text x="217" y="102" fill="#e6edf3" font-size="15">2</text><text x="319" y="102" fill="#e6edf3" font-size="15">60</text><rect x="18" y="114" width="364" height="28" rx="4" fill="#facc15" opacity=".3"/><text x="23" y="134" fill="#e6edf3" font-size="15">3</text><text x="127" y="134" fill="#e6edf3" font-size="15">C1</text><text x="217" y="134" fill="#e6edf3" font-size="15">2</text><text x="319" y="134" fill="#e6edf3" font-size="15">40</text><text x="23" y="166" fill="#e6edf3" font-size="15">4</text><text x="127" y="166" fill="#e6edf3" font-size="15">C2</text><text x="217" y="166" fill="#e6edf3" font-size="15">1</text><text x="319" y="166" fill="#e6edf3" font-size="15">50</text><text x="68" y="204" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">4 valores</text><text x="210" y="204" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">3 pares</text></svg>
+'''
+[[visuais]]
+id = "niveis"
+secao = "lembrar"
+titulo = "Do fino se chega ao grosso; o contrário não"
+como = "Pirâmide. A base é o grão mais fino. Cada nível acima é um resumo do que está abaixo."
+alt = "Pirâmide com contrato no topo, parcela no meio e pagamento na base"
+spec = '''{"type": "pyramid", "title": "", "represents": "três grãos possíveis", "levels": [{"label": "Contrato", "sub": "2 linhas"}, {"label": "Parcela", "sub": "3 linhas"}, {"label": "Pagamento", "sub": "4 linhas"}]}'''

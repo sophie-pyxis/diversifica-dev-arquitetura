@@ -1,0 +1,143 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Uma junção combina linhas de duas tabelas quando uma condição é verdadeira. O tipo de junção decide o que acontece com quem não tem par."
+imagine = """
+Na porta do ônibus de uma excursão há duas folhas. Uma lista as pessoas do grupo. A outra lista as atividades em que cada pessoa se inscreveu.
+
+Você passa o dedo pelas pessoas e procura cada uma na outra folha. Quem se inscreveu em duas atividades é chamado duas vezes. Quem não se inscreveu em nada: você pula ou chama mesmo assim? Essa escolha é o tipo de junção.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE pessoas (id INTEGER, nome VARCHAR);
+INSERT INTO pessoas VALUES (1, 'Ana'), (2, 'Bruno'), (3, 'Célia'), (4, 'Davi');
+CREATE TABLE inscricoes (pessoa_id INTEGER, atividade VARCHAR);
+INSERT INTO inscricoes VALUES
+  (1, 'canoa'), (1, 'trilha'), (2, 'trilha'), (5, 'canoa');
+'''
+
+[preveja]
+intro = "São quatro pessoas e quatro inscrições. Ana tem duas, Célia e Davi não têm nenhuma, e uma inscrição é da pessoa 5, que não está na lista."
+codigo = '''
+SELECT p.nome, i.atividade
+FROM pessoas AS p
+LEFT JOIN inscricoes AS i
+  ON i.pessoa_id = p.id
+ORDER BY p.nome, i.atividade;
+'''
+pergunta = "Quantas linhas saem: 3, 4 ou 5?"
+resposta = "Saem 5. Ana aparece duas vezes, Bruno uma, e Célia e Davi uma vez cada, com `NULL` na atividade. A inscrição da pessoa 5 não aparece, porque o lado guardado é o das pessoas."
+
+[rodar]
+intro = "Conte as linhas de cada pessoa. Quem tem mais de um par se repete; quem não tem par fica, com `NULL`."
+
+[[linhas]]
+n = 1
+faz = "Pede o nome de uma tabela e a atividade da outra."
+porque = "O prefixo `p.` ou `i.` diz de que tabela vem a coluna. Isso evita dúvida quando as duas têm um nome igual."
+[[linhas]]
+n = 2
+faz = "Começa pela tabela de pessoas e a chama de `p`."
+porque = "Esta é a tabela da esquerda. É ela que o `LEFT` vai preservar."
+[[linhas]]
+n = 3
+faz = "Junta as inscrições, sem perder nenhuma pessoa."
+porque = "Com `JOIN` sozinho, que é o mesmo que `INNER JOIN`, só ficariam as pessoas com inscrição: 3 linhas."
+[[linhas]]
+n = 4
+faz = "Diz quando duas linhas formam um par."
+porque = "O par se forma pelo identificador, e não pela posição nem pelo nome. Dois nomes iguais podem ser pessoas diferentes."
+[[linhas]]
+n = 5
+faz = "Ordena por nome e, no empate, por atividade."
+porque = "As duas linhas de Ana saem sempre na mesma ordem."
+
+[quebre]
+intro = "O pedido era: \"todas as pessoas, com a trilha ao lado de quem vai\". Alguém pôs o filtro da trilha no `WHERE`."
+codigo = '''
+SELECT p.nome, i.atividade
+FROM pessoas AS p
+LEFT JOIN inscricoes AS i
+  ON i.pessoa_id = p.id
+WHERE i.atividade = 'trilha'
+ORDER BY p.nome;
+'''
+ler = """
+Não há erro, mas saem só 2 linhas. Célia e Davi sumiram.
+
+O `LEFT JOIN` guardou os dois com `NULL` na atividade. Depois o `WHERE` comparou `NULL` com `'trilha'`, o resultado não foi verdadeiro, e as linhas saíram. Na prática, a junção à esquerda virou uma junção interna.
+"""
+conserto = '''
+SELECT p.nome, i.atividade
+FROM pessoas AS p
+LEFT JOIN inscricoes AS i
+  ON i.pessoa_id = p.id AND i.atividade = 'trilha'
+ORDER BY p.nome;
+'''
+porque = "No `ON`, a condição decide quem forma par. No `WHERE`, ela decide quem fica no resultado. Para um filtro sobre a tabela da direita que não deve eliminar ninguém, o lugar é o `ON`."
+
+[agora]
+pedido = "Ache as inscrições **órfãs**: as que apontam para uma pessoa que não existe na lista."
+dica = "Comece pela tabela de inscrições. Depois de um `LEFT JOIN`, quem não achou par tem `NULL` no `id` da outra tabela."
+solucao = '''
+SELECT i.pessoa_id, i.atividade
+FROM inscricoes AS i
+LEFT JOIN pessoas AS p
+  ON p.id = i.pessoa_id
+WHERE p.id IS NULL
+ORDER BY i.pessoa_id;
+'''
+explica = "Aqui o `WHERE` depois da junção é de propósito: ele procura exatamente quem ficou sem par. Essa consulta é um bom teste para rodar antes de confiar em uma junção."
+
+[lembrar]
+resumo = "Antes de juntar, preveja a quantidade de linhas: pares, mais os sem par que você decidiu guardar."
+[[lembrar.perguntas]]
+p = "Uma junção interna pode devolver mais linhas do que a maior das duas tabelas?"
+r = "Sim. Se a chave se repete dos dois lados, cada repetição de um lado encontra todas do outro. Três com três viram nove."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre `LEFT JOIN` e `FULL JOIN`?"
+r = "O `LEFT` guarda os sem par da esquerda. O `FULL` guarda os dos dois lados: aqui daria 6 linhas."
+[[lembrar.perguntas]]
+p = "Uma linha com `NULL` na chave encontra par?"
+r = "Com `=`, não. `NULL = NULL` não é verdadeiro, então a linha fica sem par."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Mishra e Eich (1992), Join processing in relational databases"
+url = "https://doi.org/10.1145/128762.128764"
+apoia = "A junção como combinação de linhas de duas relações, e os seus tipos. DOI 10.1145/128762.128764."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB: FROM e JOIN"
+url = "https://duckdb.org/docs/2.0/sql/query_syntax/from.html"
+apoia = "Os tipos de junção e o que cada um preserva."
+[[fontes]]
+tipo = "oficial"
+texto = "Tutorial do PostgreSQL: junções entre tabelas"
+url = "https://www.postgresql.org/docs/current/tutorial-join.html"
+apoia = "A junção externa à esquerda, com valores vazios para quem não tem par."
+
+[[visuais]]
+id = "folhas"
+secao = "imagine"
+titulo = "Quem tem dois pares é chamado duas vezes"
+como = "Cada fio liga uma pessoa a uma inscrição. Pessoas sem fio e a inscrição sem fio são os casos que o tipo de junção decide."
+alt = "Lista de quatro pessoas ligada por fios a quatro inscrições: Ana tem dois fios, Bruno um, Célia, Davi e a inscrição da pessoa 5 não têm"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="16" y="44" width="126" height="190" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="16" y="44" width="126" height="38" rx="5" fill="#6aaeff" opacity=".28"/><text x="23" y="70" fill="#6aaeff" font-size="15" font-weight="700">id</text><text x="57" y="70" fill="#6aaeff" font-size="15" font-weight="700">nome</text><text x="23" y="108" fill="#e6edf3" font-size="15">1</text><text x="57" y="108" fill="#e6edf3" font-size="15">Ana</text><text x="23" y="146" fill="#e6edf3" font-size="15">2</text><text x="57" y="146" fill="#e6edf3" font-size="15">Bruno</text><rect x="18" y="160" width="122" height="34" rx="4" fill="#facc15" opacity=".3"/><text x="23" y="184" fill="#e6edf3" font-size="15">3</text><text x="57" y="184" fill="#e6edf3" font-size="15">Célia</text><rect x="18" y="198" width="122" height="34" rx="4" fill="#facc15" opacity=".3"/><text x="23" y="222" fill="#e6edf3" font-size="15">4</text><text x="57" y="222" fill="#e6edf3" font-size="15">Davi</text><rect x="226" y="44" width="158" height="190" rx="5" fill="#17202c" stroke="#c084fc" stroke-width="1.5"/><rect x="226" y="44" width="158" height="38" rx="5" fill="#c084fc" opacity=".28"/><text x="233" y="70" fill="#c084fc" font-size="15" font-weight="700">id</text><text x="287" y="70" fill="#c084fc" font-size="15" font-weight="700">atividade</text><text x="233" y="108" fill="#e6edf3" font-size="15">1</text><text x="287" y="108" fill="#e6edf3" font-size="15">canoa</text><text x="233" y="146" fill="#e6edf3" font-size="15">1</text><text x="287" y="146" fill="#e6edf3" font-size="15">trilha</text><text x="233" y="184" fill="#e6edf3" font-size="15">2</text><text x="287" y="184" fill="#e6edf3" font-size="15">trilha</text><rect x="228" y="198" width="154" height="34" rx="4" fill="#fb8b8b" opacity=".3"/><text x="233" y="222" fill="#e6edf3" font-size="15">5</text><text x="287" y="222" fill="#e6edf3" font-size="15">canoa</text><g stroke="#34d399" stroke-width="3" fill="none"><path d="M144 101H224"/><path d="M144 101L224 139"/><path d="M144 139L224 177"/></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M144 101H224"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M144 101L224 139"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M144 139L224 177"/></circle><text x="79" y="30" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">pessoas</text><text x="305" y="30" fill="#c084fc" font-size="16" text-anchor="middle" font-weight="700">inscrições</text></svg>
+'''
+[[visuais]]
+id = "resultado"
+secao = "linhas"
+titulo = "Cinco linhas: três pares e duas pessoas sem par"
+como = "O resultado do `LEFT JOIN`. Verde: par encontrado. Amarelo: pessoa guardada sem par."
+alt = "Tabela com cinco linhas: Ana com canoa, Ana com trilha, Bruno com trilha, Célia com NULL e Davi com NULL"
+svg = '''
+<svg viewBox="0 0 400 225" font-family="system-ui"><rect width="400" height="225" fill="#0f1419"/><rect x="40" y="18" width="320" height="186" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><rect x="40" y="18" width="320" height="31" rx="5" fill="#6aaeff" opacity=".28"/><text x="47" y="39" fill="#6aaeff" font-size="15" font-weight="700">nome</text><text x="167" y="39" fill="#6aaeff" font-size="15" font-weight="700">atividade</text><text x="287" y="39" fill="#6aaeff" font-size="15" font-weight="700">par?</text><rect x="42" y="51" width="316" height="27" rx="4" fill="#34d399" opacity=".3"/><text x="47" y="70" fill="#e6edf3" font-size="15">Ana</text><text x="167" y="70" fill="#e6edf3" font-size="15">canoa</text><text x="287" y="70" fill="#e6edf3" font-size="15">sim</text><rect x="42" y="82" width="316" height="27" rx="4" fill="#34d399" opacity=".3"/><text x="47" y="101" fill="#e6edf3" font-size="15">Ana</text><text x="167" y="101" fill="#e6edf3" font-size="15">trilha</text><text x="287" y="101" fill="#e6edf3" font-size="15">sim</text><rect x="42" y="113" width="316" height="27" rx="4" fill="#34d399" opacity=".3"/><text x="47" y="132" fill="#e6edf3" font-size="15">Bruno</text><text x="167" y="132" fill="#e6edf3" font-size="15">trilha</text><text x="287" y="132" fill="#e6edf3" font-size="15">sim</text><rect x="42" y="144" width="316" height="27" rx="4" fill="#facc15" opacity=".3"/><text x="47" y="163" fill="#e6edf3" font-size="15">Célia</text><text x="167" y="163" fill="#e6edf3" font-size="15">NULL</text><text x="287" y="163" fill="#e6edf3" font-size="15">não</text><rect x="42" y="175" width="316" height="27" rx="4" fill="#facc15" opacity=".3"/><text x="47" y="194" fill="#e6edf3" font-size="15">Davi</text><text x="167" y="194" fill="#e6edf3" font-size="15">NULL</text><text x="287" y="194" fill="#e6edf3" font-size="15">não</text></svg>
+'''
+[[visuais]]
+id = "tipos"
+secao = "lembrar"
+titulo = "O tipo de junção muda a contagem"
+como = "Barras com as linhas que saem das mesmas duas tabelas. `CROSS` combina todas com todas, sem condição."
+alt = "Gráfico de barras: INNER 3 linhas, LEFT 5, RIGHT 4, FULL 6 e CROSS 16"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "linhas por tipo de junção", "x": ["INNER", "LEFT", "RIGHT", "FULL", "CROSS"], "series": [{"name": "Linhas", "values": [3, 5, 4, 6, 16]}]}'''
