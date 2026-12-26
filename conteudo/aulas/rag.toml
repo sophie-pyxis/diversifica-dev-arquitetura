@@ -1,0 +1,202 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "RAG é buscar primeiro e responder depois: o programa acha trechos de documentos e entrega esses trechos ao modelo junto com a pergunta. Quando o documento muda, a resposta pode mudar sem treinar o modelo de novo."
+imagine = """
+No balcão de um posto de saúde, alguém pergunta o horário da vacina. Uma pessoa responde de cabeça, com o horário do mês passado. Outra olha o quadro de avisos, lê o papel de hoje e aponta para ele.
+
+As duas falam com a mesma segurança. Só a segunda acompanha a mudança e mostra de onde tirou a resposta.
+"""
+
+[preveja]
+intro = "A Cooperativa Girassol é fictícia, assim como as normas dela. Nenhum modelo de linguagem é chamado aqui. O texto em `memoria` imita um fato que ficou guardado nos **parâmetros**, os números ajustados no treino. O dicionário `normas` imita a base de documentos, e a busca conta palavras em comum."
+codigo = '''
+memoria = "O táxi é reembolsado até 40 reais."
+normas = {
+    "Norma 7": "O táxi é reembolsado até 60 reais.",
+    "Norma 9": "As férias são pedidas com 30 dias.",
+}
+def buscar(pergunta):
+    palavras = set(pergunta.split())
+    return max(normas, key=lambda n: len(palavras & set(normas[n].split())))
+for momento in ["Hoje", "Depois da mudança"]:
+    achada = buscar("táxi reembolsado")
+    print(momento)
+    print("  memória:", memoria)
+    print("  busca:  ", normas[achada], f"({achada})")
+    normas["Norma 7"] = "O táxi é reembolsado até 75 reais."
+'''
+pergunta = "Depois da mudança da norma, quem responde 75 reais: a memória, a busca ou as duas?"
+resposta = "Só a busca. A memória continua em 40 reais, porque ninguém a treinou de novo. A busca lê o texto que está na base naquele momento e ainda diz qual norma usou."
+
+[rodar]
+intro = "Compare as duas linhas de cada momento. Repare no nome da norma entre parênteses: a memória não tem o que pôr ali."
+
+[[linhas]]
+n = 1
+faz = "Guarda uma frase fixa."
+porque = "Um fato aprendido no treino fica como estava na data dos dados usados."
+[[linhas]]
+n = 2
+faz = "Abre a base de normas."
+porque = "Ela fica fora do modelo, então pode ser trocada sem mexer nele."
+[[linhas]]
+n = 3
+faz = "Guarda a norma do táxi."
+porque = "O nome ao lado do texto é o que permite conferir a resposta."
+[[linhas]]
+n = 4
+faz = "Guarda a norma das férias."
+porque = "Sem um segundo texto, a busca não teria o que escolher."
+[[linhas]]
+n = 6
+faz = "Cria a busca."
+porque = "No RAG, esta etapa vem antes de qualquer resposta."
+[[linhas]]
+n = 7
+faz = "Separa as palavras da pergunta."
+porque = "Um conjunto permite contar o que há em comum."
+[[linhas]]
+n = 8
+faz = "Devolve a norma com mais palavras em comum."
+porque = "É uma imitação em miniatura. Sistemas reais usam índices de texto e vetores."
+[[linhas]]
+n = 9
+faz = "Repete antes e depois da mudança."
+porque = "A pergunta é a mesma. Só o mundo mudou."
+[[linhas]]
+n = 10
+faz = "Busca de novo a cada pergunta."
+porque = "Guardar a resposta antiga traria o problema de volta."
+[[linhas]]
+n = 11
+faz = "Mostra o momento."
+porque = "Ajuda a comparar."
+[[linhas]]
+n = 12
+faz = "Mostra a frase da memória."
+porque = "Ela sai igual, e nada nela avisa que envelheceu."
+[[linhas]]
+n = 13
+faz = "Mostra o trecho achado e o nome da norma."
+porque = "A pessoa pode abrir a Norma 7 e conferir."
+[[linhas]]
+n = 14
+faz = "Troca o texto da norma."
+porque = "Atualizar um documento é bem mais barato do que treinar um modelo."
+
+[arquitetura]
+decisao = "A cooperativa escolheu RAG para o assistente de normas: as normas mudam todo mês e quem responde precisa mostrar a fonte. O preço é manter um índice em dia e medir se a busca traz o trecho certo."
+validade = """
+Reveja a decisão se a base couber inteira no pedido e quase ninguém perguntar: colar o documento pode sair mais barato.
+
+Reveja também se a resposta for um número único que já está em uma tabela. Uma consulta ao banco responde com mais precisão do que um texto gerado.
+"""
+[[arquitetura.opcoes]]
+nome = "RAG"
+ganha = "Fato atualizado na base, fonte ao lado da resposta e filtro por permissão."
+custa = "Um índice para operar e uma busca que pode errar."
+motivo = "Escolhida: as normas mudam todo mês e a auditoria pede a fonte."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ajuste fino com as normas"
+ganha = "Respostas no formato da casa."
+custa = "Novo treino a cada norma, e nenhum trecho para mostrar."
+motivo = "Recusada: o fato muda mais rápido do que o treino."
+[[arquitetura.opcoes]]
+nome = "Colar todas as normas no pedido"
+ganha = "Nenhuma busca para manter."
+custa = "Todas as páginas são pagas em todas as perguntas."
+motivo = "Recusada: são muitas páginas, e nem todo mundo pode ver todas."
+
+[quebre]
+intro = "Agora alguém pergunta sobre vale-refeição. Nenhuma norma fala disso."
+codigo = '''
+normas = {
+    "Norma 7": "O táxi é reembolsado até 60 reais.",
+    "Norma 9": "As férias são pedidas com 30 dias.",
+}
+palavras = set("valor do vale-refeição".split())
+achada = max(normas, key=lambda n: len(palavras & set(normas[n].split())))
+print(f"Vale-refeição: {normas[achada]} ({achada})")
+'''
+ler = "Não há mensagem de erro. O programa responde sobre táxi, com fonte e tudo. As duas normas tiveram zero palavras em comum, e `max` devolve a primeira quando há empate. A busca sempre traz alguma coisa, mesmo quando nada serve."
+conserto = '''
+normas = {
+    "Norma 7": "O táxi é reembolsado até 60 reais.",
+    "Norma 9": "As férias são pedidas com 30 dias.",
+}
+palavras = set("valor do vale-refeição".split())
+notas = {n: len(palavras & set(t.split())) for n, t in normas.items()}
+achada = max(notas, key=notas.get)
+if notas[achada] == 0:
+    print("Vale-refeição: não encontrei uma norma sobre isso.")
+else:
+    print(normas[achada], f"({achada})")
+'''
+porque = "Guarde a nota junto com o trecho e defina uma nota mínima. RAG reduz a dependência da memória do modelo, mas não garante resposta certa: a busca pode trazer o trecho errado, e o modelo pode ignorar o trecho certo."
+
+[agora]
+pedido = "Faça a resposta mostrar também a data em que a norma passou a valer. Guarde, para cada norma, o texto e a data, e mostre os dois."
+dica = "O valor do dicionário pode ser outro dicionário, com as chaves `texto` e `desde`. Lembre de trocar também a parte da busca que lê o texto."
+solucao = '''
+normas = {
+    "Norma 7": {"texto": "O táxi é reembolsado até 60 reais.", "desde": "01/03/2026"},
+    "Norma 9": {"texto": "As férias são pedidas com 30 dias.", "desde": "10/01/2025"},
+}
+def buscar(pergunta):
+    palavras = set(pergunta.split())
+    return max(normas, key=lambda n: len(palavras & set(normas[n]["texto"].split())))
+achada = buscar("férias pedidas")
+norma = normas[achada]
+print(norma["texto"])
+print(f"Fonte: {achada}, em vigor desde {norma['desde']}")
+'''
+explica = "Quem escreve a fonte é o programa, com dados que vieram da base. Pedir ao modelo que lembre a data abriria espaço para uma data inventada."
+
+[lembrar]
+resumo = "Busque o trecho de hoje, entregue ao modelo e mostre a fonte."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre a memória do modelo e a base de documentos?"
+r = "A memória está nos parâmetros e muda com treino. A base fica fora do modelo e muda quando alguém troca um documento."
+[[lembrar.perguntas]]
+p = "RAG acaba com respostas inventadas?"
+r = "Não. A busca pode errar, e o modelo pode misturar ou ignorar o trecho. Por isso as duas partes são medidas."
+[[lembrar.perguntas]]
+p = "O termo RAG no artigo de 2020 é o mesmo usado hoje?"
+r = "Quase. No artigo, a busca de perguntas e o gerador são ajustados em conjunto. Hoje o nome cobre qualquer sistema que busca, acrescenta ao pedido e gera."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lewis e outros (2020), Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (NeurIPS 2020)"
+url = "https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html"
+apoia = "A memória nos parâmetros combinada com um índice de documentos, e a dificuldade de atualizar e dar a origem do que está só nos parâmetros."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ovadia e outros (2024), Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs"
+url = "https://doi.org/10.18653/v1/2024.emnlp-main.15"
+apoia = "Nos testes do artigo, entregar trechos buscados superou o ajuste fino sem supervisão para acrescentar conhecimento. DOI 10.18653/v1/2024.emnlp-main.15."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon Bedrock: como funcionam as bases de conhecimento"
+url = "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html"
+apoia = "As duas fases: preparar os documentos e, na hora da pergunta, buscar trechos e juntá-los ao pedido."
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "O trecho entra antes da resposta"
+como = "Fluxo de cima para baixo. A pergunta e as normas de hoje se encontram na busca, que vem antes do modelo."
+alt = "A pergunta e as normas de hoje entram na busca; o trecho escolhido segue para o modelo, e a resposta sai com a norma ao lado"
+svg = '''
+<svg viewBox="0 0 400 292" font-family="system-ui"><rect width="400" height="292" fill="#0f1419"/><rect x="20" y="14" width="170" height="44" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="105.0" y="41.2" font-size="15" fill="#e6edf3" text-anchor="middle">Pergunta</text><rect x="210" y="14" width="170" height="44" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="295.0" y="41.2" font-size="15" fill="#e6edf3" text-anchor="middle">Normas de hoje</text><path d="M105 58L105 75" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M105 86L99.0 75.0L111.0 75.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M105 58L105 75"/></circle><path d="M295 58L295 75" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M295 86L289.0 75.0L301.0 75.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M295 58L295 75"/></circle><rect x="20" y="88" width="360" height="44" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="200.0" y="115.2" font-size="15" fill="#e6edf3" text-anchor="middle">A busca escolhe um trecho</text><path d="M200 132L200 149" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 160L194.0 149.0L206.0 149.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 132L200 149"/></circle><rect x="20" y="162" width="360" height="44" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200.0" y="189.2" font-size="15" fill="#e6edf3" text-anchor="middle">O modelo lê pergunta e trecho</text><path d="M200 206L200 223" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 234L194.0 223.0L206.0 223.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 206L200 223"/></circle><rect x="20" y="236" width="360" height="44" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="263.2" font-size="15" fill="#e6edf3" text-anchor="middle">Resposta com a norma ao lado</text></svg>
+'''
+
+[[visuais]]
+id = "conversa"
+secao = "lembrar"
+titulo = "O assistente pergunta ao índice antes de responder"
+como = "Sequência. O tempo desce. A resposta só sai depois que o trecho e a fonte voltam."
+alt = "A pessoa pergunta ao assistente, o assistente busca no índice, recebe trecho e fonte e devolve a resposta"
+spec = '''{"title": "", "width": 640, "type": "sequence", "represents": "uma pergunta com busca", "participants": [{"id": "a", "label": "Pessoa", "kind": "person"}, {"id": "b", "label": "Assistente", "kind": "app"}, {"id": "c", "label": "Índice", "kind": "silver"}], "tipos": {"person": "quem pergunta", "app": "programa", "silver": "documentos"}, "messages": [{"from": "a", "to": "b", "label": "pergunta", "kind": "sync"}, {"from": "b", "to": "c", "label": "busca", "kind": "sync"}, {"from": "c", "to": "b", "label": "trecho e fonte", "kind": "return"}, {"from": "b", "to": "a", "label": "resposta", "kind": "return"}]}'''

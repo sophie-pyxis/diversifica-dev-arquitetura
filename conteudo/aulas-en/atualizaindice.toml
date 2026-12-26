@@ -1,0 +1,181 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "An index is a copy, and copies go out of date. Keeping it current means comparing it with the source and handling three cases: a new document goes in, a changed one is replaced whole and one that has gone is deleted."
+imagine = """
+Bus stops have posters with the timetable. When a route changes, someone has to put up the new poster and take down the old one. If they only stick the new one beside it, passengers see two timetables and pick one.
+
+And when a route is withdrawn, no poster arrives at all. Someone has to remember to remove the old one.
+"""
+
+[preveja]
+intro = "The dictionaries imitate the official policy folder and the index. A subtraction between two sets of keys shows what exists on one side only. A real index usually compares a **fingerprint** (hash) of the text instead of the text itself."
+codigo = '''
+source = {"P7": "taxi up to 75 pounds", "P9": "leave with 30 days", "P15": "voucher up to 40 pounds"}
+index = {"P7": "taxi up to 60 pounds", "P9": "leave with 30 days", "P3": "taxi up to 40 pounds"}
+new = sorted(source.keys() - index.keys())
+deleted = sorted(index.keys() - source.keys())
+changed = [c for c in source if c in index and source[c] != index[c]]
+for code in new + changed:
+    index[code] = source[code]
+for code in deleted:
+    del index[code]
+print("new:", new)
+print("changed:", changed)
+print("deleted:", deleted)
+print("up to date:", index == source)
+'''
+pergunta = "Policy P3 no longer exists in the source. If the program only copied what is in the source, would P3 disappear from the index: yes or no?"
+resposta = "No. Copying from the source handles new and changed documents, and P3 is not there to say it has gone. The program only finds it because it does the reverse sum: what is in the index and not in the source."
+
+[rodar]
+intro = "Watch `index` change on each pass. The last line checks whether both sides ended up equal."
+
+[[linhas]]
+n = 1
+faz = "Stores today's official policies."
+porque = "The source is in charge. The index only follows."
+[[linhas]]
+n = 2
+faz = "Stores what the index has."
+porque = "It holds one old policy, one correct one and one that has ended."
+[[linhas]]
+n = 3
+faz = "Finds what exists only in the source."
+porque = "These are the new documents."
+[[linhas]]
+n = 4
+faz = "Finds what exists only in the index."
+porque = "This sum is the one people forget, because what has gone sends no notice."
+[[linhas]]
+n = 5
+faz = "Finds what exists in both with different text."
+porque = "Comparing avoids redoing the work for what did not change."
+[[linhas]]
+n = 6
+faz = "Goes through new and changed."
+porque = "Both end the same way: with the current text."
+[[linhas]]
+n = 7
+faz = "Copies the text from the source."
+porque = "In a real system, this is where the text is split and the vectors are created."
+[[linhas]]
+n = 8
+faz = "Goes through the deleted ones."
+porque = "They need a step of their own."
+[[linhas]]
+n = 9
+faz = "Removes them from the index."
+porque = "A withdrawn policy that stays in the index can become an answer."
+[[linhas]]
+n = 10
+faz = "Shows the new ones."
+porque = "The three numbers together form the load report."
+[[linhas]]
+n = 11
+faz = "Shows the changed ones."
+porque = "A jump in this number may point to a problem in the source."
+[[linhas]]
+n = 12
+faz = "Shows the deleted ones."
+porque = "If hundreds appear one day, stop before deleting: the source may have failed."
+[[linhas]]
+n = 13
+faz = "Checks that both are equal."
+porque = "The proof is the final comparison, not the end of the loop."
+
+[arquitetura]
+decisao = "Sunflower updates the index with every published change and runs a full comparison every night. A change of embedding model creates a new index alongside, measured before it takes over. The price is paying for two indexes during the switch."
+validade = "Review this if policies come to change so rarely that a weekly load is enough, or if the nightly comparison grows too long for the time available."
+[[arquitetura.opcoes]]
+nome = "Change by change, with a nightly check"
+ganha = "A new policy within minutes and errors found the next day."
+custa = "Two mechanisms to maintain."
+motivo = "Chosen: a notice can get lost, and the check finds the difference."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Rebuild everything every night"
+ganha = "A single process, with no old state."
+custa = "Pays again for every vector and leaves the whole day out of date."
+motivo = "Turned down: few documents change per day."
+[[arquitetura.opcoes]]
+nome = "Switch the embedding model bit by bit in the same index"
+ganha = "No duplicate index."
+custa = "Vectors from two models mixed together, which cannot be compared."
+motivo = "Turned down: the search would go wrong with no warning."
+
+[quebre]
+intro = "Policy 7 was rewritten and shrank from three passages to two. The team wrote the new passages over the old ones, using the same code."
+codigo = '''
+index = {"P7.1": "taxi up to 60 pounds", "P7.2": "receipt in 5 days", "P7.3": "tips are paid"}
+new_p7 = ["taxi up to 75 pounds", "receipt in 10 days, no tips"]
+for number, text in enumerate(new_p7, 1):
+    index[f"P7.{number}"] = text
+for code, text in index.items():
+    print(code, "|", text)
+'''
+ler = "P7.3 from the old version is left over, saying that tips are paid. The new P7.2 says the opposite. The index now holds two versions of the same policy, and the search can bring back either one, citation included."
+conserto = '''
+index = {"P7.1": "taxi up to 60 pounds", "P7.2": "receipt in 5 days", "P7.3": "tips are paid"}
+new_p7 = ["taxi up to 75 pounds", "receipt in 10 days, no tips"]
+index = {c: t for c, t in index.items() if not c.startswith("P7.")}
+for number, text in enumerate(new_p7, 1):
+    index[f"P7.{number}"] = text
+for code, text in index.items():
+    print(code, "|", text)
+'''
+porque = "Replace the whole document: remove all its passages and write the new ones. Do both in the same transaction, or write the new version and only then change which version the search reads. That way nobody asks in the middle of the switch."
+
+[agora]
+pedido = "Compare the cost of rebuilding everything with that of updating what changed. There are 40 million passages of 400 tokens, at 0.50 pounds per million tokens (an invented price), and 2% change each month."
+dica = "Work out the total in millions of tokens first."
+solucao = '''
+passages = 40_000_000
+millions_of_tokens = passages * 400 / 1_000_000
+everything = millions_of_tokens * 0.50
+print(f"Rebuild everything: {everything:.0f} pounds")
+print(f"Only the 2% that changed: {everything * 0.02:.0f} pounds a month")
+print(f"Rebuild every month, per year: {everything * 12:.0f} pounds")
+'''
+explica = "That is 8,000 pounds against 160. Changing the embedding model forces you to pay the full bill, so it is a project with a date and a measurement, not a routine update. You still have to add people's time and the duplicate index."
+
+[lembrar]
+resumo = "New goes in, changed is replaced whole, deleted comes out, and someone checks at the end."
+[[lembrar.perguntas]]
+p = "Which of the three cases is forgotten most often?"
+r = "The deleted one. It does not appear in any reading of the source, so you have to compare in the opposite direction."
+[[lembrar.perguntas]]
+p = "Why not write only the new passages over the old ones?"
+r = "Because, if the document shrank, passages from the old version are left over."
+[[lembrar.perguntas]]
+p = "How do you change the embedding model without stopping the service?"
+r = "Build a new index alongside, measure it with the evaluation set, change the alias the search uses and keep the old one for a while so you can go back."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Singh and others (2021), FreshDiskANN: A Fast and Accurate Graph-Based ANN Index for Streaming Similarity Search (preprint)"
+url = "https://arxiv.org/abs/2105.09613"
+apoia = "How hard it is to keep graph indexes current, the costly habit of rebuilding them from time to time, and a proposal with real-time inserts and deletes. It is a preprint."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon Bedrock: sync your data with your knowledge base"
+url = "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html"
+apoia = "A real service that compares with the last load: it skips what did not change, redoes what changed, inserts what is new and removes what was deleted."
+
+[[visuais]]
+id = "tres"
+secao = "rodar"
+titulo = "Each difference calls for an action"
+como = "Compare the two sides of each row. The word in the middle says what to do. A dashed box means the document does not exist on that side."
+alt = "P15 exists only in the source and is inserted; P7 changed and is replaced; P9 is the same and is skipped; P3 exists only in the index and is deleted"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="76" y="22" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">Source</text><text x="200" y="22" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="700">What to do</text><text x="324" y="22" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">Index</text><rect x="12" y="36" width="128" height="38" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="76.0" y="60.2" font-size="15" fill="#e6edf3" text-anchor="middle">P15</text><rect x="260" y="36" width="128" height="38" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><text x="324.0" y="60.2" font-size="15" fill="#e6edf3" text-anchor="middle">not there</text><text x="200" y="52" font-size="15" fill="#34d399" text-anchor="middle">insert</text><path d="M144 62L245 62" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M256 62L245.0 68.0L245.0 56.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M144 62L245 62"/></circle><rect x="12" y="86" width="128" height="38" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="76.0" y="110.2" font-size="15" fill="#e6edf3" text-anchor="middle">P7: 75 pounds</text><rect x="260" y="86" width="128" height="38" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="324.0" y="110.2" font-size="15" fill="#e6edf3" text-anchor="middle">P7: 60 pounds</text><text x="200" y="102" font-size="15" fill="#facc15" text-anchor="middle">replace</text><path d="M144 112L245 112" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M256 112L245.0 118.0L245.0 106.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M144 112L245 112"/></circle><rect x="12" y="136" width="128" height="38" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="76.0" y="160.2" font-size="15" fill="#e6edf3" text-anchor="middle">P9</text><rect x="260" y="136" width="128" height="38" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="324.0" y="160.2" font-size="15" fill="#e6edf3" text-anchor="middle">P9</text><text x="200" y="152" font-size="15" fill="#a9b7c6" text-anchor="middle">skip</text><path d="M144 162L245 162" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M256 162L245.0 168.0L245.0 156.0z" fill="#a9b7c6"/><rect x="12" y="186" width="128" height="38" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><text x="76.0" y="210.2" font-size="15" fill="#e6edf3" text-anchor="middle">not there</text><rect x="260" y="186" width="128" height="38" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="324.0" y="210.2" font-size="15" fill="#e6edf3" text-anchor="middle">P3</text><text x="200" y="202" font-size="15" fill="#fb8b8b" text-anchor="middle">delete</text><path d="M144 212L245 212" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M256 212L245.0 218.0L245.0 206.0z" fill="#fb8b8b"/></svg>
+'''
+
+[[visuais]]
+id = "volta"
+secao = "lembrar"
+titulo = "Updating ends with a check"
+como = "Cycle. Follow the arrows; the round starts again with every load."
+alt = "Compare source and index, replace by deleting and inserting, check whether anything is left and start again"
+spec = '''{"title": "", "width": 640, "type": "cycle", "represents": "one round of the update", "radius": 120, "center": "every load", "tipos": {"app": "reads", "gold": "writes", "control": "proves"}, "steps": [{"label": "Compare", "sub": "source, index", "kind": "app"}, {"label": "Replace", "sub": "delete, insert", "kind": "gold"}, {"label": "Check", "sub": "anything left?", "kind": "control"}]}'''

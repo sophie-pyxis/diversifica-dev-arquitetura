@@ -1,0 +1,175 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Searching by word gets codes and exact names right; searching by meaning gets questions phrased differently right. Hybrid search runs both and merges the lists using each document's position."
+imagine = """
+At a coach station, two people are looking for the owner of a suitcase. One reads the name on the tag. The other only knows it is an older woman in a green coat. When both point to the same person, they are more likely to be right.
+
+If the tag has fallen off, the description helps. If there are three green coats, the name settles it.
+"""
+
+[preveja]
+intro = "The question was: \"I lost my ticket, do I use form F-27?\". The two lists below are invented. The first imitates **BM25**, a score that values rare words and discounts long texts. The second imitates vectors. The merge is called **RRF** (reciprocal rank fusion) and looks only at position."
+codigo = '''
+by_word = ["F-27", "travel", "leave"]
+by_meaning = ["travel", "refunds", "F-27"]
+k = 60
+scores = {}
+for ranking in [by_word, by_meaning]:
+    for position, doc in enumerate(ranking, 1):
+        scores[doc] = scores.get(doc, 0) + 1 / (k + position)
+for doc in sorted(scores, key=scores.get, reverse=True):
+    print(f"{doc}: {scores[doc]:.4f}")
+'''
+pergunta = "Which one comes first after the merge: `F-27`, `travel` or `refunds`?"
+resposta = "`travel`, with 0.0325. It came 2nd and 1st. `F-27` came 1st and 3rd, and adds up to 0.0323. Doing well in both lists is worth more than leading only one."
+
+[rodar]
+intro = "Watch `scores` grow. A document that appears in both lists receives two shares."
+
+[[linhas]]
+n = 1
+faz = "Stores the order from the word search."
+porque = "The exact code made the form win."
+[[linhas]]
+n = 2
+faz = "Stores the order from the meaning search."
+porque = "The travel text talks about lost tickets in other words."
+[[linhas]]
+n = 3
+faz = "Sets the constant."
+porque = "It narrows the gap between the top positions. The value 60 comes from the paper that proposed the method."
+[[linhas]]
+n = 4
+faz = "Creates an empty scoreboard."
+porque = "Each document will have a single score."
+[[linhas]]
+n = 5
+faz = "Goes through both lists."
+porque = "Adding a third search would not change the sum."
+[[linhas]]
+n = 6
+faz = "Goes through the documents with their position, starting at 1."
+porque = "The search's original score is not used."
+[[linhas]]
+n = 7
+faz = "Adds the inverse of the position plus 60."
+porque = "Better positions give bigger shares."
+[[linhas]]
+n = 8
+faz = "Sorts from the highest score to the lowest."
+porque = "This is the single list that moves on."
+[[linhas]]
+n = 9
+faz = "Shows the document and the score."
+porque = "The score is for ordering. It is not a probability."
+
+[arquitetura]
+decisao = "Sunflower uses hybrid search with RRF for its policies. The questions mix form codes with everyday phrases. The price is running two searches per question and maintaining two indexes."
+validade = "Review this if measuring on your own questions shows that one search alone finds the same. Word search is a strong baseline on many subjects, and one piece fewer is less work."
+[[arquitetura.opcoes]]
+nome = "Hybrid with RRF"
+ganha = "Finds codes and paraphrases, with no scales to adjust."
+custa = "Two searches per question and two indexes."
+motivo = "Chosen: the questions carry both kinds of clue."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Word search only"
+ganha = "A familiar, low-cost index."
+custa = "Misses people who ask in other words."
+motivo = "Turned down: many people do not know a policy's official name."
+[[arquitetura.opcoes]]
+nome = "Meaning search only"
+ganha = "Understands paraphrases."
+custa = "Can get acronyms and form numbers wrong."
+motivo = "Turned down: mixing up F-27 and F-72 sends the person to the wrong place."
+
+[quebre]
+intro = "The team skipped positions and added the original scores. The question is now about a lost ticket, with no form mentioned, and the right document is `travel`."
+codigo = '''
+bm25 = {"F-27": 9.1, "travel": 7.8, "leave": 1.2}
+cosine = {"travel": 0.91, "leave": 0.35, "F-27": 0.12}
+total = {doc: bm25[doc] + cosine[doc] for doc in bm25}
+winner = max(total, key=total.get)
+print(winner, {doc: round(n, 2) for doc, n in total.items()})
+'''
+ler = "`F-27` wins with 9.22 against 8.71. The meaning search gave 0.91 to `travel` and 0.12 to `F-27`, a huge gap on its own scale, and it hardly showed. BM25 is not capped at 1, so it decides alone."
+conserto = '''
+bm25 = {"F-27": 9.1, "travel": 7.8, "leave": 1.2}
+cosine = {"travel": 0.91, "leave": 0.35, "F-27": 0.12}
+scores = {}
+for search in [bm25, cosine]:
+    order = sorted(search, key=search.get, reverse=True)
+    for position, doc in enumerate(order, 1):
+        scores[doc] = scores.get(doc, 0) + 1 / (60 + position)
+winner = max(scores, key=scores.get)
+print(winner, {doc: round(n, 4) for doc, n in scores.items()})
+'''
+porque = "Add positions, not different scales. RRF loses the information about how much a document won by, and that is its price. If you want to use the scores, put both on the same scale and measure the gain."
+
+[agora]
+pedido = "Document D came 1st in one list and did not appear in the other. Document E came 4th and 3rd. Work out which one wins with `k = 60` and with `k = 1`."
+dica = "Write a function that receives the positions and `k`. A document missing from a list gets no share from it."
+solucao = '''
+def rrf(positions, k):
+    return sum(1 / (k + p) for p in positions)
+
+for k in [60, 1]:
+    d, e = rrf([1], k), rrf([4, 3], k)
+    winner = "D" if d > e else "E"
+    print(f"k={k}: D {d:.4f}, E {e:.4f}, winner {winner}")
+'''
+explica = "With 60, E wins, because it appears in both. With 1, D wins, because first place weighs much more. The `k` decides how much leading a list is worth."
+
+[lembrar]
+resumo = "Run both searches and add up the positions."
+[[lembrar.perguntas]]
+p = "What does each search tend to get wrong?"
+r = "Word search misses synonyms. Meaning search can miss codes, numbers and acronyms."
+[[lembrar.perguntas]]
+p = "Why does RRF use positions?"
+r = "Because the scores from the searches are on different scales and cannot be added directly."
+[[lembrar.perguntas]]
+p = "Is hybrid always better?"
+r = "No. It is often a good starting point when there are codes and jargon, but the decision comes from measuring on your own questions."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Cormack, Clarke and Buettcher (2009), Reciprocal rank fusion outperforms condorcet and individual rank learning methods"
+url = "https://doi.org/10.1145/1571941.1572114"
+apoia = "The method of merging by position, which beat each individual system and Condorcet in the paper's experiments. DOI 10.1145/1571941.1572114."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Robertson and Zaragoza (2009), The Probabilistic Relevance Framework: BM25 and Beyond"
+url = "https://doi.org/10.1561/1500000019"
+apoia = "The probabilistic basis of BM25, one of the most successful ways to score by words. DOI 10.1561/1500000019."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Karpukhin and others (2020), Dense Passage Retrieval for Open-Domain Question Answering"
+url = "https://doi.org/10.18653/v1/2020.emnlp-main.550"
+apoia = "Dense retrieval, which beat a strong BM25 on most of the question answering datasets tested. DOI 10.18653/v1/2020.emnlp-main.550."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure AI Search: hybrid search scoring (RRF)"
+url = "https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking"
+apoia = "A real service that merges text and vector search with RRF, and the constant 60."
+
+[[visuais]]
+id = "fusao"
+secao = "rodar"
+titulo = "Position joins two searches that do not speak the same language"
+como = "Two lists at the top, the sum in the middle and the single list at the bottom."
+alt = "By word: F-27, travel, leave; by meaning: travel, refunds, F-27; after the sum, travel comes first and F-27 second"
+svg = '''
+<svg viewBox="0 0 400 304" font-family="system-ui"><rect width="400" height="304" fill="#0f1419"/><text x="96" y="22" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">By word</text><text x="304" y="22" font-size="15" fill="#f472b6" text-anchor="middle" font-weight="700">By meaning</text><rect x="26" y="34" width="140" height="34" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="96.0" y="56.2" font-size="15" fill="#e6edf3" text-anchor="middle">1. F-27</text><rect x="234" y="34" width="140" height="34" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="304.0" y="56.2" font-size="15" fill="#e6edf3" text-anchor="middle">1. travel</text><rect x="26" y="76" width="140" height="34" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="96.0" y="98.2" font-size="15" fill="#e6edf3" text-anchor="middle">2. travel</text><rect x="234" y="76" width="140" height="34" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="304.0" y="98.2" font-size="15" fill="#e6edf3" text-anchor="middle">2. refunds</text><rect x="26" y="118" width="140" height="34" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="96.0" y="140.2" font-size="15" fill="#e6edf3" text-anchor="middle">3. leave</text><rect x="234" y="118" width="140" height="34" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="304.0" y="140.2" font-size="15" fill="#e6edf3" text-anchor="middle">3. F-27</text><path d="M96 160L96 175" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M96 186L90.0 175.0L102.0 175.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M96 160L96 175"/></circle><path d="M304 160L304 175" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M304 186L298.0 175.0L310.0 175.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M304 160L304 175"/></circle><rect x="26" y="188" width="348" height="36" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200.0" y="211.2" font-size="15" fill="#e6edf3" text-anchor="middle">Sum of 1 / (60 + position)</text><path d="M200 224L200 237" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 248L194.0 237.0L206.0 237.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 224L200 237"/></circle><rect x="86" y="250" width="228" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="275.2" font-size="15" fill="#e6edf3" text-anchor="middle">1st travel, 2nd F-27</text></svg>
+'''
+
+[[visuais]]
+id = "acertos"
+secao = "lembrar"
+titulo = "Each search covers the other's blind spot"
+como = "Two circles. The middle is what both find."
+alt = "Word circle with codes and acronyms, meaning circle with questions in other wording, and a shared area"
+spec = '''{"title": "", "width": 640, "type": "venn", "represents": "what each search tends to find", "sets": [{"label": "Word", "sub": "codes, acronyms"}, {"label": "Meaning", "sub": "other wording"}], "overlaps": {"ab": "both"}}'''

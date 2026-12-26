@@ -1,0 +1,175 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A busca por palavra acerta códigos e nomes exatos; a busca por sentido acerta perguntas feitas com outras palavras. A busca híbrida roda as duas e junta as listas pela posição de cada documento."
+imagine = """
+Na rodoviária, duas pessoas procuram a dona de uma mala. Uma lê o nome na etiqueta. A outra só sabe que é uma senhora de casaco verde. Quando as duas apontam para a mesma pessoa, a chance de acerto cresce.
+
+Se a etiqueta caiu, a descrição ajuda. Se há três casacos verdes, o nome resolve.
+"""
+
+[preveja]
+intro = "A pergunta foi: \"perdi a passagem, uso o formulário F-27?\". As duas listas abaixo são inventadas. A primeira imita o **BM25**, uma nota que valoriza palavras raras e desconta textos longos. A segunda imita vetores. A fusão se chama **RRF** (do inglês reciprocal rank fusion) e só olha a posição."
+codigo = '''
+por_palavra = ["F-27", "viagem", "férias"]
+por_sentido = ["viagem", "reembolso", "F-27"]
+k = 60
+notas = {}
+for lista in [por_palavra, por_sentido]:
+    for posicao, doc in enumerate(lista, 1):
+        notas[doc] = notas.get(doc, 0) + 1 / (k + posicao)
+for doc in sorted(notas, key=notas.get, reverse=True):
+    print(f"{doc}: {notas[doc]:.4f}")
+'''
+pergunta = "Quem fica em primeiro depois da fusão: `F-27`, `viagem` ou `reembolso`?"
+resposta = "`viagem`, com 0,0325. Ela ficou em 2º e em 1º. `F-27` ficou em 1º e em 3º e soma 0,0323. Ir bem nas duas listas vale mais do que liderar uma só."
+
+[rodar]
+intro = "Acompanhe `notas` crescer. Quem aparece nas duas listas recebe duas parcelas."
+
+[[linhas]]
+n = 1
+faz = "Guarda a ordem da busca por palavra."
+porque = "O código exato fez o formulário vencer."
+[[linhas]]
+n = 2
+faz = "Guarda a ordem da busca por sentido."
+porque = "O texto sobre viagem fala de passagem perdida com outras palavras."
+[[linhas]]
+n = 3
+faz = "Define a constante."
+porque = "Ela diminui a diferença entre as primeiras posições. O valor 60 vem do artigo que propôs a fusão."
+[[linhas]]
+n = 4
+faz = "Cria o placar vazio."
+porque = "Cada documento terá uma nota só."
+[[linhas]]
+n = 5
+faz = "Percorre as duas listas."
+porque = "Entrar com uma terceira busca não mudaria a conta."
+[[linhas]]
+n = 6
+faz = "Percorre os documentos com a posição a partir de 1."
+porque = "A nota original da busca não é usada."
+[[linhas]]
+n = 7
+faz = "Soma o inverso da posição mais 60."
+porque = "Posições melhores dão parcelas maiores."
+[[linhas]]
+n = 8
+faz = "Ordena da maior nota para a menor."
+porque = "Esta é a lista única que segue adiante."
+[[linhas]]
+n = 9
+faz = "Mostra o documento e a nota."
+porque = "A nota serve para ordenar. Ela não é uma probabilidade."
+
+[arquitetura]
+decisao = "A Girassol usa busca híbrida com RRF para as normas. As perguntas misturam códigos de formulário com frases do dia a dia. O preço é rodar duas buscas por pergunta e manter dois índices."
+validade = "Reveja se a medida nas suas perguntas mostrar que uma busca sozinha acha o mesmo. A busca por palavra é uma base forte em vários assuntos, e uma peça a menos é menos trabalho."
+[[arquitetura.opcoes]]
+nome = "Híbrida com RRF"
+ganha = "Acha códigos e paráfrases, sem ajustar escalas."
+custa = "Duas buscas por pergunta e dois índices."
+motivo = "Escolhida: as perguntas trazem os dois tipos de pista."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só por palavra"
+ganha = "Um índice conhecido e barato."
+custa = "Perde quem pergunta com outras palavras."
+motivo = "Recusada: muita gente não sabe o nome oficial da norma."
+[[arquitetura.opcoes]]
+nome = "Só por sentido"
+ganha = "Entende paráfrases."
+custa = "Pode errar siglas e números de formulário."
+motivo = "Recusada: confundir F-27 com F-72 manda a pessoa para o lugar errado."
+
+[quebre]
+intro = "A equipe pulou a posição e somou as notas originais. A pergunta agora é sobre passagem perdida, sem citar formulário, e o documento certo é `viagem`."
+codigo = '''
+bm25 = {"F-27": 9.1, "viagem": 7.8, "férias": 1.2}
+cosseno = {"viagem": 0.91, "férias": 0.35, "F-27": 0.12}
+soma = {doc: bm25[doc] + cosseno[doc] for doc in bm25}
+vencedor = max(soma, key=soma.get)
+print(vencedor, {doc: round(n, 2) for doc, n in soma.items()})
+'''
+ler = "`F-27` vence com 9,22 contra 8,71. A busca por sentido deu 0,91 para `viagem` e 0,12 para `F-27`, uma diferença enorme na régua dela, e isso quase não apareceu. O BM25 não tem teto em 1, então ele decide sozinho."
+conserto = '''
+bm25 = {"F-27": 9.1, "viagem": 7.8, "férias": 1.2}
+cosseno = {"viagem": 0.91, "férias": 0.35, "F-27": 0.12}
+notas = {}
+for busca in [bm25, cosseno]:
+    ordem = sorted(busca, key=busca.get, reverse=True)
+    for posicao, doc in enumerate(ordem, 1):
+        notas[doc] = notas.get(doc, 0) + 1 / (60 + posicao)
+vencedor = max(notas, key=notas.get)
+print(vencedor, {doc: round(n, 4) for doc, n in notas.items()})
+'''
+porque = "Some posições, não réguas diferentes. O RRF perde a informação de quanto um documento venceu, e esse é o preço dele. Se quiser usar as notas, coloque as duas na mesma escala e meça o ganho."
+
+[agora]
+pedido = "O documento D ficou em 1º em uma lista e não apareceu na outra. O documento E ficou em 4º e em 3º. Calcule quem vence com `k = 60` e com `k = 1`."
+dica = "Escreva uma função que receba as posições e o `k`. Quem não aparece em uma lista não ganha parcela dela."
+solucao = '''
+def rrf(posicoes, k):
+    return sum(1 / (k + p) for p in posicoes)
+
+for k in [60, 1]:
+    d, e = rrf([1], k), rrf([4, 3], k)
+    vencedor = "D" if d > e else "E"
+    print(f"k={k}: D {d:.4f}, E {e:.4f}, vence {vencedor}")
+'''
+explica = "Com 60, vence E, que aparece nas duas. Com 1, vence D, porque a primeira posição pesa muito mais. O `k` decide quanto vale liderar uma lista."
+
+[lembrar]
+resumo = "Rode as duas buscas e some as posições."
+[[lembrar.perguntas]]
+p = "O que cada busca costuma errar?"
+r = "A por palavra erra sinônimos. A por sentido pode errar códigos, números e siglas."
+[[lembrar.perguntas]]
+p = "Por que o RRF usa posições?"
+r = "Porque as notas das buscas estão em réguas diferentes e não podem ser somadas direto."
+[[lembrar.perguntas]]
+p = "A híbrida é sempre melhor?"
+r = "Não. Ela costuma ser um bom ponto de partida quando há códigos e jargão, mas a decisão sai da medida nas suas perguntas."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Cormack, Clarke e Buettcher (2009), Reciprocal rank fusion outperforms condorcet and individual rank learning methods"
+url = "https://doi.org/10.1145/1571941.1572114"
+apoia = "O método de fusão por posição, que superou cada sistema isolado e o Condorcet nos experimentos do artigo. DOI 10.1145/1571941.1572114."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Robertson e Zaragoza (2009), The Probabilistic Relevance Framework: BM25 and Beyond"
+url = "https://doi.org/10.1561/1500000019"
+apoia = "A base probabilística do BM25, uma das formas mais bem-sucedidas de pontuar por palavras. DOI 10.1561/1500000019."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Karpukhin e outros (2020), Dense Passage Retrieval for Open-Domain Question Answering"
+url = "https://doi.org/10.18653/v1/2020.emnlp-main.550"
+apoia = "A busca densa, que superou um BM25 forte na maioria dos conjuntos testados de perguntas e respostas. DOI 10.18653/v1/2020.emnlp-main.550."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure AI Search: pontuação da busca híbrida (RRF)"
+url = "https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking"
+apoia = "Um serviço real que junta busca de texto e vetorial com RRF, e a constante 60."
+
+[[visuais]]
+id = "fusao"
+secao = "rodar"
+titulo = "A posição junta duas buscas que não falam a mesma língua"
+como = "Duas listas em cima, a soma no meio e a lista única embaixo."
+alt = "Por palavra: F-27, viagem, férias; por sentido: viagem, reembolso, F-27; depois da soma, viagem fica em primeiro e F-27 em segundo"
+svg = '''
+<svg viewBox="0 0 400 304" font-family="system-ui"><rect width="400" height="304" fill="#0f1419"/><text x="96" y="22" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">Por palavra</text><text x="304" y="22" font-size="15" fill="#f472b6" text-anchor="middle" font-weight="700">Por sentido</text><rect x="26" y="34" width="140" height="34" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="96.0" y="56.2" font-size="15" fill="#e6edf3" text-anchor="middle">1. F-27</text><rect x="234" y="34" width="140" height="34" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="304.0" y="56.2" font-size="15" fill="#e6edf3" text-anchor="middle">1. viagem</text><rect x="26" y="76" width="140" height="34" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="96.0" y="98.2" font-size="15" fill="#e6edf3" text-anchor="middle">2. viagem</text><rect x="234" y="76" width="140" height="34" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="304.0" y="98.2" font-size="15" fill="#e6edf3" text-anchor="middle">2. reembolso</text><rect x="26" y="118" width="140" height="34" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="96.0" y="140.2" font-size="15" fill="#e6edf3" text-anchor="middle">3. férias</text><rect x="234" y="118" width="140" height="34" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="304.0" y="140.2" font-size="15" fill="#e6edf3" text-anchor="middle">3. F-27</text><path d="M96 160L96 175" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M96 186L90.0 175.0L102.0 175.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M96 160L96 175"/></circle><path d="M304 160L304 175" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M304 186L298.0 175.0L310.0 175.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M304 160L304 175"/></circle><rect x="26" y="188" width="348" height="36" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200.0" y="211.2" font-size="15" fill="#e6edf3" text-anchor="middle">Soma de 1 / (60 + posição)</text><path d="M200 224L200 237" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 248L194.0 237.0L206.0 237.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 224L200 237"/></circle><rect x="86" y="250" width="228" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="275.2" font-size="15" fill="#e6edf3" text-anchor="middle">1º viagem, 2º F-27</text></svg>
+'''
+
+[[visuais]]
+id = "acertos"
+secao = "lembrar"
+titulo = "Cada busca cobre o ponto cego da outra"
+como = "Dois círculos. O meio é o que as duas acham."
+alt = "Círculo da palavra com códigos e siglas, círculo do sentido com perguntas em outras palavras, e uma área em comum"
+spec = '''{"title": "", "width": 640, "type": "venn", "represents": "o que cada busca costuma achar", "sets": [{"label": "Palavra", "sub": "códigos, siglas"}, {"label": "Sentido", "sub": "outras palavras"}], "overlaps": {"ab": "os dois"}}'''

@@ -1,0 +1,203 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Quem consegue escrever na base consegue influir na resposta, e quem consegue ler os vetores consegue descobrir parte do texto. Por isso a entrada precisa de conferência e o armazenamento precisa da mesma proteção do original."
+imagine = """
+O condomínio tem um caderno de telefones úteis na portaria. Se qualquer pessoa puder escrever nele, um dia o número do encanador será trocado, e todos vão ligar para o número errado com confiança.
+
+O zelador resolve com duas regras: só entra número conferido por outra pessoa, e o caderno não fica aberto no balcão.
+"""
+
+[preveja]
+intro = "Envenenar uma base é colocar nela textos falsos para que a busca os encontre. O exemplo mostra a defesa na porta. A **impressão digital** (hash) é um código curto calculado do texto: se uma letra muda, o código muda. As normas são inventadas."
+codigo = '''
+from hashlib import sha256
+def digital(texto):
+    return sha256(texto.encode()).hexdigest()[:8]
+
+aprovadas = {"N7": digital("táxi até 60 reais"), "N9": digital("férias com 30 dias")}
+chegaram = [
+    ("N7", "portal oficial", "táxi até 60 reais"),
+    ("N9", "portal oficial", "férias com 90 dias"),
+    ("dica", "formulário aberto", "táxi sem limite"),
+]
+for codigo, origem, texto in chegaram:
+    if origem == "portal oficial" and digital(texto) == aprovadas.get(codigo):
+        print(f"{codigo}: entra no índice")
+    else:
+        print(f"{codigo}: quarentena")
+'''
+pergunta = "A N9 veio do portal oficial, mas com 90 dias no lugar de 30. Ela entra, vai para a quarentena ou é corrigida?"
+resposta = "Vai para a quarentena. A origem está certa, mas o texto não é o que foi aprovado, e a impressão digital mostra isso. Pode ser um erro de digitação ou uma adulteração. O programa não decide qual dos dois: ele chama uma pessoa."
+
+[rodar]
+intro = "Veja as duas condições do `if`. Cada documento recusado falha em uma parte diferente dele."
+
+[[linhas]]
+n = 1
+faz = "Traz o cálculo da impressão digital."
+porque = "SHA-256 é um padrão conhecido, não uma conta inventada pela equipe."
+[[linhas]]
+n = 2
+faz = "Cria a função que resume um texto."
+porque = "O mesmo texto dá sempre o mesmo código."
+[[linhas]]
+n = 3
+faz = "Devolve os 8 primeiros caracteres."
+porque = "Só para caber na tela. Em uso real, compare o código inteiro."
+[[linhas]]
+n = 5
+faz = "Guarda os códigos aprovados."
+porque = "Essa lista é feita por quem aprova a norma, em um lugar que quem envia não altera."
+[[linhas]]
+n = 6
+faz = "Abre a lista do que chegou."
+porque = "Chegar não é o mesmo que ser aceito."
+[[linhas]]
+n = 7
+faz = "Uma norma igual à aprovada."
+porque = "É o caminho normal."
+[[linhas]]
+n = 8
+faz = "Uma norma com o número trocado."
+porque = "A mudança é pequena e plausível, difícil de notar a olho."
+[[linhas]]
+n = 9
+faz = "Uma dica de formulário aberto."
+porque = "Qualquer pessoa poderia ter escrito."
+[[linhas]]
+n = 11
+faz = "Percorre os documentos."
+porque = "Todos passam pela mesma porta."
+[[linhas]]
+n = 12
+faz = "Confere origem e conteúdo."
+porque = "Uma condição só deixaria passar um dos dois casos."
+[[linhas]]
+n = 13
+faz = "Aceita."
+porque = "O índice só guarda o que tem aprovação."
+[[linhas]]
+n = 14
+faz = "Tudo o mais."
+porque = "O caminho da dúvida é o de parar, não o de aceitar."
+[[linhas]]
+n = 15
+faz = "Separa para uma pessoa olhar."
+porque = "O motivo e o autor ficam registrados."
+
+[arquitetura]
+decisao = "A Girassol só indexa o portal de normas, com aprovação de alguém que não escreveu o texto. Comentários e formulários ficam fora. Vetores têm a mesma classificação e o mesmo acesso do texto original. O preço é perder dicas úteis e esperar a aprovação."
+validade = "Reveja quando alguém pedir para incluir conteúdo de fora, como páginas da internet ou mensagens de clientes. Esse conteúdo pede um índice separado, com aviso na resposta, e outra análise de risco."
+[[arquitetura.opcoes]]
+nome = "Fonte única com aprovação e conferência"
+ganha = "Poucas mãos podem mudar a resposta, e cada uma fica registrada."
+custa = "Demora na publicação e menos conteúdo."
+motivo = "Escolhida: uma norma errada custa mais do que uma dica a menos."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Indexar tudo e filtrar textos suspeitos"
+ganha = "Mais conteúdo, sem espera."
+custa = "Uma mentira bem escrita não parece suspeita."
+motivo = "Recusada: a norma com 90 dias passaria."
+[[arquitetura.opcoes]]
+nome = "Confiar no modelo para notar a contradição"
+ganha = "Nenhum processo novo."
+custa = "O modelo não sabe qual dos dois textos é o oficial."
+motivo = "Recusada: falta a ele a informação que decide."
+
+[quebre]
+intro = "O texto foi guardado com cuidado, mas os vetores ficaram em uma pasta aberta. A justificativa: \"são só números\". O exemplo usa contagem de palavras."
+codigo = '''
+vocabulario = ["bônus", "férias", "Lia", "março", "recebe", "táxi"]
+texto_secreto = "Lia recebe bônus março"
+vetor = [texto_secreto.split().count(p) for p in vocabulario]
+print("Pasta aberta:", vetor)
+print("Quem tem o vocabulário lê:", [p for p, n in zip(vocabulario, vetor) if n])
+'''
+ler = "As quatro palavras voltaram, inclusive o nome. A ordem se perdeu, mas o segredo não. Em um modelo de embedding, o caminho de volta não é uma tabela, e mesmo assim pesquisas publicadas recuperaram grande parte de textos curtos a partir dos vetores."
+conserto = '''
+vocabulario = ["bônus", "férias", "Lia", "março", "recebe", "táxi", "P-17"]
+texto = "Lia recebe bônus março".replace("Lia", "P-17")
+vetor = [texto.split().count(p) for p in vocabulario]
+registro = {"vetor": vetor, "grupo": "diretoria", "classe": "restrito"}
+
+def ler(registro, grupos):
+    return registro["vetor"] if registro["grupo"] in grupos else "acesso negado"
+
+print("Pessoa comum:", ler(registro, ["todos"]))
+print("Diretoria:", ler(registro, ["diretoria"]))
+'''
+porque = "São duas medidas. O nome virou um código antes do vetor, e o vetor herdou o acesso do texto. O código `P-17` ainda aponta para uma pessoa se houver uma tabela de ligação, então ele reduz o risco, sem tornar o dado anônimo."
+
+[agora]
+pedido = "Um ataque estudado coloca vários textos sobre a mesma pergunta. Limite os trechos entregues a 1 por autor. Os candidatos, em ordem de semelhança, são de: Beto, Beto, Beto, Ana, Caio. Entregue até 3 e avise se um autor ocupa mais da metade."
+dica = "Guarde os autores já usados em um conjunto. Para o aviso, `Counter` conta as aparições."
+solucao = '''
+from collections import Counter
+
+candidatos = ["Beto", "Beto", "Beto", "Ana", "Caio"]
+entregues, usados = [], set()
+for posicao, autor in enumerate(candidatos, 1):
+    if autor not in usados and len(entregues) < 3:
+        usados.add(autor)
+        entregues.append((posicao, autor))
+print("Entregues:", entregues)
+autor, vezes = Counter(candidatos).most_common(1)[0]
+if vezes > len(candidatos) / 2:
+    print(f"Aviso: {autor} tem {vezes} de {len(candidatos)} candidatos")
+'''
+explica = "Beto fica com um lugar em vez de três. Isso não prova má-fé: ele pode ser quem mais conhece o assunto. A medida também não barra quem usa vários nomes. É uma camada a mais, e a conferência na entrada continua sendo a principal."
+
+[lembrar]
+resumo = "Confira quem escreve na base e proteja o vetor como protege o texto."
+[[lembrar.perguntas]]
+p = "O que é envenenar uma base de documentos?"
+r = "Colocar nela textos feitos para serem encontrados pela busca e levar o modelo a uma resposta escolhida por quem ataca."
+[[lembrar.perguntas]]
+p = "Um vetor é anônimo porque ninguém consegue lê-lo?"
+r = "Não. Pesquisas recuperaram palavras e até textos curtos inteiros a partir de vetores. Trate-o como cópia do original."
+[[lembrar.perguntas]]
+p = "Que controle você põe primeiro em uma base interna?"
+r = "O de escrita: fontes autorizadas, aprovação por outra pessoa e registro de quem mudou o quê."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Zou e outros (2025), PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models (USENIX Security 2025)"
+url = "https://www.usenix.org/conference/usenixsecurity25/presentation/zou-poisonedrag"
+apoia = "O ataque que, com cinco textos por pergunta em uma base de milhões, levou à resposta escolhida em 90% dos casos nos testes. As defesas avaliadas foram insuficientes. O preprint é de 2024."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Morris e outros (2023), Text Embeddings Reveal (Almost) As Much As Text"
+url = "https://doi.org/10.18653/v1/2023.emnlp-main.765"
+apoia = "A recuperação exata de 92% de textos de 32 tokens a partir de vetores, nas condições do estudo, e de nomes completos em notas clínicas. DOI 10.18653/v1/2023.emnlp-main.765."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Song e Raghunathan (2020), Information Leakage in Embedding Models"
+url = "https://doi.org/10.1145/3372297.3417270"
+apoia = "Ataques anteriores que recuperaram de 50% a 70% das palavras de entrada em modelos populares da época. DOI 10.1145/3372297.3417270."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP, LLM08:2025 Vector and Embedding Weaknesses"
+url = "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+apoia = "A lista de riscos e de medidas para bases vetoriais: acesso, validação das fontes, classificação e registros."
+
+[[visuais]]
+id = "porta"
+secao = "rodar"
+titulo = "Quem não passa na porta não vira resposta"
+como = "Leia da esquerda para a direita. A coluna do meio é a conferência."
+alt = "A norma 7 passa e entra no índice; a norma 9, alterada, e a dica sem autor vão para a quarentena, onde uma pessoa confere"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><rect x="12" y="20" width="124" height="44" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="74.0" y="47.2" font-size="15" fill="#e6edf3" text-anchor="middle">Norma 7</text><path d="M136 42L165 42" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M176 42L165.0 48.0L165.0 36.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M136 42L165 42"/></circle><rect x="12" y="82" width="124" height="44" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="74.0" y="109.2" font-size="15" fill="#e6edf3" text-anchor="middle">Norma 9</text><path d="M136 104L165 104" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M176 104L165.0 110.0L165.0 98.0z" fill="#a9b7c6"/><rect x="12" y="144" width="124" height="44" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="74.0" y="171.2" font-size="15" fill="#e6edf3" text-anchor="middle">Dica anônima</text><path d="M136 166L165 166" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M176 166L165.0 172.0L165.0 160.0z" fill="#a9b7c6"/><rect x="178" y="16" width="60" height="176" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="208" y="82" font-size="15" fill="#facc15" text-anchor="middle">fonte</text><text x="208" y="110" font-size="15" fill="#facc15" text-anchor="middle">e</text><text x="208" y="138" font-size="15" fill="#facc15" text-anchor="middle">texto</text><path d="M238 42L261 42" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M272 42L261.0 48.0L261.0 36.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M238 42L261 42"/></circle><rect x="274" y="20" width="114" height="44" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="331.0" y="47.2" font-size="15" fill="#e6edf3" text-anchor="middle">Índice</text><path d="M238 104L261 104" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M272 104L261.0 110.0L261.0 98.0z" fill="#fb8b8b"/><path d="M238 166L261 166" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M272 166L261.0 172.0L261.0 160.0z" fill="#fb8b8b"/><rect x="274" y="82" width="114" height="106" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="331.0" y="120.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Quarentena</text><text x="331.0" y="140.2" font-size="15" fill="#e6edf3" text-anchor="middle">uma pessoa</text><text x="331.0" y="160.2" font-size="15" fill="#e6edf3" text-anchor="middle">confere</text><text x="200" y="222" font-size="15" fill="#a9b7c6" text-anchor="middle">A porta confere antes de guardar</text></svg>
+'''
+
+[[visuais]]
+id = "estados"
+secao = "lembrar"
+titulo = "Dúvida tem um lugar próprio"
+como = "Estados. Comece no ponto e siga as setas. Um documento aprovado na quarentena volta ao começo e passa de novo pela porta."
+alt = "Um documento recebido vai para o índice se confere ou para a quarentena se há dúvida; sem prova, é recusado"
+spec = '''{"title": "", "width": 640, "type": "state", "represents": "a vida de um documento", "states": [{"id": "r", "label": "Recebido", "col": 0, "row": 0, "initial": true}, {"id": "q", "label": "Quarentena", "col": 0, "row": 1}, {"id": "i", "label": "No índice", "col": 1, "row": 0}, {"id": "x", "label": "Recusado", "col": 1, "row": 1, "final": true}], "transitions": [{"from": "r", "to": "i", "label": "confere"}, {"from": "r", "to": "q", "label": "há dúvida"}, {"from": "q", "to": "x", "label": "não prova"}]}'''

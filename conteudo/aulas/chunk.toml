@@ -1,0 +1,172 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "O documento é cortado em trechos antes de ir para o índice, e o tamanho do corte muda o que a busca encontra. Pequeno demais separa a resposta do assunto; grande demais entrega texto que ninguém pediu."
+imagine = """
+Quem faz um mural com recortes de jornal precisa decidir onde passa a tesoura. Um recorte só com "30 dias" não serve: 30 dias de quê? A página inteira tem a resposta, mas junto com o horóscopo e o anúncio de sofá.
+
+O bom recorte tem o assunto e a resposta, e quase nada além disso.
+"""
+
+[preveja]
+intro = "O texto tem três frases inventadas, de 11 palavras cada. Cada pergunta tem uma resposta conhecida, um número. A busca escolhe o trecho com mais palavras em comum, e o programa confere se o número está lá dentro. Sistemas reais medem o corte em **tokens** e comparam vetores."
+codigo = '''
+texto = "Diária de viagem: o valor é de 300 reais por noite. "
+texto += "Notebook emprestado: o prazo de devolução é de 30 dias corridos. "
+texto += "Vale-transporte: o pedido é feito até o dia 5 do mês."
+palavras = texto.lower().replace(":", "").replace(".", "").split()
+perguntas = {"diária viagem": "300", "prazo devolução": "30", "vale-transporte pedido": "5"}
+
+def nota(pergunta, trecho):
+    return sum(p in trecho for p in pergunta.split())
+
+for tamanho in [5, 11, 33]:
+    trechos = [palavras[i:i + tamanho] for i in range(0, len(palavras), tamanho)]
+    achou = 0
+    for pergunta, resposta in perguntas.items():
+        melhor = max(trechos, key=lambda t: nota(pergunta, t))
+        achou += resposta in melhor
+    print(f"Corte de {tamanho}: trechos {len(trechos)}, respostas {achou} de 3")
+'''
+pergunta = "Com trechos de 5 palavras, quantas das 3 respostas estão no trecho escolhido: 0, 2 ou 3?"
+resposta = "Nenhuma. Com 5 palavras, o assunto fica em um trecho e o número em outro. A busca acha o assunto e entrega um pedaço sem a resposta. Com 11 e com 33, as três aparecem."
+
+[rodar]
+intro = "Compare as três linhas. Os cortes de 11 e de 33 acertam o mesmo tanto, mas o segundo entrega o triplo de texto a cada pergunta."
+
+[[linhas]]
+n = 1
+faz = "Começa o texto com a frase da diária."
+porque = "O assunto está no começo e o número no fim, como em muita norma."
+[[linhas]]
+n = 2
+faz = "Junta a frase do notebook."
+porque = "Cada frase trata de um assunto só."
+[[linhas]]
+n = 3
+faz = "Junta a frase do vale-transporte."
+porque = "As três têm 11 palavras. É por isso que o corte de 11 cai no lugar certo."
+[[linhas]]
+n = 4
+faz = "Passa para minúsculas, tira a pontuação e separa em palavras."
+porque = "Sem isso, `Diária` e `diária` contariam como palavras diferentes."
+[[linhas]]
+n = 5
+faz = "Guarda as perguntas com a resposta certa."
+porque = "Sem resposta conhecida não há medida, só impressão."
+[[linhas]]
+n = 7
+faz = "Cria a nota do trecho."
+porque = "Ela imita a semelhança que um vetor daria."
+[[linhas]]
+n = 8
+faz = "Conta quantas palavras da pergunta estão no trecho."
+porque = "A soma trata verdadeiro como 1 e falso como 0."
+[[linhas]]
+n = 10
+faz = "Testa três tamanhos."
+porque = "O tamanho é uma escolha a medir, não um número mágico."
+[[linhas]]
+n = 11
+faz = "Corta o texto em pedaços do tamanho escolhido."
+porque = "O corte fixo não sabe onde uma frase termina."
+[[linhas]]
+n = 12
+faz = "Zera a contagem."
+porque = "Cada tamanho começa do zero."
+[[linhas]]
+n = 13
+faz = "Percorre as perguntas."
+porque = "As mesmas perguntas julgam todos os cortes."
+[[linhas]]
+n = 14
+faz = "Escolhe o melhor trecho."
+porque = "O modelo só veria esse pedaço."
+[[linhas]]
+n = 15
+faz = "Soma 1 se a resposta está no trecho."
+porque = "Achar o assunto não conta. Conta trazer a resposta."
+[[linhas]]
+n = 16
+faz = "Mostra o resultado do tamanho."
+porque = "Com a medida, a conversa deixa de ser sobre gosto."
+
+[quebre]
+intro = "Uma tabela de diárias foi cortada linha por linha. A pergunta é quanto vale a diária no interior."
+codigo = '''
+tabela = ["Destino | Diária em reais", "Capital | 300", "Interior | 220"]
+trechos = tabela
+melhor = max(trechos, key=lambda t: "interior" in t.lower())
+print(melhor)
+'''
+ler = "O programa roda e acha a linha certa, mas ela perdeu o cabeçalho. `Interior | 220` pode ser reais, quilômetros ou o ramal. Um modelo que recebe isso tende a completar o que falta, e pode completar errado."
+conserto = '''
+titulo = "Norma 7, tabela de diárias"
+cabecalho, *linhas = ["Destino | Diária em reais", "Capital | 300", "Interior | 220"]
+trechos = [f"{titulo}\n{cabecalho}\n{linha}" for linha in linhas]
+melhor = max(trechos, key=lambda t: "interior" in t.lower())
+print(melhor)
+'''
+porque = "Repita o título e o cabeçalho em cada trecho de tabela, ou trate a tabela pequena como um trecho só. O trecho viaja sozinho até o modelo, então precisa fazer sentido sozinho."
+
+[agora]
+pedido = "Um manual tem 12.000 tokens. Com trechos de 500 e **sobreposição** de 50 (o fim de um trecho se repete no começo do próximo), quantos trechos saem e quantos por cento de texto a mais vão para o índice? Compare com trechos de 800 e sobreposição de 100."
+dica = "Cada trecho começa `tamanho - sobreposicao` tokens depois do anterior. Use `range` e pare quando um trecho já alcançar o fim."
+solucao = '''
+tokens = 12_000
+for tamanho, sobreposicao in [(500, 50), (800, 100)]:
+    passo = tamanho - sobreposicao
+    trechos = []
+    for inicio in range(0, tokens, passo):
+        fim = min(inicio + tamanho, tokens)
+        trechos.append(fim - inicio)
+        if fim == tokens:
+            break
+    extra = sum(trechos) / tokens - 1
+    print(f"{tamanho}/{sobreposicao}: {len(trechos)} trechos, {extra:.1%} a mais")
+'''
+explica = "São 27 trechos com 10,8% a mais, contra 17 trechos com 13,3% a mais. A sobreposição ajuda quando o corte parte uma ideia ao meio, mas aumenta o índice e pode trazer trechos quase iguais. Meça com e sem."
+
+[lembrar]
+resumo = "Corte onde a ideia termina e meça se a resposta veio junto."
+[[lembrar.perguntas]]
+p = "O que se perde com trechos pequenos demais?"
+r = "O contexto. O assunto fica em um pedaço e a resposta em outro."
+[[lembrar.perguntas]]
+p = "O que se perde com trechos grandes demais?"
+r = "Precisão e dinheiro. O vetor mistura vários assuntos e o modelo recebe texto que não ajuda."
+[[lembrar.perguntas]]
+p = "Como buscar pequeno e entregar grande?"
+r = "Guarde a ligação entre o trecho e a seção de onde ele saiu. Busque pelo trecho e entregue a seção. Esse corte é chamado de hierárquico, ou pai e filho."
+[[lembrar.perguntas]]
+p = "Existe um tamanho certo para tudo?"
+r = "Não. Ele depende dos documentos, das perguntas e do modelo de vetores. Por isso se mede."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen e outros (2024), Dense X Retrieval: What Retrieval Granularity Should We Use?"
+url = "https://doi.org/10.18653/v1/2024.emnlp-main.845"
+apoia = "A unidade escolhida para o índice muda bastante o resultado da busca e das tarefas que dependem dela. DOI 10.18653/v1/2024.emnlp-main.845."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon Bedrock: como o conteúdo é dividido em trechos"
+url = "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html"
+apoia = "As estratégias de corte de um serviço real: tamanho fixo com sobreposição, hierárquica e semântica, além do cuidado com tabelas."
+
+[[visuais]]
+id = "corte"
+secao = "rodar"
+titulo = "O corte decide se assunto e resposta viajam juntos"
+como = "Três faixas. Cada retângulo é um trecho do mesmo texto. A primeira faixa mostra só uma parte dele."
+alt = "Com 5 palavras, notebook e 30 dias caem em trechos distantes; com 11, ficam juntos; com 33, viagem, notebook e vale ficam no mesmo trecho"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><text x="16" y="26" font-size="15" fill="#e6edf3" text-anchor="start">5 palavras: assunto longe da resposta</text><rect x="16" y="34" width="88" height="34" rx="5" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><rect x="108" y="34" width="88" height="34" rx="5" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><rect x="200" y="34" width="88" height="34" rx="5" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><rect x="292" y="34" width="88" height="34" rx="5" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="16" y="100" font-size="15" fill="#e6edf3" text-anchor="start">11 palavras: assunto e resposta juntos</text><rect x="16" y="108" width="180" height="34" rx="5" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="200" y="108" width="180" height="34" rx="5" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="16" y="174" font-size="15" fill="#e6edf3" text-anchor="start">33 palavras: três assuntos de uma vez</text><rect x="16" y="182" width="364" height="34" rx="5" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="60" y="56" font-size="15" fill="#fb8b8b" text-anchor="middle">Notebook</text><text x="336" y="56" font-size="15" fill="#fb8b8b" text-anchor="middle">30 dias</text><text x="106" y="130" font-size="15" fill="#34d399" text-anchor="middle">Notebook, 30 dias</text><text x="290" y="130" font-size="15" fill="#34d399" text-anchor="middle">Vale, dia 5</text><text x="198" y="204" font-size="15" fill="#facc15" text-anchor="middle">Viagem, notebook e vale</text></svg>
+'''
+
+[[visuais]]
+id = "palavras"
+secao = "lembrar"
+titulo = "Mais texto não trouxe mais respostas"
+como = "Barras. Palavras que o modelo recebe por pergunta. Os cortes de 11 e de 33 acharam as mesmas 3 respostas."
+alt = "Barras com 5, 11 e 33 palavras entregues por pergunta"
+spec = '''{"title": "", "width": 560, "type": "chart", "mode": "bar", "represents": "palavras entregues ao modelo por pergunta", "x": ["Corte de 5", "Corte de 11", "Corte de 33"], "series": [{"name": "Palavras", "values": [5, 11, 33]}]}'''

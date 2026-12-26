@@ -1,0 +1,207 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "IVF sorts the vectors into lists and opens only the ones closest to the question. Quantisation stores each vector with fewer bits. Both save resources, and both lose precision that you need to measure."
+imagine = """
+A sewing workshop keeps thousands of buttons in jars, by colour and size. Someone who needs a blue button opens two or three jars, not fifty. If the button is blue-green, it may be in a jar that stayed closed.
+
+To make the catalogue fit in a pocket, the workshop only writes "blue, medium". The notebook stays thin. When it is time to sew, they take the three candidates and compare them properly with the fabric.
+"""
+
+[preveja]
+intro = "There are 200 points drawn with a fixed seed and four centres chosen by hand. In a real system, a clustering step finds the centres from the data. **Probes** are how many lists the search opens."
+codigo = '''
+from random import Random
+draw = Random(5)
+def draw_points(how_many):
+    return [(draw.randint(0, 99), draw.randint(0, 99)) for _ in range(how_many)]
+vectors, question = draw_points(200), (48, 52)
+centres = [(20, 20), (20, 80), (80, 20), (80, 80)]
+def distance(a, b):
+    return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
+def open_lists(chosen):
+    return [v for v in vectors if min(centres, key=lambda c: distance(c, v)) in chosen]
+def five(group):
+    return set(sorted(group, key=lambda v: (distance(v, question), v))[:5])
+near = sorted(centres, key=lambda c: distance(c, question))
+for probes in [1, 2, 3, 4]:
+    seen = open_lists(near[:probes])
+    print(f"Probes {probes}: compared {len(seen)}, found {len(five(seen) & five(vectors))} of 5")
+'''
+pergunta = "Opening only the closest list, how many of the 5 true neighbours does the search find: 1, 3 or 5?"
+resposta = "It finds 3, comparing 57 vectors. The second list added none, the third brought one more, and only with all four lists did the 5 appear. By then the search was exact and saved nothing."
+
+[rodar]
+intro = "Follow the two numbers on each printed line. More open lists always cost more. The gain does not come on every pass."
+
+[[linhas]]
+n = 1
+faz = "Brings in the random generator."
+porque = "It creates varied data without needing a file."
+[[linhas]]
+n = 2
+faz = "Fixes the seed."
+porque = "The numbers in the lesson come out the same on any machine."
+[[linhas]]
+n = 3
+faz = "Creates the function that draws vectors."
+porque = "Real vectors have hundreds of numbers. Two fit in the drawing."
+[[linhas]]
+n = 4
+faz = "Returns pairs of numbers from 0 to 99."
+porque = "Each pair is a point on the map."
+[[linhas]]
+n = 5
+faz = "Draws 200 vectors and sets the question."
+porque = "It sits almost in the middle of the map, the worst place for this index."
+[[linhas]]
+n = 6
+faz = "Defines four centres."
+porque = "Each centre gives its name to a list."
+[[linhas]]
+n = 7
+faz = "Creates the distance."
+porque = "Without a square root, the order is the same and the sum is shorter."
+[[linhas]]
+n = 8
+faz = "Adds the squares of the differences."
+porque = "This is the straight-line distance, squared."
+[[linhas]]
+n = 9
+faz = "Creates the function that opens lists."
+porque = "In a real index, each vector's list is decided once, when it is stored."
+[[linhas]]
+n = 10
+faz = "Returns the vectors whose closest centre was opened."
+porque = "A vector on the border falls on one side only."
+[[linhas]]
+n = 11
+faz = "Creates the search for the 5 nearest."
+porque = "It serves both the partial search and the exact one."
+[[linhas]]
+n = 12
+faz = "Sorts by distance and keeps 5."
+porque = "A set lets you compare the two answers."
+[[linhas]]
+n = 13
+faz = "Sorts the centres by distance to the question."
+porque = "Only four comparisons decide where to look."
+[[linhas]]
+n = 14
+faz = "Tests from 1 to 4 probes."
+porque = "This is the choice made at query time."
+[[linhas]]
+n = 15
+faz = "Gathers the vectors in the open lists."
+porque = "Whatever stayed out cannot be found."
+[[linhas]]
+n = 16
+faz = "Shows the effort and the matches against the exact search."
+porque = "This is the same recall as in the lesson on indexes. With both numbers, you can choose the probes."
+
+[arquitetura]
+decisao = "If Sunflower reaches 10 million passages, it will keep the vectors in memory at 8 bits and the originals on disk, to check the finalists. The price is a disk read per question and one more measurement to follow."
+validade = "Review this if the measured recall falls below the minimum, if the embedding model changes or if the store fits at 32 bits on the machine you already have. In that last case, the saving does not pay for the complication."
+[[arquitetura.opcoes]]
+nome = "8 bits with a final check"
+ganha = "A quarter of the memory for vectors, with much of the precision recovered."
+custa = "Reading the originals and one more parameter."
+motivo = "Chosen: it cuts the biggest cost with a small loss, to be confirmed by measurement."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "32 bits, uncompressed"
+ganha = "No loss from rounding."
+custa = "30.7 GB for the vectors alone, in every copy."
+motivo = "Turned down at this size. It is the right choice for small stores."
+[[arquitetura.opcoes]]
+nome = "1 bit per number"
+ganha = "About 1 GB."
+custa = "A larger loss, which depends heavily on the embedding model."
+motivo = "Turned down for now: it returns to the table if memory is still a burden and the measurement allows it."
+
+[quebre]
+intro = "To fit in memory, each number was rounded to an integer. The search uses only the short codes."
+codigo = '''
+originals = {"taxi": [2.4, 1.3], "flight": [1.6, 0.9], "leave": [7.8, 6.1]}
+short = {name: [round(n) for n in v] for name, v in originals.items()}
+question = [1.7, 1.0]
+
+def distance(a, b):
+    return sum((x - y) ** 2 for x, y in zip(a, b))
+
+print(short)
+print("Found:", min(short, key=lambda name: distance(short[name], question)))
+'''
+ler = "It returned `taxi`, but `flight` is much closer in the original numbers. After rounding, both became `[2, 1]`. In a tie, the first in the list won. The difference between them was thrown away when they were stored."
+conserto = '''
+originals = {"taxi": [2.4, 1.3], "flight": [1.6, 0.9], "leave": [7.8, 6.1]}
+short = {name: [round(n) for n in v] for name, v in originals.items()}
+question = [1.7, 1.0]
+
+def distance(a, b):
+    return sum((x - y) ** 2 for x, y in zip(a, b))
+
+finalists = sorted(short, key=lambda name: distance(short[name], question))[:2]
+print("Finalists:", finalists)
+print("Found:", min(finalists, key=lambda name: distance(originals[name], question)))
+'''
+porque = "Use the short code to pick finalists and the original numbers to decide between them. This second pass is called **rescoring**. Ask for more finalists than you will use, because anything left out of them does not come back."
+
+[agora]
+pedido = "Work out the memory for 10 million vectors of 768 numbers, storing each number in 32 bits, in 8 bits and in 1 bit."
+dica = "A byte has 8 bits. Divide the total bytes by 1 billion to get GB."
+solucao = '''
+vectors = 10_000_000
+numbers = 768
+for bits in [32, 8, 1]:
+    gb = vectors * numbers * bits / 8 / 1e9
+    print(f"{bits} bits: {gb:.2f} GB")
+'''
+explica = "That is 30.72 GB, 7.68 GB and 0.96 GB, for the vectors alone. You still have to add the lists or the graph, the metadata and the copies. The sum says how much you save. How much you lose, only a measurement on your own data can answer."
+
+[lembrar]
+resumo = "Open fewer lists, store fewer bits and check the finalists against the originals."
+[[lembrar.perguntas]]
+p = "What changes when you raise the probes?"
+r = "The search compares more vectors and may find more neighbours. With every list open, it becomes exact."
+[[lembrar.perguntas]]
+p = "Why create an IVF index after loading data?"
+r = "Because the centres come from the data. With little data, or data that has changed a lot, the centres represent the store badly."
+[[lembrar.perguntas]]
+p = "What is the difference between IVF and quantisation?"
+r = "IVF reduces how many vectors are compared. Quantisation reduces the size of each vector. You can use both together."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jégou, Douze and Schmid (2011), Product Quantization for Nearest Neighbor Search"
+url = "https://doi.org/10.1109/TPAMI.2010.57"
+apoia = "Product quantisation, which divides the vector into parts and stores a short code for each, with good results when combined with lists. DOI 10.1109/TPAMI.2010.57."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Qdrant documentation: quantisation"
+url = "https://qdrant.tech/documentation/guides/quantization/"
+apoia = "The types of quantisation in a vector database, from 4 to 64 times less memory, and the check against the original vectors."
+
+[[fontes]]
+tipo = "oficial"
+texto = "pgvector documentation"
+url = "https://github.com/pgvector/pgvector"
+apoia = "The list-based index: create it once there is data, choose the number of lists, and choose the number of probes at query time."
+
+[[visuais]]
+id = "listas"
+secao = "rodar"
+titulo = "Only the blue list was opened"
+como = "Map with four lists, each with its centre as a diamond. A circle is a neighbour found, a square is a neighbour missed. For clarity, only half of the other points are shown."
+alt = "With one probe, the search opens the top left list: it finds three neighbours and misses two that fell into other lists"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="18" y="20" width="182" height="98" fill="#17293f"/><rect x="18" y="20" width="364" height="198" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M200 20L200 218" stroke="#a9b7c6" stroke-width="2" fill="none" stroke-dasharray="5 5"/><path d="M18 118L382 118" stroke="#a9b7c6" stroke-width="2" fill="none" stroke-dasharray="5 5"/><circle cx="304" cy="154" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="337" cy="34" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="31" cy="102" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="319" cy="204" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="189" cy="100" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="268" cy="191" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="24" cy="36" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="146" cy="171" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="92" cy="28" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="304" cy="63" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="78" cy="216" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="376" cy="164" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="153" cy="138" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="330" cy="61" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="337" cy="168" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="27" cy="127" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="85" cy="152" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="157" cy="67" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="294" cy="49" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="49" cy="140" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="240" cy="43" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="240" cy="100" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="45" cy="154" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="24" cy="105" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="103" cy="63" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="366" cy="156" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="254" cy="129" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="376" cy="102" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="362" cy="24" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="34" cy="109" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="175" cy="90" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="85" cy="133" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="268" cy="195" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="164" cy="140" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="308" cy="179" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="160" cy="98" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="42" cy="197" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="204" cy="208" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="294" cy="131" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="319" cy="113" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="312" cy="208" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="114" cy="185" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="78" cy="61" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="96" cy="109" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="45" cy="113" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="229" cy="63" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="229" cy="96" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="164" cy="98" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="236" cy="117" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="193" cy="84" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="247" cy="133" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="243" cy="150" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="250" cy="127" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="182" cy="45" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="34" cy="28" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="276" cy="41" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="243" cy="152" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="348" cy="144" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="99" cy="72" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="272" cy="24" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="326" cy="148" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="250" cy="57" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="178" cy="148" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="358" cy="115" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="337" cy="105" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="258" cy="181" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="110" cy="127" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="337" cy="197" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="355" cy="113" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="376" cy="72" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="211" cy="142" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="376" cy="59" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="31" cy="168" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="222" cy="63" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="121" cy="28" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="308" cy="39" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="121" cy="175" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="70" cy="138" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="106" cy="80" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="232" cy="131" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="301" cy="199" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="128" cy="39" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="70" cy="45" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="34" cy="80" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="63" cy="144" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="175" cy="72" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="78" cy="113" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="315" cy="84" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="85" cy="177" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="279" cy="98" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="297" cy="195" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="20" cy="123" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="279" cy="65" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="168" cy="61" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="153" cy="98" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="196" cy="177" r="2.5" fill="#a9b7c6" opacity=".5"/><path d="M92.0 166.2L103.0 177.2L92.0 188.2L81.0 177.2z" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><path d="M92.0 49.80000000000001L103.0 60.80000000000001L92.0 71.80000000000001L81.0 60.80000000000001z" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><path d="M308.0 166.2L319.0 177.2L308.0 188.2L297.0 177.2z" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><path d="M308.0 49.80000000000001L319.0 60.80000000000001L308.0 71.80000000000001L297.0 60.80000000000001z" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><circle cx="182" cy="117.06" r="6" fill="#34d399" stroke="#34d399" stroke-width="2"/><circle cx="178.4" cy="117.06" r="6" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="208" y="103" width="12" height="12" fill="#40242a" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="189.2" cy="101.54" r="6" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="205" y="121" width="12" height="12" fill="#40242a" stroke="#fb8b8b" stroke-width="2.5"/><path d="M185 115h16M193 107v16" stroke="#facc15" stroke-width="4"/><path d="M26 233L34 241L26 249L18 241z" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="42" y="246" font-size="15" fill="#c084fc" text-anchor="start">centre</text><circle cx="122" cy="241" r="6" fill="#34d399" stroke="#34d399" stroke-width="2"/><text x="134" y="246" font-size="15" fill="#34d399" text-anchor="start">found</text><rect x="206" y="235" width="12" height="12" fill="#40242a" stroke="#fb8b8b" stroke-width="2.5"/><text x="224" y="246" font-size="15" fill="#fb8b8b" text-anchor="start">missed</text><text x="382" y="246" font-size="15" fill="#facc15" text-anchor="end">+ question</text></svg>
+'''
+
+[[visuais]]
+id = "memoria"
+secao = "agora"
+titulo = "Fewer bits, less memory"
+como = "Bars in GB for 10 million vectors. The last value is rounded: the sum gives 0.96."
+alt = "Bars: 32 bits take 30.7 GB, 8 bits take 7.7 GB and 1 bit takes about 1 GB"
+spec = '''{"title": "", "width": 560, "type": "chart", "mode": "bar", "represents": "GB for 10 million vectors of 768 numbers", "x": ["32 bits", "8 bits", "1 bit"], "series": [{"name": "GB", "values": [30.7, 7.7, 1.0]}]}'''

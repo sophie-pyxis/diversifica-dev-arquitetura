@@ -1,0 +1,170 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Cada afirmação da resposta aponta para um trecho, e o programa confere se o trecho sustenta o que foi dito. Quando falta apoio, o assistente diz que não encontrou."
+imagine = """
+Em uma feira de ciências, a professora pergunta: "onde está isso no seu cartaz?". Quem fez o trabalho aponta para o gráfico. Às vezes o dedo vai para o gráfico certo, mas o número dito é outro.
+
+Apontar é o começo. Alguém ainda precisa olhar para onde o dedo aponta. E "isso eu não medi" é uma resposta honesta.
+"""
+
+[preveja]
+intro = "A resposta abaixo foi escrita à mão, para imitar a saída de um modelo. Cada frase vem com o código do trecho citado. A conferência olha se todas as palavras da frase estão no trecho. É uma regra bem mais dura e mais tosca do que a usada na prática."
+codigo = '''
+trechos = {"N7.1": "o táxi é pago até 60 reais", "N7.2": "o recibo é entregue em 5 dias"}
+resposta = [
+    ("o táxi é pago até 60 reais", "N7.1"),
+    ("o recibo é entregue em 15 dias", "N7.2"),
+    ("o táxi aceita cartão", None),
+]
+def conferir(frase, fonte):
+    if fonte not in trechos:
+        return "sem citação"
+    faltam = set(frase.split()) - set(trechos[fonte].split())
+    return f"não apoia, falta {sorted(faltam)}" if faltam else "apoiada"
+estados = [conferir(frase, fonte) for frase, fonte in resposta]
+for (frase, fonte), estado in zip(resposta, estados):
+    print(f"{frase}: {estado}")
+print("Publicar" if set(estados) == {"apoiada"} else "Não publicar")
+'''
+pergunta = "A segunda frase cita um trecho que existe. O programa diz `apoiada`, `sem citação` ou `não apoia`?"
+resposta = "`não apoia`. O trecho N7.2 existe e fala de recibo, mas diz 5 dias, e a frase diz 15. Uma citação verdadeira ao lado de um número errado engana mais do que uma frase sem fonte."
+
+[rodar]
+intro = "Siga `faltam` para cada frase. Na segunda, sobra só o `15`."
+
+[[linhas]]
+n = 1
+faz = "Guarda os trechos que a busca trouxe."
+porque = "Só eles podem servir de apoio."
+[[linhas]]
+n = 2
+faz = "Abre a resposta, frase por frase."
+porque = "Uma citação no fim do texto inteiro não diz qual frase ela apoia."
+[[linhas]]
+n = 3
+faz = "Primeira afirmação, com fonte."
+porque = "Está igual ao trecho."
+[[linhas]]
+n = 4
+faz = "Segunda afirmação, com fonte."
+porque = "O número mudou no caminho."
+[[linhas]]
+n = 5
+faz = "Terceira afirmação, sem fonte."
+porque = "Pode até ser verdade, mas ninguém consegue conferir."
+[[linhas]]
+n = 7
+faz = "Cria a conferência."
+porque = "Ela é código comum. Não depende de o modelo se comportar."
+[[linhas]]
+n = 8
+faz = "Verifica se a fonte existe entre os trechos."
+porque = "Isso também pega um código inventado."
+[[linhas]]
+n = 9
+faz = "Marca a falta de citação."
+porque = "É um defeito diferente de citar errado, e pede conserto diferente."
+[[linhas]]
+n = 10
+faz = "Separa as palavras da frase que não estão no trecho."
+porque = "O que sobra é o que a fonte não disse."
+[[linhas]]
+n = 11
+faz = "Devolve o motivo ou a aprovação."
+porque = "Mostrar o que falta ajuda quem revisa."
+[[linhas]]
+n = 12
+faz = "Confere todas as frases."
+porque = "Uma frase ruim estraga a resposta toda."
+[[linhas]]
+n = 13
+faz = "Percorre frases e estados."
+porque = "`zip` mantém os pares."
+[[linhas]]
+n = 14
+faz = "Mostra o resultado de cada uma."
+porque = "Quem opera o sistema precisa ver qual frase falhou."
+[[linhas]]
+n = 15
+faz = "Decide publicar ou não."
+porque = "A decisão é do programa, com uma regra escrita."
+
+[quebre]
+intro = "O trecho mudou: agora diz que o táxi não é pago aos domingos. A conferência por palavras é a mesma."
+codigo = '''
+trecho = "o táxi não é pago aos domingos"
+frase = "o táxi é pago aos domingos"
+faltam = set(frase.split()) - set(trecho.split())
+print("não apoia" if faltam else "apoiada")
+'''
+ler = "O programa diz `apoiada`, e a frase afirma o contrário do trecho. Todas as palavras da frase estão lá. A palavra que muda tudo, `não`, está só no trecho, e a conta olha para um lado só."
+conserto = '''
+trecho = "o táxi não é pago aos domingos"
+frase = "o táxi é pago aos domingos"
+negacoes = {"não", "nunca", "sem", "exceto"}
+faltam = set(frase.split()) - set(trecho.split())
+trocou = negacoes & (set(frase.split()) ^ set(trecho.split()))
+print(f"revisar, negação só de um lado: {sorted(trocou)}" if trocou else "não apoia" if faltam else "apoiada")
+'''
+porque = "O sinal `^` junta o que está em só um dos conjuntos. A lista de negações pega este caso, mas não todos. Na prática se usa um modelo que julga se um texto sustenta o outro, comparado com a opinião de pessoas em uma amostra."
+
+[agora]
+pedido = "Meça uma resposta de 5 frases: 4 têm citação e, dessas, 3 são apoiadas pelo trecho. Mostre duas taxas: frases com citação e frases apoiadas. Diga se ela passa em uma regra que exige 100% nas duas."
+dica = "Guarde cada frase como um par de verdadeiro ou falso: `(tem_citacao, apoia)`."
+solucao = '''
+frases = [(True, True), (True, True), (True, True), (True, False), (False, False)]
+com_citacao = sum(tem for tem, _ in frases) / len(frases)
+apoiadas = sum(tem and apoia for tem, apoia in frases) / len(frases)
+print(f"Com citação: {com_citacao:.0%}")
+print(f"Apoiadas: {apoiadas:.0%}")
+print("Passa" if com_citacao == apoiadas == 1 else "Não passa")
+'''
+explica = "São 80% com citação e 60% apoiadas. Quem mede só a primeira taxa acha que o sistema está melhor do que está. A diferença de 20 pontos é a parte que parece confiável e não é."
+
+[lembrar]
+resumo = "Citar permite conferir; conferir é outra etapa."
+[[lembrar.perguntas]]
+p = "Uma resposta com fonte está certa?"
+r = "Não necessariamente. O trecho pode dizer outra coisa ou ser de uma norma revogada."
+[[lembrar.perguntas]]
+p = "O que fazer quando nenhum trecho serve?"
+r = "Recusar com clareza e indicar um caminho, como a área responsável pela norma."
+[[lembrar.perguntas]]
+p = "Por que a regra de publicar fica no código?"
+r = "Porque uma instrução no pedido ao modelo é seguida na maior parte das vezes, não sempre. O código aplica a regra em todas."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gao e outros (2023), Enabling Large Language Models to Generate Text with Citations"
+url = "https://doi.org/10.18653/v1/2023.emnlp-main.398"
+apoia = "A medida da qualidade das citações: em um dos conjuntos, até os melhores modelos ficaram sem apoio completo em metade das vezes. DOI 10.18653/v1/2023.emnlp-main.398."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rashkin e outros (2023), Measuring Attribution in Natural Language Generation Models"
+url = "https://doi.org/10.1162/coli_a_00486"
+apoia = "Um modo de avaliar se afirmações geradas são sustentadas por uma fonte identificada. DOI 10.1162/coli_a_00486."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen e outros (2024), Benchmarking Large Language Models in Retrieval-Augmented Generation"
+url = "https://doi.org/10.1609/aaai.v38i16.29728"
+apoia = "A dificuldade dos modelos testados para recusar quando os trechos não têm a resposta. DOI 10.1609/aaai.v38i16.29728."
+
+[[visuais]]
+id = "frases"
+secao = "rodar"
+titulo = "Existir, apontar e apoiar são três testes"
+como = "Cada linha é uma afirmação, a fonte citada e o resultado. A linha tracejada marca a falta de fonte."
+alt = "Táxi até 60 reais cita N7.1 e é apoiada; recibo em 15 dias cita N7.2 e não é apoiada; aceita cartão não tem citação; a resposta não é publicada"
+svg = '''
+<svg viewBox="0 0 400 286" font-family="system-ui"><rect width="400" height="286" fill="#0f1419"/><rect x="14" y="30" width="176" height="46" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="102.0" y="58.2" font-size="15" fill="#e6edf3" text-anchor="middle">táxi até 60 reais</text><rect x="222" y="30" width="56" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="250.0" y="58.2" font-size="15" fill="#e6edf3" text-anchor="middle">N7.1</text><path d="M190 53L210 53" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M221 53L210.0 59.0L210.0 47.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M190 53L210 53"/></circle><text x="286" y="58" font-size="15" fill="#34d399" text-anchor="start">apoiada</text><rect x="14" y="96" width="176" height="46" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="102.0" y="124.2" font-size="15" fill="#e6edf3" text-anchor="middle">recibo em 15 dias</text><rect x="222" y="96" width="56" height="46" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="250.0" y="124.2" font-size="15" fill="#e6edf3" text-anchor="middle">N7.2</text><path d="M190 119L210 119" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M221 119L210.0 125.0L210.0 113.0z" fill="#fb8b8b"/><text x="286" y="124" font-size="15" fill="#fb8b8b" text-anchor="start">não apoia</text><rect x="14" y="162" width="176" height="46" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="102.0" y="190.2" font-size="15" fill="#e6edf3" text-anchor="middle">aceita cartão</text><rect x="222" y="162" width="56" height="46" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="250.0" y="190.2" font-size="15" fill="#e6edf3" text-anchor="middle">?</text><path d="M190 185L210 185" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M221 185L210.0 191.0L210.0 179.0z" fill="#facc15"/><text x="286" y="190" font-size="15" fill="#facc15" text-anchor="start">sem citação</text><rect x="60" y="232" width="280" height="40" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="200.0" y="257.2" font-size="15" fill="#e6edf3" text-anchor="middle">Uma falhou: não publicar</text></svg>
+'''
+
+[[visuais]]
+id = "vida"
+secao = "lembrar"
+titulo = "Recusar é um fim previsto"
+como = "Estados. Siga as setas a partir do rascunho. Os dois círculos marcam os fins."
+alt = "O rascunho passa a conferido; com tudo apoiado vai para publicado, e com apoio faltando vai para recusado"
+spec = '''{"title": "", "width": 640, "type": "state", "represents": "o caminho de uma resposta", "states": [{"id": "r", "label": "Rascunho", "col": 0, "row": 0, "initial": true}, {"id": "c", "label": "Conferida", "col": 0, "row": 1}, {"id": "p", "label": "Publicada", "col": 1, "row": 1, "final": true}, {"id": "n", "label": "Recusada", "col": 0, "row": 2, "final": true}], "transitions": [{"from": "r", "to": "c", "label": "compara"}, {"from": "c", "to": "p", "label": "tudo apoiado"}, {"from": "c", "to": "n", "label": "falta apoio"}]}'''

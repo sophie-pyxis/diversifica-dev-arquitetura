@@ -1,0 +1,202 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um RAG tem duas rotas. A de preparo corta e etiqueta cada documento uma vez; a de resposta busca e responde a cada pergunta. O que a segunda precisa saber tem de ser guardado pela primeira."
+imagine = """
+Uma biblioteca recebe um livro novo. Alguém cola a etiqueta da estante, registra a edição e marca se ele pode sair ou só ser lido ali. Isso acontece uma vez.
+
+No balcão, o atendimento é rápido porque confia nas etiquetas. Se ninguém marcou que o livro é de consulta local, a pessoa do balcão não tem como adivinhar.
+"""
+
+[preveja]
+intro = "As normas são da Cooperativa Girassol, fictícia. **Trecho** é um pedaço do documento. **Metadado** é uma informação sobre o trecho, como o código da norma e o grupo que pode ler. A busca conta palavras; em um sistema real, haveria também vetores."
+codigo = '''
+indice = []
+def preparar(codigo, texto, grupo):
+    for numero, trecho in enumerate(texto.split(". "), 1):
+        indice.append({"id": f"{codigo}.{numero}", "texto": trecho, "grupo": grupo})
+
+def responder(pergunta, grupos):
+    palavras = set(pergunta.split())
+    visiveis = [t for t in indice if t["grupo"] in grupos]
+    return max(visiveis, key=lambda t: len(palavras & set(t["texto"].split())))
+
+preparar("N7", "O táxi é pago até 60 reais. O recibo é entregue em 5 dias", "todos")
+preparar("N12", "O bônus da diretoria é pago em março", "diretoria")
+for grupos in [["todos"], ["todos", "diretoria"]]:
+    achado = responder("o bônus é pago quando", grupos)
+    print(grupos, "->", achado["id"], "|", achado["texto"])
+'''
+pergunta = "Quem está só no grupo `todos` pergunta do bônus. O que aparece: a N12, a N7.1 ou um erro?"
+resposta = "A N7.1, que fala de táxi. O trecho do bônus nem entrou na disputa, porque o filtro veio antes da escolha. A resposta não ajuda, mas também não vaza. Recusar quando nada serve é a etapa que falta."
+
+[rodar]
+intro = "Observe a lista `visiveis`. Para quem está só em `todos`, ela tem dois trechos; para a diretoria, três."
+
+[[linhas]]
+n = 1
+faz = "Cria o índice vazio."
+porque = "Ele é o ponto de encontro das duas rotas."
+[[linhas]]
+n = 2
+faz = "Abre a rota de preparo."
+porque = "Ela recebe o grupo junto com o texto. Depois do corte, já seria tarde para descobrir."
+[[linhas]]
+n = 3
+faz = "Corta o texto em frases e numera a partir de 1."
+porque = "O número permite apontar para um pedaço, não para o documento inteiro."
+[[linhas]]
+n = 4
+faz = "Guarda o trecho com código e grupo."
+porque = "Cada pedaço carrega as próprias etiquetas, porque ele vai viajar sozinho."
+[[linhas]]
+n = 6
+faz = "Abre a rota de resposta."
+porque = "Ela roda a cada pergunta, então precisa ser curta."
+[[linhas]]
+n = 7
+faz = "Separa as palavras da pergunta."
+porque = "É o equivalente, em miniatura, a transformar a pergunta em vetor."
+[[linhas]]
+n = 8
+faz = "Deixa só os trechos que os grupos podem ler."
+porque = "O filtro vem antes da escolha, e usa o que o preparo guardou."
+[[linhas]]
+n = 9
+faz = "Devolve o trecho com mais palavras em comum."
+porque = "O que foi filtrado não pode vencer."
+[[linhas]]
+n = 11
+faz = "Prepara a norma do táxi."
+porque = "Um documento virou dois trechos."
+[[linhas]]
+n = 12
+faz = "Prepara a norma da diretoria."
+porque = "O grupo é definido por quem publica a norma, não por quem pergunta."
+[[linhas]]
+n = 13
+faz = "Repete com duas listas de grupos."
+porque = "A mesma pergunta pode ter respostas diferentes para pessoas diferentes."
+[[linhas]]
+n = 14
+faz = "Busca o trecho."
+porque = "Em um sistema real, os grupos vêm do login, nunca do texto da pergunta."
+[[linhas]]
+n = 15
+faz = "Mostra o trecho com o identificador."
+porque = "O identificador permite conferir a fonte."
+
+[arquitetura]
+decisao = "A Girassol guarda código, versão, vigência e grupo em cada trecho, no momento do preparo, e recusa documento sem essas etiquetas. O preço é um cadastro mais exigente e carga que para quando falta informação."
+validade = """
+Reveja quando surgir um uso que as etiquetas não cobrem, como apagar por pessoa citada. Incluir uma etiqueta nova pede preparar tudo de novo.
+
+Reveja também se todos os documentos forem públicos: o grupo deixa de ter função, mas código e versão continuam necessários.
+"""
+[[arquitetura.opcoes]]
+nome = "Etiquetar no preparo"
+ganha = "Citação, filtro e exclusão funcionam desde o primeiro dia."
+custa = "Cadastro mais lento e carga que recusa documento incompleto."
+motivo = "Escolhida: a resposta só pode usar o que o preparo guardou."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Indexar já e etiquetar depois"
+ganha = "Demonstração pronta mais cedo."
+custa = "Refazer o índice e um período sem filtro confiável."
+motivo = "Recusada: há normas restritas desde a primeira carga."
+[[arquitetura.opcoes]]
+nome = "Consultar a permissão em outro sistema a cada pergunta"
+ganha = "Permissão sempre atual."
+custa = "Uma chamada a mais por trecho e uma dependência no caminho."
+motivo = "Recusada por ora: os grupos mudam pouco. Volta à mesa se mudarem todo dia."
+
+[quebre]
+intro = "A primeira carga foi feita às pressas, antes de alguém pensar em grupos. A rota de resposta já filtra."
+codigo = '''
+indice = [
+    {"id": "N7.1", "texto": "O táxi é pago até 60 reais"},
+    {"id": "N12.1", "texto": "O bônus da diretoria é pago em março"},
+]
+visiveis = [t for t in indice if t["grupo"] in ["todos"]]
+print(len(visiveis), "trechos visíveis")
+'''
+ler = "Leia a última linha: `KeyError: 'grupo'`. A chave pedida não existe no trecho. O erro aparece na resposta, mas a causa está no preparo, que não guardou a etiqueta. O pior conserto seria trocar por `t.get(\"grupo\", \"todos\")`: o erro some e a norma da diretoria fica aberta."
+conserto = '''
+documentos = [
+    ("N7", "O táxi é pago até 60 reais", "todos"),
+    ("N12", "O bônus da diretoria é pago em março", None),
+]
+indice = []
+for codigo, texto, grupo in documentos:
+    if grupo is None:
+        print(f"{codigo}: fora do índice, falta dizer quem pode ler")
+        continue
+    indice.append({"id": f"{codigo}.1", "texto": texto, "grupo": grupo})
+visiveis = [t for t in indice if t["grupo"] in ["todos"]]
+print(len(visiveis), "trecho visível")
+'''
+porque = "Volte à fonte e prepare de novo. Um documento sem etiqueta fica fora até alguém responder por ele. Assim a dúvida vira trabalho de cadastro, e não vazamento."
+
+[agora]
+pedido = "A norma N3 foi revogada, mas continua no índice e fala de táxi com valor antigo. Guarde a etiqueta `vigente` e faça a busca ignorar normas revogadas."
+dica = "O filtro pode ter duas condições ligadas por `and`."
+solucao = '''
+indice = [
+    {"id": "N3.1", "texto": "O táxi é pago até 40 reais", "grupo": "todos", "vigente": False},
+    {"id": "N7.1", "texto": "O táxi é pago até 60 reais", "grupo": "todos", "vigente": True},
+]
+def responder(pergunta, grupos):
+    palavras = set(pergunta.split())
+    visiveis = [t for t in indice if t["grupo"] in grupos and t["vigente"]]
+    return max(visiveis, key=lambda t: len(palavras & set(t["texto"].split())))
+achado = responder("quanto o táxi é pago", ["todos"])
+print(achado["id"], "|", achado["texto"])
+'''
+explica = "Os dois textos têm as mesmas palavras em comum com a pergunta. Sem a etiqueta, venceria a N3, por estar antes na lista. A busca mede semelhança, e semelhança não diz qual norma está valendo."
+
+[lembrar]
+resumo = "O que a resposta precisa saber, o preparo tem de guardar."
+[[lembrar.perguntas]]
+p = "O que roda uma vez por documento e o que roda uma vez por pergunta?"
+r = "Por documento: extrair, cortar, etiquetar, gerar vetor e indexar. Por pergunta: filtrar, buscar, montar o pedido e responder."
+[[lembrar.perguntas]]
+p = "Por que o filtro usa os grupos do login?"
+r = "Porque o texto da pergunta é escrito por quem pergunta. A pessoa poderia dizer que é de qualquer grupo."
+[[lembrar.perguntas]]
+p = "Cite três etiquetas e para que servem."
+r = "O código serve para citar, a vigência serve para não usar norma revogada e o grupo serve para filtrar quem pode ler."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lewis e outros (2020), Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (NeurIPS 2020)"
+url = "https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html"
+apoia = "A separação entre um índice de documentos, montado antes, e o gerador, que recebe os trechos na hora da pergunta."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon Bedrock: como funcionam as bases de conhecimento"
+url = "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html"
+apoia = "O preparo (texto, trechos, vetores e ligação com o documento original) e a execução (vetor da pergunta, busca e pedido ampliado)."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP, LLM08:2025 Vector and Embedding Weaknesses"
+url = "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+apoia = "Guardar permissão junto dos dados e classificar o conteúdo da base para controlar o acesso."
+
+[[visuais]]
+id = "rotas"
+secao = "rodar"
+titulo = "O índice é o encontro das duas rotas"
+como = "Dois caminhos. Em cima, o preparo; embaixo, a resposta. Os dois só se tocam no índice."
+alt = "Na rota de cima, a norma é cortada, etiquetada e guardada no índice; na de baixo, a pergunta com os grupos consulta o índice e recebe o trecho visível"
+svg = '''
+<svg viewBox="0 0 400 334" font-family="system-ui"><rect width="400" height="334" fill="#0f1419"/><text x="200" y="22" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">PREPARAR: uma vez por documento</text><rect x="16" y="34" width="112" height="54" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="72.0" y="56.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Norma</text><text x="72.0" y="76.2" font-size="15" fill="#e6edf3" text-anchor="middle">PDF</text><rect x="150" y="34" width="100" height="54" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="200.0" y="66.2" font-size="15" fill="#e6edf3" text-anchor="middle">Cortar</text><rect x="272" y="34" width="112" height="54" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="328.0" y="56.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Etiquetar</text><text x="328.0" y="76.2" font-size="15" fill="#e6edf3" text-anchor="middle">quem lê</text><path d="M128 61L138 61" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M149 61L138.0 67.0L138.0 55.0z" fill="#a9b7c6"/><path d="M250 61L260 61" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M271 61L260.0 67.0L260.0 55.0z" fill="#a9b7c6"/><path d="M328 88L328 112L260 112L260 117" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M260 128L254.0 117.0L266.0 117.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M328 88L328 112L260 112L260 117"/></circle><rect x="120" y="130" width="160" height="46" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="200.0" y="158.2" font-size="15" fill="#e6edf3" text-anchor="middle">Índice</text><path d="M140 236L140 188" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M140 177L146.0 188.0L134.0 188.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M140 236L140 188"/></circle><path d="M260 176L260 225" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M260 236L254.0 225.0L266.0 225.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M260 176L260 225"/></circle><rect x="16" y="238" width="180" height="54" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="106.0" y="260.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Pergunta</text><text x="106.0" y="280.2" font-size="15" fill="#e6edf3" text-anchor="middle">com os grupos</text><rect x="204" y="238" width="180" height="54" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="294.0" y="260.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Trecho visível</text><text x="294.0" y="280.2" font-size="15" fill="#e6edf3" text-anchor="middle">e a resposta</text><text x="200" y="318" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">RESPONDER: uma vez por pergunta</text></svg>
+'''
+
+[[visuais]]
+id = "etiquetas"
+secao = "quebre"
+titulo = "Cada trecho carrega a própria etiqueta"
+como = "Tabelas ligadas. Um documento tem vários trechos. PK identifica a linha; FK aponta para o documento."
+alt = "Tabela documento, com código, versão e vigência, ligada a vários trechos, com identificador, código, grupo e vetor"
+spec = '''{"title": "", "width": 640, "type": "er", "represents": "documento e trechos", "entities": [{"id": "d", "label": "documento", "fields": [{"name": "codigo", "type": "texto", "pk": true}, {"name": "versao", "type": "inteiro"}, {"name": "vigente", "type": "sim/não"}]}, {"id": "t", "label": "trecho", "fields": [{"name": "id", "type": "texto", "pk": true}, {"name": "codigo", "type": "texto", "fk": true}, {"name": "grupo", "type": "texto"}, {"name": "vetor", "type": "números"}]}], "rels": [{"from": "d", "to": "t", "card": "1:n", "label": "tem"}]}'''

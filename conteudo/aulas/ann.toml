@@ -1,0 +1,211 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um índice vetorial evita comparar a pergunta com todos os vetores. Em troca da pressa, ele às vezes perde um vizinho de verdade, e essa perda tem de ser medida contra a busca exata."
+imagine = """
+Você procura sal em um supermercado grande. Ninguém anda por todos os corredores: você vai direto ao de temperos. Quase sempre dá certo.
+
+Um dia o sal grosso está na ponta do corredor ao lado, junto do carvão. Quem só olhou o corredor de temperos sai achando que a loja não vende.
+"""
+
+[preveja]
+intro = "São 300 pontos inventados em um plano, no lugar de vetores com centenas de números. O índice é uma versão mínima da ideia: divide o plano em quatro quadras e olha só a quadra da pergunta. A **cobertura** é a parte dos 5 vizinhos verdadeiros que ele encontra."
+codigo = '''
+from random import Random
+sorteio = Random(7)
+def sortear(quantos):
+    return [(sorteio.randint(0, 99), sorteio.randint(0, 99)) for _ in range(quantos)]
+def na_quadra(x, y):
+    return [p for p in pontos if p[0] // 50 == x // 50 and p[1] // 50 == y // 50]
+def cinco_perto(candidatos, x, y):
+    return sorted(candidatos, key=lambda p: ((p[0] - x) ** 2 + (p[1] - y) ** 2, p))[:5]
+pontos = sortear(300)
+for x, y in [(20, 20), (48, 60)]:
+    exata = cinco_perto(pontos, x, y)
+    quadra = na_quadra(x, y)
+    rapida = cinco_perto(quadra, x, y)
+    achou = len(set(exata) & set(rapida))
+    print(f"({x}, {y}): comparou {len(quadra)} de 300, achou {achou} de 5")
+'''
+pergunta = "A pergunta (48, 60) está perto da linha que divide as quadras, no 50. A busca rápida acha 5, 3 ou nenhum dos 5 vizinhos?"
+resposta = "Acha 3 de 5. Dois vizinhos moram do outro lado da linha, e a busca não olhou lá. A pergunta (20, 20) fica no meio de uma quadra e não perde nada. As duas compararam cerca de um quarto dos pontos."
+
+[rodar]
+intro = "Olhe `exata` e `rapida` na segunda volta. Os pontos com primeiro número a partir de 50 só aparecem na exata."
+
+[[linhas]]
+n = 1
+faz = "Traz o gerador de sorteios."
+porque = "Os pontos precisam ser variados, mas repetíveis."
+[[linhas]]
+n = 2
+faz = "Fixa a semente."
+porque = "Com a mesma semente, a medida pode ser refeita por outra pessoa."
+[[linhas]]
+n = 3
+faz = "Cria a função que sorteia pontos."
+porque = "Cada ponto faz o papel de um trecho transformado em vetor."
+[[linhas]]
+n = 4
+faz = "Devolve pares de números de 0 a 99."
+porque = "Dois números cabem em um desenho."
+[[linhas]]
+n = 5
+faz = "Cria a função que separa uma quadra."
+porque = "Ela é o índice inteiro desta aula."
+[[linhas]]
+n = 6
+faz = "Fica só com os pontos da mesma quadra."
+porque = "A divisão inteira por 50 dá 0 ou 1 em cada direção."
+[[linhas]]
+n = 7
+faz = "Cria a busca por proximidade."
+porque = "As duas buscas usam a mesma conta. Só muda a lista que recebem."
+[[linhas]]
+n = 8
+faz = "Ordena pela distância e fica com 5."
+porque = "A distância está ao quadrado, o que não muda a ordem."
+[[linhas]]
+n = 9
+faz = "Sorteia 300 pontos."
+porque = "É a nossa base inteira."
+[[linhas]]
+n = 10
+faz = "Testa uma pergunta no meio e uma na borda."
+porque = "Uma pergunta só daria uma impressão falsa."
+[[linhas]]
+n = 11
+faz = "Compara com todos os pontos."
+porque = "Esta é a busca exata, a régua. Sem ela, não há como saber o que se perdeu."
+[[linhas]]
+n = 12
+faz = "Separa os pontos da mesma quadra."
+porque = "É aqui que o trabalho diminui e o risco aparece."
+[[linhas]]
+n = 13
+faz = "Busca só dentro da quadra."
+porque = "A resposta vem com a mesma cara, certa ou incompleta."
+[[linhas]]
+n = 14
+faz = "Conta os vizinhos em comum."
+porque = "Esta é a cobertura do índice, chamada de recall."
+[[linhas]]
+n = 15
+faz = "Mostra o esforço e a cobertura."
+porque = "Um número sem o outro não permite decidir."
+
+[arquitetura]
+decisao = "A Girassol começa com busca exata. São 8 mil trechos, e a conta inteira cabe com folga no tempo de resposta. O preço é aceitar que essa escolha tem prazo: o tempo cresce junto com a base."
+validade = "Reveja quando a busca exata passar de 50 ms no computador de produção, ou quando a base chegar a centenas de milhares de trechos. Antes de trocar, guarde as respostas exatas de um conjunto de perguntas: elas serão a régua do índice."
+[[arquitetura.opcoes]]
+nome = "Busca exata"
+ganha = "Cobertura de 100% e nenhum parâmetro para ajustar."
+custa = "O tempo cresce com cada trecho novo."
+motivo = "Escolhida: com 8 mil trechos, não há demora a resolver."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Índice aproximado desde já"
+ganha = "Pronto para crescer."
+custa = "Perda de vizinhos, memória extra e parâmetros para medir."
+motivo = "Recusada por ora: pagaria um custo hoje por um tamanho que talvez não venha."
+[[arquitetura.opcoes]]
+nome = "Guardar respostas de perguntas repetidas"
+ganha = "Resposta imediata para o que já foi perguntado."
+custa = "Não ajuda a pergunta nova e pode entregar norma antiga."
+motivo = "Recusada como solução de busca: ela não reduz a conta da primeira vez."
+
+[quebre]
+intro = "A equipe mediu a cobertura com três perguntas escolhidas à mão e aprovou o índice."
+codigo = '''
+from random import Random
+sorteio = Random(7)
+pontos = [(sorteio.randint(0, 99), sorteio.randint(0, 99)) for _ in range(300)]
+
+def cobertura(x, y):
+    ordem = sorted(pontos, key=lambda p: ((p[0] - x) ** 2 + (p[1] - y) ** 2, p))
+    quadra = [p for p in ordem if p[0] // 50 == x // 50 and p[1] // 50 == y // 50]
+    return len(set(ordem[:5]) & set(quadra[:5])) / 5
+
+teste = [(20, 20), (75, 75), (25, 75)]
+media = sum(cobertura(x, y) for x, y in teste) / len(teste)
+print(f"Cobertura média: {media:.0%}")
+'''
+ler = "O programa diz 100%, e a conta está certa. O problema está nas perguntas: as três caem no meio de uma quadra. O índice foi testado só onde ele não erra."
+conserto = '''
+from random import Random
+sorteio = Random(7)
+pontos = [(sorteio.randint(0, 99), sorteio.randint(0, 99)) for _ in range(300)]
+
+def cobertura(x, y):
+    ordem = sorted(pontos, key=lambda p: ((p[0] - x) ** 2 + (p[1] - y) ** 2, p))
+    quadra = [p for p in ordem if p[0] // 50 == x // 50 and p[1] // 50 == y // 50]
+    return len(set(ordem[:5]) & set(quadra[:5])) / 5
+
+def medir(quantas):
+    return [cobertura(sorteio.randint(0, 99), sorteio.randint(0, 99)) for _ in range(quantas)]
+
+notas = medir(100)
+print(f"Cobertura média: {sum(notas) / 100:.0%}, pior caso: {min(notas):.0%}")
+'''
+porque = "Meça com perguntas tiradas do uso real, ou sorteadas de forma parecida, e olhe também os piores casos. Aqui a média ficou em 94%, mas houve pergunta com 1 vizinho certo em 5. A média sozinha esconde o grupo de pessoas que sempre cai na borda."
+
+[agora]
+pedido = "Descubra quais bases ainda aguentam busca exata. Suponha, com números inventados, que o computador compara 20 mil vetores por milissegundo e que o limite é 50 ms. Teste bases de 8 mil, 400 mil e 30 milhões de vetores."
+dica = "Tempo é o total de vetores dividido pela velocidade. Compare com o limite."
+solucao = '''
+por_ms = 20_000
+limite_ms = 50
+for vetores in [8_000, 400_000, 30_000_000]:
+    ms = vetores / por_ms
+    escolha = "busca exata" if ms <= limite_ms else "índice aproximado"
+    print(f"{vetores} vetores: {ms:.1f} ms, {escolha}")
+print("A busca exata cabe até", por_ms * limite_ms, "vetores")
+'''
+explica = "A base de 400 mil ainda cabe, com 20 ms. A de 30 milhões levaria 1.500 ms. A velocidade real depende do tamanho dos vetores, do computador e de quantas pessoas perguntam ao mesmo tempo, então meça a sua."
+
+[lembrar]
+resumo = "Índice troca vizinhos por tempo; meça a troca contra a busca exata."
+[[lembrar.perguntas]]
+p = "O que é a cobertura de um índice vetorial?"
+r = "A parte dos vizinhos verdadeiros, achados pela busca exata, que o índice também devolve."
+[[lembrar.perguntas]]
+p = "Cobertura de 99% garante boas respostas?"
+r = "Não. O índice pode devolver com fidelidade os vizinhos de um embedding ruim. Se o trecho certo apareceu é outra medida."
+[[lembrar.perguntas]]
+p = "Quando não usar índice aproximado?"
+r = "Quando a busca exata cabe no tempo combinado. Ela não perde vizinhos e não tem parâmetro para ajustar."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Aumüller, Bernhardsson e Faithfull (2020), ANN-Benchmarks: A benchmarking tool for approximate nearest neighbor algorithms"
+url = "https://doi.org/10.1016/j.is.2019.02.006"
+apoia = "Uma ferramenta que compara índices pela qualidade e pelo desempenho, variando os parâmetros. Abordagens bem diferentes chegaram a trocas parecidas. DOI 10.1016/j.is.2019.02.006."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Pan, Wang e Li (2024), Survey of vector database management systems"
+url = "https://doi.org/10.1007/s00778-024-00864-x"
+apoia = "Os obstáculos de quem guarda vetores: tamanho, custo de comparar e dificuldade de juntar busca com filtro. DOI 10.1007/s00778-024-00864-x."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon OpenSearch Service: busca k-NN"
+url = "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/knn.html"
+apoia = "Um serviço real em que os grafos da busca vetorial ocupam memória e o desempenho pode cair quando passam do limite."
+
+[[visuais]]
+id = "mapa"
+secao = "rodar"
+titulo = "Quem mora na borda perde vizinhos"
+como = "Mapa dividido em quatro quadras. A quadra azul é a única que a busca rápida olha. Círculo é vizinho achado, quadrado é vizinho perdido. Para clarear, só parte dos outros pontos aparece."
+alt = "Pergunta perto da linha central: três vizinhos na mesma quadra foram achados e dois, do outro lado da linha, foram perdidos"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="18" y="22" width="182" height="101" fill="#17293f"/><rect x="18" y="22" width="364" height="202" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M200 22L200 224" stroke="#a9b7c6" stroke-width="2" fill="none" stroke-dasharray="5 5"/><path d="M18 123L382 123" stroke="#a9b7c6" stroke-width="2" fill="none" stroke-dasharray="5 5"/><circle cx="168" cy="184" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="265" cy="198" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="117" cy="214" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="128" cy="200" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="74" cy="167" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="283" cy="75" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="276" cy="188" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="74" cy="77" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="67" cy="75" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="63" cy="83" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="304" cy="171" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="376" cy="143" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="157" cy="161" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="56" cy="77" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="355" cy="109" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="254" cy="117" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="243" cy="117" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="276" cy="77" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="294" cy="97" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="142" cy="103" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="355" cy="46" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="225" cy="151" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="27" cy="105" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="247" cy="208" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="358" cy="161" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="96" cy="109" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="218" cy="83" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="333" cy="127" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="88" cy="165" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="290" cy="176" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="211" cy="87" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="78" cy="48" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="358" cy="210" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="200" cy="123" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="312" cy="121" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="222" cy="182" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="67" cy="222" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="186" cy="68" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="193" cy="184" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="240" cy="101" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="362" cy="137" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="92" cy="91" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="85" cy="48" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="157" cy="60" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="186" cy="180" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="268" cy="26" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="301" cy="30" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="124" cy="172" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="31" cy="216" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="337" cy="70" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="186" cy="202" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="110" cy="137" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="20" cy="101" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="322" cy="192" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="240" cy="178" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="351" cy="123" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="351" cy="182" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="290" cy="105" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="236" cy="56" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="78" cy="218" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="261" cy="34" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="31" cy="159" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="369" cy="74" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="78" cy="208" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="286" cy="91" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="88" cy="89" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="103" cy="70" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="85" cy="103" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="45" cy="141" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="240" cy="26" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="106" cy="153" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="225" cy="81" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="168" cy="68" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="337" cy="153" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="250" cy="161" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="110" cy="109" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="222" cy="143" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="52" cy="169" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="88" cy="42" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="135" cy="188" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="344" cy="113" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="110" cy="133" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="27" cy="137" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="27" cy="125" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="254" cy="206" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="139" cy="155" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="366" cy="190" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="88" cy="87" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="168" cy="200" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="214" cy="204" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="139" cy="202" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="74" cy="107" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="142" cy="66" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="128" cy="194" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="110" cy="145" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="114" cy="149" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="142" cy="135" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="27" cy="38" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="185.6" cy="103.2" r="6" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="194" y="93" width="12" height="12" fill="#40242a" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="178.4" cy="109.14" r="6" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="205" y="89" width="12" height="12" fill="#40242a" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="171.2" cy="91.32" r="6" fill="#34d399" stroke="#34d399" stroke-width="2"/><path d="M185 103h16M193 95v16" stroke="#facc15" stroke-width="4"/><circle cx="24" cy="244" r="6" fill="#34d399" stroke="#34d399" stroke-width="2"/><text x="36" y="249" font-size="15" fill="#34d399" text-anchor="start">achados</text><rect x="128" y="238" width="12" height="12" fill="#40242a" stroke="#fb8b8b" stroke-width="2.5"/><text x="148" y="249" font-size="15" fill="#fb8b8b" text-anchor="start">perdidos</text><text x="382" y="249" font-size="15" fill="#facc15" text-anchor="end">+ é a pergunta</text></svg>
+'''
+
+[[visuais]]
+id = "comum"
+secao = "lembrar"
+titulo = "As duas listas têm 5 nomes, mas só 3 em comum"
+como = "Dois círculos. O meio é o que a busca rápida acertou."
+alt = "Busca exata e busca rápida com 3 vizinhos em comum; 2 foram perdidos e 2 entraram no lugar deles"
+spec = '''{"title": "", "width": 640, "type": "venn", "represents": "os 5 vizinhos de cada busca, pergunta da borda", "sets": [{"label": "Exata", "sub": "2 perdidos"}, {"label": "Rápida", "sub": "2 trocados"}], "overlaps": {"ab": "3 iguais"}}'''

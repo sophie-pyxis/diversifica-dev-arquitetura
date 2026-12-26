@@ -1,0 +1,203 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Personal data that enters a RAG system spreads through passages, vectors and logs. Keep the minimum and tie each copy to a reference for the person, so you can find it and erase it when needed."
+imagine = """
+A family asks the school to remove their son's photo. The photo is on the noticeboard. It is also in the newsletter, on the office computer and in the messaging group.
+
+If someone wrote down where each photo went, the request is settled in an afternoon. If nobody did, the school takes down the one on the board, says it is done, and the photo turns up again in December.
+"""
+
+[preveja]
+intro = "This lesson is about system design and is not legal advice. Brazil's personal data law is the **LGPD**, Lei 13.709/2018, read in the Chamber of Deputies' updated text on 26 December 2026. The people are invented, and `person` holds a reference, not a name."
+codigo = '''
+copies = {
+    "original": [{"id": "A1", "person": "p17"}, {"id": "A2", "person": "p20"}],
+    "passages": [{"id": "A1.1", "person": "p17"}, {"id": "A1.2", "person": "p17"}],
+    "vectors": [{"id": "A1.1", "person": "p17"}, {"id": "A1.2", "person": "p17"}],
+    "logs": [{"id": "R8", "person": "p17"}, {"id": "R9", "person": "p20"}],
+}
+def erase(person):
+    for place, items in copies.items():
+        kept = [i for i in items if i["person"] != person]
+        print(f"{place}: erased {len(items) - len(kept)}, kept {len(kept)}")
+        copies[place] = kept
+
+erase("p17")
+left = [place for place, items in copies.items() if any(i["person"] == "p17" for i in items)]
+print("Still appears in:", left or "no place")
+'''
+pergunta = "The request concerns one person and one original document. How many items are erased in total: 1, 4 or 6?"
+resposta = "It is 6: 1 original, 2 passages, 2 vectors and 1 conversation log. Deleting only the original document would leave 5 copies behind, and the search would go on finding the passages."
+
+[rodar]
+intro = "Read one line per place. The last line is the check, made after the erasure."
+
+[[linhas]]
+n = 1
+faz = "Opens the map of copies."
+porque = "Without this map, nobody knows where to look."
+[[linhas]]
+n = 2
+faz = "Stores the original documents."
+porque = "It is the only place many people think of."
+[[linhas]]
+n = 3
+faz = "Stores the passages."
+porque = "One document became two pieces."
+[[linhas]]
+n = 4
+faz = "Stores the vectors."
+porque = "Research shows the text can be partly recovered. Treat them as a copy."
+[[linhas]]
+n = 5
+faz = "Stores the logs of questions and answers."
+porque = "People write data in the question itself."
+[[linhas]]
+n = 7
+faz = "Creates the erasure."
+porque = "It receives the person's reference."
+[[linhas]]
+n = 8
+faz = "Goes through every place."
+porque = "A new place on the map joins the routine without changing the code."
+[[linhas]]
+n = 9
+faz = "Separates what does not belong to that person."
+porque = "Other people's data must not be affected."
+[[linhas]]
+n = 10
+faz = "Shows how many left and how many stayed."
+porque = "This is the evidence, without repeating the erased data."
+[[linhas]]
+n = 11
+faz = "Keeps only what stays."
+porque = "In a real system, replicas and backups have their own time limit, which must be written down."
+[[linhas]]
+n = 13
+faz = "Carries out the request."
+porque = "Before this, someone checks who is asking and whether there is a duty to keep the data."
+[[linhas]]
+n = 14
+faz = "Looks again in every place."
+porque = "Checking is a separate step from deleting."
+[[linhas]]
+n = 15
+faz = "Shows the result."
+porque = "`or` replaces the empty list with a readable phrase."
+
+[arquitetura]
+decisao = "Sunflower does not index folders with data about people. When a case requires it, the name is replaced by a reference before the vector is made, and the link is kept elsewhere with restricted access. The price is an assistant that does not answer questions about people."
+validade = """
+Review this if a legitimate purpose appears that requires data about people. The decision goes through the data protection officer and the legal team.
+
+Review it too when the law or the national authority's regulations change, and when the embedding model belongs to another company: the data then leaves the organisation.
+"""
+[[arquitetura.opcoes]]
+nome = "Do not index, and use a reference when needed"
+ganha = "Fewer copies, less risk and erasure that is possible."
+custa = "Questions left unanswered and a lookup table to protect."
+motivo = "Chosen: answering about policies does not require knowing about people."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Index everything and delete on request"
+ganha = "An assistant that answers more."
+custa = "Every request becomes a hunt for copies, and some escape."
+motivo = "Turned down: it keeps more than the purpose needs."
+[[arquitetura.opcoes]]
+nome = "Remove the names and treat it as anonymous"
+ganha = "Text almost the same as the original."
+custa = "Job title, date and place together can still point to someone."
+motivo = "Turned down: removing the name reduces exposure, but does not guarantee anonymity."
+
+[quebre]
+intro = "With no person reference in the passages, the team searched by name."
+codigo = '''
+passages = {
+    "A1.1": "Lia asked for a change of hours",
+    "A1.2": "the applicant gave a new address",
+    "A2.1": "Caio asked for leave",
+}
+to_erase = [code for code, text in passages.items() if "Lia" in text]
+for code in to_erase:
+    del passages[code]
+print("Erased:", to_erase)
+print("Left:", list(passages))
+'''
+ler = "Passage A1.2 stayed. It is about Lia's address, but it says \"the applicant\". The split separated the name from the rest of the story, and a search by name cannot connect the two. The program still reports the erasure as if it were complete."
+conserto = '''
+passages = {
+    "A1.1": {"person": "p17", "text": "Lia asked for a change of hours"},
+    "A1.2": {"person": "p17", "text": "the applicant gave a new address"},
+    "A2.1": {"person": "p20", "text": "Caio asked for leave"},
+    "A3.1": {"person": None, "text": "request with no identification"},
+}
+to_erase = [code for code, p in passages.items() if p["person"] == "p17"]
+for code in to_erase:
+    del passages[code]
+no_owner = [code for code, p in passages.items() if p["person"] is None]
+print("Erased:", to_erase)
+print("No reference, a person has to look:", no_owner)
+'''
+porque = "The reference is recorded during preparation, while you still know whose document it is. Passages without one become a work list. It is better to refuse such a document at the door, as you saw in the lesson on the two paths."
+
+[agora]
+pedido = "Minimise before making the vector. Replace staff numbers in the format `M-` plus four digits with `[staff number]` and emails with `[email]`. Then show what the replacement did not solve."
+dica = "Use `re.sub`. The pattern `M-\\d{4}` finds the staff number, and `\\S+@\\S+` finds something with an at sign in the middle."
+solucao = '''
+import re
+
+text = "M-0042, the only manager at the Recife shop, wrote from lia@example.test today"
+clean = re.sub(r"M-\d{4}", "[staff number]", text)
+clean = re.sub(r"\S+@\S+", "[email]", clean)
+print(clean)
+print("Still points to someone:", "the only manager at the Recife shop" in clean)
+'''
+explica = "The staff number and the email are gone, but that shop has only one manager. The text is still linked to an identifiable person. Replacing fields is reducing data. Calling it anonymous requires analysing the case."
+
+[lembrar]
+resumo = "Keep little, tie each copy to a reference and check after erasing."
+[[lembrar.perguntas]]
+p = "What does the LGPD mean by necessity?"
+r = "The principle in Article 6, III: limiting processing to the minimum needed for the purpose, with data that is relevant and not excessive."
+[[lembrar.perguntas]]
+p = "Does every erasure request lead to deleting everything?"
+r = "No. Article 18, VI covers data processed with consent and makes an exception for Article 16, which allows data to be kept in certain cases, such as a legal obligation. The legal team decides the case with the data protection officer."
+[[lembrar.perguntas]]
+p = "Can a vector be personal data?"
+r = "The law does not mention vectors. It speaks of information relating to an identified or identifiable person. If the vector is linked to someone or allows the text to be recovered, the prudent design is to treat it as a copy."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709/2018 (LGPD, Brazil's data protection law), updated text, Chamber of Deputies"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "The definition of personal data (Article 5), necessity and security (Article 6), anonymised data (Article 12), ending and retention (Articles 15 and 16), rights (Article 18) and records of processing (Article 37). Consulted on 26 December 2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Morris and others (2023), Text Embeddings Reveal (Almost) As Much As Text"
+url = "https://doi.org/10.18653/v1/2023.emnlp-main.765"
+apoia = "The recovery of short texts and full names from vectors, under the study's conditions. DOI 10.18653/v1/2023.emnlp-main.765."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Zeng and others (2024), The Good and The Bad: Exploring Privacy Issues in Retrieval-Augmented Generation (RAG)"
+url = "https://doi.org/10.18653/v1/2024.findings-acl.267"
+apoia = "Attacks in tests managed to extract data from the private store of RAG systems. The same study saw RAG reduce the leakage of training data. DOI 10.18653/v1/2024.findings-acl.267."
+
+[[visuais]]
+id = "copias"
+secao = "rodar"
+titulo = "One request, four places"
+como = "The centre is the person; each arrow goes to a place that holds a copy."
+alt = "Arrows leave person 17 for the original, the passages, the vectors and the logs"
+svg = '''
+<svg viewBox="0 0 400 274" font-family="system-ui"><rect width="400" height="274" fill="#0f1419"/><rect x="130" y="96" width="140" height="56" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200.0" y="119.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Person 17</text><text x="200.0" y="139.2" font-size="15" fill="#e6edf3" text-anchor="middle">one request</text><rect x="14" y="16" width="140" height="46" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="84.0" y="44.2" font-size="15" fill="#e6edf3" text-anchor="middle">Original</text><path d="M150 96L118.485 70.0002" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M110 63L122.3 65.4L114.7 74.6z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 96L118.485 70.0002"/></circle><rect x="246" y="16" width="140" height="46" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="316.0" y="44.2" font-size="15" fill="#e6edf3" text-anchor="middle">Passages</text><path d="M250 96L281.515 70.0002" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M290 63L285.3 74.6L277.7 65.4z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M250 96L281.515 70.0002"/></circle><rect x="14" y="186" width="140" height="46" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="84.0" y="214.2" font-size="15" fill="#e6edf3" text-anchor="middle">Vectors</text><path d="M150 152L118.485 178" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M110 185L114.7 173.4L122.3 182.6z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 152L118.485 178"/></circle><rect x="246" y="186" width="140" height="46" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="316.0" y="214.2" font-size="15" fill="#e6edf3" text-anchor="middle">Logs</text><path d="M250 152L281.515 178" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M290 185L277.7 182.6L285.3 173.4z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M250 152L281.515 178"/></circle><text x="200" y="258" font-size="15" fill="#facc15" text-anchor="middle">The same data lives in several places</text></svg>
+'''
+
+[[visuais]]
+id = "ordem"
+secao = "lembrar"
+titulo = "Before deleting, one question"
+como = "Tree. On the left there is no duty to keep the data; on the right there is. The specific case is decided with the legal team."
+alt = "With no duty to keep it, erase and prove; with a duty to keep it, hold it apart"
+spec = '''{"title": "", "width": 640, "type": "tree", "represents": "what to do with each copy", "tipos": {"decision": "question", "risk": "if not", "gold": "if so"}, "nodes": [{"id": "r", "label": "A duty to keep it?", "kind": "decision"}, {"id": "a", "label": "Erase and prove", "parent": "r", "kind": "risk"}, {"id": "b", "label": "Keep it apart", "parent": "r", "kind": "gold"}]}'''

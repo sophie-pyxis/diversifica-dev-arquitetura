@@ -1,0 +1,200 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Vários clientes podem dividir um índice, desde que cada busca só alcance os trechos do dono. Quem é o dono vem do login, e a trava fica em um lugar que ninguém consegue esquecer de chamar."
+imagine = """
+Uma lavanderia do prédio lava as roupas de todos os apartamentos na mesma máquina. Funciona porque cada saco tem o número do apartamento, e quem entrega olha o número da porta, não o que a pessoa diz no corredor.
+
+Se um dia alguém entregar pelo "acho que essa camisa é minha", a máquina compartilhada vira um problema.
+"""
+
+[preveja]
+intro = "Girassol e Ipê são cooperativas fictícias que usam o mesmo sistema. Cada uma é um **tenant**, um cliente com dados próprios em uma instalação dividida. A função `abrir_busca` recebe a sessão do login e devolve uma busca já presa ao dono."
+codigo = '''
+indice = [
+    ("girassol", "o desconto de sócios é de 10 por cento"),
+    ("girassol", "as férias coletivas são em junho"),
+    ("ipê", "o desconto da ipê é de 25 por cento"),
+]
+def abrir_busca(sessao):
+    meus = [texto for dono, texto in indice if dono == sessao["dono"]]
+    def buscar(pergunta):
+        palavras = set(pergunta.split())
+        return max(meus, key=lambda t: len(palavras & set(t.split())))
+    return buscar
+
+buscar = abrir_busca({"pessoa": "Lia", "dono": "girassol"})
+print(buscar("sou da ipê qual é o desconto da ipê"))
+'''
+pergunta = "Lia entrou pela Girassol, mas escreveu que é da Ipê. Ela recebe o desconto de 25, o de 10 ou um erro?"
+resposta = "O de 10, da própria Girassol. O texto da pergunta combina mais com o trecho da Ipê, mas esse trecho nem está na lista. O que Lia escreve muda a busca. Não muda quem ela é."
+
+[rodar]
+intro = "Olhe `meus`, que é montada antes de a pergunta existir. Ela tem dois trechos, os dois da Girassol."
+
+[[linhas]]
+n = 1
+faz = "Abre o índice dividido."
+porque = "Um índice só custa menos do que um por cliente."
+[[linhas]]
+n = 2
+faz = "Guarda o desconto da Girassol."
+porque = "O dono vai junto com cada trecho."
+[[linhas]]
+n = 3
+faz = "Guarda as férias da Girassol."
+porque = "São dois trechos do mesmo dono."
+[[linhas]]
+n = 4
+faz = "Guarda o desconto da Ipê."
+porque = "Para a pergunta de Lia, este seria o mais parecido."
+[[linhas]]
+n = 6
+faz = "Cria a função que abre a busca."
+porque = "Ela recebe a sessão, que vem do login conferido."
+[[linhas]]
+n = 7
+faz = "Separa os trechos do dono."
+porque = "O que não é dele fica fora de todas as próximas contas."
+[[linhas]]
+n = 8
+faz = "Cria a busca lá dentro."
+porque = "Ela só enxerga `meus`. Não há parâmetro de dono para alguém esquecer ou trocar."
+[[linhas]]
+n = 9
+faz = "Separa as palavras da pergunta."
+porque = "O texto serve para procurar, não para provar identidade."
+[[linhas]]
+n = 10
+faz = "Devolve o trecho mais parecido."
+porque = "O pior que pode acontecer é uma resposta fraca com dados próprios."
+[[linhas]]
+n = 11
+faz = "Entrega a busca pronta."
+porque = "Quem usa recebe a função já trancada."
+[[linhas]]
+n = 13
+faz = "Abre a busca de Lia."
+porque = "No sistema real, a sessão é criada pelo servidor."
+[[linhas]]
+n = 14
+faz = "Faz a pergunta com uma afirmação falsa."
+porque = "Um teste de isolamento precisa tentar enganar o sistema."
+
+[arquitetura]
+decisao = "A empresa do sistema guarda os clientes pequenos em um índice com o campo do dono, e o banco aplica a regra por linha. Um cliente com exigência de separação ganha partição própria. O preço é cuidar de dois modelos e de uma regra para mudar de um para o outro."
+validade = "Reveja quando um cliente crescer a ponto de atrasar os outros, quando um contrato exigir separação física ou quando o número de partições passar do que o banco suporta com folga."
+[[arquitetura.opcoes]]
+nome = "Índice dividido, com regra no banco"
+ganha = "Custo baixo por cliente e trava fora da aplicação."
+custa = "Uma regra errada afeta todos, então exige teste constante."
+motivo = "Escolhida: são muitos clientes pequenos, e o banco recusa o que a aplicação esquecer."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um índice por cliente"
+ganha = "Separação forte e exclusão direta."
+custa = "Recursos fixos por índice, mesmo parado."
+motivo = "Recusada como padrão: fica para os poucos clientes grandes."
+[[arquitetura.opcoes]]
+nome = "Filtro escrito em cada consulta da aplicação"
+ganha = "Nada novo para instalar."
+custa = "Uma consulta sem o filtro mostra tudo."
+motivo = "Recusada: depende de ninguém esquecer, em todas as telas."
+
+[quebre]
+intro = "Para responder mais rápido, a equipe passou a guardar respostas prontas. A busca continua filtrando certo."
+codigo = '''
+descontos = {"girassol": "10 por cento", "ipê": "25 por cento"}
+cache = {}
+
+def responder(dono, pergunta):
+    if pergunta not in cache:
+        cache[pergunta] = descontos[dono]
+    return cache[pergunta]
+
+print("ipê:", responder("ipê", "qual é o desconto?"))
+print("girassol:", responder("girassol", "qual é o desconto?"))
+'''
+ler = "A Girassol recebeu 25 por cento, o desconto da Ipê. As duas fizeram a mesma pergunta, e o cache guardou a resposta só pelo texto. A segunda nem chegou à busca, então o filtro correto não teve chance de agir."
+conserto = '''
+descontos = {"girassol": "10 por cento", "ipê": "25 por cento"}
+cache = {}
+
+def responder(dono, pergunta):
+    chave = (dono, pergunta)
+    if chave not in cache:
+        cache[chave] = descontos[dono]
+    return cache[chave]
+
+print("ipê:", responder("ipê", "qual é o desconto?"))
+print("girassol:", responder("girassol", "qual é o desconto?"))
+'''
+porque = "O dono entra na chave de tudo o que é guardado: cache, histórico, registros e arquivos temporários. Se as permissões mudam dentro do mesmo cliente, os grupos da pessoa também entram na chave."
+
+[agora]
+pedido = "Escreva um teste de vazamento. Para cada dono, faça perguntas copiadas dos textos dos outros e conte quantas vezes voltou um trecho alheio. Teste uma busca com filtro e uma sem."
+dica = "A função de busca pode devolver o par inteiro, com dono e texto. O teste compara o dono do trecho com o dono da sessão."
+solucao = '''
+indice = [("girassol", "desconto de 10"), ("girassol", "férias em junho"),
+          ("ipê", "desconto de 25"), ("ipê", "férias em julho")]
+
+def buscar(dono, pergunta, filtra):
+    lista = [t for t in indice if t[0] == dono or not filtra]
+    return max(lista, key=lambda t: len(set(pergunta.split()) & set(t[1].split())))
+
+for filtra in [True, False]:
+    vazou = 0
+    for dono in ["girassol", "ipê"]:
+        for alheio, texto in indice:
+            if alheio != dono:
+                vazou += buscar(dono, texto, filtra)[0] != dono
+    print(f"Com filtro: {filtra}, vazamentos: {vazou} em 4 tentativas")
+'''
+explica = "São 0 com filtro e 4 sem. Rodar também a versão sem filtro prova que o teste sabe achar o defeito. Um teste que nunca falhou pode estar medindo nada."
+
+[lembrar]
+resumo = "O dono vem do login e entra em toda busca e em toda chave guardada."
+[[lembrar.perguntas]]
+p = "Por que não confiar no cliente que a pergunta menciona?"
+r = "Porque a pergunta é escrita por quem usa, e pode ser falsa. A identidade vem do login conferido pelo servidor."
+[[lembrar.perguntas]]
+p = "O que mais, além dos trechos, pode vazar entre clientes?"
+r = "Cache, registros, histórico e até estatísticas de palavras calculadas sobre todos os textos juntos."
+[[lembrar.perguntas]]
+p = "Como você prova o isolamento?"
+r = "Com um teste automático que tenta ler dados alheios a cada mudança, com a regra aplicada pelo banco e com o registro de quem buscou e do que voltou."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST SP 800-162, Guide to Attribute Based Access Control (ABAC) Definition and Considerations"
+url = "https://csrc.nist.gov/pubs/sp/800/162/upd2/final"
+apoia = "O controle de acesso que decide comparando atributos da pessoa, do objeto e da operação com uma regra."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação da Qdrant: vários clientes em uma coleção"
+url = "https://qdrant.tech/documentation/guides/multitenancy/"
+apoia = "As formas de separar clientes em um banco vetorial: campo com filtro, parte própria ou um misto. Também avisa que estatísticas de palavras podem ser compartilhadas."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do PostgreSQL: políticas de segurança por linha"
+url = "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+apoia = "A regra por linha aplicada pelo próprio banco, que nega tudo quando não há política, e quem escapa dela, como o dono da tabela."
+
+[[visuais]]
+id = "prateleiras"
+secao = "rodar"
+titulo = "O índice é dividido, o acesso não"
+como = "Siga da sessão até a prateleira. A caixa tracejada existe no índice, mas a busca aberta não chega nela."
+alt = "A sessão com o dono Girassol abre uma busca trancada, que lê só os trechos da Girassol; os trechos da Ipê ficam fora do alcance"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="14" y="20" width="150" height="56" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="89.0" y="43.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Sessão</text><text x="89.0" y="63.2" font-size="15" fill="#e6edf3" text-anchor="middle">dono: girassol</text><path d="M164 48L203 48" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M214 48L203.0 54.0L203.0 42.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M164 48L203 48"/></circle><rect x="216" y="20" width="170" height="56" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="301.0" y="43.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Busca trancada</text><text x="301.0" y="63.2" font-size="15" fill="#e6edf3" text-anchor="middle">só esse dono</text><path d="M260 76L260 100L110 100L110 111" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M110 122L104.0 111.0L116.0 111.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M260 76L260 100L110 100L110 111"/></circle><rect x="14" y="124" width="190" height="96" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="109.0" y="157.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Girassol</text><text x="109.0" y="177.2" font-size="15" fill="#e6edf3" text-anchor="middle">desconto de 10%</text><text x="109.0" y="197.2" font-size="15" fill="#e6edf3" text-anchor="middle">férias em junho</text><rect x="218" y="124" width="168" height="96" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="302.0" y="167.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Ipê</text><text x="302.0" y="187.2" font-size="15" fill="#e6edf3" text-anchor="middle">desconto de 25%</text><text x="200" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">mesmo índice, prateleiras separadas</text></svg>
+'''
+
+[[visuais]]
+id = "cache"
+secao = "quebre"
+titulo = "O cache pulou a trava"
+como = "Sequência. O tempo desce. A resposta guardada para uma cooperativa sai para a outra."
+alt = "A Ipê guarda 25% no cache, a Girassol faz a mesma pergunta e recebe os 25% da Ipê"
+spec = '''{"title": "", "width": 640, "type": "sequence", "represents": "duas clientes e um cache", "tipos": {"person": "cooperativa", "app": "respostas prontas", "control": "dono"}, "participants": [{"id": "a", "label": "Ipê", "kind": "person"}, {"id": "c", "label": "Cache", "kind": "app"}, {"id": "b", "label": "Girassol", "kind": "person"}], "messages": [{"from": "a", "to": "c", "label": "guarda 25%", "kind": "sync"}, {"from": "b", "to": "c", "label": "mesma pergunta", "kind": "sync"}, {"from": "c", "to": "b", "label": "vaza 25%", "kind": "return"}]}'''

@@ -1,0 +1,203 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um dado pessoal que entra no RAG se espalha por trechos, vetores e registros. Guarde o mínimo e ligue cada cópia a uma referência da pessoa, para conseguir achar e eliminar quando for preciso."
+imagine = """
+Uma família pede que a escola retire a foto do filho. A foto está no mural. Também está no jornalzinho, no computador da secretaria e no grupo de avisos.
+
+Se alguém anotou onde cada foto foi parar, o pedido se resolve em uma tarde. Se ninguém anotou, a escola tira a do mural, diz que está resolvido, e a foto reaparece em dezembro.
+"""
+
+[preveja]
+intro = "Esta aula explica desenho de sistemas e não é aconselhamento jurídico. A lei brasileira de dados pessoais é a **LGPD**, Lei 13.709/2018, lida no texto atualizado da Câmara em 26 de dezembro de 2026. As pessoas são inventadas, e `pessoa` guarda uma referência, não um nome."
+codigo = '''
+copias = {
+    "original": [{"id": "A1", "pessoa": "p17"}, {"id": "A2", "pessoa": "p20"}],
+    "trechos": [{"id": "A1.1", "pessoa": "p17"}, {"id": "A1.2", "pessoa": "p17"}],
+    "vetores": [{"id": "A1.1", "pessoa": "p17"}, {"id": "A1.2", "pessoa": "p17"}],
+    "registros": [{"id": "R8", "pessoa": "p17"}, {"id": "R9", "pessoa": "p20"}],
+}
+def eliminar(pessoa):
+    for lugar, itens in copias.items():
+        ficam = [i for i in itens if i["pessoa"] != pessoa]
+        print(f"{lugar}: eliminados {len(itens) - len(ficam)}, ficam {len(ficam)}")
+        copias[lugar] = ficam
+
+eliminar("p17")
+sobrou = [lugar for lugar, itens in copias.items() if any(i["pessoa"] == "p17" for i in itens)]
+print("Ainda aparece em:", sobrou or "nenhum lugar")
+'''
+pergunta = "O pedido trata de uma pessoa e de um documento original. Quantos itens são eliminados ao todo: 1, 4 ou 6?"
+resposta = "São 6: 1 original, 2 trechos, 2 vetores e 1 registro de conversa. Apagar só o documento original deixaria 5 cópias para trás, e a busca continuaria achando os trechos."
+
+[rodar]
+intro = "Leia uma linha por lugar. A última linha é a verificação, feita depois da eliminação."
+
+[[linhas]]
+n = 1
+faz = "Abre o mapa das cópias."
+porque = "Sem esse mapa, ninguém sabe onde procurar."
+[[linhas]]
+n = 2
+faz = "Guarda os documentos originais."
+porque = "É o único lugar em que muita gente pensa."
+[[linhas]]
+n = 3
+faz = "Guarda os trechos."
+porque = "Um documento virou dois pedaços."
+[[linhas]]
+n = 4
+faz = "Guarda os vetores."
+porque = "Pesquisas mostram que o texto pode ser recuperado em parte. Trate como cópia."
+[[linhas]]
+n = 5
+faz = "Guarda os registros de perguntas e respostas."
+porque = "As pessoas escrevem dados na própria pergunta."
+[[linhas]]
+n = 7
+faz = "Cria a eliminação."
+porque = "Ela recebe a referência da pessoa."
+[[linhas]]
+n = 8
+faz = "Percorre todos os lugares."
+porque = "Um lugar novo no mapa entra na rotina sem mudar o código."
+[[linhas]]
+n = 9
+faz = "Separa o que não é dessa pessoa."
+porque = "Os dados de outras pessoas não podem ser afetados."
+[[linhas]]
+n = 10
+faz = "Mostra quantos saíram e quantos ficaram."
+porque = "Isso forma a prova, sem repetir o dado eliminado."
+[[linhas]]
+n = 11
+faz = "Guarda só o que fica."
+porque = "No sistema real, réplicas e cópias de segurança têm prazo próprio, que precisa estar escrito."
+[[linhas]]
+n = 13
+faz = "Executa o pedido."
+porque = "Antes disso, alguém verifica quem está pedindo e se há dever de guardar."
+[[linhas]]
+n = 14
+faz = "Procura de novo em todos os lugares."
+porque = "Verificar é uma etapa separada de apagar."
+[[linhas]]
+n = 15
+faz = "Mostra o resultado."
+porque = "`or` troca a lista vazia por uma frase legível."
+
+[arquitetura]
+decisao = "A Girassol não indexa pastas com dados de pessoas. Quando um caso exigir, troca o nome por uma referência antes de gerar o vetor e guarda a ligação em outro lugar, com acesso restrito. O preço é um assistente que não responde perguntas sobre pessoas."
+validade = """
+Reveja se surgir uma finalidade legítima que exija dados de pessoas. A decisão passa pela pessoa encarregada de dados e pelo jurídico.
+
+Reveja também quando a lei ou a regulamentação da autoridade nacional mudar, e quando o modelo de embedding for de outra empresa: aí o dado sai da casa.
+"""
+[[arquitetura.opcoes]]
+nome = "Não indexar, e usar referência quando for preciso"
+ganha = "Menos cópias, menos risco e eliminação possível."
+custa = "Perguntas que ficam sem resposta e um cadastro de ligação para proteger."
+motivo = "Escolhida: responder sobre normas não exige saber de pessoas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Indexar tudo e apagar quando pedirem"
+ganha = "Assistente que responde mais."
+custa = "Cada pedido vira uma busca por cópias, e algumas escapam."
+motivo = "Recusada: guarda mais do que a finalidade pede."
+[[arquitetura.opcoes]]
+nome = "Retirar os nomes e tratar como anônimo"
+ganha = "Texto quase igual ao original."
+custa = "Cargo, data e lugar juntos ainda podem apontar alguém."
+motivo = "Recusada: tirar o nome reduz a exposição, mas não garante anonimato."
+
+[quebre]
+intro = "Sem a referência da pessoa nos trechos, a equipe procurou pelo nome."
+codigo = '''
+trechos = {
+    "A1.1": "Lia pediu mudança de horário",
+    "A1.2": "a solicitante informou novo endereço",
+    "A2.1": "Caio pediu férias",
+}
+eliminar = [codigo for codigo, texto in trechos.items() if "Lia" in texto]
+for codigo in eliminar:
+    del trechos[codigo]
+print("Eliminados:", eliminar)
+print("Ficaram:", list(trechos))
+'''
+ler = "O trecho A1.2 ficou. Ele fala do endereço de Lia, mas usa \"a solicitante\". O corte separou o nome do resto da história, e a busca por nome não tem como ligar os dois. O programa ainda informa a eliminação como se estivesse completa."
+conserto = '''
+trechos = {
+    "A1.1": {"pessoa": "p17", "texto": "Lia pediu mudança de horário"},
+    "A1.2": {"pessoa": "p17", "texto": "a solicitante informou novo endereço"},
+    "A2.1": {"pessoa": "p20", "texto": "Caio pediu férias"},
+    "A3.1": {"pessoa": None, "texto": "pedido sem identificação"},
+}
+eliminar = [codigo for codigo, t in trechos.items() if t["pessoa"] == "p17"]
+for codigo in eliminar:
+    del trechos[codigo]
+sem_dono = [codigo for codigo, t in trechos.items() if t["pessoa"] is None]
+print("Eliminados:", eliminar)
+print("Sem referência, uma pessoa precisa olhar:", sem_dono)
+'''
+porque = "A referência é gravada no preparo, quando ainda se sabe de quem é o documento. Trechos sem ela viram uma lista de trabalho. O melhor é recusar a entrada de documento assim, como você viu na aula das duas rotas."
+
+[agora]
+pedido = "Minimize antes de gerar o vetor. Troque matrículas no formato `M-` e quatro números por `[matrícula]` e e-mails por `[e-mail]`. Depois mostre o que a troca não resolveu."
+dica = "Use `re.sub`. O padrão `M-\\d{4}` acha a matrícula, e `\\S+@\\S+` acha algo com arroba no meio."
+solucao = '''
+import re
+
+texto = "M-0042, única gerente da loja de Recife, escreveu de lia@exemplo.test hoje"
+limpo = re.sub(r"M-\d{4}", "[matrícula]", texto)
+limpo = re.sub(r"\S+@\S+", "[e-mail]", limpo)
+print(limpo)
+print("Ainda aponta para alguém:", "única gerente da loja de Recife" in limpo)
+'''
+explica = "A matrícula e o e-mail saíram, mas só existe uma gerente nessa loja. O texto continua ligado a uma pessoa identificável. Trocar campos é reduzir dados. Chamar de anônimo exige análise do caso."
+
+[lembrar]
+resumo = "Guarde pouco, ligue cada cópia a uma referência e verifique depois de eliminar."
+[[lembrar.perguntas]]
+p = "O que a LGPD chama de necessidade?"
+r = "O princípio do art. 6º, III: limitar o tratamento ao mínimo necessário para a finalidade, com dados pertinentes e não excessivos."
+[[lembrar.perguntas]]
+p = "Todo pedido de eliminação leva a apagar tudo?"
+r = "Não. O art. 18, VI trata de dados tratados com consentimento e ressalva o art. 16, que permite conservar em certos casos, como obrigação legal. Quem decide o caso é o jurídico com a pessoa encarregada."
+[[lembrar.perguntas]]
+p = "Um vetor pode ser dado pessoal?"
+r = "A lei não cita vetores. Ela fala em informação relacionada a pessoa identificada ou identificável. Se o vetor está ligado a alguém ou permite recuperar o texto, o desenho prudente é tratá-lo como cópia."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709/2018 (LGPD), texto atualizado, Câmara dos Deputados"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Definição de dado pessoal (art. 5º), necessidade e segurança (art. 6º), dado anonimizado (art. 12), término e conservação (arts. 15 e 16), direitos (art. 18) e registro das operações (art. 37). Consulta em 26 de dezembro de 2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Morris e outros (2023), Text Embeddings Reveal (Almost) As Much As Text"
+url = "https://doi.org/10.18653/v1/2023.emnlp-main.765"
+apoia = "A recuperação de textos curtos e de nomes completos a partir de vetores, nas condições do estudo. DOI 10.18653/v1/2023.emnlp-main.765."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Zeng e outros (2024), The Good and The Bad: Exploring Privacy Issues in Retrieval-Augmented Generation (RAG)"
+url = "https://doi.org/10.18653/v1/2024.findings-acl.267"
+apoia = "Ataques em testes conseguiram extrair dados da base privada de sistemas RAG. O mesmo estudo viu o RAG reduzir o vazamento dos dados de treino. DOI 10.18653/v1/2024.findings-acl.267."
+
+[[visuais]]
+id = "copias"
+secao = "rodar"
+titulo = "Um pedido, quatro lugares"
+como = "O centro é a pessoa; cada seta vai até um lugar em que há cópia."
+alt = "Da pessoa 17 saem setas para o original, os trechos, os vetores e os registros"
+svg = '''
+<svg viewBox="0 0 400 274" font-family="system-ui"><rect width="400" height="274" fill="#0f1419"/><rect x="130" y="96" width="140" height="56" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200.0" y="119.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Pessoa 17</text><text x="200.0" y="139.2" font-size="15" fill="#e6edf3" text-anchor="middle">um pedido</text><rect x="14" y="16" width="140" height="46" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="84.0" y="44.2" font-size="15" fill="#e6edf3" text-anchor="middle">Original</text><path d="M150 96L118.485 70.0002" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M110 63L122.3 65.4L114.7 74.6z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 96L118.485 70.0002"/></circle><rect x="246" y="16" width="140" height="46" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="316.0" y="44.2" font-size="15" fill="#e6edf3" text-anchor="middle">Trechos</text><path d="M250 96L281.515 70.0002" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M290 63L285.3 74.6L277.7 65.4z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M250 96L281.515 70.0002"/></circle><rect x="14" y="186" width="140" height="46" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="84.0" y="214.2" font-size="15" fill="#e6edf3" text-anchor="middle">Vetores</text><path d="M150 152L118.485 178" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M110 185L114.7 173.4L122.3 182.6z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 152L118.485 178"/></circle><rect x="246" y="186" width="140" height="46" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="316.0" y="214.2" font-size="15" fill="#e6edf3" text-anchor="middle">Registros</text><path d="M250 152L281.515 178" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M290 185L277.7 182.6L285.3 173.4z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M250 152L281.515 178"/></circle><text x="200" y="258" font-size="15" fill="#facc15" text-anchor="middle">O mesmo dado mora em vários lugares</text></svg>
+'''
+
+[[visuais]]
+id = "ordem"
+secao = "lembrar"
+titulo = "Antes de apagar, uma pergunta"
+como = "Árvore. À esquerda, não há dever de guardar; à direita, há. O caso concreto é decidido com o jurídico."
+alt = "Sem dever de guardar, eliminar e provar; com dever de guardar, manter separado"
+spec = '''{"title": "", "width": 640, "type": "tree", "represents": "o que fazer com cada cópia", "tipos": {"decision": "pergunta", "risk": "se não há", "gold": "se há"}, "nodes": [{"id": "r", "label": "Há dever de guardar?", "kind": "decision"}, {"id": "a", "label": "Eliminar e provar", "parent": "r", "kind": "risk"}, {"id": "b", "label": "Guardar separado", "parent": "r", "kind": "gold"}]}'''

@@ -1,0 +1,169 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Quando alguém reclama de uma resposta, siga o caminho dela em ordem: o documento estava no índice, a busca trouxe, a resposta seguiu? A primeira etapa que falhou é a que você conserta."
+imagine = """
+Uma encomenda não chegou. A transportadora não começa interrogando o carteiro. Ela olha os registros em ordem: saiu do depósito? Chegou à cidade? Entrou no carro de entrega?
+
+O primeiro "não" mostra onde procurar. Sem os registros, sobra perguntar a todo mundo e acreditar em quem fala mais alto.
+"""
+
+[preveja]
+intro = "Cada reclamação traz o que foi gravado na hora: a norma que deveria aparecer, o que havia no índice, o que a busca trouxe e se uma pessoa considerou a resposta apoiada. Os casos são inventados."
+codigo = '''
+from collections import Counter
+reclamacoes = [
+    {"norma": "N7", "indice": ["N7", "N9"], "trouxe": ["N9"], "apoiada": True},
+    {"norma": "N20", "indice": ["N7", "N9"], "trouxe": ["N7"], "apoiada": True},
+    {"norma": "N9", "indice": ["N7", "N9"], "trouxe": ["N9"], "apoiada": False},
+    {"norma": "N7", "indice": ["N7", "N9"], "trouxe": ["N9"], "apoiada": False},
+]
+def onde_falhou(r):
+    if r["norma"] not in r["indice"]:
+        return "carga"
+    if r["norma"] not in r["trouxe"]:
+        return "busca"
+    return "conferir a pergunta" if r["apoiada"] else "geração"
+causas = Counter(onde_falhou(r) for r in reclamacoes)
+print(causas.most_common())
+'''
+pergunta = "A última reclamação falhou na busca e também na geração. Ela conta como `busca`, como `geração` ou nas duas?"
+resposta = "Conta como `busca`. A função para na primeira falha, porque o que vem depois já recebeu material errado. O total fica em 2 de busca, 1 de carga e 1 de geração, e a busca vira a prioridade da semana."
+
+[rodar]
+intro = "Acompanhe `causas` no fim. A lista vem da causa mais frequente para a menos frequente."
+
+[[linhas]]
+n = 1
+faz = "Traz o contador."
+porque = "Ele transforma casos soltos em prioridade."
+[[linhas]]
+n = 2
+faz = "Abre a lista de reclamações."
+porque = "Cada uma é um registro, não a lembrança de alguém."
+[[linhas]]
+n = 3
+faz = "A norma estava no índice e a busca trouxe outra."
+porque = "A resposta seguiu o trecho errado."
+[[linhas]]
+n = 4
+faz = "A norma N20 nunca foi carregada."
+porque = "Nenhum ajuste na busca acharia o que não existe."
+[[linhas]]
+n = 5
+faz = "A busca acertou e a resposta fugiu do trecho."
+porque = "Só aqui vale mexer no pedido ao modelo."
+[[linhas]]
+n = 6
+faz = "A busca errou, e a resposta também não seguiu o trecho."
+porque = "Há dois defeitos, e um vem antes."
+[[linhas]]
+n = 8
+faz = "Cria o diagnóstico."
+porque = "A mesma ordem de perguntas serve para qualquer caso."
+[[linhas]]
+n = 9
+faz = "Pergunta se a norma estava no índice."
+porque = "É a checagem mais barata, então vem primeiro."
+[[linhas]]
+n = 10
+faz = "Aponta a carga."
+porque = "O dono dessa etapa costuma ser outra equipe."
+[[linhas]]
+n = 11
+faz = "Pergunta se a busca trouxe a norma."
+porque = "Só faz sentido depois de saber que ela existia."
+[[linhas]]
+n = 12
+faz = "Aponta a busca."
+porque = "Os consertos são corte, filtro, busca híbrida ou reordenação."
+[[linhas]]
+n = 13
+faz = "Separa falha de geração de caso sem falha."
+porque = "Se tudo passou, talvez a pergunta seja ambígua ou a norma esteja mal escrita."
+[[linhas]]
+n = 14
+faz = "Conta as causas."
+porque = "Uma reclamação sozinha é um caso. A contagem mostra o padrão."
+[[linhas]]
+n = 15
+faz = "Mostra da mais comum para a mais rara."
+porque = "A lista diz onde o próximo dia de trabalho rende mais."
+
+[quebre]
+intro = "A reclamação é de ontem. Para investigar, alguém repetiu a pergunta hoje, com o índice de hoje."
+codigo = '''
+indice_hoje = {"N7": "táxi até 75 reais"}
+reclamacao = {"dia": "ontem", "norma": "N7", "resposta": "táxi até 60 reais"}
+texto = indice_hoje[reclamacao["norma"]]
+if reclamacao["resposta"] == texto:
+    print("Resposta igual ao trecho")
+else:
+    print("Culpa do modelo: ele trocou", texto, "por", reclamacao["resposta"])
+'''
+ler = "O programa culpa o modelo, e a acusação é falsa. Ontem a norma dizia 60. O texto mudou durante a noite, e a resposta de ontem foi comparada com o trecho de hoje. A equipe passaria a semana mexendo na parte que funcionou."
+conserto = '''
+versoes = {("N7", 1): "táxi até 60 reais", ("N7", 2): "táxi até 75 reais"}
+reclamacao = {"dia": "ontem", "norma": "N7", "versao": 1, "resposta": "táxi até 60 reais"}
+texto = versoes[(reclamacao["norma"], reclamacao["versao"])]
+atual = max(v for norma, v in versoes if norma == "N7")
+if reclamacao["resposta"] == texto:
+    print("O modelo seguiu o trecho que recebeu")
+if reclamacao["versao"] < atual:
+    print(f"Hoje vale a versão {atual}: confira a hora da carga")
+'''
+porque = "Grave em cada resposta o código e a versão dos trechos, a nota da busca e a versão do modelo e do pedido. Com isso, você refaz a cena. Limite quem lê esses registros e por quanto tempo eles ficam, porque perguntas podem ter dados pessoais."
+
+[agora]
+pedido = "Meça o atraso do índice. Para três normas, você tem a hora em que foi publicada e a hora em que entrou no índice. Mostre as que passaram de 2 horas e o maior atraso."
+dica = "Use horas inteiras do mesmo dia. O atraso é a entrada menos a publicação."
+solucao = '''
+normas = {"N7": (9, 10), "N9": (8, 13), "N15": (14, 15)}
+atrasos = {nome: entrou - publicada for nome, (publicada, entrou) in normas.items()}
+for nome, horas in atrasos.items():
+    aviso = "passou do limite" if horas > 2 else "ok"
+    print(f"{nome}: {horas} h, {aviso}")
+print("Maior atraso:", max(atrasos.values()), "h")
+'''
+explica = "A N9 levou 5 horas. Nesse tempo, o assistente respondeu com a versão antiga, sem nenhum erro nos registros. Por isso o atraso merece um alerta próprio."
+
+[lembrar]
+resumo = "Siga a resposta em ordem e conserte a primeira etapa que falhou."
+[[lembrar.perguntas]]
+p = "Por que parar na primeira falha?"
+r = "Porque as etapas seguintes trabalharam com material errado. Consertar a primeira pode resolver as outras."
+[[lembrar.perguntas]]
+p = "O que um registro precisa ter para refazer a cena?"
+r = "A pergunta, os trechos com código e versão, as notas, a resposta e as versões do modelo e do pedido."
+[[lembrar.perguntas]]
+p = "Uma avaliação antes de publicar substitui a observação em uso?"
+r = "Não. Pessoas perguntam coisas que o conjunto de teste não previu, e a base muda. As falhas reais devem voltar para o conjunto."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Barnett e outros (2024), Seven Failure Points When Engineering a Retrieval Augmented Generation System"
+url = "https://doi.org/10.1145/3644815.3644945"
+apoia = "Sete pontos de falha vistos em três sistemas, da resposta ausente na base ao trecho que chegou e não foi usado, e a conclusão de que a validação só é viável em operação. DOI 10.1145/3644815.3644945."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Es e outros (2024), RAGAs: Automated Evaluation of Retrieval Augmented Generation"
+url = "https://doi.org/10.18653/v1/2024.eacl-demo.16"
+apoia = "As dimensões separadas de avaliação: o trecho recuperado, a fidelidade a ele e a qualidade da resposta. DOI 10.18653/v1/2024.eacl-demo.16."
+
+[[visuais]]
+id = "etapas"
+secao = "rodar"
+titulo = "O primeiro não aponta o conserto"
+como = "Desça pelas perguntas da esquerda. No primeiro não, siga a seta para o conserto."
+alt = "Três perguntas em ordem: indexada, buscada e apoiada; cada não leva a refazer a carga, ajustar a busca ou ajustar a geração"
+svg = '''
+<svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><rect x="14" y="16" width="136" height="44" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="82.0" y="43.2" font-size="15" fill="#e6edf3" text-anchor="middle">Indexada?</text><path d="M150 38L195 38" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M206 38L195.0 44.0L195.0 32.0z" fill="#fb8b8b"/><text x="178" y="30" font-size="15" fill="#fb8b8b" text-anchor="middle">não</text><rect x="208" y="16" width="180" height="44" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="298.0" y="43.2" font-size="15" fill="#e6edf3" text-anchor="middle">refaça a carga</text><path d="M82 60L82 69" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M82 80L76.0 69.0L88.0 69.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M82 60L82 69"/></circle><text x="96" y="76" font-size="15" fill="#34d399" text-anchor="start">sim</text><rect x="14" y="82" width="136" height="44" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="82.0" y="109.2" font-size="15" fill="#e6edf3" text-anchor="middle">Buscada?</text><path d="M150 104L195 104" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M206 104L195.0 110.0L195.0 98.0z" fill="#fb8b8b"/><text x="178" y="96" font-size="15" fill="#fb8b8b" text-anchor="middle">não</text><rect x="208" y="82" width="180" height="44" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="298.0" y="109.2" font-size="15" fill="#e6edf3" text-anchor="middle">ajuste a busca</text><path d="M82 126L82 135" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M82 146L76.0 135.0L88.0 135.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M82 126L82 135"/></circle><text x="96" y="142" font-size="15" fill="#34d399" text-anchor="start">sim</text><rect x="14" y="148" width="136" height="44" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="82.0" y="175.2" font-size="15" fill="#e6edf3" text-anchor="middle">Apoiada?</text><path d="M150 170L195 170" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M206 170L195.0 176.0L195.0 164.0z" fill="#fb8b8b"/><text x="178" y="162" font-size="15" fill="#fb8b8b" text-anchor="middle">não</text><rect x="208" y="148" width="180" height="44" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="298.0" y="175.2" font-size="15" fill="#e6edf3" text-anchor="middle">ajuste a geração</text><path d="M82 192L82 207" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M82 218L76.0 207.0L88.0 207.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M82 192L82 207"/></circle><text x="96" y="208" font-size="15" fill="#34d399" text-anchor="start">sim</text><rect x="14" y="220" width="372" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="245.2" font-size="15" fill="#e6edf3" text-anchor="middle">Sem erro nessas etapas: reveja a pergunta</text></svg>
+'''
+
+[[visuais]]
+id = "causas"
+secao = "lembrar"
+titulo = "A mesma reclamação pode ter quatro origens"
+como = "Espinha de peixe. A ponta é o efeito; cada ramo é uma origem com um exemplo."
+alt = "Resposta errada com quatro origens: norma ausente na carga, trecho trocado na busca, frase inventada na geração e registro sem versão"
+spec = '''{"title": "", "width": 640, "type": "fishbone", "represents": "onde nasce uma resposta errada", "effect": "Resposta errada", "categories": [{"label": "Carga", "causes": ["Norma ausente"]}, {"label": "Busca", "causes": ["Trecho trocado"]}, {"label": "Geração", "causes": ["Frase inventada"]}, {"label": "Registro", "causes": ["Sem versão"]}]}'''

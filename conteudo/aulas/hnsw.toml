@@ -1,0 +1,188 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "O HNSW liga cada vetor a alguns vizinhos e empilha camadas: em cima, poucos pontos com saltos longos; embaixo, todos os pontos com passos curtos. A busca desce de camada em camada, chegando mais perto a cada passo."
+imagine = """
+Para visitar uma prima em outra cidade, você pega um ônibus de estrada até a rodoviária, um ônibus de bairro até a praça e anda duas ruas. Ninguém faz a viagem toda a pé, e o ônibus de estrada não para na porta dela.
+
+Cada trecho usa um transporte mais lento e mais preciso do que o anterior.
+"""
+
+[preveja]
+intro = "Os 64 pontos estão em uma linha, numerados de 0 a 63, e a distância é a diferença entre os números. As camadas são regulares: de 32 em 32, de 8 em 8 e de 1 em 1. No HNSW de verdade, um sorteio decide até que camada cada ponto sobe, e as ligações saem das distâncias."
+codigo = '''
+def buscar(alvo, camadas):
+    ponto, passos = 0, 0
+    for salto in camadas:
+        while True:
+            vizinhos = [n for n in (ponto - salto, ponto + salto) if 0 <= n < 64]
+            melhor = min(vizinhos, key=lambda n: abs(n - alvo))
+            if abs(melhor - alvo) >= abs(ponto - alvo):
+                break
+            ponto = melhor
+            passos += 1
+        print(f"  saltos de {salto}: parou no {ponto}, passos {passos}")
+
+print("Três camadas:")
+buscar(45, [32, 8, 1])
+print("Uma camada:")
+buscar(45, [1])
+'''
+pergunta = "Com uma camada só, a busca dá 45 passos para ir do 0 ao 45. Com três camadas, são 6, 15 ou 45?"
+resposta = "São 6: um salto de 32, dois de 8 e três de 1. A camada do meio passou um pouco do alvo e parou no 48, e a de baixo voltou três passos. O resultado é o mesmo, com muito menos visitas."
+
+[rodar]
+intro = "Compare os números de passos. Dentro da função, só a linha que chamou aparece no passo a passo, então leia as mensagens impressas."
+
+[[linhas]]
+n = 1
+faz = "Cria a busca."
+porque = "Ela recebe a lista de camadas, da mais alta para a mais baixa."
+[[linhas]]
+n = 2
+faz = "Começa no ponto 0."
+porque = "O HNSW também tem um ponto de entrada fixo, na camada mais alta."
+[[linhas]]
+n = 3
+faz = "Percorre as camadas."
+porque = "Os saltos longos vêm primeiro."
+[[linhas]]
+n = 4
+faz = "Repete até não melhorar."
+porque = "Não se sabe antes quantos passos serão."
+[[linhas]]
+n = 5
+faz = "Lista os vizinhos do ponto."
+porque = "A busca só enxerga quem está ligado a ele. É daí que vem a economia."
+[[linhas]]
+n = 6
+faz = "Escolhe o vizinho mais perto do alvo."
+porque = "É uma busca **gulosa**: pega o melhor passo do momento."
+[[linhas]]
+n = 7
+faz = "Pergunta se esse vizinho melhora."
+porque = "Se nenhum melhora, a camada já deu o que podia."
+[[linhas]]
+n = 8
+faz = "Sai do laço e desce."
+porque = "O ponto onde parou vira a partida da camada seguinte."
+[[linhas]]
+n = 9
+faz = "Anda até o vizinho."
+porque = "Cada passo exige comparar vetores, e isso custa tempo."
+[[linhas]]
+n = 10
+faz = "Conta o passo."
+porque = "É a medida de esforço da aula."
+[[linhas]]
+n = 11
+faz = "Mostra onde a camada parou."
+porque = "Assim dá para ver quanto cada camada ajudou."
+[[linhas]]
+n = 13
+faz = "Anuncia o primeiro teste."
+porque = "É o caso com estradas e ruas."
+[[linhas]]
+n = 14
+faz = "Busca com três camadas."
+porque = "Os saltos vão de 32 a 1."
+[[linhas]]
+n = 15
+faz = "Anuncia o segundo teste."
+porque = "É o caso só com ruas."
+[[linhas]]
+n = 16
+faz = "Busca com uma camada."
+porque = "Ela acerta, mas passa por todos os pontos do caminho."
+
+[quebre]
+intro = "Agora um grafo pequeno, com a distância de cada ponto até a pergunta. Para andar mais rápido, a busca guarda um candidato só."
+codigo = '''
+ligacoes = {"A": "BC", "B": "AD", "C": "AE", "D": "B", "E": "C"}
+distancia = {"A": 9, "B": 5, "C": 6, "D": 7, "E": 1}
+
+def buscar(ef):
+    lista, vistos = ["A"], []
+    while faltam := [n for n in lista if n not in vistos]:
+        vistos.append(faltam[0])
+        lista = sorted(set(lista) | set(ligacoes[faltam[0]]), key=distancia.get)[:ef]
+    return lista[0], len(vistos)
+
+print("Achou", buscar(1))
+'''
+ler = "A busca devolveu B, a distância 5. O ponto E está a distância 1 e nem foi visto. De A, o melhor passo era B; de B, nenhum vizinho melhora. O caminho para E passava por C, que parecia um pouco pior e foi descartado. Isso se chama **mínimo local**."
+conserto = '''
+ligacoes = {"A": "BC", "B": "AD", "C": "AE", "D": "B", "E": "C"}
+distancia = {"A": 9, "B": 5, "C": 6, "D": 7, "E": 1}
+
+def buscar(ef):
+    lista, vistos = ["A"], []
+    while faltam := [n for n in lista if n not in vistos]:
+        vistos.append(faltam[0])
+        lista = sorted(set(lista) | set(ligacoes[faltam[0]]), key=distancia.get)[:ef]
+    return lista[0], len(vistos)
+
+for ef in [1, 2]:
+    print(f"ef={ef}:", buscar(ef))
+'''
+porque = "O parâmetro `ef` é quantos candidatos a busca mantém vivos na camada de baixo. Com 2, ela achou E e visitou 4 pontos em vez de 2. No pgvector ele se chama `hnsw.ef_search`, vale 40 por padrão e muda na consulta, sem refazer o índice."
+
+[agora]
+pedido = "Calcule a memória para 1 milhão de vetores com 768 números de 4 bytes. Some as ligações da camada de baixo: suponha até `2 × M` ligações por ponto, com 4 bytes cada. Compare M igual a 16 e a 64."
+dica = "Calcule os bytes de um ponto, multiplique por 1 milhão e divida por 1 bilhão para ter GB."
+solucao = '''
+pontos = 1_000_000
+vetor = 768 * 4
+for m in [16, 64]:
+    ligacoes = 2 * m * 4
+    total = pontos * (vetor + ligacoes) / 1e9
+    print(f"M={m}: {ligacoes} bytes de ligações, {total:.2f} GB no total")
+'''
+explica = "As ligações passam de 128 para 512 bytes por ponto. Com vetores deste tamanho, os números do vetor ainda dominam a conta. Ela ignora as camadas de cima e as sobras de cada produto. Mudar M exige refazer o índice, ao contrário do `ef`."
+
+[lembrar]
+resumo = "Saltos longos em cima, passos curtos embaixo, e alguns candidatos de reserva."
+[[lembrar.perguntas]]
+p = "Por que existem camadas?"
+r = "Para chegar perto do alvo com poucos saltos longos e só então dar passos curtos."
+[[lembrar.perguntas]]
+p = "Qual parâmetro você muda sem refazer o índice?"
+r = "O `ef` da consulta. Aumentar melhora a cobertura e piora o tempo. O M e o parâmetro de construção exigem refazer."
+[[lembrar.perguntas]]
+p = "Por que o HNSW pode errar?"
+r = "Porque só segue ligações a partir de poucos candidatos. Se o caminho até o vizinho passa por um ponto que parecia pior, ele pode ser descartado."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Malkov e Yashunin (2020), Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs"
+url = "https://doi.org/10.1109/TPAMI.2018.2889473"
+apoia = "O grafo em camadas, a camada máxima sorteada com probabilidade que cai rápido, a busca a partir do topo e a semelhança com a estrutura skip list. DOI 10.1109/TPAMI.2018.2889473."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Aumüller, Bernhardsson e Faithfull (2020), ANN-Benchmarks: A benchmarking tool for approximate nearest neighbor algorithms"
+url = "https://doi.org/10.1016/j.is.2019.02.006"
+apoia = "A forma de medir índices: várias configurações de cada algoritmo, comparadas por qualidade e desempenho. DOI 10.1016/j.is.2019.02.006."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do pgvector"
+url = "https://github.com/pgvector/pgvector"
+apoia = "Os parâmetros `m`, `ef_construction` e `ef_search` e o efeito de cada um, consultados em 26 de dezembro de 2026."
+
+[[visuais]]
+id = "camadas"
+secao = "rodar"
+titulo = "Seis passos no lugar de quarenta e cinco"
+como = "Três linhas, uma por camada. O caminho verde começa em cima, à esquerda, e desce."
+alt = "Na camada 2 a busca salta de 0 a 32; na camada 1 vai a 48; na camada 0 volta até o alvo 45"
+svg = '''
+<svg viewBox="0 0 400 242" font-family="system-ui"><rect width="400" height="242" fill="#0f1419"/><path d="M22 62L377.95 62" stroke="#a9b7c6" stroke-width="1.5" fill="none"/><circle cx="22" cy="62" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="202.8" cy="62" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="394" y="48" font-size="15" fill="#a9b7c6" text-anchor="end">camada 2</text><path d="M22 132L377.95 132" stroke="#a9b7c6" stroke-width="1.5" fill="none"/><circle cx="22" cy="132" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="67.2" cy="132" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="112.4" cy="132" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="157.6" cy="132" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="202.8" cy="132" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="248" cy="132" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="293.2" cy="132" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="338.4" cy="132" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="394" y="118" font-size="15" fill="#a9b7c6" text-anchor="end">camada 1</text><path d="M22 202L377.95 202" stroke="#a9b7c6" stroke-width="1.5" fill="none"/><circle cx="22" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="27.65" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="33.3" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="38.95" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="44.6" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="50.25" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="55.9" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="61.55" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="67.2" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="72.85" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="78.5" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="84.15" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="89.8" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="95.45" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="101.1" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="106.75" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="112.4" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="118.05" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="123.7" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="129.35" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="135" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="140.65" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="146.3" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="151.95" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="157.6" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="163.25" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="168.9" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="174.55" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="180.2" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="185.85" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="191.5" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="197.15" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="202.8" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="208.45" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="214.1" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="219.75" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="225.4" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="231.05" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="236.7" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="242.35" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="248" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="253.65" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="259.3" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="264.95" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="270.6" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="276.25" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="281.9" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="287.55" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="293.2" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="298.85" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="304.5" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="310.15" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="315.8" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="321.45" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="327.1" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="332.75" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="338.4" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="344.05" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="349.7" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="355.35" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="361" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="366.65" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="372.3" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="377.95" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><text x="394" y="188" font-size="15" fill="#a9b7c6" text-anchor="end">camada 0</text><path d="M22.0 62H202.8V132H293.20000000000005V202H276.25" fill="none" stroke="#34d399" stroke-width="4"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M22.0 62H202.8V132H293.20000000000005V202H276.25"/></circle><circle cx="276.25" cy="202" r="7" fill="#facc15" stroke="#facc15" stroke-width="2"/><text x="18.0" y="48" font-size="15" fill="#34d399" text-anchor="start">entrada: 0</text><text x="202.8" y="48" font-size="15" fill="#34d399" text-anchor="middle">32</text><text x="297.20000000000005" y="118" font-size="15" fill="#34d399" text-anchor="middle">48</text><text x="276.25" y="230" font-size="15" fill="#facc15" text-anchor="middle">alvo: 45</text></svg>
+'''
+
+[[visuais]]
+id = "beco"
+secao = "quebre"
+titulo = "O melhor primeiro passo levou a um beco"
+como = "Árvore de ligações. O número é a distância até a pergunta; menor é melhor."
+alt = "A liga-se a B, distância 5, e a C, distância 6; de B chega-se a D, distância 7; de C chega-se a E, distância 1, o mais perto"
+spec = '''{"title": "", "width": 640, "type": "tree", "represents": "quem se liga a quem", "tipos": {"app": "distância maior", "gold": "mais perto"}, "nodes": [{"id": "a", "label": "A: 9 (entrada)", "kind": "app"}, {"id": "b", "label": "B: 5", "parent": "a", "kind": "app"}, {"id": "c", "label": "C: 6", "parent": "a", "kind": "app"}, {"id": "d", "label": "D: 7", "parent": "b", "kind": "app"}, {"id": "e", "label": "E: 1", "parent": "c", "kind": "gold"}]}'''

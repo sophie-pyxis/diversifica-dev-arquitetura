@@ -1,0 +1,172 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "The document is split into passages before it goes into the index, and the size of the cut changes what the search finds. Too small separates the answer from its topic; too large delivers text nobody asked for."
+imagine = """
+Anyone making a noticeboard out of newspaper cuttings has to decide where the scissors go. A cutting that only says "30 days" is no use: 30 days for what? The whole page has the answer, but along with the horoscope and a sofa advert.
+
+A good cutting has the topic and the answer, and almost nothing else.
+"""
+
+[preveja]
+intro = "The text has three invented sentences of 11 words each. Every question has a known answer, a number. The search picks the passage with the most shared words, and the program checks whether the number is inside it. Real systems measure the cut in **tokens** and compare vectors."
+codigo = '''
+text = "Travel allowance: the limit is set at 300 pounds per night. "
+text += "Borrowed laptop: the deadline for its return is 30 calendar days. "
+text += "Bus pass: the request is made by day 5 each month."
+words = text.lower().replace(":", "").replace(".", "").split()
+questions = {"travel allowance": "300", "laptop deadline": "30", "bus pass request": "5"}
+
+def score(question, passage):
+    return sum(w in passage for w in question.split())
+
+for size in [5, 11, 33]:
+    passages = [words[i:i + size] for i in range(0, len(words), size)]
+    found = 0
+    for question, answer in questions.items():
+        best = max(passages, key=lambda p: score(question, p))
+        found += answer in best
+    print(f"Cut of {size}: passages {len(passages)}, answers {found} of 3")
+'''
+pergunta = "With 5-word passages, how many of the 3 answers are in the chosen passage: 0, 2 or 3?"
+resposta = "None. With 5 words, the topic lands in one passage and the number in another. The search finds the topic and delivers a piece without the answer. With 11 and with 33, all three appear."
+
+[rodar]
+intro = "Compare the three lines. The cuts of 11 and 33 do equally well, but the second delivers three times as much text for each question."
+
+[[linhas]]
+n = 1
+faz = "Starts the text with the allowance sentence."
+porque = "The topic is at the start and the number near the end, as in many policies."
+[[linhas]]
+n = 2
+faz = "Adds the laptop sentence."
+porque = "Each sentence covers a single topic."
+[[linhas]]
+n = 3
+faz = "Adds the bus pass sentence."
+porque = "All three have 11 words. That is why the cut of 11 lands in the right place."
+[[linhas]]
+n = 4
+faz = "Turns it to lower case, removes punctuation and splits into words."
+porque = "Without this, `Travel` and `travel` would count as different words."
+[[linhas]]
+n = 5
+faz = "Stores the questions with the right answer."
+porque = "Without a known answer there is no measurement, only an impression."
+[[linhas]]
+n = 7
+faz = "Creates the passage score."
+porque = "It imitates the similarity a vector would give."
+[[linhas]]
+n = 8
+faz = "Counts how many words of the question are in the passage."
+porque = "The sum treats true as 1 and false as 0."
+[[linhas]]
+n = 10
+faz = "Tests three sizes."
+porque = "Size is a choice to measure, not a magic number."
+[[linhas]]
+n = 11
+faz = "Splits the text into pieces of the chosen size."
+porque = "A fixed cut does not know where a sentence ends."
+[[linhas]]
+n = 12
+faz = "Resets the count."
+porque = "Each size starts from zero."
+[[linhas]]
+n = 13
+faz = "Goes through the questions."
+porque = "The same questions judge every cut."
+[[linhas]]
+n = 14
+faz = "Picks the best passage."
+porque = "The model would only see this piece."
+[[linhas]]
+n = 15
+faz = "Adds 1 if the answer is in the passage."
+porque = "Finding the topic does not count. Bringing the answer does."
+[[linhas]]
+n = 16
+faz = "Shows the result for the size."
+porque = "With a measurement, the discussion is no longer about taste."
+
+[quebre]
+intro = "A table of allowances was split row by row. The question is how much the allowance is outside the capital."
+codigo = '''
+table = ["Destination | Allowance in pounds", "Capital | 300", "Elsewhere | 220"]
+passages = table
+best = max(passages, key=lambda p: "elsewhere" in p.lower())
+print(best)
+'''
+ler = "The program runs and finds the right row, but the row has lost its header. `Elsewhere | 220` could be pounds, miles or an extension number. A model that receives this tends to fill in what is missing, and may fill it in wrongly."
+conserto = '''
+title = "Policy 7, allowance table"
+header, *rows = ["Destination | Allowance in pounds", "Capital | 300", "Elsewhere | 220"]
+passages = [f"{title}\n{header}\n{row}" for row in rows]
+best = max(passages, key=lambda p: "elsewhere" in p.lower())
+print(best)
+'''
+porque = "Repeat the title and header in every table passage, or treat a small table as one passage. The passage travels alone to the model, so it has to make sense alone."
+
+[agora]
+pedido = "A manual has 12,000 tokens. With passages of 500 and an **overlap** of 50 (the end of one passage is repeated at the start of the next), how many passages come out and what percentage of extra text goes into the index? Compare with passages of 800 and an overlap of 100."
+dica = "Each passage starts `size - overlap` tokens after the previous one. Use `range` and stop when a passage already reaches the end."
+solucao = '''
+tokens = 12_000
+for size, overlap in [(500, 50), (800, 100)]:
+    step = size - overlap
+    passages = []
+    for start in range(0, tokens, step):
+        end = min(start + size, tokens)
+        passages.append(end - start)
+        if end == tokens:
+            break
+    extra = sum(passages) / tokens - 1
+    print(f"{size}/{overlap}: {len(passages)} passages, {extra:.1%} extra")
+'''
+explica = "That gives 27 passages with 10.8% extra, against 17 passages with 13.3% extra. Overlap helps when the cut splits an idea in half, but it makes the index bigger and can bring back passages that are almost the same. Measure with and without it."
+
+[lembrar]
+resumo = "Cut where the idea ends, and measure whether the answer came along."
+[[lembrar.perguntas]]
+p = "What do you lose with passages that are too small?"
+r = "Context. The topic ends up in one piece and the answer in another."
+[[lembrar.perguntas]]
+p = "What do you lose with passages that are too large?"
+r = "Precision and money. The vector blends several topics and the model receives text that does not help."
+[[lembrar.perguntas]]
+p = "How can you search small and deliver large?"
+r = "Keep the link between the passage and the section it came from. Search by passage and deliver the section. This is called hierarchical, or parent and child, chunking."
+[[lembrar.perguntas]]
+p = "Is there one right size for everything?"
+r = "No. It depends on the documents, the questions and the vector model. That is why you measure."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen and others (2024), Dense X Retrieval: What Retrieval Granularity Should We Use?"
+url = "https://doi.org/10.18653/v1/2024.emnlp-main.845"
+apoia = "The unit chosen for the index changes the results of the search, and of the tasks that depend on it, considerably. DOI 10.18653/v1/2024.emnlp-main.845."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon Bedrock: how content chunking works"
+url = "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html"
+apoia = "The chunking strategies of a real service: fixed size with overlap, hierarchical and semantic, plus the care tables need."
+
+[[visuais]]
+id = "corte"
+secao = "rodar"
+titulo = "The cut decides whether topic and answer travel together"
+como = "Three strips. Each rectangle is a passage from the same text. The first strip shows only part of it."
+alt = "With 5 words, laptop and 30 days land in distant passages; with 11, they stay together; with 33, travel, laptop and bus pass share one passage"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><text x="16" y="26" font-size="15" fill="#e6edf3" text-anchor="start">5 words: topic far from the answer</text><rect x="16" y="34" width="88" height="34" rx="5" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><rect x="108" y="34" width="88" height="34" rx="5" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><rect x="200" y="34" width="88" height="34" rx="5" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><rect x="292" y="34" width="88" height="34" rx="5" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="16" y="100" font-size="15" fill="#e6edf3" text-anchor="start">11 words: topic and answer together</text><rect x="16" y="108" width="180" height="34" rx="5" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="200" y="108" width="180" height="34" rx="5" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="16" y="174" font-size="15" fill="#e6edf3" text-anchor="start">33 words: three topics at once</text><rect x="16" y="182" width="364" height="34" rx="5" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="60" y="56" font-size="15" fill="#fb8b8b" text-anchor="middle">Laptop</text><text x="336" y="56" font-size="15" fill="#fb8b8b" text-anchor="middle">30 days</text><text x="106" y="130" font-size="15" fill="#34d399" text-anchor="middle">Laptop, 30 days</text><text x="290" y="130" font-size="15" fill="#34d399" text-anchor="middle">Bus pass, day 5</text><text x="198" y="204" font-size="15" fill="#facc15" text-anchor="middle">Travel, laptop and bus pass</text></svg>
+'''
+
+[[visuais]]
+id = "palavras"
+secao = "lembrar"
+titulo = "More text did not bring more answers"
+como = "Bars. Words the model receives per question. The cuts of 11 and 33 found the same 3 answers."
+alt = "Bars with 5, 11 and 33 words delivered per question"
+spec = '''{"title": "", "width": 560, "type": "chart", "mode": "bar", "represents": "words handed to the model per question", "x": ["Cut of 5", "Cut of 11", "Cut of 33"], "series": [{"name": "Words", "values": [5, 11, 33]}]}'''

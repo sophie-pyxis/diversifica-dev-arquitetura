@@ -1,0 +1,182 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um embedding é uma lista de números que representa um texto, feita para que textos de assunto parecido fiquem próximos. A semelhança vira uma conta, e essa conta perde coisas importantes, como a palavra \"não\"."
+imagine = """
+Uma loja de tintas descreve cada cor por três números: quanto de vermelho, de amarelo e de azul. Para saber se duas cores são parecidas, ela compara a proporção, não o tamanho da lata. Um litro e dez litros do mesmo laranja são o mesmo laranja.
+
+Com três números dá para achar um laranja vizinho. Não dá para saber se a tinta descasca. O que não foi medido não está nos números.
+"""
+
+[preveja]
+intro = "Um modelo de embedding aprende os números com muitos textos. Aqui não há modelo: contamos palavras, uma **imitação em miniatura**. A conta de comparação é a mesma que se usa na prática. O **cosseno** mede o ângulo entre dois vetores: nas contagens, vai de 0 (nada em comum) a 1 (mesma direção)."
+codigo = '''
+from collections import Counter
+from math import sqrt
+
+def vetor(frase):
+    return Counter(frase.split())
+
+def cosseno(a, b):
+    produto = sum(a[p] * b[p] for p in a)
+    return produto / sqrt(sum(n * n for n in a.values()) * sum(n * n for n in b.values()))
+
+base = "o cliente pode devolver o notebook"
+frases = [f"{base} {base}", "o cliente não pode devolver o notebook",
+          "a pessoa tem direito de entregar o computador"]
+for frase in frases:
+    print(f"{cosseno(vetor(base), vetor(frase)):.2f}  {frase}")
+'''
+pergunta = "Qual frase fica mais perto da base: a que diz o contrário (\"não pode\") ou a que diz o mesmo com outras palavras?"
+resposta = "A que diz o contrário: 0,94 contra 0,25. Ela tem quase as mesmas palavras. Um modelo treinado melhoraria muito a terceira frase, porque aprende que `notebook` e `computador` andam juntos. A negação continua difícil até para modelos treinados."
+
+[rodar]
+intro = "Olhe os três números. O primeiro mostra que repetir o texto não muda a direção."
+
+[[linhas]]
+n = 1
+faz = "Traz o contador."
+porque = "Ele guarda quantas vezes cada palavra aparece."
+[[linhas]]
+n = 2
+faz = "Traz a raiz quadrada."
+porque = "Ela entra no tamanho dos vetores."
+[[linhas]]
+n = 4
+faz = "Cria a função que transforma frase em vetor."
+porque = "Tudo o que não virar número aqui some da comparação."
+[[linhas]]
+n = 5
+faz = "Conta as palavras."
+porque = "A ordem se perde: \"Ana paga Bia\" e \"Bia paga Ana\" dão o mesmo vetor."
+[[linhas]]
+n = 7
+faz = "Cria a função de semelhança."
+porque = "Ela recebe números, não textos."
+[[linhas]]
+n = 8
+faz = "Multiplica as contagens das palavras em comum e soma."
+porque = "Palavra que só existe em um dos lados vale zero."
+[[linhas]]
+n = 9
+faz = "Divide pelo tamanho dos dois vetores."
+porque = "Assim um texto longo não vence só por ser longo."
+[[linhas]]
+n = 11
+faz = "Guarda a frase base."
+porque = "As outras serão comparadas com ela."
+[[linhas]]
+n = 12
+faz = "Lista uma repetição e uma negação."
+porque = "A repetição testa o tamanho; a negação testa o sentido."
+[[linhas]]
+n = 13
+faz = "Acrescenta uma frase de mesmo sentido."
+porque = "Ela quase não tem palavras em comum com a base."
+[[linhas]]
+n = 14
+faz = "Percorre as frases."
+porque = "A mesma conta vale para todas."
+[[linhas]]
+n = 15
+faz = "Mostra a semelhança e a frase."
+porque = "O número mede proximidade nesse espaço. Não mede verdade nem concordância."
+
+[quebre]
+intro = "A equipe trocou o modelo de embedding e esqueceu de refazer o índice. Os dois modelos geram vetores com três números, mas cada posição significa outra coisa."
+codigo = '''
+modelo_antigo = ["táxi", "recibo", "férias"]
+modelo_novo = ["férias", "táxi", "recibo"]
+
+def vetor(frase, posicoes):
+    return [frase.split().count(p) for p in posicoes]
+
+normas = ["táxi com recibo", "recibo de curso", "férias de verão"]
+indice = {n: vetor(n, modelo_antigo) for n in normas}
+pergunta = vetor("férias", modelo_novo)
+print(max(indice, key=lambda n: sum(a * b for a, b in zip(indice[n], pergunta))))
+'''
+ler = "Pediram férias e veio táxi. Não há mensagem de erro, porque os vetores têm o mesmo tamanho e a conta fecha. No modelo novo, a primeira posição é férias; no antigo, é táxi."
+conserto = '''
+modelo_novo = ["férias", "táxi", "recibo"]
+
+def vetor(frase, posicoes):
+    return [frase.split().count(p) for p in posicoes]
+
+normas = ["táxi com recibo", "recibo de curso", "férias de verão"]
+indice = {n: vetor(n, modelo_novo) for n in normas}
+pergunta = vetor("férias", modelo_novo)
+print(max(indice, key=lambda n: sum(a * b for a, b in zip(indice[n], pergunta))))
+'''
+porque = "Vetores de modelos diferentes não se comparam. Trocar o modelo obriga a gerar todos os vetores de novo. Guarde o nome e a versão do modelo junto do índice e recuse a consulta quando não baterem."
+
+[agora]
+pedido = "Deixe os vetores com tamanho 1 antes de comparar (isso se chama **normalizar**). Mostre que, depois disso, a soma dos produtos já é o cosseno."
+dica = "Divida cada número pela raiz da soma dos quadrados. Use `[3, 4]`, que tem tamanho 5, e `[4, 3]`."
+solucao = '''
+from math import sqrt
+
+def normalizar(v):
+    tamanho = sqrt(sum(n * n for n in v))
+    return [n / tamanho for n in v]
+
+a, b = [3, 4], [4, 3]
+cosseno = sum(x * y for x, y in zip(a, b)) / (5 * 5)
+produto = sum(x * y for x, y in zip(normalizar(a), normalizar(b)))
+print(normalizar(a), normalizar(b))
+print(f"cosseno {cosseno:.2f}, produto dos normalizados {produto:.2f}")
+'''
+explica = "Os dois dão 0,96. Muitos sistemas normalizam uma vez, na gravação, e depois só multiplicam e somam, que custa menos por consulta."
+
+[lembrar]
+resumo = "Semelhança é uma conta: ela mede proximidade, não verdade."
+[[lembrar.perguntas]]
+p = "O que um embedding tende a perder?"
+r = "Negação, valores exatos e códigos. Dois textos sobre o mesmo tema ficam perto mesmo quando dizem coisas opostas."
+[[lembrar.perguntas]]
+p = "Por que não se comparam vetores de modelos diferentes?"
+r = "Porque cada modelo tem o próprio espaço. A mesma posição significa coisas diferentes, e a conta sai sem erro e sem sentido."
+[[lembrar.perguntas]]
+p = "O que um modelo treinado faz que a contagem não faz?"
+r = "Aproxima textos que usam palavras diferentes para o mesmo assunto."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Salton, Wong e Yang (1975), A vector space model for automatic indexing"
+url = "https://doi.org/10.1145/361219.361220"
+apoia = "A ideia de representar documentos como vetores e comparar documentos e perguntas nesse espaço. DOI 10.1145/361219.361220."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Weller, Lawrie e Van Durme (2024), NevIR: Negation in Neural Information Retrieval"
+url = "https://doi.org/10.18653/v1/2024.eacl-long.139"
+apoia = "A maioria dos modelos de busca testados se sai mal quando dois textos diferem só pela negação. DOI 10.18653/v1/2024.eacl-long.139."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Karpukhin e outros (2020), Dense Passage Retrieval for Open-Domain Question Answering"
+url = "https://doi.org/10.18653/v1/2020.emnlp-main.550"
+apoia = "Embeddings aprendidos com perguntas e trechos, que superaram uma busca por palavras forte na maioria dos conjuntos testados. DOI 10.18653/v1/2020.emnlp-main.550."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do scikit-learn: extração de atributos de texto"
+url = "https://scikit-learn.org/stable/modules/feature_extraction.html"
+apoia = "Como transformar texto em contagens de palavras e em pesos TF-IDF."
+
+[[visuais]]
+id = "angulo"
+secao = "imagine"
+titulo = "Mesma direção quer dizer mesmo assunto"
+como = "Plano com três setas. Compare o ângulo entre elas, não o comprimento."
+alt = "Três vetores saem do mesmo ponto: A e B apontam para o mesmo lado com tamanhos diferentes, e C aponta para outro"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><path d="M60 200L370 200" stroke="#a9b7c6" stroke-width="2" fill="none"/><path d="M60 200L60 20" stroke="#a9b7c6" stroke-width="2" fill="none"/><text x="370" y="222" font-size="15" fill="#a9b7c6" text-anchor="end">mais palavras de viagem</text><text x="70" y="32" font-size="15" fill="#a9b7c6" text-anchor="start">mais palavras de férias</text><path d="M60 200L289.328 142.668" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M300 140L290.8 148.5L287.9 136.8z" fill="#6aaeff"/><path d="M60 200L199.32 165.634" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M210 163L200.8 171.5L197.9 159.8z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M60 200L199.32 165.634"/></circle><path d="M60 200L124.907 75.7498" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M130 66L130.2 78.5L119.6 73.0z" fill="#fb8b8b"/><text x="308" y="134" font-size="18" fill="#6aaeff" text-anchor="middle" font-weight="700">A</text><text x="196" y="150" font-size="18" fill="#34d399" text-anchor="middle" font-weight="700">B</text><text x="140" y="62" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">C</text><text x="388" y="86" font-size="15" fill="#34d399" text-anchor="end">A e B: mesma direção</text><text x="388" y="106" font-size="15" fill="#fb8b8b" text-anchor="end">C: outra direção</text></svg>
+'''
+
+[[visuais]]
+id = "calor"
+secao = "rodar"
+titulo = "O contrário ficou perto, o sinônimo ficou longe"
+como = "Quadro de calor. Cada linha é comparada com a frase base; 100 é o máximo."
+alt = "Semelhança com a frase base: repetição 100, sentido oposto 94, outras palavras 25"
+spec = '''{"title": "", "width": 560, "type": "heatmap", "represents": "semelhança em cem com a frase base", "rows": ["Igual, dito 2 vezes", "Sentido oposto", "Outras palavras"], "cols": ["Semelhança"], "values": [[100], [94], [25]]}'''

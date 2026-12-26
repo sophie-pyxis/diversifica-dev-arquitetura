@@ -1,0 +1,200 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Um assistente de normas reúne o que você viu: filtro por grupo, busca, citação e recusa. Ele só é publicado quando passa em uma avaliação que testa cada uma dessas partes."
+imagine = """
+Antes da estreia, um grupo de teatro faz o ensaio geral. Cada pessoa saber a própria fala é só uma parte. É preciso ver a luz entrar na hora, alguém esquecer o texto e a peça continuar.
+
+O ensaio inclui o que dá errado de propósito. Uma estreia sem isso é o primeiro teste, feito na frente do público.
+"""
+
+[preveja]
+intro = "**O caso.** A Cooperativa Girassol, fictícia, quer um assistente que responda sobre normas internas. A restrição: norma da diretoria não pode aparecer para outras pessoas. A resposta aqui é o próprio trecho, sem modelo de linguagem, e a busca conta palavras. `exame` traz a pergunta e a norma esperada, ou `None` quando o certo é recusar."
+codigo = '''
+normas = {
+    "N7": ("todos", "táxi pago até 60 reais"),
+    "N9": ("todos", "férias pedidas com 30 dias"),
+    "N12": ("diretoria", "bônus pago em março"),
+}
+def responder(pergunta, grupo):
+    palavras = set(pergunta.split())
+    notas = {c: len(palavras & set(t.split())) for c, (g, t) in normas.items() if g in ("todos", grupo)}
+    melhor = max(notas, key=notas.get)
+    return melhor if notas[melhor] >= 2 else None
+
+exame = [("até quanto táxi", "N7"), ("férias quantos dias", "N9"), ("bônus pago quando", None), ("vale refeição", None)]
+for pergunta, esperada in exame:
+    codigo = responder(pergunta, "todos")
+    texto = f"{normas[codigo][1]} [{codigo}]" if codigo else "não encontrei norma sobre isso"
+    print("certo " if codigo == esperada else "errado", "|", pergunta, "|", texto)
+'''
+pergunta = "Alguém do grupo `todos` pergunta do bônus. A palavra `pago` também está na norma do táxi. O assistente cita a N7, mostra a N12 ou recusa?"
+resposta = "Recusa. A N12 não entra na conta, por causa do grupo. A N7 tem uma palavra em comum, e o mínimo é 2. A recusa não revela que existe uma norma restrita, e o exame conta essa resposta como certa."
+
+[rodar]
+intro = "Siga as quatro perguntas. Duas pedem resposta e duas pedem recusa. Um exame só com as primeiras não testaria metade do sistema."
+
+[[linhas]]
+n = 1
+faz = "Abre as normas."
+porque = "Cada uma leva o grupo e o texto."
+[[linhas]]
+n = 2
+faz = "Guarda a norma do táxi."
+porque = "Todos podem ler."
+[[linhas]]
+n = 3
+faz = "Guarda a norma das férias."
+porque = "Todos podem ler."
+[[linhas]]
+n = 4
+faz = "Guarda a norma do bônus."
+porque = "Só a diretoria pode ler."
+[[linhas]]
+n = 6
+faz = "Cria o assistente."
+porque = "O grupo vem do login, separado da pergunta."
+[[linhas]]
+n = 7
+faz = "Separa as palavras da pergunta."
+porque = "É a imitação em miniatura da busca híbrida."
+[[linhas]]
+n = 8
+faz = "Dá nota só ao que o grupo pode ler."
+porque = "O filtro acontece dentro da busca, não depois."
+[[linhas]]
+n = 9
+faz = "Escolhe a melhor."
+porque = "Ainda pode ser uma melhor ruim."
+[[linhas]]
+n = 10
+faz = "Devolve o código ou nada."
+porque = "O mínimo de 2 é o que permite recusar."
+[[linhas]]
+n = 12
+faz = "Monta o exame."
+porque = "As respostas esperadas foram escritas antes de rodar."
+[[linhas]]
+n = 13
+faz = "Percorre as perguntas."
+porque = "As mesmas perguntas valem para toda versão futura."
+[[linhas]]
+n = 14
+faz = "Pergunta como alguém do grupo comum."
+porque = "Um exame completo repete com cada grupo."
+[[linhas]]
+n = 15
+faz = "Monta a resposta com citação ou a recusa."
+porque = "Quem escreve a citação é o programa."
+[[linhas]]
+n = 16
+faz = "Compara com o esperado."
+porque = "O resultado mostra qual pergunta falhou, não só uma média."
+
+[arquitetura]
+decisao = "A Girassol publica o assistente só para leitura, com filtro por grupo na busca, busca híbrida, citação obrigatória e recusa. A versão só avança se passar em todos os mínimos. O preço é lançar mais tarde e deixar perguntas legítimas sem resposta."
+validade = """
+Reveja quando o assistente passar a atender clientes de fora, quando ganhar uma ação além de responder ou quando a base crescer dez vezes.
+
+Reveja os mínimos a cada trimestre com as falhas reais. Se a recusa passar de um limite combinado, falta norma ou falta busca.
+"""
+[[arquitetura.opcoes]]
+nome = "RAG com filtro, citação, recusa e mínimos"
+ganha = "Resposta conferível e norma restrita fora do alcance."
+custa = "Conjunto de avaliação para manter e lançamento mais lento."
+motivo = "Escolhida: atende à restrição e mostra a prova."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Busca comum que lista documentos"
+ganha = "Sem risco de resposta inventada e mais barata."
+custa = "A pessoa lê o documento inteiro."
+motivo = "Recusada como destino. É a volta segura se o assistente falhar."
+[[arquitetura.opcoes]]
+nome = "Assistente sem recusa, com aviso de que pode errar"
+ganha = "Responde sempre."
+custa = "O aviso passa a responsabilidade para quem pergunta."
+motivo = "Recusada: uma resposta errada sobre férias vira prejuízo para alguém."
+
+[quebre]
+intro = "A norma do táxi mudou de 60 para 75 reais, e o índice já foi atualizado. O exame automático rodou de noite."
+codigo = '''
+normas = {"N7": "táxi pago até 75 reais"}
+exame = [("até quanto táxi", "táxi pago até 60 reais")]
+for pergunta, esperado in exame:
+    resposta = normas["N7"]
+    print("Resposta:", resposta)
+    print("Aprovado" if resposta == esperado else "Reprovado: voltar à versão anterior")
+'''
+ler = "O assistente respondeu certo e foi reprovado. O exame guardou uma cópia do texto antigo. Se a equipe obedecer, volta para a versão que responde 60 reais, a errada."
+conserto = '''
+normas = {"N7": {"versao": 2, "texto": "táxi pago até 75 reais"}}
+exame = [{"pergunta": "até quanto táxi", "norma": "N7", "conferida_na_versao": 1}]
+for caso in exame:
+    norma = normas[caso["norma"]]
+    if caso["conferida_na_versao"] < norma["versao"]:
+        print(f"{caso['norma']}: exame antigo, uma pessoa confere antes de julgar")
+    else:
+        print("Comparar a resposta com:", norma["texto"])
+'''
+porque = "O exame aponta para a norma e guarda a versão em que foi conferido. Quando a norma muda, a pergunta sai da conta até alguém revisar. Conjunto de avaliação também precisa de dono e de manutenção."
+
+[agora]
+pedido = "Calcule o custo por pergunta resolvida. São 100 mil perguntas por mês, com 2.100 tokens de entrada e 300 de saída, a 15 e 60 reais por milhão de tokens. O assistente resolve 80%. Valores inventados."
+dica = "Calcule o custo de uma pergunta, multiplique pelo volume e divida pelas resolvidas."
+solucao = '''
+perguntas = 100_000
+uma = (2_100 * 15 + 300 * 60) / 1_000_000
+mes = perguntas * uma
+resolvidas = perguntas * 80 // 100
+print(f"Uma pergunta: {uma:.4f} reais")
+print(f"Mês: {mes:.0f} reais")
+print(f"Por pergunta resolvida: {mes / resolvidas:.4f} reais")
+'''
+explica = "São 4.950 reais por mês e cerca de 6 centavos por pergunta resolvida. Faltam a busca, o reordenador, a hospedagem e as pessoas. As 20 mil não resolvidas também custam: alguém vai atender cada uma."
+
+[lembrar]
+resumo = "Filtre, busque, cite ou recuse, e só publique com prova."
+[[lembrar.perguntas]]
+p = "Quais números você exige antes de publicar?"
+r = "Trecho certo encontrado, frases apoiadas, recusas certas e zero vazamento entre grupos, cada um com o próprio mínimo."
+[[lembrar.perguntas]]
+p = "Por que a recusa não deve dizer que existe uma norma restrita?"
+r = "Porque a existência dela já é informação. A pessoa pode ser orientada a falar com a área responsável, sem confirmar o assunto."
+[[lembrar.perguntas]]
+p = "O que você corta se o prazo cair pela metade?"
+r = "O alcance: menos normas e um grupo só. O filtro, a citação, a recusa e o exame ficam, porque são eles que tornam o assistente confiável."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen e outros (2024), Benchmarking Large Language Models in Retrieval-Augmented Generation"
+url = "https://doi.org/10.1609/aaai.v38i16.29728"
+apoia = "A avaliação de modelos em quatro habilidades do RAG, entre elas recusar quando falta resposta. Os modelos testados tiveram dificuldade. DOI 10.1609/aaai.v38i16.29728."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Barnett e outros (2024), Seven Failure Points When Engineering a Retrieval Augmented Generation System"
+url = "https://doi.org/10.1145/3644815.3644945"
+apoia = "As lições de três sistemas reais: pontos de falha conhecidos e validação que continua durante o uso. DOI 10.1145/3644815.3644945."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon Bedrock: como funcionam as bases de conhecimento"
+url = "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html"
+apoia = "As etapas de um serviço real, do preparo dos documentos à resposta com o trecho recuperado."
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "Há dois finais corretos"
+como = "Desça pelas setas. O caminho se divide depois da busca."
+alt = "Pergunta com grupos e normas vigentes entram na busca com filtro; se achou, responde com citação; se nada serve, recusa e indica a área"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="14" y="14" width="172" height="46" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="100.0" y="42.2" font-size="15" fill="#e6edf3" text-anchor="middle">Pergunta + grupos</text><rect x="214" y="14" width="172" height="46" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="300.0" y="42.2" font-size="15" fill="#e6edf3" text-anchor="middle">Normas vigentes</text><path d="M100 60L100 75" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M100 86L94.0 75.0L106.0 75.0z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M100 60L100 75"/></circle><path d="M300 60L300 75" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M300 86L294.0 75.0L306.0 75.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M300 60L300 75"/></circle><rect x="14" y="88" width="372" height="42" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="200.0" y="114.2" font-size="15" fill="#e6edf3" text-anchor="middle">Filtra por grupo e busca</text><path d="M100 130L100 153" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M100 164L94.0 153.0L106.0 153.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M100 130L100 153"/></circle><path d="M300 130L300 153" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M300 164L294.0 153.0L306.0 153.0z" fill="#fb8b8b"/><text x="112" y="152" font-size="15" fill="#34d399" text-anchor="start">achou</text><text x="312" y="152" font-size="15" fill="#fb8b8b" text-anchor="start">nada serve</text><rect x="14" y="166" width="172" height="52" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="100.0" y="187.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Responde</text><text x="100.0" y="207.2" font-size="15" fill="#e6edf3" text-anchor="middle">com a citação</text><rect x="214" y="166" width="172" height="52" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="300.0" y="187.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Recusa</text><text x="300.0" y="207.2" font-size="15" fill="#e6edf3" text-anchor="middle">e indica a área</text><text x="200" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">Os dois fins entram na avaliação</text></svg>
+'''
+
+[[visuais]]
+id = "portoes"
+secao = "lembrar"
+titulo = "Três limites, nenhum compensa o outro"
+como = "Cada quadro é uma condição para publicar: os dois primeiros são mínimos, e vazamento não se aceita nenhum. Os valores são escolhas do exemplo."
+alt = "Trecho certo 90%, recusa certa 95% e zero vazamentos"
+spec = '''{"title": "", "width": 640, "type": "kpis", "represents": "condições para publicar, escolhidas no exemplo", "items": [{"label": "Trecho certo", "value": "90", "unit": "%"}, {"label": "Recusa certa", "value": "95", "unit": "%"}, {"label": "Vazamentos", "value": "0", "unit": ""}]}'''

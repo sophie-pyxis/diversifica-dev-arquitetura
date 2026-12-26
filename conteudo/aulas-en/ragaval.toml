@@ -1,0 +1,164 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A RAG system can go wrong in two places: it can bring the wrong passage or fail to follow the right one. Measure the two separately, because fixing one does not help the other."
+imagine = """
+In a guest house, one person does the shopping and another cooks. The soup turned out badly. If the shopping brought turnips instead of potatoes, changing the cook makes no difference. If the ingredients were right, the shopper is not to blame.
+
+Tasting only the soup tells you something went wrong. Looking in the basket before cooking tells you where.
+"""
+
+[preveja]
+intro = "There are four questions with a known right passage. `supported` is how many sentences of the answer the delivered passage backs up, according to a person who checked. Everything is invented. **Faithfulness** is the share of sentences supported by what the search brought."
+codigo = '''
+cases = [
+    {"right": "P7", "brought": ["P7", "P3"], "sentences": 2, "supported": 2},
+    {"right": "P9", "brought": ["P9", "P2"], "sentences": 4, "supported": 2},
+    {"right": "P12", "brought": ["P4", "P5"], "sentences": 3, "supported": 3},
+    {"right": "P15", "brought": ["P8", "P15"], "sentences": 1, "supported": 1},
+]
+found = sum(c["right"] in c["brought"] for c in cases)
+supported = sum(c["supported"] for c in cases)
+sentences = sum(c["sentences"] for c in cases)
+print(f"Search: {found / len(cases):.0%} with the right passage")
+print(f"Answer: {supported / sentences:.0%} of sentences supported")
+for c in cases:
+    if c["right"] not in c["brought"] and c["supported"] == c["sentences"]:
+        print(f"{c['right']}: faithful to the wrong passage")
+'''
+pergunta = "In the third question, the search missed and every sentence of the answer is supported. Is that answer right, wrong or impossible to tell?"
+resposta = "Very probably wrong: it faithfully repeats a passage that does not belong to the question. Its faithfulness score is 100%. Anyone measuring only the answer would count this case as a success."
+
+[rodar]
+intro = "Compare the two rates and read the last line. It shows the case a single score would hide."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of cases."
+porque = "A real evaluation set has dozens or hundreds."
+[[linhas]]
+n = 2
+faz = "Right search and faithful answer."
+porque = "This is the good case."
+[[linhas]]
+n = 3
+faz = "Right search, half the answer unsupported."
+porque = "The defect is in the generation."
+[[linhas]]
+n = 4
+faz = "Wrong search, faithful answer."
+porque = "The defect is in the search, and the answer looks excellent."
+[[linhas]]
+n = 5
+faz = "Right search in second position."
+porque = "It counts as found, because the model receives both passages."
+[[linhas]]
+n = 7
+faz = "Counts how many searches brought the right passage."
+porque = "This sum needs no model at all and costs little."
+[[linhas]]
+n = 8
+faz = "Adds up the supported sentences."
+porque = "Counting by sentence shows how much of the answer has a basis."
+[[linhas]]
+n = 9
+faz = "Adds up all the sentences."
+porque = "A long answer weighs more in this sum. That is a choice, and it has to be written down."
+[[linhas]]
+n = 10
+faz = "Shows the search rate."
+porque = "If it is low, start here."
+[[linhas]]
+n = 11
+faz = "Shows the answer rate."
+porque = "It compares the answer with the passage delivered, not with the truth."
+[[linhas]]
+n = 12
+faz = "Goes through the cases again."
+porque = "The rates say how much. The cases say where."
+[[linhas]]
+n = 13
+faz = "Looks for a wrong search with a faithful answer."
+porque = "This is the most misleading combination."
+[[linhas]]
+n = 14
+faz = "Shows the case."
+porque = "Each of these lines is a fix for the search."
+
+[quebre]
+intro = "The team built the set only with questions that have an answer in the store, and compared two versions."
+codigo = '''
+versions = {
+    "A": {"with answer": [1, 1, 1, 1, 0], "without answer": [0, 0, 0, 1]},
+    "B": {"with answer": [1, 1, 1, 0, 0], "without answer": [1, 1, 1, 1]},
+}
+for name, r in versions.items():
+    hits = r["with answer"]
+    print(f"{name}: {sum(hits) / len(hits):.0%} correct")
+print("Release version A")
+'''
+ler = "Version A wins by 80% to 60%. But the data shows something else, which nobody printed: when the store has no answer, A gets 1 of 4 right. In the other 3, it makes something up instead of refusing."
+conserto = '''
+versions = {
+    "A": {"with answer": [1, 1, 1, 1, 0], "without answer": [0, 0, 0, 1]},
+    "B": {"with answer": [1, 1, 1, 0, 0], "without answer": [1, 1, 1, 1]},
+}
+minimums = {"with answer": 0.75, "without answer": 0.90}
+for name, r in versions.items():
+    rates = {kind: sum(n) / len(n) for kind, n in r.items()}
+    failed = [kind for kind in minimums if rates[kind] < minimums[kind]]
+    print(name, rates, "| fails on:", failed or "nothing")
+'''
+porque = "Include questions with no answer and give each measurement its own minimum. Now neither version passes, and each knows what to fix: A has to refuse, B has to find more. With 4 or 5 questions per group, one case moves the rate a lot, so use more."
+
+[agora]
+pedido = "For each question, you know the position in which the right passage came: 1, 3, 2, did not come, 1. Work out the recall when looking at 1, 3 and 5 passages."
+dica = "Use `None` for the one that did not come. A position counts if it exists and is less than or equal to the number of passages."
+solucao = '''
+positions = [1, 3, 2, None, 1]
+for k in [1, 3, 5]:
+    found = sum(p is not None and p <= k for p in positions)
+    print(f"Looking at {k}: {found} of {len(positions)}, {found / len(positions):.0%}")
+'''
+explica = "Recall goes from 40% to 80% when moving from 1 to 3 passages, and stays at 80% with 5. Delivering 5 would cost more tokens without finding anything new. The question that never came needs another fix, such as the chunking or hybrid search."
+
+[lembrar]
+resumo = "One score for the search, another for the answer, and questions with no answer in the test."
+[[lembrar.perguntas]]
+p = "Is a faithful answer correct?"
+r = "Not necessarily. Faithful means it follows the passage delivered. If the passage is the wrong one, so is the answer."
+[[lembrar.perguntas]]
+p = "Where do you start when both scores are low?"
+r = "With the search. Without the right passage, improving the generation does not solve it."
+[[lembrar.perguntas]]
+p = "Who decides whether a sentence is supported?"
+r = "People on a sample and, at volume, a judging model, once it has been compared with those people."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Es and others (2024), RAGAs: Automated Evaluation of Retrieval Augmented Generation"
+url = "https://doi.org/10.18653/v1/2024.eacl-demo.16"
+apoia = "The separation between what the search brought, how faithful the answer is to the passage and the quality of the answer. DOI 10.18653/v1/2024.eacl-demo.16."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Thakur and others (2021), BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models"
+url = "https://arxiv.org/abs/2104.08663"
+apoia = "A comparison of search systems on 18 public datasets: BM25 was a strong baseline, and performance varied considerably from one subject to another."
+
+[[visuais]]
+id = "quadro"
+secao = "rodar"
+titulo = "Where the error is decides the fix"
+como = "Grid. The row says whether the search was right; the column says whether the answer followed the passage."
+alt = "Right passage and faithful answer is good; right passage without faithfulness means fixing the generation; wrong passage means fixing the search, even with a faithful answer"
+svg = '''
+<svg viewBox="0 0 400 222" font-family="system-ui"><rect width="400" height="222" fill="#0f1419"/><text x="250" y="22" font-size="15" fill="#c084fc" text-anchor="middle">Does the answer follow it?</text><text x="168" y="44" font-size="15" fill="#a9b7c6" text-anchor="middle">yes</text><text x="312" y="44" font-size="15" fill="#a9b7c6" text-anchor="middle">no</text><text x="8" y="80" font-size="15" fill="#6aaeff" text-anchor="start">Right</text><text x="8" y="100" font-size="15" fill="#6aaeff" text-anchor="start">passage</text><text x="8" y="164" font-size="15" fill="#fb8b8b" text-anchor="start">Wrong</text><text x="8" y="184" font-size="15" fill="#fb8b8b" text-anchor="start">passage</text><rect x="98" y="54" width="140" height="72" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="168.0" y="95.2" font-size="15" fill="#e6edf3" text-anchor="middle">Good answer</text><rect x="246" y="54" width="140" height="72" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="316.0" y="85.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Fix</text><text x="316.0" y="105.2" font-size="15" fill="#e6edf3" text-anchor="middle">the generation</text><rect x="98" y="136" width="140" height="72" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="168.0" y="167.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Fix</text><text x="168.0" y="187.2" font-size="15" fill="#e6edf3" text-anchor="middle">the search</text><rect x="246" y="136" width="140" height="72" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="316.0" y="167.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Fix</text><text x="316.0" y="187.2" font-size="15" fill="#e6edf3" text-anchor="middle">search first</text></svg>
+'''
+
+[[visuais]]
+id = "funil"
+secao = "lembrar"
+titulo = "Of 4 questions, 2 passed both measurements"
+como = "Funnel. Each band counts the questions still right."
+alt = "Four questions, three with the right passage and two with the right passage and a fully supported answer"
+spec = '''{"title": "", "width": 640, "type": "funnel", "represents": "the 4 questions in the example", "stages": [{"label": "Questions", "value": 4}, {"label": "Right passage", "value": 3}, {"label": "And faithful", "value": 2}]}'''

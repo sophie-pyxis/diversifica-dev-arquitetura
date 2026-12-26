@@ -1,0 +1,197 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um reordenador lê a pergunta e cada candidato juntos, com mais cuidado, e refaz a ordem. Como isso custa caro por trecho, ele só recebe os poucos candidatos que uma busca barata separou."
+imagine = """
+Uma peneira de futebol recebe 200 jovens. Ninguém consegue assistir a 200 partidas. Então há uma corrida cronometrada para todos e, depois, um jogo-treino para os 20 que sobraram, com a treinadora olhando um por um.
+
+Se uma ótima goleira caiu na corrida, a treinadora nunca vai vê-la. O segundo olhar é melhor, mas só enxerga quem chegou até ele.
+"""
+
+[preveja]
+intro = "A nota barata conta palavras em comum e ignora a ordem. A nota cara conta pares de palavras vizinhas, então percebe quem reembolsa quem. É uma imitação: um reordenador real costuma ser um **cross-encoder**, modelo que lê os dois textos juntos."
+codigo = '''
+pergunta = "a loja reembolsa o cliente"
+trechos = ["o cliente reembolsa a loja por dano", "férias em 30 dias",
+           "a loja reembolsa o cliente em 5 dias", "o cliente visita a loja"]
+
+def pares(texto):
+    p = texto.split()
+    return set(zip(p, p[1:]))
+
+def barata(trecho):
+    return len(set(pergunta.split()) & set(trecho.split()))
+
+candidatos = sorted(trechos, key=barata, reverse=True)[:3]
+finais = sorted(candidatos, key=lambda t: len(pares(pergunta) & pares(t)), reverse=True)
+print("Antes: ", candidatos[0])
+print("Depois:", finais[0])
+print(f"Leituras caras: {len(candidatos)} de {len(trechos)} trechos")
+'''
+pergunta = "Na lista barata, quem fica em primeiro: o trecho em que a loja paga, o trecho em que o cliente paga ou o das férias?"
+resposta = "O trecho em que o cliente paga, que diz o contrário do que se procura. Os dois têm as mesmas cinco palavras da pergunta, e no empate vale a ordem original. A nota cara desfaz o empate: 4 pares contra 2."
+
+[rodar]
+intro = "Compare `candidatos` e `finais`. São os mesmos três trechos em outra ordem."
+
+[[linhas]]
+n = 1
+faz = "Guarda a pergunta."
+porque = "Quem faz a ação importa: loja e cliente não são trocáveis."
+[[linhas]]
+n = 2
+faz = "Lista dois trechos."
+porque = "O primeiro inverte os papéis."
+[[linhas]]
+n = 3
+faz = "Lista mais dois."
+porque = "O terceiro é o que responde."
+[[linhas]]
+n = 5
+faz = "Cria a função de pares."
+porque = "Ela é a parte que enxerga a ordem."
+[[linhas]]
+n = 6
+faz = "Separa as palavras."
+porque = "O nome curto deixa a próxima linha legível."
+[[linhas]]
+n = 7
+faz = "Junta cada palavra com a seguinte."
+porque = "\"loja reembolsa\" e \"cliente reembolsa\" viram pares diferentes."
+[[linhas]]
+n = 9
+faz = "Cria a nota barata."
+porque = "Ela precisa ser leve, porque roda no índice inteiro."
+[[linhas]]
+n = 10
+faz = "Conta palavras em comum."
+porque = "Um conjunto não guarda ordem, e por isso empata."
+[[linhas]]
+n = 12
+faz = "Ordena todos e fica com 3."
+porque = "Este corte decide quem terá uma segunda chance."
+[[linhas]]
+n = 13
+faz = "Ordena só os 3 pela nota cara."
+porque = "O custo cresce com os candidatos, não com o índice."
+[[linhas]]
+n = 14
+faz = "Mostra o primeiro de antes."
+porque = "É o que o modelo leria sem o segundo olhar."
+[[linhas]]
+n = 15
+faz = "Mostra o primeiro de depois."
+porque = "O trecho certo subiu."
+[[linhas]]
+n = 16
+faz = "Mostra quantas leituras caras houve."
+porque = "Com milhões de trechos, essa diferença torna a técnica possível."
+
+[arquitetura]
+decisao = "A Girassol pede 50 candidatos à busca híbrida, reordena e entrega 5 ao modelo. O preço são cerca de 200 ms a mais por pergunta, número inventado para a aula."
+validade = "Reveja se o ganho medido no conjunto de avaliação for pequeno, se o tempo de resposta estourar ou se o reordenador piorar a ordem em textos do seu assunto. Um modelo treinado em outro domínio pode fazer isso."
+[[arquitetura.opcoes]]
+nome = "50 candidatos com reordenador"
+ganha = "Ordem melhor com custo limitado."
+custa = "Mais atraso e mais um modelo para manter."
+motivo = "Escolhida: cabe no tempo combinado e a medida mostrou ganho."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Sem reordenador"
+ganha = "Resposta mais rápida e menos peças."
+custa = "O trecho certo pode ficar fora dos 5 entregues."
+motivo = "Recusada por enquanto: volta se o ganho sumir."
+[[arquitetura.opcoes]]
+nome = "Reordenar o índice inteiro"
+ganha = "Nenhum candidato perdido."
+custa = "Uma leitura cara por trecho, a cada pergunta."
+motivo = "Recusada: com milhões de trechos, a resposta não chega a tempo."
+
+[quebre]
+intro = "Para ganhar tempo, alguém reduziu os candidatos a 1."
+codigo = '''
+pergunta = "a loja reembolsa o cliente"
+trechos = ["o cliente reembolsa a loja por dano", "a loja reembolsa o cliente em 5 dias"]
+def pares(texto):
+    p = texto.split()
+    return set(zip(p, p[1:]))
+palavras = set(pergunta.split())
+candidatos = sorted(trechos, key=lambda t: len(palavras & set(t.split())), reverse=True)[:1]
+finais = sorted(candidatos, key=lambda t: len(pares(pergunta) & pares(t)), reverse=True)
+print(finais[0])
+'''
+ler = "A resposta voltou a ser a errada, e o reordenador rodou sem reclamar. Ele recebeu um trecho só e o devolveu em primeiro lugar. Um reordenador muda a ordem do que chega; não busca o que faltou."
+conserto = '''
+pergunta = "a loja reembolsa o cliente"
+trechos = ["o cliente reembolsa a loja por dano", "a loja reembolsa o cliente em 5 dias"]
+def pares(texto):
+    p = texto.split()
+    return set(zip(p, p[1:]))
+palavras = set(pergunta.split())
+candidatos = sorted(trechos, key=lambda t: len(palavras & set(t.split())), reverse=True)[:2]
+finais = sorted(candidatos, key=lambda t: len(pares(pergunta) & pares(t)), reverse=True)
+print(finais[0])
+'''
+porque = "Peça à primeira etapa mais candidatos do que o modelo vai ler. O Azure AI Search, por exemplo, envia à ordenação semântica até 50 resultados. Se o trecho certo não está entre os candidatos, conserte a busca, não o reordenador."
+
+[agora]
+pedido = "Escolha o número de candidatos. A busca leva 40 ms e cada candidato custa 4 ms. O limite é 250 ms. A cobertura medida (inventada) foi 70% com 5, 88% com 20, 95% com 50 e 96% com 100."
+dica = "Calcule o tempo de cada opção, fique com as que cabem e pegue a de maior cobertura."
+solucao = '''
+cobertura = {5: 70, 20: 88, 50: 95, 100: 96}
+cabem = []
+for candidatos, acha in cobertura.items():
+    tempo = 40 + 4 * candidatos
+    print(f"{candidatos}: acha {acha}%, {tempo} ms")
+    if tempo <= 250:
+        cabem.append(candidatos)
+print("Escolha:", max(cabem, key=cobertura.get), "candidatos")
+'''
+explica = "Com 50, a conta dá 240 ms e cabe. Passar para 100 ganharia 1 ponto e levaria 440 ms. A maior parte do ganho vem antes."
+
+[lembrar]
+resumo = "Busque muitos barato, releia poucos com cuidado."
+[[lembrar.perguntas]]
+p = "Por que não usar logo a nota cara em tudo?"
+r = "Porque ela exige uma leitura por par de pergunta e trecho. Em um índice grande, demora demais."
+[[lembrar.perguntas]]
+p = "O que limita o reordenador?"
+r = "Os candidatos. Um trecho que não chegou até ele não pode ser escolhido."
+[[lembrar.perguntas]]
+p = "Como você prova que ele vale o atraso?"
+r = "Medindo a qualidade da ordem e o tempo, com e sem ele, nas mesmas perguntas."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Nogueira e Cho (2019), Passage Re-ranking with BERT (preprint)"
+url = "https://arxiv.org/abs/1901.04085"
+apoia = "O uso de um modelo que lê pergunta e trecho para reordenar candidatos, com ganho em uma tarefa pública de busca. É um preprint."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Khattab e Zaharia (2020), ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT"
+url = "https://doi.org/10.1145/3397271.3401075"
+apoia = "O custo de passar cada par por um modelo grande e um meio-termo, que calcula parte do trabalho antes. DOI 10.1145/3397271.3401075."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure AI Search: visão geral da ordenação semântica"
+url = "https://learn.microsoft.com/en-us/azure/search/semantic-search-overview"
+apoia = "Um serviço real em que só os 50 primeiros resultados seguem para a reordenação."
+
+[[visuais]]
+id = "peneira"
+secao = "rodar"
+titulo = "Cada etapa lê menos trechos e lê melhor"
+como = "Funil. A primeira nota passa por todos; a segunda só vê quem sobrou."
+alt = "Quatro trechos passam pela nota barata, três seguem para a nota cara e o trecho em que a loja reembolsa o cliente sai em primeiro"
+svg = '''
+<svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><text x="200" y="20" font-size="15" fill="#6aaeff" text-anchor="middle">Quatro trechos no índice</text><rect x="20" y="30" width="84" height="32" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="62.0" y="51.2" font-size="15" fill="#e6edf3" text-anchor="middle">trecho</text><rect x="112" y="30" width="84" height="32" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="154.0" y="51.2" font-size="15" fill="#e6edf3" text-anchor="middle">trecho</text><rect x="204" y="30" width="84" height="32" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="246.0" y="51.2" font-size="15" fill="#e6edf3" text-anchor="middle">trecho</text><rect x="296" y="30" width="84" height="32" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="338.0" y="51.2" font-size="15" fill="#e6edf3" text-anchor="middle">trecho</text><path d="M20 74H380L290 112H110z" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="200" y="98" font-size="15" fill="#facc15" text-anchor="middle">nota barata: ficam 3</text><path d="M200 114L200 125" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 136L194.0 125.0L206.0 125.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 114L200 125"/></circle><path d="M110 138H290L240 176H160z" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="161" font-size="15" fill="#c084fc" text-anchor="middle">nota cara</text><path d="M200 178L200 189" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 200L194.0 189.0L206.0 189.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 178L200 189"/></circle><rect x="40" y="202" width="320" height="38" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="226.2" font-size="15" fill="#e6edf3" text-anchor="middle">a loja reembolsa o cliente</text></svg>
+'''
+
+[[visuais]]
+id = "curva"
+secao = "agora"
+titulo = "Depois de 50, cada candidato rende pouco"
+como = "Linha. Na horizontal, os candidatos; na vertical, a cobertura em %. Os números são inventados."
+alt = "A linha sobe de 70 para 88 e 95 e quase para em 96"
+spec = '''{"title": "", "width": 560, "type": "chart", "mode": "line", "represents": "cobertura em % por número de candidatos, valores inventados", "x": ["5", "20", "50", "100"], "series": [{"name": "Acha", "values": [70, 88, 95, 96]}]}'''

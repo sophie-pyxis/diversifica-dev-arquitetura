@@ -1,0 +1,182 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "An embedding is a list of numbers that represents a text, built so that texts on similar topics sit close together. Similarity becomes a sum, and that sum loses important things, such as the word \"not\"."
+imagine = """
+A paint shop describes each colour with three numbers: how much red, yellow and blue. To see whether two colours are alike, it compares the proportion, not the size of the tin. One litre and ten litres of the same orange are the same orange.
+
+Three numbers are enough to find a neighbouring orange. They cannot tell you whether the paint peels. What was not measured is not in the numbers.
+"""
+
+[preveja]
+intro = "An embedding model learns the numbers from a great deal of text. There is no model here: we count words, a **miniature imitation**. The comparison is the same one used in practice. The **cosine** measures the angle between two vectors: for counts, it runs from 0 (nothing shared) to 1 (same direction)."
+codigo = '''
+from collections import Counter
+from math import sqrt
+
+def vector(sentence):
+    return Counter(sentence.split())
+
+def cosine(a, b):
+    product = sum(a[w] * b[w] for w in a)
+    return product / sqrt(sum(n * n for n in a.values()) * sum(n * n for n in b.values()))
+
+base = "the customer can return the laptop"
+sentences = [f"{base} {base}", "the customer can not return the laptop",
+             "any person may hand back the computer"]
+for sentence in sentences:
+    print(f"{cosine(vector(base), vector(sentence)):.2f}  {sentence}")
+'''
+pergunta = "Which sentence sits closer to the base: the one that says the opposite (\"can not\") or the one that says the same in other words?"
+resposta = "The one that says the opposite: 0.94 against 0.27. It has almost the same words. A trained model would do much better on the third sentence, because it learns that `laptop` and `computer` go together. Negation remains hard even for trained models."
+
+[rodar]
+intro = "Look at the three numbers. The first shows that repeating the text does not change the direction."
+
+[[linhas]]
+n = 1
+faz = "Brings in the counter."
+porque = "It keeps how many times each word appears."
+[[linhas]]
+n = 2
+faz = "Brings in the square root."
+porque = "It is part of the length of the vectors."
+[[linhas]]
+n = 4
+faz = "Creates the function that turns a sentence into a vector."
+porque = "Anything that does not become a number here vanishes from the comparison."
+[[linhas]]
+n = 5
+faz = "Counts the words."
+porque = "Order is lost: \"Ana pays Bea\" and \"Bea pays Ana\" give the same vector."
+[[linhas]]
+n = 7
+faz = "Creates the similarity function."
+porque = "It receives numbers, not texts."
+[[linhas]]
+n = 8
+faz = "Multiplies the counts of shared words and adds them up."
+porque = "A word that exists on only one side is worth zero."
+[[linhas]]
+n = 9
+faz = "Divides by the length of both vectors."
+porque = "That way a long text does not win only for being long."
+[[linhas]]
+n = 11
+faz = "Stores the base sentence."
+porque = "The others will be compared with it."
+[[linhas]]
+n = 12
+faz = "Lists a repetition and a negation."
+porque = "The repetition tests length; the negation tests meaning."
+[[linhas]]
+n = 13
+faz = "Adds a sentence with the same meaning."
+porque = "It shares almost no words with the base."
+[[linhas]]
+n = 14
+faz = "Goes through the sentences."
+porque = "The same sum applies to all of them."
+[[linhas]]
+n = 15
+faz = "Shows the similarity and the sentence."
+porque = "The number measures closeness in this space. It does not measure truth or agreement."
+
+[quebre]
+intro = "The team changed the embedding model and forgot to rebuild the index. Both models produce vectors with three numbers, but each position means something else."
+codigo = '''
+old_model = ["taxi", "receipt", "leave"]
+new_model = ["leave", "taxi", "receipt"]
+
+def vector(sentence, positions):
+    return [sentence.split().count(p) for p in positions]
+
+policies = ["taxi with receipt", "course receipt", "summer leave"]
+index = {p: vector(p, old_model) for p in policies}
+question = vector("leave", new_model)
+print(max(index, key=lambda p: sum(a * b for a, b in zip(index[p], question))))
+'''
+ler = "They asked for leave and got taxi. There is no error message, because the vectors have the same length and the sum works. In the new model, the first position is leave; in the old one, it is taxi."
+conserto = '''
+new_model = ["leave", "taxi", "receipt"]
+
+def vector(sentence, positions):
+    return [sentence.split().count(p) for p in positions]
+
+policies = ["taxi with receipt", "course receipt", "summer leave"]
+index = {p: vector(p, new_model) for p in policies}
+question = vector("leave", new_model)
+print(max(index, key=lambda p: sum(a * b for a, b in zip(index[p], question))))
+'''
+porque = "Vectors from different models cannot be compared. Changing the model means creating every vector again. Keep the model's name and version with the index, and refuse the query when they do not match."
+
+[agora]
+pedido = "Give the vectors a length of 1 before comparing them (this is called **normalising**). Show that, after that, the sum of the products is already the cosine."
+dica = "Divide each number by the root of the sum of squares. Use `[3, 4]`, which has length 5, and `[4, 3]`."
+solucao = '''
+from math import sqrt
+
+def normalise(v):
+    length = sqrt(sum(n * n for n in v))
+    return [n / length for n in v]
+
+a, b = [3, 4], [4, 3]
+cosine = sum(x * y for x, y in zip(a, b)) / (5 * 5)
+product = sum(x * y for x, y in zip(normalise(a), normalise(b)))
+print(normalise(a), normalise(b))
+print(f"cosine {cosine:.2f}, product of normalised vectors {product:.2f}")
+'''
+explica = "Both give 0.96. Many systems normalise once, when storing, and then only multiply and add, which costs less per query."
+
+[lembrar]
+resumo = "Similarity is a sum: it measures closeness, not truth."
+[[lembrar.perguntas]]
+p = "What does an embedding tend to lose?"
+r = "Negation, exact values and codes. Two texts on the same topic sit close together even when they say opposite things."
+[[lembrar.perguntas]]
+p = "Why can you not compare vectors from different models?"
+r = "Because each model has its own space. The same position means different things, and the sum comes out with no error and no meaning."
+[[lembrar.perguntas]]
+p = "What does a trained model do that counting does not?"
+r = "It brings together texts that use different words for the same topic."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Salton, Wong and Yang (1975), A vector space model for automatic indexing"
+url = "https://doi.org/10.1145/361219.361220"
+apoia = "The idea of representing documents as vectors and comparing documents and queries in that space. DOI 10.1145/361219.361220."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Weller, Lawrie and Van Durme (2024), NevIR: Negation in Neural Information Retrieval"
+url = "https://doi.org/10.18653/v1/2024.eacl-long.139"
+apoia = "Most of the retrieval models tested do badly when two texts differ only by a negation. DOI 10.18653/v1/2024.eacl-long.139."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Karpukhin and others (2020), Dense Passage Retrieval for Open-Domain Question Answering"
+url = "https://doi.org/10.18653/v1/2020.emnlp-main.550"
+apoia = "Embeddings learned from questions and passages, which beat a strong word-based search on most of the datasets tested. DOI 10.18653/v1/2020.emnlp-main.550."
+
+[[fontes]]
+tipo = "oficial"
+texto = "scikit-learn documentation: feature extraction"
+url = "https://scikit-learn.org/stable/modules/feature_extraction.html"
+apoia = "How to turn text into word counts and TF-IDF weights."
+
+[[visuais]]
+id = "angulo"
+secao = "imagine"
+titulo = "The same direction means the same topic"
+como = "Plane with three arrows. Compare the angle between them, not their length."
+alt = "Three vectors leave the same point: A and B point the same way with different lengths, and C points elsewhere"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><path d="M60 200L370 200" stroke="#a9b7c6" stroke-width="2" fill="none"/><path d="M60 200L60 20" stroke="#a9b7c6" stroke-width="2" fill="none"/><text x="370" y="222" font-size="15" fill="#a9b7c6" text-anchor="end">more travel words</text><text x="70" y="32" font-size="15" fill="#a9b7c6" text-anchor="start">more leave words</text><path d="M60 200L289.328 142.668" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M300 140L290.8 148.5L287.9 136.8z" fill="#6aaeff"/><path d="M60 200L199.32 165.634" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M210 163L200.8 171.5L197.9 159.8z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M60 200L199.32 165.634"/></circle><path d="M60 200L124.907 75.7498" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M130 66L130.2 78.5L119.6 73.0z" fill="#fb8b8b"/><text x="308" y="134" font-size="18" fill="#6aaeff" text-anchor="middle" font-weight="700">A</text><text x="196" y="150" font-size="18" fill="#34d399" text-anchor="middle" font-weight="700">B</text><text x="140" y="62" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">C</text><text x="388" y="86" font-size="15" fill="#34d399" text-anchor="end">A and B: same direction</text><text x="388" y="106" font-size="15" fill="#fb8b8b" text-anchor="end">C: another direction</text></svg>
+'''
+
+[[visuais]]
+id = "calor"
+secao = "rodar"
+titulo = "The opposite sat close, the synonym sat far away"
+como = "Heat map. Each row is compared with the base sentence; 100 is the maximum."
+alt = "Similarity with the base sentence: repetition 100, opposite meaning 94, other words 27"
+spec = '''{"title": "", "width": 560, "type": "heatmap", "represents": "similarity out of a hundred with the base sentence", "rows": ["Same, said twice", "Opposite meaning", "Other words"], "cols": ["Similarity"], "values": [[100], [94], [27]]}'''

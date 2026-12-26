@@ -1,0 +1,164 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um RAG pode errar em dois lugares: trazer o trecho errado ou não seguir o trecho certo. Meça os dois separados, porque o conserto de um não ajuda o outro."
+imagine = """
+Em uma pensão, uma pessoa faz a feira e outra cozinha. A sopa saiu ruim. Se a feira trouxe batata no lugar de mandioca, trocar a cozinheira não muda nada. Se os ingredientes estavam certos, a feira não tem culpa.
+
+Provar só a sopa diz que algo deu errado. Olhar a cesta antes de cozinhar diz onde.
+"""
+
+[preveja]
+intro = "São quatro perguntas com o trecho certo conhecido. `apoiadas` é quantas frases da resposta o trecho entregue sustenta, segundo uma pessoa que conferiu. Tudo foi inventado. **Fidelidade** é a parte das frases sustentadas pelo que a busca trouxe."
+codigo = '''
+casos = [
+    {"certo": "N7", "trouxe": ["N7", "N3"], "frases": 2, "apoiadas": 2},
+    {"certo": "N9", "trouxe": ["N9", "N2"], "frases": 4, "apoiadas": 2},
+    {"certo": "N12", "trouxe": ["N4", "N5"], "frases": 3, "apoiadas": 3},
+    {"certo": "N15", "trouxe": ["N8", "N15"], "frases": 1, "apoiadas": 1},
+]
+achou = sum(c["certo"] in c["trouxe"] for c in casos)
+apoiadas = sum(c["apoiadas"] for c in casos)
+frases = sum(c["frases"] for c in casos)
+print(f"Busca: {achou / len(casos):.0%} com o trecho certo")
+print(f"Resposta: {apoiadas / frases:.0%} das frases apoiadas")
+for c in casos:
+    if c["certo"] not in c["trouxe"] and c["apoiadas"] == c["frases"]:
+        print(f"{c['certo']}: fiel ao trecho errado")
+'''
+pergunta = "Na terceira pergunta, a busca errou e a resposta tem todas as frases apoiadas. Essa resposta está certa, errada ou não dá para saber?"
+resposta = "Muito provavelmente errada: ela repete com fidelidade um trecho que não é o da pergunta. A nota de fidelidade dela é 100%. Quem medisse só a resposta contaria esse caso como sucesso."
+
+[rodar]
+intro = "Compare as duas taxas e leia a última linha. Ela mostra o caso que uma nota só esconderia."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de casos."
+porque = "Um conjunto de avaliação real tem dezenas ou centenas."
+[[linhas]]
+n = 2
+faz = "Busca certa e resposta fiel."
+porque = "É o caso bom."
+[[linhas]]
+n = 3
+faz = "Busca certa, metade da resposta sem apoio."
+porque = "O defeito está na geração."
+[[linhas]]
+n = 4
+faz = "Busca errada, resposta fiel."
+porque = "O defeito está na busca, e a resposta parece ótima."
+[[linhas]]
+n = 5
+faz = "Busca certa na segunda posição."
+porque = "Conta como achado, porque o modelo recebe os dois trechos."
+[[linhas]]
+n = 7
+faz = "Conta quantas buscas trouxeram o trecho certo."
+porque = "Esta conta não precisa de modelo nenhum e sai barata."
+[[linhas]]
+n = 8
+faz = "Soma as frases apoiadas."
+porque = "Contar por frase mostra quanto da resposta tem base."
+[[linhas]]
+n = 9
+faz = "Soma todas as frases."
+porque = "Resposta longa pesa mais nesta conta. É uma escolha, e precisa estar escrita."
+[[linhas]]
+n = 10
+faz = "Mostra a taxa da busca."
+porque = "Se ela está baixa, comece por aqui."
+[[linhas]]
+n = 11
+faz = "Mostra a taxa da resposta."
+porque = "Ela compara a resposta com o trecho entregue, não com a verdade."
+[[linhas]]
+n = 12
+faz = "Percorre os casos de novo."
+porque = "As taxas dizem quanto. Os casos dizem onde."
+[[linhas]]
+n = 13
+faz = "Procura busca errada com resposta fiel."
+porque = "É a combinação mais enganosa."
+[[linhas]]
+n = 14
+faz = "Mostra o caso."
+porque = "Cada linha dessas é um conserto para a busca."
+
+[quebre]
+intro = "A equipe montou o conjunto só com perguntas que têm resposta na base e comparou duas versões."
+codigo = '''
+versoes = {
+    "A": {"com resposta": [1, 1, 1, 1, 0], "sem resposta": [0, 0, 0, 1]},
+    "B": {"com resposta": [1, 1, 1, 0, 0], "sem resposta": [1, 1, 1, 1]},
+}
+for nome, r in versoes.items():
+    acertos = r["com resposta"]
+    print(f"{nome}: {sum(acertos) / len(acertos):.0%} de acerto")
+print("Publicar a versão A")
+'''
+ler = "A versão A ganha por 80% a 60%. Mas os dados mostram outra coisa, que ninguém imprimiu: quando não há resposta na base, a A acerta 1 de 4. Nas outras 3, ela inventa em vez de recusar."
+conserto = '''
+versoes = {
+    "A": {"com resposta": [1, 1, 1, 1, 0], "sem resposta": [0, 0, 0, 1]},
+    "B": {"com resposta": [1, 1, 1, 0, 0], "sem resposta": [1, 1, 1, 1]},
+}
+minimos = {"com resposta": 0.75, "sem resposta": 0.90}
+for nome, r in versoes.items():
+    taxas = {tipo: sum(n) / len(n) for tipo, n in r.items()}
+    falhou = [tipo for tipo in minimos if taxas[tipo] < minimos[tipo]]
+    print(nome, taxas, "| reprovada em:", falhou or "nada")
+'''
+porque = "Inclua perguntas sem resposta e dê a cada medida o próprio mínimo. Agora nenhuma das duas passa, e cada uma sabe o que consertar: a A precisa recusar, a B precisa achar mais. Com 4 ou 5 perguntas por grupo, um caso muda muito a taxa, então use mais."
+
+[agora]
+pedido = "Para cada pergunta, você sabe em que posição veio o trecho certo: 1, 3, 2, não veio, 1. Calcule a cobertura olhando 1, 3 e 5 trechos."
+dica = "Use `None` para o que não veio. Uma posição conta se existe e é menor ou igual ao número de trechos."
+solucao = '''
+posicoes = [1, 3, 2, None, 1]
+for k in [1, 3, 5]:
+    achou = sum(p is not None and p <= k for p in posicoes)
+    print(f"Olhando {k}: {achou} de {len(posicoes)}, {achou / len(posicoes):.0%}")
+'''
+explica = "A cobertura vai de 40% para 80% ao passar de 1 para 3 trechos, e fica em 80% com 5. Entregar 5 custaria mais tokens sem achar nada novo. A pergunta que não veio pede outro conserto, como o corte ou a busca híbrida."
+
+[lembrar]
+resumo = "Uma nota para a busca, outra para a resposta, e perguntas sem resposta no teste."
+[[lembrar.perguntas]]
+p = "Uma resposta fiel está certa?"
+r = "Não necessariamente. Fiel quer dizer que segue o trecho entregue. Se o trecho é o errado, a resposta também será."
+[[lembrar.perguntas]]
+p = "Por onde começar quando as duas notas estão baixas?"
+r = "Pela busca. Sem o trecho certo, melhorar a geração não resolve."
+[[lembrar.perguntas]]
+p = "Quem decide se uma frase é apoiada?"
+r = "Pessoas em uma amostra e, em volume, um modelo que julga, depois de comparado com essas pessoas."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Es e outros (2024), RAGAs: Automated Evaluation of Retrieval Augmented Generation"
+url = "https://doi.org/10.18653/v1/2024.eacl-demo.16"
+apoia = "A separação entre o que a busca trouxe, a fidelidade da resposta ao trecho e a qualidade da resposta. DOI 10.18653/v1/2024.eacl-demo.16."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Thakur e outros (2021), BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models"
+url = "https://arxiv.org/abs/2104.08663"
+apoia = "A comparação de sistemas de busca em 18 conjuntos públicos: o BM25 foi uma base forte, e o desempenho mudou bastante de um assunto para outro."
+
+[[visuais]]
+id = "quadro"
+secao = "rodar"
+titulo = "O lugar do erro decide o conserto"
+como = "Quadro. A linha diz se a busca acertou; a coluna diz se a resposta seguiu o trecho."
+alt = "Trecho certo e resposta fiel é bom; trecho certo sem fidelidade pede conserto da geração; trecho errado pede conserto da busca, mesmo com resposta fiel"
+svg = '''
+<svg viewBox="0 0 400 222" font-family="system-ui"><rect width="400" height="222" fill="#0f1419"/><text x="250" y="22" font-size="15" fill="#c084fc" text-anchor="middle">A resposta segue o trecho?</text><text x="168" y="44" font-size="15" fill="#a9b7c6" text-anchor="middle">sim</text><text x="312" y="44" font-size="15" fill="#a9b7c6" text-anchor="middle">não</text><text x="8" y="80" font-size="15" fill="#6aaeff" text-anchor="start">Trecho</text><text x="8" y="100" font-size="15" fill="#6aaeff" text-anchor="start">certo</text><text x="8" y="164" font-size="15" fill="#fb8b8b" text-anchor="start">Trecho</text><text x="8" y="184" font-size="15" fill="#fb8b8b" text-anchor="start">errado</text><rect x="98" y="54" width="140" height="72" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="168.0" y="95.2" font-size="15" fill="#e6edf3" text-anchor="middle">Resposta boa</text><rect x="246" y="54" width="140" height="72" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="316.0" y="85.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Conserte</text><text x="316.0" y="105.2" font-size="15" fill="#e6edf3" text-anchor="middle">a geração</text><rect x="98" y="136" width="140" height="72" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="168.0" y="167.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Fiel ao erro</text><text x="168.0" y="187.2" font-size="15" fill="#e6edf3" text-anchor="middle">conserte a busca</text><rect x="246" y="136" width="140" height="72" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="316.0" y="167.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Conserte</text><text x="316.0" y="187.2" font-size="15" fill="#e6edf3" text-anchor="middle">a busca antes</text></svg>
+'''
+
+[[visuais]]
+id = "funil"
+secao = "lembrar"
+titulo = "Das 4 perguntas, 2 passaram nas duas medidas"
+como = "Funil. Cada faixa conta as perguntas que ainda estão certas."
+alt = "Quatro perguntas, três com o trecho certo e duas com trecho certo e resposta toda apoiada"
+spec = '''{"title": "", "width": 640, "type": "funnel", "represents": "as 4 perguntas do exemplo", "stages": [{"label": "Perguntas", "value": 4}, {"label": "Trecho certo", "value": 3}, {"label": "E fiel", "value": 2}]}'''

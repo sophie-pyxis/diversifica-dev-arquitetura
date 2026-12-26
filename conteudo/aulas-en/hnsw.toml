@@ -1,0 +1,188 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "HNSW links each vector to a few neighbours and stacks layers: at the top, few points with long hops; at the bottom, every point with short steps. The search goes down layer by layer, getting closer at each step."
+imagine = """
+To visit a cousin in another town, you take a coach to the bus station, a local bus to the square and then walk two streets. Nobody walks the whole way, and the coach does not stop at her door.
+
+Each stretch uses transport that is slower and more precise than the one before.
+"""
+
+[preveja]
+intro = "The 64 points sit on a line, numbered from 0 to 63, and the distance is the difference between the numbers. The layers are regular: every 32, every 8 and every 1. In real HNSW, a random draw decides how high each point goes, and the links come from the distances."
+codigo = '''
+def search(target, layers):
+    point, steps = 0, 0
+    for hop in layers:
+        while True:
+            neighbours = [n for n in (point - hop, point + hop) if 0 <= n < 64]
+            best = min(neighbours, key=lambda n: abs(n - target))
+            if abs(best - target) >= abs(point - target):
+                break
+            point = best
+            steps += 1
+        print(f"  hops of {hop}: stopped at {point}, steps {steps}")
+
+print("Three layers:")
+search(45, [32, 8, 1])
+print("One layer:")
+search(45, [1])
+'''
+pergunta = "With a single layer, the search takes 45 steps to go from 0 to 45. With three layers, is it 6, 15 or 45?"
+resposta = "It is 6: one hop of 32, two of 8 and three of 1. The middle layer went slightly past the target and stopped at 48, and the bottom one came back three steps. The result is the same, with far fewer visits."
+
+[rodar]
+intro = "Compare the step counts. Inside the function, only the calling line appears in the step-by-step view, so read the printed messages."
+
+[[linhas]]
+n = 1
+faz = "Creates the search."
+porque = "It receives the list of layers, from the highest to the lowest."
+[[linhas]]
+n = 2
+faz = "Starts at point 0."
+porque = "HNSW also has a fixed entry point, on the highest layer."
+[[linhas]]
+n = 3
+faz = "Goes through the layers."
+porque = "The long hops come first."
+[[linhas]]
+n = 4
+faz = "Repeats until nothing improves."
+porque = "Nobody knows beforehand how many steps it will take."
+[[linhas]]
+n = 5
+faz = "Lists the point's neighbours."
+porque = "The search only sees what is linked to it. That is where the saving comes from."
+[[linhas]]
+n = 6
+faz = "Picks the neighbour closest to the target."
+porque = "This is a **greedy** search: it takes the best step available now."
+[[linhas]]
+n = 7
+faz = "Asks whether that neighbour is an improvement."
+porque = "If none is, the layer has given all it could."
+[[linhas]]
+n = 8
+faz = "Leaves the loop and goes down."
+porque = "The point where it stopped is the start of the next layer."
+[[linhas]]
+n = 9
+faz = "Moves to the neighbour."
+porque = "Each step means comparing vectors, and that takes time."
+[[linhas]]
+n = 10
+faz = "Counts the step."
+porque = "This is the measure of effort in this lesson."
+[[linhas]]
+n = 11
+faz = "Shows where the layer stopped."
+porque = "That way you can see how much each layer helped."
+[[linhas]]
+n = 13
+faz = "Announces the first test."
+porque = "This is the case with motorways and streets."
+[[linhas]]
+n = 14
+faz = "Searches with three layers."
+porque = "The hops go from 32 down to 1."
+[[linhas]]
+n = 15
+faz = "Announces the second test."
+porque = "This is the case with streets only."
+[[linhas]]
+n = 16
+faz = "Searches with one layer."
+porque = "It gets there, but passes through every point on the way."
+
+[quebre]
+intro = "Now a small graph, with each point's distance to the question. To go faster, the search keeps a single candidate."
+codigo = '''
+links = {"A": "BC", "B": "AD", "C": "AE", "D": "B", "E": "C"}
+distance = {"A": 9, "B": 5, "C": 6, "D": 7, "E": 1}
+
+def search(ef):
+    kept, seen = ["A"], []
+    while pending := [n for n in kept if n not in seen]:
+        seen.append(pending[0])
+        kept = sorted(set(kept) | set(links[pending[0]]), key=distance.get)[:ef]
+    return kept[0], len(seen)
+
+print("Found", search(1))
+'''
+ler = "The search returned B, at distance 5. Point E is at distance 1 and was never seen. From A, the best step was B; from B, no neighbour is an improvement. The way to E went through C, which looked slightly worse and was dropped. This is called a **local minimum**."
+conserto = '''
+links = {"A": "BC", "B": "AD", "C": "AE", "D": "B", "E": "C"}
+distance = {"A": 9, "B": 5, "C": 6, "D": 7, "E": 1}
+
+def search(ef):
+    kept, seen = ["A"], []
+    while pending := [n for n in kept if n not in seen]:
+        seen.append(pending[0])
+        kept = sorted(set(kept) | set(links[pending[0]]), key=distance.get)[:ef]
+    return kept[0], len(seen)
+
+for ef in [1, 2]:
+    print(f"ef={ef}:", search(ef))
+'''
+porque = "The `ef` parameter is how many candidates the search keeps alive on the bottom layer. With 2, it found E and visited 4 points instead of 2. In pgvector it is called `hnsw.ef_search`, defaults to 40 and is set per query, without rebuilding the index."
+
+[agora]
+pedido = "Work out the memory for 1 million vectors with 768 numbers of 4 bytes. Add the links on the bottom layer: assume up to `2 × M` links per point, at 4 bytes each. Compare M equal to 16 and to 64."
+dica = "Work out the bytes for one point, multiply by 1 million and divide by 1 billion to get GB."
+solucao = '''
+points = 1_000_000
+vector = 768 * 4
+for m in [16, 64]:
+    links = 2 * m * 4
+    total = points * (vector + links) / 1e9
+    print(f"M={m}: {links} bytes of links, {total:.2f} GB in total")
+'''
+explica = "The links go from 128 to 512 bytes per point. With vectors of this size, the numbers in the vector still dominate the sum. It ignores the upper layers and each product's overhead. Changing M means rebuilding the index, unlike `ef`."
+
+[lembrar]
+resumo = "Long hops at the top, short steps at the bottom, and a few candidates in reserve."
+[[lembrar.perguntas]]
+p = "Why are there layers?"
+r = "To get near the target in a few long hops and only then take short steps."
+[[lembrar.perguntas]]
+p = "Which parameter can you change without rebuilding the index?"
+r = "The query's `ef`. Raising it improves recall and slows the search. M and the construction parameter need a rebuild."
+[[lembrar.perguntas]]
+p = "Why can HNSW miss?"
+r = "Because it only follows links from a few candidates. If the way to the neighbour goes through a point that looked worse, that point may be dropped."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Malkov and Yashunin (2020), Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs"
+url = "https://doi.org/10.1109/TPAMI.2018.2889473"
+apoia = "The layered graph, the maximum layer drawn at random with a quickly falling probability, the search from the top and the similarity to the skip list structure. DOI 10.1109/TPAMI.2018.2889473."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Aumüller, Bernhardsson and Faithfull (2020), ANN-Benchmarks: A benchmarking tool for approximate nearest neighbor algorithms"
+url = "https://doi.org/10.1016/j.is.2019.02.006"
+apoia = "The way to measure indexes: many settings for each algorithm, compared by quality and performance. DOI 10.1016/j.is.2019.02.006."
+
+[[fontes]]
+tipo = "oficial"
+texto = "pgvector documentation"
+url = "https://github.com/pgvector/pgvector"
+apoia = "The parameters `m`, `ef_construction` and `ef_search` and the effect of each, consulted on 26 December 2026."
+
+[[visuais]]
+id = "camadas"
+secao = "rodar"
+titulo = "Six steps instead of forty-five"
+como = "Three lines, one per layer. The green path starts at the top left and goes down."
+alt = "On layer 2 the search hops from 0 to 32; on layer 1 it reaches 48; on layer 0 it comes back to the target, 45"
+svg = '''
+<svg viewBox="0 0 400 242" font-family="system-ui"><rect width="400" height="242" fill="#0f1419"/><path d="M22 62L377.95 62" stroke="#a9b7c6" stroke-width="1.5" fill="none"/><circle cx="22" cy="62" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="202.8" cy="62" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="394" y="48" font-size="15" fill="#a9b7c6" text-anchor="end">layer 2</text><path d="M22 132L377.95 132" stroke="#a9b7c6" stroke-width="1.5" fill="none"/><circle cx="22" cy="132" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="67.2" cy="132" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="112.4" cy="132" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="157.6" cy="132" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="202.8" cy="132" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="248" cy="132" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="293.2" cy="132" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="338.4" cy="132" r="5" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="394" y="118" font-size="15" fill="#a9b7c6" text-anchor="end">layer 1</text><path d="M22 202L377.95 202" stroke="#a9b7c6" stroke-width="1.5" fill="none"/><circle cx="22" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="27.65" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="33.3" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="38.95" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="44.6" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="50.25" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="55.9" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="61.55" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="67.2" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="72.85" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="78.5" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="84.15" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="89.8" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="95.45" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="101.1" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="106.75" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="112.4" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="118.05" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="123.7" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="129.35" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="135" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="140.65" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="146.3" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="151.95" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="157.6" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="163.25" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="168.9" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="174.55" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="180.2" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="185.85" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="191.5" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="197.15" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="202.8" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="208.45" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="214.1" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="219.75" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="225.4" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="231.05" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="236.7" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="242.35" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="248" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="253.65" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="259.3" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="264.95" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="270.6" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="276.25" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="281.9" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="287.55" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="293.2" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="298.85" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="304.5" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="310.15" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="315.8" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="321.45" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="327.1" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="332.75" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="338.4" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="344.05" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="349.7" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="355.35" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="361" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="366.65" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="372.3" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="377.95" cy="202" r="2.2" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><text x="394" y="188" font-size="15" fill="#a9b7c6" text-anchor="end">layer 0</text><path d="M22.0 62H202.8V132H293.20000000000005V202H276.25" fill="none" stroke="#34d399" stroke-width="4"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M22.0 62H202.8V132H293.20000000000005V202H276.25"/></circle><circle cx="276.25" cy="202" r="7" fill="#facc15" stroke="#facc15" stroke-width="2"/><text x="18.0" y="48" font-size="15" fill="#34d399" text-anchor="start">entry: 0</text><text x="202.8" y="48" font-size="15" fill="#34d399" text-anchor="middle">32</text><text x="297.20000000000005" y="118" font-size="15" fill="#34d399" text-anchor="middle">48</text><text x="276.25" y="230" font-size="15" fill="#facc15" text-anchor="middle">target: 45</text></svg>
+'''
+
+[[visuais]]
+id = "beco"
+secao = "quebre"
+titulo = "The best first step led to a dead end"
+como = "Tree of links. The number is the distance to the question; lower is better."
+alt = "A links to B, distance 5, and to C, distance 6; from B you reach D, distance 7; from C you reach E, distance 1, the closest"
+spec = '''{"title": "", "width": 640, "type": "tree", "represents": "who links to whom", "tipos": {"app": "farther", "gold": "closest"}, "nodes": [{"id": "a", "label": "A: 9 (entry)", "kind": "app"}, {"id": "b", "label": "B: 5", "parent": "a", "kind": "app"}, {"id": "c", "label": "C: 6", "parent": "a", "kind": "app"}, {"id": "d", "label": "D: 7", "parent": "b", "kind": "app"}, {"id": "e", "label": "E: 1", "parent": "c", "kind": "gold"}]}'''

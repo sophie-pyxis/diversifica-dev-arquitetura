@@ -1,0 +1,191 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "O filtro de permissão pode agir antes, durante ou depois da busca. Quando ele age depois e quase nada passa, a busca volta vazia, mesmo havendo trechos bons na base."
+imagine = """
+Você vai a um almoço coletivo e não come amendoim. Se encher o prato com os cinco pratos mais próximos e só depois tirar o que tem amendoim, pode ficar com o prato vazio. A mesa tinha outras coisas, mais adiante.
+
+Se alguém separar antes o que você pode comer, os cinco mais próximos já servem.
+"""
+
+[preveja]
+intro = "São mil trechos inventados, já em ordem de proximidade: o número 0 é o mais perto da pergunta. Um em cada cem é da diretoria. A primeira função imita um índice que devolve 40 candidatos e filtra no fim."
+codigo = '''
+def grupo_de(n):
+    return "diretoria" if n % 100 == 99 else "todos"
+
+def filtrar_depois(grupo):
+    candidatos = range(1000)[:40]
+    return [n for n in candidatos if grupo_de(n) == grupo][:5]
+
+def filtrar_antes(grupo):
+    permitidos = [n for n in range(1000) if grupo_de(n) == grupo]
+    return permitidos[:5]
+
+for grupo in ["todos", "diretoria"]:
+    print(grupo)
+    print("  depois:", filtrar_depois(grupo))
+    print("  antes: ", filtrar_antes(grupo))
+'''
+pergunta = "A base tem 10 trechos da diretoria. Filtrando depois, quantos dos 5 pedidos chegam: 5, 1 ou nenhum?"
+resposta = "Nenhum. O trecho da diretoria mais próximo é o número 99, e a busca só olhou do 0 ao 39. Para o grupo `todos`, os dois modos dão a mesma resposta, e por isso o defeito passa despercebido em um teste comum."
+
+[rodar]
+intro = "Compare as duas linhas de cada grupo. O defeito só aparece no grupo que pode ver pouca coisa."
+
+[[linhas]]
+n = 1
+faz = "Cria a função que diz o grupo de um trecho."
+porque = "No índice real, essa informação é um metadado gravado no preparo."
+[[linhas]]
+n = 2
+faz = "Um em cada cem é da diretoria."
+porque = "Esse 1% é a **seletividade** do filtro: a parte que passa."
+[[linhas]]
+n = 4
+faz = "Cria a busca que filtra no fim."
+porque = "É o comportamento de muitos índices aproximados."
+[[linhas]]
+n = 5
+faz = "Pega os 40 mais próximos."
+porque = "O índice escolheu sem saber da permissão."
+[[linhas]]
+n = 6
+faz = "Descarta o que não é do grupo e fica com até 5."
+porque = "Só dá para tirar. O que não veio não volta."
+[[linhas]]
+n = 8
+faz = "Cria a busca que filtra no começo."
+porque = "Ela parte do que a pessoa pode ver."
+[[linhas]]
+n = 9
+faz = "Separa os permitidos."
+porque = "Aqui a conta olha os mil trechos. Um banco usaria um índice comum na coluna do grupo."
+[[linhas]]
+n = 10
+faz = "Fica com os 5 mais próximos."
+porque = "Os permitidos já estão em ordem de proximidade."
+[[linhas]]
+n = 12
+faz = "Testa os dois grupos."
+porque = "Testar só o grupo grande esconderia o problema."
+[[linhas]]
+n = 13
+faz = "Mostra o grupo."
+porque = "Ajuda a comparar."
+[[linhas]]
+n = 14
+faz = "Mostra o resultado do filtro no fim."
+porque = "Uma lista vazia aqui não quer dizer base vazia."
+[[linhas]]
+n = 15
+faz = "Mostra o resultado do filtro no começo."
+porque = "Este é o que a pessoa deveria receber."
+
+[arquitetura]
+decisao = "A Girassol usa um índice comum na coluna do grupo e busca exata quando o grupo é pequeno. Nos grupos grandes, usa o índice vetorial com filtro durante a busca. O preço é manter dois caminhos e medir a cobertura por grupo."
+validade = "Reveja quando os grupos se multiplicarem ou se combinarem, por exemplo grupo mais cidade mais vigência. A combinação pode ser muito mais seletiva do que cada filtro sozinho. Nesse caso, meça de novo ou separe os dados em partes."
+[[arquitetura.opcoes]]
+nome = "Caminho conforme o tamanho do grupo"
+ganha = "Resposta completa para grupos pequenos e rápida para os grandes."
+custa = "Dois caminhos para testar."
+motivo = "Escolhida: o grupo da diretoria tem 1% da base."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Filtrar sempre depois"
+ganha = "Um índice só e código curto."
+custa = "Lista vazia para quem vê pouco."
+motivo = "Recusada: justamente os grupos restritos ficariam sem resposta."
+[[arquitetura.opcoes]]
+nome = "Um índice por grupo"
+ganha = "Nenhum trecho alheio no caminho."
+custa = "Um índice a mais por grupo, e trechos repetidos quando há mais de um grupo."
+motivo = "Recusada por ora: volta se os grupos forem poucos e bem separados."
+
+[quebre]
+intro = "O assistente interpreta a lista vazia como \"não existe\"."
+codigo = '''
+def grupo_de(n):
+    return "diretoria" if n % 100 == 99 else "todos"
+
+achados = [n for n in range(40) if grupo_de(n) == "diretoria"]
+if achados:
+    print("Trechos:", achados)
+else:
+    print("A diretoria não tem norma sobre isso.")
+'''
+ler = "O programa afirma uma coisa falsa. Há 10 trechos da diretoria na base. O que faltou foi olhar mais longe, e a frase transformou um limite da busca em um fato sobre a empresa."
+conserto = '''
+def grupo_de(n):
+    return "diretoria" if n % 100 == 99 else "todos"
+
+def olhar_lote(inicio):
+    return [n for n in range(inicio, inicio + 100) if grupo_de(n) == "diretoria"]
+
+achados, olhados, limite = [], 0, 1000
+while len(achados) < 5 and olhados < limite:
+    achados += olhar_lote(olhados)
+    olhados += 100
+print("Trechos:", achados, "| olhados:", olhados)
+if len(achados) < 5:
+    print("Aviso: a busca parou no limite.")
+'''
+porque = "A busca continua por lotes até juntar 5 ou chegar ao limite. Alguns bancos fazem isso com o nome de varredura iterativa. Deixe um teto para o custo e registre quando ele for atingido. Se ainda faltar, diga \"não encontrei\", sem afirmar que não existe."
+
+[agora]
+pedido = "Calcule quantos candidatos a busca precisa olhar para esperar 5 permitidos, quando passam 50%, 5% e 1% dos trechos. Diga também quantos restam, em média, de 40 candidatos."
+dica = "Em média, permitidos é igual a candidatos vezes a parte que passa. Use a parte em % e divida no fim para manter números inteiros."
+solucao = '''
+for passa in [50, 5, 1]:
+    precisa = 5 * 100 // passa
+    restam = 40 * passa / 100
+    print(f"Passam {passa}%: olhar {precisa} para esperar 5; de 40, restam {restam:.1f}")
+'''
+explica = "Com 1%, são 500 candidatos, e de 40 resta menos de meio, em média. A conta supõe que os permitidos estão espalhados por igual. Se eles tratam justamente do assunto da pergunta, sobram mais; se tratam de outro, sobram menos."
+
+[lembrar]
+resumo = "Quanto menos passa no filtro, mais cedo ele precisa agir."
+[[lembrar.perguntas]]
+p = "Por que filtrar depois pode devolver uma lista vazia?"
+r = "Porque o índice separa poucos candidatos sem saber do filtro, e nenhum deles pode ser permitido."
+[[lembrar.perguntas]]
+p = "Filtrar antes resolve sempre?"
+r = "Dá a resposta completa, mas pode exigir comparar todos os permitidos. Em um grupo grande, isso é lento. Em um índice de grafo, tirar pontos pode ainda quebrar o caminho entre eles."
+[[lembrar.perguntas]]
+p = "Que teste você faz antes de aprovar um banco vetorial?"
+r = "Mede cobertura e tempo com filtros que deixam passar 50%, 10% e 1%, e confere se vieram todos os resultados pedidos."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Patel e outros (2024), ACORN: Performant and Predicate-Agnostic Search Over Vector Embeddings and Structured Data"
+url = "https://doi.org/10.1145/3654923"
+apoia = "A dificuldade de juntar busca vetorial e filtros quaisquer, e uma proposta que percorre só a parte permitida do grafo. DOI 10.1145/3654923."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do pgvector"
+url = "https://github.com/pgvector/pgvector"
+apoia = "Índice comum na coluna do filtro, partições e varredura iterativa, conforme quantas linhas passam. Página consultada em 26 de dezembro de 2026."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação da Qdrant: índices e filtros"
+url = "https://qdrant.tech/documentation/concepts/indexing/"
+apoia = "Um grafo com ligações extras que levam o filtro em conta, e a troca de caminho quando o filtro é muito restrito."
+
+[[visuais]]
+id = "momentos"
+secao = "rodar"
+titulo = "O momento do filtro decide o que sobra"
+como = "Três faixas com os trechos em ordem de proximidade. O losango é um trecho permitido. A caixa mostra o que cada modo olha. O desenho não está em escala."
+alt = "Filtrar depois olha só os primeiros e não acha permitido; filtrar antes olha só os permitidos; filtrar durante anda até juntar cinco"
+svg = '''
+<svg viewBox="0 0 400 278" font-family="system-ui"><rect width="400" height="278" fill="#0f1419"/><text x="12" y="22" font-size="15" fill="#a9b7c6" text-anchor="start">mais perto da pergunta</text><text x="388" y="22" font-size="15" fill="#a9b7c6" text-anchor="end">mais longe</text><rect x="12" y="44" width="112" height="30" rx="6" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><circle cx="24" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="42" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="61" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="80" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="98" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="116" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="135" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><path d="M154 51l8 8l-8 8l-8 -8z" fill="#facc15"/><circle cx="172" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="190" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><path d="M209 51l8 8l-8 8l-8 -8z" fill="#facc15"/><path d="M228 51l8 8l-8 8l-8 -8z" fill="#facc15"/><circle cx="246" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="264" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="283" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><path d="M302 51l8 8l-8 8l-8 -8z" fill="#facc15"/><circle cx="320" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="338" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="357" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><path d="M376 51l8 8l-8 8l-8 -8z" fill="#facc15"/><text x="12" y="94" font-size="15" fill="#fb8b8b" text-anchor="start">Depois: olha o começo, sobram 0</text><rect x="12" y="116" width="376" height="30" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M154 123l8 8l-8 8l-8 -8z" fill="#facc15"/><path d="M209 123l8 8l-8 8l-8 -8z" fill="#facc15"/><path d="M228 123l8 8l-8 8l-8 -8z" fill="#facc15"/><path d="M302 123l8 8l-8 8l-8 -8z" fill="#facc15"/><path d="M376 123l8 8l-8 8l-8 -8z" fill="#facc15"/><text x="12" y="166" font-size="15" fill="#34d399" text-anchor="start">Antes: só os permitidos</text><rect x="12" y="188" width="376" height="30" rx="6" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="24" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="42" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="61" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="80" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="98" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="116" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="135" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><path d="M154 195l8 8l-8 8l-8 -8z" fill="#facc15"/><circle cx="172" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="190" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><path d="M209 195l8 8l-8 8l-8 -8z" fill="#facc15"/><path d="M228 195l8 8l-8 8l-8 -8z" fill="#facc15"/><circle cx="246" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="264" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="283" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><path d="M302 195l8 8l-8 8l-8 -8z" fill="#facc15"/><circle cx="320" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="338" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="357" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><path d="M376 195l8 8l-8 8l-8 -8z" fill="#facc15"/><text x="12" y="238" font-size="15" fill="#6aaeff" text-anchor="start">Durante: anda até achar 5</text><path d="M20 252l8 8l-8 8l-8 -8z" fill="#facc15"/><text x="36" y="265" font-size="15" fill="#facc15" text-anchor="start">trecho que a pessoa pode ler</text></svg>
+'''
+
+[[visuais]]
+id = "quantos"
+secao = "agora"
+titulo = "Filtro apertado pede muito mais candidatos"
+como = "Barras. Quantos candidatos olhar para esperar 5 permitidos, em média."
+alt = "Barras: metade permitida pede 10 candidatos, 5% pedem 100 e 1% pede 500"
+spec = '''{"title": "", "width": 560, "type": "chart", "mode": "bar", "represents": "candidatos para esperar 5 permitidos", "x": ["Metade pode", "5% podem", "1% pode"], "series": [{"name": "Candidatos", "values": [10, 100, 500]}]}'''

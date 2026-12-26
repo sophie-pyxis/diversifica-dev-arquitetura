@@ -1,0 +1,170 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Every claim in the answer points to a passage, and the program checks whether the passage supports what was said. When support is missing, the assistant says it did not find the answer."
+imagine = """
+At a science fair, the teacher asks: "where is that on your poster?". The pupil who did the work points to the chart. Sometimes the finger goes to the right chart, but the number spoken is a different one.
+
+Pointing is the start. Someone still has to look where the finger is pointing. And "I did not measure that" is an honest answer.
+"""
+
+[preveja]
+intro = "The answer below was written by hand, to imitate a model's output. Each sentence comes with the code of the passage it cites. The check looks at whether every word in the sentence is in the passage. That rule is much stricter and cruder than those used in practice."
+codigo = '''
+passages = {"P7.1": "the taxi is paid up to 60 pounds", "P7.2": "the receipt is due in 5 days"}
+answer = [
+    ("the taxi is paid up to 60 pounds", "P7.1"),
+    ("the receipt is due in 15 days", "P7.2"),
+    ("the taxi accepts cards", None),
+]
+def check(sentence, source):
+    if source not in passages:
+        return "no citation"
+    missing = set(sentence.split()) - set(passages[source].split())
+    return f"no support, missing {sorted(missing)}" if missing else "supported"
+states = [check(sentence, source) for sentence, source in answer]
+for (sentence, source), state in zip(answer, states):
+    print(f"{sentence}: {state}")
+print("Publish" if set(states) == {"supported"} else "Do not publish")
+'''
+pergunta = "The second sentence cites a passage that exists. Does the program say `supported`, `no citation` or `no support`?"
+resposta = "`no support`. Passage P7.2 exists and is about receipts, but it says 5 days, and the sentence says 15. A real citation beside a wrong number misleads more than a sentence with no source."
+
+[rodar]
+intro = "Follow `missing` for each sentence. In the second, only the `15` is left over."
+
+[[linhas]]
+n = 1
+faz = "Stores the passages the search brought."
+porque = "Only they can serve as support."
+[[linhas]]
+n = 2
+faz = "Opens the answer, sentence by sentence."
+porque = "One citation at the end of the whole text does not say which sentence it supports."
+[[linhas]]
+n = 3
+faz = "First claim, with a source."
+porque = "It matches the passage."
+[[linhas]]
+n = 4
+faz = "Second claim, with a source."
+porque = "The number changed along the way."
+[[linhas]]
+n = 5
+faz = "Third claim, with no source."
+porque = "It may even be true, but nobody can check it."
+[[linhas]]
+n = 7
+faz = "Creates the check."
+porque = "It is ordinary code. It does not depend on the model behaving well."
+[[linhas]]
+n = 8
+faz = "Checks whether the source is among the passages."
+porque = "This also catches an invented code."
+[[linhas]]
+n = 9
+faz = "Marks the missing citation."
+porque = "It is a different defect from citing wrongly, and needs a different fix."
+[[linhas]]
+n = 10
+faz = "Separates the words in the sentence that are not in the passage."
+porque = "What is left over is what the source did not say."
+[[linhas]]
+n = 11
+faz = "Returns the reason or the approval."
+porque = "Showing what is missing helps the reviewer."
+[[linhas]]
+n = 12
+faz = "Checks every sentence."
+porque = "One bad sentence spoils the whole answer."
+[[linhas]]
+n = 13
+faz = "Goes through sentences and states."
+porque = "`zip` keeps the pairs together."
+[[linhas]]
+n = 14
+faz = "Shows the result for each."
+porque = "Whoever operates the system needs to see which sentence failed."
+[[linhas]]
+n = 15
+faz = "Decides whether to publish."
+porque = "The program decides, using a written rule."
+
+[quebre]
+intro = "The passage has changed: it now says taxis are not paid on Sundays. The word check is the same."
+codigo = '''
+passage = "the taxi is not paid on Sundays"
+sentence = "the taxi is paid on Sundays"
+missing = set(sentence.split()) - set(passage.split())
+print("no support" if missing else "supported")
+'''
+ler = "The program says `supported`, and the sentence states the opposite of the passage. Every word of the sentence is there. The word that changes everything, `not`, is only in the passage, and the sum looks one way only."
+conserto = '''
+passage = "the taxi is not paid on Sundays"
+sentence = "the taxi is paid on Sundays"
+negations = {"not", "never", "without", "except"}
+missing = set(sentence.split()) - set(passage.split())
+swapped = negations & (set(sentence.split()) ^ set(passage.split()))
+print(f"review, negation on one side only: {sorted(swapped)}" if swapped else "no support" if missing else "supported")
+'''
+porque = "The `^` sign gathers what is in only one of the sets. The list of negations catches this case, but not all of them. In practice, teams use a model that judges whether one text supports another, compared with people's judgement on a sample."
+
+[agora]
+pedido = "Measure an answer with 5 sentences: 4 have a citation and, of those, 3 are supported by the passage. Show two rates: sentences with a citation and sentences supported. Say whether it passes a rule that requires 100% on both."
+dica = "Store each sentence as a pair of true or false: `(has_citation, supports)`."
+solucao = '''
+sentences = [(True, True), (True, True), (True, True), (True, False), (False, False)]
+with_citation = sum(has for has, _ in sentences) / len(sentences)
+supported = sum(has and supports for has, supports in sentences) / len(sentences)
+print(f"With a citation: {with_citation:.0%}")
+print(f"Supported: {supported:.0%}")
+print("Passes" if with_citation == supported == 1 else "Does not pass")
+'''
+explica = "That is 80% with a citation and 60% supported. Anyone measuring only the first rate thinks the system is better than it is. The 20-point gap is the part that looks trustworthy and is not."
+
+[lembrar]
+resumo = "Citing makes checking possible; checking is another step."
+[[lembrar.perguntas]]
+p = "Is an answer with a source correct?"
+r = "Not necessarily. The passage may say something else or belong to a withdrawn policy."
+[[lembrar.perguntas]]
+p = "What should happen when no passage fits?"
+r = "Refuse clearly and point to a way forward, such as the team responsible for the policy."
+[[lembrar.perguntas]]
+p = "Why is the publishing rule in code?"
+r = "Because an instruction in the request to the model is followed most of the time, not always. Code applies the rule every time."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gao and others (2023), Enabling Large Language Models to Generate Text with Citations"
+url = "https://doi.org/10.18653/v1/2023.emnlp-main.398"
+apoia = "A measure of citation quality: on one of the datasets, even the best models lacked complete support half of the time. DOI 10.18653/v1/2023.emnlp-main.398."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rashkin and others (2023), Measuring Attribution in Natural Language Generation Models"
+url = "https://doi.org/10.1162/coli_a_00486"
+apoia = "A way of assessing whether generated claims are supported by an identified source. DOI 10.1162/coli_a_00486."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen and others (2024), Benchmarking Large Language Models in Retrieval-Augmented Generation"
+url = "https://doi.org/10.1609/aaai.v38i16.29728"
+apoia = "How hard it was for the models tested to refuse when the passages do not hold the answer. DOI 10.1609/aaai.v38i16.29728."
+
+[[visuais]]
+id = "frases"
+secao = "rodar"
+titulo = "Existing, pointing and supporting are three tests"
+como = "Each row is a claim, the source it cites and the result. The dashed line marks a missing source."
+alt = "Taxi up to 60 pounds cites P7.1 and is supported; receipt in 15 days cites P7.2 and is not supported; cards accepted has no citation; the answer is not published"
+svg = '''
+<svg viewBox="0 0 400 286" font-family="system-ui"><rect width="400" height="286" fill="#0f1419"/><rect x="14" y="30" width="176" height="46" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="102.0" y="58.2" font-size="15" fill="#e6edf3" text-anchor="middle">taxi up to 60 pounds</text><rect x="222" y="30" width="56" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="250.0" y="58.2" font-size="15" fill="#e6edf3" text-anchor="middle">P7.1</text><path d="M190 53L210 53" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M221 53L210.0 59.0L210.0 47.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M190 53L210 53"/></circle><text x="286" y="58" font-size="15" fill="#34d399" text-anchor="start">supported</text><rect x="14" y="96" width="176" height="46" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="102.0" y="124.2" font-size="15" fill="#e6edf3" text-anchor="middle">receipt in 15 days</text><rect x="222" y="96" width="56" height="46" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="250.0" y="124.2" font-size="15" fill="#e6edf3" text-anchor="middle">P7.2</text><path d="M190 119L210 119" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M221 119L210.0 125.0L210.0 113.0z" fill="#fb8b8b"/><text x="286" y="124" font-size="15" fill="#fb8b8b" text-anchor="start">no support</text><rect x="14" y="162" width="176" height="46" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="102.0" y="190.2" font-size="15" fill="#e6edf3" text-anchor="middle">cards accepted</text><rect x="222" y="162" width="56" height="46" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="250.0" y="190.2" font-size="15" fill="#e6edf3" text-anchor="middle">?</text><path d="M190 185L210 185" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M221 185L210.0 191.0L210.0 179.0z" fill="#facc15"/><text x="286" y="190" font-size="15" fill="#facc15" text-anchor="start">no citation</text><rect x="60" y="232" width="280" height="40" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="200.0" y="257.2" font-size="15" fill="#e6edf3" text-anchor="middle">One failed: do not publish</text></svg>
+'''
+
+[[visuais]]
+id = "vida"
+secao = "lembrar"
+titulo = "Refusing is a planned ending"
+como = "States. Follow the arrows from the draft. The double circles mark the endings."
+alt = "A draft becomes checked; with everything supported it is published, and with support missing it is refused"
+spec = '''{"title": "", "width": 640, "type": "state", "represents": "the path of an answer", "states": [{"id": "r", "label": "Draft", "col": 0, "row": 0, "initial": true}, {"id": "c", "label": "Checked", "col": 0, "row": 1}, {"id": "p", "label": "Published", "col": 1, "row": 1, "final": true}, {"id": "n", "label": "Refused", "col": 0, "row": 2, "final": true}], "transitions": [{"from": "r", "to": "c", "label": "compares"}, {"from": "c", "to": "p", "label": "all supported"}, {"from": "c", "to": "n", "label": "support missing"}]}'''

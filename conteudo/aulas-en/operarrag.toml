@@ -1,0 +1,169 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "When someone complains about an answer, follow its path in order: was the document in the index, did the search bring it, did the answer follow it? The first step that failed is the one you fix."
+imagine = """
+A parcel has not arrived. The delivery company does not start by questioning the driver. It looks at the records in order: did it leave the warehouse? Did it reach the town? Was it loaded into the van?
+
+The first "no" shows where to look. Without records, all you can do is ask everyone and believe whoever speaks loudest.
+"""
+
+[preveja]
+intro = "Each complaint carries what was recorded at the time: the policy that should have appeared, what was in the index, what the search brought and whether a person judged the answer to be supported. The cases are invented."
+codigo = '''
+from collections import Counter
+complaints = [
+    {"policy": "P7", "index": ["P7", "P9"], "brought": ["P9"], "supported": True},
+    {"policy": "P20", "index": ["P7", "P9"], "brought": ["P7"], "supported": True},
+    {"policy": "P9", "index": ["P7", "P9"], "brought": ["P9"], "supported": False},
+    {"policy": "P7", "index": ["P7", "P9"], "brought": ["P9"], "supported": False},
+]
+def where_it_failed(c):
+    if c["policy"] not in c["index"]:
+        return "load"
+    if c["policy"] not in c["brought"]:
+        return "search"
+    return "check the question" if c["supported"] else "generation"
+causes = Counter(where_it_failed(c) for c in complaints)
+print(causes.most_common())
+'''
+pergunta = "The last complaint failed in the search and also in the generation. Does it count as `search`, as `generation` or as both?"
+resposta = "It counts as `search`. The function stops at the first failure, because whatever comes later already received the wrong material. The total is 2 for search, 1 for load and 1 for generation, and the search becomes this week's priority."
+
+[rodar]
+intro = "Follow `causes` at the end. The list runs from the most frequent cause to the least frequent."
+
+[[linhas]]
+n = 1
+faz = "Brings in the counter."
+porque = "It turns loose cases into a priority."
+[[linhas]]
+n = 2
+faz = "Opens the list of complaints."
+porque = "Each one is a record, not somebody's recollection."
+[[linhas]]
+n = 3
+faz = "The policy was in the index and the search brought another."
+porque = "The answer followed the wrong passage."
+[[linhas]]
+n = 4
+faz = "Policy P20 was never loaded."
+porque = "No tuning of the search would find what is not there."
+[[linhas]]
+n = 5
+faz = "The search was right and the answer strayed from the passage."
+porque = "Only here is it worth changing the request to the model."
+[[linhas]]
+n = 6
+faz = "The search missed, and the answer did not follow the passage either."
+porque = "There are two defects, and one comes first."
+[[linhas]]
+n = 8
+faz = "Creates the diagnosis."
+porque = "The same order of questions works for any case."
+[[linhas]]
+n = 9
+faz = "Asks whether the policy was in the index."
+porque = "It is the cheapest check, so it comes first."
+[[linhas]]
+n = 10
+faz = "Points to the load."
+porque = "Another team often owns this step."
+[[linhas]]
+n = 11
+faz = "Asks whether the search brought the policy."
+porque = "It only makes sense once you know it was there."
+[[linhas]]
+n = 12
+faz = "Points to the search."
+porque = "The fixes are chunking, filters, hybrid search or reranking."
+[[linhas]]
+n = 13
+faz = "Separates a generation failure from a case with no failure."
+porque = "If everything passed, the question may be ambiguous or the policy badly written."
+[[linhas]]
+n = 14
+faz = "Counts the causes."
+porque = "One complaint is a case. The count shows the pattern."
+[[linhas]]
+n = 15
+faz = "Shows them from the most common to the rarest."
+porque = "The list says where the next day of work pays off most."
+
+[quebre]
+intro = "The complaint is from yesterday. To investigate, someone repeated the question today, with today's index."
+codigo = '''
+index_today = {"P7": "taxi up to 75 pounds"}
+complaint = {"day": "yesterday", "policy": "P7", "answer": "taxi up to 60 pounds"}
+text = index_today[complaint["policy"]]
+if complaint["answer"] == text:
+    print("Answer matches the passage")
+else:
+    print("The model is to blame: it swapped", text, "for", complaint["answer"])
+'''
+ler = "The program blames the model, and the accusation is false. Yesterday the policy said 60. The text changed overnight, and yesterday's answer was compared with today's passage. The team would spend the week changing the part that worked."
+conserto = '''
+versions = {("P7", 1): "taxi up to 60 pounds", ("P7", 2): "taxi up to 75 pounds"}
+complaint = {"day": "yesterday", "policy": "P7", "version": 1, "answer": "taxi up to 60 pounds"}
+text = versions[(complaint["policy"], complaint["version"])]
+current = max(v for policy, v in versions if policy == "P7")
+if complaint["answer"] == text:
+    print("The model followed the passage it received")
+if complaint["version"] < current:
+    print(f"Version {current} applies today: check the time of the load")
+'''
+porque = "With every answer, record the code and version of the passages, the search score and the versions of the model and of the prompt. With that, you can recreate the scene. Limit who reads these records and how long they are kept, because questions may contain personal data."
+
+[agora]
+pedido = "Measure how far behind the index is. For three policies, you have the hour each was published and the hour it entered the index. Show the ones that took more than 2 hours, and the longest delay."
+dica = "Use whole hours on the same day. The delay is the entry minus the publication."
+solucao = '''
+policies = {"P7": (9, 10), "P9": (8, 13), "P15": (14, 15)}
+delays = {name: entered - published for name, (published, entered) in policies.items()}
+for name, hours in delays.items():
+    notice = "over the limit" if hours > 2 else "ok"
+    print(f"{name}: {hours} h, {notice}")
+print("Longest delay:", max(delays.values()), "h")
+'''
+explica = "P9 took 5 hours. During that time, the assistant answered from the old version, with no error in the records. That is why the delay deserves an alert of its own."
+
+[lembrar]
+resumo = "Follow the answer in order and fix the first step that failed."
+[[lembrar.perguntas]]
+p = "Why stop at the first failure?"
+r = "Because the later steps worked with the wrong material. Fixing the first one may solve the others."
+[[lembrar.perguntas]]
+p = "What does a record need in order to recreate the scene?"
+r = "The question, the passages with code and version, the scores, the answer and the versions of the model and the prompt."
+[[lembrar.perguntas]]
+p = "Does an evaluation before release replace watching the system in use?"
+r = "No. People ask things the test set did not foresee, and the store changes. Real failures should go back into the set."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Barnett and others (2024), Seven Failure Points When Engineering a Retrieval Augmented Generation System"
+url = "https://doi.org/10.1145/3644815.3644945"
+apoia = "Seven failure points seen in three systems, from an answer missing from the store to a passage that arrived and was not used, and the conclusion that validation is only feasible in operation. DOI 10.1145/3644815.3644945."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Es and others (2024), RAGAs: Automated Evaluation of Retrieval Augmented Generation"
+url = "https://doi.org/10.18653/v1/2024.eacl-demo.16"
+apoia = "The separate dimensions of evaluation: the passage retrieved, faithfulness to it and the quality of the answer. DOI 10.18653/v1/2024.eacl-demo.16."
+
+[[visuais]]
+id = "etapas"
+secao = "rodar"
+titulo = "The first no points to the fix"
+como = "Go down the questions on the left. At the first no, follow the arrow to the fix."
+alt = "Three questions in order: indexed, retrieved and supported; each no leads to redoing the load, tuning the search or tuning the generation"
+svg = '''
+<svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><rect x="14" y="16" width="136" height="44" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="82.0" y="43.2" font-size="15" fill="#e6edf3" text-anchor="middle">Indexed?</text><path d="M150 38L195 38" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M206 38L195.0 44.0L195.0 32.0z" fill="#fb8b8b"/><text x="178" y="30" font-size="15" fill="#fb8b8b" text-anchor="middle">no</text><rect x="208" y="16" width="180" height="44" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="298.0" y="43.2" font-size="15" fill="#e6edf3" text-anchor="middle">redo the load</text><path d="M82 60L82 69" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M82 80L76.0 69.0L88.0 69.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M82 60L82 69"/></circle><text x="96" y="76" font-size="15" fill="#34d399" text-anchor="start">yes</text><rect x="14" y="82" width="136" height="44" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="82.0" y="109.2" font-size="15" fill="#e6edf3" text-anchor="middle">Retrieved?</text><path d="M150 104L195 104" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M206 104L195.0 110.0L195.0 98.0z" fill="#fb8b8b"/><text x="178" y="96" font-size="15" fill="#fb8b8b" text-anchor="middle">no</text><rect x="208" y="82" width="180" height="44" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="298.0" y="109.2" font-size="15" fill="#e6edf3" text-anchor="middle">tune the search</text><path d="M82 126L82 135" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M82 146L76.0 135.0L88.0 135.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M82 126L82 135"/></circle><text x="96" y="142" font-size="15" fill="#34d399" text-anchor="start">yes</text><rect x="14" y="148" width="136" height="44" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="82.0" y="175.2" font-size="15" fill="#e6edf3" text-anchor="middle">Supported?</text><path d="M150 170L195 170" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M206 170L195.0 176.0L195.0 164.0z" fill="#fb8b8b"/><text x="178" y="162" font-size="15" fill="#fb8b8b" text-anchor="middle">no</text><rect x="208" y="148" width="180" height="44" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="298.0" y="175.2" font-size="15" fill="#e6edf3" text-anchor="middle">tune the generation</text><path d="M82 192L82 207" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M82 218L76.0 207.0L88.0 207.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M82 192L82 207"/></circle><text x="96" y="208" font-size="15" fill="#34d399" text-anchor="start">yes</text><rect x="14" y="220" width="372" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="245.2" font-size="15" fill="#e6edf3" text-anchor="middle">No error in these steps: check the question</text></svg>
+'''
+
+[[visuais]]
+id = "causas"
+secao = "lembrar"
+titulo = "The same complaint can have four origins"
+como = "Fishbone. The head is the effect; each branch is an origin with an example."
+alt = "Wrong answer with four origins: missing policy in the load, wrong passage in the search, invented sentence in the generation and a trace with no version"
+spec = '''{"title": "", "width": 640, "type": "fishbone", "represents": "where a wrong answer starts", "effect": "Wrong answer", "categories": [{"label": "Load", "causes": ["Missing policy"]}, {"label": "Search", "causes": ["Wrong passage"]}, {"label": "Generation", "causes": ["Invented sentence"]}, {"label": "Trace", "causes": ["No version"]}]}'''

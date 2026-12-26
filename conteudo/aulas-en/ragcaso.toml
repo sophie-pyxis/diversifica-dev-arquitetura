@@ -1,0 +1,200 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "A policy assistant brings together what you have seen: filtering by group, searching, citing and refusing. It is only released once it passes an evaluation that tests each of those parts."
+imagine = """
+Before opening night, a theatre group holds a dress rehearsal. It is not enough for each person to know their own lines. You need to see the lights come up on time, someone forget their words and the play carry on.
+
+The rehearsal includes things going wrong on purpose. An opening night without one is the first test, held in front of the audience.
+"""
+
+[preveja]
+intro = "**The case.** The Sunflower Co-operative, which is fictional, wants an assistant that answers questions about internal policies. The constraint: a board policy must not appear to anyone else. The answer here is the passage itself, with no language model, and the search counts words. `exam` holds the question and the expected policy, or `None` when refusing is right."
+codigo = '''
+policies = {
+    "P7": ("everyone", "taxi paid up to 60 pounds"),
+    "P9": ("everyone", "leave requested 30 days ahead"),
+    "P12": ("board", "bonus paid in March"),
+}
+def answer(question, group):
+    words = set(question.split())
+    scores = {c: len(words & set(t.split())) for c, (g, t) in policies.items() if g in ("everyone", group)}
+    best = max(scores, key=scores.get)
+    return best if scores[best] >= 2 else None
+
+exam = [("taxi up to how much", "P7"), ("leave how many days", "P9"), ("bonus paid when", None), ("meal voucher", None)]
+for question, expected in exam:
+    code = answer(question, "everyone")
+    text = f"{policies[code][1]} [{code}]" if code else "I found no policy about this"
+    print("right" if code == expected else "wrong", "|", question, "|", text)
+'''
+pergunta = "Someone in the `everyone` group asks about the bonus. The word `paid` is also in the taxi policy. Does the assistant cite P7, show P12 or refuse?"
+resposta = "It refuses. P12 is not scored, because of the group. P7 shares one word, and the minimum is 2. The refusal does not reveal that a restricted policy exists, and the exam counts this answer as right."
+
+[rodar]
+intro = "Follow the four questions. Two call for an answer and two call for a refusal. An exam with only the first two would leave half the system untested."
+
+[[linhas]]
+n = 1
+faz = "Opens the policies."
+porque = "Each carries its group and text."
+[[linhas]]
+n = 2
+faz = "Stores the taxi policy."
+porque = "Everyone may read it."
+[[linhas]]
+n = 3
+faz = "Stores the leave policy."
+porque = "Everyone may read it."
+[[linhas]]
+n = 4
+faz = "Stores the bonus policy."
+porque = "Only the board may read it."
+[[linhas]]
+n = 6
+faz = "Creates the assistant."
+porque = "The group comes from the login, apart from the question."
+[[linhas]]
+n = 7
+faz = "Splits the question into words."
+porque = "This is the miniature imitation of hybrid search."
+[[linhas]]
+n = 8
+faz = "Scores only what the group may read."
+porque = "The filter happens inside the search, not afterwards."
+[[linhas]]
+n = 9
+faz = "Picks the best one."
+porque = "The best may still be poor."
+[[linhas]]
+n = 10
+faz = "Returns the code or nothing."
+porque = "The minimum of 2 is what makes refusing possible."
+[[linhas]]
+n = 12
+faz = "Builds the exam."
+porque = "The expected answers were written before running it."
+[[linhas]]
+n = 13
+faz = "Goes through the questions."
+porque = "The same questions apply to every future version."
+[[linhas]]
+n = 14
+faz = "Asks as someone in the ordinary group."
+porque = "A full exam repeats this for each group."
+[[linhas]]
+n = 15
+faz = "Builds the answer with a citation, or the refusal."
+porque = "The program writes the citation."
+[[linhas]]
+n = 16
+faz = "Compares with what was expected."
+porque = "The result shows which question failed, not only an average."
+
+[arquitetura]
+decisao = "Sunflower releases a read-only assistant, with group filtering in the search, hybrid search, mandatory citation and refusal. A version only moves forward if it passes every minimum. The price is launching later and leaving some legitimate questions unanswered."
+validade = """
+Review this when the assistant starts serving outside customers, when it gains an action beyond answering, or when the store grows tenfold.
+
+Review the minimums every quarter using real failures. If refusals go over an agreed limit, either a policy or the search is lacking.
+"""
+[[arquitetura.opcoes]]
+nome = "RAG with filter, citation, refusal and minimums"
+ganha = "Answers people can check, and restricted policies out of reach."
+custa = "An evaluation set to maintain and a slower launch."
+motivo = "Chosen: it meets the constraint and shows the evidence."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ordinary search that lists documents"
+ganha = "No risk of an invented answer, and lower cost."
+custa = "The person reads the whole document."
+motivo = "Turned down as the destination. It is the safe fallback if the assistant fails."
+[[arquitetura.opcoes]]
+nome = "An assistant with no refusal and a notice that it may be wrong"
+ganha = "Always answers."
+custa = "The notice passes the responsibility to the person asking."
+motivo = "Turned down: a wrong answer about leave costs somebody."
+
+[quebre]
+intro = "The taxi policy went from 60 to 75 pounds, and the index has already been updated. The automated exam ran overnight."
+codigo = '''
+policies = {"P7": "taxi paid up to 75 pounds"}
+exam = [("taxi up to how much", "taxi paid up to 60 pounds")]
+for question, expected in exam:
+    answer = policies["P7"]
+    print("Answer:", answer)
+    print("Passed" if answer == expected else "Failed: go back to the previous version")
+'''
+ler = "The assistant answered correctly and failed. The exam kept a copy of the old text. If the team obeys, it goes back to the version that answers 60 pounds, the wrong one."
+conserto = '''
+policies = {"P7": {"version": 2, "text": "taxi paid up to 75 pounds"}}
+exam = [{"question": "taxi up to how much", "policy": "P7", "checked_at_version": 1}]
+for case in exam:
+    policy = policies[case["policy"]]
+    if case["checked_at_version"] < policy["version"]:
+        print(f"{case['policy']}: exam out of date, a person checks before judging")
+    else:
+        print("Compare the answer with:", policy["text"])
+'''
+porque = "The exam points to the policy and stores the version at which it was checked. When the policy changes, the question leaves the count until someone reviews it. An evaluation set needs an owner and maintenance too."
+
+[agora]
+pedido = "Work out the cost per resolved question. There are 100 thousand questions a month, with 2,100 input tokens and 300 output tokens, at 15 and 60 pounds per million tokens. The assistant resolves 80%. The figures are invented."
+dica = "Work out the cost of one question, multiply by the volume and divide by the resolved ones."
+solucao = '''
+questions = 100_000
+one = (2_100 * 15 + 300 * 60) / 1_000_000
+month = questions * one
+resolved = questions * 80 // 100
+print(f"One question: {one:.4f} pounds")
+print(f"Month: {month:.0f} pounds")
+print(f"Per resolved question: {month / resolved:.4f} pounds")
+'''
+explica = "That is 4,950 pounds a month and about 6 pence per resolved question. It leaves out the search, the reranker, hosting and people. The 20 thousand unresolved ones cost money too: someone will deal with each of them."
+
+[lembrar]
+resumo = "Filter, search, cite or refuse, and only release with evidence."
+[[lembrar.perguntas]]
+p = "Which numbers do you require before release?"
+r = "Right passage found, sentences supported, correct refusals and zero leaks between groups, each with its own minimum."
+[[lembrar.perguntas]]
+p = "Why should the refusal not say that a restricted policy exists?"
+r = "Because its existence is already information. You can direct the person to the team responsible without confirming the subject."
+[[lembrar.perguntas]]
+p = "What do you cut if the deadline is halved?"
+r = "The scope: fewer policies and a single group. The filter, citation, refusal and exam stay, because they are what makes the assistant trustworthy."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen and others (2024), Benchmarking Large Language Models in Retrieval-Augmented Generation"
+url = "https://doi.org/10.1609/aaai.v38i16.29728"
+apoia = "An evaluation of models on four RAG abilities, among them refusing when the answer is missing. The models tested struggled. DOI 10.1609/aaai.v38i16.29728."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Barnett and others (2024), Seven Failure Points When Engineering a Retrieval Augmented Generation System"
+url = "https://doi.org/10.1145/3644815.3644945"
+apoia = "Lessons from three real systems: known failure points, and validation that continues while the system is in use. DOI 10.1145/3644815.3644945."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon Bedrock: how knowledge bases work"
+url = "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html"
+apoia = "The stages of a real service, from preparing the documents to the answer with the retrieved passage."
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "There are two correct endings"
+como = "Go down the arrows. The path divides after the search."
+alt = "The question with groups and the policies in force enter the filtered search; if something is found, it answers with a citation; if nothing fits, it refuses and names a team"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="14" y="14" width="172" height="46" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="100.0" y="42.2" font-size="15" fill="#e6edf3" text-anchor="middle">Question + groups</text><rect x="214" y="14" width="172" height="46" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="300.0" y="42.2" font-size="15" fill="#e6edf3" text-anchor="middle">Policies in force</text><path d="M100 60L100 75" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M100 86L94.0 75.0L106.0 75.0z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M100 60L100 75"/></circle><path d="M300 60L300 75" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M300 86L294.0 75.0L306.0 75.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M300 60L300 75"/></circle><rect x="14" y="88" width="372" height="42" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="200.0" y="114.2" font-size="15" fill="#e6edf3" text-anchor="middle">Filters by group and searches</text><path d="M100 130L100 153" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M100 164L94.0 153.0L106.0 153.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M100 130L100 153"/></circle><path d="M300 130L300 153" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M300 164L294.0 153.0L306.0 153.0z" fill="#fb8b8b"/><text x="112" y="152" font-size="15" fill="#34d399" text-anchor="start">found</text><text x="312" y="152" font-size="15" fill="#fb8b8b" text-anchor="start">nothing fits</text><rect x="14" y="166" width="172" height="52" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="100.0" y="187.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Answers</text><text x="100.0" y="207.2" font-size="15" fill="#e6edf3" text-anchor="middle">with the citation</text><rect x="214" y="166" width="172" height="52" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="300.0" y="187.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Refuses</text><text x="300.0" y="207.2" font-size="15" fill="#e6edf3" text-anchor="middle">and names a team</text><text x="200" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">Both endings go into the evaluation</text></svg>
+'''
+
+[[visuais]]
+id = "portoes"
+secao = "lembrar"
+titulo = "Three limits, and none makes up for another"
+como = "Each panel is a condition for release: the first two are minimums, and no leak at all is accepted. The values are choices made for this example."
+alt = "Right passage 90%, right refusal 95% and zero leaks"
+spec = '''{"title": "", "width": 640, "type": "kpis", "represents": "conditions for release, chosen in the example", "items": [{"label": "Right passage", "value": "90", "unit": "%"}, {"label": "Right refusal", "value": "95", "unit": "%"}, {"label": "Leaks", "value": "0", "unit": ""}]}'''

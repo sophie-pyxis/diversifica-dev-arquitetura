@@ -1,0 +1,202 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A RAG system has two paths. The preparation path splits and labels each document once; the answer path searches and replies for every question. Whatever the second path needs to know has to be stored by the first."
+imagine = """
+A library receives a new book. Someone sticks on the shelf label, records the edition and marks whether it can go home or only be read there. This happens once.
+
+At the desk, service is quick because it trusts the labels. If nobody marked the book as reference only, the person at the desk has no way of guessing.
+"""
+
+[preveja]
+intro = "The policies belong to the Sunflower Co-operative, which is fictional. A **passage** is a piece of the document. **Metadata** is information about the passage, such as the policy code and the group allowed to read it. The search counts words; a real system would use vectors too."
+codigo = '''
+index = []
+def prepare(code, text, group):
+    for number, passage in enumerate(text.split(". "), 1):
+        index.append({"id": f"{code}.{number}", "text": passage, "group": group})
+
+def answer(question, groups):
+    words = set(question.split())
+    visible = [p for p in index if p["group"] in groups]
+    return max(visible, key=lambda p: len(words & set(p["text"].split())))
+
+prepare("P7", "The taxi is paid up to 60 pounds. The receipt is due in 5 days", "everyone")
+prepare("P12", "The board bonus is paid in March", "board")
+for groups in [["everyone"], ["everyone", "board"]]:
+    found = answer("when is the bonus paid", groups)
+    print(groups, "->", found["id"], "|", found["text"])
+'''
+pergunta = "Someone who is only in the `everyone` group asks about the bonus. What appears: P12, P7.1 or an error?"
+resposta = "P7.1, which is about taxis. The bonus passage did not even take part, because the filter came before the choice. The answer does not help, but it does not leak either. Refusing when nothing fits is the step still missing."
+
+[rodar]
+intro = "Watch the `visible` list. For someone only in `everyone`, it has two passages; for the board, three."
+
+[[linhas]]
+n = 1
+faz = "Creates the empty index."
+porque = "It is where the two paths meet."
+[[linhas]]
+n = 2
+faz = "Opens the preparation path."
+porque = "It receives the group along with the text. After the split, it would be too late to find out."
+[[linhas]]
+n = 3
+faz = "Splits the text into sentences and numbers them from 1."
+porque = "The number lets you point to a piece, not to the whole document."
+[[linhas]]
+n = 4
+faz = "Stores the passage with its code and group."
+porque = "Each piece carries its own labels, because it will travel alone."
+[[linhas]]
+n = 6
+faz = "Opens the answer path."
+porque = "It runs for every question, so it needs to be short."
+[[linhas]]
+n = 7
+faz = "Splits the question into words."
+porque = "This is the miniature equivalent of turning the question into a vector."
+[[linhas]]
+n = 8
+faz = "Keeps only the passages the groups may read."
+porque = "The filter comes before the choice, and uses what preparation stored."
+[[linhas]]
+n = 9
+faz = "Returns the passage with the most shared words."
+porque = "Whatever was filtered out cannot win."
+[[linhas]]
+n = 11
+faz = "Prepares the taxi policy."
+porque = "One document became two passages."
+[[linhas]]
+n = 12
+faz = "Prepares the board policy."
+porque = "The group is set by whoever publishes the policy, not by whoever asks."
+[[linhas]]
+n = 13
+faz = "Repeats with two lists of groups."
+porque = "The same question can have different answers for different people."
+[[linhas]]
+n = 14
+faz = "Finds the passage."
+porque = "In a real system, the groups come from the login, never from the text of the question."
+[[linhas]]
+n = 15
+faz = "Shows the passage with its identifier."
+porque = "The identifier lets people check the source."
+
+[arquitetura]
+decisao = "Sunflower stores the code, version, status and group with every passage during preparation, and refuses any document without those labels. The price is stricter registration and a load that stops when information is missing."
+validade = """
+Review this when a use appears that the labels do not cover, such as deleting by person mentioned. Adding a new label means preparing everything again.
+
+Review it too if every document becomes public: the group loses its purpose, but the code and version are still needed.
+"""
+[[arquitetura.opcoes]]
+nome = "Label during preparation"
+ganha = "Citation, filtering and deletion work from day one."
+custa = "Slower registration and a load that refuses incomplete documents."
+motivo = "Chosen: the answer can only use what preparation stored."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Index now and label later"
+ganha = "A demo ready sooner."
+custa = "Rebuilding the index, and a period without a reliable filter."
+motivo = "Turned down: there are restricted policies from the first load."
+[[arquitetura.opcoes]]
+nome = "Check permission in another system for every question"
+ganha = "Permissions always current."
+custa = "One more call per passage and a dependency on the path."
+motivo = "Turned down for now: groups rarely change. It returns to the table if they change daily."
+
+[quebre]
+intro = "The first load was done in a hurry, before anyone thought about groups. The answer path already filters."
+codigo = '''
+index = [
+    {"id": "P7.1", "text": "The taxi is paid up to 60 pounds"},
+    {"id": "P12.1", "text": "The board bonus is paid in March"},
+]
+visible = [p for p in index if p["group"] in ["everyone"]]
+print(len(visible), "visible passages")
+'''
+ler = "Read the last line: `KeyError: 'group'`. The key asked for does not exist in the passage. The error shows up in the answer path, but the cause is in preparation, which did not store the label. The worst fix would be `p.get(\"group\", \"everyone\")`: the error disappears and the board policy is left open."
+conserto = '''
+documents = [
+    ("P7", "The taxi is paid up to 60 pounds", "everyone"),
+    ("P12", "The board bonus is paid in March", None),
+]
+index = []
+for code, text, group in documents:
+    if group is None:
+        print(f"{code}: left out of the index, nobody said who may read it")
+        continue
+    index.append({"id": f"{code}.1", "text": text, "group": group})
+visible = [p for p in index if p["group"] in ["everyone"]]
+print(len(visible), "visible passage")
+'''
+porque = "Go back to the source and prepare it again. A document without a label stays out until someone answers for it. That way the doubt becomes registration work, not a leak."
+
+[agora]
+pedido = "Policy P3 has been withdrawn, but it is still in the index and mentions taxis with an old limit. Store an `in_force` label and make the search ignore withdrawn policies."
+dica = "The filter can have two conditions joined by `and`."
+solucao = '''
+index = [
+    {"id": "P3.1", "text": "The taxi is paid up to 40 pounds", "group": "everyone", "in_force": False},
+    {"id": "P7.1", "text": "The taxi is paid up to 60 pounds", "group": "everyone", "in_force": True},
+]
+def answer(question, groups):
+    words = set(question.split())
+    visible = [p for p in index if p["group"] in groups and p["in_force"]]
+    return max(visible, key=lambda p: len(words & set(p["text"].split())))
+found = answer("how is the taxi paid", ["everyone"])
+print(found["id"], "|", found["text"])
+'''
+explica = "Both texts share the same words with the question. Without the label, P3 would win, because it comes first in the list. The search measures similarity, and similarity does not say which policy is in force."
+
+[lembrar]
+resumo = "Whatever the answer needs to know, preparation has to store."
+[[lembrar.perguntas]]
+p = "What runs once per document and what runs once per question?"
+r = "Per document: extract, split, label, create the vector and index. Per question: filter, search, build the request and answer."
+[[lembrar.perguntas]]
+p = "Why does the filter use the groups from the login?"
+r = "Because the text of the question is written by the person asking. They could claim to be in any group."
+[[lembrar.perguntas]]
+p = "Name three labels and what they are for."
+r = "The code is for citing, the status is for not using a withdrawn policy, and the group is for filtering who may read."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lewis and others (2020), Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (NeurIPS 2020)"
+url = "https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html"
+apoia = "The separation between an index of documents, built beforehand, and the generator, which receives the passages at question time."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon Bedrock: how knowledge bases work"
+url = "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html"
+apoia = "Preparation (text, passages, vectors and the link to the original document) and runtime (question vector, search and augmented request)."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP, LLM08:2025 Vector and Embedding Weaknesses"
+url = "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+apoia = "Keeping permission with the data and classifying what is in the store to control access."
+
+[[visuais]]
+id = "rotas"
+secao = "rodar"
+titulo = "The index is where the two paths meet"
+como = "Two paths. Preparation is at the top and the answer at the bottom. They only touch at the index."
+alt = "On the top path, the policy is split, labelled and stored in the index; on the bottom path, the question with its groups consults the index and gets the visible passage"
+svg = '''
+<svg viewBox="0 0 400 334" font-family="system-ui"><rect width="400" height="334" fill="#0f1419"/><text x="200" y="22" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">PREPARE: once per document</text><rect x="16" y="34" width="112" height="54" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="72.0" y="56.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Policy</text><text x="72.0" y="76.2" font-size="15" fill="#e6edf3" text-anchor="middle">PDF</text><rect x="150" y="34" width="100" height="54" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="200.0" y="66.2" font-size="15" fill="#e6edf3" text-anchor="middle">Split</text><rect x="272" y="34" width="112" height="54" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="328.0" y="56.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Label</text><text x="328.0" y="76.2" font-size="15" fill="#e6edf3" text-anchor="middle">who reads</text><path d="M128 61L138 61" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M149 61L138.0 67.0L138.0 55.0z" fill="#a9b7c6"/><path d="M250 61L260 61" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M271 61L260.0 67.0L260.0 55.0z" fill="#a9b7c6"/><path d="M328 88L328 112L260 112L260 117" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M260 128L254.0 117.0L266.0 117.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M328 88L328 112L260 112L260 117"/></circle><rect x="120" y="130" width="160" height="46" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="200.0" y="158.2" font-size="15" fill="#e6edf3" text-anchor="middle">Index</text><path d="M140 236L140 188" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M140 177L146.0 188.0L134.0 188.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M140 236L140 188"/></circle><path d="M260 176L260 225" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M260 236L254.0 225.0L266.0 225.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M260 176L260 225"/></circle><rect x="16" y="238" width="180" height="54" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="106.0" y="260.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Question</text><text x="106.0" y="280.2" font-size="15" fill="#e6edf3" text-anchor="middle">with the groups</text><rect x="204" y="238" width="180" height="54" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="294.0" y="260.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Visible passage</text><text x="294.0" y="280.2" font-size="15" fill="#e6edf3" text-anchor="middle">and the answer</text><text x="200" y="318" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">ANSWER: once per question</text></svg>
+'''
+
+[[visuais]]
+id = "etiquetas"
+secao = "quebre"
+titulo = "Every passage carries its own label"
+como = "Linked tables. One document has many passages. PK identifies the row; FK points to the document."
+alt = "Document table, with code, version and status, linked to many passages, with identifier, code, group and vector"
+spec = '''{"title": "", "width": 640, "type": "er", "represents": "document and passages", "entities": [{"id": "d", "label": "document", "fields": [{"name": "code", "type": "text", "pk": true}, {"name": "version", "type": "integer"}, {"name": "in_force", "type": "yes/no"}]}, {"id": "t", "label": "passage", "fields": [{"name": "id", "type": "text", "pk": true}, {"name": "code", "type": "text", "fk": true}, {"name": "group", "type": "text"}, {"name": "vector", "type": "numbers"}]}], "rels": [{"from": "d", "to": "t", "card": "1:n", "label": "has"}]}'''

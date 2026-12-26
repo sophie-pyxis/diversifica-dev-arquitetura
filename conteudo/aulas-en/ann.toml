@@ -1,0 +1,211 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A vector index avoids comparing the question with every vector. In exchange for speed, it sometimes misses a true neighbour, and that loss has to be measured against exact search."
+imagine = """
+You are looking for salt in a large supermarket. Nobody walks down every aisle: you go straight to the seasonings. It nearly always works.
+
+One day the rock salt is at the end of the next aisle, beside the charcoal. Anyone who only checked the seasonings leaves thinking the shop does not sell it.
+"""
+
+[preveja]
+intro = "There are 300 invented points on a plane, standing in for vectors with hundreds of numbers. The index is a minimal version of the idea: it divides the plane into four blocks and looks only at the question's block. **Recall** is the share of the 5 true neighbours it finds."
+codigo = '''
+from random import Random
+draw = Random(7)
+def draw_points(how_many):
+    return [(draw.randint(0, 99), draw.randint(0, 99)) for _ in range(how_many)]
+def in_block(x, y):
+    return [p for p in points if p[0] // 50 == x // 50 and p[1] // 50 == y // 50]
+def nearest_five(candidates, x, y):
+    return sorted(candidates, key=lambda p: ((p[0] - x) ** 2 + (p[1] - y) ** 2, p))[:5]
+points = draw_points(300)
+for x, y in [(20, 20), (48, 60)]:
+    exact = nearest_five(points, x, y)
+    block = in_block(x, y)
+    fast = nearest_five(block, x, y)
+    found = len(set(exact) & set(fast))
+    print(f"({x}, {y}): compared {len(block)} of 300, found {found} of 5")
+'''
+pergunta = "The question (48, 60) sits near the line that divides the blocks, at 50. Does the fast search find 5, 3 or none of the 5 neighbours?"
+resposta = "It finds 3 of 5. Two neighbours live across the line, and the search did not look there. The question (20, 20) sits in the middle of a block and loses nothing. Both compared about a quarter of the points."
+
+[rodar]
+intro = "Look at `exact` and `fast` on the second pass. Points whose first number is 50 or more appear only in the exact one."
+
+[[linhas]]
+n = 1
+faz = "Brings in the random generator."
+porque = "The points need to vary, but be repeatable."
+[[linhas]]
+n = 2
+faz = "Fixes the seed."
+porque = "With the same seed, someone else can redo the measurement."
+[[linhas]]
+n = 3
+faz = "Creates the function that draws points."
+porque = "Each point plays the part of a passage turned into a vector."
+[[linhas]]
+n = 4
+faz = "Returns pairs of numbers from 0 to 99."
+porque = "Two numbers fit in a drawing."
+[[linhas]]
+n = 5
+faz = "Creates the function that picks out a block."
+porque = "It is the whole index in this lesson."
+[[linhas]]
+n = 6
+faz = "Keeps only the points in the same block."
+porque = "Whole division by 50 gives 0 or 1 in each direction."
+[[linhas]]
+n = 7
+faz = "Creates the nearest search."
+porque = "Both searches use the same sum. Only the list they receive changes."
+[[linhas]]
+n = 8
+faz = "Sorts by distance and keeps 5."
+porque = "The distance is squared, which does not change the order."
+[[linhas]]
+n = 9
+faz = "Draws 300 points."
+porque = "This is our whole store."
+[[linhas]]
+n = 10
+faz = "Tests one question in the middle and one at the edge."
+porque = "A single question would give a false impression."
+[[linhas]]
+n = 11
+faz = "Compares with every point."
+porque = "This is the exact search, the yardstick. Without it, you cannot know what was lost."
+[[linhas]]
+n = 12
+faz = "Separates the points in the same block."
+porque = "This is where the work shrinks and the risk appears."
+[[linhas]]
+n = 13
+faz = "Searches only inside the block."
+porque = "The answer looks the same whether it is right or incomplete."
+[[linhas]]
+n = 14
+faz = "Counts the neighbours in common."
+porque = "This is the recall of the index."
+[[linhas]]
+n = 15
+faz = "Shows the effort and the recall."
+porque = "One number without the other does not let you decide."
+
+[arquitetura]
+decisao = "Sunflower starts with exact search. It has 8 thousand passages, and the whole sum fits well within the response time. The price is accepting that this choice has a time limit: the time grows with the store."
+validade = "Review this when exact search goes over 50 ms on the production machine, or when the store reaches hundreds of thousands of passages. Before switching, keep the exact answers to a set of questions: they will be the yardstick for the index."
+[[arquitetura.opcoes]]
+nome = "Exact search"
+ganha = "Recall of 100% and no parameter to tune."
+custa = "The time grows with every new passage."
+motivo = "Chosen: with 8 thousand passages, there is no delay to solve."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "An approximate index from the start"
+ganha = "Ready to grow."
+custa = "Missed neighbours, extra memory and parameters to measure."
+motivo = "Turned down for now: it would pay a cost today for a size that may never come."
+[[arquitetura.opcoes]]
+nome = "Keep the answers to repeated questions"
+ganha = "An immediate reply to anything already asked."
+custa = "Does not help a new question and may deliver an old policy."
+motivo = "Turned down as a search solution: it does not shorten the first search."
+
+[quebre]
+intro = "The team measured recall with three questions chosen by hand and approved the index."
+codigo = '''
+from random import Random
+draw = Random(7)
+points = [(draw.randint(0, 99), draw.randint(0, 99)) for _ in range(300)]
+
+def recall(x, y):
+    order = sorted(points, key=lambda p: ((p[0] - x) ** 2 + (p[1] - y) ** 2, p))
+    block = [p for p in order if p[0] // 50 == x // 50 and p[1] // 50 == y // 50]
+    return len(set(order[:5]) & set(block[:5])) / 5
+
+test = [(20, 20), (75, 75), (25, 75)]
+average = sum(recall(x, y) for x, y in test) / len(test)
+print(f"Average recall: {average:.0%}")
+'''
+ler = "The program says 100%, and the sum is right. The problem is in the questions: all three land in the middle of a block. The index was tested only where it does not fail."
+conserto = '''
+from random import Random
+draw = Random(7)
+points = [(draw.randint(0, 99), draw.randint(0, 99)) for _ in range(300)]
+
+def recall(x, y):
+    order = sorted(points, key=lambda p: ((p[0] - x) ** 2 + (p[1] - y) ** 2, p))
+    block = [p for p in order if p[0] // 50 == x // 50 and p[1] // 50 == y // 50]
+    return len(set(order[:5]) & set(block[:5])) / 5
+
+def measure(how_many):
+    return [recall(draw.randint(0, 99), draw.randint(0, 99)) for _ in range(how_many)]
+
+scores = measure(100)
+print(f"Average recall: {sum(scores) / 100:.0%}, worst case: {min(scores):.0%}")
+'''
+porque = "Measure with questions taken from real use, or drawn in a similar way, and look at the worst cases too. Here the average came to 94%, but one question found only 1 neighbour in 5. The average alone hides the group of people who always land on the edge."
+
+[agora]
+pedido = "Find out which stores can still use exact search. Suppose, with invented figures, that the machine compares 20 thousand vectors per millisecond and the limit is 50 ms. Test stores of 8 thousand, 400 thousand and 30 million vectors."
+dica = "Time is the total number of vectors divided by the speed. Compare it with the limit."
+solucao = '''
+per_ms = 20_000
+limit_ms = 50
+for vectors in [8_000, 400_000, 30_000_000]:
+    ms = vectors / per_ms
+    choice = "exact search" if ms <= limit_ms else "approximate index"
+    print(f"{vectors} vectors: {ms:.1f} ms, {choice}")
+print("Exact search fits up to", per_ms * limit_ms, "vectors")
+'''
+explica = "The store of 400 thousand still fits, at 20 ms. The one with 30 million would take 1,500 ms. Real speed depends on the size of the vectors, the machine and how many people ask at once, so measure your own."
+
+[lembrar]
+resumo = "An index trades neighbours for time; measure the trade against exact search."
+[[lembrar.perguntas]]
+p = "What is the recall of a vector index?"
+r = "The share of the true neighbours, found by exact search, that the index also returns."
+[[lembrar.perguntas]]
+p = "Does 99% recall guarantee good answers?"
+r = "No. The index may faithfully return the neighbours of a poor embedding. Whether the right passage appeared is another measurement."
+[[lembrar.perguntas]]
+p = "When should you not use an approximate index?"
+r = "When exact search fits the agreed time. It misses no neighbours and has no parameter to tune."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Aumüller, Bernhardsson and Faithfull (2020), ANN-Benchmarks: A benchmarking tool for approximate nearest neighbor algorithms"
+url = "https://doi.org/10.1016/j.is.2019.02.006"
+apoia = "A tool that compares indexes by quality and performance while varying their parameters. Very different approaches reached similar trade-offs. DOI 10.1016/j.is.2019.02.006."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Pan, Wang and Li (2024), Survey of vector database management systems"
+url = "https://doi.org/10.1007/s00778-024-00864-x"
+apoia = "The obstacles in storing vectors: their size, the cost of comparing them and the difficulty of combining search with filters. DOI 10.1007/s00778-024-00864-x."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon OpenSearch Service: k-NN search"
+url = "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/knn.html"
+apoia = "A real service in which vector search graphs take up memory and performance can suffer when they exceed the limit."
+
+[[visuais]]
+id = "mapa"
+secao = "rodar"
+titulo = "Whoever lives on the edge loses neighbours"
+como = "Map divided into four blocks. The blue block is the only one the fast search looks at. A circle is a neighbour found, a square is a neighbour missed. For clarity, only some of the other points are shown."
+alt = "Question near the central line: three neighbours in the same block were found and two, across the line, were missed"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="18" y="22" width="182" height="101" fill="#17293f"/><rect x="18" y="22" width="364" height="202" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M200 22L200 224" stroke="#a9b7c6" stroke-width="2" fill="none" stroke-dasharray="5 5"/><path d="M18 123L382 123" stroke="#a9b7c6" stroke-width="2" fill="none" stroke-dasharray="5 5"/><circle cx="168" cy="184" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="265" cy="198" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="117" cy="214" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="128" cy="200" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="74" cy="167" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="283" cy="75" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="276" cy="188" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="74" cy="77" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="67" cy="75" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="63" cy="83" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="304" cy="171" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="376" cy="143" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="157" cy="161" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="56" cy="77" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="355" cy="109" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="254" cy="117" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="243" cy="117" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="276" cy="77" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="294" cy="97" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="142" cy="103" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="355" cy="46" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="225" cy="151" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="27" cy="105" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="247" cy="208" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="358" cy="161" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="96" cy="109" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="218" cy="83" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="333" cy="127" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="88" cy="165" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="290" cy="176" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="211" cy="87" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="78" cy="48" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="358" cy="210" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="200" cy="123" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="312" cy="121" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="222" cy="182" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="67" cy="222" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="186" cy="68" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="193" cy="184" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="240" cy="101" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="362" cy="137" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="92" cy="91" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="85" cy="48" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="157" cy="60" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="186" cy="180" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="268" cy="26" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="301" cy="30" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="124" cy="172" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="31" cy="216" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="337" cy="70" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="186" cy="202" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="110" cy="137" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="20" cy="101" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="322" cy="192" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="240" cy="178" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="351" cy="123" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="351" cy="182" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="290" cy="105" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="236" cy="56" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="78" cy="218" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="261" cy="34" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="31" cy="159" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="369" cy="74" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="78" cy="208" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="286" cy="91" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="88" cy="89" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="103" cy="70" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="85" cy="103" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="45" cy="141" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="240" cy="26" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="106" cy="153" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="225" cy="81" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="168" cy="68" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="337" cy="153" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="250" cy="161" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="110" cy="109" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="222" cy="143" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="52" cy="169" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="88" cy="42" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="135" cy="188" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="344" cy="113" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="110" cy="133" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="27" cy="137" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="27" cy="125" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="254" cy="206" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="139" cy="155" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="366" cy="190" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="88" cy="87" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="168" cy="200" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="214" cy="204" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="139" cy="202" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="74" cy="107" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="142" cy="66" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="128" cy="194" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="110" cy="145" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="114" cy="149" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="142" cy="135" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="27" cy="38" r="2.5" fill="#a9b7c6" opacity=".55"/><circle cx="185.6" cy="103.2" r="6" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="194" y="93" width="12" height="12" fill="#40242a" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="178.4" cy="109.14" r="6" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="205" y="89" width="12" height="12" fill="#40242a" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="171.2" cy="91.32" r="6" fill="#34d399" stroke="#34d399" stroke-width="2"/><path d="M185 103h16M193 95v16" stroke="#facc15" stroke-width="4"/><circle cx="24" cy="244" r="6" fill="#34d399" stroke="#34d399" stroke-width="2"/><text x="36" y="249" font-size="15" fill="#34d399" text-anchor="start">found</text><rect x="128" y="238" width="12" height="12" fill="#40242a" stroke="#fb8b8b" stroke-width="2.5"/><text x="148" y="249" font-size="15" fill="#fb8b8b" text-anchor="start">missed</text><text x="382" y="249" font-size="15" fill="#facc15" text-anchor="end">+ is the question</text></svg>
+'''
+
+[[visuais]]
+id = "comum"
+secao = "lembrar"
+titulo = "Both lists have 5 names, but only 3 in common"
+como = "Two circles. The middle is what the fast search got right."
+alt = "Exact search and fast search with 3 neighbours in common; 2 were missed and 2 took their place"
+spec = '''{"title": "", "width": 640, "type": "venn", "represents": "the 5 neighbours from each search, question at the edge", "sets": [{"label": "Exact", "sub": "2 missed"}, {"label": "Fast", "sub": "2 swapped in"}], "overlaps": {"ab": "3 the same"}}'''

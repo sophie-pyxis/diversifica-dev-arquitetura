@@ -1,0 +1,188 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Choose by what the model lacks. A fact that changes and needs proof calls for RAG; a way of writing calls for fine-tuning; a short text, consulted now and then, can go whole into the request."
+imagine = """
+A cook took years to learn when the sauce is ready. That is in her hands. The order for table 4 is on a slip of paper, because it changes every minute. And the new recipe, one page long, lies open on the worktop while she cooks.
+
+Nobody takes a course to memorise the order for table 4. And nobody learns when a sauce is ready by reading the order slip.
+"""
+
+[preveja]
+intro = "**Fine-tuning** means carrying on a model's training with your own examples. **Long context** means putting the whole document in the request. The function below is a first filter, with criteria from the Sunflower Co-operative, which is fictional."
+codigo = '''
+def choose(changes_per_year, needs_source, gap):
+    if gap == "style":
+        return "fine-tuning"
+    if changes_per_year > 1 or needs_source:
+        return "RAG"
+    return "long context"
+
+cases = {
+    "Travel allowances": (12, True, "fact"),
+    "Tone of letters": (0, False, "style"),
+    "3-page rulebook": (0, False, "fact"),
+}
+for name, data in cases.items():
+    print(f"{name}: {choose(*data)}")
+'''
+pergunta = "The travel allowance table changes every month and auditors ask for the source. Does the function choose fine-tuning, RAG or long context?"
+resposta = "RAG. The gap is a fact, the table changes 12 times a year and it needs a source. Either of those two conditions alone would give the same answer, because of the `or`."
+
+[rodar]
+intro = "Follow each case through the function. See which `if` it leaves by."
+
+[[linhas]]
+n = 1
+faz = "Receives three pieces of information about the need."
+porque = "The name of the technique is not on the list. It is the output, not the input."
+[[linhas]]
+n = 2
+faz = "Asks whether style is missing."
+porque = "Tone and format are learned from repeated examples."
+[[linhas]]
+n = 3
+faz = "Chooses fine-tuning."
+porque = "Training changes the way of answering. Before that, test a request with good examples, which costs less."
+[[linhas]]
+n = 4
+faz = "Asks whether the fact changes or needs proof."
+porque = "These are the two conditions that parameters handle badly."
+[[linhas]]
+n = 5
+faz = "Chooses RAG."
+porque = "The store is updated without training, and the passage can be shown."
+[[linhas]]
+n = 6
+faz = "Long context is what remains."
+porque = "A small, stable text can go in whole, with no index to maintain."
+[[linhas]]
+n = 8
+faz = "Opens the list of cases."
+porque = "Each case is a need, not a project."
+[[linhas]]
+n = 9
+faz = "The table changes 12 times a year."
+porque = "One training run a month would be expensive and arrive late."
+[[linhas]]
+n = 10
+faz = "What is missing is tone, not information."
+porque = "Finding more documents does not teach the house style."
+[[linhas]]
+n = 11
+faz = "The rulebook is short and hardly changes."
+porque = "Building an index for 3 pages is work with no return."
+[[linhas]]
+n = 13
+faz = "Goes through the cases."
+porque = "The same criterion applies to all of them."
+[[linhas]]
+n = 14
+faz = "Shows the choice."
+porque = "The asterisk hands over the three values, one for each parameter."
+
+[arquitetura]
+decisao = "Sunflower uses RAG for the policies and a request with examples for the tone of its letters. Fine-tuning waits until later, in case the tone still scores badly in the evaluation. The price is having two mechanisms with different owners."
+validade = """
+Review this if the examples in the request start taking more room than the retrieved passages: fine-tuning may then pay off.
+
+Review it too if the policies stop changing and fit on a few pages.
+"""
+[[arquitetura.opcoes]]
+nome = "RAG for facts, examples in the request for tone"
+ganha = "Facts with a source and a fair tone without training anything."
+custa = "An index to maintain and longer requests."
+motivo = "Chosen: it covers both gaps with the least commitment."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Fine-tuning for everything"
+ganha = "Short requests and answers in the right format."
+custa = "Training for every policy, a set of examples and a new evaluation."
+motivo = "Turned down: it stores a changing fact where it is hard to replace and to prove."
+[[arquitetura.opcoes]]
+nome = "Long context for everything"
+ganha = "No index and no training."
+custa = "Pays for the whole document in every question."
+motivo = "Turned down: at 20,000 questions a month, the bill grows a lot."
+
+[quebre]
+intro = "**The wrong decision.** The 90,000-token document fits in the model, so the team decided to send all of it every time. Price and volume are invented for the lesson."
+codigo = '''
+price_per_million = 2.00
+document_tokens = 90_000
+cost = document_tokens / 1_000_000 * price_per_million
+print(f"Input cost: {cost:.2f} pounds")
+'''
+ler = "Eighteen pence looks small, and the sum is right for one question. What is missing is multiplying by the 20,000 questions in a month. The decision was made by looking at the wrong unit."
+conserto = '''
+price_per_million = 2.00
+questions_per_month = 20_000
+options = {"whole document": 90_000, "retrieved passages": 1_500}
+for name, tokens in options.items():
+    cost = tokens * questions_per_month / 1_000_000 * price_per_million
+    print(f"{name}: {cost:.0f} pounds a month")
+'''
+porque = "Fitting is not the same as paying off. Some services charge less for repeated text held in a cache, so redo the sum with the prices in your contract. Quality matters too: in a published study, models were worse at finding information in the middle of long contexts."
+
+[agora]
+pedido = "Add a fourth output: `database query`. It applies when the answer is an exact number that already sits in a table, such as a person's leave balance. Test it with that case and with the travel allowances."
+dica = "Create a new value for `gap`, such as `\"number\"`, and think about where the new `if` should go."
+solucao = '''
+def choose(changes_per_year, needs_source, gap):
+    if gap == "number":
+        return "database query"
+    if gap == "style":
+        return "fine-tuning"
+    if changes_per_year > 1 or needs_source:
+        return "RAG"
+    return "long context"
+
+print("Leave balance:", choose(365, True, "number"))
+print("Travel allowances:", choose(12, True, "fact"))
+'''
+explica = "The new test comes first. If it came after the RAG `if`, the balance would fall into RAG, because it changes every day and needs a source. Generated text is a poor route to a number the database already knows."
+
+[lembrar]
+resumo = "A changing fact goes in the store; a style goes in the training; a short text goes in the request."
+[[lembrar.perguntas]]
+p = "Why is fine-tuning a poor place for a policy that changes?"
+r = "Because replacing the fact needs new training, and the model does not show which document the answer came from."
+[[lembrar.perguntas]]
+p = "Do the techniques exclude each other?"
+r = "No. It is common to use RAG for content and fine-tuning or examples for format."
+[[lembrar.perguntas]]
+p = "Name two problems with sending the whole document."
+r = "The cost per question, and information that gets lost in the middle of the text. Filtering by permission also becomes harder."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ovadia and others (2024), Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs"
+url = "https://doi.org/10.18653/v1/2024.emnlp-main.15"
+apoia = "A direct comparison of fine-tuning and retrieval: in the tests, retrieval did better both for facts already seen and for new ones. DOI 10.18653/v1/2024.emnlp-main.15."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Liu and others (2024), Lost in the Middle: How Language Models Use Long Contexts"
+url = "https://doi.org/10.1162/tacl_a_00638"
+apoia = "Performance drops when the information is in the middle of a long context, and is often best at the start or the end. DOI 10.1162/tacl_a_00638."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lewis and others (2020), Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (NeurIPS 2020)"
+url = "https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html"
+apoia = "How hard it is to update, or give the origin of, knowledge stored in the parameters."
+
+[[visuais]]
+id = "escolha"
+secao = "rodar"
+titulo = "Start with the gap, not the technique"
+como = "Tree. Start at the top, pick the gap that describes your case and go down to the route."
+alt = "Decision tree: a changing fact leads to RAG, a writing style leads to fine-tuning, a fact in a short text leads to long context"
+spec = '''{"title": "", "width": 640, "type": "tree", "represents": "what the model lacks", "tipos": {"decision": "question", "app": "gap", "gold": "route"}, "nodes": [{"id": "r", "label": "What is missing?", "kind": "decision"}, {"id": "a", "label": "Changing fact", "parent": "r", "kind": "app"}, {"id": "b", "label": "Writing style", "parent": "r", "kind": "app"}, {"id": "c", "label": "Fact, short text", "parent": "r", "kind": "app"}, {"id": "a1", "label": "RAG", "parent": "a", "kind": "gold"}, {"id": "b1", "label": "Fine-tuning", "parent": "b", "kind": "gold"}, {"id": "c1", "label": "Long context", "parent": "c", "kind": "gold"}]}'''
+
+[[visuais]]
+id = "conta"
+secao = "quebre"
+titulo = "Pence per question become thousands per month"
+como = "Bars. Same model and same number of questions. Only the amount of text sent changes."
+alt = "Bars with the monthly cost: whole document 3600 pounds and retrieved passages 60 pounds"
+spec = '''{"title": "", "width": 560, "type": "chart", "mode": "bar", "represents": "monthly input cost, invented figures", "x": ["Whole document", "Retrieved passages"], "series": [{"name": "Pounds a month", "values": [3600, 60]}]}'''

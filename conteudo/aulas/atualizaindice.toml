@@ -1,0 +1,181 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um índice é uma cópia, e cópias envelhecem. Mantê-lo em dia é comparar com a fonte e tratar três casos: o documento novo entra, o que mudou é trocado inteiro e o que saiu é apagado."
+imagine = """
+Nos pontos de ônibus há cartazes com o horário. Quando uma linha muda, alguém precisa colar o cartaz novo e arrancar o velho. Se só colar o novo ao lado, o passageiro vê dois horários e escolhe um.
+
+E quando uma linha acaba, não chega cartaz nenhum. Alguém tem de lembrar de tirar o antigo.
+"""
+
+[preveja]
+intro = "Os dicionários imitam a pasta oficial de normas e o índice. Uma `chave - outra` entre conjuntos de chaves mostra o que só existe de um lado. No índice real, em vez do texto, costuma-se comparar uma **impressão digital** (hash) dele."
+codigo = '''
+fonte = {"N7": "táxi até 75 reais", "N9": "férias com 30 dias", "N15": "vale até 40 reais"}
+indice = {"N7": "táxi até 60 reais", "N9": "férias com 30 dias", "N3": "táxi até 40 reais"}
+novos = sorted(fonte.keys() - indice.keys())
+apagados = sorted(indice.keys() - fonte.keys())
+mudados = [c for c in fonte if c in indice and fonte[c] != indice[c]]
+for codigo in novos + mudados:
+    indice[codigo] = fonte[codigo]
+for codigo in apagados:
+    del indice[codigo]
+print("novos:", novos)
+print("mudados:", mudados)
+print("apagados:", apagados)
+print("em dia:", indice == fonte)
+'''
+pergunta = "A norma N3 não existe mais na fonte. Se o programa só copiasse o que está na fonte, a N3 sumiria do índice: sim ou não?"
+resposta = "Não. Copiar da fonte trata novos e mudados, e a N3 não está lá para avisar que saiu. O programa só a encontra porque faz a conta inversa: o que está no índice e não está na fonte."
+
+[rodar]
+intro = "Veja `indice` mudar a cada volta. A última linha confere se os dois lados ficaram iguais."
+
+[[linhas]]
+n = 1
+faz = "Guarda as normas oficiais de hoje."
+porque = "A fonte é quem manda. O índice só acompanha."
+[[linhas]]
+n = 2
+faz = "Guarda o que o índice tem."
+porque = "Ele está com uma norma velha, uma certa e uma que já acabou."
+[[linhas]]
+n = 3
+faz = "Acha o que só existe na fonte."
+porque = "São os documentos novos."
+[[linhas]]
+n = 4
+faz = "Acha o que só existe no índice."
+porque = "Esta conta é a mais esquecida, porque o que saiu não manda aviso."
+[[linhas]]
+n = 5
+faz = "Acha o que existe nos dois com texto diferente."
+porque = "Comparar evita refazer o trabalho do que não mudou."
+[[linhas]]
+n = 6
+faz = "Percorre novos e mudados."
+porque = "Os dois terminam iguais: com o texto atual."
+[[linhas]]
+n = 7
+faz = "Copia o texto da fonte."
+porque = "No sistema real, aqui se corta o texto e se geram os vetores."
+[[linhas]]
+n = 8
+faz = "Percorre os apagados."
+porque = "Eles precisam de um passo próprio."
+[[linhas]]
+n = 9
+faz = "Remove do índice."
+porque = "Uma norma revogada que continua no índice pode virar resposta."
+[[linhas]]
+n = 10
+faz = "Mostra os novos."
+porque = "Os três números juntos formam o relatório da carga."
+[[linhas]]
+n = 11
+faz = "Mostra os mudados."
+porque = "Um salto nesse número pode indicar problema na fonte."
+[[linhas]]
+n = 12
+faz = "Mostra os apagados."
+porque = "Se um dia aparecerem centenas, pare antes de apagar: a fonte pode ter falhado."
+[[linhas]]
+n = 13
+faz = "Confere se ficou igual."
+porque = "A prova é a comparação final, não o fim do laço."
+
+[arquitetura]
+decisao = "A Girassol atualiza o índice a cada mudança publicada e faz uma comparação completa toda noite. Uma troca do modelo de embedding cria um índice novo ao lado, medido antes de assumir. O preço é pagar dois índices durante a troca."
+validade = "Reveja se as normas passarem a mudar tão pouco que uma carga semanal baste, ou se a comparação noturna ficar longa demais para a janela disponível."
+[[arquitetura.opcoes]]
+nome = "Mudança a mudança, com conferência noturna"
+ganha = "Norma nova em minutos e erro descoberto no dia seguinte."
+custa = "Dois mecanismos para manter."
+motivo = "Escolhida: um aviso pode se perder, e a conferência acha a diferença."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Refazer tudo toda noite"
+ganha = "Um processo só, sem estado antigo."
+custa = "Paga de novo por todos os vetores e deixa o dia inteiro desatualizado."
+motivo = "Recusada: poucos documentos mudam por dia."
+[[arquitetura.opcoes]]
+nome = "Trocar o modelo de embedding aos poucos no mesmo índice"
+ganha = "Sem índice em dobro."
+custa = "Vetores de dois modelos misturados, que não podem ser comparados."
+motivo = "Recusada: a busca erraria sem dar aviso."
+
+[quebre]
+intro = "A norma 7 foi reescrita e encolheu de três trechos para dois. A equipe gravou os trechos novos por cima, usando o mesmo código."
+codigo = '''
+indice = {"N7.1": "táxi até 60 reais", "N7.2": "recibo em 5 dias", "N7.3": "gorjeta é paga"}
+nova_n7 = ["táxi até 75 reais", "recibo em 10 dias, sem gorjeta"]
+for numero, texto in enumerate(nova_n7, 1):
+    indice[f"N7.{numero}"] = texto
+for codigo, texto in indice.items():
+    print(codigo, "|", texto)
+'''
+ler = "Sobrou o N7.3 da versão antiga, dizendo que a gorjeta é paga. O N7.2 novo diz o contrário. O índice agora tem duas versões da mesma norma, e a busca pode trazer qualquer uma, com citação e tudo."
+conserto = '''
+indice = {"N7.1": "táxi até 60 reais", "N7.2": "recibo em 5 dias", "N7.3": "gorjeta é paga"}
+nova_n7 = ["táxi até 75 reais", "recibo em 10 dias, sem gorjeta"]
+indice = {c: t for c, t in indice.items() if not c.startswith("N7.")}
+for numero, texto in enumerate(nova_n7, 1):
+    indice[f"N7.{numero}"] = texto
+for codigo, texto in indice.items():
+    print(codigo, "|", texto)
+'''
+porque = "Troque o documento inteiro: retire todos os trechos dele e grave os novos. Faça as duas coisas na mesma transação, ou grave a versão nova e só então mude qual versão a busca lê. Assim ninguém pergunta no meio da troca."
+
+[agora]
+pedido = "Compare o custo de refazer tudo com o de atualizar o que mudou. São 40 milhões de trechos de 400 tokens, a 0,50 real por milhão de tokens (preço inventado), e 2% mudam por mês."
+dica = "Calcule o total em milhões de tokens primeiro."
+solucao = '''
+trechos = 40_000_000
+milhoes_de_tokens = trechos * 400 / 1_000_000
+tudo = milhoes_de_tokens * 0.50
+print(f"Refazer tudo: {tudo:.0f} reais")
+print(f"Só os 2% que mudaram: {tudo * 0.02:.0f} reais por mês")
+print(f"Refazer todo mês, por ano: {tudo * 12:.0f} reais")
+'''
+explica = "São 8.000 reais contra 160. Trocar o modelo de embedding obriga a pagar a conta cheia, então isso é um projeto com data e medida, não uma atualização de rotina. Falta somar o tempo das pessoas e o índice em dobro."
+
+[lembrar]
+resumo = "Novo entra, mudado é trocado inteiro, apagado sai, e no fim alguém confere."
+[[lembrar.perguntas]]
+p = "Qual dos três casos é o mais esquecido?"
+r = "O apagado. Ele não aparece em nenhuma leitura da fonte, então é preciso comparar no sentido contrário."
+[[lembrar.perguntas]]
+p = "Por que não gravar só os trechos novos por cima?"
+r = "Porque, se o documento encolheu, sobram trechos da versão antiga."
+[[lembrar.perguntas]]
+p = "Como trocar o modelo de embedding sem parar o serviço?"
+r = "Montar um índice novo ao lado, medir com o conjunto de avaliação, mudar o apelido que a busca usa e guardar o antigo por um tempo para poder voltar."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Singh e outros (2021), FreshDiskANN: A Fast and Accurate Graph-Based ANN Index for Streaming Similarity Search (preprint)"
+url = "https://arxiv.org/abs/2105.09613"
+apoia = "A dificuldade de manter índices de grafo em dia, o costume caro de refazê-los de tempos em tempos e uma proposta com inserções e exclusões em tempo real. É um preprint."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon Bedrock: sincronizar os dados com a base de conhecimento"
+url = "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html"
+apoia = "Um serviço real que compara com a última carga: pula o que não mudou, refaz o que mudou, insere o novo e remove o que foi apagado."
+
+[[visuais]]
+id = "tres"
+secao = "rodar"
+titulo = "Cada diferença pede uma ação"
+como = "Compare os dois lados de cada linha. A palavra do meio diz o que fazer. Caixa tracejada quer dizer que o documento não existe daquele lado."
+alt = "N15 só existe na fonte e é inserida; N7 mudou e é trocada; N9 está igual e é pulada; N3 só existe no índice e é apagada"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="76" y="22" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">Fonte</text><text x="200" y="22" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="700">O que fazer</text><text x="324" y="22" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">Índice</text><rect x="12" y="36" width="128" height="38" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="76.0" y="60.2" font-size="15" fill="#e6edf3" text-anchor="middle">N15</text><rect x="260" y="36" width="128" height="38" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><text x="324.0" y="60.2" font-size="15" fill="#e6edf3" text-anchor="middle">não existe</text><text x="200" y="52" font-size="15" fill="#34d399" text-anchor="middle">inserir</text><path d="M144 62L245 62" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M256 62L245.0 68.0L245.0 56.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M144 62L245 62"/></circle><rect x="12" y="86" width="128" height="38" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="76.0" y="110.2" font-size="15" fill="#e6edf3" text-anchor="middle">N7: 75 reais</text><rect x="260" y="86" width="128" height="38" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="324.0" y="110.2" font-size="15" fill="#e6edf3" text-anchor="middle">N7: 60 reais</text><text x="200" y="102" font-size="15" fill="#facc15" text-anchor="middle">trocar</text><path d="M144 112L245 112" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M256 112L245.0 118.0L245.0 106.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M144 112L245 112"/></circle><rect x="12" y="136" width="128" height="38" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="76.0" y="160.2" font-size="15" fill="#e6edf3" text-anchor="middle">N9</text><rect x="260" y="136" width="128" height="38" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="324.0" y="160.2" font-size="15" fill="#e6edf3" text-anchor="middle">N9</text><text x="200" y="152" font-size="15" fill="#a9b7c6" text-anchor="middle">pular</text><path d="M144 162L245 162" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M256 162L245.0 168.0L245.0 156.0z" fill="#a9b7c6"/><rect x="12" y="186" width="128" height="38" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><text x="76.0" y="210.2" font-size="15" fill="#e6edf3" text-anchor="middle">não existe</text><rect x="260" y="186" width="128" height="38" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="324.0" y="210.2" font-size="15" fill="#e6edf3" text-anchor="middle">N3</text><text x="200" y="202" font-size="15" fill="#fb8b8b" text-anchor="middle">apagar</text><path d="M144 212L245 212" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M256 212L245.0 218.0L245.0 206.0z" fill="#fb8b8b"/></svg>
+'''
+
+[[visuais]]
+id = "volta"
+secao = "lembrar"
+titulo = "Atualizar termina com uma conferência"
+como = "Ciclo. Siga as setas; a volta recomeça a cada carga."
+alt = "Comparar fonte e índice, trocar apagando e inserindo, conferir se sobrou algo e recomeçar"
+spec = '''{"title": "", "width": 640, "type": "cycle", "represents": "uma volta da atualização", "radius": 120, "center": "a cada carga", "tipos": {"app": "compara", "gold": "escreve", "control": "prova"}, "steps": [{"label": "Comparar", "sub": "fonte e índice", "kind": "app"}, {"label": "Trocar", "sub": "apaga e insere", "kind": "gold"}, {"label": "Conferir", "sub": "sobrou algo?", "kind": "control"}]}'''

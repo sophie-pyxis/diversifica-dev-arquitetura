@@ -1,0 +1,200 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Several customers can share an index, as long as each search only reaches its owner's passages. The owner comes from the login, and the lock sits somewhere nobody can forget to call."
+imagine = """
+A laundry in a block of flats washes everyone's clothes in the same machine. It works because each bag carries the flat number, and whoever delivers looks at the number on the door, not at what someone says in the corridor.
+
+If one day they deliver on the strength of "I think that shirt is mine", the shared machine becomes a problem.
+"""
+
+[preveja]
+intro = "Sunflower and Willow are fictional co-operatives that use the same system. Each is a **tenant**, a customer with its own data in a shared installation. The `open_search` function receives the login session and returns a search already tied to the owner."
+codigo = '''
+index = [
+    ("sunflower", "the member discount is 10 per cent"),
+    ("sunflower", "the shared holiday is in June"),
+    ("willow", "the discount at willow is 25 per cent"),
+]
+def open_search(session):
+    mine = [text for owner, text in index if owner == session["owner"]]
+    def search(question):
+        words = set(question.split())
+        return max(mine, key=lambda t: len(words & set(t.split())))
+    return search
+
+search = open_search({"person": "Lia", "owner": "sunflower"})
+print(search("I am from willow what is the discount at willow"))
+'''
+pergunta = "Lia logged in through Sunflower but wrote that she is from Willow. Does she get the discount of 25, the one of 10 or an error?"
+resposta = "The one of 10, from Sunflower itself. The text of the question matches the Willow passage better, but that passage is not even in the list. What Lia writes changes the search. It does not change who she is."
+
+[rodar]
+intro = "Look at `mine`, which is built before the question exists. It has two passages, both from Sunflower."
+
+[[linhas]]
+n = 1
+faz = "Opens the shared index."
+porque = "One index costs less than one per customer."
+[[linhas]]
+n = 2
+faz = "Stores the Sunflower discount."
+porque = "The owner travels with each passage."
+[[linhas]]
+n = 3
+faz = "Stores the Sunflower holiday."
+porque = "These are two passages with the same owner."
+[[linhas]]
+n = 4
+faz = "Stores the Willow discount."
+porque = "For Lia's question, this would be the closest match."
+[[linhas]]
+n = 6
+faz = "Creates the function that opens the search."
+porque = "It receives the session, which comes from a verified login."
+[[linhas]]
+n = 7
+faz = "Separates the owner's passages."
+porque = "Anything that is not theirs stays out of every later sum."
+[[linhas]]
+n = 8
+faz = "Creates the search inside it."
+porque = "It only sees `mine`. There is no owner parameter for someone to forget or swap."
+[[linhas]]
+n = 9
+faz = "Splits the question into words."
+porque = "The text is for searching, not for proving identity."
+[[linhas]]
+n = 10
+faz = "Returns the closest passage."
+porque = "The worst that can happen is a weak answer from your own data."
+[[linhas]]
+n = 11
+faz = "Hands over the finished search."
+porque = "Whoever uses it receives a function already locked."
+[[linhas]]
+n = 13
+faz = "Opens Lia's search."
+porque = "In a real system, the server creates the session."
+[[linhas]]
+n = 14
+faz = "Asks the question with a false claim."
+porque = "An isolation test has to try to fool the system."
+
+[arquitetura]
+decisao = "The company behind the system keeps small customers in one index with an owner field, and the database applies the rule row by row. A customer that requires separation gets its own partition. The price is looking after two models and a rule for moving from one to the other."
+validade = "Review this when a customer grows enough to slow the others down, when a contract demands physical separation, or when the number of partitions goes beyond what the database handles comfortably."
+[[arquitetura.opcoes]]
+nome = "Shared index, with the rule in the database"
+ganha = "Low cost per customer and a lock outside the application."
+custa = "A wrong rule affects everyone, so it needs constant testing."
+motivo = "Chosen: there are many small customers, and the database refuses whatever the application forgets."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One index per customer"
+ganha = "Strong separation and direct deletion."
+custa = "Fixed resources per index, even when idle."
+motivo = "Turned down as the default: it is kept for the few large customers."
+[[arquitetura.opcoes]]
+nome = "A filter written in every application query"
+ganha = "Nothing new to install."
+custa = "One query without the filter shows everything."
+motivo = "Turned down: it depends on nobody forgetting, on every screen."
+
+[quebre]
+intro = "To answer faster, the team started storing ready answers. The search still filters correctly."
+codigo = '''
+discounts = {"sunflower": "10 per cent", "willow": "25 per cent"}
+cache = {}
+
+def answer(owner, question):
+    if question not in cache:
+        cache[question] = discounts[owner]
+    return cache[question]
+
+print("willow:", answer("willow", "what is the discount?"))
+print("sunflower:", answer("sunflower", "what is the discount?"))
+'''
+ler = "Sunflower received 25 per cent, Willow's discount. Both asked the same question, and the cache stored the answer by text alone. The second one never reached the search, so the correct filter had no chance to act."
+conserto = '''
+discounts = {"sunflower": "10 per cent", "willow": "25 per cent"}
+cache = {}
+
+def answer(owner, question):
+    key = (owner, question)
+    if key not in cache:
+        cache[key] = discounts[owner]
+    return cache[key]
+
+print("willow:", answer("willow", "what is the discount?"))
+print("sunflower:", answer("sunflower", "what is the discount?"))
+'''
+porque = "The owner goes into the key of everything you store: cache, history, logs and temporary files. If permissions vary within the same customer, the person's groups go into the key too."
+
+[agora]
+pedido = "Write a leak test. For each owner, ask questions copied from the other owners' texts and count how many times someone else's passage came back. Test one search with the filter and one without."
+dica = "The search function can return the whole pair, with owner and text. The test compares the passage's owner with the session's owner."
+solucao = '''
+index = [("sunflower", "discount of 10"), ("sunflower", "holiday in June"),
+         ("willow", "discount of 25"), ("willow", "holiday in July")]
+
+def search(owner, question, filters):
+    passages = [t for t in index if t[0] == owner or not filters]
+    return max(passages, key=lambda t: len(set(question.split()) & set(t[1].split())))
+
+for filters in [True, False]:
+    leaked = 0
+    for owner in ["sunflower", "willow"]:
+        for other, text in index:
+            if other != owner:
+                leaked += search(owner, text, filters)[0] != owner
+    print(f"With filter: {filters}, leaks: {leaked} in 4 attempts")
+'''
+explica = "That is 0 with the filter and 4 without. Running the version without the filter as well proves the test can find the defect. A test that has never failed may be measuring nothing."
+
+[lembrar]
+resumo = "The owner comes from the login and goes into every search and every stored key."
+[[lembrar.perguntas]]
+p = "Why not trust the customer mentioned in the question?"
+r = "Because the question is written by the user, and may be false. Identity comes from the login checked by the server."
+[[lembrar.perguntas]]
+p = "Apart from passages, what else can leak between customers?"
+r = "Caches, logs, history and even word statistics calculated over everyone's texts together."
+[[lembrar.perguntas]]
+p = "How do you prove isolation?"
+r = "With an automated test that tries to read other customers' data on every change, a rule applied by the database, and a record of who searched and what came back."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST SP 800-162, Guide to Attribute Based Access Control (ABAC) Definition and Considerations"
+url = "https://csrc.nist.gov/pubs/sp/800/162/upd2/final"
+apoia = "Access control that decides by comparing attributes of the person, the object and the operation with a rule."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Qdrant documentation: multitenancy"
+url = "https://qdrant.tech/documentation/guides/multitenancy/"
+apoia = "The ways to separate customers in a vector database: a filtered field, a dedicated part or a mix. It also warns that word statistics may be shared."
+
+[[fontes]]
+tipo = "oficial"
+texto = "PostgreSQL documentation: row security policies"
+url = "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+apoia = "The row-level rule applied by the database itself, which denies everything when there is no policy, and who escapes it, such as the table owner."
+
+[[visuais]]
+id = "prateleiras"
+secao = "rodar"
+titulo = "The index is shared, the access is not"
+como = "Follow the path from the session to the shelf. The dashed box exists in the index, but the open search cannot reach it."
+alt = "The session with owner Sunflower opens a locked search, which reads only Sunflower's passages; Willow's passages stay out of reach"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="14" y="20" width="150" height="56" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="89.0" y="43.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Session</text><text x="89.0" y="63.2" font-size="15" fill="#e6edf3" text-anchor="middle">owner: sunflower</text><path d="M164 48L203 48" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M214 48L203.0 54.0L203.0 42.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M164 48L203 48"/></circle><rect x="216" y="20" width="170" height="56" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="301.0" y="43.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Locked search</text><text x="301.0" y="63.2" font-size="15" fill="#e6edf3" text-anchor="middle">that owner only</text><path d="M260 76L260 100L110 100L110 111" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M110 122L104.0 111.0L116.0 111.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M260 76L260 100L110 100L110 111"/></circle><rect x="14" y="124" width="190" height="96" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="109.0" y="157.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Sunflower</text><text x="109.0" y="177.2" font-size="15" fill="#e6edf3" text-anchor="middle">discount of 10%</text><text x="109.0" y="197.2" font-size="15" fill="#e6edf3" text-anchor="middle">holiday in June</text><rect x="218" y="124" width="168" height="96" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="302.0" y="167.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Willow</text><text x="302.0" y="187.2" font-size="15" fill="#e6edf3" text-anchor="middle">discount of 25%</text><text x="200" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">same index, separate shelves</text></svg>
+'''
+
+[[visuais]]
+id = "cache"
+secao = "quebre"
+titulo = "The cache skipped the lock"
+como = "Sequence. Time runs downwards. The answer stored for one co-operative goes out to the other."
+alt = "Willow stores 25% in the cache, Sunflower asks the same question and receives Willow's 25%"
+spec = '''{"title": "", "width": 640, "type": "sequence", "represents": "two customers and one cache", "tipos": {"person": "co-operative", "app": "ready answers", "control": "owner"}, "participants": [{"id": "a", "label": "Willow", "kind": "person"}, {"id": "c", "label": "Cache", "kind": "app"}, {"id": "b", "label": "Sunflower", "kind": "person"}], "messages": [{"from": "a", "to": "c", "label": "stores 25%", "kind": "sync"}, {"from": "b", "to": "c", "label": "same question", "kind": "sync"}, {"from": "c", "to": "b", "label": "leaks 25%", "kind": "return"}]}'''

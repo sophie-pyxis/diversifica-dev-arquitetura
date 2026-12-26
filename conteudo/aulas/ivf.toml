@@ -1,0 +1,207 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "O IVF separa os vetores em listas e abre só as mais próximas da pergunta. A quantização guarda cada vetor com menos bits. As duas economizam, e as duas perdem precisão que você precisa medir."
+imagine = """
+Uma oficina de costura guarda milhares de botões em potes, por cor e tamanho. Quem precisa de um botão azul abre dois ou três potes, não cinquenta. Se o botão é azul-esverdeado, pode estar no pote que ficou fechado.
+
+Para o catálogo caber no bolso, a oficina anota só "azul, médio". O caderno fica fino. Na hora de costurar, ela pega os três candidatos e compara de verdade com o tecido.
+"""
+
+[preveja]
+intro = "São 200 pontos sorteados com semente fixa e quatro centros escolhidos à mão. Em um sistema real, um treino de agrupamento acha os centros a partir dos dados. **Sondas** são quantas listas a busca abre."
+codigo = '''
+from random import Random
+sorteio = Random(5)
+def sortear(quantos):
+    return [(sorteio.randint(0, 99), sorteio.randint(0, 99)) for _ in range(quantos)]
+vetores, pergunta = sortear(200), (48, 52)
+centros = [(20, 20), (20, 80), (80, 20), (80, 80)]
+def distancia(a, b):
+    return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
+def abrir(listas):
+    return [v for v in vetores if min(centros, key=lambda c: distancia(c, v)) in listas]
+def cinco(lista):
+    return set(sorted(lista, key=lambda v: (distancia(v, pergunta), v))[:5])
+perto = sorted(centros, key=lambda c: distancia(c, pergunta))
+for sondas in [1, 2, 3, 4]:
+    vistos = abrir(perto[:sondas])
+    print(f"Sondas {sondas}: comparou {len(vistos)}, achou {len(cinco(vistos) & cinco(vetores))} de 5")
+'''
+pergunta = "Abrindo só a lista mais próxima, a busca acha quantos dos 5 vizinhos verdadeiros: 1, 3 ou 5?"
+resposta = "Acha 3, comparando 57 vetores. A segunda lista não acrescentou nenhum, a terceira trouxe mais um, e só com as quatro listas vieram os 5. Aí a busca virou exata e não economizou nada."
+
+[rodar]
+intro = "Acompanhe os dois números de cada linha impressa. Mais listas abertas custam sempre mais. O ganho não vem em toda volta."
+
+[[linhas]]
+n = 1
+faz = "Traz o gerador de sorteios."
+porque = "Ele cria dados variados sem precisar de um arquivo."
+[[linhas]]
+n = 2
+faz = "Fixa a semente."
+porque = "Os números da aula saem iguais em qualquer computador."
+[[linhas]]
+n = 3
+faz = "Cria a função que sorteia vetores."
+porque = "Vetores reais têm centenas de números. Dois cabem no desenho."
+[[linhas]]
+n = 4
+faz = "Devolve pares de números de 0 a 99."
+porque = "Cada par é um ponto no mapa."
+[[linhas]]
+n = 5
+faz = "Sorteia 200 vetores e define a pergunta."
+porque = "Ela está quase no meio do mapa, o pior lugar para este índice."
+[[linhas]]
+n = 6
+faz = "Define quatro centros."
+porque = "Cada centro dá nome a uma lista."
+[[linhas]]
+n = 7
+faz = "Cria a distância."
+porque = "Sem raiz quadrada, a ordem é a mesma e a conta é menor."
+[[linhas]]
+n = 8
+faz = "Soma os quadrados das diferenças."
+porque = "É a distância em linha reta, ao quadrado."
+[[linhas]]
+n = 9
+faz = "Cria a função que abre listas."
+porque = "Em um índice real, a lista de cada vetor é decidida uma vez, na gravação."
+[[linhas]]
+n = 10
+faz = "Devolve os vetores cujo centro mais próximo foi aberto."
+porque = "Um vetor na fronteira cai em um lado só."
+[[linhas]]
+n = 11
+faz = "Cria a busca dos 5 mais próximos."
+porque = "Ela serve para a busca parcial e para a exata."
+[[linhas]]
+n = 12
+faz = "Ordena pela distância e guarda 5."
+porque = "O conjunto permite comparar as duas respostas."
+[[linhas]]
+n = 13
+faz = "Ordena os centros pela distância até a pergunta."
+porque = "São só quatro comparações para decidir onde procurar."
+[[linhas]]
+n = 14
+faz = "Testa de 1 a 4 sondas."
+porque = "Esta é a escolha feita na hora da consulta."
+[[linhas]]
+n = 15
+faz = "Junta os vetores das listas abertas."
+porque = "O que ficou de fora não tem como ser achado."
+[[linhas]]
+n = 16
+faz = "Mostra o esforço e os acertos contra a busca exata."
+porque = "É a mesma cobertura da aula sobre índices. Com os dois números, dá para escolher as sondas."
+
+[arquitetura]
+decisao = "A Girassol, se chegar a 10 milhões de trechos, guardará os vetores em 8 bits na memória e os originais em disco, para conferir os finalistas. O preço é uma leitura de disco por pergunta e mais uma medida para acompanhar."
+validade = "Reveja se a cobertura medida cair abaixo do mínimo, se o modelo de embedding mudar ou se a base couber em 32 bits na máquina que já existe. Nesse último caso, a economia não paga a complicação."
+[[arquitetura.opcoes]]
+nome = "8 bits com conferência"
+ganha = "Um quarto da memória dos vetores e precisão recuperada em boa parte."
+custa = "Leitura dos originais e mais um parâmetro."
+motivo = "Escolhida: reduz o maior custo com perda pequena, a confirmar na medida."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "32 bits sem compressão"
+ganha = "Nenhuma perda por arredondamento."
+custa = "30,7 GB só de vetores, em cada cópia."
+motivo = "Recusada neste tamanho. É a escolha certa para bases pequenas."
+[[arquitetura.opcoes]]
+nome = "1 bit por número"
+ganha = "Cerca de 1 GB."
+custa = "Perda maior, que depende muito do modelo de embedding."
+motivo = "Recusada por ora: volta à mesa se a memória ainda pesar e a medida permitir."
+
+[quebre]
+intro = "Para caber na memória, cada número foi arredondado para um inteiro. A busca usa só os códigos curtos."
+codigo = '''
+originais = {"táxi": [2.4, 1.3], "avião": [1.6, 0.9], "férias": [7.8, 6.1]}
+curtos = {nome: [round(n) for n in v] for nome, v in originais.items()}
+pergunta = [1.7, 1.0]
+
+def distancia(a, b):
+    return sum((x - y) ** 2 for x, y in zip(a, b))
+
+print(curtos)
+print("Achou:", min(curtos, key=lambda nome: distancia(curtos[nome], pergunta)))
+'''
+ler = "Veio `táxi`, mas `avião` está bem mais perto nos números originais. Depois do arredondamento, os dois viraram `[2, 1]`. Com empate, venceu o primeiro da lista. A diferença entre eles foi jogada fora na gravação."
+conserto = '''
+originais = {"táxi": [2.4, 1.3], "avião": [1.6, 0.9], "férias": [7.8, 6.1]}
+curtos = {nome: [round(n) for n in v] for nome, v in originais.items()}
+pergunta = [1.7, 1.0]
+
+def distancia(a, b):
+    return sum((x - y) ** 2 for x, y in zip(a, b))
+
+finalistas = sorted(curtos, key=lambda nome: distancia(curtos[nome], pergunta))[:2]
+print("Finalistas:", finalistas)
+print("Achou:", min(finalistas, key=lambda nome: distancia(originais[nome], pergunta)))
+'''
+porque = "Use o código curto para separar finalistas e os números originais para decidir entre eles. Essa segunda passada se chama **rescore**. Peça mais finalistas do que vai usar, porque quem ficou fora deles não volta."
+
+[agora]
+pedido = "Calcule a memória de 10 milhões de vetores com 768 números, guardando cada número em 32 bits, em 8 bits e em 1 bit."
+dica = "Um byte tem 8 bits. Divida o total de bytes por 1 bilhão para ter GB."
+solucao = '''
+vetores = 10_000_000
+numeros = 768
+for bits in [32, 8, 1]:
+    gb = vetores * numeros * bits / 8 / 1e9
+    print(f"{bits} bits: {gb:.2f} GB")
+'''
+explica = "São 30,72 GB, 7,68 GB e 0,96 GB, só dos vetores. Falta somar as listas ou o grafo, os metadados e as cópias. A conta diz quanto se economiza. Quanto se perde, só a medida nos seus dados responde."
+
+[lembrar]
+resumo = "Abra menos listas, guarde menos bits e confira os finalistas com os originais."
+[[lembrar.perguntas]]
+p = "O que muda ao aumentar as sondas?"
+r = "A busca compara mais vetores e pode achar mais vizinhos. Com todas as listas, ela vira exata."
+[[lembrar.perguntas]]
+p = "Por que criar o índice IVF depois de carregar dados?"
+r = "Porque os centros saem dos dados. Com poucos dados, ou com dados que mudaram muito, os centros representam mal a base."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre IVF e quantização?"
+r = "O IVF reduz quantos vetores são comparados. A quantização reduz o tamanho de cada vetor. Dá para usar as duas juntas."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jégou, Douze e Schmid (2011), Product Quantization for Nearest Neighbor Search"
+url = "https://doi.org/10.1109/TPAMI.2010.57"
+apoia = "A quantização de produto, que divide o vetor em partes e guarda um código curto de cada uma, com bons resultados em conjunto com listas. DOI 10.1109/TPAMI.2010.57."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação da Qdrant: quantização"
+url = "https://qdrant.tech/documentation/guides/quantization/"
+apoia = "Os tipos de quantização de um banco vetorial, de 4 a 64 vezes menos memória, e a conferência com os vetores originais."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do pgvector"
+url = "https://github.com/pgvector/pgvector"
+apoia = "O índice por listas: criar depois de ter dados, escolher o número de listas e o número de sondas na consulta."
+
+[[visuais]]
+id = "listas"
+secao = "rodar"
+titulo = "Só a lista azul foi aberta"
+como = "Mapa com quatro listas, cada uma com seu centro em losango. Círculo é vizinho achado, quadrado é vizinho perdido. Para clarear, só metade dos outros pontos aparece."
+alt = "Com uma sonda, a busca abre a lista de cima à esquerda: acha três vizinhos e perde dois que caíram em outras listas"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="18" y="20" width="182" height="98" fill="#17293f"/><rect x="18" y="20" width="364" height="198" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M200 20L200 218" stroke="#a9b7c6" stroke-width="2" fill="none" stroke-dasharray="5 5"/><path d="M18 118L382 118" stroke="#a9b7c6" stroke-width="2" fill="none" stroke-dasharray="5 5"/><circle cx="304" cy="154" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="337" cy="34" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="31" cy="102" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="319" cy="204" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="189" cy="100" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="268" cy="191" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="24" cy="36" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="146" cy="171" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="92" cy="28" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="304" cy="63" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="78" cy="216" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="376" cy="164" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="153" cy="138" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="330" cy="61" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="337" cy="168" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="27" cy="127" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="85" cy="152" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="157" cy="67" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="294" cy="49" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="49" cy="140" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="240" cy="43" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="240" cy="100" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="45" cy="154" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="24" cy="105" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="103" cy="63" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="366" cy="156" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="254" cy="129" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="376" cy="102" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="362" cy="24" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="34" cy="109" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="175" cy="90" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="85" cy="133" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="268" cy="195" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="164" cy="140" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="308" cy="179" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="160" cy="98" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="42" cy="197" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="204" cy="208" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="294" cy="131" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="319" cy="113" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="312" cy="208" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="114" cy="185" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="78" cy="61" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="96" cy="109" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="45" cy="113" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="229" cy="63" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="229" cy="96" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="164" cy="98" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="236" cy="117" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="193" cy="84" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="247" cy="133" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="243" cy="150" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="250" cy="127" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="182" cy="45" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="34" cy="28" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="276" cy="41" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="243" cy="152" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="348" cy="144" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="99" cy="72" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="272" cy="24" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="326" cy="148" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="250" cy="57" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="178" cy="148" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="358" cy="115" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="337" cy="105" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="258" cy="181" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="110" cy="127" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="337" cy="197" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="355" cy="113" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="376" cy="72" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="211" cy="142" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="376" cy="59" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="31" cy="168" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="222" cy="63" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="121" cy="28" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="308" cy="39" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="121" cy="175" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="70" cy="138" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="106" cy="80" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="232" cy="131" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="301" cy="199" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="128" cy="39" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="70" cy="45" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="34" cy="80" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="63" cy="144" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="175" cy="72" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="78" cy="113" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="315" cy="84" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="85" cy="177" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="279" cy="98" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="297" cy="195" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="20" cy="123" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="279" cy="65" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="168" cy="61" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="153" cy="98" r="2.5" fill="#a9b7c6" opacity=".5"/><circle cx="196" cy="177" r="2.5" fill="#a9b7c6" opacity=".5"/><path d="M92.0 166.2L103.0 177.2L92.0 188.2L81.0 177.2z" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><path d="M92.0 49.80000000000001L103.0 60.80000000000001L92.0 71.80000000000001L81.0 60.80000000000001z" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><path d="M308.0 166.2L319.0 177.2L308.0 188.2L297.0 177.2z" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><path d="M308.0 49.80000000000001L319.0 60.80000000000001L308.0 71.80000000000001L297.0 60.80000000000001z" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><circle cx="182" cy="117.06" r="6" fill="#34d399" stroke="#34d399" stroke-width="2"/><circle cx="178.4" cy="117.06" r="6" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="208" y="103" width="12" height="12" fill="#40242a" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="189.2" cy="101.54" r="6" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="205" y="121" width="12" height="12" fill="#40242a" stroke="#fb8b8b" stroke-width="2.5"/><path d="M185 115h16M193 107v16" stroke="#facc15" stroke-width="4"/><path d="M26 233L34 241L26 249L18 241z" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="42" y="246" font-size="15" fill="#c084fc" text-anchor="start">centro</text><circle cx="122" cy="241" r="6" fill="#34d399" stroke="#34d399" stroke-width="2"/><text x="134" y="246" font-size="15" fill="#34d399" text-anchor="start">achado</text><rect x="206" y="235" width="12" height="12" fill="#40242a" stroke="#fb8b8b" stroke-width="2.5"/><text x="224" y="246" font-size="15" fill="#fb8b8b" text-anchor="start">perdido</text><text x="382" y="246" font-size="15" fill="#facc15" text-anchor="end">+ pergunta</text></svg>
+'''
+
+[[visuais]]
+id = "memoria"
+secao = "agora"
+titulo = "Menos bits, menos memória"
+como = "Barras em GB para 10 milhões de vetores. O último valor está arredondado: a conta dá 0,96."
+alt = "Barras: 32 bits ocupam 30,7 GB, 8 bits ocupam 7,7 GB e 1 bit ocupa cerca de 1 GB"
+spec = '''{"title": "", "width": 560, "type": "chart", "mode": "bar", "represents": "GB para 10 milhões de vetores de 768 números", "x": ["32 bits", "8 bits", "1 bit"], "series": [{"name": "GB", "values": [30.7, 7.7, 1.0]}]}'''

@@ -1,0 +1,191 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A permission filter can act before, during or after the search. When it acts afterwards and almost nothing passes, the search comes back empty, even though the store holds good passages."
+imagine = """
+You go to a shared lunch and you do not eat peanuts. If you fill your plate with the five nearest dishes and only then remove whatever contains peanuts, you may end up with an empty plate. There were other things further along the table.
+
+If someone sets aside what you can eat beforehand, the five nearest will do.
+"""
+
+[preveja]
+intro = "There are a thousand invented passages, already in order of closeness: number 0 is the closest to the question. One in every hundred belongs to the board. The first function imitates an index that returns 40 candidates and filters at the end."
+codigo = '''
+def group_of(n):
+    return "board" if n % 100 == 99 else "everyone"
+
+def filter_after(group):
+    candidates = range(1000)[:40]
+    return [n for n in candidates if group_of(n) == group][:5]
+
+def filter_before(group):
+    allowed = [n for n in range(1000) if group_of(n) == group]
+    return allowed[:5]
+
+for group in ["everyone", "board"]:
+    print(group)
+    print("  after: ", filter_after(group))
+    print("  before:", filter_before(group))
+'''
+pergunta = "The store has 10 board passages. Filtering afterwards, how many of the 5 requested arrive: 5, 1 or none?"
+resposta = "None. The closest board passage is number 99, and the search only looked from 0 to 39. For the `everyone` group, both ways give the same answer, which is why an ordinary test does not notice the defect."
+
+[rodar]
+intro = "Compare the two lines for each group. The defect only appears in the group that may see very little."
+
+[[linhas]]
+n = 1
+faz = "Creates the function that gives a passage's group."
+porque = "In a real index, this is metadata stored during preparation."
+[[linhas]]
+n = 2
+faz = "One in every hundred belongs to the board."
+porque = "That 1% is the filter's **selectivity**: the share that passes."
+[[linhas]]
+n = 4
+faz = "Creates the search that filters at the end."
+porque = "Many approximate indexes behave this way."
+[[linhas]]
+n = 5
+faz = "Takes the 40 closest."
+porque = "The index chose without knowing about permission."
+[[linhas]]
+n = 6
+faz = "Discards what is not in the group and keeps up to 5."
+porque = "It can only remove. What did not come does not return."
+[[linhas]]
+n = 8
+faz = "Creates the search that filters at the start."
+porque = "It starts from what the person may see."
+[[linhas]]
+n = 9
+faz = "Separates the allowed ones."
+porque = "Here the sum looks at all thousand passages. A database would use an ordinary index on the group column."
+[[linhas]]
+n = 10
+faz = "Keeps the 5 closest."
+porque = "The allowed ones are already in order of closeness."
+[[linhas]]
+n = 12
+faz = "Tests both groups."
+porque = "Testing only the large group would hide the problem."
+[[linhas]]
+n = 13
+faz = "Shows the group."
+porque = "It helps you compare."
+[[linhas]]
+n = 14
+faz = "Shows the result of filtering at the end."
+porque = "An empty list here does not mean an empty store."
+[[linhas]]
+n = 15
+faz = "Shows the result of filtering at the start."
+porque = "This is what the person should receive."
+
+[arquitetura]
+decisao = "Sunflower uses an ordinary index on the group column and exact search when the group is small. For large groups, it uses the vector index with the filter applied during the search. The price is maintaining two paths and measuring recall by group."
+validade = "Review this when groups multiply or combine, for example group plus town plus status. The combination can be far more selective than each filter alone. In that case, measure again or divide the data into partitions."
+[[arquitetura.opcoes]]
+nome = "A path based on group size"
+ganha = "A complete answer for small groups and a fast one for large groups."
+custa = "Two paths to test."
+motivo = "Chosen: the board group holds 1% of the store."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Always filter afterwards"
+ganha = "A single index and short code."
+custa = "An empty list for people who may see little."
+motivo = "Turned down: the restricted groups are the very ones left without an answer."
+[[arquitetura.opcoes]]
+nome = "One index per group"
+ganha = "No one else's passages on the path."
+custa = "One more index per group, and repeated passages when there is more than one group."
+motivo = "Turned down for now: it returns if groups are few and well separated."
+
+[quebre]
+intro = "The assistant reads the empty list as \"it does not exist\"."
+codigo = '''
+def group_of(n):
+    return "board" if n % 100 == 99 else "everyone"
+
+found = [n for n in range(40) if group_of(n) == "board"]
+if found:
+    print("Passages:", found)
+else:
+    print("The board has no policy about this.")
+'''
+ler = "The program states something false. There are 10 board passages in the store. What was missing was looking further, and the sentence turned a limit of the search into a fact about the organisation."
+conserto = '''
+def group_of(n):
+    return "board" if n % 100 == 99 else "everyone"
+
+def look_at_batch(start):
+    return [n for n in range(start, start + 100) if group_of(n) == "board"]
+
+found, looked, limit = [], 0, 1000
+while len(found) < 5 and looked < limit:
+    found += look_at_batch(looked)
+    looked += 100
+print("Passages:", found, "| looked at:", looked)
+if len(found) < 5:
+    print("Warning: the search stopped at the limit.")
+'''
+porque = "The search continues in batches until it gathers 5 or reaches the limit. Some databases call this an iterative scan. Set a ceiling on the cost and record when it is reached. If something is still missing, say \"I did not find it\", without claiming it does not exist."
+
+[agora]
+pedido = "Work out how many candidates the search has to look at to expect 5 allowed ones, when 50%, 5% and 1% of the passages pass. Also say how many remain, on average, out of 40 candidates."
+dica = "On average, allowed equals candidates times the share that passes. Use the share in % and divide at the end to keep whole numbers."
+solucao = '''
+for passes in [50, 5, 1]:
+    needed = 5 * 100 // passes
+    left = 40 * passes / 100
+    print(f"{passes}% pass: look at {needed} to expect 5; out of 40, {left:.1f} remain")
+'''
+explica = "At 1%, that is 500 candidates, and out of 40 fewer than half of one remains, on average. The sum assumes the allowed passages are spread evenly. If they cover the very topic of the question, more remain; if they cover another, fewer do."
+
+[lembrar]
+resumo = "The less that passes the filter, the earlier it has to act."
+[[lembrar.perguntas]]
+p = "Why can filtering afterwards return an empty list?"
+r = "Because the index sets aside a few candidates without knowing about the filter, and none of them may be allowed."
+[[lembrar.perguntas]]
+p = "Does filtering beforehand always solve it?"
+r = "It gives the complete answer, but may mean comparing every allowed passage. In a large group, that is slow. In a graph index, removing points can also break the path between them."
+[[lembrar.perguntas]]
+p = "What do you test before approving a vector database?"
+r = "Measure recall and time with filters that let 50%, 10% and 1% through, and check that all the requested results came back."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Patel and others (2024), ACORN: Performant and Predicate-Agnostic Search Over Vector Embeddings and Structured Data"
+url = "https://doi.org/10.1145/3654923"
+apoia = "The difficulty of combining vector search with arbitrary filters, and a proposal that walks only the allowed part of the graph. DOI 10.1145/3654923."
+
+[[fontes]]
+tipo = "oficial"
+texto = "pgvector documentation"
+url = "https://github.com/pgvector/pgvector"
+apoia = "An ordinary index on the filter column, partitions and iterative scans, depending on how many rows pass. Page consulted on 26 December 2026."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Qdrant documentation: indexing and filters"
+url = "https://qdrant.tech/documentation/concepts/indexing/"
+apoia = "A graph with extra links that take the filter into account, and a change of path when the filter is very strict."
+
+[[visuais]]
+id = "momentos"
+secao = "rodar"
+titulo = "When the filter acts decides what is left"
+como = "Three strips with the passages in order of closeness. A diamond is an allowed passage. The box shows what each way looks at. The drawing is not to scale."
+alt = "Filtering after looks only at the first ones and finds none allowed; filtering before looks only at the allowed ones; filtering during walks until it gathers five"
+svg = '''
+<svg viewBox="0 0 400 278" font-family="system-ui"><rect width="400" height="278" fill="#0f1419"/><text x="12" y="22" font-size="15" fill="#a9b7c6" text-anchor="start">closest to the question</text><text x="388" y="22" font-size="15" fill="#a9b7c6" text-anchor="end">farthest</text><rect x="12" y="44" width="112" height="30" rx="6" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><circle cx="24" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="42" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="61" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="80" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="98" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="116" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="135" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><path d="M154 51l8 8l-8 8l-8 -8z" fill="#facc15"/><circle cx="172" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="190" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><path d="M209 51l8 8l-8 8l-8 -8z" fill="#facc15"/><path d="M228 51l8 8l-8 8l-8 -8z" fill="#facc15"/><circle cx="246" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="264" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="283" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><path d="M302 51l8 8l-8 8l-8 -8z" fill="#facc15"/><circle cx="320" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="338" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="357" cy="59" r="4" fill="#a9b7c6" opacity=".6"/><path d="M376 51l8 8l-8 8l-8 -8z" fill="#facc15"/><text x="12" y="94" font-size="15" fill="#fb8b8b" text-anchor="start">After: looks at the start, 0 left</text><rect x="12" y="116" width="376" height="30" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M154 123l8 8l-8 8l-8 -8z" fill="#facc15"/><path d="M209 123l8 8l-8 8l-8 -8z" fill="#facc15"/><path d="M228 123l8 8l-8 8l-8 -8z" fill="#facc15"/><path d="M302 123l8 8l-8 8l-8 -8z" fill="#facc15"/><path d="M376 123l8 8l-8 8l-8 -8z" fill="#facc15"/><text x="12" y="166" font-size="15" fill="#34d399" text-anchor="start">Before: only the allowed ones</text><rect x="12" y="188" width="376" height="30" rx="6" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><circle cx="24" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="42" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="61" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="80" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="98" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="116" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="135" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><path d="M154 195l8 8l-8 8l-8 -8z" fill="#facc15"/><circle cx="172" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="190" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><path d="M209 195l8 8l-8 8l-8 -8z" fill="#facc15"/><path d="M228 195l8 8l-8 8l-8 -8z" fill="#facc15"/><circle cx="246" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="264" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="283" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><path d="M302 195l8 8l-8 8l-8 -8z" fill="#facc15"/><circle cx="320" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="338" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><circle cx="357" cy="203" r="4" fill="#a9b7c6" opacity=".6"/><path d="M376 195l8 8l-8 8l-8 -8z" fill="#facc15"/><text x="12" y="238" font-size="15" fill="#6aaeff" text-anchor="start">During: walks until it finds 5</text><path d="M20 252l8 8l-8 8l-8 -8z" fill="#facc15"/><text x="36" y="265" font-size="15" fill="#facc15" text-anchor="start">passage the person may read</text></svg>
+'''
+
+[[visuais]]
+id = "quantos"
+secao = "agora"
+titulo = "A tight filter needs far more candidates"
+como = "Bars. How many candidates to look at to expect 5 allowed ones, on average."
+alt = "Bars: half allowed needs 10 candidates, 5% needs 100 and 1% needs 500"
+spec = '''{"title": "", "width": 560, "type": "chart", "mode": "bar", "represents": "candidates needed to expect 5 allowed", "x": ["Half allowed", "5% allowed", "1% allowed"], "series": [{"name": "Candidates", "values": [10, 100, 500]}]}'''

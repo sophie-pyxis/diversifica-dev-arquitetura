@@ -1,0 +1,188 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Escolha pelo que falta ao modelo. Fato que muda e precisa de prova pede RAG; jeito de escrever pede ajuste fino; um texto curto, consultado de vez em quando, pode ir inteiro no pedido."
+imagine = """
+Uma cozinheira levou anos para aprender o ponto do molho. Isso está nas mãos dela. O pedido da mesa 4 está em um papel, porque muda a cada minuto. E a receita nova, de uma página, fica aberta na bancada enquanto ela cozinha.
+
+Ninguém faz um curso para decorar o pedido da mesa 4. E ninguém aprende o ponto do molho lendo o papel do pedido.
+"""
+
+[preveja]
+intro = "**Ajuste fino** é continuar o treino de um modelo com exemplos seus. **Contexto longo** é colocar o documento inteiro no pedido. A função abaixo é um primeiro filtro, com critérios da Cooperativa Girassol, que é fictícia."
+codigo = '''
+def escolher(mudancas_por_ano, precisa_de_fonte, falta):
+    if falta == "estilo":
+        return "ajuste fino"
+    if mudancas_por_ano > 1 or precisa_de_fonte:
+        return "RAG"
+    return "contexto longo"
+
+casos = {
+    "Tabela de diárias": (12, True, "fato"),
+    "Tom das cartas": (0, False, "estilo"),
+    "Regimento de 3 páginas": (0, False, "fato"),
+}
+for nome, dados in casos.items():
+    print(f"{nome}: {escolher(*dados)}")
+'''
+pergunta = "A tabela de diárias muda todo mês e a auditoria pede a fonte. A função escolhe ajuste fino, RAG ou contexto longo?"
+resposta = "RAG. A falta é de fato, a tabela muda 12 vezes por ano e precisa de fonte. Com uma só dessas duas condições a resposta já seria a mesma, por causa do `or`."
+
+[rodar]
+intro = "Siga cada caso pela função. Veja em qual `if` ele sai."
+
+[[linhas]]
+n = 1
+faz = "Recebe três informações sobre a necessidade."
+porque = "O nome da técnica não está na lista. Ele é a saída, não a entrada."
+[[linhas]]
+n = 2
+faz = "Pergunta se falta estilo."
+porque = "Tom e formato se aprendem com exemplos repetidos."
+[[linhas]]
+n = 3
+faz = "Escolhe ajuste fino."
+porque = "O treino muda o jeito de responder. Antes dele, teste um pedido com bons exemplos, que custa menos."
+[[linhas]]
+n = 4
+faz = "Pergunta se o fato muda ou precisa de prova."
+porque = "São as duas condições que os parâmetros atendem mal."
+[[linhas]]
+n = 5
+faz = "Escolhe RAG."
+porque = "A base se atualiza sem treino e o trecho pode ser mostrado."
+[[linhas]]
+n = 6
+faz = "Sobra o contexto longo."
+porque = "Texto pequeno e estável pode ir inteiro, sem índice para manter."
+[[linhas]]
+n = 8
+faz = "Abre a lista de casos."
+porque = "Cada caso é uma necessidade, não um projeto."
+[[linhas]]
+n = 9
+faz = "A tabela muda 12 vezes por ano."
+porque = "Um treino por mês sairia caro e chegaria atrasado."
+[[linhas]]
+n = 10
+faz = "Falta tom, não informação."
+porque = "Buscar mais documentos não ensina a escrever do jeito da casa."
+[[linhas]]
+n = 11
+faz = "O regimento é curto e quase não muda."
+porque = "Montar um índice para 3 páginas é trabalho sem retorno."
+[[linhas]]
+n = 13
+faz = "Percorre os casos."
+porque = "O mesmo critério vale para todos."
+[[linhas]]
+n = 14
+faz = "Mostra a escolha."
+porque = "O asterisco entrega os três valores, um para cada parâmetro."
+
+[arquitetura]
+decisao = "A Girassol usa RAG para as normas e um pedido com exemplos para o tom das cartas. Ajuste fino fica para depois, se o tom continuar ruim na avaliação. O preço é ter dois mecanismos com donos diferentes."
+validade = """
+Reveja se os exemplos no pedido passarem a ocupar mais espaço do que os trechos buscados: aí o ajuste fino pode compensar.
+
+Reveja também se as normas pararem de mudar e couberem em poucas páginas.
+"""
+[[arquitetura.opcoes]]
+nome = "RAG para o fato, exemplos no pedido para o tom"
+ganha = "Fato com fonte e tom razoável sem treinar nada."
+custa = "Um índice para manter e pedidos maiores."
+motivo = "Escolhida: atende às duas faltas com o menor compromisso."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ajuste fino para tudo"
+ganha = "Pedidos curtos e respostas no formato certo."
+custa = "Treino a cada norma, conjunto de exemplos e nova avaliação."
+motivo = "Recusada: guarda um fato que muda onde é difícil trocar e provar."
+[[arquitetura.opcoes]]
+nome = "Contexto longo para tudo"
+ganha = "Nenhum índice e nenhum treino."
+custa = "Paga o documento inteiro a cada pergunta."
+motivo = "Recusada: com 20 mil perguntas por mês, a conta cresce muito."
+
+[quebre]
+intro = "**A decisão errada.** O documento de 90 mil tokens cabe no modelo, então a equipe decidiu mandar tudo sempre. Preço e volume são inventados para a aula."
+codigo = '''
+preco_por_milhao = 2.00
+tokens_do_documento = 90_000
+custo = tokens_do_documento / 1_000_000 * preco_por_milhao
+print(f"Custo de entrada: {custo:.2f} reais")
+'''
+ler = "Dezoito centavos parecem pouco, e a conta está certa para uma pergunta. Falta multiplicar pelas 20 mil perguntas do mês. A decisão foi tomada olhando para a unidade errada."
+conserto = '''
+preco_por_milhao = 2.00
+perguntas_por_mes = 20_000
+opcoes = {"documento inteiro": 90_000, "trechos buscados": 1_500}
+for nome, tokens in opcoes.items():
+    custo = tokens * perguntas_por_mes / 1_000_000 * preco_por_milhao
+    print(f"{nome}: {custo:.0f} reais por mês")
+'''
+porque = "Caber não é o mesmo que compensar. Alguns serviços cobram menos por texto repetido em cache, então refaça a conta com o preço do seu contrato. Há ainda a qualidade: em um estudo publicado, modelos acharam pior a informação que estava no meio de contextos longos."
+
+[agora]
+pedido = "Acrescente uma quarta saída: `consulta ao banco`. Ela vale quando a resposta é um número exato que já está em uma tabela, como o saldo de férias de uma pessoa. Teste com esse caso e com a tabela de diárias."
+dica = "Crie um valor novo para `falta`, como `\"número\"`, e pense em qual posição o novo `if` deve ficar."
+solucao = '''
+def escolher(mudancas_por_ano, precisa_de_fonte, falta):
+    if falta == "número":
+        return "consulta ao banco"
+    if falta == "estilo":
+        return "ajuste fino"
+    if mudancas_por_ano > 1 or precisa_de_fonte:
+        return "RAG"
+    return "contexto longo"
+
+print("Saldo de férias:", escolher(365, True, "número"))
+print("Tabela de diárias:", escolher(12, True, "fato"))
+'''
+explica = "O novo teste vem primeiro. Se viesse depois do `if` do RAG, o saldo cairia em RAG, porque muda todo dia e precisa de fonte. Um texto gerado é um caminho ruim para um número que o banco já sabe."
+
+[lembrar]
+resumo = "Fato que muda vai para a base; jeito vai para o treino; texto curto vai no pedido."
+[[lembrar.perguntas]]
+p = "Por que o ajuste fino é um lugar ruim para uma norma que muda?"
+r = "Porque trocar o fato exige novo treino, e o modelo não mostra de qual documento tirou a resposta."
+[[lembrar.perguntas]]
+p = "As técnicas se excluem?"
+r = "Não. É comum usar RAG para o conteúdo e ajuste fino ou exemplos para o formato."
+[[lembrar.perguntas]]
+p = "Cite dois problemas de mandar o documento inteiro."
+r = "O custo por pergunta e a informação que se perde no meio do texto. Também fica mais difícil filtrar por permissão."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ovadia e outros (2024), Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs"
+url = "https://doi.org/10.18653/v1/2024.emnlp-main.15"
+apoia = "A comparação direta entre ajuste fino e busca: nos testes, a busca foi melhor tanto para fatos já vistos quanto para fatos novos. DOI 10.18653/v1/2024.emnlp-main.15."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Liu e outros (2024), Lost in the Middle: How Language Models Use Long Contexts"
+url = "https://doi.org/10.1162/tacl_a_00638"
+apoia = "O desempenho cai quando a informação está no meio de um contexto longo, e costuma ser melhor no início ou no fim. DOI 10.1162/tacl_a_00638."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lewis e outros (2020), Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (NeurIPS 2020)"
+url = "https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html"
+apoia = "A dificuldade de atualizar e de dar a origem do conhecimento guardado nos parâmetros."
+
+[[visuais]]
+id = "escolha"
+secao = "rodar"
+titulo = "Comece pela falta, não pela técnica"
+como = "Árvore. Comece no topo, escolha a falta que descreve o seu caso e desça até o caminho."
+alt = "Árvore de escolha: fato que muda leva a RAG, jeito de escrever leva a ajuste fino, fato em texto curto leva a contexto longo"
+spec = '''{"title": "", "width": 640, "type": "tree", "represents": "o que falta ao modelo", "tipos": {"decision": "pergunta", "app": "falta", "gold": "caminho"}, "nodes": [{"id": "r", "label": "O que falta?", "kind": "decision"}, {"id": "a", "label": "Fato que muda", "parent": "r", "kind": "app"}, {"id": "b", "label": "Jeito de escrever", "parent": "r", "kind": "app"}, {"id": "c", "label": "Fato, texto curto", "parent": "r", "kind": "app"}, {"id": "a1", "label": "RAG", "parent": "a", "kind": "gold"}, {"id": "b1", "label": "Ajuste fino", "parent": "b", "kind": "gold"}, {"id": "c1", "label": "Contexto longo", "parent": "c", "kind": "gold"}]}'''
+
+[[visuais]]
+id = "conta"
+secao = "quebre"
+titulo = "Centavos por pergunta viram milhares por mês"
+como = "Barras. Mesmo modelo e mesmo número de perguntas. Muda só a quantidade de texto enviada."
+alt = "Barras com o custo mensal: documento inteiro 3600 reais e trechos buscados 60 reais"
+spec = '''{"title": "", "width": 560, "type": "chart", "mode": "bar", "represents": "custo mensal de entrada, valores inventados", "x": ["Documento inteiro", "Trechos buscados"], "series": [{"name": "Reais por mês", "values": [3600, 60]}]}'''

@@ -1,0 +1,197 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A reranker reads the question and each candidate together, more carefully, and redoes the order. Because this is expensive per passage, it only receives the few candidates a cheap search set aside."
+imagine = """
+A football trial receives 200 young players. Nobody can watch 200 matches. So there is a timed run for everyone and then a practice game for the 20 who are left, with the coach watching each one.
+
+If a great goalkeeper dropped out in the run, the coach will never see her. The second look is better, but it only sees those who reach it.
+"""
+
+[preveja]
+intro = "The cheap score counts shared words and ignores order. The costly score counts pairs of neighbouring words, so it notices who refunds whom. This is an imitation: a real reranker is often a **cross-encoder**, a model that reads both texts together."
+codigo = '''
+question = "the shop refunds the customer"
+passages = ["the customer refunds the shop for damage", "leave of 30 days",
+            "the shop refunds the customer in 5 days", "the customer visits the shop"]
+
+def pairs(text):
+    w = text.split()
+    return set(zip(w, w[1:]))
+
+def cheap(passage):
+    return len(set(question.split()) & set(passage.split()))
+
+candidates = sorted(passages, key=cheap, reverse=True)[:3]
+final = sorted(candidates, key=lambda p: len(pairs(question) & pairs(p)), reverse=True)
+print("Before:", candidates[0])
+print("After: ", final[0])
+print(f"Costly reads: {len(candidates)} of {len(passages)} passages")
+'''
+pergunta = "In the cheap list, which comes first: the passage where the shop pays, the one where the customer pays or the one about leave?"
+resposta = "The one where the customer pays, which says the opposite of what we want. Both contain every word of the question, and in a tie the original order stands. The costly score breaks the tie: 4 pairs against 3."
+
+[rodar]
+intro = "Compare `candidates` and `final`. They are the same three passages in another order."
+
+[[linhas]]
+n = 1
+faz = "Stores the question."
+porque = "Who does the action matters: shop and customer are not interchangeable."
+[[linhas]]
+n = 2
+faz = "Lists two passages."
+porque = "The first one swaps the roles."
+[[linhas]]
+n = 3
+faz = "Lists two more."
+porque = "The third is the one that answers."
+[[linhas]]
+n = 5
+faz = "Creates the pairs function."
+porque = "It is the part that sees order."
+[[linhas]]
+n = 6
+faz = "Splits the words."
+porque = "The short name keeps the next line readable."
+[[linhas]]
+n = 7
+faz = "Joins each word to the next."
+porque = "\"shop refunds\" and \"customer refunds\" become different pairs."
+[[linhas]]
+n = 9
+faz = "Creates the cheap score."
+porque = "It has to be light, because it runs over the whole index."
+[[linhas]]
+n = 10
+faz = "Counts shared words."
+porque = "A set keeps no order, which is why it ties."
+[[linhas]]
+n = 12
+faz = "Sorts everything and keeps 3."
+porque = "This cut decides who gets a second chance."
+[[linhas]]
+n = 13
+faz = "Sorts only those 3 by the costly score."
+porque = "The cost grows with the candidates, not with the index."
+[[linhas]]
+n = 14
+faz = "Shows the first one before."
+porque = "This is what the model would read without the second look."
+[[linhas]]
+n = 15
+faz = "Shows the first one after."
+porque = "The right passage moved up."
+[[linhas]]
+n = 16
+faz = "Shows how many costly reads there were."
+porque = "With millions of passages, this difference makes the technique possible."
+
+[arquitetura]
+decisao = "Sunflower asks the hybrid search for 50 candidates, reranks them and hands 5 to the model. The price is about 200 ms more per question, a figure invented for the lesson."
+validade = "Review this if the gain measured on the evaluation set is small, if the response time goes over the limit, or if the reranker makes the order worse on texts from your field. A model trained on another domain can do that."
+[[arquitetura.opcoes]]
+nome = "50 candidates with a reranker"
+ganha = "Better order at a limited cost."
+custa = "More delay and one more model to maintain."
+motivo = "Chosen: it fits the agreed time, and the measurement showed a gain."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "No reranker"
+ganha = "A faster answer and fewer pieces."
+custa = "The right passage may miss the 5 delivered."
+motivo = "Turned down for now: it returns if the gain disappears."
+[[arquitetura.opcoes]]
+nome = "Rerank the whole index"
+ganha = "No candidate lost."
+custa = "One costly read per passage, for every question."
+motivo = "Turned down: with millions of passages, the answer does not arrive in time."
+
+[quebre]
+intro = "To save time, someone cut the candidates down to 1."
+codigo = '''
+question = "the shop refunds the customer"
+passages = ["the customer refunds the shop for damage", "the shop refunds the customer in 5 days"]
+def pairs(text):
+    w = text.split()
+    return set(zip(w, w[1:]))
+words = set(question.split())
+candidates = sorted(passages, key=lambda p: len(words & set(p.split())), reverse=True)[:1]
+final = sorted(candidates, key=lambda p: len(pairs(question) & pairs(p)), reverse=True)
+print(final[0])
+'''
+ler = "The answer is wrong again, and the reranker ran without complaint. It received a single passage and returned it in first place. A reranker changes the order of what arrives; it does not fetch what is missing."
+conserto = '''
+question = "the shop refunds the customer"
+passages = ["the customer refunds the shop for damage", "the shop refunds the customer in 5 days"]
+def pairs(text):
+    w = text.split()
+    return set(zip(w, w[1:]))
+words = set(question.split())
+candidates = sorted(passages, key=lambda p: len(words & set(p.split())), reverse=True)[:2]
+final = sorted(candidates, key=lambda p: len(pairs(question) & pairs(p)), reverse=True)
+print(final[0])
+'''
+porque = "Ask the first stage for more candidates than the model will read. Azure AI Search, for example, sends up to 50 results to semantic ranking. If the right passage is not among the candidates, fix the search, not the reranker."
+
+[agora]
+pedido = "Choose the number of candidates. The search takes 40 ms and each candidate costs 4 ms. The limit is 250 ms. The measured recall (invented) was 70% with 5, 88% with 20, 95% with 50 and 96% with 100."
+dica = "Work out the time for each option, keep the ones that fit and take the one with the highest recall."
+solucao = '''
+recall = {5: 70, 20: 88, 50: 95, 100: 96}
+fits = []
+for candidates, finds in recall.items():
+    time = 40 + 4 * candidates
+    print(f"{candidates}: finds {finds}%, {time} ms")
+    if time <= 250:
+        fits.append(candidates)
+print("Choice:", max(fits, key=recall.get), "candidates")
+'''
+explica = "With 50, the sum gives 240 ms and fits. Going to 100 would gain 1 point and take 440 ms. Most of the gain comes earlier."
+
+[lembrar]
+resumo = "Search many cheaply, reread a few with care."
+[[lembrar.perguntas]]
+p = "Why not use the costly score on everything?"
+r = "Because it needs one read per pair of question and passage. On a large index, it takes too long."
+[[lembrar.perguntas]]
+p = "What limits the reranker?"
+r = "The candidates. A passage that never reached it cannot be chosen."
+[[lembrar.perguntas]]
+p = "How do you prove it is worth the delay?"
+r = "By measuring the quality of the order and the time, with and without it, on the same questions."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Nogueira and Cho (2019), Passage Re-ranking with BERT (preprint)"
+url = "https://arxiv.org/abs/1901.04085"
+apoia = "Using a model that reads question and passage to rerank candidates, with a gain on a public search task. It is a preprint."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Khattab and Zaharia (2020), ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT"
+url = "https://doi.org/10.1145/3397271.3401075"
+apoia = "The cost of passing every pair through a large model, and a middle way that does part of the work beforehand. DOI 10.1145/3397271.3401075."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure AI Search: semantic ranking overview"
+url = "https://learn.microsoft.com/en-us/azure/search/semantic-search-overview"
+apoia = "A real service in which only the top 50 results go on to reranking."
+
+[[visuais]]
+id = "peneira"
+secao = "rodar"
+titulo = "Each stage reads fewer passages and reads them better"
+como = "Funnel. The first score covers everything; the second only sees what is left."
+alt = "Four passages go through the cheap score, three move on to the costly score, and the passage where the shop refunds the customer comes out first"
+svg = '''
+<svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><text x="200" y="20" font-size="15" fill="#6aaeff" text-anchor="middle">Four passages in the index</text><rect x="20" y="30" width="84" height="32" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="62.0" y="51.2" font-size="15" fill="#e6edf3" text-anchor="middle">passage</text><rect x="112" y="30" width="84" height="32" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="154.0" y="51.2" font-size="15" fill="#e6edf3" text-anchor="middle">passage</text><rect x="204" y="30" width="84" height="32" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="246.0" y="51.2" font-size="15" fill="#e6edf3" text-anchor="middle">passage</text><rect x="296" y="30" width="84" height="32" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="338.0" y="51.2" font-size="15" fill="#e6edf3" text-anchor="middle">passage</text><path d="M20 74H380L290 112H110z" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="200" y="98" font-size="15" fill="#facc15" text-anchor="middle">cheap score: 3 stay</text><path d="M200 114L200 125" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 136L194.0 125.0L206.0 125.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 114L200 125"/></circle><path d="M110 138H290L240 176H160z" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="161" font-size="15" fill="#c084fc" text-anchor="middle">costly score</text><path d="M200 178L200 189" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 200L194.0 189.0L206.0 189.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 178L200 189"/></circle><rect x="40" y="202" width="320" height="38" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="226.2" font-size="15" fill="#e6edf3" text-anchor="middle">the shop refunds the customer</text></svg>
+'''
+
+[[visuais]]
+id = "curva"
+secao = "agora"
+titulo = "After 50, each extra candidate brings little"
+como = "Line. Candidates run across; recall in % runs up. The figures are invented."
+alt = "The line rises from 70 to 88 and 95 and almost stops at 96"
+spec = '''{"title": "", "width": 560, "type": "chart", "mode": "line", "represents": "recall in % by number of candidates, invented figures", "x": ["5", "20", "50", "100"], "series": [{"name": "Finds", "values": [70, 88, 95, 96]}]}'''

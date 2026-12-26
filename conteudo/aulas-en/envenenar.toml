@@ -1,0 +1,203 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Whoever can write to the store can influence the answer, and whoever can read the vectors can discover part of the text. So what comes in needs checking, and storage needs the same protection as the original."
+imagine = """
+A block of flats keeps a notebook of useful phone numbers at the entrance. If anyone can write in it, one day the plumber's number will be swapped, and everybody will confidently ring the wrong one.
+
+The caretaker solves it with two rules: a number only goes in once someone else has checked it, and the notebook is not left open on the desk.
+"""
+
+[preveja]
+intro = "Poisoning a store means putting false texts into it so that the search finds them. The example shows the defence at the gate. A **fingerprint** (hash) is a short code calculated from the text: if one letter changes, the code changes. The policies are invented."
+codigo = '''
+from hashlib import sha256
+def fingerprint(text):
+    return sha256(text.encode()).hexdigest()[:8]
+
+approved = {"P7": fingerprint("taxi up to 60 pounds"), "P9": fingerprint("leave with 30 days")}
+arrived = [
+    ("P7", "official portal", "taxi up to 60 pounds"),
+    ("P9", "official portal", "leave with 90 days"),
+    ("tip", "open form", "taxi with no limit"),
+]
+for code, origin, text in arrived:
+    if origin == "official portal" and fingerprint(text) == approved.get(code):
+        print(f"{code}: goes into the index")
+    else:
+        print(f"{code}: quarantine")
+'''
+pergunta = "P9 came from the official portal, but with 90 days instead of 30. Does it go in, go to quarantine or get corrected?"
+resposta = "It goes to quarantine. The origin is right, but the text is not the one approved, and the fingerprint shows it. It could be a typing error or tampering. The program does not decide which: it calls a person."
+
+[rodar]
+intro = "Look at the two conditions in the `if`. Each refused document fails a different part of it."
+
+[[linhas]]
+n = 1
+faz = "Brings in the fingerprint calculation."
+porque = "SHA-256 is a well-known standard, not a sum the team made up."
+[[linhas]]
+n = 2
+faz = "Creates the function that condenses a text."
+porque = "The same text always gives the same code."
+[[linhas]]
+n = 3
+faz = "Returns the first 8 characters."
+porque = "Only to fit on the screen. In real use, compare the whole code."
+[[linhas]]
+n = 5
+faz = "Stores the approved codes."
+porque = "Whoever approves the policy makes this list, somewhere the sender cannot change."
+[[linhas]]
+n = 6
+faz = "Opens the list of what arrived."
+porque = "Arriving is not the same as being accepted."
+[[linhas]]
+n = 7
+faz = "A policy equal to the approved one."
+porque = "This is the normal path."
+[[linhas]]
+n = 8
+faz = "A policy with the number changed."
+porque = "The change is small and plausible, hard to spot by eye."
+[[linhas]]
+n = 9
+faz = "A tip from an open form."
+porque = "Anyone could have written it."
+[[linhas]]
+n = 11
+faz = "Goes through the documents."
+porque = "They all pass through the same gate."
+[[linhas]]
+n = 12
+faz = "Checks origin and content."
+porque = "One condition alone would let one of the two cases through."
+[[linhas]]
+n = 13
+faz = "Accepts it."
+porque = "The index only holds what has been approved."
+[[linhas]]
+n = 14
+faz = "Everything else."
+porque = "When in doubt, the path is to stop, not to accept."
+[[linhas]]
+n = 15
+faz = "Sets it aside for a person."
+porque = "The reason and the author are recorded."
+
+[arquitetura]
+decisao = "Sunflower only indexes the policy portal, with approval by someone who did not write the text. Comments and forms stay out. Vectors have the same classification and access as the original text. The price is losing useful tips and waiting for approval."
+validade = "Review this when someone asks to include outside content, such as web pages or customer messages. That content calls for a separate index, with a notice in the answer, and another risk analysis."
+[[arquitetura.opcoes]]
+nome = "A single source with approval and a check"
+ganha = "Few hands can change the answer, and each one is recorded."
+custa = "Slower publishing and less content."
+motivo = "Chosen: a wrong policy costs more than one tip fewer."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Index everything and filter suspicious texts"
+ganha = "More content, with no waiting."
+custa = "A well-written lie does not look suspicious."
+motivo = "Turned down: the policy with 90 days would get through."
+[[arquitetura.opcoes]]
+nome = "Trust the model to notice the contradiction"
+ganha = "No new process."
+custa = "The model does not know which of the two texts is official."
+motivo = "Turned down: it lacks the information that decides."
+
+[quebre]
+intro = "The text was stored with care, but the vectors were left in an open folder. The reasoning: \"they are only numbers\". The example uses word counts."
+codigo = '''
+vocabulary = ["bonus", "leave", "Lia", "March", "receives", "taxi"]
+secret_text = "Lia receives bonus March"
+vector = [secret_text.split().count(w) for w in vocabulary]
+print("Open folder:", vector)
+print("Anyone with the vocabulary reads:", [w for w, n in zip(vocabulary, vector) if n])
+'''
+ler = "All four words came back, including the name. The order was lost, but the secret was not kept. With an embedding model, the way back is not a table, and even so published research has recovered much of short texts from their vectors."
+conserto = '''
+vocabulary = ["bonus", "leave", "Lia", "March", "receives", "taxi", "P-17"]
+text = "Lia receives bonus March".replace("Lia", "P-17")
+vector = [text.split().count(w) for w in vocabulary]
+record = {"vector": vector, "group": "board", "class": "restricted"}
+
+def read(record, groups):
+    return record["vector"] if record["group"] in groups else "access denied"
+
+print("Ordinary person:", read(record, ["everyone"]))
+print("Board:", read(record, ["board"]))
+'''
+porque = "There are two measures. The name became a code before the vector was made, and the vector inherited the text's access. The code `P-17` still points to a person if a lookup table exists, so it reduces the risk without making the data anonymous."
+
+[agora]
+pedido = "One attack that has been studied plants several texts about the same question. Limit the passages delivered to 1 per author. The candidates, in order of similarity, are by: Beto, Beto, Beto, Ana, Caio. Deliver up to 3 and warn if one author holds more than half."
+dica = "Keep the authors already used in a set. For the warning, `Counter` counts the appearances."
+solucao = '''
+from collections import Counter
+
+candidates = ["Beto", "Beto", "Beto", "Ana", "Caio"]
+delivered, used = [], set()
+for position, author in enumerate(candidates, 1):
+    if author not in used and len(delivered) < 3:
+        used.add(author)
+        delivered.append((position, author))
+print("Delivered:", delivered)
+author, times = Counter(candidates).most_common(1)[0]
+if times > len(candidates) / 2:
+    print(f"Warning: {author} has {times} of {len(candidates)} candidates")
+'''
+explica = "Beto gets one place instead of three. That does not prove bad faith: he may be the person who knows the subject best. Nor does the measure stop someone who uses several names. It is one more layer, and the check at the gate remains the main one."
+
+[lembrar]
+resumo = "Check who writes to the store, and protect the vector as you protect the text."
+[[lembrar.perguntas]]
+p = "What does poisoning a document store mean?"
+r = "Putting in texts made to be found by the search and to lead the model to an answer chosen by the attacker."
+[[lembrar.perguntas]]
+p = "Is a vector anonymous because nobody can read it?"
+r = "No. Research has recovered words, and even whole short texts, from vectors. Treat it as a copy of the original."
+[[lembrar.perguntas]]
+p = "Which control do you put in first for an internal store?"
+r = "The one on writing: authorised sources, approval by another person and a record of who changed what."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Zou and others (2025), PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models (USENIX Security 2025)"
+url = "https://www.usenix.org/conference/usenixsecurity25/presentation/zou-poisonedrag"
+apoia = "The attack that, with five texts per question in a store of millions, led to the chosen answer in 90% of cases in the tests. The defences evaluated were insufficient. The preprint dates from 2024."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Morris and others (2023), Text Embeddings Reveal (Almost) As Much As Text"
+url = "https://doi.org/10.18653/v1/2023.emnlp-main.765"
+apoia = "The exact recovery of 92% of 32-token texts from vectors, under the study's conditions, and of full names in clinical notes. DOI 10.18653/v1/2023.emnlp-main.765."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Song and Raghunathan (2020), Information Leakage in Embedding Models"
+url = "https://doi.org/10.1145/3372297.3417270"
+apoia = "Earlier attacks that recovered 50% to 70% of the input words on models popular at the time. DOI 10.1145/3372297.3417270."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP, LLM08:2025 Vector and Embedding Weaknesses"
+url = "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+apoia = "The list of risks and measures for vector stores: access, source validation, classification and logs."
+
+[[visuais]]
+id = "porta"
+secao = "rodar"
+titulo = "Whatever fails at the gate does not become an answer"
+como = "Read from left to right. The middle column is the check."
+alt = "Policy 7 passes and enters the index; policy 9, altered, and the unsigned tip go to quarantine, where a person checks"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><rect x="12" y="20" width="124" height="44" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="74.0" y="47.2" font-size="15" fill="#e6edf3" text-anchor="middle">Policy 7</text><path d="M136 42L165 42" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M176 42L165.0 48.0L165.0 36.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M136 42L165 42"/></circle><rect x="12" y="82" width="124" height="44" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="74.0" y="109.2" font-size="15" fill="#e6edf3" text-anchor="middle">Policy 9</text><path d="M136 104L165 104" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M176 104L165.0 110.0L165.0 98.0z" fill="#a9b7c6"/><rect x="12" y="144" width="124" height="44" rx="9" fill="#17293f" stroke="#6aaeff" stroke-width="2"/><text x="74.0" y="171.2" font-size="15" fill="#e6edf3" text-anchor="middle">Unsigned tip</text><path d="M136 166L165 166" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M176 166L165.0 172.0L165.0 160.0z" fill="#a9b7c6"/><rect x="178" y="16" width="60" height="176" rx="9" fill="#3a3215" stroke="#facc15" stroke-width="2"/><text x="208" y="82" font-size="15" fill="#facc15" text-anchor="middle">source</text><text x="208" y="110" font-size="15" fill="#facc15" text-anchor="middle">and</text><text x="208" y="138" font-size="15" fill="#facc15" text-anchor="middle">text</text><path d="M238 42L261 42" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M272 42L261.0 48.0L261.0 36.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M238 42L261 42"/></circle><rect x="274" y="20" width="114" height="44" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="331.0" y="47.2" font-size="15" fill="#e6edf3" text-anchor="middle">Index</text><path d="M238 104L261 104" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M272 104L261.0 110.0L261.0 98.0z" fill="#fb8b8b"/><path d="M238 166L261 166" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M272 166L261.0 172.0L261.0 160.0z" fill="#fb8b8b"/><rect x="274" y="82" width="114" height="106" rx="9" fill="#40242a" stroke="#fb8b8b" stroke-width="2"/><text x="331.0" y="120.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Quarantine</text><text x="331.0" y="140.2" font-size="15" fill="#e6edf3" text-anchor="middle">a person</text><text x="331.0" y="160.2" font-size="15" fill="#e6edf3" text-anchor="middle">checks</text><text x="200" y="222" font-size="15" fill="#a9b7c6" text-anchor="middle">The gate checks before storing</text></svg>
+'''
+
+[[visuais]]
+id = "estados"
+secao = "lembrar"
+titulo = "Doubt has a place of its own"
+como = "States. Start at the dot and follow the arrows. A document approved in quarantine goes back to the start and through the gate again."
+alt = "A document received goes into the index if it matches or into quarantine if there is doubt; with no proof, it is refused"
+spec = '''{"title": "", "width": 640, "type": "state", "represents": "the life of a document", "states": [{"id": "r", "label": "Received", "col": 0, "row": 0, "initial": true}, {"id": "q", "label": "Quarantine", "col": 0, "row": 1}, {"id": "i", "label": "In the index", "col": 1, "row": 0}, {"id": "x", "label": "Refused", "col": 1, "row": 1, "final": true}], "transitions": [{"from": "r", "to": "i", "label": "matches"}, {"from": "r", "to": "q", "label": "in doubt"}, {"from": "q", "to": "x", "label": "no proof"}]}'''
