@@ -1,0 +1,191 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Na entrevista estruturada, todas as pessoas respondem às mesmas perguntas, ligadas ao trabalho, e cada resposta é comparada com uma escala escrita antes. Ela está entre os melhores métodos estudados, e mesmo assim erra bastante."
+imagine = """
+Uma padaria quer contratar. Pede a três pessoas o mesmo pão, com a mesma farinha e o mesmo tempo de forno, e prova sem saber quem fez.
+
+Se uma fizesse bolo, outra contasse histórias de viagem e a terceira fosse sobrinha do dono, a escolha até sairia. Só não seria sobre pão.
+"""
+
+[preveja]
+intro = """
+**O caso.** Uma prefeitura fictícia recebe 5 pessoas para uma vaga de dados. Cada uma tem um preparo real, que ninguém enxerga, e uma nota de entrevista, que só acompanha esse preparo em parte.
+
+A **ligação** entre nota e preparo vai de 0, nenhuma, a 1, perfeita. É um coeficiente de correlação. Os valores 0.2 e 0.4 são hipóteses para comparar uma entrevista solta e uma estruturada. O código repete a seleção 4.000 vezes.
+"""
+codigo = '''
+import random
+
+def escolhe_melhor(ligacao, rodadas=4000):
+    sorteio = random.Random(18)
+    certas = 0
+    for _ in range(rodadas):
+        preparo = [sorteio.gauss(0, 1) for _ in range(5)]
+        notas = [ligacao * p + (1 - ligacao**2) ** 0.5 * sorteio.gauss(0, 1) for p in preparo]
+        certas += preparo[notas.index(max(notas))] == max(preparo)
+    return certas / rodadas
+
+for ligacao in [0, 0.2, 0.4]:
+    print(f"ligação {ligacao}: escolhe a melhor em {escolhe_melhor(ligacao):.0%}")
+'''
+pergunta = "Com ligação 0.4, a prefeitura contrata a pessoa mais preparada das cinco em quantas vezes: perto de 20%, de 36% ou de 75%?"
+resposta = "Em 36%. O acaso daria 20%, e a entrevista com ligação 0.2 dá 27%. O método melhor ajuda, e a maioria das escolhas ainda não recai sobre a pessoa mais preparada."
+
+[rodar]
+intro = "Compare cada linha com 20%, que é a chance de acertar sorteando uma entre cinco."
+
+[[linhas]]
+n = 1
+faz = "Traz o módulo de sorteio."
+porque = "O acaso representa tudo o que a entrevista não capta."
+[[linhas]]
+n = 3
+faz = "Define a função que repete a seleção."
+porque = "Uma vaga só não diz se o método é bom."
+[[linhas]]
+n = 4
+faz = "Fixa a semente."
+porque = "O resultado se repete em qualquer computador."
+[[linhas]]
+n = 5
+faz = "Começa a contar os acertos."
+porque = "Acertar, aqui, é escolher a mais preparada das cinco."
+[[linhas]]
+n = 6
+faz = "Repete a seleção."
+porque = "Cada volta é um processo seletivo novo."
+[[linhas]]
+n = 7
+faz = "Sorteia o preparo de cinco pessoas."
+porque = "Na vida real, esse valor só aparece meses depois, e em parte."
+[[linhas]]
+n = 8
+faz = "Gera uma nota que acompanha o preparo em parte."
+porque = "A segunda parcela é o ruído. A conta mantém as notas na mesma escala em todos os cenários."
+[[linhas]]
+n = 9
+faz = "Escolhe a maior nota e confere."
+porque = "`index` acha a posição de quem tirou a maior nota."
+[[linhas]]
+n = 10
+faz = "Devolve a proporção de acertos."
+porque = "É o que se compara com o acaso."
+[[linhas]]
+n = 12
+faz = "Testa três ligações."
+porque = "O zero é o sorteio, e serve de referência."
+[[linhas]]
+n = 13
+faz = "Mostra o resultado."
+porque = "A distância até 20% é o que o método acrescenta."
+
+[arquitetura]
+decisao = "A prefeitura escreve quatro critérios a partir do trabalho, faz as mesmas perguntas a todas as pessoas, dá notas em separado e usa uma tarefa de 2 horas, igual para todas e com dados inventados. O preço é um dia de preparo por vaga e uma conversa menos espontânea."
+validade = """
+Reveja o processo se uma destas condições aparecer:
+
+**O trabalho mudar.** Perguntas de outra vaga avaliam outra coisa.
+
+**Alguém pedir um formato diferente.** Tempo, leitura e forma de resposta podem ser adaptados sem mudar o que se avalia.
+
+**Uma etapa afastar um grupo mais do que os outros.** Investigue com RH e jurídico. A lei brasileira proíbe discriminação no acesso ao trabalho.
+"""
+[[arquitetura.opcoes]]
+nome = "Entrevista estruturada e tarefa curta"
+ganha = "Compara as pessoas pelas mesmas provas."
+custa = "Um dia de preparo e treino de quem entrevista."
+motivo = "Escolhida: é o procedimento mais bem colocado na revisão de 2022."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Conversa livre"
+ganha = "Agradável e sem preparo."
+custa = "Cada pessoa responde a perguntas diferentes."
+motivo = "Recusada: não há como comparar as respostas."
+[[arquitetura.opcoes]]
+nome = "Projeto de 10 horas em casa"
+ganha = "Mostra muito trabalho."
+custa = "Exclui quem cuida de alguém ou tem dois empregos."
+motivo = "Recusada: 2 horas respondem ao que falta saber."
+
+[quebre]
+intro = "**Ler correlação como taxa de acerto.** Um folheto diz que o método tem validade 0.4, e alguém converte para porcentagem."
+codigo = '''
+validade = 0.4
+contratacoes = 50
+print(f"acerta {validade:.0%} das vezes")
+print(f"em {contratacoes} contratações, {validade * contratacoes:.0f} boas")
+'''
+ler = """
+O programa afirma que 20 de 50 contratações serão boas. A conta está certa, e a frase é falsa. Validade, aqui, é uma correlação: ela diz quanto as notas acompanham o desempenho.
+
+A taxa de boas contratações depende também de quantas pessoas se candidataram e de quantas delas já fariam bem o trabalho.
+"""
+conserto = '''
+validade = 0.4
+variacao = validade**2
+print(f"correlação: {validade}")
+print(f"variação do desempenho associada à nota: {variacao:.0%}")
+print(f"variação que a nota não explica: {1 - variacao:.0%}")
+'''
+porque = "Elevar a correlação ao quadrado dá a parte da variação que as duas medidas têm em comum: 16%. Sobram 84%, que vêm de outras coisas, como o time, a chefia e o treinamento. Por isso, quem contrata também precisa receber bem."
+
+[agora]
+pedido = "Compare o tempo que três desenhos pedem às pessoas: tarefa de 10 horas para 30 candidatas; tarefa de 2 horas para as 30; triagem e tarefa de 2 horas só para 5 finalistas. Quantas horas são gastas por gente que não será contratada, se há uma vaga?"
+dica = "Multiplique as horas pelo número de pessoas menos uma."
+solucao = '''
+desenhos = {
+    "10 h para 30": (10, 30),
+    "2 h para 30": (2, 30),
+    "2 h para 5 finalistas": (2, 5),
+}
+for nome, (horas, pessoas) in desenhos.items():
+    print(f"{nome}: {horas * (pessoas - 1)} h de quem não entra")
+'''
+explica = "São 290, 58 e 8 horas. O terceiro desenho respeita mais o tempo das pessoas, desde que a triagem também use critérios escritos. Diga o tempo máximo, use dados inventados, não peça trabalho que a empresa vá aproveitar e responda a quem participou."
+
+[lembrar]
+resumo = "Mesmas perguntas, escala escrita antes, notas em separado e uma tarefa curta e honesta."
+[[lembrar.perguntas]]
+p = "O que torna uma entrevista estruturada?"
+r = "Perguntas ligadas ao trabalho, iguais para todas, respostas avaliadas por escala e notas antes da discussão. Uma revisão de 1997 lista quinze componentes possíveis."
+[[lembrar.perguntas]]
+p = "A entrevista estruturada elimina o viés?"
+r = "Não. Ela reduz o espaço para a impressão e deixa rastro para revisar."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: quanto você confia em entrevistas?"
+r = "Confio como parte do processo. A revisão de Sackett e colegas pôs a estruturada em primeiro lugar e, ao mesmo tempo, reduziu as estimativas antigas. Por isso, combino provas e acompanho a pessoa depois."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sackett, Zhang, Berry e Lievens (2022), Revisiting meta-analytic estimates of validity in personnel selection"
+url = "https://doi.org/10.1037/apl0000994"
+apoia = "A entrevista estruturada ficou em primeiro entre os métodos revistos, e as estimativas antigas de validade caíram, em média, de 0,10 a 0,20 ponto. DOI 10.1037/apl0000994."
+[[fontes]]
+tipo = "cientifica"
+texto = "Campion, Palmer e Campion (1997), A Review of Structure in the Selection Interview"
+url = "https://doi.org/10.1111/j.1744-6570.1997.tb00709.x"
+apoia = "Quinze componentes de estrutura, ligados ao conteúdo da entrevista ou à avaliação. DOI 10.1111/j.1744-6570.1997.tb00709.x."
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 9.029/1995, texto atualizado, Câmara dos Deputados"
+url = "https://www2.camara.leg.br/legin/fed/lei/1995/lei-9029-13-abril-1995-348798-normaatualizada-pl.html"
+apoia = "Proíbe discriminação no acesso à relação de trabalho (art. 1º) e trata como crime exigir teste de gravidez (art. 2º). Texto lido em 26 de dezembro de 2026."
+
+[[visuais]]
+id = "paes"
+secao = "imagine"
+titulo = "O mesmo pão para as três"
+como = "Ilustração. A receita na placa é igual. O que muda é o pão que cada pessoa faz."
+alt = "Três pessoas em bancadas iguais, cada uma com um pão e a mesma placa de receita"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="12" y="16" width="112" height="196" rx="10" fill="#17202c" stroke="#334155" stroke-width="2"/><g transform="translate(68 54) scale(1.05)"><path d="M-26 52q0-28 26-28t26 28z" fill="#6aaeff"/><circle r="17" fill="#8d5a3b"/><path d="M-17 -2q0-18 17-18t17 18q-8-9-17-9t-17 9z" fill="#1f1410"/><circle cx="-6" cy="2" r="2" fill="#14181d"/><circle cx="6" cy="2" r="2" fill="#14181d"/><path d="M-6 9q6 4 12 0" fill="none" stroke="#14181d" stroke-width="2" stroke-linecap="round"/></g><rect x="22" y="150" width="92" height="8" rx="3" fill="#7c4a1e"/><path d="M40 150q-8-28 28-28t28 28z" fill="#f59e0b" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 130l6 12M68 128l6 13M80 130l6 11" fill="none" stroke="#7c4a1e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="26" y="168" width="84" height="32" rx="4" fill="#f3ead2"/><text x="68" y="189" font-size="15" text-anchor="middle" fill="#1d2630" font-weight="700">receita A</text><rect x="144" y="16" width="112" height="196" rx="10" fill="#17202c" stroke="#334155" stroke-width="2"/><g transform="translate(200 54) scale(1.05)"><path d="M-26 52q0-28 26-28t26 28z" fill="#f472b6"/><circle r="17" fill="#e0b08a"/><path d="M-17 -2q0-18 17-18t17 18q-8-9-17-9t-17 9z" fill="#b45309"/><circle cx="-6" cy="2" r="2" fill="#14181d"/><circle cx="6" cy="2" r="2" fill="#14181d"/><path d="M-6 9q6 4 12 0" fill="none" stroke="#14181d" stroke-width="2" stroke-linecap="round"/></g><rect x="154" y="150" width="92" height="8" rx="3" fill="#7c4a1e"/><path d="M172 150q-8-28 28-28t28 28z" fill="#d97706" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M188 130l6 12M200 128l6 13M212 130l6 11" fill="none" stroke="#7c4a1e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="158" y="168" width="84" height="32" rx="4" fill="#f3ead2"/><text x="200" y="189" font-size="15" text-anchor="middle" fill="#1d2630" font-weight="700">receita A</text><rect x="276" y="16" width="112" height="196" rx="10" fill="#17202c" stroke="#334155" stroke-width="2"/><g transform="translate(332 54) scale(1.05)"><path d="M-26 52q0-28 26-28t26 28z" fill="#34d399"/><circle r="17" fill="#5b3a26"/><path d="M-17 -2q0-18 17-18t17 18q-8-9-17-9t-17 9z" fill="#e5e7eb"/><circle cx="-6" cy="2" r="2" fill="#14181d"/><circle cx="6" cy="2" r="2" fill="#14181d"/><path d="M-6 9q6 4 12 0" fill="none" stroke="#14181d" stroke-width="2" stroke-linecap="round"/></g><rect x="286" y="150" width="92" height="8" rx="3" fill="#7c4a1e"/><path d="M304 150q-8-28 28-28t28 28z" fill="#eab308" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M320 130l6 12M332 128l6 13M344 130l6 11" fill="none" stroke="#7c4a1e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="290" y="168" width="84" height="32" rx="4" fill="#f3ead2"/><text x="332" y="189" font-size="15" text-anchor="middle" fill="#1d2630" font-weight="700">receita A</text><text x="200" y="238" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">mesma prova, comparação justa</text></svg>
+'''
+[[visuais]]
+id = "chances"
+secao = "rodar"
+titulo = "A entrevista melhor supera o acaso e ainda erra muito"
+como = "Barras. O comprimento é a parte das seleções em que a pessoa mais preparada foi escolhida."
+alt = "Sem ligação, 20%; ligação 0,2, 27%; ligação 0,4, 36%"
+svg = '''
+<svg viewBox="0 0 400 222" font-family="system-ui"><rect width="400" height="222" fill="#0f1419"/><text x="20" y="32" font-size="16" text-anchor="start" fill="#e6edf3">nota sorteada</text><rect x="20" y="40" width="300" height="22" rx="4" fill="#17202c"/><rect x="20" y="40" width="100" height="22" rx="4" fill="#a9b7c6"/><text x="330" y="57" font-size="17" text-anchor="start" fill="#a9b7c6" font-weight="700">20%</text><text x="20" y="96" font-size="16" text-anchor="start" fill="#e6edf3">ligação 0,2</text><rect x="20" y="104" width="300" height="22" rx="4" fill="#17202c"/><rect x="20" y="104" width="135" height="22" rx="4" fill="#facc15"/><text x="330" y="121" font-size="17" text-anchor="start" fill="#facc15" font-weight="700">27%</text><text x="20" y="160" font-size="16" text-anchor="start" fill="#e6edf3">ligação 0,4</text><rect x="20" y="168" width="300" height="22" rx="4" fill="#17202c"/><rect x="20" y="168" width="180" height="22" rx="4" fill="#34d399"/><text x="330" y="185" font-size="17" text-anchor="start" fill="#34d399" font-weight="700">36%</text><text x="20" y="214" font-size="15" text-anchor="start" fill="#a9b7c6">números de uma simulação</text></svg>
+'''

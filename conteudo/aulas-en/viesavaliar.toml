@@ -1,0 +1,197 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "The mark someone gives says a lot about the person giving it. Dated examples, separate criteria and more than one pair of eyes reduce that effect. Good intentions alone do not remove it."
+imagine = """
+Three people read the same sheet through green, red and purple lenses. Each swears the paper is the colour of their own glasses.
+
+Nobody is lying. To find the colour of the paper, it helps to compare the three readings and ask on which line each of them saw what they saw.
+"""
+
+[preveja]
+intro = """
+**The case.** At a fictional teaching hospital, Lia's work is slightly better than Caio's: 3.5 against 3.0 on an invented scale. Each assessor sees the right value plus a deviation of their own, drawn at random, which is often larger than the difference between the two.
+
+The code repeats the assessment 4,000 times and counts how often Lia ends up ahead, as she should. The fixed seed makes the result repeat.
+"""
+codigo = '''
+import random
+
+def gets_it_right(assessors, rounds=4000):
+    draw = random.Random(18)
+    right = 0
+    for _ in range(rounds):
+        lia = sum(3.5 + draw.gauss(0, 1) for _ in range(assessors))
+        caio = sum(3.0 + draw.gauss(0, 1) for _ in range(assessors))
+        right += lia > caio
+    return right / rounds
+
+for assessors in [1, 3, 6]:
+    print(f"{assessors} assessing: Lia ahead in {gets_it_right(assessors):.0%}")
+'''
+pergunta = "With one person assessing, how often does Lia come out ahead: almost always, near 65% or near 50%?"
+resposta = "In 64%. A coin would give 50%. With three assessors it rises to 74%, and with six to 80%. It gets better, and it still goes wrong."
+
+[rodar]
+intro = "Compare the gain from 1 to 3 assessors with the gain from 3 to 6."
+
+[[linhas]]
+n = 1
+faz = "Brings in the random module."
+porque = "It stands for what varies from one assessor to another."
+[[linhas]]
+n = 3
+faz = "Defines the function that repeats the assessment."
+porque = "A single round would be luck. Four thousand show the pattern."
+[[linhas]]
+n = 4
+faz = "Fixes the seed of the draw."
+porque = "You and someone else will see the same numbers."
+[[linhas]]
+n = 5
+faz = "Starts counting the right results."
+porque = "Right, here, means placing Lia ahead."
+[[linhas]]
+n = 6
+faz = "Repeats many times."
+porque = "Each turn is a complete, new assessment."
+[[linhas]]
+n = 7
+faz = "Adds up Lia's marks, each with a deviation."
+porque = "`gauss(0, 1)` draws deviations around zero, nearly all between -2 and 2."
+[[linhas]]
+n = 8
+faz = "Does the same for Caio."
+porque = "The same number of assessors, with deviations of their own."
+[[linhas]]
+n = 9
+faz = "Counts when Lia ends up ahead."
+porque = "In Python, `True` adds 1."
+[[linhas]]
+n = 10
+faz = "Returns the proportion."
+porque = "Dividing by the total lets you compare the three cases."
+[[linhas]]
+n = 12
+faz = "Tries 1, 3 and 6 assessors."
+porque = "More people cost more time, so it helps to know what you gain."
+[[linhas]]
+n = 13
+faz = "Shows the result."
+porque = "The percentage says how often the process catches a small difference."
+
+[arquitetura]
+decisao = "The teaching hospital asks for three readings per person, from people who worked with them, each with dated examples per criterion and written before seeing the others. The price is an extra hour of work per appraisal and more care with confidentiality."
+validade = """
+Review the design if one of these conditions appears:
+
+**The three readings are not independent.** If everyone agrees beforehand, they are worth little more than one.
+
+**The whole group shares the same bias.** Adding similar eyes does not correct a lens they all wear.
+
+**A pattern by group appears.** Repeated differences between groups call for an investigation with HR and legal, using aggregated data and restricted access.
+"""
+[[arquitetura.opcoes]]
+nome = "Three readings with dated examples"
+ganha = "It reduces the weight of a single view and leaves a trail."
+custa = "An extra hour per person."
+motivo = "Chosen: the difference between people is smaller than the difference between assessors."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Only the manager assesses"
+ganha = "Quick, with a single person responsible."
+custa = "The mark carries that person's lens."
+motivo = "Turned down: in the simulation, it gets the order wrong more than a third of the time."
+[[arquitetura.opcoes]]
+nome = "Bias training and nothing else"
+ganha = "It opens the conversation."
+custa = "The process is the same the next day."
+motivo = "Turned down as the only answer. It works as a beginning."
+
+[quebre]
+intro = "**A long text looks like proof.** Someone suggests accepting any comment with more than 60 letters as evidence."
+codigo = '''
+comments = [
+    "Caio is very committed, acts like an owner and inspires the whole group",
+    "5 August: Lia redid the sum and stopped 3 wrong bills",
+]
+for text in comments:
+    kind = "evidence" if len(text) > 60 else "impression"
+    print(kind, "|", text)
+'''
+ler = """
+The classification comes out the wrong way round. The praise full of adjectives becomes evidence, and the sentence with a date and an effect becomes an impression.
+
+Length measures the writer's enthusiasm. The first sentence reports nothing that Caio did.
+"""
+conserto = '''
+import re
+
+comments = [
+    "Caio is very committed, acts like an owner and inspires the whole group",
+    "5 August: Lia redid the sum and stopped 3 wrong bills",
+]
+for text in comments:
+    has_date = re.search(r"\d{1,2} [A-Z][a-z]+", text)
+    print("has a date" if has_date else "ask for an example", "|", text)
+'''
+porque = "The question becomes \"when did this happen?\". A date does not guarantee that the account is fair, but it lets people check. And Caio loses nothing: the program asks for an example of his work instead of lowering his mark."
+
+[agora]
+pedido = "Equal marks on every criterion can be a sign of a **halo**, when a general impression spills over the rest. For Caio (marks 4, 4, 4, 4 and examples 2, 0, 0, 0) and Lia (4, 2, 3, 4 and examples 2, 1, 1, 2), warn when all marks are equal and some criterion has no example."
+dica = "The highest and the lowest value are the same when a list does not vary."
+solucao = '''
+sheets = {
+    "Caio": ([4, 4, 4, 4], [2, 0, 0, 0]),
+    "Lia": ([4, 2, 3, 4], [2, 1, 1, 2]),
+}
+for name, (marks, examples) in sheets.items():
+    equal = max(marks) == min(marks)
+    no_example = examples.count(0)
+    if equal and no_example:
+        print(f"{name}: reread, {no_example} criteria with no example")
+    else:
+        print(f"{name}: go on to the conversation")
+'''
+explica = "Caio's sheet goes back for rereading. This is a sign, not proof: he may be good at all four. What the rule demands is the missing example, and the task belongs to whoever assessed him."
+
+[lembrar]
+resumo = "Criterion by criterion, with dates, with more than one pair of eyes, written before hearing the others."
+[[lembrar.perguntas]]
+p = "Do more assessors remove bias?"
+r = "No. They reduce the deviation that varies from person to person. What they all share remains."
+[[lembrar.perguntas]]
+p = "\"I assess only results, so I have no bias.\" Does that hold?"
+r = "No. Choosing which result counts and noticing who produced it are judgements too."
+[[lembrar.perguntas]]
+p = "In an interview: how do you deal with your own biases?"
+r = "I describe the process, because I do not rely on intention alone: criteria first, dated examples, a second reader and a review of the differences. I give a case in which it made me change a mark."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Scullen, Mount and Goff (2000), Understanding the latent structure of job performance ratings"
+url = "https://doi.org/10.1037/0021-9010.85.6.956"
+apoia = "In two data sets of more than 2,000 managers each, the rater's own way of rating explained 62% and 53% of the variation in marks, more than the performance of the person rated. DOI 10.1037/0021-9010.85.6.956."
+[[fontes]]
+tipo = "cientifica"
+texto = "Castilla (2008), Gender, Race, and Meritocracy in Organizational Careers"
+url = "https://doi.org/10.1086/588738"
+apoia = "In a large service company, women and minorities received smaller rises than white men with the same appraisal scores. Bias can also enter after the mark. The setting is the US. DOI 10.1086/588738."
+
+[[visuais]]
+id = "oculos"
+secao = "imagine"
+titulo = "The same sheet, three marks"
+como = "Illustration. The paper is identical all three times; only the lens changes."
+alt = "Three pairs of glasses with green, red and purple lenses above three equal sheets, which receive the marks 5, 3 and 4"
+svg = '''
+<svg viewBox="0 0 400 244" font-family="system-ui"><rect width="400" height="244" fill="#0f1419"/><circle cx="48" cy="46" r="18" fill="#34d399" opacity="0.55"/><circle cx="48" cy="46" r="18" fill="none" stroke="#e6edf3" stroke-width="4"/><circle cx="92" cy="46" r="18" fill="#34d399" opacity="0.55"/><circle cx="92" cy="46" r="18" fill="none" stroke="#e6edf3" stroke-width="4"/><path d="M66 46h8M30 42l-14-8M110 42l14-8" fill="none" stroke="#e6edf3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 92h68v62q-34 22-68 0z" fill="#f3ead2" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 106h44" fill="none" stroke="#8a6d3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 119h36" fill="none" stroke="#8a6d3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 132h28" fill="none" stroke="#8a6d3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 145h20" fill="none" stroke="#8a6d3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="84" width="80" height="86" rx="8" fill="#34d399" opacity="0.5"/><text x="70" y="198" font-size="18" text-anchor="middle" fill="#34d399" font-weight="700">mark 5</text><circle cx="178" cy="46" r="18" fill="#fb8b8b" opacity="0.55"/><circle cx="178" cy="46" r="18" fill="none" stroke="#e6edf3" stroke-width="4"/><circle cx="222" cy="46" r="18" fill="#fb8b8b" opacity="0.55"/><circle cx="222" cy="46" r="18" fill="none" stroke="#e6edf3" stroke-width="4"/><path d="M196 46h8M160 42l-14-8M240 42l14-8" fill="none" stroke="#e6edf3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M166 92h68v62q-34 22-68 0z" fill="#f3ead2" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M178 106h44" fill="none" stroke="#8a6d3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M178 119h36" fill="none" stroke="#8a6d3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M178 132h28" fill="none" stroke="#8a6d3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M178 145h20" fill="none" stroke="#8a6d3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="160" y="84" width="80" height="86" rx="8" fill="#fb8b8b" opacity="0.5"/><text x="200" y="198" font-size="18" text-anchor="middle" fill="#fb8b8b" font-weight="700">mark 3</text><circle cx="308" cy="46" r="18" fill="#c084fc" opacity="0.55"/><circle cx="308" cy="46" r="18" fill="none" stroke="#e6edf3" stroke-width="4"/><circle cx="352" cy="46" r="18" fill="#c084fc" opacity="0.55"/><circle cx="352" cy="46" r="18" fill="none" stroke="#e6edf3" stroke-width="4"/><path d="M326 46h8M290 42l-14-8M370 42l14-8" fill="none" stroke="#e6edf3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M296 92h68v62q-34 22-68 0z" fill="#f3ead2" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M308 106h44" fill="none" stroke="#8a6d3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M308 119h36" fill="none" stroke="#8a6d3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M308 132h28" fill="none" stroke="#8a6d3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M308 145h20" fill="none" stroke="#8a6d3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="290" y="84" width="80" height="86" rx="8" fill="#c084fc" opacity="0.5"/><text x="330" y="198" font-size="18" text-anchor="middle" fill="#c084fc" font-weight="700">mark 4</text><text x="200" y="230" font-size="16" text-anchor="middle" fill="#e6edf3">the sheet is the same</text></svg>
+'''
+[[visuais]]
+id = "acertos"
+secao = "rodar"
+titulo = "More eyes get it right more often, never always"
+como = "Bars. The length is the share of the 4,000 rounds in which Lia came out ahead. The dashed line marks a coin's 50%."
+alt = "With one assessor, 64%; with three, 74%; with six, 80%"
+svg = '''
+<svg viewBox="0 0 400 226" font-family="system-ui"><rect width="400" height="226" fill="#0f1419"/><text x="20" y="32" font-size="16" text-anchor="start" fill="#e6edf3">1 assessing</text><rect x="20" y="40" width="300" height="22" rx="4" fill="#17202c"/><rect x="20" y="40" width="192" height="22" rx="4" fill="#fb8b8b"/><text x="330" y="57" font-size="17" text-anchor="start" fill="#fb8b8b" font-weight="700">64%</text><text x="20" y="96" font-size="16" text-anchor="start" fill="#e6edf3">3 assessing</text><rect x="20" y="104" width="300" height="22" rx="4" fill="#17202c"/><rect x="20" y="104" width="222" height="22" rx="4" fill="#facc15"/><text x="330" y="121" font-size="17" text-anchor="start" fill="#facc15" font-weight="700">74%</text><text x="20" y="160" font-size="16" text-anchor="start" fill="#e6edf3">6 assessing</text><rect x="20" y="168" width="300" height="22" rx="4" fill="#17202c"/><rect x="20" y="168" width="240" height="22" rx="4" fill="#34d399"/><text x="330" y="185" font-size="17" text-anchor="start" fill="#34d399" font-weight="700">80%</text><path d="M170 24V204" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="178" y="216" font-size="15" text-anchor="start" fill="#a9b7c6">coin: 50%</text></svg>
+'''

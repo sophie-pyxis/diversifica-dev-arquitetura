@@ -1,0 +1,211 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Welcoming a new joiner is a small project: a chain of access requests, someone to turn to and a small first delivery. Nearly all the delay sits in the access queue, which can move before the first day."
+imagine = """
+Anyone expecting a guest has the key ready, explains which tap is the hot one and is at home when she arrives.
+
+Without the key, she spends the first night on the pavement, however kind the invitation was.
+"""
+
+[preveja]
+intro = """
+**The case.** At a fictional water company, Kátia starts today. For her first delivery she needs equipment, an account and permission, in that order, and someone to turn to.
+
+Each step has a length in working days and a list of what must be ready first. The lengths are invented.
+"""
+codigo = '''
+steps = {
+    "equipment": (5, []),
+    "account": (2, ["equipment"]),
+    "data permission": (3, ["account"]),
+    "support person": (1, []),
+    "first delivery": (3, ["data permission", "support person"]),
+}
+end = {}
+for name, (days, needs) in steps.items():
+    start = max([end[n] for n in needs], default=0)
+    end[name] = start + days
+    print(f"{name}: ready on day {end[name]}")
+'''
+pergunta = "The first delivery takes 3 days of work. On what day is it ready: 3, 8 or 13?"
+resposta = "On day 13. Kátia works for 3 days and waits for 10. The delay comes from the chain of access requests, and nothing she studies at home changes that."
+
+[rodar]
+intro = "Follow the column of days and see which two steps start on day zero."
+
+[[linhas]]
+n = 1
+faz = "Opens the steps, with length and needs."
+porque = "Once written, the sequence can be discussed with whoever looks after each part."
+[[linhas]]
+n = 2
+faz = "Equipment: 5 days, needing nothing first."
+porque = "Since it needs nothing, it can be requested before she arrives."
+[[linhas]]
+n = 3
+faz = "Account: 2 days, after the equipment."
+porque = "Here the company's rule requires registered equipment."
+[[linhas]]
+n = 4
+faz = "Data permission: 3 days, after the account."
+porque = "Ask only for the access the work requires. More than that is a risk for her and for the company."
+[[linhas]]
+n = 5
+faz = "Support person: 1 day."
+porque = "Someone for the questions that do not fit in a ticket."
+[[linhas]]
+n = 6
+faz = "First delivery: 3 days, after two steps."
+porque = "Small, useful and reviewed on the same day."
+[[linhas]]
+n = 8
+faz = "Stores when each step ends."
+porque = "The later ones look things up in this dictionary."
+[[linhas]]
+n = 9
+faz = "Goes through the steps in the order written."
+porque = "The order has to respect what each one needs."
+[[linhas]]
+n = 10
+faz = "Starts when the last need is met."
+porque = "A step that needs two things waits for the slower one. With no needs, it starts at zero."
+[[linhas]]
+n = 11
+faz = "Adds the length."
+porque = "This is the day the step is ready."
+[[linhas]]
+n = 12
+faz = "Shows the result."
+porque = "The list shows the manager where to act."
+
+[arquitetura]
+decisao = "The company requests equipment, account and permission ten days before arrival, names a support person with time set aside and picks a small, real task. On day one, the manager talks to Kátia about what is expected at 30, 60 and 90 days. The price is the supporter's time, about an hour a day at the start."
+validade = """
+Review the plan if one of these conditions appears:
+
+**Early access creates a risk.** Have everything approved and activate it only on the first day.
+
+**The person works remotely.** The equipment has to travel, and meetings need a set time.
+
+**The first delivery touches something critical.** Swap it. The aim is to learn the route, not to prove worth.
+"""
+[[arquitetura.opcoes]]
+nome = "Prepare beforehand and support at the start"
+ganha = "A first delivery in the first week."
+custa = "The team's time and coordination between areas."
+motivo = "Chosen: 10 of the 13 days were waiting."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Let the person find their own way"
+ganha = "No preparation."
+custa = "Those who know fewer people take longer to find answers."
+motivo = "Turned down: it measures contacts, not competence."
+[[arquitetura.opcoes]]
+nome = "A month of nothing but training"
+ganha = "Plenty of information in one place."
+custa = "Little of it is applied, and the person does not get to know the job."
+motivo = "Turned down: small practice can come alongside it."
+
+[quebre]
+intro = "**The list out of order.** Someone rearranged the steps by importance and put the delivery at the top."
+codigo = '''
+steps = {
+    "first delivery": (3, ["data permission"]),
+    "equipment": (5, []),
+    "account": (2, ["equipment"]),
+    "data permission": (3, ["account"]),
+}
+end = {}
+for name, (days, needs) in steps.items():
+    end[name] = max([end[n] for n in needs], default=0) + days
+print(end)
+'''
+ler = """
+The program stops with `KeyError: 'data permission'`. It tried to work out the delivery before knowing when the permission would end.
+
+With people, the same mistake raises no message. Kátia gets the task on her first day, cannot open the data and thinks the failure is hers.
+"""
+conserto = '''
+from graphlib import TopologicalSorter
+
+steps = {
+    "first delivery": (3, ["data permission"]),
+    "equipment": (5, []),
+    "account": (2, ["equipment"]),
+    "data permission": (3, ["account"]),
+}
+order = TopologicalSorter({name: needs for name, (_, needs) in steps.items()})
+end = {}
+for name in order.static_order():
+    days, needs = steps[name]
+    end[name] = max([end[n] for n in needs], default=0) + days
+    print(f"{name}: day {end[name]}")
+'''
+porque = "`TopologicalSorter`, from the standard library, returns the steps in an order where the needs come first. The list can be written by importance, and the run is still correct."
+
+[agora]
+pedido = "The company will request equipment, account and permission before arrival, so that they are ready on day zero. Redo the sum. On what day does the first delivery come out?"
+dica = "Give a length of zero to the steps that will already be done."
+solucao = '''
+steps = {
+    "equipment": (5, []),
+    "account": (2, ["equipment"]),
+    "data permission": (3, ["account"]),
+    "support person": (1, []),
+    "first delivery": (3, ["data permission", "support person"]),
+}
+beforehand = ["equipment", "account", "data permission"]
+end = {}
+for name, (days, needs) in steps.items():
+    length = 0 if name in beforehand else days
+    end[name] = max([end[n] for n in needs], default=0) + length
+print("first delivery on day", end["first delivery"])
+'''
+explica = "On day 4 instead of 13. What sets the start now is the support person, who takes 1 day. The model assumes everything arrives on time and the first delivery really is small. Nor does it show whether Kátia felt welcome: ask her at the end of the week."
+
+[lembrar]
+resumo = "Access beforehand, someone alongside, a small delivery and expectations said out loud."
+[[lembrar.perguntas]]
+p = "What does research link to settling in well?"
+r = "A meta-analysis of 70 samples highlights three signs: clarity about the role, confidence to do the work and acceptance by the group."
+[[lembrar.perguntas]]
+p = "Is ninety days a legal rule?"
+r = "Brazil's labour code, the CLT, says a trial contract may not exceed 90 days. The 30, 60 and 90 day marks are a management custom, not a legal requirement. Contract questions go to HR or legal."
+[[lembrar.perguntas]]
+p = "In an interview: how do you bring someone into the team?"
+r = "I request access beforehand, agree expectations on day one, name a support person with time for it and measure the days to the first delivery, to improve the next arrival and not to judge the new joiner."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bauer and others (2007), Newcomer adjustment during organizational socialization: A meta-analytic review of antecedents, outcomes, and methods"
+url = "https://doi.org/10.1037/0021-9010.92.3.707"
+apoia = "Meta-analysis of 70 samples: role clarity, confidence and social acceptance link the welcome to outcomes such as satisfaction, performance and staying. DOI 10.1037/0021-9010.92.3.707."
+[[fontes]]
+tipo = "cientifica"
+texto = "Begel and Simon (2008), Novice software developers, all over again"
+url = "https://doi.org/10.1145/1404520.1404522"
+apoia = "Two months of observing newly hired software developers at Microsoft: arriving is also a social adjustment. It is a case study. DOI 10.1145/1404520.1404522."
+[[fontes]]
+tipo = "norma"
+texto = "Consolidação das Leis do Trabalho (Decreto-Lei nº 5.452/1943), Brazil's labour code, consolidated text"
+url = "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5452-1-maio-1943-415500-normaatualizada-pe.html"
+apoia = "Brazil's labour code: a trial contract may not exceed 90 days (art. 445, sole paragraph). Read on 26 December 2026."
+
+[[visuais]]
+id = "chave"
+secao = "imagine"
+titulo = "A key that is ready beats a welcome banner"
+como = "Illustration. The host is at the door, and the key already exists."
+alt = "A house with someone at the open door; outside, a person with a suitcase, and a yellow key between the two"
+svg = '''
+<svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><path d="M30 118L130 40l100 78z" fill="#b91c1c" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><rect x="48" y="118" width="164" height="92" rx="0" fill="#f3ead2"/><rect x="70" y="138" width="40" height="36" rx="3" fill="#facc15"/><path d="M90 138v36M70 156h40" fill="none" stroke="#7c4a1e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="140" y="134" width="50" height="76" rx="3" fill="#1b2f4a"/><g transform="translate(165 160) scale(0.95)"><path d="M-26 52q0-28 26-28t26 28z" fill="#34d399"/><circle r="17" fill="#8d5a3b"/><path d="M-17 -2q0-18 17-18t17 18q-8-9-17-9t-17 9z" fill="#1f1410"/><circle cx="-6" cy="2" r="2" fill="#14181d"/><circle cx="6" cy="2" r="2" fill="#14181d"/><path d="M-6 9q6 4 12 0" fill="none" stroke="#14181d" stroke-width="2" stroke-linecap="round"/></g><rect x="120" y="210" width="90" height="8" rx="3" fill="#94a3b8"/><g transform="translate(312 150) scale(1.1)"><path d="M-26 52q0-28 26-28t26 28z" fill="#f472b6"/><circle r="17" fill="#e0b08a"/><path d="M-17 -2q0-18 17-18t17 18q-8-9-17-9t-17 9z" fill="#3b2314"/><circle cx="-6" cy="2" r="2" fill="#14181d"/><circle cx="6" cy="2" r="2" fill="#14181d"/><path d="M-6 9q6 4 12 0" fill="none" stroke="#14181d" stroke-width="2" stroke-linecap="round"/></g><rect x="338" y="178" width="34" height="32" rx="4" fill="#7c4a1e"/><path d="M347 178v-7h16v7" fill="none" stroke="#7c4a1e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g class="move"><circle cx="258" cy="82" r="12" fill="none" stroke="#facc15" stroke-width="6"/><path d="M270 82h34M294 82v10M303 82v10" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="2.4s" repeatCount="indefinite"/></g><path d="M20 212H384" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="200" y="240" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">key, map and someone at home</text></svg>
+'''
+[[visuais]]
+id = "rota"
+secao = "rodar"
+titulo = "Ten of the thirteen days are spent waiting for access"
+como = "Follow the arrows. The number in each box is the day the step is ready."
+alt = "Equipment on day 5, account on 7, permission on 10 and delivery on 13; the support person, ready on day 1, also leads to the delivery"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><rect x="14" y="16" width="120" height="52" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="74.0" y="39.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Equipment</text><text x="74.0" y="59.0" font-size="15" text-anchor="middle" fill="#b9c5d2">day 5</text><path d="M134 42L143 42" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 42L143 48L143 36z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M134 42L143 42"/></circle><rect x="154" y="16" width="104" height="52" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="206.0" y="39.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Account</text><text x="206.0" y="59.0" font-size="15" text-anchor="middle" fill="#b9c5d2">day 7</text><path d="M258 42L267 42" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M276 42L267 48L267 36z" fill="#a9b7c6"/><rect x="278" y="16" width="110" height="52" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="333.0" y="39.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Permission</text><text x="333.0" y="59.0" font-size="15" text-anchor="middle" fill="#b9c5d2">day 10</text><path d="M333 68L333 133" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M333 142L327 133L339 133z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M333 68L333 133"/></circle><rect x="246" y="144" width="142" height="60" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="317.0" y="171.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">1st delivery</text><text x="317.0" y="191.0" font-size="15" text-anchor="middle" fill="#b9c5d2">day 13</text><rect x="14" y="144" width="130" height="60" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="79.0" y="171.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Support</text><text x="79.0" y="191.0" font-size="15" text-anchor="middle" fill="#b9c5d2">day 1</text><path d="M144 174L235 174" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M244 174L235 180L235 168z" fill="#a9b7c6"/><text x="200" y="230" font-size="15" text-anchor="middle" fill="#facc15">the blue queue can move before day zero</text></svg>
+'''

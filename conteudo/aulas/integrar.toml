@@ -1,0 +1,211 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Receber bem quem chega é um pequeno projeto: acessos em cadeia, uma pessoa de apoio e uma primeira entrega pequena. Quase toda a demora está na fila de acessos, que pode andar antes do primeiro dia."
+imagine = """
+Quem recebe uma hóspede deixa a chave pronta, explica qual torneira é a quente e está em casa quando ela chega.
+
+Sem a chave, ela passa a primeira noite na calçada, por mais gentil que tenha sido o convite.
+"""
+
+[preveja]
+intro = """
+**O caso.** Em uma empresa de saneamento fictícia, Kátia começa hoje. Para a primeira entrega, ela precisa de equipamento, conta e permissão, nessa ordem, e de uma pessoa de apoio.
+
+Cada etapa tem uma duração em dias úteis e uma lista do que precisa estar pronto antes. As durações são inventadas.
+"""
+codigo = '''
+etapas = {
+    "equipamento": (5, []),
+    "conta": (2, ["equipamento"]),
+    "permissão ao dado": (3, ["conta"]),
+    "pessoa de apoio": (1, []),
+    "primeira entrega": (3, ["permissão ao dado", "pessoa de apoio"]),
+}
+fim = {}
+for nome, (dias, depende) in etapas.items():
+    inicio = max([fim[d] for d in depende], default=0)
+    fim[nome] = inicio + dias
+    print(f"{nome}: pronto no dia {fim[nome]}")
+'''
+pergunta = "A primeira entrega leva 3 dias de trabalho. Em que dia ela fica pronta: 3, 8 ou 13?"
+resposta = "No dia 13. Kátia trabalha 3 dias e espera 10. A demora vem da cadeia de acessos, e nada que ela estude em casa muda isso."
+
+[rodar]
+intro = "Siga a coluna dos dias e veja quais duas etapas começam no dia zero."
+
+[[linhas]]
+n = 1
+faz = "Abre as etapas, com duração e dependências."
+porque = "Escrita, a sequência pode ser discutida com quem cuida de cada parte."
+[[linhas]]
+n = 2
+faz = "Equipamento: 5 dias, sem depender de nada."
+porque = "Por não depender de nada, pode ser pedido antes da chegada."
+[[linhas]]
+n = 3
+faz = "Conta: 2 dias, depois do equipamento."
+porque = "Aqui a regra da empresa exige o equipamento registrado."
+[[linhas]]
+n = 4
+faz = "Permissão ao dado: 3 dias, depois da conta."
+porque = "Peça só o acesso que o trabalho exige. Mais do que isso é risco para ela e para a empresa."
+[[linhas]]
+n = 5
+faz = "Pessoa de apoio: 1 dia."
+porque = "É alguém para as perguntas que não cabem em um chamado."
+[[linhas]]
+n = 6
+faz = "Primeira entrega: 3 dias, depois de duas etapas."
+porque = "Pequena, útil e com revisão no mesmo dia."
+[[linhas]]
+n = 8
+faz = "Guarda quando cada etapa termina."
+porque = "As seguintes consultam este dicionário."
+[[linhas]]
+n = 9
+faz = "Percorre as etapas na ordem escrita."
+porque = "A ordem precisa respeitar as dependências."
+[[linhas]]
+n = 10
+faz = "Começa quando a última dependência acaba."
+porque = "Quem depende de duas coisas espera pela mais lenta. Sem dependência, começa no zero."
+[[linhas]]
+n = 11
+faz = "Soma a duração."
+porque = "Este é o dia em que a etapa fica pronta."
+[[linhas]]
+n = 12
+faz = "Mostra o resultado."
+porque = "A lista mostra à gestora onde agir."
+
+[arquitetura]
+decisao = "A empresa pede equipamento, conta e permissão dez dias antes da chegada, nomeia uma pessoa de apoio com tempo reservado e separa uma tarefa pequena e real. A gestora conversa com Kátia no primeiro dia sobre o que se espera em 30, 60 e 90 dias. O preço é o tempo de quem apoia, cerca de uma hora por dia no começo."
+validade = """
+Reveja o plano se uma destas condições aparecer:
+
+**O acesso antecipado criar risco.** Deixe tudo aprovado e ative só no primeiro dia.
+
+**A pessoa trabalhar a distância.** O equipamento precisa viajar, e os encontros precisam de horário marcado.
+
+**A primeira entrega tocar algo crítico.** Troque por outra. O objetivo é aprender o caminho, e não provar valor.
+"""
+[[arquitetura.opcoes]]
+nome = "Preparar antes e apoiar no começo"
+ganha = "Primeira entrega na primeira semana."
+custa = "Tempo da equipe e coordenação entre áreas."
+motivo = "Escolhida: 10 dos 13 dias eram espera."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Deixar a pessoa se virar"
+ganha = "Nenhum preparo."
+custa = "Quem conhece menos gente demora mais para achar respostas."
+motivo = "Recusada: mede contatos, e não competência."
+[[arquitetura.opcoes]]
+nome = "Um mês só de treinamentos"
+ganha = "Muita informação reunida."
+custa = "Pouco se aplica, e a pessoa não conhece o próprio trabalho."
+motivo = "Recusada: a prática pequena pode vir junto."
+
+[quebre]
+intro = "**A lista fora de ordem.** Alguém reorganizou as etapas por importância e pôs a entrega no alto."
+codigo = '''
+etapas = {
+    "primeira entrega": (3, ["permissão ao dado"]),
+    "equipamento": (5, []),
+    "conta": (2, ["equipamento"]),
+    "permissão ao dado": (3, ["conta"]),
+}
+fim = {}
+for nome, (dias, depende) in etapas.items():
+    fim[nome] = max([fim[d] for d in depende], default=0) + dias
+print(fim)
+'''
+ler = """
+O programa para com `KeyError: 'permissão ao dado'`. Ele tentou calcular a entrega antes de saber quando a permissão termina.
+
+Com pessoas, o mesmo erro não gera mensagem. Kátia recebe a tarefa no primeiro dia, não consegue abrir o dado e acha que a falha é dela.
+"""
+conserto = '''
+from graphlib import TopologicalSorter
+
+etapas = {
+    "primeira entrega": (3, ["permissão ao dado"]),
+    "equipamento": (5, []),
+    "conta": (2, ["equipamento"]),
+    "permissão ao dado": (3, ["conta"]),
+}
+ordem = TopologicalSorter({nome: depende for nome, (_, depende) in etapas.items()})
+fim = {}
+for nome in ordem.static_order():
+    dias, depende = etapas[nome]
+    fim[nome] = max([fim[d] for d in depende], default=0) + dias
+    print(f"{nome}: dia {fim[nome]}")
+'''
+porque = "`TopologicalSorter`, da biblioteca padrão, devolve as etapas em uma ordem em que as dependências vêm antes. A lista pode ser escrita por importância, e a execução continua correta."
+
+[agora]
+pedido = "A empresa vai pedir equipamento, conta e permissão antes da chegada, para que estejam prontos no dia zero. Refaça a conta. Em que dia sai a primeira entrega?"
+dica = "Dê duração zero às etapas que já estarão prontas."
+solucao = '''
+etapas = {
+    "equipamento": (5, []),
+    "conta": (2, ["equipamento"]),
+    "permissão ao dado": (3, ["conta"]),
+    "pessoa de apoio": (1, []),
+    "primeira entrega": (3, ["permissão ao dado", "pessoa de apoio"]),
+}
+antes = ["equipamento", "conta", "permissão ao dado"]
+fim = {}
+for nome, (dias, depende) in etapas.items():
+    duracao = 0 if nome in antes else dias
+    fim[nome] = max([fim[d] for d in depende], default=0) + duracao
+print("primeira entrega no dia", fim["primeira entrega"])
+'''
+explica = "No dia 4, em vez do 13. Agora quem define o começo é a pessoa de apoio, que leva 1 dia. O modelo supõe que tudo sai no prazo e que a primeira entrega é pequena mesmo. Ele também não mostra se Kátia se sentiu bem-vinda: pergunte a ela no fim da semana."
+
+[lembrar]
+resumo = "Acessos antes, alguém ao lado, uma entrega pequena e a expectativa dita em voz alta."
+[[lembrar.perguntas]]
+p = "O que a pesquisa liga a uma boa adaptação?"
+r = "Uma meta-análise com 70 amostras destaca três sinais: clareza do papel, confiança para fazer o trabalho e aceitação pelo grupo."
+[[lembrar.perguntas]]
+p = "Noventa dias é uma regra legal?"
+r = "A CLT diz que o contrato de experiência não pode passar de 90 dias. Os marcos de 30, 60 e 90 dias são costume de gestão, e não exigência da lei. Dúvidas de contrato vão para o RH ou o jurídico."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você integra alguém ao time?"
+r = "Peço acessos antes, combino expectativas no primeiro dia, defino uma pessoa de apoio com tempo para isso e meço os dias até a primeira entrega, para melhorar a próxima chegada, e não para avaliar quem chegou."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bauer e outros (2007), Newcomer adjustment during organizational socialization: A meta-analytic review of antecedents, outcomes, and methods"
+url = "https://doi.org/10.1037/0021-9010.92.3.707"
+apoia = "Meta-análise de 70 amostras: clareza de papel, confiança e aceitação social fazem a ponte entre o acolhimento e resultados como satisfação, desempenho e permanência. DOI 10.1037/0021-9010.92.3.707."
+[[fontes]]
+tipo = "cientifica"
+texto = "Begel e Simon (2008), Novice software developers, all over again"
+url = "https://doi.org/10.1145/1404520.1404522"
+apoia = "Dois meses de observação de pessoas recém-contratadas em desenvolvimento de software na Microsoft: a chegada é também uma adaptação social. É um estudo de caso. DOI 10.1145/1404520.1404522."
+[[fontes]]
+tipo = "norma"
+texto = "Consolidação das Leis do Trabalho (Decreto-Lei nº 5.452/1943), texto atualizado, Câmara dos Deputados"
+url = "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5452-1-maio-1943-415500-normaatualizada-pe.html"
+apoia = "O contrato de experiência não pode passar de 90 dias (art. 445, parágrafo único). Texto lido em 26 de dezembro de 2026."
+
+[[visuais]]
+id = "chave"
+secao = "imagine"
+titulo = "A chave pronta vale mais do que o cartaz de boas-vindas"
+como = "Ilustração. A dona da casa está na porta, e a chave já existe."
+alt = "Uma casa com alguém na porta aberta; do lado de fora, uma pessoa com uma mala e uma chave amarela entre as duas"
+svg = '''
+<svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><path d="M30 118L130 40l100 78z" fill="#b91c1c" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><rect x="48" y="118" width="164" height="92" rx="0" fill="#f3ead2"/><rect x="70" y="138" width="40" height="36" rx="3" fill="#facc15"/><path d="M90 138v36M70 156h40" fill="none" stroke="#7c4a1e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="140" y="134" width="50" height="76" rx="3" fill="#1b2f4a"/><g transform="translate(165 160) scale(0.95)"><path d="M-26 52q0-28 26-28t26 28z" fill="#34d399"/><circle r="17" fill="#8d5a3b"/><path d="M-17 -2q0-18 17-18t17 18q-8-9-17-9t-17 9z" fill="#1f1410"/><circle cx="-6" cy="2" r="2" fill="#14181d"/><circle cx="6" cy="2" r="2" fill="#14181d"/><path d="M-6 9q6 4 12 0" fill="none" stroke="#14181d" stroke-width="2" stroke-linecap="round"/></g><rect x="120" y="210" width="90" height="8" rx="3" fill="#94a3b8"/><g transform="translate(312 150) scale(1.1)"><path d="M-26 52q0-28 26-28t26 28z" fill="#f472b6"/><circle r="17" fill="#e0b08a"/><path d="M-17 -2q0-18 17-18t17 18q-8-9-17-9t-17 9z" fill="#3b2314"/><circle cx="-6" cy="2" r="2" fill="#14181d"/><circle cx="6" cy="2" r="2" fill="#14181d"/><path d="M-6 9q6 4 12 0" fill="none" stroke="#14181d" stroke-width="2" stroke-linecap="round"/></g><rect x="338" y="178" width="34" height="32" rx="4" fill="#7c4a1e"/><path d="M347 178v-7h16v7" fill="none" stroke="#7c4a1e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g class="move"><circle cx="258" cy="82" r="12" fill="none" stroke="#facc15" stroke-width="6"/><path d="M270 82h34M294 82v10M303 82v10" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="2.4s" repeatCount="indefinite"/></g><path d="M20 212H384" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="200" y="240" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">chave, mapa e alguém em casa</text></svg>
+'''
+[[visuais]]
+id = "rota"
+secao = "rodar"
+titulo = "Dez dos treze dias são espera por acesso"
+como = "Siga as setas. O número em cada caixa é o dia em que a etapa fica pronta."
+alt = "Equipamento no dia 5, conta no 7, permissão no 10 e entrega no 13; a pessoa de apoio, pronta no dia 1, também leva à entrega"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><rect x="14" y="16" width="120" height="52" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="74.0" y="39.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Equipamento</text><text x="74.0" y="59.0" font-size="15" text-anchor="middle" fill="#b9c5d2">dia 5</text><path d="M134 42L143 42" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 42L143 48L143 36z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M134 42L143 42"/></circle><rect x="154" y="16" width="104" height="52" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="206.0" y="39.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Conta</text><text x="206.0" y="59.0" font-size="15" text-anchor="middle" fill="#b9c5d2">dia 7</text><path d="M258 42L267 42" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M276 42L267 48L267 36z" fill="#a9b7c6"/><rect x="278" y="16" width="110" height="52" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="333.0" y="39.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Permissão</text><text x="333.0" y="59.0" font-size="15" text-anchor="middle" fill="#b9c5d2">dia 10</text><path d="M333 68L333 133" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M333 142L327 133L339 133z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M333 68L333 133"/></circle><rect x="246" y="144" width="142" height="60" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="317.0" y="171.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">1ª entrega</text><text x="317.0" y="191.0" font-size="15" text-anchor="middle" fill="#b9c5d2">dia 13</text><rect x="14" y="144" width="130" height="60" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="79.0" y="171.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Apoio</text><text x="79.0" y="191.0" font-size="15" text-anchor="middle" fill="#b9c5d2">dia 1</text><path d="M144 174L235 174" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M244 174L235 180L235 168z" fill="#a9b7c6"/><text x="200" y="230" font-size="15" text-anchor="middle" fill="#facc15">a fila azul pode andar antes do dia zero</text></svg>
+'''
