@@ -1,0 +1,201 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A decision holds for as long as its context is true. That is why the record carries a trigger, a measured fact that calls for a review, and a new decision replaces the old one without erasing it."
+imagine = """
+A fire extinguisher has a date on its label. Nobody waits for the fire to find out that it has expired. And when the new one arrives, the maintenance sheet still shows which one was on the wall in each month.
+
+Decisions expire too, and the building also needs to know which one was in force on the day of the problem.
+"""
+
+[preveja]
+intro = "**The case.** New Step dance school is fictional and records its lessons. Two ADRs have a trigger with a number. The program compares the trigger with this month's measurement. All the values are invented."
+codigo = '''
+adrs = [
+    (4, "keep the videos on the school computer", "gigabytes", 500),
+    (9, "notify classes by text message", "pounds a month", 800),
+]
+measured = {4: 620, 9: 310}
+to_review = []
+for number, decision, unit, trigger in adrs:
+    value = measured[number]
+    print(f"ADR {number}: {value} of {trigger} {unit}")
+    if value > trigger:
+        to_review.append(number)
+        print(f"  review: {decision}")
+print(f"For the next meeting: {to_review}")
+'''
+pergunta = "Which decision needs a review: 4, 9 or both?"
+resposta = "Only 4. The videos already add up to 620 gigabytes and the trigger was 500. Text messages cost 310 a month, below the agreed 800, and nobody needs to spend time on them now."
+
+[rodar]
+intro = "Notice that the program does not change the decision. It only puts it on the agenda."
+
+[[linhas]]
+n = 1
+faz = "Opens the decisions in force."
+porque = "Only accepted ones go in. The superseded ones stay in the archive."
+[[linhas]]
+n = 2
+faz = "ADR 4, with its trigger at 500 gigabytes."
+porque = "The number was chosen because the computer's disk holds 700."
+[[linhas]]
+n = 3
+faz = "ADR 9, with its trigger in money."
+porque = "Each decision has its own measure: space, cost, time or complaints."
+[[linhas]]
+n = 5
+faz = "Keeps this month's measurements."
+porque = "A trigger works only if someone measures. Without that, it is decoration."
+[[linhas]]
+n = 6
+faz = "Creates the review agenda."
+porque = "Gathering everything in one list avoids a meeting per decision."
+[[linhas]]
+n = 7
+faz = "Goes through the records."
+porque = "It takes seconds, so it can be repeated every month."
+[[linhas]]
+n = 8
+faz = "Takes the measurement by ADR number."
+porque = "The unique number links the record to what was measured."
+[[linhas]]
+n = 9
+faz = "Shows the measurement next to the trigger."
+porque = "Even those within the limit appear, so you can see which ones are getting close."
+[[linhas]]
+n = 10
+faz = "Compares them."
+porque = "The limit was written when nobody was under pressure."
+[[linhas]]
+n = 11
+faz = "Puts it on the agenda."
+porque = "Reviewing is mandatory; changing is not."
+[[linhas]]
+n = 12
+faz = "Recalls what the decision is."
+porque = "Readers do not have to open the file to understand."
+[[linhas]]
+n = 13
+faz = "Shows the agenda."
+porque = "An empty agenda is good news too."
+
+[arquitetura]
+decisao = "The school reviewed ADR 4 and decided to keep the videos in a cloud service. ADR 11 records this and says that it replaces 4; ADR 4 becomes \"superseded by 11\", with its text unchanged. The price is a monthly fee and depending on the internet to watch a lesson again."
+validade = """
+ADR 11 expires too. Review it if:
+
+**The monthly fee goes over 200.** That is its trigger, measured on the bill.
+
+**The school stops recording.** With no new videos, the decision has nothing left to govern.
+
+**The rule on students' images changes.** An outside event can act as a trigger even without a number.
+"""
+[[arquitetura.opcoes]]
+nome = "A measured trigger and a new record"
+ganha = "The review happens before the disk is full, and the history stays whole."
+custa = "Someone measures every month and maintains the links between records."
+motivo = "Chosen: the measurement already exists on the computer and takes a minute."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Review everything once a year"
+ganha = "A single date to remember."
+custa = "The disk fills up in July and the review is in December."
+motivo = "Turned down as the only rule. It works as a safety net for decisions with no measure."
+[[arquitetura.opcoes]]
+nome = "Review when someone complains"
+ganha = "No work beforehand."
+custa = "The first complaint would be a lost lesson."
+motivo = "Turned down: the warning would come after the damage."
+
+[quebre]
+intro = "**The corrected record.** Instead of creating ADR 11, someone opened ADR 4 and changed the text. Months later, a family asks where the video recorded in March 2025 was kept."
+codigo = '''
+record = {4: "videos on the school computer"}
+record[4] = "videos in the cloud"
+print(f"In force in March 2025: {record[4]}")
+'''
+ler = """
+The answer comes out with no error, and it is wrong. The cloud was adopted only in August 2026. The assignment on the second line threw away the previous text.
+
+The family will look in the wrong place. In an audit, the school would be stating something that did not happen.
+"""
+conserto = '''
+record = [
+    ("2024-02", 4, "videos on the school computer"),
+    ("2026-08", 11, "videos in the cloud"),
+]
+date = "2025-03"
+in_force = [item for item in record if item[0] <= date]
+since, number, decision = max(in_force)
+print(f"In {date} ADR {number} was in force: {decision}")
+'''
+porque = "Now there is one line per decision, with the date it came into force. The one that held on a given day is the most recent that had already started. Writing the year before the month makes the text comparison follow the calendar."
+
+[agora]
+pedido = "An old link leads to ADR 4. It was superseded by 11, and 11 by 15. Write a program that follows the chain to the decision in force today and shows the path."
+dica = "Keep in a dictionary who replaced whom. Use `while` for as long as the current number is in it."
+solucao = '''
+superseded_by = {4: 11, 11: 15}
+current = 4
+path = [current]
+while current in superseded_by:
+    current = superseded_by[current]
+    path.append(current)
+print("Path:", " -> ".join(str(n) for n in path))
+print(f"In force today: ADR {current}")
+'''
+explica = "The old link is still useful: it tells the story and leads to the present. If someone mistakenly records that 15 was superseded by 4, the loop never ends. Checking for a circular chain is a good test for the ADR folder."
+
+[lembrar]
+resumo = "Write the trigger next to the decision; when it fires, review it, and if it changes, record again without erasing."
+[[lembrar.perguntas]]
+p = "The trigger fired. Does the decision change?"
+r = "Not necessarily. It gets reviewed. The team may keep it, with a new limit and the reason on record."
+[[lembrar.perguntas]]
+p = "What kinds of trigger are there?"
+r = "A measurement that goes over a limit, a date, or an outside event such as a new regulation or the end of support for a product."
+[[lembrar.perguntas]]
+p = "In an interview: how do you know whether an old decision still holds?"
+r = "I look for the recorded context and check whether it is still true. If there is a trigger, I look at the measurement. If there is no record, I piece the reason together with people who know the system and write one now, saying that it came later."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Li, Liang, Soliman and Avgeriou (2022), Understanding software architecture erosion: A systematic mapping study"
+url = "https://doi.org/10.1002/smr.2423"
+apoia = "Architecture erodes over time, for technical and also non-technical reasons. DOI 10.1002/smr.2423."
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2026), Architecture Decision Record"
+url = "https://martinfowler.com/bliki/ArchitectureDecisionRecord.html"
+apoia = "An accepted record is not reopened: another one supersedes it, with a link."
+[[fontes]]
+tipo = "autora"
+texto = "Architecture Repository no TOGAF. Encontre a decisão que vale para a versão em produção (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/architecture-repository-no-togaf-encontre-a-decisao-que-vale-para-a-versao-em-producao-1k3m"
+apoia = "Separating the date of publication from the date the decision came into force."
+
+[[visuais]]
+id = "extintor"
+secao = "imagine"
+titulo = "The label warns before the fire"
+como = "Illustration. The label has the date; the sheet beside it keeps which extinguisher was there in each period."
+alt = "A red fire extinguisher with an expiry label next to a sheet with two lines, the old one and the current one"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="52" y="70" width="84" height="158" rx="22" fill="#dc2626"/><rect x="80" y="48" width="28" height="24" fill="#94a3b8"/><path d="M70 44H124M94 48L132 30" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/><path d="M80 58q-50 6-44 60v34" fill="none" stroke="#1f2937" stroke-width="9"/><path d="M80 58q-50 6-44 60v34" fill="none" stroke="#64748b" stroke-width="4"/><path d="M28 150h16l6 26H22z" fill="#64748b"/><rect x="60" y="112" width="68" height="60" rx="4" fill="#f3ead2"/><text x="94" y="137" font-size="15" text-anchor="middle" fill="#1d2630">expires</text><text x="94" y="159" font-size="17" text-anchor="middle" fill="#b91c1c" font-weight="700">08/26</text><rect x="172" y="44" width="214" height="172" rx="6" fill="#f3ead2"/><text x="279" y="72" font-size="17" text-anchor="middle" fill="#1d2630" font-weight="700">Wall record</text><path d="M184 84H374M184 146H374" stroke="#8a6d3b" stroke-width="1.5"/><text x="186" y="110" font-size="16" text-anchor="start" fill="#475569">02/24 to 08/26</text><text x="186" y="132" font-size="16" text-anchor="start" fill="#475569" font-weight="700">extinguisher 4</text><text x="186" y="172" font-size="16" text-anchor="start" fill="#166534">since 08/26</text><text x="186" y="194" font-size="16" text-anchor="start" fill="#166534" font-weight="700">extinguisher 11</text></svg>
+'''
+[[visuais]]
+id = "ciclo"
+secao = "rodar"
+titulo = "A decision returns to the agenda when the measurement passes its trigger"
+como = "Cycle. Start at In force and follow the arrows. A review can end in keeping or in replacing."
+alt = "Cycle of four steps: the decision is in force, is measured, the trigger fires and it is reviewed"
+spec = '''{"type":"cycle","title":"","represents":"the life of a decision in force","width":640,"radius":120,"center":"ADR 4","steps":[{"label":"In force","sub":"accepted","kind":"gold"},{"label":"Measure","sub":"620 GB","kind":"app"},{"label":"Fires","sub":"over 500","kind":"risk"},{"label":"Review","sub":"keep or replace","kind":"env"}]}'''
+[[visuais]]
+id = "linha"
+secao = "quebre"
+titulo = "Each date has one decision, and both are kept"
+como = "Timeline. The yellow arrow is the family's question: in March 2025, ADR 4 was in force."
+alt = "Timeline with ADR 4 from February 2024 to August 2026 and ADR 11 from then on, with an arrow at March 2025"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><rect x="16" y="92" width="256" height="62" rx="2" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="144" y="119" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">ADR 4</text><text x="144" y="138" text-anchor="middle" font-size="15" fill="#b9c5d2">on the computer</text><rect x="272" y="92" width="114" height="62" rx="2" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="329" y="119" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">ADR 11</text><text x="329" y="138" text-anchor="middle" font-size="15" fill="#b9c5d2">in the cloud</text><text x="16" y="180" font-size="15" text-anchor="start" fill="#a9b7c6">02/2024</text><text x="272" y="180" font-size="15" text-anchor="middle" fill="#a9b7c6">08/2026</text><text x="124" y="34" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">question: 03/2025</text><path d="M124 42V82" stroke="#facc15" stroke-width="3"/><path d="M116 78h16l-8 13z" fill="#facc15"/><text x="200" y="208" font-size="15" text-anchor="middle" fill="#a9b7c6">ADR 4 was not erased</text></svg>
+'''

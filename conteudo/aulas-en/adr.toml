@@ -1,0 +1,236 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "An **ADR**, architecture decision record, is a short text about a single decision: the context, the choice, the alternatives and the consequences. The code shows what was done; the ADR keeps the reason."
+imagine = """
+You move house and find a water valve shut, with red tape around it. Can you open it? A note tied to it, "shut because the garden pipe leaks; open once it is replaced", settles the matter in ten seconds.
+
+Without the note, two bad paths remain: never touch it, out of fear, or open it and flood the house.
+"""
+
+[preveja]
+intro = """
+**The case.** At Banco Alameda, a fictional bank, a new account shows as "pending" until the core system confirms the activation. A year from now, someone will ask why it does not show "open" straight away.
+
+The program below reads a draft ADR and checks whether the four parts have content. Michael Nygard's format, from 2011, has context, decision, status and consequences; here the team added the alternatives, a common practice today.
+"""
+codigo = '''
+adr = """# 7. Show the account as pending until it is confirmed
+Status: proposed
+## Context
+The core system takes up to a day to activate the account.
+## Decision
+We will show "pending" until the activation is confirmed.
+## Consequences
+People wait, and customer service gets more questions."""
+parts = {}
+current = "start"
+for line in adr.splitlines():
+    if line.startswith("## "):
+        current = line[3:]
+    else:
+        parts.setdefault(current, []).append(line)
+for name in ["Context", "Decision", "Alternatives", "Consequences"]:
+    print(f"{name}: {'ok' if name in parts else 'MISSING'}")
+'''
+pergunta = "Which part will the program report as missing: the context, the alternatives or the consequences?"
+resposta = "The alternatives. Whoever reads it a year from now will know what was chosen and what it cost, but not whether anyone considered showing \"open\" from the start."
+
+[rodar]
+intro = "Step through the first `for` and watch `current` change at each heading."
+
+[[linhas]]
+n = 1
+faz = "Starts the ADR text with a number and a title."
+porque = "The number is never reused, so an old link always leads to the same decision."
+[[linhas]]
+n = 2
+faz = "States where the record stands."
+porque = "\"Proposed\" says that there is still time to disagree."
+[[linhas]]
+n = 3
+faz = "Opens the context part."
+porque = "This is what was true when the choice was made."
+[[linhas]]
+n = 4
+faz = "Describes the fact that puts pressure on the decision."
+porque = "A fact can be checked later. If it stops being true, the decision may change."
+[[linhas]]
+n = 5
+faz = "Opens the decision part."
+porque = "One decision per record makes it possible to replace one without touching the others."
+[[linhas]]
+n = 6
+faz = "Says what will be done, in a full sentence."
+porque = "\"We will show\" makes it clear that this is a commitment, not a suggestion."
+[[linhas]]
+n = 7
+faz = "Opens the consequences part."
+porque = "The good, the bad and the neutral ones go here."
+[[linhas]]
+n = 8
+faz = "Owns up to what gets worse."
+porque = "Whoever inherits the system needs to know that the wait was accepted on purpose."
+[[linhas]]
+n = 9
+faz = "Creates a dictionary for the parts."
+porque = "Each heading will keep the lines that follow it."
+[[linhas]]
+n = 10
+faz = "Starts outside any part."
+porque = "The title and the status come before the first `##`."
+[[linhas]]
+n = 11
+faz = "Goes through the text line by line."
+porque = "The ADR is a text file, so a short program can read it."
+[[linhas]]
+n = 12
+faz = "Looks for a part heading."
+porque = "`## ` marks a second-level heading in Markdown."
+[[linhas]]
+n = 13
+faz = "Keeps the part's name, without the `## `."
+porque = "The next lines belong to it."
+[[linhas]]
+n = 14
+faz = "Deals with ordinary lines."
+porque = "This is the real content."
+[[linhas]]
+n = 15
+faz = "Adds the line to the current part."
+porque = "`setdefault` creates the list the first time. A heading with no text gets no list."
+[[linhas]]
+n = 16
+faz = "Goes through the required parts."
+porque = "The team agreed on these four."
+[[linhas]]
+n = 17
+faz = "Shows whether the part has content."
+porque = "A check like this can run before each review."
+
+[arquitetura]
+decisao = "The bank shows \"pending\" until the core system confirms the activation, and records the choice in an ADR kept next to the code. The price is a wait of up to a day and more questions for customer service."
+validade = """
+Review the decision if one of these conditions appears:
+
+**Activation becomes fast.** If the core system confirms within seconds, the "pending" state loses its purpose.
+
+**A regulation on the deadline or the wording appears.** The recorded context no longer describes reality.
+
+**Complaints go past the agreed level.** The wait was accepted on the basis of a forecast, and forecasts can fail.
+"""
+[[arquitetura.opcoes]]
+nome = "Show \"pending\" until confirmed"
+ganha = "What the screen says is always true."
+custa = "Up to a day of waiting and more contacts with customer service."
+motivo = "Chosen: nobody tries to use an account that does not exist yet."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Show \"open\" when the request arrives"
+ganha = "People are happy on the spot."
+custa = "Some activations fail, and the account vanishes from the screen the next day."
+motivo = "Turned down: the screen would promise something the bank does not know yet."
+[[arquitetura.opcoes]]
+nome = "Show nothing until it is active"
+ganha = "No promise is made."
+custa = "People think the request was lost and send it again."
+motivo = "Turned down: it creates repeated requests."
+
+[quebre]
+intro = "**The check that is fooled.** A shorter version only looks for the word in the text. In this draft, the team wrote an excuse instead of the alternatives."
+codigo = '''
+adr = """## Context
+Time is short and there was no room for alternatives.
+## Decision
+We will show "pending" until it is confirmed."""
+for name in ["Context", "Decision", "Alternatives"]:
+    found = name.lower() in adr.lower()
+    print(f"{name}: {'ok' if found else 'MISSING'}")
+'''
+ler = """
+All three show "ok". The word "alternatives" is in the text, inside the sentence that says there were none.
+
+People make the same mistake: they see the field filled in and approve without reading. A field with any old text does not prove that anything was compared.
+"""
+conserto = '''
+adr = """## Context
+Time is short and there was no room for alternatives.
+## Decision
+We will show "pending" until it is confirmed."""
+headings = [line[3:] for line in adr.splitlines() if line.startswith("## ")]
+for name in ["Context", "Decision", "Alternatives"]:
+    print(f"{name}: {'ok' if name in headings else 'MISSING'}")
+'''
+porque = "Now the search looks only at the headings. An automatic check guarantees the form. Whether the alternatives are serious, only a human reader can tell."
+
+[agora]
+pedido = "Write the missing part of the account ADR, with two rejected alternatives, each on a line starting with `- ` and with the reason after \"rejected because\". Make the program count the alternatives and how many give a reason."
+dica = "Use `line.startswith(\"- \")` to find the alternatives and `\"rejected because\" in line` to find the reason."
+solucao = '''
+part = """## Alternatives
+- Show "open" on request: rejected because the activation may fail.
+- Show nothing: rejected because people repeat the request."""
+alternatives = [line for line in part.splitlines() if line.startswith("- ")]
+with_reason = [line for line in alternatives if "rejected because" in line]
+print(f"Alternatives: {len(alternatives)}")
+print(f"With a reason: {len(with_reason)}")
+'''
+explica = "Each rejection fits on one line. That line stops the same idea from returning to the table with no new fact, and shows what would have to change for it to come back with good reason."
+
+[lembrar]
+resumo = "An ADR keeps one decision, with what was true, what was rejected and what got worse."
+[[lembrar.perguntas]]
+p = "What does an ADR keep that the code does not show?"
+r = "The reason, the rejected alternatives and the accepted consequences. The code shows only what was left of the choice."
+[[lembrar.perguntas]]
+p = "How long should it be?"
+r = "Short. Nygard suggests one or two pages. Supporting material goes in as a link."
+[[lembrar.perguntas]]
+p = "In an interview: where do you keep ADRs, and who writes them?"
+r = "Usually next to the code, as text, so that they change together and are reviewed the same way. Whoever makes the decision writes it. If it applies to several systems, the record lives somewhere they all share."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Tyree and Akerman (2005), Architecture Decisions: Demystifying Architecture"
+url = "https://doi.org/10.1109/ms.2005.27"
+apoia = "Documenting major decisions makes the architecture more transparent and clarifies the rationale for those affected. DOI 10.1109/ms.2005.27."
+[[fontes]]
+tipo = "tecnica"
+texto = "Michael Nygard (2011), Documenting Architecture Decisions"
+url = "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+apoia = "The original format, the numbers that are never reused and the suggested length."
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler (2026), Architecture Decision Record"
+url = "https://martinfowler.com/bliki/ArchitectureDecisionRecord.html"
+apoia = "Listing the serious alternatives with their pros and cons."
+[[fontes]]
+tipo = "autora"
+texto = "Registros de decisão de arquitetura | Documente por que uma conta continua pendente (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/registros-de-decisao-de-arquitetura-documente-por-que-uma-conta-continua-pendente-1kkh"
+apoia = "The pending account case, from the record to the tests."
+
+[[visuais]]
+id = "bilhete"
+secao = "imagine"
+titulo = "The note answers whoever arrives later"
+como = "Illustration. The shut valve is what you see; the note is the ADR."
+alt = "A red water valve on a pipe, with a note tied by a string that explains why it is shut"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="120" width="230" height="34" fill="#64748b"/><rect x="0" y="126" width="230" height="8" fill="#94a3b8"/><rect x="66" y="110" width="84" height="54" rx="8" fill="#94a3b8"/><rect x="101" y="76" width="14" height="36" fill="#cbd5e1"/><g fill="none" stroke="#fb8b8b" stroke-width="9"><ellipse cx="108" cy="66" rx="50" ry="17"/><path d="M60 66H156M108 50V82"/></g><path d="M150 74q50 0 64 20" fill="none" stroke="#e9c08a" stroke-width="3"/><g class="move"><rect x="206" y="82" width="182" height="146" rx="6" fill="#f3ead2"/><circle cx="222" cy="98" r="5" fill="#0f1419"/><text x="297" y="110" font-size="17" text-anchor="middle" fill="#1d2630" font-weight="700">Shut because</text><text x="297" y="134" font-size="16" text-anchor="middle" fill="#1d2630">the pipe leaks</text><text x="297" y="172" font-size="17" text-anchor="middle" fill="#1d2630" font-weight="700">Open when</text><text x="297" y="196" font-size="16" text-anchor="middle" fill="#1d2630">it is replaced</text><animateTransform attributeName="transform" type="rotate" values="-1.5 214 92;2 214 92;-1.5 214 92" dur="4s" repeatCount="indefinite"/></g><text x="108" y="200" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">what you see</text></svg>
+'''
+[[visuais]]
+id = "partes"
+secao = "linhas"
+titulo = "Each part answers a question from whoever comes later"
+como = "An ADR sheet. On the left, the part's name; on the right, the question it answers. The part in red is the one that was missing."
+alt = "Four bands: context, what was true; decision, what we will do; alternatives, what we rejected and why; consequences, what gets better and worse"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><path d="M152 69L169 69" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M178.0 69.0L167.0 63.0L167.0 75.0z" fill="#a9bdd3"/><path d="M152 129L169 129" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M178.0 129.0L167.0 123.0L167.0 135.0z" fill="#a9bdd3"/><path d="M152 189L169 189" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M178.0 189.0L167.0 183.0L167.0 195.0z" fill="#fb8b8b"/><path d="M152 249L169 249" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M178.0 249.0L167.0 243.0L167.0 255.0z" fill="#a9bdd3"/><text x="16" y="28" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">ADR 7: pending account</text><rect x="14" y="44" width="138" height="50" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="83" y="74.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Context</text><rect x="14" y="104" width="138" height="50" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="83" y="134.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Decision</text><rect x="14" y="164" width="138" height="50" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="83" y="194.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Alternatives</text><rect x="14" y="224" width="138" height="50" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="83" y="254.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Consequences</text><text x="186" y="75" font-size="16" text-anchor="start" fill="#d3dde8">What was true?</text><text x="186" y="135" font-size="16" text-anchor="start" fill="#d3dde8">What will we do?</text><text x="186" y="183" font-size="16" text-anchor="start" fill="#fb8b8b">What did we reject</text><text x="186" y="203" font-size="16" text-anchor="start" fill="#fb8b8b">and why?</text><text x="186" y="243" font-size="16" text-anchor="start" fill="#d3dde8">What gets better</text><text x="186" y="263" font-size="16" text-anchor="start" fill="#d3dde8">and what gets worse?</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "lembrar"
+titulo = "A record changes its status, not its content"
+como = "States. Follow the arrows. Once accepted, the text stays as it is; if the decision changes, another record replaces it."
+alt = "States of an ADR: proposed can go to accepted or rejected, and accepted can go to superseded"
+spec = '''{"type":"state","title":"","represents":"the life of an ADR","states":[{"id":"p","label":"Proposed","col":0,"row":0,"initial":true},{"id":"a","label":"Accepted","col":1,"row":0},{"id":"r","label":"Rejected","col":0,"row":1,"final":true},{"id":"s","label":"Superseded","col":1,"row":1,"final":true}],"transitions":[{"from":"p","to":"a","label":"approve"},{"from":"p","to":"r","label":"reject"},{"from":"a","to":"s","label":"replace"}]}'''

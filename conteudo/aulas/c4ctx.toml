@@ -1,0 +1,212 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "O diagrama de contexto mostra o sistema como uma caixa só, com as pessoas que o usam e os sistemas ligados diretamente a ele. Serve para responder onde a responsabilidade começa e termina."
+imagine = """
+Uma vizinha nova desenha a rua: a casa dela no meio, a padaria, a escola das crianças e a oficina onde deixa o carro. Ela não desenha o encanamento da própria casa nem o fornecedor de farinha da padaria.
+
+O que fica no desenho é só quem toca a campainha ou quem ela procura.
+"""
+
+[preveja]
+intro = "**O caso.** A rede de mercados Bem-te-vi é fictícia e quer rever o sistema de atendimento a reclamações. A equipe anotou relações em frases: quem, faz o quê, com quem. O programa separa as que tocam o sistema em foco."
+codigo = '''
+foco = "Atendimento"
+relacoes = [
+    ("Cliente", "abre reclamação no", "Atendimento"),
+    ("Agente", "resolve casos no", "Atendimento"),
+    ("Atendimento", "consulta a compra no", "Pedidos"),
+    ("Pedidos", "pede a coleta à", "Transportadora"),
+]
+vizinhos = []
+nomes = []
+for origem, verbo, destino in relacoes:
+    nomes += [origem, destino]
+    if foco in (origem, destino):
+        vizinhos += [origem, destino]
+        print(f"{origem} {verbo} {destino}")
+print(f"Fora do desenho: {sorted(set(nomes) - set(vizinhos))}")
+'''
+pergunta = "Quem fica fora do diagrama: Pedidos, Transportadora ou ninguém?"
+resposta = "A Transportadora. Ela fala com Pedidos, não com o Atendimento. No diagrama de contexto entram só os vizinhos diretos; os vizinhos dos vizinhos pertencem ao desenho de outro sistema."
+
+[rodar]
+intro = "Leia as frases impressas em voz alta. Cada uma é uma seta, e cada seta tem um verbo."
+
+[[linhas]]
+n = 1
+faz = "Escolhe o sistema em foco."
+porque = "Um diagrama de contexto tem um só. Trocar o foco dá outro diagrama."
+[[linhas]]
+n = 2
+faz = "Abre as relações."
+porque = "Escrever a frase antes de desenhar obriga a pensar no verbo."
+[[linhas]]
+n = 3
+faz = "O cliente abre uma reclamação."
+porque = "Uma pessoa usa o sistema. O papel importa, não o nome dela."
+[[linhas]]
+n = 4
+faz = "A agente resolve casos."
+porque = "Outra pessoa, com outro objetivo no mesmo sistema."
+[[linhas]]
+n = 5
+faz = "O atendimento consulta a compra."
+porque = "Agora é o sistema que depende de outro. O sentido da seta mostra isso."
+[[linhas]]
+n = 6
+faz = "Pedidos chama a transportadora."
+porque = "É uma relação verdadeira que não pertence a este desenho."
+[[linhas]]
+n = 8
+faz = "Prepara a lista dos vizinhos."
+porque = "Ela vai repetir nomes, e a última linha resolve isso."
+[[linhas]]
+n = 9
+faz = "Prepara a lista de todos os nomes."
+porque = "Ele permite descobrir quem sobrou."
+[[linhas]]
+n = 10
+faz = "Percorre as relações."
+porque = "Origem, verbo e destino chegam separados."
+[[linhas]]
+n = 11
+faz = "Anota os dois nomes."
+porque = "Mesmo quem ficar fora precisa ser contado."
+[[linhas]]
+n = 12
+faz = "Pergunta se o foco participa."
+porque = "É a regra do contexto: só entra quem se liga diretamente."
+[[linhas]]
+n = 13
+faz = "Anota os dois como parte do desenho."
+porque = "Um deles é o próprio foco."
+[[linhas]]
+n = 14
+faz = "Mostra a frase da seta."
+porque = "Se a frase soa estranha, o verbo ou o sentido está errado."
+[[linhas]]
+n = 15
+faz = "Tira os vizinhos do conjunto de nomes e mostra quem ficou fora."
+porque = "Dizer o que não entrou evita a pergunta \"esqueceram a transportadora?\"."
+
+[arquitetura]
+decisao = "A rede vai contratar uma plataforma de chamados pronta e manter o Atendimento como sistema próprio, que consulta a compra e guarda a história do caso. No contexto, a plataforma aparece como sistema externo. O preço é depender de um contrato para abrir e fechar chamados, e pagar por agente."
+validade = """
+Redesenhe o contexto se uma destas condições aparecer:
+
+**Mudar quem responde por uma caixa.** Um sistema interno que passa a ser contratado muda de lado, mesmo que nada mude na tela.
+
+**Aparecer um público novo.** Um órgão de defesa do consumidor com acesso aos casos é uma pessoa a mais.
+
+**Uma seta mudar de sentido.** Quem depende de quem mudou.
+"""
+[[arquitetura.opcoes]]
+nome = "Sistema próprio com plataforma contratada ao lado"
+ganha = "A história do cliente fica com a rede, e os chamados saem prontos."
+custa = "Uma integração para manter e um contrato por agente."
+motivo = "Escolhida: as reclamações antigas precisam continuar consultáveis se o fornecedor mudar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tudo dentro da plataforma contratada"
+ganha = "Uma caixa a menos para cuidar."
+custa = "Sair do fornecedor significaria levar todo o histórico."
+motivo = "Recusada: ninguém garantiu como os casos seriam devolvidos."
+[[arquitetura.opcoes]]
+nome = "Tudo feito em casa"
+ganha = "Nenhum contrato."
+custa = "Meses construindo fila, prazo e relatório que já existem prontos."
+motivo = "Recusada: esse trabalho não diferencia um mercado de outro."
+
+[quebre]
+intro = "**O fornecedor esquecido.** A equipe incluiu a seta para a plataforma contratada, mas não a acrescentou à lista de elementos, com o responsável por cada um."
+codigo = '''
+responsavel = {"Pedidos": "time de vendas", "Atendimento": "time de cuidado"}
+setas = [("Atendimento", "Pedidos"), ("Atendimento", "Plataforma de Chamados")]
+for origem, destino in setas:
+    print(f"{origem} depende de {destino}, com {responsavel[destino]}")
+'''
+ler = """
+A primeira linha sai, e depois vem `KeyError: 'Plataforma de Chamados'`. A seta aponta para uma caixa que ninguém cadastrou.
+
+Preencher com qualquer texto faria o erro sumir. A pergunta de verdade é outra: se a plataforma parar no sábado, para quem a agente liga?
+"""
+conserto = '''
+responsavel = {
+    "Pedidos": "time de vendas",
+    "Atendimento": "time de cuidado",
+    "Plataforma de Chamados": "fornecedor, contrato com Compras",
+}
+setas = [("Atendimento", "Pedidos"), ("Atendimento", "Plataforma de Chamados")]
+for origem, destino in setas:
+    print(f"{origem} depende de {destino}, com {responsavel[destino]}")
+'''
+porque = "Agora toda seta chega a uma caixa conhecida, com alguém que responde por ela. O erro do programa apontou um buraco no combinado, e não só no código."
+
+[agora]
+pedido = "O diagrama de contexto fala de pessoas e sistemas, sem tecnologia. Na lista abaixo há intrusos: \"Cliente\" (pessoa), \"Pedidos\" (sistema), \"Fila de e-mails\" (contêiner), \"Agente\" (pessoa) e \"Tabela de casos\" (tabela). Mostre o que fica e o que desce para outro nível."
+dica = "Compare o tipo de cada elemento com o conjunto `{\"pessoa\", \"sistema\"}`."
+solucao = '''
+elementos = [
+    ("Cliente", "pessoa"),
+    ("Pedidos", "sistema"),
+    ("Fila de e-mails", "contêiner"),
+    ("Agente", "pessoa"),
+    ("Tabela de casos", "tabela"),
+]
+for nome, tipo in elementos:
+    lugar = "contexto" if tipo in {"pessoa", "sistema"} else "descer de nível"
+    print(f"{nome} [{tipo}]: {lugar}")
+'''
+explica = "A fila vai para o diagrama de contêineres. A tabela nem lá aparece: ela é um detalhe de dentro do banco de dados. Se alguém precisar ver tabelas, um modelo de dados responde melhor."
+
+[lembrar]
+resumo = "Uma caixa no meio, vizinhos diretos em volta, um verbo em cada seta e nada de tecnologia."
+[[lembrar.perguntas]]
+p = "Quem entra no diagrama de contexto?"
+r = "O sistema em foco, as pessoas que o usam e os sistemas ligados diretamente a ele. Vizinhos de vizinhos ficam fora."
+[[lembrar.perguntas]]
+p = "Por que não mostrar a tecnologia?"
+r = "Porque o desenho é para todos, inclusive quem não é da área técnica. A pergunta é de quem dependemos e quem responde, e o protocolo não ajuda nisso."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o que muda no contexto quando se adota um serviço pronto?"
+r = "Uma caixa muda de dono. Surge um sistema externo com contrato, prazo de suporte e dados que saem de casa. Eu marcaria quem responde por ele e como recuperar os dados se o contrato acabar."
+
+[[fontes]]
+tipo = "oficial"
+texto = "C4 model: System context diagram"
+url = "https://c4model.com/diagrams/system-context"
+apoia = "O foco em pessoas e sistemas ligados diretamente, e o público amplo do desenho."
+[[fontes]]
+tipo = "oficial"
+texto = "C4 model: Notation"
+url = "https://c4model.com/diagrams/notation"
+apoia = "Título com tipo e escopo, legenda e setas de um sentido só, com rótulo."
+[[fontes]]
+tipo = "cientifica"
+texto = "Jokste e Kampars (2024), Comprehensible software architecture visualization with C4 model for WRM ecosystem members"
+url = "https://doi.org/10.1109/itms64072.2024.10741937"
+apoia = "Um projeto com muitos papéis e interesses que precisou de um jeito comum de mostrar a arquitetura. DOI 10.1109/itms64072.2024.10741937."
+[[fontes]]
+tipo = "autora"
+texto = "C4 de contexto | O que muda de dono quando adotamos um SaaS?"
+url = "https://dev.to/sophie-pyxis/c4-de-contexto-o-que-muda-de-dono-quando-adotamos-um-saas-36jg"
+apoia = "Usar o contexto para achar quem responde por cada relação."
+
+[[visuais]]
+id = "rua"
+secao = "imagine"
+titulo = "No desenho da rua entra quem se visita"
+como = "Ilustração. A casa no meio liga-se à padaria, à escola e à oficina. O fornecedor da padaria ficou apagado, porque é vizinho do vizinho."
+alt = "Uma casa ao centro ligada por caminhos a uma padaria, uma escola e uma oficina; um caminhão de farinha esmaecido ao lado da padaria"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><g fill="none" stroke="#e9c08a" stroke-width="6"><path d="M200 140L100 84M200 140L308 84M200 160V214"/></g><path d="M166 126L200 92L234 126z" fill="#fb8b8b"/><rect x="174" y="126" width="52" height="46" fill="#f3ead2"/><rect x="193" y="146" width="15" height="26" fill="#7c4a1e"/><rect x="66" y="50" width="60" height="42" fill="#facc15"/><path d="M60 50H132V62H60z" fill="#c2410c"/><rect x="280" y="46" width="66" height="46" fill="#6aaeff"/><path d="M272 46L313 20L354 46z" fill="#3b82f6"/><rect x="305" y="68" width="16" height="24" fill="#14181d"/><rect x="166" y="212" width="68" height="34" fill="#94a3b8"/><rect x="178" y="222" width="44" height="24" fill="#334155"/><g opacity=".35"><rect x="10" y="118" width="36" height="22" fill="#cbd5e1"/><rect x="46" y="124" width="14" height="16" fill="#cbd5e1"/><circle cx="20" cy="142" r="5" fill="#64748b"/><circle cx="50" cy="142" r="5" fill="#64748b"/><path d="M36 114L62 94" stroke="#e9c08a" stroke-width="4" stroke-dasharray="5 4"/></g><text x="96" y="40" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">padaria</text><text x="372" y="110" font-size="16" text-anchor="end" fill="#e6edf3" font-weight="700">escola</text><text x="246" y="236" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">oficina</text><text x="246" y="156" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">a casa em foco</text><text x="10" y="168" font-size="15" text-anchor="start" fill="#a9b7c6">farinha: fora</text></svg>
+'''
+[[visuais]]
+id = "contexto"
+secao = "quebre"
+titulo = "O Atendimento depende de dois sistemas de outros donos"
+como = "Contexto: Atendimento. Verde é o sistema em foco, rosa são pessoas e cinza são sistemas externos. O tipo está entre colchetes."
+alt = "Cliente e agente usam o Atendimento, que consulta Pedidos e registra chamados na Plataforma de Chamados"
+svg = '''
+<svg viewBox="0 0 400 440" font-family="system-ui"><rect width="400" height="440" fill="#0f1419"/><path d="M97 116L97 142L150 142L150 167" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M150.0 176.0L156.0 165.0L144.0 165.0z" fill="#a9bdd3"/><path d="M303 116L303 142L250 142L250 167" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M250.0 176.0L256.0 165.0L244.0 165.0z" fill="#a9bdd3"/><path d="M150 254L150 284L97 284L97 309" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M97.0 318.0L103.0 307.0L91.0 307.0z" fill="#a9bdd3"/><path d="M250 254L250 284L303 284L303 309" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M303.0 318.0L309.0 307.0L297.0 307.0z" fill="#a9bdd3"/><text x="200" y="24" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Contexto: Atendimento</text><rect x="12" y="40" width="170" height="76" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="97" y="64.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Cliente</text><text x="97" y="83.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[pessoa]</text><text x="97" y="102.5" text-anchor="middle" font-size="15" fill="#b9c5d2">comprou no mercado</text><rect x="218" y="40" width="170" height="76" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="303" y="64.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Agente</text><text x="303" y="83.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[pessoa]</text><text x="303" y="102.5" text-anchor="middle" font-size="15" fill="#b9c5d2">cuida dos casos</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M97 116L97 142L150 142L150 167"/></circle><rect x="31" y="150" width="60" height="19" fill="#0f1419"/><text x="88" y="164" text-anchor="end" font-size="15" fill="#d3dde8">reclama</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M303 116L303 142L250 142L250 167"/></circle><rect x="309" y="150" width="56" height="19" fill="#0f1419"/><text x="312" y="164" text-anchor="start" font-size="15" fill="#d3dde8">resolve</text><rect x="90" y="178" width="220" height="76" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="202.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Atendimento</text><text x="200" y="221.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[sistema de software]</text><text x="200" y="240.5" text-anchor="middle" font-size="15" fill="#b9c5d2">guarda a história do caso</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M150 254L150 284L97 284L97 309"/></circle><rect x="27" y="292" width="64" height="19" fill="#0f1419"/><text x="88" y="306" text-anchor="end" font-size="15" fill="#d3dde8">consulta</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M250 254L250 284L303 284L303 309"/></circle><rect x="309" y="292" width="56" height="19" fill="#0f1419"/><text x="312" y="306" text-anchor="start" font-size="15" fill="#d3dde8">registra</text><rect x="12" y="320" width="170" height="76" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="97" y="344.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Pedidos</text><text x="97" y="363.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[sistema externo]</text><text x="97" y="382.5" text-anchor="middle" font-size="15" fill="#b9c5d2">guarda as compras</text><rect x="218" y="320" width="170" height="76" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="303" y="344.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Chamados</text><text x="303" y="363.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[sistema externo]</text><text x="303" y="382.5" text-anchor="middle" font-size="15" fill="#b9c5d2">fornecedor contratado</text><text x="200" y="426" font-size="15" text-anchor="middle" fill="#a9b7c6">seta: quem inicia a interação</text></svg>
+'''

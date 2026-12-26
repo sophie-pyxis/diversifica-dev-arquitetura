@@ -1,0 +1,211 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Toda seta de um diagrama promete algo sobre o tempo. Chamada: quem pede espera a resposta. Evento: quem avisa segue em frente. Carga: um lote vai de tempos em tempos. O desenho precisa mostrar qual é qual."
+imagine = """
+Ligar para a farmácia e ficar na linha é uma chamada: você não faz mais nada até ouvir a resposta. Deixar um bilhete na portaria é um evento: você segue o dia, e alguém lê depois. O malote que sai toda sexta é uma carga.
+
+Se alguém desenha as três com a mesma seta, quem lê não sabe se precisa ficar esperando.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Floricultura Ipê é fictícia. Uma pessoa compra flores no site. O programa desenha cada seta conforme o tipo e soma só o tempo que a pessoa espera.
+
+Os tempos, em milissegundos, são inventados. Gravar o evento na fila também leva alguns milissegundos, que ficaram fora da conta.
+"""
+codigo = '''
+traco = {"chamada": "--->", "evento": "- ->", "carga": "===>"}
+setas = [
+    ("Site", "Loja", "envia pedido", "chamada", 200),
+    ("Loja", "Pagamentos", "autoriza cartão", "chamada", 300),
+    ("Loja", "Entregas", "PedidoPago", "evento", 4000),
+    ("Loja", "Relatórios", "vendas do dia", "carga", 900000),
+]
+espera = 0
+for origem, destino, rotulo, tipo, ms in setas:
+    print(f"{origem} {traco[tipo]} {destino}: {rotulo}")
+    if tipo == "chamada":
+        espera += ms
+print(f"A pessoa espera {espera} ms")
+'''
+pergunta = "Quanto tempo a pessoa espera depois de clicar em comprar: 200, 500 ou 4500 milissegundos?"
+resposta = "São 500: as duas chamadas, uma depois da outra. O aviso a Entregas demora 4 segundos para ser tratado, mas a loja não fica esperando por ele. O relatório leva 15 minutos, de madrugada."
+
+[rodar]
+intro = "Acompanhe `espera`. Ela para de crescer na terceira seta, embora o tempo da seta seja maior."
+
+[[linhas]]
+n = 1
+faz = "Escolhe um traço para cada tipo."
+porque = "O traço funciona sem cor, impresso em preto e branco. A legenda do desenho explica os três."
+[[linhas]]
+n = 2
+faz = "Abre as setas."
+porque = "Cada uma tem origem, destino, rótulo, tipo e tempo."
+[[linhas]]
+n = 3
+faz = "O site envia o pedido e espera."
+porque = "Sem resposta, a tela não sabe o que mostrar."
+[[linhas]]
+n = 4
+faz = "A loja autoriza o cartão e espera."
+porque = "Não dá para prometer flores sem saber se o pagamento passou."
+[[linhas]]
+n = 5
+faz = "A loja avisa que o pedido foi pago."
+porque = "O rótulo de um evento é um fato no passado. Entregas reage quando puder."
+[[linhas]]
+n = 6
+faz = "A loja manda as vendas do dia."
+porque = "Um lote por noite é suficiente para um relatório da manhã."
+[[linhas]]
+n = 8
+faz = "Começa a contar a espera."
+porque = "É a medida que importa para quem comprou."
+[[linhas]]
+n = 9
+faz = "Percorre as setas."
+porque = "O tipo decide o traço e a conta."
+[[linhas]]
+n = 10
+faz = "Desenha a seta."
+porque = "O tipo desconhecido daria erro aqui, o que é bom: ninguém esquece de escolher."
+[[linhas]]
+n = 11
+faz = "Pergunta se é uma chamada."
+porque = "Só a chamada prende quem pediu."
+[[linhas]]
+n = 12
+faz = "Soma o tempo."
+porque = "Chamadas em sequência se somam."
+[[linhas]]
+n = 13
+faz = "Mostra a espera."
+porque = "O número vem do desenho, então vale conferir se o desenho está certo."
+
+[arquitetura]
+decisao = "A floricultura chama Pagamentos e espera, avisa Entregas por evento em uma fila e manda as vendas ao relatório uma vez por noite. O preço é que Entregas pode receber o mesmo aviso duas vezes e precisa ignorar a repetição, e que o relatório nunca mostra o dia de hoje."
+validade = """
+Reveja o tipo de uma seta se uma destas condições aparecer:
+
+**Alguém passar a precisar da resposta na hora.** Se o site mostrar o horário exato da entrega, o evento já não serve sozinho.
+
+**O destino ficar fora do ar com frequência.** Uma chamada herda essa parada; um evento espera na fila.
+
+**O relatório for usado para decidir no mesmo dia.** A carga da noite fica velha demais.
+"""
+[[arquitetura.opcoes]]
+nome = "Chamada no pagamento, evento na entrega, carga no relatório"
+ganha = "A pessoa espera 500 ms, e Entregas pode parar sem parar a venda."
+custa = "Três jeitos de falhar para vigiar."
+motivo = "Escolhida: cada destino precisa do dado em um momento diferente."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tudo por chamada"
+ganha = "Um só jeito, e o erro aparece na hora."
+custa = "A pessoa espera 4,5 segundos, e a venda cai junto com Entregas."
+motivo = "Recusada: o entregador não precisa saber antes da tela de \"obrigado\"."
+[[arquitetura.opcoes]]
+nome = "Tudo por evento"
+ganha = "Nada espera por nada."
+custa = "O site diz \"comprado\" antes de o cartão ser aprovado."
+motivo = "Recusada: seria preciso desfazer vendas."
+
+[quebre]
+intro = "**A seta que derruba a venda.** Em outra versão, o aviso a Entregas foi construído como chamada, porque no desenho todas as setas eram iguais. Cada serviço funciona 99% do tempo."
+codigo = '''
+tipos = {"Loja": "chamada", "Pagamentos": "chamada", "Entregas": "chamada"}
+funciona = 1.0
+for destino, tipo in tipos.items():
+    if tipo == "chamada":
+        funciona *= 0.99
+print(f"A compra dá certo em {funciona:.1%} das vezes")
+'''
+ler = """
+São 97,0%. Cada chamada em sequência multiplica a chance de dar certo, e a terceira nem era necessária para vender. Em mil compras, são cerca de 10 a mais perdidas só por causa dela.
+
+Nenhuma ferramenta reclama de uma seta sem tipo. A falta aparece na conta ou, pior, no domingo do Dia das Mães.
+"""
+conserto = '''
+tipos = {"Loja": "chamada", "Pagamentos": "chamada", "Entregas": "evento"}
+funciona = 1.0
+for destino, tipo in tipos.items():
+    if tipo == "chamada":
+        funciona *= 0.99
+print(f"A compra dá certo em {funciona:.1%} das vezes")
+'''
+porque = "Com o evento, a compra fica em 98,0% e Entregas trata os avisos quando voltar. A conta supõe falhas independentes e esquece a fila, que também pode parar. Ela é uma peça que alguém precisa operar."
+
+[agora]
+pedido = "Uma pessoa da gerência abre o relatório às 17h e pergunta se a venda das 10h já aparece. A carga roda às 2h da manhã. Em outro painel, alimentado por evento, o atraso é de 1 minuto. Mostre o que cada painel sabe às 17h."
+dica = "Conte tudo em minutos desde a meia-noite. O painel sabe de tudo que aconteceu até o \"último dado\"."
+solucao = '''
+agora = 17 * 60
+venda = 10 * 60
+ultimo_dado = {"relatório (carga)": 2 * 60, "painel (evento)": agora - 1}
+for nome, minuto in ultimo_dado.items():
+    aparece = "aparece" if venda <= minuto else "ainda não aparece"
+    print(f"{nome}: a venda das 10h {aparece}; dado de {agora - minuto} min atrás")
+'''
+explica = "O relatório tem dado de 900 minutos, ou 15 horas, atrás. Ele não está quebrado: é uma carga. Escrever \"carga, toda noite às 2h\" na seta evita o chamado."
+
+[lembrar]
+resumo = "Uma linha para cada tipo, uma legenda e o ritmo da carga escrito na seta."
+[[lembrar.perguntas]]
+p = "O C4 define um traço para seta assíncrona?"
+r = "Não. O C4 não prescreve notação. Linha tracejada para mensagem é uma convenção comum e precisa estar na legenda."
+[[lembrar.perguntas]]
+p = "Como mostrar uma fila no C4?"
+r = "Como um contêiner, porque guarda mensagens, ou só com o nome na seta. A caixa ajuda quando o tempo na fila ou quem cuida dela importa."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: isto aqui é uma chamada ou um evento, e por quê?"
+r = "Pergunto se quem envia precisa da resposta para continuar. Se precisa, é chamada, com limite de tempo. Se não, é evento, com destino que aceita receber o mesmo aviso duas vezes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "C4 model: Queues and topics"
+url = "https://c4model.com/abstractions/queues-and-topics"
+apoia = "Filas e tópicos como contêineres e o uso de estilos de linha para separar mensagem de chamada."
+[[fontes]]
+tipo = "oficial"
+texto = "C4 model: Notation"
+url = "https://c4model.com/diagrams/notation"
+apoia = "O C4 não prescreve notação, mas pede legenda para cada tipo de linha."
+[[fontes]]
+tipo = "cientifica"
+texto = "Laigner, Almeida, Assunção e Zhou (2026), An Empirical Study on Challenges of Event Management in Microservice Architectures"
+url = "https://doi.org/10.1145/3776581"
+apoia = "Dificuldades relatadas com eventos: formato, ordem, dependências e investigação de falhas. DOI 10.1145/3776581."
+[[fontes]]
+tipo = "autora"
+texto = "C4 | Mostre onde o tempo passa quando a operação é assíncrona"
+url = "https://dev.to/sophie-pyxis/c4-mostre-onde-o-tempo-passa-quando-a-operacao-e-assincrona-1fa1"
+apoia = "Separar o tempo de receber, processar e poder consultar."
+
+[[visuais]]
+id = "telefone"
+secao = "imagine"
+titulo = "Só o telefone prende você"
+como = "Ilustração. Telefone é chamada, bilhete é evento, malote é carga. O traço embaixo de cada um é o mesmo dos desenhos seguintes."
+alt = "Um telefone com linha cheia, um bilhete com linha tracejada e um malote com linha dupla"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M28 184L99 184" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M108.0 184.0L97.0 178.0L97.0 190.0z" fill="#a9bdd3"/><path d="M160 184L231 184" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M240.0 184.0L229.0 178.0L229.0 190.0z" fill="#2dd4bf"/><g class="move"><path d="M34 64q34-32 68 0l-6 18-20-5v-9q-8-3-16 0v9l-20 5z" fill="#fb8b8b"/><animateTransform attributeName="transform" type="rotate" values="-3 68 70;3 68 70;-3 68 70" dur="2.4s" repeatCount="indefinite"/></g><path d="M40 90H96L108 134H28z" fill="#dc2626"/><circle cx="68" cy="112" r="13" fill="#f3ead2"/><circle cx="68" cy="112" r="4" fill="#14181d"/><rect x="164" y="54" width="72" height="80" rx="4" fill="#f3ead2"/><path d="M216 134l20-20h-20z" fill="#d6c79c"/><path d="M174 76h50M174 92h50M174 108h32" stroke="#8a6d3b" stroke-width="4"/><circle cx="200" cy="54" r="6" fill="#fb8b8b"/><path d="M304 78q-14 30-8 56h76q6-26-8-56z" fill="#34d399"/><path d="M308 78q26-20 52 0" fill="none" stroke="#a7f3d0" stroke-width="6"/><rect x="314" y="96" width="40" height="24" rx="3" fill="#14532d"/><path d="M314 96l20 14 20-14" fill="none" stroke="#a7f3d0" stroke-width="2.5"/><text x="68" y="162" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">chamada</text><text x="200" y="162" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">evento</text><text x="334" y="162" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">carga</text><path d="M294 181H366M294 187H366" stroke="#facc15" stroke-width="2.5"/><path d="M376 184l-12-7v14z" fill="#facc15"/><text x="68" y="216" font-size="15" text-anchor="middle" fill="#a9b7c6">fico na linha</text><text x="200" y="216" font-size="15" text-anchor="middle" fill="#a9b7c6">sigo o dia</text><text x="334" y="216" font-size="15" text-anchor="middle" fill="#a9b7c6">sai à noite</text></svg>
+'''
+[[visuais]]
+id = "setas"
+secao = "rodar"
+titulo = "O traço mostra quem fica esperando"
+como = "Contêineres: Floricultura. Linha cheia é chamada, tracejada é evento e dupla é carga. O tempo está ao lado de cada seta."
+alt = "Site chama Loja, Loja chama Pagamentos, publica PedidoPago para Entregas e carrega vendas em Relatórios à noite"
+svg = '''
+<svg viewBox="0 0 400 500" font-family="system-ui"><rect width="400" height="500" fill="#0f1419"/><path d="M44 114L44 169" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M44.0 178.0L50.0 167.0L38.0 167.0z" fill="#a9bdd3"/><path d="M172 196L308 196L308 125" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M308.0 116.0L302.0 127.0L314.0 127.0z" fill="#a9bdd3"/><path d="M172 232L200 232L200 275L217 275" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M226.0 275.0L215.0 269.0L215.0 281.0z" fill="#2dd4bf"/><path d="M20 460L51 460" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M60.0 460.0L49.0 454.0L49.0 466.0z" fill="#a9bdd3"/><path d="M150 460L181 460" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M190.0 460.0L179.0 454.0L179.0 466.0z" fill="#2dd4bf"/><text x="200" y="22" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Contêineres: Floricultura</text><rect x="12" y="36" width="160" height="78" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="92" y="61.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Site</text><text x="92" y="80.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[contêiner: web]</text><text x="92" y="99.5" text-anchor="middle" font-size="15" fill="#b9c5d2">mostra as flores</text><rect x="12" y="180" width="160" height="78" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="92" y="205.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Loja</text><text x="92" y="224.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[contêiner: Python]</text><text x="92" y="243.5" text-anchor="middle" font-size="15" fill="#b9c5d2">cuida do pedido</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M44 114L44 169"/></circle><rect x="51" y="126" width="92" height="19" fill="#0f1419"/><text x="54" y="140" text-anchor="start" font-size="15" fill="#d3dde8">envia pedido</text><rect x="51" y="146" width="119" height="19" fill="#0f1419"/><text x="54" y="160" text-anchor="start" font-size="15" fill="#d3dde8">[HTTPS] 200 ms</text><rect x="228" y="36" width="160" height="78" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="308" y="61.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Pagamentos</text><text x="308" y="80.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[sistema externo]</text><text x="308" y="99.5" text-anchor="middle" font-size="15" fill="#b9c5d2">aprova cartões</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M172 196L308 196L308 125"/></circle><rect x="241" y="128" width="60" height="19" fill="#0f1419"/><text x="298" y="142" text-anchor="end" font-size="15" fill="#d3dde8">autoriza</text><rect x="236" y="148" width="64" height="19" fill="#0f1419"/><text x="298" y="162" text-anchor="end" font-size="15" fill="#d3dde8">[HTTPS]</text><rect x="315" y="138" width="56" height="19" fill="#0f1419"/><text x="318" y="152" text-anchor="start" font-size="15" fill="#d3dde8">300 ms</text><rect x="228" y="236" width="160" height="78" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="308" y="261.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Entregas</text><text x="308" y="280.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[contêiner: Python]</text><text x="308" y="299.5" text-anchor="middle" font-size="15" fill="#b9c5d2">monta as rotas</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M172 232L200 232L200 275L217 275"/></circle><text x="206" y="222" font-size="15" text-anchor="start" fill="#5eead4" font-weight="700">PedidoPago [fila]</text><rect x="12" y="356" width="160" height="78" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="92" y="381.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Relatórios</text><text x="92" y="400.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[contêiner: SQL]</text><text x="92" y="419.5" text-anchor="middle" font-size="15" fill="#b9c5d2">soma as vendas</text><path d="M89 258V344M95 258V344" stroke="#facc15" stroke-width="2.5"/><path d="M92 354l-7-12h14z" fill="#facc15"/><text x="104" y="300" font-size="15" text-anchor="start" fill="#fde68a">vendas [CSV]</text><text x="104" y="320" font-size="15" text-anchor="start" fill="#fde68a">todo dia, 2h</text><text x="68" y="465" font-size="15" text-anchor="start" fill="#d3dde8">chamada</text><text x="198" y="465" font-size="15" text-anchor="start" fill="#5eead4">evento</text><path d="M272 457H304M272 463H304" stroke="#facc15" stroke-width="2.5"/><path d="M312 460l-10-6v12z" fill="#facc15"/><text x="320" y="465" font-size="15" text-anchor="start" fill="#fde68a">carga</text><text x="200" y="490" font-size="15" text-anchor="middle" fill="#a9b7c6">quem comprou espera 200 + 300 ms</text></svg>
+'''
+[[visuais]]
+id = "idade"
+secao = "agora"
+titulo = "O relatório sabe só até as 2h"
+como = "Linha do dia. A barra é o que cada painel já conhece às 17h. A venda das 10h fica fora da primeira."
+alt = "Duas barras do dia: o relatório vai até 2h e o painel por evento vai até 17h, com a venda marcada às 10h"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><text x="16" y="58" font-size="16" text-anchor="start" fill="#fde68a" font-weight="700">relatório, por carga</text><rect x="16" y="66" width="368" height="22" rx="4" fill="#1f2937"/><rect x="16" y="66" width="43" height="22" rx="4" fill="#facc15"/><text x="16" y="128" font-size="16" text-anchor="start" fill="#5eead4" font-weight="700">painel, por evento</text><rect x="16" y="136" width="368" height="22" rx="4" fill="#1f2937"/><rect x="16" y="136" width="367" height="22" rx="4" fill="#2dd4bf"/><path d="M232 34V170" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 4"/><text x="232" y="26" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">venda às 10h</text><text x="16" y="184" font-size="15" text-anchor="start" fill="#a9b7c6">0h</text><text x="59" y="206" font-size="15" text-anchor="middle" fill="#fde68a">2h</text><text x="384" y="184" font-size="15" text-anchor="end" fill="#a9b7c6">17h</text></svg>
+'''

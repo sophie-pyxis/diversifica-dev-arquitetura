@@ -1,0 +1,203 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Every architecture option improves one thing and makes another worse. Comparing them with criteria and weights puts the price in plain sight and shows what would change the choice."
+imagine = """
+Choosing a flat: the one in the centre is close to work and noisy; the one in the suburbs is quiet and an hour away by bus. Neither wins on everything. The choice depends on how much quiet is worth to you.
+
+Saying "this is the best one" without saying for whom and at what price hides half the sum.
+"""
+
+[preveja]
+intro = """
+**The case.** Aurora Theatre is fictional. It is going to sell tickets online and must not sell the same seat twice. There are three options, scored from 1 to 5, where 5 is always best. The scores came from the team and are invented for the lesson.
+
+The weights were agreed with the management before the scores. The largest is for the double-sold seat, because that mistake happens in front of the audience.
+"""
+codigo = '''
+weights = {"unique seat": 5, "deadline": 3, "cost": 2}
+options = {
+    "reserve in our own database": {"unique seat": 5, "deadline": 3, "cost": 5},
+    "queue with later confirmation": {"unique seat": 4, "deadline": 2, "cost": 4},
+    "hired service": {"unique seat": 4, "deadline": 5, "cost": 1},
+}
+totals = {}
+for name, scores in options.items():
+    totals[name] = sum(weights[c] * scores[c] for c in weights)
+    print(f"{name}: {totals[name]}")
+best = max(totals, key=totals.get)
+lowest = min(options[best], key=options[best].get)
+print(f"Choice: {best}. Price: {lowest}")
+'''
+pergunta = "The hired service has the best score for the deadline. Does it win, tie or lose on the total?"
+resposta = "It loses, with 37 points against 44 for reserving in the theatre's own database. The deadline weighs 3, so its 2-point lead there earns 6. On cost, the 4-point gap with weight 2 takes away 8, and the unique seat takes away 5 more."
+
+[rodar]
+intro = "Compare the last line with the ones before it. The program gives the choice and also its weakest point."
+
+[[linhas]]
+n = 1
+faz = "Keeps the criteria with their weights."
+porque = "The weights say what matters most. Agreed before the scores, they cannot be adjusted to suit a favourite."
+[[linhas]]
+n = 2
+faz = "Opens the options."
+porque = "Three real options. With only one there is nothing to compare."
+[[linhas]]
+n = 3
+faz = "Reserving in the theatre's own database: safe and cheap, average deadline."
+porque = "The database already guarantees that two people do not record the same seat."
+[[linhas]]
+n = 4
+faz = "The queue: accepts the request and confirms later."
+porque = "It copes with peaks, but buyers find out only later whether they got the seat."
+[[linhas]]
+n = 5
+faz = "The hired service: ready soon, and expensive."
+porque = "Someone has already solved the problem and charges per ticket sold."
+[[linhas]]
+n = 7
+faz = "Creates the place for the totals."
+porque = "Keeping each option's total allows comparison later, not only a glance."
+[[linhas]]
+n = 8
+faz = "Goes through the options."
+porque = "They all meet the same criteria."
+[[linhas]]
+n = 9
+faz = "Multiplies each score by its weight and adds up."
+porque = "One point on the criterion with weight 5 is worth more than two on the one with weight 2."
+[[linhas]]
+n = 10
+faz = "Shows the total."
+porque = "The rejected ones appear too, with their numbers."
+[[linhas]]
+n = 11
+faz = "Takes the option with the highest total."
+porque = "`key=totals.get` compares by points, not by the alphabetical order of the name."
+[[linhas]]
+n = 12
+faz = "Finds the winner's lowest score."
+porque = "That is the price of the choice. A recommendation without it is incomplete."
+[[linhas]]
+n = 13
+faz = "Shows the choice and the price."
+porque = "Here the weak point is the deadline: the team will have to build it."
+
+[arquitetura]
+decisao = "The theatre reserves the seat in its own database, with a short lock while the person pays. The price is the deadline: the team builds and tests something it could have bought ready-made. In exchange, the same seat is not sold twice and the cost per ticket does not grow."
+validade = """
+Redo the comparison if one of these conditions appears:
+
+**The deadline comes to matter more than the double-sold seat.** With a weight of 7 on the deadline, the hired service wins. That is an exchange the management has to own.
+
+**The service lowers its price.** The score of 1 on cost is what hurts it most.
+
+**The team changes.** With nobody to maintain the in-house system, its deadline score is no longer 3.
+"""
+[[arquitetura.opcoes]]
+nome = "Reserve in our own database"
+ganha = "A unique seat guaranteed by the database, and a low cost."
+custa = "A longer deadline, and the team maintains the code."
+motivo = "Chosen: 44 points, and the weak point is acceptable with opening night four months away."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Queue with later confirmation"
+ganha = "It copes with many people at the same time."
+custa = "People pay without knowing whether they got the seat."
+motivo = "Turned down: 34 points, and the theatre has 300 seats, not a stadium's worth."
+[[arquitetura.opcoes]]
+nome = "Hired service"
+ganha = "Ready in two weeks."
+custa = "A fee per ticket, for ever, and another company's rules."
+motivo = "Turned down: 37 points. It comes back to the table if the deadline shrinks."
+
+[quebre]
+intro = "**The inverted scale.** Someone replaced the cost score with the monthly cost, in thousands of pounds. On that criterion, a high number is now bad."
+codigo = '''
+weights = {"unique seat": 5, "deadline": 3, "cost": 2}
+options = {
+    "reserve in our own database": {"unique seat": 5, "deadline": 3, "cost": 1},
+    "hired service": {"unique seat": 4, "deadline": 5, "cost": 5},
+}
+for name, scores in options.items():
+    total = sum(weights[c] * scores[c] for c in weights)
+    print(f"{name}: {total}")
+'''
+ler = """
+The hired service moves ahead, with 45 against 36. It earned 10 points for being five times more expensive.
+
+The sum is right and the table is wrong: two criteria say "more is better" and the third says the opposite. Anyone who looks only at the total will miss it.
+"""
+conserto = '''
+weights = {"unique seat": 5, "deadline": 3, "cost": 2}
+options = {
+    "reserve in our own database": {"unique seat": 5, "deadline": 3, "cost": 1},
+    "hired service": {"unique seat": 4, "deadline": 5, "cost": 5},
+}
+for name, scores in options.items():
+    scores["cost"] = 6 - scores["cost"]
+    total = sum(weights[c] * scores[c] for c in weights)
+    print(f"{name}: {total}")
+'''
+porque = "`6 - cost` flips the scale: a cost of 1 gets a score of 5, and a cost of 5 gets a score of 1. It works here because the costs run from 1 to 5. With other values, decide first which cost range gets each score."
+
+[agora]
+pedido = "Test the **sensitivity**: if a weight changes, does the choice change? Redo the sum for the in-house option and the hired service with a weight of 3, 5 and 7 for the deadline, and show who wins each time."
+dica = "Unique seat and cost do not change: the in-house option adds 5 × 5 + 2 × 5 = 35, and the service adds 5 × 4 + 2 × 1 = 22. What is left to add is weight times deadline score."
+solucao = '''
+for deadline_weight in [3, 5, 7]:
+    own = 5 * 5 + 2 * 5 + deadline_weight * 3
+    service = 5 * 4 + 2 * 1 + deadline_weight * 5
+    winner = "in-house" if own > service else "hired service"
+    print(f"Deadline with weight {deadline_weight}: {own} to {service}, {winner} wins")
+'''
+explica = "The choice changes only when the deadline weighs 7, more than selling the same seat twice. If the management does not accept that order, the decision is firm. If a single point were enough to flip it, the table would not have decided anything, and the conversation would have to go on."
+
+[lembrar]
+resumo = "Agree the weights first, show the winner's weak point and test what would flip the choice."
+[[lembrar.perguntas]]
+p = "Why agree the weights before the scores?"
+r = "Because after seeing the total it is tempting to adjust a weight until the favourite wins. Then the table only decorates a decision already made."
+[[lembrar.perguntas]]
+p = "Is the option with the most points always the right one?"
+r = "No. The scores are judgements. The table organises the conversation and shows where people disagree; on its own it proves nothing."
+[[lembrar.perguntas]]
+p = "In an interview: what is the price of your recommendation?"
+r = "I name the criterion it loses on, who pays for that, and what would change my mind. In this case I give up time to guarantee a unique seat, and I would change if the deadline came to weigh more than the double sale."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Falessi, Cantone, Kazman and Kruchten (2011), Decision-making techniques for software architecture design"
+url = "https://doi.org/10.1145/1978802.1978812"
+apoia = "A comparison of decision-making techniques: none is best at everything, and each has its own difficulties. DOI 10.1145/1978802.1978812."
+[[fontes]]
+tipo = "autora"
+texto = "Portfólio | Quanto custa adiar uma decisão de arquitetura? (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/portfolio-quanto-custa-adiar-uma-decisao-de-arquitetura-547i"
+apoia = "Comparing deciding now, running a pilot or waiting, with costs and risks over the same period."
+
+[[visuais]]
+id = "balanca"
+secao = "imagine"
+titulo = "Each flat wins on one side and loses on the other"
+como = "Illustration. The weight you give to quiet decides which way the scales tip."
+alt = "Scales with a city block of flats on one side and a suburban house on the other"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M200 46V222M150 226H250" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/><circle cx="200" cy="44" r="9" fill="#facc15"/><g class="move"><path d="M84 60L316 60" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/><path d="M84 60L44 150H124zM316 60L276 150H356z" fill="none" stroke="#64748b" stroke-width="2"/><path d="M36 150h96q-8 22-48 22t-48-22zM268 150h96q-8 22-48 22t-48-22z" fill="#475569"/><rect x="62" y="88" width="44" height="62" fill="#6aaeff"/><g fill="#facc15"><rect x="69" y="96" width="9" height="9"/><rect x="90" y="96" width="9" height="9"/><rect x="69" y="114" width="9" height="9"/><rect x="90" y="114" width="9" height="9"/><rect x="69" y="132" width="9" height="9"/><rect x="90" y="132" width="9" height="9"/></g><rect x="290" y="116" width="52" height="34" fill="#34d399"/><path d="M282 118l34-28 34 28z" fill="#fb8b8b"/><rect x="309" y="128" width="14" height="22" fill="#14181d"/><animateTransform attributeName="transform" type="rotate" values="-3 200 60;3 200 60;-3 200 60" dur="5s" repeatCount="indefinite"/></g><text x="84" y="200" font-size="16" text-anchor="middle" fill="#6aaeff" font-weight="700">city centre</text><text x="84" y="222" font-size="15" text-anchor="middle" fill="#a9b7c6">close, noisy</text><text x="316" y="200" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">suburbs</text><text x="316" y="222" font-size="15" text-anchor="middle" fill="#a9b7c6">far, quiet</text></svg>
+'''
+[[visuais]]
+id = "sensivel"
+secao = "agora"
+titulo = "The choice flips only when the deadline weighs 7"
+como = "Lines. Further right, the deadline weighs more. Where the lines cross, the choice changes."
+alt = "Line chart: the in-house option goes from 44 to 56 and the hired service from 37 to 57, crossing between weights 6 and 7"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"the total points as the deadline weight changes","x":["weight 3","4","5","6","7"],"series":[{"name":"In-house","values":[44,47,50,53,56]},{"name":"Hired service","values":[37,42,47,52,57]}]}'''
+[[visuais]]
+id = "notas"
+secao = "rodar"
+titulo = "The winner loses on the deadline, and that is written down"
+como = "Bars. Each bar is a score from 1 to 5; longer is better. Compare the deadline row."
+alt = "Scores for the top two options: unique seat 5 and 4, deadline 3 and 5, cost 5 and 1"
+svg = '''
+<svg viewBox="0 0 400 292" font-family="system-ui"><rect width="400" height="292" fill="#0f1419"/><text x="16" y="26" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">■ in-house: 44</text><text x="384" y="26" font-size="15" text-anchor="end" fill="#c084fc" font-weight="700">■ service: 37</text><text x="16" y="70" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">unique seat, weight 5</text><text x="16" y="150" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">deadline, weight 3</text><text x="16" y="230" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">cost, weight 2</text><g fill="#6aaeff"><rect x="16" y="78" width="330" height="18" rx="3"/><rect x="16" y="158" width="198" height="18" rx="3"/><rect x="16" y="238" width="330" height="18" rx="3"/></g><g fill="#c084fc"><rect x="16" y="99" width="264" height="18" rx="3"/><rect x="16" y="179" width="330" height="18" rx="3"/><rect x="16" y="259" width="66" height="18" rx="3"/></g><text x="356" y="93" font-size="16" text-anchor="start" fill="#e6edf3">5</text><text x="290" y="114" font-size="16" text-anchor="start" fill="#e6edf3">4</text><text x="224" y="173" font-size="16" text-anchor="start" fill="#e6edf3">3</text><text x="356" y="194" font-size="16" text-anchor="start" fill="#e6edf3">5</text><text x="356" y="253" font-size="16" text-anchor="start" fill="#e6edf3">5</text><text x="92" y="274" font-size="16" text-anchor="start" fill="#e6edf3">1</text></svg>
+'''

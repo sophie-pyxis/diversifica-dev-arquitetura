@@ -1,0 +1,212 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "O diagrama dinâmico numera os passos de uma operação e mostra onde o tempo passa. O de implantação mostra em que máquina cada contêiner roda e até onde uma falha chega. São as duas visões que faltam quando algo dá errado."
+imagine = """
+A foto de um time de futebol mostra quem joga. Para entender o gol sofrido, a técnica desenha na lousa a jogada, com setas numeradas: 1, o passe; 2, a bola perdida; 3, o chute.
+
+E para saber o que acontece se a chuva alagar o vestiário, ela olha outra coisa: em que sala está cada mala.
+"""
+
+[preveja]
+intro = "**O caso.** No Banco Alameda, fictício, a cliente pede a abertura de uma conta, e o aplicativo desiste de esperar depois de 2 segundos. O programa segue os passos na ordem e soma o tempo de cada um. Tempos inventados, em milissegundos."
+codigo = '''
+passos = [
+    ("Aplicativo", "API", "envia pedido", 100),
+    ("API", "Pedidos", "grava pendente", 50),
+    ("API", "Sistema Central", "cria a conta", 2500),
+    ("API", "Pedidos", "grava aberta", 50),
+]
+prazo = 2000
+relogio = 0
+for numero, (origem, destino, acao, ms) in enumerate(passos, 1):
+    antes = relogio
+    relogio += ms
+    print(f"{numero}. {origem} -> {destino}: {acao} ({relogio} ms)")
+    if antes <= prazo < relogio:
+        print("   o aplicativo desistiu durante este passo")
+'''
+pergunta = "O aplicativo desiste durante o passo 3. A conta é criada mesmo assim: sim ou não?"
+resposta = "Sim. O passo 4 ainda acontece e grava \"aberta\". Desistir de esperar não avisa os outros. A cliente vê um erro, e a conta existe. Se ela tentar de novo sem cuidado, podem surgir duas."
+
+[rodar]
+intro = "Siga `relogio`. O aviso aparece no passo em que ele cruza 2000."
+
+[[linhas]]
+n = 1
+faz = "Abre os passos, na ordem."
+porque = "A ordem é a informação. No diagrama de contêineres, estas setas aparecem sem número."
+[[linhas]]
+n = 2
+faz = "O aplicativo envia o pedido."
+porque = "Aqui começa a contar a paciência da cliente."
+[[linhas]]
+n = 3
+faz = "A API grava o pedido como pendente."
+porque = "Se algo falhar depois, há um rastro para procurar."
+[[linhas]]
+n = 4
+faz = "A API pede a conta ao sistema central."
+porque = "É o passo lento e o que não se desfaz com um clique."
+[[linhas]]
+n = 5
+faz = "A API grava que a conta está aberta."
+porque = "Este registro permite responder \"já existe\" em uma segunda tentativa."
+[[linhas]]
+n = 7
+faz = "Guarda o prazo do aplicativo."
+porque = "Dois segundos foi uma escolha de quem fez a tela."
+[[linhas]]
+n = 8
+faz = "Zera o relógio."
+porque = "O tempo é contado desde o toque no botão."
+[[linhas]]
+n = 9
+faz = "Percorre os passos com o número."
+porque = "`enumerate(passos, 1)` começa a contagem em 1, como em um desenho."
+[[linhas]]
+n = 10
+faz = "Guarda a hora em que o passo começou."
+porque = "Será comparada com o prazo."
+[[linhas]]
+n = 11
+faz = "Soma a duração."
+porque = "Os passos acontecem um depois do outro."
+[[linhas]]
+n = 12
+faz = "Mostra o passo e o tempo total."
+porque = "A frase tem origem, destino e verbo, como uma seta."
+[[linhas]]
+n = 13
+faz = "Verifica se o prazo caiu dentro deste passo."
+porque = "É o ponto em que os dois lados passam a acreditar em coisas diferentes."
+[[linhas]]
+n = 14
+faz = "Avisa onde a espera acabou."
+porque = "Este é o lugar do desenho que merece uma nota."
+
+[arquitetura]
+decisao = "A API passa a responder \"recebido\" logo depois do passo 2 e cria a conta em seguida; o aplicativo consulta a situação. O banco desenha essa operação como diagrama dinâmico e a produção como diagrama de implantação. O preço é manter duas figuras a mais e uma tela que mostra \"pendente\"."
+validade = """
+Refaça os desenhos se uma destas condições aparecer:
+
+**A ordem dos passos mudar.** Um diagrama dinâmico com número errado atrapalha mais do que ajuda no plantão.
+
+**Um contêiner mudar de lugar.** O alcance da falha muda junto.
+
+**O sistema central responder em menos de um segundo, sempre.** A resposta direta volta a ser possível, e o desenho pode ser aposentado.
+"""
+[[arquitetura.opcoes]]
+nome = "Responder \"recebido\" e consultar depois"
+ganha = "A tela nunca mente, e o prazo deixa de importar."
+custa = "Uma consulta a mais e um estado \"pendente\" para explicar."
+motivo = "Escolhida: o sistema central não pertence à equipe e não ficará mais rápido."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Aumentar o prazo para 10 segundos"
+ganha = "Uma linha de configuração."
+custa = "A cliente olha uma tela parada, e a resposta ainda pode se perder na rede."
+motivo = "Recusada: diminui o problema sem eliminá-lo."
+[[arquitetura.opcoes]]
+nome = "Tentar de novo automaticamente"
+ganha = "Parece resolver sozinho."
+custa = "Sem um código único por pedido, cria contas repetidas."
+motivo = "Recusada nesta forma. Com o código, pode complementar a escolhida."
+
+[quebre]
+intro = "**Duas cópias, uma máquina.** A equipe quer saber se a API continua no ar quando uma máquina cai. Contou as cópias e ficou tranquila."
+codigo = '''
+copias_da_api = ["máquina A", "máquina A"]
+aguenta = len(copias_da_api) >= 2
+print(f"Aguenta a queda de uma máquina? {aguenta}")
+'''
+ler = """
+A resposta é `True`, e está errada. As duas cópias estão na máquina A. Quando ela cair, as duas caem.
+
+O diagrama de contêineres não mostraria isso: nele, a API é uma caixa só, por mais cópias que tenha. É o diagrama de implantação que põe cada cópia dentro de um lugar.
+"""
+conserto = '''
+copias_da_api = ["máquina A", "máquina A"]
+lugares = set(copias_da_api)
+aguenta = len(lugares) >= 2
+print(f"Cópias: {len(copias_da_api)}, lugares: {len(lugares)}")
+print(f"Aguenta a queda de uma máquina? {aguenta}")
+'''
+porque = "O que protege é a quantidade de lugares diferentes, não de cópias. E a pergunta se repete em cada camada: duas máquinas na mesma sala dividem a mesma tomada."
+
+[agora]
+pedido = "A equipe corrigiu a API e desenhou a produção: máquina A com API e Pedidos; máquina B com API e Avisos. Para a queda de cada máquina, mostre quais contêineres param por completo."
+dica = "Junte o que roda nas outras máquinas. O que está na máquina caída e não está nesse conjunto parou."
+solucao = '''
+producao = {
+    "máquina A": {"API", "Pedidos"},
+    "máquina B": {"API", "Avisos"},
+}
+for caida, dentro in producao.items():
+    vivos = set()
+    for maquina, contem in producao.items():
+        if maquina != caida:
+            vivos |= contem
+    print(f"Cai a {caida}: param {sorted(dentro - vivos)}")
+'''
+explica = "A API sobrevive às duas quedas. Mas, se a máquina A cair, o banco de pedidos para, e a API de pé não tem onde gravar. O alcance real inclui quem depende do que parou. Isso está nas setas do diagrama de contêineres, e por isso os dois desenhos são lidos juntos."
+
+[lembrar]
+resumo = "Dinâmico responde \"em que ordem e quanto tempo\"; implantação responde \"o que cai junto\"."
+[[lembrar.perguntas]]
+p = "Quando vale um diagrama dinâmico?"
+r = "Em poucas operações: as que têm muitos passos, uma espera longa ou uma falha difícil de explicar. O C4 recomenda usar com moderação."
+[[lembrar.perguntas]]
+p = "Um diagrama de implantação serve para todos os ambientes?"
+r = "Não. Ele mostra um ambiente por vez, como produção ou testes, porque as cópias e as máquinas mudam entre eles."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: a chamada estourou o prazo. O que você sabe?"
+r = "Só que a resposta não chegou. O trabalho pode não ter começado, pode estar no meio ou pode ter terminado. Antes de repetir, consulto a situação ou uso um código único que torne a repetição segura."
+
+[[fontes]]
+tipo = "oficial"
+texto = "C4 model: Dynamic diagram"
+url = "https://c4model.com/diagrams/dynamic"
+apoia = "Interações numeradas para mostrar a ordem, usadas com moderação."
+[[fontes]]
+tipo = "oficial"
+texto = "C4 model: Deployment diagram"
+url = "https://c4model.com/diagrams/deployment"
+apoia = "Cópias de contêineres dentro de nós, em um ambiente por vez."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kruchten (1995), The 4+1 View Model of architecture"
+url = "https://doi.org/10.1109/52.469759"
+apoia = "A ideia anterior ao C4 de ter visões separadas para o comportamento em execução e para a distribuição nas máquinas. DOI 10.1109/52.469759."
+[[fontes]]
+tipo = "autora"
+texto = "C4 dinâmico | O que aconteceu entre o pedido e a confirmação?"
+url = "https://dev.to/sophie-pyxis/c4-dinamico-o-que-aconteceu-entre-o-pedido-e-a-confirmacao-1hjp"
+apoia = "Usar a ordem dos passos para saber em quem confiar depois de uma resposta perdida."
+
+[[visuais]]
+id = "lousa"
+secao = "imagine"
+titulo = "A lousa mostra a ordem da jogada"
+como = "Ilustração. Siga os números: o passe, a bola perdida e o chute. A bola amarela refaz a jogada."
+alt = "Um campo de futebol visto de cima, com círculos e xis e três setas numeradas até o gol"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="14" y="14" width="372" height="212" rx="8" fill="#14532d" stroke="#e6edf3" stroke-width="3"/><path d="M200 14V226M386 74H336V166H386" fill="none" stroke="#e6edf3" stroke-width="2.5" stroke-opacity=".6"/><circle cx="200" cy="120" r="34" fill="none" stroke="#e6edf3" stroke-width="2.5" stroke-opacity=".6"/><rect x="380" y="98" width="12" height="44" fill="#e6edf3"/><g fill="none" stroke="#6aaeff" stroke-width="5"><circle cx="60" cy="176" r="13"/><circle cx="150" cy="70" r="13"/></g><g stroke="#fb8b8b" stroke-width="6" stroke-linecap="round"><path d="M246 160l20 20M266 160l-20 20M300 70l20 20M320 70l-20 20"/></g><path d="M72 162L132.187 90.8705" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M138.0 84.0L126.3 88.5L135.5 96.3z" fill="#a9bdd3"/><path d="M164 78L235.636 149.636" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M242.0 156.0L238.5 144.0L230.0 152.5z" fill="#a9bdd3"/><path d="M270 162L363.621 125.286" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M372.0 122.0L359.6 120.4L363.9 131.6z" fill="#a9bdd3"/><circle class="pulso" r="7" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M72 162L138 84L164 78L242 156L270 162L372 122"/></circle><text x="88" y="112" font-size="22" text-anchor="middle" fill="#facc15" font-weight="700">1</text><text x="216" y="112" font-size="22" text-anchor="middle" fill="#facc15" font-weight="700">2</text><text x="326" y="168" font-size="22" text-anchor="middle" fill="#facc15" font-weight="700">3</text></svg>
+'''
+[[visuais]]
+id = "dinamico"
+secao = "rodar"
+titulo = "A conta nasce depois que o aplicativo desistiu"
+como = "Dinâmico: abrir conta. Siga os números. O tempo é o total acumulado. Vermelho é o passo em que o prazo de 2 segundos acaba."
+alt = "Aplicativo envia pedido à API, que grava pendente em Pedidos, cria a conta no Sistema Central em 2650 ms e grava aberta em Pedidos"
+svg = '''
+<svg viewBox="0 0 400 420" font-family="system-ui"><rect width="400" height="420" fill="#0f1419"/><path d="M200 112L200 159" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200.0 168.0L206.0 157.0L194.0 157.0z" fill="#a9bdd3"/><path d="M100 208L22 208L22 331" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M22.0 340.0L28.0 329.0L16.0 329.0z" fill="#a9bdd3"/><path d="M134 246L134 331" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M134.0 340.0L140.0 329.0L128.0 329.0z" fill="#a9bdd3"/><path d="M300 208L384 208L384 331" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M384.0 340.0L390.0 329.0L378.0 329.0z" fill="#fb8b8b"/><text x="200" y="22" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Dinâmico: abrir conta</text><rect x="100" y="36" width="200" height="76" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200" y="60.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Aplicativo</text><text x="200" y="79.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[contêiner: Kotlin]</text><text x="200" y="98.5" text-anchor="middle" font-size="15" fill="#b9c5d2">desiste em 2000 ms</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 112L200 159"/></circle><rect x="209" y="122" width="110" height="19" fill="#0f1419"/><text x="212" y="136" text-anchor="start" font-size="15" fill="#d3dde8">1. envia pedido</text><rect x="209" y="142" width="119" height="19" fill="#0f1419"/><text x="212" y="156" text-anchor="start" font-size="15" fill="#d3dde8">[HTTPS] 100 ms</text><rect x="100" y="170" width="200" height="76" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200" y="194.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">API de Abertura</text><text x="200" y="213.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[contêiner: Python]</text><text x="200" y="232.5" text-anchor="middle" font-size="15" fill="#b9c5d2">conduz a abertura</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M100 208L22 208L22 331"/></circle><rect x="27" y="278" width="84" height="19" fill="#0f1419"/><text x="30" y="292" text-anchor="start" font-size="15" fill="#d3dde8">2. pendente</text><rect x="27" y="298" width="99" height="19" fill="#0f1419"/><text x="30" y="312" text-anchor="start" font-size="15" fill="#d3dde8">[SQL] 150 ms</text><rect x="139" y="278" width="64" height="19" fill="#0f1419"/><text x="142" y="292" text-anchor="start" font-size="15" fill="#d3dde8">4. aberta</text><rect x="139" y="298" width="107" height="19" fill="#0f1419"/><text x="142" y="312" text-anchor="start" font-size="15" fill="#d3dde8">[SQL] 2700 ms</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M300 208L384 208L384 331"/></circle><text x="376" y="262" font-size="15" text-anchor="end" fill="#fb8b8b" font-weight="700">3. cria conta</text><text x="376" y="282" font-size="15" text-anchor="end" fill="#fb8b8b">[HTTPS] 2650 ms</text><rect x="8" y="342" width="180" height="72" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="98" y="364.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Pedidos</text><text x="98" y="383.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[contêiner: PostgreSQL]</text><text x="98" y="402.5" text-anchor="middle" font-size="15" fill="#b9c5d2">guarda a situação</text><rect x="204" y="342" width="188" height="72" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="298" y="364.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Sistema Central</text><text x="298" y="383.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[sistema externo]</text><text x="298" y="402.5" text-anchor="middle" font-size="15" fill="#b9c5d2">cria contas</text></svg>
+'''
+[[visuais]]
+id = "implantacao"
+secao = "quebre"
+titulo = "Duas cópias na mesma máquina caem juntas"
+como = "Implantação: produção. A caixa de fora é a máquina; as de dentro são cópias de contêineres. A máquina vermelha caiu."
+alt = "Máquina A, caída, com duas cópias da API; máquina B, de pé, só com Avisos"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><text x="200" y="22" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Implantação: produção</text><rect x="10" y="36" width="186" height="224" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="103" y="57" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Máquina A: caiu</text><text x="103" y="76" text-anchor="middle" font-size="15" fill="#b9c5d2">[nó: servidor Linux]</text><rect x="204" y="36" width="186" height="224" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="297" y="57" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Máquina B: de pé</text><text x="297" y="76" text-anchor="middle" font-size="15" fill="#b9c5d2">[nó: servidor Linux]</text><rect x="24" y="92" width="158" height="70" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="103" y="123" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">API, cópia 1</text><text x="103" y="142" text-anchor="middle" font-size="15" fill="#b9c5d2">[contêiner: Python]</text><rect x="24" y="176" width="158" height="70" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="103" y="207" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">API, cópia 2</text><text x="103" y="226" text-anchor="middle" font-size="15" fill="#b9c5d2">[contêiner: Python]</text><rect x="218" y="92" width="158" height="70" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="297" y="123" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Avisos</text><text x="297" y="142" text-anchor="middle" font-size="15" fill="#b9c5d2">[contêiner: Python]</text><text x="297" y="216" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">nenhuma API aqui</text><text x="200" y="288" font-size="15" text-anchor="middle" fill="#a9b7c6">caixa de fora: nó; de dentro: cópia</text></svg>
+'''

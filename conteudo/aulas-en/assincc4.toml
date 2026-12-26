@@ -1,0 +1,211 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Every arrow in a diagram promises something about time. A call: whoever asks waits for the answer. An event: whoever announces carries on. A load: a batch goes from time to time. The drawing has to show which is which."
+imagine = """
+Ringing the chemist and holding the line is a call: you do nothing else until you hear the answer. Leaving a note at the front desk is an event: you get on with your day, and someone reads it later. The mailbag that leaves every Friday is a load.
+
+If someone draws all three with the same arrow, readers cannot tell whether they have to wait.
+"""
+
+[preveja]
+intro = """
+**The case.** Laburnum Florist is fictional. Someone buys flowers on the website. The program draws each arrow according to its type and adds up only the time that person waits.
+
+The times, in milliseconds, are invented. Writing the event to the queue also takes a few milliseconds, which were left out of the sum.
+"""
+codigo = '''
+line = {"call": "--->", "event": "- ->", "load": "===>"}
+arrows = [
+    ("Website", "Shop", "sends order", "call", 200),
+    ("Shop", "Payments", "authorises card", "call", 300),
+    ("Shop", "Deliveries", "OrderPaid", "event", 4000),
+    ("Shop", "Reports", "sales of the day", "load", 900000),
+]
+wait = 0
+for source, target, label, kind, ms in arrows:
+    print(f"{source} {line[kind]} {target}: {label}")
+    if kind == "call":
+        wait += ms
+print(f"The person waits {wait} ms")
+'''
+pergunta = "How long does the person wait after clicking buy: 200, 500 or 4500 milliseconds?"
+resposta = "500: the two calls, one after the other. The notice to Deliveries takes 4 seconds to be handled, but the shop does not wait for it. The report takes 15 minutes, in the small hours."
+
+[rodar]
+intro = "Follow `wait`. It stops growing at the third arrow, even though that arrow's time is longer."
+
+[[linhas]]
+n = 1
+faz = "Chooses a line style for each type."
+porque = "The style works without colour, printed in black and white. The drawing's key explains all three."
+[[linhas]]
+n = 2
+faz = "Opens the arrows."
+porque = "Each has a source, a target, a label, a type and a time."
+[[linhas]]
+n = 3
+faz = "The website sends the order and waits."
+porque = "Without an answer, the screen does not know what to show."
+[[linhas]]
+n = 4
+faz = "The shop authorises the card and waits."
+porque = "It cannot promise flowers without knowing whether the payment went through."
+[[linhas]]
+n = 5
+faz = "The shop announces that the order was paid."
+porque = "An event's label is a fact in the past. Deliveries reacts when it can."
+[[linhas]]
+n = 6
+faz = "The shop sends the day's sales."
+porque = "One batch a night is enough for a morning report."
+[[linhas]]
+n = 8
+faz = "Starts counting the wait."
+porque = "This is the measure that matters to the buyer."
+[[linhas]]
+n = 9
+faz = "Goes through the arrows."
+porque = "The type decides the line and the sum."
+[[linhas]]
+n = 10
+faz = "Draws the arrow."
+porque = "An unknown type would fail here, which is good: nobody forgets to choose."
+[[linhas]]
+n = 11
+faz = "Asks whether it is a call."
+porque = "Only a call holds up whoever asked."
+[[linhas]]
+n = 12
+faz = "Adds the time."
+porque = "Calls in sequence add up."
+[[linhas]]
+n = 13
+faz = "Shows the wait."
+porque = "The number comes from the drawing, so it is worth checking that the drawing is right."
+
+[arquitetura]
+decisao = "The florist calls Payments and waits, tells Deliveries through an event on a queue and sends the sales to the report once a night. The price is that Deliveries may receive the same notice twice and has to ignore the repeat, and that the report never shows today."
+validade = """
+Review an arrow's type if one of these conditions appears:
+
+**Someone starts to need the answer on the spot.** If the website shows the exact delivery time, the event is no longer enough on its own.
+
+**The target is often down.** A call inherits that outage; an event waits in the queue.
+
+**The report is used for same-day decisions.** The nightly load becomes too old.
+"""
+[[arquitetura.opcoes]]
+nome = "A call for payment, an event for delivery, a load for the report"
+ganha = "The person waits 500 ms, and Deliveries can stop without stopping sales."
+custa = "Three ways of failing to watch."
+motivo = "Chosen: each target needs the data at a different moment."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Everything as a call"
+ganha = "A single way, and errors show at once."
+custa = "The person waits 4.5 seconds, and sales go down together with Deliveries."
+motivo = "Turned down: the courier does not need to know before the \"thank you\" screen."
+[[arquitetura.opcoes]]
+nome = "Everything as an event"
+ganha = "Nothing waits for anything."
+custa = "The website says \"bought\" before the card is approved."
+motivo = "Turned down: sales would have to be undone."
+
+[quebre]
+intro = "**The arrow that brings sales down.** In another version, the notice to Deliveries was built as a call, because all the arrows in the drawing looked the same. Each service works 99% of the time."
+codigo = '''
+kinds = {"Shop": "call", "Payments": "call", "Deliveries": "call"}
+works = 1.0
+for target, kind in kinds.items():
+    if kind == "call":
+        works *= 0.99
+print(f"The purchase succeeds {works:.1%} of the time")
+'''
+ler = """
+It is 97.0%. Each call in sequence multiplies the chance of success, and the third was not even needed to make the sale. In a thousand purchases, about 10 more are lost because of it alone.
+
+No tool complains about an arrow with no type. The gap shows up in the sums or, worse, on Mother's Day.
+"""
+conserto = '''
+kinds = {"Shop": "call", "Payments": "call", "Deliveries": "event"}
+works = 1.0
+for target, kind in kinds.items():
+    if kind == "call":
+        works *= 0.99
+print(f"The purchase succeeds {works:.1%} of the time")
+'''
+porque = "With the event, purchases reach 98.0% and Deliveries handles the notices when it comes back. The sum assumes independent failures and leaves out the queue, which can stop too. It is a piece that someone has to run."
+
+[agora]
+pedido = "Someone in management opens the report at 17:00 and asks whether the 10:00 sale is already there. The load runs at 2 a.m. On another dashboard, fed by events, the delay is 1 minute. Show what each dashboard knows at 17:00."
+dica = "Count everything in minutes since midnight. A dashboard knows everything that happened up to its \"latest data\"."
+solucao = '''
+now = 17 * 60
+sale = 10 * 60
+latest_data = {"report (load)": 2 * 60, "dashboard (event)": now - 1}
+for name, minute in latest_data.items():
+    shown = "is there" if sale <= minute else "is not there yet"
+    print(f"{name}: the 10:00 sale {shown}; data from {now - minute} min ago")
+'''
+explica = "The report's data is 900 minutes old, or 15 hours. It is not broken: it is a load. Writing \"load, every night at 2 a.m.\" on the arrow avoids the support ticket."
+
+[lembrar]
+resumo = "One line style per type, a key, and the rhythm of the load written on the arrow."
+[[lembrar.perguntas]]
+p = "Does C4 define a line style for asynchronous arrows?"
+r = "No. C4 does not prescribe a notation. A dashed line for messages is a common convention and has to be in the key."
+[[lembrar.perguntas]]
+p = "How do you show a queue in C4?"
+r = "As a container, because it stores messages, or with its name on the arrow alone. The box helps when the time in the queue, or who looks after it, matters."
+[[lembrar.perguntas]]
+p = "In an interview: is this a call or an event, and why?"
+r = "I ask whether the sender needs the answer in order to continue. If so, it is a call, with a time limit. If not, it is an event, with a target that can cope with receiving the same notice twice."
+
+[[fontes]]
+tipo = "oficial"
+texto = "C4 model: Queues and topics"
+url = "https://c4model.com/abstractions/queues-and-topics"
+apoia = "Queues and topics as containers, and line styles to tell messages from calls."
+[[fontes]]
+tipo = "oficial"
+texto = "C4 model: Notation"
+url = "https://c4model.com/diagrams/notation"
+apoia = "C4 does not prescribe a notation, but asks for a key covering line types."
+[[fontes]]
+tipo = "cientifica"
+texto = "Laigner, Almeida, Assunção and Zhou (2026), An Empirical Study on Challenges of Event Management in Microservice Architectures"
+url = "https://doi.org/10.1145/3776581"
+apoia = "Reported difficulties with events: schemas, ordering, dependencies and debugging. DOI 10.1145/3776581."
+[[fontes]]
+tipo = "autora"
+texto = "C4 | Mostre onde o tempo passa quando a operação é assíncrona (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/c4-mostre-onde-o-tempo-passa-quando-a-operacao-e-assincrona-1fa1"
+apoia = "Separating the time to receive, to process and to be able to look up."
+
+[[visuais]]
+id = "telefone"
+secao = "imagine"
+titulo = "Only the phone holds you up"
+como = "Illustration. Phone is a call, note is an event, mailbag is a load. The line under each is the one used in the next drawings."
+alt = "A telephone with a solid line, a note with a dashed line and a mailbag with a double line"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M28 184L99 184" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M108.0 184.0L97.0 178.0L97.0 190.0z" fill="#a9bdd3"/><path d="M160 184L231 184" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M240.0 184.0L229.0 178.0L229.0 190.0z" fill="#2dd4bf"/><g class="move"><path d="M34 64q34-32 68 0l-6 18-20-5v-9q-8-3-16 0v9l-20 5z" fill="#fb8b8b"/><animateTransform attributeName="transform" type="rotate" values="-3 68 70;3 68 70;-3 68 70" dur="2.4s" repeatCount="indefinite"/></g><path d="M40 90H96L108 134H28z" fill="#dc2626"/><circle cx="68" cy="112" r="13" fill="#f3ead2"/><circle cx="68" cy="112" r="4" fill="#14181d"/><rect x="164" y="54" width="72" height="80" rx="4" fill="#f3ead2"/><path d="M216 134l20-20h-20z" fill="#d6c79c"/><path d="M174 76h50M174 92h50M174 108h32" stroke="#8a6d3b" stroke-width="4"/><circle cx="200" cy="54" r="6" fill="#fb8b8b"/><path d="M304 78q-14 30-8 56h76q6-26-8-56z" fill="#34d399"/><path d="M308 78q26-20 52 0" fill="none" stroke="#a7f3d0" stroke-width="6"/><rect x="314" y="96" width="40" height="24" rx="3" fill="#14532d"/><path d="M314 96l20 14 20-14" fill="none" stroke="#a7f3d0" stroke-width="2.5"/><text x="68" y="162" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">call</text><text x="200" y="162" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">event</text><text x="334" y="162" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">load</text><path d="M294 181H366M294 187H366" stroke="#facc15" stroke-width="2.5"/><path d="M376 184l-12-7v14z" fill="#facc15"/><text x="68" y="216" font-size="15" text-anchor="middle" fill="#a9b7c6">I hold the line</text><text x="200" y="216" font-size="15" text-anchor="middle" fill="#a9b7c6">I carry on</text><text x="334" y="216" font-size="15" text-anchor="middle" fill="#a9b7c6">goes at night</text></svg>
+'''
+[[visuais]]
+id = "setas"
+secao = "rodar"
+titulo = "The line shows who is left waiting"
+como = "Containers: Florist. A solid line is a call, dashed is an event and double is a load. The time is next to each arrow."
+alt = "Website calls Shop, Shop calls Payments, publishes OrderPaid to Deliveries and loads sales into Reports at night"
+svg = '''
+<svg viewBox="0 0 400 500" font-family="system-ui"><rect width="400" height="500" fill="#0f1419"/><path d="M44 114L44 169" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M44.0 178.0L50.0 167.0L38.0 167.0z" fill="#a9bdd3"/><path d="M172 196L308 196L308 125" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M308.0 116.0L302.0 127.0L314.0 127.0z" fill="#a9bdd3"/><path d="M172 232L200 232L200 275L217 275" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M226.0 275.0L215.0 269.0L215.0 281.0z" fill="#2dd4bf"/><path d="M20 460L51 460" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M60.0 460.0L49.0 454.0L49.0 466.0z" fill="#a9bdd3"/><path d="M150 460L181 460" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M190.0 460.0L179.0 454.0L179.0 466.0z" fill="#2dd4bf"/><text x="200" y="22" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Containers: Florist</text><rect x="12" y="36" width="160" height="78" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="92" y="61.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Website</text><text x="92" y="80.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[container: web]</text><text x="92" y="99.5" text-anchor="middle" font-size="15" fill="#b9c5d2">shows the flowers</text><rect x="12" y="180" width="160" height="78" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="92" y="205.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Shop</text><text x="92" y="224.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[container: Python]</text><text x="92" y="243.5" text-anchor="middle" font-size="15" fill="#b9c5d2">handles the order</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M44 114L44 169"/></circle><rect x="51" y="126" width="84" height="19" fill="#0f1419"/><text x="54" y="140" text-anchor="start" font-size="15" fill="#d3dde8">sends order</text><rect x="51" y="146" width="119" height="19" fill="#0f1419"/><text x="54" y="160" text-anchor="start" font-size="15" fill="#d3dde8">[HTTPS] 200 ms</text><rect x="228" y="36" width="160" height="78" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="308" y="61.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Payments</text><text x="308" y="80.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[external system]</text><text x="308" y="99.5" text-anchor="middle" font-size="15" fill="#b9c5d2">approves cards</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M172 196L308 196L308 125"/></circle><rect x="225" y="128" width="76" height="19" fill="#0f1419"/><text x="298" y="142" text-anchor="end" font-size="15" fill="#d3dde8">authorises</text><rect x="236" y="148" width="64" height="19" fill="#0f1419"/><text x="298" y="162" text-anchor="end" font-size="15" fill="#d3dde8">[HTTPS]</text><rect x="315" y="138" width="56" height="19" fill="#0f1419"/><text x="318" y="152" text-anchor="start" font-size="15" fill="#d3dde8">300 ms</text><rect x="228" y="236" width="160" height="78" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="308" y="261.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Deliveries</text><text x="308" y="280.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[container: Python]</text><text x="308" y="299.5" text-anchor="middle" font-size="15" fill="#b9c5d2">plans the routes</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M172 232L200 232L200 275L217 275"/></circle><text x="206" y="222" font-size="15" text-anchor="start" fill="#5eead4" font-weight="700">OrderPaid [queue]</text><rect x="12" y="356" width="160" height="78" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="92" y="381.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Reports</text><text x="92" y="400.5" text-anchor="middle" font-size="15" fill="#b9c5d2">[container: SQL]</text><text x="92" y="419.5" text-anchor="middle" font-size="15" fill="#b9c5d2">adds up the sales</text><path d="M89 258V344M95 258V344" stroke="#facc15" stroke-width="2.5"/><path d="M92 354l-7-12h14z" fill="#facc15"/><text x="104" y="300" font-size="15" text-anchor="start" fill="#fde68a">sales [CSV]</text><text x="104" y="320" font-size="15" text-anchor="start" fill="#fde68a">daily, 2 a.m.</text><text x="68" y="465" font-size="15" text-anchor="start" fill="#d3dde8">call</text><text x="198" y="465" font-size="15" text-anchor="start" fill="#5eead4">event</text><path d="M272 457H304M272 463H304" stroke="#facc15" stroke-width="2.5"/><path d="M312 460l-10-6v12z" fill="#facc15"/><text x="320" y="465" font-size="15" text-anchor="start" fill="#fde68a">load</text><text x="200" y="490" font-size="15" text-anchor="middle" fill="#a9b7c6">the buyer waits 200 + 300 ms</text></svg>
+'''
+[[visuais]]
+id = "idade"
+secao = "agora"
+titulo = "The report knows only up to 2 a.m."
+como = "The day as a line. The bar is what each dashboard already knows at 17:00. The 10:00 sale is outside the first one."
+alt = "Two bars of the day: the report goes up to 2 a.m. and the event dashboard up to 17:00, with the sale marked at 10:00"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><text x="16" y="58" font-size="16" text-anchor="start" fill="#fde68a" font-weight="700">report, by load</text><rect x="16" y="66" width="368" height="22" rx="4" fill="#1f2937"/><rect x="16" y="66" width="43" height="22" rx="4" fill="#facc15"/><text x="16" y="128" font-size="16" text-anchor="start" fill="#5eead4" font-weight="700">dashboard, by event</text><rect x="16" y="136" width="368" height="22" rx="4" fill="#1f2937"/><rect x="16" y="136" width="367" height="22" rx="4" fill="#2dd4bf"/><path d="M232 34V170" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 4"/><text x="232" y="26" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">sale at 10:00</text><text x="16" y="184" font-size="15" text-anchor="start" fill="#a9b7c6">00:00</text><text x="59" y="206" font-size="15" text-anchor="middle" fill="#fde68a">02:00</text><text x="384" y="184" font-size="15" text-anchor="end" fill="#a9b7c6">17:00</text></svg>
+'''

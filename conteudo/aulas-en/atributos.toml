@@ -1,0 +1,203 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A requirement changes the architecture when it says in what situation, for whom and with what number the system has to respond. \"Fast\" chooses nothing; \"95% within 3 seconds, at 8 a.m. on the first day\" does."
+imagine = """
+Nobody ordering a bridge asks for "a strong bridge". They say it has to carry two loaded lorries, side by side, in a storm wind. With that, the engineers choose the material and know how to test it.
+
+A **quality scenario** does the same for software: it describes the situation, what happens, the expected response and the measure.
+"""
+
+[preveja]
+intro = """
+**The case.** Clearhill council is fictional. School enrolment opens at 8 a.m., and 4,000 families arrive together. The scenario agreed with the education office was: 95% of submissions finish within 3 seconds at that hour.
+
+The team rehearsed two designs under the same load. The times, in seconds, are invented. There are only 10 per design, to fit the screen; a real rehearsal would have thousands.
+"""
+codigo = '''
+limit = 3.0
+target = 0.95
+rehearsal = {
+    "writes straight to the database": [0.4, 0.5, 0.5, 0.6, 0.7, 0.8, 0.9, 6.5, 8.0, 9.0],
+    "receives into a queue": [1.4, 1.5, 1.5, 1.6, 1.7, 1.8, 1.9, 2.1, 2.4, 2.7],
+}
+for design, times in rehearsal.items():
+    inside = 0
+    for time in times:
+        if time <= limit:
+            inside += 1
+    share = inside / len(times)
+    result = "meets it" if share >= target else "does not meet it"
+    print(f"{design}: {share:.0%} within {limit} s, {result}")
+'''
+pergunta = "The first design has the seven shortest times of all. Which one meets the scenario: the first, the second or both?"
+resposta = "Only the second. In the first, 70% of families are served very quickly and 30% wait more than 6 seconds. The scenario asks for 95% within the limit, so the queue, slightly slower for most people, is the design that meets it."
+
+[rodar]
+intro = "Follow the variable `inside`. In the first design it stops growing at 7."
+
+[[linhas]]
+n = 1
+faz = "Keeps the scenario's limit, in seconds."
+porque = "The number came from a conversation with the education office, before the rehearsal."
+[[linhas]]
+n = 2
+faz = "Keeps the share of submissions that has to fit within the limit."
+porque = "Demanding 100% would cost far more, and there is always a bad connection somewhere."
+[[linhas]]
+n = 3
+faz = "Opens the rehearsal results."
+porque = "Both designs received the same load. Without that, the comparison is worthless."
+[[linhas]]
+n = 4
+faz = "The times when writing straight to the database."
+porque = "Seven very good and three bad: when many people write at once, someone waits their turn."
+[[linhas]]
+n = 5
+faz = "The times when receiving into a queue."
+porque = "None is great and none is bad. The queue keeps the request and answers \"received\"."
+[[linhas]]
+n = 7
+faz = "Goes through the two designs."
+porque = "The same yardstick measures both."
+[[linhas]]
+n = 8
+faz = "Resets the count."
+porque = "Each design starts from zero, or one would inherit the other's points."
+[[linhas]]
+n = 9
+faz = "Goes through the design's times."
+porque = "Each time is a family waiting."
+[[linhas]]
+n = 10
+faz = "Compares it with the limit."
+porque = "Here the adjective became a test with a yes or no answer."
+[[linhas]]
+n = 11
+faz = "Counts the ones that fit."
+porque = "This is the measure the scenario asks for."
+[[linhas]]
+n = 12
+faz = "Works out the share within the limit."
+porque = "It becomes a proportion so that it can be compared with the target."
+[[linhas]]
+n = 13
+faz = "Says whether it meets the scenario."
+porque = "The scenario decides, not personal taste."
+[[linhas]]
+n = 14
+faz = "Shows the number next to the verdict."
+porque = "A reader may disagree with the target, but does not have to guess the result."
+
+[arquitetura]
+decisao = "The council receives enrolments into a queue and answers \"received, being processed\". The scenario for 8 a.m. on the first day chose the design. The price is that families do not see the place confirmed on the spot: confirmation comes later, and the screen has to say so clearly."
+validade = """
+Review the decision if one of these conditions appears:
+
+**Opening is staggered by neighbourhood.** The peak shrinks, and writing directly may meet the same scenario.
+
+**Families need the place confirmed on the spot.** Then the scenario has changed, and the answer "received" no longer works.
+
+**The real number is far from the forecast.** Four thousand was an estimate.
+"""
+[[arquitetura.opcoes]]
+nome = "A queue at the entrance"
+ganha = "Everyone gets an answer within 3 seconds in the rehearsal."
+custa = "The place is confirmed later, and there is one more piece to run."
+motivo = "Chosen: it was the only design with 95% within the limit."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Write straight to the database"
+ganha = "Fewer pieces and confirmation on the spot."
+custa = "At the peak, 30% wait more than 6 seconds."
+motivo = "Turned down: it does not meet the scenario, although it is faster for most people."
+[[arquitetura.opcoes]]
+nome = "A bigger database for enrolment week only"
+ganha = "The shorter design stays."
+custa = "High cost and no proof: the wait comes from competing for the same row, and a bigger machine may not fix that."
+motivo = "Turned down without a rehearsal. It can come back as an experiment."
+
+[quebre]
+intro = "**The requirement with no measure.** Another list from the same council mixes scenarios and adjectives. The program tries to check them all."
+codigo = '''
+requirements = [
+    {"name": "submit enrolment", "limit": 3.0, "measured": 2.7},
+    {"name": "search must be fast", "measured": 1.9},
+]
+for r in requirements:
+    ok = r["measured"] <= r["limit"]
+    print(f"{r['name']}: {'meets it' if ok else 'does not meet it'}")
+'''
+ler = """
+The last line says `KeyError: 'limit'`: the dictionary does not have that key. The first requirement was checked, the second stopped the program.
+
+The error in the code shows the error in the requirement. Search took 1.9 seconds, and nobody can say whether that is good, because nobody agreed a number.
+"""
+conserto = '''
+requirements = [
+    {"name": "submit enrolment", "limit": 3.0, "measured": 2.7},
+    {"name": "search must be fast", "measured": 1.9},
+]
+for r in requirements:
+    if "limit" not in r:
+        print(f"{r['name']}: no measure, agree a limit")
+        continue
+    ok = r["measured"] <= r["limit"]
+    print(f"{r['name']}: {'meets it' if ok else 'does not meet it'}")
+'''
+porque = "Filling in an invented limit would make the program pass and hide the problem. The fix hands the question back to the people who use the search."
+
+[agora]
+pedido = "Someone suggests replacing the scenario with \"average time of up to 3 seconds\", because it is shorter. Work out the average for both designs and see what that measure would let through."
+dica = "The average is `sum(times) / len(times)`. Show the worst time as well, with `max`."
+solucao = '''
+rehearsal = {
+    "writes straight to the database": [0.4, 0.5, 0.5, 0.6, 0.7, 0.8, 0.9, 6.5, 8.0, 9.0],
+    "receives into a queue": [1.4, 1.5, 1.5, 1.6, 1.7, 1.8, 1.9, 2.1, 2.4, 2.7],
+}
+for design, times in rehearsal.items():
+    average = sum(times) / len(times)
+    print(f"{design}: average {average:.2f} s, worst {max(times)} s, passes: {average <= 3}")
+'''
+explica = "On the average, both pass. Seven short times hide three families who waited between 6.5 and 9 seconds. The measure is part of the requirement: swapping \"95% within 3 seconds\" for \"an average of 3\" would change the architecture chosen."
+
+[lembrar]
+resumo = "Situation, response and number: without all three, a requirement cannot choose between two designs."
+[[lembrar.perguntas]]
+p = "Which parts does a quality scenario have?"
+r = "Who or what triggers it, the situation, the part of the system it hits, the expected response and the measure of that response."
+[[lembrar.perguntas]]
+p = "Does every requirement change the architecture?"
+r = "No. The wording of a button is a requirement and does not change the structure. It does when meeting it, or not, forces a different design, contract or way of running things."
+[[lembrar.perguntas]]
+p = "In an interview: what do you do when someone asks for a \"fast and secure\" system?"
+r = "I ask at what moment, for whom, and what happens if it is slow or leaks. I propose a number, such as 95% within 3 seconds at the peak, and ask whether it is wrong. Correcting a number is more productive than debating an adjective."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen, Ali Babar and Nuseibeh (2013), Characterizing Architecturally Significant Requirements"
+url = "https://doi.org/10.1109/ms.2012.174"
+apoia = "A framework for characterising architecturally significant requirements, built from interviews with 90 practitioners. DOI 10.1109/ms.2012.174."
+[[fontes]]
+tipo = "autora"
+texto = "Como encontro os requisitos que realmente mudam a arquitetura (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/como-encontro-os-requisitos-que-realmente-mudam-a-arquitetura-co7"
+apoia = "Replacing each adjective with a scenario that can be observed."
+
+[[visuais]]
+id = "ponte"
+secao = "imagine"
+titulo = "A request with load and wind lets you test the bridge"
+como = "Illustration. Each tag is one part of the scenario: the load, the situation and the measure."
+alt = "Two lorries cross a bridge in the wind, with tags showing load, situation and measure"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M10 172H390" stroke="#94a3b8" stroke-width="12"/><path d="M40 178q80 70 160 0q80 70 160 0" fill="none" stroke="#c084fc" stroke-width="7"/><g fill="#64748b"><rect x="28" y="178" width="20" height="66"/><rect x="190" y="178" width="20" height="66"/><rect x="352" y="178" width="20" height="66"/></g><g class="move"><g fill="#6aaeff"><rect x="86" y="124" width="62" height="32" rx="4"/><rect x="152" y="134" width="24" height="22" rx="4"/><rect x="206" y="124" width="62" height="32" rx="4"/><rect x="272" y="134" width="24" height="22" rx="4"/></g><g fill="#14181d" stroke="#cbd5e1" stroke-width="2"><circle cx="102" cy="159" r="7"/><circle cx="134" cy="159" r="7"/><circle cx="164" cy="159" r="7"/><circle cx="222" cy="159" r="7"/><circle cx="254" cy="159" r="7"/><circle cx="284" cy="159" r="7"/></g><animateTransform attributeName="transform" type="translate" values="-16 0;24 0;-16 0" dur="6s" repeatCount="indefinite"/></g><g fill="none" stroke="#5eead4" stroke-width="3" stroke-linecap="round"><path d="M14 88h46q10 0 10-9t-9-9M20 102h64"/></g><rect x="92" y="26" width="120" height="48" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="152" y="46" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Load</text><text x="152" y="65" text-anchor="middle" font-size="15" fill="#b9c5d2">2 lorries</text><rect x="222" y="26" width="164" height="48" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="304" y="46" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Measure</text><text x="304" y="65" text-anchor="middle" font-size="15" fill="#b9c5d2">bends up to 2 cm</text><text x="12" y="60" font-size="15" text-anchor="start" fill="#5eead4" font-weight="700">wind</text></svg>
+'''
+[[visuais]]
+id = "tempos"
+secao = "rodar"
+titulo = "A quick majority does not save the first design"
+como = "Dots on a time ruler. Each dot is a family. Anything past the yellow line is outside the 3-second limit."
+alt = "Two rows of ten dots: in the first, three go past the 3-second limit; in the second, all stay before it"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="16" y="34" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">writes to the database</text><text x="384" y="34" font-size="16" text-anchor="end" fill="#fb8b8b" font-weight="700">70%</text><text x="16" y="134" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">receives into a queue</text><text x="384" y="134" font-size="16" text-anchor="end" fill="#34d399" font-weight="700">100%</text><path d="M20 78H384M20 178H384" stroke="#475569" stroke-width="3"/><path d="M140 48V108M140 146V200" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/><g fill="#6aaeff" stroke="#0f1419" stroke-width="1.5"><circle cx="36" cy="78" r="8"/><circle cx="40" cy="66" r="8"/><circle cx="41" cy="90" r="8"/><circle cx="47" cy="78" r="8"/><circle cx="52" cy="66" r="8"/><circle cx="54" cy="90" r="8"/><circle cx="60" cy="78" r="8"/></g><g fill="#fb8b8b"><path d="M280 68l10 18h-20zM340 68l10 18h-20zM374 68l10 18h-20z"/></g><g fill="#34d399" stroke="#0f1419" stroke-width="1.5"><circle cx="76" cy="178" r="8"/><circle cx="80" cy="166" r="8"/><circle cx="81" cy="190" r="8"/><circle cx="88" cy="178" r="8"/><circle cx="91" cy="166" r="8"/><circle cx="93" cy="190" r="8"/><circle cx="100" cy="178" r="8"/><circle cx="104" cy="166" r="8"/><circle cx="116" cy="178" r="8"/><circle cx="128" cy="178" r="8"/></g><text x="140" y="220" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">limit: 3 s</text><text x="20" y="220" font-size="15" text-anchor="start" fill="#a9b7c6">0 s</text><text x="384" y="220" font-size="15" text-anchor="end" fill="#a9b7c6">9 s</text><text x="200" y="243" font-size="15" text-anchor="middle" fill="#a9b7c6">red triangle: outside the limit</text></svg>
+'''

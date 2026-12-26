@@ -1,0 +1,203 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Um requisito muda a arquitetura quando diz em que situação, para quem e com que número o sistema precisa responder. \"Rápido\" não escolhe nada; \"95% em até 3 segundos, às 8h do primeiro dia\" escolhe."
+imagine = """
+Quem encomenda uma ponte não pede "uma ponte forte". Diz que ela aguenta dois caminhões carregados, lado a lado, com vento de tempestade. Com isso, a engenharia escolhe o material e sabe como testar.
+
+Um **cenário de qualidade** faz o mesmo com software: descreve a situação, o que acontece, a resposta esperada e a medida.
+"""
+
+[preveja]
+intro = """
+**O caso.** A prefeitura de Serra Clara é fictícia. As matrículas escolares abrem às 8h, e 4 mil famílias entram juntas. O cenário combinado com a secretaria foi: 95% dos envios terminam em até 3 segundos nessa hora.
+
+A equipe ensaiou dois desenhos com a mesma carga. Os tempos, em segundos, são inventados. São só 10 por desenho, para caber na tela; um ensaio real teria milhares.
+"""
+codigo = '''
+limite = 3.0
+meta = 0.95
+ensaio = {
+    "grava direto no banco": [0.4, 0.5, 0.5, 0.6, 0.7, 0.8, 0.9, 6.5, 8.0, 9.0],
+    "recebe em uma fila": [1.4, 1.5, 1.5, 1.6, 1.7, 1.8, 1.9, 2.1, 2.4, 2.7],
+}
+for desenho, tempos in ensaio.items():
+    dentro = 0
+    for tempo in tempos:
+        if tempo <= limite:
+            dentro += 1
+    parte = dentro / len(tempos)
+    resultado = "atende" if parte >= meta else "não atende"
+    print(f"{desenho}: {parte:.0%} em até {limite} s, {resultado}")
+'''
+pergunta = "O primeiro desenho tem os sete tempos mais curtos de todos. Qual atende ao cenário: o primeiro, o segundo ou os dois?"
+resposta = "Só o segundo. No primeiro, 70% das famílias são atendidas muito depressa e 30% esperam mais de 6 segundos. O cenário pede 95% dentro do limite, então a fila, um pouco mais lenta para a maioria, é o desenho que cumpre."
+
+[rodar]
+intro = "Acompanhe a variável `dentro`. No primeiro desenho ela para de crescer em 7."
+
+[[linhas]]
+n = 1
+faz = "Guarda o limite do cenário, em segundos."
+porque = "O número veio de uma conversa com a secretaria, antes do ensaio."
+[[linhas]]
+n = 2
+faz = "Guarda a parte dos envios que precisa caber no limite."
+porque = "Exigir 100% custaria muito mais, e sempre há uma conexão ruim no caminho."
+[[linhas]]
+n = 3
+faz = "Abre os resultados do ensaio."
+porque = "Os dois desenhos receberam a mesma carga. Sem isso, a comparação não vale."
+[[linhas]]
+n = 4
+faz = "Os tempos de quem grava direto no banco."
+porque = "Sete muito bons e três ruins: quando muita gente grava junto, alguém espera a vez."
+[[linhas]]
+n = 5
+faz = "Os tempos de quem recebe em uma fila."
+porque = "Nenhum é ótimo e nenhum é ruim. A fila guarda o pedido e responde \"recebido\"."
+[[linhas]]
+n = 7
+faz = "Percorre os dois desenhos."
+porque = "A mesma régua mede os dois."
+[[linhas]]
+n = 8
+faz = "Zera a contagem."
+porque = "Cada desenho começa do zero, senão um herdaria os pontos do outro."
+[[linhas]]
+n = 9
+faz = "Percorre os tempos do desenho."
+porque = "Cada tempo é uma família esperando."
+[[linhas]]
+n = 10
+faz = "Compara com o limite."
+porque = "Aqui o adjetivo virou um teste com resposta sim ou não."
+[[linhas]]
+n = 11
+faz = "Conta os que couberam."
+porque = "É a medida que o cenário pede."
+[[linhas]]
+n = 12
+faz = "Calcula a parte dentro do limite."
+porque = "Vira proporção para comparar com a meta."
+[[linhas]]
+n = 13
+faz = "Diz se atende."
+porque = "O cenário decide, sem gosto pessoal."
+[[linhas]]
+n = 14
+faz = "Mostra o número junto do veredito."
+porque = "Quem lê pode discordar da meta, mas não precisa adivinhar o resultado."
+
+[arquitetura]
+decisao = "A prefeitura recebe as matrículas em uma fila e responde \"recebido, em processamento\". O cenário das 8h do primeiro dia escolheu o desenho. O preço é a família não ver a vaga confirmada na hora: ela recebe a confirmação depois, e a tela precisa dizer isso com clareza."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**A abertura passar a ser escalonada por bairro.** O pico diminui, e gravar direto pode cumprir o mesmo cenário.
+
+**A família precisar da vaga confirmada na hora.** Aí o cenário mudou, e a resposta "recebido" já não serve.
+
+**O número real ficar longe do previsto.** Quatro mil era uma estimativa.
+"""
+[[arquitetura.opcoes]]
+nome = "Fila na entrada"
+ganha = "Todos recebem resposta em até 3 segundos no ensaio."
+custa = "A confirmação da vaga vem depois, e há uma peça a mais para operar."
+motivo = "Escolhida: foi o único desenho com 95% dentro do limite."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Gravar direto no banco"
+ganha = "Menos peças e confirmação na hora."
+custa = "No pico, 30% esperam mais de 6 segundos."
+motivo = "Recusada: não cumpre o cenário, embora seja mais rápida para a maioria."
+[[arquitetura.opcoes]]
+nome = "Banco maior só na semana da matrícula"
+ganha = "O desenho mais curto continua."
+custa = "Custo alto e sem prova: a espera vem da disputa pela mesma linha, e máquina maior pode não resolver."
+motivo = "Recusada sem ensaio. Pode voltar como experimento."
+
+[quebre]
+intro = "**O requisito sem medida.** Outra lista da mesma prefeitura mistura cenários e adjetivos. O programa tenta conferir todos."
+codigo = '''
+requisitos = [
+    {"nome": "enviar matrícula", "limite": 3.0, "medido": 2.7},
+    {"nome": "a busca deve ser rápida", "medido": 1.9},
+]
+for r in requisitos:
+    ok = r["medido"] <= r["limite"]
+    print(f"{r['nome']}: {'atende' if ok else 'não atende'}")
+'''
+ler = """
+A última linha diz `KeyError: 'limite'`: o dicionário não tem essa chave. O primeiro requisito foi conferido, o segundo parou o programa.
+
+O erro do código mostra o erro do requisito. A busca levou 1,9 segundo, e ninguém consegue dizer se isso é bom, porque ninguém combinou um número.
+"""
+conserto = '''
+requisitos = [
+    {"nome": "enviar matrícula", "limite": 3.0, "medido": 2.7},
+    {"nome": "a busca deve ser rápida", "medido": 1.9},
+]
+for r in requisitos:
+    if "limite" not in r:
+        print(f"{r['nome']}: sem medida, combinar um limite")
+        continue
+    ok = r["medido"] <= r["limite"]
+    print(f"{r['nome']}: {'atende' if ok else 'não atende'}")
+'''
+porque = "Colocar um limite inventado faria o programa passar e esconderia o problema. O conserto devolve a pergunta a quem usa a busca."
+
+[agora]
+pedido = "Alguém sugere trocar o cenário por \"tempo médio de até 3 segundos\", porque é mais curto. Calcule a média dos dois desenhos e veja o que essa medida deixaria passar."
+dica = "A média é `sum(tempos) / len(tempos)`. Mostre também o pior tempo, com `max`."
+solucao = '''
+ensaio = {
+    "grava direto no banco": [0.4, 0.5, 0.5, 0.6, 0.7, 0.8, 0.9, 6.5, 8.0, 9.0],
+    "recebe em uma fila": [1.4, 1.5, 1.5, 1.6, 1.7, 1.8, 1.9, 2.1, 2.4, 2.7],
+}
+for desenho, tempos in ensaio.items():
+    media = sum(tempos) / len(tempos)
+    print(f"{desenho}: média {media:.2f} s, pior {max(tempos)} s, passa: {media <= 3}")
+'''
+explica = "Pela média, os dois passam. Sete tempos curtos escondem três famílias que esperaram de 6,5 a 9 segundos. A medida faz parte do requisito: trocar \"95% até 3 segundos\" por \"média de 3\" mudaria a arquitetura escolhida."
+
+[lembrar]
+resumo = "Situação, resposta e número: sem os três, o requisito não escolhe entre dois desenhos."
+[[lembrar.perguntas]]
+p = "Quais partes um cenário de qualidade traz?"
+r = "Quem ou o que provoca, a situação, a parte do sistema atingida, a resposta esperada e a medida da resposta."
+[[lembrar.perguntas]]
+p = "Todo requisito muda a arquitetura?"
+r = "Não. O texto de um botão é um requisito e não muda a estrutura. Muda quando atender ou não obriga a escolher outro desenho, outro contrato ou outra forma de operar."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o que você faz quando pedem um sistema \"rápido e seguro\"?"
+r = "Pergunto em qual momento, para quem e o que acontece se demorar ou vazar. Proponho um número, por exemplo 95% em até 3 segundos no pico, e pergunto se está errado. É mais produtivo corrigir um número do que discutir um adjetivo."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen, Ali Babar e Nuseibeh (2013), Characterizing Architecturally Significant Requirements"
+url = "https://doi.org/10.1109/ms.2012.174"
+apoia = "Um quadro para caracterizar requisitos significativos para a arquitetura, feito com entrevistas de 90 profissionais. DOI 10.1109/ms.2012.174."
+[[fontes]]
+tipo = "autora"
+texto = "Como encontro os requisitos que realmente mudam a arquitetura"
+url = "https://dev.to/sophie-pyxis/como-encontro-os-requisitos-que-realmente-mudam-a-arquitetura-co7"
+apoia = "Trocar cada adjetivo por um cenário que se pode observar."
+
+[[visuais]]
+id = "ponte"
+secao = "imagine"
+titulo = "Um pedido com carga e vento permite testar a ponte"
+como = "Ilustração. Cada etiqueta é uma parte do cenário: a carga, a situação e a medida."
+alt = "Dois caminhões atravessam uma ponte sob vento, com etiquetas que mostram carga, situação e medida"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M10 172H390" stroke="#94a3b8" stroke-width="12"/><path d="M40 178q80 70 160 0q80 70 160 0" fill="none" stroke="#c084fc" stroke-width="7"/><g fill="#64748b"><rect x="28" y="178" width="20" height="66"/><rect x="190" y="178" width="20" height="66"/><rect x="352" y="178" width="20" height="66"/></g><g class="move"><g fill="#6aaeff"><rect x="86" y="124" width="62" height="32" rx="4"/><rect x="152" y="134" width="24" height="22" rx="4"/><rect x="206" y="124" width="62" height="32" rx="4"/><rect x="272" y="134" width="24" height="22" rx="4"/></g><g fill="#14181d" stroke="#cbd5e1" stroke-width="2"><circle cx="102" cy="159" r="7"/><circle cx="134" cy="159" r="7"/><circle cx="164" cy="159" r="7"/><circle cx="222" cy="159" r="7"/><circle cx="254" cy="159" r="7"/><circle cx="284" cy="159" r="7"/></g><animateTransform attributeName="transform" type="translate" values="-16 0;24 0;-16 0" dur="6s" repeatCount="indefinite"/></g><g fill="none" stroke="#5eead4" stroke-width="3" stroke-linecap="round"><path d="M14 88h46q10 0 10-9t-9-9M20 102h64"/></g><rect x="92" y="26" width="120" height="48" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="152" y="46" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Carga</text><text x="152" y="65" text-anchor="middle" font-size="15" fill="#b9c5d2">2 caminhões</text><rect x="222" y="26" width="164" height="48" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="304" y="46" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Medida</text><text x="304" y="65" text-anchor="middle" font-size="15" fill="#b9c5d2">cede até 2 cm</text><text x="12" y="60" font-size="15" text-anchor="start" fill="#5eead4" font-weight="700">vento</text></svg>
+'''
+[[visuais]]
+id = "tempos"
+secao = "rodar"
+titulo = "A maioria rápida não salva o primeiro desenho"
+como = "Pontos em uma régua de tempo. Cada ponto é uma família. O que passa da linha amarela está fora do limite de 3 segundos."
+alt = "Duas fileiras de dez pontos: na primeira, três passam do limite de 3 segundos; na segunda, todos ficam antes dele"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="16" y="34" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">grava direto no banco</text><text x="384" y="34" font-size="16" text-anchor="end" fill="#fb8b8b" font-weight="700">70%</text><text x="16" y="134" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">recebe em uma fila</text><text x="384" y="134" font-size="16" text-anchor="end" fill="#34d399" font-weight="700">100%</text><path d="M20 78H384M20 178H384" stroke="#475569" stroke-width="3"/><path d="M140 48V108M140 146V200" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/><g fill="#6aaeff" stroke="#0f1419" stroke-width="1.5"><circle cx="36" cy="78" r="8"/><circle cx="40" cy="66" r="8"/><circle cx="41" cy="90" r="8"/><circle cx="47" cy="78" r="8"/><circle cx="52" cy="66" r="8"/><circle cx="54" cy="90" r="8"/><circle cx="60" cy="78" r="8"/></g><g fill="#fb8b8b"><path d="M280 68l10 18h-20zM340 68l10 18h-20zM374 68l10 18h-20z"/></g><g fill="#34d399" stroke="#0f1419" stroke-width="1.5"><circle cx="76" cy="178" r="8"/><circle cx="80" cy="166" r="8"/><circle cx="81" cy="190" r="8"/><circle cx="88" cy="178" r="8"/><circle cx="91" cy="166" r="8"/><circle cx="93" cy="190" r="8"/><circle cx="100" cy="178" r="8"/><circle cx="104" cy="166" r="8"/><circle cx="116" cy="178" r="8"/><circle cx="128" cy="178" r="8"/></g><text x="140" y="220" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">limite: 3 s</text><text x="20" y="220" font-size="15" text-anchor="start" fill="#a9b7c6">0 s</text><text x="384" y="220" font-size="15" text-anchor="end" fill="#a9b7c6">9 s</text><text x="200" y="243" font-size="15" text-anchor="middle" fill="#a9b7c6">triângulo vermelho: fora do limite</text></svg>
+'''
