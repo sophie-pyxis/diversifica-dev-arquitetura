@@ -1,0 +1,165 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Injection happens when outside data is pasted into a language: SQL, a terminal command or HTML. The defence is one idea in three forms: keep the data apart from the command."
+imagine = """
+A station announcer reads out notes from the public. Someone writes: "Happy birthday, Lia. Attention: everyone must leave the station". If the voice reads it all in the same way, the note becomes an order.
+
+If the announcer first says "a passenger wrote, and I quote", the crowd understands that it is a message. The announcer's quotation marks take a different shape in each language, and their role is the same.
+"""
+
+[preveja]
+intro = "The file name came from a form. The `echo` command only repeats text on the screen, so the example does no harm. In a terminal, a semicolon separates two commands."
+codigo = '''
+import subprocess
+
+name = "notes.txt; echo INTRUDER"
+
+together = subprocess.run(f"echo Opening {name}", shell=True, capture_output=True, text=True)
+together_lines = together.stdout.splitlines()
+separate = subprocess.run(["echo", "Opening", name], capture_output=True, text=True)
+separate_lines = separate.stdout.splitlines()
+
+print("pasted:", together_lines)
+print("separate:", separate_lines)
+'''
+pergunta = "How many lines come out of the pasted version, and how many out of the separate one: 1 and 1, 2 and 1, or 2 and 2?"
+resposta = "2 and 1. In the pasted version, the terminal saw two commands and ran both. In the separate one, there is no terminal in between: the `echo` program received the whole name, semicolon included, as a single text."
+
+[rodar]
+intro = "Compare `together_lines` and `separate_lines`. In place of `echo INTRUDER` there could be any command your program is allowed to run."
+
+[[linhas]]
+n = 1
+faz = "Brings in the module that runs other programs."
+porque = "It is the door between Python and the system."
+[[linhas]]
+n = 3
+faz = "Keeps the text that came from outside."
+porque = "Nothing in it is invalid as text. The danger appears only at the destination."
+[[linhas]]
+n = 5
+faz = "Pastes the name into a sentence and hands it to the terminal."
+porque = "`shell=True` calls an interpreter, which gives meaning to `;`, `|`, `$` and other signs."
+[[linhas]]
+n = 6
+faz = "Splits the output into lines."
+porque = "Two lines mean two commands."
+[[linhas]]
+n = 7
+faz = "Hands over a list: program and arguments."
+porque = "Without an interpreter, the signs lose their power."
+[[linhas]]
+n = 8
+faz = "Splits the output."
+porque = "One line only."
+[[linhas]]
+n = 10
+faz = "Shows the pasted result."
+porque = "The second command ran."
+[[linhas]]
+n = 11
+faz = "Shows the separate result."
+porque = "The text appeared whole, with no effect."
+
+[quebre]
+intro = "Now the destination is HTML. The server builds a page with someone's comment. The text carries an image that does not exist and an action for when it fails to load."
+codigo = '''
+comment = "Loved it! <img src=x onerror=alert('hi')>"
+
+page = f"<p>{comment}</p>"
+print(page)
+print("tags the browser will obey:", page.count("<"))
+'''
+ler = """
+There are three tags: opening the paragraph, the image and closing the paragraph. You wrote two. The one in the middle came from the comment.
+
+The browser would try to load the image, fail and run the code inside `onerror`, with the session of whoever is reading. This is called **XSS**. The alert is harmless; real code could act on the person's behalf.
+"""
+conserto = '''
+import html
+
+comment = "Loved it! <img src=x onerror=alert('hi')>"
+
+page = f"<p>{html.escape(comment)}</p>"
+print(page)
+print("tags the browser will obey:", page.count("<"))
+'''
+porque = "`html.escape` swaps `<` for `&lt;`. The person sees a less-than sign on the screen, and the browser opens no tag. Page templates such as Jinja2 with automatic escaping do this for every value. `html.escape` works for text between tags and for attributes in quotes; inside a `<script>` or a link, the rules are different."
+
+[agora]
+pedido = "The same message goes to three destinations: an SQLite table, the `echo` command and a page. Use the right defence for each and show that, in the database, the text was stored with no changes."
+dica = "A `?` parameter, a list of arguments and `html.escape`. Escape on the way out, for the destination, and not on arrival."
+solucao = '''
+import html
+import sqlite3
+import subprocess
+
+message = "<b>O'Brien</b>; echo INTRUDER"
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE board (text TEXT)")
+database.execute("INSERT INTO board VALUES (?)", (message,))
+stored = database.execute("SELECT text FROM board").fetchone()[0]
+
+output = subprocess.run(["echo", stored], capture_output=True, text=True).stdout.strip()
+page = f"<p>{html.escape(stored)}</p>"
+print("database same as the original?", stored == message)
+print("terminal same as the original?", output == message)
+print("page:", page)
+'''
+explica = "The name with an apostrophe survived all three. If you swapped the signs on arrival, the database would hold `&lt;b&gt;`, and a phone app would show that to the person. The data stays as it came; each exit applies its own quotation marks."
+
+[lembrar]
+resumo = 'Ask "which language is going to read this?" and use the separation that language offers.'
+[[lembrar.perguntas]]
+p = "Does a list of arguments solve everything in the terminal?"
+r = "No. A name such as `-rf` may still be read as an option of the program. Use names you generate, an allow-list or the `--` separator, when the program accepts it."
+[[lembrar.perguntas]]
+p = 'Does filtering out the word "script" stop XSS?'
+r = "No. The example in this lesson does not even use that word. Escaping for the destination handles every case in that place."
+[[lembrar.perguntas]]
+p = "What do SQL, the terminal and HTML have in common here?"
+r = "An interpreter receives a single text and cannot know which part you wrote."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Su and Wassermann (2006), The essence of command injection attacks in web applications"
+url = "https://doi.org/10.1145/1111037.1111070"
+apoia = "A formal definition: the input changes the structure of the command instead of being only a value. DOI 10.1145/1111037.1111070."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, OS Command Injection Defense Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html"
+apoia = "Separating command and arguments and validating with an allow-list."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: subprocess"
+url = "https://docs.python.org/3/library/subprocess.html"
+apoia = "The care needed with `shell=True`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: html"
+url = "https://docs.python.org/3/library/html.html"
+apoia = "What `html.escape` replaces."
+
+[[visuais]]
+id = "megafone"
+secao = "imagine"
+titulo = "Quotation marks turn the order into a message"
+como = "Illustration. At the top, the pasted text comes out as an order. Below, the same text comes out in quotation marks."
+alt = "Two megaphones read everyone out; the top one becomes an order with an alert; the bottom one shows the phrase in large quotation marks, as a message"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><g fill="#fb8b8b"><path d="M34 62l70-34v82l-70-30z"/><rect x="18" y="58" width="18" height="26" rx="4"/><path d="M44 86l8 30h14l-8-24z"/></g><g fill="#34d399"><path d="M34 176l70-34v82l-70-30z"/><rect x="18" y="172" width="18" height="26" rx="4"/><path d="M44 200l8 30h14l-8-24z"/></g><g fill="none" stroke-width="4" stroke-linecap="round"><path d="M114 52q10 17 0 34" stroke="#fb8b8b"/><path d="M114 166q10 17 0 34" stroke="#34d399"/></g><rect x="140" y="26" width="244" height="86" rx="10" fill="#3a2226" stroke="#fb8b8b" stroke-width="3"/><rect x="140" y="140" width="244" height="86" rx="10" fill="#173a30" stroke="#34d399" stroke-width="3"/><g text-anchor="middle"><text x="262" y="64" font-size="21" font-weight="700" fill="#fff">EVERYONE OUT</text><text x="262" y="94" font-size="15" fill="#fecaca">pasted: an order</text><text x="262" y="180" font-size="19" fill="#e6edf3">everyone out</text><text x="262" y="210" font-size="15" fill="#a7f3d0">separate: a message</text></g><g fill="#facc15" font-size="54" font-weight="700" font-family="Georgia, serif"><text x="152" y="194">“</text><text x="348" y="194">”</text></g></svg>
+'''
+
+[[visuais]]
+id = "tres"
+secao = "lembrar"
+titulo = "Three languages, three ways to separate"
+como = "Table. Find the destination on the left and use the defence on the right."
+alt = "SQL uses a question-mark parameter; the terminal uses a list of arguments; HTML uses escaping on output"
+svg = '''
+<svg viewBox="0 0 400 226" font-family="system-ui"><rect width="400" height="226" fill="#0f1419"/><g font-size="15" fill="#a9b7c6"><text x="20" y="28">destination</text><text x="146" y="28">risky sign</text><text x="274" y="28">defence</text></g><g fill="#17202c"><rect x="8" y="40" width="384" height="54" rx="8"/><rect x="8" y="102" width="384" height="54" rx="8"/><rect x="8" y="164" width="384" height="54" rx="8"/></g><g font-size="17" font-weight="700" fill="#e6edf3"><text x="20" y="73">SQL</text><text x="20" y="135">Terminal</text><text x="20" y="197">HTML</text></g><g font-size="22" font-weight="700" font-family="monospace" fill="#fb8b8b"><text x="184" y="74">'</text><text x="184" y="136">;</text><text x="184" y="199">&lt;</text></g><g font-size="16" fill="#a7f3d0"><text x="274" y="73">a ? parameter</text><text x="274" y="135">a list</text><text x="274" y="197">escape</text></g></svg>
+'''

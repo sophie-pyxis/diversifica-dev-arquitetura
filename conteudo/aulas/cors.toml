@@ -1,0 +1,231 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "CORS diz ao navegador quais outros sites podem ler a resposta da sua API. Ele não impede que o pedido chegue. Contra pedidos forjados, a API precisa de outra defesa."
+imagine = """
+Em um prédio, a recepção só entrega cartas a quem mora ali. Um desconhecido pode deixar uma carta na caixa: ela entra. O que ele não consegue é ler a resposta.
+
+Agora imagine que a carta diga "cancele o meu contrato" e use um envelope timbrado de quem mora no prédio. Ninguém leu resposta nenhuma, e o estrago está feito. O **pedido forjado** é essa carta.
+"""
+
+[preveja]
+intro = "**Origem** é o conjunto de protocolo, nome e porta, como `https://painel.test`. O navegador envia a origem da página no cabeçalho `Origin`. O `TestClient` não é um navegador: ele mostra tudo o que o servidor respondeu."
+codigo = '''
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["https://painel.test"])
+atendidos = []
+
+@app.get("/notas")
+def notas():
+    atendidos.append("notas")
+    return [9, 6]
+
+cliente = TestClient(app)
+for origem in ["https://painel.test", "https://outro.test"]:
+    resposta = cliente.get("/notas", headers={"Origin": origem})
+    print(origem, resposta.status_code, resposta.headers.get("access-control-allow-origin"))
+print("a rota rodou:", len(atendidos), "vezes")
+'''
+pergunta = "Só `https://painel.test` está na lista. Quantas vezes a rota rodou: 1 ou 2?"
+resposta = "Rodou 2 vezes, e as duas responderam 200. A diferença é um cabeçalho: para o site desconhecido, falta a permissão de leitura, `None`. Quem esconde a resposta da página é o navegador, depois que o servidor já trabalhou."
+
+[rodar]
+intro = "Acompanhe a lista `atendidos`. Ela cresce também para a origem que não está na lista."
+
+[[linhas]]
+n = 1
+faz = "Traz o framework."
+porque = "A regra de CORS é configurada nele, não em cada rota."
+[[linhas]]
+n = 2
+faz = "Traz a peça de CORS."
+porque = "Um middleware é um código que envolve todas as rotas."
+[[linhas]]
+n = 3
+faz = "Traz o cliente de teste."
+porque = "Ele imita os pedidos dos dois sites."
+[[linhas]]
+n = 5
+faz = "Cria a aplicação."
+porque = "Sem configuração, nenhuma outra origem recebe permissão."
+[[linhas]]
+n = 6
+faz = "Libera uma origem pelo nome completo."
+porque = "Escreva cada site conhecido. O `*` libera a leitura para qualquer página do mundo."
+[[linhas]]
+n = 7
+faz = "Cria a lista de atendimentos."
+porque = "Ela prova se a rota rodou."
+[[linhas]]
+n = 9
+faz = "Liga a rota de leitura."
+porque = "É um dado que só o painel deveria mostrar."
+[[linhas]]
+n = 10
+faz = "Define a rota."
+porque = "Ela não sabe nada sobre origens."
+[[linhas]]
+n = 11
+faz = "Anota o atendimento."
+porque = "Se fosse uma mudança no banco, já teria acontecido."
+[[linhas]]
+n = 12
+faz = "Devolve as notas."
+porque = "A resposta sai igual para os dois."
+[[linhas]]
+n = 14
+faz = "Cria o cliente."
+porque = "Fora do navegador, ninguém aplica CORS."
+[[linhas]]
+n = 15
+faz = "Percorre as duas origens."
+porque = "Uma está na lista, a outra não."
+[[linhas]]
+n = 16
+faz = "Faz o pedido como a página daquele site faria."
+porque = "Em um navegador, a página não consegue falsificar este cabeçalho."
+[[linhas]]
+n = 17
+faz = "Mostra código e permissão."
+porque = "O navegador lê esse cabeçalho e decide se entrega a resposta à página."
+[[linhas]]
+n = 18
+faz = "Mostra quantas vezes a rota rodou."
+porque = "CORS não economizou nem impediu nada no servidor."
+
+[quebre]
+intro = "A pessoa está logada na API por um cookie. Ela abre outro site, que envia escondido um formulário. O navegador pode anexar o cookie sozinho."
+codigo = '''
+from fastapi import Cookie, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["https://painel.test"])
+email = {"ana": "ana@escola.test"}
+
+@app.post("/email")
+def trocar(novo: str, sessao: str = Cookie()):
+    email[sessao] = novo
+    return "trocado"
+
+navegador_da_ana = TestClient(app, cookies={"sessao": "ana"})
+navegador_da_ana.post("/email?novo=x@outro.test", headers={"Origin": "https://outro.test"})
+print("e-mail da Ana:", email["ana"])
+'''
+ler = """
+O e-mail de Ana agora é de outra pessoa, que pode pedir uma senha nova. A lista de CORS estava certa e não ajudou: o outro site não queria ler a resposta, só provocar a mudança.
+
+O nome da falha é **CSRF**, pedido forjado entre sites. Ela existe porque o cookie prova quem é a pessoa, mas não que foi ela quem quis.
+"""
+conserto = '''
+from fastapi import Cookie, Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+email = {"ana": "ana@escola.test"}
+
+def mesma_casa(origin: str = Header(default="")):
+    if origin != "https://painel.test":
+        raise HTTPException(403, "origem não aceita")
+
+@app.post("/email", dependencies=[Depends(mesma_casa)])
+def trocar(novo: str, sessao: str = Cookie()):
+    email[sessao] = novo
+    return "trocado"
+
+navegador_da_ana = TestClient(app, cookies={"sessao": "ana"})
+navegador_da_ana.post("/email?novo=x@outro.test", headers={"Origin": "https://outro.test"})
+print("e-mail da Ana:", email["ana"])
+'''
+porque = "Conferir a origem no servidor barra o pedido antes da mudança. Em um sistema real, some defesas: cookie com `SameSite`, que o navegador deixa de enviar em muitos pedidos vindos de outros sites, e um código secreto no formulário, o token anti-CSRF. Muitos frameworks já trazem as duas."
+
+[agora]
+pedido = "Alguns pedidos o navegador não envia direto. Para um `DELETE` de outra origem, ele pergunta antes, com `OPTIONS`: é o **preflight**. Escreva `navegador(origem)`, que imita isso: pergunta e só envia o `DELETE` se a resposta for 200 e trouxer a permissão. Teste com as duas origens."
+dica = 'Libere o método com `allow_methods=["DELETE"]`. A pergunta leva os cabeçalhos `Origin` e `Access-Control-Request-Method`.'
+solucao = '''
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["https://painel.test"], allow_methods=["DELETE"])
+apagados = []
+
+@app.delete("/avisos/{id}")
+def apagar(id: int):
+    apagados.append(id)
+
+def navegador(origem, id):
+    cliente = TestClient(app)
+    pergunta = {"Origin": origem, "Access-Control-Request-Method": "DELETE"}
+    licenca = cliente.options(f"/avisos/{id}", headers=pergunta)
+    if licenca.status_code != 200 or "access-control-allow-origin" not in licenca.headers:
+        return f"preflight {licenca.status_code}: DELETE não enviado"
+    return f"DELETE {cliente.delete(f'/avisos/{id}', headers={'Origin': origem}).status_code}"
+
+print("painel:", navegador("https://painel.test", 1))
+print("outro:", navegador("https://outro.test", 2))
+print("apagados:", apagados)
+'''
+explica = "Aqui o aviso 2 foi poupado, porque o navegador perguntou antes. A pergunta só acontece em pedidos fora do comum: outros métodos, ou corpo em JSON. Um formulário tradicional segue direto, e por isso o ataque da seção anterior funciona. O preflight ajuda, mas não substitui a defesa contra CSRF."
+
+[lembrar]
+resumo = "CORS protege a leitura no navegador; contra a ação forjada, confira origem, cookie e token no servidor."
+[[lembrar.perguntas]]
+p = "CORS impede um programa em Python de chamar a sua API?"
+r = "Não. Só navegadores aplicam CORS. Para isso existem autenticação e limite de uso."
+[[lembrar.perguntas]]
+p = "O erro de CORS aparece no console. Onde se conserta?"
+r = "No servidor que responde, liberando a origem certa. Não é um defeito da página que chamou."
+[[lembrar.perguntas]]
+p = "Uma API que recebe token no cabeçalho `Authorization` sofre CSRF?"
+r = "Em geral, não. O navegador não anexa esse cabeçalho sozinho, ao contrário do cookie."
+[[lembrar.perguntas]]
+p = "Por que não liberar `*` e pronto?"
+r = "Para dados públicos, pode. Para dados de quem está logado, não: os navegadores nem aceitam `*` com credenciais, e refletir qualquer origem recria o problema."
+
+[[fontes]]
+tipo = "norma"
+texto = "WHATWG, Fetch Standard"
+url = "https://fetch.spec.whatwg.org/"
+apoia = "O protocolo CORS, o preflight e a regra de credenciais com `*`."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Barth, Jackson e Mitchell (2008), Robust defenses for cross-site request forgery"
+url = "https://doi.org/10.1145/1455770.1455782"
+apoia = "Compara três defesas contra CSRF e as limitações de cada uma. DOI 10.1145/1455770.1455782."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, Cross-Site Request Forgery Prevention Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+apoia = "Token no formulário, `SameSite` e conferência da origem."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do FastAPI: CORS"
+url = "https://fastapi.tiangolo.com/tutorial/cors/"
+apoia = "A configuração do `CORSMiddleware`."
+
+[[visuais]]
+id = "leitura"
+secao = "rodar"
+titulo = "O pedido chega; a resposta é que fica retida"
+como = "Leia de cima para baixo. O outro site consegue enviar. O navegador para a resposta na volta."
+alt = "O outro site envia um pedido que passa pelo navegador e chega à API; a resposta volta e é barrada no navegador"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="20" y="14" width="360" height="156" rx="12" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><path d="M20 42h360" stroke="#94a3b8" stroke-width="2"/><g><circle cx="38" cy="28" r="5" fill="#fb8b8b"/><circle cx="54" cy="28" r="5" fill="#facc15"/><circle cx="70" cy="28" r="5" fill="#34d399"/></g><text x="200" y="34" text-anchor="middle" font-size="15" fill="#a9b7c6">navegador</text><rect x="100" y="54" width="200" height="40" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="80" text-anchor="middle" font-size="16" fill="#e6edf3">página do outro site</text><rect x="100" y="214" width="200" height="44" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="242" text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3">sua API</text><path d="M150 94V204" stroke="#facc15" stroke-width="3"/><path d="M143 202h14l-7 12z" fill="#facc15"/><path d="M250 214V148" stroke="#6aaeff" stroke-width="3" stroke-dasharray="7 5"/><path d="M226 140h48" stroke="#fb8b8b" stroke-width="8" stroke-linecap="round"/><g font-size="15"><text x="140" y="128" text-anchor="end" fill="#fde68a">pedido</text><text x="140" y="148" text-anchor="end" fill="#fde68a">passa</text><text x="284" y="128" fill="#fecaca">leitura</text><text x="284" y="148" fill="#fecaca">barrada</text></g><g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 94V206"/></circle><circle class="pulso" r="5" fill="#6aaeff"><animateMotion dur="2.4s" repeatCount="indefinite" path="M250 212V150"/></circle></g></svg>
+'''
+
+[[visuais]]
+id = "quadro"
+secao = "lembrar"
+titulo = "Cada defesa cobre uma pergunta diferente"
+como = "Matriz. Escolha a coluna do problema e veja quais linhas o cobrem."
+alt = "CORS cobre ler a resposta de outro site; SameSite, token no formulário e conferir a origem cobrem a ação forjada; login cobre programa fora do navegador"
+spec = '''{"type":"matrix","title":"","represents":"o que cada defesa cobre","width":640,"labelWidth":180,"rows":["CORS","SameSite","Token no form","Conferir origem","Login"],"cols":["Ler resposta","Ação forjada","Fora do navegador"],"cells":{"CORS|Ler resposta":"sim","SameSite|Ação forjada":"sim","Token no form|Ação forjada":"sim","Conferir origem|Ação forjada":"sim","Login|Fora do navegador":"sim"},"values":{"sim":"consumer"},"legend":{"sim":"ajuda a barrar"}}'''

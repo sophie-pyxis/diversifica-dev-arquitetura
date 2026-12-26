@@ -1,0 +1,196 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Alguns formatos guardam instruções, e não só dados. Abrir um arquivo assim é rodar o que outra pessoa escreveu. Receba formatos que só descrevem dados e confira o conteúdo na entrada."
+imagine = """
+Chegam duas caixas pelo correio. Uma traz peças e uma lista do que há dentro. A outra traz uma máquina já ligada, que começa a trabalhar quando você levanta a tampa.
+
+Ler o rótulo da segunda não ajuda, porque abrir já é usar. **Desserializar** é abrir a caixa: transformar bytes de volta em objetos. JSON é a caixa de peças. `pickle` é a máquina ligada.
+"""
+
+[preveja]
+intro = "`pickle` é o formato do Python para guardar quase qualquer objeto. O método `__reduce__` diz como remontar o objeto, e pode pedir a chamada de uma função. Aqui a função é um `print` inofensivo."
+codigo = '''
+import json
+import pickle
+
+class Surpresa:
+    def __reduce__(self):
+        return print, ("rodei ao ser aberto",)
+
+arquivo = pickle.dumps(Surpresa())
+print("arquivo recebido:", type(arquivo).__name__)
+aberto = pickle.loads(arquivo)
+print("conteúdo:", aberto)
+
+texto = '{"nome": "Ana", "acao": "print(1)"}'
+dados = json.loads(texto)
+print("JSON:", dados["acao"])
+'''
+pergunta = 'Ninguém chama `Surpresa` depois de abrir o arquivo. A frase "rodei ao ser aberto" aparece? E o `print(1)` do JSON roda?'
+resposta = 'A frase aparece, no meio do `pickle.loads`. O `print(1)` do JSON não roda: é mostrado como texto. O JSON só sabe descrever textos, números, listas, dicionários, verdadeiro, falso e nulo. Não há como escrever nele "chame esta função".'
+
+[rodar]
+intro = "Pare na linha do `pickle.loads`. A mensagem sai antes de o programa receber qualquer conteúdo para conferir."
+
+[[linhas]]
+n = 1
+faz = "Traz o JSON."
+porque = "É o formato só de dados."
+[[linhas]]
+n = 2
+faz = "Traz o pickle."
+porque = "Ele serve para trocar objetos entre programas seus, em lugar que só você escreve."
+[[linhas]]
+n = 4
+faz = "Cria uma classe com um plano de remontagem."
+porque = "Quem monta o arquivo controla esse plano."
+[[linhas]]
+n = 5
+faz = "Define o plano."
+porque = "O pickle procura este método ao gravar."
+[[linhas]]
+n = 6
+faz = "Diz: para remontar, chame `print` com esta frase."
+porque = "No lugar de `print` caberia uma função que apaga arquivos."
+[[linhas]]
+n = 8
+faz = "Grava o objeto em bytes."
+porque = "É o arquivo que chegaria de fora."
+[[linhas]]
+n = 9
+faz = "Mostra o tipo do que chegou."
+porque = "São só bytes. Nada neles avisa do perigo."
+[[linhas]]
+n = 10
+faz = "Abre o arquivo."
+porque = "O plano é executado aqui."
+[[linhas]]
+n = 11
+faz = "Mostra o que sobrou."
+porque = "`print` devolve `None`, então o conteúdo é `None`."
+[[linhas]]
+n = 13
+faz = "Guarda um texto JSON com um código dentro."
+porque = "É a mesma tentativa, no outro formato."
+[[linhas]]
+n = 14
+faz = "Lê o JSON."
+porque = "O resultado é um dicionário comum."
+[[linhas]]
+n = 15
+faz = "Mostra o campo."
+porque = "O código continua sendo texto."
+
+[quebre]
+intro = "YAML parece só texto, mas uma leitura permissiva também executa. Este arquivo de configuração veio de um colega de outra empresa."
+codigo = '''
+import yaml
+
+recebido = """
+nome: relatório
+tarefa: !!python/object/apply:builtins.print ["rodei dentro do YAML"]
+"""
+dados = yaml.load(recebido, Loader=yaml.UnsafeLoader)
+print("lido:", dados)
+'''
+ler = """
+"rodei dentro do YAML" aparece antes de "lido". A marca `!!python/object/apply` pediu a chamada de uma função, e o leitor obedeceu.
+
+O nome avisa: `UnsafeLoader`, leitor inseguro. Ele costuma entrar no código para calar um erro, copiado de uma resposta antiga.
+"""
+conserto = '''
+import yaml
+
+recebido = """
+nome: relatório
+tarefa: !!python/object/apply:builtins.print ["rodei dentro do YAML"]
+"""
+try:
+    dados = yaml.safe_load(recebido)
+    print("lido:", dados)
+except yaml.YAMLError as erro:
+    print("recusado:", type(erro).__name__)
+'''
+porque = "`safe_load` só conhece dados comuns e recusa a marca antes de rodar qualquer coisa. Trocar uma palavra resolveu, porque o perigo estava no leitor escolhido, e não no arquivo."
+
+[agora]
+pedido = "Um formato seguro ainda pode trazer conteúdo ruim. Escreva `receber(bytes)` com três barreiras, nesta ordem: no máximo 100 bytes, JSON válido e um modelo com `quantidade` de 1 a 50, sem campos extras. Teste com um pedido bom, um enorme, um que não é JSON e um com quantidade -5."
+dica = "O tamanho vem primeiro porque ler um arquivo gigante já custa memória. `model_validate` cria o modelo a partir de um dicionário."
+solucao = '''
+import json
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+class Pedido(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    produto: str
+    quantidade: int = Field(ge=1, le=50)
+
+def receber(bruto):
+    if len(bruto) > 100:
+        return "recusado: grande demais"
+    try:
+        return f"aceito: {Pedido.model_validate(json.loads(bruto))}"
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return "recusado: não é JSON"
+    except ValidationError as erro:
+        return f"recusado: {erro.errors()[0]['loc'][0]}"
+
+for bruto in [b'{"produto": "arroz", "quantidade": 5}', b"[" * 5000, b"\x80\x04K\x01.",
+              b'{"produto": "arroz", "quantidade": -5}']:
+    print(receber(bruto))
+'''
+explica = "O terceiro caso é um arquivo pickle de verdade, com o número 1. Ele foi tratado como texto inválido e nunca foi aberto. O pedido de -5 é um JSON perfeito e uma quantidade impossível: o formato protege a máquina, e o modelo protege o negócio."
+
+[lembrar]
+resumo = "Formato só de dados, tamanho limitado e conteúdo conferido."
+[[lembrar.perguntas]]
+p = "Dá para examinar um pickle antes de abrir?"
+r = "Não com garantia. O jeito seguro é não abrir o que veio de fora. Se o arquivo é seu e passou por outro lugar, assine-o e confira a assinatura antes."
+[[lembrar.perguntas]]
+p = "Um modelo de aprendizado de máquina baixado da internet entra nesta regra?"
+r = "Entra. Muitos são distribuídos em pickle. Prefira formatos só de dados, como safetensors, e fontes conhecidas."
+[[lembrar.perguntas]]
+p = "Então pickle é proibido?"
+r = "Não. Serve para dados temporários do próprio programa. O problema é cruzar uma fronteira de confiança."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação de Python: pickle"
+url = "https://docs.python.org/pt-br/3/library/pickle.html"
+apoia = "O aviso: um pickle malicioso executa código ao ser aberto; só abra o que você confia."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kellas e outros (2025), PickleBall: Secure Deserialization of Pickle-based Machine Learning Models"
+url = "https://doi.org/10.1145/3719027.3765037"
+apoia = "44,9% dos modelos populares do Hugging Face estudados ainda usavam o formato pickle. DOI 10.1145/3719027.3765037."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "MITRE, CWE-502: Deserialization of Untrusted Data"
+url = "https://cwe.mitre.org/data/definitions/502.html"
+apoia = "A descrição da falha e as formas de reduzi-la."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, Deserialization Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html"
+apoia = "Preferir formatos só de dados e conferir a integridade."
+
+[[visuais]]
+id = "caixas"
+secao = "imagine"
+titulo = "Uma caixa traz peças; a outra trabalha ao ser aberta"
+como = "Ilustração. À esquerda, JSON: as peças esperam por você. À direita, pickle: a máquina já está ligada."
+alt = "Uma caixa aberta com blocos parados e o rótulo JSON; outra caixa da qual sai uma máquina com engrenagem girando e o rótulo pickle"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><g><g fill="#6aaeff"><rect x="44" y="82" width="34" height="34" rx="4"/><circle cx="104" cy="98" r="18"/><path d="M130 116l18-34 18 34z"/></g><path d="M28 116h148v84H28z" fill="#b7793f"/><path d="M28 116l-14-22h40l10 22M176 116l14-22h-40l-10 22" fill="#8a5a2b"/></g><g><path d="M224 116h148v84H224z" fill="#b7793f"/><path d="M224 116l-14-22h40l10 22M372 116l14-22h-40l-10 22" fill="#8a5a2b"/><g transform="translate(298 76)"><g class="move"><g fill="#fb8b8b"><circle r="28"/><g><rect x="-6" y="-40" width="12" height="80"/><rect x="-40" y="-6" width="80" height="12"/><rect x="-6" y="-40" width="12" height="80" transform="rotate(45)"/><rect x="-40" y="-6" width="80" height="12" transform="rotate(45)"/></g></g><circle r="10" fill="#17202c"/><animateTransform attributeName="transform" type="rotate" values="0;360" dur="6s" repeatCount="indefinite"/></g></g><path d="M224 112h148v14H224z" fill="#b7793f"/></g><rect x="56" y="140" width="92" height="36" rx="4" fill="#f3ead2"/><rect x="252" y="140" width="92" height="36" rx="4" fill="#f3ead2"/><g font-size="19" font-weight="700" fill="#1d2630" text-anchor="middle"><text x="102" y="165">JSON</text><text x="298" y="165">pickle</text></g><g font-size="16" text-anchor="middle"><text x="102" y="228" fill="#9cc9ff">espera você</text><text x="298" y="228" fill="#fecaca">já está rodando</text></g></svg>
+'''
+
+[[visuais]]
+id = "barreiras"
+secao = "agora"
+titulo = "Cada barreira recusa um tipo de problema"
+como = "Funil. Entram os quatro pedidos do desafio; cada etapa deixa passar menos."
+alt = "Funil: chegam 4, passam 3 pelo tamanho, 2 pelo JSON e 1 pelo modelo"
+spec = '''{"type":"funnel","title":"","represents":"pedidos que passam","stages":[{"label":"Chegaram","value":4},{"label":"Tamanho","value":3},{"label":"JSON","value":2},{"label":"Modelo","value":1}]}'''

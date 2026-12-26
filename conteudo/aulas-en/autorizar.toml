@@ -1,0 +1,223 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Knowing who the person is is only half of it. On every request, check whether they may do that action on that object. The number in the address is chosen by whoever asks."
+imagine = """
+At a gym, your card opens the turnstile. Each person also has the key to their own locker. If the turnstile card opened every locker, trying another door number would be enough to take someone's bag.
+
+The turnstile is the login. The locker is each record. The API needs both checks, and the second is the one most often forgotten.
+"""
+
+[preveja]
+intro = "Ana has logged in to the school system and asks for reports by changing the number in the address. The `X-Person` header only simulates the login. In a real system, the identity comes from a session or a checked token, never from a text the person writes."
+codigo = '''
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+reports = {1: {"student": "ana", "mark": 9}, 2: {"student": "bea", "mark": 6}}
+
+def logged_in_person(x_person: str = Header()):
+    return x_person
+
+@app.get("/reports/{id}")
+def show(id: int, person: str = Depends(logged_in_person)):
+    report = reports.get(id)
+    if report is None or report["student"] != person:
+        raise HTTPException(404, "report not found")
+    return report
+
+client = TestClient(app)
+for id in [1, 2, 3]:
+    response = client.get(f"/reports/{id}", headers={"X-Person": "ana"})
+    print(id, response.status_code)
+'''
+pergunta = "Report 2 exists and belongs to Bea. Report 3 does not exist. Does Ana get different status codes for the two?"
+resposta = "No: she gets a 404 for both. If report 2 answered 403, Ana would know that it exists. Hiding its existence is a common choice for personal data. When the person already knows that the object exists, 403 is clearer."
+
+[rodar]
+intro = "Follow the three requests. Only the number in the address changes; the person is the same."
+
+[[linhas]]
+n = 1
+faz = "Brings in the FastAPI pieces."
+porque = "`Header` reads a header from the request."
+[[linhas]]
+n = 2
+faz = "Brings in the test client."
+porque = "It sends Ana's requests."
+[[linhas]]
+n = 4
+faz = "Creates the application."
+porque = "Every route will need the same check."
+[[linhas]]
+n = 5
+faz = "Keeps two reports with the owner of each."
+porque = "Without the field that says whose it is, there is nothing to check."
+[[linhas]]
+n = 7
+faz = "Defines what finds out who the person is."
+porque = "FastAPI links `x_person` to the `X-Person` header."
+[[linhas]]
+n = 8
+faz = "Returns the name."
+porque = "This is where the session or token would be checked."
+[[linhas]]
+n = 10
+faz = "Links the route."
+porque = "The number comes from the address, so it comes from whoever asks."
+[[linhas]]
+n = 11
+faz = "Receives the number and the logged-in person."
+porque = "With the login settled, the second question begins."
+[[linhas]]
+n = 12
+faz = "Looks up the report."
+porque = "`get` returns `None` when it does not exist."
+[[linhas]]
+n = 13
+faz = "Joins the two refusals."
+porque = "Not existing and not being hers give the same response."
+[[linhas]]
+n = 14
+faz = "Answers 404."
+porque = "The sentence does not reveal which reason it was."
+[[linhas]]
+n = 15
+faz = "Returns the report."
+porque = "Only the owner gets here."
+[[linhas]]
+n = 17
+faz = "Creates the client."
+porque = "It imitates Ana's browser."
+[[linhas]]
+n = 18
+faz = "Tries three numbers."
+porque = "Numbers in sequence are an invitation to try the neighbour."
+[[linhas]]
+n = 19
+faz = "Makes the request as Ana."
+porque = "The request is the same as the one on the screen, with another number."
+[[linhas]]
+n = 20
+faz = "Shows the status."
+porque = "200 only for what is hers."
+
+[quebre]
+intro = "This route requires a login and does nothing else. On the screen, Ana sees only the link to her own report."
+codigo = '''
+from fastapi import Depends, FastAPI, Header
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+reports = {1: {"student": "ana", "mark": 9}, 2: {"student": "bea", "mark": 6}}
+
+def logged_in_person(x_person: str = Header()):
+    return x_person
+
+@app.get("/reports/{id}")
+def show(id: int, person: str = Depends(logged_in_person)):
+    return reports[id]
+
+client = TestClient(app)
+print("without login:", client.get("/reports/2").status_code)
+print("Ana asks for 2:", client.get("/reports/2", headers={"X-Person": "ana"}).json())
+'''
+ler = """
+Without a login, the API refuses. Here the status is 422, because the header is missing; with a real login it would be 401. With Ana's login, it hands over Bea's mark. The `person` variable is received and never used: that is the sign of the problem in the code.
+
+Hiding the link on the screen protects nothing. Ana typed another number in the address. The flaw is called **BOLA**, broken object level authorisation, and it is the first on OWASP's list for APIs.
+"""
+conserto = '''
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+reports = {1: {"student": "ana", "mark": 9}, 2: {"student": "bea", "mark": 6}}
+
+def logged_in_person(x_person: str = Header()):
+    return x_person
+
+def report_of_person(id: int, person: str = Depends(logged_in_person)):
+    report = reports.get(id)
+    if report is None or report["student"] != person:
+        raise HTTPException(404, "report not found")
+    return report
+
+@app.get("/reports/{id}")
+def show(report: dict = Depends(report_of_person)):
+    return report
+
+client = TestClient(app)
+print("without login:", client.get("/reports/2").status_code)
+print("Ana asks for 2:", client.get("/reports/2", headers={"X-Person": "ana"}).json())
+'''
+porque = "The route now receives a report that has already been checked, not a number to look up. Whoever creates another route uses the same piece and does not need to remember the rule. Random identifiers instead of 1, 2, 3 make guessing harder, but do not replace the check."
+
+[agora]
+pedido = "Add roles. The student reads her own report. The teacher reads all of them and changes the mark. Nobody else does anything. Write `allowed(person, role, action, report)`, which denies anything not foreseen, and test six combinations."
+dica = "Start with the last line: `return False`. Then add only what is allowed. Include in the test a role that does not exist."
+solucao = '''
+def allowed(person, role, action, report):
+    if role == "teacher" and action in {"read", "change"}:
+        return True
+    if role == "student" and action == "read" and report["student"] == person:
+        return True
+    return False
+
+report = {"student": "ana", "mark": 9}
+cases = [("ana", "student", "read", True), ("ana", "student", "change", False),
+         ("bea", "student", "read", False), ("rosa", "teacher", "change", True),
+         ("rosa", "teacher", "delete", False), ("cal", "visitor", "read", False)]
+for person, role, action, expected in cases:
+    result = allowed(person, role, action, report)
+    print(person, role, action, result, "ok" if result == expected else "WRONG")
+'''
+explica = 'Four of the six cases are refusals, and that is where the flaw usually hides. "Deny by default" protects you even from what nobody foresaw: the visitor and the delete action were stopped without a line about them.'
+
+[lembrar]
+resumo = "Who they are, what they want to do and on which object: all three questions, on every request, on the server."
+[[lembrar.perguntas]]
+p = "What is the difference between 401 and 403?"
+r = "401: I do not know who you are, or I do not accept your credential. 403: I know who you are, and this is not allowed."
+[[lembrar.perguntas]]
+p = "Does checking permission at the company's gateway solve it?"
+r = "Only in part. The gateway knows the person and the route, but usually does not know whose report number 2 is. The check on the object stays in the service."
+[[lembrar.perguntas]]
+p = "How would you test this across the whole API?"
+r = "With two test people. For each route with a number, the second tries to reach the first one's object and must be refused."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, API1:2023 Broken Object Level Authorization"
+url = "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+apoia = "The flaw, the attack that swaps the identifier and the check in every function that uses an identifier from outside."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer and Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/PROC.1975.9939"
+apoia = "The principles of denying by default, checking every access and giving the least privilege. DOI 10.1109/PROC.1975.9939."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST, SP 800-162, Guide to Attribute Based Access Control"
+url = "https://csrc.nist.gov/pubs/sp/800/162/upd2/final"
+apoia = "Deciding access by attributes of the person, the object and the context."
+
+[[visuais]]
+id = "armarios"
+secao = "imagine"
+titulo = "The turnstile does not open the lockers"
+como = "Illustration. The card gets through the turnstile. Key 1 opens only locker 1; at locker 2, it is refused."
+alt = "A person has gone through the turnstile with key number 1; locker 1 is open, with a bag inside, and lockers 2 and 3 are padlocked"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect y="222" width="400" height="38" fill="#2a3139"/><rect x="22" y="138" width="26" height="84" rx="4" fill="#64748b"/><path d="M48 160h34M48 160l24 28M48 160l24-28" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/><text x="50" y="118" text-anchor="middle" font-size="15" fill="#a9b7c6">login</text><g><circle cx="126" cy="116" r="19" fill="#7a4a2a"/><path d="M94 222q-4-80 32-80t32 80z" fill="#f472b6"/><path d="M146 160l28-8" stroke="#7a4a2a" stroke-width="10" stroke-linecap="round"/><g stroke="#facc15" stroke-width="4" fill="none"><circle cx="182" cy="150" r="7"/><path d="M189 150h16M200 150v7"/></g><text x="186" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#facc15">1</text></g><g stroke-width="3"><rect x="222" y="36" width="50" height="186" fill="#0f1419" stroke="#34d399"/><rect x="282" y="36" width="50" height="186" fill="#475569" stroke="#94a3b8"/><rect x="342" y="36" width="50" height="186" fill="#475569" stroke="#94a3b8"/></g><path d="M222 36l-14 14v182l14-10z" fill="#1f7a5a"/><rect x="232" y="158" width="30" height="42" rx="8" fill="#6aaeff"/><path d="M238 158q9-16 18 0" fill="none" stroke="#6aaeff" stroke-width="4"/><g stroke="#1f2937" stroke-width="3"><path d="M292 60h30M292 70h30M352 60h30M352 70h30"/></g><g fill="#fb8b8b"><rect x="296" y="134" width="22" height="18" rx="3"/><rect x="356" y="134" width="22" height="18" rx="3"/></g><path d="M301 134v-6a6 6 0 0 1 12 0v6M361 134v-6a6 6 0 0 1 12 0v6" fill="none" stroke="#fb8b8b" stroke-width="4"/><g font-size="18" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="247" y="62">1</text><text x="307" y="104">2</text><text x="367" y="104">3</text></g><g font-size="15" text-anchor="middle"><text x="247" y="26" fill="#34d399">200</text><text x="337" y="26" fill="#fb8b8b">404</text></g><text x="200" y="246" text-anchor="middle" font-size="15" fill="#e6edf3">getting in does not open it all</text><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.2s" repeatCount="indefinite" path="M206 172H246"/></circle></svg>
+'''
+
+[[visuais]]
+id = "papeis"
+secao = "agora"
+titulo = "Anything not marked is denied"
+como = "Matrix. Each row is a person in a role. The mark is a permission written in the function."
+alt = "The student who owns it may read; another student may do nothing; the teacher may read and change; the visitor may do nothing"
+spec = '''{"type":"matrix","title":"","represents":"permissions on Ana's report","width":640,"labelWidth":190,"rows":["Ana, the owner","Another student","Teacher","Visitor"],"cols":["Read","Change","Delete"],"cells":{"Ana, the owner|Read":"yes","Teacher|Read":"yes","Teacher|Change":"yes"},"values":{"yes":"consumer"},"legend":{"yes":"allowed"}}'''

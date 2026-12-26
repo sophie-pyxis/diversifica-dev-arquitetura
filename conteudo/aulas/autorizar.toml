@@ -1,0 +1,223 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Saber quem é a pessoa é só metade. A cada pedido, confira se ela pode fazer aquela ação naquele objeto. O número no endereço é escolhido por quem pede."
+imagine = """
+Em uma academia, o cartão abre a catraca. Cada pessoa tem também a chave do próprio armário. Se o cartão da catraca abrisse qualquer armário, trocar o número da porta seria suficiente para levar a mochila de alguém.
+
+A catraca é o login. O armário é cada registro. A API precisa das duas conferências, e a segunda é a que mais se esquece.
+"""
+
+[preveja]
+intro = "Ana entrou no sistema da escola e pede boletins mudando o número do endereço. O cabeçalho `X-Pessoa` só simula o login. Em um sistema real, a identidade vem de uma sessão ou de um token conferido, nunca de um texto que a pessoa escreve."
+codigo = '''
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+boletins = {1: {"aluna": "ana", "nota": 9}, 2: {"aluna": "bia", "nota": 6}}
+
+def pessoa_logada(x_pessoa: str = Header()):
+    return x_pessoa
+
+@app.get("/boletins/{id}")
+def ver(id: int, pessoa: str = Depends(pessoa_logada)):
+    boletim = boletins.get(id)
+    if boletim is None or boletim["aluna"] != pessoa:
+        raise HTTPException(404, "boletim não encontrado")
+    return boletim
+
+cliente = TestClient(app)
+for id in [1, 2, 3]:
+    resposta = cliente.get(f"/boletins/{id}", headers={"X-Pessoa": "ana"})
+    print(id, resposta.status_code)
+'''
+pergunta = "O boletim 2 existe e é de Bia. O 3 não existe. Ana recebe códigos diferentes para os dois?"
+resposta = "Não: recebe 404 nos dois. Se o 2 respondesse 403, Ana saberia que ele existe. Esconder a existência é uma escolha comum para dados pessoais. Quando a pessoa já sabe que o objeto existe, 403 é mais claro."
+
+[rodar]
+intro = "Acompanhe os três pedidos. Só o número do endereço muda; a pessoa é a mesma."
+
+[[linhas]]
+n = 1
+faz = "Traz as peças do FastAPI."
+porque = "`Header` lê um cabeçalho do pedido."
+[[linhas]]
+n = 2
+faz = "Traz o cliente de teste."
+porque = "Ele faz os pedidos de Ana."
+[[linhas]]
+n = 4
+faz = "Cria a aplicação."
+porque = "Cada rota precisará da mesma conferência."
+[[linhas]]
+n = 5
+faz = "Guarda dois boletins com a dona de cada um."
+porque = "Sem o campo que diz de quem é, não há o que conferir."
+[[linhas]]
+n = 7
+faz = "Define quem descobre a pessoa."
+porque = "O FastAPI liga `x_pessoa` ao cabeçalho `X-Pessoa`."
+[[linhas]]
+n = 8
+faz = "Devolve o nome."
+porque = "Aqui seria conferida a sessão ou o token."
+[[linhas]]
+n = 10
+faz = "Liga a rota."
+porque = "O número vem do endereço, então vem de quem pede."
+[[linhas]]
+n = 11
+faz = "Recebe o número e a pessoa logada."
+porque = "Login resolvido, começa a segunda pergunta."
+[[linhas]]
+n = 12
+faz = "Busca o boletim."
+porque = "`get` devolve `None` quando não existe."
+[[linhas]]
+n = 13
+faz = "Junta as duas recusas."
+porque = "Não existir e não ser dela dão a mesma resposta."
+[[linhas]]
+n = 14
+faz = "Responde 404."
+porque = "A frase não revela qual foi o motivo."
+[[linhas]]
+n = 15
+faz = "Devolve o boletim."
+porque = "Só chega aqui a dona."
+[[linhas]]
+n = 17
+faz = "Cria o cliente."
+porque = "Ele imita o navegador de Ana."
+[[linhas]]
+n = 18
+faz = "Tenta três números."
+porque = "Números em sequência são um convite a tentar o vizinho."
+[[linhas]]
+n = 19
+faz = "Faz o pedido como Ana."
+porque = "O pedido é igual ao da tela, com outro número."
+[[linhas]]
+n = 20
+faz = "Mostra o código."
+porque = "200 só para o que é dela."
+
+[quebre]
+intro = "Esta rota exige login e não faz mais nada. Na tela, Ana só vê o link do próprio boletim."
+codigo = '''
+from fastapi import Depends, FastAPI, Header
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+boletins = {1: {"aluna": "ana", "nota": 9}, 2: {"aluna": "bia", "nota": 6}}
+
+def pessoa_logada(x_pessoa: str = Header()):
+    return x_pessoa
+
+@app.get("/boletins/{id}")
+def ver(id: int, pessoa: str = Depends(pessoa_logada)):
+    return boletins[id]
+
+cliente = TestClient(app)
+print("sem login:", cliente.get("/boletins/2").status_code)
+print("Ana pede o 2:", cliente.get("/boletins/2", headers={"X-Pessoa": "ana"}).json())
+'''
+ler = """
+Sem login, a API recusa. Aqui o código é 422, porque falta o cabeçalho; com um login de verdade seria 401. Com o login de Ana, ela entrega a nota de Bia. A variável `pessoa` é recebida e nunca usada: essa é a marca do problema no código.
+
+Esconder o link na tela não protege. Ana digitou outro número no endereço. A falha se chama **BOLA**, sigla em inglês para autorização quebrada no nível do objeto, e é a primeira da lista da OWASP para APIs.
+"""
+conserto = '''
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+boletins = {1: {"aluna": "ana", "nota": 9}, 2: {"aluna": "bia", "nota": 6}}
+
+def pessoa_logada(x_pessoa: str = Header()):
+    return x_pessoa
+
+def boletim_da_pessoa(id: int, pessoa: str = Depends(pessoa_logada)):
+    boletim = boletins.get(id)
+    if boletim is None or boletim["aluna"] != pessoa:
+        raise HTTPException(404, "boletim não encontrado")
+    return boletim
+
+@app.get("/boletins/{id}")
+def ver(boletim: dict = Depends(boletim_da_pessoa)):
+    return boletim
+
+cliente = TestClient(app)
+print("sem login:", cliente.get("/boletins/2").status_code)
+print("Ana pede o 2:", cliente.get("/boletins/2", headers={"X-Pessoa": "ana"}).json())
+'''
+porque = "A rota agora recebe o boletim já conferido, e não um número para buscar. Quem criar outra rota usa a mesma peça e não precisa lembrar da regra. Números sorteados no lugar de 1, 2, 3 dificultam o chute, mas não substituem a conferência."
+
+[agora]
+pedido = "Acrescente papéis. A aluna lê o próprio boletim. A professora lê todos e muda a nota. Ninguém mais faz nada. Escreva `pode(pessoa, papel, acao, boletim)`, que nega o que não estiver previsto, e teste seis combinações."
+dica = "Comece pela última linha: `return False`. Depois acrescente só o que é permitido. Inclua no teste um papel que não existe."
+solucao = '''
+def pode(pessoa, papel, acao, boletim):
+    if papel == "professora" and acao in {"ler", "mudar"}:
+        return True
+    if papel == "aluna" and acao == "ler" and boletim["aluna"] == pessoa:
+        return True
+    return False
+
+boletim = {"aluna": "ana", "nota": 9}
+casos = [("ana", "aluna", "ler", True), ("ana", "aluna", "mudar", False),
+         ("bia", "aluna", "ler", False), ("rosa", "professora", "mudar", True),
+         ("rosa", "professora", "apagar", False), ("caio", "visita", "ler", False)]
+for pessoa, papel, acao, esperado in casos:
+    resultado = pode(pessoa, papel, acao, boletim)
+    print(pessoa, papel, acao, resultado, "ok" if resultado == esperado else "ERRADO")
+'''
+explica = 'Quatro dos seis casos são recusas, e é nelas que a falha costuma se esconder. "Negar por padrão" protege até contra o que ninguém previu: a visita e a ação de apagar foram barradas sem uma linha sobre elas.'
+
+[lembrar]
+resumo = "Quem é, o que quer fazer e em qual objeto: as três perguntas, em todo pedido, no servidor."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre 401 e 403?"
+r = "401: não sei quem você é, ou não aceito sua credencial. 403: sei quem é, e isto não é permitido."
+[[lembrar.perguntas]]
+p = "Conferir a permissão no gateway da empresa resolve?"
+r = "Só em parte. O gateway conhece a pessoa e a rota, mas em geral não sabe de quem é o boletim 2. A conferência do objeto fica no serviço."
+[[lembrar.perguntas]]
+p = "Como você testaria isso em toda a API?"
+r = "Com duas pessoas de teste. Para cada rota com número, a segunda tenta acessar o objeto da primeira e deve receber recusa."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, API1:2023 Broken Object Level Authorization"
+url = "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+apoia = "A falha, o ataque que troca o identificador e a conferência em toda função que usa um identificador vindo de fora."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer e Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/PROC.1975.9939"
+apoia = "Os princípios de negar por padrão, conferir todo acesso e dar o menor privilégio. DOI 10.1109/PROC.1975.9939."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST, SP 800-162, Guide to Attribute Based Access Control"
+url = "https://csrc.nist.gov/pubs/sp/800/162/upd2/final"
+apoia = "Decidir o acesso por atributos da pessoa, do objeto e do contexto."
+
+[[visuais]]
+id = "armarios"
+secao = "imagine"
+titulo = "A catraca não abre os armários"
+como = "Ilustração. O cartão passa pela catraca. A chave 1 abre só o armário 1; no 2, ela é recusada."
+alt = "Uma pessoa passou pela catraca com uma chave de número 1; o armário 1 está aberto, com uma mochila, e os armários 2 e 3 estão fechados com cadeado"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect y="222" width="400" height="38" fill="#2a3139"/><rect x="22" y="138" width="26" height="84" rx="4" fill="#64748b"/><path d="M48 160h34M48 160l24 28M48 160l24-28" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/><text x="50" y="118" text-anchor="middle" font-size="15" fill="#a9b7c6">login</text><g><circle cx="126" cy="116" r="19" fill="#7a4a2a"/><path d="M94 222q-4-80 32-80t32 80z" fill="#f472b6"/><path d="M146 160l28-8" stroke="#7a4a2a" stroke-width="10" stroke-linecap="round"/><g stroke="#facc15" stroke-width="4" fill="none"><circle cx="182" cy="150" r="7"/><path d="M189 150h16M200 150v7"/></g><text x="186" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#facc15">1</text></g><g stroke-width="3"><rect x="222" y="36" width="50" height="186" fill="#0f1419" stroke="#34d399"/><rect x="282" y="36" width="50" height="186" fill="#475569" stroke="#94a3b8"/><rect x="342" y="36" width="50" height="186" fill="#475569" stroke="#94a3b8"/></g><path d="M222 36l-14 14v182l14-10z" fill="#1f7a5a"/><rect x="232" y="158" width="30" height="42" rx="8" fill="#6aaeff"/><path d="M238 158q9-16 18 0" fill="none" stroke="#6aaeff" stroke-width="4"/><g stroke="#1f2937" stroke-width="3"><path d="M292 60h30M292 70h30M352 60h30M352 70h30"/></g><g fill="#fb8b8b"><rect x="296" y="134" width="22" height="18" rx="3"/><rect x="356" y="134" width="22" height="18" rx="3"/></g><path d="M301 134v-6a6 6 0 0 1 12 0v6M361 134v-6a6 6 0 0 1 12 0v6" fill="none" stroke="#fb8b8b" stroke-width="4"/><g font-size="18" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="247" y="62">1</text><text x="307" y="104">2</text><text x="367" y="104">3</text></g><g font-size="15" text-anchor="middle"><text x="247" y="26" fill="#34d399">200</text><text x="337" y="26" fill="#fb8b8b">404</text></g><text x="200" y="246" text-anchor="middle" font-size="15" fill="#e6edf3">entrar não é abrir tudo</text><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.2s" repeatCount="indefinite" path="M206 172H246"/></circle></svg>
+'''
+
+[[visuais]]
+id = "papeis"
+secao = "agora"
+titulo = "O que não está marcado é negado"
+como = "Matriz. Cada linha é uma pessoa em um papel. A marca é uma permissão escrita na função."
+alt = "A aluna dona pode ler; outra aluna não pode nada; a professora pode ler e mudar; a visita não pode nada"
+spec = '''{"type":"matrix","title":"","represents":"permissões do boletim da Ana","width":640,"labelWidth":190,"rows":["Ana, a dona","Outra aluna","Professora","Visita"],"cols":["Ler","Mudar","Apagar"],"cells":{"Ana, a dona|Ler":"sim","Professora|Ler":"sim","Professora|Mudar":"sim"},"values":{"sim":"consumer"},"legend":{"sim":"permitido"}}'''

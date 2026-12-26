@@ -1,0 +1,182 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "No HTTP, o método diz a intenção do pedido e o código diz o que aconteceu. Escolher os dois pelo significado permite que qualquer programa entenda a sua API."
+imagine = """
+No balcão dos correios, você preenche um formulário e marca uma opção: consultar, enviar, trocar o endereço, cancelar. A pessoa do balcão devolve o papel com um carimbo: feito, não encontrado, formulário incompleto.
+
+O **método** é a opção marcada. O **código de status** é o carimbo. Os **cabeçalhos** são os campos pequenos em volta, como o tipo do conteúdo e o endereço do que foi criado.
+"""
+
+[preveja]
+intro = 'Este programa imita uma API de biblioteca, sem rede. `PUT` diz "este é o livro que fica neste endereço". `POST` diz "receba este livro e escolha um endereço para ele". Cada pedido é enviado duas vezes, como acontece quando a rede falha e o aplicativo tenta de novo.'
+codigo = '''
+livros = {1: "Dom Casmurro"}
+
+def atender(metodo, titulo, numero=None):
+    if metodo == "PUT":
+        codigo = 200 if numero in livros else 201
+    else:
+        numero, codigo = max(livros) + 1, 201
+    livros[numero] = titulo
+    return codigo, f"/livros/{numero}"
+
+for metodo, numero in [("PUT", 2), ("PUT", 2), ("POST", None), ("POST", None)]:
+    codigo, endereco = atender(metodo, "Torto Arado", numero)
+    print(metodo, codigo, endereco)
+print(len(livros), "livros")
+'''
+pergunta = "A biblioteca começa com 1 livro. Com quantos ela termina: 3, 4 ou 5?"
+resposta = "Termina com 4. Os dois `PUT` escrevem no mesmo endereço, `/livros/2`, e deixam um livro só. Os dois `POST` criam `/livros/3` e `/livros/4`: o livro repetido entrou duas vezes."
+
+[rodar]
+intro = "Compare os pares. O segundo `PUT` recebe 200, porque o endereço já existia. O segundo `POST` recebe outro 201 e outro endereço."
+
+[[linhas]]
+n = 1
+faz = "Começa com um livro guardado no número 1."
+porque = "O dicionário faz o papel do banco de dados. O número é a parte final do endereço."
+[[linhas]]
+n = 3
+faz = "Define quem recebe os pedidos."
+porque = "O número é opcional porque, no `POST`, quem escolhe o endereço é o servidor."
+[[linhas]]
+n = 4
+faz = "Separa o caso do `PUT`."
+porque = "O método muda o que o servidor deve fazer com o mesmo conteúdo."
+[[linhas]]
+n = 5
+faz = "Escolhe 200 se o endereço já existia e 201 se ele acabou de ser criado."
+porque = '201 significa "criado". Quem chamou descobre a diferença sem ler o corpo da resposta.'
+[[linhas]]
+n = 6
+faz = "Trata os outros métodos, aqui só o `POST`."
+porque = "Uma API de verdade recusaria com 405 um método que ela não aceita."
+[[linhas]]
+n = 7
+faz = "Escolhe o próximo número livre e o código 201."
+porque = "Cada `POST` cria algo novo. Por isso repetir tem efeito."
+[[linhas]]
+n = 8
+faz = "Guarda o título no número escolhido."
+porque = "No `PUT` repetido, esta linha escreve por cima com o mesmo valor, e nada muda."
+[[linhas]]
+n = 9
+faz = "Devolve o código e o endereço."
+porque = "Em HTTP, o endereço do que foi criado vai no cabeçalho `Location`."
+[[linhas]]
+n = 11
+faz = "Percorre quatro pedidos: dois `PUT` iguais e dois `POST` iguais."
+porque = "Aplicativos e redes repetem pedidos quando a resposta se perde."
+[[linhas]]
+n = 12
+faz = "Faz o pedido e guarda as duas partes da resposta."
+porque = "O título é sempre o mesmo. Só o método e o número mudam."
+[[linhas]]
+n = 13
+faz = "Mostra método, código e endereço."
+porque = "São as três informações que contam o que houve."
+[[linhas]]
+n = 14
+faz = "Mostra quantos livros existem no fim."
+porque = "O estado final é o que separa um método que pode repetir de um que não pode."
+
+[quebre]
+intro = "A API responde 200 até quando o livro não existe e avisa do problema só dentro do corpo. O aplicativo confia no código."
+codigo = '''
+livros = {1: "Dom Casmurro"}
+
+def buscar(numero):
+    if numero not in livros:
+        return 200, {"erro": "livro não encontrado"}
+    return 200, {"titulo": livros[numero]}
+
+codigo, corpo = buscar(9)
+if codigo == 200:
+    print("Livro:", corpo["titulo"])
+else:
+    print("Não deu certo. Código:", codigo)
+'''
+ler = """
+`KeyError: 'titulo'` aparece na linha 10, dentro do aplicativo, longe da causa. O aplicativo fez o certo: viu 200, que significa sucesso, e procurou o título.
+
+Quem errou foi a API. O carimbo dizia "feito" em um formulário que não foi atendido.
+"""
+conserto = '''
+livros = {1: "Dom Casmurro"}
+
+def buscar(numero):
+    if numero not in livros:
+        return 404, {"erro": "livro não encontrado"}
+    return 200, {"titulo": livros[numero]}
+
+codigo, corpo = buscar(9)
+if codigo == 200:
+    print("Livro:", corpo["titulo"])
+else:
+    print("Não deu certo. Código:", codigo)
+'''
+porque = "Navegadores, caches e painéis de monitoramento decidem pelo código, sem abrir o corpo. Os códigos 4xx dizem que o pedido precisa mudar. Os 5xx dizem que o servidor falhou com um pedido que parecia válido."
+
+[agora]
+pedido = "Escreva `apagar(numero)`, que faz o papel de `DELETE /livros/2`. Ela responde 204 quando apaga e 404 quando não havia nada. Envie o mesmo pedido duas vezes. Repetir mudou o estado da biblioteca?"
+dica = '204 significa "deu certo e não há corpo na resposta". Guarde uma cópia do dicionário depois do primeiro pedido e compare com o estado depois do segundo.'
+solucao = '''
+livros = {1: "Dom Casmurro", 2: "Torto Arado"}
+
+def apagar(numero):
+    if numero not in livros:
+        return 404
+    del livros[numero]
+    return 204
+
+print("Primeiro pedido:", apagar(2))
+depois_do_primeiro = dict(livros)
+print("Segundo pedido:", apagar(2))
+print("Mesmo estado?", livros == depois_do_primeiro)
+'''
+explica = "Os códigos são diferentes, 204 e 404, mas o estado é o mesmo. É isso que **idempotente** quer dizer: um pedido ou vários iguais deixam o servidor com o mesmo efeito pretendido. A resposta pode mudar."
+
+[lembrar]
+resumo = "O método declara a intenção, o código declara o resultado, e os dois têm significado combinado."
+[[lembrar.perguntas]]
+p = "Por que um aplicativo pode repetir um `PUT` e precisa de cuidado com um `POST`?"
+r = "O `PUT` é idempotente: repetir deixa o mesmo estado. O `POST` não tem essa garantia e pode criar duas vezes."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre 4xx e 5xx?"
+r = "4xx indica um problema no pedido. 5xx indica que o servidor não conseguiu atender um pedido que parecia válido."
+[[lembrar.perguntas]]
+p = "Um `GET` pode apagar um registro?"
+r = "Não deve. `GET` é um método seguro, só de leitura. Navegadores e robôs seguem links por conta própria e apagariam dados."
+[[lembrar.perguntas]]
+p = "Todo `PATCH` pode ser repetido sem efeito extra?"
+r = 'Não. "Troque para 3" pode. "Some 1" muda o valor a cada vez.'
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9110 (2022), HTTP Semantics"
+url = "https://www.rfc-editor.org/rfc/rfc9110.html"
+apoia = "Significado dos métodos, dos códigos e dos cabeçalhos; quais métodos são seguros e quais são idempotentes."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 5789 (2010), PATCH Method for HTTP"
+url = "https://www.rfc-editor.org/rfc/rfc5789.html"
+apoia = "O `PATCH` não é seguro nem idempotente por definição, mas pode ser usado de forma idempotente."
+
+[[visuais]]
+id = "balcao"
+secao = "imagine"
+titulo = "O pedido leva uma intenção; a resposta traz um carimbo"
+como = "Ilustração. À esquerda, o formulário do pedido: método, endereço e cabeçalho. À direita, a resposta com o código. O ponto mostra a ida e a volta."
+alt = "Um formulário com PUT, o endereço do livro 2 e o tipo do conteúdo vai para outro papel, carimbado com 201 criado"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="18" y="28" width="156" height="190" rx="8" fill="#f3ead2"/><rect x="236" y="28" width="146" height="190" rx="8" fill="#f3ead2"/><g fill="#1d2630" font-size="15"><text x="32" y="54" font-weight="700">Pedido</text><text x="250" y="54" font-weight="700">Resposta</text><text x="32" y="86" fill="#5d4a1f">método</text><text x="32" y="138" fill="#5d4a1f">endereço</text><text x="32" y="188" fill="#5d4a1f">cabeçalho</text><text x="32" y="207">tipo: JSON</text><text x="250" y="188" fill="#5d4a1f">cabeçalho</text><text x="250" y="207">/livros/2</text></g><g fill="#1d2630" font-size="20" font-weight="700"><text x="32" y="109">PUT</text><text x="32" y="162">/livros/2</text></g><g transform="rotate(-8 309 116)"><rect x="252" y="80" width="114" height="68" rx="8" fill="none" stroke="#1f7a4d" stroke-width="4"/><text x="309" y="112" text-anchor="middle" font-size="28" font-weight="700" fill="#1f7a4d">201</text><text x="309" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#1f7a4d">criado</text></g><g stroke="#a9b7c6" stroke-width="3" fill="none"><path d="M180 90H226"/><path d="M230 160H184"/></g><path d="M222 83l12 7-12 7zM188 153l-12 7 12 7z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M180 90H230V160H180"/></circle></svg>
+'''
+
+[[visuais]]
+id = "metodos"
+secao = "linhas"
+titulo = "Só alguns métodos aceitam repetição sem efeito extra"
+como = "Matriz. Cada linha é um método. A marca diz qual garantia a RFC 9110 e a RFC 5789 dão a ele."
+alt = "Matriz de métodos: GET só lê e pode repetir; PUT e DELETE podem repetir; POST e PATCH não têm garantia"
+spec = '''{"type":"matrix","title":"","represents":"garantias de cada método","width":640,"labelWidth":190,"rows":["GET: ler","PUT: pôr no lugar","DELETE: apagar","PATCH: mudar parte","POST: criar"],"cols":["Só leitura","Pode repetir"],"cells":{"GET: ler|Só leitura":"sim","GET: ler|Pode repetir":"sim","PUT: pôr no lugar|Pode repetir":"sim","DELETE: apagar|Pode repetir":"sim"},"values":{"sim":"consumer"},"legend":{"sim":"garantido pelo padrão"}}'''

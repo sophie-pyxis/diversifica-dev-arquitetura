@@ -1,0 +1,184 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um banco de dados guarda linhas em tabelas e responde a perguntas escritas em SQL. O SQLite faz isso dentro do seu programa, em um único arquivo."
+imagine = """
+Um posto de saúde guarda fichas em um arquivo de gavetas. Cada gaveta aceita um só tipo de ficha, com os mesmos campos impressos. Para achar alguém, você não vira a gaveta no chão: pede à pessoa do arquivo "as fichas com vacina em dia, por ordem de nome".
+
+A gaveta é a **tabela**, a ficha é a **linha**, o campo impresso é a **coluna**. SQL é a língua do pedido: você diz o que quer, não como procurar.
+"""
+
+[preveja]
+intro = "`:memory:` cria um banco que existe só enquanto o programa roda. As palavras em maiúsculas são comandos de SQL; a maiúscula é costume, não regra."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE livro (id INTEGER PRIMARY KEY, titulo TEXT, paginas INTEGER)")
+banco.execute("INSERT INTO livro (titulo, paginas) VALUES ('Iracema', 120)")
+banco.execute("INSERT INTO livro (titulo, paginas) VALUES ('Torto Arado', 264)")
+banco.execute("INSERT INTO livro (titulo, paginas) VALUES ('Dom Casmurro', 256)")
+
+pergunta = "SELECT id, titulo FROM livro WHERE paginas > 200 ORDER BY titulo"
+linhas = banco.execute(pergunta).fetchall()
+for id, titulo in linhas:
+    print(id, titulo)
+total = banco.execute("SELECT count(*) FROM livro").fetchone()
+print(total)
+'''
+pergunta = "Ninguém informou o `id`. Qual linha aparece primeiro: `2 Torto Arado`, `3 Dom Casmurro` ou `None Dom Casmurro`?"
+resposta = "Aparece `3 Dom Casmurro`. O banco numerou as linhas sozinho, porque `id` é a chave primária inteira. A ordem veio de `ORDER BY titulo`: D vem antes de T. Iracema ficou fora pelo número de páginas."
+
+[rodar]
+intro = "Olhe `linhas` e `total`. Cada linha do banco chega como tupla, até quando há um valor só: `(3,)`. Os números de páginas são aproximados, só para o exemplo."
+
+[[linhas]]
+n = 1
+faz = "Traz o módulo que já vem com o Python."
+porque = "Não há servidor para instalar."
+[[linhas]]
+n = 3
+faz = "Abre um banco em memória."
+porque = "Com um nome de arquivo no lugar, os dados ficariam no disco."
+[[linhas]]
+n = 4
+faz = "Cria a tabela com três colunas."
+porque = "`PRIMARY KEY` é o valor que identifica cada linha, sem repetição."
+[[linhas]]
+n = 5
+faz = "Insere o primeiro livro."
+porque = "Citar as colunas evita depender da ordem delas."
+[[linhas]]
+n = 6
+faz = "Insere o segundo."
+porque = "Textos em SQL usam aspas simples."
+[[linhas]]
+n = 7
+faz = "Insere o terceiro."
+porque = "Cada `INSERT` acrescenta uma linha."
+[[linhas]]
+n = 9
+faz = "Escreve a pergunta."
+porque = "Quatro partes: que colunas, de que tabela, com que condição e em que ordem."
+[[linhas]]
+n = 10
+faz = "Faz a pergunta e junta as linhas em uma lista."
+porque = "`fetchall` traz tudo. Em tabelas grandes, peça só uma parte."
+[[linhas]]
+n = 11
+faz = "Percorre as linhas."
+porque = "A tupla se abre em dois nomes."
+[[linhas]]
+n = 12
+faz = "Mostra número e título."
+porque = "Só as duas colunas pedidas vieram."
+[[linhas]]
+n = 13
+faz = "Pede a contagem e pega uma linha."
+porque = "`fetchone` traz a primeira linha do resultado."
+[[linhas]]
+n = 14
+faz = "Mostra a contagem."
+porque = "A vírgula em `(3,)` mostra que é uma tupla de um item."
+
+[quebre]
+intro = "Agora o banco é um arquivo. O programa guarda um livro, fecha e abre de novo."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect("biblioteca.db")
+banco.execute("CREATE TABLE livro (titulo TEXT)")
+banco.execute("INSERT INTO livro VALUES ('Iracema')")
+print("antes de fechar:", banco.execute("SELECT * FROM livro").fetchall())
+banco.close()
+
+banco = sqlite3.connect("biblioteca.db")
+print("depois de abrir:", banco.execute("SELECT * FROM livro").fetchall())
+banco.close()
+'''
+ler = """
+Antes de fechar, o livro estava lá. Depois de abrir, a lista está vazia. A tabela existe, a linha não.
+
+O `INSERT` abriu uma transação, um rascunho que só esta conexão enxerga. Ninguém confirmou o rascunho, e ao fechar ele foi descartado.
+"""
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect("biblioteca.db")
+banco.execute("CREATE TABLE livro (titulo TEXT)")
+banco.execute("INSERT INTO livro VALUES ('Iracema')")
+banco.commit()
+print("antes de fechar:", banco.execute("SELECT * FROM livro").fetchall())
+banco.close()
+
+banco = sqlite3.connect("biblioteca.db")
+print("depois de abrir:", banco.execute("SELECT * FROM livro").fetchall())
+banco.close()
+'''
+porque = "`commit()` confirma o que foi escrito. O teste que olha a mesma conexão não pega este erro, porque ela vê o próprio rascunho. Confira sempre com uma conexão nova."
+
+[agora]
+pedido = "Corrija e apague. Partindo dos três livros, mude as páginas de Iracema para 128 com `UPDATE` e apague Torto Arado com `DELETE`. Mostre quantas linhas cada comando mexeu e o que sobrou."
+dica = "`UPDATE livro SET paginas = 128 WHERE ...`. O resultado de `execute` tem `.rowcount`. Pense no que aconteceria sem o `WHERE`."
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE livro (id INTEGER PRIMARY KEY, titulo TEXT, paginas INTEGER)")
+banco.execute("""INSERT INTO livro (titulo, paginas)
+                 VALUES ('Iracema', 120), ('Torto Arado', 264), ('Dom Casmurro', 256)""")
+mudou = banco.execute("UPDATE livro SET paginas = 128 WHERE id = 1").rowcount
+apagou = banco.execute("DELETE FROM livro WHERE id = 2").rowcount
+banco.commit()
+print("mudou:", mudou, "apagou:", apagou)
+for linha in banco.execute("SELECT * FROM livro ORDER BY id"):
+    print(linha)
+'''
+explica = "Sem `WHERE`, os dois comandos valem para a tabela inteira. Conferir `rowcount` antes do `commit()` é uma proteção: se vier 3 no lugar de 1, chame `rollback()` e o rascunho some."
+
+[lembrar]
+resumo = "Crie a tabela, insira, confirme com `commit` e pergunte com `SELECT`."
+[[lembrar.perguntas]]
+p = "Sem `ORDER BY`, em que ordem as linhas chegam?"
+r = "Em nenhuma ordem garantida. Se a ordem importa, peça."
+[[lembrar.perguntas]]
+p = "Quando o SQLite deixa de ser uma boa escolha?"
+r = "Quando muitos programas precisam escrever ao mesmo tempo, ou quando as máquinas acessam o banco pela rede. Ele aceita uma escrita por vez."
+[[lembrar.perguntas]]
+p = "Para que serve a chave primária?"
+r = "Para apontar uma linha sem dúvida, mesmo que dois livros tenham o mesmo título."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gaffney e outros (2022), SQLite: past, present, and future"
+url = "https://doi.org/10.14778/3554821.3554842"
+apoia = "O SQLite roda dentro do programa, em um arquivo, e é descrito como o motor de banco mais instalado do mundo. DOI 10.14778/3554821.3554842."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Codd (1970), A relational model of data for large shared data banks"
+url = "https://doi.org/10.1145/362384.362685"
+apoia = "O artigo que propôs guardar dados em relações, a base das tabelas. DOI 10.1145/362384.362685."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação de Python: sqlite3"
+url = "https://docs.python.org/pt-br/3/library/sqlite3.html"
+apoia = "Conexão, `execute`, `commit` e a transação aberta pelo `INSERT`."
+
+[[visuais]]
+id = "gaveta"
+secao = "imagine"
+titulo = "Uma tabela guarda fichas do mesmo formato"
+como = "Ilustração. A gaveta aberta é a tabela. Cada ficha é uma linha, e os campos impressos são as colunas."
+alt = "Um arquivo de aço com uma gaveta aberta; dela saem três fichas com id, título e páginas"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="14" y="16" width="112" height="228" rx="6" fill="#64748b"/><g fill="#94a3b8"><rect x="22" y="26" width="96" height="62" rx="4"/><rect x="22" y="172" width="96" height="62" rx="4"/></g><g fill="#334155"><rect x="52" y="52" width="36" height="8" rx="4"/><rect x="52" y="198" width="36" height="8" rx="4"/></g><rect x="22" y="98" width="96" height="66" fill="#0f1419"/><path d="M118 98l26 14v80l-26-28z" fill="#475569"/><rect x="40" y="112" width="104" height="80" rx="4" fill="#cbd5e1"/><text x="92" y="146" text-anchor="middle" font-size="18" font-weight="700" fill="#1d2630">livro</text><text x="92" y="170" text-anchor="middle" font-size="15" fill="#1d2630">tabela</text><g font-size="15" fill="#facc15"><text x="176" y="34">id</text><text x="212" y="34">título</text><text x="324" y="34">páginas</text></g><g fill="#f3ead2"><rect x="162" y="46" width="226" height="46" rx="5"/><rect x="162" y="104" width="226" height="46" rx="5"/><rect x="162" y="162" width="226" height="46" rx="5"/></g><g stroke="#c9b98a" stroke-width="2"><path d="M202 46v46M316 46v46M202 104v46M316 104v46M202 162v46M316 162v46"/></g><g fill="#1d2630" font-size="16"><text x="177" y="75">1</text><text x="177" y="133">2</text><text x="177" y="191">3</text><text x="210" y="75">Iracema</text><text x="210" y="133">Torto Arado</text><text x="210" y="191" font-size="15">Dom Casmurro</text><text x="338" y="75">120</text><text x="338" y="133">264</text><text x="338" y="191">256</text></g><text x="275" y="238" text-anchor="middle" font-size="15" fill="#a9b7c6">cada ficha é uma linha</text><path d="M148 152H160" stroke="#facc15" stroke-width="3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M144 152H164"/></circle></svg>
+'''
+
+[[visuais]]
+id = "filtro"
+secao = "linhas"
+titulo = "A pergunta reduz a tabela em etapas"
+como = "Etapas. Comece com todas as linhas e siga a flecha. É a ordem de pensar, não necessariamente a que o banco usa."
+alt = "Quatro etapas: da tabela livro, filtrar mais de 200 páginas, escolher id e título, ordenar por título"
+spec = '''{"type":"chevrons","title":"","represents":"como ler o SELECT","steps":[{"label":"FROM","sub":"3 linhas"},{"label":"WHERE","sub":"sobram 2"},{"label":"SELECT","sub":"2 colunas"},{"label":"ORDER BY","sub":"por título"}]}'''

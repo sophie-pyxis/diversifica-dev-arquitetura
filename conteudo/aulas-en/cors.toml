@@ -1,0 +1,231 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "CORS tells the browser which other sites may read your API's response. It does not stop the request from arriving. Against forged requests, the API needs another defence."
+imagine = """
+In an office building, reception hands letters only to people who work there. A stranger can still drop a letter in the box: it gets in. What they cannot do is read the reply.
+
+Now imagine that the letter says "cancel my contract" and uses headed paper belonging to someone who works there. Nobody read any reply, and the damage is done. A **forged request** is that letter.
+"""
+
+[preveja]
+intro = "An **origin** is the set of protocol, name and port, such as `https://panel.test`. The browser sends the page's origin in the `Origin` header. `TestClient` is not a browser: it shows everything the server answered."
+codigo = '''
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["https://panel.test"])
+served = []
+
+@app.get("/marks")
+def marks():
+    served.append("marks")
+    return [9, 6]
+
+client = TestClient(app)
+for origin in ["https://panel.test", "https://other.test"]:
+    response = client.get("/marks", headers={"Origin": origin})
+    print(origin, response.status_code, response.headers.get("access-control-allow-origin"))
+print("the route ran:", len(served), "times")
+'''
+pergunta = "Only `https://panel.test` is on the list. How many times did the route run: 1 or 2?"
+resposta = "It ran twice, and both answered 200. The difference is one header: for the unknown site, the permission to read is missing, `None`. The browser is the one that hides the response from the page, after the server has already done the work."
+
+[rodar]
+intro = "Follow the `served` list. It grows for the origin that is not on the list as well."
+
+[[linhas]]
+n = 1
+faz = "Brings in the framework."
+porque = "The CORS rule is configured here, not in each route."
+[[linhas]]
+n = 2
+faz = "Brings in the CORS piece."
+porque = "Middleware is code that wraps around every route."
+[[linhas]]
+n = 3
+faz = "Brings in the test client."
+porque = "It imitates the requests from both sites."
+[[linhas]]
+n = 5
+faz = "Creates the application."
+porque = "With no configuration, no other origin gets permission."
+[[linhas]]
+n = 6
+faz = "Allows one origin by its full name."
+porque = "Write down each site you know. A `*` lets any page in the world read."
+[[linhas]]
+n = 7
+faz = "Creates the list of requests served."
+porque = "It proves whether the route ran."
+[[linhas]]
+n = 9
+faz = "Links the reading route."
+porque = "This is data that only the panel should show."
+[[linhas]]
+n = 10
+faz = "Defines the route."
+porque = "It knows nothing about origins."
+[[linhas]]
+n = 11
+faz = "Notes that it served a request."
+porque = "If this were a change in the database, it would already have happened."
+[[linhas]]
+n = 12
+faz = "Returns the marks."
+porque = "The response goes out the same for both."
+[[linhas]]
+n = 14
+faz = "Creates the client."
+porque = "Outside a browser, nobody applies CORS."
+[[linhas]]
+n = 15
+faz = "Goes through the two origins."
+porque = "One is on the list, the other is not."
+[[linhas]]
+n = 16
+faz = "Makes the request as that site's page would."
+porque = "In a browser, the page cannot fake this header."
+[[linhas]]
+n = 17
+faz = "Shows the status and the permission."
+porque = "The browser reads that header and decides whether to give the response to the page."
+[[linhas]]
+n = 18
+faz = "Shows how many times the route ran."
+porque = "CORS neither saved nor prevented anything on the server."
+
+[quebre]
+intro = "The person is logged in to the API through a cookie. They open another site, which quietly submits a form. The browser may attach the cookie on its own."
+codigo = '''
+from fastapi import Cookie, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["https://panel.test"])
+email = {"ana": "ana@school.test"}
+
+@app.post("/email")
+def change(new: str, session: str = Cookie()):
+    email[session] = new
+    return "changed"
+
+anas_browser = TestClient(app, cookies={"session": "ana"})
+anas_browser.post("/email?new=x@other.test", headers={"Origin": "https://other.test"})
+print("Ana's email:", email["ana"])
+'''
+ler = """
+Ana's email now belongs to someone else, who can ask for a new password. The CORS list was right and did not help: the other site did not want to read the response, only to cause the change.
+
+The flaw is called **CSRF**, cross-site request forgery. It exists because the cookie proves who the person is, but not that they wanted this.
+"""
+conserto = '''
+from fastapi import Cookie, Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+email = {"ana": "ana@school.test"}
+
+def same_house(origin: str = Header(default="")):
+    if origin != "https://panel.test":
+        raise HTTPException(403, "origin not accepted")
+
+@app.post("/email", dependencies=[Depends(same_house)])
+def change(new: str, session: str = Cookie()):
+    email[session] = new
+    return "changed"
+
+anas_browser = TestClient(app, cookies={"session": "ana"})
+anas_browser.post("/email?new=x@other.test", headers={"Origin": "https://other.test"})
+print("Ana's email:", email["ana"])
+'''
+porque = "Checking the origin on the server stops the request before the change. In a real system, add defences together: a cookie with `SameSite`, which the browser stops sending on many requests from other sites, and a secret code in the form, the anti-CSRF token. Many frameworks already come with both."
+
+[agora]
+pedido = "Some requests are not sent directly by the browser. For a `DELETE` from another origin, it asks first, with `OPTIONS`: this is the **preflight**. Write `browser(origin)`, which imitates this: it asks, and sends the `DELETE` only if the response is 200 and carries the permission. Test with both origins."
+dica = 'Allow the method with `allow_methods=["DELETE"]`. The question carries the headers `Origin` and `Access-Control-Request-Method`.'
+solucao = '''
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["https://panel.test"], allow_methods=["DELETE"])
+deleted = []
+
+@app.delete("/notices/{id}")
+def delete(id: int):
+    deleted.append(id)
+
+def browser(origin, id):
+    client = TestClient(app)
+    question = {"Origin": origin, "Access-Control-Request-Method": "DELETE"}
+    licence = client.options(f"/notices/{id}", headers=question)
+    if licence.status_code != 200 or "access-control-allow-origin" not in licence.headers:
+        return f"preflight {licence.status_code}: DELETE not sent"
+    return f"DELETE {client.delete(f'/notices/{id}', headers={'Origin': origin}).status_code}"
+
+print("panel:", browser("https://panel.test", 1))
+print("other:", browser("https://other.test", 2))
+print("deleted:", deleted)
+'''
+explica = "Here notice 2 was spared, because the browser asked first. The question happens only for requests out of the ordinary: other methods, or a JSON body. A traditional form goes straight through, which is why the attack in the previous section works. The preflight helps, but it does not replace the defence against CSRF."
+
+[lembrar]
+resumo = "CORS protects reading in the browser; against a forged action, check the origin, the cookie and the token on the server."
+[[lembrar.perguntas]]
+p = "Does CORS stop a Python program from calling your API?"
+r = "No. Only browsers apply CORS. Authentication and usage limits exist for that."
+[[lembrar.perguntas]]
+p = "A CORS error appears in the console. Where is it fixed?"
+r = "On the server that responds, by allowing the right origin. It is not a fault in the page that made the call."
+[[lembrar.perguntas]]
+p = "Does an API that takes a token in the `Authorization` header suffer from CSRF?"
+r = "Usually not. The browser does not attach that header on its own, unlike a cookie."
+[[lembrar.perguntas]]
+p = "Why not allow `*` and be done with it?"
+r = "For public data, you can. For the data of someone logged in, no: browsers do not even accept `*` with credentials, and echoing back any origin recreates the problem."
+
+[[fontes]]
+tipo = "norma"
+texto = "WHATWG, Fetch Standard"
+url = "https://fetch.spec.whatwg.org/"
+apoia = "The CORS protocol, the preflight and the rule about credentials with `*`."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Barth, Jackson and Mitchell (2008), Robust defenses for cross-site request forgery"
+url = "https://doi.org/10.1145/1455770.1455782"
+apoia = "Compares three defences against CSRF and the limitations of each. DOI 10.1145/1455770.1455782."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, Cross-Site Request Forgery Prevention Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+apoia = "A token in the form, `SameSite` and checking the origin."
+
+[[fontes]]
+tipo = "oficial"
+texto = "FastAPI documentation: CORS"
+url = "https://fastapi.tiangolo.com/tutorial/cors/"
+apoia = "The configuration of `CORSMiddleware`."
+
+[[visuais]]
+id = "leitura"
+secao = "rodar"
+titulo = "The request arrives; the response is what gets held back"
+como = "Read from top to bottom. The other site can send. The browser stops the response on the way back."
+alt = "The other site sends a request that goes through the browser and reaches the API; the response comes back and is stopped at the browser"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="20" y="14" width="360" height="156" rx="12" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><path d="M20 42h360" stroke="#94a3b8" stroke-width="2"/><g><circle cx="38" cy="28" r="5" fill="#fb8b8b"/><circle cx="54" cy="28" r="5" fill="#facc15"/><circle cx="70" cy="28" r="5" fill="#34d399"/></g><text x="200" y="34" text-anchor="middle" font-size="15" fill="#a9b7c6">browser</text><rect x="100" y="54" width="200" height="40" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="80" text-anchor="middle" font-size="16" fill="#e6edf3">the other site's page</text><rect x="100" y="214" width="200" height="44" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="242" text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3">your API</text><path d="M150 94V204" stroke="#facc15" stroke-width="3"/><path d="M143 202h14l-7 12z" fill="#facc15"/><path d="M250 214V148" stroke="#6aaeff" stroke-width="3" stroke-dasharray="7 5"/><path d="M226 140h48" stroke="#fb8b8b" stroke-width="8" stroke-linecap="round"/><g font-size="15"><text x="140" y="128" text-anchor="end" fill="#fde68a">request</text><text x="140" y="148" text-anchor="end" fill="#fde68a">goes in</text><text x="284" y="128" fill="#fecaca">reading</text><text x="284" y="148" fill="#fecaca">blocked</text></g><g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 94V206"/></circle><circle class="pulso" r="5" fill="#6aaeff"><animateMotion dur="2.4s" repeatCount="indefinite" path="M250 212V150"/></circle></g></svg>
+'''
+
+[[visuais]]
+id = "quadro"
+secao = "lembrar"
+titulo = "Each defence covers a different question"
+como = "Matrix. Choose the column of the problem and see which rows cover it."
+alt = "CORS covers reading the response from another site; SameSite, a token in the form and checking the origin cover the forged action; login covers a program outside the browser"
+spec = '''{"type":"matrix","title":"","represents":"what each defence covers","width":640,"labelWidth":180,"rows":["CORS","SameSite","Form token","Check origin","Login"],"cols":["Read reply","Forged action","Outside browser"],"cells":{"CORS|Read reply":"yes","SameSite|Forged action":"yes","Form token|Forged action":"yes","Check origin|Forged action":"yes","Login|Outside browser":"yes"},"values":{"yes":"consumer"},"legend":{"yes":"helps to stop it"}}'''

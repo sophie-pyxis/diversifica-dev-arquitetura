@@ -1,0 +1,247 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um erro útil diz o que aconteceu e o que a pessoa pode fazer, sempre no mesmo formato. Os detalhes internos ficam no registro do servidor, não na resposta."
+imagine = """
+Você leva um rádio à oficina e ele não tem conserto. O recibo diz: "peça fora de linha, traga outro rádio". Isso ajuda. Um recibo com "erro 7" não ajuda. E um recibo com a senha do cofre da oficina ajuda a pessoa errada.
+
+A resposta de erro é o recibo. O caderno interno da oficina é o registro, que só a equipe lê.
+"""
+
+[preveja]
+intro = "A RFC 9457 define um formato comum para erros de API, com `type`, `title`, `status` e `detail`. Aqui uma cooperativa tem 3 sacos de arroz, e alguém pede 5."
+codigo = '''
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+class SemEstoque(Exception):
+    pass
+
+@app.exception_handler(SemEstoque)
+def explicar(pedido, erro):
+    corpo = {"type": "https://api.test/erros/sem-estoque", "title": "Estoque insuficiente",
+             "status": 409, "detail": str(erro)}
+    return JSONResponse(corpo, 409, media_type="application/problem+json")
+
+@app.post("/retiradas")
+def retirar(sacos: int):
+    if sacos > 3:
+        raise SemEstoque(f"Você pediu {sacos} sacos. Há 3.")
+    return {"retirados": sacos}
+
+resposta = TestClient(app).post("/retiradas?sacos=5")
+print(resposta.status_code, resposta.headers["content-type"])
+print(resposta.json()["detail"])
+'''
+pergunta = "A rota lança uma exceção e ninguém usa `try`. O que a pessoa recebe: o código 500, o código 409 ou nenhuma resposta?"
+resposta = "Recebe 409, com a frase sobre os sacos. O tratador ligado a `SemEstoque` pegou a exceção no caminho e montou a resposta. 409 significa conflito com o estado atual: o pedido faz sentido, mas não com o estoque de agora."
+
+[rodar]
+intro = "Olhe o tipo do conteúdo na primeira linha da saída. É ele que avisa ao programa do outro lado que o corpo segue o formato padrão de erro."
+
+[[linhas]]
+n = 1
+faz = "Traz o framework."
+porque = "Ele permite registrar tratadores de exceção."
+[[linhas]]
+n = 2
+faz = "Traz a resposta em JSON que você monta por inteiro."
+porque = "Aqui é preciso escolher o código e o tipo do conteúdo."
+[[linhas]]
+n = 3
+faz = "Traz o cliente de teste."
+porque = "Ele recebe o erro como um aplicativo receberia."
+[[linhas]]
+n = 5
+faz = "Cria a aplicação."
+porque = "Os tratadores valem para todas as rotas dela."
+[[linhas]]
+n = 7
+faz = "Cria um erro com nome do assunto."
+porque = "A regra da cooperativa não precisa saber nada de HTTP."
+[[linhas]]
+n = 8
+faz = "Não acrescenta nada à exceção."
+porque = "O nome já é suficiente para o tratador reconhecê-la."
+[[linhas]]
+n = 10
+faz = "Liga o tratador ao tipo de erro."
+porque = "A tradução para HTTP fica em um lugar só."
+[[linhas]]
+n = 11
+faz = "Recebe o pedido e o erro."
+porque = "O FastAPI entrega os dois."
+[[linhas]]
+n = 12
+faz = "Monta os dois primeiros campos."
+porque = "`type` identifica a espécie de problema com um endereço; `title` é o nome dela, igual em toda ocorrência."
+[[linhas]]
+n = 13
+faz = "Completa com o código e o caso concreto."
+porque = "`detail` fala desta vez: quantos sacos e quantos há."
+[[linhas]]
+n = 14
+faz = "Responde com 409 e o tipo de conteúdo da RFC."
+porque = "Um programa pode reconhecer o formato antes de abrir o corpo."
+[[linhas]]
+n = 16
+faz = "Cria a rota de retirada."
+porque = "`POST` porque cada retirada é um fato novo."
+[[linhas]]
+n = 17
+faz = "Recebe a quantidade."
+porque = "Vem depois do `?` no endereço."
+[[linhas]]
+n = 18
+faz = "Confere o limite."
+porque = "É uma regra do negócio, não um defeito do programa."
+[[linhas]]
+n = 19
+faz = "Lança o erro com uma frase que ajuda."
+porque = "Diz o que foi pedido e o que é possível."
+[[linhas]]
+n = 20
+faz = "Responde quando há estoque."
+porque = "O caminho comum continua curto."
+[[linhas]]
+n = 22
+faz = "Pede 5 sacos."
+porque = "É mais do que existe."
+[[linhas]]
+n = 23
+faz = "Mostra o código e o tipo do conteúdo."
+porque = "Os dois vêm antes do corpo."
+[[linhas]]
+n = 24
+faz = "Mostra o detalhe."
+porque = "É a frase que o aplicativo pode mostrar à pessoa."
+
+[quebre]
+intro = 'Para "ajudar", alguém devolve o texto da exceção em qualquer falha. O endereço e a senha abaixo são inventados.'
+codigo = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+def ler_estoque():
+    raise ConnectionError("sem resposta de app:senha-de-teste@banco-interno.test")
+
+@app.get("/estoque")
+def estoque():
+    try:
+        return ler_estoque()
+    except ConnectionError as erro:
+        return {"erro": str(erro)}
+
+resposta = TestClient(app).get("/estoque")
+print(resposta.status_code, resposta.json())
+'''
+ler = """
+Há dois defeitos na mesma linha da tela. O usuário, a senha e o nome do servidor de banco saíram na resposta, para qualquer pessoa ler. E o código é 200, como se tudo tivesse dado certo.
+
+A mensagem foi escrita para quem cuida do banco. Foi entregue a quem usa a API.
+"""
+conserto = '''
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+registro = []
+
+def ler_estoque():
+    raise ConnectionError("sem resposta de banco-interno.test")
+
+@app.get("/estoque")
+def estoque():
+    try:
+        return ler_estoque()
+    except ConnectionError as erro:
+        registro.append(("caso-001", str(erro)))
+        corpo = {"title": "Serviço indisponível", "status": 503, "caso": "caso-001"}
+        return JSONResponse(corpo, 503, media_type="application/problem+json")
+
+resposta = TestClient(app).get("/estoque")
+print(resposta.status_code, resposta.json())
+print("só no servidor:", registro)
+'''
+porque = "O número do caso liga as duas metades: a pessoa informa o número, e a equipe acha o detalhe no registro. A senha saiu também do registro, porque registros são copiados e lidos por muita gente."
+
+[agora]
+pedido = "Os erros de validação do FastAPI saem em outro formato, com `detail` como lista. Registre um tratador para `RequestValidationError` que responda 422 no formato da RFC 9457, com um campo extra `campos`. Teste com `sacos=muitos`."
+dica = "Importe de `fastapi.exceptions`. `erro.errors()` devolve a lista, e o último item de `loc` é o nome do campo. A RFC permite acrescentar campos próprios."
+solucao = '''
+from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.exception_handler(RequestValidationError)
+def explicar_entrada(pedido, erro):
+    campos = [falha["loc"][-1] for falha in erro.errors()]
+    corpo = {"title": "Dados inválidos", "status": 422, "campos": campos}
+    return JSONResponse(corpo, 422, media_type="application/problem+json")
+
+@app.post("/retiradas")
+def retirar(sacos: int):
+    return {"retirados": sacos}
+
+resposta = TestClient(app).post("/retiradas?sacos=muitos")
+print(resposta.status_code, resposta.json())
+'''
+explica = "Quem usa a API agora trata todos os erros com o mesmo código. Sem `type`, a RFC manda entender `about:blank`: o problema não diz mais do que o próprio código de status."
+
+[lembrar]
+resumo = "Um formato só para todos os erros, uma frase que ajuda a corrigir e nada de dentro do servidor na resposta."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre `title` e `detail`?"
+r = "`title` nomeia a espécie de problema e não muda de um caso para outro. `detail` explica esta ocorrência."
+[[lembrar.perguntas]]
+p = "Um programa deve ler a frase de `detail` para decidir o que fazer?"
+r = "Não. A frase pode mudar. Ele deve usar `type`, `status` ou um campo próprio."
+[[lembrar.perguntas]]
+p = "O que nunca sai em uma resposta de erro?"
+r = "Senha, endereço interno, consulta SQL, caminho de arquivo e o rastro da exceção."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9457 (2023), Problem Details for HTTP APIs"
+url = "https://www.rfc-editor.org/rfc/rfc9457.html"
+apoia = "Os campos, o tipo `application/problem+json`, os campos extras e o aviso de que o formato não é ferramenta de depuração."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do FastAPI: tratamento de erros"
+url = "https://fastapi.tiangolo.com/tutorial/handling-errors/"
+apoia = "Como registrar um tratador para uma exceção própria e para a de validação."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, Error Handling Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html"
+apoia = "Responder de forma genérica e guardar o detalhe no servidor."
+
+[[visuais]]
+id = "recibo"
+secao = "imagine"
+titulo = "A pessoa recebe o que ajuda; a equipe guarda o resto"
+como = "Ilustração. À esquerda, o recibo entregue. À direita, o caderno que não sai da oficina. O número do caso aparece nos dois."
+alt = "Um recibo com título, detalhe e número do caso, ligado por esse número a um caderno trancado com o motivo interno"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M20 26h150v190l-15-10-15 10-15-10-15 10-15-10-15 10-15-10-15 10-15-10-15 10z" fill="#f3ead2"/><g fill="#1d2630" font-size="15"><text x="34" y="54" font-weight="700" font-size="17">Recibo</text><text x="34" y="84">Sem estoque</text><text x="34" y="110">Pediu 5, há 3</text><text x="34" y="136">Código 409</text></g><rect x="30" y="150" width="130" height="30" rx="5" fill="#fde68a"/><text x="95" y="170" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2630">caso 001</text><rect x="232" y="26" width="150" height="190" rx="8" fill="#7c3f58"/><path d="M250 26v190" stroke="#5a2b3f" stroke-width="5"/><g fill="#fff" font-size="15"><text x="262" y="54" font-weight="700" font-size="17">Registro</text><text x="262" y="84">qual servidor</text><text x="262" y="110">qual falha</text></g><rect x="262" y="150" width="108" height="30" rx="5" fill="#fde68a"/><text x="316" y="170" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2630">caso 001</text><g transform="translate(10 -76)"><rect x="336" y="112" width="30" height="24" rx="4" fill="#facc15"/><path d="M342 112v-8a9 9 0 0 1 18 0v8" fill="none" stroke="#facc15" stroke-width="4"/></g><path d="M162 165H258" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="95" y="238">sai na resposta</text><text x="307" y="238">fica no servidor</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M162 165H258"/></circle></svg>
+'''
+
+[[visuais]]
+id = "campos"
+secao = "linhas"
+titulo = "Quatro campos respondem a quatro perguntas"
+como = "Leia por linha: à esquerda a pergunta, à direita o campo que a responde."
+alt = "Quatro pares: que tipo de problema, type; como se chama, title; qual o código, status; o que houve desta vez, detail"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><g fill="#17202c"><rect x="10" y="12" width="380" height="46" rx="8"/><rect x="10" y="66" width="380" height="46" rx="8"/><rect x="10" y="120" width="380" height="46" rx="8"/><rect x="10" y="174" width="380" height="46" rx="8"/></g><g fill="#322a46" stroke="#c084fc" stroke-width="2"><rect x="278" y="18" width="104" height="34" rx="6"/><rect x="278" y="72" width="104" height="34" rx="6"/><rect x="278" y="126" width="104" height="34" rx="6"/><rect x="278" y="180" width="104" height="34" rx="6"/></g><g font-size="16" fill="#e6edf3"><text x="24" y="41">Que espécie de problema?</text><text x="24" y="95">Como ele se chama?</text><text x="24" y="149">Qual é o código HTTP?</text><text x="24" y="203">O que houve desta vez?</text></g><g font-size="17" font-weight="700" fill="#e9d5ff" font-family="monospace" text-anchor="middle"><text x="330" y="41">type</text><text x="330" y="95">title</text><text x="330" y="149">status</text><text x="330" y="203">detail</text></g></svg>
+'''

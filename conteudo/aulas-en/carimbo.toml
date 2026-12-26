@@ -1,0 +1,178 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Every record has at least two times: when the event happened and when the system learned about it. Keep them in different columns, because they answer different questions."
+imagine = """
+A postcard was written on the beach on 30 March and arrived on 2 April. The handwritten date says when the trip happened. The postmark says when the card entered the system.
+
+If you arrange the album by the date of the postmark, the March trip appears in April.
+"""
+
+[preveja]
+intro = "Buses record their journeys. One of them lost its signal and sent its data late. The dates are fixed for the lesson."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE journey (route TEXT, happened_at TEXT, created_at TEXT)")
+journeys = [
+    ("route 1", "2026-03-30", "2026-03-30"),
+    ("route 2", "2026-03-31", "2026-04-02"),
+    ("route 3", "2026-04-01", "2026-04-01"),
+]
+database.executemany("INSERT INTO journey VALUES (?, ?, ?)", journeys)
+
+for column in ["happened_at", "created_at"]:
+    query = f"SELECT count(*) FROM journey WHERE {column} LIKE '2026-03-%'"
+    print(f"March journeys by {column}:", database.execute(query).fetchone()[0])
+'''
+pergunta = "How many journeys were made in March, and how many does the count by `created_at` show: 2 and 2, 2 and 1, or 1 and 2?"
+resposta = "2 and 1. Route 2 ran on 31 March and was recorded only on 2 April. Counting by the date of the record takes one journey out of March and, later, puts it in April."
+
+[rodar]
+intro = "Look at route 2 in the `journeys` list: its two dates are in different months."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite."
+porque = "It keeps dates as text, with no type of their own."
+[[linhas]]
+n = 3
+faz = "Opens a database in memory."
+porque = "It is there for the example."
+[[linhas]]
+n = 4
+faz = "Creates the table with both dates."
+porque = "The names say which time each one refers to. `date` alone would not."
+[[linhas]]
+n = 5
+faz = "Starts the list of journeys."
+porque = "Each tuple is a row in the table."
+[[linhas]]
+n = 6
+faz = "A journey recorded on the same day."
+porque = "This is the common case, and it hides the difference."
+[[linhas]]
+n = 7
+faz = "A journey recorded two days later."
+porque = "The signal came back only in April."
+[[linhas]]
+n = 8
+faz = "An April journey."
+porque = "It is not part of any March count."
+[[linhas]]
+n = 10
+faz = "Inserts them all at once."
+porque = "`executemany` repeats the command for each tuple."
+[[linhas]]
+n = 12
+faz = "Goes through both columns."
+porque = "The same question, asked of each time."
+[[linhas]]
+n = 13
+faz = "Builds the query."
+porque = "The name of the column comes from your code, not from outside. `LIKE '2026-03-%'` takes texts that start with March."
+[[linhas]]
+n = 14
+faz = "Shows the counts."
+porque = "The difference is the late journey."
+
+[quebre]
+intro = "There is a third time: `updated_at`. Every night, a copy of the system fetches only what has changed since last time. Someone corrected a value and forgot this column."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE journey (route TEXT, minutes INTEGER, updated_at TEXT)")
+database.execute("INSERT INTO journey VALUES ('route 1', 40, '2026-04-01T08:00')")
+last_copy = "2026-04-01T23:00"
+
+database.execute("UPDATE journey SET minutes = 55 WHERE route = 'route 1'")
+changed = database.execute("SELECT * FROM journey WHERE updated_at > ?", (last_copy,)).fetchall()
+print("the copy will fetch:", changed)
+'''
+ler = """
+The list is empty. The journey changed from 40 to 55 minutes, but the copy will never know, because the date of the change is still the old one.
+
+A column's default value applies only on `INSERT`. On `UPDATE`, nobody touches `updated_at` for you.
+"""
+conserto = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE journey (route TEXT, minutes INTEGER, updated_at TEXT)")
+database.execute("INSERT INTO journey VALUES ('route 1', 40, '2026-04-01T08:00')")
+last_copy = "2026-04-01T23:00"
+
+def correct(route, minutes, now):
+    database.execute("UPDATE journey SET minutes = ?, updated_at = ? WHERE route = ?",
+                     (minutes, now, route))
+
+correct("route 1", 55, "2026-04-02T10:00")
+changed = database.execute("SELECT * FROM journey WHERE updated_at > ?", (last_copy,)).fetchall()
+print("the copy will fetch:", changed)
+'''
+porque = "Every correction goes through a function that receives the time and writes both things together. A trigger in the database does the same, even for people who write SQL by hand. Receiving the time as an argument also keeps the test predictable."
+
+[agora]
+pedido = "Two buses sent the time with an offset: `2026-03-31T23:30:00-03:00` and `2026-04-01T01:00:00+00:00`. Find out which departure happened first, comparing them as text and then in UTC."
+dica = "`datetime.fromisoformat(text).astimezone(UTC)` moves any time with an offset to the same clock. Use `min`."
+solucao = '''
+from datetime import UTC, datetime
+
+departures = {"bus A": "2026-03-31T23:30:00-03:00", "bus B": "2026-04-01T01:00:00+00:00"}
+in_utc = {name: datetime.fromisoformat(text).astimezone(UTC) for name, text in departures.items()}
+
+print("first, as text:", min(departures, key=departures.get))
+print("first, for real:", min(in_utc, key=in_utc.get))
+for name, time in in_utc.items():
+    print(name, time.isoformat())
+'''
+explica = "Bus A's text starts with 31 March, but in UTC it left at 02:30 on 1 April, after B. Keep the instant in UTC. If the local date of the place matters, as in a daily report, keep the time zone as well."
+
+[lembrar]
+resumo = "`happened_at` tells the story of the world; `created_at` and `updated_at` tell the story of the system."
+[[lembrar.perguntas]]
+p = "Which date should you use for the month's sales?"
+r = "The date of the event. The date of the record moves everything that arrived late to another month."
+[[lembrar.perguntas]]
+p = "What is the date of the record for, then?"
+r = "To know what the system knew on a given day, to fetch only what is new and to investigate delays."
+[[lembrar.perguntas]]
+p = "Someone supplied an event date in the future. What do you do?"
+r = "Refuse it or mark it for review. The sender's clock may be wrong, which is why the time of the record comes from the server."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Snodgrass and Ahn (1985), A taxonomy of time in databases"
+url = "https://doi.org/10.1145/318898.318921"
+apoia = "A classification of the kinds of time in databases. DOI 10.1145/318898.318921."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 3339 (2002), Date and Time on the Internet: Timestamps"
+url = "https://www.rfc-editor.org/rfc/rfc3339.html"
+apoia = "The date and time format with an offset, and the condition for sorting these texts."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Bitemporal History"
+url = "https://martinfowler.com/articles/bitemporal-history.html"
+apoia = "The difference between the history of what happened and the history of what was known."
+
+[[visuais]]
+id = "postal"
+secao = "imagine"
+titulo = "The card holds two dates, and both are right"
+como = "Illustration. The handwritten date is the event. The round postmark is the record."
+alt = "A postcard with a drawing of a beach, the handwritten date 30 March and a round postmark of 2 April"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="24" y="20" width="352" height="172" rx="6" fill="#f3ead2"/><rect x="36" y="32" width="150" height="148" fill="#9cd3f5"/><circle cx="150" cy="62" r="17" fill="#facc15"/><path d="M36 124q18-10 38 0t38 0 38 0 36 0v22H36z" fill="#2f7fc4"/><path d="M36 146h150v34H36z" fill="#ecd08f"/><path d="M78 164V122" stroke="#7a4a2a" stroke-width="5"/><path d="M48 126q30-40 60 0z" fill="#f472b6"/><path d="M200 32v148" stroke="#c9b98a" stroke-width="2"/><rect x="318" y="32" width="46" height="54" fill="#34d399" stroke="#fff" stroke-width="3" stroke-dasharray="4 3"/><g class="move"><circle cx="266" cy="78" r="40" fill="none" stroke="#b91c1c" stroke-width="4"/><g fill="#b91c1c" font-weight="700" text-anchor="middle"><text x="266" y="76" font-size="17">2 April</text><text x="266" y="97" font-size="15">2026</text></g></g><text x="212" y="146" font-size="18" font-style="italic" fill="#1d3b6b">30 March</text><path d="M212 158h140M212 172h100" stroke="#8a93a5" stroke-width="3"/><g font-size="15" text-anchor="middle"><text x="110" y="222" fill="#9cc9ff">by hand: the event</text><text x="298" y="222" fill="#fb8b8b">mark: the record</text></g></svg>
+'''
+
+[[visuais]]
+id = "meses"
+secao = "lembrar"
+titulo = "The late journey changes month depending on the date you choose"
+como = "Heatmap. Read by row: by the date of the event, March has 2; by the date of the record, it has 1."
+alt = "By event: March 2 and April 1. By record: March 1 and April 2"
+spec = '''{"type":"heatmap","title":"","represents":"journeys per month in each count","rows":["By event","By record"],"cols":["March","April"],"values":[[2,1],[1,2]]}'''

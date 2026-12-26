@@ -1,0 +1,214 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A transaction gathers several writes into one package. Either all of them count or none do. A failure in the middle does not leave the work half done."
+imagine = """
+Two children are swapping football stickers. One holds out a hand, the other does too, and both let go at the same moment. If one lets go first and the other runs off, somebody ends up with nothing.
+
+The transaction is the handshake. Until it is finished, both stickers still belong to whoever brought them.
+"""
+
+[preveja]
+intro = "Ana passes 80 game tokens to Ben. That takes two writes: take from one, add to the other. The program causes a failure between the two."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE account (name TEXT, tokens INTEGER)")
+database.execute("INSERT INTO account VALUES ('Ana', 100), ('Ben', 0)")
+database.commit()
+try:
+    with database:
+        database.execute("UPDATE account SET tokens = tokens - 80 WHERE name = 'Ana'")
+        during = database.execute("SELECT * FROM account").fetchall()
+        raise RuntimeError("the power went out")
+        database.execute("UPDATE account SET tokens = tokens + 80 WHERE name = 'Ben'")
+except RuntimeError as error:
+    print("failure:", error)
+print("during:", during)
+print("after:", database.execute("SELECT * FROM account").fetchall())
+'''
+pergunta = "The first write ran and the second did not. At the end, does Ana have 20, 100 or 180 tokens?"
+resposta = "Ana has 100. During the transaction, her account did show 20. The failure left the `with` block, and the connection undid everything that had not been confirmed."
+
+[rodar]
+intro = 'Compare the "during" and "after" lines. The 20 existed, but only as a draft.'
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite."
+porque = "The idea applies to relational databases in general."
+[[linhas]]
+n = 3
+faz = "Opens a database in memory."
+porque = "In a file, the protection covers a power cut too."
+[[linhas]]
+n = 4
+faz = "Creates the table of accounts."
+porque = "Each row keeps how many tokens a person has."
+[[linhas]]
+n = 5
+faz = "Creates the two accounts."
+porque = "The total is 100. A correct swap never changes that total."
+[[linhas]]
+n = 6
+faz = "Confirms the starting point."
+porque = "From here on, there is a good state to go back to."
+[[linhas]]
+n = 7
+faz = "Prepares to handle the failure."
+porque = "The `with` undoes the work, but does not swallow the exception."
+[[linhas]]
+n = 8
+faz = "Opens the transaction block."
+porque = "On the way out, it confirms if all went well and undoes if there was an exception. It does not close the connection."
+[[linhas]]
+n = 9
+faz = "Takes 80 from Ana."
+porque = "This is the first half."
+[[linhas]]
+n = 10
+faz = "Reads the accounts halfway through."
+porque = "The connection can see its own draft."
+[[linhas]]
+n = 11
+faz = "Causes the failure."
+porque = "It imitates a fault or a crash between the two writes."
+[[linhas]]
+n = 12
+faz = "Would add 80 to Ben's account."
+porque = "It never runs. This is the half that would be missing."
+[[linhas]]
+n = 13
+faz = "Receives the failure."
+porque = "By this point, the undoing has already happened."
+[[linhas]]
+n = 14
+faz = "Shows the reason."
+porque = "Undoing without recording it would hide the problem."
+[[linhas]]
+n = 15
+faz = "Shows the state during the transaction."
+porque = "The tokens added up to 20, less than the total."
+[[linhas]]
+n = 16
+faz = "Shows the final state."
+porque = "The total is back to 100."
+
+[quebre]
+intro = 'Someone confirmed after each write, "to be safe". The same crash happens in the middle.'
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE account (name TEXT, tokens INTEGER)")
+database.execute("INSERT INTO account VALUES ('Ana', 100), ('Ben', 0)")
+database.commit()
+try:
+    database.execute("UPDATE account SET tokens = tokens - 80 WHERE name = 'Ana'")
+    database.commit()
+    raise RuntimeError("the power went out")
+except RuntimeError:
+    database.rollback()
+print(database.execute("SELECT * FROM account").fetchall())
+print("total:", database.execute("SELECT sum(tokens) FROM account").fetchone()[0])
+'''
+ler = """
+The total fell from 100 to 20. Eighty tokens vanished, and there is no error message.
+
+`rollback()` was called, but it had nothing to undo. The `commit()` had already ended the transaction with half the work.
+"""
+conserto = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE account (name TEXT, tokens INTEGER)")
+database.execute("INSERT INTO account VALUES ('Ana', 100), ('Ben', 0)")
+database.commit()
+try:
+    with database:
+        database.execute("UPDATE account SET tokens = tokens - 80 WHERE name = 'Ana'")
+        raise RuntimeError("the power went out")
+except RuntimeError:
+    print("it failed, nothing changed")
+print(database.execute("SELECT * FROM account").fetchall())
+print("total:", database.execute("SELECT sum(tokens) FROM account").fetchone()[0])
+'''
+porque = "A `commit` marks the end of a complete fact, not of a line of code. Ask yourself: if everything stopped here, would the database tell a story that makes sense?"
+
+[agora]
+pedido = "One defence is missing. If the receiver's name is wrong, the second `UPDATE` touches 0 rows and does not complain. Write `transfer(giver, receiver, amount)`, which undoes everything when someone does not exist or when there are not enough tokens. Try a good transfer, one to \"Benny\" and one of 500."
+dica = "Put the balance condition inside the `WHERE`: `AND tokens >= ?`. After each `UPDATE`, check whether `rowcount` is 1 and, if it is not, raise an error inside the `with`."
+solucao = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE account (name TEXT, tokens INTEGER)")
+database.execute("INSERT INTO account VALUES ('Ana', 100), ('Ben', 0)")
+database.commit()
+
+def transfer(giver, receiver, amount):
+    take = "UPDATE account SET tokens = tokens - ? WHERE name = ? AND tokens >= ?"
+    add = "UPDATE account SET tokens = tokens + ? WHERE name = ?"
+    try:
+        with database:
+            if database.execute(take, (amount, giver, amount)).rowcount != 1:
+                raise ValueError("not enough tokens")
+            if database.execute(add, (amount, receiver)).rowcount != 1:
+                raise ValueError("the receiver does not exist")
+        return "done"
+    except ValueError as error:
+        return f"undone: {error}"
+
+for receiver, amount in [("Ben", 30), ("Benny", 30), ("Ben", 500)]:
+    print(receiver, amount, transfer("Ana", receiver, amount))
+print(database.execute("SELECT * FROM account").fetchall())
+'''
+explica = "Only the first transfer counted: 70 and 30, total 100. In the second, Ana's tokens left and came back. The transaction guarantees all or nothing; deciding what counts as a failure is still your job."
+
+[lembrar]
+resumo = "One fact, one transaction, one `commit` at the end."
+[[lembrar.perguntas]]
+p = "What does the letter A in ACID mean?"
+r = "Atomicity: the transaction counts as a whole or not at all. The others are consistency, isolation and durability."
+[[lembrar.perguntas]]
+p = "Is an email sent inside the transaction undone by a `rollback`?"
+r = "No. The transaction reaches only the database. Effects outside it need another strategy."
+[[lembrar.perguntas]]
+p = "Why not leave a transaction open for a long time?"
+r = "Because it may hold up other writes. In SQLite, only one connection writes at a time."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Haerder and Reuter (1983), Principles of transaction-oriented database recovery"
+url = "https://doi.org/10.1145/289.291"
+apoia = "The terminology of transaction-based database recovery. DOI 10.1145/289.291."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite, Atomic Commit In SQLite"
+url = "https://sqlite.org/atomiccommit.html"
+apoia = "How SQLite makes the whole change count or disappear, even with a power cut."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: sqlite3"
+url = "https://docs.python.org/3/library/sqlite3.html"
+apoia = "A connection used with `with` commits on success, rolls back on an exception and does not close itself."
+
+[[visuais]]
+id = "troca"
+secao = "imagine"
+titulo = "The two halves count together or not at all"
+como = "Illustration. The two writes sit inside the frame of the transaction. A cut in the middle undoes the first one too."
+alt = "A frame with two cards, minus 80 for Ana and plus 80 for Ben, and a lightning bolt between them; an arrow goes back to the initial state of 100 and 0"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="16" y="36" width="368" height="116" rx="12" fill="none" stroke="#c084fc" stroke-width="3" stroke-dasharray="10 6"/><text x="200" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#e9d5ff">one transaction</text><g stroke-width="3"><rect x="36" y="56" width="126" height="76" rx="8" fill="#4a3c10" stroke="#facc15"/><rect x="238" y="56" width="126" height="76" rx="8" fill="#0f1419" stroke="#64748b" stroke-dasharray="6 5"/></g><g text-anchor="middle"><text x="99" y="84" font-size="16" fill="#e6edf3">Ana</text><text x="99" y="116" font-size="26" font-weight="700" fill="#facc15">- 80</text><text x="301" y="84" font-size="16" fill="#a9b7c6">Ben</text><text x="301" y="116" font-size="26" font-weight="700" fill="#a9b7c6">+ 80</text></g><path d="M206 52l-24 46h16l-12 38 34-50h-17l15-34z" fill="#fb8b8b"/><path d="M99 156V210H132" fill="none" stroke="#34d399" stroke-width="3"/><path d="M128 203l13 7-13 7z" fill="#34d399"/><rect x="146" y="186" width="220" height="50" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="256" y="217" text-anchor="middle" font-size="16" fill="#e6edf3">back to 100 and 0</text><text x="50" y="236" text-anchor="middle" font-size="15" fill="#34d399">rollback</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M99 156V210H132"/></circle></svg>
+'''
+
+[[visuais]]
+id = "estados"
+secao = "linhas"
+titulo = "A transaction has only two endings"
+como = 'States. Follow the arrows from the light circle. There is no "half done" ending.'
+alt = "Two arrows leave the open transaction: commit leads to confirmed; failure leads to undone"
+spec = '''{"type":"state","title":"","represents":"the life of a transaction","states":[{"id":"a","label":"Open","col":0,"row":0,"initial":true},{"id":"c","label":"Confirmed","col":1,"row":0,"final":true},{"id":"d","label":"Undone","col":0,"row":1,"final":true}],"transitions":[{"from":"a","to":"c","label":"commit"},{"from":"a","to":"d","label":"failure"}]}'''

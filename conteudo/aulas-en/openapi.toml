@@ -1,0 +1,207 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "The contract describes the API before it exists: paths, inputs and every possible response. Two teams work at the same time, and a test warns you when the code drifts away from the agreement."
+imagine = """
+A joiner and a glazier are making a window together. Before cutting anything, they sign a drawing with the measurements. Each works in their own workshop, and the pieces fit on the day of assembly.
+
+Without the drawing, the second workshop waits for the first to finish. The OpenAPI document is the drawing with the measurements of an API.
+"""
+
+[preveja]
+intro = "The contract is in YAML, a text format that uses indentation instead of curly brackets. It promises two responses for `GET /books/{id}`. The code came later. The program compares the two."
+codigo = '''
+import yaml
+from fastapi import FastAPI
+
+contract = yaml.safe_load("""
+/books/{id}:
+  get:
+    responses:
+      "200": {description: Book found}
+      "404": {description: Book does not exist}
+""")
+app = FastAPI()
+
+@app.get("/books/{id}")
+def show(id: int):
+    return {"id": id}
+
+promised = contract["/books/{id}"]["get"]["responses"]
+documented = app.openapi()["paths"]["/books/{id}"]["get"]["responses"]
+print("missing from the code:", [c for c in promised if c not in documented])
+print("extra in the code:", [c for c in documented if c not in promised])
+'''
+pergunta = "Does the code document only the 200, or does FastAPI add another one on its own: 404, 422 or 500?"
+resposta = "It adds the 422, because of the `id: int` parameter, which can be refused. The promised 404 is missing. The contract and the code disagree in both directions: one status is missing, another is extra."
+
+[rodar]
+intro = "Compare `promised` and `documented`. The keys are texts, such as `'200'`, and not numbers."
+
+[[linhas]]
+n = 1
+faz = "Brings in the library that reads YAML."
+porque = "OpenAPI accepts JSON and YAML. The second is more comfortable to review."
+[[linhas]]
+n = 2
+faz = "Brings in the framework."
+porque = "It generates an OpenAPI document from the code."
+[[linhas]]
+n = 4
+faz = "Reads the contract."
+porque = "`safe_load` creates only ordinary data and never runs anything."
+[[linhas]]
+n = 5
+faz = "Starts with the path."
+porque = "This is an extract. The full document also has a version, a title and the `paths` list."
+[[linhas]]
+n = 6
+faz = "Describes the read operation."
+porque = "Each method of a path is an operation."
+[[linhas]]
+n = 7
+faz = "Opens the list of responses."
+porque = "This is the part people most often forget to write."
+[[linhas]]
+n = 8
+faz = "Promises the 200."
+porque = "The text explains to a person what they will receive."
+[[linhas]]
+n = 9
+faz = "Promises the 404."
+porque = "Whoever writes the app can already handle this case."
+[[linhas]]
+n = 10
+faz = "Closes the text of the contract."
+porque = "Triple quotes allow a text that spans several lines."
+[[linhas]]
+n = 11
+faz = "Creates the application."
+porque = "It comes after the contract."
+[[linhas]]
+n = 13
+faz = "Links the route."
+porque = "The path is the same as in the contract, letter by letter."
+[[linhas]]
+n = 14
+faz = "Receives the number."
+porque = "The type generates the 422 in the documentation."
+[[linhas]]
+n = 15
+faz = "Returns any book."
+porque = "The rule about a book that does not exist was left behind."
+[[linhas]]
+n = 17
+faz = "Separates the responses in the contract."
+porque = "This is what was agreed."
+[[linhas]]
+n = 18
+faz = "Separates the responses in the generated document."
+porque = "This is what the code says about itself."
+[[linhas]]
+n = 19
+faz = "Lists what is missing."
+porque = "The app expects a 404 that nobody implemented."
+[[linhas]]
+n = 20
+faz = "Lists what is extra."
+porque = "The app may receive a 422 that nobody mentioned."
+
+[quebre]
+intro = "Someone wrote the status codes without quotes in the YAML. It looks the same."
+codigo = '''
+import yaml
+
+contract = yaml.safe_load("""
+responses:
+  200: {description: Book found}
+  404: {description: Book does not exist}
+""")
+documented = {"200": "ok", "404": "does not exist"}
+missing = [code for code in contract["responses"] if code not in documented]
+print("missing from the code:", missing)
+'''
+ler = """
+The program says that both codes are missing, although both are documented. The clue is in the list: `[200, 404]`, without quotes.
+
+Without quotes, YAML read numbers. The generated document has texts, and `200` is not equal to `"200"`.
+"""
+conserto = '''
+import yaml
+
+contract = yaml.safe_load("""
+responses:
+  "200": {description: Book found}
+  "404": {description: Book does not exist}
+""")
+documented = {"200": "ok", "404": "does not exist"}
+missing = [code for code in contract["responses"] if code not in documented]
+print("missing from the code:", missing)
+'''
+porque = "The specification asks for quotes around the codes precisely so that the document means the same in YAML and in JSON, where every key is text."
+
+[agora]
+pedido = "Bring the two sides into line. Make the route really answer 404 for a book that does not exist, and declare it with `responses={404: ...}` in the decorator. Add the 422 to the contract. The comparison should end with two empty lists."
+dica = "Documenting does not implement: you need the `HTTPException` as well as the declaration. Test the 404 with a request, besides comparing the documents."
+solucao = '''
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+promised = ["200", "404", "422"]
+books = {1: "Emma"}
+app = FastAPI()
+
+@app.get("/books/{id}", responses={404: {"description": "Book does not exist"}})
+def show(id: int):
+    if id not in books:
+        raise HTTPException(404, "book does not exist")
+    return {"title": books[id]}
+
+documented = app.openapi()["paths"]["/books/{id}"]["get"]["responses"]
+print("missing:", [c for c in promised if c not in documented])
+print("extra:", [c for c in documented if c not in promised])
+client = TestClient(app)
+print("for real:", [client.get(f"/books/{x}").status_code for x in [1, 9, "a"]])
+'''
+explica = "The two empty lists say that the documents agree. The last line says that the behaviour agrees too. Contract testing tools make both checks for the whole API."
+
+[lembrar]
+resumo = "Agree first, code later, and let a test watch the distance between the two."
+[[lembrar.perguntas]]
+p = "What do you review in a contract before approving it?"
+r = "Consistent names and addresses, required fields, the format of dates and amounts, every possible error, and examples without real data."
+[[lembrar.perguntas]]
+p = "If FastAPI generates the document, why write it first?"
+r = "Because the generated one tells you what has already been done. One written first lets you discuss, simulate responses and start on the app."
+[[lembrar.perguntas]]
+p = "When is a contract written first not worth the effort?"
+r = "When the same person builds both sides and nothing has been published. The generated document is enough, as long as someone reads it."
+
+[[fontes]]
+tipo = "norma"
+texto = "OpenAPI Initiative, OpenAPI Specification"
+url = "https://spec.openapis.org/oas/latest.html"
+apoia = "The structure of the document and the rule about quotes around response codes. Read at version 3.2.1."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lercher (2024), Managing API Evolution in Microservice Architecture"
+url = "https://doi.org/10.1145/3639478.3639800"
+apoia = "With no immediate feedback on breaking changes, the consuming service fails only at the first real call. DOI 10.1145/3639478.3639800."
+
+[[visuais]]
+id = "janela"
+secao = "imagine"
+titulo = "With the drawing signed, both workshops work at once"
+como = "Illustration. The drawing at the top is the contract. The two pieces were made in different places and have the same measurement."
+alt = "A technical drawing of a window with the measurement 80 at the top; below it, a wooden frame and a pane of glass, both 80"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="118" y="12" width="164" height="96" rx="6" fill="#1b4b7a"/><g fill="none" stroke="#dbeafe" stroke-width="2"><rect x="166" y="24" width="68" height="54"/><path d="M200 24v54M166 51h68M166 90h68M166 85v10M234 85v10" /></g><text x="200" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#dbeafe">80 cm</text><text x="142" y="56" text-anchor="middle" font-size="15" fill="#dbeafe" transform="rotate(-90 142 56)">contract</text><g stroke="#facc15" stroke-width="3" fill="none"><path d="M118 60H80V126"/><path d="M282 60H320V126"/></g><path d="M73 120h14l-7 12zM313 120h14l-7 12z" fill="#facc15"/><path d="M36 138h88v72H36zM50 152v44h60v-44z" fill="#b7793f" fill-rule="evenodd"/><path d="M80 152v44M50 174h60" stroke="#b7793f" stroke-width="6"/><rect x="276" y="138" width="88" height="72" fill="#9cc9ff" fill-opacity=".55" stroke="#dbeafe" stroke-width="3"/><path d="M290 190l40-40M306 198l44-44" stroke="#fff" stroke-width="4" stroke-opacity=".8"/><g text-anchor="middle" font-size="15" fill="#e6edf3"><text x="80" y="230" font-weight="700">the API</text><text x="320" y="230" font-weight="700">the app</text><text x="80" y="250" fill="#a9b7c6">80 cm</text><text x="320" y="250" fill="#a9b7c6">80 cm</text></g><g fill="#fff"><circle class="pulso" r="5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M118 60H80V126"/></circle><circle class="pulso" r="5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M282 60H320V126"/></circle></g></svg>
+'''
+
+[[visuais]]
+id = "arvore"
+secao = "linhas"
+titulo = "The contract goes from the path down to each response"
+como = "Tree. Go down from the path to the method, and from the method to the responses."
+alt = "Tree: the books path leads to the get method, which leads to the responses 200 and 404"
+spec = '''{"type":"tree","title":"","represents":"an extract of the contract","tipos":{"platform":"Path","app":"Method","gold":"Response"},"nodes":[{"id":"r","label":"/books/{id}","kind":"platform"},{"id":"g","label":"get","parent":"r","kind":"app"},{"id":"a","label":"200: found","parent":"g","kind":"gold"},{"id":"b","label":"404: not there","parent":"g","kind":"gold"}]}'''

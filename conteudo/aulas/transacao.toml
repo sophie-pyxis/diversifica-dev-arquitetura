@@ -1,0 +1,214 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Uma transação junta várias escritas em um pacote só. Ou todas valem, ou nenhuma vale. Uma falha no meio não deixa o trabalho pela metade."
+imagine = """
+Duas crianças trocam figurinhas. Uma estende a mão, a outra também, e as duas soltam ao mesmo tempo. Se uma soltar antes e a outra sair correndo, alguém fica sem nada.
+
+A transação é o aperto de mãos. Enquanto ele não termina, as duas figurinhas ainda pertencem a quem as trouxe.
+"""
+
+[preveja]
+intro = "Ana passa 80 fichas de um jogo para Bento. São duas escritas: tirar de uma, pôr no outro. O programa provoca uma falha entre as duas."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.commit()
+try:
+    with banco:
+        banco.execute("UPDATE conta SET fichas = fichas - 80 WHERE nome = 'Ana'")
+        durante = banco.execute("SELECT * FROM conta").fetchall()
+        raise RuntimeError("a luz caiu")
+        banco.execute("UPDATE conta SET fichas = fichas + 80 WHERE nome = 'Bento'")
+except RuntimeError as erro:
+    print("falha:", erro)
+print("durante:", durante)
+print("depois:", banco.execute("SELECT * FROM conta").fetchall())
+'''
+pergunta = "A primeira escrita rodou e a segunda não. No fim, Ana tem 20, 100 ou 180 fichas?"
+resposta = "Ana tem 100. Durante a transação, a conta dela chegou a mostrar 20. A falha saiu do bloco `with`, e a conexão desfez tudo o que não tinha sido confirmado."
+
+[rodar]
+intro = 'Compare as linhas "durante" e "depois". O 20 existiu, mas só como rascunho.'
+
+[[linhas]]
+n = 1
+faz = "Traz o SQLite."
+porque = "A ideia vale para os bancos relacionais em geral."
+[[linhas]]
+n = 3
+faz = "Abre um banco em memória."
+porque = "Em arquivo, a proteção vale também para queda de energia."
+[[linhas]]
+n = 4
+faz = "Cria a tabela de contas."
+porque = "Cada linha guarda quantas fichas uma pessoa tem."
+[[linhas]]
+n = 5
+faz = "Cria as duas contas."
+porque = "O total é 100. Uma troca correta nunca muda esse total."
+[[linhas]]
+n = 6
+faz = "Confirma o começo."
+porque = "A partir daqui existe um estado bom para onde voltar."
+[[linhas]]
+n = 7
+faz = "Prepara o tratamento da falha."
+porque = "O `with` desfaz, mas não engole a exceção."
+[[linhas]]
+n = 8
+faz = "Abre o bloco da transação."
+porque = "Na saída, ele confirma se deu certo e desfaz se houve exceção. Ele não fecha a conexão."
+[[linhas]]
+n = 9
+faz = "Tira 80 de Ana."
+porque = "Esta é a primeira metade."
+[[linhas]]
+n = 10
+faz = "Lê as contas no meio do caminho."
+porque = "A própria conexão enxerga o rascunho."
+[[linhas]]
+n = 11
+faz = "Provoca a falha."
+porque = "Ela imita um defeito ou uma queda entre as duas escritas."
+[[linhas]]
+n = 12
+faz = "Poria 80 na conta de Bento."
+porque = "Nunca roda. É a metade que faltaria."
+[[linhas]]
+n = 13
+faz = "Recebe a falha."
+porque = "Neste ponto, a volta já aconteceu."
+[[linhas]]
+n = 14
+faz = "Mostra o motivo."
+porque = "Desfazer sem registrar esconderia o problema."
+[[linhas]]
+n = 15
+faz = "Mostra o estado durante."
+porque = "As fichas somavam 20, menos do que o total."
+[[linhas]]
+n = 16
+faz = "Mostra o estado final."
+porque = "O total voltou a 100."
+
+[quebre]
+intro = 'Alguém confirmou depois de cada escrita, "por segurança". A mesma queda acontece no meio.'
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.commit()
+try:
+    banco.execute("UPDATE conta SET fichas = fichas - 80 WHERE nome = 'Ana'")
+    banco.commit()
+    raise RuntimeError("a luz caiu")
+except RuntimeError:
+    banco.rollback()
+print(banco.execute("SELECT * FROM conta").fetchall())
+print("total:", banco.execute("SELECT sum(fichas) FROM conta").fetchone()[0])
+'''
+ler = """
+O total caiu de 100 para 20. Oitenta fichas sumiram, e não há mensagem de erro.
+
+O `rollback()` foi chamado, mas não tinha o que desfazer. O `commit()` já tinha encerrado a transação com metade do trabalho.
+"""
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.commit()
+try:
+    with banco:
+        banco.execute("UPDATE conta SET fichas = fichas - 80 WHERE nome = 'Ana'")
+        raise RuntimeError("a luz caiu")
+except RuntimeError:
+    print("falhou, nada mudou")
+print(banco.execute("SELECT * FROM conta").fetchall())
+print("total:", banco.execute("SELECT sum(fichas) FROM conta").fetchone()[0])
+'''
+porque = "Um `commit` marca o fim de um fato completo, não de uma linha de código. Pergunte: se tudo parar aqui, o banco conta uma história que faz sentido?"
+
+[agora]
+pedido = 'Falta uma defesa. Se o nome de quem recebe estiver errado, o segundo `UPDATE` mexe em 0 linhas e não reclama. Escreva `passar(de, para, quantia)`, que desfaz tudo quando alguém não existe ou quando faltam fichas. Tente uma passagem boa, uma para "Benta" e uma de 500.'
+dica = "Coloque a condição do saldo dentro do `WHERE`: `AND fichas >= ?`. Depois de cada `UPDATE`, confira se `rowcount` é 1 e, se não for, lance um erro dentro do `with`."
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.commit()
+
+def passar(de, para, quantia):
+    tirar = "UPDATE conta SET fichas = fichas - ? WHERE nome = ? AND fichas >= ?"
+    por = "UPDATE conta SET fichas = fichas + ? WHERE nome = ?"
+    try:
+        with banco:
+            if banco.execute(tirar, (quantia, de, quantia)).rowcount != 1:
+                raise ValueError("fichas insuficientes")
+            if banco.execute(por, (quantia, para)).rowcount != 1:
+                raise ValueError("quem recebe não existe")
+        return "feito"
+    except ValueError as erro:
+        return f"desfeito: {erro}"
+
+for para, quantia in [("Bento", 30), ("Benta", 30), ("Bento", 500)]:
+    print(para, quantia, passar("Ana", para, quantia))
+print(banco.execute("SELECT * FROM conta").fetchall())
+'''
+explica = "Só a primeira passagem valeu: 70 e 30, total 100. Na segunda, as fichas de Ana saíram e voltaram. A transação garante o tudo ou nada; decidir o que conta como falha continua sendo trabalho seu."
+
+[lembrar]
+resumo = "Um fato, uma transação, um `commit` no fim."
+[[lembrar.perguntas]]
+p = "O que quer dizer a letra A de ACID?"
+r = "Atomicidade: a transação vale inteira ou não vale. As outras são consistência, isolamento e durabilidade."
+[[lembrar.perguntas]]
+p = "Um e-mail enviado dentro da transação é desfeito no `rollback`?"
+r = "Não. A transação só alcança o banco. Efeitos de fora precisam de outra estratégia."
+[[lembrar.perguntas]]
+p = "Por que não deixar uma transação aberta por muito tempo?"
+r = "Porque ela pode segurar outras escritas. No SQLite, só uma conexão escreve por vez."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Haerder e Reuter (1983), Principles of transaction-oriented database recovery"
+url = "https://doi.org/10.1145/289.291"
+apoia = "A terminologia da recuperação de bancos baseada em transações. DOI 10.1145/289.291."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite, Atomic Commit In SQLite"
+url = "https://sqlite.org/atomiccommit.html"
+apoia = "Como o SQLite faz a mudança inteira valer ou sumir, mesmo com queda de energia."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação de Python: sqlite3"
+url = "https://docs.python.org/pt-br/3/library/sqlite3.html"
+apoia = "A conexão usada com `with` confirma no sucesso, desfaz na exceção e não se fecha."
+
+[[visuais]]
+id = "troca"
+secao = "imagine"
+titulo = "As duas metades valem juntas ou não valem"
+como = "Ilustração. As duas escritas estão dentro da moldura da transação. O corte no meio desfaz a primeira também."
+alt = "Uma moldura com duas cartas, menos 80 para Ana e mais 80 para Bento, e um raio entre elas; uma seta volta ao estado inicial de 100 e 0"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="16" y="36" width="368" height="116" rx="12" fill="none" stroke="#c084fc" stroke-width="3" stroke-dasharray="10 6"/><text x="200" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#e9d5ff">uma transação</text><g stroke-width="3"><rect x="36" y="56" width="126" height="76" rx="8" fill="#4a3c10" stroke="#facc15"/><rect x="238" y="56" width="126" height="76" rx="8" fill="#0f1419" stroke="#64748b" stroke-dasharray="6 5"/></g><g text-anchor="middle"><text x="99" y="84" font-size="16" fill="#e6edf3">Ana</text><text x="99" y="116" font-size="26" font-weight="700" fill="#facc15">- 80</text><text x="301" y="84" font-size="16" fill="#a9b7c6">Bento</text><text x="301" y="116" font-size="26" font-weight="700" fill="#a9b7c6">+ 80</text></g><path d="M206 52l-24 46h16l-12 38 34-50h-17l15-34z" fill="#fb8b8b"/><path d="M99 156V210H132" fill="none" stroke="#34d399" stroke-width="3"/><path d="M128 203l13 7-13 7z" fill="#34d399"/><rect x="146" y="186" width="220" height="50" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="256" y="217" text-anchor="middle" font-size="16" fill="#e6edf3">volta: 100 e 0</text><text x="50" y="236" text-anchor="middle" font-size="15" fill="#34d399">rollback</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M99 156V210H132"/></circle></svg>
+'''
+
+[[visuais]]
+id = "estados"
+secao = "linhas"
+titulo = "Uma transação só tem dois finais"
+como = 'Estados. Siga as setas a partir do círculo claro. Não existe final "pela metade".'
+alt = "Da transação aberta saem duas setas: commit leva a confirmada; falha leva a desfeita"
+spec = '''{"type":"state","title":"","represents":"a vida de uma transação","states":[{"id":"a","label":"Aberta","col":0,"row":0,"initial":true},{"id":"c","label":"Confirmada","col":1,"row":0,"final":true},{"id":"d","label":"Desfeita","col":0,"row":1,"final":true}],"transitions":[{"from":"a","to":"c","label":"commit"},{"from":"a","to":"d","label":"falha"}]}'''

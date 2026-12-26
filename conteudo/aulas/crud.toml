@@ -1,0 +1,256 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Dê um endereço a cada coisa e deixe o método dizer a operação. Assim, criar, ler, atualizar e apagar seguem o mesmo desenho em toda a API."
+imagine = """
+Em um viveiro, cada muda tem uma plaquinha com número. A lista na parede reúne todas. Para falar de uma muda, você aponta o número. O que muda é o verbo: plantar, olhar, regar, retirar.
+
+Aqui, `/plantas` é a lista na parede e `/plantas/1` é a muda número 1. Cada coisa com endereço próprio se chama **recurso**.
+"""
+
+[preveja]
+intro = "As quatro letras de CRUD vêm de create, read, update e delete: criar, ler, atualizar e apagar. Este programa cria uma planta, depois lê e apaga duas vezes seguidas."
+codigo = '''
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+plantas = {}
+
+@app.post("/plantas", status_code=201)
+def criar(planta: dict):
+    plantas[1] = planta
+    return {"id": 1, **planta}
+
+@app.get("/plantas/{numero}")
+def ler(numero: int):
+    if numero not in plantas:
+        raise HTTPException(404, "planta não encontrada")
+    return plantas[numero]
+
+@app.delete("/plantas/{numero}", status_code=204)
+def apagar(numero: int):
+    plantas.pop(numero, None)
+
+cliente = TestClient(app)
+print(cliente.post("/plantas", json={"nome": "jiboia"}).json())
+for vez in [1, 2]:
+    lida, apagada = cliente.get("/plantas/1"), cliente.delete("/plantas/1")
+    print(vez, lida.status_code, apagada.status_code)
+'''
+pergunta = "Na segunda volta, a planta já foi apagada. Quais códigos aparecem: `404 204`, `404 404` ou `200 204`?"
+resposta = 'Aparece `404 204`. Ler algo que não existe é 404. Apagar de novo responde 204, porque esta API decidiu que o resultado pedido, "a planta não existe", já é verdade. Outra API pode responder 404 no segundo `DELETE`. As duas escolhas são aceitas; escolha uma e use em toda a API.'
+
+[rodar]
+intro = "Acompanhe o dicionário `plantas`: ele ganha a planta no `POST` e fica vazio na primeira volta."
+
+[[linhas]]
+n = 1
+faz = "Traz o framework e a exceção que vira resposta de erro."
+porque = "`HTTPException` interrompe a rota com um código escolhido."
+[[linhas]]
+n = 2
+faz = "Traz o cliente de teste."
+porque = "Ele faz os pedidos sem abrir porta."
+[[linhas]]
+n = 4
+faz = "Cria a aplicação."
+porque = "As três rotas ficam nela."
+[[linhas]]
+n = 5
+faz = "Começa sem plantas."
+porque = "O dicionário faz o papel do banco, que vem nas próximas aulas."
+[[linhas]]
+n = 7
+faz = "Liga `POST /plantas` à função e define 201 como código de sucesso."
+porque = "O pedido vai para a coleção, porque a planta ainda não tem número."
+[[linhas]]
+n = 8
+faz = "Recebe o corpo do pedido como dicionário."
+porque = "Em uma API de verdade, aqui entra um modelo pydantic."
+[[linhas]]
+n = 9
+faz = "Guarda a planta no número 1."
+porque = "O número está fixo para o exemplo ficar curto. O desafio troca isso."
+[[linhas]]
+n = 10
+faz = "Devolve a planta com o número que ela ganhou."
+porque = "Quem criou precisa do número para os próximos pedidos."
+[[linhas]]
+n = 12
+faz = "Liga `GET /plantas/1` à função."
+porque = "Agora o endereço aponta para um recurso, não para a coleção."
+[[linhas]]
+n = 13
+faz = "Recebe o número já convertido."
+porque = "O tipo `int` recusa um endereço como `/plantas/abc`."
+[[linhas]]
+n = 14
+faz = "Pergunta se a planta existe."
+porque = "Sem isso, um número errado viraria erro interno, 500."
+[[linhas]]
+n = 15
+faz = "Responde 404 com uma frase."
+porque = "O problema está no pedido, então o código começa com 4."
+[[linhas]]
+n = 16
+faz = "Devolve a planta."
+porque = "Chegar aqui significa que ela existe."
+[[linhas]]
+n = 18
+faz = "Liga `DELETE /plantas/1` à função, com 204."
+porque = '204 quer dizer "feito, sem corpo na resposta".'
+[[linhas]]
+n = 19
+faz = "Recebe o número."
+porque = "É o mesmo endereço da leitura. Só o método mudou."
+[[linhas]]
+n = 20
+faz = "Retira a planta, se houver."
+porque = "O `None` evita erro quando ela já saiu."
+[[linhas]]
+n = 22
+faz = "Cria quem faz os pedidos."
+porque = "É a pessoa ou o aplicativo do outro lado."
+[[linhas]]
+n = 23
+faz = "Cria a planta e mostra a resposta."
+porque = "O corpo volta com o `id`."
+[[linhas]]
+n = 24
+faz = "Repete a sequência duas vezes."
+porque = "A segunda volta testa o que já não existe."
+[[linhas]]
+n = 25
+faz = "Lê e depois apaga."
+porque = "A ordem importa: na primeira volta, a leitura ainda encontra a planta."
+[[linhas]]
+n = 26
+faz = "Mostra a volta e os dois códigos."
+porque = "Os códigos contam a história sem abrir o corpo."
+
+[quebre]
+intro = 'Falta o "atualizar". O `PATCH` muda só uma parte do recurso. A pessoa envia só o número de regas, e o nome deveria ficar como estava.'
+codigo = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+app = FastAPI()
+plantas = {1: {"nome": "jiboia", "regas": 2}}
+
+class Mudanca(BaseModel):
+    nome: str | None = None
+    regas: int | None = None
+
+@app.patch("/plantas/{numero}")
+def ajustar(numero: int, mudanca: Mudanca):
+    plantas[numero].update(mudanca.model_dump())
+    return plantas[numero]
+
+print(TestClient(app).patch("/plantas/1", json={"regas": 3}).json())
+'''
+ler = """
+Nenhum erro, e o nome da planta virou `None`. O modelo preencheu o campo que faltava com o valor padrão, e `model_dump()` devolveu os dois campos.
+
+O programa confundiu "não falei do nome" com "apague o nome".
+"""
+conserto = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+app = FastAPI()
+plantas = {1: {"nome": "jiboia", "regas": 2}}
+
+class Mudanca(BaseModel):
+    nome: str | None = None
+    regas: int | None = None
+
+@app.patch("/plantas/{numero}")
+def ajustar(numero: int, mudanca: Mudanca):
+    plantas[numero].update(mudanca.model_dump(exclude_unset=True))
+    return plantas[numero]
+
+print(TestClient(app).patch("/plantas/1", json={"regas": 3}).json())
+'''
+porque = "`exclude_unset=True` devolve só o que a pessoa enviou. O `PUT` tem outra regra: ele troca o recurso inteiro, então faltar um campo ali significa ficar sem ele."
+
+[agora]
+pedido = "Troque o número fixo por um número novo a cada criação. Cuidado: `len(plantas) + 1` parece servir. Crie duas plantas, apague a primeira e crie outra. As três precisam ter números diferentes."
+dica = "Depois de apagar, o tamanho diminui e o número volta a ser usado. `itertools.count(1)` conta sem voltar atrás, e `next(...)` pega o próximo."
+solucao = '''
+from itertools import count
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+plantas, numeros = {}, count(1)
+
+@app.post("/plantas", status_code=201)
+def criar(planta: dict):
+    numero = next(numeros)
+    plantas[numero] = planta
+    return {"id": numero, **planta}
+
+@app.delete("/plantas/{numero}", status_code=204)
+def apagar(numero: int):
+    plantas.pop(numero, None)
+
+cliente = TestClient(app)
+cliente.post("/plantas", json={"nome": "jiboia"})
+cliente.post("/plantas", json={"nome": "ipê"})
+cliente.delete("/plantas/1")
+print(cliente.post("/plantas", json={"nome": "manacá"}).json())
+print(plantas)
+'''
+explica = "Com `len(...) + 1`, a terceira planta receberia o número 2 e apagaria a segunda. Um número já usado não deve voltar, porque alguém pode ter guardado o endereço antigo. No banco de dados, quem cuida disso é a chave gerada pela tabela."
+
+[lembrar]
+resumo = "Substantivo no endereço, verbo no método, e o mesmo padrão de respostas em todos os recursos."
+[[lembrar.perguntas]]
+p = "Por que `/plantas/1` é melhor do que `/apagarPlanta?id=1`?"
+r = "O endereço nomeia a planta, e o método diz a ação. As mesmas quatro operações servem para qualquer recurso, sem inventar nomes."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre `PUT` e `PATCH`?"
+r = "`PUT` troca o recurso inteiro pelo que foi enviado. `PATCH` aplica uma mudança em parte dele."
+[[lembrar.perguntas]]
+p = "O que devolver depois de criar?"
+r = "201, o número ou o endereço do recurso novo e, se ajudar, o recurso criado."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9110 (2022), HTTP Semantics"
+url = "https://www.rfc-editor.org/rfc/rfc9110.html"
+apoia = "O significado de `POST`, `PUT`, `DELETE`, 201 e 204."
+
+[[fontes]]
+tipo = "tese"
+texto = "Fielding (2000), Architectural Styles and the Design of Network-based Software Architectures"
+url = "https://roy.gbiv.com/pubs/dissertation/top.htm"
+apoia = "A ideia de recurso com identificador e de interface igual para todos."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Pydantic: Models"
+url = "https://docs.pydantic.dev/latest/concepts/models/"
+apoia = "Como o modelo preenche valores padrão e sabe quais campos foram enviados."
+
+[[visuais]]
+id = "viveiro"
+secao = "imagine"
+titulo = "A lista tem um endereço; cada muda tem o seu"
+como = "Ilustração. A placa grande é a coleção. Cada plaquinha é um recurso. O regador é o verbo aplicado à muda 1."
+alt = "Uma placa com o endereço da lista acima de três vasos com plaquinhas 1, 2 e 3; um regador molha o primeiro"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="130" y="16" width="250" height="44" rx="8" fill="#1b3049" stroke="#6aaeff" stroke-width="2"/><text x="255" y="44" text-anchor="middle" font-size="18" font-weight="700" fill="#e6edf3">/plantas: todas</text><rect x="10" y="214" width="380" height="10" fill="#8a5a35"/><g fill="#c2703d"><path d="M44 166h72l-9 48H53zM164 166h72l-9 48h-54zM284 166h72l-9 48h-54z"/></g><g stroke="#34d399" stroke-width="5" fill="none" stroke-linecap="round"><path d="M80 166v-34M200 166v-60M320 166v-46"/></g><g fill="#34d399"><ellipse cx="66" cy="136" rx="15" ry="8" transform="rotate(25 66 136)"/><ellipse cx="95" cy="130" rx="15" ry="8" transform="rotate(-25 95 130)"/><ellipse cx="185" cy="128" rx="16" ry="9" transform="rotate(25 185 128)"/><ellipse cx="216" cy="118" rx="16" ry="9" transform="rotate(-25 216 118)"/><circle cx="200" cy="98" r="11"/><ellipse cx="305" cy="132" rx="15" ry="8" transform="rotate(25 305 132)"/><ellipse cx="336" cy="124" rx="15" ry="8" transform="rotate(-25 336 124)"/></g><g fill="#f3ead2"><rect x="62" y="178" width="36" height="26" rx="4"/><rect x="182" y="178" width="36" height="26" rx="4"/><rect x="302" y="178" width="36" height="26" rx="4"/></g><g font-size="18" font-weight="700" fill="#1d2630" text-anchor="middle"><text x="80" y="197">1</text><text x="200" y="197">2</text><text x="320" y="197">3</text></g><g fill="#a9b7c6"><rect x="14" y="44" width="48" height="42" rx="6"/><path d="M60 62l34 22-5 8-32-14z"/><path d="M20 46q18-30 36 0" fill="none" stroke="#a9b7c6" stroke-width="6"/></g><g stroke="#6aaeff" stroke-width="3" stroke-linecap="round" class="move"><path d="M88 96v8M96 96v8M80 104v8"><animateTransform attributeName="transform" type="translate" values="0 0;0 14;0 0" dur="1.8s" repeatCount="indefinite"/></path></g><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="80" y="246">/plantas/1</text><text x="200" y="246">/plantas/2</text><text x="320" y="246">/plantas/3</text></g></svg>
+'''
+
+[[visuais]]
+id = "tabela"
+secao = "lembrar"
+titulo = "O mesmo desenho serve para qualquer recurso"
+como = "Tabela. Escolha a linha pela operação. A coluna da direita é o código de sucesso usado nesta aula."
+alt = "Quatro operações: criar com POST na lista e 201; ler com GET no item e 200; atualizar com PATCH no item e 200; apagar com DELETE no item e 204"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><g font-size="15" fill="#a9b7c6"><text x="16" y="28">operação</text><text x="112" y="28">método</text><text x="206" y="28">endereço</text><text x="330" y="28">sucesso</text></g><g fill="#17202c"><rect x="8" y="40" width="384" height="42" rx="6"/><rect x="8" y="88" width="384" height="42" rx="6"/><rect x="8" y="136" width="384" height="42" rx="6"/><rect x="8" y="184" width="384" height="42" rx="6"/></g><g font-size="16" fill="#e6edf3"><text x="16" y="66">Criar</text><text x="16" y="114">Ler</text><text x="16" y="162">Atualizar</text><text x="16" y="210">Apagar</text><text x="206" y="66">/plantas</text><text x="206" y="114">/plantas/1</text><text x="206" y="162">/plantas/1</text><text x="206" y="210">/plantas/1</text></g><g font-size="16" font-weight="700" font-family="monospace"><text x="112" y="66" fill="#34d399">POST</text><text x="112" y="114" fill="#6aaeff">GET</text><text x="112" y="162" fill="#facc15">PATCH</text><text x="112" y="210" fill="#fb8b8b">DELETE</text><g fill="#e6edf3"><text x="342" y="66">201</text><text x="342" y="114">200</text><text x="342" y="162">200</text><text x="342" y="210">204</text></g></g></svg>
+'''

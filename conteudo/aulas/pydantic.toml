@@ -1,0 +1,190 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Confira os dados uma vez, na entrada, com um modelo que diz o que é válido. Dali para dentro, o resto do programa pode confiar neles."
+imagine = """
+Na entrada de uma piscina pública, uma pessoa confere a touca, o exame e a idade. Quem passa entra na água. Os salva-vidas lá dentro não pedem o exame de novo a cada braçada.
+
+Se a conferência ficasse espalhada pela piscina, alguém esqueceria um canto. O **modelo** é a lista de exigências da entrada. A fronteira do programa é a porta da piscina.
+"""
+
+[preveja]
+intro = "Pydantic é a biblioteca que o FastAPI usa para conferir dados. Chegam três inscrições para um curso. A primeira traz a idade como texto, do jeito que muitos formulários enviam."
+codigo = '''
+from pydantic import BaseModel, Field, ValidationError
+
+class Inscricao(BaseModel):
+    nome: str = Field(min_length=2)
+    idade: int = Field(ge=16)
+
+pedidos = [{"nome": "Davi", "idade": "34"}, {"nome": "Noa", "idade": 15}, {"nome": "Lia"}]
+for pedido in pedidos:
+    try:
+        ficha = Inscricao(**pedido)
+        print("aceita:", ficha)
+    except ValidationError as erro:
+        for falha in erro.errors():
+            print("recusada:", falha["loc"][0], falha["type"])
+'''
+pergunta = 'A idade de Davi chegou como o texto `"34"`. O modelo recusa, guarda o texto ou guarda o número 34?'
+resposta = "Guarda o número: aparece `idade=34`, sem aspas. O pydantic converte quando a conversão não deixa dúvida. As outras duas são recusadas: Noa tem menos de 16, e a ficha de Lia veio sem idade."
+
+[rodar]
+intro = "Veja que cada recusa diz o campo e o motivo. É isso que a pessoa precisa para corrigir o pedido."
+
+[[linhas]]
+n = 1
+faz = "Traz a base dos modelos, a regra de campo e o erro."
+porque = "São as três peças de quase toda validação com pydantic."
+[[linhas]]
+n = 3
+faz = "Cria um modelo chamado `Inscricao`."
+porque = "Herdar de `BaseModel` faz a classe conferir os dados ao ser criada."
+[[linhas]]
+n = 4
+faz = "Pede um nome com pelo menos 2 letras."
+porque = "Um campo sem valor padrão é obrigatório."
+[[linhas]]
+n = 5
+faz = "Pede uma idade inteira de 16 ou mais."
+porque = '`ge` vem do inglês "greater than or equal", maior ou igual.'
+[[linhas]]
+n = 7
+faz = "Guarda três pedidos de exemplo."
+porque = "Eles imitam o JSON que chega de fora, sem garantia nenhuma."
+[[linhas]]
+n = 8
+faz = "Percorre os pedidos."
+porque = "Cada um é julgado sozinho."
+[[linhas]]
+n = 9
+faz = "Começa um trecho que pode falhar."
+porque = "Dado inválido é esperado aqui, não é acidente."
+[[linhas]]
+n = 10
+faz = "Tenta criar a ficha com os dados do pedido."
+porque = "`**` entrega cada chave do dicionário como um argumento com nome."
+[[linhas]]
+n = 11
+faz = "Mostra a ficha aceita."
+porque = "Se chegou aqui, os dois campos têm o tipo e o limite certos."
+[[linhas]]
+n = 12
+faz = "Pega a recusa."
+porque = "O programa segue para o próximo pedido."
+[[linhas]]
+n = 13
+faz = "Percorre as falhas."
+porque = "O pydantic junta todos os problemas, em vez de parar no primeiro."
+[[linhas]]
+n = 14
+faz = "Mostra o campo e o tipo da falha."
+porque = "`loc` diz onde. `type` é um nome estável, melhor do que a frase para um programa comparar."
+
+[quebre]
+intro = "O telefone é opcional. O sistema que envia os dados escreveu `telefnoe`, com duas letras trocadas."
+codigo = '''
+from pydantic import BaseModel
+
+class Contato(BaseModel):
+    nome: str
+    telefone: str | None = None
+
+recebido = {"nome": "Rosa", "telefnoe": "0000-0000"}
+contato = Contato(**recebido)
+print("guardado:", contato)
+'''
+ler = """
+O programa aceita e mostra `telefone=None`. Nenhum aviso. O número enviado foi jogado fora.
+
+Por padrão, o pydantic ignora campos que não conhece. Como `telefone` é opcional, a falta dele também passou. Rosa só descobre quando ninguém liga.
+"""
+conserto = '''
+from pydantic import BaseModel, ConfigDict, ValidationError
+
+class Contato(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    nome: str
+    telefone: str | None = None
+
+recebido = {"nome": "Rosa", "telefnoe": "0000-0000"}
+try:
+    print("guardado:", Contato(**recebido))
+except ValidationError as erro:
+    print("recusado:", erro.errors()[0]["loc"][0], erro.errors()[0]["type"])
+'''
+porque = '`extra="forbid"` recusa campo desconhecido e mostra o nome errado para quem enviou. O preço: um campo novo enviado por um parceiro passa a ser recusado até você atualizar o modelo.'
+
+[agora]
+pedido = "Ponha o modelo na porta de uma API. Crie a rota `POST /inscricoes` com o corpo do tipo `Inscricao`, que responde 201. Envie uma inscrição válida e uma com idade 15, e mostre o código e, na recusa, o campo com problema."
+dica = 'Quando um parâmetro da rota é um modelo, o FastAPI lê o corpo do pedido e valida sozinho. Na recusa, a lista de falhas fica em `resposta.json()["detail"]`.'
+solucao = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
+
+class Inscricao(BaseModel):
+    nome: str = Field(min_length=2)
+    idade: int = Field(ge=16)
+
+app = FastAPI()
+
+@app.post("/inscricoes", status_code=201)
+def inscrever(inscricao: Inscricao):
+    return {"nome": inscricao.nome}
+
+cliente = TestClient(app)
+for idade in [34, 15]:
+    resposta = cliente.post("/inscricoes", json={"nome": "Davi", "idade": idade})
+    print(resposta.status_code)
+    if resposta.status_code == 422:
+        print("campo:", resposta.json()["detail"][0]["loc"])
+'''
+explica = "A função da rota não confere nada, porque só roda com dados válidos. O endereço da falha traz duas partes, `body` e o campo: o problema está no corpo do pedido, na idade."
+
+[lembrar]
+resumo = "Valide na borda, uma vez, com um modelo; recuse dizendo o campo e o motivo."
+[[lembrar.perguntas]]
+p = "Validar no formulário da página dispensa validar no servidor?"
+r = "Não. Qualquer pessoa pode enviar um pedido sem passar pela página. A checagem na página ajuda quem digita; a do servidor protege os dados."
+[[lembrar.perguntas]]
+p = "O que o pydantic faz com um campo desconhecido, por padrão?"
+r = 'Ignora sem avisar. `extra="forbid"` faz recusar.'
+[[lembrar.perguntas]]
+p = "Um dado que passou no modelo está certo?"
+r = "Está no formato e nos limites pedidos. Ele ainda pode ser falso, como uma idade inventada, ou perigoso em outro contexto, como um texto colado em SQL."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Pydantic: Models"
+url = "https://docs.pydantic.dev/latest/concepts/models/"
+apoia = "A conversão de tipos, os erros de validação e o tratamento de campos extras."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Scholte e outros (2012), Preventing Input Validation Vulnerabilities in Web Applications through Automated Type Analysis"
+url = "https://doi.org/10.1109/COMPSAC.2012.34"
+apoia = "Propõe usar o tipo de cada parâmetro para validar a entrada e barrar vulnerabilidades. DOI 10.1109/COMPSAC.2012.34."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, Input Validation Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+apoia = "Validar cedo, no servidor, pelo formato e pelo significado."
+
+[[visuais]]
+id = "porta"
+secao = "imagine"
+titulo = "Quem passou pela porta já foi conferido"
+como = "Ilustração. À esquerda, dados sem garantia. No meio, a porta com as regras. À direita, só o que passou."
+alt = "Três fichas chegam a uma porta com as regras do modelo; uma entra na área azul e duas voltam com o motivo escrito"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="268" y="16" width="118" height="228" rx="10" fill="#12304d"/><path d="M280 196q14-10 28 0t28 0 28 0M280 216q14-10 28 0t28 0 28 0" stroke="#6aaeff" stroke-width="4" fill="none"/><rect x="164" y="16" width="92" height="228" rx="8" fill="#2a3139" stroke="#facc15" stroke-width="3"/><g fill="#e6edf3" font-size="15" text-anchor="middle"><text x="210" y="44" font-weight="700" fill="#facc15">regras</text><text x="210" y="76">nome</text><text x="210" y="96">2 letras+</text><text x="210" y="138">idade</text><text x="210" y="158">16+</text></g><g stroke-width="2"><rect x="14" y="26" width="112" height="52" rx="6" fill="#173a30" stroke="#34d399"/><rect x="14" y="98" width="112" height="60" rx="6" fill="#3a2226" stroke="#fb8b8b" stroke-dasharray="6 4"/><rect x="14" y="176" width="112" height="60" rx="6" fill="#3a2226" stroke="#fb8b8b" stroke-dasharray="6 4"/><rect x="282" y="62" width="90" height="56" rx="6" fill="#173a30" stroke="#34d399"/></g><g font-size="15" text-anchor="middle" fill="#e6edf3"><text x="70" y="48" font-weight="700">Davi</text><text x="70" y="68">34</text><text x="70" y="122" font-weight="700">Noa</text><text x="70" y="144" fill="#fb8b8b">menos de 16</text><text x="70" y="200" font-weight="700">Lia</text><text x="70" y="222" fill="#fb8b8b">sem idade</text><text x="327" y="86" font-weight="700">Davi</text><text x="327" y="106">34</text><text x="327" y="150" fill="#9cc9ff">o programa</text><text x="327" y="170" fill="#9cc9ff">confia</text></g><path d="M130 52H156M262 90H274" stroke="#34d399" stroke-width="3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M128 52H262V90H280"/></circle></svg>
+'''
+
+[[visuais]]
+id = "extra"
+secao = "quebre"
+titulo = "Um campo desconhecido some em silêncio, a menos que você proíba"
+como = "Comparação. À esquerda, o padrão. À direita, o modelo que proíbe campos extras."
+alt = "Dois quadros: ignorar aceita o pedido e perde o telefone; proibir recusa o pedido e mostra o nome errado"
+spec = '''{"type":"compare","title":"","represents":"o destino de um campo escrito errado","columns":[{"title":"Ignorar (padrão)","items":["Aceita o pedido","Perde o telefone","Ninguém é avisado"],"kind":"risk"},{"title":"Proibir extras","items":["Recusa o pedido","Mostra o campo","Quem envia corrige"],"kind":"gold"}]}'''

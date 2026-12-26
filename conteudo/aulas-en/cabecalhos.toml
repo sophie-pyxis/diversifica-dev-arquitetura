@@ -1,0 +1,227 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Before publishing, close what nobody needs: tell the browser what it may load, limit the size of requests and switch off development mode."
+imagine = """
+A house being renovated has a ladder at the window, plans taped to the wall and a door left on the latch. All of that helps the people working on it. On moving day, you put the ladder away, take down the plans and turn the key.
+
+None of this makes the house impossible to break into. Each step removes a ready-made way in. **Hardening** a service means doing that round before opening to the public.
+"""
+
+[preveja]
+intro = 'Middleware wraps around every route. `async` and `await` appear here because FastAPI asks for this form; read `await proceed(request)` as "wait for the route to answer". There is a lesson about this in the next block.'
+codigo = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+PROTECTION = {"Content-Security-Policy": "default-src 'self'", "X-Content-Type-Options": "nosniff"}
+
+@app.middleware("http")
+async def protect(request, proceed):
+    response = await proceed(request)
+    response.headers.update(PROTECTION)
+    return response
+
+@app.get("/")
+def home():
+    return "hello"
+
+client = TestClient(app)
+for address in ["/", "/not-there"]:
+    response = client.get(address)
+    print(address, response.status_code, response.headers.get("x-content-type-options"))
+'''
+pergunta = "No route answers `/not-there`. Does the 404 response go out with the protection header or with `None`?"
+resposta = 'It goes out with `nosniff`. The middleware wraps around the whole routing step, so it catches the "not found" response as well. If each route set its own headers, the error page would be left out. There is one exception: the 500 from an error nobody handled is created outside the middleware and goes out without the headers. That is why many teams repeat them on the web server in front.'
+
+[rodar]
+intro = "The two status codes differ, and the protection is the same. That is what you want from a general rule."
+
+[[linhas]]
+n = 1
+faz = "Brings in the framework."
+porque = "It has a proper place for general rules."
+[[linhas]]
+n = 2
+faz = "Brings in the test client."
+porque = "It lets you see the headers."
+[[linhas]]
+n = 4
+faz = "Creates the application."
+porque = "The middleware applies to all of it."
+[[linhas]]
+n = 5
+faz = "Gathers the headers."
+porque = "The first tells the browser to load only what comes from the site itself. The second forbids it to guess the type of a file."
+[[linhas]]
+n = 7
+faz = "Registers the function as middleware."
+porque = '`"http"` says that it applies to HTTP requests.'
+[[linhas]]
+n = 8
+faz = "Receives the request and the next step."
+porque = "`proceed` is the way to the route."
+[[linhas]]
+n = 9
+faz = "Waits for the route's response."
+porque = "Whatever comes before this line runs before the route."
+[[linhas]]
+n = 10
+faz = "Adds the protection."
+porque = "The response already exists and has not gone out yet."
+[[linhas]]
+n = 11
+faz = "Returns the response."
+porque = "Without this line, nobody receives anything."
+[[linhas]]
+n = 13
+faz = "Links the home page."
+porque = "It is an ordinary route."
+[[linhas]]
+n = 14
+faz = "Defines the route."
+porque = "It does not need to remember security."
+[[linhas]]
+n = 15
+faz = "Returns a text."
+porque = "The content does not matter here."
+[[linhas]]
+n = 17
+faz = "Creates the client."
+porque = "It sends the requests without opening a port."
+[[linhas]]
+n = 18
+faz = "Goes through an address that exists and one that does not."
+porque = "Errors are public responses too."
+[[linhas]]
+n = 19
+faz = "Makes the request."
+porque = "It is an ordinary `GET`."
+[[linhas]]
+n = 20
+faz = "Shows the address, the status and the header."
+porque = "A test like this fits into continuous integration and enforces the rule for good."
+
+[quebre]
+intro = "The service went live with `debug=True`, useful on a programmer's computer. A route fails. The program looks, in the public response, for things that should not get out."
+codigo = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI(debug=True)
+
+@app.get("/report")
+def report():
+    raise RuntimeError("no connection to internal-db.test")
+
+response = TestClient(app, raise_server_exceptions=False).get("/report")
+print("status:", response.status_code)
+for secret in ["Traceback", "internal-db.test", "in report", ".py"]:
+    print(f"{secret!r} appears?", secret in response.text)
+'''
+ler = """
+`True` four times. The error page handed over the exception's traceback, the name of the database server, the function that failed and the file paths.
+
+For a programmer, it is a map of the fault. For an attacker, it is a map of the house. No ordinary test fails because of it, since the status 500 is the same with and without `debug`.
+"""
+conserto = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI(debug=False)
+
+@app.get("/report")
+def report():
+    raise RuntimeError("no connection to internal-db.test")
+
+response = TestClient(app, raise_server_exceptions=False).get("/report")
+print("status:", response.status_code)
+for secret in ["Traceback", "internal-db.test", "in report", ".py"]:
+    print(f"{secret!r} appears?", secret in response.text)
+'''
+porque = "FastAPI's default is already off. The risk is in switching it on to investigate and forgetting. Read this value from an environment variable that, when missing, is false: forgetting then falls on the safe side. The full error goes to the server's log."
+
+[agora]
+pedido = "Do two more laps of the round. Refuse bodies over 100 bytes with a 413, before they reach the route, and take the `/docs` page down. Show the status codes for a small body, a large one and `/docs`."
+dica = "`FastAPI(docs_url=None, redoc_url=None, openapi_url=None)`. In the middleware, read the `content-length` header and return a `JSONResponse` without calling `proceed`."
+solucao = '''
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+LIMIT = 100
+
+@app.middleware("http")
+async def limit_size(request, proceed):
+    if int(request.headers.get("content-length", 0)) > LIMIT:
+        return JSONResponse({"title": "Body too large", "status": 413}, 413)
+    return await proceed(request)
+
+@app.post("/messages")
+def receive(message: dict):
+    return {"letters": len(message["text"])}
+
+client = TestClient(app)
+print("small:", client.post("/messages", json={"text": "hi"}).status_code)
+print("large:", client.post("/messages", json={"text": "a" * 500}).status_code)
+print("/docs:", client.get("/docs").status_code)
+'''
+explica = "The large body was refused without being read. This defence has a limit: a request can be sent in parts, without stating its size. So set the limit on the web server in front as well, which counts the bytes. Hiding `/docs` reduces exposure, but does not protect a route with no authorisation; in a public API, the documentation should stay up."
+
+[lembrar]
+resumo = "General rules in the middleware, development mode off by default, and a limit on everything that comes in."
+[[lembrar.perguntas]]
+p = "What does the `Strict-Transport-Security` header do?"
+r = "It tells the browser to use only HTTPS on that site for a period. It counts only when received over HTTPS, and requires the whole site to work that way."
+[[lembrar.perguntas]]
+p = "Does a CSP replace escaping HTML?"
+r = "No. It is the second barrier: it reduces what injected code can do if the escaping fails."
+[[lembrar.perguntas]]
+p = "The CSP blocked a legitimate part of the page. What do you do?"
+r = "Test beforehand with `Content-Security-Policy-Report-Only`, which only warns, and allow the right address or code, without resorting to `unsafe-inline`."
+[[lembrar.perguntas]]
+p = "Do these headers protect an API used only by programs?"
+r = "Hardly at all. The browser is what obeys them. For programs, what counts is authentication, authorisation, validation and limits."
+
+[[fontes]]
+tipo = "norma"
+texto = "W3C, Content Security Policy Level 3"
+url = "https://www.w3.org/TR/CSP3/"
+apoia = "The directives, such as `default-src`, and the report-only mode."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 6797 (2012), HTTP Strict Transport Security"
+url = "https://www.rfc-editor.org/rfc/rfc6797.html"
+apoia = "The header that requires HTTPS and the rule to ignore it when it arrives over HTTP."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Weichselbaum and others (2016), CSP Is Dead, Long Live CSP!"
+url = "https://doi.org/10.1145/2976749.2978363"
+apoia = "94.72% of the distinct policies analysed could be bypassed: the configuration matters more than the presence of the header. DOI 10.1145/2976749.2978363."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, HTTP Headers Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html"
+apoia = "The list of recommended headers and what each is for."
+
+[[visuais]]
+id = "casa"
+secao = "imagine"
+titulo = "The round closes one way in at a time"
+como = "Illustration. Compare the houses. Each number on the right shows what was closed."
+alt = "On the left, a house being renovated with a ladder at the window, plans on the wall and an open door; on the right, the same house with no ladder, no plans and a locked door"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><rect y="194" width="400" height="8" fill="#334155"/><g><path d="M20 90l80-54 80 54z" fill="#8a5a35"/><rect x="34" y="90" width="132" height="104" fill="#c9b98a"/><rect x="48" y="106" width="36" height="34" fill="#0f1419"/><rect x="110" y="132" width="36" height="62" fill="#0f1419"/><path d="M110 132l-18 8v62l18-8z" fill="#8a5a35"/><rect x="100" y="98" width="56" height="26" fill="#1b4b7a"/><path d="M106 118v-12h16v12M130 104h20M130 112h14" stroke="#dbeafe" stroke-width="2" fill="none"/><path d="M30 196l24-88M46 198l24-88M34 180h16M39 162h16M44 144h16M49 126h16" stroke="#facc15" stroke-width="4"/></g><g><path d="M220 90l80-54 80 54z" fill="#1f5fa8"/><rect x="234" y="90" width="132" height="104" fill="#dbeafe"/><rect x="248" y="106" width="36" height="34" fill="#6aaeff" stroke="#1f5fa8" stroke-width="3"/><path d="M266 106v34M248 123h36" stroke="#1f5fa8" stroke-width="3"/><rect x="310" y="132" width="36" height="62" fill="#1f5d45"/><rect x="320" y="160" width="16" height="13" rx="2" fill="#facc15"/><path d="M324 160v-4a4 4 0 0 1 8 0v4" stroke="#facc15" stroke-width="3" fill="none"/></g><g fill="#34d399"><circle cx="246" cy="156" r="12"/><circle cx="328" cy="110" r="12"/><circle cx="296" cy="180" r="12"/></g><g font-size="15" font-weight="700" fill="#0f1419" text-anchor="middle"><text x="246" y="161">1</text><text x="328" y="115">2</text><text x="296" y="185">3</text></g><g font-size="15" text-anchor="middle" fill="#a9b7c6"><text x="100" y="224">work in progress</text><text x="300" y="224">open to the public</text></g><text x="200" y="254" text-anchor="middle" font-size="15" fill="#a7f3d0">1 limits · 2 no debug · 3 headers</text></svg>
+'''
+
+[[visuais]]
+id = "camadas"
+secao = "linhas"
+titulo = "The middleware wraps even the error page"
+como = "Flow. Read from top to bottom. Every response goes back through the middleware."
+alt = "The request goes through the middleware and on to the route or to the 404 error; both come back through it"
+spec = '''{"title":"","represents":"the path of two requests","layout":"flow","tipos":{"app":"Who asks","control":"General rule","gold":"Response"},"nodes":[{"id":"n","label":"Browser","kind":"app","col":0,"icon":false},{"id":"m","label":"Middleware","sub":"adds the headers","kind":"control","col":1,"focus":true,"icon":false},{"id":"r","label":"Page /","sub":"200","kind":"gold","col":2,"icon":false},{"id":"e","label":"No route","sub":"404","kind":"gold","col":2,"icon":false}],"edges":[{"from":"n","to":"m","label":"asks"},{"from":"m","to":"r","label":"passes on"},{"from":"m","to":"e","label":"passes on"}]}'''

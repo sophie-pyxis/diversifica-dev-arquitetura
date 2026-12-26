@@ -1,0 +1,184 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Uma lista grande sai em pedaços. A página conta quantos itens pular; o cursor lembra o último item visto. Quando a lista muda entre dois pedidos, os dois se comportam de formas diferentes."
+imagine = """
+Você lê um mural em que os avisos novos entram no alto. Vai embora depois de ler dois. Quando volta, pode pensar "pulo os dois primeiros" ou "continuo depois do aviso 5".
+
+Se alguém pregou um aviso novo, pular dois mostra de novo um que você já leu. Procurar o aviso 5 leva ao lugar certo.
+"""
+
+[preveja]
+codigo = '''
+avisos = [6, 5, 4, 3, 2, 1]
+
+def por_pagina(numero, tamanho=2):
+    inicio = (numero - 1) * tamanho
+    return avisos[inicio:inicio + tamanho]
+
+def por_cursor(ultimo_visto, tamanho=2):
+    return [aviso for aviso in avisos if aviso < ultimo_visto][:tamanho]
+
+primeira = por_pagina(1)
+print("primeira leitura:", primeira)
+avisos.insert(0, 7)
+pagina = por_pagina(2)
+cursor = por_cursor(primeira[-1])
+print("página 2:", pagina)
+print("depois do último visto:", cursor)
+'''
+pergunta = "A primeira leitura mostrou 6 e 5. O aviso 7 chegou no alto. O que a página 2 mostra: `[4, 3]`, `[5, 4]` ou `[3, 2]`?"
+resposta = "A página 2 mostra `[5, 4]`: o aviso 5 aparece outra vez. A posição de todos desceu uma casa, e a página só conta casas. O cursor devolve `[4, 3]`, a continuação certa."
+
+[rodar]
+intro = "Pare depois do `insert` e compare a lista `avisos` com `primeira`. O aviso 5 estava na posição 1 e passou para a 2."
+
+[[linhas]]
+n = 1
+faz = "Cria seis avisos, do mais novo ao mais antigo."
+porque = "O número faz o papel de identificador: único e crescente."
+[[linhas]]
+n = 3
+faz = "Define a leitura por página, com 2 itens."
+porque = "É a forma mais conhecida: `?pagina=2`."
+[[linhas]]
+n = 4
+faz = "Calcula quantos itens pular."
+porque = "A página 1 pula 0, a página 2 pula 2."
+[[linhas]]
+n = 5
+faz = "Devolve a fatia."
+porque = "Em SQL, isso costuma ser escrito com `LIMIT` e `OFFSET`."
+[[linhas]]
+n = 7
+faz = "Define a leitura por cursor."
+porque = "Quem pede devolve o último item que recebeu."
+[[linhas]]
+n = 8
+faz = "Pega os avisos mais antigos que o último visto, até o limite."
+porque = "A posição não importa mais. Só o valor importa."
+[[linhas]]
+n = 10
+faz = "Lê a primeira página."
+porque = "No começo, os dois jeitos dariam a mesma resposta."
+[[linhas]]
+n = 11
+faz = "Mostra os avisos 6 e 5."
+porque = "O último visto é o 5."
+[[linhas]]
+n = 12
+faz = "Alguém prega o aviso 7 no alto."
+porque = "Listas de verdade mudam enquanto as pessoas leem."
+[[linhas]]
+n = 13
+faz = "Pede a segunda página."
+porque = "A conta é a mesma, mas a lista já é outra."
+[[linhas]]
+n = 14
+faz = "Pede o que vem depois do 5."
+porque = "`primeira[-1]` é o último item recebido."
+[[linhas]]
+n = 15
+faz = "Mostra a página 2."
+porque = "O 5 repetido aparece aqui."
+[[linhas]]
+n = 16
+faz = "Mostra a continuação pelo cursor."
+porque = "Não repete nem pula."
+
+[quebre]
+intro = "Agora o cursor usa a data do aviso. Três avisos têm o mesmo dia. A pessoa leu os dois primeiros e pede o resto."
+codigo = '''
+avisos = [("2026-05-02", 9), ("2026-05-02", 8), ("2026-05-02", 7), ("2026-05-01", 6)]
+primeira = avisos[:2]
+ultimo_dia = primeira[-1][0]
+
+resto = [aviso for aviso in avisos if aviso[0] < ultimo_dia]
+print("lidos:", [numero for dia, numero in primeira])
+print("resto:", [numero for dia, numero in resto])
+'''
+ler = """
+A pessoa leu 9 e 8, e o resto traz só o 6. O aviso 7 sumiu, sem nenhuma mensagem.
+
+O filtro pede dias anteriores a 2 de maio. O aviso 7 é do mesmo dia, então ficou de fora. O cursor não sabia em que ponto do dia a leitura parou.
+"""
+conserto = '''
+avisos = [("2026-05-02", 9), ("2026-05-02", 8), ("2026-05-02", 7), ("2026-05-01", 6)]
+primeira = avisos[:2]
+ultimo = primeira[-1]
+
+resto = [aviso for aviso in avisos if aviso < ultimo]
+print("lidos:", [numero for dia, numero in primeira])
+print("resto:", [numero for dia, numero in resto])
+'''
+porque = "O cursor precisa apontar para um item só. O par dia e número nunca se repete, e o Python compara tuplas parte por parte: primeiro o dia e, no empate, o número. A lista tem de estar ordenada pelos mesmos dois campos."
+
+[agora]
+pedido = "Faça a rota `GET /avisos` com dois parâmetros opcionais: `antes_de`, o cursor, e `limite`, entre 1 e 3. A resposta traz `itens` e `proximo`, que é `None` quando a lista acaba. Percorra os 5 avisos até o fim e depois peça `limite=500`."
+dica = "`limite: int = Query(2, ge=1, le=3)` recusa valores fora da faixa. Para saber se há mais, pegue um item além do limite e veja se ele existe."
+solucao = '''
+from fastapi import FastAPI, Query
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+avisos = [5, 4, 3, 2, 1]
+
+@app.get("/avisos")
+def listar(antes_de: int = 1000, limite: int = Query(2, ge=1, le=3)):
+    achados = [aviso for aviso in avisos if aviso < antes_de][:limite + 1]
+    itens = achados[:limite]
+    return {"itens": itens, "proximo": itens[-1] if len(achados) > limite else None}
+
+cliente = TestClient(app)
+endereco = "/avisos"
+while endereco:
+    corpo = cliente.get(endereco).json()
+    print(corpo)
+    endereco = f"/avisos?antes_de={corpo['proximo']}" if corpo["proximo"] else None
+print("limite 500:", cliente.get("/avisos?limite=500").status_code)
+'''
+explica = "Quem chama não calcula nada: devolve o `proximo` que recebeu. O limite máximo protege o servidor de um pedido que traria a tabela inteira. Aqui ele responde 422."
+
+[lembrar]
+resumo = "Página para pular direto a um ponto de uma lista estável; cursor para percorrer uma lista que muda ou é muito grande."
+[[lembrar.perguntas]]
+p = "O que a página faz bem e o cursor não faz?"
+r = "Ir direto à página 40 e mostrar quantas páginas existem. O cursor só anda a partir de um ponto conhecido."
+[[lembrar.perguntas]]
+p = "Por que um `OFFSET` muito alto fica lento?"
+r = "O banco precisa passar por todas as linhas puladas antes de devolver as pedidas."
+[[lembrar.perguntas]]
+p = "O que um cursor precisa ter?"
+r = "Um valor que aponte para um só item, na mesma ordem usada pela lista. Datas repetidas precisam de um desempate."
+[[lembrar.perguntas]]
+p = "O filtro muda no meio da leitura. O cursor antigo vale?"
+r = "Não. O cursor só faz sentido com o mesmo filtro e a mesma ordem. Recomece do início."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 8977 (2021), RDAP Query Parameters for Result Sorting and Paging"
+url = "https://www.rfc-editor.org/rfc/rfc8977.html"
+apoia = "Compara os dois métodos: o deslocamento é pouco trabalhoso de implementar, mas fica lento e inconsistente quando os dados mudam."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite, Row Values"
+url = "https://sqlite.org/rowvalue.html"
+apoia = "A comparação de vários campos de uma vez, usada para continuar uma lista a partir do último item."
+
+[[visuais]]
+id = "mural"
+secao = "rodar"
+titulo = "Um aviso novo empurra os outros e engana a página"
+como = "Ilustração. Compare as colunas. A faixa amarela é a página 2: ela fica parada enquanto os avisos descem, e o 5 cai nela outra vez."
+alt = "Dois murais: antes, a página 2 cobre os avisos 4 e 3; depois da chegada do 7, a mesma faixa cobre os avisos 5 e 4"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><rect x="28" y="36" width="140" height="222" rx="8" fill="#6b4a2b"/><rect x="232" y="36" width="140" height="222" rx="8" fill="#6b4a2b"/><g font-size="16" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="98" y="26">Antes</text><text x="302" y="26">Depois</text></g><rect x="10" y="122" width="380" height="80" rx="8" fill="#facc15" fill-opacity=".22" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/><g fill="#f3ead2"><rect x="58" y="46" width="80" height="32" rx="3"/><rect x="58" y="84" width="80" height="32" rx="3"/><rect x="58" y="127" width="80" height="32" rx="3"/><rect x="58" y="165" width="80" height="32" rx="3"/><rect x="58" y="210" width="80" height="32" rx="3"/><rect x="262" y="84" width="80" height="32" rx="3"/><rect x="262" y="165" width="80" height="32" rx="3"/><rect x="262" y="210" width="80" height="32" rx="3"/></g><rect x="262" y="46" width="80" height="32" rx="3" fill="#a7f3d0"/><rect x="262" y="127" width="80" height="32" rx="3" fill="#fecaca" stroke="#dc2626" stroke-width="3"/><g font-size="19" font-weight="700" fill="#1d2630" text-anchor="middle"><text x="98" y="69">6</text><text x="98" y="107">5</text><text x="98" y="150">4</text><text x="98" y="188">3</text><text x="98" y="233">2</text><text x="302" y="69">7 novo</text><text x="302" y="107">6</text><text x="302" y="150">5 !</text><text x="302" y="188">4</text><text x="302" y="233">3</text></g><g font-size="15" font-weight="700" fill="#facc15" text-anchor="middle"><text x="200" y="158">página</text><text x="200" y="178">2</text></g><path class="move" d="M352 52v44" stroke="#34d399" stroke-width="4" stroke-dasharray="6 5"><animate attributeName="stroke-dashoffset" values="22;0" dur="1.6s" repeatCount="indefinite"/></path></svg>
+'''
+
+[[visuais]]
+id = "escolha"
+secao = "lembrar"
+titulo = "Escolha pelo que a pessoa faz com a lista"
+como = "Comparação. Leia cada quadro como uma lista de sinais a favor daquela escolha."
+alt = "Dois quadros: página serve para ir a um ponto, mostrar o total e listas estáveis; cursor serve para rolagem contínua, listas que mudam e tabelas enormes"
+spec = '''{"type":"options","title":"","represents":"quando usar cada forma","options":[{"title":"Página","points":["Pular para a 40","Mostrar o total","Lista estável"]},{"title":"Cursor","points":["Rolagem contínua","Lista que muda","Tabela enorme"]}]}'''

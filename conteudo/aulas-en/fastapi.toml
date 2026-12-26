@@ -1,0 +1,199 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "In FastAPI, a Python function becomes an API route. The function's type annotations are used to convert the input, refuse what does not fit and generate the documentation."
+imagine = """
+On the intercom panel of a block of flats, every button has a label: "caretaker", "front desk", "flat and number". You press one, and the call goes to the right person. The panel does not solve anyone's problem. It only knows where to send the call.
+
+The **route** is the button. The function is the person who answers. The `@app.get(...)` decorator sticks the label on the function.
+"""
+
+[preveja]
+intro = "`TestClient` sends requests to the application inside the same program, without opening a port. Everything after `/rooms/` in an address is text."
+codigo = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/rooms/{number}")
+def show_room(number: int):
+    return {"room": number, "floor": number // 100}
+
+client = TestClient(app)
+right = client.get("/rooms/204")
+print(right.status_code, right.json())
+wrong = client.get("/rooms/blue")
+print(wrong.status_code)
+print(list(app.openapi()["paths"]))
+'''
+pergunta = "The function has no `if`. What happens to `/rooms/blue`: does the sum fail inside the function, is the response a 200, or is the request refused before that?"
+resposta = 'The request is refused before that, with status 422. FastAPI read `number: int`, tried to convert "blue" and could not. The function was not even called. "204", on the other hand, became the number 204, and the floor came out as 2.'
+
+[rodar]
+intro = "Compare `right` and `wrong`. The last line comes from the documentation that FastAPI generated on its own from the function."
+
+[[linhas]]
+n = 1
+faz = "Brings in the framework."
+porque = "It takes care of the HTTP you saw with sockets."
+[[linhas]]
+n = 2
+faz = "Brings in the test client."
+porque = "It talks to the application with no server and no port."
+[[linhas]]
+n = 4
+faz = "Creates the application."
+porque = "This is where the routes are registered."
+[[linhas]]
+n = 6
+faz = "Links the function below to `GET /rooms/...`."
+porque = "The curly brackets mark the part of the address that varies."
+[[linhas]]
+n = 7
+faz = "Declares the parameter with the same name and the type `int`."
+porque = "The name links that piece of the address to the parameter. The type says what to convert it into."
+[[linhas]]
+n = 8
+faz = "Returns a dictionary."
+porque = "FastAPI turns the dictionary into JSON and answers 200."
+[[linhas]]
+n = 10
+faz = "Creates the one that will send the requests."
+porque = "On a live system, a browser or another service plays this part."
+[[linhas]]
+n = 11
+faz = "Asks for room 204."
+porque = 'The address carries the text "204".'
+[[linhas]]
+n = 12
+faz = "Shows the status code and the converted body."
+porque = "The numbers appear without quotes: the conversion happened."
+[[linhas]]
+n = 13
+faz = "Asks for a room that is not a number."
+porque = "This is what happens when someone mistypes or a link comes out wrong."
+[[linhas]]
+n = 14
+faz = "Shows the status code."
+porque = "422 means that the server understood the format but does not accept the content."
+[[linhas]]
+n = 15
+faz = "Shows the paths in the documentation."
+porque = "`openapi()` describes the API in a standard format. The `/docs` address uses it to build a page."
+
+[quebre]
+intro = "A new route, `/rooms/free`, was written below the old one. It exists, but nobody can reach it."
+codigo = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/rooms/{number}")
+def show_room(number: int):
+    return {"room": number}
+
+@app.get("/rooms/free")
+def free_rooms():
+    return [101, 204]
+
+response = TestClient(app).get("/rooms/free")
+print(response.status_code)
+print("Free rooms:", response.json() if response.status_code == 200 else "refused")
+'''
+ler = """
+The status is 422, the same as for "blue". That is the clue: `show_room` answered, trying to turn "free" into a number.
+
+FastAPI tries the routes in the order in which they were written and keeps the first one that matches. `/rooms/{number}` matches any text after `/rooms/`.
+"""
+conserto = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/rooms/free")
+def free_rooms():
+    return [101, 204]
+
+@app.get("/rooms/{number}")
+def show_room(number: int):
+    return {"room": number}
+
+response = TestClient(app).get("/rooms/free")
+print(response.status_code)
+print("Free rooms:", response.json() if response.status_code == 200 else "refused")
+'''
+porque = "Write the fixed address before the address with a variable part. The same care applies to any list of rules in which the first match wins."
+
+[agora]
+pedido = "Add an optional filter to the route: `/rooms?floor=2` returns only the rooms on the second floor, and `/rooms` returns all of them. Use rooms 101, 204 and 210."
+dica = "A function parameter that does not appear in the path becomes a query parameter, the part after the `?`. With a default of `None`, it is optional: `floor: int | None = None`."
+solucao = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+rooms = [101, 204, 210]
+
+@app.get("/rooms")
+def list_rooms(floor: int | None = None):
+    if floor is None:
+        return rooms
+    return [room for room in rooms if room // 100 == floor]
+
+client = TestClient(app)
+for address in ["/rooms", "/rooms?floor=2", "/rooms?floor=7"]:
+    print(address, client.get(address).json())
+'''
+explica = "Floor 7 returns an empty list with status 200, not 404. The list of rooms exists. The filter found nothing in it, that is all."
+
+[lembrar]
+resumo = "The decorator gives the address, the annotation gives the type, and the documentation comes from both."
+[[lembrar.perguntas]]
+p = "Where does FastAPI get the rule that `number` is an integer?"
+r = "From the annotation `number: int` in the function. The same annotation appears in the documentation."
+[[lembrar.perguntas]]
+p = "Why must `/rooms/free` come before `/rooms/{number}`?"
+r = "Routes are tried in the order in which they were written, and the variable part accepts any text."
+[[lembrar.perguntas]]
+p = "Where does a person who uses the API see the documentation?"
+r = "At `/docs`, a page generated from the OpenAPI document, which lives at `/openapi.json`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "FastAPI documentation: First Steps"
+url = "https://fastapi.tiangolo.com/tutorial/first-steps/"
+apoia = "The application, the route decorator and the documentation generated at `/docs`."
+
+[[fontes]]
+tipo = "tese"
+texto = "Fielding (2000), Architectural Styles and the Design of Network-based Software Architectures"
+url = "https://roy.gbiv.com/pubs/dissertation/top.htm"
+apoia = "The dissertation that describes the REST style, in which each resource has its own identifier."
+
+[[fontes]]
+tipo = "norma"
+texto = "OpenAPI Initiative, OpenAPI Specification"
+url = "https://spec.openapis.org/oas/latest.html"
+apoia = "The standard format of the document that `openapi()` returns."
+
+[[visuais]]
+id = "painel"
+secao = "imagine"
+titulo = "The route directs; the function answers"
+como = "Illustration. The panel has one button per route. The wire shows which function answers the button that was pressed."
+alt = "An intercom panel with three buttons, and a wire linking the rooms button to the function that shows a room"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="20" y="20" width="176" height="210" rx="14" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><g stroke="#94a3b8" stroke-width="4" stroke-linecap="round"><path d="M76 42h64M76 52h64M76 62h64"/></g><g stroke-width="2"><rect x="34" y="80" width="148" height="38" rx="8" fill="#0f1419" stroke="#64748b"/><rect x="34" y="128" width="148" height="38" rx="8" fill="#4a3c10" stroke="#facc15" stroke-width="3"/><rect x="34" y="176" width="148" height="38" rx="8" fill="#0f1419" stroke="#64748b"/></g><g font-size="15" fill="#e6edf3" text-anchor="middle"><text x="108" y="104">/notices</text><text x="108" y="152" font-weight="700">/rooms/{number}</text><text x="108" y="200">/people</text></g><path d="M182 147H262" stroke="#facc15" stroke-width="3" fill="none"/><g fill="#6aaeff"><circle cx="316" cy="90" r="26"/><path d="M268 178q0-54 48-54t48 54z"/></g><path d="M290 88a26 26 0 0 1 52 0" fill="none" stroke="#e6edf3" stroke-width="5"/><rect x="284" y="84" width="11" height="20" rx="4" fill="#e6edf3"/><rect x="337" y="84" width="11" height="20" rx="4" fill="#e6edf3"/><text x="316" y="206" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">show_room()</text><text x="316" y="228" text-anchor="middle" font-size="15" fill="#a9b7c6">answers this button</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M182 147H262"/></circle></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "lembrar"
+titulo = "The same annotation is used three times"
+como = "Read from left to right. The type is written once, in the function, and FastAPI takes three results from it."
+alt = "The function annotated with int leads to the conversion of 204, the refusal of blue with 422 and the documentation at docs"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><g fill="none" stroke="#a9b7c6" stroke-width="2.5"><path d="M156 115H190V45H212"/><path d="M156 115H212"/><path d="M156 115H190V185H212"/></g><path d="M208 38l12 7-12 7zM208 108l12 7-12 7zM208 178l12 7-12 7z" fill="#a9b7c6"/><rect x="12" y="80" width="144" height="70" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="3"/><g fill="#3a3216" stroke="#facc15" stroke-width="2"><rect x="224" y="15" width="164" height="60" rx="10"/><rect x="224" y="85" width="164" height="60" rx="10"/><rect x="224" y="155" width="164" height="60" rx="10"/></g><g text-anchor="middle" fill="#e6edf3"><text x="84" y="110" font-size="17" font-weight="700" font-family="monospace">number: int</text><text x="84" y="134" font-size="15" fill="#a9b7c6">in the function</text><g font-size="16" font-weight="700"><text x="306" y="41">Convert</text><text x="306" y="111">Refuse</text><text x="306" y="181">Document</text></g><g font-size="15" fill="#fde68a"><text x="306" y="62">"204" to 204</text><text x="306" y="132">"blue" gets 422</text><text x="306" y="202">the /docs page</text></g></g><g fill="#facc15"><circle class="pulso" r="4"><animateMotion dur="2.4s" repeatCount="indefinite" path="M156 115H190V45H212"/></circle><circle class="pulso" r="4"><animateMotion dur="2.4s" repeatCount="indefinite" path="M156 115H190V185H212"/></circle></g></svg>
+'''

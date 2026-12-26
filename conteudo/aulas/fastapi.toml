@@ -1,0 +1,199 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Em FastAPI, uma função Python vira uma rota da API. As anotações de tipo da função servem para converter a entrada, recusar o que não cabe e gerar a documentação."
+imagine = """
+No painel de ramais de um prédio, cada botão tem uma etiqueta: "síndico", "portaria", "apartamento e número". Você aperta, e a ligação vai para a pessoa certa. O painel não resolve o problema de ninguém. Ele só sabe para quem encaminhar.
+
+A **rota** é o botão. A função é a pessoa que atende. O decorador `@app.get(...)` cola a etiqueta na função.
+"""
+
+[preveja]
+intro = "`TestClient` faz pedidos à aplicação dentro do mesmo programa, sem abrir uma porta. Tudo o que vem depois de `/salas/` em um endereço é texto."
+codigo = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/salas/{numero}")
+def ver_sala(numero: int):
+    return {"sala": numero, "andar": numero // 100}
+
+cliente = TestClient(app)
+certa = cliente.get("/salas/204")
+print(certa.status_code, certa.json())
+errada = cliente.get("/salas/azul")
+print(errada.status_code)
+print(list(app.openapi()["paths"]))
+'''
+pergunta = "A função não tem nenhum `if`. O que acontece com `/salas/azul`: a conta dá erro dentro da função, a resposta é 200 ou o pedido é recusado antes?"
+resposta = 'O pedido é recusado antes, com o código 422. O FastAPI leu `numero: int`, tentou converter "azul" e não conseguiu. A função nem foi chamada. Já "204" virou o número 204, e a conta do andar deu 2.'
+
+[rodar]
+intro = "Compare `certa` e `errada`. A última linha vem da documentação que o FastAPI gerou sozinho a partir da função."
+
+[[linhas]]
+n = 1
+faz = "Traz o framework."
+porque = "Ele cuida do HTTP que você viu com soquetes."
+[[linhas]]
+n = 2
+faz = "Traz o cliente de teste."
+porque = "Ele fala com a aplicação sem servidor nem porta."
+[[linhas]]
+n = 4
+faz = "Cria a aplicação."
+porque = "É nela que as rotas ficam registradas."
+[[linhas]]
+n = 6
+faz = "Liga a função abaixo a `GET /salas/...`."
+porque = "As chaves marcam a parte do endereço que varia."
+[[linhas]]
+n = 7
+faz = "Declara o parâmetro com o mesmo nome e o tipo `int`."
+porque = "O nome liga o pedaço do endereço ao parâmetro. O tipo diz no que ele deve ser convertido."
+[[linhas]]
+n = 8
+faz = "Devolve um dicionário."
+porque = "O FastAPI transforma o dicionário em JSON e responde 200."
+[[linhas]]
+n = 10
+faz = "Cria quem vai fazer os pedidos."
+porque = "No ar, este papel é do navegador ou de outro serviço."
+[[linhas]]
+n = 11
+faz = "Pede a sala 204."
+porque = 'O endereço carrega o texto "204".'
+[[linhas]]
+n = 12
+faz = "Mostra o código e o corpo convertido."
+porque = "Os números aparecem sem aspas: a conversão aconteceu."
+[[linhas]]
+n = 13
+faz = "Pede uma sala que não é número."
+porque = "É o que acontece quando alguém digita errado ou um link sai torto."
+[[linhas]]
+n = 14
+faz = "Mostra o código."
+porque = "422 quer dizer que o servidor entendeu o formato, mas não aceita o conteúdo."
+[[linhas]]
+n = 15
+faz = "Mostra os caminhos da documentação."
+porque = "`openapi()` descreve a API em um formato padrão. O endereço `/docs` usa isso para montar uma página."
+
+[quebre]
+intro = "Uma rota nova, `/salas/livres`, foi escrita embaixo da antiga. Ela existe, mas ninguém consegue chegar nela."
+codigo = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/salas/{numero}")
+def ver_sala(numero: int):
+    return {"sala": numero}
+
+@app.get("/salas/livres")
+def salas_livres():
+    return [101, 204]
+
+resposta = TestClient(app).get("/salas/livres")
+print(resposta.status_code)
+print("Salas livres:", resposta.json() if resposta.status_code == 200 else "recusado")
+'''
+ler = """
+O código é 422, o mesmo de "azul". Essa é a pista: quem respondeu foi `ver_sala`, tentando transformar "livres" em número.
+
+O FastAPI testa as rotas na ordem em que foram escritas e fica com a primeira que serve. `/salas/{numero}` serve para qualquer texto depois de `/salas/`.
+"""
+conserto = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/salas/livres")
+def salas_livres():
+    return [101, 204]
+
+@app.get("/salas/{numero}")
+def ver_sala(numero: int):
+    return {"sala": numero}
+
+resposta = TestClient(app).get("/salas/livres")
+print(resposta.status_code)
+print("Salas livres:", resposta.json() if resposta.status_code == 200 else "recusado")
+'''
+porque = "Escreva o endereço fixo antes do endereço com parte variável. O mesmo cuidado vale para qualquer lista de regras em que a primeira que serve ganha."
+
+[agora]
+pedido = "Acrescente à rota um filtro opcional: `/salas?andar=2` devolve só as salas do segundo andar, e `/salas` devolve todas. Use as salas 101, 204 e 210."
+dica = "Um parâmetro da função que não aparece no caminho vira parâmetro de consulta, a parte depois do `?`. Com valor padrão `None`, ele fica opcional: `andar: int | None = None`."
+solucao = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+salas = [101, 204, 210]
+
+@app.get("/salas")
+def listar(andar: int | None = None):
+    if andar is None:
+        return salas
+    return [sala for sala in salas if sala // 100 == andar]
+
+cliente = TestClient(app)
+for endereco in ["/salas", "/salas?andar=2", "/salas?andar=7"]:
+    print(endereco, cliente.get(endereco).json())
+'''
+explica = "O andar 7 devolve uma lista vazia com código 200, e não 404. A lista de salas existe. O filtro só não encontrou nada dentro dela."
+
+[lembrar]
+resumo = "O decorador diz o endereço, a anotação diz o tipo, e a documentação sai dos dois."
+[[lembrar.perguntas]]
+p = "De onde o FastAPI tira a regra de que `numero` é inteiro?"
+r = "Da anotação `numero: int` na função. A mesma anotação aparece na documentação."
+[[lembrar.perguntas]]
+p = "Por que `/salas/livres` deve vir antes de `/salas/{numero}`?"
+r = "As rotas são testadas na ordem em que foram escritas, e a parte variável aceita qualquer texto."
+[[lembrar.perguntas]]
+p = "Onde a pessoa que usa a API vê a documentação?"
+r = "Em `/docs`, uma página gerada a partir do documento OpenAPI, que fica em `/openapi.json`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do FastAPI: primeiros passos"
+url = "https://fastapi.tiangolo.com/tutorial/first-steps/"
+apoia = "A aplicação, o decorador da rota e a documentação gerada em `/docs`."
+
+[[fontes]]
+tipo = "tese"
+texto = "Fielding (2000), Architectural Styles and the Design of Network-based Software Architectures"
+url = "https://roy.gbiv.com/pubs/dissertation/top.htm"
+apoia = "A tese que descreve o estilo REST, em que cada recurso tem um identificador próprio."
+
+[[fontes]]
+tipo = "norma"
+texto = "OpenAPI Initiative, OpenAPI Specification"
+url = "https://spec.openapis.org/oas/latest.html"
+apoia = "O formato padrão do documento que `openapi()` devolve."
+
+[[visuais]]
+id = "painel"
+secao = "imagine"
+titulo = "A rota encaminha; a função atende"
+como = "Ilustração. O painel tem um botão por rota. O fio mostra qual função atende o botão apertado."
+alt = "Um painel de interfone com três botões, e um fio que liga o botão das salas à função que mostra a sala"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="20" y="20" width="176" height="210" rx="14" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><g stroke="#94a3b8" stroke-width="4" stroke-linecap="round"><path d="M76 42h64M76 52h64M76 62h64"/></g><g stroke-width="2"><rect x="34" y="80" width="148" height="38" rx="8" fill="#0f1419" stroke="#64748b"/><rect x="34" y="128" width="148" height="38" rx="8" fill="#4a3c10" stroke="#facc15" stroke-width="3"/><rect x="34" y="176" width="148" height="38" rx="8" fill="#0f1419" stroke="#64748b"/></g><g font-size="15" fill="#e6edf3" text-anchor="middle"><text x="108" y="104">/avisos</text><text x="108" y="152" font-weight="700">/salas/{numero}</text><text x="108" y="200">/pessoas</text></g><path d="M182 147H262" stroke="#facc15" stroke-width="3" fill="none"/><g fill="#6aaeff"><circle cx="316" cy="90" r="26"/><path d="M268 178q0-54 48-54t48 54z"/></g><path d="M290 88a26 26 0 0 1 52 0" fill="none" stroke="#e6edf3" stroke-width="5"/><rect x="284" y="84" width="11" height="20" rx="4" fill="#e6edf3"/><rect x="337" y="84" width="11" height="20" rx="4" fill="#e6edf3"/><text x="316" y="206" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">ver_sala()</text><text x="316" y="228" text-anchor="middle" font-size="15" fill="#a9b7c6">atende este botão</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M182 147H262"/></circle></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "lembrar"
+titulo = "A mesma anotação serve três vezes"
+como = "Leia da esquerda para a direita. O tipo é escrito uma vez, na função, e o FastAPI tira dele três resultados."
+alt = "A função anotada com int leva à conversão de 204, à recusa de azul com 422 e à documentação em docs"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><g fill="none" stroke="#a9b7c6" stroke-width="2.5"><path d="M156 115H190V45H212"/><path d="M156 115H212"/><path d="M156 115H190V185H212"/></g><path d="M208 38l12 7-12 7zM208 108l12 7-12 7zM208 178l12 7-12 7z" fill="#a9b7c6"/><rect x="12" y="80" width="144" height="70" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="3"/><g fill="#3a3216" stroke="#facc15" stroke-width="2"><rect x="224" y="15" width="164" height="60" rx="10"/><rect x="224" y="85" width="164" height="60" rx="10"/><rect x="224" y="155" width="164" height="60" rx="10"/></g><g text-anchor="middle" fill="#e6edf3"><text x="84" y="110" font-size="17" font-weight="700" font-family="monospace">numero: int</text><text x="84" y="134" font-size="15" fill="#a9b7c6">na função</text><g font-size="16" font-weight="700"><text x="306" y="41">Converte</text><text x="306" y="111">Recusa</text><text x="306" y="181">Documenta</text></g><g font-size="15" fill="#fde68a"><text x="306" y="62">"204" vira 204</text><text x="306" y="132">"azul" recebe 422</text><text x="306" y="202">página /docs</text></g></g><g fill="#facc15"><circle class="pulso" r="4"><animateMotion dur="2.4s" repeatCount="indefinite" path="M156 115H190V45H212"/></circle><circle class="pulso" r="4"><animateMotion dur="2.4s" repeatCount="indefinite" path="M156 115H190V185H212"/></circle></g></svg>
+'''

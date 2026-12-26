@@ -1,0 +1,207 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "O contrato descreve a API antes de ela existir: caminhos, entradas e todas as respostas possíveis. Duas equipes trabalham ao mesmo tempo, e um teste avisa quando o código se afasta do combinado."
+imagine = """
+Uma marcenaria e uma vidraçaria fazem juntas uma janela. Antes de cortar qualquer coisa, elas assinam um desenho com as medidas. Cada uma trabalha na sua oficina, e as peças encaixam no dia da montagem.
+
+Sem o desenho, a segunda oficina espera a primeira terminar. O documento OpenAPI é o desenho com as medidas de uma API.
+"""
+
+[preveja]
+intro = "O contrato está em YAML, um formato de texto que usa recuo no lugar de chaves. Ele promete duas respostas para `GET /livros/{id}`. O código veio depois. O programa compara os dois."
+codigo = '''
+import yaml
+from fastapi import FastAPI
+
+contrato = yaml.safe_load("""
+/livros/{id}:
+  get:
+    responses:
+      "200": {description: Livro encontrado}
+      "404": {description: Livro não existe}
+""")
+app = FastAPI()
+
+@app.get("/livros/{id}")
+def ver(id: int):
+    return {"id": id}
+
+prometido = contrato["/livros/{id}"]["get"]["responses"]
+documentado = app.openapi()["paths"]["/livros/{id}"]["get"]["responses"]
+print("falta no código:", [c for c in prometido if c not in documentado])
+print("sobra no código:", [c for c in documentado if c not in prometido])
+'''
+pergunta = "O código documenta só o 200, ou o FastAPI acrescenta algum outro sozinho: 404, 422 ou 500?"
+resposta = "Ele acrescenta o 422, por causa do parâmetro `id: int`, que pode ser recusado. O 404 prometido falta. O contrato e o código discordam nas duas direções: falta um código, sobra outro."
+
+[rodar]
+intro = "Compare `prometido` e `documentado`. As chaves são textos, como `'200'`, e não números."
+
+[[linhas]]
+n = 1
+faz = "Traz a biblioteca que lê YAML."
+porque = "OpenAPI aceita JSON e YAML. O segundo é mais confortável de revisar."
+[[linhas]]
+n = 2
+faz = "Traz o framework."
+porque = "Ele gera um documento OpenAPI a partir do código."
+[[linhas]]
+n = 4
+faz = "Lê o contrato."
+porque = "`safe_load` só cria dados comuns, nunca executa nada."
+[[linhas]]
+n = 5
+faz = "Começa pelo caminho."
+porque = "Este é um trecho. O documento completo tem também versão, título e a lista `paths`."
+[[linhas]]
+n = 6
+faz = "Descreve a operação de leitura."
+porque = "Cada método de um caminho é uma operação."
+[[linhas]]
+n = 7
+faz = "Abre a lista de respostas."
+porque = "É a parte que mais se esquece de escrever."
+[[linhas]]
+n = 8
+faz = "Promete o 200."
+porque = "O texto explica a uma pessoa o que ela recebe."
+[[linhas]]
+n = 9
+faz = "Promete o 404."
+porque = "Quem escreve o aplicativo já pode tratar esse caso."
+[[linhas]]
+n = 10
+faz = "Fecha o texto do contrato."
+porque = "As três aspas permitem um texto de várias linhas."
+[[linhas]]
+n = 11
+faz = "Cria a aplicação."
+porque = "Ela vem depois do contrato."
+[[linhas]]
+n = 13
+faz = "Liga a rota."
+porque = "O caminho é igual ao do contrato, letra por letra."
+[[linhas]]
+n = 14
+faz = "Recebe o número."
+porque = "O tipo gera o 422 na documentação."
+[[linhas]]
+n = 15
+faz = "Devolve um livro qualquer."
+porque = "A regra do livro que não existe ficou para trás."
+[[linhas]]
+n = 17
+faz = "Separa as respostas do contrato."
+porque = "É o que foi combinado."
+[[linhas]]
+n = 18
+faz = "Separa as respostas do documento gerado."
+porque = "É o que o código diz de si mesmo."
+[[linhas]]
+n = 19
+faz = "Lista o que falta."
+porque = "O aplicativo espera um 404 que ninguém implementou."
+[[linhas]]
+n = 20
+faz = "Lista o que sobra."
+porque = "O aplicativo pode receber um 422 que ninguém avisou."
+
+[quebre]
+intro = "Alguém escreveu os códigos sem aspas no YAML. Parece a mesma coisa."
+codigo = '''
+import yaml
+
+contrato = yaml.safe_load("""
+responses:
+  200: {description: Livro encontrado}
+  404: {description: Livro não existe}
+""")
+documentado = {"200": "ok", "404": "não existe"}
+falta = [codigo for codigo in contrato["responses"] if codigo not in documentado]
+print("falta no código:", falta)
+'''
+ler = """
+O programa diz que faltam os dois códigos, embora os dois estejam documentados. A pista está na lista: `[200, 404]`, sem aspas.
+
+Sem aspas, o YAML leu números. O documento gerado tem textos, e `200` não é igual a `"200"`.
+"""
+conserto = '''
+import yaml
+
+contrato = yaml.safe_load("""
+responses:
+  "200": {description: Livro encontrado}
+  "404": {description: Livro não existe}
+""")
+documentado = {"200": "ok", "404": "não existe"}
+falta = [codigo for codigo in contrato["responses"] if codigo not in documentado]
+print("falta no código:", falta)
+'''
+porque = "A especificação pede aspas nos códigos justamente para que o documento signifique o mesmo em YAML e em JSON, onde toda chave é texto."
+
+[agora]
+pedido = "Alinhe os dois lados. Faça a rota responder 404 de verdade para um livro que não existe e declare isso com `responses={404: ...}` no decorador. Acrescente o 422 ao contrato. A comparação deve terminar com duas listas vazias."
+dica = "Documentar não implementa: é preciso o `HTTPException` e também a declaração. Teste o 404 com um pedido, além de comparar os documentos."
+solucao = '''
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+prometido = ["200", "404", "422"]
+livros = {1: "Iracema"}
+app = FastAPI()
+
+@app.get("/livros/{id}", responses={404: {"description": "Livro não existe"}})
+def ver(id: int):
+    if id not in livros:
+        raise HTTPException(404, "livro não existe")
+    return {"titulo": livros[id]}
+
+documentado = app.openapi()["paths"]["/livros/{id}"]["get"]["responses"]
+print("falta:", [c for c in prometido if c not in documentado])
+print("sobra:", [c for c in documentado if c not in prometido])
+cliente = TestClient(app)
+print("de verdade:", [cliente.get(f"/livros/{x}").status_code for x in [1, 9, "a"]])
+'''
+explica = "As duas listas vazias dizem que os documentos concordam. A última linha diz que o comportamento concorda também. Ferramentas de teste de contrato fazem as duas conferências para a API inteira."
+
+[lembrar]
+resumo = "Combine primeiro, codifique depois e deixe um teste vigiar a distância entre os dois."
+[[lembrar.perguntas]]
+p = "O que se revisa em um contrato antes de aprovar?"
+r = "Nomes e endereços consistentes, campos obrigatórios, formato de datas e valores, todos os erros possíveis e exemplos sem dado real."
+[[lembrar.perguntas]]
+p = "Se o FastAPI gera o documento, por que escrever antes?"
+r = "Porque o gerado conta o que já foi feito. O escrito antes permite discutir, simular respostas e começar o aplicativo."
+[[lembrar.perguntas]]
+p = "Quando o contrato escrito antes não vale o esforço?"
+r = "Quando a mesma pessoa faz os dois lados e nada foi publicado. O documento gerado já serve, desde que alguém o leia."
+
+[[fontes]]
+tipo = "norma"
+texto = "OpenAPI Initiative, OpenAPI Specification"
+url = "https://spec.openapis.org/oas/latest.html"
+apoia = "A estrutura do documento e a regra das aspas nos códigos de resposta. Lida na versão 3.2.1."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lercher (2024), Managing API Evolution in Microservice Architecture"
+url = "https://doi.org/10.1145/3639478.3639800"
+apoia = "Sem retorno imediato sobre mudanças que quebram, o serviço que consome só falha na primeira chamada real. DOI 10.1145/3639478.3639800."
+
+[[visuais]]
+id = "janela"
+secao = "imagine"
+titulo = "Com o desenho assinado, as duas oficinas trabalham juntas"
+como = "Ilustração. O desenho no alto é o contrato. As duas peças foram feitas em lugares diferentes e têm a mesma medida."
+alt = "Um desenho técnico de janela com a medida 80 no alto; embaixo, uma moldura de madeira e um vidro, os dois com 80"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="118" y="12" width="164" height="96" rx="6" fill="#1b4b7a"/><g fill="none" stroke="#dbeafe" stroke-width="2"><rect x="166" y="24" width="68" height="54"/><path d="M200 24v54M166 51h68M166 90h68M166 85v10M234 85v10" /></g><text x="200" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#dbeafe">80 cm</text><text x="142" y="56" text-anchor="middle" font-size="15" fill="#dbeafe" transform="rotate(-90 142 56)">contrato</text><g stroke="#facc15" stroke-width="3" fill="none"><path d="M118 60H80V126"/><path d="M282 60H320V126"/></g><path d="M73 120h14l-7 12zM313 120h14l-7 12z" fill="#facc15"/><path d="M36 138h88v72H36zM50 152v44h60v-44z" fill="#b7793f" fill-rule="evenodd"/><path d="M80 152v44M50 174h60" stroke="#b7793f" stroke-width="6"/><rect x="276" y="138" width="88" height="72" fill="#9cc9ff" fill-opacity=".55" stroke="#dbeafe" stroke-width="3"/><path d="M290 190l40-40M306 198l44-44" stroke="#fff" stroke-width="4" stroke-opacity=".8"/><g text-anchor="middle" font-size="15" fill="#e6edf3"><text x="80" y="230" font-weight="700">a API</text><text x="320" y="230" font-weight="700">o aplicativo</text><text x="80" y="250" fill="#a9b7c6">80 cm</text><text x="320" y="250" fill="#a9b7c6">80 cm</text></g><g fill="#fff"><circle class="pulso" r="5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M118 60H80V126"/></circle><circle class="pulso" r="5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M282 60H320V126"/></circle></g></svg>
+'''
+
+[[visuais]]
+id = "arvore"
+secao = "linhas"
+titulo = "O contrato vai do caminho até cada resposta"
+como = "Árvore. Desça do caminho para o método e do método para as respostas."
+alt = "Árvore: o caminho dos livros leva ao método get, que leva às respostas 200 e 404"
+spec = '''{"type":"tree","title":"","represents":"um trecho do contrato","tipos":{"platform":"Caminho","app":"Método","gold":"Resposta"},"nodes":[{"id":"r","label":"/livros/{id}","kind":"platform"},{"id":"g","label":"get","parent":"r","kind":"app"},{"id":"a","label":"200: encontrado","parent":"g","kind":"gold"},{"id":"b","label":"404: não existe","parent":"g","kind":"gold"}]}'''

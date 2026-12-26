@@ -1,0 +1,182 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "In HTTP, the method states the intention of the request and the status code states what happened. Choosing both by their meaning lets any program understand your API."
+imagine = """
+At the post office counter, you fill in a form and tick an option: look up, send, change the address, cancel. The person at the counter hands the form back with a stamp: done, not found, form incomplete.
+
+The **method** is the option you ticked. The **status code** is the stamp. The **headers** are the small fields around it, such as the type of the content and the address of what was created.
+"""
+
+[preveja]
+intro = 'This program imitates a library API, without a network. `PUT` says "this is the book that belongs at this address". `POST` says "take this book and choose an address for it". Each request is sent twice, as happens when the network fails and the app tries again.'
+codigo = '''
+books = {1: "Middlemarch"}
+
+def handle(method, title, number=None):
+    if method == "PUT":
+        status = 200 if number in books else 201
+    else:
+        number, status = max(books) + 1, 201
+    books[number] = title
+    return status, f"/books/{number}"
+
+for method, number in [("PUT", 2), ("PUT", 2), ("POST", None), ("POST", None)]:
+    status, address = handle(method, "Small Island", number)
+    print(method, status, address)
+print(len(books), "books")
+'''
+pergunta = "The library starts with 1 book. How many does it end with: 3, 4 or 5?"
+resposta = "It ends with 4. The two `PUT` requests write to the same address, `/books/2`, and leave one book there. The two `POST` requests create `/books/3` and `/books/4`: the repeated book went in twice."
+
+[rodar]
+intro = "Compare the pairs. The second `PUT` gets a 200, because the address already existed. The second `POST` gets another 201 and another address."
+
+[[linhas]]
+n = 1
+faz = "Starts with one book stored under number 1."
+porque = "The dictionary plays the part of the database. The number is the last part of the address."
+[[linhas]]
+n = 3
+faz = "Defines who receives the requests."
+porque = "The number is optional because, with `POST`, the server is the one that chooses the address."
+[[linhas]]
+n = 4
+faz = "Separates the `PUT` case."
+porque = "The method changes what the server should do with the same content."
+[[linhas]]
+n = 5
+faz = "Chooses 200 if the address already existed and 201 if it was created now."
+porque = '201 means "created". The caller learns the difference without reading the body of the response.'
+[[linhas]]
+n = 6
+faz = "Handles the other methods, here only `POST`."
+porque = "A real API would refuse a method it does not accept with a 405."
+[[linhas]]
+n = 7
+faz = "Chooses the next free number and the code 201."
+porque = "Every `POST` creates something new. That is why repeating it has an effect."
+[[linhas]]
+n = 8
+faz = "Stores the title under the chosen number."
+porque = "On the repeated `PUT`, this line overwrites with the same value, and nothing changes."
+[[linhas]]
+n = 9
+faz = "Returns the status code and the address."
+porque = "In HTTP, the address of what was created goes in the `Location` header."
+[[linhas]]
+n = 11
+faz = "Goes through four requests: two identical `PUT` and two identical `POST`."
+porque = "Apps and networks repeat requests when a response gets lost."
+[[linhas]]
+n = 12
+faz = "Makes the request and keeps both parts of the response."
+porque = "The title is always the same. Only the method and the number change."
+[[linhas]]
+n = 13
+faz = "Shows the method, the status code and the address."
+porque = "These three pieces of information tell you what happened."
+[[linhas]]
+n = 14
+faz = "Shows how many books there are at the end."
+porque = "The final state is what separates a method you can repeat from one you cannot."
+
+[quebre]
+intro = "The API answers 200 even when the book does not exist and mentions the problem only inside the body. The app trusts the status code."
+codigo = '''
+books = {1: "Middlemarch"}
+
+def find(number):
+    if number not in books:
+        return 200, {"error": "book not found"}
+    return 200, {"title": books[number]}
+
+status, body = find(9)
+if status == 200:
+    print("Book:", body["title"])
+else:
+    print("It did not work. Status:", status)
+'''
+ler = """
+`KeyError: 'title'` appears on line 10, inside the app, far from the cause. The app did the right thing: it saw 200, which means success, and looked for the title.
+
+The mistake is in the API. The stamp said "done" on a form that was never dealt with.
+"""
+conserto = '''
+books = {1: "Middlemarch"}
+
+def find(number):
+    if number not in books:
+        return 404, {"error": "book not found"}
+    return 200, {"title": books[number]}
+
+status, body = find(9)
+if status == 200:
+    print("Book:", body["title"])
+else:
+    print("It did not work. Status:", status)
+'''
+porque = "Browsers, caches and monitoring dashboards decide by the status code, without opening the body. The 4xx codes say that the request needs to change. The 5xx codes say that the server failed on a request that looked valid."
+
+[agora]
+pedido = "Write `delete(number)`, which plays the part of `DELETE /books/2`. It answers 204 when it deletes and 404 when there was nothing there. Send the same request twice. Did repeating it change the state of the library?"
+dica = '204 means "it worked and there is no body in the response". Keep a copy of the dictionary after the first request and compare it with the state after the second.'
+solucao = '''
+books = {1: "Middlemarch", 2: "Small Island"}
+
+def delete(number):
+    if number not in books:
+        return 404
+    del books[number]
+    return 204
+
+print("First request:", delete(2))
+after_the_first = dict(books)
+print("Second request:", delete(2))
+print("Same state?", books == after_the_first)
+'''
+explica = "The status codes differ, 204 and 404, but the state is the same. That is what **idempotent** means: one request or several identical ones have the same intended effect on the server. The response may change."
+
+[lembrar]
+resumo = "The method declares the intention, the status code declares the result, and both have an agreed meaning."
+[[lembrar.perguntas]]
+p = "Why can an app repeat a `PUT`, but needs care with a `POST`?"
+r = "`PUT` is idempotent: repeating it leaves the same state. `POST` has no such guarantee and may create twice."
+[[lembrar.perguntas]]
+p = "What is the difference between 4xx and 5xx?"
+r = "4xx indicates a problem with the request. 5xx indicates that the server could not fulfil a request that looked valid."
+[[lembrar.perguntas]]
+p = "Can a `GET` delete a record?"
+r = "It should not. `GET` is a safe method, for reading only. Browsers and crawlers follow links on their own and would delete data."
+[[lembrar.perguntas]]
+p = "Can every `PATCH` be repeated with no extra effect?"
+r = 'No. "Change it to 3" can. "Add 1" changes the value every time.'
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9110 (2022), HTTP Semantics"
+url = "https://www.rfc-editor.org/rfc/rfc9110.html"
+apoia = "The meaning of methods, status codes and headers; which methods are safe and which are idempotent."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 5789 (2010), PATCH Method for HTTP"
+url = "https://www.rfc-editor.org/rfc/rfc5789.html"
+apoia = "`PATCH` is neither safe nor idempotent by definition, but it can be used in an idempotent way."
+
+[[visuais]]
+id = "balcao"
+secao = "imagine"
+titulo = "The request carries an intention; the response brings a stamp"
+como = "Illustration. On the left, the request form: method, address and header. On the right, the response with its status code. The dot shows the trip there and back."
+alt = "A form with PUT, the address of book 2 and the content type goes to another sheet, stamped 201 created"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="18" y="28" width="156" height="190" rx="8" fill="#f3ead2"/><rect x="236" y="28" width="146" height="190" rx="8" fill="#f3ead2"/><g fill="#1d2630" font-size="15"><text x="32" y="54" font-weight="700">Request</text><text x="250" y="54" font-weight="700">Response</text><text x="32" y="86" fill="#5d4a1f">method</text><text x="32" y="138" fill="#5d4a1f">address</text><text x="32" y="188" fill="#5d4a1f">header</text><text x="32" y="207">type: JSON</text><text x="250" y="188" fill="#5d4a1f">header</text><text x="250" y="207">/books/2</text></g><g fill="#1d2630" font-size="20" font-weight="700"><text x="32" y="109">PUT</text><text x="32" y="162">/books/2</text></g><g transform="rotate(-8 309 116)"><rect x="252" y="80" width="114" height="68" rx="8" fill="none" stroke="#1f7a4d" stroke-width="4"/><text x="309" y="112" text-anchor="middle" font-size="28" font-weight="700" fill="#1f7a4d">201</text><text x="309" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#1f7a4d">created</text></g><g stroke="#a9b7c6" stroke-width="3" fill="none"><path d="M180 90H226"/><path d="M230 160H184"/></g><path d="M222 83l12 7-12 7zM188 153l-12 7 12 7z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M180 90H230V160H180"/></circle></svg>
+'''
+
+[[visuais]]
+id = "metodos"
+secao = "linhas"
+titulo = "Only some methods can be repeated with no extra effect"
+como = "Matrix. Each row is a method. The mark shows which guarantee RFC 9110 and RFC 5789 give it."
+alt = "Matrix of methods: GET only reads and can be repeated; PUT and DELETE can be repeated; POST and PATCH have no guarantee"
+spec = '''{"type":"matrix","title":"","represents":"guarantees of each method","width":640,"labelWidth":190,"rows":["GET: read","PUT: put in place","DELETE: remove","PATCH: change part","POST: create"],"cols":["Read only","Can repeat"],"cells":{"GET: read|Read only":"yes","GET: read|Can repeat":"yes","PUT: put in place|Can repeat":"yes","DELETE: remove|Can repeat":"yes"},"values":{"yes":"consumer"},"legend":{"yes":"guaranteed by the standard"}}'''

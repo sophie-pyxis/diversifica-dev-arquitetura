@@ -1,0 +1,194 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Depois do login, cada pedido precisa lembrar quem é a pessoa. Na sessão, o servidor guarda a lembrança. No token assinado, a pessoa carrega a lembrança, e o servidor confere a assinatura."
+imagine = """
+No guarda-volumes, você recebe uma ficha com um número. A ficha não diz nada sozinha: quem sabe o que ela vale é o caderno do balcão. Se riscarem o número no caderno, a ficha vira um pedaço de plástico.
+
+Em um festival, a pulseira traz tudo escrito: nome, dia e um selo difícil de copiar. O portão olha o selo e deixa passar, sem ligar para ninguém. É rápido, mas cancelar uma pulseira que já saiu dá trabalho.
+"""
+
+[preveja]
+intro = "JWT é um formato comum de token assinado. A chave é de teste. O programa entra como Ana dos dois jeitos e depois sai, apagando a sessão."
+codigo = '''
+import jwt
+
+CHAVE = "chave-de-teste-" * 3
+sessoes = {"sessao-de-teste": "ana"}
+token = jwt.encode({"sub": "ana"}, CHAVE, algorithm="HS256")
+
+def pela_sessao(codigo):
+    return sessoes.get(codigo, "ninguém")
+
+def pelo_token(texto):
+    return jwt.decode(texto, CHAVE, algorithms=["HS256"])["sub"]
+
+print("antes:", pela_sessao("sessao-de-teste"), pelo_token(token))
+del sessoes["sessao-de-teste"]
+print("depois de sair:", pela_sessao("sessao-de-teste"), pelo_token(token))
+'''
+pergunta = "Ana saiu, e o servidor apagou a sessão. Quem tem uma cópia do token ainda entra como Ana?"
+resposta = 'Sim. A sessão responde "ninguém", e o token continua respondendo "ana". A assinatura segue válida, e o servidor não tem onde riscar. Um token sem validade e sem lista de cancelados vale para sempre.'
+
+[rodar]
+intro = "Olhe a variável `token`: três pedaços separados por pontos. São o cabeçalho, o conteúdo e a assinatura."
+
+[[linhas]]
+n = 1
+faz = "Traz a biblioteca PyJWT."
+porque = "Assinar e conferir à mão é convite a erro."
+[[linhas]]
+n = 3
+faz = "Define a chave de teste."
+porque = "Para HS256, ela precisa ter ao menos 32 bytes e, no mundo real, ser sorteada e ficar fora do código."
+[[linhas]]
+n = 4
+faz = "Guarda uma sessão no servidor."
+porque = "O código seria sorteado. Aqui é fixo e visivelmente falso."
+[[linhas]]
+n = 5
+faz = "Assina um token para Ana."
+porque = '`sub` vem de "subject", o assunto do token: a pessoa.'
+[[linhas]]
+n = 7
+faz = "Define a busca pela sessão."
+porque = "Em geral, o código viaja em um cookie."
+[[linhas]]
+n = 8
+faz = "Procura o código no dicionário."
+porque = "Toda conferência consulta o servidor."
+[[linhas]]
+n = 10
+faz = "Define a leitura do token."
+porque = "Não há consulta, só cálculo."
+[[linhas]]
+n = 11
+faz = "Confere a assinatura e pega o nome."
+porque = "A lista `algorithms` diz o que você aceita. Nunca deixe o próprio token escolher."
+[[linhas]]
+n = 13
+faz = "Mostra os dois antes da saída."
+porque = 'Os dois dizem "ana".'
+[[linhas]]
+n = 14
+faz = "Apaga a sessão."
+porque = 'É o que o botão "sair" faz.'
+[[linhas]]
+n = 15
+faz = "Mostra os dois depois."
+porque = "Só a sessão percebeu a saída."
+
+[quebre]
+intro = "Alguém lê o conteúdo do token sem conferir a assinatura. Outra pessoa troca o nome dentro do próprio token."
+codigo = '''
+import base64
+import json
+import jwt
+
+CHAVE = "chave-de-teste-" * 3
+token = jwt.encode({"sub": "ana"}, CHAVE, algorithm="HS256")
+cabecalho, conteudo, assinatura = token.split(".")
+trocado = base64.urlsafe_b64encode(json.dumps({"sub": "diretora"}).encode()).decode()
+falso = ".".join([cabecalho, trocado.rstrip("="), assinatura])
+
+dados = jwt.decode(falso, options={"verify_signature": False})
+print("entrou como", dados["sub"])
+'''
+ler = """
+Ana entrou como diretora, sem saber a chave. O conteúdo de um JWT assinado não é secreto: é texto em outra codificação, que qualquer pessoa lê e reescreve.
+
+O que protege é a assinatura, e o programa mandou ignorá-la.
+"""
+conserto = '''
+import base64
+import json
+import jwt
+
+CHAVE = "chave-de-teste-" * 3
+token = jwt.encode({"sub": "ana"}, CHAVE, algorithm="HS256")
+cabecalho, conteudo, assinatura = token.split(".")
+trocado = base64.urlsafe_b64encode(json.dumps({"sub": "diretora"}).encode()).decode()
+falso = ".".join([cabecalho, trocado.rstrip("="), assinatura])
+
+try:
+    print("entrou como", jwt.decode(falso, CHAVE, algorithms=["HS256"])["sub"])
+except jwt.InvalidSignatureError:
+    print("recusado: a assinatura não confere")
+'''
+porque = "A assinatura foi calculada sobre o conteúdo original. Mudar uma letra pede outra assinatura, e só quem tem a chave consegue fazer. Não coloque no token nada que a pessoa não possa ler."
+
+[agora]
+pedido = "Limite o estrago. Crie tokens com validade (`exp`) e um número próprio (`jti`). Escreva `entrar(token)`, que recusa o vencido e o cancelado. Teste com três tokens: um em ordem, um que venceu há um minuto e um cancelado."
+dica = "Some um `timedelta` à hora atual em UTC. O PyJWT confere `exp` sozinho e lança `ExpiredSignatureError`. Os cancelados ficam em um conjunto."
+solucao = '''
+from datetime import UTC, datetime, timedelta
+import jwt
+
+CHAVE = "chave-de-teste-" * 3
+cancelados = {"t3"}
+
+def criar(numero, minutos):
+    fim = datetime.now(UTC) + timedelta(minutes=minutos)
+    return jwt.encode({"sub": "ana", "jti": numero, "exp": fim}, CHAVE, algorithm="HS256")
+
+def entrar(token):
+    try:
+        dados = jwt.decode(token, CHAVE, algorithms=["HS256"], options={"require": ["exp", "jti"]})
+    except jwt.ExpiredSignatureError:
+        return "vencido"
+    return "cancelado" if dados["jti"] in cancelados else f"entrou: {dados['sub']}"
+
+for numero, minutos in [("t1", 15), ("t2", -1), ("t3", 15)]:
+    print(numero, entrar(criar(numero, minutos)))
+'''
+explica = "A validade curta limita o tempo de uso de uma cópia. A lista de cancelados resolve a saída, mas traz de volta a consulta ao servidor, que o token queria evitar. É uma troca, e não um defeito: escolha quanto tempo aceita esperar por um cancelamento."
+
+[lembrar]
+resumo = "Sessão: consulta sempre, cancela na hora. Token: confere sem consultar, cancela devagar."
+[[lembrar.perguntas]]
+p = "Para um site com um servidor e um banco, qual costuma servir melhor?"
+r = "A sessão em cookie. Sair funciona na hora, e a consulta custa pouco. O token ganha quando vários serviços precisam conferir sem falar com um lugar central."
+[[lembrar.perguntas]]
+p = "Que marcas o cookie de sessão deve ter?"
+r = "`HttpOnly`, para o JavaScript não ler; `Secure`, para só viajar com criptografia; e `SameSite`, que limita o envio a partir de outros sites."
+[[lembrar.perguntas]]
+p = "Token assinado é token secreto?"
+r = "Não. Quem o tem lê o conteúdo. A assinatura garante origem e integridade."
+[[lembrar.perguntas]]
+p = "Por que fixar a lista de algoritmos aceitos?"
+r = "Porque o cabeçalho do token diz qual foi usado, e quem ataca escreve o cabeçalho."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 7519 (2015), JSON Web Token (JWT)"
+url = "https://www.rfc-editor.org/rfc/rfc7519.html"
+apoia = "O formato do token e os campos `sub`, `exp` e `jti`."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 8725 (2020), JSON Web Token Best Current Practices"
+url = "https://www.rfc-editor.org/rfc/rfc8725.html"
+apoia = "Conferir o algoritmo e não confiar no conteúdo antes de validar."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, Session Management Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+apoia = "Código de sessão imprevisível, marcas do cookie e encerramento no servidor."
+
+[[visuais]]
+id = "fichas"
+secao = "imagine"
+titulo = "A ficha aponta para o caderno; a pulseira fala por si"
+como = "Ilustração. À esquerda, o nome está no servidor. À direita, o nome viaja com a pessoa, protegido pelo selo."
+alt = "Uma ficha com o número 27 ligada a um caderno em que 27 é Ana; ao lado, uma pulseira com o nome Ana e um selo"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M200 20V240" stroke="#334155" stroke-width="2" stroke-dasharray="6 6"/><g font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3"><text x="100" y="30">Sessão</text><text x="300" y="30">Token</text></g><circle cx="54" cy="100" r="34" fill="#f472b6"/><circle cx="54" cy="76" r="5" fill="#17202c"/><text x="54" y="114" text-anchor="middle" font-size="24" font-weight="700" fill="#1d2630">27</text><path d="M90 100H102" stroke="#a9b7c6" stroke-width="3"/><path d="M101 93l12 7-12 7z" fill="#a9b7c6"/><rect x="114" y="54" width="78" height="96" rx="5" fill="#f3ead2"/><path d="M122 54v96" stroke="#d98686" stroke-width="2"/><g font-size="15" fill="#1d2630"><text x="129" y="78">26 -</text><text x="129" y="104" font-weight="700">27 Ana</text><text x="129" y="130">28 -</text></g><ellipse cx="300" cy="104" rx="76" ry="44" fill="none" stroke="#6aaeff" stroke-width="28"/><rect x="252" y="124" width="66" height="34" rx="3" fill="#dbeafe"/><text x="285" y="147" text-anchor="middle" font-size="17" font-weight="700" fill="#1d2630">Ana</text><path d="M342 118l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z" fill="#facc15" stroke="#a16207" stroke-width="2"/><g font-size="15" text-anchor="middle"><text x="100" y="196" fill="#a9b7c6">o servidor consulta</text><text x="100" y="222" fill="#34d399">cancela na hora</text><text x="300" y="196" fill="#a9b7c6">o servidor confere o selo</text><text x="300" y="222" fill="#facc15">espera vencer</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M88 100H112"/></circle></svg>
+'''
+
+[[visuais]]
+id = "troca"
+secao = "lembrar"
+titulo = "Cada escolha cobra um preço diferente"
+como = "Notas de 0 a 4 dadas para esta aula, para um site com um só servidor. Mude os pesos e o resultado pode virar."
+alt = "Sair na hora, peso 2: sessão 4, token 1. Conferir sem consulta, peso 1: sessão 1, token 4. Totais: sessão 9, token 6"
+spec = '''{"type":"decision","title":"","represents":"notas de 0 a 4","criteria":[{"name":"Sair na hora","weight":2},{"name":"Sem consulta","weight":1}],"options":[{"name":"Sessão","scores":[4,1],"chosen":true},{"name":"Token","scores":[1,4]}]}'''

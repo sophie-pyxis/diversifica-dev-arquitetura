@@ -1,0 +1,194 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "After login, every request has to recall who the person is. With a session, the server keeps the memory. With a signed token, the person carries the memory, and the server checks the signature."
+imagine = """
+At a cloakroom, you get a tag with a number. The tag says nothing by itself: the notebook at the counter knows what it is worth. If they cross out the number in the notebook, the tag becomes a bit of plastic.
+
+At a festival, the wristband has everything written on it: name, day and a seal that is hard to copy. The gate looks at the seal and lets you through, without calling anyone. It is quick, but cancelling a wristband that has already gone out takes work.
+"""
+
+[preveja]
+intro = "JWT is a common format for a signed token. The key is a test one. The program logs in as Ana both ways and then logs out, deleting the session."
+codigo = '''
+import jwt
+
+KEY = "test-key-" * 4
+sessions = {"test-session": "ana"}
+token = jwt.encode({"sub": "ana"}, KEY, algorithm="HS256")
+
+def by_session(code):
+    return sessions.get(code, "nobody")
+
+def by_token(text):
+    return jwt.decode(text, KEY, algorithms=["HS256"])["sub"]
+
+print("before:", by_session("test-session"), by_token(token))
+del sessions["test-session"]
+print("after logging out:", by_session("test-session"), by_token(token))
+'''
+pergunta = "Ana logged out, and the server deleted the session. Can someone with a copy of the token still get in as Ana?"
+resposta = 'Yes. The session answers "nobody", and the token still answers "ana". The signature is still valid, and the server has nowhere to cross it out. A token with no expiry and no cancellation list is valid for ever.'
+
+[rodar]
+intro = "Look at the `token` variable: three pieces separated by full stops. They are the header, the content and the signature."
+
+[[linhas]]
+n = 1
+faz = "Brings in the PyJWT library."
+porque = "Signing and checking by hand invites mistakes."
+[[linhas]]
+n = 3
+faz = "Sets the test key."
+porque = "For HS256, it needs at least 32 bytes and, in the real world, must be random and kept out of the code."
+[[linhas]]
+n = 4
+faz = "Keeps a session on the server."
+porque = "The code would be random. Here it is fixed and visibly fake."
+[[linhas]]
+n = 5
+faz = "Signs a token for Ana."
+porque = '`sub` stands for "subject", what the token is about: the person.'
+[[linhas]]
+n = 7
+faz = "Defines the lookup by session."
+porque = "The code usually travels in a cookie."
+[[linhas]]
+n = 8
+faz = "Looks for the code in the dictionary."
+porque = "Every check consults the server."
+[[linhas]]
+n = 10
+faz = "Defines the reading of the token."
+porque = "There is no lookup, only calculation."
+[[linhas]]
+n = 11
+faz = "Checks the signature and takes the name."
+porque = "The `algorithms` list says what you accept. Never let the token itself choose."
+[[linhas]]
+n = 13
+faz = "Shows both before logging out."
+porque = 'Both say "ana".'
+[[linhas]]
+n = 14
+faz = "Deletes the session."
+porque = 'This is what the "log out" button does.'
+[[linhas]]
+n = 15
+faz = "Shows both afterwards."
+porque = "Only the session noticed the logout."
+
+[quebre]
+intro = "Someone reads the content of the token without checking the signature. Another person changes the name inside their own token."
+codigo = '''
+import base64
+import json
+import jwt
+
+KEY = "test-key-" * 4
+token = jwt.encode({"sub": "ana"}, KEY, algorithm="HS256")
+header, content, signature = token.split(".")
+swapped = base64.urlsafe_b64encode(json.dumps({"sub": "head"}).encode()).decode()
+fake = ".".join([header, swapped.rstrip("="), signature])
+
+data = jwt.decode(fake, options={"verify_signature": False})
+print("logged in as", data["sub"])
+'''
+ler = """
+Ana logged in as the head teacher, without knowing the key. The content of a signed JWT is not secret: it is text in another encoding, which anyone can read and rewrite.
+
+What protects it is the signature, and the program said to ignore it.
+"""
+conserto = '''
+import base64
+import json
+import jwt
+
+KEY = "test-key-" * 4
+token = jwt.encode({"sub": "ana"}, KEY, algorithm="HS256")
+header, content, signature = token.split(".")
+swapped = base64.urlsafe_b64encode(json.dumps({"sub": "head"}).encode()).decode()
+fake = ".".join([header, swapped.rstrip("="), signature])
+
+try:
+    print("logged in as", jwt.decode(fake, KEY, algorithms=["HS256"])["sub"])
+except jwt.InvalidSignatureError:
+    print("refused: the signature does not match")
+'''
+porque = "The signature was computed over the original content. Changing one letter calls for another signature, and only someone with the key can make it. Do not put anything in the token that the person must not read."
+
+[agora]
+pedido = "Limit the damage. Create tokens with an expiry (`exp`) and a number of their own (`jti`). Write `enter(token)`, which refuses one that has expired and one that has been cancelled. Test with three tokens: one in order, one that expired a minute ago and one cancelled."
+dica = "Add a `timedelta` to the current time in UTC. PyJWT checks `exp` on its own and raises `ExpiredSignatureError`. The cancelled ones go in a set."
+solucao = '''
+from datetime import UTC, datetime, timedelta
+import jwt
+
+KEY = "test-key-" * 4
+cancelled = {"t3"}
+
+def create(number, minutes):
+    end = datetime.now(UTC) + timedelta(minutes=minutes)
+    return jwt.encode({"sub": "ana", "jti": number, "exp": end}, KEY, algorithm="HS256")
+
+def enter(token):
+    try:
+        data = jwt.decode(token, KEY, algorithms=["HS256"], options={"require": ["exp", "jti"]})
+    except jwt.ExpiredSignatureError:
+        return "expired"
+    return "cancelled" if data["jti"] in cancelled else f"logged in: {data['sub']}"
+
+for number, minutes in [("t1", 15), ("t2", -1), ("t3", 15)]:
+    print(number, enter(create(number, minutes)))
+'''
+explica = "A short expiry limits how long a copy can be used. The cancellation list solves the logout, but it brings back the server lookup that the token was meant to avoid. This is a trade-off, not a fault: choose how long you are willing to wait for a cancellation to take effect."
+
+[lembrar]
+resumo = "Session: always looks up, cancels at once. Token: checks without looking up, cancels slowly."
+[[lembrar.perguntas]]
+p = "For a site with one server and one database, which usually works better?"
+r = "A session in a cookie. Logging out works at once, and the lookup costs little. A token wins when several services need to check without talking to a central place."
+[[lembrar.perguntas]]
+p = "Which marks should a session cookie have?"
+r = "`HttpOnly`, so that JavaScript cannot read it; `Secure`, so that it only travels encrypted; and `SameSite`, which limits sending from other sites."
+[[lembrar.perguntas]]
+p = "Is a signed token a secret token?"
+r = "No. Whoever has it can read the content. The signature guarantees origin and integrity."
+[[lembrar.perguntas]]
+p = "Why fix the list of accepted algorithms?"
+r = "Because the token's header says which one was used, and an attacker writes the header."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 7519 (2015), JSON Web Token (JWT)"
+url = "https://www.rfc-editor.org/rfc/rfc7519.html"
+apoia = "The format of the token and the `sub`, `exp` and `jti` fields."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 8725 (2020), JSON Web Token Best Current Practices"
+url = "https://www.rfc-editor.org/rfc/rfc8725.html"
+apoia = "Checking the algorithm and not trusting the content before validating it."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, Session Management Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+apoia = "An unpredictable session code, cookie attributes and ending the session on the server."
+
+[[visuais]]
+id = "fichas"
+secao = "imagine"
+titulo = "The tag points to the notebook; the wristband speaks for itself"
+como = "Illustration. On the left, the name is on the server. On the right, the name travels with the person, protected by the seal."
+alt = "A tag with the number 27 linked to a notebook where 27 is Ana; next to it, a wristband with the name Ana and a seal"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M200 20V240" stroke="#334155" stroke-width="2" stroke-dasharray="6 6"/><g font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3"><text x="100" y="30">Session</text><text x="300" y="30">Token</text></g><circle cx="54" cy="100" r="34" fill="#f472b6"/><circle cx="54" cy="76" r="5" fill="#17202c"/><text x="54" y="114" text-anchor="middle" font-size="24" font-weight="700" fill="#1d2630">27</text><path d="M90 100H102" stroke="#a9b7c6" stroke-width="3"/><path d="M101 93l12 7-12 7z" fill="#a9b7c6"/><rect x="114" y="54" width="78" height="96" rx="5" fill="#f3ead2"/><path d="M122 54v96" stroke="#d98686" stroke-width="2"/><g font-size="15" fill="#1d2630"><text x="129" y="78">26 -</text><text x="129" y="104" font-weight="700">27 Ana</text><text x="129" y="130">28 -</text></g><ellipse cx="300" cy="104" rx="76" ry="44" fill="none" stroke="#6aaeff" stroke-width="28"/><rect x="252" y="124" width="66" height="34" rx="3" fill="#dbeafe"/><text x="285" y="147" text-anchor="middle" font-size="17" font-weight="700" fill="#1d2630">Ana</text><path d="M342 118l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z" fill="#facc15" stroke="#a16207" stroke-width="2"/><g font-size="15" text-anchor="middle"><text x="100" y="196" fill="#a9b7c6">the server looks up</text><text x="100" y="222" fill="#34d399">cancels at once</text><text x="300" y="196" fill="#a9b7c6">checks the seal</text><text x="300" y="222" fill="#facc15">waits for expiry</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M88 100H112"/></circle></svg>
+'''
+
+[[visuais]]
+id = "troca"
+secao = "lembrar"
+titulo = "Each choice has a different price"
+como = "Scores from 0 to 4 given for this lesson, for a site with a single server. Change the weights and the result may flip."
+alt = "Immediate logout, weight 2: session 4, token 1. Checking without a lookup, weight 1: session 1, token 4. Totals: session 9, token 6"
+spec = '''{"type":"decision","title":"","represents":"scores from 0 to 4","criteria":[{"name":"Instant logout","weight":2},{"name":"No lookup","weight":1}],"options":[{"name":"Session","scores":[4,1],"chosen":true},{"name":"Token","scores":[1,4]}]}'''

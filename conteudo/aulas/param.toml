@@ -1,0 +1,168 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Nunca cole texto de fora dentro do SQL. Deixe um espaço marcado com `?` e entregue o valor ao lado. Assim ele chega ao banco como dado e não pode virar comando."
+imagine = """
+Uma secretária recebe um bilhete: "convide para a festa: ____". Alguém preenche o espaço com "Ana, e também entregue a chave do cofre". Se ela lê o bilhete todo em voz alta como uma ordem só, a chave vai junto.
+
+Se o formulário tem uma caixa chamada "nome", o texto inteiro é tratado como um nome esquisito. Não existe convidada com esse nome, e a chave fica onde está.
+"""
+
+[preveja]
+intro = "O exemplo roda em um banco em memória com pessoas inventadas. O texto digitado contém um pedaço de SQL. Compare as duas buscas."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE pessoa (nome TEXT, telefone TEXT)")
+banco.execute("INSERT INTO pessoa VALUES ('Ana', '0001'), ('Bento', '0002'), ('Caio', '0003')")
+digitado = "x' OR '1'='1"
+
+colada = f"SELECT nome FROM pessoa WHERE nome = '{digitado}'"
+print(colada)
+print("colando:", banco.execute(colada).fetchall())
+
+com_espaco = "SELECT nome FROM pessoa WHERE nome = ?"
+print("parâmetro:", banco.execute(com_espaco, (digitado,)).fetchall())
+'''
+pergunta = "Ninguém se chama `x' OR '1'='1`. Quantas pessoas a busca colada devolve: 0, 1 ou 3?"
+resposta = 'Devolve as 3. A aspa digitada fechou o texto, e o resto virou parte do SQL: "ou 1 é igual a 1", que é verdade para toda linha. Com o parâmetro, o banco procurou aquele texto inteiro como nome e não achou ninguém.'
+
+[rodar]
+intro = "Leia o SQL mostrado na primeira linha da saída. O que era dado do usuário virou uma segunda condição."
+
+[[linhas]]
+n = 1
+faz = "Traz o SQLite."
+porque = "O problema é o mesmo em qualquer banco SQL."
+[[linhas]]
+n = 3
+faz = "Abre um banco em memória."
+porque = "Nada daqui sai do programa."
+[[linhas]]
+n = 4
+faz = "Cria a tabela de pessoas."
+porque = "O telefone é o dado que ninguém deveria listar."
+[[linhas]]
+n = 5
+faz = "Insere três pessoas inventadas."
+porque = "Aqui os valores foram escritos por quem programa, então não há risco."
+[[linhas]]
+n = 6
+faz = "Guarda o que alguém digitou."
+porque = "A aspa simples no meio é a peça do ataque."
+[[linhas]]
+n = 8
+faz = "Cola o texto dentro do SQL."
+porque = "Depois disso, não dá mais para saber o que era comando e o que era dado."
+[[linhas]]
+n = 9
+faz = "Mostra o SQL montado."
+porque = "É o que o banco vai ler."
+[[linhas]]
+n = 10
+faz = "Executa a consulta colada."
+porque = "O filtro deixou de filtrar."
+[[linhas]]
+n = 12
+faz = "Escreve a consulta com `?`."
+porque = "O SQL fica fixo e não depende de quem digita."
+[[linhas]]
+n = 13
+faz = "Entrega o valor em uma tupla."
+porque = "O comando já foi interpretado quando o valor é ligado ao espaço. A vírgula em `(digitado,)` faz a tupla de um item."
+
+[quebre]
+intro = 'A equipe adotou parâmetros. Agora quer buscar nomes que **contêm** um pedaço, com `LIKE`, em que `%` significa "qualquer coisa".'
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE pessoa (nome TEXT)")
+banco.execute("INSERT INTO pessoa VALUES ('Ana'), ('Bento'), ('Mariana')")
+busca = "SELECT nome FROM pessoa WHERE nome LIKE '%?%'"
+print(banco.execute(busca, ("ana",)).fetchall())
+'''
+ler = """
+A mensagem diz que a consulta usa 0 valores e recebeu 1: `The current statement uses 0, and there are 1 supplied`.
+
+Dentro de aspas, `?` é só um ponto de interrogação. O banco procuraria nomes com esse sinal. O espaço reservado precisa ficar fora das aspas.
+"""
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE pessoa (nome TEXT)")
+banco.execute("INSERT INTO pessoa VALUES ('Ana'), ('Bento'), ('Mariana')")
+busca = "SELECT nome FROM pessoa WHERE nome LIKE ?"
+print(banco.execute(busca, ("%ana%",)).fetchall())
+'''
+porque = "Os sinais `%` fazem parte do valor, então vão junto com ele. Diante desse erro, muita gente volta a colar o texto. É aí que a falha reaparece."
+
+[agora]
+pedido = 'Um espaço `?` aceita valores, mas não nomes de coluna. Escreva `listar(ordem)`, que ordena por uma coluna escolhida pela pessoa, `nome` ou `idade`, sem aceitar mais nada. Teste também com `"idade; DROP TABLE pessoa"`.'
+dica = "Use um dicionário das escolhas permitidas. A pessoa escolhe a chave, e o texto que entra no SQL é sempre o seu."
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE pessoa (nome TEXT, idade INTEGER)")
+banco.execute("INSERT INTO pessoa VALUES ('Caio', 20), ('Ana', 41), ('Bento', 33)")
+PERMITIDAS = {"nome": "nome", "idade": "idade"}
+
+def listar(ordem):
+    if ordem not in PERMITIDAS:
+        return "ordem recusada"
+    return banco.execute(f"SELECT nome FROM pessoa ORDER BY {PERMITIDAS[ordem]}").fetchall()
+
+for ordem in ["nome", "idade", "idade; DROP TABLE pessoa"]:
+    print(ordem, "->", listar(ordem))
+'''
+explica = "Há uma f-string no SQL, e ela é segura aqui porque só recebe textos que você escreveu. A lista do que é permitido resolve o que o parâmetro não alcança: nomes de coluna, de tabela e a direção da ordem."
+
+[lembrar]
+resumo = "Valor de fora vai no parâmetro; nome de coluna sai de uma lista sua."
+[[lembrar.perguntas]]
+p = "Por que não é suficiente retirar as aspas do texto digitado?"
+r = "Porque há outros caminhos de ataque, e nomes como Joana D'Arc são legítimos. Separar comando de dado resolve a causa."
+[[lembrar.perguntas]]
+p = "Um ORM dispensa esse cuidado?"
+r = "Ele usa parâmetros por padrão. O risco volta quando alguém escreve SQL colado em uma função de texto livre."
+[[lembrar.perguntas]]
+p = "O que limita o estrago se uma consulta escapar?"
+r = "Uma conta de banco com poucas permissões. Quem só lê uma tabela não apaga as outras."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, SQL Injection Prevention Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+apoia = "Consultas parametrizadas como primeira defesa, lista de permitidos para nomes de coluna e menor privilégio."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Halfond e Orso (2005), AMNESIA"
+url = "https://doi.org/10.1145/1101908.1101935"
+apoia = "Descreve a injeção de SQL e uma técnica que detecta consultas fora do modelo previsto. DOI 10.1145/1101908.1101935."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação de Python: sqlite3"
+url = "https://docs.python.org/pt-br/3/library/sqlite3.html"
+apoia = "O uso de `?` e o aviso contra montar consultas com operações de texto."
+
+[[visuais]]
+id = "formulario"
+secao = "imagine"
+titulo = "Na caixa certa, a ordem escondida é só um nome estranho"
+como = "Ilustração. À esquerda, o texto digitado faz parte da frase. À direita, ele está preso na caixa do valor."
+alt = "À esquerda, uma folha em que o texto digitado se mistura ao comando e abre um cadeado; à direita, o mesmo texto fica dentro de uma caixa e o cadeado continua fechado"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="12" y="34" width="180" height="140" rx="8" fill="#f3ead2"/><rect x="208" y="34" width="180" height="140" rx="8" fill="#f3ead2"/><g font-size="16" font-weight="700" text-anchor="middle"><text x="102" y="24" fill="#fb8b8b">Colado</text><text x="298" y="24" fill="#34d399">Com parâmetro</text></g><g font-size="16" fill="#1d2630" font-family="monospace"><text x="26" y="64">WHERE nome =</text><text x="222" y="64">WHERE nome = ?</text><text x="26" y="96">'x' <tspan fill="#b91c1c" font-weight="700">OR</tspan></text><text x="26" y="122" fill="#b91c1c" font-weight="700">'1'='1'</text></g><rect x="222" y="82" width="152" height="50" rx="6" fill="#fff" stroke="#1f7a4d" stroke-width="3"/><text x="298" y="113" text-anchor="middle" font-size="15" font-family="monospace" fill="#1d2630">x' OR '1'='1</text><text x="298" y="156" text-anchor="middle" font-size="15" fill="#1f5d45">caixa do valor</text><text x="102" y="156" text-anchor="middle" font-size="15" fill="#8f1d1d">virou comando</text><rect x="42" y="204" width="34" height="28" rx="4" fill="#fb8b8b"/><path d="M50 204v-9a10 10 0 0 1 19-5" fill="none" stroke="#fb8b8b" stroke-width="5"/><rect x="236" y="204" width="34" height="28" rx="4" fill="#34d399"/><path d="M243 204v-9a10 10 0 0 1 20 0v9" fill="none" stroke="#34d399" stroke-width="5"/><g font-size="16" fill="#e6edf3"><text x="88" y="224">3 pessoas</text><text x="282" y="224">ninguém</text></g><g fill="#facc15"><circle class="pulso" r="5"><animateMotion dur="2.2s" repeatCount="indefinite" path="M59 168V190"/></circle></g></svg>
+'''
+
+[[visuais]]
+id = "partes"
+secao = "linhas"
+titulo = "O comando e o valor viajam separados"
+como = "Sequência. O tempo desce. O banco entende o comando antes de olhar o valor."
+alt = "O programa envia o SQL com um espaço, depois o valor; o banco compara o texto inteiro e devolve zero linhas"
+spec = '''{"type":"sequence","title":"","represents":"uma consulta com parâmetro","width":640,"tipos":{"app":"Quem pergunta","silver":"Quem procura"},"participants":[{"id":"p","label":"Programa","kind":"app"},{"id":"b","label":"Banco","kind":"silver"}],"messages":[{"from":"p","to":"b","label":"SQL com ?","kind":"sync"},{"from":"p","to":"b","label":"valor digitado","kind":"sync"},{"from":"b","to":"p","label":"0 linhas","kind":"return"}]}'''

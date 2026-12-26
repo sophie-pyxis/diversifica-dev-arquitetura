@@ -1,0 +1,203 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A rota diz do que precisa e recebe pronto. Como ela não cria o próprio banco, o teste pode entregar outro no lugar, sem mudar uma linha da rota."
+imagine = """
+Uma violinista chega ao palco e pede: "preciso de um violino afinado". Ela não vai à loja nem escolhe a marca. A produção entrega. No ensaio, entrega um violino de estudo. No concerto, o bom.
+
+A música é a mesma, porque quem toca depende do pedido, "um violino afinado", e não de um violino em particular. Entregar em vez de deixar buscar se chama **injeção de dependência**.
+"""
+
+[preveja]
+codigo = '''
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+def abrir_acervo():
+    return {"b1": "Quinta Sinfonia"}
+
+@app.get("/partituras/{codigo}")
+def ver(codigo: str, acervo: dict = Depends(abrir_acervo)):
+    return {"titulo": acervo[codigo]}
+
+cliente = TestClient(app)
+antes = cliente.get("/partituras/b1").json()
+app.dependency_overrides[abrir_acervo] = lambda: {"b1": "partitura de teste"}
+depois = cliente.get("/partituras/b1").json()
+print(antes)
+print(depois)
+'''
+pergunta = "A função `ver` não mudou entre os dois pedidos. O segundo mostra a Quinta Sinfonia, a partitura de teste ou um erro?"
+resposta = "Mostra a partitura de teste. A rota só declarou que precisa do que `abrir_acervo` entrega. O FastAPI consultou `dependency_overrides`, achou um substituto e entregou o acervo dele."
+
+[rodar]
+intro = "Compare `antes` e `depois`. O endereço pedido é o mesmo; o que mudou foi quem fornece o acervo."
+
+[[linhas]]
+n = 1
+faz = "Traz `Depends`, que marca uma dependência."
+porque = 'É o jeito do FastAPI de dizer "preciso disto".'
+[[linhas]]
+n = 2
+faz = "Traz o cliente de teste."
+porque = "Ele faz os dois pedidos."
+[[linhas]]
+n = 4
+faz = "Cria a aplicação."
+porque = "Ela também guarda a lista de substituições."
+[[linhas]]
+n = 6
+faz = "Define quem fornece o acervo."
+porque = "Em um sistema real, aqui se abriria o banco de dados."
+[[linhas]]
+n = 7
+faz = "Devolve um acervo com uma partitura."
+porque = "O dicionário faz o papel do banco verdadeiro."
+[[linhas]]
+n = 9
+faz = "Liga a função ao endereço."
+porque = "O código da partitura varia."
+[[linhas]]
+n = 10
+faz = "Declara duas entradas: uma vem do endereço, a outra vem de `abrir_acervo`."
+porque = "A função é passada sem parênteses. Quem chama é o FastAPI, a cada pedido."
+[[linhas]]
+n = 11
+faz = "Usa o acervo recebido."
+porque = "A rota não sabe de onde ele veio, e não precisa saber."
+[[linhas]]
+n = 13
+faz = "Cria o cliente."
+porque = "Ele não conhece a dependência."
+[[linhas]]
+n = 14
+faz = "Faz o primeiro pedido e guarda o corpo."
+porque = "Aqui vale o fornecedor original."
+[[linhas]]
+n = 15
+faz = "Troca o fornecedor por outro."
+porque = "A chave é a função original. O valor é outra função que entrega o mesmo tipo de coisa."
+[[linhas]]
+n = 16
+faz = "Repete o pedido."
+porque = "O FastAPI agora chama o substituto."
+[[linhas]]
+n = 17
+faz = "Mostra o resultado com o acervo original."
+porque = "Serve de comparação."
+[[linhas]]
+n = 18
+faz = "Mostra o resultado com o acervo de teste."
+porque = "A rota é a mesma; só a peça entregue mudou."
+
+[quebre]
+intro = "Dois parênteses a mais. Alguém chamou a função dentro de `Depends`."
+codigo = '''
+from fastapi import Depends, FastAPI
+
+app = FastAPI()
+
+def abrir_acervo():
+    return {"b1": "Quinta Sinfonia"}
+
+@app.get("/partituras/{codigo}")
+def ver(codigo: str, acervo: dict = Depends(abrir_acervo())):
+    return {"titulo": acervo[codigo]}
+'''
+ler = """
+`TypeError: {'b1': 'Quinta Sinfonia'} is not a callable object` quer dizer: isto não é algo que se possa chamar.
+
+Com os parênteses, `abrir_acervo()` rodou na hora em que o arquivo foi lido, e `Depends` recebeu o resultado, um dicionário. Ele esperava a função. O erro aparece antes de qualquer pedido.
+"""
+conserto = '''
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+def abrir_acervo():
+    return {"b1": "Quinta Sinfonia"}
+
+@app.get("/partituras/{codigo}")
+def ver(codigo: str, acervo: dict = Depends(abrir_acervo)):
+    return {"titulo": acervo[codigo]}
+
+print(TestClient(app).get("/partituras/b1").json())
+'''
+porque = "Entregar a função deixa o FastAPI escolher a hora: uma vez por pedido, e com o substituto quando houver um. O resultado pronto seria o mesmo para todos, para sempre."
+
+[agora]
+pedido = 'Um banco de verdade precisa ser fechado depois do uso. Escreva um fornecedor com `yield` que anota "abriu" e "fechou" em uma lista, e uma rota que anota "usou". Faça um pedido e mostre a ordem.'
+dica = "O que vem antes do `yield` roda antes da rota. O que vem no `finally`, depois dele, roda no fim, mesmo se a rota falhar."
+solucao = '''
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+diario = []
+
+def abrir_banco():
+    diario.append("abriu")
+    try:
+        yield {"b1": "Quinta Sinfonia"}
+    finally:
+        diario.append("fechou")
+
+@app.get("/partituras/{codigo}")
+def ver(codigo: str, banco: dict = Depends(abrir_banco)):
+    diario.append("usou")
+    return {"titulo": banco[codigo]}
+
+print(TestClient(app).get("/partituras/b1").json())
+print(diario)
+'''
+explica = "É a mesma ideia do `with`: quem abre também fecha. A rota não pode esquecer de fechar, porque nunca foi responsável por isso."
+
+[lembrar]
+resumo = "Declare o que a rota precisa; deixe quem está de fora decidir qual peça entregar."
+[[lembrar.perguntas]]
+p = "Por que `Depends(abrir_acervo)` não tem parênteses depois do nome?"
+r = "Porque entregamos a função. O FastAPI a chama a cada pedido."
+[[lembrar.perguntas]]
+p = "Para que serve `dependency_overrides`?"
+r = "Para trocar um fornecedor por outro, em geral nos testes, sem tocar na rota."
+[[lembrar.perguntas]]
+p = "O substituto pode ter outra forma?"
+r = "Ele precisa se comportar como o original no que a rota usa. Se o real falha com chave ausente e o falso não, o teste engana."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do FastAPI: dependências"
+url = "https://fastapi.tiangolo.com/tutorial/dependencies/"
+apoia = "Como `Depends` recebe uma função e a chama a cada pedido."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do FastAPI: trocar dependências nos testes"
+url = "https://fastapi.tiangolo.com/advanced/testing-dependencies/"
+apoia = "O uso de `dependency_overrides`."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Yang, Tempero e Melton (2008), An Empirical Study into Use of Dependency Injection in Java"
+url = "https://doi.org/10.1109/ASWEC.2008.4483212"
+apoia = "Define a injeção de dependência de forma que se possa medir e procura seu uso em 34 programas Java de código aberto. DOI 10.1109/ASWEC.2008.4483212."
+
+[[visuais]]
+id = "tomada"
+secao = "rodar"
+titulo = "O encaixe é o mesmo; a peça entregue muda"
+como = "Ilustração. A rota tem um encaixe. Em uso normal, entra o acervo real. No teste, entra o acervo falso, com o mesmo formato."
+alt = "A rota com um encaixe no centro; de um lado o acervo real, do outro o acervo de teste, os dois com o mesmo pino"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M110 20h180a10 10 0 0 1 10 10v60a10 10 0 0 1-10 10h-60v-18h-60v18h-60a10 10 0 0 1-10-10V30a10 10 0 0 1 10-10z" fill="#322a46" stroke="#c084fc" stroke-width="3"/><text x="200" y="46" text-anchor="middle" font-size="18" font-weight="700" fill="#e6edf3">rota ver()</text><text x="200" y="70" text-anchor="middle" font-size="15" fill="#e9d5ff">precisa de um acervo</text><path d="M20 170h44v-20h56v20h44a8 8 0 0 1 8 8v52H12v-52a8 8 0 0 1 8-8z" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M236 170h44v-20h56v20h44a8 8 0 0 1 8 8v52H228v-52a8 8 0 0 1 8-8z" fill="#4a3c10" stroke="#facc15" stroke-width="3" stroke-dasharray="8 4"/><g text-anchor="middle" fill="#e6edf3"><text x="92" y="196" font-size="16" font-weight="700">acervo real</text><text x="92" y="218" font-size="15" fill="#a7f3d0">uso normal</text><text x="308" y="196" font-size="16" font-weight="700">acervo falso</text><text x="308" y="218" font-size="15" fill="#fde68a">nos testes</text></g><g fill="none" stroke-width="3"><path d="M92 142V120H190V108" stroke="#34d399"/><path d="M308 142V120H210V108" stroke="#facc15" stroke-dasharray="6 5"/></g><g fill="#facc15"><circle class="pulso" r="5"><animateMotion dur="2.6s" repeatCount="indefinite" path="M92 142V120H190V104"/></circle></g></svg>
+'''
+
+[[visuais]]
+id = "ordem"
+secao = "agora"
+titulo = "Quem abre também fecha, depois da rota"
+como = "Etapas. Leia da esquerda para a direita. O `yield` fica entre a primeira e a segunda."
+alt = "Três etapas: abrir antes da rota, usar dentro da rota e fechar no finally"
+spec = '''{"type":"chevrons","title":"","represents":"a vida da dependência em um pedido","steps":[{"label":"Abrir","sub":"antes do yield"},{"label":"Usar","sub":"dentro da rota"},{"label":"Fechar","sub":"no finally"}]}'''

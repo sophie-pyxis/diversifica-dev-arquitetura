@@ -1,0 +1,206 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "The server does not need to know the password. It stores a digest that is slow to compute on purpose, with a different salt for each person. At login, it repeats the calculation and compares."
+imagine = """
+A baked loaf does not turn back into flour. If you taste two loaves, you can tell whether the recipe is the same, but you cannot undo the oven.
+
+A **hash** is the oven: it turns the password into a text from which there is no way back. The **salt** is a different pinch in every batch, so that two equal recipes do not come out looking alike. And a slow oven gets in the way of anyone who wants to try millions of recipes.
+"""
+
+[preveja]
+intro = "Argon2id is a hash made for passwords. The password below is a test one. The full digest changes on every run, because of the salt, so the screen shows only what is stable."
+codigo = '''
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
+
+vault = PasswordHasher()
+
+def experiment(password):
+    first = vault.hash(password)
+    second = vault.hash(password)
+    print("same digests?", first == second)
+    print("do both match?", vault.verify(first, password), vault.verify(second, password))
+    print("what is written down:", first.split("$")[1:4])
+    try:
+        vault.verify(first, "another-password")
+    except VerifyMismatchError:
+        print("wrong password: refused")
+
+experiment("a-long-test-password")
+'''
+pergunta = "The same password goes twice through the same hash. Are the two digests equal? And do both match the password?"
+resposta = "The digests differ, `False`, and both match, `True True`. Each call drew a new salt and stored it inside the digest itself. `verify` reads that salt and repeats the calculation with it."
+
+[rodar]
+intro = "Look at what is written down: the name of the method, the version and the costs. `m` is the memory in KiB, `t` the passes and `p` the parallel lanes."
+
+[[linhas]]
+n = 1
+faz = "Brings in the piece that computes and checks."
+porque = "The `argon2-cffi` package uses the reference implementation of Argon2."
+[[linhas]]
+n = 2
+faz = "Brings in the error for a password that does not match."
+porque = "It is an expected error, not a fault."
+[[linhas]]
+n = 4
+faz = "Creates the vault with the package's default costs."
+porque = "The cost is a choice: high for an attacker, bearable for the server."
+[[linhas]]
+n = 6
+faz = "Defines the experiment."
+porque = "The digests stay inside the function because they change on every run."
+[[linhas]]
+n = 7
+faz = "Computes the first digest."
+porque = "A random salt goes into the calculation."
+[[linhas]]
+n = 8
+faz = "Computes the second with the same password."
+porque = "Another salt, another digest."
+[[linhas]]
+n = 9
+faz = "Compares the two."
+porque = "Equal digests would reveal two people with the same password."
+[[linhas]]
+n = 10
+faz = "Checks the password against each one."
+porque = "Only `verify` can do this. Comparing digests with `==` does not work."
+[[linhas]]
+n = 11
+faz = "Shows the first three parts."
+porque = "The method and the costs stay with the digest. That lets you raise the cost in future without losing the old ones."
+[[linhas]]
+n = 12
+faz = "Prepares for the wrong password."
+porque = "The refusal path needs testing too."
+[[linhas]]
+n = 13
+faz = "Tries another password."
+porque = "The package raises an error instead of returning false."
+[[linhas]]
+n = 14
+faz = "Catches the refusal."
+porque = "Whoever writes the login decides what to tell the person."
+[[linhas]]
+n = 15
+faz = "Shows the refusal."
+porque = 'On a real screen, say "incorrect user or password", without revealing which of the two.'
+[[linhas]]
+n = 17
+faz = "Runs the experiment with a test password."
+porque = "Never use one of your own passwords in an example."
+
+[quebre]
+intro = "SHA-256 is a hash too, and it is fast. Here it was used without a salt. The people are invented, and the list of common passwords has three items."
+codigo = '''
+import hashlib
+
+def digest(password):
+    return hashlib.sha256(password.encode()).hexdigest()
+
+database = {"ana": digest("sun12345"), "ben": digest("sun12345"),
+            "cal": digest("blue giraffe on the roof")}
+common = {digest(password): password for password in ["123456", "sun12345", "football"]}
+for person, stored in database.items():
+    print(person, "->", common.get(stored, "not discovered"))
+'''
+ler = """
+Ana's and Ben's passwords appeared, and nobody undid the hash. The program computed the digest of each common password once and looked it up in the database.
+
+Without a salt, one calculation works for everybody. And, as SHA-256 was made to be fast, a real list could have billions of items.
+"""
+conserto = '''
+from argon2 import PasswordHasher
+
+vault = PasswordHasher()
+passwords = {"ana": "sun12345", "ben": "sun12345", "cal": "blue giraffe on the roof"}
+database = {person: vault.hash(password) for person, password in passwords.items()}
+common = {vault.hash(password): password for password in ["123456", "sun12345", "football"]}
+for person, stored in database.items():
+    print(person, "->", common.get(stored, "not discovered"))
+'''
+porque = "The ready-made table no longer works. An attacker would have to try each password against each person, paying the high cost every time. A weak password such as `sun12345` would still fall that way, only slowly. So refuse known passwords at sign-up as well."
+
+[agora]
+pedido = "The database has an old digest, made at a low cost. Write `log_in(person, password)`, which checks the password and, if it matches and the cost is out of date, stores a new digest. Show the costs before and after the first login."
+dica = "`vault.check_needs_rehash(digest)` says whether the costs have changed. You can only redo it at login, because that is the only time the password passes through the server."
+solucao = '''
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
+
+old = PasswordHasher(time_cost=1, memory_cost=8192, parallelism=1)
+vault = PasswordHasher()
+database = {"ana": old.hash("a-long-test-password")}
+
+def log_in(person, password):
+    try:
+        vault.verify(database[person], password)
+    except VerifyMismatchError:
+        return False
+    if vault.check_needs_rehash(database[person]):
+        database[person] = vault.hash(password)
+    return True
+
+print("before:", database["ana"].split("$")[3])
+print("wrong:", log_in("ana", "a guess"), database["ana"].split("$")[3])
+print("right:", log_in("ana", "a-long-test-password"), database["ana"].split("$")[3])
+'''
+explica = 'Whoever logs in is upgraded without noticing. Whoever never comes back keeps the old digest, and you need to decide what to do with those accounts. The passwords are never "decrypted", because there is no way to do it.'
+
+[lembrar]
+resumo = "A hash made for passwords, a salt per person, and a cost you review over time."
+[[lembrar.perguntas]]
+p = "What is the difference between hashing and encryption?"
+r = "Encryption can be reversed by whoever has the key. Hashing cannot be reversed. Passwords are stored with a hash."
+[[lembrar.perguntas]]
+p = "Is the salt a secret?"
+r = "No. It sits with the digest. Its job is to make each person cost a separate calculation."
+[[lembrar.perguntas]]
+p = "What does NIST say about password rules?"
+r = "SP 800-63B-4 asks for at least 15 characters when the password is the only factor and 8 when there is another. It forbids demanding a mix of symbols and periodic changes without a reason."
+[[lembrar.perguntas]]
+p = "Do you need this if you use another company's login?"
+r = "You store no password, so no. Delegating the login is a valid way to reduce this risk."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST, SP 800-63B-4 (2025), Digital Identity Guidelines: Authentication"
+url = "https://pages.nist.gov/800-63-4/sp800-63b.html"
+apoia = "Minimum length, no composition rules or periodic changes, and a change when there is evidence of compromise."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9106 (2021), Argon2 Memory-Hard Function"
+url = "https://www.rfc-editor.org/rfc/rfc9106.html"
+apoia = "Argon2id and the memory, passes and parallelism parameters."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, Password Storage Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
+apoia = "Argon2id with at least 19 MiB of memory, 2 passes and a parallelism of 1."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Naiakshina and others (2017), Why Do Developers Get Password Storage Wrong?"
+url = "https://doi.org/10.1145/3133956.3134082"
+apoia = "A study with 20 computer science students of how they deal with password storage. DOI 10.1145/3133956.3134082."
+
+[[visuais]]
+id = "forno"
+secao = "imagine"
+titulo = "The same password comes out different in every batch"
+como = "Illustration. Read from left to right. The password is the same in both rows; the salt changes, and so does the digest."
+alt = "Two rows: the same password goes into the oven with salt A and comes out as a round loaf; with salt B it comes out as a long loaf; the arrow does not go back"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><g fill="#f3ead2"><rect x="12" y="38" width="96" height="60" rx="6"/><rect x="12" y="142" width="96" height="60" rx="6"/></g><g font-size="16" text-anchor="middle" fill="#1d2630"><text x="60" y="64" font-weight="700">password</text><text x="60" y="168" font-weight="700">password</text></g><g font-size="15" text-anchor="middle"><text x="60" y="87" fill="#1f5fa8">+ salt A</text><text x="60" y="191" fill="#a21d63">+ salt B</text></g><rect x="150" y="26" width="112" height="188" rx="10" fill="#4b5563" stroke="#94a3b8" stroke-width="3"/><rect x="164" y="66" width="84" height="104" rx="8" fill="#2a1608"/><path d="M178 160q-6-22 10-36 0 14 10 18 0-22 12-32 2 20 12 28 10 10 4 24z" fill="#facc15" class="move"><animate attributeName="opacity" values="1;.75;1" dur="2s" repeatCount="indefinite"/></path><text x="206" y="52" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Argon2id</text><text x="206" y="196" text-anchor="middle" font-size="15" fill="#e6edf3">slow</text><circle cx="342" cy="68" r="31" fill="#c98a4b"/><path d="M322 60l40 0M328 78h30" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><rect x="304" y="152" width="78" height="38" rx="19" fill="#c98a4b"/><path d="M322 160l10 22M340 160l10 22M358 160l8 20" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><g stroke="#a9b7c6" stroke-width="3"><path d="M112 68h28M112 172h28M268 68h28M268 172h22"/></g><path d="M138 61l12 7-12 7zM138 165l12 7-12 7zM294 61l12 7-12 7zM288 165l12 7-12 7z" fill="#a9b7c6"/><text x="200" y="238" text-anchor="middle" font-size="15" fill="#a9b7c6">a loaf does not go back to flour</text><circle class="pulso" r="5" fill="#6aaeff"><animateMotion dur="2.6s" repeatCount="indefinite" path="M112 68H300"/></circle></svg>
+'''
+
+[[visuais]]
+id = "ataque"
+secao = "quebre"
+titulo = "Without a salt, one calculation serves all; with a salt, each person costs another"
+como = "Compare the panels, line by line."
+alt = "No salt and fast: equal passwords show and a ready-made table works. Salted and slow: different digests and one calculation per person"
+spec = '''{"type":"compare","title":"","represents":"the attacker's work","columns":[{"title":"SHA-256, no salt","items":["Repeats show up","Ready table works","Fast to compute"],"kind":"risk"},{"title":"Argon2id, salted","items":["All different","One sum per person","Slow to compute"],"kind":"gold"}]}'''

@@ -1,0 +1,264 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "An ORM translates objects into table rows and writes the SQL for you. Keep that use behind a repository, and look at the generated SQL, because that is what the database runs."
+imagine = """
+On a trip, an interpreter turns your sentence into another language. It is comfortable, but it is worth listening to what they say. If you ask for "a coffee for everyone at the table" and they go to the counter once per person, the table waits for nothing.
+
+The **ORM** is the interpreter between objects and tables. The **repository** is the only person in the group who talks to it. The rest of the program only asks: "bring me book 2".
+"""
+
+[preveja]
+intro = "SQLAlchemy is an ORM for Python. The `Book` class describes the table. The expression `Book.id == 2` looks like an ordinary comparison."
+codigo = '''
+from sqlalchemy import Integer, String, create_engine, select
+from sqlalchemy.orm import DeclarativeBase, Session, mapped_column
+
+class Base(DeclarativeBase):
+    pass
+
+class Book(Base):
+    __tablename__ = "book"
+    id = mapped_column(Integer, primary_key=True)
+    title = mapped_column(String)
+
+engine = create_engine("sqlite://")
+Base.metadata.create_all(engine)
+query = select(Book.title).where(Book.id == 2)
+with Session(engine) as session:
+    session.add_all([Book(title="Emma"), Book(title="Small Island")])
+    session.commit()
+    print(session.scalar(query))
+print(query)
+'''
+pergunta = "The last line shows `query`. What appears: `True`, the title again or a text in SQL?"
+resposta = "SQL appears, with `WHERE book.id = :id_1`. The ORM compared nothing in Python: it kept the comparison to translate it. The 2 became a parameter, as you would do by hand."
+
+[rodar]
+intro = "Notice that `query` exists before there are any books. It is a description; it goes to the database only inside the session."
+
+[[linhas]]
+n = 1
+faz = "Brings in the types, the connection factory and `select`."
+porque = "They are the SQL side of the library."
+[[linhas]]
+n = 2
+faz = "Brings in the object side."
+porque = "This is what links classes to tables."
+[[linhas]]
+n = 4
+faz = "Creates the base for the classes."
+porque = "SQLAlchemy keeps the list of tables in it."
+[[linhas]]
+n = 5
+faz = "Adds nothing."
+porque = "Inheriting is enough."
+[[linhas]]
+n = 7
+faz = "Creates the class for a book."
+porque = "One object of this class corresponds to one row."
+[[linhas]]
+n = 8
+faz = "Gives the name of the table."
+porque = "The link is explicit, so renaming the class does not rename the table."
+[[linhas]]
+n = 9
+faz = "Links `id` to the primary key."
+porque = "The database fills in the number."
+[[linhas]]
+n = 10
+faz = "Links `title` to a text column."
+porque = "Each attribute is a column."
+[[linhas]]
+n = 12
+faz = "Creates the access to a database in memory."
+porque = "Changing this address changes the database."
+[[linhas]]
+n = 13
+faz = "Creates the tables."
+porque = "This is for study. In a live system, a migration does it."
+[[linhas]]
+n = 14
+faz = "Describes the query."
+porque = "Nothing has been run yet."
+[[linhas]]
+n = 15
+faz = "Opens a session."
+porque = "It keeps track of the objects and runs one transaction at a time."
+[[linhas]]
+n = 16
+faz = "Puts two books in the session."
+porque = "They are not in the database yet."
+[[linhas]]
+n = 17
+faz = "Sends and confirms."
+porque = "This is where the `INSERT` statements and the `COMMIT` go out."
+[[linhas]]
+n = 18
+faz = "Runs the query and shows one value."
+porque = "`scalar` takes the first value of the first row."
+[[linhas]]
+n = 19
+faz = "Shows the query as text."
+porque = "Reading this SQL is the habit this lesson wants to leave you with."
+
+[quebre]
+intro = "Three shelves, two books on each. The program shows how many queries went to the database to count the books on each shelf."
+codigo = '''
+from sqlalchemy import ForeignKey, Integer, create_engine, event, select
+from sqlalchemy.orm import DeclarativeBase, Session, mapped_column, relationship
+
+class Base(DeclarativeBase):
+    pass
+
+class Book(Base):
+    __tablename__ = "book"
+    id = mapped_column(Integer, primary_key=True)
+    shelf_id = mapped_column(ForeignKey("shelf.id"))
+
+class Shelf(Base):
+    __tablename__ = "shelf"
+    id = mapped_column(Integer, primary_key=True)
+    books = relationship(Book)
+
+engine = create_engine("sqlite://")
+Base.metadata.create_all(engine)
+with Session(engine) as session:
+    session.add_all([Shelf(books=[Book(), Book()]) for _ in range(3)])
+    session.commit()
+
+sent = []
+event.listen(engine, "before_cursor_execute", lambda *parts: sent.append(parts[2]))
+with Session(engine) as session:
+    shelves = session.scalars(select(Shelf).order_by(Shelf.id)).all()
+    print("books:", [len(shelf.books) for shelf in shelves])
+print("queries:", len(sent))
+'''
+ler = """
+The result is right, `[2, 2, 2]`, but 4 queries went out: one for the shelves and one for each shelf. The name for this is **N+1**.
+
+The cause is in `len(shelf.books)`. It looks like reading an attribute, and each read goes to the database. With 3 shelves nobody notices. With 3 thousand, there would be 3,001 queries.
+"""
+conserto = '''
+from sqlalchemy import ForeignKey, Integer, create_engine, event, select
+from sqlalchemy.orm import DeclarativeBase, Session, mapped_column, relationship, selectinload
+
+class Base(DeclarativeBase):
+    pass
+
+class Book(Base):
+    __tablename__ = "book"
+    id = mapped_column(Integer, primary_key=True)
+    shelf_id = mapped_column(ForeignKey("shelf.id"))
+
+class Shelf(Base):
+    __tablename__ = "shelf"
+    id = mapped_column(Integer, primary_key=True)
+    books = relationship(Book)
+
+engine = create_engine("sqlite://")
+Base.metadata.create_all(engine)
+with Session(engine) as session:
+    session.add_all([Shelf(books=[Book(), Book()]) for _ in range(3)])
+    session.commit()
+
+sent = []
+event.listen(engine, "before_cursor_execute", lambda *parts: sent.append(parts[2]))
+with Session(engine) as session:
+    query = select(Shelf).order_by(Shelf.id).options(selectinload(Shelf.books))
+    shelves = session.scalars(query).all()
+    print("books:", [len(shelf.books) for shelf in shelves])
+print("queries:", len(sent))
+'''
+porque = "`selectinload` announces in advance that the books will be used. The ORM brings them all in a second query: 2 in total for these 3 shelves, and not one per shelf. To find this problem, count queries in a test or turn on `create_engine(..., echo=True)`, which shows each SQL statement."
+
+[agora]
+pedido = "Isolate the ORM. Write `BookRepository`, with `save(title)` and `title(id)`, and the function `label(repository, id)`, which builds a text and knows nothing about SQLAlchemy. Use the same function with a fake repository made from a dictionary."
+dica = "The repository receives the session ready to use. `session.get(Book, id)` looks up by primary key and returns `None` if it finds nothing."
+solucao = '''
+from sqlalchemy import Integer, String, create_engine
+from sqlalchemy.orm import DeclarativeBase, Session, mapped_column
+
+class Base(DeclarativeBase):
+    pass
+
+class Book(Base):
+    __tablename__ = "book"
+    id = mapped_column(Integer, primary_key=True)
+    name = mapped_column(String)
+
+class BookRepository:
+    def __init__(self, session):
+        self.session = session
+
+    def save(self, title):
+        self.session.add(Book(name=title))
+        self.session.flush()
+
+    def title(self, id):
+        book = self.session.get(Book, id)
+        return book.name if book else None
+
+class FakeRepository:
+    def title(self, id):
+        return {1: "Test book"}.get(id)
+
+def label(repository, id):
+    return f"[{id}] {repository.title(id) or 'no title'}"
+
+engine = create_engine("sqlite://")
+Base.metadata.create_all(engine)
+with Session(engine) as session:
+    repository = BookRepository(session)
+    repository.save("Emma")
+    print(label(repository, 1), label(repository, 9))
+print(label(FakeRepository(), 1))
+'''
+explica = "`label` speaks the language of the subject. `flush` sends the `INSERT` without confirming it: whoever opened the session decides on the `commit`, because one fact may involve more than one repository."
+
+[lembrar]
+resumo = "The ORM writes, the repository hides and you check the SQL."
+[[lembrar.perguntas]]
+p = "What is the N+1 problem?"
+r = "One query for the list plus one for each item. The result is right, and the time grows with the list."
+[[lembrar.perguntas]]
+p = "When is writing SQL by hand worth more?"
+r = "In reports, changes to many rows at once and features specific to one database. The repository can keep that SQL too."
+[[lembrar.perguntas]]
+p = "Is one repository per table always necessary?"
+r = "No. If it only repeats the ORM's methods, it hides nothing. Create one when there is a rule or a test that gains from the separation."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen and others (2014), Detecting performance anti-patterns for applications developed using object-relational mapping"
+url = "https://doi.org/10.1145/2568225.2568259"
+apoia = "ORM code written without thinking about the database causes slowness, and a tool can detect the bad patterns. DOI 10.1145/2568225.2568259."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SQLAlchemy documentation: ORM Quick Start"
+url = "https://docs.sqlalchemy.org/en/20/orm/quickstart.html"
+apoia = "Classes linked to tables, the session and `select`. It uses the form with `Mapped[...]` annotations; the lesson uses the form without them, which is also accepted."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Repository"
+url = "https://martinfowler.com/eaaCatalog/repository.html"
+apoia = "The pattern that separates the subject from data access."
+
+[[visuais]]
+id = "interprete"
+secao = "imagine"
+titulo = "The repository talks to the ORM; the rest only makes requests"
+como = "Read from left to right. At each step, the same request changes language."
+alt = "The program asks the repository for title 2, which uses the Book object in the ORM, which sends SELECT to the database"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><g stroke-width="2"><rect x="14" y="18" width="150" height="56" rx="10" fill="#1b3049" stroke="#6aaeff"/><rect x="236" y="18" width="150" height="56" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="3"/><rect x="236" y="162" width="150" height="56" rx="10" fill="#173a30" stroke="#34d399"/></g><path d="M20 168v44c0 20 138 20 138 0v-44" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><ellipse cx="89" cy="168" rx="69" ry="14" fill="#3b4551" stroke="#94a3b8" stroke-width="2"/><g stroke="#a9b7c6" stroke-width="2.5" fill="none"><path d="M164 46H226M311 74V152M236 190H170"/></g><path d="M224 39l12 7-12 7zM304 150h14l-7 12zM174 183l-12 7 12 7z" fill="#a9b7c6"/><g text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3"><text x="89" y="52">Program</text><text x="311" y="52">Repository</text><text x="311" y="196">ORM</text><text x="89" y="208">Database</text></g><g font-size="15" fill="#fde68a"><text x="200" y="100" text-anchor="middle">title(2)</text><text x="298" y="122" text-anchor="end">get(Book, 2)</text><text x="200" y="148" text-anchor="middle">SELECT ...</text></g><path d="M196 84V54M200 154V182" stroke="#fde68a" stroke-dasharray="3 4"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M164 46H311V190H166"/></circle></svg>
+'''
+
+[[visuais]]
+id = "consultas"
+secao = "quebre"
+titulo = "Without notice, one query per shelf; with notice, two in total"
+como = "Lines. Shelves run across; queries go up. The lower line does not rise for these quantities."
+alt = "Chart with two lines: without selectinload it goes from 4 to 31 queries as shelves go from 3 to 30; with selectinload it stays at 2"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"queries by number of shelves","x":["3","10","20","30"],"series":[{"name":"N+1","values":[4,11,21,31]},{"name":"selectinload","values":[2,2,2,2]}]}'''

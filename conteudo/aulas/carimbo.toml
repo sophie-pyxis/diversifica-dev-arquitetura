@@ -1,0 +1,178 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Todo registro tem ao menos dois tempos: quando o fato aconteceu e quando o sistema soube dele. Guarde os dois em colunas diferentes, porque respondem a perguntas diferentes."
+imagine = """
+Um cartão-postal foi escrito na praia no dia 30 de março e chegou no dia 2 de abril. A data escrita à mão diz quando a viagem aconteceu. O carimbo do correio diz quando a carta entrou no sistema.
+
+Se você montar o álbum pela data do carimbo, a viagem de março aparece em abril.
+"""
+
+[preveja]
+intro = "Um ônibus registra viagens. Um deles ficou sem sinal e enviou os dados com atraso. As datas são fixas para a aula."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE viagem (linha TEXT, ocorreu_em TEXT, criado_em TEXT)")
+viagens = [
+    ("linha 1", "2026-03-30", "2026-03-30"),
+    ("linha 2", "2026-03-31", "2026-04-02"),
+    ("linha 3", "2026-04-01", "2026-04-01"),
+]
+banco.executemany("INSERT INTO viagem VALUES (?, ?, ?)", viagens)
+
+for coluna in ["ocorreu_em", "criado_em"]:
+    consulta = f"SELECT count(*) FROM viagem WHERE {coluna} LIKE '2026-03-%'"
+    print(f"viagens de março por {coluna}:", banco.execute(consulta).fetchone()[0])
+'''
+pergunta = "Quantas viagens foram feitas em março, e quantas a contagem por `criado_em` mostra: 2 e 2, 2 e 1 ou 1 e 2?"
+resposta = "2 e 1. A linha 2 rodou em 31 de março e só foi registrada em 2 de abril. Contar pela data do registro tira uma viagem de março e, mais tarde, põe em abril."
+
+[rodar]
+intro = "Olhe a linha 2 na lista `viagens`: as duas datas estão em meses diferentes."
+
+[[linhas]]
+n = 1
+faz = "Traz o SQLite."
+porque = "Ele guarda datas como texto, sem tipo próprio."
+[[linhas]]
+n = 3
+faz = "Abre um banco em memória."
+porque = "Serve para o exemplo."
+[[linhas]]
+n = 4
+faz = "Cria a tabela com as duas datas."
+porque = "Os nomes dizem a que tempo cada uma se refere. `data` sozinho não diria."
+[[linhas]]
+n = 5
+faz = "Começa a lista de viagens."
+porque = "Cada tupla é uma linha da tabela."
+[[linhas]]
+n = 6
+faz = "Viagem registrada no mesmo dia."
+porque = "É o caso comum, e esconde a diferença."
+[[linhas]]
+n = 7
+faz = "Viagem registrada dois dias depois."
+porque = "O sinal voltou só em abril."
+[[linhas]]
+n = 8
+faz = "Viagem de abril."
+porque = "Ela não entra em nenhuma contagem de março."
+[[linhas]]
+n = 10
+faz = "Insere todas de uma vez."
+porque = "`executemany` repete o comando para cada tupla."
+[[linhas]]
+n = 12
+faz = "Percorre as duas colunas."
+porque = "A mesma pergunta, feita a cada tempo."
+[[linhas]]
+n = 13
+faz = "Monta a consulta."
+porque = "O nome da coluna vem do seu código, não de fora. `LIKE '2026-03-%'` pega textos que começam com março."
+[[linhas]]
+n = 14
+faz = "Mostra as contagens."
+porque = "A diferença é a viagem atrasada."
+
+[quebre]
+intro = "Há um terceiro tempo: `atualizado_em`. Uma cópia do sistema busca, toda noite, só o que mudou desde a última vez. Alguém corrigiu um valor e esqueceu essa coluna."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE viagem (linha TEXT, minutos INTEGER, atualizado_em TEXT)")
+banco.execute("INSERT INTO viagem VALUES ('linha 1', 40, '2026-04-01T08:00')")
+ultima_copia = "2026-04-01T23:00"
+
+banco.execute("UPDATE viagem SET minutos = 55 WHERE linha = 'linha 1'")
+mudou = banco.execute("SELECT * FROM viagem WHERE atualizado_em > ?", (ultima_copia,)).fetchall()
+print("a cópia vai buscar:", mudou)
+'''
+ler = """
+A lista está vazia. A viagem mudou de 40 para 55 minutos, mas a cópia nunca vai saber, porque a data da mudança continua sendo a antiga.
+
+O valor padrão de uma coluna só vale no `INSERT`. No `UPDATE`, ninguém mexe em `atualizado_em` por você.
+"""
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE viagem (linha TEXT, minutos INTEGER, atualizado_em TEXT)")
+banco.execute("INSERT INTO viagem VALUES ('linha 1', 40, '2026-04-01T08:00')")
+ultima_copia = "2026-04-01T23:00"
+
+def corrigir(linha, minutos, agora):
+    banco.execute("UPDATE viagem SET minutos = ?, atualizado_em = ? WHERE linha = ?",
+                  (minutos, agora, linha))
+
+corrigir("linha 1", 55, "2026-04-02T10:00")
+mudou = banco.execute("SELECT * FROM viagem WHERE atualizado_em > ?", (ultima_copia,)).fetchall()
+print("a cópia vai buscar:", mudou)
+'''
+porque = "Toda correção passa por uma função que recebe a hora e grava as duas coisas juntas. Um gatilho no banco faz o mesmo até para quem escreve SQL à mão. Receber a hora como argumento também deixa o teste previsível."
+
+[agora]
+pedido = "Dois ônibus enviaram o horário com fuso: `2026-03-31T23:30:00-03:00` e `2026-04-01T01:00:00+00:00`. Descubra qual partida aconteceu primeiro, comparando como texto e depois em UTC."
+dica = "`datetime.fromisoformat(texto).astimezone(UTC)` leva qualquer horário com fuso para o mesmo relógio. Use `min`."
+solucao = '''
+from datetime import UTC, datetime
+
+partidas = {"ônibus A": "2026-03-31T23:30:00-03:00", "ônibus B": "2026-04-01T01:00:00+00:00"}
+em_utc = {nome: datetime.fromisoformat(texto).astimezone(UTC) for nome, texto in partidas.items()}
+
+print("primeiro, como texto:", min(partidas, key=partidas.get))
+print("primeiro, de verdade:", min(em_utc, key=em_utc.get))
+for nome, hora in em_utc.items():
+    print(nome, hora.isoformat())
+'''
+explica = "O texto do ônibus A começa com 31 de março, mas em UTC ele saiu às 02:30 de 1º de abril, depois do B. Guarde o instante em UTC. Se a data local do lugar importa, como em um relatório por dia, guarde também o fuso."
+
+[lembrar]
+resumo = "`ocorreu_em` conta a história do mundo; `criado_em` e `atualizado_em` contam a história do sistema."
+[[lembrar.perguntas]]
+p = "Qual data usar para vendas do mês?"
+r = "A do fato. A do registro muda o mês de tudo que chegou atrasado."
+[[lembrar.perguntas]]
+p = "Para que serve, então, a data do registro?"
+r = "Para saber o que o sistema conhecia em certo dia, buscar só o que é novo e investigar atrasos."
+[[lembrar.perguntas]]
+p = "A pessoa informou uma data de fato no futuro. O que fazer?"
+r = "Recusar ou marcar para revisão. O relógio de quem envia pode estar errado, e por isso a hora do registro vem do servidor."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Snodgrass e Ahn (1985), A taxonomy of time in databases"
+url = "https://doi.org/10.1145/318898.318921"
+apoia = "Uma classificação dos tipos de tempo em bancos de dados. DOI 10.1145/318898.318921."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 3339 (2002), Date and Time on the Internet: Timestamps"
+url = "https://www.rfc-editor.org/rfc/rfc3339.html"
+apoia = "O formato de data e hora com fuso e a condição para ordenar esses textos."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Bitemporal History"
+url = "https://martinfowler.com/articles/bitemporal-history.html"
+apoia = "A diferença entre a história do que aconteceu e a história do que se sabia."
+
+[[visuais]]
+id = "postal"
+secao = "imagine"
+titulo = "O cartão guarda duas datas, e as duas estão certas"
+como = "Ilustração. A data escrita à mão é a do fato. O carimbo redondo é a do registro."
+alt = "Um cartão-postal com o desenho de uma praia, a data 30 de março escrita à mão e um carimbo redondo de 2 de abril"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="24" y="20" width="352" height="172" rx="6" fill="#f3ead2"/><rect x="36" y="32" width="150" height="148" fill="#9cd3f5"/><circle cx="150" cy="62" r="17" fill="#facc15"/><path d="M36 124q18-10 38 0t38 0 38 0 36 0v22H36z" fill="#2f7fc4"/><path d="M36 146h150v34H36z" fill="#ecd08f"/><path d="M78 164V122" stroke="#7a4a2a" stroke-width="5"/><path d="M48 126q30-40 60 0z" fill="#f472b6"/><path d="M200 32v148" stroke="#c9b98a" stroke-width="2"/><rect x="318" y="32" width="46" height="54" fill="#34d399" stroke="#fff" stroke-width="3" stroke-dasharray="4 3"/><g class="move"><circle cx="266" cy="78" r="40" fill="none" stroke="#b91c1c" stroke-width="4"/><g fill="#b91c1c" font-weight="700" text-anchor="middle"><text x="266" y="76" font-size="17">2 abr.</text><text x="266" y="97" font-size="15">2026</text></g></g><text x="212" y="146" font-size="18" font-style="italic" fill="#1d3b6b">30 de março</text><path d="M212 158h140M212 172h100" stroke="#8a93a5" stroke-width="3"/><g font-size="15" text-anchor="middle"><text x="110" y="222" fill="#9cc9ff">à mão: o fato</text><text x="298" y="222" fill="#fb8b8b">carimbo: o registro</text></g></svg>
+'''
+
+[[visuais]]
+id = "meses"
+secao = "lembrar"
+titulo = "A viagem atrasada troca de mês conforme a data escolhida"
+como = "Tabela de calor. Leia por linha: com a data do fato, março tem 2; com a do registro, tem 1."
+alt = "Pelo fato: março 2 e abril 1. Pelo registro: março 1 e abril 2"
+spec = '''{"type":"heatmap","title":"","represents":"viagens por mês em cada contagem","rows":["Pelo fato","Pelo registro"],"cols":["Março","Abril"],"values":[[2,1],[1,2]]}'''

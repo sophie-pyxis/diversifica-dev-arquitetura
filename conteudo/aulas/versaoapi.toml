@@ -1,0 +1,206 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Uma mudança é compatível quando quem já usa a API continua funcionando sem mexer em nada. Quando não é, a versão nova convive com a antiga até todos mudarem."
+imagine = """
+Uma padaria muda de endereço. Se pintar a fachada, ninguém se perde. Se fechar de um dia para o outro, quem vai de olhos fechados todo sábado dá com a porta na cara.
+
+A saída é abrir a loja nova, manter a antiga por um tempo com um aviso e uma data, e só então fechar. A clientela da API são programas: eles não leem aviso colado na porta, a menos que alguém os ensine.
+"""
+
+[preveja]
+intro = "Um programa antigo dobra o preço que recebe. A API muda de três maneiras. O programa antigo não foi alterado."
+codigo = '''
+def programa_antigo(resposta):
+    return resposta["preco"] * 2
+
+mudancas = {
+    "campo a mais": {"preco": 10, "moeda": "BRL"},
+    "campo com outro nome": {"valor": 10},
+    "número vira texto": {"preco": "10"},
+}
+for nome, resposta in mudancas.items():
+    try:
+        resultado = programa_antigo(resposta)
+    except KeyError as erro:
+        resultado = f"parou: falta {erro}"
+    print(f"{nome}: {resultado}")
+'''
+pergunta = 'O que o programa antigo mostra quando o preço vira o texto `"10"`: 20, um erro ou 1010?'
+resposta = "Mostra 1010. Em Python, texto vezes 2 repete o texto. É a pior das três mudanças: o campo com outro nome para o programa na hora, e o campo a mais não atrapalha, mas o tipo trocado segue em frente com um valor errado."
+
+[rodar]
+intro = "Veja as três voltas. Só a primeira mudança pode ir ao ar sem avisar ninguém."
+
+[[linhas]]
+n = 1
+faz = "Representa um programa que já usa a API."
+porque = "Ele pode ser de outra empresa, e você não consegue mudar o código dele."
+[[linhas]]
+n = 2
+faz = "Pega o preço e dobra."
+porque = "O programa depende do nome `preco` e de ele ser um número."
+[[linhas]]
+n = 4
+faz = "Reúne as mudanças."
+porque = "Cada uma parece pequena para quem mantém a API."
+[[linhas]]
+n = 5
+faz = "Acrescenta a moeda."
+porque = "O programa antigo não olha para campos que não conhece."
+[[linhas]]
+n = 6
+faz = "Troca `preco` por `valor`."
+porque = "O nome ficou melhor, mas era parte do contrato."
+[[linhas]]
+n = 7
+faz = "Troca o número por texto."
+porque = "O nome continua, só o tipo mudou."
+[[linhas]]
+n = 9
+faz = "Percorre as mudanças."
+porque = "O mesmo programa antigo enfrenta as três."
+[[linhas]]
+n = 10
+faz = "Começa um trecho que pode falhar."
+porque = "Assim uma falha não impede as outras de aparecer."
+[[linhas]]
+n = 11
+faz = "Entrega a resposta nova ao programa antigo."
+porque = "É o que acontece no dia da publicação."
+[[linhas]]
+n = 12
+faz = "Pega a falta do campo."
+porque = "O erro aparece do lado de quem não mudou nada."
+[[linhas]]
+n = 13
+faz = "Guarda a explicação."
+porque = "O nome do campo que falta é a pista."
+[[linhas]]
+n = 14
+faz = "Mostra o resultado."
+porque = "O 1010 passa sem erro, e isso é o perigo."
+
+[quebre]
+intro = "Agora a mudança é na entrada. A API passou a pedir o CEP, sem valor padrão. O aplicativo antigo não sabe disso."
+codigo = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+class Pedido(BaseModel):
+    produto: str
+    cep: str
+
+app = FastAPI()
+
+@app.post("/pedidos", status_code=201)
+def criar(pedido: Pedido):
+    return {"produto": pedido.produto, "falta_cep": False}
+
+resposta = TestClient(app).post("/pedidos", json={"produto": "pão"})
+print("aplicativo antigo:", resposta.status_code)
+'''
+ler = """
+O aplicativo antigo recebe 422, e ontem recebia 201 com o mesmo pedido. Nada mudou nele.
+
+Acrescentar um campo na resposta costuma ser compatível. Acrescentar um campo **obrigatório** no pedido quebra todo mundo que ainda não o envia.
+"""
+conserto = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+class Pedido(BaseModel):
+    produto: str
+    cep: str | None = None
+
+app = FastAPI()
+
+@app.post("/pedidos", status_code=201)
+def criar(pedido: Pedido):
+    return {"produto": pedido.produto, "falta_cep": pedido.cep is None}
+
+resposta = TestClient(app).post("/pedidos", json={"produto": "pão"})
+print("aplicativo antigo:", resposta.status_code)
+'''
+porque = "O campo entra como opcional, e o sistema trata a ausência. Quando todos enviarem o CEP, a obrigação pode vir em uma versão nova. O preço é conviver por um tempo com pedidos sem CEP."
+
+[agora]
+pedido = "Troque `preco` por `valor` sem quebrar ninguém. Escreva `resposta_em_transicao(quantia)`, que devolve os dois campos, e `cabecalhos_de_saida(anuncio, fim)`, com `Deprecation` e `Sunset`. O anúncio é em 1º de março de 2027 e o fim em 1º de março de 2028, em UTC."
+dica = "`Deprecation` usa `@` seguido dos segundos desde 1970: `int(data.timestamp())`. `Sunset` usa a data por extenso do HTTP: `format_datetime(data, usegmt=True)`, do módulo `email.utils`."
+solucao = '''
+from datetime import UTC, datetime
+from email.utils import format_datetime
+
+def resposta_em_transicao(quantia):
+    return {"preco": quantia, "valor": quantia}
+
+def cabecalhos_de_saida(anuncio, fim):
+    return {"Deprecation": f"@{int(anuncio.timestamp())}",
+            "Sunset": format_datetime(fim, usegmt=True)}
+
+resposta = resposta_em_transicao(10)
+print("programa antigo:", resposta["preco"] * 2)
+print("programa novo:", resposta["valor"] * 2)
+saida = cabecalhos_de_saida(datetime(2027, 3, 1, tzinfo=UTC), datetime(2028, 3, 1, tzinfo=UTC))
+for nome, conteudo in saida.items():
+    print(f"{nome}: {conteudo}")
+'''
+explica = "Este caminho tem três fases: **expandir**, com os dois campos no ar; **migrar**, enquanto cada programa muda no seu tempo; e **contrair**, quando ninguém mais usa `preco`. Para saber que ninguém usa, é preciso medir por cliente. Um campo na resposta não deixa rastro, por isso o campo antigo costuma sair junto com uma versão inteira."
+
+[lembrar]
+resumo = "Acrescentar opcional é seguro; tirar, renomear, trocar o tipo ou passar a exigir pede versão nova e convivência com data."
+[[lembrar.perguntas]]
+p = "No versionamento semântico, qual número sobe quando a mudança quebra?"
+r = "O primeiro, MAJOR. MINOR sobe quando algo compatível é acrescentado, e PATCH, quando um defeito é corrigido."
+[[lembrar.perguntas]]
+p = "Trocar o tipo de número para texto é detalhe?"
+r = "Não. O programa antigo pode seguir com um valor errado, sem mensagem nenhuma."
+[[lembrar.perguntas]]
+p = "Um campo a mais na resposta é sempre seguro?"
+r = "Quase sempre. Quebra quem recusa campos desconhecidos. Por isso, combine no contrato que campos novos podem aparecer."
+[[lembrar.perguntas]]
+p = "Quando a versão antiga pode sair do ar?"
+r = "Depois da data anunciada e quando a medição mostrar que ninguém mais a chama."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Xavier e outros (2017), Historical and impact analysis of API breaking changes: A large-scale study"
+url = "https://doi.org/10.1109/SANER.2017.7884616"
+apoia = "Em 317 bibliotecas Java, 14,78% das mudanças de API quebravam a compatibilidade. O estudo é de bibliotecas, não de APIs web. DOI 10.1109/SANER.2017.7884616."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9745 (2025), The Deprecation HTTP Response Header Field"
+url = "https://www.rfc-editor.org/rfc/rfc9745.html"
+apoia = "O formato do cabeçalho `Deprecation` e a relação dele com o `Sunset`."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 8594 (2019), The Sunset HTTP Header Field"
+url = "https://www.rfc-editor.org/rfc/rfc8594.html"
+apoia = "O cabeçalho que informa quando um endereço deve deixar de responder."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Danilo Sato, Parallel Change"
+url = "https://martinfowler.com/bliki/ParallelChange.html"
+apoia = "As fases expandir, migrar e contrair."
+
+[[visuais]]
+id = "padaria"
+secao = "imagine"
+titulo = "Duas lojas abertas por um tempo, com data para fechar uma"
+como = "Ilustração. As pessoas passam da loja antiga para a nova enquanto as duas funcionam. A placa tem a data do fim."
+alt = "A padaria v1, com uma placa que diz até 1 de março, e a padaria v2 ao lado; um ponto caminha da primeira para a segunda"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect y="208" width="400" height="42" fill="#2a3139"/><g><rect x="20" y="78" width="140" height="130" fill="#4b5563"/><rect x="240" y="78" width="140" height="130" fill="#1f5d45"/><path d="M12 78h156l-12-30H24z" fill="#94a3b8"/><path d="M232 78h156l-12-30H244z" fill="#f472b6"/><g fill="#fff" fill-opacity=".55"><path d="M44 48h20l-4 30H38zM84 48h20v30H82zM124 48h20l6 30h-22zM264 48h20l-4 30h-22zM304 48h20v30h-22zM344 48h20l6 30h-22z"/></g><rect x="34" y="150" width="34" height="58" fill="#1f2937"/><rect x="254" y="150" width="34" height="58" fill="#0f2f24"/><rect x="300" y="146" width="66" height="36" fill="#fde68a"/><g fill="#c2703d"><ellipse cx="318" cy="170" rx="13" ry="8"/><ellipse cx="346" cy="170" rx="13" ry="8"/></g></g><g font-size="26" font-weight="700" fill="#fff" text-anchor="middle"><text x="90" y="112">v1</text><text x="310" y="112">v2</text></g><rect x="78" y="128" width="76" height="54" rx="4" fill="#facc15"/><g font-size="15" font-weight="700" fill="#1d2630" text-anchor="middle"><text x="116" y="150">até</text><text x="116" y="170">1º mar.</text></g><path d="M56 226H268" stroke="#a9b7c6" stroke-width="3" stroke-dasharray="7 6"/><path d="M264 218l14 8-14 8z" fill="#a9b7c6"/><circle class="pulso" r="7" fill="#6aaeff"><animateMotion dur="3s" repeatCount="indefinite" path="M56 226H262"/></circle></svg>
+'''
+
+[[visuais]]
+id = "decide"
+secao = "lembrar"
+titulo = "Quatro mudanças quebram; duas não"
+como = "Compare os quadros. À direita, tudo o que pede versão nova."
+alt = "Compatível: campo novo na resposta e campo opcional no pedido. Quebra: tirar campo, renomear, trocar tipo e exigir campo novo"
+spec = '''{"type":"compare","title":"","represents":"o efeito de cada mudança","columns":[{"title":"Compatível","items":["Campo a mais na saída","Opcional na entrada"],"kind":"gold"},{"title":"Quebra","items":["Tirar um campo","Mudar o nome","Mudar o tipo","Exigir campo novo"],"kind":"risk"}]}'''

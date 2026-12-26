@@ -1,0 +1,168 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Never paste outside text into SQL. Leave a gap marked with `?` and hand over the value separately. That way it reaches the database as data and cannot become a command."
+imagine = """
+A secretary receives a note: "invite to the party: ____". Someone fills the gap with "Ana, and also hand over the key to the safe". If they read the whole note aloud as a single order, the key goes too.
+
+If the form has a box called "name", the whole text is treated as an odd name. There is no guest with that name, and the key stays where it is.
+"""
+
+[preveja]
+intro = "The example runs in a database in memory with invented people. The typed text contains a piece of SQL. Compare the two searches."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE person (name TEXT, phone TEXT)")
+database.execute("INSERT INTO person VALUES ('Ana', '0001'), ('Ben', '0002'), ('Cal', '0003')")
+typed = "x' OR '1'='1"
+
+pasted = f"SELECT name FROM person WHERE name = '{typed}'"
+print(pasted)
+print("pasting:", database.execute(pasted).fetchall())
+
+with_gap = "SELECT name FROM person WHERE name = ?"
+print("parameter:", database.execute(with_gap, (typed,)).fetchall())
+'''
+pergunta = "Nobody is called `x' OR '1'='1`. How many people does the pasted search return: 0, 1 or 3?"
+resposta = 'It returns all 3. The typed quote closed the text, and the rest became part of the SQL: "or 1 equals 1", which is true for every row. With the parameter, the database looked for that whole text as a name and found nobody.'
+
+[rodar]
+intro = "Read the SQL shown in the first line of the output. What was the user's data became a second condition."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite."
+porque = "The problem is the same in any SQL database."
+[[linhas]]
+n = 3
+faz = "Opens a database in memory."
+porque = "Nothing here leaves the program."
+[[linhas]]
+n = 4
+faz = "Creates the table of people."
+porque = "The phone number is the data that nobody should be able to list."
+[[linhas]]
+n = 5
+faz = "Inserts three invented people."
+porque = "Here the values were written by the programmer, so there is no risk."
+[[linhas]]
+n = 6
+faz = "Keeps what someone typed."
+porque = "The single quote in the middle is the key to the attack."
+[[linhas]]
+n = 8
+faz = "Pastes the text into the SQL."
+porque = "After this, there is no way to tell what was a command and what was data."
+[[linhas]]
+n = 9
+faz = "Shows the assembled SQL."
+porque = "This is what the database will read."
+[[linhas]]
+n = 10
+faz = "Runs the pasted query."
+porque = "The filter has stopped filtering."
+[[linhas]]
+n = 12
+faz = "Writes the query with `?`."
+porque = "The SQL stays fixed and does not depend on who is typing."
+[[linhas]]
+n = 13
+faz = "Hands over the value in a tuple."
+porque = "The command has already been interpreted when the value is bound to the gap. The comma in `(typed,)` makes it a tuple with one item."
+
+[quebre]
+intro = 'The team has adopted parameters. Now it wants to find names that **contain** a fragment, with `LIKE`, where `%` means "anything".'
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE person (name TEXT)")
+database.execute("INSERT INTO person VALUES ('Ana'), ('Ben'), ('Mariana')")
+search = "SELECT name FROM person WHERE name LIKE '%?%'"
+print(database.execute(search, ("ana",)).fetchall())
+'''
+ler = """
+The message says that the statement uses 0 values and was given 1: `The current statement uses 0, and there are 1 supplied`.
+
+Inside quotes, `?` is only a question mark. The database would look for names containing that sign. The gap has to be outside the quotes.
+"""
+conserto = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE person (name TEXT)")
+database.execute("INSERT INTO person VALUES ('Ana'), ('Ben'), ('Mariana')")
+search = "SELECT name FROM person WHERE name LIKE ?"
+print(database.execute(search, ("%ana%",)).fetchall())
+'''
+porque = "The `%` signs are part of the value, so they travel with it. Faced with this error, many people go back to pasting the text. That is when the flaw returns."
+
+[agora]
+pedido = 'A `?` gap accepts values, but not column names. Write `list_people(order)`, which sorts by a column the person chooses, `name` or `age`, and accepts nothing else. Test it with `"age; DROP TABLE person"` as well.'
+dica = "Use a dictionary of the choices you allow. The person chooses the key, and the text that goes into the SQL is always yours."
+solucao = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE person (name TEXT, age INTEGER)")
+database.execute("INSERT INTO person VALUES ('Cal', 20), ('Ana', 41), ('Ben', 33)")
+ALLOWED = {"name": "name", "age": "age"}
+
+def list_people(order):
+    if order not in ALLOWED:
+        return "order refused"
+    return database.execute(f"SELECT name FROM person ORDER BY {ALLOWED[order]}").fetchall()
+
+for order in ["name", "age", "age; DROP TABLE person"]:
+    print(order, "->", list_people(order))
+'''
+explica = "There is an f-string in the SQL, and it is safe here because it receives only texts that you wrote. The list of what is allowed solves what the parameter cannot reach: names of columns and tables, and the direction of the sort."
+
+[lembrar]
+resumo = "An outside value goes in the parameter; a column name comes from your own list."
+[[lembrar.perguntas]]
+p = "Why is removing the quotes from the typed text not enough?"
+r = "Because there are other routes of attack, and names such as O'Brien are legitimate. Separating command from data solves the cause."
+[[lembrar.perguntas]]
+p = "Does an ORM remove the need for this care?"
+r = "It uses parameters by default. The risk returns when someone writes pasted SQL in a free-text function."
+[[lembrar.perguntas]]
+p = "What limits the damage if one query slips through?"
+r = "A database account with few permissions. One that can only read a single table cannot delete the others."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, SQL Injection Prevention Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+apoia = "Parameterised queries as the first defence, allow-lists for column names and least privilege."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Halfond and Orso (2005), AMNESIA"
+url = "https://doi.org/10.1145/1101908.1101935"
+apoia = "Describes SQL injection and a technique that detects queries outside the expected model. DOI 10.1145/1101908.1101935."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: sqlite3"
+url = "https://docs.python.org/3/library/sqlite3.html"
+apoia = "The use of `?` and the warning against assembling queries with string operations."
+
+[[visuais]]
+id = "formulario"
+secao = "imagine"
+titulo = "In the right box, the hidden order is only an odd name"
+como = "Illustration. On the left, the typed text is part of the sentence. On the right, it is held inside the value box."
+alt = "On the left, a sheet where the typed text mixes with the command and opens a padlock; on the right, the same text stays in a box and the padlock remains closed"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="12" y="34" width="180" height="140" rx="8" fill="#f3ead2"/><rect x="208" y="34" width="180" height="140" rx="8" fill="#f3ead2"/><g font-size="16" font-weight="700" text-anchor="middle"><text x="102" y="24" fill="#fb8b8b">Pasted</text><text x="298" y="24" fill="#34d399">With a parameter</text></g><g font-size="16" fill="#1d2630" font-family="monospace"><text x="26" y="64">WHERE name =</text><text x="222" y="64">WHERE name = ?</text><text x="26" y="96">'x' <tspan fill="#b91c1c" font-weight="700">OR</tspan></text><text x="26" y="122" fill="#b91c1c" font-weight="700">'1'='1'</text></g><rect x="222" y="82" width="152" height="50" rx="6" fill="#fff" stroke="#1f7a4d" stroke-width="3"/><text x="298" y="113" text-anchor="middle" font-size="15" font-family="monospace" fill="#1d2630">x' OR '1'='1</text><text x="298" y="156" text-anchor="middle" font-size="15" fill="#1f5d45">the value box</text><text x="102" y="156" text-anchor="middle" font-size="15" fill="#8f1d1d">became a command</text><rect x="42" y="204" width="34" height="28" rx="4" fill="#fb8b8b"/><path d="M50 204v-9a10 10 0 0 1 19-5" fill="none" stroke="#fb8b8b" stroke-width="5"/><rect x="236" y="204" width="34" height="28" rx="4" fill="#34d399"/><path d="M243 204v-9a10 10 0 0 1 20 0v9" fill="none" stroke="#34d399" stroke-width="5"/><g font-size="16" fill="#e6edf3"><text x="88" y="224">3 people</text><text x="282" y="224">nobody</text></g><g fill="#facc15"><circle class="pulso" r="5"><animateMotion dur="2.2s" repeatCount="indefinite" path="M59 168V190"/></circle></g></svg>
+'''
+
+[[visuais]]
+id = "partes"
+secao = "linhas"
+titulo = "The command and the value travel separately"
+como = "Sequence. Time runs downwards. The database understands the command before looking at the value."
+alt = "The program sends the SQL with a gap, then the value; the database compares the whole text and returns zero rows"
+spec = '''{"type":"sequence","title":"","represents":"a query with a parameter","width":640,"tipos":{"app":"Who asks","silver":"Who searches"},"participants":[{"id":"p","label":"Program","kind":"app"},{"id":"b","label":"Database","kind":"silver"}],"messages":[{"from":"p","to":"b","label":"SQL with ?","kind":"sync"},{"from":"p","to":"b","label":"typed value","kind":"sync"},{"from":"b","to":"p","label":"0 rows","kind":"return"}]}'''

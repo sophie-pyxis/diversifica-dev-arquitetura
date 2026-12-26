@@ -1,0 +1,202 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A rule that must never be broken has to live in the database, where every write goes through. A check in the code helps the person, but it cannot hold back two requests at the same time."
+imagine = """
+Two people look at the booking sheet for a sports court and see the 19:00 line blank. Both go to fetch a pen. When they come back, each writes over the other.
+
+Looking first did not book anything. If the sheet had a single hook with a single tag for 19:00, the second person would find the hook empty. The **constraint** is the hook.
+"""
+
+[preveja]
+intro = 'The program imitates two requests at almost the same time: both look before either one writes. The table has the rule `UNIQUE (room, hour)`, "this pair does not repeat".'
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE booking (room TEXT, hour INTEGER, party TEXT, UNIQUE (room, hour))")
+
+def is_free():
+    query = "SELECT count(*) FROM booking WHERE room = 'A' AND hour = 19"
+    return database.execute(query).fetchone()[0] == 0
+
+requests = [("choir", is_free()), ("theatre", is_free())]
+print(requests)
+for party, saw_it_free in requests:
+    if saw_it_free:
+        try:
+            database.execute("INSERT INTO booking VALUES ('A', 19, ?)", (party,))
+            print(party, "booked")
+        except sqlite3.IntegrityError as error:
+            print(party, "refused:", error)
+'''
+pergunta = "Both saw the room free. What happens to the theatre group: does it book too, is it refused by the `if`, or is it refused by the database?"
+resposta = "It is refused by the database. The `if` let it through, because its query was made before the choir's booking. `UNIQUE` looked at the state at the moment of writing and refused with an `IntegrityError`."
+
+[rodar]
+intro = "Look at `requests`: both values are `True`. The check in the code was misled by time."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite."
+porque = "Constraints exist in every relational database."
+[[linhas]]
+n = 3
+faz = "Opens a database in memory."
+porque = "One connection is enough to show the order of events."
+[[linhas]]
+n = 4
+faz = "Creates the table with the rule."
+porque = "The pair of room and hour is unique; the group can book again at another hour."
+[[linhas]]
+n = 6
+faz = "Defines the check made in the code."
+porque = "This is all that many programs use."
+[[linhas]]
+n = 7
+faz = "Counts the bookings for room A at 19:00."
+porque = "The answer is valid only for this instant."
+[[linhas]]
+n = 8
+faz = "Says whether there are none."
+porque = "True now does not mean true in a moment."
+[[linhas]]
+n = 10
+faz = "Both groups check before writing."
+porque = "This is what happens when two requests arrive together at a server."
+[[linhas]]
+n = 11
+faz = "Shows what each one saw."
+porque = "Both believe they can book."
+[[linhas]]
+n = 12
+faz = "Goes through the requests."
+porque = "Now each one tries to write."
+[[linhas]]
+n = 13
+faz = "Applies the check in the code."
+porque = "It stops nobody."
+[[linhas]]
+n = 14
+faz = "Prepares for the database's refusal."
+porque = "The refusal is a normal part of the path, not an accident."
+[[linhas]]
+n = 15
+faz = "Tries to write."
+porque = "The database checks the rule together with the write, with no gap."
+[[linhas]]
+n = 16
+faz = "Confirms."
+porque = "Only a group that managed to write gets here."
+[[linhas]]
+n = 17
+faz = "Catches the refusal."
+porque = "The type of error says that a rule would be broken."
+[[linhas]]
+n = 18
+faz = "Explains."
+porque = "In an API, this case would become a 409."
+
+[quebre]
+intro = "Another rule: every booking points to a room that exists. `REFERENCES` declares this. Someone books room 99."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE room (id INTEGER PRIMARY KEY)")
+database.execute("CREATE TABLE booking (room_id INTEGER REFERENCES room (id))")
+database.execute("INSERT INTO room VALUES (1)")
+database.commit()
+try:
+    database.execute("INSERT INTO booking VALUES (99)")
+    print("booked room 99")
+except sqlite3.IntegrityError as error:
+    print("refused:", error)
+'''
+ler = """
+The program booked a room that does not exist. The rule is written in the table, and nobody enforced it.
+
+In SQLite, foreign keys come switched off in each connection, so as not to break older programs. The declaration alone does not protect you.
+"""
+conserto = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("PRAGMA foreign_keys = ON")
+database.execute("CREATE TABLE room (id INTEGER PRIMARY KEY)")
+database.execute("CREATE TABLE booking (room_id INTEGER REFERENCES room (id))")
+database.execute("INSERT INTO room VALUES (1)")
+database.commit()
+try:
+    database.execute("INSERT INTO booking VALUES (99)")
+    print("booked room 99")
+except sqlite3.IntegrityError as error:
+    print("refused:", error)
+'''
+porque = "Switch the option on in every connection, in the same place where it is opened. And test each rule by trying to break it: it was the attempt, not reading the table, that revealed the hole."
+
+[agora]
+pedido = 'A workshop has 2 places. Create the table `workshop` with `CHECK (places >= 0)`. Sign up three people, taking away 1 each time, without asking first how many places there are. Anyone who does not fit gets "full".'
+dica = "`UPDATE workshop SET places = places - 1` does the sum inside the database. If the result would break the rule, an `IntegrityError` comes back."
+solucao = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE workshop (places INTEGER CHECK (places >= 0))")
+database.execute("INSERT INTO workshop VALUES (2)")
+for person in ["Ana", "Ben", "Cal"]:
+    try:
+        database.execute("UPDATE workshop SET places = places - 1")
+        print(person, "signed up")
+    except sqlite3.IntegrityError as error:
+        print(person, "full:", error)
+print("places:", database.execute("SELECT places FROM workshop").fetchone()[0])
+'''
+explica = "Nobody read the number of places in Python in order to write it afterwards. The sum and the rule happen together, in the database. The final zero stays zero, however many programs are signing people up."
+
+[lembrar]
+resumo = "Check in the code to help; constrain in the database to guarantee."
+[[lembrar.perguntas]]
+p = "If the database already refuses, why check in the code too?"
+r = "To warn people early and with a clear sentence. The check is a courtesy; the constraint is a guarantee."
+[[lembrar.perguntas]]
+p = "Which constraints are there?"
+r = "`PRIMARY KEY`, `UNIQUE`, `NOT NULL`, `CHECK` and `REFERENCES`, the foreign key."
+[[lembrar.perguntas]]
+p = "When does a rule not fit into a constraint?"
+r = "When it depends on other systems, on the time or on many rows added together. Then it stays in the code, inside a transaction that locks what it reads."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bailis and others (2015), Feral Concurrency Control: An Empirical Investigation of Modern Application Integrity"
+url = "https://doi.org/10.1145/2723372.2737784"
+apoia = "In open-source Rails applications, rules usually live in the application code and not in database transactions. DOI 10.1145/2723372.2737784."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite, CREATE TABLE"
+url = "https://sqlite.org/lang_createtable.html"
+apoia = "Column and table constraints."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite, PRAGMA foreign_keys"
+url = "https://sqlite.org/pragma.html"
+apoia = "The option that switches on the enforcement of foreign keys."
+
+[[visuais]]
+id = "gancho"
+secao = "imagine"
+titulo = "Whoever comes second finds the hook empty"
+como = "Illustration. There is one tag only for 19:00. The choir has taken it; the theatre group has nothing to take."
+alt = "A board with three hooks; 18:00 and 20:00 have a tag, 19:00 is empty because the choir person holds the tag; the theatre person goes without"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="60" y="14" width="280" height="104" rx="8" fill="#6b4a2b"/><g fill="none" stroke="#e6edf3" stroke-width="4" stroke-linecap="round"><path d="M112 32v10a7 7 0 0 0 14 0M194 32v10a7 7 0 0 0 14 0M276 32v10a7 7 0 0 0 14 0"/></g><g fill="#f3ead2"><rect x="92" y="54" width="56" height="42" rx="5"/><rect x="256" y="54" width="56" height="42" rx="5"/></g><rect x="174" y="54" width="56" height="42" rx="5" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4"/><g font-size="18" font-weight="700" text-anchor="middle"><text x="120" y="81" fill="#1d2630">18:00</text><text x="284" y="81" fill="#1d2630">20:00</text><text x="202" y="81" fill="#facc15">?</text></g><g><circle cx="96" cy="164" r="20" fill="#b7793f"/><path d="M60 236q0-50 36-50t36 50z" fill="#34d399"/><rect x="126" y="176" width="56" height="42" rx="5" fill="#facc15"/><path d="M114 216l13-4" stroke="#b7793f" stroke-width="9" stroke-linecap="round"/><text x="157" y="203" text-anchor="middle" font-size="16" font-weight="700" fill="#1d2630">19:00</text></g><g><circle cx="300" cy="164" r="20" fill="#7a4a2a"/><path d="M264 236q0-50 36-50t36 50z" fill="#c084fc"/><path d="M270 206l-22-20" stroke="#7a4a2a" stroke-width="9" stroke-linecap="round"/><path d="M226 166l18 18M244 166l-18 18" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="110" y="254">choir: booked</text><text x="296" y="254">theatre: refused</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M202 100V140H154V174"/></circle></svg>
+'''
+
+[[visuais]]
+id = "tempo"
+secao = "linhas"
+titulo = "Between looking and writing, the world changes"
+como = "Sequence. Time runs downwards. Both look before anyone writes; only the last answer comes from the constraint."
+alt = "Choir and theatre ask the database and hear free; the choir writes; the theatre group tries to write and is refused"
+spec = '''{"type":"sequence","title":"","represents":"two bookings at once","width":640,"tipos":{"app":"Group","silver":"Table"},"participants":[{"id":"c","label":"Choir","kind":"app"},{"id":"b","label":"booking","kind":"silver"},{"id":"t","label":"Theatre","kind":"app"}],"messages":[{"from":"b","to":"c","label":"free","kind":"return"},{"from":"b","to":"t","label":"free","kind":"return"},{"from":"c","to":"b","label":"writes 19:00","kind":"sync"},{"from":"t","to":"b","label":"tries 19:00","kind":"sync"},{"from":"b","to":"t","label":"refuses","kind":"return"}]}'''

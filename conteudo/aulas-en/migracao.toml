@@ -1,0 +1,199 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A migration is a numbered step that changes the structure of the database. The database itself notes which number it is on, and each copy applies only the steps it is missing."
+imagine = """
+A family recipe gathers numbered changes over the years: 1, swap lard for olive oil; 2, less salt; 3, a cooler oven. Each relative notes on the cover which number they have copied up to.
+
+Whoever stopped at 1 copies 2 and 3, in that order, and does not start again from scratch. Nobody scribbles over change 2 once it has been handed out. If it was wrong, a change 4 comes along.
+"""
+
+[preveja]
+intro = "SQLite has a free number for this, `user_version`, which starts at 0. The `steps` list grows with the project and lives in Git."
+codigo = '''
+import sqlite3
+
+steps = ["CREATE TABLE person (id INTEGER PRIMARY KEY, name TEXT)"]
+
+def migrate(database):
+    current = database.execute("PRAGMA user_version").fetchone()[0]
+    for number, sql in enumerate(steps[current:], start=current + 1):
+        database.executescript(f"BEGIN; {sql}; PRAGMA user_version = {number}; COMMIT;")
+        print("applied step", number)
+
+database = sqlite3.connect(":memory:")
+migrate(database)
+database.execute("INSERT INTO person (name) VALUES ('Ana')")
+database.commit()
+steps.append("ALTER TABLE person ADD COLUMN email TEXT")
+migrate(database)
+migrate(database)
+print(database.execute("SELECT * FROM person").fetchall())
+'''
+pergunta = '`migrate` is called three times. How many "applied step" messages appear: 2, 3 or 5?'
+resposta = "Two appear: step 1 and step 2. The third call finds the database at number 2 and has nothing to do. Ana is still there, with an empty email, `None`."
+
+[rodar]
+intro = "Watch the `steps` list grow. The table was not created again: Ana's row gained a column."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite."
+porque = "Tools such as Alembic do the same for several databases."
+[[linhas]]
+n = 3
+faz = "Starts the list with the first step."
+porque = "The position in the list is the number of the migration."
+[[linhas]]
+n = 5
+faz = "Defines who applies the steps."
+porque = "It runs whenever a version of the program is released."
+[[linhas]]
+n = 6
+faz = "Asks the database which number it is on."
+porque = "The memory is in the database, not in the program. Each copy may be on a different number."
+[[linhas]]
+n = 7
+faz = "Goes through only the missing steps."
+porque = "The slice skips those already applied, and `start` keeps the numbering right."
+[[linhas]]
+n = 8
+faz = "Applies the step and notes the number, in the same transaction."
+porque = "In SQLite, a crash in the middle undoes both. Not every database allows this for table changes. The number goes in by f-string because `PRAGMA` does not accept `?`, and it comes from your code."
+[[linhas]]
+n = 9
+faz = "Shows what it did."
+porque = "A record of migrations helps when there is any doubt."
+[[linhas]]
+n = 11
+faz = "Opens a new database."
+porque = "It is born at number 0."
+[[linhas]]
+n = 12
+faz = "Applies step 1."
+porque = "Now the table exists."
+[[linhas]]
+n = 13
+faz = "Stores a person."
+porque = "This is the data that must not be lost."
+[[linhas]]
+n = 14
+faz = "Confirms."
+porque = "That way the next migration starts with no open draft."
+[[linhas]]
+n = 15
+faz = "Adds step 2 to the end of the list."
+porque = "Step 1 was not altered."
+[[linhas]]
+n = 16
+faz = "Applies what is missing."
+porque = "Only step 2."
+[[linhas]]
+n = 17
+faz = "Calls it again."
+porque = "Repeating is safe."
+[[linhas]]
+n = 18
+faz = "Shows the table."
+porque = "Ana now has three fields."
+
+[quebre]
+intro = 'The email has become required. Someone adds the column with `NOT NULL`, "it cannot be empty". The table already has people in it.'
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE person (id INTEGER PRIMARY KEY, name TEXT)")
+database.execute("INSERT INTO person (name) VALUES ('Ana')")
+database.commit()
+database.execute("ALTER TABLE person ADD COLUMN email TEXT NOT NULL")
+print(database.execute("SELECT * FROM person").fetchall())
+'''
+ler = """
+`Cannot add a NOT NULL column with default value NULL`: you cannot create a column that refuses empty values if its starting value is empty.
+
+The database is asking what to put in Ana's row, and the migration did not answer. With an empty table, the same command goes through. That is why it works in the test database and breaks in the one with real people in it.
+"""
+conserto = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE person (id INTEGER PRIMARY KEY, name TEXT)")
+database.execute("INSERT INTO person (name) VALUES ('Ana')")
+database.commit()
+database.execute("ALTER TABLE person ADD COLUMN email TEXT")
+no_email = database.execute("SELECT count(*) FROM person WHERE email IS NULL").fetchone()[0]
+print("still without an email:", no_email)
+'''
+porque = "The column comes in accepting empty values. The program starts to ask for the email, the count falls over time, and the requirement comes in another migration once it reaches zero. An invented value such as `''` would satisfy the rule, but it would lie to whoever reads it."
+
+[agora]
+pedido = 'Split `name` into `first` and `surname` without losing anyone. Take three steps: create the columns, fill them from the old name and check the count. Do not delete the `name` column yet. Use "Ana Souza" and "Ben".'
+dica = '`text.partition(" ")` always returns three parts, even without a space. Fill the columns inside `with database`, so that a failure undoes everything.'
+solucao = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE person (id INTEGER PRIMARY KEY, name TEXT)")
+database.execute("INSERT INTO person (name) VALUES ('Ana Souza'), ('Ben')")
+database.commit()
+
+database.execute("ALTER TABLE person ADD COLUMN first TEXT")
+database.execute("ALTER TABLE person ADD COLUMN surname TEXT")
+with database:
+    for id, name in database.execute("SELECT id, name FROM person").fetchall():
+        first, _, surname = name.partition(" ")
+        database.execute("UPDATE person SET first = ?, surname = ? WHERE id = ?",
+                         (first, surname or None, id))
+missing = database.execute("SELECT count(*) FROM person WHERE first IS NULL").fetchone()[0]
+print("missing:", missing)
+print(database.execute("SELECT name, first, surname FROM person").fetchall())
+'''
+explica = "While `name` exists, the old program keeps working and you can go back. The old column leaves only in another migration, once nobody reads it any more. Splitting names on a space is a simplification: many of the world's names do not fit into \"first\" and \"surname\"."
+
+[lembrar]
+resumo = "Numbered steps, forwards only, with the number kept in the database and the data checked afterwards."
+[[lembrar.perguntas]]
+p = "Why not correct a migration that has already been applied elsewhere?"
+r = "Because whoever has been through it will not run it again. The copies would differ. Write a new one."
+[[lembrar.perguntas]]
+p = "What changes in a table with millions of rows?"
+r = "Some changes lock the table or rewrite it completely. Fill it in batches, test with a similar volume and check the database's documentation."
+[[lembrar.perguntas]]
+p = "Can a migration that deletes a column be undone?"
+r = "The structure comes back; the data does not. Take a backup, and delete only after measuring that nobody uses it."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Curino, Moon and Zaniolo (2008), Graceful database schema evolution"
+url = "https://doi.org/10.14778/1453856.1453939"
+apoia = "Schema evolution is laborious and error-prone, and the study proposes operations to describe it. DOI 10.14778/1453856.1453939."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite, ALTER TABLE"
+url = "https://sqlite.org/lang_altertable.html"
+apoia = "What can be changed in a table and the rule for `NOT NULL` columns."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite, PRAGMA user_version"
+url = "https://sqlite.org/pragma.html"
+apoia = "The number reserved for the program's own use."
+
+[[visuais]]
+id = "capa"
+secao = "imagine"
+titulo = "Each copy applies only what it is missing"
+como = "Compare the rows. A solid square with a tick: step already applied. A dashed square: step that will run now."
+alt = "Three copies of the database: the test one at step 3, Ana's at 1 and a new one at 0; those behind receive the missing steps"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="196" y="30">step 1</text><text x="272" y="30">step 2</text><text x="348" y="30">step 3</text></g><g fill="#0f1419"><rect x="10" y="42" width="380" height="56" rx="8"/><rect x="10" y="108" width="380" height="56" rx="8"/><rect x="10" y="174" width="380" height="56" rx="8"/></g><g font-size="16" fill="#e6edf3"><text x="22" y="66" font-weight="700">Test</text><text x="22" y="132" font-weight="700">Ana's copy</text><text x="22" y="198" font-weight="700">New copy</text></g><g font-size="15" fill="#fde68a"><text x="22" y="88">at 3</text><text x="22" y="154">at 1</text><text x="22" y="220">at 0</text></g><g fill="#173a30" stroke="#34d399" stroke-width="3"><rect x="176" y="50" width="40" height="40" rx="6"/><rect x="252" y="50" width="40" height="40" rx="6"/><rect x="328" y="50" width="40" height="40" rx="6"/><rect x="176" y="116" width="40" height="40" rx="6"/></g><g fill="none" stroke="#34d399" stroke-width="5"><path d="M186 70l8 9 13-18M262 70l8 9 13-18M338 70l8 9 13-18M186 136l8 9 13-18"/></g><g fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4"><rect x="252" y="116" width="40" height="40" rx="6"/><rect x="328" y="116" width="40" height="40" rx="6"/><rect x="176" y="182" width="40" height="40" rx="6"/><rect x="252" y="182" width="40" height="40" rx="6"/><rect x="328" y="182" width="40" height="40" rx="6"/></g><g fill="#facc15"><circle class="pulso" r="6"><animateMotion dur="2.4s" repeatCount="indefinite" path="M216 136H348"/></circle><circle class="pulso" r="6"><animateMotion dur="2.8s" repeatCount="indefinite" path="M176 202H348"/></circle></g></svg>
+'''
+
+[[visuais]]
+id = "fases"
+secao = "agora"
+titulo = "The old column leaves only at the end"
+como = "Staircase. Climb from left to right. The marker shows how far the challenge goes."
+alt = "Four steps: create columns, fill, switch the readers and delete the old one; the marker is at fill"
+spec = '''{"type":"staircase","title":"","represents":"how to split a column","width":640,"steps":[{"label":"Create"},{"label":"Fill"},{"label":"Switch readers"},{"label":"Drop the old"}],"markers":[{"at":1,"label":"this lesson"}]}'''

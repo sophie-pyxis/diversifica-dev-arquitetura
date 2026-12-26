@@ -1,0 +1,205 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A server is a program that waits, reads a text that arrives over the network and replies with another text. HTTP agrees the shape of those two texts."
+imagine = """
+Someone works at the stage door of a theatre. They sit by a numbered window. A visitor hands in a folded note; they read it, write the reply on another piece of paper and pass it back through the same window.
+
+The numbered window is the **port**: the place where the program listens. The note is the request. This course uses the address `127.0.0.1`, which is your own machine, so the note never leaves home.
+"""
+
+[preveja]
+intro = "The program plays both parts: the server and the client, the one that asks. `http.client` writes a request as a browser would. The server shows what arrived, exactly as it came."
+codigo = '''
+import http.client
+import socket
+
+def converse(body):
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        client = http.client.HTTPConnection(*server.getsockname())
+        client.request("GET", "/times", headers={"Host": "theatre.test"})
+        connection, _ = server.accept()
+        request = connection.recv(1024).decode()
+        size = len(body.encode())
+        start = f"HTTP/1.1 200 OK\r\nContent-Length: {size}\r\n\r\n"
+        connection.sendall(start.encode() + body.encode())
+        return request.splitlines(), client.getresponse().read().decode()
+
+request, body = converse("Café opens at 20:00")
+for line in request:
+    print(repr(line))
+print(body)
+'''
+pergunta = "The client asked only for `/times`. How many lines reach the server: 1, 2 or 4?"
+resposta = "Four arrive. The first carries the method, the path and the version. Then come two headers. The last is an empty line, which says: the headers are over."
+
+[rodar]
+intro = "Look at the `request` list. Nobody wrote the `Accept-Encoding` header in the program: the client added it. The line `''` is the empty line."
+
+[[linhas]]
+n = 1
+faz = "Brings in a ready-made HTTP client."
+porque = "It writes the request in the right format, so that you can look at the server side only."
+[[linhas]]
+n = 2
+faz = "Brings in sockets, the ends of a network connection."
+porque = "Underneath, every web server uses sockets."
+[[linhas]]
+n = 4
+faz = "Defines the whole conversation."
+porque = "The connections live inside the function and do not need to outlast it."
+[[linhas]]
+n = 5
+faz = "Opens a server on your own machine."
+porque = "Port 0 asks the system for any free port. The `with` closes the server at the end."
+[[linhas]]
+n = 6
+faz = "Creates the client with the server's address and port."
+porque = "`getsockname()` returns the address and port as a pair, and the `*` hands them over separately."
+[[linhas]]
+n = 7
+faz = "Sends the request."
+porque = "The `Host` header says which site the person wants. One machine can serve several."
+[[linhas]]
+n = 8
+faz = "Accepts the connection that was waiting."
+porque = "It returns a new socket for this conversation only. The `_` holds the caller's address, which we do not use."
+[[linhas]]
+n = 9
+faz = "Reads up to 1024 bytes and turns them into text."
+porque = "The network carries bytes, not text. A larger request would arrive in more than one read."
+[[linhas]]
+n = 10
+faz = "Counts the bytes of the response."
+porque = "Accented letters take more than one byte in UTF-8, so the count comes after `encode`."
+[[linhas]]
+n = 11
+faz = "Builds the first line and one header."
+porque = "`\\r\\n` ends every line in HTTP. Two of them in a row make the empty line."
+[[linhas]]
+n = 12
+faz = "Sends the start and the body."
+porque = "The client understands the response only if the order is this one."
+[[linhas]]
+n = 13
+faz = "Returns what the server read and what the client received."
+porque = "That lets you compare the two sides."
+[[linhas]]
+n = 15
+faz = "Holds the conversation."
+porque = "The text about the time is the body of the response."
+[[linhas]]
+n = 16
+faz = "Goes through the lines of the request."
+porque = "The request is ordinary text that you can read."
+[[linhas]]
+n = 17
+faz = "Shows each line in quotes."
+porque = "With `repr`, the empty line shows up instead of vanishing on the screen."
+[[linhas]]
+n = 18
+faz = "Shows what the client received."
+porque = "It arrived the same as it left."
+
+[quebre]
+intro = "Now the size is counted in letters, not in bytes. The sentence has an accent."
+codigo = '''
+import http.client
+import socket
+
+def converse(body):
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        client = http.client.HTTPConnection(*server.getsockname())
+        client.request("GET", "/times")
+        connection, _ = server.accept()
+        connection.recv(1024)
+        start = f"HTTP/1.1 200 OK\r\nContent-Length: {len(body)}\r\n\r\n"
+        connection.sendall(start.encode() + body.encode())
+        return client.getresponse().read().decode()
+
+print(converse("Café opens at 20:00"))
+'''
+ler = """
+There is no error message, but the time arrived as `20:0`. The last digit is gone.
+
+The sentence has 19 characters and 20 bytes, because `é` takes 2 bytes. The header promised 19, and the client stopped reading at the nineteenth.
+"""
+conserto = '''
+import http.client
+import socket
+
+def converse(body):
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        client = http.client.HTTPConnection(*server.getsockname())
+        client.request("GET", "/times")
+        connection, _ = server.accept()
+        connection.recv(1024)
+        start = f"HTTP/1.1 200 OK\r\nContent-Length: {len(body.encode())}\r\n\r\n"
+        connection.sendall(start.encode() + body.encode())
+        return client.getresponse().read().decode()
+
+print(converse("Café opens at 20:00"))
+'''
+porque = "`Content-Length` counts bytes. A program tested only with unaccented text would pass, then fail with the first person called Zoë. Details like this are why, at work, we use a library and not sockets."
+
+[agora]
+pedido = "Write `respond(request)`, without a network: it takes the text of the request and returns the text of the response. The path `/times` gets a 200. Any other gets a 404. Show the first line of both responses."
+dica = "The first line of the request, split on spaces, gives three parts: method, path and version. A dictionary links each path to its text."
+solucao = '''
+pages = {"/times": "Café opens at 20:00"}
+
+def respond(request):
+    method, path, version = request.splitlines()[0].split()
+    if path in pages:
+        status, body = "200 OK", pages[path]
+    else:
+        status, body = "404 Not Found", "Page not found"
+    size = len(body.encode())
+    return f"HTTP/1.1 {status}\r\nContent-Length: {size}\r\n\r\n{body}"
+
+for path in ["/times", "/dressing-room"]:
+    response = respond(f"GET {path} HTTP/1.1\r\nHost: theatre.test\r\n\r\n")
+    print(path, "->", response.splitlines()[0])
+'''
+explica = "Choosing a response by its path is called **routing**. A web framework does this part, and also reads the headers, counts the bytes and serves many connections. You are left to write only the core."
+
+[lembrar]
+resumo = "Request and response are texts with the same shape: first line, headers, empty line and body."
+[[lembrar.perguntas]]
+p = "How does the server know that the headers are over?"
+r = "By the empty line. After it comes the body, if there is one."
+[[lembrar.perguntas]]
+p = "What is `127.0.0.1`?"
+r = "The address of your own machine. What you send to it does not go out to the network."
+[[lembrar.perguntas]]
+p = "Why is this server not fit for real use?"
+r = "It serves one connection and ends, assumes that the request arrives in one read, and does not handle malformed requests or encryption."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9112 (2022), HTTP/1.1"
+url = "https://www.rfc-editor.org/rfc/rfc9112.html"
+apoia = "The shape of the message: start line, headers, empty line and body, with `Content-Length` in bytes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: http.server"
+url = "https://docs.python.org/3/library/http.server.html"
+apoia = "A ready-made server for study, with the warning that it is not recommended for production."
+
+[[visuais]]
+id = "mensagem"
+secao = "rodar"
+titulo = "Request and response have the same four parts"
+como = "Read each sheet from top to bottom. The dashed band is the empty line that separates the headers from the body."
+alt = "Two sheets side by side: the GET request with headers, an empty line and no body; the 200 response with its size, an empty line and the text with the time"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><g font-size="16" font-weight="700" text-anchor="middle"><text x="103" y="28" fill="#6aaeff">Request</text><text x="297" y="28" fill="#34d399">Response</text></g><g stroke-width="2"><rect x="12" y="40" width="182" height="42" rx="6" fill="#1b3049" stroke="#6aaeff"/><rect x="12" y="88" width="182" height="60" rx="6" fill="#17202c" stroke="#6aaeff"/><rect x="12" y="154" width="182" height="28" rx="6" fill="#0f1419" stroke="#facc15" stroke-dasharray="6 5"/><rect x="12" y="188" width="182" height="46" rx="6" fill="#17202c" stroke="#64748b"/><rect x="206" y="40" width="182" height="42" rx="6" fill="#173a30" stroke="#34d399"/><rect x="206" y="88" width="182" height="60" rx="6" fill="#17202c" stroke="#34d399"/><rect x="206" y="154" width="182" height="28" rx="6" fill="#0f1419" stroke="#facc15" stroke-dasharray="6 5"/><rect x="206" y="188" width="182" height="46" rx="6" fill="#173a30" stroke="#34d399"/></g><g fill="#e6edf3" font-size="15" text-anchor="middle"><text x="103" y="66">GET /times</text><text x="103" y="113">Host: theatre.test</text><text x="103" y="135">Accept-Encoding</text><text x="297" y="66">200 OK</text><text x="297" y="123">Content-Length: 20</text><text x="103" y="216" fill="#a9b7c6">no body</text><text x="297" y="216">Café opens at 20:00</text></g><g fill="#facc15" font-size="15" text-anchor="middle"><text x="103" y="173">empty line</text><text x="297" y="173">empty line</text></g><text x="200" y="258" text-anchor="middle" font-size="15" fill="#a9b7c6">The empty line says: the body starts here</text></svg>
+'''
+
+[[visuais]]
+id = "conversa"
+secao = "linhas"
+titulo = "The client speaks first; the server only replies"
+como = "Sequence. Time runs downwards. Each arrow is one moment in the function."
+alt = "Sequence between client and server: connects, sends the request, receives the 200 status and the body"
+spec = '''{"type":"sequence","title":"","represents":"one HTTP conversation","width":640,"tipos":{"app":"Who asks","platform":"Who listens"},"participants":[{"id":"c","label":"Client","kind":"app"},{"id":"s","label":"Server","kind":"platform"}],"messages":[{"from":"c","to":"s","label":"connects to the port","kind":"sync"},{"from":"c","to":"s","label":"GET /times","kind":"sync"},{"from":"s","to":"c","label":"200 OK and the size","kind":"return"},{"from":"s","to":"c","label":"the body","kind":"return"}]}'''

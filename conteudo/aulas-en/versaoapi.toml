@@ -1,0 +1,206 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A change is compatible when everyone who already uses the API keeps working without touching anything. When it is not, the new version lives alongside the old one until everyone has moved."
+imagine = """
+A bakery is moving to a new address. If it repaints the front, nobody gets lost. If it closes overnight, the people who walk there on autopilot every Saturday find a locked door.
+
+The way out is to open the new shop, keep the old one for a while with a notice and a date, and only then close it. The customers of an API are programs: they do not read a notice on the door unless someone teaches them to.
+"""
+
+[preveja]
+intro = "An old program doubles the price it receives. The API changes in three ways. The old program has not been touched."
+codigo = '''
+def old_program(response):
+    return response["price"] * 2
+
+changes = {
+    "one more field": {"price": 10, "currency": "GBP"},
+    "field renamed": {"amount": 10},
+    "number becomes text": {"price": "10"},
+}
+for name, response in changes.items():
+    try:
+        result = old_program(response)
+    except KeyError as error:
+        result = f"stopped: {error} is missing"
+    print(f"{name}: {result}")
+'''
+pergunta = 'What does the old program show when the price becomes the text `"10"`: 20, an error or 1010?'
+resposta = "It shows 1010. In Python, text times 2 repeats the text. This is the worst of the three changes: the renamed field stops the program at once, and the extra field does no harm, but the changed type carries on with a wrong value."
+
+[rodar]
+intro = "Watch the three turns. Only the first change can go live without telling anyone."
+
+[[linhas]]
+n = 1
+faz = "Represents a program that already uses the API."
+porque = "It may belong to another company, and you cannot change its code."
+[[linhas]]
+n = 2
+faz = "Takes the price and doubles it."
+porque = "The program depends on the name `price` and on its being a number."
+[[linhas]]
+n = 4
+faz = "Gathers the changes."
+porque = "Each one looks small to whoever maintains the API."
+[[linhas]]
+n = 5
+faz = "Adds the currency."
+porque = "The old program does not look at fields it does not know."
+[[linhas]]
+n = 6
+faz = "Swaps `price` for `amount`."
+porque = "The name got better, but it was part of the contract."
+[[linhas]]
+n = 7
+faz = "Swaps the number for text."
+porque = "The name stays; only the type changed."
+[[linhas]]
+n = 9
+faz = "Goes through the changes."
+porque = "The same old program faces all three."
+[[linhas]]
+n = 10
+faz = "Starts a section that may fail."
+porque = "That way, one failure does not stop the others from showing."
+[[linhas]]
+n = 11
+faz = "Hands the new response to the old program."
+porque = "This is what happens on release day."
+[[linhas]]
+n = 12
+faz = "Catches the missing field."
+porque = "The error appears on the side that changed nothing."
+[[linhas]]
+n = 13
+faz = "Keeps the explanation."
+porque = "The name of the missing field is the clue."
+[[linhas]]
+n = 14
+faz = "Shows the result."
+porque = "The 1010 goes through without an error, and that is the danger."
+
+[quebre]
+intro = "Now the change is in the input. The API started to ask for a postcode, with no default value. The old app knows nothing about it."
+codigo = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+class Order(BaseModel):
+    product: str
+    postcode: str
+
+app = FastAPI()
+
+@app.post("/orders", status_code=201)
+def create(order: Order):
+    return {"product": order.product, "postcode_missing": False}
+
+response = TestClient(app).post("/orders", json={"product": "bread"})
+print("old app:", response.status_code)
+'''
+ler = """
+The old app gets a 422, and yesterday it got a 201 for the same request. Nothing changed in it.
+
+Adding a field to the response is usually compatible. Adding a **required** field to the request breaks everyone who does not send it yet.
+"""
+conserto = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+class Order(BaseModel):
+    product: str
+    postcode: str | None = None
+
+app = FastAPI()
+
+@app.post("/orders", status_code=201)
+def create(order: Order):
+    return {"product": order.product, "postcode_missing": order.postcode is None}
+
+response = TestClient(app).post("/orders", json={"product": "bread"})
+print("old app:", response.status_code)
+'''
+porque = "The field comes in as optional, and the system deals with its absence. Once everyone sends the postcode, the requirement can come in a new version. The price is living for a while with orders that have no postcode."
+
+[agora]
+pedido = "Replace `price` with `amount` without breaking anyone. Write `response_in_transition(value)`, which returns both fields, and `leaving_headers(announced, ends)`, with `Deprecation` and `Sunset`. The announcement is on 1 March 2027 and the end on 1 March 2028, in UTC."
+dica = "`Deprecation` uses `@` followed by the seconds since 1970: `int(date.timestamp())`. `Sunset` uses the long HTTP date: `format_datetime(date, usegmt=True)`, from the `email.utils` module."
+solucao = '''
+from datetime import UTC, datetime
+from email.utils import format_datetime
+
+def response_in_transition(value):
+    return {"price": value, "amount": value}
+
+def leaving_headers(announced, ends):
+    return {"Deprecation": f"@{int(announced.timestamp())}",
+            "Sunset": format_datetime(ends, usegmt=True)}
+
+response = response_in_transition(10)
+print("old program:", response["price"] * 2)
+print("new program:", response["amount"] * 2)
+leaving = leaving_headers(datetime(2027, 3, 1, tzinfo=UTC), datetime(2028, 3, 1, tzinfo=UTC))
+for name, content in leaving.items():
+    print(f"{name}: {content}")
+'''
+explica = "This path has three phases: **expand**, with both fields live; **migrate**, while each program changes in its own time; and **contract**, when nobody uses `price` any more. To know that nobody uses it, you need to measure per client. A field in a response leaves no trace, which is why an old field usually leaves together with a whole version."
+
+[lembrar]
+resumo = "Adding something optional is safe; removing, renaming, changing the type or starting to require something calls for a new version and a dated overlap."
+[[lembrar.perguntas]]
+p = "In semantic versioning, which number goes up when a change breaks things?"
+r = "The first, MAJOR. MINOR goes up when something compatible is added, and PATCH when a fault is fixed."
+[[lembrar.perguntas]]
+p = "Is changing the type from number to text a detail?"
+r = "No. The old program may carry on with a wrong value and no message at all."
+[[lembrar.perguntas]]
+p = "Is one more field in the response always safe?"
+r = "Almost always. It breaks clients that refuse unknown fields. So agree in the contract that new fields may appear."
+[[lembrar.perguntas]]
+p = "When can the old version be switched off?"
+r = "After the announced date, and when measurement shows that nobody calls it any more."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Xavier and others (2017), Historical and impact analysis of API breaking changes: A large-scale study"
+url = "https://doi.org/10.1109/SANER.2017.7884616"
+apoia = "In 317 Java libraries, 14.78% of API changes broke compatibility. The study is of libraries, not of web APIs. DOI 10.1109/SANER.2017.7884616."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9745 (2025), The Deprecation HTTP Response Header Field"
+url = "https://www.rfc-editor.org/rfc/rfc9745.html"
+apoia = "The format of the `Deprecation` header and how it relates to `Sunset`."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 8594 (2019), The Sunset HTTP Header Field"
+url = "https://www.rfc-editor.org/rfc/rfc8594.html"
+apoia = "The header that tells when an address is expected to stop responding."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Danilo Sato, Parallel Change"
+url = "https://martinfowler.com/bliki/ParallelChange.html"
+apoia = "The expand, migrate and contract phases."
+
+[[visuais]]
+id = "padaria"
+secao = "imagine"
+titulo = "Two shops open for a while, with a date for closing one"
+como = "Illustration. People move from the old shop to the new one while both are open. The sign carries the closing date."
+alt = "Bakery v1, with a sign that says until 1 March, and bakery v2 next to it; a dot walks from the first to the second"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect y="208" width="400" height="42" fill="#2a3139"/><g><rect x="20" y="78" width="140" height="130" fill="#4b5563"/><rect x="240" y="78" width="140" height="130" fill="#1f5d45"/><path d="M12 78h156l-12-30H24z" fill="#94a3b8"/><path d="M232 78h156l-12-30H244z" fill="#f472b6"/><g fill="#fff" fill-opacity=".55"><path d="M44 48h20l-4 30H38zM84 48h20v30H82zM124 48h20l6 30h-22zM264 48h20l-4 30h-22zM304 48h20v30h-22zM344 48h20l6 30h-22z"/></g><rect x="34" y="150" width="34" height="58" fill="#1f2937"/><rect x="254" y="150" width="34" height="58" fill="#0f2f24"/><rect x="300" y="146" width="66" height="36" fill="#fde68a"/><g fill="#c2703d"><ellipse cx="318" cy="170" rx="13" ry="8"/><ellipse cx="346" cy="170" rx="13" ry="8"/></g></g><g font-size="26" font-weight="700" fill="#fff" text-anchor="middle"><text x="90" y="112">v1</text><text x="310" y="112">v2</text></g><rect x="78" y="128" width="76" height="54" rx="4" fill="#facc15"/><g font-size="15" font-weight="700" fill="#1d2630" text-anchor="middle"><text x="116" y="150">until</text><text x="116" y="170">1 March</text></g><path d="M56 226H268" stroke="#a9b7c6" stroke-width="3" stroke-dasharray="7 6"/><path d="M264 218l14 8-14 8z" fill="#a9b7c6"/><circle class="pulso" r="7" fill="#6aaeff"><animateMotion dur="3s" repeatCount="indefinite" path="M56 226H262"/></circle></svg>
+'''
+
+[[visuais]]
+id = "decide"
+secao = "lembrar"
+titulo = "Four changes break things; two do not"
+como = "Compare the panels. On the right, everything that calls for a new version."
+alt = "Compatible: new field in the response and optional field in the request. Breaking: removing a field, renaming, changing type and requiring a new field"
+spec = '''{"type":"compare","title":"","represents":"the effect of each change","columns":[{"title":"Compatible","items":["Extra field going out","Optional coming in"],"kind":"gold"},{"title":"Breaking","items":["Remove a field","Rename it","Change its type","Require a new one"],"kind":"risk"}]}'''

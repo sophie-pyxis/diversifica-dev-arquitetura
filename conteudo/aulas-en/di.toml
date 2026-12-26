@@ -1,0 +1,203 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "The route says what it needs and receives it ready to use. As it does not create its own database, a test can hand over a different one without changing a line of the route."
+imagine = """
+A violinist walks on stage and asks: "I need a tuned violin". She does not go to the shop or choose the maker. The stage crew hands one over. At the rehearsal, it is a practice violin. At the concert, the good one.
+
+The music is the same, because the player depends on the request, "a tuned violin", and not on one violin in particular. Handing something over instead of letting it be fetched is called **dependency injection**.
+"""
+
+[preveja]
+codigo = '''
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+def open_library():
+    return {"b1": "Fifth Symphony"}
+
+@app.get("/scores/{code}")
+def show(code: str, library: dict = Depends(open_library)):
+    return {"title": library[code]}
+
+client = TestClient(app)
+before = client.get("/scores/b1").json()
+app.dependency_overrides[open_library] = lambda: {"b1": "test score"}
+after = client.get("/scores/b1").json()
+print(before)
+print(after)
+'''
+pergunta = "The `show` function did not change between the two requests. Does the second one show the Fifth Symphony, the test score or an error?"
+resposta = "It shows the test score. The route only declared that it needs what `open_library` provides. FastAPI looked in `dependency_overrides`, found a substitute and handed over its library."
+
+[rodar]
+intro = "Compare `before` and `after`. The address requested is the same; what changed is who supplies the library."
+
+[[linhas]]
+n = 1
+faz = "Brings in `Depends`, which marks a dependency."
+porque = "It is FastAPI's way of saying \"I need this\"."
+[[linhas]]
+n = 2
+faz = "Brings in the test client."
+porque = "It sends both requests."
+[[linhas]]
+n = 4
+faz = "Creates the application."
+porque = "It also keeps the list of substitutions."
+[[linhas]]
+n = 6
+faz = "Defines who supplies the library."
+porque = "In a real system, this is where the database would be opened."
+[[linhas]]
+n = 7
+faz = "Returns a library with one score."
+porque = "The dictionary plays the part of the real database."
+[[linhas]]
+n = 9
+faz = "Links the function to the address."
+porque = "The code of the score varies."
+[[linhas]]
+n = 10
+faz = "Declares two inputs: one comes from the address, the other from `open_library`."
+porque = "The function is passed without brackets. FastAPI is the one that calls it, on every request."
+[[linhas]]
+n = 11
+faz = "Uses the library it received."
+porque = "The route does not know where it came from, and does not need to."
+[[linhas]]
+n = 13
+faz = "Creates the client."
+porque = "It knows nothing about the dependency."
+[[linhas]]
+n = 14
+faz = "Makes the first request and keeps the body."
+porque = "The original supplier applies here."
+[[linhas]]
+n = 15
+faz = "Swaps the supplier for another."
+porque = "The key is the original function. The value is another function that provides the same kind of thing."
+[[linhas]]
+n = 16
+faz = "Repeats the request."
+porque = "FastAPI now calls the substitute."
+[[linhas]]
+n = 17
+faz = "Shows the result with the original library."
+porque = "It is there for comparison."
+[[linhas]]
+n = 18
+faz = "Shows the result with the test library."
+porque = "The route is the same; only the piece handed over changed."
+
+[quebre]
+intro = "Two extra brackets. Someone called the function inside `Depends`."
+codigo = '''
+from fastapi import Depends, FastAPI
+
+app = FastAPI()
+
+def open_library():
+    return {"b1": "Fifth Symphony"}
+
+@app.get("/scores/{code}")
+def show(code: str, library: dict = Depends(open_library())):
+    return {"title": library[code]}
+'''
+ler = """
+`TypeError: {'b1': 'Fifth Symphony'} is not a callable object` means: this is not something that can be called.
+
+With the brackets, `open_library()` ran as soon as the file was read, and `Depends` received the result, a dictionary. It expected the function. The error appears before any request.
+"""
+conserto = '''
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+def open_library():
+    return {"b1": "Fifth Symphony"}
+
+@app.get("/scores/{code}")
+def show(code: str, library: dict = Depends(open_library)):
+    return {"title": library[code]}
+
+print(TestClient(app).get("/scores/b1").json())
+'''
+porque = "Handing over the function lets FastAPI choose the moment: once per request, and with the substitute when there is one. A ready-made result would be the same for everyone, for ever."
+
+[agora]
+pedido = 'A real database needs to be closed after use. Write a supplier with `yield` that notes "opened" and "closed" in a list, and a route that notes "used". Make one request and show the order.'
+dica = "What comes before the `yield` runs before the route. What comes in the `finally`, after it, runs at the end, even if the route fails."
+solucao = '''
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+diary = []
+
+def open_database():
+    diary.append("opened")
+    try:
+        yield {"b1": "Fifth Symphony"}
+    finally:
+        diary.append("closed")
+
+@app.get("/scores/{code}")
+def show(code: str, database: dict = Depends(open_database)):
+    diary.append("used")
+    return {"title": database[code]}
+
+print(TestClient(app).get("/scores/b1").json())
+print(diary)
+'''
+explica = "This is the same idea as `with`: whoever opens also closes. The route cannot forget to close, because it was never responsible for that."
+
+[lembrar]
+resumo = "Declare what the route needs; let someone outside decide which piece to hand over."
+[[lembrar.perguntas]]
+p = "Why does `Depends(open_library)` have no brackets after the name?"
+r = "Because we hand over the function. FastAPI calls it on every request."
+[[lembrar.perguntas]]
+p = "What is `dependency_overrides` for?"
+r = "To swap one supplier for another, usually in tests, without touching the route."
+[[lembrar.perguntas]]
+p = "Can the substitute have a different shape?"
+r = "It has to behave like the original in whatever the route uses. If the real one fails on a missing key and the fake does not, the test misleads you."
+
+[[fontes]]
+tipo = "oficial"
+texto = "FastAPI documentation: Dependencies"
+url = "https://fastapi.tiangolo.com/tutorial/dependencies/"
+apoia = "How `Depends` takes a function and calls it on every request."
+
+[[fontes]]
+tipo = "oficial"
+texto = "FastAPI documentation: Testing Dependencies with Overrides"
+url = "https://fastapi.tiangolo.com/advanced/testing-dependencies/"
+apoia = "The use of `dependency_overrides`."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Yang, Tempero and Melton (2008), An Empirical Study into Use of Dependency Injection in Java"
+url = "https://doi.org/10.1109/ASWEC.2008.4483212"
+apoia = "Defines dependency injection in a way that can be measured and looks for its use in 34 open-source Java programs. DOI 10.1109/ASWEC.2008.4483212."
+
+[[visuais]]
+id = "tomada"
+secao = "rodar"
+titulo = "The socket is the same; the piece handed over changes"
+como = "Illustration. The route has a socket. In normal use, the real library goes in. In a test, the fake library goes in, with the same shape."
+alt = "The route with a socket in the centre; on one side the real library, on the other the test library, both with the same plug"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M110 20h180a10 10 0 0 1 10 10v60a10 10 0 0 1-10 10h-60v-18h-60v18h-60a10 10 0 0 1-10-10V30a10 10 0 0 1 10-10z" fill="#322a46" stroke="#c084fc" stroke-width="3"/><text x="200" y="46" text-anchor="middle" font-size="18" font-weight="700" fill="#e6edf3">route show()</text><text x="200" y="70" text-anchor="middle" font-size="15" fill="#e9d5ff">needs a library</text><path d="M20 170h44v-20h56v20h44a8 8 0 0 1 8 8v52H12v-52a8 8 0 0 1 8-8z" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M236 170h44v-20h56v20h44a8 8 0 0 1 8 8v52H228v-52a8 8 0 0 1 8-8z" fill="#4a3c10" stroke="#facc15" stroke-width="3" stroke-dasharray="8 4"/><g text-anchor="middle" fill="#e6edf3"><text x="92" y="196" font-size="16" font-weight="700">real library</text><text x="92" y="218" font-size="15" fill="#a7f3d0">normal use</text><text x="308" y="196" font-size="16" font-weight="700">fake library</text><text x="308" y="218" font-size="15" fill="#fde68a">in tests</text></g><g fill="none" stroke-width="3"><path d="M92 142V120H190V108" stroke="#34d399"/><path d="M308 142V120H210V108" stroke="#facc15" stroke-dasharray="6 5"/></g><g fill="#facc15"><circle class="pulso" r="5"><animateMotion dur="2.6s" repeatCount="indefinite" path="M92 142V120H190V104"/></circle></g></svg>
+'''
+
+[[visuais]]
+id = "ordem"
+secao = "agora"
+titulo = "Whoever opens also closes, after the route"
+como = "Stages. Read from left to right. The `yield` sits between the first and the second."
+alt = "Three stages: open before the route, use inside the route and close in the finally"
+spec = '''{"type":"chevrons","title":"","represents":"the life of the dependency in one request","steps":[{"label":"Open","sub":"before the yield"},{"label":"Use","sub":"inside the route"},{"label":"Close","sub":"in the finally"}]}'''

@@ -1,0 +1,206 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "O servidor não precisa saber a senha. Ele guarda um resumo calculado de propósito com lentidão e com um tempero diferente para cada pessoa. No login, refaz o cálculo e compara."
+imagine = """
+Um pão pronto não volta a ser farinha. Se você provar dois pães, consegue dizer se a receita é a mesma, mas não desfaz o forno.
+
+Um **hash** é o forno: transforma a senha em um texto do qual não se volta. O **sal** é uma pitada diferente em cada fornada, para que duas receitas iguais não saiam com a mesma cara. E um forno lento atrapalha quem quer testar milhões de receitas.
+"""
+
+[preveja]
+intro = "Argon2id é um hash feito para senhas. A senha abaixo é de teste. O resumo completo muda a cada execução, por causa do sal; por isso a tela mostra só o que é estável."
+codigo = '''
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
+
+cofre = PasswordHasher()
+
+def experimentar(senha):
+    primeiro = cofre.hash(senha)
+    segundo = cofre.hash(senha)
+    print("resumos iguais?", primeiro == segundo)
+    print("os dois conferem?", cofre.verify(primeiro, senha), cofre.verify(segundo, senha))
+    print("o que fica escrito:", primeiro.split("$")[1:4])
+    try:
+        cofre.verify(primeiro, "outra-senha")
+    except VerifyMismatchError:
+        print("senha errada: recusada")
+
+experimentar("senha-de-teste-longa")
+'''
+pergunta = "A mesma senha passa duas vezes pelo mesmo hash. Os dois resumos são iguais? E os dois conferem com a senha?"
+resposta = "Os resumos são diferentes, `False`, e os dois conferem, `True True`. Cada chamada sorteou um sal novo e o guardou dentro do próprio resumo. O `verify` lê esse sal e refaz a conta com ele."
+
+[rodar]
+intro = "Olhe o que fica escrito: o nome do método, a versão e os custos. `m` é a memória em KiB, `t` as passadas e `p` as linhas de cálculo em paralelo."
+
+[[linhas]]
+n = 1
+faz = "Traz a peça que calcula e confere."
+porque = "O pacote `argon2-cffi` usa a implementação de referência do Argon2."
+[[linhas]]
+n = 2
+faz = "Traz o erro de senha que não confere."
+porque = "É um erro esperado, não um defeito."
+[[linhas]]
+n = 4
+faz = "Cria o cofre com os custos padrão do pacote."
+porque = "O custo é uma escolha: alto para quem ataca, suportável para o servidor."
+[[linhas]]
+n = 6
+faz = "Define a experiência."
+porque = "Os resumos ficam dentro da função porque mudam a cada execução."
+[[linhas]]
+n = 7
+faz = "Calcula o primeiro resumo."
+porque = "Um sal aleatório entra na conta."
+[[linhas]]
+n = 8
+faz = "Calcula o segundo com a mesma senha."
+porque = "Outro sal, outro resumo."
+[[linhas]]
+n = 9
+faz = "Compara os dois."
+porque = "Iguais denunciariam duas pessoas com a mesma senha."
+[[linhas]]
+n = 10
+faz = "Confere a senha com cada um."
+porque = "Só `verify` serve para isso. Comparar resumos com `==` não funciona."
+[[linhas]]
+n = 11
+faz = "Mostra as três primeiras partes."
+porque = "Método e custos ficam junto do resumo. Assim dá para aumentar o custo no futuro sem perder os antigos."
+[[linhas]]
+n = 12
+faz = "Prepara a senha errada."
+porque = "O caminho da recusa também precisa ser testado."
+[[linhas]]
+n = 13
+faz = "Tenta outra senha."
+porque = "O pacote lança um erro em vez de devolver falso."
+[[linhas]]
+n = 14
+faz = "Pega a recusa."
+porque = "Quem escreve o login decide a resposta à pessoa."
+[[linhas]]
+n = 15
+faz = "Mostra a recusa."
+porque = 'Na tela real, diga "usuário ou senha incorretos", sem revelar qual dos dois.'
+[[linhas]]
+n = 17
+faz = "Faz a experiência com uma senha de teste."
+porque = "Nunca use uma senha sua em um exemplo."
+
+[quebre]
+intro = "SHA-256 também é um hash, e é rápido. Aqui ele foi usado sem sal. As pessoas são inventadas, e a lista de senhas comuns tem três itens."
+codigo = '''
+import hashlib
+
+def resumir(senha):
+    return hashlib.sha256(senha.encode()).hexdigest()
+
+banco = {"ana": resumir("sol12345"), "bento": resumir("sol12345"),
+         "caio": resumir("girafa azul no telhado")}
+comuns = {resumir(senha): senha for senha in ["123456", "sol12345", "futebol"]}
+for pessoa, resumo in banco.items():
+    print(pessoa, "->", comuns.get(resumo, "não descoberta"))
+'''
+ler = """
+As senhas de Ana e Bento apareceram, sem que ninguém desfizesse o hash. O programa calculou o resumo de cada senha comum uma vez e procurou no banco.
+
+Sem sal, uma conta só serve para todas as pessoas. E, como o SHA-256 foi feito para ser rápido, a lista real poderia ter bilhões de itens.
+"""
+conserto = '''
+from argon2 import PasswordHasher
+
+cofre = PasswordHasher()
+senhas = {"ana": "sol12345", "bento": "sol12345", "caio": "girafa azul no telhado"}
+banco = {pessoa: cofre.hash(senha) for pessoa, senha in senhas.items()}
+comuns = {cofre.hash(senha): senha for senha in ["123456", "sol12345", "futebol"]}
+for pessoa, resumo in banco.items():
+    print(pessoa, "->", comuns.get(resumo, "não descoberta"))
+'''
+porque = "A tabela pronta deixou de servir. Quem ataca teria de testar cada senha contra cada pessoa, pagando o custo alto toda vez. Uma senha fraca como `sol12345` ainda cairia assim, só que devagar. Por isso, recuse também senhas conhecidas no cadastro."
+
+[agora]
+pedido = "O banco tem um resumo antigo, feito com custo baixo. Escreva `entrar(pessoa, senha)`, que confere a senha e, se der certo e o custo estiver velho, guarda um resumo novo. Mostre os custos antes e depois do primeiro login."
+dica = "`cofre.check_needs_rehash(resumo)` diz se os custos mudaram. Só dá para refazer no login, porque é a única hora em que a senha passa pelo servidor."
+solucao = '''
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
+
+antigo = PasswordHasher(time_cost=1, memory_cost=8192, parallelism=1)
+cofre = PasswordHasher()
+banco = {"ana": antigo.hash("senha-de-teste-longa")}
+
+def entrar(pessoa, senha):
+    try:
+        cofre.verify(banco[pessoa], senha)
+    except VerifyMismatchError:
+        return False
+    if cofre.check_needs_rehash(banco[pessoa]):
+        banco[pessoa] = cofre.hash(senha)
+    return True
+
+print("antes:", banco["ana"].split("$")[3])
+print("errada:", entrar("ana", "chute"), banco["ana"].split("$")[3])
+print("certa:", entrar("ana", "senha-de-teste-longa"), banco["ana"].split("$")[3])
+'''
+explica = 'Quem entra fica atualizado sem perceber. Quem nunca mais volta continua com o resumo antigo, e é preciso decidir o que fazer com essas contas. A senha nunca é "descriptografada", porque não há como.'
+
+[lembrar]
+resumo = "Hash feito para senha, sal por pessoa, custo que você revê com o tempo."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre hash e criptografia?"
+r = "A criptografia tem volta para quem tem a chave. O hash não tem volta. Senha se guarda com hash."
+[[lembrar.perguntas]]
+p = "O sal é segredo?"
+r = "Não. Ele fica junto do resumo. O trabalho dele é fazer cada pessoa custar uma conta separada."
+[[lembrar.perguntas]]
+p = "O que o NIST diz sobre regras de senha?"
+r = "A SP 800-63B-4 pede ao menos 15 caracteres quando a senha é o único fator e 8 quando há outro. Ela proíbe exigir mistura de símbolos e troca periódica sem motivo."
+[[lembrar.perguntas]]
+p = "Quem usa login de outra empresa precisa disso?"
+r = "Não guarda senha, então não. Delegar o login é uma forma válida de reduzir esse risco."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST, SP 800-63B-4 (2025), Digital Identity Guidelines: Authentication"
+url = "https://pages.nist.gov/800-63-4/sp800-63b.html"
+apoia = "Tamanho mínimo, sem regra de composição nem troca periódica, com troca quando há sinal de vazamento."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9106 (2021), Argon2 Memory-Hard Function"
+url = "https://www.rfc-editor.org/rfc/rfc9106.html"
+apoia = "O Argon2id e os parâmetros de memória, passadas e paralelismo."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, Password Storage Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
+apoia = "Argon2id com pelo menos 19 MiB de memória, 2 passadas e paralelismo 1."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Naiakshina e outros (2017), Why Do Developers Get Password Storage Wrong?"
+url = "https://doi.org/10.1145/3133956.3134082"
+apoia = "Estudo com 20 estudantes de computação sobre como lidam com o armazenamento de senhas. DOI 10.1145/3133956.3134082."
+
+[[visuais]]
+id = "forno"
+secao = "imagine"
+titulo = "A mesma senha sai diferente a cada fornada"
+como = "Ilustração. Leia da esquerda para a direita. A senha é igual nas duas linhas; o sal muda, e o resumo também."
+alt = "Duas linhas: a mesma senha entra no forno com sal A e sai como pão redondo; com sal B sai como pão comprido; a seta não volta"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><g fill="#f3ead2"><rect x="12" y="38" width="96" height="60" rx="6"/><rect x="12" y="142" width="96" height="60" rx="6"/></g><g font-size="16" text-anchor="middle" fill="#1d2630"><text x="60" y="64" font-weight="700">senha</text><text x="60" y="168" font-weight="700">senha</text></g><g font-size="15" text-anchor="middle"><text x="60" y="87" fill="#1f5fa8">+ sal A</text><text x="60" y="191" fill="#a21d63">+ sal B</text></g><rect x="150" y="26" width="112" height="188" rx="10" fill="#4b5563" stroke="#94a3b8" stroke-width="3"/><rect x="164" y="66" width="84" height="104" rx="8" fill="#2a1608"/><path d="M178 160q-6-22 10-36 0 14 10 18 0-22 12-32 2 20 12 28 10 10 4 24z" fill="#facc15" class="move"><animate attributeName="opacity" values="1;.75;1" dur="2s" repeatCount="indefinite"/></path><text x="206" y="52" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Argon2id</text><text x="206" y="196" text-anchor="middle" font-size="15" fill="#e6edf3">lento</text><circle cx="342" cy="68" r="31" fill="#c98a4b"/><path d="M322 60l40 0M328 78h30" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><rect x="304" y="152" width="78" height="38" rx="19" fill="#c98a4b"/><path d="M322 160l10 22M340 160l10 22M358 160l8 20" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><g stroke="#a9b7c6" stroke-width="3"><path d="M112 68h28M112 172h28M268 68h28M268 172h22"/></g><path d="M138 61l12 7-12 7zM138 165l12 7-12 7zM294 61l12 7-12 7zM288 165l12 7-12 7z" fill="#a9b7c6"/><text x="200" y="238" text-anchor="middle" font-size="15" fill="#a9b7c6">do pão não se volta à farinha</text><circle class="pulso" r="5" fill="#6aaeff"><animateMotion dur="2.6s" repeatCount="indefinite" path="M112 68H300"/></circle></svg>
+'''
+
+[[visuais]]
+id = "ataque"
+secao = "quebre"
+titulo = "Sem sal, uma conta serve para todos; com sal, cada pessoa custa outra"
+como = "Compare os quadros, linha a linha."
+alt = "Sem sal e rápido: senhas iguais aparecem e a tabela pronta funciona. Com sal e lento: resumos diferentes e uma conta por pessoa"
+spec = '''{"type":"compare","title":"","represents":"o trabalho de quem ataca","columns":[{"title":"SHA-256 sem sal","items":["Repetidas aparecem","Tabela pronta serve","Cálculo rápido"],"kind":"risk"},{"title":"Argon2id com sal","items":["Todos diferentes","Conta por pessoa","Cálculo lento"],"kind":"gold"}]}'''

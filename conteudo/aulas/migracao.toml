@@ -1,0 +1,199 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Uma migração é um passo numerado que muda a estrutura do banco. O próprio banco anota em que número está, e cada cópia aplica só os passos que faltam."
+imagine = """
+Uma receita de família recebe ajustes numerados ao longo dos anos: 1, trocar banha por azeite; 2, menos sal; 3, forno mais baixo. Cada parente anota na capa até que número já copiou.
+
+Quem parou no 1 copia o 2 e o 3, nessa ordem, e não recomeça do zero. Ninguém rabisca o ajuste 2 depois que ele foi distribuído. Se estava errado, vem um ajuste 4.
+"""
+
+[preveja]
+intro = "O SQLite tem um número livre para isso, o `user_version`, que começa em 0. A lista `passos` cresce com o projeto e fica no Git."
+codigo = '''
+import sqlite3
+
+passos = ["CREATE TABLE pessoa (id INTEGER PRIMARY KEY, nome TEXT)"]
+
+def migrar(banco):
+    atual = banco.execute("PRAGMA user_version").fetchone()[0]
+    for numero, sql in enumerate(passos[atual:], start=atual + 1):
+        banco.executescript(f"BEGIN; {sql}; PRAGMA user_version = {numero}; COMMIT;")
+        print("aplicou o passo", numero)
+
+banco = sqlite3.connect(":memory:")
+migrar(banco)
+banco.execute("INSERT INTO pessoa (nome) VALUES ('Ana')")
+banco.commit()
+passos.append("ALTER TABLE pessoa ADD COLUMN email TEXT")
+migrar(banco)
+migrar(banco)
+print(banco.execute("SELECT * FROM pessoa").fetchall())
+'''
+pergunta = '`migrar` é chamada três vezes. Quantas mensagens "aplicou o passo" aparecem: 2, 3 ou 5?'
+resposta = "Aparecem 2: passo 1 e passo 2. A terceira chamada encontra o banco no número 2 e não tem nada a fazer. Ana continua lá, com o e-mail vazio, `None`."
+
+[rodar]
+intro = "Acompanhe a lista `passos` crescer. A tabela não foi recriada: a linha de Ana ganhou uma coluna."
+
+[[linhas]]
+n = 1
+faz = "Traz o SQLite."
+porque = "Ferramentas como o Alembic fazem o mesmo para vários bancos."
+[[linhas]]
+n = 3
+faz = "Começa a lista com o primeiro passo."
+porque = "A posição na lista é o número da migração."
+[[linhas]]
+n = 5
+faz = "Define quem aplica os passos."
+porque = "Roda na publicação de cada versão do programa."
+[[linhas]]
+n = 6
+faz = "Pergunta ao banco em que número ele está."
+porque = "A memória fica no banco, não no programa. Cada cópia pode estar em um número diferente."
+[[linhas]]
+n = 7
+faz = "Percorre só os passos que faltam."
+porque = "A fatia pula os já aplicados, e `start` acerta a numeração."
+[[linhas]]
+n = 8
+faz = "Aplica o passo e anota o número, na mesma transação."
+porque = "No SQLite, uma queda no meio desfaz os dois. Nem todo banco permite isso com mudança de tabela. O número entra por f-string porque o `PRAGMA` não aceita `?`, e ele vem do seu código."
+[[linhas]]
+n = 9
+faz = "Mostra o que fez."
+porque = "Um registro das migrações ajuda na hora da dúvida."
+[[linhas]]
+n = 11
+faz = "Abre um banco novo."
+porque = "Ele nasce no número 0."
+[[linhas]]
+n = 12
+faz = "Aplica o passo 1."
+porque = "Agora a tabela existe."
+[[linhas]]
+n = 13
+faz = "Guarda uma pessoa."
+porque = "É o dado que não pode se perder."
+[[linhas]]
+n = 14
+faz = "Confirma."
+porque = "Assim a próxima migração começa sem rascunho aberto."
+[[linhas]]
+n = 15
+faz = "Acrescenta o passo 2 no fim da lista."
+porque = "O passo 1 não foi alterado."
+[[linhas]]
+n = 16
+faz = "Aplica o que falta."
+porque = "Só o passo 2."
+[[linhas]]
+n = 17
+faz = "Chama de novo."
+porque = "Repetir é seguro."
+[[linhas]]
+n = 18
+faz = "Mostra a tabela."
+porque = "Ana tem três campos agora."
+
+[quebre]
+intro = 'O e-mail passou a ser obrigatório. Alguém acrescenta a coluna com `NOT NULL`, "não pode ser vazio". A tabela já tem gente.'
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE pessoa (id INTEGER PRIMARY KEY, nome TEXT)")
+banco.execute("INSERT INTO pessoa (nome) VALUES ('Ana')")
+banco.commit()
+banco.execute("ALTER TABLE pessoa ADD COLUMN email TEXT NOT NULL")
+print(banco.execute("SELECT * FROM pessoa").fetchall())
+'''
+ler = """
+`Cannot add a NOT NULL column with default value NULL`: não dá para criar uma coluna que não aceita vazio se o valor inicial dela é vazio.
+
+O banco pergunta o que colocar na linha de Ana, e a migração não respondeu. Com a tabela vazia, o mesmo comando passa. Por isso ele funciona no banco de teste e quebra no que tem gente de verdade.
+"""
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE pessoa (id INTEGER PRIMARY KEY, nome TEXT)")
+banco.execute("INSERT INTO pessoa (nome) VALUES ('Ana')")
+banco.commit()
+banco.execute("ALTER TABLE pessoa ADD COLUMN email TEXT")
+sem_email = banco.execute("SELECT count(*) FROM pessoa WHERE email IS NULL").fetchone()[0]
+print("ainda sem e-mail:", sem_email)
+'''
+porque = "A coluna entra aceitando vazio. O programa passa a pedir o e-mail, a contagem cai com o tempo e a obrigação vem em outra migração, quando chegar a zero. Um valor inventado como `''` passaria na regra, mas mentiria para quem lê."
+
+[agora]
+pedido = 'Separe `nome` em `primeiro` e `sobrenome` sem perder ninguém. Faça três passos: criar as colunas, preencher a partir do nome antigo e conferir a contagem. Não apague a coluna `nome` ainda. Use "Ana Souza" e "Bento".'
+dica = '`texto.partition(" ")` devolve sempre três partes, mesmo sem espaço. Preencha dentro de `with banco`, para que uma falha desfaça tudo.'
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE pessoa (id INTEGER PRIMARY KEY, nome TEXT)")
+banco.execute("INSERT INTO pessoa (nome) VALUES ('Ana Souza'), ('Bento')")
+banco.commit()
+
+banco.execute("ALTER TABLE pessoa ADD COLUMN primeiro TEXT")
+banco.execute("ALTER TABLE pessoa ADD COLUMN sobrenome TEXT")
+with banco:
+    for id, nome in banco.execute("SELECT id, nome FROM pessoa").fetchall():
+        primeiro, _, sobrenome = nome.partition(" ")
+        banco.execute("UPDATE pessoa SET primeiro = ?, sobrenome = ? WHERE id = ?",
+                      (primeiro, sobrenome or None, id))
+faltam = banco.execute("SELECT count(*) FROM pessoa WHERE primeiro IS NULL").fetchone()[0]
+print("faltam:", faltam)
+print(banco.execute("SELECT nome, primeiro, sobrenome FROM pessoa").fetchall())
+'''
+explica = 'Enquanto `nome` existe, o programa antigo segue funcionando e você pode voltar. A coluna antiga só sai em outra migração, depois que ninguém mais a lê. Dividir nomes por espaço é uma simplificação: muitos nomes do mundo não cabem em "primeiro" e "sobrenome".'
+
+[lembrar]
+resumo = "Passos numerados, só para a frente, com o número guardado no banco e o dado conferido depois."
+[[lembrar.perguntas]]
+p = "Por que não corrigir uma migração que já foi aplicada em outro lugar?"
+r = "Porque quem já passou por ela não volta a executá-la. As cópias ficariam diferentes. Escreva uma nova."
+[[lembrar.perguntas]]
+p = "O que muda em uma tabela com milhões de linhas?"
+r = "Algumas mudanças travam a tabela ou a reescrevem inteira. Preencha em lotes, teste com volume parecido e veja a documentação do banco."
+[[lembrar.perguntas]]
+p = "Uma migração que apaga coluna tem volta?"
+r = "A estrutura volta, os dados não. Faça cópia de segurança e apague só depois de medir que ninguém usa."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Curino, Moon e Zaniolo (2008), Graceful database schema evolution"
+url = "https://doi.org/10.14778/1453856.1453939"
+apoia = "A evolução do esquema é trabalhosa e sujeita a erro, e o estudo propõe operações para descrevê-la. DOI 10.14778/1453856.1453939."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite, ALTER TABLE"
+url = "https://sqlite.org/lang_altertable.html"
+apoia = "O que se pode mudar em uma tabela e a regra para colunas `NOT NULL`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite, PRAGMA user_version"
+url = "https://sqlite.org/pragma.html"
+apoia = "O número reservado para o uso do programa."
+
+[[visuais]]
+id = "capa"
+secao = "imagine"
+titulo = "Cada cópia aplica só o que falta"
+como = "Compare as linhas. Quadrado cheio com visto: passo já aplicado. Quadrado tracejado: passo que vai rodar agora."
+alt = "Três cópias do banco: a de teste no passo 3, a de Ana no 1 e uma nova no 0; as que estão atrás recebem os passos que faltam"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="196" y="30">passo 1</text><text x="272" y="30">passo 2</text><text x="348" y="30">passo 3</text></g><g fill="#0f1419"><rect x="10" y="42" width="380" height="56" rx="8"/><rect x="10" y="108" width="380" height="56" rx="8"/><rect x="10" y="174" width="380" height="56" rx="8"/></g><g font-size="16" fill="#e6edf3"><text x="22" y="66" font-weight="700">Teste</text><text x="22" y="132" font-weight="700">Cópia da Ana</text><text x="22" y="198" font-weight="700">Cópia nova</text></g><g font-size="15" fill="#fde68a"><text x="22" y="88">está no 3</text><text x="22" y="154">está no 1</text><text x="22" y="220">está no 0</text></g><g fill="#173a30" stroke="#34d399" stroke-width="3"><rect x="176" y="50" width="40" height="40" rx="6"/><rect x="252" y="50" width="40" height="40" rx="6"/><rect x="328" y="50" width="40" height="40" rx="6"/><rect x="176" y="116" width="40" height="40" rx="6"/></g><g fill="none" stroke="#34d399" stroke-width="5"><path d="M186 70l8 9 13-18M262 70l8 9 13-18M338 70l8 9 13-18M186 136l8 9 13-18"/></g><g fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4"><rect x="252" y="116" width="40" height="40" rx="6"/><rect x="328" y="116" width="40" height="40" rx="6"/><rect x="176" y="182" width="40" height="40" rx="6"/><rect x="252" y="182" width="40" height="40" rx="6"/><rect x="328" y="182" width="40" height="40" rx="6"/></g><g fill="#facc15"><circle class="pulso" r="6"><animateMotion dur="2.4s" repeatCount="indefinite" path="M216 136H348"/></circle><circle class="pulso" r="6"><animateMotion dur="2.8s" repeatCount="indefinite" path="M176 202H348"/></circle></g></svg>
+'''
+
+[[visuais]]
+id = "fases"
+secao = "agora"
+titulo = "A coluna antiga só sai no fim"
+como = "Escada. Suba da esquerda para a direita. A marca mostra até onde o desafio vai."
+alt = "Quatro degraus: criar colunas, preencher, trocar quem lê e apagar a antiga; a marca está em preencher"
+spec = '''{"type":"staircase","title":"","represents":"como dividir uma coluna","width":640,"steps":[{"label":"Criar"},{"label":"Preencher"},{"label":"Trocar leitura"},{"label":"Apagar antiga"}],"markers":[{"at":1,"label":"esta aula"}]}'''

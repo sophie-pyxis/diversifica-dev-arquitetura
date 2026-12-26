@@ -1,0 +1,227 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Antes de publicar, feche o que ninguém precisa: diga ao navegador o que ele pode carregar, limite o tamanho dos pedidos e desligue o modo de desenvolvimento."
+imagine = """
+Uma casa em obras fica com escada na janela, planta colada na parede e porta encostada. Tudo isso ajuda quem trabalha nela. No dia da mudança, você guarda a escada, tira a planta e passa a chave.
+
+Nenhuma dessas coisas torna a casa impossível de invadir. Cada uma tira um caminho pronto. **Endurecer** um serviço é fazer essa ronda antes de abrir ao público.
+"""
+
+[preveja]
+intro = 'Um middleware envolve todas as rotas. `async` e `await` aparecem aqui porque o FastAPI pede essa forma; leia `await seguir(pedido)` como "espere a rota responder". Há uma aula sobre isso no próximo bloco.'
+codigo = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+PROTECAO = {"Content-Security-Policy": "default-src 'self'", "X-Content-Type-Options": "nosniff"}
+
+@app.middleware("http")
+async def proteger(pedido, seguir):
+    resposta = await seguir(pedido)
+    resposta.headers.update(PROTECAO)
+    return resposta
+
+@app.get("/")
+def inicio():
+    return "olá"
+
+cliente = TestClient(app)
+for endereco in ["/", "/nao-existe"]:
+    resposta = cliente.get(endereco)
+    print(endereco, resposta.status_code, resposta.headers.get("x-content-type-options"))
+'''
+pergunta = "Nenhuma rota atende `/nao-existe`. A resposta 404 sai com o cabeçalho de proteção ou com `None`?"
+resposta = 'Sai com `nosniff`. O middleware envolve o roteamento inteiro, então pega também a resposta de "não encontrado". Se cada rota pusesse os próprios cabeçalhos, a página de erro ficaria de fora. Há uma exceção: o 500 de um erro que ninguém tratou nasce por fora do middleware e sai sem os cabeçalhos. Por isso, muitas equipes os repetem no servidor web da frente.'
+
+[rodar]
+intro = "Os dois códigos são diferentes, e a proteção é a mesma. É isso que se quer de uma regra geral."
+
+[[linhas]]
+n = 1
+faz = "Traz o framework."
+porque = "Ele tem um lugar próprio para regras gerais."
+[[linhas]]
+n = 2
+faz = "Traz o cliente de teste."
+porque = "Ele deixa ver os cabeçalhos."
+[[linhas]]
+n = 4
+faz = "Cria a aplicação."
+porque = "O middleware vale para ela inteira."
+[[linhas]]
+n = 5
+faz = "Reúne os cabeçalhos."
+porque = "O primeiro manda o navegador carregar só o que vem do próprio site. O segundo o proíbe de adivinhar o tipo de um arquivo."
+[[linhas]]
+n = 7
+faz = "Registra a função como middleware."
+porque = '`"http"` diz que ela vale para pedidos HTTP.'
+[[linhas]]
+n = 8
+faz = "Recebe o pedido e o próximo passo."
+porque = "`seguir` é o caminho até a rota."
+[[linhas]]
+n = 9
+faz = "Espera a resposta da rota."
+porque = "O que vier antes desta linha roda antes da rota."
+[[linhas]]
+n = 10
+faz = "Acrescenta a proteção."
+porque = "A resposta já existe, e ainda não saiu."
+[[linhas]]
+n = 11
+faz = "Devolve a resposta."
+porque = "Sem esta linha, ninguém recebe nada."
+[[linhas]]
+n = 13
+faz = "Liga a página inicial."
+porque = "É uma rota comum."
+[[linhas]]
+n = 14
+faz = "Define a rota."
+porque = "Ela não precisa lembrar de segurança."
+[[linhas]]
+n = 15
+faz = "Devolve um texto."
+porque = "O conteúdo não importa aqui."
+[[linhas]]
+n = 17
+faz = "Cria o cliente."
+porque = "Ele faz os pedidos sem abrir porta."
+[[linhas]]
+n = 18
+faz = "Percorre um endereço que existe e um que não."
+porque = "Erros também são respostas públicas."
+[[linhas]]
+n = 19
+faz = "Faz o pedido."
+porque = "É um `GET` comum."
+[[linhas]]
+n = 20
+faz = "Mostra endereço, código e cabeçalho."
+porque = "Um teste assim cabe na integração contínua e cobra a regra para sempre."
+
+[quebre]
+intro = "O serviço foi ao ar com `debug=True`, útil no computador de quem programa. Uma rota falha. O programa procura, na resposta pública, coisas que não deveriam sair."
+codigo = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI(debug=True)
+
+@app.get("/relatorio")
+def relatorio():
+    raise RuntimeError("sem conexão com banco-interno.test")
+
+resposta = TestClient(app, raise_server_exceptions=False).get("/relatorio")
+print("código:", resposta.status_code)
+for segredo in ["Traceback", "banco-interno.test", "in relatorio", ".py"]:
+    print(f"{segredo!r} aparece?", segredo in resposta.text)
+'''
+ler = """
+Quatro vezes `True`. A página de erro entregou o rastro da exceção, o nome do servidor de banco, a função que falhou e os caminhos dos arquivos.
+
+Para quem programa, é um mapa do defeito. Para quem ataca, é um mapa da casa. Nenhum teste comum falha por isso, porque o código 500 é o mesmo com e sem `debug`.
+"""
+conserto = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI(debug=False)
+
+@app.get("/relatorio")
+def relatorio():
+    raise RuntimeError("sem conexão com banco-interno.test")
+
+resposta = TestClient(app, raise_server_exceptions=False).get("/relatorio")
+print("código:", resposta.status_code)
+for segredo in ["Traceback", "banco-interno.test", "in relatorio", ".py"]:
+    print(f"{segredo!r} aparece?", segredo in resposta.text)
+'''
+porque = "O padrão do FastAPI já é desligado. O risco está em ligar para investigar e esquecer. Leia esse valor de uma variável de ambiente que, na falta, fica em falso: o esquecimento passa a cair do lado seguro. O erro completo vai para o registro do servidor."
+
+[agora]
+pedido = "Faça mais duas voltas na ronda. Recuse com 413 corpos com mais de 100 bytes, antes de chegarem à rota, e tire do ar a página `/docs`. Mostre os códigos de um corpo pequeno, um grande e de `/docs`."
+dica = "`FastAPI(docs_url=None, redoc_url=None, openapi_url=None)`. No middleware, leia o cabeçalho `content-length` e devolva uma `JSONResponse` sem chamar `seguir`."
+solucao = '''
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+LIMITE = 100
+
+@app.middleware("http")
+async def limitar(pedido, seguir):
+    if int(pedido.headers.get("content-length", 0)) > LIMITE:
+        return JSONResponse({"title": "Corpo grande demais", "status": 413}, 413)
+    return await seguir(pedido)
+
+@app.post("/recados")
+def receber(recado: dict):
+    return {"letras": len(recado["texto"])}
+
+cliente = TestClient(app)
+print("pequeno:", cliente.post("/recados", json={"texto": "oi"}).status_code)
+print("grande:", cliente.post("/recados", json={"texto": "a" * 500}).status_code)
+print("/docs:", cliente.get("/docs").status_code)
+'''
+explica = "O corpo grande foi recusado sem ser lido. Há um limite nesta defesa: um pedido pode ser enviado em partes, sem dizer o tamanho. Por isso, configure o limite também no servidor web da frente, que conta os bytes. Esconder `/docs` reduz a exposição, mas não protege uma rota sem autorização; em uma API pública, a documentação deve ficar no ar."
+
+[lembrar]
+resumo = "Regra geral no middleware, modo de desenvolvimento desligado por padrão e limite para tudo que entra."
+[[lembrar.perguntas]]
+p = "O que faz o cabeçalho `Strict-Transport-Security`?"
+r = "Diz ao navegador para usar só HTTPS naquele site por um tempo. Ele só vale quando recebido por HTTPS, e exige que o site inteiro funcione assim."
+[[lembrar.perguntas]]
+p = "Uma CSP substitui o escape do HTML?"
+r = "Não. Ela é a segunda barreira: reduz o que um código injetado consegue fazer, se o escape falhar."
+[[lembrar.perguntas]]
+p = "A CSP bloqueou uma parte legítima da página. O que fazer?"
+r = "Testar antes com `Content-Security-Policy-Report-Only`, que só avisa, e liberar o endereço ou o código certo, sem recorrer a `unsafe-inline`."
+[[lembrar.perguntas]]
+p = "Esses cabeçalhos protegem uma API usada só por programas?"
+r = "Quase nada. Quem os obedece é o navegador. Para programas, valem autenticação, autorização, validação e limites."
+
+[[fontes]]
+tipo = "norma"
+texto = "W3C, Content Security Policy Level 3"
+url = "https://www.w3.org/TR/CSP3/"
+apoia = "As diretivas, como `default-src`, e o modo que só avisa."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 6797 (2012), HTTP Strict Transport Security"
+url = "https://www.rfc-editor.org/rfc/rfc6797.html"
+apoia = "O cabeçalho que exige HTTPS e a regra de ignorá-lo quando chega por HTTP."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Weichselbaum e outros (2016), CSP Is Dead, Long Live CSP!"
+url = "https://doi.org/10.1145/2976749.2978363"
+apoia = "94,72% das políticas distintas analisadas podiam ser contornadas: a configuração importa mais do que a presença do cabeçalho. DOI 10.1145/2976749.2978363."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, HTTP Headers Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html"
+apoia = "A lista de cabeçalhos recomendados e o uso de cada um."
+
+[[visuais]]
+id = "casa"
+secao = "imagine"
+titulo = "A ronda fecha um caminho de cada vez"
+como = "Ilustração. Compare as casas. Cada número à direita mostra o que foi fechado."
+alt = "À esquerda, uma casa em obras com escada na janela, planta na parede e porta aberta; à direita, a mesma casa sem escada, sem planta e com a porta trancada"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><rect y="194" width="400" height="8" fill="#334155"/><g><path d="M20 90l80-54 80 54z" fill="#8a5a35"/><rect x="34" y="90" width="132" height="104" fill="#c9b98a"/><rect x="48" y="106" width="36" height="34" fill="#0f1419"/><rect x="110" y="132" width="36" height="62" fill="#0f1419"/><path d="M110 132l-18 8v62l18-8z" fill="#8a5a35"/><rect x="100" y="98" width="56" height="26" fill="#1b4b7a"/><path d="M106 118v-12h16v12M130 104h20M130 112h14" stroke="#dbeafe" stroke-width="2" fill="none"/><path d="M30 196l24-88M46 198l24-88M34 180h16M39 162h16M44 144h16M49 126h16" stroke="#facc15" stroke-width="4"/></g><g><path d="M220 90l80-54 80 54z" fill="#1f5fa8"/><rect x="234" y="90" width="132" height="104" fill="#dbeafe"/><rect x="248" y="106" width="36" height="34" fill="#6aaeff" stroke="#1f5fa8" stroke-width="3"/><path d="M266 106v34M248 123h36" stroke="#1f5fa8" stroke-width="3"/><rect x="310" y="132" width="36" height="62" fill="#1f5d45"/><rect x="320" y="160" width="16" height="13" rx="2" fill="#facc15"/><path d="M324 160v-4a4 4 0 0 1 8 0v4" stroke="#facc15" stroke-width="3" fill="none"/></g><g fill="#34d399"><circle cx="246" cy="156" r="12"/><circle cx="328" cy="110" r="12"/><circle cx="296" cy="180" r="12"/></g><g font-size="15" font-weight="700" fill="#0f1419" text-anchor="middle"><text x="246" y="161">1</text><text x="328" y="115">2</text><text x="296" y="185">3</text></g><g font-size="15" text-anchor="middle" fill="#a9b7c6"><text x="100" y="224">em obras</text><text x="300" y="224">aberta ao público</text></g><text x="200" y="254" text-anchor="middle" font-size="15" fill="#a7f3d0">1 limites · 2 sem debug · 3 cabeçalhos</text></svg>
+'''
+
+[[visuais]]
+id = "camadas"
+secao = "linhas"
+titulo = "O middleware envolve até a página de erro"
+como = "Fluxo. Leia de cima para baixo. Toda resposta volta pelo middleware."
+alt = "O pedido passa pelo middleware e segue para a rota ou para o erro 404; os dois voltam por ele"
+spec = '''{"title":"","represents":"o caminho de dois pedidos","layout":"flow","tipos":{"app":"Quem pede","control":"Regra geral","gold":"Resposta"},"nodes":[{"id":"n","label":"Navegador","kind":"app","col":0,"icon":false},{"id":"m","label":"Middleware","sub":"põe os cabeçalhos","kind":"control","col":1,"focus":true,"icon":false},{"id":"r","label":"Página /","sub":"200","kind":"gold","col":2,"icon":false},{"id":"e","label":"Sem rota","sub":"404","kind":"gold","col":2,"icon":false}],"edges":[{"from":"n","to":"m","label":"pede"},{"from":"m","to":"r","label":"segue"},{"from":"m","to":"e","label":"segue"}]}'''

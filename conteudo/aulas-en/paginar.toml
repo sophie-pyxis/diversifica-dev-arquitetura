@@ -1,0 +1,184 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A large list is served in pieces. A page number counts how many items to skip; a cursor remembers the last item seen. When the list changes between two requests, the two behave differently."
+imagine = """
+You are reading a noticeboard where new notices go up at the top. You leave after reading two. When you come back, you can think "I'll skip the first two" or "I'll carry on after notice 5".
+
+If someone has pinned up a new notice, skipping two shows you one you have already read. Looking for notice 5 takes you to the right place.
+"""
+
+[preveja]
+codigo = '''
+notices = [6, 5, 4, 3, 2, 1]
+
+def by_page(number, size=2):
+    start = (number - 1) * size
+    return notices[start:start + size]
+
+def by_cursor(last_seen, size=2):
+    return [notice for notice in notices if notice < last_seen][:size]
+
+first = by_page(1)
+print("first reading:", first)
+notices.insert(0, 7)
+page = by_page(2)
+cursor = by_cursor(first[-1])
+print("page 2:", page)
+print("after the last one seen:", cursor)
+'''
+pergunta = "The first reading showed 6 and 5. Notice 7 arrived at the top. What does page 2 show: `[4, 3]`, `[5, 4]` or `[3, 2]`?"
+resposta = "Page 2 shows `[5, 4]`: notice 5 appears again. Every notice moved down one place, and the page only counts places. The cursor returns `[4, 3]`, the right continuation."
+
+[rodar]
+intro = "Stop after the `insert` and compare the `notices` list with `first`. Notice 5 was in position 1 and moved to position 2."
+
+[[linhas]]
+n = 1
+faz = "Creates six notices, from newest to oldest."
+porque = "The number plays the part of an identifier: unique and increasing."
+[[linhas]]
+n = 3
+faz = "Defines reading by page, with 2 items."
+porque = "This is the best-known form: `?page=2`."
+[[linhas]]
+n = 4
+faz = "Works out how many items to skip."
+porque = "Page 1 skips 0, page 2 skips 2."
+[[linhas]]
+n = 5
+faz = "Returns the slice."
+porque = "In SQL, this is usually written with `LIMIT` and `OFFSET`."
+[[linhas]]
+n = 7
+faz = "Defines reading by cursor."
+porque = "The caller sends back the last item it received."
+[[linhas]]
+n = 8
+faz = "Takes the notices older than the last one seen, up to the limit."
+porque = "Position no longer matters. Only the value does."
+[[linhas]]
+n = 10
+faz = "Reads the first page."
+porque = "At the start, both ways would give the same answer."
+[[linhas]]
+n = 11
+faz = "Shows notices 6 and 5."
+porque = "The last one seen is 5."
+[[linhas]]
+n = 12
+faz = "Someone pins notice 7 at the top."
+porque = "Real lists change while people read them."
+[[linhas]]
+n = 13
+faz = "Asks for the second page."
+porque = "The sum is the same, but the list is already different."
+[[linhas]]
+n = 14
+faz = "Asks for what comes after 5."
+porque = "`first[-1]` is the last item received."
+[[linhas]]
+n = 15
+faz = "Shows page 2."
+porque = "The repeated 5 appears here."
+[[linhas]]
+n = 16
+faz = "Shows the continuation by cursor."
+porque = "It neither repeats nor skips."
+
+[quebre]
+intro = "Now the cursor uses the date of the notice. Three notices have the same day. The person read the first two and asks for the rest."
+codigo = '''
+notices = [("2026-05-02", 9), ("2026-05-02", 8), ("2026-05-02", 7), ("2026-05-01", 6)]
+first = notices[:2]
+last_day = first[-1][0]
+
+rest = [notice for notice in notices if notice[0] < last_day]
+print("read:", [number for day, number in first])
+print("rest:", [number for day, number in rest])
+'''
+ler = """
+The person read 9 and 8, and the rest brings only 6. Notice 7 vanished, with no message.
+
+The filter asks for days before 2 May. Notice 7 is from the same day, so it was left out. The cursor did not know at which point in the day the reading had stopped.
+"""
+conserto = '''
+notices = [("2026-05-02", 9), ("2026-05-02", 8), ("2026-05-02", 7), ("2026-05-01", 6)]
+first = notices[:2]
+last = first[-1]
+
+rest = [notice for notice in notices if notice < last]
+print("read:", [number for day, number in first])
+print("rest:", [number for day, number in rest])
+'''
+porque = "The cursor has to point to one item only. The pair of day and number never repeats, and Python compares tuples part by part: first the day and, in a tie, the number. The list must be sorted by the same two fields."
+
+[agora]
+pedido = "Write the route `GET /notices` with two optional parameters: `before`, the cursor, and `limit`, between 1 and 3. The response carries `items` and `next`, which is `None` when the list is over. Go through all 5 notices, then ask for `limit=500`."
+dica = "`limit: int = Query(2, ge=1, le=3)` refuses values outside the range. To find out whether there is more, take one item beyond the limit and see if it exists."
+solucao = '''
+from fastapi import FastAPI, Query
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+notices = [5, 4, 3, 2, 1]
+
+@app.get("/notices")
+def list_notices(before: int = 1000, limit: int = Query(2, ge=1, le=3)):
+    found = [notice for notice in notices if notice < before][:limit + 1]
+    items = found[:limit]
+    return {"items": items, "next": items[-1] if len(found) > limit else None}
+
+client = TestClient(app)
+address = "/notices"
+while address:
+    body = client.get(address).json()
+    print(body)
+    address = f"/notices?before={body['next']}" if body["next"] else None
+print("limit 500:", client.get("/notices?limit=500").status_code)
+'''
+explica = "The caller works nothing out: it sends back the `next` it received. The maximum limit protects the server from a request that would bring back the whole table. Here it answers 422."
+
+[lembrar]
+resumo = "A page number to jump straight to a point in a stable list; a cursor to go through a list that changes or is very large."
+[[lembrar.perguntas]]
+p = "What does a page number do well that a cursor does not?"
+r = "It goes straight to page 40 and shows how many pages there are. A cursor only moves on from a known point."
+[[lembrar.perguntas]]
+p = "Why does a very high `OFFSET` get slow?"
+r = "The database has to go through all the skipped rows before returning the ones you asked for."
+[[lembrar.perguntas]]
+p = "What does a cursor need?"
+r = "A value that points to one item only, in the same order the list uses. Repeated dates need a tie-breaker."
+[[lembrar.perguntas]]
+p = "The filter changes halfway through the reading. Is the old cursor still valid?"
+r = "No. The cursor makes sense only with the same filter and the same order. Start again from the beginning."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 8977 (2021), RDAP Query Parameters for Result Sorting and Paging"
+url = "https://www.rfc-editor.org/rfc/rfc8977.html"
+apoia = "Compares the two methods: offset takes little work to implement, but becomes slow and inconsistent when the data changes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite, Row Values"
+url = "https://sqlite.org/rowvalue.html"
+apoia = "Comparing several fields at once, used to carry on a list from the last item."
+
+[[visuais]]
+id = "mural"
+secao = "rodar"
+titulo = "A new notice pushes the others down and misleads the page"
+como = "Illustration. Compare the columns. The yellow band is page 2: it stays put while the notices move down, and 5 falls into it again."
+alt = "Two noticeboards: before, page 2 covers notices 4 and 3; after 7 arrives, the same band covers notices 5 and 4"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><rect x="28" y="36" width="140" height="222" rx="8" fill="#6b4a2b"/><rect x="232" y="36" width="140" height="222" rx="8" fill="#6b4a2b"/><g font-size="16" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="98" y="26">Before</text><text x="302" y="26">After</text></g><rect x="10" y="122" width="380" height="80" rx="8" fill="#facc15" fill-opacity=".22" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/><g fill="#f3ead2"><rect x="58" y="46" width="80" height="32" rx="3"/><rect x="58" y="84" width="80" height="32" rx="3"/><rect x="58" y="127" width="80" height="32" rx="3"/><rect x="58" y="165" width="80" height="32" rx="3"/><rect x="58" y="210" width="80" height="32" rx="3"/><rect x="262" y="84" width="80" height="32" rx="3"/><rect x="262" y="165" width="80" height="32" rx="3"/><rect x="262" y="210" width="80" height="32" rx="3"/></g><rect x="262" y="46" width="80" height="32" rx="3" fill="#a7f3d0"/><rect x="262" y="127" width="80" height="32" rx="3" fill="#fecaca" stroke="#dc2626" stroke-width="3"/><g font-size="19" font-weight="700" fill="#1d2630" text-anchor="middle"><text x="98" y="69">6</text><text x="98" y="107">5</text><text x="98" y="150">4</text><text x="98" y="188">3</text><text x="98" y="233">2</text><text x="302" y="69">7 new</text><text x="302" y="107">6</text><text x="302" y="150">5 !</text><text x="302" y="188">4</text><text x="302" y="233">3</text></g><g font-size="15" font-weight="700" fill="#facc15" text-anchor="middle"><text x="200" y="158">page</text><text x="200" y="178">2</text></g><path class="move" d="M352 52v44" stroke="#34d399" stroke-width="4" stroke-dasharray="6 5"><animate attributeName="stroke-dashoffset" values="22;0" dur="1.6s" repeatCount="indefinite"/></path></svg>
+'''
+
+[[visuais]]
+id = "escolha"
+secao = "lembrar"
+titulo = "Choose by what the person does with the list"
+como = "Comparison. Read each panel as a list of signs in favour of that choice."
+alt = "Two panels: a page number suits jumping to a point, showing the total and stable lists; a cursor suits continuous scrolling, lists that change and huge tables"
+spec = '''{"type":"options","title":"","represents":"when to use each form","options":[{"title":"Page number","points":["Jump to page 40","Show the total","Stable list"]},{"title":"Cursor","points":["Endless scrolling","A changing list","A huge table"]}]}'''

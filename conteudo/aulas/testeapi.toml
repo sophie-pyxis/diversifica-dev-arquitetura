@@ -1,0 +1,202 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Uma API precisa de testes para três finais: deu certo, foi recusado e quebrou. Quem testa só o primeiro descobre os outros dois com o público."
+imagine = """
+Antes de abrir um elevador ao público, a equipe não confere só se ele sobe. Também põe peso demais, para ver se ele se recusa a andar, e corta a energia, para ver se o freio segura.
+
+Subir é o sucesso. Recusar o excesso é a recusa. Travar sem energia é a falha controlada. Os três são comportamentos que alguém projetou.
+"""
+
+[preveja]
+intro = "A rota divide uma vaquinha entre pessoas. Os testes ficam em uma tabela: o que enviar e que código esperar."
+codigo = '''
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/divisao")
+def dividir(total: int, pessoas: int):
+    if total < 0:
+        raise HTTPException(422, "total negativo")
+    return {"cada": total // pessoas}
+
+cliente = TestClient(app, raise_server_exceptions=False)
+casos = [("90", "3", 200), ("-90", "3", 422), ("noventa", "3", 422), ("90", "0", 422)]
+for total, pessoas, esperado in casos:
+    resposta = cliente.get("/divisao", params={"total": total, "pessoas": pessoas})
+    situacao = "passou" if resposta.status_code == esperado else "FALHOU"
+    print(total, pessoas, resposta.status_code, situacao)
+'''
+pergunta = "Um dos quatro casos revela um defeito na rota. Qual: o total negativo, o total em letras ou zero pessoas?"
+resposta = "Zero pessoas. A rota confere o total, mas não o número de pessoas, e a divisão por zero vira código 500. O pedido estava errado e a API culpou a si mesma. O teste esperava 422 e avisou."
+
+[rodar]
+intro = "Olhe a última linha da saída. O 500 é o sinal de um caso que ninguém previu."
+
+[[linhas]]
+n = 1
+faz = "Traz o framework e a exceção de recusa."
+porque = "As duas formas de recusar aparecem nesta aula."
+[[linhas]]
+n = 2
+faz = "Traz o cliente de teste."
+porque = "O teste fala com a API pela porta da frente, como todo mundo."
+[[linhas]]
+n = 4
+faz = "Cria a aplicação."
+porque = "É ela que está em teste."
+[[linhas]]
+n = 6
+faz = "Liga a função a `GET /divisao`."
+porque = "Só lê e calcula, então `GET` serve."
+[[linhas]]
+n = 7
+faz = "Pede dois inteiros."
+porque = "O FastAPI já recusa letras por causa do tipo."
+[[linhas]]
+n = 8
+faz = "Confere o total."
+porque = "Esta regra o tipo `int` não cobre."
+[[linhas]]
+n = 9
+faz = "Recusa com 422."
+porque = "O erro é de quem pediu."
+[[linhas]]
+n = 10
+faz = "Calcula a parte de cada pessoa."
+porque = "É aqui que o defeito está escondido."
+[[linhas]]
+n = 12
+faz = "Cria o cliente que devolve o 500 como resposta."
+porque = "Sem essa opção, a exceção do servidor estoura dentro do teste."
+[[linhas]]
+n = 13
+faz = "Lista os quatro casos com o código esperado."
+porque = "Um de sucesso e três de entrada ruim."
+[[linhas]]
+n = 14
+faz = "Percorre os casos."
+porque = "Acrescentar um caso é acrescentar um item."
+[[linhas]]
+n = 15
+faz = "Faz o pedido."
+porque = "`params` monta a parte do endereço depois do `?`."
+[[linhas]]
+n = 16
+faz = "Compara com o esperado."
+porque = "O esperado foi escrito antes de rodar, a partir da regra."
+[[linhas]]
+n = 17
+faz = "Mostra o resultado de cada caso."
+porque = "Quem lê vê qual entrada causou o problema."
+
+[quebre]
+intro = "Este teste confere só o código. A conta da rota está errada: multiplica em vez de dividir."
+codigo = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/divisao")
+def dividir(total: int, pessoas: int):
+    return {"cada": total * pessoas}
+
+resposta = TestClient(app).get("/divisao?total=90&pessoas=3")
+assert resposta.status_code == 200
+print("Teste passou. Cada pessoa paga", resposta.json()["cada"])
+'''
+ler = """
+A tela diz que o teste passou e que cada pessoa paga 270 em uma conta de 90. As duas frases estão certas.
+
+O `assert` só perguntou se a API respondeu 200. Ela respondeu. O código não diz se o conteúdo está correto.
+"""
+conserto = '''
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/divisao")
+def dividir(total: int, pessoas: int):
+    return {"cada": total // pessoas}
+
+resposta = TestClient(app).get("/divisao?total=90&pessoas=3")
+assert resposta.status_code == 200
+assert resposta.json() == {"cada": 30}
+print("Teste passou. Cada pessoa paga", resposta.json()["cada"])
+'''
+porque = "Compare o corpo inteiro com um valor calculado à mão. A comparação completa também avisa se um campo novo aparecer sem querer, como um dado que não deveria sair."
+
+[agora]
+pedido = "Teste a terceira situação: a falha. A rota usa um serviço de câmbio, entregue por `Depends`. No teste, troque-o por um que lança `TimeoutError`. A API deve responder 503, e não 500."
+dica = "Entregue à rota uma função e chame essa função dentro de um `try`. O substituto entra em `app.dependency_overrides`."
+solucao = '''
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+def servico_de_cambio():
+    return lambda: 5
+
+@app.get("/preco")
+def preco(reais: int, cotacao=Depends(servico_de_cambio)):
+    try:
+        return {"dolares": reais // cotacao()}
+    except TimeoutError:
+        raise HTTPException(503, "câmbio fora do ar, tente mais tarde")
+
+def cambio_que_nao_responde():
+    raise TimeoutError
+
+cliente = TestClient(app)
+print("sucesso:", cliente.get("/preco?reais=100").json())
+app.dependency_overrides[servico_de_cambio] = lambda: cambio_que_nao_responde
+falha = cliente.get("/preco?reais=100")
+print("falha:", falha.status_code, falha.json()["detail"])
+'''
+explica = "Ninguém precisou derrubar um serviço de verdade. O substituto provoca a falha na hora certa, sempre igual. A cotação é inventada para a aula."
+
+[lembrar]
+resumo = "Teste sucesso, recusa e falha, e confira o código e o corpo."
+[[lembrar.perguntas]]
+p = "Por que usar `raise_server_exceptions=False`?"
+r = "Para receber o 500 como o público receberia. Sem isso, o cliente de teste repassa a exceção, o que ajuda a investigar, mas não mostra a resposta."
+[[lembrar.perguntas]]
+p = "O que um 500 em um teste costuma indicar?"
+r = "Uma entrada ou uma falha externa que a rota não previu."
+[[lembrar.perguntas]]
+p = "Todos os testes devem passar pela API?"
+r = "Não. As regras do núcleo se testam sem HTTP, mais rápido. Pela API ficam os casos sobre códigos, formato e ligação das peças."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Golmohammadi, Zhang e Arcuri (2023), Testing RESTful APIs: A Survey"
+url = "https://doi.org/10.1145/3617175"
+apoia = "Revisão de 92 artigos sobre testes de APIs REST e as dificuldades com rede e serviços externos. DOI 10.1145/3617175."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do FastAPI: testes"
+url = "https://fastapi.tiangolo.com/tutorial/testing/"
+apoia = "O uso do `TestClient`."
+
+[[visuais]]
+id = "elevador"
+secao = "imagine"
+titulo = "Três finais, e todos foram projetados"
+como = "Ilustração. Cada elevador mostra um teste. O código embaixo é o que a API deve responder."
+alt = "Três elevadores: um sobe com uma pessoa e tem 200; outro recusa excesso de peso e tem 422; o terceiro está travado sem energia e tem 503"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><g fill="#0f1419" stroke="#64748b" stroke-width="2"><rect x="18" y="34" width="108" height="158" rx="4"/><rect x="146" y="34" width="108" height="158" rx="4"/><rect x="274" y="34" width="108" height="158" rx="4"/></g><g stroke="#94a3b8" stroke-width="3"><path d="M72 34V62M200 34V104M328 34V84"/></g><rect x="34" y="62" width="76" height="84" rx="5" fill="#173a30" stroke="#34d399" stroke-width="3"/><rect x="162" y="104" width="76" height="84" rx="5" fill="#4a3c10" stroke="#facc15" stroke-width="3"/><rect x="290" y="84" width="76" height="84" rx="5" fill="#3a2226" stroke="#fb8b8b" stroke-width="3"/><g fill="#e6edf3"><circle cx="72" cy="92" r="10"/><path d="M56 142q0-34 16-34t16 34z"/><g fill="#facc15"><rect x="170" y="152" width="28" height="30" rx="3"/><rect x="202" y="152" width="28" height="30" rx="3"/><rect x="186" y="120" width="28" height="30" rx="3"/></g></g><path d="M334 96l-18 30h14l-8 30 22-36h-14z" fill="#fb8b8b"/><path d="M304 98l48 58" stroke="#e6edf3" stroke-width="5"/><g class="move"><path d="M72 56l-9 12h18z" fill="#34d399"><animateTransform attributeName="transform" type="translate" values="0 -2;0 -14;0 -2" dur="2s" repeatCount="indefinite"/></path></g><g font-size="15" text-anchor="middle" fill="#e6edf3"><text x="72" y="24">Sobe</text><text x="200" y="24">Peso demais</text><text x="328" y="24">Sem energia</text></g><g font-size="20" font-weight="700" text-anchor="middle"><text x="72" y="220" fill="#34d399">200</text><text x="200" y="220" fill="#facc15">422</text><text x="328" y="220" fill="#fb8b8b">503</text></g><g font-size="15" text-anchor="middle" fill="#a9b7c6"><text x="72" y="244">sucesso</text><text x="200" y="244">recusa</text><text x="328" y="244">falha</text></g></svg>
+'''
+
+[[visuais]]
+id = "casos"
+secao = "linhas"
+titulo = "O caso de zero pessoas caiu na coluna errada"
+como = "Mapa. Cada linha é um caso da tabela. O 1 marca o código que saiu. A última linha deveria estar em 422."
+alt = "Quatro casos por três códigos: 90 por 3 deu 200; negativo e letras deram 422; zero pessoas deu 500"
+spec = '''{"type":"heatmap","title":"","represents":"código recebido em cada caso","rows":["90 por 3","-90 por 3","em letras","0 pessoas"],"cols":["200","422","500"],"values":[[1,0,0],[0,1,0],[0,1,0],[0,0,1]]}'''

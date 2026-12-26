@@ -1,0 +1,202 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Uma regra que nunca pode ser quebrada precisa morar no banco, onde toda escrita passa. A conferência no código ajuda a pessoa, mas não segura dois pedidos ao mesmo tempo."
+imagine = """
+Duas pessoas olham a folha de reservas da quadra e veem a linha das 19h em branco. As duas vão buscar uma caneta. Quando voltam, cada uma escreve por cima da outra.
+
+Olhar antes não reservou nada. Se a folha tivesse um único gancho com uma única plaquinha para as 19h, a segunda pessoa encontraria o gancho vazio. A **restrição** é o gancho.
+"""
+
+[preveja]
+intro = 'O programa imita dois pedidos quase simultâneos: os dois consultam antes de qualquer um gravar. A tabela tem a regra `UNIQUE (sala, hora)`, "este par não se repete".'
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE reserva (sala TEXT, hora INTEGER, grupo TEXT, UNIQUE (sala, hora))")
+
+def livre():
+    consulta = "SELECT count(*) FROM reserva WHERE sala = 'A' AND hora = 19"
+    return banco.execute(consulta).fetchone()[0] == 0
+
+pedidos = [("coral", livre()), ("teatro", livre())]
+print(pedidos)
+for grupo, viu_livre in pedidos:
+    if viu_livre:
+        try:
+            banco.execute("INSERT INTO reserva VALUES ('A', 19, ?)", (grupo,))
+            print(grupo, "reservou")
+        except sqlite3.IntegrityError as erro:
+            print(grupo, "recusado:", erro)
+'''
+pergunta = "Os dois viram a sala livre. O que acontece com o teatro: reserva também, é recusado pelo `if` ou é recusado pelo banco?"
+resposta = "É recusado pelo banco. O `if` deixou passar, porque a consulta dele foi feita antes da reserva do coral. O `UNIQUE` olhou o estado no instante da escrita e recusou com `IntegrityError`."
+
+[rodar]
+intro = "Olhe `pedidos`: os dois valores são `True`. A conferência do código foi enganada pelo tempo."
+
+[[linhas]]
+n = 1
+faz = "Traz o SQLite."
+porque = "Restrições existem em todos os bancos relacionais."
+[[linhas]]
+n = 3
+faz = "Abre um banco em memória."
+porque = "Uma conexão só é suficiente para mostrar a ordem dos fatos."
+[[linhas]]
+n = 4
+faz = "Cria a tabela com a regra."
+porque = "O par sala e hora é único; o grupo pode repetir em outra hora."
+[[linhas]]
+n = 6
+faz = "Define a conferência feita no código."
+porque = "É o que muitos programas usam sozinho."
+[[linhas]]
+n = 7
+faz = "Conta reservas da sala A às 19h."
+porque = "A resposta vale só para este instante."
+[[linhas]]
+n = 8
+faz = "Diz se não há nenhuma."
+porque = "Verdadeiro agora não quer dizer verdadeiro daqui a pouco."
+[[linhas]]
+n = 10
+faz = "Os dois grupos conferem antes de gravar."
+porque = "É o que acontece com dois pedidos juntos em um servidor."
+[[linhas]]
+n = 11
+faz = "Mostra o que cada um viu."
+porque = "Os dois acreditam que podem reservar."
+[[linhas]]
+n = 12
+faz = "Percorre os pedidos."
+porque = "Agora cada um tenta gravar."
+[[linhas]]
+n = 13
+faz = "Aplica a conferência do código."
+porque = "Ela não barra ninguém."
+[[linhas]]
+n = 14
+faz = "Prepara-se para a recusa do banco."
+porque = "A recusa é parte normal do caminho, não um acidente."
+[[linhas]]
+n = 15
+faz = "Tenta gravar."
+porque = "O banco confere a regra junto com a escrita, sem intervalo."
+[[linhas]]
+n = 16
+faz = "Confirma."
+porque = "Só chega aqui quem gravou."
+[[linhas]]
+n = 17
+faz = "Pega a recusa."
+porque = "O tipo do erro diz que uma regra seria quebrada."
+[[linhas]]
+n = 18
+faz = "Explica."
+porque = "Em uma API, este caso viraria um 409."
+
+[quebre]
+intro = "Outra regra: toda reserva aponta para uma sala que existe. `REFERENCES` declara isso. Alguém reserva a sala 99."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE sala (id INTEGER PRIMARY KEY)")
+banco.execute("CREATE TABLE reserva (sala_id INTEGER REFERENCES sala (id))")
+banco.execute("INSERT INTO sala VALUES (1)")
+banco.commit()
+try:
+    banco.execute("INSERT INTO reserva VALUES (99)")
+    print("reservou a sala 99")
+except sqlite3.IntegrityError as erro:
+    print("recusado:", erro)
+'''
+ler = """
+O programa reservou uma sala que não existe. A regra está escrita na tabela, e ninguém a cobrou.
+
+No SQLite, a chave estrangeira vem desligada em cada conexão, para não quebrar programas antigos. A declaração sozinha não protege.
+"""
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("PRAGMA foreign_keys = ON")
+banco.execute("CREATE TABLE sala (id INTEGER PRIMARY KEY)")
+banco.execute("CREATE TABLE reserva (sala_id INTEGER REFERENCES sala (id))")
+banco.execute("INSERT INTO sala VALUES (1)")
+banco.commit()
+try:
+    banco.execute("INSERT INTO reserva VALUES (99)")
+    print("reservou a sala 99")
+except sqlite3.IntegrityError as erro:
+    print("recusado:", erro)
+'''
+porque = "Ligue a opção em toda conexão, no mesmo lugar em que ela é aberta. E teste cada regra tentando quebrá-la: foi a tentativa, e não a leitura da tabela, que mostrou o buraco."
+
+[agora]
+pedido = 'Uma oficina tem 2 vagas. Crie a tabela `oficina` com `CHECK (vagas >= 0)`. Inscreva três pessoas, diminuindo 1 a cada vez, sem perguntar antes quantas vagas há. Quem não couber recebe "oficina lotada".'
+dica = "`UPDATE oficina SET vagas = vagas - 1` faz a conta dentro do banco. Se o resultado quebrar a regra, vem `IntegrityError`."
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE oficina (vagas INTEGER CHECK (vagas >= 0))")
+banco.execute("INSERT INTO oficina VALUES (2)")
+for pessoa in ["Ana", "Bento", "Caio"]:
+    try:
+        banco.execute("UPDATE oficina SET vagas = vagas - 1")
+        print(pessoa, "entrou")
+    except sqlite3.IntegrityError as erro:
+        print(pessoa, "oficina lotada:", erro)
+print("vagas:", banco.execute("SELECT vagas FROM oficina").fetchone()[0])
+'''
+explica = "Ninguém leu o número de vagas em Python para depois gravar. A conta e a regra acontecem juntas, no banco. O zero final continua sendo zero, qualquer que seja a quantidade de programas inscrevendo pessoas."
+
+[lembrar]
+resumo = "Confira no código para ajudar; restrinja no banco para garantir."
+[[lembrar.perguntas]]
+p = "Se o banco já recusa, por que conferir também no código?"
+r = "Para avisar cedo e com uma frase clara. A conferência é cortesia; a restrição é garantia."
+[[lembrar.perguntas]]
+p = "Que restrições existem?"
+r = "`PRIMARY KEY`, `UNIQUE`, `NOT NULL`, `CHECK` e `REFERENCES`, a chave estrangeira."
+[[lembrar.perguntas]]
+p = "Quando uma regra não cabe em uma restrição?"
+r = "Quando depende de outros sistemas, do horário ou de muitas linhas somadas. Aí ela fica no código, dentro de uma transação que trave o que for lido."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bailis e outros (2015), Feral Concurrency Control: An Empirical Investigation of Modern Application Integrity"
+url = "https://doi.org/10.1145/2723372.2737784"
+apoia = "Em aplicações Rails de código aberto, as regras costumam ficar no código do aplicativo, e não em transações do banco. DOI 10.1145/2723372.2737784."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite, CREATE TABLE"
+url = "https://sqlite.org/lang_createtable.html"
+apoia = "As restrições de coluna e de tabela."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite, PRAGMA foreign_keys"
+url = "https://sqlite.org/pragma.html"
+apoia = "A opção que liga a cobrança das chaves estrangeiras."
+
+[[visuais]]
+id = "gancho"
+secao = "imagine"
+titulo = "Quem chega depois encontra o gancho vazio"
+como = "Ilustração. Há uma plaquinha só para as 19h. O coral a levou; o teatro não tem o que pegar."
+alt = "Um quadro com três ganchos; os das 18h e 20h têm plaquinha, o das 19h está vazio porque a pessoa do coral segura a plaquinha; a do teatro fica sem"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="60" y="14" width="280" height="104" rx="8" fill="#6b4a2b"/><g fill="none" stroke="#e6edf3" stroke-width="4" stroke-linecap="round"><path d="M112 32v10a7 7 0 0 0 14 0M194 32v10a7 7 0 0 0 14 0M276 32v10a7 7 0 0 0 14 0"/></g><g fill="#f3ead2"><rect x="92" y="54" width="56" height="42" rx="5"/><rect x="256" y="54" width="56" height="42" rx="5"/></g><rect x="174" y="54" width="56" height="42" rx="5" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4"/><g font-size="18" font-weight="700" text-anchor="middle"><text x="120" y="81" fill="#1d2630">18h</text><text x="284" y="81" fill="#1d2630">20h</text><text x="202" y="81" fill="#facc15">?</text></g><g><circle cx="96" cy="164" r="20" fill="#b7793f"/><path d="M60 236q0-50 36-50t36 50z" fill="#34d399"/><rect x="126" y="176" width="56" height="42" rx="5" fill="#facc15"/><path d="M114 216l13-4" stroke="#b7793f" stroke-width="9" stroke-linecap="round"/><text x="157" y="203" text-anchor="middle" font-size="16" font-weight="700" fill="#1d2630">19h</text></g><g><circle cx="300" cy="164" r="20" fill="#7a4a2a"/><path d="M264 236q0-50 36-50t36 50z" fill="#c084fc"/><path d="M270 206l-22-20" stroke="#7a4a2a" stroke-width="9" stroke-linecap="round"/><path d="M226 166l18 18M244 166l-18 18" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="110" y="254">coral: reservou</text><text x="296" y="254">teatro: recusado</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M202 100V140H154V174"/></circle></svg>
+'''
+
+[[visuais]]
+id = "tempo"
+secao = "linhas"
+titulo = "Entre olhar e gravar, o mundo muda"
+como = "Sequência. O tempo desce. Os dois olham antes de alguém gravar; só a última resposta vem da restrição."
+alt = "Coral e teatro perguntam ao banco e ouvem livre; o coral grava; o teatro tenta gravar e é recusado"
+spec = '''{"type":"sequence","title":"","represents":"duas reservas juntas","width":640,"tipos":{"app":"Grupo","silver":"Tabela"},"participants":[{"id":"c","label":"Coral","kind":"app"},{"id":"b","label":"reserva","kind":"silver"},{"id":"t","label":"Teatro","kind":"app"}],"messages":[{"from":"b","to":"c","label":"livre","kind":"return"},{"from":"b","to":"t","label":"livre","kind":"return"},{"from":"c","to":"b","label":"grava 19h","kind":"sync"},{"from":"t","to":"b","label":"tenta 19h","kind":"sync"},{"from":"b","to":"t","label":"recusa","kind":"return"}]}'''

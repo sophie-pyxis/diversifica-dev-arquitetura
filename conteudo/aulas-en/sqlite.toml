@@ -1,0 +1,184 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A database keeps rows in tables and answers questions written in SQL. SQLite does this inside your program, in a single file."
+imagine = """
+A health centre keeps record cards in a filing cabinet. Each drawer takes one type of card, with the same fields printed on it. To find someone, you do not tip the drawer onto the floor: you ask the records clerk for "the cards with vaccinations up to date, in order of name".
+
+The drawer is the **table**, the card is the **row**, the printed field is the **column**. SQL is the language of the request: you say what you want, not how to look for it.
+"""
+
+[preveja]
+intro = "`:memory:` creates a database that exists only while the program runs. The words in capitals are SQL commands; the capitals are a custom, not a rule."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE book (id INTEGER PRIMARY KEY, title TEXT, pages INTEGER)")
+database.execute("INSERT INTO book (title, pages) VALUES ('Animal Farm', 112)")
+database.execute("INSERT INTO book (title, pages) VALUES ('Small Island', 533)")
+database.execute("INSERT INTO book (title, pages) VALUES ('Emma', 474)")
+
+question = "SELECT id, title FROM book WHERE pages > 200 ORDER BY title"
+rows = database.execute(question).fetchall()
+for id, title in rows:
+    print(id, title)
+total = database.execute("SELECT count(*) FROM book").fetchone()
+print(total)
+'''
+pergunta = "Nobody supplied the `id`. Which row appears first: `2 Small Island`, `3 Emma` or `None Emma`?"
+resposta = "`3 Emma` appears. The database numbered the rows on its own, because `id` is the integer primary key. The order came from `ORDER BY title`: E comes before S. Animal Farm was left out because of its number of pages."
+
+[rodar]
+intro = "Look at `rows` and `total`. Each row from the database arrives as a tuple, even when there is only one value: `(3,)`. The page counts are approximate, for the example only."
+
+[[linhas]]
+n = 1
+faz = "Brings in the module that comes with Python."
+porque = "There is no server to install."
+[[linhas]]
+n = 3
+faz = "Opens a database in memory."
+porque = "With a file name instead, the data would stay on the disk."
+[[linhas]]
+n = 4
+faz = "Creates the table with three columns."
+porque = "`PRIMARY KEY` is the value that identifies each row, with no repeats."
+[[linhas]]
+n = 5
+faz = "Inserts the first book."
+porque = "Naming the columns means you do not depend on their order."
+[[linhas]]
+n = 6
+faz = "Inserts the second."
+porque = "Text in SQL uses single quotes."
+[[linhas]]
+n = 7
+faz = "Inserts the third."
+porque = "Each `INSERT` adds one row."
+[[linhas]]
+n = 9
+faz = "Writes the question."
+porque = "Four parts: which columns, from which table, on what condition and in what order."
+[[linhas]]
+n = 10
+faz = "Asks the question and gathers the rows in a list."
+porque = "`fetchall` brings back everything. On large tables, ask for only a part."
+[[linhas]]
+n = 11
+faz = "Goes through the rows."
+porque = "The tuple opens up into two names."
+[[linhas]]
+n = 12
+faz = "Shows the number and the title."
+porque = "Only the two requested columns came back."
+[[linhas]]
+n = 13
+faz = "Asks for the count and takes one row."
+porque = "`fetchone` brings back the first row of the result."
+[[linhas]]
+n = 14
+faz = "Shows the count."
+porque = "The comma in `(3,)` shows that this is a tuple with one item."
+
+[quebre]
+intro = "Now the database is a file. The program stores a book, closes it and opens it again."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect("library.db")
+database.execute("CREATE TABLE book (title TEXT)")
+database.execute("INSERT INTO book VALUES ('Emma')")
+print("before closing:", database.execute("SELECT * FROM book").fetchall())
+database.close()
+
+database = sqlite3.connect("library.db")
+print("after opening:", database.execute("SELECT * FROM book").fetchall())
+database.close()
+'''
+ler = """
+Before closing, the book was there. After opening, the list is empty. The table exists; the row does not.
+
+The `INSERT` opened a transaction, a draft that only this connection can see. Nobody confirmed the draft, and on closing it was discarded.
+"""
+conserto = '''
+import sqlite3
+
+database = sqlite3.connect("library.db")
+database.execute("CREATE TABLE book (title TEXT)")
+database.execute("INSERT INTO book VALUES ('Emma')")
+database.commit()
+print("before closing:", database.execute("SELECT * FROM book").fetchall())
+database.close()
+
+database = sqlite3.connect("library.db")
+print("after opening:", database.execute("SELECT * FROM book").fetchall())
+database.close()
+'''
+porque = "`commit()` confirms what was written. A test that looks through the same connection does not catch this mistake, because it sees its own draft. Always check with a new connection."
+
+[agora]
+pedido = "Correct and delete. Starting from the three books, change the pages of Animal Farm to 128 with `UPDATE` and delete Small Island with `DELETE`. Show how many rows each command touched and what is left."
+dica = "`UPDATE book SET pages = 128 WHERE ...`. The result of `execute` has `.rowcount`. Think about what would happen without the `WHERE`."
+solucao = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE book (id INTEGER PRIMARY KEY, title TEXT, pages INTEGER)")
+database.execute("""INSERT INTO book (title, pages)
+                 VALUES ('Animal Farm', 112), ('Small Island', 533), ('Emma', 474)""")
+changed = database.execute("UPDATE book SET pages = 128 WHERE id = 1").rowcount
+deleted = database.execute("DELETE FROM book WHERE id = 2").rowcount
+database.commit()
+print("changed:", changed, "deleted:", deleted)
+for row in database.execute("SELECT * FROM book ORDER BY id"):
+    print(row)
+'''
+explica = "Without `WHERE`, both commands apply to the whole table. Checking `rowcount` before the `commit()` is a safeguard: if it says 3 instead of 1, call `rollback()` and the draft disappears."
+
+[lembrar]
+resumo = "Create the table, insert, confirm with `commit` and ask with `SELECT`."
+[[lembrar.perguntas]]
+p = "Without `ORDER BY`, in what order do the rows arrive?"
+r = "In no guaranteed order. If the order matters, ask for it."
+[[lembrar.perguntas]]
+p = "When does SQLite stop being a good choice?"
+r = "When many programs need to write at the same time, or when machines reach the database over a network. It accepts one write at a time."
+[[lembrar.perguntas]]
+p = "What is the primary key for?"
+r = "To point to one row without any doubt, even if two books have the same title."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gaffney and others (2022), SQLite: past, present, and future"
+url = "https://doi.org/10.14778/3554821.3554842"
+apoia = "SQLite runs inside the program, in one file, and is described as the most widely deployed database engine in the world. DOI 10.14778/3554821.3554842."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Codd (1970), A relational model of data for large shared data banks"
+url = "https://doi.org/10.1145/362384.362685"
+apoia = "The article that proposed keeping data in relations, the basis of tables. DOI 10.1145/362384.362685."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: sqlite3"
+url = "https://docs.python.org/3/library/sqlite3.html"
+apoia = "Connection, `execute`, `commit` and the transaction opened by `INSERT`."
+
+[[visuais]]
+id = "gaveta"
+secao = "imagine"
+titulo = "A table holds cards of the same format"
+como = "Illustration. The open drawer is the table. Each card is a row, and the printed fields are the columns."
+alt = "A steel cabinet with one open drawer; three cards with id, title and pages come out of it"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="14" y="16" width="112" height="228" rx="6" fill="#64748b"/><g fill="#94a3b8"><rect x="22" y="26" width="96" height="62" rx="4"/><rect x="22" y="172" width="96" height="62" rx="4"/></g><g fill="#334155"><rect x="52" y="52" width="36" height="8" rx="4"/><rect x="52" y="198" width="36" height="8" rx="4"/></g><rect x="22" y="98" width="96" height="66" fill="#0f1419"/><path d="M118 98l26 14v80l-26-28z" fill="#475569"/><rect x="40" y="112" width="104" height="80" rx="4" fill="#cbd5e1"/><text x="92" y="146" text-anchor="middle" font-size="18" font-weight="700" fill="#1d2630">book</text><text x="92" y="170" text-anchor="middle" font-size="15" fill="#1d2630">table</text><g font-size="15" fill="#facc15"><text x="176" y="34">id</text><text x="212" y="34">title</text><text x="324" y="34">pages</text></g><g fill="#f3ead2"><rect x="162" y="46" width="226" height="46" rx="5"/><rect x="162" y="104" width="226" height="46" rx="5"/><rect x="162" y="162" width="226" height="46" rx="5"/></g><g stroke="#c9b98a" stroke-width="2"><path d="M202 46v46M316 46v46M202 104v46M316 104v46M202 162v46M316 162v46"/></g><g fill="#1d2630" font-size="16"><text x="177" y="75">1</text><text x="177" y="133">2</text><text x="177" y="191">3</text><text x="210" y="75">Animal Farm</text><text x="210" y="133">Small Island</text><text x="210" y="191" font-size="16">Emma</text><text x="338" y="75">112</text><text x="338" y="133">533</text><text x="338" y="191">474</text></g><text x="275" y="238" text-anchor="middle" font-size="15" fill="#a9b7c6">each card is a row</text><path d="M148 152H160" stroke="#facc15" stroke-width="3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M144 152H164"/></circle></svg>
+'''
+
+[[visuais]]
+id = "filtro"
+secao = "linhas"
+titulo = "The question narrows the table in stages"
+como = "Stages. Start with all the rows and follow the arrow. This is the order for thinking, not necessarily the one the database uses."
+alt = "Four stages: from the book table, filter more than 200 pages, choose id and title, sort by title"
+spec = '''{"type":"chevrons","title":"","represents":"how to read the SELECT","steps":[{"label":"FROM","sub":"3 rows"},{"label":"WHERE","sub":"2 left"},{"label":"SELECT","sub":"2 columns"},{"label":"ORDER BY","sub":"by title"}]}'''

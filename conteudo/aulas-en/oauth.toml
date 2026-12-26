@@ -1,0 +1,205 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "OAuth 2.0 lets an app act for you within a limit. OpenID Connect adds the answer to another question: who are you? They are two tokens, with different destinations."
+imagine = """
+You cannot get to the depot to collect a parcel. You sign a letter: "Ben may collect one parcel on my behalf, today". The letter does not prove who Ben is, and does not let him open your bank account. It only says what he may do.
+
+An identity card does the opposite: it says who the person is and authorises nothing. **Authorising** and **identifying** are different papers, even when they come from the same desk.
+"""
+
+[preveja]
+intro = 'An album app wants to read photos kept in another service. The authorisation server issued two tokens. The `aud` field, for "audience", says who each one was made for. Everything here is simulated, with a test key.'
+codigo = '''
+import jwt
+
+KEY = "test-key-" * 4
+id_token = jwt.encode({"sub": "ana", "aud": "album-app"}, KEY, algorithm="HS256")
+access = jwt.encode({"sub": "ana", "aud": "photo-api", "scope": "photos:read"}, KEY, algorithm="HS256")
+
+def photo_api(token, permission):
+    try:
+        data = jwt.decode(token, KEY, algorithms=["HS256"], audience="photo-api")
+    except jwt.InvalidAudienceError:
+        return 401
+    return 200 if permission in data["scope"].split() else 403
+
+print("ID token, read:", photo_api(id_token, "photos:read"))
+print("access, read:", photo_api(access, "photos:read"))
+print("access, delete:", photo_api(access, "photos:delete"))
+'''
+pergunta = "The ID token is genuine and says that the person is Ana, the owner of the photos. Does the API answer 200, 401 or 403?"
+resposta = "It answers 401. The ID token was made for the app to know who logged in; its audience is `album-app`. The API accepts only tokens made for it. With the access token, reading works and deleting gets a 403: the authorisation was for reading only."
+
+[rodar]
+intro = "Compare the content of the two tokens on the lines that create them. The `sub` is the same. What changes is who it is for and what it is for."
+
+[[linhas]]
+n = 1
+faz = "Brings in PyJWT."
+porque = "It plays both the authorisation server and the API."
+[[linhas]]
+n = 3
+faz = "Sets a test key."
+porque = "In real life, the server signs with a private key and the API checks with the public one. That way the API cannot create tokens."
+[[linhas]]
+n = 4
+faz = "Creates the ID token."
+porque = "This is the OpenID Connect part. The standard also requires `iss`, `exp` and `iat`, left out here."
+[[linhas]]
+n = 5
+faz = "Creates the access token."
+porque = "This is the OAuth part. `scope` lists what was authorised. In many services it is not even a JWT."
+[[linhas]]
+n = 7
+faz = "Defines the API that keeps the photos."
+porque = "In OAuth's vocabulary, it is the resource server."
+[[linhas]]
+n = 8
+faz = "Prepares for a refusal."
+porque = "The token may be genuine and belong to another door."
+[[linhas]]
+n = 9
+faz = "Checks the signature and the audience."
+porque = "This line stops a token made for one place from working in another."
+[[linhas]]
+n = 10
+faz = "Catches the wrong audience."
+porque = "PyJWT separates each reason into its own type of error."
+[[linhas]]
+n = 11
+faz = "Answers 401."
+porque = "It means: I do not accept this credential."
+[[linhas]]
+n = 12
+faz = "Looks for the permission in the scope."
+porque = "403 means: I know who you are, but you may not do this."
+[[linhas]]
+n = 14
+faz = "Tries with the ID token."
+porque = "Identity is not authorisation."
+[[linhas]]
+n = 15
+faz = "Reads with the access token."
+porque = "This is what Ana authorised."
+[[linhas]]
+n = 16
+faz = "Tries to delete with the same token."
+porque = "The limit is the reason OAuth exists."
+
+[quebre]
+intro = "The team found the audience error a nuisance and switched the check off. A token issued for some game, by the same server, reaches the API."
+codigo = '''
+import jwt
+
+KEY = "test-key-" * 4
+from_the_game = jwt.encode({"sub": "ana", "aud": "some-game"}, KEY, algorithm="HS256")
+
+def photo_api(token):
+    data = jwt.decode(token, KEY, algorithms=["HS256"], options={"verify_aud": False})
+    return f"200: photos of {data['sub']}"
+
+print("the game asks for the photos:", photo_api(from_the_game))
+'''
+ler = """
+The game received Ana's photos. She only logged in to the game; she never authorised it to see photos.
+
+The signature is genuine, because the same server serves both. A valid signature answers "who issued it?". The question "who is it for?" is missing.
+"""
+conserto = '''
+import jwt
+
+KEY = "test-key-" * 4
+from_the_game = jwt.encode({"sub": "ana", "aud": "some-game"}, KEY, algorithm="HS256")
+
+def photo_api(token):
+    try:
+        data = jwt.decode(token, KEY, algorithms=["HS256"], audience="photo-api")
+    except jwt.InvalidAudienceError:
+        return "401: this token is not for this API"
+    return f"200: photos of {data['sub']}"
+
+print("the game asks for the photos:", photo_api(from_the_game))
+'''
+porque = "An API always checks: signature, issuer (`iss`), audience (`aud`), expiry (`exp`) and scope. Each item closes a door that the others leave open."
+
+[agora]
+pedido = "In the code flow, the browser brings back a code that the app exchanges for tokens. PKCE stops a stolen code from being useful. The app draws a random secret, sends its digest at the start and shows the secret at the exchange. Write `challenge(secret)` and `exchange(secret)`. Use the example secret from RFC 7636."
+dica = "The challenge is the SHA-256 of the secret, in URL-safe base64 and without the `=` signs at the end. The RFC's example is `dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk`."
+solucao = '''
+import base64
+import hashlib
+import hmac
+
+def challenge(secret):
+    digest = hashlib.sha256(secret.encode()).digest()
+    return base64.urlsafe_b64encode(digest).decode().rstrip("=")
+
+secret = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+stored = challenge(secret)
+
+def exchange(presented):
+    matches = hmac.compare_digest(challenge(presented), stored)
+    return "tokens issued" if matches else "exchange refused"
+
+print("challenge:", stored)
+print("the app:", exchange(secret))
+print("whoever stole the code:", exchange("a-guess"))
+'''
+explica = "The challenge goes through the browser, and that does no harm: there is no way back from the digest to the secret. RFC 9700 requires PKCE for apps that cannot keep a secret, such as those on phones and in the browser, and recommends it for the others. In a real project, use a ready-made library and draw a new secret for each login."
+
+[lembrar]
+resumo = "Access token: what the app may do in the API. ID token: who logged in, for the app."
+[[lembrar.perguntas]]
+p = "Is \"log in with another company's account\" OAuth or OpenID Connect?"
+r = "OpenID Connect, which uses OAuth underneath. OAuth alone does not say, in a standard way, who logged in."
+[[lembrar.perguntas]]
+p = "What are the four roles in OAuth?"
+r = "The resource owner, the client (the app), the authorisation server and the resource server (the API)."
+[[lembrar.perguntas]]
+p = "Why does the app never ask for the person's password?"
+r = "Because with the password it could do everything, for ever. A token has a limit and a deadline, and can be cancelled."
+[[lembrar.perguntas]]
+p = "Which flow do you use when there is no person, only two services?"
+r = "Client credentials: the service identifies itself and receives an access token."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 6749 (2012), The OAuth 2.0 Authorization Framework"
+url = "https://www.rfc-editor.org/rfc/rfc6749.html"
+apoia = "The four roles, the scope and the code flow."
+
+[[fontes]]
+tipo = "norma"
+texto = "OpenID Foundation, OpenID Connect Core 1.0"
+url = "https://openid.net/specs/openid-connect-core-1_0.html"
+apoia = "The ID token, its required fields and the audience equal to the app."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9700 (2025), Best Current Practice for OAuth 2.0 Security"
+url = "https://www.rfc-editor.org/rfc/rfc9700.html"
+apoia = "PKCE, audience restriction and the flows that should no longer be used."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Fett, Küsters and Schmitz (2016), A Comprehensive Formal Security Analysis of OAuth 2.0"
+url = "https://doi.org/10.1145/2976749.2978385"
+apoia = "A formal analysis that treats authorisation and authentication as separate guarantees. DOI 10.1145/2976749.2978385."
+
+[[visuais]]
+id = "papeis"
+secao = "imagine"
+titulo = "One paper says what is allowed; the other says who it is"
+como = "Illustration. Compare the two documents and where each one goes."
+alt = "A signed letter, with permission to read photos, goes to the API; an identity card with the name Ana goes to the app"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="18" y="16" width="168" height="140" rx="4" fill="#f3ead2"/><g fill="#1d2630"><text x="32" y="42" font-size="16" font-weight="700">Permission</text><text x="32" y="70" font-size="15">may: read photos</text><text x="32" y="94" font-size="15">for: photo-api</text></g><path d="M34 132q14-22 22-4t18-4 16 2 26-6" fill="none" stroke="#1f5fa8" stroke-width="3"/><circle cx="160" cy="130" r="15" fill="#b91c1c"/><rect x="214" y="30" width="168" height="112" rx="10" fill="#dbeafe"/><rect x="214" y="30" width="168" height="26" rx="10" fill="#1f5fa8"/><text x="298" y="49" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">ID token</text><circle cx="248" cy="84" r="13" fill="#b7793f"/><path d="M226 128q0-28 22-28t22 28z" fill="#c084fc"/><g fill="#1d2630"><text x="282" y="86" font-size="19" font-weight="700">Ana</text><text x="282" y="112" font-size="15">for: app</text></g><g stroke="#a9b7c6" stroke-width="3"><path d="M102 160V192M298 146V192"/></g><path d="M95 190h14l-7 12zM291 190h14l-7 12z" fill="#a9b7c6"/><g stroke-width="2"><rect x="32" y="206" width="140" height="42" rx="8" fill="#173a30" stroke="#34d399"/><rect x="228" y="206" width="140" height="42" rx="8" fill="#322a46" stroke="#c084fc"/></g><g font-size="16" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="102" y="232">Photo API</text><text x="298" y="232">App</text></g><g fill="#facc15"><circle class="pulso" r="5"><animateMotion dur="2.2s" repeatCount="indefinite" path="M102 158V200"/></circle><circle class="pulso" r="5"><animateMotion dur="2.2s" repeatCount="indefinite" path="M298 146V200"/></circle></g></svg>
+'''
+
+[[visuais]]
+id = "fluxo"
+secao = "agora"
+titulo = "The password goes only to the authorisation server"
+como = "Sequence of the code flow, shortened. Time runs downwards. The app sees the code and the tokens, never the password."
+alt = "The app sends the challenge, Ana logs in at the authorisation server, the app receives the code, exchanges it with the secret, receives the tokens and calls the API"
+spec = '''{"type":"sequence","title":"","represents":"the code flow with PKCE","width":640,"tipos":{"app":"Wants access","control":"Authorises","gold":"Keeps data"},"participants":[{"id":"a","label":"App","kind":"app"},{"id":"s","label":"Auth server","kind":"control"},{"id":"r","label":"Photo API","kind":"gold"}],"messages":[{"from":"a","to":"s","label":"login, challenge","kind":"sync"},{"from":"s","to":"a","label":"code","kind":"return"},{"from":"a","to":"s","label":"code and secret","kind":"sync"},{"from":"s","to":"a","label":"two tokens","kind":"return"},{"from":"a","to":"r","label":"access token","kind":"sync"}]}'''

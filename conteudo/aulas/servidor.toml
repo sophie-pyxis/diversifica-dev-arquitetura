@@ -1,0 +1,205 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um servidor é um programa que espera, lê um texto que chega pela rede e responde com outro texto. O HTTP combina a forma desses dois textos."
+imagine = """
+Uma pessoa trabalha na portaria de um teatro. Ela fica junto a uma janela com número. Alguém chega, entrega um bilhete dobrado, e ela lê, escreve a resposta em outro papel e devolve pela mesma janela.
+
+A janela com número é a **porta**: o lugar em que o programa escuta. O bilhete é o pedido. Este curso usa o endereço `127.0.0.1`, que é a sua própria máquina, então o bilhete não sai de casa.
+"""
+
+[preveja]
+intro = "O programa faz os dois papéis: o servidor e o cliente, que é quem pede. `http.client` escreve um pedido como um navegador faria. O servidor mostra o que chegou, sem enfeite."
+codigo = '''
+import http.client
+import socket
+
+def conversar(corpo):
+    with socket.create_server(("127.0.0.1", 0)) as servidor:
+        cliente = http.client.HTTPConnection(*servidor.getsockname())
+        cliente.request("GET", "/horario", headers={"Host": "teatro.test"})
+        conexao, _ = servidor.accept()
+        pedido = conexao.recv(1024).decode()
+        tamanho = len(corpo.encode())
+        inicio = f"HTTP/1.1 200 OK\r\nContent-Length: {tamanho}\r\n\r\n"
+        conexao.sendall(inicio.encode() + corpo.encode())
+        return pedido.splitlines(), cliente.getresponse().read().decode()
+
+pedido, corpo = conversar("Sessão às 20:00")
+for linha in pedido:
+    print(repr(linha))
+print(corpo)
+'''
+pergunta = "O cliente pediu só `/horario`. Quantas linhas chegam ao servidor: 1, 2 ou 4?"
+resposta = "Chegam 4. A primeira traz o método, o caminho e a versão. Depois vêm dois cabeçalhos. A última é uma linha vazia, que avisa: os cabeçalhos acabaram."
+
+[rodar]
+intro = "Olhe a lista `pedido`. O cabeçalho `Accept-Encoding` ninguém escreveu no programa: foi o cliente que acrescentou. A linha `''` é a linha vazia."
+
+[[linhas]]
+n = 1
+faz = "Traz um cliente HTTP pronto."
+porque = "Ele escreve o pedido no formato certo, para você olhar só o lado do servidor."
+[[linhas]]
+n = 2
+faz = "Traz os soquetes, as pontas de uma conexão de rede."
+porque = "Todo servidor web, por baixo, usa soquetes."
+[[linhas]]
+n = 4
+faz = "Define a conversa completa."
+porque = "As conexões ficam dentro da função e não precisam sobreviver a ela."
+[[linhas]]
+n = 5
+faz = "Abre um servidor na própria máquina."
+porque = "A porta 0 pede ao sistema qualquer porta livre. O `with` fecha o servidor no fim."
+[[linhas]]
+n = 6
+faz = "Cria o cliente com o endereço e a porta do servidor."
+porque = "`getsockname()` devolve o par endereço e porta, e o `*` entrega os dois separados."
+[[linhas]]
+n = 7
+faz = "Envia o pedido."
+porque = "O cabeçalho `Host` diz qual site a pessoa quer. Uma mesma máquina pode atender vários."
+[[linhas]]
+n = 8
+faz = "Aceita a conexão que estava esperando."
+porque = "Devolve um soquete novo, só para esta conversa. O `_` guarda o endereço de quem ligou, que não usamos."
+[[linhas]]
+n = 9
+faz = "Lê até 1024 bytes e transforma em texto."
+porque = "A rede carrega bytes, não texto. Um pedido maior chegaria em mais de uma leitura."
+[[linhas]]
+n = 10
+faz = "Conta os bytes da resposta."
+porque = "Letras com acento ocupam mais de um byte em UTF-8, por isso a conta é feita depois do `encode`."
+[[linhas]]
+n = 11
+faz = "Monta a primeira linha e um cabeçalho."
+porque = "`\\r\\n` termina cada linha no HTTP. As duas quebras seguidas formam a linha vazia."
+[[linhas]]
+n = 12
+faz = "Envia o início e o corpo."
+porque = "O cliente só entende a resposta se a ordem for esta."
+[[linhas]]
+n = 13
+faz = "Devolve o que o servidor leu e o que o cliente recebeu."
+porque = "Assim você compara os dois lados."
+[[linhas]]
+n = 15
+faz = "Faz a conversa."
+porque = "O texto do horário é o corpo da resposta."
+[[linhas]]
+n = 16
+faz = "Percorre as linhas do pedido."
+porque = "O pedido é texto comum, que se pode ler."
+[[linhas]]
+n = 17
+faz = "Mostra cada linha com aspas."
+porque = "Com `repr`, a linha vazia aparece em vez de sumir na tela."
+[[linhas]]
+n = 18
+faz = "Mostra o que o cliente recebeu."
+porque = "Chegou igual ao que saiu."
+
+[quebre]
+intro = "Agora o tamanho é contado em letras, e não em bytes. A frase tem acentos."
+codigo = '''
+import http.client
+import socket
+
+def conversar(corpo):
+    with socket.create_server(("127.0.0.1", 0)) as servidor:
+        cliente = http.client.HTTPConnection(*servidor.getsockname())
+        cliente.request("GET", "/horario")
+        conexao, _ = servidor.accept()
+        conexao.recv(1024)
+        inicio = f"HTTP/1.1 200 OK\r\nContent-Length: {len(corpo)}\r\n\r\n"
+        conexao.sendall(inicio.encode() + corpo.encode())
+        return cliente.getresponse().read().decode()
+
+print(conversar("Sessão às 20:00"))
+'''
+ler = """
+Não há mensagem de erro, mas o horário chegou como `20:`. Os dois últimos algarismos sumiram.
+
+A frase tem 15 letras e 17 bytes, porque `ã` e `à` ocupam 2 bytes cada. O cabeçalho prometeu 15, e o cliente parou de ler no décimo quinto.
+"""
+conserto = '''
+import http.client
+import socket
+
+def conversar(corpo):
+    with socket.create_server(("127.0.0.1", 0)) as servidor:
+        cliente = http.client.HTTPConnection(*servidor.getsockname())
+        cliente.request("GET", "/horario")
+        conexao, _ = servidor.accept()
+        conexao.recv(1024)
+        inicio = f"HTTP/1.1 200 OK\r\nContent-Length: {len(corpo.encode())}\r\n\r\n"
+        conexao.sendall(inicio.encode() + corpo.encode())
+        return cliente.getresponse().read().decode()
+
+print(conversar("Sessão às 20:00"))
+'''
+porque = "`Content-Length` conta bytes. Um programa testado só com texto sem acento passaria e falharia com a primeira pessoa chamada Conceição. Por detalhes assim, no trabalho usamos uma biblioteca, e não soquetes."
+
+[agora]
+pedido = "Escreva `responder(pedido)`, sem rede: recebe o texto do pedido e devolve o texto da resposta. O caminho `/horario` recebe 200. Qualquer outro recebe 404. Mostre a primeira linha das duas respostas."
+dica = "A primeira linha do pedido, separada por espaços, dá três partes: método, caminho e versão. Um dicionário liga cada caminho ao seu texto."
+solucao = '''
+paginas = {"/horario": "Sessão às 20:00"}
+
+def responder(pedido):
+    metodo, caminho, versao = pedido.splitlines()[0].split()
+    if caminho in paginas:
+        situacao, corpo = "200 OK", paginas[caminho]
+    else:
+        situacao, corpo = "404 Not Found", "Página não encontrada"
+    tamanho = len(corpo.encode())
+    return f"HTTP/1.1 {situacao}\r\nContent-Length: {tamanho}\r\n\r\n{corpo}"
+
+for caminho in ["/horario", "/camarim"]:
+    resposta = responder(f"GET {caminho} HTTP/1.1\r\nHost: teatro.test\r\n\r\n")
+    print(caminho, "->", resposta.splitlines()[0])
+'''
+explica = "Escolher uma resposta pelo caminho se chama **rotear**. Um framework web faz esta parte e também lê os cabeçalhos, conta os bytes e atende várias conexões. Você passa a escrever só o miolo."
+
+[lembrar]
+resumo = "Pedido e resposta são textos com a mesma forma: primeira linha, cabeçalhos, linha vazia e corpo."
+[[lembrar.perguntas]]
+p = "Como o servidor sabe que os cabeçalhos acabaram?"
+r = "Pela linha vazia. Depois dela vem o corpo, se houver."
+[[lembrar.perguntas]]
+p = "O que é `127.0.0.1`?"
+r = "O endereço da própria máquina. O que você envia para ele não sai para a rede."
+[[lembrar.perguntas]]
+p = "Por que este servidor não serve para uso real?"
+r = "Ele atende uma conexão e termina, supõe que o pedido chega em uma leitura e não trata pedido malformado nem criptografia."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9112 (2022), HTTP/1.1"
+url = "https://www.rfc-editor.org/rfc/rfc9112.html"
+apoia = "A forma da mensagem: linha inicial, cabeçalhos, linha vazia e corpo, com `Content-Length` em bytes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação de Python: http.server"
+url = "https://docs.python.org/pt-br/3/library/http.server.html"
+apoia = "Um servidor pronto para estudo, com o aviso de que não é recomendado em produção."
+
+[[visuais]]
+id = "mensagem"
+secao = "rodar"
+titulo = "Pedido e resposta têm as mesmas quatro partes"
+como = "Leia cada papel de cima para baixo. A faixa tracejada é a linha vazia que separa os cabeçalhos do corpo."
+alt = "Dois papéis lado a lado: o pedido GET com cabeçalhos, linha vazia e sem corpo; a resposta 200 com tamanho, linha vazia e o texto do horário"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><g font-size="16" font-weight="700" text-anchor="middle"><text x="103" y="28" fill="#6aaeff">Pedido</text><text x="297" y="28" fill="#34d399">Resposta</text></g><g stroke-width="2"><rect x="12" y="40" width="182" height="42" rx="6" fill="#1b3049" stroke="#6aaeff"/><rect x="12" y="88" width="182" height="60" rx="6" fill="#17202c" stroke="#6aaeff"/><rect x="12" y="154" width="182" height="28" rx="6" fill="#0f1419" stroke="#facc15" stroke-dasharray="6 5"/><rect x="12" y="188" width="182" height="46" rx="6" fill="#17202c" stroke="#64748b"/><rect x="206" y="40" width="182" height="42" rx="6" fill="#173a30" stroke="#34d399"/><rect x="206" y="88" width="182" height="60" rx="6" fill="#17202c" stroke="#34d399"/><rect x="206" y="154" width="182" height="28" rx="6" fill="#0f1419" stroke="#facc15" stroke-dasharray="6 5"/><rect x="206" y="188" width="182" height="46" rx="6" fill="#173a30" stroke="#34d399"/></g><g fill="#e6edf3" font-size="15" text-anchor="middle"><text x="103" y="66">GET /horario</text><text x="103" y="113">Host: teatro.test</text><text x="103" y="135">Accept-Encoding</text><text x="297" y="66">200 OK</text><text x="297" y="123">Content-Length: 17</text><text x="103" y="216" fill="#a9b7c6">sem corpo</text><text x="297" y="216">Sessão às 20:00</text></g><g fill="#facc15" font-size="15" text-anchor="middle"><text x="103" y="173">linha vazia</text><text x="297" y="173">linha vazia</text></g><text x="200" y="258" text-anchor="middle" font-size="15" fill="#a9b7c6">A linha vazia avisa: começa o corpo</text></svg>
+'''
+
+[[visuais]]
+id = "conversa"
+secao = "linhas"
+titulo = "O cliente fala primeiro; o servidor só responde"
+como = "Sequência. O tempo desce. Cada seta é um momento da função."
+alt = "Sequência entre cliente e servidor: conecta, envia o pedido, recebe o código 200 e o corpo"
+spec = '''{"type":"sequence","title":"","represents":"uma conversa HTTP","width":640,"tipos":{"app":"Quem pede","platform":"Quem escuta"},"participants":[{"id":"c","label":"Cliente","kind":"app"},{"id":"s","label":"Servidor","kind":"platform"}],"messages":[{"from":"c","to":"s","label":"conecta na porta","kind":"sync"},{"from":"c","to":"s","label":"GET /horario","kind":"sync"},{"from":"s","to":"c","label":"200 OK e o tamanho","kind":"return"},{"from":"s","to":"c","label":"o corpo","kind":"return"}]}'''
