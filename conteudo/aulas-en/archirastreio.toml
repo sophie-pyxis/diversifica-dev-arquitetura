@@ -1,0 +1,245 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "**Tracing** means following the links from a goal to the pieces that support it, and back. With the path written down, you can answer what a failure threatens and which work leads to no goal at all."
+imagine = """
+The living-room light will not come on. You follow the wire: bulb, switch, junction box, circuit breaker. The breaker has tripped.
+
+The same path works in reverse. Before switching that breaker off for building work, it pays to know that the neighbour's fridge is on the same line.
+"""
+
+[preveja]
+intro = """
+**The case.** The fictional council of Vale do Ipê has promised business licences in 2 days. Two servers need maintenance on the same weekend, and there are staff to watch over only one.
+
+`networkx` is a graph library: it keeps points and the arrows between them. Here each arrow means "supports". In ArchiMate these would be different relationships, such as assignment, realisation and serving; the program puts them all into one.
+"""
+codigo = '''
+import networkx as nx
+
+support = nx.DiGraph([
+    ("Server A", "Single Register"),
+    ("Single Register", "Look up address"),
+    ("Look up address", "Assess request"),
+    ("Inspection queue", "Assess request"),
+    ("Assess request", "Licence in 2 days"),
+    ("Server B", "News portal"),
+])
+goal = "Licence in 2 days"
+for server in ["Server A", "Server B"]:
+    if nx.has_path(support, server, goal):
+        print(" > ".join(nx.shortest_path(support, server, goal)))
+    else:
+        print(f"{server}: does not reach the goal")
+print("Pieces behind the goal:", len(nx.ancestors(support, goal)))
+'''
+pergunta = "The model has 8 points. How many pieces are behind the goal: 4, 5 or 7?"
+resposta = "There are 5: Server A, Single Register, Look up address, Inspection queue and Assess request. Server B and the portal exist, but have no path to the licence."
+
+[rodar]
+intro = "Follow Server A's path in the first line of output. Each `>` is a question: does this really support that?"
+
+[[linhas]]
+n = 1
+faz = "Brings in the library under a short name."
+porque = "It already knows how to search for paths, and we look after the meaning."
+[[linhas]]
+n = 3
+faz = "Creates a graph with arrows."
+porque = "`DiGraph` keeps the direction, without which \"supports\" says nothing."
+[[linhas]]
+n = 4
+faz = "The server supports the register."
+porque = "This is the step from technology to application."
+[[linhas]]
+n = 5
+faz = "The register supports the look-up."
+porque = "The application offers a service."
+[[linhas]]
+n = 6
+faz = "The look-up supports the assessment."
+porque = "The service reaches people's work."
+[[linhas]]
+n = 7
+faz = "The inspection queue supports the assessment too."
+porque = "Not all support is a system. Here there are people and a diary."
+[[linhas]]
+n = 8
+faz = "The assessment supports the promise."
+porque = "It is the last step before what the town notices."
+[[linhas]]
+n = 9
+faz = "Server B supports the portal."
+porque = "It is useful for something else."
+[[linhas]]
+n = 11
+faz = "Keeps the name of the goal."
+porque = "One place to change the question."
+[[linhas]]
+n = 12
+faz = "Goes through the two servers."
+porque = "They are the weekend's options."
+[[linhas]]
+n = 13
+faz = "Asks whether there is a path to the goal."
+porque = "`has_path` answers yes or no."
+[[linhas]]
+n = 14
+faz = "Shows the shortest path."
+porque = "The path is the explanation that managers can check."
+[[linhas]]
+n = 15
+faz = "Deals with whatever does not get there."
+porque = "The lack of a path is an answer too."
+[[linhas]]
+n = 16
+faz = "Says that it does not reach the goal."
+porque = "It may matter to another promise, which is not shown here."
+[[linhas]]
+n = 17
+faz = "Counts everything that comes before the goal."
+porque = "`ancestors` gathers direct and indirect support."
+
+[arquitetura]
+decisao = "The team watches over the maintenance of Server A and leaves B to an automatic alert. The council keeps the tracing only for this year's three public promises. The price is reviewing the links with each system change, about two hours a month in an invented estimate."
+validade = """
+Review the tracing if one of these conditions appears:
+
+**The promise changes.** A 5-day deadline may allow a manual look-up, and Server A matters less.
+
+**An incident follows a path that is not in the model.** A link is missing, and it should go in the same day.
+
+**The portal starts taking licence requests.** Server B then gains a path to the goal.
+"""
+[[arquitetura.opcoes]]
+nome = "Trace only the public promises"
+ganha = "The path fits on a screen and someone uses it."
+custa = "Reviewing the links every month."
+motivo = "Chosen: the weekend question was answered in a minute."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Map the whole council"
+ganha = "It would answer any question."
+custa = "Months of gathering, and stale links before the end."
+motivo = "Turned down: what nobody consults is never corrected."
+[[arquitetura.opcoes]]
+nome = "Ask whoever knows"
+ganha = "Quick, and usually right."
+custa = "It depends on one person, who may be on holiday."
+motivo = "Turned down as the only means. It is how the links get checked."
+
+[quebre]
+intro = "**The line that means nothing.** Someone added a \"same room\" link to the model, because the two servers sit together. The program follows any line."
+codigo = '''
+import networkx as nx
+
+model = nx.DiGraph()
+model.add_edge("Server A", "Licence in 2 days", kind="supports")
+model.add_edge("Server B", "News portal", kind="supports")
+model.add_edge("Server B", "Server A", kind="same room")
+pieces = sorted(nx.ancestors(model, "Licence in 2 days"))
+print("Support the licence:", pieces)
+'''
+ler = """
+Server B is now on the list. No error appeared, and the answer changed its meaning: the team would now watch over two servers.
+
+Being in the same room is not support. With many vague lines, everything connects to everything, and the tracing no longer separates anything.
+"""
+conserto = '''
+import networkx as nx
+
+model = nx.DiGraph()
+model.add_edge("Server A", "Licence in 2 days", kind="supports")
+model.add_edge("Server B", "News portal", kind="supports")
+model.add_edge("Server B", "Server A", kind="same room")
+strong = [(a, b) for a, b, kind in model.edges(data="kind") if kind == "supports"]
+pieces = sorted(nx.ancestors(nx.DiGraph(strong), "Licence in 2 days"))
+print("Support the licence:", pieces)
+'''
+porque = "The kind of link decides whether it counts for the question. The shared room stays on record and serves another one: if the power fails there, what goes down together?"
+
+[agora]
+pedido = """
+The council connected Server C as a standby for A. Both support the Single Register, which supports Assess request, which supports the goal.
+
+Remove one piece at a time and see whether there is still a path from any server to the goal. Show which pieces stop the promise.
+"""
+dica = "`trial = support.copy()` and `trial.remove_node(piece)` let you test without spoiling the original. Use `any(...)` over the servers that remain."
+solucao = '''
+import networkx as nx
+
+support = nx.DiGraph([
+    ("Server A", "Single Register"),
+    ("Server C", "Single Register"),
+    ("Single Register", "Assess request"),
+    ("Assess request", "Licence in 2 days"),
+])
+servers = ["Server A", "Server C"]
+goal = "Licence in 2 days"
+for piece in ["Server A", "Server C", "Single Register", "Assess request"]:
+    trial = support.copy()
+    trial.remove_node(piece)
+    alive = any(s in trial and nx.has_path(trial, s, goal) for s in servers)
+    print(f"Without {piece}: {'carries on' if alive else 'stops'}")
+'''
+explica = "The servers cover for each other; the register and the assessment are single points of failure. The graph says so only because we read the two arrows as \"one **or** the other\". If the register needed both at once, the drawing would be the same and the answer wrong. That kind of rule has to be written down."
+
+[lembrar]
+resumo = "Follow the arrows that carry meaning: upwards, you see what is at risk; downwards, what supports the promise."
+[[lembrar.perguntas]]
+p = "What does it mean when a piece has no path to any goal?"
+r = "Either it can be dispensed with, or a link has not been recorded. Ask before switching it off."
+[[lembrar.perguntas]]
+p = "What does the path not show?"
+r = "How strong the support is, how long each step takes, and whether two inputs are alternatives or both required."
+[[lembrar.perguntas]]
+p = "In an interview: how do you show the board that an infrastructure expense matters?"
+r = "I show the path to the promise the board signed, in four or five steps with business names, and say what happens to the deadline if that point fails."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Aldea and others (2015), Capability-based Planning with ArchiMate - Linking Motivation to Implementation"
+url = "https://doi.org/10.5220/0005468103520359"
+apoia = "Linking strategic goals to implementation in one model, with a case study. DOI 10.5220/0005468103520359."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kitsios, Kyriakopoulou and Kamariotou (2022), Exploring Business Strategy Modelling with ArchiMate: A Case Study Approach"
+url = "https://doi.org/10.3390/info13010031"
+apoia = "A case that represents a company's strategy in ArchiMate and discusses the challenges. DOI 10.3390/info13010031."
+[[fontes]]
+tipo = "oficial"
+texto = "NetworkX: has_path (documentation)"
+url = "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.generic.has_path.html"
+apoia = "The function that tells whether a path exists between two points."
+[[fontes]]
+tipo = "autora"
+texto = "ArchiMate | Rastreie a promessa de abertura de conta em um dia útil (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/archimate-rastreie-a-promessa-de-abertura-de-conta-em-um-dia-util-9ee"
+apoia = "Finding which commitment to the customer to test again when a component changes."
+
+[[visuais]]
+id = "fio"
+secao = "imagine"
+titulo = "The wire leads from the bulb to the breaker, and back"
+como = "Illustration. The yellow dot travels the path the power takes to the bulb."
+alt = "A lit bulb wired to a switch and to a box with two breakers, one green and one red"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M330 172H200V120H110V70" fill="none" stroke="#94a3b8" stroke-width="5"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M330 172H200V120H110V74"/></circle><path d="M110 8V26" stroke="#94a3b8" stroke-width="5"/><circle cx="110" cy="52" r="27" fill="#fef08a"/><rect x="99" y="20" width="22" height="16" rx="3" fill="#94a3b8"/><path d="M100 58l6-12 8 12 6-12" fill="none" stroke="#a16207" stroke-width="3"/><rect x="176" y="96" width="48" height="60" rx="6" fill="#e6edf3"/><rect x="190" y="108" width="20" height="36" rx="3" fill="#94a3b8"/><rect x="192" y="110" width="16" height="16" rx="2" fill="#fff"/><rect x="296" y="120" width="76" height="100" rx="6" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><rect x="308" y="140" width="20" height="60" rx="3" fill="#0f1419"/><rect x="311" y="144" width="14" height="24" fill="#34d399"/><rect x="340" y="140" width="20" height="60" rx="3" fill="#0f1419"/><rect x="343" y="172" width="14" height="24" fill="#fb8b8b"/><text x="36" y="58" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">light</text><text x="234" y="112" font-size="16" text-anchor="start" fill="#e6edf3">switch</text><text x="334" y="242" font-size="16" text-anchor="middle" fill="#e6edf3">breaker</text><text x="290" y="44" font-size="18" text-anchor="middle" fill="#facc15" font-weight="700">follow the wire</text><text x="290" y="68" font-size="16" text-anchor="middle" fill="#a9b7c6">both ways</text></svg>
+'''
+[[visuais]]
+id = "trilha"
+secao = "rodar"
+titulo = "Only one of the servers reaches the promise"
+como = "Read from bottom to top. Each arrow means \"supports\"."
+alt = "Server A, Single Register, Look up address and Assess request rise to the licence; the inspection queue joins the assessment; Server B leads only to the portal"
+svg = '''
+<svg viewBox="0 0 400 372" font-family="system-ui"><rect width="400" height="372" fill="#0f1419"/><rect x="12" y="12" width="190" height="50" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="107.0" y="34.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Licence in 2 days</text><text x="107.0" y="54.0" font-size="15" text-anchor="middle" fill="#b9c5d2">goal</text><rect x="12" y="86" width="190" height="50" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="107.0" y="108.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Assess request</text><text x="107.0" y="128.0" font-size="15" text-anchor="middle" fill="#b9c5d2">work</text><rect x="12" y="160" width="190" height="50" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="107.0" y="182.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Look up address</text><text x="107.0" y="202.0" font-size="15" text-anchor="middle" fill="#b9c5d2">service</text><rect x="12" y="234" width="190" height="50" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="107.0" y="256.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Single Register</text><text x="107.0" y="276.0" font-size="15" text-anchor="middle" fill="#b9c5d2">application</text><rect x="12" y="308" width="190" height="50" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="107.0" y="330.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Server A</text><text x="107.0" y="350.0" font-size="15" text-anchor="middle" fill="#b9c5d2">technology</text><path d="M107 86L107.0 73.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M107 62L113.0 73.0L101.0 73.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.0s" repeatCount="indefinite" path="M107 86L107.0 73.0"/></circle><path d="M107 160L107.0 147.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M107 136L113.0 147.0L101.0 147.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.6s" repeatCount="indefinite" path="M107 160L107.0 147.0"/></circle><path d="M107 234L107.0 221.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M107 210L113.0 221.0L101.0 221.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.2s" repeatCount="indefinite" path="M107 234L107.0 221.0"/></circle><path d="M107 308L107.0 295.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M107 284L113.0 295.0L101.0 295.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.8s" repeatCount="indefinite" path="M107 308L107.0 295.0"/></circle><rect x="238" y="160" width="150" height="50" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="313.0" y="182.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Inspections</text><text x="313.0" y="202.0" font-size="15" text-anchor="middle" fill="#b9c5d2">work</text><path d="M313 160L313 111L213.0 111.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M202 111L213.0 105.0L213.0 117.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="0s" repeatCount="indefinite" path="M313 160L313 111L213.0 111.0"/></circle><rect x="238" y="234" width="150" height="50" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><text x="313.0" y="256.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">News portal</text><text x="313.0" y="276.0" font-size="15" text-anchor="middle" fill="#b9c5d2">application</text><rect x="238" y="308" width="150" height="50" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><text x="313.0" y="330.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Server B</text><text x="313.0" y="350.0" font-size="15" text-anchor="middle" fill="#b9c5d2">technology</text><path d="M313 308L313.0 295.0" fill="none" stroke="#64748b" stroke-width="2.5"/><path d="M313 284L319.0 295.0L307.0 295.0z" fill="#64748b"/><text x="238" y="36" font-size="15" text-anchor="start" fill="#a9b7c6">dashed: no path</text><text x="238" y="56" font-size="15" text-anchor="start" fill="#a9b7c6">to the goal</text></svg>
+'''
+[[visuais]]
+id = "reserva"
+secao = "agora"
+titulo = "Two servers cover each other, the register has no standby"
+como = "Read from top to bottom. The two arrows meet at a single point, in red."
+alt = "Server A and Server C support the Single Register, which supports Assess request"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="14" width="160" height="52" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="100.0" y="46.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Server A</text><rect x="220" y="14" width="160" height="52" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="300.0" y="37.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Server C</text><text x="300.0" y="57.0" font-size="15" text-anchor="middle" fill="#b9c5d2">standby</text><path d="M100 66L100 92L170 92L170.0 107.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M170 118L164.0 107.0L176.0 107.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="0s" repeatCount="indefinite" path="M100 66L100 92L170 92L170.0 107.0"/></circle><path d="M300 66L300 92L230 92L230.0 107.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M230 118L224.0 107.0L236.0 107.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.3s" repeatCount="indefinite" path="M300 66L300 92L230 92L230.0 107.0"/></circle><rect x="100" y="120" width="200" height="52" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="200.0" y="143.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Single Register</text><text x="200.0" y="163.0" font-size="15" text-anchor="middle" fill="#b9c5d2">single point</text><path d="M200 172L200.0 181.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 192L194.0 181.0L206.0 181.0z" fill="#a9bdd3"/><rect x="100" y="194" width="200" height="50" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="200.0" y="216.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Assess request</text><text x="200.0" y="236.0" font-size="15" text-anchor="middle" fill="#b9c5d2">single point</text></svg>
+'''

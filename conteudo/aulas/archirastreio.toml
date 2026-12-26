@@ -1,0 +1,245 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "**Rastrear** é seguir as ligações de um objetivo até as peças que o sustentam, e voltar. Com o caminho escrito, você responde o que uma falha ameaça e que trabalho não chega a objetivo nenhum."
+imagine = """
+A luz da sala não acende. Você segue o fio: lâmpada, interruptor, caixa na parede, disjuntor. Achou o disjuntor desarmado.
+
+O mesmo caminho serve ao contrário. Antes de desligar aquele disjuntor para uma obra, vale saber que a geladeira da vizinha está na mesma linha.
+"""
+
+[preveja]
+intro = """
+**O caso.** A prefeitura fictícia de Vale do Ipê prometeu alvará em 2 dias. Dois servidores precisam de manutenção no mesmo fim de semana, e só há equipe para acompanhar um.
+
+A `networkx` é uma biblioteca de grafos: guarda pontos e as setas entre eles. Aqui cada seta quer dizer "sustenta". Em ArchiMate seriam relações diferentes, como atribuição, realização e serve; o programa junta todas em uma só.
+"""
+codigo = '''
+import networkx as nx
+
+apoio = nx.DiGraph([
+    ("Servidor A", "Cadastro Único"),
+    ("Cadastro Único", "Consultar endereço"),
+    ("Consultar endereço", "Analisar pedido"),
+    ("Fila de vistoria", "Analisar pedido"),
+    ("Analisar pedido", "Alvará em 2 dias"),
+    ("Servidor B", "Portal de notícias"),
+])
+meta = "Alvará em 2 dias"
+for servidor in ["Servidor A", "Servidor B"]:
+    if nx.has_path(apoio, servidor, meta):
+        print(" > ".join(nx.shortest_path(apoio, servidor, meta)))
+    else:
+        print(f"{servidor}: não chega à meta")
+print("Peças por trás da meta:", len(nx.ancestors(apoio, meta)))
+'''
+pergunta = "O modelo tem 8 pontos. Quantas peças ficam por trás da meta: 4, 5 ou 7?"
+resposta = "São 5: Servidor A, Cadastro Único, Consultar endereço, Fila de vistoria e Analisar pedido. O Servidor B e o portal existem, mas não têm caminho até o alvará."
+
+[rodar]
+intro = "Siga o caminho do Servidor A na primeira linha da saída. Cada `>` é uma pergunta: isto sustenta mesmo aquilo?"
+
+[[linhas]]
+n = 1
+faz = "Traz a biblioteca com um apelido curto."
+porque = "Ela já sabe procurar caminhos, e nós cuidamos do significado."
+[[linhas]]
+n = 3
+faz = "Cria um grafo com setas."
+porque = "`DiGraph` guarda o sentido, sem o qual \"sustenta\" não diz nada."
+[[linhas]]
+n = 4
+faz = "O servidor sustenta o cadastro."
+porque = "É a passagem da tecnologia para a aplicação."
+[[linhas]]
+n = 5
+faz = "O cadastro sustenta a consulta."
+porque = "A aplicação oferece um serviço."
+[[linhas]]
+n = 6
+faz = "A consulta sustenta a análise."
+porque = "O serviço chega ao trabalho das pessoas."
+[[linhas]]
+n = 7
+faz = "A fila de vistoria também sustenta a análise."
+porque = "Nem todo apoio é um sistema. Aqui há pessoas e agenda."
+[[linhas]]
+n = 8
+faz = "A análise sustenta a promessa."
+porque = "É o último passo antes do que a cidade percebe."
+[[linhas]]
+n = 9
+faz = "O Servidor B sustenta o portal."
+porque = "É útil para outra coisa."
+[[linhas]]
+n = 11
+faz = "Guarda o nome da meta."
+porque = "Um só lugar para trocar a pergunta."
+[[linhas]]
+n = 12
+faz = "Percorre os dois servidores."
+porque = "São as opções do fim de semana."
+[[linhas]]
+n = 13
+faz = "Pergunta se há caminho até a meta."
+porque = "`has_path` responde sim ou não."
+[[linhas]]
+n = 14
+faz = "Mostra o caminho mais curto."
+porque = "O caminho é a explicação que a chefia consegue conferir."
+[[linhas]]
+n = 15
+faz = "Trata quem não chega."
+porque = "Falta de caminho também é resposta."
+[[linhas]]
+n = 16
+faz = "Diz que não chega à meta."
+porque = "Ele pode importar para outra promessa, que não está aqui."
+[[linhas]]
+n = 17
+faz = "Conta tudo o que vem antes da meta."
+porque = "`ancestors` junta os apoios diretos e os indiretos."
+
+[arquitetura]
+decisao = "A equipe acompanha a manutenção do Servidor A e deixa o B para um aviso automático. A prefeitura mantém o rastreio só para as três promessas públicas deste ano. O preço é rever as ligações a cada mudança de sistema, cerca de duas horas por mês em uma estimativa inventada."
+validade = """
+Reveja o rastreio se uma destas condições aparecer:
+
+**A promessa mudar.** Um prazo de 5 dias pode aceitar uma consulta manual, e o Servidor A pesa menos.
+
+**Um incidente seguir um caminho que não está no modelo.** Falta uma ligação, e ela deve entrar no mesmo dia.
+
+**O portal passar a receber pedidos de alvará.** Aí o Servidor B ganha um caminho até a meta.
+"""
+[[arquitetura.opcoes]]
+nome = "Rastrear só as promessas públicas"
+ganha = "O caminho cabe em uma tela e alguém o usa."
+custa = "Rever as ligações todo mês."
+motivo = "Escolhida: a pergunta do fim de semana saiu em um minuto."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Mapear a prefeitura inteira"
+ganha = "Responderia a qualquer pergunta."
+custa = "Meses de levantamento e ligações velhas antes do fim."
+motivo = "Recusada: o que ninguém consulta não é corrigido."
+[[arquitetura.opcoes]]
+nome = "Perguntar a quem conhece"
+ganha = "Rápido, e costuma dar certo."
+custa = "Depende de uma pessoa, que pode estar de férias."
+motivo = "Recusada como único meio. É assim que as ligações são conferidas."
+
+[quebre]
+intro = "**A linha que não quer dizer nada.** Alguém acrescentou ao modelo a ligação \"mesma sala\", porque os dois servidores ficam juntos. O programa segue qualquer linha."
+codigo = '''
+import networkx as nx
+
+modelo = nx.DiGraph()
+modelo.add_edge("Servidor A", "Alvará em 2 dias", tipo="sustenta")
+modelo.add_edge("Servidor B", "Portal de notícias", tipo="sustenta")
+modelo.add_edge("Servidor B", "Servidor A", tipo="mesma sala")
+apoios = sorted(nx.ancestors(modelo, "Alvará em 2 dias"))
+print("Sustentam o alvará:", apoios)
+'''
+ler = """
+O Servidor B entrou na lista. Nenhum erro apareceu, e a resposta mudou de sentido: a equipe agora acompanharia dois servidores.
+
+Estar na mesma sala não é sustentar. Com muitas linhas vagas, tudo se liga a tudo, e o rastreio deixa de separar.
+"""
+conserto = '''
+import networkx as nx
+
+modelo = nx.DiGraph()
+modelo.add_edge("Servidor A", "Alvará em 2 dias", tipo="sustenta")
+modelo.add_edge("Servidor B", "Portal de notícias", tipo="sustenta")
+modelo.add_edge("Servidor B", "Servidor A", tipo="mesma sala")
+fortes = [(a, b) for a, b, tipo in modelo.edges(data="tipo") if tipo == "sustenta"]
+apoios = sorted(nx.ancestors(nx.DiGraph(fortes), "Alvará em 2 dias"))
+print("Sustentam o alvará:", apoios)
+'''
+porque = "O tipo da ligação decide se ela conta para a pergunta. A mesma sala continua registrada e serve a outra: se faltar energia ali, o que cai junto?"
+
+[agora]
+pedido = """
+A prefeitura ligou o Servidor C como reserva do A. Os dois sustentam o Cadastro Único, que sustenta Analisar pedido, que sustenta a meta.
+
+Retire uma peça por vez e veja se ainda existe caminho de algum servidor até a meta. Mostre quais peças param a promessa.
+"""
+dica = "`copia = apoio.copy()` e `copia.remove_node(peca)` testam sem estragar o original. Use `any(...)` sobre os servidores que sobraram."
+solucao = '''
+import networkx as nx
+
+apoio = nx.DiGraph([
+    ("Servidor A", "Cadastro Único"),
+    ("Servidor C", "Cadastro Único"),
+    ("Cadastro Único", "Analisar pedido"),
+    ("Analisar pedido", "Alvará em 2 dias"),
+])
+servidores = ["Servidor A", "Servidor C"]
+meta = "Alvará em 2 dias"
+for peca in ["Servidor A", "Servidor C", "Cadastro Único", "Analisar pedido"]:
+    copia = apoio.copy()
+    copia.remove_node(peca)
+    resta = any(s in copia and nx.has_path(copia, s, meta) for s in servidores)
+    print(f"Sem {peca}: {'continua' if resta else 'para'}")
+'''
+explica = "Os servidores se cobrem; o cadastro e a análise são pontos únicos. O grafo só diz isso porque nós lemos as duas setas como \"um **ou** outro\". Se o cadastro precisasse dos dois ao mesmo tempo, o desenho seria igual e a resposta, errada. Esse tipo de regra precisa ficar escrito."
+
+[lembrar]
+resumo = "Siga as setas que têm significado: para cima, você vê o que está em risco; para baixo, o que sustenta a promessa."
+[[lembrar.perguntas]]
+p = "O que quer dizer uma peça sem caminho até nenhum objetivo?"
+r = "Que ela pode ser dispensável, ou que falta registrar uma ligação. Pergunte antes de desligar."
+[[lembrar.perguntas]]
+p = "O que o caminho não mostra?"
+r = "A força do apoio, o tempo que cada passo leva e se duas entradas são alternativas ou obrigatórias."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você mostra à diretoria que um gasto de infraestrutura importa?"
+r = "Mostro o caminho até a promessa que ela assinou, em quatro ou cinco passos com nomes do negócio, e digo o que acontece com o prazo se aquele ponto falhar."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Aldea e outros (2015), Capability-based Planning with ArchiMate - Linking Motivation to Implementation"
+url = "https://doi.org/10.5220/0005468103520359"
+apoia = "Ligar metas estratégicas à implementação em um mesmo modelo, com um estudo de caso. DOI 10.5220/0005468103520359."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kitsios, Kyriakopoulou e Kamariotou (2022), Exploring Business Strategy Modelling with ArchiMate: A Case Study Approach"
+url = "https://doi.org/10.3390/info13010031"
+apoia = "Um caso que representa a estratégia de uma empresa em ArchiMate e discute as dificuldades. DOI 10.3390/info13010031."
+[[fontes]]
+tipo = "oficial"
+texto = "NetworkX: has_path (documentação, em inglês)"
+url = "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.generic.has_path.html"
+apoia = "A função que diz se existe caminho entre dois pontos."
+[[fontes]]
+tipo = "autora"
+texto = "ArchiMate | Rastreie a promessa de abertura de conta em um dia útil"
+url = "https://dev.to/sophie-pyxis/archimate-rastreie-a-promessa-de-abertura-de-conta-em-um-dia-util-9ee"
+apoia = "Achar que compromisso com o cliente testar de novo quando um componente muda."
+
+[[visuais]]
+id = "fio"
+secao = "imagine"
+titulo = "O fio leva da lâmpada ao disjuntor, e volta"
+como = "Ilustração. O ponto amarelo percorre o caminho que a energia faz até a lâmpada."
+alt = "Lâmpada acesa ligada por um fio a um interruptor e a uma caixa com dois disjuntores, um verde e um vermelho"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M330 172H200V120H110V70" fill="none" stroke="#94a3b8" stroke-width="5"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M330 172H200V120H110V74"/></circle><path d="M110 8V26" stroke="#94a3b8" stroke-width="5"/><circle cx="110" cy="52" r="27" fill="#fef08a"/><rect x="99" y="20" width="22" height="16" rx="3" fill="#94a3b8"/><path d="M100 58l6-12 8 12 6-12" fill="none" stroke="#a16207" stroke-width="3"/><rect x="176" y="96" width="48" height="60" rx="6" fill="#e6edf3"/><rect x="190" y="108" width="20" height="36" rx="3" fill="#94a3b8"/><rect x="192" y="110" width="16" height="16" rx="2" fill="#fff"/><rect x="296" y="120" width="76" height="100" rx="6" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><rect x="308" y="140" width="20" height="60" rx="3" fill="#0f1419"/><rect x="311" y="144" width="14" height="24" fill="#34d399"/><rect x="340" y="140" width="20" height="60" rx="3" fill="#0f1419"/><rect x="343" y="172" width="14" height="24" fill="#fb8b8b"/><text x="36" y="58" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">luz</text><text x="234" y="112" font-size="16" text-anchor="start" fill="#e6edf3">interruptor</text><text x="334" y="242" font-size="16" text-anchor="middle" fill="#e6edf3">disjuntor</text><text x="290" y="44" font-size="18" text-anchor="middle" fill="#facc15" font-weight="700">siga o fio</text><text x="290" y="68" font-size="16" text-anchor="middle" fill="#a9b7c6">nos dois sentidos</text></svg>
+'''
+[[visuais]]
+id = "trilha"
+secao = "rodar"
+titulo = "Só um dos servidores chega à promessa"
+como = "Leia de baixo para cima. Cada seta quer dizer “sustenta”."
+alt = "Servidor A, Cadastro Único, Consultar endereço e Analisar pedido sobem até o alvará; a fila de vistoria entra na análise; o Servidor B leva só ao portal"
+svg = '''
+<svg viewBox="0 0 400 372" font-family="system-ui"><rect width="400" height="372" fill="#0f1419"/><rect x="12" y="12" width="190" height="50" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="107.0" y="34.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Alvará em 2 dias</text><text x="107.0" y="54.0" font-size="15" text-anchor="middle" fill="#b9c5d2">objetivo</text><rect x="12" y="86" width="190" height="50" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="107.0" y="108.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Analisar pedido</text><text x="107.0" y="128.0" font-size="15" text-anchor="middle" fill="#b9c5d2">trabalho</text><rect x="12" y="160" width="190" height="50" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="107.0" y="182.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Consultar endereço</text><text x="107.0" y="202.0" font-size="15" text-anchor="middle" fill="#b9c5d2">serviço</text><rect x="12" y="234" width="190" height="50" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="107.0" y="256.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Cadastro Único</text><text x="107.0" y="276.0" font-size="15" text-anchor="middle" fill="#b9c5d2">aplicação</text><rect x="12" y="308" width="190" height="50" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="107.0" y="330.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Servidor A</text><text x="107.0" y="350.0" font-size="15" text-anchor="middle" fill="#b9c5d2">tecnologia</text><path d="M107 86L107.0 73.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M107 62L113.0 73.0L101.0 73.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.0s" repeatCount="indefinite" path="M107 86L107.0 73.0"/></circle><path d="M107 160L107.0 147.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M107 136L113.0 147.0L101.0 147.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.6s" repeatCount="indefinite" path="M107 160L107.0 147.0"/></circle><path d="M107 234L107.0 221.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M107 210L113.0 221.0L101.0 221.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.2s" repeatCount="indefinite" path="M107 234L107.0 221.0"/></circle><path d="M107 308L107.0 295.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M107 284L113.0 295.0L101.0 295.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.8s" repeatCount="indefinite" path="M107 308L107.0 295.0"/></circle><rect x="238" y="160" width="150" height="50" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="313.0" y="182.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Fila de vistoria</text><text x="313.0" y="202.0" font-size="15" text-anchor="middle" fill="#b9c5d2">trabalho</text><path d="M313 160L313 111L213.0 111.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M202 111L213.0 105.0L213.0 117.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="0s" repeatCount="indefinite" path="M313 160L313 111L213.0 111.0"/></circle><rect x="238" y="234" width="150" height="50" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><text x="313.0" y="256.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Portal</text><text x="313.0" y="276.0" font-size="15" text-anchor="middle" fill="#b9c5d2">aplicação</text><rect x="238" y="308" width="150" height="50" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><text x="313.0" y="330.0" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Servidor B</text><text x="313.0" y="350.0" font-size="15" text-anchor="middle" fill="#b9c5d2">tecnologia</text><path d="M313 308L313.0 295.0" fill="none" stroke="#64748b" stroke-width="2.5"/><path d="M313 284L319.0 295.0L307.0 295.0z" fill="#64748b"/><text x="238" y="36" font-size="15" text-anchor="start" fill="#a9b7c6">tracejado: sem</text><text x="238" y="56" font-size="15" text-anchor="start" fill="#a9b7c6">caminho à meta</text></svg>
+'''
+[[visuais]]
+id = "reserva"
+secao = "agora"
+titulo = "Dois servidores se cobrem, o cadastro não tem reserva"
+como = "Leia de cima para baixo. As duas setas se juntam em um ponto único, em vermelho."
+alt = "Servidor A e Servidor C sustentam o Cadastro Único, que sustenta Analisar pedido"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="14" width="160" height="52" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="100.0" y="46.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Servidor A</text><rect x="220" y="14" width="160" height="52" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="300.0" y="37.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Servidor C</text><text x="300.0" y="57.0" font-size="15" text-anchor="middle" fill="#b9c5d2">reserva</text><path d="M100 66L100 92L170 92L170.0 107.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M170 118L164.0 107.0L176.0 107.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="0s" repeatCount="indefinite" path="M100 66L100 92L170 92L170.0 107.0"/></circle><path d="M300 66L300 92L230 92L230.0 107.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M230 118L224.0 107.0L236.0 107.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.3s" repeatCount="indefinite" path="M300 66L300 92L230 92L230.0 107.0"/></circle><rect x="100" y="120" width="200" height="52" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="200.0" y="143.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Cadastro Único</text><text x="200.0" y="163.0" font-size="15" text-anchor="middle" fill="#b9c5d2">ponto único</text><path d="M200 172L200.0 181.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 192L194.0 181.0L206.0 181.0z" fill="#a9bdd3"/><rect x="100" y="194" width="200" height="50" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="200.0" y="216.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Analisar pedido</text><text x="200.0" y="236.0" font-size="15" text-anchor="middle" fill="#b9c5d2">ponto único</text></svg>
+'''
