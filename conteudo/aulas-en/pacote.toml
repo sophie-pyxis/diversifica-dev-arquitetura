@@ -1,0 +1,188 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A package is a folder of code with a label. `pyproject.toml` is the label: it gives the name, the version and what the code needs."
+imagine = """
+In a shop, a board game comes in a box. On the outside, the box has the name, the edition and the note "batteries not included". Inside are the pieces. The buyer reads the label; the players use the pieces.
+
+A Python project that other people will install needs both parts: the pieces in a folder, and the label in a file with an agreed name.
+"""
+
+[preveja]
+intro = "The program puts together a small project: it writes a module, writes the label, reads the label and uses the module. Line 11 stands in for the installation, which does not really happen here."
+codigo = '''
+import sys
+import tomllib
+from pathlib import Path
+
+folder = Path("src/scoreboard")
+folder.mkdir(parents=True)
+(folder / "__init__.py").write_text("def points(w, d):\n    return w * 3 + d\n")
+Path("pyproject.toml").write_text('[project]\nname = "local-scoreboard"\nversion = "0.1.0"\n')
+
+project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
+sys.path.insert(0, "src")
+import scoreboard
+print("install:", project["name"], project["version"])
+print("import:", scoreboard.__name__, scoreboard.points(4, 2))
+'''
+pergunta = "On the last line, is the name shown `scoreboard` or `local-scoreboard`?"
+resposta = "It is `scoreboard`, the name of the **folder**. `local-scoreboard` is the name on the label, used to install. The two can differ, and they often do."
+
+[rodar]
+intro = "Compare the two lines on the screen. The first comes from `pyproject.toml`. The second comes from the code. With 4 wins and 2 draws, that is 14 points."
+
+[[linhas]]
+n = 1
+faz = "Brings in `sys`, which keeps the places where Python looks for modules."
+porque = "We will change that list on line 11."
+[[linhas]]
+n = 2
+faz = "Brings in the reader for TOML files."
+porque = "TOML is a text format with sections and `name = value` pairs. The reader has come with Python since version 3.11."
+[[linhas]]
+n = 3
+faz = "Brings in `Path`."
+porque = "Setting up a project is, in large part, creating folders and files."
+[[linhas]]
+n = 5
+faz = "Chooses the folder for the code."
+porque = "Its name will be the name in the `import`. The `src` folder keeps the code apart from the rest of the project."
+[[linhas]]
+n = 6
+faz = "Creates the folder and any that are missing along the path."
+porque = "That is what `parents=True` asks for."
+[[linhas]]
+n = 7
+faz = "Writes the code to `__init__.py`."
+porque = "This file runs when someone imports the folder. An `import scoreboard` reads what is here."
+[[linhas]]
+n = 8
+faz = "Writes the label."
+porque = "`[project]` is the section with the name, version, authors and dependencies. Tools such as `pip` know how to read it."
+[[linhas]]
+n = 10
+faz = "Reads the label back."
+porque = "`loads` turns the text into a dictionary. We take only the `project` section."
+[[linhas]]
+n = 11
+faz = "Puts `src` at the start of the search list."
+porque = "It imitates an installation for this lesson only. In your project, use `python -m pip install -e .`."
+[[linhas]]
+n = 12
+faz = "Imports by the name of the folder."
+porque = "An `import local-scoreboard` would not even be accepted: Python would read the hyphen as a minus sign."
+[[linhas]]
+n = 13
+faz = "Shows the name and version from the label."
+porque = "It is what appears in a list of installed packages."
+[[linhas]]
+n = 14
+faz = "Shows the imported name and uses the function."
+porque = "It proves that the pieces work."
+
+[quebre]
+intro = "The project is well put together, but nobody installed it. Someone runs the program straight from the project folder."
+codigo = '''
+from pathlib import Path
+
+folder = Path("src/scoreboard")
+folder.mkdir(parents=True)
+(folder / "__init__.py").write_text("def points(w, d):\n    return w * 3 + d\n")
+import scoreboard
+print(scoreboard.points(4, 2))
+'''
+ler = """
+`ModuleNotFoundError: No module named 'scoreboard'` says that Python did not find that folder in the places where it looks. It is in `src/scoreboard`, and `src` is not one of those places.
+
+With the `src` folder, this error appears early, on your own machine. That is on purpose: it makes you test the **installed** project, as other people will use it.
+"""
+conserto = '''
+import sys
+from pathlib import Path
+
+folder = Path("src/scoreboard")
+folder.mkdir(parents=True)
+(folder / "__init__.py").write_text("def points(w, d):\n    return w * 3 + d\n")
+sys.path.insert(0, "src")
+import scoreboard
+print(scoreboard.points(4, 2))
+'''
+porque = "Here the `sys.path` line imitates the installation. Do not write it in your project: with the environment activated, run `python -m pip install -e .` in the folder that holds `pyproject.toml`. The `-e` links the environment to your folder, so changes to the code count straight away."
+
+[agora]
+pedido = "Add a **command** to the label: whoever installs the project will be able to type `scoreboard` in the terminal. Read that part of the label and call the function it names, as the installed command would."
+dica = "The section is called `[project.scripts]` and uses the form `name = \"module:function\"`. `importlib.import_module` imports from a piece of text, and `getattr` gets the function by its name."
+solucao = '''
+import importlib
+import sys
+import tomllib
+from pathlib import Path
+
+folder = Path("src/scoreboard")
+folder.mkdir(parents=True)
+(folder / "__init__.py").write_text('def main():\n    print("Scoreboard: 14 points")\n')
+Path("pyproject.toml").write_text("""
+[project]
+name = "local-scoreboard"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[project.scripts]
+scoreboard = "scoreboard:main"
+""")
+sys.path.insert(0, "src")
+project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
+for command, target in project["scripts"].items():
+    module, function = target.split(":")
+    print("command:", command)
+    getattr(importlib.import_module(module), function)()
+'''
+explica = "The text `scoreboard:main` means \"in the module `scoreboard`, the function `main`\". In a real installation, `pip` creates a small program that makes this call. The next lesson writes a `main` that accepts options."
+
+[lembrar]
+resumo = "Code in `src/name`, the label in `pyproject.toml`, and always test the installed project."
+[[lembrar.perguntas]]
+p = "What is the difference between the name in `[project]` and the name of the folder?"
+r = "The first is for installing. The second is for importing."
+[[lembrar.perguntas]]
+p = "What does the `[build-system]` section add?"
+r = "It says which tool builds the file that will be installed. The official guide recommends declaring it."
+[[lembrar.perguntas]]
+p = "What is the `src` folder for?"
+r = "It makes sure the code is found only after it has been installed. That way, a file left out of the package shows up in your test, not on someone else's machine."
+[[lembrar.perguntas]]
+p = "Where do the dependencies go?"
+r = "In `dependencies`, inside `[project]`, with the ranges the code accepts. The exact versions for repeating the environment go in a separate file."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Peng and others (2024), Less is More? An Empirical Study on Configuration Issues in Python PyPI Ecosystem"
+url = "https://doi.org/10.1145/3597503.3639077"
+apoia = "A study showing that published packages have configuration issues in setup, in packing and in use. DOI 10.1145/3597503.3639077."
+[[fontes]]
+tipo = "oficial"
+texto = "Python packaging guide: writing your pyproject.toml"
+url = "https://packaging.python.org/en/latest/guides/writing-pyproject-toml/"
+apoia = "The `[build-system]`, `[project]` and `[project.scripts]` sections."
+[[fontes]]
+tipo = "oficial"
+texto = "Python packaging guide: src layout vs flat layout"
+url = "https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/"
+apoia = "What changes when the code lives inside `src`."
+
+[[visuais]]
+id = "caixa"
+secao = "imagine"
+titulo = "The label speaks to the installer; the pieces speak to the importer"
+como = "Illustration. On the lid, what goes in pyproject.toml. Below, what goes in the code folder."
+alt = "Game box with a label giving the name local-scoreboard, version 0.1.0 and Python 3.11 or later; a drawer slides out of it with a board and the text import scoreboard"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/> <g class="move"><rect x="60" y="138" width="280" height="96" rx="6" fill="#3b2f55" stroke="#c084fc" stroke-width="3"/><g><path d="M76 160h64v60H76z" fill="#f3ead2"/><path d="M76 160h16v15H76zM108 160h16v15h-16zM92 175h16v15H92zM124 175h16v15h-16zM76 190h16v15H76zM108 190h16v15h-16zM92 205h16v15H92zM124 205h16v15h-16z" fill="#2f6fc4"/><circle cx="100" cy="182" r="7" fill="#f472b6"/><circle cx="116" cy="198" r="7" fill="#facc15"/></g><text x="154" y="196" font-family="monospace" font-size="17" fill="#e6edf3">import scoreboard</text><animateTransform attributeName="transform" type="translate" values="0 0;0 -14;0 0" dur="4s" repeatCount="indefinite"/></g> <rect x="40" y="16" width="320" height="136" rx="8" fill="#7c4a6d" stroke="#f472b6" stroke-width="3"/><rect x="56" y="30" width="288" height="108" rx="4" fill="#f3ead2"/> <g font-size="16" fill="#1d2630"><text x="70" y="54" font-size="15" fill="#6b5d36">pyproject.toml</text><text x="70" y="78" font-weight="700" font-size="18">local-scoreboard</text><text x="70" y="102">version 0.1.0</text><text x="70" y="126">needs Python 3.11 or later</text></g></svg>
+'''
+[[visuais]]
+id = "arvore"
+secao = "linhas"
+titulo = "A project has few places, each with a role"
+como = "Tree. Read from top to bottom: the project folder, what is in it and what is inside src."
+alt = "Project folder with src, tests and pyproject.toml; inside src, scoreboard; inside scoreboard, the init file"
+spec = '''{"type":"tree","title":"","represents":"the folders of an installable project","tipos":{"platform":"Folder","app":"Package","gold":"Label","silver":"Code"},"nodes":[{"id":"r","label":"project","kind":"platform"},{"id":"s","label":"src","parent":"r","kind":"platform"},{"id":"t","label":"tests","parent":"r","kind":"platform"},{"id":"p","label":"pyproject.toml","parent":"r","kind":"gold"},{"id":"c","label":"scoreboard","parent":"s","kind":"app"},{"id":"i","label":"__init__.py","parent":"c","kind":"silver"}]}'''

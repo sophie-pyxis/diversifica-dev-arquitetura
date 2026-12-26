@@ -1,0 +1,173 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "O que muda de um lugar para outro, como endereços e senhas, não mora no código. O programa pergunta ao ambiente em que está rodando."
+imagine = """
+Uma peça de teatro viaja por várias cidades. O texto é o mesmo em todas. O que muda é a folha de cada teatro: a que horas abre, quantos lugares tem, onde fica a mesa de luz. E a chave do camarim ninguém imprime no programa que vai para o público.
+
+O código é o texto da peça. A folha de cada cidade é a **configuração**. A chave é um **segredo**: um tipo de configuração que quase ninguém deve ver.
+"""
+
+[preveja]
+intro = "Uma **variável de ambiente** é um nome com valor que o sistema entrega ao programa quando ele começa. As linhas 3 e 4 imitam o que você faria no terminal antes de rodar. A feira tem 28 barracas ocupadas."
+codigo = '''
+import os
+
+os.environ["FEIRA_ARQUIVO"] = "barracas.csv"
+os.environ["FEIRA_LIMITE"] = "40"
+
+arquivo = os.environ["FEIRA_ARQUIVO"]
+limite = int(os.environ["FEIRA_LIMITE"])
+tema = os.environ.get("FEIRA_TEMA", "claro")
+print(f"Arquivo: {arquivo}")
+print(f"Vagas livres: {limite - 28}")
+print(f"Tema: {tema}")
+'''
+pergunta = "Ninguém definiu `FEIRA_TEMA`. O programa para com erro, mostra `claro` ou mostra um texto vazio?"
+resposta = "Mostra `claro`. O `get` aceita um valor padrão para quando a variável falta. Já `os.environ[\"FEIRA_ARQUIVO\"]` pararia o programa, porque sem o arquivo não há o que fazer."
+
+[rodar]
+intro = "Olhe `limite` na memória: aparece `40`, sem aspas. Do ambiente veio o texto `\"40\"`; quem o transformou em número foi o `int`."
+
+[[linhas]]
+n = 1
+faz = "Traz o módulo que conversa com o sistema."
+porque = "`os.environ` se comporta como um dicionário de textos."
+[[linhas]]
+n = 3
+faz = "Define o arquivo de dados."
+porque = "No Bash seria `export FEIRA_ARQUIVO=barracas.csv`; no PowerShell, `$env:FEIRA_ARQUIVO = \"barracas.csv\"`."
+[[linhas]]
+n = 4
+faz = "Define o limite de barracas."
+porque = "Repare nas aspas: o ambiente só guarda texto."
+[[linhas]]
+n = 6
+faz = "Lê uma configuração **obrigatória**."
+porque = "Os colchetes param o programa com `KeyError` se ela faltar. Melhor parar no começo do que abrir o arquivo errado."
+[[linhas]]
+n = 7
+faz = "Lê o limite e converte em número."
+porque = "A conversão fica em um lugar só, no início. O resto do programa já recebe o tipo certo."
+[[linhas]]
+n = 8
+faz = "Lê uma configuração **opcional**."
+porque = "Só tem padrão o que pode faltar sem causar dano. Senha nunca tem padrão."
+[[linhas]]
+n = 9
+faz = "Mostra o arquivo escolhido."
+porque = "Mostrar configuração comum ajuda a investigar. Segredo não se mostra."
+[[linhas]]
+n = 10
+faz = "Usa o limite em uma conta."
+porque = "Outra cidade, outro limite, e nenhuma linha de código muda."
+[[linhas]]
+n = 11
+faz = "Mostra o tema."
+porque = "Veio do padrão, não do ambiente."
+
+[quebre]
+intro = "Alguém quer desligar os avisos e escreve `false` na configuração. Os avisos continuam a sair."
+codigo = '''
+import os
+
+os.environ["FEIRA_AVISOS"] = "false"
+avisos = bool(os.environ["FEIRA_AVISOS"])
+if avisos:
+    print("Enviando avisos")
+else:
+    print("Avisos desligados")
+'''
+ler = """
+Nenhum erro, e o programa faz o contrário do pedido. O valor é o **texto** `"false"`, com cinco letras. Para o Python, texto vazio é falso e qualquer outro texto é verdadeiro.
+
+É um engano comum, porque a configuração parece certa para quem lê.
+"""
+conserto = '''
+import os
+
+os.environ["FEIRA_AVISOS"] = "false"
+texto = os.environ["FEIRA_AVISOS"].strip().lower()
+if texto not in ("true", "false"):
+    raise ValueError("FEIRA_AVISOS precisa ser true ou false")
+avisos = texto == "true"
+if avisos:
+    print("Enviando avisos")
+else:
+    print("Avisos desligados")
+'''
+porque = "Compare com os textos que você aceita e recuse o resto. Assim, um `nao` ou um `flase` param o programa na partida, em vez de virarem \"sim\" em silêncio."
+
+[agora]
+pedido = "Na sua máquina, é comum guardar as variáveis em um arquivo `.env`. Crie um com uma chave falsa, faça o Git ignorá-lo, prove isso com `git status` e carregue a chave **sem mostrá-la**."
+dica = "Escreva `.env` dentro de `.gitignore`. Deixe um `.env.exemplo` com o nome da variável e sem valor. `partition(\"=\")` separa nome e valor."
+solucao = '''
+import os
+import subprocess
+from pathlib import Path
+
+Path(".env").write_text("FEIRA_CHAVE=FALSA-1\n")
+Path(".env.exemplo").write_text("FEIRA_CHAVE=\n")
+Path(".gitignore").write_text(".env\n")
+subprocess.run(["git", "init", "-q"])
+situacao = subprocess.run(["git", "status", "--short"], capture_output=True, text=True)
+print(situacao.stdout)
+
+for linha in Path(".env").read_text().splitlines():
+    nome, _, valor = linha.partition("=")
+    os.environ.setdefault(nome, valor)
+print("chave carregada:", os.environ["FEIRA_CHAVE"] != "")
+'''
+explica = "O Git enxerga `.env.exemplo` e `.gitignore`, mas não o `.env`. O `setdefault` só preenche o que ainda não existe, então o valor definido no servidor vence o do arquivo. O `.gitignore` só vale para arquivos que o Git ainda não acompanha: um `.env` que já entrou em um commit precisa da próxima aula."
+
+[lembrar]
+resumo = "Obrigatório para o programa se faltar, opcional tem padrão seguro, e segredo não entra no código, no Git nem na tela."
+[[lembrar.perguntas]]
+p = "Como saber se um valor é configuração?"
+r = "Pergunte se ele muda entre a sua máquina, o teste e o uso real. Endereços e senhas mudam. A regra \"3 pontos por vitória\" não muda, e fica no código."
+[[lembrar.perguntas]]
+p = "Por que a senha não pode ter um valor padrão?"
+r = "Porque o programa funcionaria sem ninguém definir a senha, e a padrão estaria escrita no código para todos lerem."
+[[lembrar.perguntas]]
+p = "Variável de ambiente é um cofre?"
+r = "Não. Outros programas da mesma pessoa podem lê-la, e ela pode aparecer em relatórios de erro. Em uso real, um serviço de segredos guarda a chave e controla quem lê."
+[[lembrar.perguntas]]
+p = "Para que serve o `.env.exemplo`?"
+r = "Para dizer a quem chega quais variáveis preencher. Ele vai para o Git porque não tem valor secreto."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman, Parnin e Williams (2019), The Seven Sins: Security Smells in Infrastructure as Code Scripts"
+url = "https://doi.org/10.1109/ICSE.2019.00033"
+apoia = "Em 15.232 scripts de infraestrutura, o estudo achou 1.326 senhas escritas direto no código; segredos assim ficaram ali por 20 meses, na mediana. DOI 10.1109/ICSE.2019.00033."
+[[fontes]]
+tipo = "tecnica"
+texto = "The Twelve-Factor App, Config"
+url = "https://12factor.net/config"
+apoia = "A recomendação de separar configuração de código e guardá-la em variáveis de ambiente."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Python: os"
+url = "https://docs.python.org/3/library/os.html"
+apoia = "O `os.environ`, que mapeia nomes e valores em texto."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Git: gitignore"
+url = "https://git-scm.com/docs/gitignore"
+apoia = "O que o arquivo ignora e por que não afeta o que já é acompanhado."
+
+[[visuais]]
+id = "teatro"
+secao = "imagine"
+titulo = "O texto é um só; a folha muda em cada cidade"
+como = "Ilustração. Em cima, o código, igual para todos. Embaixo, três lugares com a sua configuração."
+alt = "Palco com o roteiro no centro ligado a três folhas: sua máquina com limite 5, teste com limite 10 e uso real com limite 40 e um cadeado"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/> <path d="M20 10H380V100H20z" fill="#3b1a2e"/><path d="M20 10q34 46 0 90zM60 10q20 52-40 90V10zM380 10q-34 46 0 90zM340 10q-20 52 40 90V10z" fill="#a8325e"/><path d="M12 100H388V114H12z" fill="#8a5a35"/> <rect x="128" y="22" width="144" height="70" rx="4" fill="#f3ead2"/><g text-anchor="middle" fill="#1d2630"><text x="200" y="50" font-size="19" font-weight="700">código</text><text x="200" y="76" font-size="15">igual em todos</text></g> <g fill="none" stroke="#a9bdd3" stroke-width="3"><path d="M200 114V132H72V150M200 114V150M200 132H328V150"/></g> <g stroke-width="2"><rect x="16" y="152" width="112" height="82" rx="8" fill="#1d3a5f" stroke="#6aaeff"/><rect x="144" y="152" width="112" height="82" rx="8" fill="#322a46" stroke="#c084fc"/><rect x="272" y="152" width="112" height="82" rx="8" fill="#173a30" stroke="#34d399"/></g> <g text-anchor="middle" fill="#e6edf3"><g font-size="15" font-weight="700"><text x="72" y="175">sua máquina</text><text x="200" y="178">teste</text><text x="328" y="178">uso real</text></g><g font-size="15"><text x="72" y="199">limite 5</text><text x="200" y="199">limite 10</text><text x="328" y="199">limite 40</text></g></g> <g transform="translate(0 2)"><rect x="317" y="216" width="22" height="14" rx="3" fill="#facc15"/><path d="M321 216v-3a7 5 0 0 1 14 0v3" fill="none" stroke="#facc15" stroke-width="3"/></g> <g fill="#facc15"><circle class="pulso" r="5"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 114V132H72V150"/></circle><circle class="pulso" r="5"><animateMotion dur="2.6s" begin="-.9s" repeatCount="indefinite" path="M200 114V150"/></circle><circle class="pulso" r="5"><animateMotion dur="2.6s" begin="-1.7s" repeatCount="indefinite" path="M200 114V132H328V150"/></circle></g></svg>
+'''
+[[visuais]]
+id = "lugares"
+secao = "linhas"
+titulo = "Cada tipo de valor tem o seu lugar"
+como = "Matriz. Leia por linha e veja onde o valor pode ficar. O segredo só tem uma casa marcada."
+alt = "Matriz: regra fica no código; endereço fica no ambiente e no exemplo; segredo fica só no ambiente; o nome da variável fica no código e no exemplo"
+spec = '''{"type":"matrix","title":"","represents":"onde cada valor pode ficar","width":640,"labelWidth":190,"rows":["Regra do programa","Nome da variável","Endereço, limite","Senha, chave"],"cols":["Código","Ambiente",".env.exemplo"],"cells":{"Regra do programa|Código":"sim","Nome da variável|Código":"sim","Nome da variável|Ambiente":"sim","Nome da variável|.env.exemplo":"sim","Endereço, limite|Ambiente":"sim","Endereço, limite|.env.exemplo":"sim","Senha, chave|Ambiente":"só aqui"},"values":{"sim":"consumer","só aqui":"risk"},"legend":{"sim":"pode ficar","só aqui":"segredo, só aqui"}}'''

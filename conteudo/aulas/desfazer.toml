@@ -1,0 +1,190 @@
+minutos = 20
+conferido = "2026-12-26"
+linguagem = "shell"
+ideia = "Antes de desfazer, pergunte onde está o erro: no arquivo, no histórico que outras pessoas já têm ou só no seu histórico. Cada lugar pede um comando."
+imagine = """
+Uma cozinha comunitária escreve um livro de receitas. Se o erro está no rascunho a lápis, você apaga. Se o livro já foi impresso e distribuído, você publica uma errata. Se a página acabou de sair da sua impressora e ninguém viu, você a retira da pilha.
+
+No Git, apagar o lápis é `restore`, publicar a errata é `revert` e retirar a página é `reset`.
+"""
+
+[preveja]
+intro = "Leia os comandos. Primeiro alguém erra no arquivo. Depois, um erro chega ao histórico."
+codigo = '''
+git init -q cozinha
+cd cozinha
+echo "sal: 5 g" > receita.txt
+git add receita.txt
+git commit -q -m "Registra a receita"
+echo "sal: 50 g" > receita.txt
+git restore receita.txt
+cat receita.txt
+echo "sal: 8 g" > receita.txt
+git commit -q -am "Aumenta o sal"
+git revert --no-edit HEAD > /dev/null
+cat receita.txt
+git log --oneline
+'''
+pergunta = "O sal volta a 5 g no fim. Quantos commits o histórico tem: 1, 2 ou 3?"
+resposta = "Tem 3. O `revert` não apagou o commit do sal: criou um commit novo, com a mudança ao contrário. A história mostra o erro e a correção."
+
+[rodar]
+intro = "O valor `5 g` aparece duas vezes, por caminhos diferentes. Na primeira, o erro nunca foi registrado. Na segunda, foi registrado e corrigido, e os dois passos aparecem no histórico."
+
+[[linhas]]
+n = 1
+faz = "Cria o repositório `cozinha`."
+porque = "Só dá para voltar a um ponto que foi registrado."
+[[linhas]]
+n = 2
+faz = "Entra na pasta."
+porque = "Os comandos do Git valem para o repositório daqui."
+[[linhas]]
+n = 3
+faz = "Escreve a receita com 5 g de sal."
+porque = "Este é o valor certo."
+[[linhas]]
+n = 4
+faz = "Escolhe a receita para o commit."
+porque = "Um arquivo novo precisa de `git add` na primeira vez."
+[[linhas]]
+n = 5
+faz = "Registra a receita."
+porque = "Agora existe um ponto seguro para voltar."
+[[linhas]]
+n = 6
+faz = "Troca o sal para 50 g por engano."
+porque = "O erro está só no arquivo. Nenhum commit mudou."
+[[linhas]]
+n = 7
+faz = "Devolve o arquivo ao que está na área de preparo."
+porque = "Aqui ela é igual ao último commit. O texto com 50 g some e não há como pedi-lo de volta ao Git, porque nunca foi registrado."
+[[linhas]]
+n = 8
+faz = "Confere o arquivo."
+porque = "Voltou a 5 g."
+[[linhas]]
+n = 9
+faz = "Muda o sal para 8 g."
+porque = "Desta vez a mudança é proposital."
+[[linhas]]
+n = 10
+faz = "Registra a mudança."
+porque = "A opção `-a` inclui arquivos já acompanhados que mudaram. Ela não inclui arquivos novos."
+[[linhas]]
+n = 11
+faz = "Cria um commit que desfaz o último."
+porque = "`HEAD` é o commit em que você está. `--no-edit` aceita a mensagem pronta, e `> /dev/null` descarta o resumo que apareceria na tela."
+[[linhas]]
+n = 12
+faz = "Confere o arquivo outra vez."
+porque = "O efeito do commit do sal foi desfeito."
+[[linhas]]
+n = 13
+faz = "Lista o histórico."
+porque = "A errata fica ao lado do erro. Quem já tinha o commit do sal recebe a correção como uma mudança comum."
+
+[quebre]
+intro = "Alguém quer desfazer só o último commit e usa `reset --hard`. Na mesma pasta havia uma lista de compras alterada, ainda sem commit."
+codigo = '''
+git init -q cozinha
+cd cozinha
+echo "sal: 5 g" > receita.txt
+echo "arroz" > compras.txt
+git add receita.txt compras.txt
+git commit -q -m "Registra receita e compras"
+echo "sal: 8 g" > receita.txt
+git commit -q -am "Aumenta o sal"
+echo "feijão" >> compras.txt
+git reset -q --hard HEAD~1
+cat receita.txt compras.txt
+'''
+ler = """
+Nenhum erro aparece, e esse é o perigo. A receita voltou a 5 g, como a pessoa queria. Mas `feijão` sumiu de `compras.txt`.
+
+`HEAD~1` é o commit anterior. O `--hard` devolve **todos** os arquivos acompanhados a ele e descarta o que não estava registrado.
+"""
+conserto = '''
+git init -q cozinha
+cd cozinha
+echo "sal: 5 g" > receita.txt
+echo "arroz" > compras.txt
+git add receita.txt compras.txt
+git commit -q -m "Registra receita e compras"
+echo "sal: 8 g" > receita.txt
+git commit -q -am "Aumenta o sal"
+echo "feijão" >> compras.txt
+git reset -q --soft HEAD~1
+git status --short
+cat receita.txt compras.txt
+'''
+porque = "Com `--soft`, o commit sai do histórico, mas nenhum arquivo muda: o sal continua em 8 g, pronto para você corrigir. Antes de usar `--hard`, rode `git status --short` e registre o que quer manter."
+
+[agora]
+pedido = "Provoque um susto controlado: faça dois commits, apague o último com `git reset --hard` e depois **recupere** o commit apagado."
+dica = "O Git anota por onde você passou. `HEAD@{1}` quer dizer \"onde eu estava um movimento atrás\". Escreva entre aspas."
+solucao = '''
+git init -q cozinha
+cd cozinha
+echo "sal: 5 g" > receita.txt
+git add receita.txt
+git commit -q -m "Registra a receita"
+echo "sal: 8 g" > receita.txt
+git commit -q -am "Aumenta o sal"
+git reset -q --hard HEAD~1
+cat receita.txt
+git reset -q --hard "HEAD@{1}"
+cat receita.txt
+git log --oneline
+'''
+explica = "O commit saiu do histórico, mas continuava guardado. O comando `git reflog` mostra a lista desses movimentos. Isso salva só o que virou commit, só no seu computador e por tempo limitado."
+
+[lembrar]
+resumo = "Arquivo errado: `restore`. Commit que outras pessoas têm: `revert`. Commit só seu: `reset`."
+[[lembrar.perguntas]]
+p = "Por que usar `revert` em um commit que o time já recebeu?"
+r = "Porque ele acrescenta uma correção sem mudar o que já existe. O `reset` reescreve o seu histórico, e ele deixa de combinar com o das outras pessoas."
+[[lembrar.perguntas]]
+p = "O que o `reset --hard` pode destruir de vez?"
+r = "Mudanças em arquivos acompanhados que nunca foram para um commit."
+[[lembrar.perguntas]]
+p = "O que fazer antes de qualquer comando que descarta algo?"
+r = "Rodar `git status --short` para ver o que ainda não foi registrado e, na dúvida, fazer um commit."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "De Rosso e Jackson (2016), Purposes, concepts, misfits, and a redesign of git"
+url = "https://doi.org/10.1145/2983990.2984018"
+apoia = "Análise que relaciona dificuldades conhecidas do Git ao desenho dos conceitos, e não à falta de esforço de quem usa. DOI 10.1145/2983990.2984018."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Git: git restore"
+url = "https://git-scm.com/docs/git-restore"
+apoia = "O comando devolve arquivos da pasta ao conteúdo da área de preparo ou de um commit."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Git: git revert"
+url = "https://git-scm.com/docs/git-revert"
+apoia = "O comando cria commits novos que desfazem o efeito de commits anteriores."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Git: git reset"
+url = "https://git-scm.com/docs/git-reset"
+apoia = "A diferença entre `--soft` e `--hard` e o que cada um faz com os arquivos."
+
+[[visuais]]
+id = "livro"
+secao = "imagine"
+titulo = "Lápis se apaga, livro impresso ganha errata"
+como = "Ilustração. Três situações da esquerda para a direita: rascunho, livro que já circulou e página que ninguém viu."
+alt = "Três cenas: uma borracha apaga um texto a lápis com o nome restore, um livro recebe uma tira de errata com o nome revert e uma folha sai de uma pilha com o nome reset"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/> <path d="M134 24V226M267 24V226" stroke="#2c3947" stroke-width="2"/> <g><rect x="22" y="50" width="90" height="112" rx="4" fill="#f3ead2"/><g stroke="#64748b" stroke-width="4"><path d="M34 74h64M34 94h50"/><path d="M34 114h26" stroke-dasharray="5 5"/></g><g class="move"><rect x="60" y="102" width="40" height="22" rx="4" fill="#f472b6" transform="rotate(-18 80 113)"/><animateTransform attributeName="transform" type="translate" values="0 0;12 0;0 0" dur="1.6s" repeatCount="indefinite"/></g></g> <g><path d="M154 56q24-10 46 4v106q-22-14-46-4zM246 56q-24-10-46 4v106q22-14 46-4z" fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"/><g stroke="#64748b" stroke-width="4"><path d="M164 78h26M164 94h26M210 78h26M210 94h26"/></g><rect x="158" y="112" width="84" height="26" rx="3" fill="#34d399"/><text x="200" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="#0f1419">errata</text></g> <g fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"><rect x="288" y="104" width="76" height="60"/><rect x="293" y="98" width="76" height="60"/><rect x="298" y="92" width="76" height="60"/></g><g class="move"><rect x="304" y="46" width="70" height="56" fill="#3a2226" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 4"/><path d="M339 88V60M328 71l11-12 11 12" fill="none" stroke="#fb8b8b" stroke-width="4"/><animateTransform attributeName="transform" type="translate" values="0 6;0 -8;0 6" dur="2.4s" repeatCount="indefinite"/></g> <g text-anchor="middle"><g font-size="19" font-weight="700" fill="#facc15"><text x="67" y="194">restore</text><text x="200" y="194">revert</text><text x="333" y="194">reset</text></g><g font-size="15" fill="#e6edf3"><text x="67" y="218">rascunho</text><text x="200" y="218">já circulou</text><text x="333" y="218">ninguém viu</text></g></g></svg>
+'''
+[[visuais]]
+id = "quadro"
+secao = "linhas"
+titulo = "Cada comando mexe em um lugar diferente"
+como = "Matriz. Leia por linha: o que o comando muda. Uma casa vazia quer dizer que nada muda ali."
+alt = "Matriz de comandos por lugar: restore muda o arquivo; revert muda o arquivo e soma um commit; reset soft tira um commit; reset hard muda o arquivo e tira um commit"
+spec = '''{"type":"matrix","title":"","represents":"o que cada comando muda","width":640,"labelWidth":190,"rows":["restore","revert","reset --soft","reset --hard"],"cols":["Arquivo","Histórico"],"cells":{"restore|Arquivo":"volta","revert|Arquivo":"volta","revert|Histórico":"soma","reset --soft|Histórico":"tira","reset --hard|Arquivo":"volta","reset --hard|Histórico":"tira"},"values":{"volta":"app","soma":"consumer","tira":"risk"},"legend":{"volta":"volta ao que era","soma":"ganha um commit","tira":"perde um commit"}}'''

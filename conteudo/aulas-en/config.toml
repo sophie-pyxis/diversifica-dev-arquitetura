@@ -1,0 +1,173 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Anything that changes from place to place, such as addresses and passwords, does not live in the code. The program asks the environment it is running in."
+imagine = """
+A play tours several towns. The script is the same in all of them. What changes is each theatre's sheet: when it opens, how many seats it has, where the lighting desk is. And nobody prints the dressing room key in the programme handed to the audience.
+
+The code is the script. Each town's sheet is the **configuration**. The key is a **secret**: a kind of configuration that almost nobody should see.
+"""
+
+[preveja]
+intro = "An **environment variable** is a name with a value that the system hands to a program when it starts. Lines 3 and 4 imitate what you would do in the terminal before running it. The market has 28 stalls taken."
+codigo = '''
+import os
+
+os.environ["MARKET_FILE"] = "stalls.csv"
+os.environ["MARKET_LIMIT"] = "40"
+
+file = os.environ["MARKET_FILE"]
+limit = int(os.environ["MARKET_LIMIT"])
+theme = os.environ.get("MARKET_THEME", "light")
+print(f"File: {file}")
+print(f"Free places: {limit - 28}")
+print(f"Theme: {theme}")
+'''
+pergunta = "Nobody set `MARKET_THEME`. Does the program stop with an error, show `light` or show empty text?"
+resposta = "It shows `light`. `get` accepts a default value for when the variable is missing. `os.environ[\"MARKET_FILE\"]`, on the other hand, would stop the program, because without the file there is nothing to do."
+
+[rodar]
+intro = "Look at `limit` in memory: it appears as `40`, with no quotation marks. What came from the environment was the text `\"40\"`; it was `int` that turned it into a number."
+
+[[linhas]]
+n = 1
+faz = "Brings in the module that talks to the system."
+porque = "`os.environ` behaves like a dictionary of texts."
+[[linhas]]
+n = 3
+faz = "Sets the data file."
+porque = "In Bash it would be `export MARKET_FILE=stalls.csv`; in PowerShell, `$env:MARKET_FILE = \"stalls.csv\"`."
+[[linhas]]
+n = 4
+faz = "Sets the limit on stalls."
+porque = "Notice the quotation marks: the environment stores only text."
+[[linhas]]
+n = 6
+faz = "Reads a **required** setting."
+porque = "The square brackets stop the program with `KeyError` if it is missing. Stopping at the start is better than opening the wrong file."
+[[linhas]]
+n = 7
+faz = "Reads the limit and converts it into a number."
+porque = "The conversion happens in one place, at the start. The rest of the program already gets the right type."
+[[linhas]]
+n = 8
+faz = "Reads an **optional** setting."
+porque = "Only something that can be missing without harm gets a default. A password never has one."
+[[linhas]]
+n = 9
+faz = "Shows the chosen file."
+porque = "Showing ordinary settings helps when you investigate. Secrets are not shown."
+[[linhas]]
+n = 10
+faz = "Uses the limit in a sum."
+porque = "Another town, another limit, and no line of code changes."
+[[linhas]]
+n = 11
+faz = "Shows the theme."
+porque = "It came from the default, not from the environment."
+
+[quebre]
+intro = "Someone wants to turn reminders off and writes `false` in the settings. The reminders keep going out."
+codigo = '''
+import os
+
+os.environ["MARKET_REMINDERS"] = "false"
+reminders = bool(os.environ["MARKET_REMINDERS"])
+if reminders:
+    print("Sending reminders")
+else:
+    print("Reminders are off")
+'''
+ler = """
+There is no error, and the program does the opposite of what was asked. The value is the **text** `"false"`, with five letters. To Python, empty text is false and any other text is true.
+
+It is a common mistake, because the setting looks right to anyone who reads it.
+"""
+conserto = '''
+import os
+
+os.environ["MARKET_REMINDERS"] = "false"
+text = os.environ["MARKET_REMINDERS"].strip().lower()
+if text not in ("true", "false"):
+    raise ValueError("MARKET_REMINDERS must be true or false")
+reminders = text == "true"
+if reminders:
+    print("Sending reminders")
+else:
+    print("Reminders are off")
+'''
+porque = "Compare with the texts you accept and refuse the rest. That way, a `no` or a `flase` stops the program at the start, instead of silently becoming \"yes\"."
+
+[agora]
+pedido = "On your own machine, it is common to keep the variables in a `.env` file. Create one with a fake key, make Git ignore it, prove it with `git status`, and load the key **without showing it**."
+dica = "Write `.env` inside `.gitignore`. Leave a `.env.example` with the name of the variable and no value. `partition(\"=\")` separates the name from the value."
+solucao = '''
+import os
+import subprocess
+from pathlib import Path
+
+Path(".env").write_text("MARKET_KEY=FAKE-1\n")
+Path(".env.example").write_text("MARKET_KEY=\n")
+Path(".gitignore").write_text(".env\n")
+subprocess.run(["git", "init", "-q"])
+status = subprocess.run(["git", "status", "--short"], capture_output=True, text=True)
+print(status.stdout)
+
+for line in Path(".env").read_text().splitlines():
+    name, _, value = line.partition("=")
+    os.environ.setdefault(name, value)
+print("key loaded:", os.environ["MARKET_KEY"] != "")
+'''
+explica = "Git sees `.env.example` and `.gitignore`, but not `.env`. `setdefault` fills in only what does not exist yet, so a value set on the server wins over the one in the file. `.gitignore` works only for files that Git does not track yet: a `.env` that has already gone into a commit needs the next lesson."
+
+[lembrar]
+resumo = "A missing required setting stops the program, an optional one has a safe default, and a secret stays out of the code, out of Git and off the screen."
+[[lembrar.perguntas]]
+p = "How do you know whether a value is configuration?"
+r = "Ask whether it changes between your machine, the test environment and real use. Addresses and passwords change. The rule \"3 points for a win\" does not, and stays in the code."
+[[lembrar.perguntas]]
+p = "Why can a password not have a default value?"
+r = "Because the program would work without anyone setting the password, and the default would be written in the code for everyone to read."
+[[lembrar.perguntas]]
+p = "Is an environment variable a safe?"
+r = "No. Other programs run by the same person can read it, and it can show up in error reports. In real use, a secrets service stores the key and controls who reads it."
+[[lembrar.perguntas]]
+p = "What is `.env.example` for?"
+r = "To tell newcomers which variables to fill in. It goes into Git because it holds no secret value."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman, Parnin and Williams (2019), The Seven Sins: Security Smells in Infrastructure as Code Scripts"
+url = "https://doi.org/10.1109/ICSE.2019.00033"
+apoia = "In 15,232 infrastructure scripts, the study found 1,326 passwords written straight into the code; secrets like these stayed there for a median of 20 months. DOI 10.1109/ICSE.2019.00033."
+[[fontes]]
+tipo = "tecnica"
+texto = "The Twelve-Factor App, Config"
+url = "https://12factor.net/config"
+apoia = "The advice to separate configuration from code and keep it in environment variables."
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: os"
+url = "https://docs.python.org/3/library/os.html"
+apoia = "`os.environ`, which maps names to values as text."
+[[fontes]]
+tipo = "oficial"
+texto = "Git documentation: gitignore"
+url = "https://git-scm.com/docs/gitignore"
+apoia = "What the file ignores, and why it does not affect files that are already tracked."
+
+[[visuais]]
+id = "teatro"
+secao = "imagine"
+titulo = "There is one script; the sheet changes in each town"
+como = "Illustration. At the top, the code, the same for everyone. Below, three places with their own configuration."
+alt = "A stage with the script in the middle linked to three sheets: your machine with limit 5, test with limit 10 and real use with limit 40 and a padlock"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/> <path d="M20 10H380V100H20z" fill="#3b1a2e"/><path d="M20 10q34 46 0 90zM60 10q20 52-40 90V10zM380 10q-34 46 0 90zM340 10q-20 52 40 90V10z" fill="#a8325e"/><path d="M12 100H388V114H12z" fill="#8a5a35"/> <rect x="128" y="22" width="144" height="70" rx="4" fill="#f3ead2"/><g text-anchor="middle" fill="#1d2630"><text x="200" y="50" font-size="19" font-weight="700">code</text><text x="200" y="76" font-size="15">the same for all</text></g> <g fill="none" stroke="#a9bdd3" stroke-width="3"><path d="M200 114V132H72V150M200 114V150M200 132H328V150"/></g> <g stroke-width="2"><rect x="16" y="152" width="112" height="82" rx="8" fill="#1d3a5f" stroke="#6aaeff"/><rect x="144" y="152" width="112" height="82" rx="8" fill="#322a46" stroke="#c084fc"/><rect x="272" y="152" width="112" height="82" rx="8" fill="#173a30" stroke="#34d399"/></g> <g text-anchor="middle" fill="#e6edf3"><g font-size="15" font-weight="700"><text x="72" y="175">your machine</text><text x="200" y="178">test</text><text x="328" y="178">real use</text></g><g font-size="15"><text x="72" y="199">limit 5</text><text x="200" y="199">limit 10</text><text x="328" y="199">limit 40</text></g></g> <g transform="translate(0 2)"><rect x="317" y="216" width="22" height="14" rx="3" fill="#facc15"/><path d="M321 216v-3a7 5 0 0 1 14 0v3" fill="none" stroke="#facc15" stroke-width="3"/></g> <g fill="#facc15"><circle class="pulso" r="5"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 114V132H72V150"/></circle><circle class="pulso" r="5"><animateMotion dur="2.6s" begin="-.9s" repeatCount="indefinite" path="M200 114V150"/></circle><circle class="pulso" r="5"><animateMotion dur="2.6s" begin="-1.7s" repeatCount="indefinite" path="M200 114V132H328V150"/></circle></g></svg>
+'''
+[[visuais]]
+id = "lugares"
+secao = "linhas"
+titulo = "Each kind of value has its place"
+como = "Matrix. Read along each row to see where the value may live. The secret has only one marked cell."
+alt = "Matrix: a rule lives in the code; an address lives in the environment and in the example; a secret lives only in the environment; the variable name lives in the code, the environment and the example"
+spec = '''{"type":"matrix","title":"","represents":"where each value may live","width":640,"labelWidth":190,"rows":["Program rule","Variable name","Address, limit","Password, key"],"cols":["Code","Environment",".env.example"],"cells":{"Program rule|Code":"yes","Variable name|Code":"yes","Variable name|Environment":"yes","Variable name|.env.example":"yes","Address, limit|Environment":"yes","Address, limit|.env.example":"yes","Password, key|Environment":"only here"},"values":{"yes":"consumer","only here":"risk"},"legend":{"yes":"may live here","only here":"secret, only here"}}'''

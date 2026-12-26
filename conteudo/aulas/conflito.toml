@@ -1,0 +1,152 @@
+minutos = 20
+conferido = "2026-12-26"
+linguagem = "shell"
+ideia = "Um conflito é uma pergunta do Git: duas pessoas mudaram o mesmo trecho, e só alguém que entende o assunto pode decidir o texto final."
+imagine = """
+Duas pessoas cuidam do aviso de vacinas de um posto de saúde. Cada uma levou uma cópia para casa. Uma escreveu que a vacinação começa às 9h; a outra, às 13h. Quando as cópias voltam, ninguém pode escolher por sorteio. É preciso perguntar: qual horário vale? Ou valem os dois?
+
+O Git faz como uma recepcionista cuidadosa. Ele põe as duas versões lado a lado, marca o trecho e espera a sua decisão.
+"""
+preparo = '''
+git init -q posto
+cd posto
+echo "Vacinas: 8h" > aviso.txt
+git add aviso.txt
+git commit -q -m "Publica o aviso"
+git switch -q -c tarde
+echo "Vacinas: 13h" > aviso.txt
+git commit -q -am "Muda a vacina para a tarde"
+git switch -q main
+echo "Vacinas: 9h" > aviso.txt
+git commit -q -am "Atrasa a vacina em uma hora"
+'''
+
+[preveja]
+intro = "O repositório `posto` já está pronto: o aviso começou com 8h, `main` mudou para 9h e o ramo `tarde` mudou para 13h. Abra \"Ver os dados usados\" se quiser ler esses comandos."
+codigo = '''
+cd posto
+git show main:aviso.txt
+git show tarde:aviso.txt
+git merge tarde
+git status --short
+cat aviso.txt
+'''
+pergunta = "O que fica dentro de `aviso.txt` depois do merge: 9h, 13h ou os dois horários?"
+resposta = "Os dois, separados por marcas. O Git não escolheu. Ele parou a junção no meio e deixou o arquivo pronto para você decidir."
+
+[rodar]
+intro = "Procure a linha que começa com `CONFLICT`: ela diz o nome do arquivo. Depois leia o fim da saída, onde as marcas `<<<<<<<`, `=======` e `>>>>>>>` cercam as duas versões."
+
+[[linhas]]
+n = 1
+faz = "Entra no repositório que já existe."
+porque = "Você está em `main`, o ramo que vai receber a mudança."
+[[linhas]]
+n = 2
+faz = "Mostra o aviso como está em `main`."
+porque = "`ramo:arquivo` lê um arquivo de outro ramo sem sair do lugar."
+[[linhas]]
+n = 3
+faz = "Mostra o aviso como está no ramo `tarde`."
+porque = "Ler os dois lados antes de juntar mostra que a mesma linha mudou."
+[[linhas]]
+n = 4
+faz = "Tenta juntar o ramo `tarde`."
+porque = "O Git compara os dois lados com o ponto em que se separaram. Só um lado mudou? Ele aceita. Os dois mudaram a mesma linha? Ele para."
+[[linhas]]
+n = 5
+faz = "Mostra a situação do arquivo."
+porque = "`UU` quer dizer \"mudado dos dois lados e ainda sem decisão\"."
+[[linhas]]
+n = 6
+faz = "Mostra o arquivo com as marcas."
+porque = "Entre `<<<<<<< HEAD` e `=======` está a versão do ramo atual. Entre `=======` e `>>>>>>> tarde` está a que veio do outro ramo."
+
+[quebre]
+intro = "Com pressa, a pessoa registra o arquivo sem abrir. O Git aceita."
+codigo = '''
+cd posto
+git merge tarde
+git add aviso.txt
+git commit -q -m "Junta o horário da tarde"
+cat aviso.txt
+'''
+ler = """
+O commit foi feito, sem reclamação. Mas o aviso publicado tem as marcas do Git e dois horários que se contradizem.
+
+Para o Git, `git add` é a sua palavra de que o conflito acabou. Ele não confere se as marcas saíram.
+"""
+conserto = '''
+cd posto
+git merge tarde
+echo "Vacinas: 9h e 13h" > aviso.txt
+git diff --check
+git add aviso.txt
+git commit -q -m "Junta os horários da manhã e da tarde"
+cat aviso.txt
+'''
+porque = "Abra o arquivo, decida o texto e apague as três marcas. O `git diff --check` avisa quando sobra alguma; sem saída, não sobrou. Se o arquivo for um programa, rode os testes antes do commit."
+
+[agora]
+pedido = "Comece a junção e desista dela, deixando tudo como estava. Depois refaça e fique com o texto que veio do ramo `tarde`."
+dica = "`git merge --abort` cancela a junção. Durante um conflito, `git restore --theirs aviso.txt` escolhe a versão do ramo que está chegando, e `--ours` escolhe a do ramo atual."
+solucao = '''
+cd posto
+git merge tarde
+git merge --abort
+cat aviso.txt
+git merge tarde
+git restore --theirs aviso.txt
+git add aviso.txt
+git commit -q -m "Adota o horário da tarde"
+cat aviso.txt
+'''
+explica = "Depois do `--abort`, o aviso volta a 9h. Na segunda vez, a versão do ramo `tarde` vence. Escolher um lado inteiro só serve quando você leu os dois e sabe que o outro não tem nada para salvar."
+
+[lembrar]
+resumo = "Leia as duas versões, decida o texto, tire as marcas, teste e registre."
+[[lembrar.perguntas]]
+p = "O que `<<<<<<< HEAD` marca?"
+r = "O começo da versão do ramo em que você está. Ela vai até `=======`."
+[[lembrar.perguntas]]
+p = "Conflito quer dizer que alguém errou?"
+r = "Não. Quer dizer que o mesmo trecho mudou dos dois lados, e o Git não tem como saber qual intenção vale."
+[[lembrar.perguntas]]
+p = "O merge terminou sem conflito. O resultado está certo?"
+r = "Não necessariamente. O Git compara linhas, não o sentido. Duas mudanças em lugares diferentes podem se contradizer, por isso os testes continuam necessários."
+[[lembrar.perguntas]]
+p = "O que fazer quando você não sabe qual versão vale?"
+r = "Cancelar com `git merge --abort`, ou deixar parado, e perguntar a quem escreveu cada lado."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ghiotto e outros (2020), On the Nature of Merge Conflicts: A Study of 2,731 Open Source Java Projects Hosted by GitHub"
+url = "https://doi.org/10.1109/TSE.2018.2871083"
+apoia = "Estudo de conflitos reais e das formas que as pessoas usam para resolvê-los; nenhuma técnica de junção automatiza todos os casos. DOI 10.1109/TSE.2018.2871083."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Git: git merge"
+url = "https://git-scm.com/docs/git-merge"
+apoia = "Como o conflito é apresentado, o que significam as marcas e como cancelar."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Git: git restore"
+url = "https://git-scm.com/docs/git-restore"
+apoia = "As opções `--ours` e `--theirs` durante um conflito."
+
+[[visuais]]
+id = "marcas"
+secao = "rodar"
+titulo = "Três marcas cercam duas versões"
+como = "Leia de cima para baixo. O bloco azul é o ramo atual; o rosa é o que está chegando. As linhas amarelas são marcas e precisam sair."
+alt = "Arquivo aviso.txt com a marca de HEAD, a versão 9h em azul, a marca do meio, a versão 13h em rosa e a marca final com o nome do ramo tarde"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/> <rect x="16" y="14" width="368" height="222" rx="10" fill="#17202c" stroke="#64748b" stroke-width="2"/><text x="32" y="40" font-size="16" fill="#a9b7c6">aviso.txt</text> <g font-family="monospace" font-size="18" font-weight="700" fill="#facc15"><text x="32" y="74">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</text><text x="32" y="140">=======</text><text x="32" y="206">&gt;&gt;&gt;&gt;&gt;&gt;&gt; tarde</text></g> <rect x="28" y="84" width="344" height="34" rx="5" fill="#1d3a5f" stroke="#6aaeff"/><rect x="28" y="150" width="344" height="34" rx="5" fill="#4a2340" stroke="#f472b6"/> <g font-family="monospace" font-size="17" fill="#e6edf3"><text x="38" y="107">Vacinas: 9h</text><text x="38" y="173">Vacinas: 13h</text></g> <g font-size="15" text-anchor="end"><text x="362" y="107" fill="#93c5fd">ramo atual</text><text x="362" y="173" fill="#f9a8d4">está chegando</text></g></svg>
+'''
+[[visuais]]
+id = "decisao"
+secao = "quebre"
+titulo = "O texto final pode ser uma terceira versão"
+como = "Fluxo. Leia de cima para baixo: do aviso original às duas mudanças, e delas à decisão."
+alt = "O aviso original de 8h vira 9h em main e 13h no ramo tarde; uma pessoa junta os dois em 9h e 13h"
+spec = '''{"title":"","represents":"o caminho do aviso até a decisão","layout":"flow","tipos":{"source":"Original","app":"Ramo atual","external":"Outro ramo","gold":"Decisão"},"nodes":[{"id":"o","label":"Vacinas: 8h","sub":"antes de separar","kind":"source","col":0,"icon":false},{"id":"a","label":"Vacinas: 9h","sub":"main","kind":"app","col":1,"icon":false},{"id":"b","label":"Vacinas: 13h","sub":"tarde","kind":"external","col":1,"icon":false},{"id":"r","label":"9h e 13h","sub":"escrito por alguém","kind":"gold","col":2,"focus":true,"icon":false}],"edges":[{"from":"o","to":"a","label":"muda"},{"from":"o","to":"b","label":"muda"},{"from":"a","to":"r","label":"entra"},{"from":"b","to":"r","label":"entra"}]}'''

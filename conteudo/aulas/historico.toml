@@ -1,0 +1,199 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Cada commit diz quais arquivos mudaram. Contando isso, o histórico mostra onde o projeto dá mais trabalho e quais arquivos andam juntos."
+imagine = """
+Em um parque, o mapa mostra as calçadas. Mas é a grama gasta que mostra por onde as pessoas passam de verdade. Ninguém desenhou aquele caminho; ele apareceu de tanto uso.
+
+O histórico do Git é a grama gasta do projeto. A organização das pastas mostra o plano. Os commits mostram por onde o trabalho passa.
+"""
+
+[preveja]
+intro = "O texto em `registro` imita a saída de `git log --name-only --format=@%s`, já gravada: uma linha com `@` e o título, depois os arquivos daquele commit. São quatro commits inventados para a aula."
+codigo = '''
+from collections import Counter
+
+registro = (
+    "@Cria a taxa\nrecibo.py\ntaxa.py\n"
+    "@Corrige a taxa\nrecibo.py\ntaxa.py\n"
+    "@Corrige um acento\najuda.md\n"
+    "@Corrige o arredondamento\ntaxa.py\n"
+)
+vezes = Counter()
+for linha in registro.splitlines():
+    if linha and not linha.startswith("@"):
+        vezes[linha] += 1
+for arquivo, total in vezes.most_common():
+    print(arquivo, total)
+'''
+pergunta = "Qual arquivo aparece primeiro na lista: `recibo.py`, `taxa.py` ou `ajuda.md`?"
+resposta = "Aparece `taxa.py`, com 3 mudanças. `recibo.py` tem 2 e `ajuda.md` tem 1. Se você vai escrever testes hoje, já sabe por onde olhar primeiro."
+
+[rodar]
+intro = "Avance e olhe a caixa `vezes`. Ela cresce só quando a linha é um nome de arquivo. Os títulos passam sem contar."
+
+[[linhas]]
+n = 1
+faz = "Traz o `Counter`, um dicionário feito para contar."
+porque = "Uma chave que ainda não existe vale zero, então não é preciso criá-la antes."
+[[linhas]]
+n = 3
+faz = "Começa o texto do histórico."
+porque = "Entre parênteses, o Python junta textos vizinhos em um só."
+[[linhas]]
+n = 4
+faz = "Primeiro commit: dois arquivos nascem."
+porque = "`\\n` é a quebra de linha. O título começa com `@` para não se confundir com um arquivo."
+[[linhas]]
+n = 5
+faz = "Segundo commit: os mesmos dois arquivos."
+porque = "Mudar junto mais de uma vez é uma pista de ligação entre eles."
+[[linhas]]
+n = 6
+faz = "Terceiro commit: só a ajuda."
+porque = "Um conserto de texto também entra na conta."
+[[linhas]]
+n = 7
+faz = "Quarto commit: só a taxa."
+porque = "É a terceira vez que ela muda."
+[[linhas]]
+n = 9
+faz = "Cria o contador vazio."
+porque = "Ele vai guardar o arquivo e quantas vezes mudou."
+[[linhas]]
+n = 10
+faz = "Separa o texto em linhas e percorre uma a uma."
+porque = "O Git entrega texto, e texto em linhas pode virar dado."
+[[linhas]]
+n = 11
+faz = "Deixa passar só nomes de arquivo."
+porque = "Pula os títulos e também as linhas vazias, que o Git põe entre as partes."
+[[linhas]]
+n = 12
+faz = "Soma 1 para aquele arquivo."
+porque = "Uma soma por commit em que ele aparece."
+[[linhas]]
+n = 13
+faz = "Percorre do que mais mudou ao que menos mudou."
+porque = "`most_common()` já entrega em ordem."
+[[linhas]]
+n = 14
+faz = "Mostra o arquivo e o total."
+porque = "É a lista de lugares que pedem atenção."
+
+[quebre]
+intro = "O time quer saber quais arquivos **quebram** mais e lista os que mudaram pelo menos 2 vezes. Neste histórico, duas mudanças foram só de formatação."
+codigo = '''
+from collections import Counter
+
+registro = (
+    "@Formata as aspas\najuda.md\nrecibo.py\ntaxa.py\n"
+    "@Formata as linhas\najuda.md\nrecibo.py\ntaxa.py\n"
+    "@Corrige a taxa\ntaxa.py\n"
+    "@Corrige o arredondamento\ntaxa.py\n"
+)
+vezes = Counter()
+for linha in registro.splitlines():
+    if linha and not linha.startswith("@"):
+        vezes[linha] += 1
+print([arquivo for arquivo, total in vezes.items() if total >= 2])
+'''
+ler = """
+Os três arquivos entram na lista. A conta está certa, mas a pergunta era outra. Formatar tudo mexe em todos os arquivos sem que nenhum tenha quebrado.
+
+Contar mudanças mede movimento. Para falar de defeito, é preciso separar os consertos.
+"""
+conserto = '''
+from collections import Counter
+
+registro = (
+    "@Formata as aspas\najuda.md\nrecibo.py\ntaxa.py\n"
+    "@Formata as linhas\najuda.md\nrecibo.py\ntaxa.py\n"
+    "@Corrige a taxa\ntaxa.py\n"
+    "@Corrige o arredondamento\ntaxa.py\n"
+)
+vezes = Counter()
+conserto = False
+for linha in registro.splitlines():
+    if linha.startswith("@"):
+        conserto = linha.startswith("@Corrige")
+    elif linha and conserto:
+        vezes[linha] += 1
+print([arquivo for arquivo, total in vezes.items() if total >= 2])
+'''
+porque = "Agora só `taxa.py` aparece. Isso só funciona porque os títulos seguem um padrão. Mensagens como \"ajustes\" deixariam o histórico mudo."
+
+[agora]
+pedido = "Descubra quais arquivos **mudam juntos**. Com o histórico da aula, mostre o par que aparece em mais commits."
+dica = "Quebre o texto em `@` para ter um pedaço por commit. `combinations(lista, 2)`, do módulo `itertools`, entrega todos os pares de uma lista."
+solucao = '''
+from collections import Counter
+from itertools import combinations
+
+registro = (
+    "@Cria a taxa\nrecibo.py\ntaxa.py\n"
+    "@Corrige a taxa\nrecibo.py\ntaxa.py\n"
+    "@Corrige um acento\najuda.md\n"
+    "@Corrige o arredondamento\ntaxa.py\n"
+)
+pares = Counter()
+for commit in registro.split("@")[1:]:
+    arquivos = sorted(commit.splitlines()[1:])
+    for par in combinations(arquivos, 2):
+        pares[par] += 1
+for par, total in pares.most_common(1):
+    print(par, total)
+'''
+explica = "`recibo.py` e `taxa.py` mudaram juntos 2 vezes. E o quarto commit mexeu na taxa sem mexer no recibo: talvez esteja certo, talvez alguém tenha esquecido. O histórico levanta a pergunta; a resposta vem de ler o código."
+
+[lembrar]
+resumo = "Conte o que muda, separe os consertos e use o resultado para escolher onde olhar."
+[[lembrar.perguntas]]
+p = "O arquivo que mais muda é o pior?"
+r = "Não necessariamente. Ele pode ser só o mais usado. A contagem diz onde olhar, não o que concluir."
+[[lembrar.perguntas]]
+p = "O que significa dois arquivos mudarem sempre juntos?"
+r = "Que pode haver uma ligação entre eles que nenhum `import` mostra. Vale investigar se deveriam ficar no mesmo lugar."
+[[lembrar.perguntas]]
+p = "Por que não usar esses números para avaliar pessoas?"
+r = "Porque quem cuida da parte mais difícil aparece em mais consertos. Além disso, a medida passa a mudar o modo como as pessoas fazem commits."
+[[lembrar.perguntas]]
+p = "O que pode enganar a conta?"
+r = "Formatação em massa, commits que misturam assuntos e arquivos que mudaram de nome, que podem aparecer com dois nomes."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Zimmermann e outros (2005), Mining version histories to guide software changes"
+url = "https://doi.org/10.1109/TSE.2005.72"
+apoia = "O histórico revela arquivos ligados que a análise do código não mostra e ajuda a evitar mudanças incompletas. DOI 10.1109/TSE.2005.72."
+[[fontes]]
+tipo = "cientifica"
+texto = "Nagappan e Ball (2005), Use of relative code churn measures to predict system defect density"
+url = "https://doi.org/10.1145/1062455.1062514"
+apoia = "No Windows Server 2003, medidas absolutas de mudança previram mal os defeitos; medidas relativas, como as que consideram o tamanho, previram bem. DOI 10.1145/1062455.1062514."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Git: git log"
+url = "https://git-scm.com/docs/git-log"
+apoia = "As opções `--name-only` e `--format`, que produzem o texto usado na aula."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Python: collections"
+url = "https://docs.python.org/3/library/collections.html"
+apoia = "O `Counter` e o `most_common`."
+
+[[visuais]]
+id = "parque"
+secao = "imagine"
+titulo = "O caminho usado nem sempre é o do mapa"
+como = "Ilustração. As faixas cinzas são as calçadas planejadas; a faixa clara tracejada é a grama gasta pelos passos."
+alt = "Parque visto de cima com calçadas em ângulo reto e um caminho de terra na diagonal, por onde andam pontos amarelos"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/> <rect x="14" y="14" width="372" height="222" rx="14" fill="#1d5a3c"/> <path d="M44 14V206H386" fill="none" stroke="#94a3b8" stroke-width="26"/><path d="M44 38H356V206" fill="none" stroke="#94a3b8" stroke-width="26"/> <path d="M58 52C130 74 190 150 342 192" fill="none" stroke="#d9b77a" stroke-width="18"/><path d="M58 52C130 74 190 150 342 192" fill="none" stroke="#8a5a35" stroke-width="3" stroke-dasharray="5 9"/> <g fill="#34d399" stroke="#14532d" stroke-width="3"><circle cx="286" cy="86" r="26"/><circle cx="244" cy="74" r="17"/></g> <text x="196" y="44" text-anchor="middle" font-size="17" font-weight="700" fill="#0f1419">calçada: o plano</text><text x="68" y="158" font-size="17" font-weight="700" fill="#fde68a">terra:</text><text x="68" y="180" font-size="17" font-weight="700" fill="#fde68a">o uso real</text> <g fill="#facc15"><circle class="pulso" r="6"><animateMotion dur="4s" repeatCount="indefinite" path="M58 52C130 74 190 150 342 192"/></circle><circle class="pulso" r="6"><animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M58 52C130 74 190 150 342 192"/></circle></g></svg>
+'''
+[[visuais]]
+id = "pares"
+secao = "lembrar"
+titulo = "A taxa e o recibo andam juntos"
+como = "Mapa de calor. Cruze uma linha com uma coluna: o número é a quantidade de commits em que os dois mudaram. Na diagonal está o total de cada arquivo."
+alt = "Tabela de pares: taxa com taxa 3, taxa com recibo 2, recibo com recibo 2, ajuda com ajuda 1 e zero entre ajuda e os outros"
+spec = '''{"type":"heatmap","title":"","represents":"quantos commits mudaram os dois arquivos","rows":["taxa.py","recibo.py","ajuda.md"],"cols":["taxa.py","recibo.py","ajuda.md"],"values":[[3,2,0],[2,2,0],[0,0,1]]}'''

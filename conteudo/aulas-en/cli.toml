@@ -1,0 +1,200 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A terminal command takes a written request and answers in two ways: text for people, and a number for other programs."
+imagine = """
+At the post office counter, you fill in a form. Some fields are required, such as the address. Others are optional, such as "express delivery", and have a default if you leave them blank. At the end, the person at the counter explains what happened, and a green or red light tells the conveyor belt whether the parcel can move on.
+
+The text is for you. The light is for the machine. In a command, the light is the **exit code**: 0 means it worked, and any other number means it did not.
+"""
+
+[preveja]
+intro = "The program is the command `books`, which records a loan. Here the arguments arrive in a list, as if someone had typed `books \"Small Island\" --days 45`."
+codigo = '''
+import argparse
+
+def main(arguments):
+    parser = argparse.ArgumentParser(prog="books")
+    parser.add_argument("title")
+    parser.add_argument("--days", type=int, default=7)
+    options = parser.parse_args(arguments)
+    if options.days > 30:
+        print(f"{options.title}: the longest loan is 30 days")
+        return 1
+    print(f"{options.title}: {options.days} days")
+    return 0
+
+code = main(["Small Island", "--days", "45"])
+print("exit code:", code)
+'''
+pergunta = "Someone asked for 45 days. Is the exit code 0, 1 or 45?"
+resposta = "It is 1. The command understood the request but refused it. The text explains the reason to the person, and the number 1 tells another program that the loan was not made."
+
+[rodar]
+intro = "The step-by-step view shows only the lines outside the function. Compare the two lines on the screen: the first is for a reader; the second is what a script can test."
+
+[[linhas]]
+n = 1
+faz = "Brings in `argparse`, which reads arguments."
+porque = "It comes with Python and writes the command's help for you."
+[[linhas]]
+n = 3
+faz = "Defines the main function, which takes the list of arguments."
+porque = "Taking the list as a parameter lets you test without opening a terminal."
+[[linhas]]
+n = 4
+faz = "Creates the parser and gives the command a name."
+porque = "The name appears in the help and error messages."
+[[linhas]]
+n = 5
+faz = "Declares a required argument."
+porque = "With no dashes in its name, it is recognised by its position."
+[[linhas]]
+n = 6
+faz = "Declares an option with a type and a default."
+porque = "With `--`, it can be left out; then it is 7. `type=int` refuses text that is not a whole number."
+[[linhas]]
+n = 7
+faz = "Reads the arguments."
+porque = "If something is wrong, `argparse` shows the error and ends with code 2."
+[[linhas]]
+n = 8
+faz = "Checks a business rule."
+porque = "The type is right, but the value may not be allowed."
+[[linhas]]
+n = 9
+faz = "Explains the refusal."
+porque = "It states the limit, so that the person knows what to ask for. In a real command, errors go to the error output, with `file=sys.stderr`."
+[[linhas]]
+n = 10
+faz = "Returns 1."
+porque = "Any number other than zero means that it did not work."
+[[linhas]]
+n = 11
+faz = "Confirms the loan."
+porque = "Only an accepted request gets here."
+[[linhas]]
+n = 12
+faz = "Returns 0."
+porque = "By convention, zero is success on macOS, Linux and Windows."
+[[linhas]]
+n = 14
+faz = "Calls the function with an example request."
+porque = "In the terminal, the list would come from `sys.argv[1:]`, which is what was typed after the command's name."
+[[linhas]]
+n = 15
+faz = "Shows the code."
+porque = "In the terminal it does not appear by itself: `echo $?` shows it in Bash, and `$LASTEXITCODE` in PowerShell."
+
+[quebre]
+intro = "A routine runs the command and continues only if it works. The command fails, shows the error and returns 1 from `main`. The routine carries on all the same."
+codigo = '''
+import subprocess
+import sys
+from pathlib import Path
+
+Path("books.py").write_text("""
+import sys
+
+def main():
+    print("Error: the list of books is missing", file=sys.stderr)
+    return 1
+
+main()
+""", encoding="utf-8")
+end = subprocess.run([sys.executable, "books.py"], capture_output=True, text=True)
+print("exit code:", end.returncode)
+print("the routine continues" if end.returncode == 0 else "the routine stops")
+'''
+ler = """
+The exit code was 0, although the function returned 1. The value from `return` stayed inside the program, and nobody handed it to the system.
+
+To the routine, zero is success. It carries on, and may delete or publish something based on a step that failed.
+"""
+conserto = '''
+import subprocess
+import sys
+from pathlib import Path
+
+Path("books.py").write_text("""
+import sys
+
+def main():
+    print("Error: the list of books is missing", file=sys.stderr)
+    return 1
+
+sys.exit(main())
+""", encoding="utf-8")
+end = subprocess.run([sys.executable, "books.py"], capture_output=True, text=True)
+print("exit code:", end.returncode)
+print("the routine continues" if end.returncode == 0 else "the routine stops")
+'''
+porque = "`sys.exit(main())` hands the number to the system. A command created by `[project.scripts]`, from the previous lesson, already does this."
+
+[agora]
+pedido = "Add the option `--short`, with no value, which shows only the number of days. Then call the command twice: once with `--short` and once with `--days ten`, and show the exit code of each."
+dica = "`action=\"store_true\"` creates an on switch. When an argument is invalid, `argparse` raises `SystemExit`; you can catch it with `except` and read the number in `.code`."
+solucao = '''
+import argparse
+
+def main(arguments):
+    parser = argparse.ArgumentParser(prog="books")
+    parser.add_argument("title")
+    parser.add_argument("--days", type=int, default=7)
+    parser.add_argument("--short", action="store_true")
+    options = parser.parse_args(arguments)
+    print(options.days if options.short else f"{options.title}: {options.days} days")
+    return 0
+
+for arguments in [["Small Island", "--short"], ["Small Island", "--days", "ten"]]:
+    try:
+        code = main(arguments)
+    except SystemExit as end:
+        code = end.code
+    print("exit code:", code)
+'''
+explica = "The second call never reaches the rule: `ten` is not a whole number, and `argparse` ends with 2. Its message goes to the error output, which this screen does not show. So 1 stands for a refused rule, and 2 for a badly written request."
+
+[lembrar]
+resumo = "Declare the arguments, explain in text, and return 0 only when it worked."
+[[lembrar.perguntas]]
+p = "Why is showing the error message not enough?"
+r = "Because a script does not read sentences. It tests the exit code to decide whether to continue."
+[[lembrar.perguntas]]
+p = "What does `argparse` do without being asked?"
+r = "It creates the `--help` option, checks the required arguments and the types, and ends with 2 when the request is wrong."
+[[lembrar.perguntas]]
+p = "Why does `main` take the list instead of reading `sys.argv` itself?"
+r = "So that a test can call it with any request, without opening another program."
+
+[[fontes]]
+tipo = "norma"
+texto = "POSIX.1-2024, Utility Conventions"
+url = "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html"
+apoia = "The standard that defines how options and arguments are written in terminal commands."
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: argparse"
+url = "https://docs.python.org/3/library/argparse.html"
+apoia = "Required arguments, options, types, defaults and the exit with code 2."
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: sys"
+url = "https://docs.python.org/3/library/sys.html"
+apoia = "`sys.argv` and `sys.exit`, with zero as successful termination."
+
+[[visuais]]
+id = "partes"
+secao = "preveja"
+titulo = "A command has a name, an argument and an option"
+como = "Read from left to right. Each colour is a part, with its name below."
+alt = "Command line books, a title in quotation marks, dash dash days and 45, with the labels command, argument, option and value"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/> <rect x="10" y="20" width="380" height="96" rx="10" fill="#17202c" stroke="#64748b" stroke-width="2"/><g><circle cx="28" cy="36" r="5" fill="#fb8b8b"/><circle cx="44" cy="36" r="5" fill="#facc15"/><circle cx="60" cy="36" r="5" fill="#34d399"/></g> <g font-family="monospace" font-size="17" font-weight="700" text-anchor="middle"><text x="24" y="84" fill="#a9b7c6">$</text><text x="70" y="84" fill="#6aaeff">books</text><text x="184" y="84" fill="#34d399">"Small Island"</text><text x="294" y="84" fill="#f472b6">--days</text><text x="352" y="84" fill="#facc15">45</text></g> <g stroke-width="4"><path d="M40 98h60" stroke="#6aaeff"/><path d="M116 98h136" stroke="#34d399"/><path d="M264 98h60" stroke="#f472b6"/><path d="M338 98h28" stroke="#facc15"/></g> <g stroke="#a9b7c6" stroke-width="2"><path d="M70 104V142M184 104V142M294 104V142M352 104V178"/></g> <g font-size="16" font-weight="700" text-anchor="middle"><text x="60" y="162" fill="#6aaeff">command</text><text x="184" y="162" fill="#34d399">argument</text><text x="294" y="162" fill="#f472b6">option</text><text x="352" y="198" fill="#facc15">value</text></g> <g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="184" y="182">required</text><text x="282" y="182">optional</text></g> <path class="move" d="M376 70v18" stroke="#e6edf3" stroke-width="3"><animate attributeName="opacity" values="1;1;.2;1" dur="2.4s" repeatCount="indefinite"/></path></svg>
+'''
+[[visuais]]
+id = "conversa"
+secao = "lembrar"
+titulo = "The person reads the text; the program reads the number"
+como = "Sequence. Read from top to bottom. Dashed arrows are answers."
+alt = "The person starts the routine, the routine runs the books command, the command returns code 1, the routine stops and the person reads the message"
+spec = '''{"type":"sequence","title":"","represents":"a routine that checks the exit code","width":640,"tipos":{"person":"User","app":"Script","platform":"Command"},"participants":[{"id":"p","label":"Person","kind":"person"},{"id":"r","label":"Routine","kind":"app"},{"id":"c","label":"books","kind":"platform"}],"messages":[{"from":"p","to":"r","label":"starts","kind":"sync"},{"from":"r","to":"c","label":"runs with 45 days","kind":"sync"},{"from":"c","to":"r","label":"code 1","kind":"return"},{"from":"r","to":"p","label":"stops and says so","kind":"return"}]}'''

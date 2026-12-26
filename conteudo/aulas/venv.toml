@@ -1,0 +1,175 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Um ambiente virtual é uma pasta com um Python próprio e um lugar próprio para os pacotes. O que você instala em um projeto não aparece no outro."
+imagine = """
+Duas pessoas dividem o mesmo violão. Uma toca samba com a afinação comum; a outra usa uma afinação mais grave. Cada vez que uma mexe nas cordas, a música da outra sai errada. Ninguém tocou mal. O problema é o violão compartilhado.
+
+A saída é cada uma ter o seu. No Python, cada projeto ganha o seu ambiente, com as versões de que precisa.
+"""
+
+[preveja]
+intro = "O código cria dois ambientes de verdade, sem internet. No lugar de um pacote baixado, ele grava em cada um um módulo pequeno chamado `afinador`, com versões diferentes. No dia a dia, quem faz essa parte é o `pip install`."
+codigo = '''
+import subprocess
+import venv
+from pathlib import Path
+
+for projeto, versao in [("coral", "1.0"), ("radio", "2.0")]:
+    venv.create(projeto, symlinks=True)
+    pacotes = next(Path(projeto).rglob("site-packages"))
+    (pacotes / "afinador.py").write_text(f'versao = "{versao}"')
+for projeto in ["coral", "radio"]:
+    comando = [f"{projeto}/bin/python", "-c", "import afinador; print(afinador.versao)"]
+    resposta = subprocess.run(comando, capture_output=True, text=True)
+    print(projeto, resposta.stdout.strip())
+'''
+pergunta = "O `radio` instalou a versão 2.0 depois. Qual versão o `coral` encontra: 1.0 ou 2.0?"
+resposta = "Encontra a 1.0. São duas pastas de pacotes, e cada Python procura na sua. A instalação do `radio` não alcança o `coral`."
+
+[rodar]
+intro = "Olhe a caixa `pacotes`: o caminho muda de `coral/...` para `radio/...`. É essa pasta, chamada `site-packages`, que guarda o que você instala."
+
+[[linhas]]
+n = 1
+faz = "Traz o módulo que roda outros programas."
+porque = "Vamos chamar o Python de cada ambiente, e não o que está rodando este código."
+[[linhas]]
+n = 2
+faz = "Traz o módulo que cria ambientes virtuais."
+porque = "Ele já vem com o Python. No terminal, o mesmo se faz com `python -m venv .venv`."
+[[linhas]]
+n = 3
+faz = "Traz `Path`, para andar pelas pastas."
+porque = "Um ambiente é uma pasta comum, que dá para olhar por dentro."
+[[linhas]]
+n = 5
+faz = "Percorre dois projetos, cada um com uma versão."
+porque = "É o caso real de dois projetos que pedem versões diferentes do mesmo pacote."
+[[linhas]]
+n = 6
+faz = "Cria o ambiente na pasta do projeto."
+porque = "`symlinks=True` aponta para o Python que você já tem, em vez de copiá-lo."
+[[linhas]]
+n = 7
+faz = "Acha a pasta de pacotes daquele ambiente."
+porque = "O caminho exato depende do sistema e da versão do Python, por isso o código procura."
+[[linhas]]
+n = 8
+faz = "Grava o módulo `afinador` nela."
+porque = "Faz o papel de uma instalação."
+[[linhas]]
+n = 9
+faz = "Percorre os dois projetos outra vez."
+porque = "Agora para conferir, depois que tudo foi instalado."
+[[linhas]]
+n = 10
+faz = "Monta o comando com o Python **do projeto**."
+porque = "É a escolha do Python que decide onde os pacotes são procurados. No Windows, o caminho é `coral\\Scripts\\python.exe`."
+[[linhas]]
+n = 11
+faz = "Roda o comando e guarda a resposta."
+porque = "`capture_output=True` traz a tela do outro programa para cá."
+[[linhas]]
+n = 12
+faz = "Mostra o projeto e a versão encontrada."
+porque = "`strip()` tira a quebra de linha do fim."
+
+[quebre]
+intro = "O pacote foi instalado no ambiente do `coral`. Mas o programa foi rodado com o Python de fora."
+codigo = '''
+import venv
+from pathlib import Path
+
+venv.create("coral", symlinks=True)
+pacotes = next(Path("coral").rglob("site-packages"))
+(pacotes / "afinador.py").write_text('versao = "1.0"')
+import afinador
+print(afinador.versao)
+'''
+ler = """
+`ModuleNotFoundError: No module named 'afinador'` quer dizer que **este** Python não achou o módulo nas pastas em que procura. Não quer dizer que o pacote não existe no computador.
+
+É a mensagem que você vê quando instala em um ambiente e roda em outro. A pergunta certa é "qual Python está rodando?".
+"""
+conserto = '''
+import subprocess
+import venv
+from pathlib import Path
+
+venv.create("coral", symlinks=True)
+pacotes = next(Path("coral").rglob("site-packages"))
+(pacotes / "afinador.py").write_text('versao = "1.0"')
+comando = ["coral/bin/python", "-c", "import afinador; print(afinador.versao)"]
+print(subprocess.run(comando, capture_output=True, text=True).stdout.strip())
+'''
+porque = "Rode com o Python do ambiente. No terminal, ativar faz isso por você: `source .venv/bin/activate` no macOS e no Linux, `.venv\\Scripts\\Activate.ps1` no PowerShell. E prefira `python -m pip install`, que instala no mesmo Python que você está usando."
+
+[agora]
+pedido = "Prove que um ambiente é **descartável**: monte um a partir de uma lista de pacotes, apague a pasta inteira e monte outra vez. A lista de módulos tem de ser igual."
+dica = "`shutil.rmtree(\"pasta\")` apaga uma pasta com tudo dentro. Escreva uma função `montar` que recebe a lista, para chamá-la duas vezes."
+solucao = '''
+import shutil
+import venv
+from pathlib import Path
+
+necessarios = {"afinador": "1.0", "metronomo": "3.2"}
+
+def montar(pasta):
+    venv.create(pasta, symlinks=True)
+    pacotes = next(Path(pasta).rglob("site-packages"))
+    for nome, versao in necessarios.items():
+        (pacotes / f"{nome}.py").write_text(f'versao = "{versao}"')
+    return sorted(arquivo.stem for arquivo in pacotes.glob("*.py"))
+
+primeira = montar(".venv")
+shutil.rmtree(".venv")
+segunda = montar(".venv")
+print(segunda)
+print("igual:", primeira == segunda)
+'''
+explica = "O que importa guardar é a lista, não a pasta. Por isso `.venv` fica fora do Git, e a lista entra. Na próxima aula, a lista ganha versões fixas."
+
+[lembrar]
+resumo = "Um projeto, um ambiente. Guarde a lista de pacotes; a pasta pode ser refeita."
+[[lembrar.perguntas]]
+p = "O que muda quando você ativa um ambiente?"
+r = "O terminal passa a achar primeiro o Python daquela pasta. Chamar esse Python pelo caminho completo tem o mesmo efeito, sem ativar."
+[[lembrar.perguntas]]
+p = "Por que `.venv` não vai para o Git?"
+r = "Porque contém caminhos e arquivos feitos para a sua máquina, ocupa espaço e pode ser recriada a partir da lista."
+[[lembrar.perguntas]]
+p = "O ambiente virtual isola tudo?"
+r = "Não. Ele separa os pacotes do Python. O sistema operacional, os arquivos e a rede continuam os mesmos, então ele não é uma proteção contra código malicioso."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wang e outros (2020), Watchman: monitoring dependency conflicts for Python library ecosystem"
+url = "https://doi.org/10.1145/3377811.3380426"
+apoia = "Estudo de 235 casos reais de conflito entre versões pedidas por projetos Python. DOI 10.1145/3377811.3380426."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Python: venv"
+url = "https://docs.python.org/3/library/venv.html"
+apoia = "Como criar e ativar um ambiente em cada sistema, e o aviso de que ele é descartável."
+[[fontes]]
+tipo = "oficial"
+texto = "PEP 405, Python Virtual Environments"
+url = "https://peps.python.org/pep-0405/"
+apoia = "A proposta que definiu o ambiente leve com pasta própria de pacotes."
+
+[[visuais]]
+id = "violoes"
+secao = "imagine"
+titulo = "Cada projeto com o seu, e ninguém desafina o outro"
+como = "Ilustração. Cada estojo é um ambiente, com o violão e a versão que aquele projeto usa."
+alt = "Dois violões, cada um em seu quadro: coral com afinador 1.0 e rádio com afinador 2.0, separados por uma linha"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/> <rect x="14" y="14" width="178" height="222" rx="26" fill="#17202c" stroke="#6aaeff" stroke-width="4"/><rect x="208" y="14" width="178" height="222" rx="26" fill="#17202c" stroke="#f472b6" stroke-width="4"/> <g><path d="M97 28h12v74H97z" fill="#6b4226"/><path d="M92 20h22v16H92z" fill="#8a5a35"/><circle cx="103" cy="112" r="26" fill="#d98e3f"/><circle cx="103" cy="152" r="35" fill="#d98e3f"/><circle cx="103" cy="128" r="11" fill="#2a1a0e"/><path d="M90 166h26" stroke="#6b4226" stroke-width="6"/><path d="M100 30V166M106 30V166" stroke="#f3ead2" stroke-width="1.5"/></g> <g><path d="M291 28h12v74h-12z" fill="#3d3a5c"/><path d="M286 20h22v16h-22z" fill="#57538a"/><circle cx="297" cy="112" r="26" fill="#c084fc"/><circle cx="297" cy="152" r="35" fill="#c084fc"/><circle cx="297" cy="128" r="11" fill="#1a1230"/><path d="M284 166h26" stroke="#3d3a5c" stroke-width="6"/><path d="M294 30V166M300 30V166" stroke="#f3ead2" stroke-width="1.5"/></g> <g text-anchor="middle"><g font-size="18" font-weight="700"><text x="103" y="208" fill="#93c5fd">coral</text><text x="297" y="208" fill="#f9a8d4">rádio</text></g><g font-size="16" fill="#e6edf3"><text x="103" y="228">afinador 1.0</text><text x="297" y="228">afinador 2.0</text></g></g> <g class="move" fill="none" stroke="#facc15" stroke-width="3"><path d="M146 104q8 8 0 16M156 96q14 16 0 32"/><path d="M340 104q8 8 0 16M350 96q14 16 0 32"/><animate attributeName="opacity" values="1;.35;1" dur="2.4s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "O Python escolhido decide qual pacote aparece"
+como = "Fluxo. Leia de cima para baixo, uma coluna para cada projeto. As colunas não se cruzam."
+alt = "Dois caminhos paralelos: programa do coral usa o Python do coral e acha afinador 1.0; programa da rádio usa o Python da rádio e acha afinador 2.0"
+spec = '''{"title":"","represents":"onde cada projeto procura pacotes","layout":"flow","tipos":{"app":"Projeto","platform":"Python próprio","gold":"Pacote"},"nodes":[{"id":"a","label":"coral","kind":"app","col":0,"icon":false},{"id":"b","label":"radio","kind":"app","col":0,"icon":false},{"id":"c","label":"coral/bin/python","kind":"platform","col":1,"icon":false},{"id":"d","label":"radio/bin/python","kind":"platform","col":1,"icon":false},{"id":"e","label":"afinador 1.0","kind":"gold","col":2,"icon":false},{"id":"f","label":"afinador 2.0","kind":"gold","col":2,"icon":false}],"edges":[{"from":"a","to":"c","label":"roda com"},{"from":"b","to":"d","label":"roda com"},{"from":"c","to":"e","label":"encontra"},{"from":"d","to":"f","label":"encontra"}]}'''

@@ -1,0 +1,193 @@
+minutos = 20
+conferido = "2026-12-26"
+linguagem = "shell"
+ideia = "Uma chave que entrou no repositório já pode ter sido copiada. Primeiro troque a chave, para a antiga parar de funcionar. Só depois pense em limpar o histórico."
+imagine = """
+Alguém publicou no mural do prédio uma foto em que dá para ver o desenho da chave da portaria. Tirar a foto do mural ajuda pouco: quem passou por ali já pode ter feito uma cópia.
+
+O que protege o prédio é trocar a fechadura. Depois disso, a foto antiga mostra uma chave que não abre nada.
+"""
+
+[preveja]
+intro = "Leia os comandos. A chave `FALSA-1` não existe em nenhum serviço. Alguém a colocou em um commit, percebeu e apagou o arquivo no commit seguinte."
+codigo = '''
+git init -q mural
+cd mural
+echo "chave=FALSA-1" > config.txt
+git add config.txt
+git commit -q -m "Cria a configuração"
+git rm -q config.txt
+git commit -q -m "Remove a chave"
+git status --short
+git log --oneline
+git show HEAD~1:config.txt
+'''
+pergunta = "O arquivo foi apagado e o segundo commit diz \"Remove a chave\". A última linha ainda mostra a chave: sim ou não?"
+resposta = "Sim. O Git guarda cada fotografia. O segundo commit só registra que o arquivo não existe mais **daqui em diante**. Qualquer pessoa com o repositório lê o commit anterior."
+
+[rodar]
+intro = "O `git status --short` não mostra nada, como se estivesse tudo limpo. A última linha da saída prova que não está."
+
+[[linhas]]
+n = 1
+faz = "Cria o repositório."
+porque = "Em um projeto real, ele teria uma cópia em um servidor e outras nas máquinas do time."
+[[linhas]]
+n = 2
+faz = "Entra na pasta."
+porque = "Os comandos valem para este repositório."
+[[linhas]]
+n = 3
+faz = "Grava a chave em um arquivo comum."
+porque = "É o começo do problema: o segredo ficou junto do código."
+[[linhas]]
+n = 4
+faz = "Escolhe o arquivo."
+porque = "Um `git add .` faria o mesmo sem ninguém notar."
+[[linhas]]
+n = 5
+faz = "Registra."
+porque = "A partir daqui a chave faz parte do histórico."
+[[linhas]]
+n = 6
+faz = "Apaga o arquivo da pasta e prepara a remoção."
+porque = "`git rm` faz as duas coisas de uma vez."
+[[linhas]]
+n = 7
+faz = "Registra a remoção."
+porque = "A mensagem ainda avisa a quem ler que houve uma chave ali."
+[[linhas]]
+n = 8
+faz = "Confere a situação."
+porque = "Sem saída: a pasta está igual ao último commit. Isso não fala do passado."
+[[linhas]]
+n = 9
+faz = "Lista os commits."
+porque = "Os dois continuam ali."
+[[linhas]]
+n = 10
+faz = "Lê o arquivo como era um commit atrás."
+porque = "Uma linha recupera a chave. Programas que varrem repositórios públicos fazem isso sozinhos."
+
+[quebre]
+intro = "A pessoa reescreve o commit para sumir com a chave e acha que terminou. Antes disso, uma colega já tinha clonado o repositório."
+codigo = '''
+git init -q mural
+echo "chave=FALSA-1" > mural/config.txt
+git -C mural add config.txt
+git -C mural commit -q -m "Cria a configuração"
+git clone -q mural copia
+echo "chave=" > mural/config.txt
+git -C mural commit -q -a --amend -m "Cria a configuração"
+echo "No original:"
+git -C mural show HEAD:config.txt
+echo "Na cópia:"
+git -C copia show HEAD:config.txt
+'''
+ler = """
+No original, a chave sumiu até do histórico visível. Na cópia da colega, ela continua inteira. O `-C pasta` diz em qual repositório o comando roda.
+
+Limpar um repositório não alcança as cópias que já saíram dele. E a chave ainda abre a porta.
+"""
+conserto = '''
+echo "FALSA-1" > chaves_validas.txt
+git init -q mural
+echo "chave=FALSA-1" > mural/config.txt
+git -C mural add config.txt
+git -C mural commit -q -m "Cria a configuração"
+git clone -q mural copia
+echo "FALSA-2" > chaves_validas.txt
+git -C copia show HEAD:config.txt
+grep -q "FALSA-1" chaves_validas.txt || echo "Serviço: FALSA-1 foi recusada"
+'''
+porque = "O arquivo `chaves_validas.txt` imita o serviço que confere as chaves. Depois da troca, a cópia ainda mostra `FALSA-1`, mas ela não vale mais nada. Só a troca protege contra cópias que você não controla."
+
+[agora]
+pedido = "A chave já foi trocada. Agora descubra **qual commit** trouxe a chave antiga e faça o Git ignorar o arquivo de configuração, sem apagá-lo do seu computador."
+dica = "`git log -S\"texto\"` acha commits que mudaram a quantidade de vezes em que o texto aparece. `git rm --cached` tira o arquivo do Git e o deixa na pasta."
+solucao = '''
+git init -q mural
+cd mural
+echo "chave=FALSA-1" > config.txt
+echo "Avisos do prédio" > leia.txt
+git add .
+git commit -q -m "Cria a configuração"
+git log --oneline -S"FALSA-1"
+git rm -q --cached config.txt
+echo "config.txt" > .gitignore
+echo "chave=FALSA-2" > config.txt
+echo "chave=" > config.exemplo.txt
+git add .
+git commit -q -m "Tira a configuração do Git"
+git ls-files
+cat config.txt
+'''
+explica = "O `git ls-files` lista o que o Git acompanha: `config.txt` não está mais ali, embora continue na pasta com a chave nova. O arquivo de exemplo mostra às outras pessoas o que preencher, sem segredo nenhum. O commit antigo ainda contém `FALSA-1`, que já não vale."
+
+[arquitetura]
+decisao = "Um clube fictício percebe às 14h que a chave do serviço de mensagens foi para um repositório público. A equipe decidiu trocar a chave primeiro, mesmo sabendo que o envio de avisos para por alguns minutos. O preço é essa parada e o trabalho de atualizar cada lugar que usava a chave."
+validade = "A ordem muda quando o dado **não pode ser trocado**, como um documento ou um dado pessoal. Aí não existe chave nova: a limpeza, o pedido ao serviço que hospeda e o aviso às pessoas afetadas passam para a frente."
+[[arquitetura.opcoes]]
+nome = "Trocar a chave primeiro"
+ganha = "A chave copiada para de funcionar, onde quer que esteja."
+custa = "O serviço pode parar até todos os lugares receberem a nova."
+motivo = "Escolhida: não há como saber quem já copiou a chave."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Limpar o histórico primeiro"
+ganha = "A chave some do repositório principal."
+custa = "Muda o código dos commits, atrapalha o time inteiro e não alcança cópias."
+motivo = "Recusada como primeiro passo: a chave continua válida enquanto a limpeza acontece."
+[[arquitetura.opcoes]]
+nome = "Tornar o repositório privado"
+ganha = "Leva um minuto e reduz novos acessos."
+custa = "Não desfaz as leituras que já aconteceram."
+motivo = "Recusada como solução: pode ser feita junto, mas não substitui a troca."
+
+[lembrar]
+resumo = "Troque a chave, veja se alguém a usou, avise e só então decida se vale limpar."
+[[lembrar.perguntas]]
+p = "Por que apagar o arquivo em um commit novo não resolve?"
+r = "Porque o commit anterior continua no histórico e em cada cópia do repositório."
+[[lembrar.perguntas]]
+p = "Depois de trocar a chave, ainda é preciso reescrever o histórico?"
+r = "Em geral, não. A documentação do GitHub diz isso para segredos já revogados. Reescrever muda os commits de todo mundo e tem custo."
+[[lembrar.perguntas]]
+p = "O que conferir além da troca?"
+r = "O registro de uso da chave antiga no serviço: se houve acesso estranho, o caso deixou de ser só um descuido e pede investigação."
+[[lembrar.perguntas]]
+p = "Como evitar que aconteça de novo?"
+r = "Deixar segredos fora do código, ignorar o arquivo no `.gitignore` e ligar uma verificação que procura segredos antes do envio."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Meli, McNiece e Reaves (2019), How Bad Can It Git? Characterizing Secret Leakage in Public GitHub Repositories"
+url = "https://doi.org/10.14722/ndss.2019.23418"
+apoia = "Estudo que achou segredos em mais de 100 mil repositórios públicos e milhares de vazamentos novos por dia. DOI 10.14722/ndss.2019.23418."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs, removing sensitive data from a repository"
+url = "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"
+apoia = "Revogar ou trocar o segredo é o primeiro passo; limpar não alcança clones, e em geral não é preciso reescrever depois da troca."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Git: git log"
+url = "https://git-scm.com/docs/git-log"
+apoia = "A opção `-S`, que acha os commits em que um texto entrou ou saiu."
+
+[[visuais]]
+id = "porta"
+secao = "imagine"
+titulo = "Trocar a fechadura inutiliza todas as cópias"
+como = "Ilustração. À esquerda, as cópias da chave antiga, com dentes. À direita, a fechadura nova, de encaixe quadrado: a chave antiga chega e volta."
+alt = "Três chaves amarelas iguais com o rótulo cópias da chave antiga e uma porta com fechadura nova de encaixe quadrado que não as aceita"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/> <g fill="none" stroke="#facc15" stroke-width="7"><g><circle cx="42" cy="50" r="15"/><path d="M57 50h62M98 50v13M112 50v13"/></g><g><circle cx="42" cy="172" r="15"/><path d="M57 172h62M98 172v13M112 172v13"/></g></g> <rect x="246" y="16" width="124" height="196" rx="5" fill="#7c4a2d" stroke="#c08a4e" stroke-width="6"/><g fill="none" stroke="#5a3520" stroke-width="4"><path d="M266 36h84v50h-84zM266 156h84v38h-84z"/></g> <rect x="262" y="96" width="46" height="46" rx="8" fill="#34d399"/><rect x="276" y="110" width="18" height="18" fill="#0f1419"/> <g fill="none" stroke="#facc15" stroke-width="7"><circle cx="110" cy="118" r="15"/><path d="M125 118h62M166 118v13M180 118v13"/><animateTransform attributeName="transform" type="translate" values="0 0;62 0;0 0;0 0" keyTimes="0;.4;.7;1" dur="3.6s" repeatCount="indefinite"/></g> <path d="M210 60l22 22M232 60l-22 22" stroke="#fb8b8b" stroke-width="6" stroke-linecap="round"/> <g font-size="16" fill="#e6edf3"><text x="20" y="222">cópias da</text><text x="20" y="242">chave antiga</text><text x="308" y="238" text-anchor="middle" fill="#34d399" font-weight="700">fechadura nova</text></g></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "linhas"
+titulo = "A troca vem antes da limpeza"
+como = "Escada. Suba da esquerda para a direita. O marcador mostra o momento em que a chave antiga perde o valor."
+alt = "Escada com quatro degraus: trocar a chave, ver quem usou, tirar do Git e limpar se valer a pena; o marcador chave antiga morta está no primeiro"
+spec = '''{"type":"staircase","title":"","represents":"a ordem de resposta a uma chave vazada","width":640,"steps":[{"label":"Trocar a chave"},{"label":"Ver quem usou"},{"label":"Tirar do Git"},{"label":"Limpar, se valer"}],"markers":[{"at":0,"label":"a antiga já não abre"}]}'''

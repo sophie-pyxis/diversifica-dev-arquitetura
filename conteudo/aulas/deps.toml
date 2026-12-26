@@ -1,0 +1,185 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Pedir um pacote pelo nome traz a versão do dia. Para instalar o mesmo em qualquer máquina e em qualquer data, escreva a versão exata de tudo."
+imagine = """
+A escola pintou uma parede de "azul". Meses depois, alguém compra mais uma lata de "azul" para retocar um canto, e o remendo aparece de longe. A loja não errou: há muitos azuis, e a receita da fábrica muda.
+
+Na lata havia um código. Quem anota o código consegue a mesma cor no ano que vem. A versão exata de um pacote é esse código.
+"""
+
+[preveja]
+intro = "O programa imita uma loja de pacotes em duas datas. O pacote `grafico` é inventado. Entre janeiro e junho, saiu a versão 2.0. O `pip` real faz mais coisas; aqui fica só a escolha da versão."
+codigo = '''
+janeiro = {"grafico": ["1.0", "1.1"]}
+junho = {"grafico": ["1.0", "1.1", "2.0"]}
+
+def instalar(pedido, loja):
+    nome, _, fixa = pedido.partition("==")
+    return fixa or loja[nome][-1]
+
+for pedido in ["grafico", "grafico==1.1"]:
+    antes = instalar(pedido, janeiro)
+    depois = instalar(pedido, junho)
+    print(f"{pedido}: {antes} em janeiro, {depois} em junho")
+'''
+pergunta = "Quem escreve só `grafico` recebe a mesma versão nas duas datas: sim ou não?"
+resposta = "Não. Recebe 1.1 em janeiro e 2.0 em junho, sem mudar uma letra do pedido. Já `grafico==1.1` traz a 1.1 nas duas datas."
+
+[rodar]
+intro = "Compare `antes` e `depois` em cada volta. Na primeira, a loja decide. Na segunda, o pedido decide."
+
+[[linhas]]
+n = 1
+faz = "Guarda as versões à venda em janeiro."
+porque = "A lista está da mais antiga para a mais nova."
+[[linhas]]
+n = 2
+faz = "Guarda as versões à venda em junho."
+porque = "A 2.0 chegou. O número da frente mudou, e isso costuma avisar que algo pode deixar de funcionar."
+[[linhas]]
+n = 4
+faz = "Define a função que escolhe a versão."
+porque = "Ela recebe o pedido escrito e a loja daquele dia."
+[[linhas]]
+n = 5
+faz = "Separa o nome da versão pedida."
+porque = "`partition` corta no `==`. Se ele não existe, `fixa` fica vazia."
+[[linhas]]
+n = 6
+faz = "Devolve a versão pedida ou a mais nova."
+porque = "Texto vazio conta como falso, então `or` passa para a última da lista."
+[[linhas]]
+n = 8
+faz = "Percorre os dois jeitos de pedir."
+porque = "É a mesma linha de um arquivo `requirements.txt`, com e sem versão."
+[[linhas]]
+n = 9
+faz = "Instala em janeiro."
+porque = "É o dia em que você testou o projeto."
+[[linhas]]
+n = 10
+faz = "Instala em junho."
+porque = "É o dia em que outra pessoa monta o projeto na máquina dela."
+[[linhas]]
+n = 11
+faz = "Mostra as duas versões."
+porque = "Se forem diferentes, o seu teste de janeiro não vale para junho."
+
+[quebre]
+intro = "O time fixou o pacote que usa. Só que `grafico` precisa de outro, `cores`, que ninguém anotou."
+codigo = '''
+testado = {"grafico": "1.1", "cores": "2.4"}
+loja_hoje = {"grafico": "2.0", "cores": "3.0"}
+fixadas = {"grafico": "1.1"}
+
+for nome in ["grafico", "cores"]:
+    versao = fixadas.get(nome, loja_hoje[nome])
+    situacao = "igual ao teste" if versao == testado[nome] else "DIFERENTE do teste"
+    print(nome, versao, situacao)
+'''
+ler = """
+O `grafico` veio certo, mas o `cores` veio na versão 3.0, que ninguém testou. Ele é uma **dependência indireta**: você não o pediu, o pacote que você usa pediu.
+
+Na vida real, o erro aparece dentro de um arquivo que não é seu, e a pessoa jura que "nada mudou".
+"""
+conserto = '''
+testado = {"grafico": "1.1", "cores": "2.4"}
+loja_hoje = {"grafico": "2.0", "cores": "3.0"}
+fixadas = {"grafico": "1.1", "cores": "2.4"}
+
+for nome in ["grafico", "cores"]:
+    versao = fixadas.get(nome, loja_hoje[nome])
+    situacao = "igual ao teste" if versao == testado[nome] else "DIFERENTE do teste"
+    print(nome, versao, situacao)
+'''
+porque = "Fixe tudo, inclusive o que veio junto. No ambiente em que os testes passaram, `python -m pip freeze` lista todos os pacotes com a versão exata. Guarde a saída em `requirements.txt` e instale com `python -m pip install -r requirements.txt`."
+
+[agora]
+pedido = "Escreva um fiscal: ele lê o texto de um `requirements.txt` e mostra as linhas que **não** têm versão exata. Comentários e linhas vazias não contam."
+dica = "Percorra as linhas com `splitlines()`. `>=` aceita versões futuras, então não serve como versão exata."
+solucao = '''
+texto = """
+# pacotes do painel
+grafico==1.1
+cores>=2.4
+planilha
+
+relogio==0.9
+"""
+
+def soltas(texto):
+    problemas = []
+    for linha in texto.splitlines():
+        linha = linha.strip()
+        if linha and not linha.startswith("#") and "==" not in linha:
+            problemas.append(linha)
+    return problemas
+
+print(soltas(texto))
+'''
+explica = "O fiscal acha `cores>=2.4` e `planilha`. Ele cabe em um teste do projeto. O formato real aceita outras formas, como endereços e condições por sistema; este fiscal cobre só o caso comum."
+
+[arquitetura]
+decisao = "Uma associação fictícia tem um programa que gera o boletim do mês em quatro computadores. Ela decidiu fixar todas as versões em um arquivo e atualizar uma vez por mês, com os testes. O preço é esse trabalho mensal, porque versão fixa também para de receber correções de segurança."
+validade = "Reveja se ninguém cumprir a atualização mensal. Versões paradas por um ano acumulam falhas conhecidas, e aí a faixa com atualização automática e testes pode ser mais segura."
+[[arquitetura.opcoes]]
+nome = "Fixar tudo e atualizar com data marcada"
+ganha = "A mesma instalação nas quatro máquinas."
+custa = "Alguém precisa atualizar e testar todo mês."
+motivo = "Escolhida: o boletim tem data, e uma surpresa no dia custa caro."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Aceitar uma faixa, como `>=1.1,<2`"
+ganha = "Recebe correções sem ninguém mexer."
+custa = "Duas instalações podem sair diferentes."
+motivo = "Recusada para o programa. É a escolha comum em uma **biblioteca**, que precisa conviver com outros pacotes."
+[[arquitetura.opcoes]]
+nome = "Só o nome, sem versão"
+ganha = "Nada para manter no começo."
+custa = "Uma versão nova pode quebrar o programa em qualquer dia."
+motivo = "Recusada: já não seria possível repetir a instalação testada."
+
+[lembrar]
+resumo = "Teste, anote a versão exata de tudo, instale pela lista e atualize de propósito."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre dependência direta e indireta?"
+r = "A direta é a que o seu código usa. A indireta vem junto porque a direta precisa dela."
+[[lembrar.perguntas]]
+p = "Fixar a versão garante que o arquivo baixado é o mesmo?"
+r = "A versão sozinha não confere o conteúdo. O `pip` aceita anotar também um *hash*, uma impressão digital do arquivo, e recusa se ela não bater."
+[[lembrar.perguntas]]
+p = "Versões fixas bastam para repetir o ambiente em qualquer lugar?"
+r = "Não por completo. A versão do Python e o sistema também contam. Anote a versão do Python no projeto."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Mukherjee, Almanza e Rubio-González (2021), Fixing dependency errors for Python build reproducibility"
+url = "https://doi.org/10.1145/3460319.3464797"
+apoia = "De 2.702 montagens de projetos Python analisadas, 71,1% não puderam ser repetidas por erros de dependência. DOI 10.1145/3460319.3464797."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do pip: instalações repetíveis"
+url = "https://pip.pypa.io/en/stable/topics/repeatable-installs/"
+apoia = "Fixar versões, usar `pip freeze` e conferir os arquivos com hash."
+[[fontes]]
+tipo = "oficial"
+texto = "Guia de empacotamento do Python: especificadores de versão"
+url = "https://packaging.python.org/en/latest/specifications/version-specifiers/"
+apoia = "O significado de `==`, `>=` e das faixas de versão."
+
+[[visuais]]
+id = "latas"
+secao = "imagine"
+titulo = "\"Azul\" muda; o código da lata, não"
+como = "Ilustração. À esquerda, o remendo com outro azul aparece na parede. À direita, o código anotado traz a mesma cor."
+alt = "Duas paredes azuis: na primeira há um remendo de azul diferente ao lado de uma lata rotulada azul; na segunda a cor é uniforme ao lado de uma lata rotulada azul 1.1"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/> <rect x="16" y="16" width="176" height="130" fill="#2f6fc4"/><rect x="96" y="54" width="74" height="60" fill="#7cc4f5"/><path d="M96 54h74v60H96z" fill="none" stroke="#e6edf3" stroke-width="2" stroke-dasharray="5 5"/> <rect x="208" y="16" width="176" height="130" fill="#2f6fc4"/><path d="M288 54h74v60h-74z" fill="none" stroke="#5a92dc" stroke-width="2" stroke-dasharray="5 5"/> <g><path d="M20 162h86v56H20z" fill="#cbd5e1"/><ellipse cx="63" cy="162" rx="43" ry="9" fill="#7cc4f5" stroke="#94a3b8" stroke-width="3"/><rect x="20" y="180" width="86" height="26" fill="#f3ead2"/><text x="63" y="199" text-anchor="middle" font-size="16" font-weight="700" fill="#1d2630">azul</text></g> <g><path d="M212 162h86v56h-86z" fill="#cbd5e1"/><ellipse cx="255" cy="162" rx="43" ry="9" fill="#2f6fc4" stroke="#94a3b8" stroke-width="3"/><rect x="212" y="180" width="86" height="26" fill="#f3ead2"/><text x="255" y="199" text-anchor="middle" font-size="16" font-weight="700" fill="#1d2630">azul 1.1</text></g> <g class="move"><path d="M132 176l34-34" stroke="#8a5a35" stroke-width="7"/><path d="M118 176l16-6 6 6-6 16z" fill="#7cc4f5"/><animateTransform attributeName="transform" type="translate" values="0 0;10 -8;0 0" dur="2s" repeatCount="indefinite"/></g> <g class="move"><path d="M324 176l34-34" stroke="#8a5a35" stroke-width="7"/><path d="M310 176l16-6 6 6-6 16z" fill="#2f6fc4"/><animateTransform attributeName="transform" type="translate" values="0 0;10 -8;0 0" dur="2s" repeatCount="indefinite"/></g> <g font-size="16" text-anchor="middle"><text x="104" y="240" fill="#fb8b8b">o remendo aparece</text><text x="296" y="240" fill="#34d399">a mesma cor</text></g></svg>
+'''
+[[visuais]]
+id = "arvore"
+secao = "quebre"
+titulo = "O pacote que você pediu traz outros"
+como = "Árvore. Leia de cima para baixo. As caixas de baixo entram sem você pedir e também precisam de versão."
+alt = "Árvore: o projeto boletim pede grafico 1.1 e relogio 0.9; grafico pede cores 2.4"
+spec = '''{"type":"tree","title":"","represents":"dependências diretas e indiretas","tipos":{"app":"Projeto","platform":"Direta","risk":"Indireta"},"nodes":[{"id":"p","label":"boletim","kind":"app"},{"id":"g","label":"grafico==1.1","parent":"p","kind":"platform"},{"id":"r","label":"relogio==0.9","parent":"p","kind":"platform"},{"id":"c","label":"cores==2.4","parent":"g","kind":"risk"}]}'''

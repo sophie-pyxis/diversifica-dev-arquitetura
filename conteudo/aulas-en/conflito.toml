@@ -1,0 +1,152 @@
+minutos = 20
+conferido = "2026-12-26"
+linguagem = "shell"
+ideia = "A conflict is a question from Git: two people changed the same passage, and only someone who understands the subject can decide the final text."
+imagine = """
+Two people look after the vaccination notice at a health centre. Each took a copy home. One wrote that vaccinations start at 9 am; the other wrote 1 pm. When the copies come back, nobody can settle it by tossing a coin. Someone has to ask: which time is right? Or are both right?
+
+Git behaves like a careful receptionist. It puts the two versions side by side, marks the passage and waits for your decision.
+"""
+preparo = '''
+git init -q clinic
+cd clinic
+echo "Vaccines: 8 am" > notice.txt
+git add notice.txt
+git commit -q -m "Publish the notice"
+git switch -q -c afternoon
+echo "Vaccines: 1 pm" > notice.txt
+git commit -q -am "Move vaccines to the afternoon"
+git switch -q main
+echo "Vaccines: 9 am" > notice.txt
+git commit -q -am "Start vaccines an hour later"
+'''
+
+[preveja]
+intro = "The `clinic` repository is ready: the notice began with 8 am, `main` changed it to 9 am and the `afternoon` branch changed it to 1 pm. Open \"Show the data used\" if you want to read those commands."
+codigo = '''
+cd clinic
+git show main:notice.txt
+git show afternoon:notice.txt
+git merge afternoon
+git status --short
+cat notice.txt
+'''
+pergunta = "What is inside `notice.txt` after the merge: 9 am, 1 pm or both times?"
+resposta = "Both, separated by markers. Git did not choose. It stopped the merge halfway and left the file ready for you to decide."
+
+[rodar]
+intro = "Look for the line that starts with `CONFLICT`: it gives the name of the file. Then read the end of the output, where the markers `<<<<<<<`, `=======` and `>>>>>>>` surround the two versions."
+
+[[linhas]]
+n = 1
+faz = "Goes into the repository that already exists."
+porque = "You are on `main`, the branch that will receive the change."
+[[linhas]]
+n = 2
+faz = "Shows the notice as it is on `main`."
+porque = "`branch:file` reads a file from another branch without leaving your place."
+[[linhas]]
+n = 3
+faz = "Shows the notice as it is on the `afternoon` branch."
+porque = "Reading both sides before merging shows that the same line changed."
+[[linhas]]
+n = 4
+faz = "Tries to merge the `afternoon` branch."
+porque = "Git compares both sides with the point where they parted. Did only one side change? It accepts that. Did both change the same line? It stops."
+[[linhas]]
+n = 5
+faz = "Shows the situation of the file."
+porque = "`UU` means \"changed on both sides and not decided yet\"."
+[[linhas]]
+n = 6
+faz = "Shows the file with its markers."
+porque = "Between `<<<<<<< HEAD` and `=======` is the version from the current branch. Between `=======` and `>>>>>>> afternoon` is the one that came from the other branch."
+
+[quebre]
+intro = "In a hurry, someone records the file without opening it. Git accepts."
+codigo = '''
+cd clinic
+git merge afternoon
+git add notice.txt
+git commit -q -m "Merge the afternoon time"
+cat notice.txt
+'''
+ler = """
+The commit was made without a complaint. But the published notice contains Git's markers and two times that contradict each other.
+
+To Git, `git add` is your word that the conflict is over. It does not check whether the markers are gone.
+"""
+conserto = '''
+cd clinic
+git merge afternoon
+echo "Vaccines: 9 am and 1 pm" > notice.txt
+git diff --check
+git add notice.txt
+git commit -q -m "Merge the morning and afternoon times"
+cat notice.txt
+'''
+porque = "Open the file, decide on the text and delete the three markers. `git diff --check` warns you if any are left; no output means none are. If the file is a program, run the tests before you commit."
+
+[agora]
+pedido = "Start the merge and give up on it, leaving everything as it was. Then do it again and keep the text that came from the `afternoon` branch."
+dica = "`git merge --abort` cancels the merge. During a conflict, `git restore --theirs notice.txt` picks the version from the incoming branch, and `--ours` picks the one from the current branch."
+solucao = '''
+cd clinic
+git merge afternoon
+git merge --abort
+cat notice.txt
+git merge afternoon
+git restore --theirs notice.txt
+git add notice.txt
+git commit -q -m "Adopt the afternoon time"
+cat notice.txt
+'''
+explica = "After `--abort`, the notice is back to 9 am. The second time, the version from the `afternoon` branch wins. Picking one whole side works only when you have read both and know that the other has nothing worth saving."
+
+[lembrar]
+resumo = "Read both versions, decide on the text, remove the markers, test and record."
+[[lembrar.perguntas]]
+p = "What does `<<<<<<< HEAD` mark?"
+r = "The start of the version from the branch you are on. It runs until `=======`."
+[[lembrar.perguntas]]
+p = "Does a conflict mean that someone made a mistake?"
+r = "No. It means that the same passage changed on both sides, and Git has no way of knowing which intention counts."
+[[lembrar.perguntas]]
+p = "The merge finished without a conflict. Is the result right?"
+r = "Not necessarily. Git compares lines, not meaning. Two changes in different places can contradict each other, so you still need the tests."
+[[lembrar.perguntas]]
+p = "What should you do when you do not know which version counts?"
+r = "Cancel with `git merge --abort`, or leave it paused, and ask the person who wrote each side."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ghiotto and others (2020), On the Nature of Merge Conflicts: A Study of 2,731 Open Source Java Projects Hosted by GitHub"
+url = "https://doi.org/10.1109/TSE.2018.2871083"
+apoia = "A study of real conflicts and the ways people resolve them; no merge technique automates every case. DOI 10.1109/TSE.2018.2871083."
+[[fontes]]
+tipo = "oficial"
+texto = "Git documentation: git merge"
+url = "https://git-scm.com/docs/git-merge"
+apoia = "How a conflict is presented, what the markers mean and how to cancel."
+[[fontes]]
+tipo = "oficial"
+texto = "Git documentation: git restore"
+url = "https://git-scm.com/docs/git-restore"
+apoia = "The `--ours` and `--theirs` options during a conflict."
+
+[[visuais]]
+id = "marcas"
+secao = "rodar"
+titulo = "Three markers surround two versions"
+como = "Read from top to bottom. The blue block is the current branch; the pink one is coming in. The yellow lines are markers and have to go."
+alt = "File notice.txt with the HEAD marker, the 9 am version in blue, the middle marker, the 1 pm version in pink and the final marker with the branch name afternoon"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/> <rect x="16" y="14" width="368" height="222" rx="10" fill="#17202c" stroke="#64748b" stroke-width="2"/><text x="32" y="40" font-size="16" fill="#a9b7c6">notice.txt</text> <g font-family="monospace" font-size="18" font-weight="700" fill="#facc15"><text x="32" y="74">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</text><text x="32" y="140">=======</text><text x="32" y="206">&gt;&gt;&gt;&gt;&gt;&gt;&gt; afternoon</text></g> <rect x="28" y="84" width="344" height="34" rx="5" fill="#1d3a5f" stroke="#6aaeff"/><rect x="28" y="150" width="344" height="34" rx="5" fill="#4a2340" stroke="#f472b6"/> <g font-family="monospace" font-size="17" fill="#e6edf3"><text x="38" y="107">Vaccines: 9 am</text><text x="38" y="173">Vaccines: 1 pm</text></g> <g font-size="15" text-anchor="end"><text x="362" y="107" fill="#93c5fd">current branch</text><text x="362" y="173" fill="#f9a8d4">coming in</text></g></svg>
+'''
+[[visuais]]
+id = "decisao"
+secao = "quebre"
+titulo = "The final text can be a third version"
+como = "Flow. Read from top to bottom: from the original notice to the two changes, and from them to the decision."
+alt = "The original 8 am notice becomes 9 am on main and 1 pm on the afternoon branch; a person joins both into 9 am and 1 pm"
+spec = '''{"title":"","represents":"the path from the notice to the decision","layout":"flow","tipos":{"source":"Original","app":"Current branch","external":"Other branch","gold":"Decision"},"nodes":[{"id":"o","label":"Vaccines: 8 am","sub":"before the split","kind":"source","col":0,"icon":false},{"id":"a","label":"Vaccines: 9 am","sub":"main","kind":"app","col":1,"icon":false},{"id":"b","label":"Vaccines: 1 pm","sub":"afternoon","kind":"external","col":1,"icon":false},{"id":"r","label":"9 am and 1 pm","sub":"written by a person","kind":"gold","col":2,"focus":true,"icon":false}],"edges":[{"from":"o","to":"a","label":"changes"},{"from":"o","to":"b","label":"changes"},{"from":"a","to":"r","label":"goes in"},{"from":"b","to":"r","label":"goes in"}]}'''

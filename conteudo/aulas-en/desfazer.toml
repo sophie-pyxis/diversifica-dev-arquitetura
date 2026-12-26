@@ -1,0 +1,190 @@
+minutos = 20
+conferido = "2026-12-26"
+linguagem = "shell"
+ideia = "Before you undo something, ask where the mistake is: in the file, in history that other people already have, or only in your own history. Each place needs its own command."
+imagine = """
+A community kitchen is writing a recipe book. If the mistake is in the pencil draft, you rub it out. If the book has already been printed and handed out, you publish a correction slip. If the page has only now left your printer and nobody has seen it, you take it off the pile.
+
+In Git, rubbing out the pencil is `restore`, publishing the correction is `revert` and taking the page away is `reset`.
+"""
+
+[preveja]
+intro = "Read the commands. First someone makes a mistake in the file. Then a mistake reaches the history."
+codigo = '''
+git init -q kitchen
+cd kitchen
+echo "salt: 5 g" > recipe.txt
+git add recipe.txt
+git commit -q -m "Record the recipe"
+echo "salt: 50 g" > recipe.txt
+git restore recipe.txt
+cat recipe.txt
+echo "salt: 8 g" > recipe.txt
+git commit -q -am "Increase the salt"
+git revert --no-edit HEAD > /dev/null
+cat recipe.txt
+git log --oneline
+'''
+pergunta = "The salt is back to 5 g at the end. How many commits does the history have: 1, 2 or 3?"
+resposta = "It has 3. `revert` did not erase the salt commit: it created a new commit with the opposite change. The story shows both the mistake and the correction."
+
+[rodar]
+intro = "The value `5 g` appears twice, by different routes. The first time, the mistake was never recorded. The second time, it was recorded and corrected, and both steps show in the history."
+
+[[linhas]]
+n = 1
+faz = "Creates the `kitchen` repository."
+porque = "You can only go back to a point that was recorded."
+[[linhas]]
+n = 2
+faz = "Goes into the folder."
+porque = "Git commands apply to the repository here."
+[[linhas]]
+n = 3
+faz = "Writes the recipe with 5 g of salt."
+porque = "This is the right value."
+[[linhas]]
+n = 4
+faz = "Chooses the recipe for the commit."
+porque = "A new file needs `git add` the first time."
+[[linhas]]
+n = 5
+faz = "Records the recipe."
+porque = "Now there is a safe point to go back to."
+[[linhas]]
+n = 6
+faz = "Changes the salt to 50 g by mistake."
+porque = "The mistake is only in the file. No commit has changed."
+[[linhas]]
+n = 7
+faz = "Returns the file to what is in the staging area."
+porque = "Here that is the same as the last commit. The text with 50 g disappears, and you cannot ask Git for it, because it was never recorded."
+[[linhas]]
+n = 8
+faz = "Checks the file."
+porque = "It is back to 5 g."
+[[linhas]]
+n = 9
+faz = "Changes the salt to 8 g."
+porque = "This time the change is on purpose."
+[[linhas]]
+n = 10
+faz = "Records the change."
+porque = "The `-a` option includes tracked files that have changed. It does not include new files."
+[[linhas]]
+n = 11
+faz = "Creates a commit that undoes the last one."
+porque = "`HEAD` is the commit you are on. `--no-edit` accepts the ready-made message, and `> /dev/null` throws away the summary that would appear on the screen."
+[[linhas]]
+n = 12
+faz = "Checks the file again."
+porque = "The effect of the salt commit has been undone."
+[[linhas]]
+n = 13
+faz = "Lists the history."
+porque = "The correction sits next to the mistake. Anyone who already had the salt commit receives the fix as an ordinary change."
+
+[quebre]
+intro = "Someone wants to undo only the last commit and uses `reset --hard`. In the same folder there was a shopping list with a change that had not been committed."
+codigo = '''
+git init -q kitchen
+cd kitchen
+echo "salt: 5 g" > recipe.txt
+echo "rice" > shopping.txt
+git add recipe.txt shopping.txt
+git commit -q -m "Record recipe and shopping"
+echo "salt: 8 g" > recipe.txt
+git commit -q -am "Increase the salt"
+echo "beans" >> shopping.txt
+git reset -q --hard HEAD~1
+cat recipe.txt shopping.txt
+'''
+ler = """
+No error appears, and that is the danger. The recipe went back to 5 g, as the person wanted. But `beans` has vanished from `shopping.txt`.
+
+`HEAD~1` is the previous commit. `--hard` returns **every** tracked file to it and throws away whatever was not recorded.
+"""
+conserto = '''
+git init -q kitchen
+cd kitchen
+echo "salt: 5 g" > recipe.txt
+echo "rice" > shopping.txt
+git add recipe.txt shopping.txt
+git commit -q -m "Record recipe and shopping"
+echo "salt: 8 g" > recipe.txt
+git commit -q -am "Increase the salt"
+echo "beans" >> shopping.txt
+git reset -q --soft HEAD~1
+git status --short
+cat recipe.txt shopping.txt
+'''
+porque = "With `--soft`, the commit leaves the history but no file changes: the salt is still 8 g, ready for you to correct. Before using `--hard`, run `git status --short` and record whatever you want to keep."
+
+[agora]
+pedido = "Give yourself a controlled fright: make two commits, erase the last one with `git reset --hard`, and then **recover** the erased commit."
+dica = "Git notes down where you have been. `HEAD@{1}` means \"where I was one move ago\". Write it inside quotation marks."
+solucao = '''
+git init -q kitchen
+cd kitchen
+echo "salt: 5 g" > recipe.txt
+git add recipe.txt
+git commit -q -m "Record the recipe"
+echo "salt: 8 g" > recipe.txt
+git commit -q -am "Increase the salt"
+git reset -q --hard HEAD~1
+cat recipe.txt
+git reset -q --hard "HEAD@{1}"
+cat recipe.txt
+git log --oneline
+'''
+explica = "The commit left the history, but it was still stored. The `git reflog` command shows the list of these moves. It saves only what became a commit, only on your computer and for a limited time."
+
+[lembrar]
+resumo = "Wrong file: `restore`. A commit other people have: `revert`. A commit only you have: `reset`."
+[[lembrar.perguntas]]
+p = "Why use `revert` on a commit the team has already received?"
+r = "Because it adds a correction without changing what already exists. `reset` rewrites your history, which then no longer matches everyone else's."
+[[lembrar.perguntas]]
+p = "What can `reset --hard` destroy for good?"
+r = "Changes to tracked files that never went into a commit."
+[[lembrar.perguntas]]
+p = "What should you do before any command that throws something away?"
+r = "Run `git status --short` to see what has not been recorded yet and, if in doubt, make a commit."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "De Rosso and Jackson (2016), Purposes, concepts, misfits, and a redesign of git"
+url = "https://doi.org/10.1145/2983990.2984018"
+apoia = "An analysis that links well-known difficulties with Git to the design of its concepts, not to a lack of effort by the people using it. DOI 10.1145/2983990.2984018."
+[[fontes]]
+tipo = "oficial"
+texto = "Git documentation: git restore"
+url = "https://git-scm.com/docs/git-restore"
+apoia = "The command returns files in the folder to the content of the staging area or of a commit."
+[[fontes]]
+tipo = "oficial"
+texto = "Git documentation: git revert"
+url = "https://git-scm.com/docs/git-revert"
+apoia = "The command creates new commits that undo the effect of earlier ones."
+[[fontes]]
+tipo = "oficial"
+texto = "Git documentation: git reset"
+url = "https://git-scm.com/docs/git-reset"
+apoia = "The difference between `--soft` and `--hard`, and what each one does to the files."
+
+[[visuais]]
+id = "livro"
+secao = "imagine"
+titulo = "Pencil can be rubbed out; a printed book gets a correction slip"
+como = "Illustration. Three situations from left to right: a draft, a book already handed out and a page nobody has seen."
+alt = "Three scenes: a rubber erases pencil text above the name restore, a book receives a correction slip above the name revert, and a sheet leaves a pile above the name reset"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/> <path d="M134 24V226M267 24V226" stroke="#2c3947" stroke-width="2"/> <g><rect x="22" y="50" width="90" height="112" rx="4" fill="#f3ead2"/><g stroke="#64748b" stroke-width="4"><path d="M34 74h64M34 94h50"/><path d="M34 114h26" stroke-dasharray="5 5"/></g><g class="move"><rect x="60" y="102" width="40" height="22" rx="4" fill="#f472b6" transform="rotate(-18 80 113)"/><animateTransform attributeName="transform" type="translate" values="0 0;12 0;0 0" dur="1.6s" repeatCount="indefinite"/></g></g> <g><path d="M154 56q24-10 46 4v106q-22-14-46-4zM246 56q-24-10-46 4v106q22-14 46-4z" fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"/><g stroke="#64748b" stroke-width="4"><path d="M164 78h26M164 94h26M210 78h26M210 94h26"/></g><rect x="158" y="112" width="84" height="26" rx="3" fill="#34d399"/><text x="200" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="#0f1419">corrected</text></g> <g fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"><rect x="288" y="104" width="76" height="60"/><rect x="293" y="98" width="76" height="60"/><rect x="298" y="92" width="76" height="60"/></g><g class="move"><rect x="304" y="46" width="70" height="56" fill="#3a2226" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 4"/><path d="M339 88V60M328 71l11-12 11 12" fill="none" stroke="#fb8b8b" stroke-width="4"/><animateTransform attributeName="transform" type="translate" values="0 6;0 -8;0 6" dur="2.4s" repeatCount="indefinite"/></g> <g text-anchor="middle"><g font-size="19" font-weight="700" fill="#facc15"><text x="67" y="194">restore</text><text x="200" y="194">revert</text><text x="333" y="194">reset</text></g><g font-size="15" fill="#e6edf3"><text x="67" y="218">draft</text><text x="200" y="218">handed out</text><text x="333" y="218">nobody saw it</text></g></g></svg>
+'''
+[[visuais]]
+id = "quadro"
+secao = "linhas"
+titulo = "Each command touches a different place"
+como = "Matrix. Read along each row: what the command changes. An empty cell means nothing changes there."
+alt = "Matrix of commands by place: restore changes the file; revert changes the file and adds a commit; reset soft removes a commit; reset hard changes the file and removes a commit"
+spec = '''{"type":"matrix","title":"","represents":"what each command changes","width":640,"labelWidth":190,"rows":["restore","revert","reset --soft","reset --hard"],"cols":["File","History"],"cells":{"restore|File":"back","revert|File":"back","revert|History":"add","reset --soft|History":"cut","reset --hard|File":"back","reset --hard|History":"cut"},"values":{"back":"app","add":"consumer","cut":"risk"},"legend":{"back":"goes back","add":"gains a commit","cut":"loses a commit"}}'''

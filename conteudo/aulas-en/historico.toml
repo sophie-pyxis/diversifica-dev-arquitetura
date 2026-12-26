@@ -1,0 +1,199 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Every commit says which files changed. Count that, and the history shows where the project takes most work and which files move together."
+imagine = """
+In a park, the map shows the pavements. But the worn grass shows where people really walk. Nobody drew that path; it appeared through use.
+
+Git history is the worn grass of a project. The folder layout shows the plan. The commits show where the work goes.
+"""
+
+[preveja]
+intro = "The text in `record` imitates the output of `git log --name-only --format=@%s`, already saved: one line with `@` and the title, then the files in that commit. There are four commits invented for the lesson."
+codigo = '''
+from collections import Counter
+
+record = (
+    "@Create the fee\nfee.py\nreceipt.py\n"
+    "@Fix the fee\nfee.py\nreceipt.py\n"
+    "@Fix a typo\nhelp.md\n"
+    "@Fix the rounding\nfee.py\n"
+)
+times = Counter()
+for line in record.splitlines():
+    if line and not line.startswith("@"):
+        times[line] += 1
+for file, total in times.most_common():
+    print(file, total)
+'''
+pergunta = "Which file comes first in the list: `receipt.py`, `fee.py` or `help.md`?"
+resposta = "`fee.py` comes first, with 3 changes. `receipt.py` has 2 and `help.md` has 1. If you are going to write tests today, you know where to look first."
+
+[rodar]
+intro = "Move forward and watch the `times` box. It grows only when the line is the name of a file. The titles go by without being counted."
+
+[[linhas]]
+n = 1
+faz = "Brings in `Counter`, a dictionary made for counting."
+porque = "A key that does not exist yet counts as zero, so you do not have to create it first."
+[[linhas]]
+n = 3
+faz = "Starts the text of the history."
+porque = "Inside brackets, Python joins neighbouring pieces of text into one."
+[[linhas]]
+n = 4
+faz = "First commit: two files are born."
+porque = "`\\n` is the line break. The title starts with `@` so that it is not mistaken for a file."
+[[linhas]]
+n = 5
+faz = "Second commit: the same two files."
+porque = "Changing together more than once is a clue that they are linked."
+[[linhas]]
+n = 6
+faz = "Third commit: only the help page."
+porque = "A fix to the wording counts too."
+[[linhas]]
+n = 7
+faz = "Fourth commit: only the fee."
+porque = "This is the third time it has changed."
+[[linhas]]
+n = 9
+faz = "Creates the empty counter."
+porque = "It will keep each file and how many times it changed."
+[[linhas]]
+n = 10
+faz = "Splits the text into lines and goes through them one by one."
+porque = "Git gives you text, and text in lines can become data."
+[[linhas]]
+n = 11
+faz = "Lets only file names through."
+porque = "It skips the titles and also the blank lines that Git puts between the parts."
+[[linhas]]
+n = 12
+faz = "Adds 1 for that file."
+porque = "One addition for each commit it appears in."
+[[linhas]]
+n = 13
+faz = "Goes from the file that changed most to the one that changed least."
+porque = "`most_common()` already returns them in order."
+[[linhas]]
+n = 14
+faz = "Shows the file and its total."
+porque = "It is the list of places that ask for attention."
+
+[quebre]
+intro = "The team wants to know which files **break** most, and lists those that changed at least twice. In this history, two of the changes were only formatting."
+codigo = '''
+from collections import Counter
+
+record = (
+    "@Format the quotes\nfee.py\nhelp.md\nreceipt.py\n"
+    "@Format the lines\nfee.py\nhelp.md\nreceipt.py\n"
+    "@Fix the fee\nfee.py\n"
+    "@Fix the rounding\nfee.py\n"
+)
+times = Counter()
+for line in record.splitlines():
+    if line and not line.startswith("@"):
+        times[line] += 1
+print([file for file, total in times.items() if total >= 2])
+'''
+ler = """
+All three files make the list. The count is right, but the question was different. Formatting everything touches every file without any of them having broken.
+
+Counting changes measures movement. To talk about defects, you have to pick out the fixes.
+"""
+conserto = '''
+from collections import Counter
+
+record = (
+    "@Format the quotes\nfee.py\nhelp.md\nreceipt.py\n"
+    "@Format the lines\nfee.py\nhelp.md\nreceipt.py\n"
+    "@Fix the fee\nfee.py\n"
+    "@Fix the rounding\nfee.py\n"
+)
+times = Counter()
+is_fix = False
+for line in record.splitlines():
+    if line.startswith("@"):
+        is_fix = line.startswith("@Fix")
+    elif line and is_fix:
+        times[line] += 1
+print([file for file, total in times.items() if total >= 2])
+'''
+porque = "Now only `fee.py` appears. This works only because the titles follow a pattern. Messages such as \"changes\" would leave the history with nothing to say."
+
+[agora]
+pedido = "Find out which files **change together**. With the history from the lesson, show the pair that appears in most commits."
+dica = "Split the text at `@` to get one piece per commit. `combinations(items, 2)`, from the `itertools` module, returns every pair in a list."
+solucao = '''
+from collections import Counter
+from itertools import combinations
+
+record = (
+    "@Create the fee\nfee.py\nreceipt.py\n"
+    "@Fix the fee\nfee.py\nreceipt.py\n"
+    "@Fix a typo\nhelp.md\n"
+    "@Fix the rounding\nfee.py\n"
+)
+pairs = Counter()
+for commit in record.split("@")[1:]:
+    files = sorted(commit.splitlines()[1:])
+    for pair in combinations(files, 2):
+        pairs[pair] += 1
+for pair, total in pairs.most_common(1):
+    print(pair, total)
+'''
+explica = "`fee.py` and `receipt.py` changed together twice. And the fourth commit touched the fee without touching the receipt: perhaps that is right, perhaps someone forgot. The history raises the question; the answer comes from reading the code."
+
+[lembrar]
+resumo = "Count what changes, pick out the fixes, and use the result to choose where to look."
+[[lembrar.perguntas]]
+p = "Is the file that changes most the worst one?"
+r = "Not necessarily. It may only be the most used. The count tells you where to look, not what to conclude."
+[[lembrar.perguntas]]
+p = "What does it mean when two files always change together?"
+r = "That there may be a link between them that no `import` shows. It is worth asking whether they should live in the same place."
+[[lembrar.perguntas]]
+p = "Why not use these numbers to assess people?"
+r = "Because whoever looks after the hardest part appears in more fixes. The measure also starts to change how people make commits."
+[[lembrar.perguntas]]
+p = "What can mislead the count?"
+r = "Mass formatting, commits that mix subjects, and renamed files, which may appear under two names."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Zimmermann and others (2005), Mining version histories to guide software changes"
+url = "https://doi.org/10.1109/TSE.2005.72"
+apoia = "History reveals links between files that code analysis does not show, and helps to prevent incomplete changes. DOI 10.1109/TSE.2005.72."
+[[fontes]]
+tipo = "cientifica"
+texto = "Nagappan and Ball (2005), Use of relative code churn measures to predict system defect density"
+url = "https://doi.org/10.1145/1062455.1062514"
+apoia = "On Windows Server 2003, absolute measures of change predicted defects poorly; relative measures, such as those that take size into account, predicted them well. DOI 10.1145/1062455.1062514."
+[[fontes]]
+tipo = "oficial"
+texto = "Git documentation: git log"
+url = "https://git-scm.com/docs/git-log"
+apoia = "The `--name-only` and `--format` options, which produce the text used in the lesson."
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: collections"
+url = "https://docs.python.org/3/library/collections.html"
+apoia = "`Counter` and `most_common`."
+
+[[visuais]]
+id = "parque"
+secao = "imagine"
+titulo = "The path people use is not always the one on the map"
+como = "Illustration. The grey bands are the planned pavements; the pale dashed band is grass worn down by footsteps."
+alt = "Park seen from above with pavements at right angles and a diagonal dirt path with yellow dots moving along it"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/> <rect x="14" y="14" width="372" height="222" rx="14" fill="#1d5a3c"/> <path d="M44 14V206H386" fill="none" stroke="#94a3b8" stroke-width="26"/><path d="M44 38H356V206" fill="none" stroke="#94a3b8" stroke-width="26"/> <path d="M58 52C130 74 190 150 342 192" fill="none" stroke="#d9b77a" stroke-width="18"/><path d="M58 52C130 74 190 150 342 192" fill="none" stroke="#8a5a35" stroke-width="3" stroke-dasharray="5 9"/> <g fill="#34d399" stroke="#14532d" stroke-width="3"><circle cx="286" cy="86" r="26"/><circle cx="244" cy="74" r="17"/></g> <text x="196" y="44" text-anchor="middle" font-size="17" font-weight="700" fill="#0f1419">pavement: the plan</text><text x="68" y="158" font-size="17" font-weight="700" fill="#fde68a">dirt:</text><text x="68" y="180" font-size="17" font-weight="700" fill="#fde68a">the real use</text> <g fill="#facc15"><circle class="pulso" r="6"><animateMotion dur="4s" repeatCount="indefinite" path="M58 52C130 74 190 150 342 192"/></circle><circle class="pulso" r="6"><animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M58 52C130 74 190 150 342 192"/></circle></g></svg>
+'''
+[[visuais]]
+id = "pares"
+secao = "lembrar"
+titulo = "The fee and the receipt move together"
+como = "Heat map. Cross a row with a column: the number is how many commits changed both. The diagonal holds each file's total."
+alt = "Table of pairs: fee with fee 3, fee with receipt 2, receipt with receipt 2, help with help 1 and zero between help and the others"
+spec = '''{"type":"heatmap","title":"","represents":"how many commits changed both files","rows":["fee.py","receipt.py","help.md"],"cols":["fee.py","receipt.py","help.md"],"values":[[3,2,0],[2,2,0],[0,0,1]]}'''

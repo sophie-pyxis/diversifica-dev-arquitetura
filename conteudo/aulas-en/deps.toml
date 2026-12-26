@@ -1,0 +1,185 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Asking for a package by name brings today's version. To install the same thing on any machine and on any date, write the exact version of everything."
+imagine = """
+A school painted a wall "blue". Months later, someone buys another tin of "blue" to touch up a corner, and the patch can be seen from across the yard. The shop made no mistake: there are many blues, and the factory's recipe changes.
+
+There was a code on the tin. Whoever writes the code down can get the same colour next year. The exact version of a package is that code.
+"""
+
+[preveja]
+intro = "The program imitates a package shop on two dates. The `chart` package is invented. Between January and June, version 2.0 came out. The real `pip` does more; here you see only how the version is chosen."
+codigo = '''
+january = {"chart": ["1.0", "1.1"]}
+june = {"chart": ["1.0", "1.1", "2.0"]}
+
+def install(request, shop):
+    name, _, pinned = request.partition("==")
+    return pinned or shop[name][-1]
+
+for request in ["chart", "chart==1.1"]:
+    before = install(request, january)
+    after = install(request, june)
+    print(f"{request}: {before} in January, {after} in June")
+'''
+pergunta = "Does someone who writes only `chart` get the same version on both dates: yes or no?"
+resposta = "No. They get 1.1 in January and 2.0 in June, without changing a letter of the request. `chart==1.1` brings 1.1 on both dates."
+
+[rodar]
+intro = "Compare `before` and `after` on each turn. In the first, the shop decides. In the second, the request decides."
+
+[[linhas]]
+n = 1
+faz = "Keeps the versions on sale in January."
+porque = "The list goes from oldest to newest."
+[[linhas]]
+n = 2
+faz = "Keeps the versions on sale in June."
+porque = "Version 2.0 has arrived. The first number changed, which is often a warning that something may stop working."
+[[linhas]]
+n = 4
+faz = "Defines the function that chooses the version."
+porque = "It takes the written request and that day's shop."
+[[linhas]]
+n = 5
+faz = "Separates the name from the requested version."
+porque = "`partition` cuts at the `==`. If there is none, `pinned` stays empty."
+[[linhas]]
+n = 6
+faz = "Returns the requested version or the newest one."
+porque = "Empty text counts as false, so `or` moves on to the last item in the list."
+[[linhas]]
+n = 8
+faz = "Goes through the two ways of asking."
+porque = "It is the same line you would write in a `requirements.txt` file, with and without a version."
+[[linhas]]
+n = 9
+faz = "Installs in January."
+porque = "It is the day you tested the project."
+[[linhas]]
+n = 10
+faz = "Installs in June."
+porque = "It is the day someone else sets up the project on their machine."
+[[linhas]]
+n = 11
+faz = "Shows the two versions."
+porque = "If they differ, your January test says nothing about June."
+
+[quebre]
+intro = "The team pinned the package it uses. But `chart` needs another one, `colours`, which nobody wrote down."
+codigo = '''
+tested = {"chart": "1.1", "colours": "2.4"}
+shop_today = {"chart": "2.0", "colours": "3.0"}
+pinned = {"chart": "1.1"}
+
+for name in ["chart", "colours"]:
+    version = pinned.get(name, shop_today[name])
+    status = "same as the test" if version == tested[name] else "DIFFERENT from the test"
+    print(name, version, status)
+'''
+ler = """
+`chart` came out right, but `colours` arrived at version 3.0, which nobody has tested. It is an **indirect dependency**: you did not ask for it, the package you use did.
+
+In real life, the error appears inside a file that is not yours, and people swear that "nothing changed".
+"""
+conserto = '''
+tested = {"chart": "1.1", "colours": "2.4"}
+shop_today = {"chart": "2.0", "colours": "3.0"}
+pinned = {"chart": "1.1", "colours": "2.4"}
+
+for name in ["chart", "colours"]:
+    version = pinned.get(name, shop_today[name])
+    status = "same as the test" if version == tested[name] else "DIFFERENT from the test"
+    print(name, version, status)
+'''
+porque = "Pin everything, including what came along with it. In the environment where the tests passed, `python -m pip freeze` lists every package with its exact version. Save the output to `requirements.txt` and install with `python -m pip install -r requirements.txt`."
+
+[agora]
+pedido = "Write an inspector: it reads the text of a `requirements.txt` and shows the lines that do **not** have an exact version. Comments and blank lines do not count."
+dica = "Go through the lines with `splitlines()`. `>=` accepts future versions, so it does not count as an exact version."
+solucao = '''
+text = """
+# packages for the dashboard
+chart==1.1
+colours>=2.4
+sheet
+
+clock==0.9
+"""
+
+def loose(text):
+    problems = []
+    for line in text.splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "==" not in line:
+            problems.append(line)
+    return problems
+
+print(loose(text))
+'''
+explica = "The inspector finds `colours>=2.4` and `sheet`. It fits in one of the project's tests. The real format accepts other forms, such as addresses and conditions per system; this inspector covers only the common case."
+
+[arquitetura]
+decisao = "A fictional association has a program that produces its monthly newsletter on four computers. It decided to pin every version in a file and update once a month, together with the tests. The price is that monthly work, because a pinned version also stops receiving security fixes."
+validade = "Review it if nobody keeps up the monthly update. Versions left alone for a year collect known flaws, and then a range with automatic updates and tests may be safer."
+[[arquitetura.opcoes]]
+nome = "Pin everything and update on a set date"
+ganha = "The same installation on all four machines."
+custa = "Someone has to update and test every month."
+motivo = "Chosen: the newsletter has a date, and a surprise on the day is expensive."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Accept a range, such as `>=1.1,<2`"
+ganha = "Fixes arrive without anyone doing anything."
+custa = "Two installations can come out different."
+motivo = "Turned down for the program. It is the usual choice for a **library**, which has to live alongside other packages."
+[[arquitetura.opcoes]]
+nome = "Only the name, with no version"
+ganha = "Nothing to maintain at the start."
+custa = "A new version can break the program on any day."
+motivo = "Turned down: the tested installation could no longer be repeated."
+
+[lembrar]
+resumo = "Test, write down the exact version of everything, install from the list, and update on purpose."
+[[lembrar.perguntas]]
+p = "What is the difference between a direct and an indirect dependency?"
+r = "The direct one is what your code uses. The indirect one comes along because the direct one needs it."
+[[lembrar.perguntas]]
+p = "Does pinning the version guarantee that the downloaded file is the same?"
+r = "The version alone does not check the content. `pip` can also record a *hash*, a fingerprint of the file, and refuses the file if it does not match."
+[[lembrar.perguntas]]
+p = "Are pinned versions enough to repeat the environment anywhere?"
+r = "Not completely. The Python version and the system count too. Write down the Python version in the project."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Mukherjee, Almanza and Rubio-González (2021), Fixing dependency errors for Python build reproducibility"
+url = "https://doi.org/10.1145/3460319.3464797"
+apoia = "Of 2,702 Python project builds analysed, 71.1% could not be reproduced because of dependency errors. DOI 10.1145/3460319.3464797."
+[[fontes]]
+tipo = "oficial"
+texto = "pip documentation: repeatable installs"
+url = "https://pip.pypa.io/en/stable/topics/repeatable-installs/"
+apoia = "Pinning versions, using `pip freeze` and checking files with hashes."
+[[fontes]]
+tipo = "oficial"
+texto = "Python packaging guide: version specifiers"
+url = "https://packaging.python.org/en/latest/specifications/version-specifiers/"
+apoia = "The meaning of `==`, `>=` and version ranges."
+
+[[visuais]]
+id = "latas"
+secao = "imagine"
+titulo = "\"Blue\" changes; the code on the tin does not"
+como = "Illustration. On the left, the patch in another blue shows on the wall. On the right, the code that was written down brings the same colour."
+alt = "Two blue walls: the first has a patch of a different blue next to a tin labelled blue; the second has an even colour next to a tin labelled blue 1.1"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/> <rect x="16" y="16" width="176" height="130" fill="#2f6fc4"/><rect x="96" y="54" width="74" height="60" fill="#7cc4f5"/><path d="M96 54h74v60H96z" fill="none" stroke="#e6edf3" stroke-width="2" stroke-dasharray="5 5"/> <rect x="208" y="16" width="176" height="130" fill="#2f6fc4"/><path d="M288 54h74v60h-74z" fill="none" stroke="#5a92dc" stroke-width="2" stroke-dasharray="5 5"/> <g><path d="M20 162h86v56H20z" fill="#cbd5e1"/><ellipse cx="63" cy="162" rx="43" ry="9" fill="#7cc4f5" stroke="#94a3b8" stroke-width="3"/><rect x="20" y="180" width="86" height="26" fill="#f3ead2"/><text x="63" y="199" text-anchor="middle" font-size="16" font-weight="700" fill="#1d2630">blue</text></g> <g><path d="M212 162h86v56h-86z" fill="#cbd5e1"/><ellipse cx="255" cy="162" rx="43" ry="9" fill="#2f6fc4" stroke="#94a3b8" stroke-width="3"/><rect x="212" y="180" width="86" height="26" fill="#f3ead2"/><text x="255" y="199" text-anchor="middle" font-size="16" font-weight="700" fill="#1d2630">blue 1.1</text></g> <g class="move"><path d="M132 176l34-34" stroke="#8a5a35" stroke-width="7"/><path d="M118 176l16-6 6 6-6 16z" fill="#7cc4f5"/><animateTransform attributeName="transform" type="translate" values="0 0;10 -8;0 0" dur="2s" repeatCount="indefinite"/></g> <g class="move"><path d="M324 176l34-34" stroke="#8a5a35" stroke-width="7"/><path d="M310 176l16-6 6 6-6 16z" fill="#2f6fc4"/><animateTransform attributeName="transform" type="translate" values="0 0;10 -8;0 0" dur="2s" repeatCount="indefinite"/></g> <g font-size="16" text-anchor="middle"><text x="104" y="240" fill="#fb8b8b">the patch shows</text><text x="296" y="240" fill="#34d399">the same colour</text></g></svg>
+'''
+[[visuais]]
+id = "arvore"
+secao = "quebre"
+titulo = "The package you asked for brings others"
+como = "Tree. Read from top to bottom. The lower boxes come in without being asked for, and need a version too."
+alt = "Tree: the newsletter project asks for chart 1.1 and clock 0.9; chart asks for colours 2.4"
+spec = '''{"type":"tree","title":"","represents":"direct and indirect dependencies","tipos":{"app":"Project","platform":"Direct","risk":"Indirect"},"nodes":[{"id":"p","label":"newsletter","kind":"app"},{"id":"g","label":"chart==1.1","parent":"p","kind":"platform"},{"id":"r","label":"clock==0.9","parent":"p","kind":"platform"},{"id":"c","label":"colours==2.4","parent":"g","kind":"risk"}]}'''

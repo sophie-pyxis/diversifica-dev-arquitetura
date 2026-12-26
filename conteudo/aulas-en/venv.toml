@@ -1,0 +1,175 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A virtual environment is a folder with its own Python and its own place for packages. What you install in one project does not appear in another."
+imagine = """
+Two people share the same guitar. One plays samba in the usual tuning; the other uses a lower tuning. Each time one of them turns the pegs, the other's music comes out wrong. Nobody played badly. The problem is the shared guitar.
+
+The way out is for each to have their own. In Python, each project gets its own environment, with the versions it needs.
+"""
+
+[preveja]
+intro = "The code creates two real environments, without the internet. Instead of a downloaded package, it writes a small module called `tuner` into each one, with different versions. In daily work, `pip install` does that part."
+codigo = '''
+import subprocess
+import venv
+from pathlib import Path
+
+for project, version in [("choir", "1.0"), ("radio", "2.0")]:
+    venv.create(project, symlinks=True)
+    packages = next(Path(project).rglob("site-packages"))
+    (packages / "tuner.py").write_text(f'version = "{version}"')
+for project in ["choir", "radio"]:
+    command = [f"{project}/bin/python", "-c", "import tuner; print(tuner.version)"]
+    answer = subprocess.run(command, capture_output=True, text=True)
+    print(project, answer.stdout.strip())
+'''
+pergunta = "`radio` installed version 2.0 afterwards. Which version does `choir` find: 1.0 or 2.0?"
+resposta = "It finds 1.0. There are two package folders, and each Python looks in its own. The installation for `radio` does not reach `choir`."
+
+[rodar]
+intro = "Watch the `packages` box: the path changes from `choir/...` to `radio/...`. This folder, called `site-packages`, is where the things you install are kept."
+
+[[linhas]]
+n = 1
+faz = "Brings in the module that runs other programs."
+porque = "We are going to call the Python of each environment, not the one running this code."
+[[linhas]]
+n = 2
+faz = "Brings in the module that creates virtual environments."
+porque = "It comes with Python. In the terminal, `python -m venv .venv` does the same."
+[[linhas]]
+n = 3
+faz = "Brings in `Path`, to move around folders."
+porque = "An environment is an ordinary folder that you can look inside."
+[[linhas]]
+n = 5
+faz = "Goes through two projects, each with a version."
+porque = "It is the real case of two projects that ask for different versions of the same package."
+[[linhas]]
+n = 6
+faz = "Creates the environment in the project's folder."
+porque = "`symlinks=True` points to the Python you already have instead of copying it."
+[[linhas]]
+n = 7
+faz = "Finds the packages folder of that environment."
+porque = "The exact path depends on the system and on the Python version, so the code searches for it."
+[[linhas]]
+n = 8
+faz = "Writes the `tuner` module there."
+porque = "It plays the part of an installation."
+[[linhas]]
+n = 9
+faz = "Goes through the two projects again."
+porque = "This time to check, after everything has been installed."
+[[linhas]]
+n = 10
+faz = "Builds the command with the **project's** Python."
+porque = "The choice of Python decides where packages are looked up. On Windows, the path is `choir\\Scripts\\python.exe`."
+[[linhas]]
+n = 11
+faz = "Runs the command and keeps the answer."
+porque = "`capture_output=True` brings the other program's screen over here."
+[[linhas]]
+n = 12
+faz = "Shows the project and the version it found."
+porque = "`strip()` removes the line break at the end."
+
+[quebre]
+intro = "The package was installed in the `choir` environment. But the program was run with the Python outside it."
+codigo = '''
+import venv
+from pathlib import Path
+
+venv.create("choir", symlinks=True)
+packages = next(Path("choir").rglob("site-packages"))
+(packages / "tuner.py").write_text('version = "1.0"')
+import tuner
+print(tuner.version)
+'''
+ler = """
+`ModuleNotFoundError: No module named 'tuner'` means that **this** Python did not find the module in the folders where it looks. It does not mean that the package is missing from the computer.
+
+It is the message you see when you install in one environment and run in another. The right question is "which Python is running?".
+"""
+conserto = '''
+import subprocess
+import venv
+from pathlib import Path
+
+venv.create("choir", symlinks=True)
+packages = next(Path("choir").rglob("site-packages"))
+(packages / "tuner.py").write_text('version = "1.0"')
+command = ["choir/bin/python", "-c", "import tuner; print(tuner.version)"]
+print(subprocess.run(command, capture_output=True, text=True).stdout.strip())
+'''
+porque = "Run it with the environment's Python. In the terminal, activating does this for you: `source .venv/bin/activate` on macOS and Linux, `.venv\\Scripts\\Activate.ps1` in PowerShell. And prefer `python -m pip install`, which installs into the same Python you are using."
+
+[agora]
+pedido = "Prove that an environment is **disposable**: build one from a list of packages, delete the whole folder and build it again. The list of modules has to be the same."
+dica = "`shutil.rmtree(\"folder\")` deletes a folder with everything in it. Write a function `build` that uses the list, so that you can call it twice."
+solucao = '''
+import shutil
+import venv
+from pathlib import Path
+
+needed = {"tuner": "1.0", "metronome": "3.2"}
+
+def build(folder):
+    venv.create(folder, symlinks=True)
+    packages = next(Path(folder).rglob("site-packages"))
+    for name, version in needed.items():
+        (packages / f"{name}.py").write_text(f'version = "{version}"')
+    return sorted(file.stem for file in packages.glob("*.py"))
+
+first = build(".venv")
+shutil.rmtree(".venv")
+second = build(".venv")
+print(second)
+print("same:", first == second)
+'''
+explica = "What matters is keeping the list, not the folder. That is why `.venv` stays out of Git and the list goes in. In the next lesson, the list gets fixed versions."
+
+[lembrar]
+resumo = "One project, one environment. Keep the list of packages; the folder can be rebuilt."
+[[lembrar.perguntas]]
+p = "What changes when you activate an environment?"
+r = "The terminal finds the Python in that folder first. Calling that Python by its full path has the same effect, without activating."
+[[lembrar.perguntas]]
+p = "Why does `.venv` stay out of Git?"
+r = "Because it contains paths and files made for your machine, takes up space, and can be rebuilt from the list."
+[[lembrar.perguntas]]
+p = "Does a virtual environment isolate everything?"
+r = "No. It separates Python packages. The operating system, the files and the network stay the same, so it is no protection against malicious code."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wang and others (2020), Watchman: monitoring dependency conflicts for Python library ecosystem"
+url = "https://doi.org/10.1145/3377811.3380426"
+apoia = "A study of 235 real cases of conflict between versions requested by Python projects. DOI 10.1145/3377811.3380426."
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: venv"
+url = "https://docs.python.org/3/library/venv.html"
+apoia = "How to create and activate an environment on each system, and the note that it is disposable."
+[[fontes]]
+tipo = "oficial"
+texto = "PEP 405, Python Virtual Environments"
+url = "https://peps.python.org/pep-0405/"
+apoia = "The proposal that defined the lightweight environment with its own packages folder."
+
+[[visuais]]
+id = "violoes"
+secao = "imagine"
+titulo = "Each project has its own, and nobody puts the other out of tune"
+como = "Illustration. Each case is an environment, with the guitar and the version that project uses."
+alt = "Two guitars, each in its own frame: choir with tuner 1.0 and radio with tuner 2.0, separated by a line"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/> <rect x="14" y="14" width="178" height="222" rx="26" fill="#17202c" stroke="#6aaeff" stroke-width="4"/><rect x="208" y="14" width="178" height="222" rx="26" fill="#17202c" stroke="#f472b6" stroke-width="4"/> <g><path d="M97 28h12v74H97z" fill="#6b4226"/><path d="M92 20h22v16H92z" fill="#8a5a35"/><circle cx="103" cy="112" r="26" fill="#d98e3f"/><circle cx="103" cy="152" r="35" fill="#d98e3f"/><circle cx="103" cy="128" r="11" fill="#2a1a0e"/><path d="M90 166h26" stroke="#6b4226" stroke-width="6"/><path d="M100 30V166M106 30V166" stroke="#f3ead2" stroke-width="1.5"/></g> <g><path d="M291 28h12v74h-12z" fill="#3d3a5c"/><path d="M286 20h22v16h-22z" fill="#57538a"/><circle cx="297" cy="112" r="26" fill="#c084fc"/><circle cx="297" cy="152" r="35" fill="#c084fc"/><circle cx="297" cy="128" r="11" fill="#1a1230"/><path d="M284 166h26" stroke="#3d3a5c" stroke-width="6"/><path d="M294 30V166M300 30V166" stroke="#f3ead2" stroke-width="1.5"/></g> <g text-anchor="middle"><g font-size="18" font-weight="700"><text x="103" y="208" fill="#93c5fd">choir</text><text x="297" y="208" fill="#f9a8d4">radio</text></g><g font-size="16" fill="#e6edf3"><text x="103" y="228">tuner 1.0</text><text x="297" y="228">tuner 2.0</text></g></g> <g class="move" fill="none" stroke="#facc15" stroke-width="3"><path d="M146 104q8 8 0 16M156 96q14 16 0 32"/><path d="M340 104q8 8 0 16M350 96q14 16 0 32"/><animate attributeName="opacity" values="1;.35;1" dur="2.4s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "The Python you choose decides which package appears"
+como = "Flow. Read from top to bottom, one column per project. The columns never cross."
+alt = "Two parallel paths: the choir program uses the choir Python and finds tuner 1.0; the radio program uses the radio Python and finds tuner 2.0"
+spec = '''{"title":"","represents":"where each project looks for packages","layout":"flow","tipos":{"app":"Project","platform":"Own Python","gold":"Package"},"nodes":[{"id":"a","label":"choir","kind":"app","col":0,"icon":false},{"id":"b","label":"radio","kind":"app","col":0,"icon":false},{"id":"c","label":"choir/bin/python","kind":"platform","col":1,"icon":false},{"id":"d","label":"radio/bin/python","kind":"platform","col":1,"icon":false},{"id":"e","label":"tuner 1.0","kind":"gold","col":2,"icon":false},{"id":"f","label":"tuner 2.0","kind":"gold","col":2,"icon":false}],"edges":[{"from":"a","to":"c","label":"runs with"},{"from":"b","to":"d","label":"runs with"},{"from":"c","to":"e","label":"finds"},{"from":"d","to":"f","label":"finds"}]}'''

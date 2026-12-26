@@ -1,0 +1,200 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Um comando de terminal recebe um pedido por escrito e responde de dois jeitos: texto para pessoas e um número para outros programas."
+imagine = """
+No balcão dos correios, você preenche um formulário. Alguns campos são obrigatórios, como o endereço. Outros são opcionais, como "entrega expressa", e têm um padrão se ficarem em branco. No fim, a pessoa do balcão explica o que houve, e uma luz verde ou vermelha avisa a esteira se o pacote pode seguir.
+
+O texto é para você. A luz é para a máquina. Em um comando, a luz é o **código de saída**: 0 quer dizer que deu certo, e outro número quer dizer que não deu.
+"""
+
+[preveja]
+intro = "O programa é o comando `livros`, que registra um empréstimo. Aqui os argumentos chegam em uma lista, como se alguém tivesse digitado `livros \"Torto Arado\" --dias 45`."
+codigo = '''
+import argparse
+
+def main(argumentos):
+    leitor = argparse.ArgumentParser(prog="livros")
+    leitor.add_argument("titulo")
+    leitor.add_argument("--dias", type=int, default=7)
+    opcoes = leitor.parse_args(argumentos)
+    if opcoes.dias > 30:
+        print(f"{opcoes.titulo}: o prazo máximo é de 30 dias")
+        return 1
+    print(f"{opcoes.titulo}: {opcoes.dias} dias")
+    return 0
+
+codigo = main(["Torto Arado", "--dias", "45"])
+print("código de saída:", codigo)
+'''
+pergunta = "A pessoa pediu 45 dias. O código de saída é 0, 1 ou 45?"
+resposta = "É 1. O comando entendeu o pedido, mas recusou. O texto explica o motivo à pessoa, e o número 1 avisa a outro programa que o empréstimo não foi feito."
+
+[rodar]
+intro = "O passo a passo mostra só as linhas de fora da função. Compare as duas linhas da tela: a primeira é para quem lê; a segunda é o que um script consegue testar."
+
+[[linhas]]
+n = 1
+faz = "Traz o `argparse`, que lê argumentos."
+porque = "Ele já vem com o Python e escreve a ajuda do comando por você."
+[[linhas]]
+n = 3
+faz = "Define a função principal, que recebe a lista de argumentos."
+porque = "Receber a lista por parâmetro permite testar sem abrir o terminal."
+[[linhas]]
+n = 4
+faz = "Cria o leitor e dá um nome ao comando."
+porque = "O nome aparece nas mensagens de ajuda e de erro."
+[[linhas]]
+n = 5
+faz = "Declara um argumento obrigatório."
+porque = "Sem traços no nome, ele é reconhecido pela posição."
+[[linhas]]
+n = 6
+faz = "Declara uma opção com tipo e padrão."
+porque = "Com `--`, ela pode faltar; aí vale 7. O `type=int` recusa texto que não seja número inteiro."
+[[linhas]]
+n = 7
+faz = "Lê os argumentos."
+porque = "Se algo estiver errado, o `argparse` mostra o erro e encerra com o código 2."
+[[linhas]]
+n = 8
+faz = "Confere uma regra do negócio."
+porque = "O tipo está certo, mas o valor pode não ser permitido."
+[[linhas]]
+n = 9
+faz = "Explica a recusa."
+porque = "Diz o limite, para a pessoa saber o que pedir. Em um comando real, erros vão para a saída de erros, com `file=sys.stderr`."
+[[linhas]]
+n = 10
+faz = "Devolve 1."
+porque = "Qualquer número diferente de zero significa que não deu certo."
+[[linhas]]
+n = 11
+faz = "Confirma o empréstimo."
+porque = "Só chega aqui o pedido aceito."
+[[linhas]]
+n = 12
+faz = "Devolve 0."
+porque = "Por convenção, zero é sucesso em macOS, Linux e Windows."
+[[linhas]]
+n = 14
+faz = "Chama a função com um pedido de exemplo."
+porque = "No terminal, a lista viria de `sys.argv[1:]`, o que foi digitado depois do nome do comando."
+[[linhas]]
+n = 15
+faz = "Mostra o código."
+porque = "No terminal ele não aparece sozinho: `echo $?` mostra no Bash, e `$LASTEXITCODE` no PowerShell."
+
+[quebre]
+intro = "Uma rotina roda o comando e só continua se ele der certo. O comando falha, mostra o erro e devolve 1 em `main`. Mesmo assim, a rotina segue."
+codigo = '''
+import subprocess
+import sys
+from pathlib import Path
+
+Path("livros.py").write_text("""
+import sys
+
+def main():
+    print("Erro: a lista de livros sumiu", file=sys.stderr)
+    return 1
+
+main()
+""", encoding="utf-8")
+fim = subprocess.run([sys.executable, "livros.py"], capture_output=True, text=True)
+print("código de saída:", fim.returncode)
+print("a rotina continua" if fim.returncode == 0 else "a rotina para")
+'''
+ler = """
+O código de saída foi 0, embora a função tenha devolvido 1. O valor do `return` ficou dentro do programa, e ninguém o entregou ao sistema.
+
+Para a rotina, zero é sucesso. Ela segue e pode apagar ou publicar algo com base em um passo que falhou.
+"""
+conserto = '''
+import subprocess
+import sys
+from pathlib import Path
+
+Path("livros.py").write_text("""
+import sys
+
+def main():
+    print("Erro: a lista de livros sumiu", file=sys.stderr)
+    return 1
+
+sys.exit(main())
+""", encoding="utf-8")
+fim = subprocess.run([sys.executable, "livros.py"], capture_output=True, text=True)
+print("código de saída:", fim.returncode)
+print("a rotina continua" if fim.returncode == 0 else "a rotina para")
+'''
+porque = "`sys.exit(main())` entrega o número ao sistema. Um comando criado por `[project.scripts]`, da aula anterior, já faz essa entrega."
+
+[agora]
+pedido = "Acrescente a opção `--curto`, sem valor, que mostra só o número de dias. Depois chame o comando duas vezes: uma com `--curto` e outra com `--dias dez`, e mostre o código de saída de cada uma."
+dica = "`action=\"store_true\"` cria uma opção de ligar. Quando o argumento é inválido, o `argparse` levanta `SystemExit`; você pode capturá-lo com `except` e ler o número em `.code`."
+solucao = '''
+import argparse
+
+def main(argumentos):
+    leitor = argparse.ArgumentParser(prog="livros")
+    leitor.add_argument("titulo")
+    leitor.add_argument("--dias", type=int, default=7)
+    leitor.add_argument("--curto", action="store_true")
+    opcoes = leitor.parse_args(argumentos)
+    print(opcoes.dias if opcoes.curto else f"{opcoes.titulo}: {opcoes.dias} dias")
+    return 0
+
+for argumentos in [["Torto Arado", "--curto"], ["Torto Arado", "--dias", "dez"]]:
+    try:
+        codigo = main(argumentos)
+    except SystemExit as fim:
+        codigo = fim.code
+    print("código de saída:", codigo)
+'''
+explica = "A segunda chamada nem chega à regra: `dez` não é número inteiro, e o `argparse` encerra com 2. A mensagem dele vai para a saída de erros, que esta tela não mostra. Assim, 1 fica para a regra recusada e 2 para o pedido mal escrito."
+
+[lembrar]
+resumo = "Declare os argumentos, explique em texto e devolva 0 só quando deu certo."
+[[lembrar.perguntas]]
+p = "Por que mostrar a mensagem de erro não é suficiente?"
+r = "Porque um script não lê frases. Ele testa o código de saída para decidir se continua."
+[[lembrar.perguntas]]
+p = "O que o `argparse` faz sem você pedir?"
+r = "Cria a opção `--help`, confere os argumentos obrigatórios e os tipos e encerra com 2 quando o pedido está errado."
+[[lembrar.perguntas]]
+p = "Por que `main` recebe a lista em vez de ler `sys.argv` por dentro?"
+r = "Para o teste poder chamá-la com qualquer pedido, sem abrir outro programa."
+
+[[fontes]]
+tipo = "norma"
+texto = "POSIX.1-2024, Utility Conventions"
+url = "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html"
+apoia = "A norma que define a forma de escrever opções e argumentos em comandos de terminal."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Python: argparse"
+url = "https://docs.python.org/3/library/argparse.html"
+apoia = "Argumentos obrigatórios, opções, tipos, padrões e a saída com código 2."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Python: sys"
+url = "https://docs.python.org/3/library/sys.html"
+apoia = "O `sys.argv` e o `sys.exit`, com zero como término de sucesso."
+
+[[visuais]]
+id = "partes"
+secao = "preveja"
+titulo = "Um comando tem nome, argumento e opção"
+como = "Leia da esquerda para a direita. Cada cor é uma parte, com o nome embaixo."
+alt = "Linha de comando livros, título entre aspas, traço traço dias e 45, com as etiquetas comando, argumento, opção e valor"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/> <rect x="10" y="20" width="380" height="96" rx="10" fill="#17202c" stroke="#64748b" stroke-width="2"/><g><circle cx="28" cy="36" r="5" fill="#fb8b8b"/><circle cx="44" cy="36" r="5" fill="#facc15"/><circle cx="60" cy="36" r="5" fill="#34d399"/></g> <g font-family="monospace" font-size="17" font-weight="700" text-anchor="middle"><text x="24" y="84" fill="#a9b7c6">$</text><text x="70" y="84" fill="#6aaeff">livros</text><text x="184" y="84" fill="#34d399">"Torto Arado"</text><text x="294" y="84" fill="#f472b6">--dias</text><text x="352" y="84" fill="#facc15">45</text></g> <g stroke-width="4"><path d="M40 98h60" stroke="#6aaeff"/><path d="M116 98h136" stroke="#34d399"/><path d="M264 98h60" stroke="#f472b6"/><path d="M338 98h28" stroke="#facc15"/></g> <g stroke="#a9b7c6" stroke-width="2"><path d="M70 104V142M184 104V142M294 104V142M352 104V178"/></g> <g font-size="16" font-weight="700" text-anchor="middle"><text x="60" y="162" fill="#6aaeff">comando</text><text x="184" y="162" fill="#34d399">argumento</text><text x="294" y="162" fill="#f472b6">opção</text><text x="352" y="198" fill="#facc15">valor</text></g> <g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="184" y="182">obrigatório</text><text x="282" y="182">pode faltar</text></g> <path class="move" d="M376 70v18" stroke="#e6edf3" stroke-width="3"><animate attributeName="opacity" values="1;1;.2;1" dur="2.4s" repeatCount="indefinite"/></path></svg>
+'''
+[[visuais]]
+id = "conversa"
+secao = "lembrar"
+titulo = "A pessoa lê o texto; o programa lê o número"
+como = "Sequência. Leia de cima para baixo. As setas tracejadas são respostas."
+alt = "A pessoa chama a rotina, a rotina roda o comando livros, o comando devolve o código 1, a rotina para e a pessoa lê a mensagem"
+spec = '''{"type":"sequence","title":"","represents":"uma rotina que confere o código de saída","width":640,"tipos":{"person":"Quem usa","app":"Script","platform":"Comando"},"participants":[{"id":"p","label":"Pessoa","kind":"person"},{"id":"r","label":"Rotina","kind":"app"},{"id":"c","label":"livros","kind":"platform"}],"messages":[{"from":"p","to":"r","label":"inicia","kind":"sync"},{"from":"r","to":"c","label":"roda com 45 dias","kind":"sync"},{"from":"c","to":"r","label":"código 1","kind":"return"},{"from":"r","to":"p","label":"para e avisa","kind":"return"}]}'''
