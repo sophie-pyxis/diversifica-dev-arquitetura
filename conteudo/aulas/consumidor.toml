@@ -1,0 +1,174 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um grupo de consumidores divide as partições entre os seus membros. Quando alguém sai, outro assume a partição a partir da última posição confirmada, e relê o que foi feito depois dela."
+imagine = """
+Quatro panelas e três pessoas na cozinha de um mutirão. Cada panela tem uma só pessoa responsável, que anota em um papel até qual passo da receita chegou.
+
+A Bia precisa sair. O Caio assume a panela dela e segue o papel. Se ela salgou a sopa e não anotou, ele salga de novo. O problema não está em trocar de pessoa. Está no que foi feito e não foi anotado.
+"""
+
+[preveja]
+intro = """
+**Confirmar** (em inglês, *commit*) é gravar no Kafka até onde o grupo já leu. **Rebalanceamento** é redistribuir as partições quando alguém entra, sai ou falha.
+
+O código é um modelo pequeno: quatro partições, três membros e uma saída. No Kafka, quem percebe a falha é um broker, pela falta de sinais de vida.
+"""
+codigo = '''
+donos = {0: "ana", 1: "ana", 2: "bia", 3: "caio"}
+processado = {0: 8, 1: 5, 2: 9, 3: 4}
+confirmado = {0: 8, 1: 5, 2: 6, 3: 4}
+vivos = ["ana", "caio"]
+for particao, dono in donos.items():
+    if dono not in vivos:
+        carga = {v: list(donos.values()).count(v) for v in vivos}
+        novo = min(carga, key=carga.get)
+        donos[particao] = novo
+        repete = processado[particao] - confirmado[particao]
+        print(f"Partição {particao}: {novo} assume e repete {repete}")
+print(donos)
+'''
+pergunta = "A Bia processou até a posição 9, mas só confirmou até a 6. Quantos eventos quem assume vai repetir: 0, 3 ou 9?"
+resposta = "Repete 3: os que foram processados e não confirmados. O Caio assume porque tinha uma partição, e a Ana tinha duas."
+
+[rodar]
+intro = "Olhe `donos` na linha 9. Só a partição 2 muda de dono. As outras três seguem com quem estavam."
+
+[[linhas]]
+n = 1
+faz = "Diz quem cuida de cada partição."
+porque = "Em um grupo, cada partição tem um só dono por vez. É assim que a ordem é mantida."
+[[linhas]]
+n = 2
+faz = "Guarda a posição a que cada partição chegou no trabalho."
+porque = "Este dado está na memória de quem trabalha. Quando a pessoa cai, ele some."
+[[linhas]]
+n = 3
+faz = "Guarda a última posição confirmada no Kafka."
+porque = "É o único dado que o próximo dono enxerga."
+[[linhas]]
+n = 4
+faz = "Lista quem continua no grupo."
+porque = "A Bia parou de dar sinais de vida e saiu da lista."
+[[linhas]]
+n = 5
+faz = "Percorre cada partição e o seu dono."
+porque = "Alguém precisa conferir se sobrou partição sem dono."
+[[linhas]]
+n = 6
+faz = "Encontra as partições de quem saiu."
+porque = "Só elas precisam mudar. Mexer nas outras pararia trabalho sem motivo."
+[[linhas]]
+n = 7
+faz = "Conta quantas partições cada pessoa já tem."
+porque = "A divisão deve ficar equilibrada."
+[[linhas]]
+n = 8
+faz = "Escolhe quem tem menos."
+porque = "`key=carga.get` compara as pessoas pela carga delas."
+[[linhas]]
+n = 9
+faz = "Entrega a partição à nova pessoa."
+porque = "A partir daqui, só ela lê aquela partição."
+[[linhas]]
+n = 10
+faz = "Calcula a distância entre feito e confirmado."
+porque = "São os eventos que terão efeito duas vezes se ninguém se proteger."
+[[linhas]]
+n = 11
+faz = "Mostra a troca e a repetição."
+porque = "Com esse número você prevê o efeito de uma queda."
+[[linhas]]
+n = 12
+faz = "Mostra a divisão final."
+porque = "Ana e Caio ficam com duas partições cada."
+
+[quebre]
+intro = "Cada busca traz até 500 eventos, e o Kafka espera no máximo 5 minutos entre uma busca e a próxima. Os dois números são os padrões da versão 4.4. A equipe passou a chamar um serviço que leva 700 milissegundos por evento."
+codigo = '''
+por_busca = 500
+ms_por_evento = 700
+limite_ms = 300_000
+gasto_ms = por_busca * ms_por_evento
+situacao = "segue no grupo" if gasto_ms <= limite_ms else "REMOVIDO do grupo"
+print(f"Uma busca leva {gasto_ms // 1000} s: membro {situacao}")
+'''
+ler = """
+O programa está vivo e trabalhando, mas passa 350 segundos sem pedir mais eventos. Para o Kafka, ele parou. A partição vai para outro membro, que recebe os mesmos 500 eventos e estoura o mesmo prazo.
+
+O sinal dessa falha é o grupo rebalancear sem parar, com trabalho repetido e atraso crescente.
+"""
+conserto = '''
+por_busca = 200
+ms_por_evento = 700
+limite_ms = 300_000
+gasto_ms = por_busca * ms_por_evento
+situacao = "segue no grupo" if gasto_ms <= limite_ms else "REMOVIDO do grupo"
+print(f"Uma busca leva {gasto_ms // 1000} s: membro {situacao}")
+'''
+porque = "Com `max.poll.records` em 200, cada busca leva 140 segundos e sobra folga. Aumentar `max.poll.interval.ms` também evita a remoção, mas atrasa a descoberta de um membro travado de verdade. Primeiro reduza o lote e o tempo por evento."
+
+[agora]
+pedido = """
+Um tópico tem 6 partições. Compare grupos de 3, 6 e 8 membros.
+
+Mostre, para cada um, quantos membros trabalham, quantos ficam parados e quantas partições tem o membro mais ocupado.
+"""
+dica = "Trabalham `min(membros, particoes)`. Para arredondar uma divisão para cima, use `-(-a // b)` ou `math.ceil`."
+solucao = '''
+from math import ceil
+
+particoes = 6
+for membros in [3, 6, 8]:
+    ativos = min(membros, particoes)
+    parados = membros - ativos
+    maior = ceil(particoes / ativos)
+    print(f"{membros} membros: {ativos} ativos, {parados} parados, máximo de {maior} por membro")
+'''
+explica = "Com 8 membros, 2 ficam parados. Eles servem de reserva, mas não aceleram nada. Neste tipo de grupo, o número de partições é o teto do trabalho em paralelo."
+
+[lembrar]
+resumo = "Quem assume uma partição começa na última posição confirmada. O que foi feito depois dela será refeito."
+[[lembrar.perguntas]]
+p = "O que muda no protocolo novo de rebalanceamento?"
+r = "A divisão passa a ser decidida no broker, e só as partições que trocam de dono param. Ele está pronto para produção desde a 4.0, mas na 4.4 o cliente ainda usa o antigo por padrão. Para ligar: `group.protocol=consumer`."
+[[lembrar.perguntas]]
+p = "Por que a confirmação automática pode perder eventos?"
+r = "Ela grava a posição de tempos em tempos, sem saber se o efeito terminou. Se o programa passa o evento a outra tarefa e cai, a posição já andou."
+[[lembrar.perguntas]]
+p = "O atraso cresceu. Colocar mais membros resolve?"
+r = "Só enquanto houver partição livre. Depois disso, olhe o tempo por evento e a chave quente."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Landau e outros (2025), Latency and cost-aware consumer group autoscaling in message broker systems"
+url = "https://doi.org/10.1016/j.jpdc.2025.105071"
+apoia = "Enquanto uma partição troca de dono, a leitura dela para, e isso aumenta o atraso. DOI 10.1016/j.jpdc.2025.105071."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: configuração de consumidores"
+url = "https://kafka.apache.org/44/configuration/consumer-configs/"
+apoia = "500 eventos por busca, 5 minutos entre buscas, confirmação automática ligada e protocolo `classic` como padrões. Consultado em 26 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: protocolo de rebalanceamento do consumidor (KIP-848)"
+url = "https://kafka.apache.org/44/operations/consumer-rebalance-protocol/"
+apoia = "Pronto para produção desde a 4.0, decidido no broker, incremental e ainda opcional no cliente."
+
+[[visuais]]
+id = "panelas"
+secao = "imagine"
+titulo = "O papel diz passo 6; o trabalho já estava no 9"
+como = "Ilustração. A panela tracejada ficou sem dona. Quem chega lê o papel, não a memória de quem saiu."
+alt = "Quatro panelas no fogão com os nomes Ana, Ana, Bia e Caio. A da Bia está tracejada e tem um papel com o passo 6. Uma seta leva o Caio até ela"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="10" y="170" width="380" height="18" rx="4" fill="#475569"/><rect x="18" y="188" width="364" height="46" rx="4" fill="#2a3139"/><path d="M24 118h72v40q0 12-12 12h-48q-12 0-12-12z" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><path d="M16 128h8M96 128h8" stroke="#6aaeff" stroke-width="5"/><path d="M48 108q-8-10 0-18t0-18M70 108q-8-10 0-18t0-18" fill="none" stroke="#a9b7c6" stroke-width="3" opacity=".6"/><text x="60" y="152" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Ana</text><text x="60" y="218" text-anchor="middle" font-size="17" fill="#a9b7c6">P0</text><path d="M116 118h72v40q0 12-12 12h-48q-12 0-12-12z" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><path d="M108 128h8M188 128h8" stroke="#6aaeff" stroke-width="5"/><path d="M140 108q-8-10 0-18t0-18M162 108q-8-10 0-18t0-18" fill="none" stroke="#a9b7c6" stroke-width="3" opacity=".6"/><text x="152" y="152" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Ana</text><text x="152" y="218" text-anchor="middle" font-size="17" fill="#a9b7c6">P1</text><path d="M208 118h72v40q0 12-12 12h-48q-12 0-12-12z" fill="#432426" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M200 128h8M280 128h8" stroke="#fb8b8b" stroke-width="5"/><text x="244" y="152" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Bia</text><text x="244" y="218" text-anchor="middle" font-size="17" fill="#a9b7c6">P2</text><path d="M300 118h72v40q0 12-12 12h-48q-12 0-12-12z" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M292 128h8M372 128h8" stroke="#34d399" stroke-width="5"/><path d="M324 108q-8-10 0-18t0-18M346 108q-8-10 0-18t0-18" fill="none" stroke="#a9b7c6" stroke-width="3" opacity=".6"/><text x="336" y="152" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Caio</text><text x="336" y="218" text-anchor="middle" font-size="17" fill="#a9b7c6">P3</text><rect x="214" y="66" width="60" height="42" rx="3" fill="#facc15"/><text x="244" y="84" text-anchor="middle" font-size="15" fill="#14181d">passo</text><text x="244" y="102" text-anchor="middle" font-size="17" fill="#14181d" font-weight="700">6</text><path d="M336 104L336 40L244 40L244 60" fill="none" stroke="#34d399" stroke-width="2.5"/><polygon points="244 62 238 51 250 51" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M336 104L336 40L244 40L244 60"/></circle><text x="110" y="42" text-anchor="middle" font-size="17" fill="#facc15">feito: 9, anotado: 6</text></svg>
+'''
+[[visuais]]
+id = "parada"
+secao = "linhas"
+titulo = "Parar tudo ou só o que muda de dono"
+como = "Cada linha é uma partição e o tempo corre para a direita. O vão tracejado é o período sem leitura. As larguras são ilustrativas."
+alt = "Dois quadros. No primeiro, as quatro partições têm um vão no mesmo instante. No segundo, só a partição 2 tem um vão"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><text x="200" y="30" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">Clássico com Range: todas param</text><text x="28" y="58" text-anchor="middle" font-size="15" fill="#a9b7c6">P0</text><path d="M50 52H170M260 52H384" stroke="#6aaeff" stroke-width="11"/><path d="M176 52H254" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 5"/><text x="28" y="82" text-anchor="middle" font-size="15" fill="#a9b7c6">P1</text><path d="M50 76H170M260 76H384" stroke="#6aaeff" stroke-width="11"/><path d="M176 76H254" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 5"/><text x="28" y="106" text-anchor="middle" font-size="15" fill="#a9b7c6">P2</text><path d="M50 100H170M260 100H384" stroke="#6aaeff" stroke-width="11"/><path d="M176 100H254" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 5"/><text x="28" y="130" text-anchor="middle" font-size="15" fill="#a9b7c6">P3</text><path d="M50 124H170M260 124H384" stroke="#6aaeff" stroke-width="11"/><path d="M176 124H254" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 5"/><path class="move" d="M50 42V134" stroke="#facc15" stroke-width="3"><animateTransform attributeName="transform" type="translate" values="0 0;334 0" dur="5s" repeatCount="indefinite"/></path><text x="200" y="170" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">Incremental: só a P2 para</text><text x="28" y="198" text-anchor="middle" font-size="15" fill="#a9b7c6">P0</text><path d="M50 192H384" stroke="#6aaeff" stroke-width="11"/><text x="28" y="222" text-anchor="middle" font-size="15" fill="#a9b7c6">P1</text><path d="M50 216H384" stroke="#6aaeff" stroke-width="11"/><text x="28" y="246" text-anchor="middle" font-size="15" fill="#a9b7c6">P2</text><path d="M50 240H170M260 240H384" stroke="#6aaeff" stroke-width="11"/><path d="M176 240H254" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 5"/><text x="28" y="270" text-anchor="middle" font-size="15" fill="#a9b7c6">P3</text><path d="M50 264H384" stroke="#6aaeff" stroke-width="11"/><path class="move" d="M50 182V274" stroke="#facc15" stroke-width="3"><animateTransform attributeName="transform" type="translate" values="0 0;334 0" dur="5s" repeatCount="indefinite"/></path></svg>
+'''

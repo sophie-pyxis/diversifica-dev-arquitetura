@@ -1,0 +1,174 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A consumer group shares the partitions among its members. When someone leaves, another member takes over the partition from the last committed position, and reads again whatever was done after it."
+imagine = """
+Four pots and three people in a community kitchen. Each pot has one person in charge, who writes down on a slip how far they have got in the recipe.
+
+Bia has to leave. Caio takes over her pot and follows the slip. If she salted the soup and did not write it down, he salts it again. Changing people is not the trouble. The trouble is what was done and not written down.
+"""
+
+[preveja]
+intro = """
+To **commit** is to record in Kafka how far the group has read. A **rebalance** is sharing out the partitions again when someone joins, leaves or fails.
+
+The code is a small model: four partitions, three members and one departure. In Kafka, a broker notices the failure, because the signs of life stop.
+"""
+codigo = '''
+owners = {0: "ana", 1: "ana", 2: "bia", 3: "caio"}
+processed = {0: 8, 1: 5, 2: 9, 3: 4}
+committed = {0: 8, 1: 5, 2: 6, 3: 4}
+alive = ["ana", "caio"]
+for partition, owner in owners.items():
+    if owner not in alive:
+        load = {v: list(owners.values()).count(v) for v in alive}
+        new = min(load, key=load.get)
+        owners[partition] = new
+        repeat = processed[partition] - committed[partition]
+        print(f"Partition {partition}: {new} takes over and repeats {repeat}")
+print(owners)
+'''
+pergunta = "Bia processed up to position 9 but committed only up to 6. How many events will the new owner repeat: 0, 3 or 9?"
+resposta = "It repeats 3: those that were processed and not committed. Caio takes over because he had one partition and Ana had two."
+
+[rodar]
+intro = "Watch `owners` at line 9. Only partition 2 changes owner. The other three stay with whoever had them."
+
+[[linhas]]
+n = 1
+faz = "Says who looks after each partition."
+porque = "In a group, each partition has a single owner at a time. That is how order is kept."
+[[linhas]]
+n = 2
+faz = "Keeps the position each partition has reached in the work."
+porque = "This data is in the worker's memory. When the worker fails, it is gone."
+[[linhas]]
+n = 3
+faz = "Keeps the last position committed in Kafka."
+porque = "It is the only data the next owner can see."
+[[linhas]]
+n = 4
+faz = "Lists who is still in the group."
+porque = "Bia stopped giving signs of life and left the list."
+[[linhas]]
+n = 5
+faz = "Goes through each partition and its owner."
+porque = "Someone has to check whether any partition was left without an owner."
+[[linhas]]
+n = 6
+faz = "Finds the partitions of whoever left."
+porque = "Only these need to change. Touching the others would stop work for no reason."
+[[linhas]]
+n = 7
+faz = "Counts how many partitions each person already has."
+porque = "The share should stay balanced."
+[[linhas]]
+n = 8
+faz = "Picks whoever has the fewest."
+porque = "`key=load.get` compares people by their load."
+[[linhas]]
+n = 9
+faz = "Hands the partition to the new person."
+porque = "From here on, only they read that partition."
+[[linhas]]
+n = 10
+faz = "Works out the distance between done and committed."
+porque = "These are the events that will take effect twice if nobody guards against it."
+[[linhas]]
+n = 11
+faz = "Shows the change and the repeat."
+porque = "With this number you can predict the effect of a failure."
+[[linhas]]
+n = 12
+faz = "Shows the final share."
+porque = "Ana and Caio end up with two partitions each."
+
+[quebre]
+intro = "Each fetch brings up to 500 events, and Kafka waits at most 5 minutes between one fetch and the next. Both numbers are the defaults in version 4.4. The team started calling a service that takes 700 milliseconds per event."
+codigo = '''
+per_fetch = 500
+ms_per_event = 700
+limit_ms = 300_000
+spent_ms = per_fetch * ms_per_event
+status = "stays in the group" if spent_ms <= limit_ms else "REMOVED from the group"
+print(f"One fetch takes {spent_ms // 1000} s: member {status}")
+'''
+ler = """
+The program is alive and working, but it goes 350 seconds without asking for more events. To Kafka, it has stopped. The partition goes to another member, which receives the same 500 events and breaks the same time limit.
+
+The sign of this failure is a group that rebalances again and again, with repeated work and a growing lag.
+"""
+conserto = '''
+per_fetch = 200
+ms_per_event = 700
+limit_ms = 300_000
+spent_ms = per_fetch * ms_per_event
+status = "stays in the group" if spent_ms <= limit_ms else "REMOVED from the group"
+print(f"One fetch takes {spent_ms // 1000} s: member {status}")
+'''
+porque = "With `max.poll.records` at 200, each fetch takes 140 seconds and leaves room to spare. Raising `max.poll.interval.ms` also avoids the removal, but it delays finding a member that is really stuck. Reduce the batch and the time per event first."
+
+[agora]
+pedido = """
+A topic has 6 partitions. Compare groups of 3, 6 and 8 members.
+
+For each one, show how many members work, how many stand idle and how many partitions the busiest member has.
+"""
+dica = "The number at work is `min(members, partitions)`. To round a division up, use `-(-a // b)` or `math.ceil`."
+solucao = '''
+from math import ceil
+
+partitions = 6
+for members in [3, 6, 8]:
+    active = min(members, partitions)
+    idle = members - active
+    largest = ceil(partitions / active)
+    print(f"{members} members: {active} active, {idle} idle, at most {largest} each")
+'''
+explica = "With 8 members, 2 stand idle. They act as a reserve, but they speed nothing up. In this kind of group, the number of partitions is the ceiling for parallel work."
+
+[lembrar]
+resumo = "Whoever takes over a partition starts from the last committed position. What was done after it will be done again."
+[[lembrar.perguntas]]
+p = "What changes in the new rebalance protocol?"
+r = "The broker now decides the share, and only the partitions that change owner stop. It has been ready for production since 4.0, but in 4.4 the client still uses the old one by default. To turn it on: `group.protocol=consumer`."
+[[lembrar.perguntas]]
+p = "Why can automatic committing lose events?"
+r = "It records the position from time to time, without knowing whether the effect has finished. If the program hands the event to another task and fails, the position has already moved."
+[[lembrar.perguntas]]
+p = "The lag has grown. Do more members solve it?"
+r = "Only while there are partitions to give out. After that, look at the time per event and at a hot key."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Landau and others (2025), Latency and cost-aware consumer group autoscaling in message broker systems"
+url = "https://doi.org/10.1016/j.jpdc.2025.105071"
+apoia = "While a partition changes owner, reading from it stops, and that adds to the delay. DOI 10.1016/j.jpdc.2025.105071."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: consumer configuration"
+url = "https://kafka.apache.org/44/configuration/consumer-configs/"
+apoia = "500 events per fetch, 5 minutes between fetches, automatic commit on and the `classic` protocol as defaults. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: consumer rebalance protocol (KIP-848)"
+url = "https://kafka.apache.org/44/operations/consumer-rebalance-protocol/"
+apoia = "Ready for production since 4.0, decided on the broker, incremental and still optional in the client."
+
+[[visuais]]
+id = "panelas"
+secao = "imagine"
+titulo = "The slip says step 6; the work was already at 9"
+como = "Illustration. The dashed pot lost its owner. The person who arrives reads the slip, not the memory of the one who left."
+alt = "Four pots on the cooker with the names Ana, Ana, Bia and Caio. Bia's is dashed and has a slip with step 6. An arrow takes Caio to it"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="10" y="170" width="380" height="18" rx="4" fill="#475569"/><rect x="18" y="188" width="364" height="46" rx="4" fill="#2a3139"/><path d="M24 118h72v40q0 12-12 12h-48q-12 0-12-12z" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><path d="M16 128h8M96 128h8" stroke="#6aaeff" stroke-width="5"/><path d="M48 108q-8-10 0-18t0-18M70 108q-8-10 0-18t0-18" fill="none" stroke="#a9b7c6" stroke-width="3" opacity=".6"/><text x="60" y="152" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Ana</text><text x="60" y="218" text-anchor="middle" font-size="17" fill="#a9b7c6">P0</text><path d="M116 118h72v40q0 12-12 12h-48q-12 0-12-12z" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><path d="M108 128h8M188 128h8" stroke="#6aaeff" stroke-width="5"/><path d="M140 108q-8-10 0-18t0-18M162 108q-8-10 0-18t0-18" fill="none" stroke="#a9b7c6" stroke-width="3" opacity=".6"/><text x="152" y="152" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Ana</text><text x="152" y="218" text-anchor="middle" font-size="17" fill="#a9b7c6">P1</text><path d="M208 118h72v40q0 12-12 12h-48q-12 0-12-12z" fill="#432426" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M200 128h8M280 128h8" stroke="#fb8b8b" stroke-width="5"/><text x="244" y="152" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Bia</text><text x="244" y="218" text-anchor="middle" font-size="17" fill="#a9b7c6">P2</text><path d="M300 118h72v40q0 12-12 12h-48q-12 0-12-12z" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M292 128h8M372 128h8" stroke="#34d399" stroke-width="5"/><path d="M324 108q-8-10 0-18t0-18M346 108q-8-10 0-18t0-18" fill="none" stroke="#a9b7c6" stroke-width="3" opacity=".6"/><text x="336" y="152" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Caio</text><text x="336" y="218" text-anchor="middle" font-size="17" fill="#a9b7c6">P3</text><rect x="214" y="66" width="60" height="42" rx="3" fill="#facc15"/><text x="244" y="84" text-anchor="middle" font-size="15" fill="#14181d">step</text><text x="244" y="102" text-anchor="middle" font-size="17" fill="#14181d" font-weight="700">6</text><path d="M336 104L336 40L244 40L244 60" fill="none" stroke="#34d399" stroke-width="2.5"/><polygon points="244 62 238 51 250 51" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M336 104L336 40L244 40L244 60"/></circle><text x="110" y="42" text-anchor="middle" font-size="17" fill="#facc15">done: 9, noted: 6</text></svg>
+'''
+[[visuais]]
+id = "parada"
+secao = "linhas"
+titulo = "Stop everything, or only what changes owner"
+como = "Each line is a partition and time runs to the right. The dashed gap is the period without reading. The widths are illustrative."
+alt = "Two panels. In the first, all four partitions have a gap at the same moment. In the second, only partition 2 has a gap"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><text x="200" y="30" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">Classic with Range: all stop</text><text x="28" y="58" text-anchor="middle" font-size="15" fill="#a9b7c6">P0</text><path d="M50 52H170M260 52H384" stroke="#6aaeff" stroke-width="11"/><path d="M176 52H254" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 5"/><text x="28" y="82" text-anchor="middle" font-size="15" fill="#a9b7c6">P1</text><path d="M50 76H170M260 76H384" stroke="#6aaeff" stroke-width="11"/><path d="M176 76H254" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 5"/><text x="28" y="106" text-anchor="middle" font-size="15" fill="#a9b7c6">P2</text><path d="M50 100H170M260 100H384" stroke="#6aaeff" stroke-width="11"/><path d="M176 100H254" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 5"/><text x="28" y="130" text-anchor="middle" font-size="15" fill="#a9b7c6">P3</text><path d="M50 124H170M260 124H384" stroke="#6aaeff" stroke-width="11"/><path d="M176 124H254" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 5"/><path class="move" d="M50 42V134" stroke="#facc15" stroke-width="3"><animateTransform attributeName="transform" type="translate" values="0 0;334 0" dur="5s" repeatCount="indefinite"/></path><text x="200" y="170" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">Incremental: only P2 stops</text><text x="28" y="198" text-anchor="middle" font-size="15" fill="#a9b7c6">P0</text><path d="M50 192H384" stroke="#6aaeff" stroke-width="11"/><text x="28" y="222" text-anchor="middle" font-size="15" fill="#a9b7c6">P1</text><path d="M50 216H384" stroke="#6aaeff" stroke-width="11"/><text x="28" y="246" text-anchor="middle" font-size="15" fill="#a9b7c6">P2</text><path d="M50 240H170M260 240H384" stroke="#6aaeff" stroke-width="11"/><path d="M176 240H254" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 5"/><text x="28" y="270" text-anchor="middle" font-size="15" fill="#a9b7c6">P3</text><path d="M50 264H384" stroke="#6aaeff" stroke-width="11"/><path class="move" d="M50 182V274" stroke="#facc15" stroke-width="3"><animateTransform attributeName="transform" type="translate" values="0 0;334 0" dur="5s" repeatCount="indefinite"/></path></svg>
+'''

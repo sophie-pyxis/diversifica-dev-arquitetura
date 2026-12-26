@@ -1,0 +1,205 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A compacted topic keeps at least the last value of each key. Reading what is left, from start to end, you rebuild the current table."
+imagine = """
+On the fridge of a shared flat there is a sheet with phone numbers. When someone changes number, nobody rubs anything out: they write a new line below. Whoever reads to the end knows the right number, because the last line counts.
+
+When the sheet is full, someone copies it out and keeps only the last line for each name. The current list stays the same. The history of who had which number is gone.
+"""
+
+[preveja]
+intro = """
+To **compact** is to rewrite the log keeping the last message of each key. A null value is a **tombstone**: it says that the key was deleted.
+
+The code is a small model that compacts everything at once. Kafka does it in the background, segment by segment, and never in the segment that is taking writes.
+"""
+codigo = '''
+log = [(0, "ana", "1111"), (1, "bia", "2222"), (2, "ana", "3333"), (3, "bia", None)]
+latest = {}
+for offset, key, value in log:
+    latest[key] = offset
+compact = [m for m in log if latest[m[1]] == m[0]]
+print(f"Offsets that stay: {[m[0] for m in compact]}")
+table = {}
+for offset, key, value in compact:
+    if value is None:
+        table.pop(key, None)
+    else:
+        table[key] = value
+print(f"Current table: {table}")
+'''
+pergunta = "After compacting, which offsets stay: `[0, 1]`, `[2, 3]` or `[0, 1, 2, 3]`?"
+resposta = "Offsets 2 and 3 stay, with their original numbers. Message 3 is Bia's tombstone, so she leaves the table. Ana is left with `3333`."
+
+[rodar]
+intro = "First watch `latest`, which changes when a key repeats. Then see `table` being built only from what was left in the log."
+
+[[linhas]]
+n = 1
+faz = "Creates the log with offset, key and value."
+porque = "The key is required here. Without it there is no way to know what replaces what."
+[[linhas]]
+n = 2
+faz = "Prepares an empty dictionary."
+porque = "It will hold the most recent offset of each key."
+[[linhas]]
+n = 3
+faz = "Goes through the log in order."
+porque = "Order matters: the last write wins."
+[[linhas]]
+n = 4
+faz = "Notes this key's offset over the previous one."
+porque = "At the end, each key points to its last message."
+[[linhas]]
+n = 5
+faz = "Keeps only the messages pointed to."
+porque = "The others are old versions of the same key. The order of what stays does not change."
+[[linhas]]
+n = 6
+faz = "Shows the offsets that are left."
+porque = "They keep their original number. A reader stopped at offset 1 goes on from there and gets 2."
+[[linhas]]
+n = 7
+faz = "Starts the table empty."
+porque = "It simulates a new program that has never seen this topic."
+[[linhas]]
+n = 8
+faz = "Goes through the compacted log."
+porque = "There are fewer messages to read than in the full history."
+[[linhas]]
+n = 9
+faz = "Checks whether the message is a tombstone."
+porque = "A null value means deletion, not \"unknown value\"."
+[[linhas]]
+n = 10
+faz = "Takes the key out of the table, if it is there."
+porque = "The `None` in `pop` avoids an error when the key never went in."
+[[linhas]]
+n = 11
+faz = "Handles a message with a value."
+porque = "Inserting and updating are the same gesture."
+[[linhas]]
+n = 12
+faz = "Stores the key's value."
+porque = "The stream of changes becomes a table."
+[[linhas]]
+n = 13
+faz = "Shows the rebuilt state."
+porque = "It is the same result the full log would give."
+
+[arquitetura]
+decisao = "The case is fictional. The Riverside library network publishes each reader's current address in a topic that several systems read again when they restart. The decision: `cleanup.policy=compact`, with the person as the key and the **full address** in each message. Those systems do not need the history of addresses, which stays in the historical table of the data lake."
+validade = """
+Review it if one of these conditions appears:
+
+**Someone needs the history.** Compaction deletes old versions. Use retention by time or another copy.
+
+**The messages start to carry differences.** "Add 10" cannot be compacted, because the last value alone does not give the total.
+
+**There is a legal deadline for deletion.** The tombstone does not guarantee a set time, and copies may live in other topics. Deletion needs a process of its own.
+"""
+[[arquitetura.opcoes]]
+nome = "Compacted topic with the full state"
+ganha = "A new system builds itself by reading the topic again, without asking anyone for a load."
+custa = "Loses the old versions. Needs a key in every message."
+motivo = "Chosen: readers want the value as it is now, and many of them restart often."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Retention by time, 7 days"
+ganha = "Keeps every change in the period."
+custa = "Anyone who has not changed address in 7 days disappears from the topic."
+motivo = "Turned down: a new system would see only some of the people."
+[[arquitetura.opcoes]]
+nome = "Keep everything for ever"
+ganha = "It has the current state and the full history."
+custa = "The disk grows without end, and building the state gets slower and slower."
+motivo = "Turned down: it pays for a history that these readers do not use."
+
+[quebre]
+intro = "The canteen publishes each movement on the meal card: \"plus 50\", \"minus 20\". Someone turned on compaction to save disk space. The code compares the balance before and after."
+codigo = '''
+movements = [("ana", 50), ("ana", -20), ("ana", 15)]
+balance = sum(value for key, value in movements)
+compact = dict(movements)
+print(f"Balance from the history: {balance}")
+print(f"Balance after compaction: {compact['ana']}")
+'''
+ler = "The right balance is 45, and after compaction 15 is left, the last movement. There is no error, because compaction did what it promises: it kept the last message of the key. The content was the wrong kind for it."
+conserto = '''
+movements = [("ana", 50), ("ana", -20), ("ana", 15)]
+balance = 0
+states = []
+for key, value in movements:
+    balance += value
+    states.append((key, balance))
+compact = dict(states)
+print(f"Balance from the history: {balance}")
+print(f"Balance after compaction: {compact['ana']}")
+'''
+porque = "Each message now carries the whole balance, so the last one is enough for the key. The movements still matter for the statement and stay in another topic, without compaction."
+
+[agora]
+pedido = """
+The tombstone is deleted too, by default 24 hours later. A reader built the table `{"ana": "1111", "bia": "2222"}`, stopped for two days and came back. In that time Bia was deleted, and her tombstone has already left the log, which now holds only `("ana", "3333")`.
+
+Apply the log to the old table and to an empty table. Show which key stayed by mistake.
+"""
+dica = "`table.update(dict(log))` applies all the messages. The difference between the sets of keys shows what is left over."
+solucao = '''
+log = [("ana", "3333")]
+old = {"ana": "1111", "bia": "2222"}
+old.update(dict(log))
+new = {}
+new.update(dict(log))
+print(f"Went on from where it stopped: {old}")
+print(f"Started again from zero: {new}")
+print(f"Stayed by mistake: {sorted(set(old) - set(new))}")
+'''
+explica = "Bia is still in the old table, because the deletion notice vanished before the reader came back. A reader that stops for longer than `delete.retention.ms` has to start again from zero, with an empty table."
+
+[lembrar]
+resumo = "Compaction keeps the last value per key: it suits full state, not differences and not history."
+[[lembrar.perguntas]]
+p = "After compaction, can there be two messages with the same key?"
+r = "Yes. The cleaning runs in the background and spares the active segment. The guarantee is \"at least the last value\", and the reader should let the newest win."
+[[lembrar.perguntas]]
+p = "What is the duality between stream and table?"
+r = "Applying the changes in order builds the table. Publishing each change to the table produces the stream. They are two views of the same data."
+[[lembrar.perguntas]]
+p = "Does publishing a tombstone satisfy a request to delete personal data?"
+r = "Not by itself. The old value stays until the cleaning runs, and it can exist in other topics, files and backups."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sax and others (2018), Streams and Tables: Two Sides of the Same Coin"
+url = "https://doi.org/10.1145/3242153.3242155"
+apoia = "The model in which a result is a stream of successive updates, with a case study on Kafka. DOI 10.1145/3242153.3242155."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: design, log compaction"
+url = "https://kafka.apache.org/44/design/design/"
+apoia = "The four guarantees, the tombstones and the active segment that is not compacted. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: `cleanup.policy` and `delete.retention.ms`"
+url = "https://kafka.apache.org/44/configuration/topic-configs/"
+apoia = "The choice between deleting and compacting, and the tombstone's 24 hours."
+
+[[visuais]]
+id = "folha"
+secao = "imagine"
+titulo = "Copying it out keeps the last line for each name"
+como = "Illustration. The crossed-out lines are old versions. The sheet on the right is the same list after the cleaning."
+alt = "A sheet with five lines, two of them crossed out, and an arrow to another sheet with the three lines that are left"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="12" y="22" width="150" height="212" rx="4" fill="#e6edf3"/><rect x="238" y="52" width="150" height="152" rx="4" fill="#e6edf3"/><circle cx="87" cy="22" r="8" fill="#f472b6"/><circle cx="313" cy="52" r="8" fill="#f472b6"/><text x="26" y="62" text-anchor="start" font-size="18" fill="#64748b">Ana 1111</text><path d="M22 56h100" stroke="#b91c1c" stroke-width="3"/><text x="26" y="99" text-anchor="start" font-size="18" fill="#14181d" font-weight="700">Bia 2222</text><text x="26" y="136" text-anchor="start" font-size="18" fill="#64748b">Ana 3333</text><path d="M22 130h100" stroke="#b91c1c" stroke-width="3"/><text x="26" y="173" text-anchor="start" font-size="18" fill="#14181d" font-weight="700">Caio 44</text><text x="26" y="210" text-anchor="start" font-size="18" fill="#14181d" font-weight="700">Ana 5555</text><text x="252" y="96" text-anchor="start" font-size="18" fill="#14181d" font-weight="700">Bia 2222</text><text x="252" y="138" text-anchor="start" font-size="18" fill="#14181d" font-weight="700">Caio 44</text><text x="252" y="180" text-anchor="start" font-size="18" fill="#14181d" font-weight="700">Ana 5555</text><path d="M170 128L230 128" fill="none" stroke="#facc15" stroke-width="2.5"/><polygon points="232 128 221 122 221 134" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M170 128L230 128"/></circle></svg>
+'''
+[[visuais]]
+id = "reta"
+secao = "rodar"
+titulo = "The offsets that stay are not renumbered"
+como = "At the top, the full log; below, the compacted one. The final table comes from the run."
+alt = "Row of four messages with offsets 0 to 3; in the row below, offsets 2 and 3 are left, in the same places"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="57" y="28" text-anchor="middle" font-size="17" fill="#a9b7c6" font-weight="700">0</text><rect x="14" y="38" width="86" height="50" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="57.0" y="59.0" text-anchor="middle" font-size="17" fill="#e6edf3">ana</text><text x="57.0" y="78.0" text-anchor="middle" font-size="15" fill="#a9b7c6">1111</text><rect x="14" y="126" width="86" height="50" rx="9" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="4 6"/><text x="57" y="157" text-anchor="middle" font-size="15" fill="#a9b7c6">cleaned</text><text x="152" y="28" text-anchor="middle" font-size="17" fill="#a9b7c6" font-weight="700">1</text><rect x="109" y="38" width="86" height="50" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="152.0" y="59.0" text-anchor="middle" font-size="17" fill="#e6edf3">bia</text><text x="152.0" y="78.0" text-anchor="middle" font-size="15" fill="#a9b7c6">2222</text><rect x="109" y="126" width="86" height="50" rx="9" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="4 6"/><text x="152" y="157" text-anchor="middle" font-size="15" fill="#a9b7c6">cleaned</text><text x="247" y="28" text-anchor="middle" font-size="17" fill="#a9b7c6" font-weight="700">2</text><rect x="204" y="38" width="86" height="50" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="247.0" y="59.0" text-anchor="middle" font-size="17" fill="#e6edf3">ana</text><text x="247.0" y="78.0" text-anchor="middle" font-size="15" fill="#a9b7c6">3333</text><path d="M247 90L247 122" fill="none" stroke="#facc15" stroke-width="2.5"/><polygon points="247 124 241 113 253 113" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M247 90L247 122"/></circle><rect x="204" y="126" width="86" height="50" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="247.0" y="147.0" text-anchor="middle" font-size="17" fill="#e6edf3">ana</text><text x="247.0" y="166.0" text-anchor="middle" font-size="15" fill="#a9b7c6">3333</text><text x="342" y="28" text-anchor="middle" font-size="17" fill="#a9b7c6" font-weight="700">3</text><rect x="299" y="38" width="86" height="50" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2" stroke-dasharray="6 5"/><text x="342.0" y="59.0" text-anchor="middle" font-size="17" fill="#e6edf3">bia</text><text x="342.0" y="78.0" text-anchor="middle" font-size="15" fill="#a9b7c6">null</text><path d="M342 90L342 122" fill="none" stroke="#facc15" stroke-width="2.5"/><polygon points="342 124 336 113 348 113" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M342 90L342 122"/></circle><rect x="299" y="126" width="86" height="50" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2" stroke-dasharray="6 5"/><text x="342.0" y="147.0" text-anchor="middle" font-size="17" fill="#e6edf3">bia</text><text x="342.0" y="166.0" text-anchor="middle" font-size="15" fill="#a9b7c6">null</text><text x="200" y="204" text-anchor="middle" font-size="16" fill="#a9b7c6">current table</text><text x="200" y="238" text-anchor="middle" font-size="20" font-weight="700" fill="#34d399" data-valor="table" data-vazio="{}">{'ana': '3333'}</text></svg>
+'''

@@ -1,0 +1,204 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Kafka Streams é uma biblioteca dentro do seu programa; Flink é um sistema que executa os seus programas. Os dois recuperam o estado depois de uma queda, por caminhos diferentes, e isso pesa na escolha."
+imagine = """
+Quem conserta a própria bicicleta tem uma caixa de ferramentas em casa. Ela resolve o dia a dia, e ninguém precisa abrir uma oficina para trocar um pneu.
+
+Já quem cuida da frota de uma cidade monta uma oficina: elevador, estoque, equipe. Ela dá conta de qualquer bicicleta, mas precisa de alguém para abrir, limpar e pagar o aluguel. A pergunta útil é quantas bicicletas você tem e quem vai cuidar da oficina.
+"""
+
+[preveja]
+intro = """
+**Estado** é o que o programa precisa lembrar entre um evento e outro, como uma contagem. O **Kafka Streams** publica cada mudança do estado em um tópico compactado, o *changelog*. O **Flink** tira fotos periódicas do estado junto com a posição de leitura, os *checkpoints*, e depois relê os eventos seguintes.
+
+O código é um modelo pequeno das duas recuperações, em um só processo. Ele não mede velocidade e supõe que o changelog e a posição de leitura foram salvos juntos. No Kafka Streams, isso só é garantido com a opção `exactly_once_v2`; no padrão, um evento pode ser contado de novo após a queda.
+"""
+codigo = '''
+fluxo = ["ana", "bia", "ana", "caio", "ana"]
+contas, changelog, foto = {}, [], {}
+for posicao, pessoa in enumerate(fluxo):
+    contas[pessoa] = contas.get(pessoa, 0) + 1
+    changelog.append((pessoa, contas[pessoa]))
+    if posicao == 2:
+        foto = {"contas": dict(contas), "posicao": posicao + 1}
+pelo_changelog = dict(changelog)
+pela_foto = dict(foto["contas"])
+for pessoa in fluxo[foto["posicao"]:]:
+    pela_foto[pessoa] = pela_foto.get(pessoa, 0) + 1
+print(f"Pelo changelog: {pelo_changelog}")
+print(f"Pela foto: {pela_foto}")
+'''
+pergunta = "O programa cai no fim, e a memória some. As duas recuperações chegam à mesma contagem da Ana: 3 e 3, ou 3 e 2?"
+resposta = "Chegam a 3 e 3. O changelog já tem o último valor de cada pessoa. A foto tinha 2 para a Ana, e a releitura a partir da posição 3 somou o que faltava."
+
+[rodar]
+intro = "Olhe `foto` depois da linha 7 e compare com `contas` no fim. A foto está atrasada, e a posição guardada nela é o que permite alcançar o presente."
+
+[[linhas]]
+n = 1
+faz = "Lista os eventos: quem retirou uma bicicleta."
+porque = "Cinco eventos bastam para ver as duas recuperações."
+[[linhas]]
+n = 2
+faz = "Cria o estado, o changelog e a foto, todos vazios."
+porque = "O estado vive na máquina que processa. Os outros dois ficam em lugar durável."
+[[linhas]]
+n = 3
+faz = "Percorre o fluxo com a posição de cada evento."
+porque = "A posição será guardada na foto."
+[[linhas]]
+n = 4
+faz = "Atualiza a contagem da pessoa."
+porque = "Esta é a memória que se perde na queda."
+[[linhas]]
+n = 5
+faz = "Publica o novo valor no changelog."
+porque = "É o caminho do Kafka Streams. Cada mensagem traz o valor inteiro, então pode ser compactada."
+[[linhas]]
+n = 6
+faz = "Escolhe o momento da foto."
+porque = "Fotos frequentes encurtam a releitura e custam mais trabalho."
+[[linhas]]
+n = 7
+faz = "Guarda uma cópia do estado e a próxima posição a ler."
+porque = "É o caminho do Flink. Sem a posição, a foto não diria de onde continuar."
+[[linhas]]
+n = 8
+faz = "Recupera pelo changelog: o último valor de cada chave vence."
+porque = "Não é preciso reler os eventos originais para refazer o estado."
+[[linhas]]
+n = 9
+faz = "Começa a outra recuperação pela foto."
+porque = "Neste ponto a Ana tem 2, e o Caio ainda não existe."
+[[linhas]]
+n = 10
+faz = "Relê o fluxo a partir da posição guardada."
+porque = "A origem precisa permitir voltar atrás. O log do Kafka permite, dentro da retenção."
+[[linhas]]
+n = 11
+faz = "Refaz as contas dos eventos relidos."
+porque = "Eles já tinham sido processados antes da queda, mas o efeito se perdeu com a memória."
+[[linhas]]
+n = 12
+faz = "Mostra o resultado do primeiro caminho."
+porque = "O tempo dele depende do tamanho do changelog."
+[[linhas]]
+n = 13
+faz = "Mostra o resultado do segundo."
+porque = "O tempo dele depende do tamanho da foto e do que veio depois."
+
+[arquitetura]
+decisao = "O caso é fictício. A cooperativa de bicicletas Pedal Livre quer o total de retiradas por estação, lido de um tópico e publicado em outro. São três pessoas que já cuidam de um serviço em Java. A decisão: **Kafka Streams**, como parte desse serviço. O estado é uma contagem por chave, a entrada e a saída são Kafka, e não há equipe para mais um sistema."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**Entram fontes ou destinos fora do Kafka.** O Flink tem conectores para bancos, arquivos e tabelas abertas dentro do próprio programa. No Kafka Streams, o caminho passa antes por um tópico.
+
+**O paralelismo precisa passar do número de partições.** No Kafka Streams, as partições de entrada são o teto. No Flink, cada etapa tem o seu paralelismo.
+
+**A equipe de dados quer escrever em SQL.** O Flink tem SQL próprio, e o cluster pode ser compartilhado entre times.
+"""
+[[arquitetura.opcoes]]
+nome = "Kafka Streams"
+ganha = "Entra no serviço que já existe. Para crescer, sobe-se outra cópia dele."
+custa = "Só lê e escreve tópicos do Kafka. O programa é feito em Java ou outra linguagem da JVM."
+motivo = "Escolhida: uma contagem por chave, de tópico para tópico, com equipe pequena."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Apache Flink"
+ganha = "Muitas fontes e destinos, estado grande, SQL e controle fino do tempo."
+custa = "Um cluster para operar ou um serviço gerenciado para pagar."
+motivo = "Recusada agora: a oficina seria maior do que a frota."
+[[arquitetura.opcoes]]
+nome = "Um consumidor comum, com um banco"
+ganha = "Nenhuma ferramenta nova. O estado fica em um lugar conhecido."
+custa = "Recuperação, janelas e repetição ficam por conta da equipe."
+motivo = "Recusada por pouco: serviria para uma soma, mas as janelas de tempo já estão no plano."
+
+[quebre]
+intro = "O serviço em Kafka Streams ficou lento. A equipe subiu de 4 para 10 cópias e esperava trabalho 2,5 vezes mais rápido. O tópico de entrada tem 4 partições."
+codigo = '''
+particoes = 4
+por_copia = 100
+for copias in [4, 10]:
+    vazao = copias * por_copia
+    print(f"{copias} cópias: {vazao} eventos por segundo")
+'''
+ler = "A conta promete 1000 e ignora a variável `particoes`, que ninguém usou. O Kafka Streams cria um número fixo de tarefas a partir das partições de entrada. Com 4 partições, seis cópias ficam ligadas, pagas e paradas."
+conserto = '''
+particoes = 4
+por_copia = 100
+for copias in [4, 10]:
+    ativas = min(copias, particoes)
+    vazao = ativas * por_copia
+    print(f"{copias} cópias, {ativas} ativas: {vazao} eventos por segundo")
+'''
+porque = "O teto é o número de partições. Para passar dele, aumente as partições com cuidado, por causa das chaves, ou torne cada evento mais barato. O número 100 é inventado: meça o seu."
+
+[agora]
+pedido = """
+Estime a recuperação dos dois caminhos com números inventados para a aula. O changelog compactado tem 6000 MB. A foto tem 6000 MB, e depois dela chegaram 90 segundos de eventos, que são relidos 3 vezes mais rápido do que chegaram. A rede traz 100 MB por segundo.
+
+Mostre os segundos de cada caminho.
+"""
+dica = "Trazer o estado leva `tamanho / rede`. A releitura leva `90 / 3`."
+solucao = '''
+rede = 100
+estado = 6000
+trazer = estado / rede
+reler = 90 / 3
+print(f"Changelog: {trazer:.0f} s")
+print(f"Foto e releitura: {trazer + reler:.0f} s")
+print(f"Diferença: {reler:.0f} s, só da releitura")
+'''
+explica = "Neste cenário, trazer o estado domina nos dois casos. O Kafka Streams pode manter cópias de reserva do estado em outra máquina, e o Flink pode tirar fotos incrementais ou mais frequentes. O resultado só vale para estes números: refaça a conta com os seus."
+
+[lembrar]
+resumo = "Biblioteca no seu serviço ou sistema com cluster: escolha pelo estado, pelas fontes e por quem vai operar."
+[[lembrar.perguntas]]
+p = "De onde o Kafka Streams recupera o estado?"
+r = "De um tópico changelog replicado e compactado, que recebe cada mudança do estado local."
+[[lembrar.perguntas]]
+p = "Por que o checkpoint do Flink guarda também a posição de leitura?"
+r = "Para que estado e entrada fiquem coerentes. Voltando os dois juntos, cada evento conta uma vez no estado."
+[[lembrar.perguntas]]
+p = "Quando nenhum dos dois é a melhor resposta?"
+r = "Quando cada evento é tratado sozinho, ou quando um lote a cada hora já atende. Um consumidor comum ou uma carga agendada custa menos para manter."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Carbone e outros (2017), State management in Apache Flink: consistent stateful distributed stream processing"
+url = "https://doi.org/10.14778/3137765.3137777"
+apoia = "As fotos consistentes do estado, tiradas sem parar o processamento, usadas para recuperar e mudar o programa. DOI 10.14778/3137765.3137777."
+[[fontes]]
+tipo = "cientifica"
+texto = "Fragkoulis e outros (2023), A survey on the evolution of stream processing systems"
+url = "https://doi.org/10.1007/s00778-023-00819-8"
+apoia = "Um panorama de estado, tolerância a falhas e elasticidade em duas gerações de sistemas de fluxo. DOI 10.1007/s00778-023-00819-8."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: arquitetura do Kafka Streams"
+url = "https://kafka.apache.org/44/streams/architecture/"
+apoia = "Tarefas fixas pelas partições, estado local e tópicos changelog. Consultado em 26 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: arquitetura"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/flink-architecture/"
+apoia = "O cluster com processos que coordenam e executam as tarefas. Consultado em 26 de dezembro de 2026."
+
+[[visuais]]
+id = "oficina"
+secao = "imagine"
+titulo = "A caixa vai com você; a oficina precisa de endereço"
+como = "Ilustração. À esquerda, a biblioteca que mora no seu programa; à direita, o sistema que recebe vários programas."
+alt = "Uma caixa de ferramentas vermelha ao lado de uma bicicleta e uma oficina com porta larga e três bicicletas dentro"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g transform="translate(38 170) scale(1)" fill="none" stroke="#6aaeff" stroke-width="4" stroke-linecap="round"><circle r="19"/><circle cx="58" r="19"/><path d="M0 0l18-28h28l12 28M18-28l12 28h-30M30 0l16-28M46-28l-3-10h12M12-32h12"/></g><rect x="104" y="150" width="66" height="40" rx="5" fill="#dc2626"/><rect x="104" y="162" width="66" height="6" fill="#7f1d1d"/><path d="M122 150v-12h30v12" fill="none" stroke="#a9b7c6" stroke-width="5"/><path d="M206 104l90-54 90 54z" fill="#b45309"/><rect x="214" y="104" width="164" height="92" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><g transform="translate(230 178) scale(0.5)" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"><circle r="19"/><circle cx="58" r="19"/><path d="M0 0l18-28h28l12 28M18-28l12 28h-30M30 0l16-28M46-28l-3-10h12M12-32h12"/></g><g transform="translate(278 178) scale(0.5)" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round"><circle r="19"/><circle cx="58" r="19"/><path d="M0 0l18-28h28l12 28M18-28l12 28h-30M30 0l16-28M46-28l-3-10h12M12-32h12"/></g><g transform="translate(326 178) scale(0.5)" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"><circle r="19"/><circle cx="58" r="19"/><path d="M0 0l18-28h28l12 28M18-28l12 28h-30M30 0l16-28M46-28l-3-10h12M12-32h12"/></g><g class="move"><animateTransform attributeName="transform" type="rotate" values="0 296 128;360 296 128" dur="6s" repeatCount="indefinite"/><path d="M296 114v28M282 128h28M286 118l20 20M306 118l-20 20" stroke="#a9b7c6" stroke-width="4"/></g><circle cx="296" cy="128" r="6" fill="#0f1419"/><path d="M8 196H392" stroke="#64748b" stroke-width="3"/><text x="96" y="226" text-anchor="middle" font-size="18" fill="#6aaeff" font-weight="700">Kafka Streams</text><text x="296" y="226" text-anchor="middle" font-size="18" fill="#facc15" font-weight="700">Flink</text><text x="96" y="34" text-anchor="middle" font-size="16" fill="#a9b7c6">no seu serviço</text><text x="296" y="34" text-anchor="middle" font-size="16" fill="#a9b7c6">em um cluster</text></svg>
+'''
+[[visuais]]
+id = "notas"
+secao = "linhas"
+titulo = "Neste caso, operar com pouca gente pesou mais do que a flexibilidade"
+como = "Matriz de decisão. Notas de 0 a 4, dadas para este caso fictício. O peso multiplica a nota."
+alt = "Matriz com três opções e quatro critérios. Kafka Streams tem a maior soma, seguido do consumidor comum e do Flink"
+spec = '''{"type":"decision","title":"","represents":"notas de 0 a 4 do caso","criteria":[{"name":"Operação","weight":3},{"name":"Janelas","weight":2},{"name":"Fontes","weight":1},{"name":"Equipe","weight":2}],"options":[{"name":"Kafka Streams","scores":[3,3,1,4],"chosen":true},{"name":"Flink","scores":[1,4,4,1]},{"name":"Consumidor","scores":[4,1,1,3]}]}'''

@@ -1,0 +1,202 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "An acknowledged message is safe as long as one up-to-date replica survives. If the rule accepts a write with a single copy, or promotes a copy that is behind, what was acknowledged can disappear."
+imagine = """
+A grandmother dictates a recipe, and three cousins write it down. She moves to the next step only when everyone who is following has written it. The cousin who went to answer the door stops counting until they come back and copy what they missed.
+
+If all but one leave, does she keep dictating? If she does and that notebook falls in the water, the recipe is gone. If they promote the notebook of the one who left at the start, the family gets an incomplete recipe and believes in it.
+"""
+
+[preveja]
+intro = """
+Each partition has a **leader**, which takes the writes, and **followers**, which copy. The up-to-date replicas, leader included, form the **ISR** (*in-sync replicas*). The option `min.insync.replicas` says how many must be up to date to accept a write with `acks=all`.
+
+The code is a small model, with three brokers and replicas that leave the ISR. There is no network and no clock: in Kafka, a replica leaves when it loses contact or stays behind for 30 seconds, at the default value.
+"""
+codigo = '''
+minimum = 2
+copies = {"b1": [], "b2": [], "b3": []}
+isr = ["b1", "b2", "b3"]
+for message, gone in [("m1", None), ("m2", "b3"), ("m3", "b2")]:
+    if gone:
+        isr.remove(gone)
+    if len(isr) >= minimum:
+        for broker in isr:
+            copies[broker].append(message)
+        print(f"{message}: acknowledged with {len(isr)} copies")
+    else:
+        print(f"{message}: refused, only {isr} up to date")
+print(copies)
+'''
+pergunta = "Before `m3`, only `b1` is left up to date. Is `m3` acknowledged or refused?"
+resposta = "It is refused, because the minimum is 2. The producer gets an error and knows it was not stored. Messages `m1` and `m2`, acknowledged, are on at least two brokers."
+
+[rodar]
+intro = "Watch `isr` shrink and `copies` grow unevenly. `b3` stops at `m1`. Keep that detail for the part with the mistake."
+
+[[linhas]]
+n = 1
+faz = "Requires two up-to-date replicas to accept a write."
+porque = "Kafka's default is 1. This number is a decision for whoever creates the topic."
+[[linhas]]
+n = 2
+faz = "Creates an empty copy on each broker."
+porque = "They are three replicas of the same partition, with the same offsets."
+[[linhas]]
+n = 3
+faz = "Starts with all three up to date."
+porque = "The ISR changes over time. Being on the list of replicas does not mean being up to date."
+[[linhas]]
+n = 4
+faz = "Goes through three messages and says who left before each one."
+porque = "`None` means that nobody left."
+[[linhas]]
+n = 5
+faz = "Checks whether anyone left."
+porque = "A failure happens between two writes, without telling the producer."
+[[linhas]]
+n = 6
+faz = "Takes the broker out of the ISR."
+porque = "From here on the leader stops waiting for it. A slow server does not block the others."
+[[linhas]]
+n = 7
+faz = "Compares the size of the ISR with the minimum."
+porque = "This line chooses between going on accepting and protecting what was already accepted."
+[[linhas]]
+n = 8
+faz = "Goes through whoever is up to date."
+porque = "With `acks=all`, \"all\" means all of the ISR, not the three assigned."
+[[linhas]]
+n = 9
+faz = "Writes the message to each up-to-date copy."
+porque = "Only after that can the message be delivered to readers."
+[[linhas]]
+n = 10
+faz = "Acknowledges to the producer."
+porque = "The promise is made with at least two copies."
+[[linhas]]
+n = 11
+faz = "Handles the case with too few copies."
+porque = "The partition can still be read. Only writing stops."
+[[linhas]]
+n = 12
+faz = "Reports the refusal."
+porque = "The real error is called `NotEnoughReplicas`. The producer can wait and try again."
+[[linhas]]
+n = 13
+faz = "Shows what each broker holds."
+porque = "`b3` has one message fewer. If it became leader now, that message would be gone."
+
+[arquitetura]
+decisao = "The case is fictional. The donation platform Hand in Hand keeps every paid donation in a topic. The decision: three replicas in three zones (buildings with separate power and network), `min.insync.replicas=2`, `acks=all` and `unclean.leader.election.enable=false`, which forbids promoting a replica that is behind. With two zones down, writing stops."
+validade = """
+Review it if one of these conditions appears:
+
+**Stopping costs more than losing.** For counting clicks, it may be worth accepting writes with one copy. Record who decided.
+
+**The replicas share the same failure.** Three copies in the same building fail together. Kafka does not force a write to disk for each message, so a power cut that hits all three can take acknowledged messages with it.
+
+**A whole region becomes a risk.** Replicas in zones do not cover the loss of the region. That is another design, at another cost.
+"""
+[[arquitetura.opcoes]]
+nome = "3 replicas, minimum 2, no unclean election"
+ganha = "One failure stops nothing. What was acknowledged is on two copies or more."
+custa = "Three times the disk. With two failures, writing stops."
+motivo = "Chosen: the platform prefers asking people to try again to losing a donation."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "3 replicas, minimum 3"
+ganha = "Every acknowledgement has three copies."
+custa = "A single failure, or a planned restart, stops writing."
+motivo = "Turned down: every server upgrade would become an outage."
+[[arquitetura.opcoes]]
+nome = "3 replicas, minimum 1"
+ganha = "Accepts writes even with a single broker up to date."
+custa = "It can acknowledge with one copy. If that copy is lost, the acknowledged message is gone."
+motivo = "Turned down: it is Kafka's default, and it looks safe because there are three replicas."
+
+[quebre]
+intro = "The same story with two changes: the minimum stayed at 1, and unclean election was turned on to recover quickly. `b1` died for good, and `b3`, which was behind, was promoted to leader."
+codigo = '''
+acknowledged = ["m1", "m2", "m3"]
+copies = {"b2": ["m1", "m2"], "b3": ["m1"]}
+unclean_election = True
+leader = "b3" if unclean_election else None
+left = copies[leader]
+lost = [m for m in acknowledged if m not in left]
+print(f"Leader {leader}. Acknowledged and lost: {lost}")
+'''
+ler = "The cluster is working again, with no error, and two acknowledged messages are gone. `m3` existed only on `b1`. `m2` was still on `b2`, but the new leader's copy becomes the truth, and `b2` discards what it had beyond it."
+conserto = '''
+acknowledged = ["m1", "m2"]
+copies = {"b2": ["m1", "m2"], "b3": ["m1"]}
+safe = [b for b, has in copies.items() if has == acknowledged]
+leader = safe[0] if safe else None
+lost = [m for m in acknowledged if m not in copies[leader]]
+print(f"Leader {leader}. Acknowledged and lost: {lost}")
+'''
+porque = "With the minimum at 2, `m3` was never acknowledged, so no promise is broken. And only a copy that has everything acknowledged takes over. Since 4.0, Kafka records the replicas outside the ISR that can take over without loss. In new clusters this is on by default from 4.1."
+
+[agora]
+pedido = """
+Compare four configurations when **one** broker fails and when **two** fail. Each one is a pair: replicas and minimum. Use `(3, 2)`, `(3, 3)`, `(3, 1)` and `(2, 1)`.
+
+Show whether writing goes on and the smallest number of copies an acknowledgement can have.
+"""
+dica = "After `f` failures, `replicas - f` are left. Writing goes on if that number is at least the minimum. The smallest number of copies is the minimum itself."
+solucao = '''
+for replicas, minimum in [(3, 2), (3, 3), (3, 1), (2, 1)]:
+    writing = []
+    for failures in [1, 2]:
+        alive = replicas - failures
+        writing.append("writes" if alive >= minimum else "stops")
+    print(f"{replicas} replicas, minimum {minimum}: {writing}, ensures {minimum} copy(ies)")
+'''
+explica = "Only 3 and 2 survives one failure and still ensures two copies. The pair 3 and 1 never stops, and that is why it misleads: it acknowledges even when a single server is left up to date."
+
+[lembrar]
+resumo = "Replicas count what you have, the ISR counts what is up to date, and the minimum decides when it is better to stop."
+[[lembrar.perguntas]]
+p = "Does `acks=all` with three replicas always write in three places?"
+r = "No. It writes to all that are up to date. If two have left the ISR and the minimum is 1, it acknowledges with one copy."
+[[lembrar.perguntas]]
+p = "When can an acknowledged message still disappear?"
+r = "When all the up-to-date copies are lost together, when a replica that is behind becomes leader, or when the producer uses `acks=1` and the leader fails before the copy."
+[[lembrar.perguntas]]
+p = "Why does a replica that comes back not enter the ISR at once?"
+r = "It has to copy what it missed. Until it catches up with the leader, promoting it would mean losing messages."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wang and others (2015), Building a replicated logging system with Apache Kafka"
+url = "https://doi.org/10.14778/2824032.2824063"
+apoia = "The experience of replicating Kafka's logs to store data that is the source of truth. DOI 10.14778/2824032.2824063."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: design, replication section"
+url = "https://kafka.apache.org/44/design/design/"
+apoia = "What counts as committed, the ISR, unclean election, and why durability does not depend on forcing the disk. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: eligible leader replicas (KIP-966)"
+url = "https://kafka.apache.org/44/operations/eligible-leader-replicas/"
+apoia = "The replicas outside the ISR that can take over without loss, and the version from which this is on by default."
+
+[[visuais]]
+id = "receita"
+secao = "imagine"
+titulo = "The one who left at the start has an incomplete recipe"
+como = "Illustration. Each notebook is a replica. The notebooks with a green outline are up to date; the dashed one stopped at step 1."
+alt = "Three recipe notebooks. The first two have steps 1 and 2. The third, dashed, has only step 1"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="18" y="54" width="108" height="142" rx="6" fill="#e6edf3" stroke="#34d399" stroke-width="4"/><circle cx="32" cy="54" r="4" fill="#14181d"/><circle cx="48" cy="54" r="4" fill="#14181d"/><circle cx="64" cy="54" r="4" fill="#14181d"/><circle cx="80" cy="54" r="4" fill="#14181d"/><circle cx="96" cy="54" r="4" fill="#14181d"/><circle cx="112" cy="54" r="4" fill="#14181d"/><text x="40" y="100" text-anchor="middle" font-size="18" fill="#14181d" font-weight="700">m1</text><path d="M60 94h54M60 104h36" stroke="#94a3b8" stroke-width="3"/><text x="40" y="146" text-anchor="middle" font-size="18" fill="#14181d" font-weight="700">m2</text><path d="M60 140h54M60 150h36" stroke="#94a3b8" stroke-width="3"/><text x="72" y="220" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">b1</text><rect x="146" y="54" width="108" height="142" rx="6" fill="#e6edf3" stroke="#34d399" stroke-width="4"/><circle cx="160" cy="54" r="4" fill="#14181d"/><circle cx="176" cy="54" r="4" fill="#14181d"/><circle cx="192" cy="54" r="4" fill="#14181d"/><circle cx="208" cy="54" r="4" fill="#14181d"/><circle cx="224" cy="54" r="4" fill="#14181d"/><circle cx="240" cy="54" r="4" fill="#14181d"/><text x="168" y="100" text-anchor="middle" font-size="18" fill="#14181d" font-weight="700">m1</text><path d="M188 94h54M188 104h36" stroke="#94a3b8" stroke-width="3"/><text x="168" y="146" text-anchor="middle" font-size="18" fill="#14181d" font-weight="700">m2</text><path d="M188 140h54M188 150h36" stroke="#94a3b8" stroke-width="3"/><text x="200" y="220" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">b2</text><rect x="274" y="54" width="108" height="142" rx="6" fill="#e6edf3" stroke="#fb8b8b" stroke-width="4" stroke-dasharray="6 5"/><circle cx="288" cy="54" r="4" fill="#14181d"/><circle cx="304" cy="54" r="4" fill="#14181d"/><circle cx="320" cy="54" r="4" fill="#14181d"/><circle cx="336" cy="54" r="4" fill="#14181d"/><circle cx="352" cy="54" r="4" fill="#14181d"/><circle cx="368" cy="54" r="4" fill="#14181d"/><text x="296" y="100" text-anchor="middle" font-size="18" fill="#14181d" font-weight="700">m1</text><path d="M316 94h54M316 104h36" stroke="#94a3b8" stroke-width="3"/><text x="328" y="146" text-anchor="middle" font-size="26" fill="#b91c1c" font-weight="700">?</text><text x="328" y="220" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">b3</text><text x="146" y="34" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">up to date (ISR)</text><text x="328" y="34" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">behind</text><text x="82" y="242" text-anchor="middle" font-size="16" fill="#facc15">leader</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "linhas"
+titulo = "A replica enters and leaves the ISR; only an up-to-date one can lead"
+como = "States. Follow the arrows to see what moves a replica from one state to another."
+alt = "States of a replica: up to date, behind and leader, with arrows for falling behind, catching up, election and leader failure"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="20" y="70" width="130" height="50" rx="25" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="85.0" y="101.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">Up to date</text><rect x="250" y="70" width="130" height="50" rx="25" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="315.0" y="101.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">Leader</text><rect x="135" y="172" width="130" height="50" rx="25" fill="#432426" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="200.0" y="203.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">Behind</text><path d="M150 95L246 95" fill="none" stroke="#34d399" stroke-width="2.5"/><polygon points="248 95 237 89 237 101" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 95L246 95"/></circle><text x="198" y="84" text-anchor="middle" font-size="16" fill="#34d399">is elected</text><path d="M60 120L60 206L131 206" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><polygon points="133 206 122 200 122 212" fill="#fb8b8b"/><text x="14" y="224" text-anchor="start" font-size="16" fill="#fb8b8b">falls behind</text><path d="M160 172L160 150L110 150L110 124" fill="none" stroke="#34d399" stroke-width="2.5"/><polygon points="110 122 104 133 116 133" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M160 172L160 150L110 150L110 124"/></circle><text x="172" y="146" text-anchor="start" font-size="16" fill="#34d399">catches up</text><path d="M330 120L330 197L269 197" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><polygon points="267 197 278 191 278 203" fill="#fb8b8b"/><text x="394" y="224" text-anchor="end" font-size="16" fill="#fb8b8b">fails, returns</text><text x="200" y="36" text-anchor="middle" font-size="16" fill="#a9b7c6">the ISR is the group that is up to date</text></svg>
+'''

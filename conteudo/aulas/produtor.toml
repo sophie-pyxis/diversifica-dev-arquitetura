@@ -1,0 +1,208 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Quando a confirmação some, o produtor reenvia. A numeração das mensagens deixa o broker reconhecer a repetição, e as réplicas deixam a mensagem sobreviver à queda de um servidor."
+imagine = """
+Você liga para a pizzaria, faz o pedido, e a ligação cai antes de ouvir "anotado". O pedido entrou ou não? Quem ligou não tem como saber.
+
+Se você desligar e esquecer, pode ficar sem jantar. Se ligar de novo e repetir, podem chegar duas pizzas. A saída é dizer "é o pedido número 7 da Ana". Se a cozinha já tem o número 7, ela só confirma.
+"""
+
+[preveja]
+intro = """
+O **produtor** é o programa que envia eventos. A **confirmação** é a resposta do broker dizendo que guardou. O **produtor idempotente** numera cada mensagem, para que repetir o envio não repita o registro. Uma **réplica** é uma cópia da partição em outro servidor; a cópia que recebe as escritas é o **líder**.
+
+O código é um modelo pequeno, com um produtor, uma partição e uma resposta que se perde. No Kafka, a numeração é por lote e por partição, e fica escondida de quem programa.
+"""
+codigo = '''
+log = []
+gravadas = set()
+respostas = iter(["ok", "perdida", "ok"])
+for sequencia, pedido in enumerate(["sopa", "pizza"]):
+    resposta = "nenhuma"
+    while resposta != "ok":
+        if sequencia not in gravadas:
+            log.append(pedido)
+            gravadas.add(sequencia)
+        resposta = next(respostas)
+        print(f"Envio {sequencia} ({pedido}): resposta {resposta}")
+print(f"No log: {log}")
+'''
+pergunta = "A resposta da pizza se perde uma vez, e o produtor envia de novo. Quantas vezes a pizza aparece no log: 0, 1 ou 2?"
+resposta = "Aparece 1 vez, embora tenha sido enviada 2. No segundo envio, o broker já tinha a sequência 1 e só respondeu."
+
+[rodar]
+intro = "Na volta da pizza, olhe `gravadas` e `log`. No segundo envio nenhum dos dois muda, e a resposta enfim chega."
+
+[[linhas]]
+n = 1
+faz = "Cria o log vazio da partição."
+porque = "É o que vai sobreviver no broker."
+[[linhas]]
+n = 2
+faz = "Cria o conjunto de sequências já gravadas."
+porque = "É a memória do broker sobre este produtor. Sem ela, uma repetição pareceria um pedido novo."
+[[linhas]]
+n = 3
+faz = "Prepara as respostas que a rede vai entregar."
+porque = "A segunda se perde. A mensagem foi gravada, e só o aviso não chegou."
+[[linhas]]
+n = 4
+faz = "Numera os pedidos a partir de 0."
+porque = "O número pertence ao pedido e se mantém em cada novo envio."
+[[linhas]]
+n = 5
+faz = "Começa sem resposta."
+porque = "Antes de ouvir o broker, o produtor não sabe nada."
+[[linhas]]
+n = 6
+faz = "Repete o envio até receber \"ok\"."
+porque = "É o reenvio automático do cliente. No Kafka ele tem um prazo total, `delivery.timeout.ms`, de 2 minutos por padrão."
+[[linhas]]
+n = 7
+faz = "O broker verifica se já tem esta sequência."
+porque = "Esta linha separa reenviar de duplicar."
+[[linhas]]
+n = 8
+faz = "Grava o pedido no log."
+porque = "Só acontece na primeira vez que a sequência aparece."
+[[linhas]]
+n = 9
+faz = "Lembra que a sequência foi gravada."
+porque = "O próximo envio com o mesmo número não entra no log."
+[[linhas]]
+n = 10
+faz = "Pega a próxima resposta da rede."
+porque = "Se vier \"perdida\", o laço volta ao começo."
+[[linhas]]
+n = 11
+faz = "Mostra cada tentativa."
+porque = "São três envios para dois pedidos."
+[[linhas]]
+n = 12
+faz = "Mostra o log final."
+porque = "Cada pedido aparece uma vez, na ordem certa."
+
+[arquitetura]
+decisao = "O caso é fictício. A Padaria Horizonte publica pedidos pagos e não pode perder nenhum. A decisão: `acks=all`, três réplicas com `min.insync.replicas=2`, idempotência ligada e tratamento explícito do erro no programa. No Kafka 4.4, `acks=all` e a idempotência já são o padrão do produtor. O mínimo de réplicas não é: o padrão é 1, e alguém precisa mudar no tópico."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**Perder pouco é aceitável.** Para medições repetidas a cada segundo, `acks=1` reduz a espera. Registre por escrito quanto se pode perder.
+
+**O produtor reinicia no meio do trabalho.** A numeração vale para uma sessão. Se o programa reenviar depois de reiniciar, é preciso transação ou um leitor que reconheça o número do pedido.
+
+**O tempo de resposta passa da meta.** Meça antes de trocar a garantia. Esperar as réplicas em dia custa a latência da mais lenta entre elas.
+"""
+[[arquitetura.opcoes]]
+nome = "acks=all, mínimo 2 de 3 réplicas, idempotência"
+ganha = "Sobrevive à perda de um servidor e não duplica ao reenviar."
+custa = "Espera as réplicas em dia. Recusa escrita se só restar uma."
+motivo = "Escolhida: recusar um pedido na hora é melhor do que perder um pedido já pago."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "acks=1"
+ganha = "Resposta mais rápida, porque só o líder confirma."
+custa = "Se o líder cair logo depois de confirmar, a mensagem some."
+motivo = "Recusada: a perda aconteceria depois do \"ok\", e ninguém ficaria sabendo."
+[[arquitetura.opcoes]]
+nome = "acks=0"
+ganha = "Não espera ninguém."
+custa = "O produtor não sabe se o broker recebeu, e os reenvios perdem o efeito."
+motivo = "Recusada: serve para dados descartáveis, nunca para pedido pago."
+
+[quebre]
+intro = "O programa caiu depois de enviar a pizza e não sabia se ela tinha entrado. Ao voltar, enviou de novo. A idempotência estava ligada, mas o Kafka dá um **novo número de produtor** a cada início, e a contagem recomeça."
+codigo = '''
+log = []
+gravadas = set()
+envios = [("produtor-1", 0, "sopa"), ("produtor-1", 1, "pizza"), ("produtor-2", 0, "pizza")]
+for produtor, sequencia, pedido in envios:
+    if (produtor, sequencia) not in gravadas:
+        gravadas.add((produtor, sequencia))
+        log.append(pedido)
+print(f"No log: {log}")
+'''
+ler = "A pizza aparece duas vezes, sem erro. Para o broker, `produtor-2` com sequência 0 é uma mensagem nova. A proteção cobre o reenvio automático da mesma sessão, e não a decisão do programa de enviar outra vez."
+conserto = '''
+log = [("p1", "sopa"), ("p2", "pizza"), ("p2", "pizza")]
+atendidos = {}
+for numero, pedido in log:
+    if numero in atendidos:
+        print(f"{numero} repetido: ignorado")
+        continue
+    atendidos[numero] = pedido
+print(f"Cozinha faz: {list(atendidos.values())}")
+'''
+porque = "O pedido carrega um número que nasce com ele, `p2`, e não com o programa que envia. Quem lê reconhece a repetição, venha ela de onde vier. As transações do Kafka, com um `transactional.id` fixo, são outra saída quando a origem também é um tópico."
+
+[agora]
+pedido = """
+Uma mudança pequena pode desligar a idempotência em silêncio. A regra do Kafka 4.4: ela exige `acks` igual a `all`, `retries` maior que 0 e no máximo 5 envios em andamento por conexão. Se alguma falhar e ninguém tiver ligado a opção de propósito, ela é desligada sem erro.
+
+Confira estas três configurações e mostre quais ficam sem idempotência.
+"""
+dica = "Escreva uma função que devolve `True` só quando as três condições valem, ligadas por `and`."
+solucao = '''
+def idempotente(acks, retries, em_andamento):
+    return acks == "all" and retries > 0 and em_andamento <= 5
+
+configuracoes = {
+    "padrão": ("all", 2147483647, 5),
+    "pressa": ("1", 2147483647, 5),
+    "sem reenvio": ("all", 0, 5),
+}
+for nome, valores in configuracoes.items():
+    situacao = "ligada" if idempotente(*valores) else "DESLIGADA em silêncio"
+    print(f"{nome}: idempotência {situacao}")
+'''
+explica = "Trocar `acks` para ganhar velocidade tira duas proteções de uma vez. Por isso, em dados importantes, escreva `enable.idempotence=true` na configuração. Com a opção explícita, uma combinação inválida vira erro na partida do programa."
+
+[lembrar]
+resumo = "Confirme com as réplicas em dia, numere para reenviar sem duplicar e trate o erro que sobrar."
+[[lembrar.perguntas]]
+p = "Por que o produtor não sabe se a mensagem entrou quando a resposta se perde?"
+r = "Porque \"a mensagem se perdeu\" e \"a resposta se perdeu\" parecem iguais para quem enviou."
+[[lembrar.perguntas]]
+p = "A idempotência do produtor dispensa o cuidado de quem lê?"
+r = "Não. Ela vale para os reenvios da mesma sessão. Um reinício do programa pode publicar o mesmo pedido de novo."
+[[lembrar.perguntas]]
+p = "O envio terminou sem erro no código. O evento foi publicado?"
+r = "Só se você conferiu o resultado. No cliente do Kafka, `send()` devolve antes da confirmação. Olhe o retorno ou a função de aviso."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wang e outros (2021), Consistency and Completeness: Rethinking Distributed Stream Processing in Apache Kafka"
+url = "https://doi.org/10.1145/3448016.3457556"
+apoia = "A escrita idempotente e a transacional como base das garantias do Kafka. DOI 10.1145/3448016.3457556."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: configuração do produtor"
+url = "https://kafka.apache.org/44/configuration/producer-configs/"
+apoia = "Os padrões de `acks`, idempotência, reenvios e prazo, e as combinações que desligam a idempotência. Consultado em 26 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "KIP-98: produtor idempotente e transações"
+url = "https://cwiki.apache.org/confluence/display/KAFKA/KIP-98+-+Exactly+Once+Delivery+and+Transactional+Messaging"
+apoia = "O número de produtor muda a cada início, por isso a garantia sem transação vale para uma sessão."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: configuração de tópicos, `min.insync.replicas`"
+url = "https://kafka.apache.org/44/configuration/topic-configs/"
+apoia = "O padrão 1 e a combinação de 3 réplicas, mínimo 2 e `acks=all`."
+
+[[visuais]]
+id = "telefone"
+secao = "imagine"
+titulo = "A ligação caiu, mas o número do pedido evita a segunda pizza"
+como = "Ilustração. O fio interrompido é a resposta perdida. O número 7 vai igual nas duas ligações."
+alt = "Um telefone à esquerda, uma pizza à direita e, entre eles, um bilhete com o número 7. O fio de volta está partido"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="22" y="96" width="92" height="70" rx="12" fill="#f472b6"/><circle cx="68" cy="134" r="20" fill="#17202c"/><circle cx="68" cy="134" r="7" fill="#f472b6"/><path d="M14 92q54-46 108 0l-8 18-22-8q-24-12-48 0l-22 8z" fill="#db4f94"/><circle cx="322" cy="130" r="54" fill="#b45309"/><circle cx="322" cy="130" r="45" fill="#facc15"/><g fill="#dc2626"><circle cx="302" cy="114" r="9"/><circle cx="340" cy="120" r="9"/><circle cx="318" cy="150" r="9"/></g><g stroke="#b45309" stroke-width="2"><path d="M322 85v90M277 130h90"/></g><path d="M126 104L256 104" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><polygon points="258 104 247 98 247 110" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M126 104L256 104"/></circle><rect x="160" y="62" width="64" height="34" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="192.0" y="85.12" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">nº 7</text><path d="M258 158H204M176 158H128" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M182 148l16 20M198 148l-16 20" stroke="#fb8b8b" stroke-width="4"/><text x="192" y="194" text-anchor="middle" font-size="16" fill="#fb8b8b">resposta perdida</text><text x="200" y="226" text-anchor="middle" font-size="16" fill="#e6edf3">ligar de novo com o nº 7 não faz outra pizza</text><text x="68" y="196" text-anchor="middle" font-size="16" fill="#f472b6">produtor</text><text x="322" y="206" text-anchor="middle" font-size="16" fill="#facc15">broker</text></svg>
+'''
+[[visuais]]
+id = "troca"
+secao = "linhas"
+titulo = "O segundo envio encontra a sequência gravada e só colhe a confirmação"
+como = "Sequência. Leia de cima para baixo. A seta tracejada é a resposta do broker."
+alt = "O produtor envia a sequência 1, o broker grava, a resposta se perde, o produtor reenvia a sequência 1 e o broker responde sem gravar de novo"
+spec = '''{"type":"sequence","title":"","represents":"um reenvio seguro","width":640,"tipos":{"app":"Quem envia","platform":"Quem guarda"},"participants":[{"id":"p","label":"Produtor","kind":"app"},{"id":"b","label":"Broker","kind":"platform"}],"messages":[{"from":"p","to":"b","label":"seq 1: pizza (grava)","kind":"sync"},{"from":"b","to":"p","label":"ok, mas se perde","kind":"return"},{"from":"p","to":"b","label":"seq 1: pizza (repetida)","kind":"sync"},{"from":"b","to":"p","label":"ok, já estava aqui","kind":"return"}]}'''

@@ -1,0 +1,209 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A ordem entre \"fazer\" e \"anotar que fez\" decide se uma queda causa perda ou repetição. \"Exatamente uma vez\" só vale onde as duas coisas são gravadas juntas."
+imagine = """
+Você cuida das plantas de um vizinho e marca cada rega em um papel. O telefone toca bem no meio.
+
+Se você marca antes de regar, pode voltar, ver o visto e deixar a planta seca. Se rega antes de marcar, pode voltar, não ver o visto e regar de novo. Só não há dúvida se regar e marcar forem o mesmo gesto, como em um regador que registra a água sozinho.
+"""
+
+[preveja]
+intro = """
+São três garantias. **No máximo uma vez**: pode perder, nunca repete. **No mínimo uma vez**: nunca perde, pode repetir. **Exatamente uma vez**: o efeito acontece uma só vez.
+
+O código é um modelo pequeno de um consumidor com três mensagens. Ele cai uma vez, na mensagem 1, entre o primeiro e o segundo passo.
+"""
+codigo = '''
+planos = {"A": ["confirma", "processa"], "B": ["processa", "confirma"]}
+for nome, passos in planos.items():
+    posicao, feitas, caiu = 0, [], False
+    while posicao < 3:
+        mensagem = posicao
+        for passo in passos:
+            if passo == "processa":
+                feitas.append(mensagem)
+            else:
+                posicao = mensagem + 1
+            if mensagem == 1 and not caiu:
+                caiu = True
+                break
+    print(f"Plano {nome}: processou {feitas}")
+'''
+pergunta = "Os dois planos caem no mesmo ponto. Qual deles perde a mensagem 1: o A, que confirma antes, ou o B, que processa antes?"
+resposta = "O plano A perde: `[0, 2]`. A posição já tinha andado, e ninguém volta. O plano B repete: `[0, 1, 1, 2]`. A mensagem foi processada, mas a posição não andou."
+
+[rodar]
+intro = "Quando `caiu` vira `True`, olhe `posicao`. No plano A ela já é 2. No plano B ela ainda é 1."
+
+[[linhas]]
+n = 1
+faz = "Descreve os dois planos pela ordem dos passos."
+porque = "Os passos são os mesmos. Só a ordem muda, e com ela a garantia."
+[[linhas]]
+n = 2
+faz = "Testa um plano de cada vez."
+porque = "Os dois passam pela mesma queda, então a comparação é justa."
+[[linhas]]
+n = 3
+faz = "Zera a posição, a lista de feitos e a marca da queda."
+porque = "`posicao` faz o papel do offset confirmado, que sobrevive à queda."
+[[linhas]]
+n = 4
+faz = "Continua enquanto houver mensagem."
+porque = "Depois da queda, o laço recomeça a partir da posição confirmada."
+[[linhas]]
+n = 5
+faz = "Lê a mensagem da posição atual."
+porque = "É a mesma regra do Kafka: a posição diz o que ler a seguir."
+[[linhas]]
+n = 6
+faz = "Executa os passos do plano em ordem."
+porque = "Entre um passo e outro existe um instante em que tudo pode cair."
+[[linhas]]
+n = 7
+faz = "Reconhece o passo de processar."
+porque = "Processar é o efeito: gravar, somar, enviar."
+[[linhas]]
+n = 8
+faz = "Registra o efeito."
+porque = "Este efeito já aconteceu. A queda não o desfaz."
+[[linhas]]
+n = 9
+faz = "Trata o outro passo, confirmar."
+porque = "Confirmar só muda a posição. Não sabe se o efeito ocorreu."
+[[linhas]]
+n = 10
+faz = "Avança a posição."
+porque = "Depois daqui, a mensagem não será lida de novo por este grupo."
+[[linhas]]
+n = 11
+faz = "Verifica se é a hora da queda."
+porque = "Ela acontece uma vez, logo depois do primeiro passo da mensagem 1."
+[[linhas]]
+n = 12
+faz = "Marca que a queda já ocorreu."
+porque = "Sem isso, o modelo cairia para sempre no mesmo lugar."
+[[linhas]]
+n = 13
+faz = "Interrompe os passos."
+porque = "O segundo passo não acontece. É assim que a perda e a repetição nascem."
+[[linhas]]
+n = 14
+faz = "Mostra o que foi processado."
+porque = "Compare as duas listas: uma tem um buraco, a outra tem uma repetição."
+
+[arquitetura]
+decisao = "O caso é fictício. A cooperativa de água Fonte Clara lê medidores por um tópico e soma o consumo em um banco. A decisão: **no mínimo uma vez** na leitura, com um banco que reconhece o número de cada medição. Repetir uma medição não muda a conta, e perder uma mudaria."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**O evento não tem número próprio.** Sem identificador estável, o banco não distingue repetição de medição nova.
+
+**Origem e destino são tópicos do Kafka.** A transação do próprio Kafka passa a cobrir o caminho todo.
+
+**O efeito não pode ser reconhecido depois.** Um e-mail enviado não se desfaz. Peça ao serviço de envio uma chave contra repetição ou aceite o risco por escrito.
+"""
+[[arquitetura.opcoes]]
+nome = "No mínimo uma vez, com destino que reconhece repetição"
+ganha = "Não perde medição e tolera queda em qualquer ponto."
+custa = "Uma tabela de números já vistos, gravada junto com o efeito."
+motivo = "Escolhida: cada medição já traz um número, e o banco aceita gravar os dois juntos."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "No máximo uma vez"
+ganha = "Nada se repete, e o código é menor."
+custa = "Uma queda apaga medições sem aviso."
+motivo = "Recusada: conta de água errada é reclamação certa. Serve para sinais que logo são substituídos."
+[[arquitetura.opcoes]]
+nome = "Exatamente uma vez só com a transação do Kafka"
+ganha = "A posição e os eventos de saída são gravados juntos."
+custa = "O banco fica fora da transação."
+motivo = "Recusada neste caso: o destino não é um tópico, e a garantia termina antes dele."
+
+[quebre]
+intro = "A equipe resolveu ignorar repetições guardando os números já vistos em um conjunto, na memória do programa. O programa reiniciou, e a medição `m2` foi lida outra vez."
+codigo = '''
+consumo = 0
+for leitura in [["m1", "m2"], ["m2", "m3"]]:
+    vistos = set()
+    for medicao in leitura:
+        if medicao not in vistos:
+            vistos.add(medicao)
+            consumo += 10
+print(f"Consumo na conta: {consumo}")
+'''
+ler = "São três medições de 10, e a conta mostra 40. Cada volta do laço de fora é uma vida do programa. O conjunto nasce vazio de novo, e a proteção some justo quando a repetição acontece."
+conserto = '''
+banco = {"consumo": 0, "vistos": set()}
+for leitura in [["m1", "m2"], ["m2", "m3"]]:
+    for medicao in leitura:
+        if medicao not in banco["vistos"]:
+            banco["vistos"].add(medicao)
+            banco["consumo"] += 10
+print(f"Consumo na conta: {banco['consumo']}")
+'''
+porque = "Os números vistos moram no mesmo lugar que o consumo e sobrevivem à queda. Em um banco de verdade, as duas gravações precisam estar na **mesma transação**. Separadas, voltaria a existir um instante entre fazer e anotar."
+
+[agora]
+pedido = """
+No Kafka, uma transação grava as mensagens de saída e depois um marcador: confirmada ou abortada. Quem lê com `read_committed` só vê as confirmadas. O padrão, `read_uncommitted`, mostra todas.
+
+O log tem uma tentativa `t1` abortada, com o pagamento `p1`, e a repetição `t2` confirmada, com `p1` e `p2`. Mostre o que cada leitor vê.
+"""
+dica = "Guarde o resultado de cada transação em um dicionário e filtre as mensagens por ele."
+solucao = '''
+log = [("t1", "p1"), ("t2", "p1"), ("t2", "p2")]
+marcadores = {"t1": "abortada", "t2": "confirmada"}
+tudo = [m for t, m in log]
+confirmado = [m for t, m in log if marcadores[t] == "confirmada"]
+print(f"read_uncommitted: {tudo}")
+print(f"read_committed: {confirmado}")
+'''
+explica = "O leitor padrão vê `p1` duas vezes. A transação sozinha não protege: quem lê também precisa pedir só o confirmado. O modelo não mostra que o leitor real espera transações abertas terminarem, o que aumenta o atraso."
+
+[lembrar]
+resumo = "Confirmar antes perde, processar antes repete, e gravar os dois juntos dá efeito único dentro daquele limite."
+[[lembrar.perguntas]]
+p = "Qual é a garantia padrão do Kafka?"
+r = "No mínimo uma vez, segundo a documentação. No consumidor, ela depende de confirmar só depois de processar."
+[[lembrar.perguntas]]
+p = "Onde vale o \"exatamente uma vez\" do Kafka?"
+r = "No caminho de ler de um tópico, processar e escrever em outro tópico. Fora disso, o destino precisa ajudar."
+[[lembrar.perguntas]]
+p = "O programa envia um e-mail para cada evento. Dá para garantir um só e-mail?"
+r = "O Kafka sozinho não garante. Uma queda entre enviar e anotar repete o envio. Quem recebe o pedido de envio precisa reconhecer uma chave repetida."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2012), Idempotence is not a medical condition"
+url = "https://doi.org/10.1145/2160718.2160734"
+apoia = "Por que mensagens se repetem em sistemas reais e o destino precisa tolerar a repetição. DOI 10.1145/2160718.2160734."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: desenho, semântica de entrega"
+url = "https://kafka.apache.org/44/design/design/"
+apoia = "As três garantias, a ordem entre processar e guardar a posição, as transações e o limite em outros sistemas. Consultado em 26 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: `isolation.level`"
+url = "https://kafka.apache.org/44/configuration/consumer-configs/"
+apoia = "O leitor padrão recebe também mensagens de transações abortadas."
+
+[[visuais]]
+id = "plantas"
+secao = "imagine"
+titulo = "O telefone toca entre dois gestos, e a ordem deles decide o estrago"
+como = "Ilustração. À esquerda, o visto veio antes da água; à direita, a água veio antes do visto."
+alt = "Duas plantas em vasos. A da esquerda está murcha ao lado de um papel com visto. A da direita está encharcada ao lado de um papel sem visto"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M48 168h72l-10 46h-52z" fill="#b45309"/><rect x="42" y="158" width="84" height="14" rx="3" fill="#d97706"/><path d="M84 158q0-40 -4-52q-6-18-30-12M82 122q14-16 34 4" fill="none" stroke="#a16207" stroke-width="6" stroke-linecap="round"/><ellipse cx="48" cy="100" rx="13" ry="7" fill="#a16207"/><ellipse cx="118" cy="132" rx="13" ry="7" fill="#a16207"/><rect x="138" y="128" width="46" height="54" rx="3" fill="#e6edf3"/><path d="M150 156l8 10 16-22" stroke="#15803d" stroke-width="6" fill="none"/><path d="M248 168h72l-10 46h-52z" fill="#b45309"/><rect x="242" y="158" width="84" height="14" rx="3" fill="#d97706"/><path d="M284 158V84M284 132q-26-4-34-28M284 116q24-4 34-28" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round"/><ellipse cx="248" cy="100" rx="15" ry="9" fill="#34d399"/><ellipse cx="320" cy="84" rx="15" ry="9" fill="#34d399"/><ellipse cx="284" cy="76" rx="10" ry="14" fill="#34d399"/><path d="M244 216q40 14 80 0" stroke="#6aaeff" stroke-width="7" fill="none" stroke-linecap="round"/><circle class="move" cx="262" cy="60" r="4" fill="#6aaeff"><animate attributeName="cy" values="56;150" dur="1.8s" begin="0.0s" repeatCount="indefinite"/></circle><circle class="move" cx="282" cy="60" r="4" fill="#6aaeff"><animate attributeName="cy" values="56;150" dur="1.8s" begin="-0.6s" repeatCount="indefinite"/></circle><circle class="move" cx="302" cy="60" r="4" fill="#6aaeff"><animate attributeName="cy" values="56;150" dur="1.8s" begin="-1.2s" repeatCount="indefinite"/></circle><rect x="338" y="128" width="46" height="54" rx="3" fill="#e6edf3"/><rect x="352" y="146" width="18" height="18" fill="none" stroke="#64748b" stroke-width="2"/><text x="100" y="30" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">marcou antes</text><text x="300" y="30" text-anchor="middle" font-size="17" fill="#facc15" font-weight="700">regou antes</text><text x="100" y="242" text-anchor="middle" font-size="16" fill="#fb8b8b">perde uma rega</text><text x="300" y="242" text-anchor="middle" font-size="16" fill="#facc15">rega duas vezes</text></svg>
+'''
+[[visuais]]
+id = "trilhos"
+secao = "quebre"
+titulo = "O número visto e o efeito precisam morar no mesmo lugar"
+como = "Compare os dois quadros. O raio marca o reinício. Na esquerda ele apaga os números vistos; na direita eles ficam."
+alt = "À esquerda, vistos na memória e consumo no banco, com um raio sobre a memória. À direita, vistos e consumo dentro da mesma caixa do banco"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="100" y="28" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">separados: 40</text><text x="300" y="28" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">juntos: 30</text><rect x="20" y="46" width="160" height="58" rx="9" fill="#432426" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="100.0" y="71.0" text-anchor="middle" font-size="17" fill="#e6edf3">vistos</text><text x="100.0" y="90.0" text-anchor="middle" font-size="15" fill="#a9b7c6">na memória</text><rect x="20" y="150" width="160" height="58" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="100.0" y="175.0" text-anchor="middle" font-size="17" fill="#e6edf3">consumo</text><text x="100.0" y="194.0" text-anchor="middle" font-size="15" fill="#a9b7c6">no banco</text><path d="M158 40l-16 26h12l-8 22 24-30h-12l10-18z" fill="#facc15"/><rect x="216" y="46" width="168" height="162" rx="12" fill="none" stroke="#34d399" stroke-width="2.5"/><rect x="232" y="62" width="136" height="44" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="300.0" y="90.12" text-anchor="middle" font-size="17" fill="#e6edf3">vistos</text><rect x="232" y="118" width="136" height="44" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="300.0" y="146.12" text-anchor="middle" font-size="17" fill="#e6edf3">consumo</text><text x="300" y="190" text-anchor="middle" font-size="16" fill="#34d399">uma transação</text><path d="M200 44V210" stroke="#475569" stroke-width="2"/><text x="200" y="232" text-anchor="middle" font-size="16" fill="#a9b7c6">depois de reiniciar, o que sobra?</text></svg>
+'''

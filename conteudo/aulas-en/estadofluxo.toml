@@ -1,0 +1,209 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A stream never ends, so its memory never stops growing either. Every piece of state needs a time limit, and every limit leaves something behind. The job is to choose the limit and count what was lost."
+imagine = """
+A theatre cloakroom keeps coats against a numbered ticket. At first there is room. As the weeks go by, forgotten coats fill the hangers, and nobody else fits.
+
+The rule becomes: after 30 days, the coat goes to charity. The space comes back, and one day someone turns up with ticket 12 and finds nothing. The rule is good if the limit is fair and if a notebook says what has left.
+"""
+
+[preveja]
+intro = """
+**State** is what the program keeps between one event and the next. **TTL** (*time to live*) is the expiry time of each stored item.
+
+The code receives queue tickets and ignores repeats. It keeps each ticket for 10 minutes. It is a small model: it uses the event's own minute as its clock and cleans up on time. In Flink 2.4, state TTL uses the machine's clock, and the cleaning can happen later.
+"""
+codigo = '''
+limit = 10
+state = {}
+for minute, ticket in [(0, "A1"), (4, "A1"), (6, "B2"), (15, "A1")]:
+    expired = [t for t, seen in state.items() if minute - seen > limit]
+    for old in expired:
+        del state[old]
+    if ticket in state:
+        print(f"{minute}: {ticket} repeated, ignored")
+    else:
+        state[ticket] = minute
+        print(f"{minute}: {ticket} served, keeping {len(state)}")
+'''
+pergunta = "Ticket `A1` arrives three times: at minutes 0, 4 and 15. How many times is it served: 1, 2 or 3?"
+resposta = "It is served twice. The one at minute 4 is recognised. At minute 15, the first had gone past 10 minutes and was forgotten, so the repeat looks new. The state stayed small, and an error went by in silence."
+
+[rodar]
+intro = "At minute 15, watch `expired` and then `state`. `A1` leaves and comes back in the same round."
+
+[[linhas]]
+n = 1
+faz = "Sets the limit to 10 minutes."
+porque = "It is a promise: \"repeats up to 10 minutes later will be recognised\"."
+[[linhas]]
+n = 2
+faz = "Creates the empty state."
+porque = "Each stored ticket takes up memory until it expires."
+[[linhas]]
+n = 3
+faz = "Goes through the tickets with the minute of each."
+porque = "A real stream has no end. Here four events are enough to show the rule."
+[[linhas]]
+n = 4
+faz = "Looks for tickets kept for more than 10 minutes."
+porque = "The result goes into a list, because you cannot delete from a dictionary while going through it."
+[[linhas]]
+n = 5
+faz = "Goes through the expired ones."
+porque = "In almost every round the list is empty."
+[[linhas]]
+n = 6
+faz = "Deletes the ticket from the state."
+porque = "This is what keeps memory limited. It is also the moment when the past disappears."
+[[linhas]]
+n = 7
+faz = "Checks whether the ticket is still known."
+porque = "The answer depends on the limit, not only on the data."
+[[linhas]]
+n = 8
+faz = "Says that it ignored the repeat."
+porque = "The one at minute 4 arrives within the limit."
+[[linhas]]
+n = 9
+faz = "Handles an unknown ticket."
+porque = "Unknown can mean \"new\" or \"forgotten\". The program cannot see the difference."
+[[linhas]]
+n = 10
+faz = "Keeps the ticket with the minute it was seen."
+porque = "The minute is needed to know when it expires."
+[[linhas]]
+n = 11
+faz = "Shows the service and the size of the state."
+porque = "The size of the state is a measure to follow in production."
+
+[arquitetura]
+decisao = "The case is fictional. The New Square service centre receives 400 tickets a second at the peak of a campaign, and the device sends again when the network fails. In a measurement invented for this lesson, 99.9% of repeats arrive within 6 minutes, and the slowest took 25. The decision: keep each ticket for **30 minutes**, count the ones that come back later through a daily check, and put an alert on the size of the state."
+validade = """
+Review it if one of these conditions appears:
+
+**The delay of the repeats changes.** If the daily check finds repeats outside the limit, the limit is too short.
+
+**Memory goes beyond the plan.** With twice as many tickets a second, the state doubles. Keeping the state on disk gives more room and makes each access slower.
+
+**The effect starts to carry value.** If a repeated ticket leads to a payment, the protection has to live in the destination, with a unique number and no short limit.
+"""
+[[arquitetura.opcoes]]
+nome = "A 30-minute limit, with a daily check"
+ganha = "Covers the slowest repeat seen so far and limits memory."
+custa = "One more check and a small possible error during the day."
+motivo = "Chosen: the limit came from a measurement, and what escapes is counted."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Keep for ever"
+ganha = "Recognises any repeat."
+custa = "Memory grows every day, until the program fails."
+motivo = "Turned down: the failure appears only weeks later, with the greatest damage."
+[[arquitetura.opcoes]]
+nome = "A 5-minute limit"
+ganha = "A state six times smaller."
+custa = "Lets through repeats that are already known to exist."
+motivo = "Turned down: the saving does not make up for a known error."
+
+[quebre]
+intro = "Now a join: each ticket needs the name of its department, which comes in another stream. Sometimes the ticket arrives before the department's record. The code keeps only the departments."
+codigo = '''
+departments = {}
+ready = []
+stream = [("dept", "S1", "Cashier"), ("ticket", "S1", "A1"), ("ticket", "S2", "B2"), ("dept", "S2", "Records")]
+for kind, code, value in stream:
+    if kind == "dept":
+        departments[code] = value
+    elif code in departments:
+        ready.append((value, departments[code]))
+print(f"Ready: {ready}")
+'''
+ler = """
+`B2` vanished. When it arrived, department `S2` did not exist yet, and the `elif` has no other path. Nothing in the program counts this loss.
+
+In a table at rest, the order of the rows does not change the result of a join. In a stream it does, unless you keep both sides.
+"""
+conserto = '''
+departments, waiting = {}, {}
+ready = []
+stream = [("dept", "S1", "Cashier"), ("ticket", "S1", "A1"), ("ticket", "S2", "B2"), ("dept", "S2", "Records")]
+for kind, code, value in stream:
+    if kind == "dept":
+        departments[code] = value
+        for ticket in waiting.pop(code, []):
+            ready.append((ticket, value))
+    elif code in departments:
+        ready.append((value, departments[code]))
+    else:
+        waiting.setdefault(code, []).append(value)
+print(f"Ready: {ready}. Waiting: {waiting}")
+'''
+porque = "The ticket waits for its department in a second piece of state. That state also needs a limit and a destination for what expires; otherwise a mistyped code stays there for ever."
+
+[agora]
+pedido = """
+Work out the memory for the case's decision: 400 tickets a second, 100 bytes per stored ticket. Compare the 5-minute limit, the 30-minute one and the option of keeping for a year.
+
+Show the result in megabytes, with 1 MB equal to 1,000,000 bytes.
+"""
+dica = "Items kept are the rate times the limit in seconds. A year has 365 × 24 × 60 minutes."
+solucao = '''
+per_second = 400
+bytes_per_item = 100
+limits = {"5 minutes": 5, "30 minutes": 30, "1 year": 365 * 24 * 60}
+for name, minutes in limits.items():
+    items = per_second * minutes * 60
+    megabytes = items * bytes_per_item / 1_000_000
+    print(f"{name}: {items:_} items, {megabytes:_.0f} MB")
+'''
+explica = "The 30-minute limit costs 72 MB. Keeping for a year would cost over 1.2 million MB, or about 1.26 TB, and would go on growing. The sum uses the peak rate all the time and ignores what the engine adds to each item, such as the timestamp. Treat it as an order of magnitude and measure afterwards."
+
+[lembrar]
+resumo = "Give every state a limit, every expired item a destination and every loss a number."
+[[lembrar.perguntas]]
+p = "How do you choose the limit for a state?"
+r = "Measure how much time separates the events that have to meet, choose a value above that and work out the memory."
+[[lembrar.perguntas]]
+p = "Is a join with no time limit a problem?"
+r = "It can be. Flink warns that it keeps both sides for ever. A limit bounds the memory and can remove pairs from the result."
+[[lembrar.perguntas]]
+p = "The program failed. Is the state lost?"
+r = "The copy in memory is. That is why the engines save state in a durable place, as you saw in the lesson on Kafka Streams and Flink. More state means a longer recovery."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Carbone and others (2017), State management in Apache Flink: consistent stateful distributed stream processing"
+url = "https://doi.org/10.14778/3137765.3137777"
+apoia = "State declared explicitly to the engine, partitioned and saved consistently. DOI 10.14778/3137765.3137777."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: working with state and TTL"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/fault-tolerance/state/"
+apoia = "TTL uses processing time, and the cleaning is done on a best-effort basis. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: SQL joins"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/sql/reference/queries/joins/"
+apoia = "A regular join keeps both inputs for ever, and a time limit may affect the correctness of the result."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: where state is kept"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/state/state_backends/"
+apoia = "The difference between keeping it in memory and on local disk."
+
+[[visuais]]
+id = "chapelaria"
+secao = "imagine"
+titulo = "With no limit, the hangers run out; with one, someone may come too late"
+como = "Illustration. The dashed coats have expired and are leaving. The empty hanger belonged to ticket 12."
+alt = "A rail with five hangers: three coloured coats with tickets, one dashed coat and an empty hanger with ticket 12"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M14 52H386M30 52V226M370 52V226" stroke="#a9b7c6" stroke-width="7" stroke-linecap="round"/><path d="M74 52v14l-24 16h48l-24-16" fill="none" stroke="#e6edf3" stroke-width="3"/><path d="M50 82h48l5 26-11 4v62h-36v-62l-11-4z" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><path d="M74 88v80" stroke="#0f1419" stroke-width="2"/><rect x="58" y="184" width="32" height="24" rx="4" fill="#facc15"/><text x="74" y="202" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">41</text><path d="M137 52v14l-24 16h48l-24-16" fill="none" stroke="#e6edf3" stroke-width="3"/><path d="M113 82h48l5 26-11 4v62h-36v-62l-11-4z" fill="#f472b6" stroke="#f472b6" stroke-width="2"/><path d="M137 88v80" stroke="#0f1419" stroke-width="2"/><rect x="121" y="184" width="32" height="24" rx="4" fill="#facc15"/><text x="137" y="202" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">40</text><path d="M200 52v14l-24 16h48l-24-16" fill="none" stroke="#e6edf3" stroke-width="3"/><path d="M176 82h48l5 26-11 4v62h-36v-62l-11-4z" fill="#34d399" stroke="#34d399" stroke-width="2"/><path d="M200 88v80" stroke="#0f1419" stroke-width="2"/><rect x="184" y="184" width="32" height="24" rx="4" fill="#facc15"/><text x="200" y="202" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">38</text><path d="M263 52v14l-24 16h48l-24-16" fill="none" stroke="#e6edf3" stroke-width="3"/><path d="M239 82h48l5 26-11 4v62h-36v-62l-11-4z" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5" fill-opacity=".25"/><path d="M263 88v80" stroke="#0f1419" stroke-width="2"/><rect x="247" y="184" width="32" height="24" rx="4" fill="#facc15"/><text x="263" y="202" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">13</text><path d="M326 52v14l-24 16h48l-24-16" fill="none" stroke="#e6edf3" stroke-width="3"/><rect x="310" y="184" width="32" height="24" rx="4" fill="#facc15"/><text x="326" y="202" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">12</text><text x="326" y="130" text-anchor="middle" font-size="30" fill="#fb8b8b" font-weight="700">?</text><text x="200" y="32" text-anchor="middle" font-size="17" fill="#fb8b8b">tickets 12 and 13: past the limit</text></svg>
+'''
+[[visuais]]
+id = "crescer"
+secao = "linhas"
+titulo = "With no limit the line keeps rising; with one it levels off"
+como = "Lines. The horizontal axis is the hour of the day; the vertical one is the state in megabytes, with the case's numbers."
+alt = "Line chart from 0 to 4 hours: with no limit the state goes from 0 to 576 MB; with 30 minutes it reaches 72 MB and stays there"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"state in MB per hour","x":["0h","1h","2h","3h","4h"],"series":[{"name":"No limit","values":[0,144,288,432,576]},{"name":"30 minutes","values":[0,72,72,72,72]}]}'''

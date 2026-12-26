@@ -122,6 +122,8 @@ def main() -> None:
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider", *alvos],
                        cwd=RAIZ, capture_output=True, text=True, check=False)  # fmt: skip
     print(r.stdout[-3500:])
+    if r.returncode:
+        ruins.append("há teste falhando, veja acima")
     print("\n".join(ruins) or "tudo certo")
     sys.exit(bool(ruins or r.returncode))
 

@@ -1,0 +1,195 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A trigger decides when to show a result that may still change. The accumulation mode says whether the next number adds to, replaces or undoes the previous one. The sender and the receiver have to agree."
+imagine = """
+Election night for the school council. The table announces partial results: "50 votes for the Blue team". Half an hour later it says "60".
+
+Is it 60 in all, or 60 more? The person writing on the board has to know. If they wipe and write, they expect the total. If they keep adding, they expect only the new votes. The table can be right, the board can be right, and the final number can still come out wrong.
+"""
+
+[preveja]
+intro = """
+Each time the window shows a result, it emits a **pane**. The Dataflow model defines three modes. **Discarding** emits only what is new. **Accumulating** emits the total so far. **Accumulating and retracting** undoes the old value and emits the new one.
+
+The code receives three batches of votes for the same window: an early one, the one at closing time and a late one. It is a small model, with no clock.
+"""
+codigo = '''
+total, previous = 0, 0
+panes = {"discard": [], "accumulate": [], "retract": []}
+for votes in [50, 10, 40]:
+    total += votes
+    panes["discard"].append(votes)
+    panes["accumulate"].append(total)
+    if previous:
+        panes["retract"].append(-previous)
+    panes["retract"].append(total)
+    previous = total
+for mode, values in panes.items():
+    print(f"{mode}: {values} adds up to {sum(values)}")
+'''
+pergunta = "The true total is 100. Does a board that **adds up** everything it receives from the `accumulate` mode show 100 or 210?"
+resposta = "It shows 210, because 50, 60 and 100 already contain one another. For someone who adds, `discard` and `retract` work and give 100. For someone who replaces, `accumulate` works, and its last value is 100."
+
+[rodar]
+intro = "Watch the three values inside `panes` in the second round. The same fact, 10 new votes, appears in three ways."
+
+[[linhas]]
+n = 1
+faz = "Starts with the total and the last value shown at zero."
+porque = "The retracting mode has to remember what it has already said."
+[[linhas]]
+n = 2
+faz = "Creates a list of panes for each mode."
+porque = "That way the three are compared on the same votes."
+[[linhas]]
+n = 3
+faz = "Receives three batches of votes."
+porque = "Each batch matches one firing of the trigger."
+[[linhas]]
+n = 4
+faz = "Updates the window's total."
+porque = "It is the window's state. Discarding is the only mode that could live without it."
+[[linhas]]
+n = 5
+faz = "In discarding mode, emits only the new votes."
+porque = "It suits a destination that adds."
+[[linhas]]
+n = 6
+faz = "In accumulating mode, emits the total so far."
+porque = "It suits a destination that replaces by the window's name."
+[[linhas]]
+n = 7
+faz = "Asks whether there was a value before."
+porque = "In the first pane there is nothing to undo."
+[[linhas]]
+n = 8
+faz = "Undoes the previous value."
+porque = "The retraction lets a second sum, further on, correct itself."
+[[linhas]]
+n = 9
+faz = "Emits the new value in the same mode."
+porque = "Together, the two messages say \"take out the old one and put this one in\"."
+[[linhas]]
+n = 10
+faz = "Remembers the value it has shown."
+porque = "It will be undone in the next round."
+[[linhas]]
+n = 11
+faz = "Goes through the three modes."
+porque = "The data is the same; only the conversation with the destination changes."
+[[linhas]]
+n = 12
+faz = "Shows the panes and what they add up to."
+porque = "The sum reveals which mode suits a destination that adds."
+
+[arquitetura]
+decisao = "The case is fictional. Monte Claro school shows the count on a screen and keeps the totals in a table with one row per ballot box. The decision: an **early firing every 2 minutes**, one firing when the window closes and one for each late batch up to 1 hour, in **accumulating** mode. The table replaces the row by the ballot box's key, and the screen says \"partial\" until closing time."
+validade = """
+Review it if one of these conditions appears:
+
+**Another system starts to add up the panes.** Adding totals repeats votes. Offer it the table, or switch to discarding.
+
+**One sum depends on another.** If the school's total is built from the ballot boxes' panes, each correction has to retract the old value.
+
+**The firings cost too much.** A thousand ballot boxes every 2 minutes is 500 writes a minute. Space the firings out when nobody is watching.
+"""
+[[arquitetura.opcoes]]
+nome = "Accumulating, with replacement by key"
+ganha = "Repeating a pane does not change the table. The last value is the right one."
+custa = "The destination needs a key and has to accept updates."
+motivo = "Chosen: the table already has one row per ballot box."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Discarding, with the sum at the destination"
+ganha = "Small messages and less state to keep."
+custa = "A repeated or lost pane spoils the total."
+motivo = "Turned down: the destination would have to recognise repeated panes."
+[[arquitetura.opcoes]]
+nome = "A single result, at the end"
+ganha = "One number per ballot box, with no correction."
+custa = "Nobody sees anything until closing, and late votes are left out."
+motivo = "Turned down: the school wants to follow the count, and some ballot boxes arrive later."
+
+[quebre]
+intro = "The program was set to discard, and the destination table replaces the row by the ballot box's key."
+codigo = '''
+table = {}
+for votes in [50, 10, 40]:
+    table["box-1"] = votes
+print(f"Total on the screen: {table['box-1']}")
+'''
+ler = "The screen shows 40, the last batch. During the evening it showed 50, dropped to 10 and rose to 40. A vote total that **goes down** is the sign that sender and destination did not agree on the mode."
+conserto = '''
+table = {}
+total = 0
+for votes in [50, 10, 40]:
+    total += votes
+    table["box-1"] = total
+print(f"Total on the screen: {table['box-1']}")
+'''
+porque = "Whoever replaces needs to receive the total. The window now accumulates, and each pane stands on its own. Another way out would be to keep discarding and have the table add, but then a repeated message would count twice."
+
+[agora]
+pedido = """
+Write a trigger by count: show a partial result every 3 votes and the final one when the ballot box closes. The votes arrive one at a time: `["blue", "green", "blue", "blue", "green"]`.
+
+Use the accumulating mode and say whether each pane is partial or final.
+"""
+dica = "Count with a dictionary. Fire when `number % 3 == 0`, with `enumerate(votes, 1)`. The final one goes outside the loop."
+solucao = '''
+votes = ["blue", "green", "blue", "blue", "green"]
+count = {}
+for number, team in enumerate(votes, 1):
+    count[team] = count.get(team, 0) + 1
+    if number % 3 == 0:
+        print(f"PARTIAL with {number} votes: {count}")
+print(f"FINAL with {len(votes)} votes: {count}")
+'''
+explica = "Two panes come out. Votes 4 and 5 do not complete a group of three, and only the final firing shows them. A trigger by count alone, without the final one, would leave those votes stuck in the window."
+
+[lembrar]
+resumo = "The trigger picks the moment, the mode picks the meaning, and the destination has to know both."
+[[lembrar.perguntas]]
+p = "When does an event-time window fire, by default, in Flink?"
+r = "When the watermark passes the end of the window. With allowed lateness, each late event can make it fire again."
+[[lembrar.perguntas]]
+p = "The screen showed 50 and then 100. Which is right?"
+r = "Both, at different moments. The first is partial. Show that word on the screen until closing time."
+[[lembrar.perguntas]]
+p = "Why does a second sum need a retraction?"
+r = "It has already added the old value. Without receiving the \"minus 50\", it would hold 50 plus 60."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Akidau and others (2015), The dataflow model"
+url = "https://doi.org/10.14778/2824032.2824076"
+apoia = "Triggers as the \"when\" and the three modes for refining a result. DOI 10.14778/2824032.2824076."
+[[fontes]]
+tipo = "cientifica"
+texto = "Begoli and others (2019), One SQL to Rule Them All"
+url = "https://doi.org/10.1145/3299869.3314040"
+apoia = "A proposal for controlling in SQL when a stream's result is emitted. DOI 10.1145/3299869.3314040."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: window triggers"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/"
+apoia = "The default trigger, firing with and without purging and the trigger by count. Read on 26 December 2026."
+
+[[visuais]]
+id = "quadro"
+secao = "imagine"
+titulo = "The same \"60\" becomes 60 or 110, depending on who writes it down"
+como = "Illustration. The table announces 50 and then 60. The board on the left replaces; the one on the right adds."
+alt = "A megaphone announces 50 and 60. One board shows 50 crossed out and 60; the other shows 50 plus 60 equals 110"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M176 40l44-22v60l-44-22h-14v-16z" fill="#facc15"/><path d="M176 58l6 26h12l-6-24z" fill="#a16207"/><path d="M230 34q10 14 0 28M240 26q18 22 0 44" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"/><text x="128" y="56" text-anchor="middle" font-size="22" fill="#e6edf3" font-weight="700">50</text><text x="280" y="56" text-anchor="middle" font-size="22" fill="#facc15" font-weight="700">60</text><rect x="16" y="104" width="172" height="98" rx="5" fill="#14532d" stroke="#8a5a2b" stroke-width="7"/><rect x="212" y="104" width="172" height="98" rx="5" fill="#14532d" stroke="#8a5a2b" stroke-width="7"/><text x="66" y="164" text-anchor="middle" font-size="28" fill="#a9b7c6" font-weight="700">50</text><path d="M44 156h44" stroke="#fb8b8b" stroke-width="4"/><text x="134" y="164" text-anchor="middle" font-size="32" fill="#e6edf3" font-weight="700">60</text><text x="298" y="142" text-anchor="middle" font-size="24" fill="#e6edf3" font-weight="700">50 + 60</text><text x="298" y="180" text-anchor="middle" font-size="28" fill="#fb8b8b" font-weight="700">= 110</text><text x="102" y="232" text-anchor="middle" font-size="17" fill="#34d399">wipes and writes</text><text x="298" y="232" text-anchor="middle" font-size="17" fill="#fb8b8b">keeps adding</text></svg>
+'''
+[[visuais]]
+id = "paineis"
+secao = "linhas"
+titulo = "Three ways to report the same 100 votes"
+como = "Each row is a mode and each box is a pane that was emitted. On the right, the kind of destination that fits."
+alt = "Discarding emits 50, 10 and 40; accumulating emits 50, 60 and 100; retracting emits 50, then minus 50 and 60, then minus 60 and 100"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="12" y="30" text-anchor="start" font-size="17" fill="#6aaeff" font-weight="700">Discards</text><text x="388" y="30" text-anchor="end" font-size="16" fill="#a9b7c6">for adding</text><rect x="12" y="40" width="122" height="40" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="73.0" y="66.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">50</text><rect x="139" y="40" width="122" height="40" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200.0" y="66.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">10</text><rect x="266" y="40" width="122" height="40" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="327.0" y="66.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">40</text><text x="12" y="116" text-anchor="start" font-size="17" fill="#34d399" font-weight="700">Accumulates</text><text x="388" y="116" text-anchor="end" font-size="16" fill="#a9b7c6">for replacing</text><rect x="12" y="126" width="122" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="73.0" y="152.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">50</text><rect x="139" y="126" width="122" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="152.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">60</text><rect x="266" y="126" width="122" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="327.0" y="152.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">100</text><text x="12" y="202" text-anchor="start" font-size="17" fill="#c084fc" font-weight="700">Retracts</text><text x="388" y="202" text-anchor="end" font-size="16" fill="#a9b7c6">for chained sums</text><rect x="12" y="212" width="122" height="40" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="73.0" y="238.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">50</text><rect x="139" y="212" width="122" height="40" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200.0" y="238.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">−50 +60</text><rect x="266" y="212" width="122" height="40" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="327.0" y="238.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">−60 +100</text></svg>
+'''

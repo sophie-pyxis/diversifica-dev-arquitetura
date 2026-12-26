@@ -1,0 +1,197 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "O Kafka guarda eventos em um log: uma sequência que só cresce no fim. Cada leitor guarda a própria posição, e quem apaga o passado é a retenção, não a leitura."
+imagine = """
+Um clube de leitura divide um único livro que ainda está sendo escrito. Toda semana entram páginas novas, sempre no fim. Cada pessoa tem o próprio marcador e lê no próprio ritmo. Ninguém arranca a página que leu.
+
+Para o livro não ocupar a estante inteira, o clube guarda as páginas mais antigas por um prazo e depois as retira. Quem demorou demais volta e encontra um buraco entre o marcador e a primeira página que restou.
+"""
+
+[preveja]
+intro = """
+O **Apache Kafka** é um sistema que recebe, guarda e entrega eventos. Um **tópico** é o nome de um assunto, como `viagens`. O tópico é dividido em **partições**, e cada partição é um log. O **offset** é o número de cada evento dentro da partição.
+
+O código é um modelo pequeno, em Python puro, de uma partição com eventos de um ônibus. Ele não usa rede, disco nem o Kafka de verdade.
+"""
+codigo = '''
+particao = []
+for evento in ["saiu", "parou", "chegou", "saiu", "parou"]:
+    particao.append(evento)
+fim = len(particao)
+leitores = {"painel": 5, "auditoria": 1}
+guardados = dict(enumerate(particao))
+for offset in [0, 1]:
+    del guardados[offset]
+inicio = min(guardados)
+print(f"Guardados: {inicio} a {fim - 1}. Próximo: {fim}")
+for nome, posicao in leitores.items():
+    atraso = fim - posicao
+    perdidos = max(0, inicio - posicao)
+    print(f"{nome}: atraso {atraso}, perdidos {perdidos}")
+'''
+pergunta = "A posição de cada leitor é o próximo offset que ele vai ler. A retenção apagou os offsets 0 e 1. Quantos eventos a auditoria perdeu sem ler: 0, 1 ou 2?"
+resposta = "Perdeu 1. A auditoria já tinha lido o offset 0, e o próximo seria o 1, que sumiu. O atraso dela é 4: a distância entre a posição e o fim do log. Um dos quatro não existe mais."
+
+[rodar]
+intro = "Olhe a caixa `guardados` depois da linha 8. Os eventos que ficam mantêm os números 2, 3 e 4: o offset nunca muda."
+
+[[linhas]]
+n = 1
+faz = "Cria a partição vazia."
+porque = "Uma partição começa no offset 0 e só cresce."
+[[linhas]]
+n = 2
+faz = "Percorre cinco eventos na ordem em que aconteceram."
+porque = "A ordem de chegada ao log vira a ordem de leitura."
+[[linhas]]
+n = 3
+faz = "Acrescenta o evento no fim."
+porque = "Ninguém insere no meio nem altera o que já foi escrito. É isso que torna o log previsível."
+[[linhas]]
+n = 4
+faz = "Guarda o próximo offset que será escrito."
+porque = "Com cinco eventos, os offsets usados vão de 0 a 4, e o próximo é 5."
+[[linhas]]
+n = 5
+faz = "Cria dois leitores, cada um com a sua posição."
+porque = "A leitura do painel não afeta a da auditoria. Os dois leem o mesmo log."
+[[linhas]]
+n = 6
+faz = "Liga cada evento ao seu offset."
+porque = "`enumerate` numera a partir de 0. O número passa a ser o endereço do evento."
+[[linhas]]
+n = 7
+faz = "Escolhe os dois offsets mais antigos."
+porque = "Faz o papel da retenção, que retira os eventos vencidos."
+[[linhas]]
+n = 8
+faz = "Apaga cada um deles."
+porque = "O código não pergunta se alguém leu. No Kafka a retenção também não pergunta."
+[[linhas]]
+n = 9
+faz = "Encontra o menor offset que restou."
+porque = "É o começo atual do log. Tudo antes dele é passado inacessível."
+[[linhas]]
+n = 10
+faz = "Mostra a faixa guardada e o próximo offset."
+porque = "Com esses dois números você sabe o que ainda pode ser relido."
+[[linhas]]
+n = 11
+faz = "Percorre os leitores."
+porque = "A mesma conta vale para qualquer número de leitores."
+[[linhas]]
+n = 12
+faz = "Calcula o atraso: fim menos posição."
+porque = "Esse número se chama **lag**. Ele diz quanto falta para o leitor chegar ao presente."
+[[linhas]]
+n = 13
+faz = "Conta os offsets que sumiram antes da leitura."
+porque = "`max` evita número negativo para quem está em dia."
+[[linhas]]
+n = 14
+faz = "Mostra o resultado de cada leitor."
+porque = "O painel está em dia. A auditoria tem atraso e um buraco."
+
+[quebre]
+intro = "A auditoria voltou depois da retenção e pede o offset 1, que não existe mais. O Kafka segue então a configuração `auto.offset.reset`, cujo padrão é `latest`: pular para o fim. O código imita essa regra."
+codigo = '''
+guardados = {2: "chegou", 3: "saiu", 4: "parou"}
+proximo = 5
+posicao = 1
+if posicao not in guardados:
+    posicao = proximo
+lidos = [guardados[n] for n in range(posicao, proximo)]
+print(f"Auditoria leu {len(lidos)} eventos")
+'''
+ler = """
+Não há mensagem de erro. O programa diz que leu 0 eventos e parece em dia. Só que os offsets 2, 3 e 4 ainda estavam guardados e foram pulados, além do 1, que já não existia.
+
+Desconfie de um leitor que volta de uma parada longa e mostra atraso zero na hora.
+"""
+conserto = '''
+guardados = {2: "chegou", 3: "saiu", 4: "parou"}
+proximo = 5
+posicao = 1
+if posicao not in guardados:
+    print(f"Buraco antes do {min(guardados)}: faltam {min(guardados) - posicao}")
+    posicao = min(guardados)
+lidos = [guardados[n] for n in range(posicao, proximo)]
+print(f"Auditoria leu {len(lidos)} eventos")
+'''
+porque = "Começar do mais antigo recupera o que ainda existe, e o aviso registra o buraco. No Kafka, `earliest` faz a primeira parte e `none` lança uma exceção para a equipe decidir. O aviso é por sua conta."
+
+[agora]
+pedido = """
+O Kafka não apaga evento por evento. A partição é gravada em arquivos chamados **segmentos**, e a retenção por tempo retira um segmento inteiro, só quando o evento **mais novo** dele venceu.
+
+Hoje é o dia 12 e a retenção é de 7 dias. Os segmentos começam nos offsets 0, 2 e 4 e têm eventos dos dias `[1, 2]`, `[4, 9]` e `[11]`. Mostre quais ficam.
+"""
+dica = "Um segmento venceu quando `hoje - max(dias)` passa de 7. Use um laço sobre `segmentos.items()`."
+solucao = '''
+segmentos = {0: [1, 2], 2: [4, 9], 4: [11]}
+hoje, retencao = 12, 7
+for inicio, dias in segmentos.items():
+    idade = hoje - max(dias)
+    destino = "sai" if idade > retencao else "fica"
+    print(f"Segmento {inicio}: idade do mais novo {idade}, {destino}")
+'''
+explica = "Só o segmento 0 sai. O segmento 2 guarda um evento do dia 4, com 8 dias, porque o vizinho do dia 9 ainda está no prazo. Por isso a retenção é um mínimo aproximado, e não serve como prova de que um dado foi apagado no dia certo."
+
+[lembrar]
+resumo = "O log só cresce, cada leitor guarda a própria posição, e o prazo de retenção decide o que ainda pode ser lido."
+[[lembrar.perguntas]]
+p = "O offset 7 sozinho identifica um evento?"
+r = "Não. Cada partição tem a sua contagem. O endereço completo é tópico, partição e offset."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre este log e uma fila clássica?"
+r = "Na fila clássica, a mensagem confirmada costuma sair, e quem controla isso é o servidor. No log, ler não apaga: cada leitor move a própria posição e pode voltar atrás."
+[[lembrar.perguntas]]
+p = "Um leitor ficou parado 10 dias e a retenção é de 7. O que pode acontecer?"
+r = "Os eventos mais antigos podem ter sumido. A posição guardada aponta para o vazio, e `auto.offset.reset` decide entre pular, reler o que resta ou parar com erro."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wang e outros (2015), Building a replicated logging system with Apache Kafka"
+url = "https://doi.org/10.14778/2824032.2824063"
+apoia = "O Kafka como log de confirmação distribuído, usado no LinkedIn para guardar e processar dados. DOI 10.14778/2824032.2824063."
+[[fontes]]
+tipo = "tecnica"
+texto = "Kreps, Narkhede e Rao (2011), Kafka: a Distributed Messaging System for Log Processing (slides do NetDB)"
+url = "https://cwiki.apache.org/confluence/download/attachments/27822226/Kafka-netdb-06-2011.pdf"
+apoia = "O desenho original: tópico como log em arquivos, offset como endereço, leitor que guarda o próprio estado e exclusão por retenção."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: configuração de tópicos"
+url = "https://kafka.apache.org/44/configuration/topic-configs/"
+apoia = "Retenção padrão de 7 dias, segmento de 1 GiB por padrão e limpeza de um arquivo por vez. Consultado em 26 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: configuração de consumidores"
+url = "https://kafka.apache.org/44/configuration/consumer-configs/"
+apoia = "Os valores de `auto.offset.reset`, com `latest` como padrão, e quando essa regra entra em ação."
+
+[[visuais]]
+id = "marcadores"
+secao = "imagine"
+titulo = "Um livro, dois marcadores: ler não arranca páginas"
+como = "Ilustração. As páginas novas entram pela direita. Cada fita é o marcador de uma pessoa. As páginas tracejadas já foram retiradas."
+alt = "Fileira de páginas numeradas de 0 a 5. As duas primeiras estão tracejadas, a página 5 está entrando, uma fita rosa marca a página 3 e uma fita verde marca a página 5"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="12" y="176" width="376" height="12" rx="4" fill="#7c4a21"/><rect x="24" y="188" width="14" height="34" fill="#5b3517"/><rect x="362" y="188" width="14" height="34" fill="#5b3517"/><rect x="20" y="84" width="52" height="92" rx="4" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><text x="46" y="138" text-anchor="middle" font-size="20" fill="#a9b7c6">0</text><rect x="81" y="84" width="52" height="92" rx="4" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><text x="107" y="138" text-anchor="middle" font-size="20" fill="#a9b7c6">1</text><g><rect x="142" y="84" width="52" height="92" rx="4" fill="#e6edf3"/><path d="M151 104h34M151 114h34M151 156h26" stroke="#94a3b8" stroke-width="3"/><text x="168" y="144" text-anchor="middle" font-size="22" font-weight="700" fill="#14181d">2</text></g><g><rect x="203" y="84" width="52" height="92" rx="4" fill="#e6edf3"/><path d="M212 104h34M212 114h34M212 156h26" stroke="#94a3b8" stroke-width="3"/><text x="229" y="144" text-anchor="middle" font-size="22" font-weight="700" fill="#14181d">3</text></g><g><rect x="264" y="84" width="52" height="92" rx="4" fill="#e6edf3"/><path d="M273 104h34M273 114h34M273 156h26" stroke="#94a3b8" stroke-width="3"/><text x="290" y="144" text-anchor="middle" font-size="22" font-weight="700" fill="#14181d">4</text></g><g><animateTransform attributeName="transform" type="translate" values="46 0;0 0;0 0" keyTimes="0;.4;1" dur="3s" repeatCount="indefinite"/><rect x="325" y="84" width="52" height="92" rx="4" fill="#e6edf3"/><path d="M334 104h34M334 114h34M334 156h26" stroke="#94a3b8" stroke-width="3"/><text x="351" y="144" text-anchor="middle" font-size="22" font-weight="700" fill="#14181d">5</text></g><path d="M212 62h16v50l-8-8-8 8z" fill="#f472b6"/><path d="M334 62h16v50l-8-8-8 8z" fill="#34d399"/><text x="220" y="50" text-anchor="middle" font-size="16" fill="#f472b6">Auditoria</text><text x="342" y="50" text-anchor="middle" font-size="16" fill="#34d399">Painel</text><text x="77" y="70" text-anchor="middle" font-size="15" fill="#a9b7c6">retiradas</text></svg>
+'''
+[[visuais]]
+id = "faixas"
+secao = "rodar"
+titulo = "A distância até o fim é o atraso; o que ficou antes do começo é perda"
+como = "Reta de offsets. O começo e o fim vêm das variáveis do programa. As setas mostram onde cada leitor vai ler a seguir."
+alt = "Cinco caixas numeradas de 0 a 4. As caixas 0 e 1 estão apagadas. A auditoria aponta para 1 e o painel aponta para 5, depois da última caixa"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="17" y="92" width="54" height="50" rx="9" fill="#432426" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="44.0" y="124.2" text-anchor="middle" font-size="20" fill="#e6edf3">0</text><rect x="79" y="92" width="54" height="50" rx="9" fill="#432426" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="106.0" y="124.2" text-anchor="middle" font-size="20" fill="#e6edf3">1</text><rect x="141" y="92" width="54" height="50" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="168.0" y="124.2" text-anchor="middle" font-size="20" fill="#e6edf3">2</text><rect x="203" y="92" width="54" height="50" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="230.0" y="124.2" text-anchor="middle" font-size="20" fill="#e6edf3">3</text><rect x="265" y="92" width="54" height="50" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="292.0" y="124.2" text-anchor="middle" font-size="20" fill="#e6edf3">4</text><rect x="327" y="92" width="54" height="50" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><text x="354.0" y="124.2" text-anchor="middle" font-size="20" fill="#e6edf3">5</text><path d="M106 42L106 86" fill="none" stroke="#f472b6" stroke-width="2.5"/><polygon points="106 88 100 77 112 77" fill="#f472b6"/><text x="106" y="32" text-anchor="middle" font-size="16" fill="#f472b6">auditoria: lê o 1</text><path d="M354 42L354 86" fill="none" stroke="#34d399" stroke-width="2.5"/><polygon points="354 88 348 77 360 77" fill="#34d399"/><text x="330" y="32" text-anchor="middle" font-size="16" fill="#34d399">painel: no 5</text><text x="75" y="168" text-anchor="middle" font-size="16" fill="#fb8b8b">apagados</text><text x="230" y="168" text-anchor="middle" font-size="16" fill="#6aaeff">guardados</text><text x="354" y="168" text-anchor="middle" font-size="16" fill="#a9b7c6">futuro</text><text x="20" y="208" text-anchor="start" font-size="16" fill="#a9b7c6">começo do log:</text><text x="172" y="209" font-size="20" font-weight="700" fill="#6aaeff" data-valor="inicio" data-vazio="0">2</text><text x="214" y="208" text-anchor="start" font-size="16" fill="#a9b7c6">próximo offset:</text><text x="352" y="209" font-size="20" font-weight="700" fill="#6aaeff" data-valor="fim" data-vazio="0">5</text><text x="200" y="238" text-anchor="middle" font-size="16" fill="#e6edf3">atraso da auditoria: 5 − 1 = 4</text></svg>
+'''
+[[visuais]]
+id = "endereco"
+secao = "lembrar"
+titulo = "O endereço de um evento tem três partes"
+como = "Árvore. Leia de cima para baixo: tópico, partição, segmento. O offset é o lugar dentro da partição."
+alt = "Árvore com o tópico viagens, duas partições e os segmentos da primeira, que guardam os offsets 0 a 1 e 2 em diante"
+spec = '''{"type":"tree","title":"","represents":"o tópico viagens","tipos":{"platform":"Tópico","app":"Partição","gold":"Segmento"},"nodes":[{"id":"t","label":"viagens","kind":"platform"},{"id":"a","label":"viagens-0","parent":"t","kind":"app"},{"id":"b","label":"viagens-1","parent":"t","kind":"app"},{"id":"c","label":"offsets 0 e 1","parent":"a","kind":"gold"},{"id":"d","label":"offsets 2 a 4","parent":"a","kind":"gold"}]}'''

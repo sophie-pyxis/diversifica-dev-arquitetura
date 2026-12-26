@@ -1,0 +1,225 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A marca d'água é uma aposta: \"acho que já vi tudo até este minuto\". Ela decide quando fechar a janela. O que chega depois precisa de um destino combinado antes."
+imagine = """
+A excursão da escola parte às 10h. A coordenadora sabe que sempre há atraso, então espera um pouco. Quando já viu crianças do horário das 10h10 chegarem para outro passeio, conclui que quem era das 10h já veio, e o ônibus sai.
+
+É um palpite bom, e não uma certeza. Se a Rita aparecer depois, alguém precisa saber o que fazer: ligar para a família, levar de carro ou anotar a falta. O pior é fingir que ela nunca se inscreveu.
+"""
+
+[preveja]
+intro = """
+Esta **marca d'água** é a do fluxo. Ela não é a da carga incremental, que guarda até onde você leu a origem. Aqui ela estima até que hora do fato o fluxo está completo. A regra mais usada: a maior hora do fato já vista, menos uma **folga**.
+
+O código é um modelo pequeno com uma só janela, de 10:00 a 10:05, e uma fonte. Os números são minutos depois das 10h. As doações são inventadas.
+"""
+codigo = '''
+folga, fim = 2, 5
+maior, soma, fechada, atrasadas = 0, 0, False, []
+for minuto, valor in [(1, 10), (4, 30), (3, 20), (7, 50), (2, 40)]:
+    maior = max(maior, minuto)
+    marca = maior - folga
+    if minuto < fim and not fechada:
+        soma += valor
+    elif minuto < fim:
+        atrasadas.append((minuto, valor))
+    if marca >= fim and not fechada:
+        fechada = True
+        print(f"Marca em {marca}: janela fecha com {soma}")
+print(f"Atrasadas: {atrasadas}")
+'''
+pergunta = "A doação do minuto 3 chega depois da do 4, e a do minuto 2 chega por último. Com que soma a janela fecha: 40, 60 ou 100?"
+resposta = "Fecha com 60. A do minuto 3 chegou fora de ordem, mas a folga a salvou. A do minuto 7 levou a marca a 5 e fechou a janela. A do minuto 2, de 40, chegou tarde. A verdade completa seria 100."
+
+[rodar]
+intro = "Olhe `marca` a cada volta: -1, 2, 2, 5, 5. Ela nunca volta para trás, porque depende do maior minuto já visto."
+
+[[linhas]]
+n = 1
+faz = "Define a folga de 2 minutos e o fim da janela no minuto 5."
+porque = "A folga é o atraso que você aceita esperar."
+[[linhas]]
+n = 2
+faz = "Prepara o maior minuto visto, a soma, o aviso de fechamento e a lista de atrasadas."
+porque = "Guardar as atrasadas em uma lista à parte evita que sumam sem deixar rastro."
+[[linhas]]
+n = 3
+faz = "Percorre as doações na ordem de chegada."
+porque = "O primeiro número é a hora do fato, que vem fora de ordem."
+[[linhas]]
+n = 4
+faz = "Atualiza o maior minuto já visto."
+porque = "Um evento antigo não faz o relógio andar para trás."
+[[linhas]]
+n = 5
+faz = "Calcula a marca d'água."
+porque = "Ela diz: \"não espero mais nada anterior a este minuto\"."
+[[linhas]]
+n = 6
+faz = "Verifica se a doação é da janela e se a janela está aberta."
+porque = "A hora do fato decide a janela; a marca decide se ainda dá tempo."
+[[linhas]]
+n = 7
+faz = "Soma o valor."
+porque = "O minuto 3 entra aqui, mesmo tendo chegado depois do 4."
+[[linhas]]
+n = 8
+faz = "Reconhece uma doação da janela que já fechou."
+porque = "Ela pertence ao passado que o sistema deu por encerrado."
+[[linhas]]
+n = 9
+faz = "Guarda a atrasada à parte."
+porque = "No Flink isso se chama saída lateral. Sem ela, o padrão é descartar."
+[[linhas]]
+n = 10
+faz = "Pergunta se a marca alcançou o fim da janela."
+porque = "É este encontro, e não o relógio da parede, que fecha a janela."
+[[linhas]]
+n = 11
+faz = "Marca a janela como fechada."
+porque = "A partir daqui o resultado já foi publicado."
+[[linhas]]
+n = 12
+faz = "Publica a soma."
+porque = "O número sai 2 minutos depois do fim, em tempo do evento. Esse é o preço da folga."
+[[linhas]]
+n = 13
+faz = "Mostra o que ficou de fora."
+porque = "Medir as atrasadas diz se a folga foi bem escolhida."
+
+[arquitetura]
+decisao = "O caso é fictício. A campanha Cobertor Quente mostra doações em um telão a cada 5 minutos, e a prestação de contas sai no dia seguinte. Em uma medição inventada para a aula, 95% das doações chegam em até 2 minutos e 99,9% em até 30. A decisão: folga de **2 minutos** para o telão, saída lateral para as atrasadas e **recontagem em lote** à noite para o número oficial."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**A parte atrasada cresce.** Acompanhe a porcentagem que cai na saída lateral. Se ela sobe, a folga ficou curta ou a rede mudou.
+
+**O telão passa a decidir algo.** Se alguém encerrar a campanha pelo número parcial, ele precisa de aviso de "parcial" ou de mais folga.
+
+**Uma das fontes para.** Com várias entradas, vale a menor marca entre elas. Uma fonte em silêncio segura todas as janelas até ser declarada ociosa.
+"""
+[[arquitetura.opcoes]]
+nome = "Folga de 2 minutos, saída lateral e recontagem à noite"
+ganha = "Telão quase em tempo real e número oficial completo."
+custa = "Dois caminhos de cálculo, que precisam ser comparados."
+motivo = "Escolhida: o público aceita um número parcial, e a prestação de contas não aceita."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Folga de 30 minutos"
+ganha = "Quase nada chega atrasado."
+custa = "O telão mostra a meia hora passada, e cerca de seis janelas a mais ficam abertas."
+motivo = "Recusada: 5 minutos de detalhe perdem o sentido com 30 de espera."
+[[arquitetura.opcoes]]
+nome = "Reabrir a janela a cada atrasada, por até 30 minutos"
+ganha = "O telão se corrige sozinho."
+custa = "O estado fica guardado por mais tempo, e o telão precisa saber substituir um número."
+motivo = "Recusada por ora: o telão atual só acrescenta linhas. É a próxima melhoria."
+
+[quebre]
+intro = "Um celular com o relógio adiantado envia uma doação com o minuto 90. As próximas doações são normais."
+codigo = '''
+folga, fim = 2, 5
+maior, soma, atrasadas = 0, 0, 0
+for minuto, valor in [(1, 10), (90, 5), (3, 20), (4, 30)]:
+    if maior - folga >= fim and minuto < fim:
+        atrasadas += 1
+    elif minuto < fim:
+        soma += valor
+    maior = max(maior, minuto)
+print(f"Soma: {soma}. Atrasadas: {atrasadas}")
+'''
+ler = """
+A soma é 10, e duas doações boas foram tratadas como atrasadas. Um único evento do futuro levou a marca a 88 e fechou tudo. O programa não avisa: ele obedeceu à regra.
+
+Suspeite disso quando a contagem de atrasadas salta de uma vez, sem mudança na rede.
+"""
+conserto = '''
+folga, fim, tolerancia = 2, 5, 10
+maior, soma, atrasadas = 0, 0, 0
+for minuto, valor in [(1, 10), (90, 5), (3, 20), (4, 30)]:
+    if minuto > maior + tolerancia:
+        print(f"Minuto {minuto} suspeito: fora da conta")
+        continue
+    if maior - folga >= fim and minuto < fim:
+        atrasadas += 1
+    elif minuto < fim:
+        soma += valor
+    maior = max(maior, minuto)
+print(f"Soma: {soma}. Atrasadas: {atrasadas}")
+'''
+porque = "O evento suspeito não move a marca e fica separado para revisão. Em produção, compare a hora do fato com a hora da chegada no servidor, que é mais confiável do que o salto entre eventos: depois de um silêncio longo e normal, este teste recusaria dados bons."
+
+[agora]
+pedido = """
+Agora a janela aceita correção. Ela fecha com a marca em 5, e continua guardada até a marca passar de 5 mais o **atraso permitido** de 3. Cada atrasada dentro do prazo publica um novo total.
+
+Depois do fechamento com 60, chegam `(8, 5)`, `(2, 40)`, `(11, 5)` e `(3, 15)`. A folga segue em 2, e o maior minuto visto é 7. Mostre o que cada atrasada provoca.
+"""
+dica = "Atualize a marca primeiro. Se `marca < fim + permitido`, a atrasada ainda corrige. Se não, vai para a saída lateral."
+solucao = '''
+folga, fim, permitido = 2, 5, 3
+maior, soma = 7, 60
+for minuto, valor in [(8, 5), (2, 40), (11, 5), (3, 15)]:
+    maior = max(maior, minuto)
+    marca = maior - folga
+    if minuto >= fim:
+        continue
+    if marca < fim + permitido:
+        soma += valor
+        print(f"Minuto {minuto}, marca {marca}: corrige para {soma}")
+    else:
+        print(f"Minuto {minuto}, marca {marca}: tarde demais, {valor} à parte")
+'''
+explica = "A do minuto 2 corrige o total para 100, porque a marca ainda estava em 6. A do minuto 3 encontra a marca em 9, e a janela já foi apagada. Quem recebe os totais precisa saber que o 100 **substitui** o 60."
+
+[lembrar]
+resumo = "A marca fecha a janela por estimativa. Escolha a folga pelo atraso medido e dê um destino ao que chega depois."
+[[lembrar.perguntas]]
+p = "Aumentar a folga resolve o atraso?"
+r = "Reduz as perdas e cobra em espera e em memória, porque mais janelas ficam abertas."
+[[lembrar.perguntas]]
+p = "Os eventos pararam de chegar. A última janela fecha?"
+r = "Só com a regra desta aula, não: sem evento novo, a marca não anda. É preciso outra fonte de avanço ou declarar a entrada ociosa."
+[[lembrar.perguntas]]
+p = "Quais são os quatro destinos de um evento atrasado?"
+r = "Descartar, guardar à parte, reabrir a janela por um prazo ou recalcular em lote. A escolha é de quem usa o número."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Akidau e outros (2021), Watermarks in stream processing systems"
+url = "https://doi.org/10.14778/3476311.3476389"
+apoia = "O que é a marca d'água, para que serve e como Flink e Google Cloud Dataflow a implementam. DOI 10.14778/3476311.3476389."
+[[fontes]]
+tipo = "cientifica"
+texto = "Srivastava e Widom (2004), Flexible time management in data stream systems"
+url = "https://doi.org/10.1145/1055558.1055596"
+apoia = "Como estimar um sinal de progresso quando as entradas atrasam, vêm fora de ordem ou param. DOI 10.1145/1055558.1055596."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: geração de marcas d'água"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/event-time/generating_watermarks/"
+apoia = "A regra com folga fixa, a menor marca entre as entradas e a declaração de ociosidade. Consultado em 26 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: janelas, atraso permitido e saída lateral"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/"
+apoia = "O atraso permitido é zero por padrão, e o que chega depois é descartado se não houver saída lateral."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "O ônibus sai por estimativa, e a Rita precisa de um plano"
+como = "Ilustração. O relógio marca a hora da saída mais a folga. A menina à direita chegou depois."
+alt = "Um ônibus escolar amarelo se afasta, um relógio ao alto e uma criança com mochila na calçada"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect y="186" width="400" height="54" fill="#1e293b"/><path d="M10 212H390" stroke="#facc15" stroke-width="4" stroke-dasharray="22 16"/><g><animateTransform attributeName="transform" type="translate" values="0 0;-14 0;0 0" dur="3.6s" repeatCount="indefinite"/><path d="M36 96q0-14 14-14h170q14 0 14 14v84h-198z" fill="#facc15"/><rect x="36" y="142" width="198" height="7" fill="#14181d"/><rect x="50" y="96" width="36" height="32" rx="3" fill="#cfe3ff"/><circle cx="68" cy="114" r="9" fill="#7c4a21"/><rect x="95" y="96" width="36" height="32" rx="3" fill="#cfe3ff"/><circle cx="113" cy="114" r="9" fill="#7c4a21"/><rect x="140" y="96" width="36" height="32" rx="3" fill="#cfe3ff"/><circle cx="158" cy="114" r="9" fill="#7c4a21"/><rect x="185" y="96" width="36" height="32" rx="3" fill="#cfe3ff"/><circle cx="203" cy="114" r="9" fill="#7c4a21"/><circle cx="82" cy="184" r="17" fill="#14181d"/><circle cx="82" cy="184" r="7" fill="#a9b7c6"/><circle cx="190" cy="184" r="17" fill="#14181d"/><circle cx="190" cy="184" r="7" fill="#a9b7c6"/></g><circle cx="330" cy="116" r="15" fill="#7c4a21"/><path d="M314 114q2-20 18-18 16 2 14 24l-6-10q-14 2-26 4z" fill="#14181d"/><rect x="317" y="132" width="26" height="34" rx="6" fill="#f472b6"/><rect x="341" y="134" width="12" height="24" rx="4" fill="#6aaeff"/><path d="M324 166v24M336 166v24" stroke="#cbd5e1" stroke-width="6"/><circle cx="284" cy="48" r="28" fill="#e6edf3" stroke="#a9b7c6" stroke-width="4"/><path d="M284 48L272 32M284 48l5-18" stroke="#14181d" stroke-width="4" stroke-linecap="round"/><text x="330" y="86" text-anchor="middle" font-size="17" fill="#f472b6" font-weight="700">Rita</text><text x="130" y="60" text-anchor="middle" font-size="17" fill="#e6edf3">10:00 e mais 2 minutos</text></svg>
+'''
+[[visuais]]
+id = "regua"
+secao = "rodar"
+titulo = "A janela fecha quando a marca alcança o minuto 5"
+como = "Régua dos minutos. Os números de baixo mudam com o programa. O ponto vermelho é o que chegou tarde."
+alt = "Eixo de 0 a 8 com a janela de 0 a 5 em azul, pontos nos minutos 1, 3, 4 e 7, um ponto vermelho no 2 e uma linha amarela no 5"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="30" y="60" width="210" height="80" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><path d="M30 140H366" stroke="#a9b7c6" stroke-width="2"/><text x="30" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">0</text><text x="72" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">1</text><text x="114" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">2</text><text x="156" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">3</text><text x="198" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">4</text><text x="240" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">5</text><text x="282" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">6</text><text x="324" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">7</text><text x="366" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">8</text><rect x="58" y="86" width="28" height="28" rx="14" fill="#facc15" stroke="#facc15" stroke-width="2"/><text x="72.0" y="105.76" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">1</text><rect x="184" y="86" width="28" height="28" rx="14" fill="#facc15" stroke="#facc15" stroke-width="2"/><text x="198.0" y="105.76" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">2</text><rect x="142" y="86" width="28" height="28" rx="14" fill="#facc15" stroke="#facc15" stroke-width="2"/><text x="156.0" y="105.76" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">3</text><rect x="310" y="86" width="28" height="28" rx="14" fill="#facc15" stroke="#facc15" stroke-width="2"/><text x="324.0" y="105.76" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">4</text><rect x="100" y="86" width="28" height="28" rx="14" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><text x="114.0" y="105.76" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">5</text><path d="M240 44V148" stroke="#facc15" stroke-width="4"/><text x="248" y="54" text-anchor="start" font-size="16" fill="#facc15">marca fecha aqui</text><text x="135" y="50" text-anchor="middle" font-size="16" fill="#6aaeff">janela 0 a 5</text><text x="200" y="190" text-anchor="middle" font-size="16" fill="#a9b7c6">no ponto: ordem de chegada</text><text x="30" y="234" text-anchor="start" font-size="17" fill="#a9b7c6">marca:</text><text x="130" y="235" font-size="24" font-weight="700" fill="#facc15" data-valor="marca" data-vazio="0">5</text><text x="230" y="234" text-anchor="start" font-size="17" fill="#a9b7c6">soma:</text><text x="330" y="235" font-size="24" font-weight="700" fill="#facc15" data-valor="soma" data-vazio="0">60</text></svg>
+'''

@@ -1,0 +1,165 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Each event has two times: when it happened and when it arrived. Group by when it happened, and the same data will always give the same result."
+imagine = """
+A friend is travelling and sends postcards. Monday's arrives after Wednesday's. If you build the album in the order of the post, she seems to have gone back in time.
+
+The date written on the card says when she was in each city. The delivery mark speaks only of the post. To count cities per week, the date written on the card is the one that counts.
+"""
+
+[preveja]
+intro = """
+The time at which something happened is the **event time**. The time at which the system saw it is the **processing time**. A **window** is a slice of time in which you do the sum. Here the windows last 5 minutes and do not overlap.
+
+The code counts taps on a bus ticket reader that sometimes loses its signal. The minutes are whole numbers after 10:00, so that the model fits on the screen.
+"""
+codigo = '''
+taps = [(1, 1), (4, 4), (2, 8), (3, 8), (6, 8), (9, 9)]
+by_event, by_arrival = {}, {}
+for happened, arrived in taps:
+    window = happened // 5 * 5
+    by_event[window] = by_event.get(window, 0) + 1
+    window = arrived // 5 * 5
+    by_arrival[window] = by_arrival.get(window, 0) + 1
+print(f"By event time: {by_event}")
+print(f"By arrival time: {by_arrival}")
+'''
+pergunta = "The ticket reader lost its signal and sent three taps together at minute 8. Which count shows a false peak in the window that starts at 5: by event or by arrival?"
+resposta = "By arrival: `{0: 2, 5: 4}`. By event time, there were 4 taps between 0 and 5 and 2 between 5 and 10. The peak came from the signal returning, not from passengers."
+
+[rodar]
+intro = "Watch `window` in the third round, with the tap `(2, 8)`. It is 0 at line 4 and 5 at line 6."
+
+[[linhas]]
+n = 1
+faz = "Lists six taps, each with the time it happened and the time it arrived."
+porque = "The three at minute 8 were stuck in the reader without a signal."
+[[linhas]]
+n = 2
+faz = "Creates two empty counts."
+porque = "The same data goes through both, so that the comparison is fair."
+[[linhas]]
+n = 3
+faz = "Goes through the taps in the order they arrived."
+porque = "It is the only order the system knows."
+[[linhas]]
+n = 4
+faz = "Finds the window of the event time."
+porque = "`happened // 5` says which window it is, and `* 5` gives back the minute at which it starts."
+[[linhas]]
+n = 5
+faz = "Adds 1 to that window."
+porque = "A late tap still finds the right window."
+[[linhas]]
+n = 6
+faz = "Finds the window of the arrival time."
+porque = "Only the clock changes. The sum is the same."
+[[linhas]]
+n = 7
+faz = "Adds 1 to the arrival window."
+porque = "The result now depends on the network."
+[[linhas]]
+n = 8
+faz = "Shows the count by event time."
+porque = "If you process it again tomorrow, it comes out the same."
+[[linhas]]
+n = 9
+faz = "Shows the count by arrival."
+porque = "Processed again tomorrow, everything would fall into tomorrow's window."
+
+[quebre]
+intro = "One bus records the time with its time zone, and another records it without. Someone wants to know which tap came first."
+codigo = '''
+from datetime import datetime
+
+tap_a = datetime.fromisoformat("2026-12-26T10:04:00-03:00")
+tap_b = datetime.fromisoformat("2026-12-26T13:02:00")
+first = min(tap_a, tap_b)
+print(f"First: {first}")
+'''
+ler = "The last line says `TypeError` and gives the reason: one date has no time zone (*naive*) and the other has one (*aware*). Python refuses to compare them, and that is lucky. Many systems would compare only the figures and say that 10:04 came before 13:02."
+conserto = '''
+from datetime import datetime, timezone
+
+tap_a = datetime.fromisoformat("2026-12-26T10:04:00-03:00")
+tap_b = datetime.fromisoformat("2026-12-26T13:02:00+00:00")
+first = min(tap_a, tap_b)
+print(f"First: {first.astimezone(timezone.utc)}")
+'''
+porque = "With the zone stated, 10:04 in Brasília is 13:04 in UTC, and the second tap came first. Whoever produces the event has to record the zone. Filling in a guess when reading swaps a visible error for an invisible one."
+
+[agora]
+pedido = """
+The lesson's window is called **tumbling**. A **sliding** window answers "how many in the last 10 minutes, every 5". It overlaps, so each event goes into more than one.
+
+Count the taps at minutes `[1, 4, 6, 9, 12]` in 10-minute windows that start at 0, 5 and 10.
+"""
+dica = "For each start, count the minutes where `start <= m < start + 10`. The end is left out."
+solucao = '''
+minutes = [1, 4, 6, 9, 12]
+for start in [0, 5, 10]:
+    inside = [m for m in minutes if start <= m < start + 10]
+    print(f"From {start} to {start + 10}: {len(inside)} taps {inside}")
+'''
+explica = "Minutes 6, 9 and 12 appear in two windows. So you cannot add up sliding windows to get the day's total. Each event takes up size divided by step: here, 10 divided by 5, which is 2 windows. Minutes 1 and 4 would also go into the one that starts at -5, which we did not ask for."
+
+[lembrar]
+resumo = "Event time says which window the event belongs to. Arrival time says how the journey went."
+[[lembrar.perguntas]]
+p = "When is arrival time a good choice?"
+r = "When the question is about the system itself, such as \"how many events did we receive per minute\"."
+[[lembrar.perguntas]]
+p = "What is a session window?"
+r = "A window that closes after a time without activity. Each key has its own, and the size varies."
+[[lembrar.perguntas]]
+p = "A device's clock is fast. What happens?"
+r = "Its events fall into windows in the future. Keep the arrival time as well: the difference between the two reveals the wrong clock."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Akidau and others (2015), The dataflow model"
+url = "https://doi.org/10.14778/2824032.2824076"
+apoia = "The difference between event time and processing time, and windows as the \"where\" of the sum. DOI 10.14778/2824032.2824076."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: event time and processing time"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/"
+apoia = "Why processing time does not always give the same result. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: windows"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/"
+apoia = "Tumbling, sliding, session and global windows, with the start included and the end excluded."
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: datetime"
+url = "https://docs.python.org/3/library/datetime.html"
+apoia = "Dates with and without a time zone, and why they cannot be compared."
+
+[[visuais]]
+id = "postais"
+secao = "imagine"
+titulo = "The album follows the date on the card, not the delivery mark"
+como = "Illustration. The cards are in the order they arrived. The large number is the day of the trip."
+alt = "Three postcards in order of arrival, with days 1, 3 and 2. An arrow takes the day 2 card to its place between the others"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="16" y="82" width="112" height="82" rx="4" fill="#e6edf3"/><rect x="22" y="88" width="56" height="70" fill="#6aaeff"/><path d="M22 158l20-30 14 16 10-12 12 26z" fill="#14181d" opacity=".55"/><circle cx="62" cy="104" r="8" fill="#facc15"/><rect x="102" y="88" width="20" height="22" fill="#a16207"/><text x="100" y="146" text-anchor="middle" font-size="30" fill="#14181d" font-weight="700">1</text><text x="72" y="190" text-anchor="middle" font-size="16" fill="#a9b7c6">arrived 1st</text><rect x="144" y="82" width="112" height="82" rx="4" fill="#e6edf3"/><rect x="150" y="88" width="56" height="70" fill="#34d399"/><path d="M150 158l20-30 14 16 10-12 12 26z" fill="#14181d" opacity=".55"/><circle cx="190" cy="104" r="8" fill="#facc15"/><rect x="230" y="88" width="20" height="22" fill="#a16207"/><text x="228" y="146" text-anchor="middle" font-size="30" fill="#14181d" font-weight="700">3</text><text x="200" y="190" text-anchor="middle" font-size="16" fill="#a9b7c6">arrived 2nd</text><rect x="272" y="82" width="112" height="82" rx="4" fill="#e6edf3"/><rect x="278" y="88" width="56" height="70" fill="#fb8b8b"/><path d="M278 158l20-30 14 16 10-12 12 26z" fill="#14181d" opacity=".55"/><circle cx="318" cy="104" r="8" fill="#facc15"/><rect x="358" y="88" width="20" height="22" fill="#a16207"/><text x="356" y="146" text-anchor="middle" font-size="30" fill="#14181d" font-weight="700">2</text><text x="328" y="190" text-anchor="middle" font-size="16" fill="#a9b7c6">arrived 3rd</text><path d="M328 76L328 44L136 44L136 76" fill="none" stroke="#facc15" stroke-width="2.5"/><polygon points="136 78 130 67 142 67" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M328 76L328 44L136 44L136 76"/></circle><text x="232" y="32" text-anchor="middle" font-size="17" fill="#facc15">right place for day 2</text><text x="200" y="224" text-anchor="middle" font-size="16" fill="#e6edf3">number: day of the trip</text></svg>
+'''
+[[visuais]]
+id = "barras"
+secao = "rodar"
+titulo = "The 10:05 peak exists only if you count by arrival"
+como = "Bars. Compare the two colours in each window."
+alt = "Bars per window: by event, 4 and 2 taps; by arrival, 2 and 4"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M24 196H380" stroke="#a9b7c6" stroke-width="2"/><rect x="52" y="76" width="52" height="120" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="78" y="68" text-anchor="middle" font-size="20" fill="#e6edf3" font-weight="700">4</text><rect x="114" y="136" width="52" height="60" rx="9" fill="#432426" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="140" y="128" text-anchor="middle" font-size="20" fill="#e6edf3" font-weight="700">2</text><text x="109" y="218" text-anchor="middle" font-size="16" fill="#a9b7c6">from 10:00</text><rect x="228" y="136" width="52" height="60" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="254" y="128" text-anchor="middle" font-size="20" fill="#e6edf3" font-weight="700">2</text><rect x="290" y="76" width="52" height="120" rx="9" fill="#432426" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="316" y="68" text-anchor="middle" font-size="20" fill="#e6edf3" font-weight="700">4</text><text x="285" y="218" text-anchor="middle" font-size="16" fill="#a9b7c6">from 10:05</text><rect x="60" y="16" width="16" height="16" rx="3" fill="#6aaeff"/><rect x="220" y="16" width="16" height="16" rx="3" fill="#fb8b8b"/><text x="84" y="30" text-anchor="start" font-size="16" fill="#6aaeff">event time</text><text x="244" y="30" text-anchor="start" font-size="16" fill="#fb8b8b">arrival</text><text x="200" y="242" text-anchor="middle" font-size="16" fill="#e6edf3">taps per 5-minute window</text></svg>
+'''
+[[visuais]]
+id = "janelas"
+secao = "agora"
+titulo = "Sliding windows overlap; tumbling ones do not"
+como = "Timeline in minutes. The blue bands are tumbling, 5 minutes each. The purple ones slide: 10 minutes, every 5."
+alt = "Axis from 0 to 20 minutes with five dots; four blue bands side by side and three purple bands that partly cover each other"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M30 62H370" stroke="#a9b7c6" stroke-width="2"/><path d="M30 56v12" stroke="#a9b7c6" stroke-width="2"/><text x="30" y="88" text-anchor="middle" font-size="15" fill="#a9b7c6">0</text><path d="M115 56v12" stroke="#a9b7c6" stroke-width="2"/><text x="115" y="88" text-anchor="middle" font-size="15" fill="#a9b7c6">5</text><path d="M200 56v12" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="88" text-anchor="middle" font-size="15" fill="#a9b7c6">10</text><path d="M285 56v12" stroke="#a9b7c6" stroke-width="2"/><text x="285" y="88" text-anchor="middle" font-size="15" fill="#a9b7c6">15</text><path d="M370 56v12" stroke="#a9b7c6" stroke-width="2"/><text x="370" y="88" text-anchor="middle" font-size="15" fill="#a9b7c6">20</text><circle cx="47" cy="62" r="7" fill="#facc15"/><circle cx="98" cy="62" r="7" fill="#facc15"/><circle cx="132" cy="62" r="7" fill="#facc15"/><circle cx="183" cy="62" r="7" fill="#facc15"/><circle cx="234" cy="62" r="7" fill="#facc15"/><text x="200" y="32" text-anchor="middle" font-size="16" fill="#facc15">taps</text><rect x="31" y="102" width="83" height="26" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="72.5" y="120.4" text-anchor="middle" font-size="15" fill="#e6edf3">tumbling</text><rect x="116" y="102" width="83" height="26" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="157.5" y="120.4" text-anchor="middle" font-size="15" fill="#e6edf3">tumbling</text><rect x="201" y="102" width="83" height="26" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="242.5" y="120.4" text-anchor="middle" font-size="15" fill="#e6edf3">tumbling</text><rect x="286" y="102" width="83" height="26" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="327.5" y="120.4" text-anchor="middle" font-size="15" fill="#e6edf3">tumbling</text><rect x="30" y="142" width="170" height="28" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="115.0" y="161.4" text-anchor="middle" font-size="15" fill="#e6edf3">sliding 0 to 10</text><rect x="115" y="176" width="170" height="28" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200.0" y="195.4" text-anchor="middle" font-size="15" fill="#e6edf3">sliding 5 to 15</text><rect x="200" y="210" width="170" height="28" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="285.0" y="229.4" text-anchor="middle" font-size="15" fill="#e6edf3">sliding 10 to 20</text></svg>
+'''

@@ -1,0 +1,206 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O Kafka Connect copia dados entre sistemas e o Kafka sem um programa por tabela. Ele guarda até onde leu; se cair entre publicar e guardar, publica de novo, e quem lê precisa reconhecer a repetição."
+imagine = """
+A secretária do clube anota cada mudança em um caderno: sócia nova, telefone trocado, saída. Uma pessoa copia essas linhas para o mural do corredor e marca com um clipe até onde copiou.
+
+Ela nunca interrompe a secretária. Se for chamada logo depois de prender um bilhete e antes de mover o clipe, na volta vai prender o mesmo bilhete outra vez. Quem lê o mural percebe a repetição pelo número da linha.
+"""
+
+[preveja]
+intro = """
+O **CDC** lê o log do banco e transforma cada mudança em evento. O **Debezium** é um conjunto de conectores que faz isso, e o **Kafka Connect** é o programa que executa conectores. No evento, `c` é criação, `u` é atualização e `d` é exclusão.
+
+O código é um modelo pequeno: um log de banco com quatro mudanças e um conector que cai uma vez. Não há banco, Kafka nem Debezium de verdade.
+"""
+codigo = '''
+log_banco = [("c", 1, "Ana"), ("u", 1, "Ana Reis"), ("c", 2, "Bia"), ("d", 2, None)]
+topico = []
+salvo = 0
+for tentativa in [1, 2]:
+    for posicao in range(salvo, len(log_banco)):
+        operacao, chave, nome = log_banco[posicao]
+        topico.append((posicao, operacao, chave, nome))
+        if tentativa == 1 and posicao == 2:
+            print("O conector caiu antes de salvar a posição")
+            break
+        salvo = posicao + 1
+print(f"Posições no tópico: {[m[0] for m in topico]}")
+'''
+pergunta = "O banco tem 4 mudanças. Quantos eventos chegam ao tópico: 3, 4 ou 5?"
+resposta = "Chegam 5. A posição 2 foi publicada, mas não foi salva. Na segunda tentativa o conector recomeça na 2 e a publica outra vez. Nada se perdeu, e algo se repetiu."
+
+[rodar]
+intro = "Olhe `salvo` quando o conector cai: ele vale 2, a posição que ainda não foi dada como feita. É dali que tudo recomeça."
+
+[[linhas]]
+n = 1
+faz = "Cria o log do banco, com operação, chave e nome."
+porque = "O banco já grava esse log para se recuperar de quedas. O conector só lê."
+[[linhas]]
+n = 2
+faz = "Cria o tópico vazio."
+porque = "Por padrão, o Debezium cria um tópico para cada tabela."
+[[linhas]]
+n = 3
+faz = "Guarda a próxima posição a ler."
+porque = "No modo distribuído, o Connect guarda essa posição em um tópico do próprio Kafka."
+[[linhas]]
+n = 4
+faz = "Dá duas vidas ao conector."
+porque = "A segunda faz o papel do reinício."
+[[linhas]]
+n = 5
+faz = "Percorre o log a partir da posição salva."
+porque = "É a posição salva, e não a memória do programa, que decide o recomeço."
+[[linhas]]
+n = 6
+faz = "Separa os três dados da mudança."
+porque = "A exclusão também está no log. Uma consulta à tabela nunca a mostraria."
+[[linhas]]
+n = 7
+faz = "Publica o evento com a posição de origem."
+porque = "A posição vai junto porque é ela que permite reconhecer a repetição."
+[[linhas]]
+n = 8
+faz = "Escolhe o instante da queda."
+porque = "Ela vem depois de publicar e antes de salvar. É o pior momento possível."
+[[linhas]]
+n = 9
+faz = "Registra a queda."
+porque = "No sistema real, o alerta sai do estado da tarefa do conector."
+[[linhas]]
+n = 10
+faz = "Interrompe esta vida do conector."
+porque = "A posição 2 ficou publicada e não foi salva."
+[[linhas]]
+n = 11
+faz = "Salva a próxima posição."
+porque = "Salvar depois de publicar é o que evita a perda. O preço é a repetição."
+[[linhas]]
+n = 12
+faz = "Mostra as posições que chegaram ao tópico."
+porque = "O 2 aparece duas vezes, em ordem."
+
+[arquitetura]
+decisao = "O caso é fictício. O clube Maré Alta tem um PostgreSQL com 30 tabelas e quer avisar três sistemas a cada mudança de cadastro. A decisão: **Debezium no Kafka Connect** em modo distribuído, com dois servidores, lendo só as 4 tabelas combinadas com quem cuida do banco. Todo leitor aplica as mudanças por chave e posição, para tolerar repetição."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**O conector fica parado por muito tempo.** O PostgreSQL guarda o log que o conector ainda não leu, e o disco do banco enche. Crie um alerta e um limite antes do primeiro uso.
+
+**A estrutura das tabelas é instável.** O evento copia a tabela. Se ela muda toda semana, prefira uma tabela de eventos feita para fora, o padrão **outbox**.
+
+**Um atraso de horas é aceitável.** Uma carga incremental agendada tem menos peças para cuidar.
+"""
+[[arquitetura.opcoes]]
+nome = "Debezium no Kafka Connect"
+ganha = "Captura também exclusões e mudanças intermediárias, sem alterar o sistema de origem."
+custa = "Mais um serviço para operar e uma permissão especial no banco."
+motivo = "Escolhida: três sistemas precisam das exclusões, e o cadastro não pode ser alterado agora."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Consulta periódica por data de alteração"
+ganha = "Usa SQL comum e nenhuma peça nova."
+custa = "Não vê linhas apagadas e perde o que mudou duas vezes entre as consultas."
+motivo = "Recusada: a saída de uma sócia ficaria invisível."
+[[arquitetura.opcoes]]
+nome = "O sistema grava no banco e publica no Kafka"
+ganha = "O evento nasce com o significado do negócio."
+custa = "São duas gravações sem transação comum. Uma queda entre elas deixa os dois lados diferentes."
+motivo = "Recusada: troca a repetição, que se resolve, por divergência, que se esconde."
+
+[quebre]
+intro = "Um dos leitores monta uma lista de sócias. Para cada evento de criação, ele acrescenta uma linha."
+codigo = '''
+topico = [(0, "c", 1, "Ana"), (1, "u", 1, "Ana Reis"), (2, "c", 2, "Bia"), (2, "c", 2, "Bia")]
+socias = []
+for posicao, operacao, chave, nome in topico:
+    if operacao == "c":
+        socias.append(nome)
+print(f"{len(socias)} sócias: {socias}")
+'''
+ler = "São duas pessoas, e a lista diz 3. A Bia entrou duas vezes por causa do evento repetido. Há um segundo erro escondido: a Ana mudou de nome, e a lista não sabe, porque o programa ignora `u`."
+conserto = '''
+topico = [(0, "c", 1, "Ana"), (1, "u", 1, "Ana Reis"), (2, "c", 2, "Bia"), (2, "c", 2, "Bia")]
+socias, aplicado = {}, -1
+for posicao, operacao, chave, nome in topico:
+    if posicao <= aplicado:
+        continue
+    if operacao == "d":
+        socias.pop(chave, None)
+    else:
+        socias[chave] = nome
+    aplicado = posicao
+print(f"{len(socias)} sócias: {list(socias.values())}")
+'''
+porque = "A posição descarta o que já foi aplicado, e a chave faz criação e atualização terem o mesmo efeito. O modelo tem uma partição só. Com várias, guarde a última posição aplicada para cada chave, junto com o dado."
+
+[agora]
+pedido = """
+O log do banco não guarda a história toda. Por isso, na primeira vez, o Debezium tira uma **foto**: lê as linhas atuais como eventos `r` e depois segue o log a partir da posição da foto.
+
+A tabela tem Ana e Bia na posição 3. Depois vêm as mudanças `(3, "c", 3, "Caio")` e `(4, "d", 2, None)`. Monte os eventos e a tabela final.
+"""
+dica = "Transforme cada linha da foto em um evento com operação `r`. Aplique `r`, `c` e `u` do mesmo jeito."
+solucao = '''
+foto = {1: "Ana", 2: "Bia"}
+mudancas = [(3, "c", 3, "Caio"), (4, "d", 2, None)]
+eventos = [(2, "r", chave, nome) for chave, nome in foto.items()] + mudancas
+tabela = {}
+for posicao, operacao, chave, nome in eventos:
+    if operacao == "d":
+        tabela.pop(chave, None)
+    else:
+        tabela[chave] = nome
+print(f"Operações: {[e[1] for e in eventos]}")
+print(f"Tabela: {tabela}")
+'''
+explica = "Quem chega pelo tópico recebe a mesma tabela que o banco tem, sem carga à parte. O modelo usa a última posição coberta pela foto, 2, e continua na 3. Foto e log se encaixam sem buraco porque a posição foi anotada."
+
+[lembrar]
+resumo = "O conector lê o log, publica e só depois salva a posição. Quem lê aplica por chave e ignora posição repetida."
+[[lembrar.perguntas]]
+p = "Quem executa o conector: o broker?"
+r = "Não. É o Kafka Connect, um programa à parte, com servidores próprios. No modo distribuído, as tarefas mudam de servidor quando um cai."
+[[lembrar.perguntas]]
+p = "Qual é a garantia do Debezium quando algo dá errado?"
+r = "Não perde mudanças, mas pode repetir algumas na recuperação. A documentação fala em \"no mínimo uma vez\" nesses casos."
+[[lembrar.perguntas]]
+p = "Que risco o conector parado traz ao PostgreSQL de origem?"
+r = "O banco guarda o log ainda não lido, inclusive durante a parada. O disco pode encher e afetar o sistema principal."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Andreakis e Papapanagiotou (2020), DBLog: A Watermark Based Change-Data-Capture Framework"
+url = "https://doi.org/10.48550/arXiv.2010.12597"
+apoia = "O log não guarda a história toda, e a foto precisa ser combinada com ele. É um preprint, sem revisão por pares informada. DOI 10.48550/arXiv.2010.12597."
+[[fontes]]
+tipo = "oficial"
+texto = "Debezium 3.8: conector para PostgreSQL"
+url = "https://debezium.io/documentation/reference/stable/connectors/postgresql.html"
+apoia = "A foto inicial, as operações do evento, a garantia em falhas e o log retido durante a parada. Consultado em 26 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: guia do Kafka Connect"
+url = "https://kafka.apache.org/44/kafka-connect/user-guide/"
+apoia = "O modo distribuído, os tópicos internos de posição e configuração, e os limites do \"exatamente uma vez\" nos conectores."
+
+[[visuais]]
+id = "mural"
+secao = "imagine"
+titulo = "O bilhete foi preso, mas o clipe não andou"
+como = "Ilustração. O caderno é o log do banco, o mural é o tópico, e o clipe amarelo é a posição salva."
+alt = "Um caderno com linhas de 0 a 3 e um clipe na linha 2. Ao lado, um mural de cortiça com bilhetes 0, 1, 2 e outro 2"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="40" width="132" height="190" rx="5" fill="#e6edf3"/><rect x="14" y="40" width="14" height="190" fill="#6aaeff"/><rect x="214" y="40" width="174" height="190" rx="6" fill="#a16207" stroke="#5b3517" stroke-width="7"/><text x="44" y="78" text-anchor="start" font-size="18" fill="#14181d" font-weight="700">0  c</text><path d="M84 72h46" stroke="#94a3b8" stroke-width="3"/><text x="44" y="120" text-anchor="start" font-size="18" fill="#14181d" font-weight="700">1  u</text><path d="M84 114h46" stroke="#94a3b8" stroke-width="3"/><text x="44" y="162" text-anchor="start" font-size="18" fill="#14181d" font-weight="700">2  c</text><path d="M84 156h46" stroke="#94a3b8" stroke-width="3"/><text x="44" y="204" text-anchor="start" font-size="18" fill="#14181d" font-weight="700">3  d</text><path d="M84 198h46" stroke="#94a3b8" stroke-width="3"/><path d="M136 142h26a9 9 0 0 1 0 18h-34a6 6 0 0 1 0-12h28" fill="none" stroke="#facc15" stroke-width="4"/><rect x="230" y="58" width="60" height="56" fill="#e6edf3"/><circle cx="260" cy="62" r="6" fill="#dc2626"/><text x="260" y="98" text-anchor="middle" font-size="22" fill="#14181d" font-weight="700">0</text><rect x="308" y="64" width="60" height="56" fill="#e6edf3"/><circle cx="338" cy="68" r="6" fill="#dc2626"/><text x="338" y="104" text-anchor="middle" font-size="22" fill="#14181d" font-weight="700">1</text><rect x="232" y="142" width="60" height="56" fill="#e6edf3"/><circle cx="262" cy="146" r="6" fill="#dc2626"/><text x="262" y="182" text-anchor="middle" font-size="22" fill="#14181d" font-weight="700">2</text><rect x="308" y="148" width="60" height="56" fill="#fb8b8b"/><circle cx="338" cy="152" r="6" fill="#dc2626"/><text x="338" y="188" text-anchor="middle" font-size="22" fill="#14181d" font-weight="700">2</text><path d="M168 100L206 100" fill="none" stroke="#facc15" stroke-width="2.5"/><polygon points="208 100 197 94 197 106" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M168 100L206 100"/></circle><text x="80" y="26" text-anchor="middle" font-size="16" fill="#6aaeff">log do banco</text><text x="300" y="26" text-anchor="middle" font-size="16" fill="#facc15">tópico</text></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "O conector publica primeiro e salva a posição depois"
+como = "Fluxo. Siga as setas da origem ao destino. A caixa de posições fica dentro do Kafka."
+alt = "O log do PostgreSQL é lido pelo conector Debezium, que publica no tópico e depois salva a posição; os leitores aplicam por chave"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="20" y="20" width="150" height="52" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="95.0" y="42.0" text-anchor="middle" font-size="17" fill="#e6edf3">PostgreSQL</text><text x="95.0" y="61.0" text-anchor="middle" font-size="15" fill="#a9b7c6">log do banco</text><rect x="230" y="20" width="150" height="52" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="305.0" y="42.0" text-anchor="middle" font-size="17" fill="#e6edf3">Debezium</text><text x="305.0" y="61.0" text-anchor="middle" font-size="15" fill="#a9b7c6">no Connect</text><rect x="20" y="118" width="360" height="86" rx="12" fill="none" stroke="#facc15" stroke-width="2"/><text x="200" y="224" text-anchor="middle" font-size="16" fill="#facc15">Kafka</text><rect x="36" y="136" width="150" height="52" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="111.0" y="158.0" text-anchor="middle" font-size="17" fill="#e6edf3">tópico</text><text x="111.0" y="177.0" text-anchor="middle" font-size="15" fill="#a9b7c6">eventos</text><rect x="216" y="136" width="150" height="52" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="291.0" y="158.0" text-anchor="middle" font-size="17" fill="#e6edf3">posições</text><text x="291.0" y="177.0" text-anchor="middle" font-size="15" fill="#a9b7c6">tópico interno</text><path d="M170 46L226 46" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><polygon points="228 46 217 40 217 52" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M170 46L226 46"/></circle><text x="198" y="90" text-anchor="end" font-size="16" fill="#a9b7c6">1 publica</text><text x="326" y="100" text-anchor="start" font-size="16" fill="#a9b7c6">2 salva</text><path d="M256 72L256 98L111 98L111 132" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><polygon points="111 134 105 123 117 123" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M256 72L256 98L111 98L111 132"/></circle><path d="M316 72L316 132" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><polygon points="316 134 310 123 322 123" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M316 72L316 132"/></circle><rect x="36" y="238" width="150" height="44" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="111.0" y="266.12" text-anchor="middle" font-size="17" fill="#e6edf3">leitores</text><path d="M111 188L111 234" fill="none" stroke="#34d399" stroke-width="2.5"/><polygon points="111 236 105 225 117 225" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M111 188L111 234"/></circle></svg>
+'''

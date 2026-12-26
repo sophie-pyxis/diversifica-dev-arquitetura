@@ -1,0 +1,191 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O registro de esquemas compara o formato novo com o antigo antes da publicação. Ele responde a uma pergunta: quem tem um formato consegue ler dados escritos com o outro?"
+imagine = """
+Uma escola troca a ficha de matrícula. A secretaria tem fichas antigas no arquivo e ainda recebe algumas no modelo velho. Os professores têm um gabarito que diz onde achar cada resposta.
+
+Se a ficha nova ganha a pergunta "turno" e o gabarito diz "se estiver em branco, considere manhã", todos continuam trabalhando. Se o gabarito exige o turno, ninguém consegue ler as fichas antigas. Melhor descobrir isso antes de imprimir mil fichas.
+"""
+
+[preveja]
+intro = """
+Um **esquema** descreve os campos de um evento. O **registro de esquemas** guarda as versões e recusa a que quebra a regra combinada. `BACKWARD` quer dizer: quem usa o esquema novo lê dados antigos. `FORWARD`: quem usa o antigo lê dados novos.
+
+O modelo abaixo só olha campos que faltam, no espírito das regras do formato Avro. Ele não confere tipos, apelidos nem uniões, e não é um registro de verdade.
+"""
+codigo = '''
+def le(leitor, escritor):
+    return all(campo in escritor or tem_padrao for campo, tem_padrao in leitor.items())
+
+v1 = {"aluna": False, "turma": False}
+propostas = {
+    "turno com padrão": {"aluna": False, "turma": False, "turno": True},
+    "turno obrigatório": {"aluna": False, "turma": False, "turno": False},
+    "turma removida": {"aluna": False},
+}
+for nome, v2 in propostas.items():
+    print(f"{nome}: BACKWARD {le(v2, v1)}, FORWARD {le(v1, v2)}")
+'''
+pergunta = "`True` e `False` dizem se o campo tem valor padrão. O campo novo **obrigatório** passa em `BACKWARD`: `True` ou `False`?"
+resposta = "`False`. Quem usa o esquema novo exige `turno`, e os dados antigos não têm. Já em `FORWARD` passa: quem usa o antigo ignora o campo que não conhece."
+
+[rodar]
+intro = "Compare as três linhas da saída. Só a primeira proposta passa nos dois sentidos."
+
+[[linhas]]
+n = 1
+faz = "Define a pergunta: este leitor consegue ler o que aquele escritor produziu?"
+porque = "Toda regra de compatibilidade é esta pergunta, feita em um sentido ou no outro."
+[[linhas]]
+n = 2
+faz = "Confere cada campo do leitor: ou o dado traz, ou existe um padrão."
+porque = "Campos que só o escritor tem ficam de fora da conta, porque o leitor os ignora."
+[[linhas]]
+n = 4
+faz = "Descreve a versão em uso, com dois campos obrigatórios."
+porque = "`False` quer dizer \"sem valor padrão\"."
+[[linhas]]
+n = 5
+faz = "Abre a lista de mudanças propostas."
+porque = "Cada uma seria um pedido de publicação ao registro."
+[[linhas]]
+n = 6
+faz = "Acrescenta `turno` com valor padrão."
+porque = "É a mudança mais segura: ninguém é pego de surpresa."
+[[linhas]]
+n = 7
+faz = "Acrescenta `turno` sem padrão."
+porque = "O dado antigo não tem como responder a essa exigência."
+[[linhas]]
+n = 8
+faz = "Remove `turma`, que era obrigatória."
+porque = "Quem ainda usa a versão 1 vai procurar esse campo."
+[[linhas]]
+n = 10
+faz = "Percorre as propostas."
+porque = "O teste roda antes de publicar, quando recusar custa pouco."
+[[linhas]]
+n = 11
+faz = "Faz a pergunta nos dois sentidos e mostra as respostas."
+porque = "Trocar a ordem dos argumentos troca `BACKWARD` por `FORWARD`."
+
+[arquitetura]
+decisao = "O caso é fictício. A rede de escolas Ipê publica matrículas que seis sistemas leem, e dois deles releem o tópico desde o começo todo mês. A decisão: regra **BACKWARD_TRANSITIVE**, que compara com todas as versões anteriores, verificação do esquema no teste automático de cada mudança, e um tópico novo quando a mudança for incompatível. O registro da Confluent, usado aqui como exemplo, vem com `BACKWARD`, que compara só com a última."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**Você não controla quem lê.** Se produtores precisam mudar antes dos leitores, `FORWARD` ou `FULL` combina mais.
+
+**Ninguém relê o passado.** Com retenção curta e leitores em dia, comparar só com a última versão pode ser suficiente.
+
+**O significado muda.** Nenhum modo percebe que "nota" passou de 0 a 10 para 0 a 100. Isso pede campo novo, aviso e teste de quem usa.
+"""
+[[arquitetura.opcoes]]
+nome = "BACKWARD_TRANSITIVE"
+ganha = "O leitor atualizado lê todas as versões ainda guardadas."
+custa = "Os leitores precisam ser atualizados antes dos produtores."
+motivo = "Escolhida: dois sistemas releem o tópico inteiro, com dados de todas as versões."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "FULL_TRANSITIVE"
+ganha = "Produtores e leitores mudam em qualquer ordem."
+custa = "Só permite acrescentar e remover campos com valor padrão."
+motivo = "Recusada por ora: impediria remover um campo obrigatório antigo que já está planejado para sair."
+[[arquitetura.opcoes]]
+nome = "Sem verificação, combinando por mensagem"
+ganha = "Nenhuma peça nova."
+custa = "O erro aparece em produção, na máquina de quem lê."
+motivo = "Recusada: com seis leitores, alguém sempre fica sem saber."
+
+[quebre]
+intro = "A equipe publicou o esquema com `turno` obrigatório sem passar pelo teste. O leitor novo começou a reler o tópico e encontrou uma ficha antiga."
+codigo = '''
+eventos = [
+    {"aluna": "Lia", "turma": "5B", "turno": "tarde"},
+    {"aluna": "Davi", "turma": "5A"},
+]
+for evento in eventos:
+    print(evento["aluna"], evento["turno"])
+'''
+ler = """
+A última linha diz `KeyError`: o programa pediu uma chave que o dicionário não tem. A mensagem mostra qual. A primeira ficha funcionou, e é por isso que esse erro costuma escapar do teste feito só com dados novos.
+
+Um leitor de fluxo que para aqui não avança. Ao reiniciar, encontra a mesma ficha e para de novo.
+"""
+conserto = '''
+PADROES = {"turno": "manhã"}
+eventos = [
+    {"aluna": "Lia", "turma": "5B", "turno": "tarde"},
+    {"aluna": "Davi", "turma": "5A"},
+]
+for evento in eventos:
+    completo = {**PADROES, **evento}
+    print(completo["aluna"], completo["turno"])
+'''
+porque = "O padrão preenche o que falta, e o valor do evento vence quando existe. No Avro, essa regra mora no esquema de quem lê. Escolha um padrão honesto: se \"manhã\" puder ser mentira, use \"não informado\"."
+
+[agora]
+pedido = """
+A versão 1 tem `aluna`. A versão 2 acrescentou `turno` com padrão. A versão 3 quer tornar `turno` obrigatório, sem padrão.
+
+Compare a versão 3 só com a última e depois com todas as anteriores. Os dois testes dão a mesma resposta?
+"""
+dica = "Reaproveite a função da aula. `all(...)` responde pelas versões todas de uma vez."
+solucao = '''
+def le(leitor, escritor):
+    return all(campo in escritor or tem_padrao for campo, tem_padrao in leitor.items())
+
+v1 = {"aluna": False}
+v2 = {"aluna": False, "turno": True}
+v3 = {"aluna": False, "turno": False}
+print(f"BACKWARD: {le(v3, v2)}")
+print(f"BACKWARD_TRANSITIVE: {all(le(v3, antiga) for antiga in [v1, v2])}")
+'''
+explica = "Não. Contra a versão 2 a mudança passa, porque os dados dela já trazem `turno`. Contra a versão 1 falha. Duas mudanças aceitas uma a uma podem, juntas, impedir a leitura do começo do tópico."
+
+[lembrar]
+resumo = "Teste o esquema novo contra os dados que ainda existem, no sentido em que as equipes vão atualizar."
+[[lembrar.perguntas]]
+p = "Em `BACKWARD`, quem atualiza primeiro?"
+r = "Os leitores. Eles já conseguem ler o formato antigo e ficam prontos para o novo."
+[[lembrar.perguntas]]
+p = "Renomear um campo é compatível?"
+r = "Em geral, não: equivale a remover um e acrescentar outro. No Avro, um apelido (*alias*) no esquema de quem lê pode ligar os dois nomes, se a biblioteca usada oferecer isso."
+[[lembrar.perguntas]]
+p = "O registro aceitou a mudança. Ela é segura para o negócio?"
+r = "O registro confere a forma. Trocar a unidade de um valor passa em qualquer modo e muda o resultado de quem lê."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Overeem, Spoor e Jansen (2017), The dark side of event sourcing: Managing data conversion"
+url = "https://doi.org/10.1109/SANER.2017.7884621"
+apoia = "O problema de mudar a estrutura de eventos que já foram gravados e não são reescritos. DOI 10.1109/SANER.2017.7884621."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Avro 1.12.0: especificação, resolução de esquemas"
+url = "https://avro.apache.org/docs/1.12.0/specification/"
+apoia = "O leitor usa o valor padrão quando o campo falta e recebe um erro quando não há padrão."
+[[fontes]]
+tipo = "oficial"
+texto = "Confluent: evolução e compatibilidade de esquemas"
+url = "https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html"
+apoia = "Os modos, o padrão `BACKWARD` e a tabela de mudanças aceitas. É a documentação de um fornecedor, consultada em 26 de dezembro de 2026."
+
+[[visuais]]
+id = "ficha"
+secao = "imagine"
+titulo = "O gabarito novo precisa saber o que fazer com a ficha antiga"
+como = "Ilustração. A ficha da esquerda é antiga e não tem o turno. A etiqueta amarela é o valor padrão do gabarito."
+alt = "Uma ficha com nome e turma e um espaço tracejado onde estaria o turno; ao lado, um gabarito com três campos e uma etiqueta que diz manhã"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="16" y="46" width="150" height="180" rx="5" fill="#e6edf3"/><rect x="236" y="46" width="150" height="180" rx="5" fill="#cfe3ff"/><text x="91" y="32" text-anchor="middle" font-size="17" fill="#a9b7c6" font-weight="700">ficha antiga</text><text x="311" y="32" text-anchor="middle" font-size="17" fill="#6aaeff" font-weight="700">gabarito novo</text><text x="28" y="80" text-anchor="start" font-size="15" fill="#475569">aluna</text><text x="248" y="80" text-anchor="start" font-size="15" fill="#1e3a5f">aluna</text><rect x="28" y="87" width="124" height="25" rx="3" fill="#fff"/><text x="38" y="105" text-anchor="start" font-size="17" fill="#14181d" font-weight="700">Davi</text><rect x="248" y="87" width="124" height="25" rx="3" fill="#fff"/><text x="28" y="134" text-anchor="start" font-size="15" fill="#475569">turma</text><text x="248" y="134" text-anchor="start" font-size="15" fill="#1e3a5f">turma</text><rect x="28" y="141" width="124" height="25" rx="3" fill="#fff"/><text x="38" y="159" text-anchor="start" font-size="17" fill="#14181d" font-weight="700">5A</text><rect x="248" y="141" width="124" height="25" rx="3" fill="#fff"/><text x="28" y="188" text-anchor="start" font-size="15" fill="#475569">turno</text><text x="248" y="188" text-anchor="start" font-size="15" fill="#1e3a5f">turno</text><rect x="28" y="195" width="124" height="25" rx="3" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6 5"/><rect x="248" y="195" width="124" height="25" rx="3" fill="#facc15"/><text x="310" y="213" text-anchor="middle" font-size="17" fill="#14181d" font-weight="700">manhã</text><path d="M158 207L242 207" fill="none" stroke="#facc15" stroke-width="2.5"/><polygon points="244 207 233 201 233 213" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M158 207L242 207"/></circle></svg>
+'''
+[[visuais]]
+id = "modos"
+secao = "linhas"
+titulo = "O campo com valor padrão passa nos dois sentidos"
+como = "Tabela. Cada linha é uma mudança; cada coluna, um modo. O visto quer dizer que passa."
+alt = "Tabela: turno com padrão passa em BACKWARD e FORWARD; turno obrigatório só em FORWARD; turma removida só em BACKWARD"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><text x="232" y="34" text-anchor="middle" font-size="16" fill="#6aaeff" font-weight="700">BACKWARD</text><text x="340" y="34" text-anchor="middle" font-size="16" fill="#c084fc" font-weight="700">FORWARD</text><rect x="10" y="52" width="380" height="46" rx="8" fill="#17202c"/><text x="24" y="81" text-anchor="start" font-size="17" fill="#e6edf3">com padrão</text><path d="M220 75l9 10 17-22" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round"/><path d="M328 75l9 10 17-22" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round"/><rect x="10" y="108" width="380" height="46" rx="8" fill="#17202c"/><text x="24" y="137" text-anchor="start" font-size="17" fill="#e6edf3">obrigatório</text><path d="M222 121l20 20M242 121l-20 20" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><path d="M328 131l9 10 17-22" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round"/><rect x="10" y="164" width="380" height="46" rx="8" fill="#17202c"/><text x="24" y="193" text-anchor="start" font-size="17" fill="#e6edf3">removida</text><path d="M220 187l9 10 17-22" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round"/><path d="M330 177l20 20M350 177l-20 20" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/></svg>
+'''

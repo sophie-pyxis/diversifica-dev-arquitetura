@@ -1,0 +1,201 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Joining two streams means making each event wait for its partner. The waiting limit sets the memory used and also which pairs will never meet."
+imagine = """
+At a country dance, anyone who arrives without a partner waits at the door. The organisers write down the name and the time on a list. When the partner turns up, the two go in together.
+
+Nobody can wait all night, because the doorway fills up. The rule is 10 minutes. After that, the name comes off the list. If the partner arrives at minute 11, they will be alone, and it is nobody's fault: it was the rule the party chose.
+"""
+
+[preveja]
+intro = """
+An **interval join** joins events with the same key whose difference in time fits within a limit.
+
+The code joins the pick-up and the return of bicycles. It is a small model, with one key per bicycle, and the events arrive in order. In a real engine, the watermark decides when to discard, because of late data.
+"""
+codigo = '''
+limit = 10
+waiting, pairs = {}, []
+stream = [(0, "out", "b1"), (3, "out", "b2"), (8, "back", "b1"), (20, "back", "b2")]
+for minute, kind, bicycle in stream:
+    for other, since in list(waiting.items()):
+        if minute - since > limit:
+            del waiting[other]
+            print(f"Minute {minute}: {other} left the wait without a partner")
+    if kind == "out":
+        waiting[bicycle] = minute
+    elif bicycle in waiting:
+        pairs.append((bicycle, minute - waiting.pop(bicycle)))
+print(f"Pairs: {pairs}")
+'''
+pergunta = "Both bicycles came back. How many pairs does the join find: 1 or 2?"
+resposta = "It finds 1: `b1`, at 8 minutes. `b2` came back 17 minutes after leaving, and its pick-up had already been forgotten. The return arrives and finds nobody."
+
+[rodar]
+intro = "Watch `waiting` grow, shrink with `b1`'s pair and shrink again when `b2` expires. Those are two different reasons for leaving the list."
+
+[[linhas]]
+n = 1
+faz = "Sets the maximum wait to 10 minutes."
+porque = "The number comes from the business: how long a normal ride lasts."
+[[linhas]]
+n = 2
+faz = "Creates the waiting list and the list of pairs."
+porque = "The waiting list is the join's state."
+[[linhas]]
+n = 3
+faz = "Mixes the two streams in time order."
+porque = "In practice they are two topics. The engine advances through both."
+[[linhas]]
+n = 4
+faz = "Goes through the events."
+porque = "Each event also acts as a clock for those waiting."
+[[linhas]]
+n = 5
+faz = "Goes through a copy of the waiting list."
+porque = "The copy made with `list` lets you delete from the dictionary during the loop."
+[[linhas]]
+n = 6
+faz = "Checks who has gone past the limit."
+porque = "A partner that came now would be outside the rule."
+[[linhas]]
+n = 7
+faz = "Takes the bicycle out of the wait."
+porque = "This is where the memory is given back and the pair becomes impossible."
+[[linhas]]
+n = 8
+faz = "Records who left without a partner."
+porque = "Without this line, the loss would be silent."
+[[linhas]]
+n = 9
+faz = "Recognises a pick-up."
+porque = "In this model, the pick-up always comes first."
+[[linhas]]
+n = 10
+faz = "Puts the bicycle on the waiting list, with the minute."
+porque = "The minute is used to expire it and to measure the duration."
+[[linhas]]
+n = 11
+faz = "Handles a return that still finds its pick-up."
+porque = "If it does not find it, this program says nothing. Keep that gap in mind for the challenge."
+[[linhas]]
+n = 12
+faz = "Makes the pair and takes it off the list with `pop`."
+porque = "After they meet, there is no reason to use memory."
+[[linhas]]
+n = 13
+faz = "Shows the pairs that were found."
+porque = "Compare with the number of pick-ups to know how much was left out."
+
+[arquitetura]
+decisao = "The case is fictional. The Roda Livre bicycle scheme joins pick-ups and returns to work out the duration. In a measurement invented for this lesson, 98% of rides last up to 2 hours, and the others up to 24. The decision: an interval join of **2 hours**, with unpaired pick-ups sent to a separate topic, and a batch join every night for the long rides."
+validade = """
+Review it if one of these conditions appears:
+
+**The unpaired share grows.** If it goes above 2%, either the rides have changed or one of the streams is running late.
+
+**One side is later than the other.** The wait has to add the business limit and the network delay.
+
+**One side hardly changes.** To link the pick-up to the station's name, look it up in a table of stations. Those are not two streams of facts.
+"""
+[[arquitetura.opcoes]]
+nome = "A 2-hour interval, with the rest handled in batch"
+ganha = "Limited memory and 98% of durations at once."
+custa = "A second path for the remaining 2%."
+motivo = "Chosen: the dashboard needs the common case now, and billing can wait until night."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A 24-hour interval"
+ganha = "A single path, with every expected pair."
+custa = "Twelve times the waiting time, and what is left over appears only the next day."
+motivo = "Turned down: a bicycle that was not returned would be noticed too late."
+[[arquitetura.opcoes]]
+nome = "Join by a fixed 2-hour window"
+ganha = "State that is cleaned all at once, at the end of the window."
+custa = "A short ride that crosses the window's edge is left without a partner."
+motivo = "Turned down: it would lose pairs by accident of the clock, not by rule."
+
+[quebre]
+intro = "Another team joined by a **fixed window** of 10 minutes: pick-up and return have to fall in the same block, 0 to 10 or 10 to 20. All three rides last 4 minutes or less."
+codigo = '''
+rides = {"b1": (2, 6), "b2": (8, 12), "b3": (19, 21)}
+pairs = []
+for bicycle, (left, returned) in rides.items():
+    if left // 10 == returned // 10:
+        pairs.append(bicycle)
+print(f"Pairs: {pairs}")
+'''
+ler = "Only `b1` became a pair. `b3` lasted 2 minutes and was lost, because it left at 19 and came back at 21. The loss has nothing to do with the duration. It depends on where the window's edge falls."
+conserto = '''
+rides = {"b1": (2, 6), "b2": (8, 12), "b3": (19, 21)}
+pairs = []
+for bicycle, (left, returned) in rides.items():
+    if 0 <= returned - left <= 10:
+        pairs.append(bicycle)
+print(f"Pairs: {pairs}")
+'''
+porque = "The limit now follows each pick-up, not the clock on the wall. A fixed window is still useful when the question is about the block itself, such as \"who picked up and who returned in the same hour\"."
+
+[agora]
+pedido = """
+Before choosing the limit, predict the loss. These are measured durations, in minutes, invented for the lesson: `[4, 6, 7, 9, 12, 15, 18, 25, 40, 90]`.
+
+For limits of 10, 30 and 60, show how many pairs are lost and how many pick-ups are waiting, with 5 pick-ups a minute. Assume the worst case, in which they all wait until the limit.
+"""
+dica = "Whoever lasts longer than the limit is lost. In the worst case, the wait holds `5 * limit` pick-ups."
+solucao = '''
+durations = [4, 6, 7, 9, 12, 15, 18, 25, 40, 90]
+per_minute = 5
+for limit in [10, 30, 60]:
+    lost = len([d for d in durations if d > limit])
+    kept = per_minute * limit
+    print(f"Limit {limit}: loses {lost} of {len(durations)}, keeps up to {kept}")
+'''
+explica = "From 10 to 30, the loss drops from 6 to 2 and the memory triples. From 30 to 60, the memory doubles to save 1 more. Where to stop is a business decision, and what is left over needs a place to show up."
+
+[lembrar]
+resumo = "Join by key and by time limit, count who was left without a partner and give the remainder a destination."
+[[lembrar.perguntas]]
+p = "Why not wait for ever?"
+r = "The waiting list would only grow, because there are always events whose partner will never come."
+[[lembrar.perguntas]]
+p = "When can the join state that someone was left without a partner?"
+r = "When the watermark goes past that event's limit. Before that, the partner may still be on its way."
+[[lembrar.perguntas]]
+p = "The stream's result does not match the batch's. Where do you start?"
+r = "Compare the number of pairs and the list of unpaired events. Then look at the distribution of the waits: the tail above the limit usually explains the difference."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Das, Gehrke and Riedewald (2003), Approximate join processing over data streams"
+url = "https://doi.org/10.1145/872757.872765"
+apoia = "Joining streams with limited memory and the effect of dropping events on the number of pairs. DOI 10.1145/872757.872765."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: window join and interval join"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/joining/"
+apoia = "In a window join, an event with no partner in the same block does not appear. In an interval join, the limit is relative to each event. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: SQL joins"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/sql/reference/queries/joins/"
+apoia = "With a time limit, the engine can discard old state without changing the result defined by the rule."
+
+[[visuais]]
+id = "baile"
+secao = "imagine"
+titulo = "Whoever waits takes up room; past 10 minutes, they leave the list"
+como = "Illustration. The pair on the left have met. On the right, one person waits next to the clock."
+alt = "Coloured bunting, two people holding hands on the left, a door and, on the right, one person alone under a clock"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 22Q200 62 400 22" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M9 26h22v24l-11-8-11 8z" fill="#facc15"/><path d="M53 33h22v24l-11-8-11 8z" fill="#f472b6"/><path d="M97 38h22v24l-11-8-11 8z" fill="#6aaeff"/><path d="M141 41h22v24l-11-8-11 8z" fill="#34d399"/><path d="M185 42h22v24l-11-8-11 8z" fill="#facc15"/><path d="M229 41h22v24l-11-8-11 8z" fill="#f472b6"/><path d="M273 38h22v24l-11-8-11 8z" fill="#6aaeff"/><path d="M317 34h22v24l-11-8-11 8z" fill="#34d399"/><path d="M361 27h22v24l-11-8-11 8z" fill="#facc15"/><circle cx="62" cy="112" r="15" fill="#7c4a21"/><path d="M45 106q17-22 34 0l8 2h-50z" fill="#d9a441"/><path d="M47 130h30l9 52h-48z" fill="#f472b6"/><path d="M54 182v22M70 182v22" stroke="#7c4a21" stroke-width="7"/><circle cx="134" cy="112" r="15" fill="#d6a07a"/><path d="M117 106q17-22 34 0l8 2h-50z" fill="#d9a441"/><path d="M119 130h30l9 52h-48z" fill="#6aaeff"/><path d="M126 182v22M142 182v22" stroke="#d6a07a" stroke-width="7"/><path d="M78 142l20 14 20-14" fill="none" stroke="#e6edf3" stroke-width="6" stroke-linecap="round"/><rect x="190" y="88" width="62" height="118" rx="4" fill="#5b3517" stroke="#8a5a2b" stroke-width="5"/><circle cx="240" cy="150" r="4" fill="#facc15"/><circle cx="318" cy="112" r="15" fill="#3f2512"/><path d="M301 106q17-22 34 0l8 2h-50z" fill="#d9a441"/><path d="M303 130h30l9 52h-48z" fill="#fb8b8b"/><path d="M310 182v22M326 182v22" stroke="#3f2512" stroke-width="7"/><circle cx="366" cy="100" r="22" fill="#e6edf3" stroke="#a9b7c6" stroke-width="3"/><path d="M366 100V86" stroke="#14181d" stroke-width="3"/><path d="M366 100l12 6" stroke="#b91c1c" stroke-width="3"><animateTransform attributeName="transform" type="rotate" values="0 366 100;360 366 100" dur="6s" repeatCount="indefinite"/></path><path d="M8 206H392" stroke="#64748b" stroke-width="3"/><text x="98" y="232" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">pair made</text><text x="320" y="232" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">waits 10 min</text></svg>
+'''
+[[visuais]]
+id = "passeios"
+secao = "quebre"
+titulo = "The window's edge separates pairs that the interval keeps"
+como = "Each bar is a ride, from leaving to returning. The yellow lines are the edges of the fixed windows."
+alt = "Three bars on an axis from 0 to 30 minutes. b1 stays inside the first window; b2 crosses minute 10 and b3 crosses minute 20"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M50 34V176" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><text x="50" y="198" text-anchor="middle" font-size="16" fill="#facc15">0</text><path d="M160 34V176" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><text x="160" y="198" text-anchor="middle" font-size="16" fill="#facc15">10</text><path d="M270 34V176" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><text x="270" y="198" text-anchor="middle" font-size="16" fill="#facc15">20</text><path d="M380 34V176" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><text x="380" y="198" text-anchor="middle" font-size="16" fill="#facc15">30</text><text x="26" y="72" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">b1</text><rect x="72" y="52" width="44" height="28" rx="6" fill="#34d399"/><text x="126" y="72" text-anchor="start" font-size="16" fill="#34d399">pair</text><text x="26" y="114" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">b2</text><rect x="138" y="94" width="44" height="28" rx="6" fill="#fb8b8b"/><text x="192" y="114" text-anchor="start" font-size="16" fill="#fb8b8b">lost</text><text x="26" y="156" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">b3</text><rect x="259" y="136" width="22" height="28" rx="6" fill="#fb8b8b"/><text x="291" y="156" text-anchor="start" font-size="16" fill="#fb8b8b">lost</text><text x="200" y="226" text-anchor="middle" font-size="16" fill="#a9b7c6">with a 10-minute interval, all three pair</text></svg>
+'''

@@ -1,0 +1,201 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "O Kafka só garante ordem dentro de uma partição, e a chave do evento escolhe a partição. Escolher a chave é escolher o que precisa ficar em ordem."
+imagine = """
+Um posto de saúde tem três balcões. A recepção usa uma regra fixa: o número do cartão de cada pessoa sempre leva ao mesmo balcão. Assim a ficha da Ana passa por chegada, triagem e consulta na ordem certa, sem ninguém procurar papel no balcão vizinho.
+
+Entre a Ana e o Caio não há ordem combinada, e tudo bem. O problema seria mandar cada papel da Ana para o balcão que estivesse livre.
+"""
+
+[preveja]
+intro = """
+A **chave** é um texto que acompanha o evento. O produtor passa a chave por uma conta que sempre dá o mesmo número para o mesmo texto, chamada **hash**, e usa o resto da divisão pelo número de partições.
+
+Este modelo usa `crc32`, que existe no Python e dá o mesmo resultado em qualquer computador. O cliente Java do Kafka usa outra conta, então os números reais das partições seriam diferentes. A ideia é a mesma.
+"""
+codigo = '''
+from zlib import crc32
+
+particoes = {0: [], 1: [], 2: []}
+eventos = ["ana chega", "caio chega", "ana triagem", "rita chega", "ana consulta"]
+for evento in eventos:
+    chave = evento.split()[0]
+    numero = crc32(chave.encode()) % len(particoes)
+    particoes[numero].append(evento)
+for numero, fila in particoes.items():
+    print(f"Partição {numero}: {fila}")
+'''
+pergunta = "Os três eventos da Ana ficam na mesma partição, em ordem, ou se espalham pelas três?"
+resposta = "Ficam juntos na partição 0, na ordem chegada, triagem e consulta. A conta feita com `ana` dá sempre o mesmo resto. Rita caiu na partição 1 e Caio na 2, mas nada impede que duas pessoas caiam na mesma."
+
+[rodar]
+intro = "Olhe a variável `numero` cada vez que a chave é `ana`. Ela repete o mesmo valor, e é isso que mantém a ordem."
+
+[[linhas]]
+n = 1
+faz = "Traz a função `crc32`."
+porque = "Ela devolve sempre o mesmo número para o mesmo texto. A função `hash` do Python muda de uma execução para outra com textos, por isso não serve aqui."
+[[linhas]]
+n = 3
+faz = "Cria três partições vazias."
+porque = "O número de partições entra na conta que escolhe o destino."
+[[linhas]]
+n = 4
+faz = "Lista os eventos na ordem em que o posto os enviou."
+porque = "O primeiro nome é a pessoa; o resto é o que aconteceu."
+[[linhas]]
+n = 5
+faz = "Percorre os eventos, um por vez."
+porque = "Quem envia precisa enviar em ordem. A chave não conserta uma origem desordenada."
+[[linhas]]
+n = 6
+faz = "Separa o nome da pessoa e o usa como chave."
+porque = "Esta é a decisão da aula: a pessoa é a unidade que precisa de ordem."
+[[linhas]]
+n = 7
+faz = "Transforma a chave em número e pega o resto da divisão por 3."
+porque = "O resultado é 0, 1 ou 2. Mesma chave e mesmo número de partições dão o mesmo destino."
+[[linhas]]
+n = 8
+faz = "Acrescenta o evento no fim daquela partição."
+porque = "Dentro dela, a ordem de escrita é a ordem de leitura."
+[[linhas]]
+n = 9
+faz = "Percorre as partições."
+porque = "Em um grupo de consumidores, cada partição é lida por um só membro de cada vez."
+[[linhas]]
+n = 10
+faz = "Mostra o que caiu em cada uma."
+porque = "Pessoas diferentes podem dividir uma partição. O que não pode é uma pessoa ocupar duas."
+
+[arquitetura]
+decisao = "O caso é fictício. A rede de postos Vila Clara publica 40 eventos por segundo e usa a **pessoa** como chave no tópico `atendimentos`. A regra de negócio exige ordem por pessoa: uma consulta não pode aparecer antes da chegada. O tópico nasce com 12 partições, mais do que o necessário hoje, porque mudar esse número depois muda o destino das chaves."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**Uma chave domina o volume.** Se uma só chave ocupar uma partição inteira, mais partições não ajudam. É preciso dividir a chave e aceitar menos ordem.
+
+**A regra pede outra ordem.** Se a fila de cada médica passar a exigir ordem, a chave é outra, ou haverá um segundo tópico.
+
+**Vários programas publicam a mesma pessoa.** Dois produtores não combinam ordem entre si. A chave junta os eventos, mas a sequência passa a ser a de chegada.
+"""
+[[arquitetura.opcoes]]
+nome = "Chave igual à pessoa"
+ganha = "Ordem por pessoa e carga espalhada entre muitas chaves."
+custa = "Sem ordem entre pessoas. O número de partições fica difícil de mudar."
+motivo = "Escolhida: é a menor unidade que a regra de negócio exige em ordem."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Chave igual ao posto"
+ganha = "Ordem de tudo o que acontece em um posto."
+custa = "Poucas chaves. O maior posto enche uma partição enquanto outras ficam vazias."
+motivo = "Recusada: oferece uma ordem que ninguém pediu e concentra a carga."
+[[arquitetura.opcoes]]
+nome = "Sem chave"
+ganha = "Distribuição equilibrada e lotes maiores."
+custa = "Os eventos de uma pessoa caem em partições diferentes e podem ser lidos fora de ordem."
+motivo = "Recusada: quebra a regra. Serve para eventos independentes, como cliques anônimos."
+
+[quebre]
+intro = "O tópico ficou lento, e alguém aumentou de 3 para 4 partições em pleno uso. O código pergunta onde estão os eventos antigos de cada pessoa e para onde vão os novos."
+codigo = '''
+from zlib import crc32
+
+antes, depois = 3, 4
+for chave in ["ana", "caio", "rita"]:
+    numero = crc32(chave.encode())
+    print(f"{chave}: histórico na {numero % antes}, novos na {numero % depois}")
+'''
+ler = """
+O programa não falha. Compare os dois números de cada linha: as três pessoas mudaram de partição. A chegada da Ana está na 0, e a próxima consulta irá para a 2.
+
+Outro leitor pode cuidar da partição 2 e ler a consulta antes de alguém ler a chegada. A ordem por pessoa se perdeu sem nenhum aviso.
+"""
+conserto = '''
+from zlib import crc32
+
+novo_total = 4
+novo_topico = {n: [] for n in range(novo_total)}
+for evento in ["ana chega", "caio chega", "ana triagem", "ana consulta"]:
+    numero = crc32(evento.split()[0].encode()) % novo_total
+    novo_topico[numero].append(evento)
+for numero, fila in novo_topico.items():
+    print(f"atendimentos-v2, partição {numero}: {fila}")
+'''
+porque = "Um tópico novo recebe a história inteira, na ordem, já com a conta nova. Depois os leitores mudam de tópico e o antigo é encerrado. O Kafka não redistribui o que já foi escrito e não permite diminuir partições, por isso compensa começar com folga."
+
+[agora]
+pedido = """
+Uma campanha de vacinação publica tudo com a chave `campanha`, e essa chave concentra 6 dos 8 eventos. Isso se chama **chave quente**.
+
+Divida a chave quente em duas, `campanha-0` e `campanha-1`, alternando, e mostre quantos eventos ficam na maior chave antes e depois.
+"""
+dica = "Use `enumerate` e `posicao % 2` para alternar o número no fim da chave. Um dicionário conta por chave."
+solucao = '''
+chaves = ["campanha"] * 6 + ["ana", "caio"]
+antes, depois = {}, {}
+for posicao, chave in enumerate(chaves):
+    antes[chave] = antes.get(chave, 0) + 1
+    nova = f"campanha-{posicao % 2}" if chave == "campanha" else chave
+    depois[nova] = depois.get(nova, 0) + 1
+print(f"Maior chave antes: {max(antes.values())}")
+print(f"Maior chave depois: {max(depois.values())}")
+print(depois)
+'''
+explica = "A maior chave cai de 6 para 3 eventos. O preço é claro: a campanha deixa de ter uma ordem única, e quem soma o total precisa juntar as duas metades. Duas chaves também podem, por acaso, cair na mesma partição."
+
+[lembrar]
+resumo = "A chave define quem fica junto e em ordem; o número de partições faz parte dessa promessa."
+[[lembrar.perguntas]]
+p = "Onde o Kafka garante a ordem?"
+r = "Dentro de cada partição. Entre partições não há ordem combinada."
+[[lembrar.perguntas]]
+p = "O que acontece com as chaves quando o tópico ganha partições?"
+r = "A conta muda, e a mesma chave pode ir para outra partição. O histórico fica onde estava."
+[[lembrar.perguntas]]
+p = "Como você escolhe a chave de um tópico?"
+r = "Pergunte qual conjunto de eventos o negócio exige em ordem e use o identificador dele. Depois verifique se nenhuma chave concentra volume demais."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Nasir e outros (2015), The power of both choices: Practical load balancing for distributed stream processing engines"
+url = "https://doi.org/10.1109/ICDE.2015.7113279"
+apoia = "O desequilíbrio causado por chaves muito frequentes e a divisão da chave como resposta. DOI 10.1109/ICDE.2015.7113279."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: configuração do produtor, `partitioner.class`"
+url = "https://kafka.apache.org/44/configuration/producer-configs/"
+apoia = "Com chave, a partição sai do hash da chave. Sem chave, o produtor fica em uma partição até juntar um lote. Consultado em 26 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: operações básicas"
+url = "https://kafka.apache.org/44/operations/basic-kafka-operations/"
+apoia = "Aumentar partições muda o destino das chaves e não move dados antigos; diminuir não é permitido."
+
+[[visuais]]
+id = "balcoes"
+secao = "imagine"
+titulo = "O mesmo cartão leva sempre ao mesmo balcão"
+como = "Ilustração. As fichas amarelas são da Ana e seguem todas para um balcão só. As outras cores são de outras pessoas."
+alt = "Três balcões numerados. Um deles tem três fichas amarelas empilhadas em ordem; os outros têm fichas de outras cores. Uma ficha amarela anda até o primeiro"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="176" width="116" height="54" rx="6" fill="#5b3517"/><rect x="14" y="168" width="116" height="12" rx="4" fill="#8a5a2b"/><text x="72" y="212" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Balcão 0</text><rect x="36" y="146" width="72" height="22" rx="4" fill="#facc15"/><text x="72" y="162" text-anchor="middle" font-size="15" fill="#14181d" font-weight="700">1</text><rect x="36" y="120" width="72" height="22" rx="4" fill="#facc15"/><text x="72" y="136" text-anchor="middle" font-size="15" fill="#14181d" font-weight="700">2</text><rect x="36" y="94" width="72" height="22" rx="4" fill="#facc15"/><text x="72" y="110" text-anchor="middle" font-size="15" fill="#14181d" font-weight="700">3</text><rect x="142" y="176" width="116" height="54" rx="6" fill="#5b3517"/><rect x="142" y="168" width="116" height="12" rx="4" fill="#8a5a2b"/><text x="200" y="212" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Balcão 1</text><rect x="164" y="146" width="72" height="22" rx="4" fill="#34d399"/><rect x="270" y="176" width="116" height="54" rx="6" fill="#5b3517"/><rect x="270" y="168" width="116" height="12" rx="4" fill="#8a5a2b"/><text x="328" y="212" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Balcão 2</text><rect x="292" y="146" width="72" height="22" rx="4" fill="#f472b6"/><text x="72" y="80" text-anchor="middle" font-size="17" fill="#facc15" font-weight="700">Ana</text><text x="200" y="132" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">Rita</text><text x="328" y="132" text-anchor="middle" font-size="17" fill="#f472b6" font-weight="700">Caio</text><rect x="130" y="14" width="150" height="36" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="205.0" y="38.12" text-anchor="middle" font-size="17" fill="#e6edf3">Recepção</text><path d="M130 32L26 32L26 160" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><polygon points="26 162 20 151 32 151" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M130 32L26 32L26 160"/></circle></svg>
+'''
+[[visuais]]
+id = "conta"
+secao = "rodar"
+titulo = "A chave vira número, e o resto da divisão escolhe a partição"
+como = "Leia de cima para baixo. A chave e o número da partição vêm da execução."
+alt = "A chave entra na função crc32, o resultado é dividido por 3 e o resto aponta para uma das partições 0, 1 e 2"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="110" y="12" width="180" height="44" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="168" y="40" text-anchor="middle" font-size="16" fill="#a9b7c6">chave:</text><text x="200" y="40" font-size="18" font-weight="700" fill="#e6edf3" data-valor="chave" data-vazio="ana">ana</text><path d="M200 56L200 82" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><polygon points="200 84 194 73 206 73" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M200 56L200 82"/></circle><rect x="90" y="86" width="220" height="44" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200.0" y="114.12" text-anchor="middle" font-size="17" fill="#e6edf3">crc32, resto por 3</text><path d="M200 130L200 154" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><polygon points="200 156 194 145 206 145" fill="#a9b7c6"/><text x="170" y="178" text-anchor="middle" font-size="16" fill="#a9b7c6">partição</text><text x="222" y="179" font-size="22" font-weight="700" fill="#facc15" data-valor="numero" data-vazio="0">0</text><rect x="20" y="206" width="108" height="46" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="74.0" y="236.2" text-anchor="middle" font-size="20" fill="#e6edf3">0</text><rect x="146" y="206" width="108" height="46" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200.0" y="236.2" text-anchor="middle" font-size="20" fill="#e6edf3">1</text><rect x="272" y="206" width="108" height="46" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="326.0" y="236.2" text-anchor="middle" font-size="20" fill="#e6edf3">2</text><path d="M74 204V194H326V204M200 194V204" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/></svg>
+'''
+[[visuais]]
+id = "escolha"
+secao = "lembrar"
+titulo = "Ordem demais concentra; ordem de menos embaralha"
+como = "Quadrante. Para a direita, mais eventos ficam em ordem. Para cima, a carga fica mais bem distribuída. As posições são uma leitura desta aula, não uma medição."
+alt = "Quadrante com três pontos: sem chave tem boa distribuição e pouca ordem, pessoa tem boa distribuição e ordem suficiente, posto tem muita ordem e distribuição ruim"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="60" y="20" width="320" height="196" fill="#17202c"/><path d="M220 20V216M60 118H380" stroke="#334155" stroke-width="2"/><path d="M60 216L60 18" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><polygon points="60 16 54 27 66 27" fill="#a9b7c6"/><path d="M60 216L384 216" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><polygon points="386 216 375 210 375 222" fill="#a9b7c6"/><text x="220" y="252" text-anchor="middle" font-size="16" fill="#a9b7c6">mais eventos em ordem</text><g transform="rotate(-90 34 118)"><text x="34" y="124" text-anchor="middle" font-size="16" fill="#a9b7c6">carga espalhada</text></g><circle cx="116" cy="52" r="10" fill="#6aaeff"/><text x="116" y="84" text-anchor="middle" font-size="17" fill="#6aaeff" font-weight="700">sem chave</text><circle cx="236" cy="76" r="10" fill="#34d399"/><text x="296" y="108" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">pessoa: escolhida</text><circle cx="318" cy="178" r="10" fill="#fb8b8b"/><text x="318" y="210" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">posto</text></svg>
+'''

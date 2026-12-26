@@ -1,0 +1,207 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "No KRaft, único modo do Kafka desde a versão 4.0, os metadados ficam em um log interno, mantido por um grupo de controladores que decide por maioria. É um sistema a menos para operar, e a regra da maioria passa a ser sua."
+imagine = """
+Uma biblioteca guardava o catálogo em outro prédio, com outra chave e outro porteiro. Mudar um livro de estante exigia avisar os dois prédios, e às vezes um deles ficava desatualizado.
+
+Agora o catálogo é um caderno da própria biblioteca. Três pessoas mantêm cópias iguais. Uma anotação só vale quando duas das três a escreveram. Se uma falta, o trabalho segue. Se duas faltam, ninguém anota nada novo até alguém voltar.
+"""
+
+[preveja]
+intro = """
+**Metadados** são os dados sobre o cluster: quais tópicos existem, onde estão as partições, quem lidera cada uma. Um **broker** é um servidor que guarda eventos. Um **controlador** é um servidor que guarda os metadados. O modo em que os controladores usam um log do próprio Kafka se chama **KRaft**; antes, os metadados ficavam em outro sistema, o ZooKeeper.
+
+O código é um modelo pequeno da regra da maioria. Ele não faz eleição, não usa rede e não é o Kafka.
+"""
+codigo = '''
+controladores = 3
+maioria = controladores // 2 + 1
+metadados = []
+mudancas = ["cria aulas", "líder: broker 2", "cria notas"]
+for vivos, mudanca in zip([3, 2, 1], mudancas):
+    if vivos >= maioria:
+        metadados.append(mudanca)
+        print(f"{vivos} de 3 vivos: gravou '{mudanca}'")
+    else:
+        print(f"{vivos} de 3 vivos: recusou '{mudanca}'")
+broker_leu = 1
+novidades = metadados[broker_leu:]
+print(f"O broker busca só o que falta: {novidades}")
+'''
+pergunta = "São três controladores, e eles caem um a um. Quantas das três mudanças entram no log de metadados: 1, 2 ou 3?"
+resposta = "Entram 2. A maioria de 3 é 2. Com um só controlador vivo não há maioria, e a criação do tópico é recusada. O broker já tinha lido a primeira mudança e busca só a segunda."
+
+[rodar]
+intro = "Olhe `metadados` crescer nas duas primeiras voltas e parar na terceira. Repare que é um log, como o da aula anterior, só que o assunto é o próprio cluster."
+
+[[linhas]]
+n = 1
+faz = "Define o tamanho do grupo de controladores."
+porque = "A documentação do Kafka sugere 3 ou 5, conforme o custo e o número de falhas que você quer suportar."
+[[linhas]]
+n = 2
+faz = "Calcula a maioria: metade inteira mais um."
+porque = "Duas maiorias do mesmo grupo sempre têm alguém em comum. Assim uma decisão antiga nunca é esquecida."
+[[linhas]]
+n = 3
+faz = "Cria o log de metadados vazio."
+porque = "Os metadados são tratados como eventos em ordem, cada um com o seu offset."
+[[linhas]]
+n = 4
+faz = "Lista três mudanças no cluster."
+porque = "São exemplos do que um controlador registra: tópicos novos e troca de líder."
+[[linhas]]
+n = 5
+faz = "Junta cada mudança ao número de controladores vivos naquele momento."
+porque = "A cada volta cai um controlador, para você ver onde a regra muda de resposta."
+[[linhas]]
+n = 6
+faz = "Pergunta se há maioria."
+porque = "Quem conta é o tamanho do grupo todo, e não o número de vivos."
+[[linhas]]
+n = 7
+faz = "Grava a mudança no fim do log."
+porque = "Só depois da maioria a mudança vale para o cluster."
+[[linhas]]
+n = 8
+faz = "Registra que a mudança entrou."
+porque = "Com 2 de 3 vivos o cluster ainda muda. Uma falha foi tolerada."
+[[linhas]]
+n = 9
+faz = "Trata o caso sem maioria."
+porque = "Recusar é uma escolha: melhor parar de mudar do que ter duas versões da verdade."
+[[linhas]]
+n = 10
+faz = "Avisa que a mudança foi recusada."
+porque = "Sem maioria não se cria tópico nem se elege novo líder de partição."
+[[linhas]]
+n = 11
+faz = "Diz que o broker já leu uma mudança."
+porque = "O broker também tem uma posição no log, como qualquer leitor."
+[[linhas]]
+n = 12
+faz = "Pega só as mudanças depois dessa posição."
+porque = "O broker busca a diferença. Não precisa receber o estado inteiro de novo."
+[[linhas]]
+n = 13
+faz = "Mostra o que faltava."
+porque = "Com isso o broker chega à mesma visão do cluster que o controlador."
+
+[arquitetura]
+decisao = "O caso é fictício. A Cooperativa Folha Viva vende livros usados e tem um cluster Kafka 3.7 com ZooKeeper, três brokers e uma equipe de duas pessoas. A decisão: subir para a 3.9, migrar para KRaft com **três controladores separados dos brokers** e só então ir para a 4.x. Tolerar uma falha atende à meta, e a equipe consegue reiniciar controladores sem tocar nos dados."
+validade = """
+Reveja se uma destas condições mudar:
+
+**A meta de falhas sobe.** Para suportar duas quedas ao mesmo tempo, são necessários cinco controladores.
+
+**A migração ainda não foi finalizada.** Até a finalização existe um caminho de volta ao ZooKeeper. Depois dela, não existe. Marque a data só depois de ensaiar.
+
+**A equipe não quer operar o plano de controle.** Um serviço gerenciado passa a valer a comparação de preço e de controle.
+"""
+[[arquitetura.opcoes]]
+nome = "Três controladores dedicados"
+ganha = "Tolera uma falha, e controladores e brokers são reiniciados em separado."
+custa = "Três servidores a mais, ainda que pequenos."
+motivo = "Escolhida: a meta é tolerar uma falha, e o isolamento reduz o risco em cada atualização."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Modo combinado: o mesmo servidor é broker e controlador"
+ganha = "Menos máquinas e uma instalação menor."
+custa = "Um broker sobrecarregado atrapalha o controlador, e os dois só reiniciam juntos."
+motivo = "Recusada: a documentação não recomenda este modo em ambientes críticos. Fica para desenvolvimento."
+[[arquitetura.opcoes]]
+nome = "Cinco controladores dedicados"
+ganha = "Tolera duas falhas ao mesmo tempo."
+custa = "Mais dois servidores e mais cópias de cada mudança."
+motivo = "Recusada: paga por uma tolerância que a meta não pede."
+
+[quebre]
+intro = "Alguém propõe um quarto controlador \"para aguentar mais uma queda\". A conta usada foi a de cópias comuns: com N cópias, N menos 1 podem cair."
+codigo = '''
+for controladores in [3, 4, 5]:
+    toleradas = controladores - 1
+    print(f"{controladores} controladores, quedas aguentadas: {toleradas}")
+'''
+ler = "O programa roda e promete demais. Com 4 controladores ele diz 3 quedas. Só que sobraria 1 vivo de 4, bem longe da maioria, que é 3. O erro é de regra, e a tela não avisa."
+conserto = '''
+for controladores in [3, 4, 5]:
+    maioria = controladores // 2 + 1
+    toleradas = controladores - maioria
+    print(f"{controladores} controladores, quedas aguentadas: {toleradas}")
+'''
+porque = "O quarto controlador aumenta a maioria de 2 para 3 e a tolerância continua em 1. Por isso se usa número ímpar. A regra \"N menos 1\" aparece em outro lugar do Kafka: nas cópias em dia de uma partição, assunto da aula sobre réplicas."
+
+[agora]
+pedido = """
+O log de metadados tem 6 mudanças. O broker A já leu até a posição 5, o broker B até a 2 e o broker C acabou de nascer, na posição 0.
+
+Mostre quantas mudanças cada um busca e diga qual deles está pronto quando não falta nada depois da busca de **no máximo 4** mudanças.
+"""
+dica = "O que falta é `total - posicao`. A busca traz `min(falta, 4)`."
+solucao = '''
+total, limite = 6, 4
+brokers = {"A": 5, "B": 2, "C": 0}
+for nome, posicao in brokers.items():
+    falta = total - posicao
+    busca = min(falta, limite)
+    situacao = "pronto" if busca == falta else f"faltam {falta - busca}"
+    print(f"Broker {nome}: busca {busca}, {situacao}")
+'''
+explica = "A e B ficam prontos. C ainda precisa de outra busca. O número 4 foi inventado para a aula. No Kafka real existe também uma foto periódica dos metadados, para que um broker novo não releia a história inteira."
+
+[lembrar]
+resumo = "KRaft põe os metadados em um log do próprio Kafka e exige a maioria dos controladores para mudar qualquer coisa."
+[[lembrar.perguntas]]
+p = "Quantas quedas suportam 3, 4 e 5 controladores?"
+r = "Uma, uma e duas. O quarto não acrescenta tolerância."
+[[lembrar.perguntas]]
+p = "O cluster usa ZooKeeper. Dá para atualizar direto para o Kafka 4?"
+r = "Não. A versão 4.0 retirou o ZooKeeper. Primeiro vem a 3.9, depois a migração para KRaft, e só então a 4.x."
+[[lembrar.perguntas]]
+p = "O que muda para quem publica e lê eventos?"
+r = "Quase nada no código. A mudança é de operação: um sistema a menos para instalar, proteger e atualizar."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ongaro e Ousterhout (2014), In Search of an Understandable Consensus Algorithm"
+url = "https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro"
+apoia = "O algoritmo Raft, que mantém um log replicado por maioria e dá nome ao KRaft."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: operação do KRaft"
+url = "https://kafka.apache.org/44/operations/kraft/"
+apoia = "Papéis de processo, 3 ou 5 controladores, tolerância por maioria e o aviso sobre o modo combinado. Consultado em 26 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "KIP-500: a proposta que trocou o ZooKeeper por um quórum próprio"
+url = "https://cwiki.apache.org/confluence/display/KAFKA/KIP-500%3A+Replace+ZooKeeper+with+a+Self-Managed+Metadata+Quorum"
+apoia = "Os motivos: dois sistemas para configurar e proteger, metadados como log e troca rápida de controlador."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 3.9: migração de ZooKeeper para KRaft"
+url = "https://kafka.apache.org/39/operations/kraft/"
+apoia = "A 3.9 como passagem obrigatória e o fim do caminho de volta depois da finalização."
+
+[[visuais]]
+id = "cadernos"
+secao = "imagine"
+titulo = "Duas cópias de três bastam para a anotação valer"
+como = "Ilustração. Cada caderno é a cópia de um controlador. O visto verde é uma cópia escrita; o caderno tracejado está fora."
+alt = "Três cadernos em uma mesa. Dois têm a mesma linha escrita e um visto verde. O terceiro está tracejado e fechado"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="0" y="186" width="400" height="54" fill="#3b2a1c"/><rect x="24" y="66" width="100" height="126" rx="6" fill="#e6edf3"/><rect x="24" y="66" width="16" height="126" rx="4" fill="#6aaeff"/><path d="M50 92h60M50 110h60M50 128h42" stroke="#94a3b8" stroke-width="3"/><path d="M70 160l12 13 24-28" fill="none" stroke="#15803d" stroke-width="7" stroke-linecap="round"/><rect x="150" y="66" width="100" height="126" rx="6" fill="#e6edf3"/><rect x="150" y="66" width="16" height="126" rx="4" fill="#6aaeff"/><path d="M176 92h60M176 110h60M176 128h42" stroke="#94a3b8" stroke-width="3"/><path d="M196 160l12 13 24-28" fill="none" stroke="#15803d" stroke-width="7" stroke-linecap="round"/><rect x="276" y="66" width="100" height="126" rx="6" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><text x="326" y="136" text-anchor="middle" font-size="18" fill="#a9b7c6">fora</text><g class="move"><animateTransform attributeName="transform" type="translate" values="0 0;126 0;126 0;0 0" keyTimes="0;.4;.8;1" dur="4s" repeatCount="indefinite"/><path d="M96 122l26-40 11 7-26 40-14 8z" fill="#facc15"/></g><text x="200" y="36" text-anchor="middle" font-size="19" fill="#34d399" font-weight="700">2 de 3 escreveram: vale</text><text x="200" y="222" text-anchor="middle" font-size="16" fill="#e6edf3">cópias do mesmo log de metadados</text></svg>
+'''
+[[visuais]]
+id = "antesdepois"
+secao = "rodar"
+titulo = "O segundo sistema saiu; o log de metadados entrou"
+como = "Antes e depois. À esquerda, até a série 3.x com ZooKeeper; à direita, de 4.0 em diante."
+alt = "Dois quadros ligados por uma seta: com ZooKeeper há dois sistemas e o controlador empurra mudanças; com KRaft há um sistema e os brokers buscam o log"
+spec = '''{"type":"compare","title":"","represents":"onde moram os metadados","columns":[{"title":"Com ZooKeeper","items":["Dois sistemas","Duas seguranças","Controlador empurra"],"kind":"external"},{"title":"Com KRaft","items":["Um sistema","Uma segurança","Broker busca o log"],"kind":"gold"}]}'''
+[[visuais]]
+id = "tolerancia"
+secao = "lembrar"
+titulo = "O quarto controlador custa e não acrescenta tolerância"
+como = "Barras. A altura é o número de quedas toleradas para cada tamanho de grupo."
+alt = "Gráfico de barras: 3 controladores toleram 1 queda, 4 toleram 1, 5 toleram 2 e 6 toleram 2"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"quedas toleradas por tamanho do grupo","x":["3","4","5","6"],"series":[{"name":"Quedas toleradas","values":[1,1,2,2]}]}'''

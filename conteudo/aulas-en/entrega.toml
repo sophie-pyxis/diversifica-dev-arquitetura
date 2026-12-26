@@ -1,0 +1,209 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The order between \"doing\" and \"noting that it was done\" decides whether a failure causes a loss or a repeat. \"Exactly once\" holds only where the two are written together."
+imagine = """
+You look after a neighbour's plants and tick each watering on a sheet. The phone rings right in the middle.
+
+If you tick before watering, you may come back, see the tick and leave the plant dry. If you water before ticking, you may come back, see no tick and water it again. There is no doubt only if watering and ticking are the same gesture, as with a watering can that records the water by itself.
+"""
+
+[preveja]
+intro = """
+There are three guarantees. **At most once**: it may lose, it never repeats. **At least once**: it never loses, it may repeat. **Exactly once**: the effect happens a single time.
+
+The code is a small model of a consumer with three messages. It fails once, at message 1, between the first step and the second.
+"""
+codigo = '''
+plans = {"A": ["commit", "process"], "B": ["process", "commit"]}
+for name, steps in plans.items():
+    position, done, failed = 0, [], False
+    while position < 3:
+        message = position
+        for step in steps:
+            if step == "process":
+                done.append(message)
+            else:
+                position = message + 1
+            if message == 1 and not failed:
+                failed = True
+                break
+    print(f"Plan {name}: processed {done}")
+'''
+pergunta = "Both plans fail at the same point. Which one loses message 1: A, which commits first, or B, which processes first?"
+resposta = "Plan A loses it: `[0, 2]`. The position had already moved, and nobody goes back. Plan B repeats it: `[0, 1, 1, 2]`. The message was processed, but the position did not move."
+
+[rodar]
+intro = "When `failed` becomes `True`, look at `position`. In plan A it is already 2. In plan B it is still 1."
+
+[[linhas]]
+n = 1
+faz = "Describes the two plans by the order of the steps."
+porque = "The steps are the same. Only the order changes, and the guarantee with it."
+[[linhas]]
+n = 2
+faz = "Tests one plan at a time."
+porque = "Both go through the same failure, so the comparison is fair."
+[[linhas]]
+n = 3
+faz = "Resets the position, the list of work done and the failure mark."
+porque = "`position` plays the part of the committed offset, which survives the failure."
+[[linhas]]
+n = 4
+faz = "Goes on while there are messages."
+porque = "After the failure, the loop starts again from the committed position."
+[[linhas]]
+n = 5
+faz = "Reads the message at the current position."
+porque = "It is the same rule as in Kafka: the position says what to read next."
+[[linhas]]
+n = 6
+faz = "Runs the plan's steps in order."
+porque = "Between one step and the next there is a moment when everything can fail."
+[[linhas]]
+n = 7
+faz = "Recognises the processing step."
+porque = "Processing is the effect: writing, adding up, sending."
+[[linhas]]
+n = 8
+faz = "Records the effect."
+porque = "This effect has already happened. The failure does not undo it."
+[[linhas]]
+n = 9
+faz = "Handles the other step, committing."
+porque = "Committing only changes the position. It does not know whether the effect took place."
+[[linhas]]
+n = 10
+faz = "Moves the position forward."
+porque = "After this, the message will not be read again by this group."
+[[linhas]]
+n = 11
+faz = "Checks whether it is time for the failure."
+porque = "It happens once, right after the first step of message 1."
+[[linhas]]
+n = 12
+faz = "Marks that the failure has happened."
+porque = "Without this, the model would fail for ever at the same place."
+[[linhas]]
+n = 13
+faz = "Cuts the steps short."
+porque = "The second step does not happen. That is how the loss and the repeat are born."
+[[linhas]]
+n = 14
+faz = "Shows what was processed."
+porque = "Compare the two lists: one has a gap, the other has a repeat."
+
+[arquitetura]
+decisao = "The case is fictional. The Fonte Clara water co-operative reads meters through a topic and adds up the usage in a database. The decision: **at least once** when reading, with a database that recognises the number of each reading. Repeating a reading does not change the bill, and losing one would."
+validade = """
+Review it if one of these conditions appears:
+
+**The event has no number of its own.** Without a stable identifier, the database cannot tell a repeat from a new reading.
+
+**Source and destination are Kafka topics.** Kafka's own transaction then covers the whole path.
+
+**The effect cannot be recognised later.** An email that was sent cannot be undone. Ask the sending service for a key against repeats, or accept the risk in writing.
+"""
+[[arquitetura.opcoes]]
+nome = "At least once, with a destination that recognises repeats"
+ganha = "Loses no reading and tolerates a failure at any point."
+custa = "A table of numbers already seen, written together with the effect."
+motivo = "Chosen: each reading already carries a number, and the database can write both together."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "At most once"
+ganha = "Nothing repeats, and the code is smaller."
+custa = "A failure wipes out readings without a warning."
+motivo = "Turned down: a wrong water bill is a sure complaint. It suits signals that are soon replaced."
+[[arquitetura.opcoes]]
+nome = "Exactly once with the Kafka transaction alone"
+ganha = "The position and the output events are written together."
+custa = "The database stays outside the transaction."
+motivo = "Turned down in this case: the destination is not a topic, and the guarantee ends before it."
+
+[quebre]
+intro = "The team decided to ignore repeats by keeping the numbers already seen in a set, in the program's memory. The program restarted, and reading `m2` was read again."
+codigo = '''
+usage = 0
+for batch in [["m1", "m2"], ["m2", "m3"]]:
+    seen = set()
+    for reading in batch:
+        if reading not in seen:
+            seen.add(reading)
+            usage += 10
+print(f"Usage on the bill: {usage}")
+'''
+ler = "There are three readings of 10, and the bill shows 40. Each round of the outer loop is one life of the program. The set is born empty again, and the protection vanishes exactly when the repeat happens."
+conserto = '''
+database = {"usage": 0, "seen": set()}
+for batch in [["m1", "m2"], ["m2", "m3"]]:
+    for reading in batch:
+        if reading not in database["seen"]:
+            database["seen"].add(reading)
+            database["usage"] += 10
+print(f"Usage on the bill: {database['usage']}")
+'''
+porque = "The numbers seen live in the same place as the usage and survive the failure. In a real database, the two writes have to be in the **same transaction**. Kept apart, there would again be a moment between doing and noting."
+
+[agora]
+pedido = """
+In Kafka, a transaction writes the output messages and then a marker: committed or aborted. A reader with `read_committed` sees only the committed ones. The default, `read_uncommitted`, shows them all.
+
+The log has an aborted attempt `t1`, with payment `p1`, and the repeat `t2`, committed, with `p1` and `p2`. Show what each reader sees.
+"""
+dica = "Keep the outcome of each transaction in a dictionary and filter the messages by it."
+solucao = '''
+log = [("t1", "p1"), ("t2", "p1"), ("t2", "p2")]
+markers = {"t1": "aborted", "t2": "committed"}
+everything = [m for t, m in log]
+committed = [m for t, m in log if markers[t] == "committed"]
+print(f"read_uncommitted: {everything}")
+print(f"read_committed: {committed}")
+'''
+explica = "The default reader sees `p1` twice. The transaction alone does not protect you: the reader also has to ask for committed data only. The model does not show that the real reader waits for open transactions to end, which adds delay."
+
+[lembrar]
+resumo = "Committing first loses, processing first repeats, and writing both together gives a single effect within that boundary."
+[[lembrar.perguntas]]
+p = "What is Kafka's default guarantee?"
+r = "At least once, according to the documentation. On the consumer side, it depends on committing only after processing."
+[[lembrar.perguntas]]
+p = "Where does Kafka's \"exactly once\" hold?"
+r = "On the path of reading from a topic, processing and writing to another topic. Beyond that, the destination has to help."
+[[lembrar.perguntas]]
+p = "The program sends an email for each event. Can you guarantee a single email?"
+r = "Kafka alone cannot. A failure between sending and noting repeats the send. The service that receives the request has to recognise a repeated key."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2012), Idempotence is not a medical condition"
+url = "https://doi.org/10.1145/2160718.2160734"
+apoia = "Why messages repeat in real systems and the destination has to tolerate the repeat. DOI 10.1145/2160718.2160734."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: design, delivery semantics"
+url = "https://kafka.apache.org/44/design/design/"
+apoia = "The three guarantees, the order between processing and saving the position, transactions and the limit with other systems. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: `isolation.level`"
+url = "https://kafka.apache.org/44/configuration/consumer-configs/"
+apoia = "The default reader also receives messages from aborted transactions."
+
+[[visuais]]
+id = "plantas"
+secao = "imagine"
+titulo = "The phone rings between two gestures, and their order decides the damage"
+como = "Illustration. On the left, the tick came before the water; on the right, the water came before the tick."
+alt = "Two potted plants. The one on the left is wilted next to a ticked sheet. The one on the right is soaked next to a sheet with no tick"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M48 168h72l-10 46h-52z" fill="#b45309"/><rect x="42" y="158" width="84" height="14" rx="3" fill="#d97706"/><path d="M84 158q0-40 -4-52q-6-18-30-12M82 122q14-16 34 4" fill="none" stroke="#a16207" stroke-width="6" stroke-linecap="round"/><ellipse cx="48" cy="100" rx="13" ry="7" fill="#a16207"/><ellipse cx="118" cy="132" rx="13" ry="7" fill="#a16207"/><rect x="138" y="128" width="46" height="54" rx="3" fill="#e6edf3"/><path d="M150 156l8 10 16-22" stroke="#15803d" stroke-width="6" fill="none"/><path d="M248 168h72l-10 46h-52z" fill="#b45309"/><rect x="242" y="158" width="84" height="14" rx="3" fill="#d97706"/><path d="M284 158V84M284 132q-26-4-34-28M284 116q24-4 34-28" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round"/><ellipse cx="248" cy="100" rx="15" ry="9" fill="#34d399"/><ellipse cx="320" cy="84" rx="15" ry="9" fill="#34d399"/><ellipse cx="284" cy="76" rx="10" ry="14" fill="#34d399"/><path d="M244 216q40 14 80 0" stroke="#6aaeff" stroke-width="7" fill="none" stroke-linecap="round"/><circle class="move" cx="262" cy="60" r="4" fill="#6aaeff"><animate attributeName="cy" values="56;150" dur="1.8s" begin="0.0s" repeatCount="indefinite"/></circle><circle class="move" cx="282" cy="60" r="4" fill="#6aaeff"><animate attributeName="cy" values="56;150" dur="1.8s" begin="-0.6s" repeatCount="indefinite"/></circle><circle class="move" cx="302" cy="60" r="4" fill="#6aaeff"><animate attributeName="cy" values="56;150" dur="1.8s" begin="-1.2s" repeatCount="indefinite"/></circle><rect x="338" y="128" width="46" height="54" rx="3" fill="#e6edf3"/><rect x="352" y="146" width="18" height="18" fill="none" stroke="#64748b" stroke-width="2"/><text x="100" y="30" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">ticked first</text><text x="300" y="30" text-anchor="middle" font-size="17" fill="#facc15" font-weight="700">watered first</text><text x="100" y="242" text-anchor="middle" font-size="16" fill="#fb8b8b">loses a watering</text><text x="300" y="242" text-anchor="middle" font-size="16" fill="#facc15">waters twice</text></svg>
+'''
+[[visuais]]
+id = "trilhos"
+secao = "quebre"
+titulo = "The number seen and the effect have to live in the same place"
+como = "Compare the two panels. The bolt marks the restart. On the left it wipes the numbers seen; on the right they stay."
+alt = "On the left, seen in memory and usage in the database, with a bolt over the memory. On the right, seen and usage inside the same database box"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="100" y="28" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">apart: 40</text><text x="300" y="28" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">together: 30</text><rect x="20" y="46" width="160" height="58" rx="9" fill="#432426" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="100.0" y="71.0" text-anchor="middle" font-size="17" fill="#e6edf3">seen</text><text x="100.0" y="90.0" text-anchor="middle" font-size="15" fill="#a9b7c6">in memory</text><rect x="20" y="150" width="160" height="58" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="100.0" y="175.0" text-anchor="middle" font-size="17" fill="#e6edf3">usage</text><text x="100.0" y="194.0" text-anchor="middle" font-size="15" fill="#a9b7c6">in the database</text><path d="M158 40l-16 26h12l-8 22 24-30h-12l10-18z" fill="#facc15"/><rect x="216" y="46" width="168" height="162" rx="12" fill="none" stroke="#34d399" stroke-width="2.5"/><rect x="232" y="62" width="136" height="44" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="300.0" y="90.12" text-anchor="middle" font-size="17" fill="#e6edf3">seen</text><rect x="232" y="118" width="136" height="44" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="300.0" y="146.12" text-anchor="middle" font-size="17" fill="#e6edf3">usage</text><text x="300" y="190" text-anchor="middle" font-size="16" fill="#34d399">one transaction</text><path d="M200 44V210" stroke="#475569" stroke-width="2"/><text x="200" y="232" text-anchor="middle" font-size="16" fill="#a9b7c6">after a restart, what is left?</text></svg>
+'''

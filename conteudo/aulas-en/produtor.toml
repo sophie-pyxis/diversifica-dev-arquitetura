@@ -1,0 +1,208 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "When the acknowledgement goes missing, the producer sends again. Numbering the messages lets the broker recognise the repeat, and replicas let the message survive the loss of a server."
+imagine = """
+You ring the pizzeria, place your order, and the line drops before you hear "got it". Did the order go in or not? The caller has no way to know.
+
+If you hang up and forget, you may go without dinner. If you ring again and repeat it, two pizzas may turn up. The way out is to say "this is Ana's order number 7". If the kitchen already has number 7, it only confirms.
+"""
+
+[preveja]
+intro = """
+The **producer** is the program that sends events. The **acknowledgement** is the broker's reply saying it has stored them. The **idempotent producer** numbers each message, so that repeating the send does not repeat the record. A **replica** is a copy of the partition on another server; the copy that takes the writes is the **leader**.
+
+The code is a small model, with one producer, one partition and one reply that gets lost. In Kafka, the numbering is per batch and per partition, and it is hidden from the programmer.
+"""
+codigo = '''
+log = []
+stored = set()
+replies = iter(["ok", "lost", "ok"])
+for sequence, order in enumerate(["soup", "pizza"]):
+    reply = "none"
+    while reply != "ok":
+        if sequence not in stored:
+            log.append(order)
+            stored.add(sequence)
+        reply = next(replies)
+        print(f"Send {sequence} ({order}): reply {reply}")
+print(f"In the log: {log}")
+'''
+pergunta = "The reply for the pizza is lost once, and the producer sends again. How many times does the pizza appear in the log: 0, 1 or 2?"
+resposta = "It appears once, although it was sent twice. On the second send, the broker already had sequence 1 and only replied."
+
+[rodar]
+intro = "In the pizza's round, watch `stored` and `log`. On the second send neither changes, and the reply finally arrives."
+
+[[linhas]]
+n = 1
+faz = "Creates the partition's empty log."
+porque = "It is what will survive on the broker."
+[[linhas]]
+n = 2
+faz = "Creates the set of sequences already stored."
+porque = "It is the broker's memory of this producer. Without it, a repeat would look like a new order."
+[[linhas]]
+n = 3
+faz = "Prepares the replies that the network will deliver."
+porque = "The second one is lost. The message was stored; only the notice did not arrive."
+[[linhas]]
+n = 4
+faz = "Numbers the orders from 0."
+porque = "The number belongs to the order and stays the same in each new send."
+[[linhas]]
+n = 5
+faz = "Starts without a reply."
+porque = "Before hearing from the broker, the producer knows nothing."
+[[linhas]]
+n = 6
+faz = "Repeats the send until it receives \"ok\"."
+porque = "This is the client's automatic retry. In Kafka it has a total time limit, `delivery.timeout.ms`, 2 minutes by default."
+[[linhas]]
+n = 7
+faz = "The broker checks whether it already has this sequence."
+porque = "This line separates sending again from duplicating."
+[[linhas]]
+n = 8
+faz = "Stores the order in the log."
+porque = "It happens only the first time the sequence appears."
+[[linhas]]
+n = 9
+faz = "Remembers that the sequence was stored."
+porque = "The next send with the same number does not enter the log."
+[[linhas]]
+n = 10
+faz = "Takes the next reply from the network."
+porque = "If it comes back \"lost\", the loop starts again."
+[[linhas]]
+n = 11
+faz = "Shows each attempt."
+porque = "There are three sends for two orders."
+[[linhas]]
+n = 12
+faz = "Shows the final log."
+porque = "Each order appears once, in the right order."
+
+[arquitetura]
+decisao = "The case is fictional. Horizonte Bakery publishes paid orders and cannot lose any. The decision: `acks=all`, three replicas with `min.insync.replicas=2`, idempotence on and explicit error handling in the program. In Kafka 4.4, `acks=all` and idempotence are already the producer's defaults. The minimum number of replicas is not: the default is 1, and someone has to change it on the topic."
+validade = """
+Review it if one of these conditions appears:
+
+**Losing a little is acceptable.** For readings repeated every second, `acks=1` shortens the wait. Write down how much may be lost.
+
+**The producer restarts in the middle of its work.** The numbering holds for one session. If the program sends again after a restart, you need a transaction or a reader that recognises the order number.
+
+**The response time goes over the target.** Measure before trading the guarantee away. Waiting for the up-to-date replicas costs the latency of the slowest of them.
+"""
+[[arquitetura.opcoes]]
+nome = "acks=all, minimum 2 of 3 replicas, idempotence"
+ganha = "Survives the loss of one server and does not duplicate on a retry."
+custa = "Waits for the up-to-date replicas. Refuses writes if only one is left."
+motivo = "Chosen: refusing an order at once is better than losing one that was already paid for."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "acks=1"
+ganha = "A faster reply, because only the leader confirms."
+custa = "If the leader fails right after confirming, the message is gone."
+motivo = "Turned down: the loss would happen after the \"ok\", and nobody would know."
+[[arquitetura.opcoes]]
+nome = "acks=0"
+ganha = "Waits for nobody."
+custa = "The producer does not know whether the broker received anything, and retries stop having an effect."
+motivo = "Turned down: it suits disposable data, never a paid order."
+
+[quebre]
+intro = "The program crashed after sending the pizza and did not know whether it had gone in. On coming back, it sent it again. Idempotence was on, but Kafka gives a **new producer number** at each start, and the count begins again."
+codigo = '''
+log = []
+stored = set()
+sends = [("producer-1", 0, "soup"), ("producer-1", 1, "pizza"), ("producer-2", 0, "pizza")]
+for producer, sequence, order in sends:
+    if (producer, sequence) not in stored:
+        stored.add((producer, sequence))
+        log.append(order)
+print(f"In the log: {log}")
+'''
+ler = "The pizza appears twice, with no error. To the broker, `producer-2` with sequence 0 is a new message. The protection covers the automatic retry within the same session, not the program's decision to send again."
+conserto = '''
+log = [("p1", "soup"), ("p2", "pizza"), ("p2", "pizza")]
+handled = {}
+for number, order in log:
+    if number in handled:
+        print(f"{number} repeated: ignored")
+        continue
+    handled[number] = order
+print(f"The kitchen makes: {list(handled.values())}")
+'''
+porque = "The order carries a number that is born with it, `p2`, and not with the program that sends it. The reader recognises the repeat, wherever it comes from. Kafka transactions, with a fixed `transactional.id`, are another way out when the source is also a topic."
+
+[agora]
+pedido = """
+A small change can turn idempotence off in silence. The rule in Kafka 4.4: it needs `acks` equal to `all`, `retries` above 0 and at most 5 sends in flight per connection. If any of them fails and nobody turned the option on explicitly, it is turned off without an error.
+
+Check these three configurations and show which ones end up without idempotence.
+"""
+dica = "Write a function that returns `True` only when all three conditions hold, joined by `and`."
+solucao = '''
+def idempotent(acks, retries, in_flight):
+    return acks == "all" and retries > 0 and in_flight <= 5
+
+configurations = {
+    "default": ("all", 2147483647, 5),
+    "in a hurry": ("1", 2147483647, 5),
+    "no retry": ("all", 0, 5),
+}
+for name, values in configurations.items():
+    status = "on" if idempotent(*values) else "turned OFF in silence"
+    print(f"{name}: idempotence {status}")
+'''
+explica = "Changing `acks` to gain speed removes two protections at once. So, for data that matters, write `enable.idempotence=true` in the configuration. With the option explicit, an invalid combination becomes an error when the program starts."
+
+[lembrar]
+resumo = "Confirm with the up-to-date replicas, number messages to send again without duplicates, and handle whatever error is left."
+[[lembrar.perguntas]]
+p = "Why does the producer not know whether the message went in when the reply is lost?"
+r = "Because \"the message was lost\" and \"the reply was lost\" look the same to the sender."
+[[lembrar.perguntas]]
+p = "Does producer idempotence free the reader from taking care?"
+r = "No. It covers retries within the same session. A restart of the program can publish the same order again."
+[[lembrar.perguntas]]
+p = "The send finished with no error in the code. Was the event published?"
+r = "Only if you checked the result. In the Kafka client, `send()` returns before the acknowledgement. Look at the returned value or the callback."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wang and others (2021), Consistency and Completeness: Rethinking Distributed Stream Processing in Apache Kafka"
+url = "https://doi.org/10.1145/3448016.3457556"
+apoia = "Idempotent and transactional writes as the basis of Kafka's guarantees. DOI 10.1145/3448016.3457556."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: producer configuration"
+url = "https://kafka.apache.org/44/configuration/producer-configs/"
+apoia = "The defaults of `acks`, idempotence, retries and time limit, and the combinations that turn idempotence off. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "KIP-98: idempotent producer and transactions"
+url = "https://cwiki.apache.org/confluence/display/KAFKA/KIP-98+-+Exactly+Once+Delivery+and+Transactional+Messaging"
+apoia = "The producer number changes at each start, so without a transaction the guarantee holds for one session."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: topic configuration, `min.insync.replicas`"
+url = "https://kafka.apache.org/44/configuration/topic-configs/"
+apoia = "The default of 1 and the combination of 3 replicas, minimum 2 and `acks=all`."
+
+[[visuais]]
+id = "telefone"
+secao = "imagine"
+titulo = "The line dropped, but the order number prevents a second pizza"
+como = "Illustration. The broken wire is the lost reply. Number 7 is the same in both calls."
+alt = "A phone on the left, a pizza on the right and, between them, a slip with the number 7. The return wire is broken"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="22" y="96" width="92" height="70" rx="12" fill="#f472b6"/><circle cx="68" cy="134" r="20" fill="#17202c"/><circle cx="68" cy="134" r="7" fill="#f472b6"/><path d="M14 92q54-46 108 0l-8 18-22-8q-24-12-48 0l-22 8z" fill="#db4f94"/><circle cx="322" cy="130" r="54" fill="#b45309"/><circle cx="322" cy="130" r="45" fill="#facc15"/><g fill="#dc2626"><circle cx="302" cy="114" r="9"/><circle cx="340" cy="120" r="9"/><circle cx="318" cy="150" r="9"/></g><g stroke="#b45309" stroke-width="2"><path d="M322 85v90M277 130h90"/></g><path d="M126 104L256 104" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><polygon points="258 104 247 98 247 110" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M126 104L256 104"/></circle><rect x="160" y="62" width="64" height="34" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="192.0" y="85.12" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">no. 7</text><path d="M258 158H204M176 158H128" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M182 148l16 20M198 148l-16 20" stroke="#fb8b8b" stroke-width="4"/><text x="192" y="194" text-anchor="middle" font-size="16" fill="#fb8b8b">lost reply</text><text x="200" y="226" text-anchor="middle" font-size="16" fill="#e6edf3">ringing again with no. 7 makes no new pizza</text><text x="68" y="196" text-anchor="middle" font-size="16" fill="#f472b6">producer</text><text x="322" y="206" text-anchor="middle" font-size="16" fill="#facc15">broker</text></svg>
+'''
+[[visuais]]
+id = "troca"
+secao = "linhas"
+titulo = "The second send finds the sequence stored and only collects the acknowledgement"
+como = "Sequence. Read from top to bottom. The dashed arrow is the broker's reply."
+alt = "The producer sends sequence 1, the broker stores it, the reply is lost, the producer sends sequence 1 again and the broker replies without storing it again"
+spec = '''{"type":"sequence","title":"","represents":"a safe retry","width":640,"tipos":{"app":"Sender","platform":"Keeper"},"participants":[{"id":"p","label":"Producer","kind":"app"},{"id":"b","label":"Broker","kind":"platform"}],"messages":[{"from":"p","to":"b","label":"seq 1: pizza (stored)","kind":"sync"},{"from":"b","to":"p","label":"ok, but it is lost","kind":"return"},{"from":"p","to":"b","label":"seq 1: pizza (repeat)","kind":"sync"},{"from":"b","to":"p","label":"ok, already here","kind":"return"}]}'''

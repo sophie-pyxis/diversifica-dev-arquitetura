@@ -1,0 +1,191 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A schema registry compares the new format with the old one before anything is published. It answers one question: can someone holding one format read data written with the other?"
+imagine = """
+A school changes its enrolment form. The office has old forms on file and still receives some in the old layout. Teachers have a key that says where to find each answer.
+
+If the new form gains the question "session" and the key says "if blank, assume morning", everyone goes on working. If the key demands the session, nobody can read the old forms. It is better to find that out before printing a thousand of them.
+"""
+
+[preveja]
+intro = """
+A **schema** describes the fields of an event. The **schema registry** keeps the versions and refuses one that breaks the agreed rule. `BACKWARD` means: whoever uses the new schema can read old data. `FORWARD`: whoever uses the old one can read new data.
+
+The model below looks only at missing fields, in the spirit of the rules of the Avro format. It does not check types, aliases or unions, and it is not a real registry.
+"""
+codigo = '''
+def reads(reader, writer):
+    return all(field in writer or has_default for field, has_default in reader.items())
+
+v1 = {"pupil": False, "class": False}
+proposals = {
+    "session with default": {"pupil": False, "class": False, "session": True},
+    "session required": {"pupil": False, "class": False, "session": False},
+    "class removed": {"pupil": False},
+}
+for name, v2 in proposals.items():
+    print(f"{name}: BACKWARD {reads(v2, v1)}, FORWARD {reads(v1, v2)}")
+'''
+pergunta = "`True` and `False` say whether the field has a default value. Does the new **required** field pass `BACKWARD`: `True` or `False`?"
+resposta = "`False`. Whoever uses the new schema demands `session`, and the old data does not have it. It does pass `FORWARD`: whoever uses the old one ignores the field it does not know."
+
+[rodar]
+intro = "Compare the three lines of output. Only the first proposal passes in both directions."
+
+[[linhas]]
+n = 1
+faz = "Defines the question: can this reader read what that writer produced?"
+porque = "Every compatibility rule is this question, asked in one direction or the other."
+[[linhas]]
+n = 2
+faz = "Checks each field of the reader: either the data has it, or there is a default."
+porque = "Fields that only the writer has are left out of the check, because the reader ignores them."
+[[linhas]]
+n = 4
+faz = "Describes the version in use, with two required fields."
+porque = "`False` means \"no default value\"."
+[[linhas]]
+n = 5
+faz = "Opens the list of proposed changes."
+porque = "Each one would be a request to the registry to publish."
+[[linhas]]
+n = 6
+faz = "Adds `session` with a default value."
+porque = "It is the safest change: nobody is caught out."
+[[linhas]]
+n = 7
+faz = "Adds `session` without a default."
+porque = "The old data has no way to meet that demand."
+[[linhas]]
+n = 8
+faz = "Removes `class`, which was required."
+porque = "Whoever still uses version 1 will look for that field."
+[[linhas]]
+n = 10
+faz = "Goes through the proposals."
+porque = "The test runs before publishing, when refusing costs little."
+[[linhas]]
+n = 11
+faz = "Asks the question in both directions and shows the answers."
+porque = "Swapping the arguments swaps `BACKWARD` for `FORWARD`."
+
+[arquitetura]
+decisao = "The case is fictional. The Ipê group of schools publishes enrolments that six systems read, and two of them read the topic again from the start every month. The decision: the **BACKWARD_TRANSITIVE** rule, which compares with all earlier versions, a schema check in the automatic test of each change, and a new topic when a change is incompatible. Confluent's registry, used here as an example, comes with `BACKWARD`, which compares only with the last one."
+validade = """
+Review it if one of these conditions appears:
+
+**You do not control who reads.** If producers have to change before readers, `FORWARD` or `FULL` fits better.
+
+**Nobody reads the past again.** With short retention and up-to-date readers, comparing only with the last version may be enough.
+
+**The meaning changes.** No mode notices that "mark" went from 0 to 10 to 0 to 100. That calls for a new field, a notice and a test by the people who use it.
+"""
+[[arquitetura.opcoes]]
+nome = "BACKWARD_TRANSITIVE"
+ganha = "An updated reader can read every version still kept."
+custa = "Readers have to be updated before producers."
+motivo = "Chosen: two systems read the whole topic again, with data from every version."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "FULL_TRANSITIVE"
+ganha = "Producers and readers change in any order."
+custa = "Only allows adding and removing fields with a default value."
+motivo = "Turned down for now: it would block the removal of an old required field that is already planned to go."
+[[arquitetura.opcoes]]
+nome = "No check, agreed by message"
+ganha = "No new piece to run."
+custa = "The error appears in production, on the reader's machine."
+motivo = "Turned down: with six readers, someone always misses the news."
+
+[quebre]
+intro = "The team published the schema with `session` required without running the test. The new reader started reading the topic again and found an old form."
+codigo = '''
+events = [
+    {"pupil": "Lia", "class": "5B", "session": "afternoon"},
+    {"pupil": "Davi", "class": "5A"},
+]
+for event in events:
+    print(event["pupil"], event["session"])
+'''
+ler = """
+The last line says `KeyError`: the program asked for a key that the dictionary does not have. The message shows which one. The first form worked, and that is why this error often escapes a test made only with new data.
+
+A stream reader that stops here does not move on. When it restarts, it finds the same form and stops again.
+"""
+conserto = '''
+DEFAULTS = {"session": "morning"}
+events = [
+    {"pupil": "Lia", "class": "5B", "session": "afternoon"},
+    {"pupil": "Davi", "class": "5A"},
+]
+for event in events:
+    complete = {**DEFAULTS, **event}
+    print(complete["pupil"], complete["session"])
+'''
+porque = "The default fills in what is missing, and the event's value wins when there is one. In Avro, this rule lives in the reader's schema. Choose an honest default: if \"morning\" might be a lie, use \"not stated\"."
+
+[agora]
+pedido = """
+Version 1 has `pupil`. Version 2 added `session` with a default. Version 3 wants to make `session` required, without a default.
+
+Compare version 3 only with the last one, and then with all the earlier ones. Do the two tests give the same answer?
+"""
+dica = "Reuse the lesson's function. `all(...)` answers for every version at once."
+solucao = '''
+def reads(reader, writer):
+    return all(field in writer or has_default for field, has_default in reader.items())
+
+v1 = {"pupil": False}
+v2 = {"pupil": False, "session": True}
+v3 = {"pupil": False, "session": False}
+print(f"BACKWARD: {reads(v3, v2)}")
+print(f"BACKWARD_TRANSITIVE: {all(reads(v3, old) for old in [v1, v2])}")
+'''
+explica = "No. Against version 2 the change passes, because its data already carries `session`. Against version 1 it fails. Two changes accepted one by one can, together, make the start of the topic unreadable."
+
+[lembrar]
+resumo = "Test the new schema against the data that still exists, in the direction in which the teams will update."
+[[lembrar.perguntas]]
+p = "In `BACKWARD`, who updates first?"
+r = "The readers. They can already read the old format and are ready for the new one."
+[[lembrar.perguntas]]
+p = "Is renaming a field compatible?"
+r = "In general, no: it amounts to removing one and adding another. In Avro, an alias in the reader's schema can link the two names, if the library you use supports it."
+[[lembrar.perguntas]]
+p = "The registry accepted the change. Is it safe for the business?"
+r = "The registry checks the form. Changing the unit of a value passes in any mode and changes the reader's results."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Overeem, Spoor and Jansen (2017), The dark side of event sourcing: Managing data conversion"
+url = "https://doi.org/10.1109/SANER.2017.7884621"
+apoia = "The problem of changing the structure of events that have been stored and are not rewritten. DOI 10.1109/SANER.2017.7884621."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Avro 1.12.0: specification, schema resolution"
+url = "https://avro.apache.org/docs/1.12.0/specification/"
+apoia = "The reader uses the default when a field is missing and gets an error when there is no default."
+[[fontes]]
+tipo = "oficial"
+texto = "Confluent: schema evolution and compatibility"
+url = "https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html"
+apoia = "The modes, the `BACKWARD` default and the table of accepted changes. It is one vendor's documentation, read on 26 December 2026."
+
+[[visuais]]
+id = "ficha"
+secao = "imagine"
+titulo = "The new key has to know what to do with the old form"
+como = "Illustration. The form on the left is old and has no session. The yellow label is the default value in the key."
+alt = "A form with name and class and a dashed space where the session would be; next to it, a key with three fields and a label that says morning"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="16" y="46" width="150" height="180" rx="5" fill="#e6edf3"/><rect x="236" y="46" width="150" height="180" rx="5" fill="#cfe3ff"/><text x="91" y="32" text-anchor="middle" font-size="17" fill="#a9b7c6" font-weight="700">old form</text><text x="311" y="32" text-anchor="middle" font-size="17" fill="#6aaeff" font-weight="700">new key</text><text x="28" y="80" text-anchor="start" font-size="15" fill="#475569">pupil</text><text x="248" y="80" text-anchor="start" font-size="15" fill="#1e3a5f">pupil</text><rect x="28" y="87" width="124" height="25" rx="3" fill="#fff"/><text x="38" y="105" text-anchor="start" font-size="17" fill="#14181d" font-weight="700">Davi</text><rect x="248" y="87" width="124" height="25" rx="3" fill="#fff"/><text x="28" y="134" text-anchor="start" font-size="15" fill="#475569">class</text><text x="248" y="134" text-anchor="start" font-size="15" fill="#1e3a5f">class</text><rect x="28" y="141" width="124" height="25" rx="3" fill="#fff"/><text x="38" y="159" text-anchor="start" font-size="17" fill="#14181d" font-weight="700">5A</text><rect x="248" y="141" width="124" height="25" rx="3" fill="#fff"/><text x="28" y="188" text-anchor="start" font-size="15" fill="#475569">session</text><text x="248" y="188" text-anchor="start" font-size="15" fill="#1e3a5f">session</text><rect x="28" y="195" width="124" height="25" rx="3" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6 5"/><rect x="248" y="195" width="124" height="25" rx="3" fill="#facc15"/><text x="310" y="213" text-anchor="middle" font-size="17" fill="#14181d" font-weight="700">morning</text><path d="M158 207L242 207" fill="none" stroke="#facc15" stroke-width="2.5"/><polygon points="244 207 233 201 233 213" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M158 207L242 207"/></circle></svg>
+'''
+[[visuais]]
+id = "modos"
+secao = "linhas"
+titulo = "The field with a default passes in both directions"
+como = "Table. Each row is a change; each column is a mode. A tick means it passes."
+alt = "Table: session with default passes BACKWARD and FORWARD; session required only FORWARD; class removed only BACKWARD"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><text x="232" y="34" text-anchor="middle" font-size="16" fill="#6aaeff" font-weight="700">BACKWARD</text><text x="340" y="34" text-anchor="middle" font-size="16" fill="#c084fc" font-weight="700">FORWARD</text><rect x="10" y="52" width="380" height="46" rx="8" fill="#17202c"/><text x="24" y="81" text-anchor="start" font-size="17" fill="#e6edf3">with default</text><path d="M220 75l9 10 17-22" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round"/><path d="M328 75l9 10 17-22" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round"/><rect x="10" y="108" width="380" height="46" rx="8" fill="#17202c"/><text x="24" y="137" text-anchor="start" font-size="17" fill="#e6edf3">required</text><path d="M222 121l20 20M242 121l-20 20" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><path d="M328 131l9 10 17-22" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round"/><rect x="10" y="164" width="380" height="46" rx="8" fill="#17202c"/><text x="24" y="193" text-anchor="start" font-size="17" fill="#e6edf3">removed</text><path d="M220 187l9 10 17-22" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round"/><path d="M330 177l20 20M350 177l-20 20" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/></svg>
+'''

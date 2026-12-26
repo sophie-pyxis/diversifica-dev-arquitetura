@@ -1,0 +1,207 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "In KRaft, the only mode of Kafka since version 4.0, metadata lives in an internal log, held by a group of controllers that decides by majority. That is one system fewer to run, and the majority rule becomes yours to look after."
+imagine = """
+A library used to keep its catalogue in another building, with another key and another doorkeeper. Moving a book to a new shelf meant telling both buildings, and sometimes one of them was out of date.
+
+Now the catalogue is a notebook in the library itself. Three people keep identical copies. A note counts only when two of the three have written it. If one is away, work goes on. If two are away, nobody writes anything new until someone comes back.
+"""
+
+[preveja]
+intro = """
+**Metadata** is data about the cluster: which topics exist, where the partitions are, who leads each one. A **broker** is a server that keeps events. A **controller** is a server that keeps the metadata. The mode in which controllers use a log inside Kafka itself is called **KRaft**; before it, metadata lived in another system, ZooKeeper.
+
+The code is a small model of the majority rule. It holds no election, uses no network and is not Kafka.
+"""
+codigo = '''
+controllers = 3
+majority = controllers // 2 + 1
+metadata = []
+changes = ["create lessons", "leader: broker 2", "create marks"]
+for alive, change in zip([3, 2, 1], changes):
+    if alive >= majority:
+        metadata.append(change)
+        print(f"{alive} of 3 alive: wrote '{change}'")
+    else:
+        print(f"{alive} of 3 alive: refused '{change}'")
+broker_read = 1
+news = metadata[broker_read:]
+print(f"The broker fetches only what is missing: {news}")
+'''
+pergunta = "There are three controllers, and they go down one by one. How many of the three changes get into the metadata log: 1, 2 or 3?"
+resposta = "Two get in. The majority of 3 is 2. With only one controller alive there is no majority, and the topic creation is refused. The broker had already read the first change and fetches only the second."
+
+[rodar]
+intro = "Watch `metadata` grow in the first two rounds and stop in the third. Notice that it is a log, like the one in the previous lesson, but its subject is the cluster itself."
+
+[[linhas]]
+n = 1
+faz = "Sets the size of the group of controllers."
+porque = "The Kafka documentation suggests 3 or 5, depending on cost and on how many failures you want to withstand."
+[[linhas]]
+n = 2
+faz = "Works out the majority: the whole half plus one."
+porque = "Two majorities of the same group always share a member. That way an old decision is never forgotten."
+[[linhas]]
+n = 3
+faz = "Creates the empty metadata log."
+porque = "Metadata is treated as events in order, each with its offset."
+[[linhas]]
+n = 4
+faz = "Lists three changes in the cluster."
+porque = "They are examples of what a controller records: new topics and a change of leader."
+[[linhas]]
+n = 5
+faz = "Pairs each change with the number of controllers alive at that moment."
+porque = "One controller goes down in each round, so that you see where the rule changes its answer."
+[[linhas]]
+n = 6
+faz = "Asks whether there is a majority."
+porque = "What counts is the size of the whole group, not the number alive."
+[[linhas]]
+n = 7
+faz = "Writes the change at the end of the log."
+porque = "Only after the majority does the change apply to the cluster."
+[[linhas]]
+n = 8
+faz = "Records that the change got in."
+porque = "With 2 of 3 alive the cluster can still change. One failure was tolerated."
+[[linhas]]
+n = 9
+faz = "Handles the case without a majority."
+porque = "Refusing is a choice: better to stop changing than to have two versions of the truth."
+[[linhas]]
+n = 10
+faz = "Says that the change was refused."
+porque = "Without a majority no topic is created and no new partition leader is elected."
+[[linhas]]
+n = 11
+faz = "Says that the broker has already read one change."
+porque = "The broker also has a position in the log, like any reader."
+[[linhas]]
+n = 12
+faz = "Takes only the changes after that position."
+porque = "The broker fetches the difference. It does not need the whole state again."
+[[linhas]]
+n = 13
+faz = "Shows what was missing."
+porque = "With it, the broker reaches the same view of the cluster as the controller."
+
+[arquitetura]
+decisao = "The case is fictional. The Living Leaf Co-operative sells used books and runs a Kafka 3.7 cluster with ZooKeeper, three brokers and a team of two. The decision: move up to 3.9, migrate to KRaft with **three controllers separate from the brokers** and only then go to 4.x. Tolerating one failure meets the target, and the team can restart controllers without touching the data."
+validade = """
+Review it if one of these conditions changes:
+
+**The failure target goes up.** To withstand two failures at the same time, you need five controllers.
+
+**The migration has not been finalised.** Until it is, there is a way back to ZooKeeper. After that there is none. Set the date only after a rehearsal.
+
+**The team does not want to run the control plane.** A managed service then deserves a comparison of price and control.
+"""
+[[arquitetura.opcoes]]
+nome = "Three dedicated controllers"
+ganha = "Tolerates one failure, and controllers and brokers are restarted separately."
+custa = "Three more servers, even if small ones."
+motivo = "Chosen: the target is to tolerate one failure, and isolation lowers the risk of each upgrade."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Combined mode: the same server is broker and controller"
+ganha = "Fewer machines and a smaller installation."
+custa = "An overloaded broker disturbs the controller, and the two can only restart together."
+motivo = "Turned down: the documentation does not recommend this mode for critical environments. It is kept for development."
+[[arquitetura.opcoes]]
+nome = "Five dedicated controllers"
+ganha = "Tolerates two failures at the same time."
+custa = "Two more servers and more copies of every change."
+motivo = "Turned down: it pays for a tolerance that the target does not ask for."
+
+[quebre]
+intro = "Someone suggests a fourth controller \"to survive one more failure\". The sum used was the one for plain copies: with N copies, N minus 1 can fail."
+codigo = '''
+for controllers in [3, 4, 5]:
+    tolerated = controllers - 1
+    print(f"{controllers} controllers, failures survived: {tolerated}")
+'''
+ler = "The program runs and promises too much. With 4 controllers it says 3 failures. That would leave 1 alive out of 4, far from the majority, which is 3. The mistake is in the rule, and the screen does not warn you."
+conserto = '''
+for controllers in [3, 4, 5]:
+    majority = controllers // 2 + 1
+    tolerated = controllers - majority
+    print(f"{controllers} controllers, failures survived: {tolerated}")
+'''
+porque = "The fourth controller raises the majority from 2 to 3 and the tolerance stays at 1. That is why an odd number is used. The \"N minus 1\" rule appears elsewhere in Kafka: in the up-to-date copies of a partition, the subject of the lesson on replicas."
+
+[agora]
+pedido = """
+The metadata log has 6 changes. Broker A has read up to position 5, broker B up to 2 and broker C is brand new, at position 0.
+
+Show how many changes each one fetches and say which are ready if one fetch brings **at most 4** changes.
+"""
+dica = "What is missing is `total - position`. A fetch brings `min(missing, 4)`."
+solucao = '''
+total, limit = 6, 4
+brokers = {"A": 5, "B": 2, "C": 0}
+for name, position in brokers.items():
+    missing = total - position
+    fetched = min(missing, limit)
+    status = "ready" if fetched == missing else f"{missing - fetched} to go"
+    print(f"Broker {name}: fetches {fetched}, {status}")
+'''
+explica = "A and B are ready. C still needs another fetch. The number 4 was invented for the lesson. The real Kafka also takes a periodic snapshot of the metadata, so that a new broker does not read the whole history again."
+
+[lembrar]
+resumo = "KRaft puts metadata in a log inside Kafka itself and needs a majority of controllers to change anything."
+[[lembrar.perguntas]]
+p = "How many failures do 3, 4 and 5 controllers survive?"
+r = "One, one and two. The fourth adds no tolerance."
+[[lembrar.perguntas]]
+p = "The cluster uses ZooKeeper. Can you upgrade straight to Kafka 4?"
+r = "No. Version 4.0 removed ZooKeeper. First comes 3.9, then the migration to KRaft, and only then 4.x."
+[[lembrar.perguntas]]
+p = "What changes for people who publish and read events?"
+r = "Almost nothing in the code. The change is operational: one system fewer to install, protect and upgrade."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ongaro and Ousterhout (2014), In Search of an Understandable Consensus Algorithm"
+url = "https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro"
+apoia = "The Raft algorithm, which keeps a log replicated by majority and gives KRaft its name."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: running KRaft"
+url = "https://kafka.apache.org/44/operations/kraft/"
+apoia = "Process roles, 3 or 5 controllers, tolerance by majority and the warning about combined mode. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "KIP-500: the proposal that replaced ZooKeeper with Kafka's own quorum"
+url = "https://cwiki.apache.org/confluence/display/KAFKA/KIP-500%3A+Replace+ZooKeeper+with+a+Self-Managed+Metadata+Quorum"
+apoia = "The reasons: two systems to configure and protect, metadata as a log and a fast change of controller."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 3.9: migration from ZooKeeper to KRaft"
+url = "https://kafka.apache.org/39/operations/kraft/"
+apoia = "3.9 as the required stepping stone and the end of the way back once the migration is finalised."
+
+[[visuais]]
+id = "cadernos"
+secao = "imagine"
+titulo = "Two copies out of three make the note count"
+como = "Illustration. Each notebook is one controller's copy. The green tick is a written copy; the dashed notebook is away."
+alt = "Three notebooks on a table. Two have the same line written and a green tick. The third is dashed and closed"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="0" y="186" width="400" height="54" fill="#3b2a1c"/><rect x="24" y="66" width="100" height="126" rx="6" fill="#e6edf3"/><rect x="24" y="66" width="16" height="126" rx="4" fill="#6aaeff"/><path d="M50 92h60M50 110h60M50 128h42" stroke="#94a3b8" stroke-width="3"/><path d="M70 160l12 13 24-28" fill="none" stroke="#15803d" stroke-width="7" stroke-linecap="round"/><rect x="150" y="66" width="100" height="126" rx="6" fill="#e6edf3"/><rect x="150" y="66" width="16" height="126" rx="4" fill="#6aaeff"/><path d="M176 92h60M176 110h60M176 128h42" stroke="#94a3b8" stroke-width="3"/><path d="M196 160l12 13 24-28" fill="none" stroke="#15803d" stroke-width="7" stroke-linecap="round"/><rect x="276" y="66" width="100" height="126" rx="6" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><text x="326" y="136" text-anchor="middle" font-size="18" fill="#a9b7c6">away</text><g class="move"><animateTransform attributeName="transform" type="translate" values="0 0;126 0;126 0;0 0" keyTimes="0;.4;.8;1" dur="4s" repeatCount="indefinite"/><path d="M96 122l26-40 11 7-26 40-14 8z" fill="#facc15"/></g><text x="200" y="36" text-anchor="middle" font-size="19" fill="#34d399" font-weight="700">2 of 3 wrote it: it counts</text><text x="200" y="222" text-anchor="middle" font-size="16" fill="#e6edf3">copies of the same metadata log</text></svg>
+'''
+[[visuais]]
+id = "antesdepois"
+secao = "rodar"
+titulo = "The second system left; the metadata log came in"
+como = "Before and after. On the left, up to the 3.x series with ZooKeeper; on the right, from 4.0 onwards."
+alt = "Two panels linked by an arrow: with ZooKeeper there are two systems and the controller pushes changes; with KRaft there is one system and brokers fetch the log"
+spec = '''{"type":"compare","title":"","represents":"where the metadata lives","columns":[{"title":"With ZooKeeper","items":["Two systems","Two security setups","Controller pushes"],"kind":"external"},{"title":"With KRaft","items":["One system","One security setup","Broker fetches the log"],"kind":"gold"}]}'''
+[[visuais]]
+id = "tolerancia"
+secao = "lembrar"
+titulo = "The fourth controller costs money and adds no tolerance"
+como = "Bars. The height is the number of failures tolerated for each group size."
+alt = "Bar chart: 3 controllers tolerate 1 failure, 4 tolerate 1, 5 tolerate 2 and 6 tolerate 2"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"failures tolerated by group size","x":["3","4","5","6"],"series":[{"name":"Failures tolerated","values":[1,1,2,2]}]}'''

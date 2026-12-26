@@ -1,0 +1,209 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Um fluxo não termina, então a memória dele também não para de crescer. Todo estado precisa de um prazo, e todo prazo deixa algo para trás. O trabalho é escolher o prazo e contar o que se perdeu."
+imagine = """
+A chapelaria de um teatro guarda casacos com uma ficha. No começo há espaço. Com o passar das semanas, casacos esquecidos ocupam os cabides, e não cabe mais ninguém.
+
+A regra vira: depois de 30 dias, o casaco vai para doação. O espaço volta, e um dia alguém aparece com a ficha 12 e não encontra nada. A regra é boa se o prazo for justo e se houver um caderno dizendo o que saiu.
+"""
+
+[preveja]
+intro = """
+**Estado** é o que o programa guarda entre um evento e outro. **TTL** (*time to live*) é o prazo de validade de cada item guardado.
+
+O código recebe senhas de uma fila e ignora as repetidas. Ele guarda cada senha por 10 minutos. É um modelo pequeno: usa o minuto do próprio evento como relógio e limpa na hora certa. No Flink 2.4, o TTL de estado usa o relógio da máquina, e a limpeza pode ocorrer depois.
+"""
+codigo = '''
+prazo = 10
+estado = {}
+for minuto, senha in [(0, "A1"), (4, "A1"), (6, "B2"), (15, "A1")]:
+    vencidas = [s for s, visto in estado.items() if minuto - visto > prazo]
+    for antiga in vencidas:
+        del estado[antiga]
+    if senha in estado:
+        print(f"{minuto}: {senha} repetida, ignorada")
+    else:
+        estado[senha] = minuto
+        print(f"{minuto}: {senha} atendida, guardando {len(estado)}")
+'''
+pergunta = "A senha `A1` chega três vezes: nos minutos 0, 4 e 15. Quantas vezes ela é atendida: 1, 2 ou 3?"
+resposta = "É atendida 2 vezes. A do minuto 4 é reconhecida. No minuto 15, a primeira já tinha passado de 10 minutos e foi esquecida, então a repetição parece nova. O estado ficou pequeno, e um erro passou calado."
+
+[rodar]
+intro = "No minuto 15, olhe `vencidas` e depois `estado`. A `A1` sai e entra de novo na mesma volta."
+
+[[linhas]]
+n = 1
+faz = "Define o prazo de 10 minutos."
+porque = "É uma promessa: \"repetições até 10 minutos depois serão reconhecidas\"."
+[[linhas]]
+n = 2
+faz = "Cria o estado vazio."
+porque = "Cada senha guardada ocupa memória até vencer."
+[[linhas]]
+n = 3
+faz = "Percorre as senhas com o minuto de cada uma."
+porque = "O fluxo real não tem fim. Aqui quatro eventos bastam para mostrar a regra."
+[[linhas]]
+n = 4
+faz = "Procura as senhas guardadas há mais de 10 minutos."
+porque = "O resultado vai para uma lista, porque não se pode apagar de um dicionário enquanto ele é percorrido."
+[[linhas]]
+n = 5
+faz = "Percorre as vencidas."
+porque = "Em quase todas as voltas a lista está vazia."
+[[linhas]]
+n = 6
+faz = "Apaga a senha do estado."
+porque = "É o que mantém a memória limitada. Também é o instante em que o passado some."
+[[linhas]]
+n = 7
+faz = "Verifica se a senha ainda é conhecida."
+porque = "A resposta depende do prazo, e não só dos dados."
+[[linhas]]
+n = 8
+faz = "Avisa que ignorou a repetição."
+porque = "A do minuto 4 chega dentro do prazo."
+[[linhas]]
+n = 9
+faz = "Trata a senha desconhecida."
+porque = "Desconhecida pode querer dizer \"nova\" ou \"esquecida\". O programa não vê a diferença."
+[[linhas]]
+n = 10
+faz = "Guarda a senha com o minuto em que foi vista."
+porque = "O minuto é necessário para saber quando ela vence."
+[[linhas]]
+n = 11
+faz = "Mostra o atendimento e o tamanho do estado."
+porque = "O tamanho do estado é uma medida para acompanhar em produção."
+
+[arquitetura]
+decisao = "O caso é fictício. O posto de atendimento Praça Nova recebe 400 senhas por segundo no pico de uma campanha, e o aparelho repete o envio quando a rede falha. Em uma medição inventada para a aula, 99,9% das repetições chegam em até 6 minutos, e a mais lenta levou 25. A decisão: guardar cada senha por **30 minutos**, contar as que voltam depois disso por uma conferência diária e pôr um alerta no tamanho do estado."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**O atraso das repetições muda.** Se a conferência diária achar repetições fora do prazo, o prazo ficou curto.
+
+**A memória passa do planejado.** Com o dobro de senhas por segundo, o estado dobra. Guardar o estado em disco dá mais espaço e deixa cada acesso mais lento.
+
+**O efeito passa a ter valor.** Se uma senha repetida gerar pagamento, a proteção precisa morar no destino, com um número único e sem prazo curto.
+"""
+[[arquitetura.opcoes]]
+nome = "Prazo de 30 minutos, com conferência diária"
+ganha = "Cobre a repetição mais lenta já vista e limita a memória."
+custa = "Uma conferência a mais e um pequeno erro possível no dia."
+motivo = "Escolhida: o prazo veio de uma medida, e o que escapa é contado."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Guardar para sempre"
+ganha = "Reconhece qualquer repetição."
+custa = "A memória cresce todos os dias, até o programa cair."
+motivo = "Recusada: a falha só aparece semanas depois, com o maior estrago."
+[[arquitetura.opcoes]]
+nome = "Prazo de 5 minutos"
+ganha = "Estado seis vezes menor."
+custa = "Deixa passar repetições que já se sabe que existem."
+motivo = "Recusada: a economia não compensa um erro conhecido."
+
+[quebre]
+intro = "Agora uma junção: cada senha precisa do nome do setor, que vem em outro fluxo. Às vezes a senha chega antes do cadastro do setor. O código só guarda os setores."
+codigo = '''
+setores = {}
+prontas = []
+fluxo = [("setor", "S1", "Caixa"), ("senha", "S1", "A1"), ("senha", "S2", "B2"), ("setor", "S2", "Cadastro")]
+for tipo, codigo, valor in fluxo:
+    if tipo == "setor":
+        setores[codigo] = valor
+    elif codigo in setores:
+        prontas.append((valor, setores[codigo]))
+print(f"Prontas: {prontas}")
+'''
+ler = """
+A `B2` sumiu. Quando ela chegou, o setor `S2` ainda não existia, e o `elif` não tem outro caminho. Nada no programa conta essa perda.
+
+Em uma tabela parada, a ordem das linhas não muda o resultado de uma junção. Em um fluxo, muda, se você não guardar os dois lados.
+"""
+conserto = '''
+setores, esperando = {}, {}
+prontas = []
+fluxo = [("setor", "S1", "Caixa"), ("senha", "S1", "A1"), ("senha", "S2", "B2"), ("setor", "S2", "Cadastro")]
+for tipo, codigo, valor in fluxo:
+    if tipo == "setor":
+        setores[codigo] = valor
+        for senha in esperando.pop(codigo, []):
+            prontas.append((senha, valor))
+    elif codigo in setores:
+        prontas.append((valor, setores[codigo]))
+    else:
+        esperando.setdefault(codigo, []).append(valor)
+print(f"Prontas: {prontas}. Esperando: {esperando}")
+'''
+porque = "A senha espera pelo setor em um segundo estado. Esse estado também precisa de prazo e de um destino para o que vencer, senão um código digitado errado fica nele para sempre."
+
+[agora]
+pedido = """
+Calcule a memória da decisão do caso: 400 senhas por segundo, 100 bytes por senha guardada. Compare o prazo de 5 minutos, o de 30 minutos e a opção de guardar por um ano.
+
+Mostre o resultado em megabytes, com 1 MB igual a 1.000.000 de bytes.
+"""
+dica = "Itens guardados são a taxa vezes o prazo em segundos. Um ano tem 365 × 24 × 60 minutos."
+solucao = '''
+por_segundo = 400
+bytes_por_item = 100
+prazos = {"5 minutos": 5, "30 minutos": 30, "1 ano": 365 * 24 * 60}
+for nome, minutos in prazos.items():
+    itens = por_segundo * minutos * 60
+    megas = itens * bytes_por_item / 1_000_000
+    print(f"{nome}: {itens:_} itens, {megas:_.0f} MB")
+'''
+explica = "O prazo de 30 minutos custa 72 MB. Guardar por um ano custaria mais de 1,2 milhão de MB, ou cerca de 1,26 TB, e continuaria crescendo. A conta usa o pico o tempo todo e ignora o que o motor acrescenta a cada item, como o carimbo de hora. Trate-a como ordem de grandeza e meça depois."
+
+[lembrar]
+resumo = "Dê um prazo a todo estado, um destino a todo item vencido e um número a toda perda."
+[[lembrar.perguntas]]
+p = "Como escolher o prazo de um estado?"
+r = "Meça quanto tempo separa os eventos que precisam se encontrar, escolha um valor acima disso e calcule a memória."
+[[lembrar.perguntas]]
+p = "Uma junção sem limite de tempo é um problema?"
+r = "Pode ser. O Flink avisa que ela guarda os dois lados para sempre. Um prazo limita a memória e pode tirar pares do resultado."
+[[lembrar.perguntas]]
+p = "O programa caiu. O estado se perde?"
+r = "A cópia em memória, sim. Por isso os motores salvam o estado em lugar durável, como você viu na aula sobre Kafka Streams e Flink. Mais estado quer dizer recuperação mais longa."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Carbone e outros (2017), State management in Apache Flink: consistent stateful distributed stream processing"
+url = "https://doi.org/10.14778/3137765.3137777"
+apoia = "O estado declarado de forma explícita ao motor, dividido e salvo de modo consistente. DOI 10.14778/3137765.3137777."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: trabalhar com estado e TTL"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/fault-tolerance/state/"
+apoia = "O TTL usa tempo de processamento, e a limpeza é feita quando possível. Consultado em 26 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: junções em SQL"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/sql/reference/queries/joins/"
+apoia = "A junção comum guarda as duas entradas para sempre, e um prazo pode afetar a correção do resultado."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: onde o estado é guardado"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/state/state_backends/"
+apoia = "A diferença entre guardar em memória e em disco local."
+
+[[visuais]]
+id = "chapelaria"
+secao = "imagine"
+titulo = "Sem prazo, os cabides acabam; com prazo, alguém pode chegar tarde"
+como = "Ilustração. Os casacos tracejados venceram e vão sair. O cabide vazio era da ficha 12."
+alt = "Uma arara com cinco cabides: três casacos coloridos com fichas, um casaco tracejado e um cabide vazio com a ficha 12"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M14 52H386M30 52V226M370 52V226" stroke="#a9b7c6" stroke-width="7" stroke-linecap="round"/><path d="M74 52v14l-24 16h48l-24-16" fill="none" stroke="#e6edf3" stroke-width="3"/><path d="M50 82h48l5 26-11 4v62h-36v-62l-11-4z" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><path d="M74 88v80" stroke="#0f1419" stroke-width="2"/><rect x="58" y="184" width="32" height="24" rx="4" fill="#facc15"/><text x="74" y="202" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">41</text><path d="M137 52v14l-24 16h48l-24-16" fill="none" stroke="#e6edf3" stroke-width="3"/><path d="M113 82h48l5 26-11 4v62h-36v-62l-11-4z" fill="#f472b6" stroke="#f472b6" stroke-width="2"/><path d="M137 88v80" stroke="#0f1419" stroke-width="2"/><rect x="121" y="184" width="32" height="24" rx="4" fill="#facc15"/><text x="137" y="202" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">40</text><path d="M200 52v14l-24 16h48l-24-16" fill="none" stroke="#e6edf3" stroke-width="3"/><path d="M176 82h48l5 26-11 4v62h-36v-62l-11-4z" fill="#34d399" stroke="#34d399" stroke-width="2"/><path d="M200 88v80" stroke="#0f1419" stroke-width="2"/><rect x="184" y="184" width="32" height="24" rx="4" fill="#facc15"/><text x="200" y="202" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">38</text><path d="M263 52v14l-24 16h48l-24-16" fill="none" stroke="#e6edf3" stroke-width="3"/><path d="M239 82h48l5 26-11 4v62h-36v-62l-11-4z" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5" fill-opacity=".25"/><path d="M263 88v80" stroke="#0f1419" stroke-width="2"/><rect x="247" y="184" width="32" height="24" rx="4" fill="#facc15"/><text x="263" y="202" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">13</text><path d="M326 52v14l-24 16h48l-24-16" fill="none" stroke="#e6edf3" stroke-width="3"/><rect x="310" y="184" width="32" height="24" rx="4" fill="#facc15"/><text x="326" y="202" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">12</text><text x="326" y="130" text-anchor="middle" font-size="30" fill="#fb8b8b" font-weight="700">?</text><text x="200" y="32" text-anchor="middle" font-size="17" fill="#fb8b8b">fichas 12 e 13: passaram do prazo</text></svg>
+'''
+[[visuais]]
+id = "crescer"
+secao = "linhas"
+titulo = "Sem prazo a linha sobe sempre; com prazo ela estaciona"
+como = "Linhas. O eixo horizontal é a hora do dia; o vertical, o estado em megabytes, com os números do caso."
+alt = "Gráfico de linhas de 0 a 4 horas: sem prazo o estado vai de 0 a 576 MB; com 30 minutos ele chega a 72 MB e fica"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"estado em MB por hora","x":["0h","1h","2h","3h","4h"],"series":[{"name":"Sem prazo","values":[0,144,288,432,576]},{"name":"30 minutos","values":[0,72,72,72,72]}]}'''

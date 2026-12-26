@@ -286,7 +286,7 @@ def pagina_aula(
         corpo["agora"] = laboratorio(aula) + corpo["agora"]
     if caso := aula.get("arquitetura"):
         linhas = "".join(
-            f'<tr{" class=escolhida" if o.get("escolhida") else ""}><th scope="row">{e(o["nome"])}</th>'
+            f'<tr{" class=escolhida" if o.get("escolhida") else ""}><th scope="row">{linha_rica(o["nome"])}</th>'
             f"<td>{linha_rica(o['ganha'])}</td><td>{linha_rica(o['custa'])}</td>"
             f"<td>{linha_rica(o['motivo'])}</td></tr>"
             for o in caso["opcoes"]

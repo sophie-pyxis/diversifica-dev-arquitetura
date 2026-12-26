@@ -1,0 +1,204 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Kafka Streams is a library inside your program; Flink is a system that runs your programs. Both recover their state after a failure, by different routes, and that weighs on the choice."
+imagine = """
+Someone who mends their own bicycle keeps a toolbox at home. It handles everyday repairs, and nobody has to open a workshop to change a tyre.
+
+Someone who looks after a whole city's fleet sets up a workshop: a lift, spare parts, a team. It can cope with any bicycle, but it needs someone to open it, clean it and pay the rent. The useful question is how many bicycles you have and who will look after the workshop.
+"""
+
+[preveja]
+intro = """
+**State** is what the program has to remember between one event and the next, such as a count. **Kafka Streams** publishes each change of state to a compacted topic, the *changelog*. **Flink** takes periodic pictures of the state together with the reading position, the *checkpoints*, and then reads the following events again.
+
+The code is a small model of both recoveries, in a single process. It does not measure speed, and it assumes that the changelog and the reading position were saved together. In Kafka Streams that is guaranteed only with the option `exactly_once_v2`; by default, an event may be counted again after a failure.
+"""
+codigo = '''
+stream = ["ana", "bia", "ana", "caio", "ana"]
+counts, changelog, snapshot = {}, [], {}
+for position, person in enumerate(stream):
+    counts[person] = counts.get(person, 0) + 1
+    changelog.append((person, counts[person]))
+    if position == 2:
+        snapshot = {"counts": dict(counts), "position": position + 1}
+by_changelog = dict(changelog)
+by_snapshot = dict(snapshot["counts"])
+for person in stream[snapshot["position"]:]:
+    by_snapshot[person] = by_snapshot.get(person, 0) + 1
+print(f"From the changelog: {by_changelog}")
+print(f"From the snapshot: {by_snapshot}")
+'''
+pergunta = "The program fails at the end, and its memory is gone. Do the two recoveries reach the same count for Ana: 3 and 3, or 3 and 2?"
+resposta = "They reach 3 and 3. The changelog already has each person's last value. The snapshot had 2 for Ana, and reading again from position 3 added what was missing."
+
+[rodar]
+intro = "Watch `snapshot` after line 7 and compare it with `counts` at the end. The snapshot is behind, and the position kept in it is what allows it to catch up with the present."
+
+[[linhas]]
+n = 1
+faz = "Lists the events: who took out a bicycle."
+porque = "Five events are enough to see both recoveries."
+[[linhas]]
+n = 2
+faz = "Creates the state, the changelog and the snapshot, all empty."
+porque = "The state lives on the machine that does the processing. The other two are kept in a durable place."
+[[linhas]]
+n = 3
+faz = "Goes through the stream with the position of each event."
+porque = "The position will be kept in the snapshot."
+[[linhas]]
+n = 4
+faz = "Updates the person's count."
+porque = "This is the memory that is lost in the failure."
+[[linhas]]
+n = 5
+faz = "Publishes the new value to the changelog."
+porque = "This is Kafka Streams' route. Each message carries the whole value, so it can be compacted."
+[[linhas]]
+n = 6
+faz = "Picks the moment for the snapshot."
+porque = "Frequent snapshots shorten the re-reading and cost more work."
+[[linhas]]
+n = 7
+faz = "Keeps a copy of the state and the next position to read."
+porque = "This is Flink's route. Without the position, the snapshot would not say where to go on from."
+[[linhas]]
+n = 8
+faz = "Recovers from the changelog: the last value of each key wins."
+porque = "There is no need to read the original events again to rebuild the state."
+[[linhas]]
+n = 9
+faz = "Starts the other recovery from the snapshot."
+porque = "At this point Ana has 2, and Caio does not exist yet."
+[[linhas]]
+n = 10
+faz = "Reads the stream again from the saved position."
+porque = "The source has to allow going back. Kafka's log does, within its retention."
+[[linhas]]
+n = 11
+faz = "Redoes the counts for the events read again."
+porque = "They had been processed before the failure, but the effect was lost with the memory."
+[[linhas]]
+n = 12
+faz = "Shows the result of the first route."
+porque = "Its time depends on the size of the changelog."
+[[linhas]]
+n = 13
+faz = "Shows the result of the second."
+porque = "Its time depends on the size of the snapshot and on what came after it."
+
+[arquitetura]
+decisao = "The case is fictional. The Pedal Livre bicycle co-operative wants the total number of hires per station, read from one topic and published to another. Three people already look after a service in Java. The decision: **Kafka Streams**, as part of that service. The state is a count per key, input and output are Kafka, and there is no team for one more system."
+validade = """
+Review it if one of these conditions appears:
+
+**Sources or destinations outside Kafka come in.** Flink has connectors for databases, files and open tables inside the program itself. In Kafka Streams, the path goes through a topic first.
+
+**Parallelism has to exceed the number of partitions.** In Kafka Streams, the input partitions are the ceiling. In Flink, each step has its own parallelism.
+
+**The data team wants to write SQL.** Flink has its own SQL, and the cluster can be shared between teams.
+"""
+[[arquitetura.opcoes]]
+nome = "Kafka Streams"
+ganha = "It fits into the service that already exists. To grow, you start another copy of it."
+custa = "It only reads and writes Kafka topics. The program is written in Java or another JVM language."
+motivo = "Chosen: a count per key, from topic to topic, with a small team."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Apache Flink"
+ganha = "Many sources and destinations, large state, SQL and fine control over time."
+custa = "A cluster to run or a managed service to pay for."
+motivo = "Turned down for now: the workshop would be larger than the fleet."
+[[arquitetura.opcoes]]
+nome = "A plain consumer with a database"
+ganha = "No new tool. The state is kept in a familiar place."
+custa = "Recovery, windows and repeats are up to the team."
+motivo = "Turned down by a small margin: it would do for one sum, but time windows are already planned."
+
+[quebre]
+intro = "The Kafka Streams service became slow. The team went from 4 to 10 copies and expected the work to be 2.5 times faster. The input topic has 4 partitions."
+codigo = '''
+partitions = 4
+per_copy = 100
+for copies in [4, 10]:
+    throughput = copies * per_copy
+    print(f"{copies} copies: {throughput} events per second")
+'''
+ler = "The sum promises 1000 and ignores the variable `partitions`, which nobody used. Kafka Streams creates a fixed number of tasks from the input partitions. With 4 partitions, six copies are switched on, paid for and idle."
+conserto = '''
+partitions = 4
+per_copy = 100
+for copies in [4, 10]:
+    active = min(copies, partitions)
+    throughput = active * per_copy
+    print(f"{copies} copies, {active} active: {throughput} events per second")
+'''
+porque = "The ceiling is the number of partitions. To go beyond it, add partitions with care, because of the keys, or make each event cheaper. The number 100 is invented: measure your own."
+
+[agora]
+pedido = """
+Estimate the recovery of both routes with numbers invented for the lesson. The compacted changelog has 6000 MB. The snapshot has 6000 MB, and after it came 90 seconds of events, which are read again 3 times faster than they arrived. The network brings 100 MB per second.
+
+Show the seconds for each route.
+"""
+dica = "Fetching the state takes `size / network`. Reading again takes `90 / 3`."
+solucao = '''
+network = 100
+state = 6000
+fetch = state / network
+reread = 90 / 3
+print(f"Changelog: {fetch:.0f} s")
+print(f"Snapshot and re-reading: {fetch + reread:.0f} s")
+print(f"Difference: {reread:.0f} s, from re-reading alone")
+'''
+explica = "In this scenario, fetching the state dominates in both cases. Kafka Streams can keep standby copies of the state on another machine, and Flink can take incremental or more frequent snapshots. The result holds only for these numbers: redo the sum with your own."
+
+[lembrar]
+resumo = "A library in your service or a system with a cluster: choose by the state, by the sources and by who will run it."
+[[lembrar.perguntas]]
+p = "Where does Kafka Streams recover its state from?"
+r = "From a replicated, compacted changelog topic, which receives each change of the local state."
+[[lembrar.perguntas]]
+p = "Why does Flink's checkpoint also keep the reading position?"
+r = "So that state and input stay consistent. With both going back together, each event counts once in the state."
+[[lembrar.perguntas]]
+p = "When is neither of them the best answer?"
+r = "When each event is handled on its own, or when a batch every hour is enough. A plain consumer or a scheduled load costs less to maintain."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Carbone and others (2017), State management in Apache Flink: consistent stateful distributed stream processing"
+url = "https://doi.org/10.14778/3137765.3137777"
+apoia = "Consistent snapshots of the state, taken without stopping the processing, used to recover and to change the program. DOI 10.14778/3137765.3137777."
+[[fontes]]
+tipo = "cientifica"
+texto = "Fragkoulis and others (2023), A survey on the evolution of stream processing systems"
+url = "https://doi.org/10.1007/s00778-023-00819-8"
+apoia = "An overview of state, fault tolerance and elasticity across two generations of streaming systems. DOI 10.1007/s00778-023-00819-8."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: Kafka Streams architecture"
+url = "https://kafka.apache.org/44/streams/architecture/"
+apoia = "Tasks fixed by the partitions, local state and changelog topics. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: architecture"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/flink-architecture/"
+apoia = "The cluster with processes that coordinate and run the tasks. Read on 26 December 2026."
+
+[[visuais]]
+id = "oficina"
+secao = "imagine"
+titulo = "The toolbox goes with you; the workshop needs an address"
+como = "Illustration. On the left, the library that lives in your program; on the right, the system that hosts several programs."
+alt = "A red toolbox next to a bicycle and a workshop with a wide door and three bicycles inside"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g transform="translate(38 170) scale(1)" fill="none" stroke="#6aaeff" stroke-width="4" stroke-linecap="round"><circle r="19"/><circle cx="58" r="19"/><path d="M0 0l18-28h28l12 28M18-28l12 28h-30M30 0l16-28M46-28l-3-10h12M12-32h12"/></g><rect x="104" y="150" width="66" height="40" rx="5" fill="#dc2626"/><rect x="104" y="162" width="66" height="6" fill="#7f1d1d"/><path d="M122 150v-12h30v12" fill="none" stroke="#a9b7c6" stroke-width="5"/><path d="M206 104l90-54 90 54z" fill="#b45309"/><rect x="214" y="104" width="164" height="92" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><g transform="translate(230 178) scale(0.5)" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"><circle r="19"/><circle cx="58" r="19"/><path d="M0 0l18-28h28l12 28M18-28l12 28h-30M30 0l16-28M46-28l-3-10h12M12-32h12"/></g><g transform="translate(278 178) scale(0.5)" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round"><circle r="19"/><circle cx="58" r="19"/><path d="M0 0l18-28h28l12 28M18-28l12 28h-30M30 0l16-28M46-28l-3-10h12M12-32h12"/></g><g transform="translate(326 178) scale(0.5)" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"><circle r="19"/><circle cx="58" r="19"/><path d="M0 0l18-28h28l12 28M18-28l12 28h-30M30 0l16-28M46-28l-3-10h12M12-32h12"/></g><g class="move"><animateTransform attributeName="transform" type="rotate" values="0 296 128;360 296 128" dur="6s" repeatCount="indefinite"/><path d="M296 114v28M282 128h28M286 118l20 20M306 118l-20 20" stroke="#a9b7c6" stroke-width="4"/></g><circle cx="296" cy="128" r="6" fill="#0f1419"/><path d="M8 196H392" stroke="#64748b" stroke-width="3"/><text x="96" y="226" text-anchor="middle" font-size="18" fill="#6aaeff" font-weight="700">Kafka Streams</text><text x="296" y="226" text-anchor="middle" font-size="18" fill="#facc15" font-weight="700">Flink</text><text x="96" y="34" text-anchor="middle" font-size="16" fill="#a9b7c6">in your service</text><text x="296" y="34" text-anchor="middle" font-size="16" fill="#a9b7c6">on a cluster</text></svg>
+'''
+[[visuais]]
+id = "notas"
+secao = "linhas"
+titulo = "In this case, running it with few people weighed more than flexibility"
+como = "Decision matrix. Scores from 0 to 4, given for this fictional case. The weight multiplies the score."
+alt = "Matrix with three options and four criteria. Kafka Streams has the highest total, followed by the plain consumer and Flink"
+spec = '''{"type":"decision","title":"","represents":"scores from 0 to 4 for the case","criteria":[{"name":"Operation","weight":3},{"name":"Windows","weight":2},{"name":"Sources","weight":1},{"name":"Team","weight":2}],"options":[{"name":"Kafka Streams","scores":[3,3,1,4],"chosen":true},{"name":"Flink","scores":[1,4,4,1]},{"name":"Consumer","scores":[4,1,1,3]}]}'''

@@ -1,0 +1,206 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Kafka Connect copies data between systems and Kafka without one program per table. It saves how far it has read; if it fails between publishing and saving, it publishes again, and the reader has to recognise the repeat."
+imagine = """
+The club secretary writes each change in a notebook: a new member, a changed phone number, a departure. Another person copies those lines to the board in the corridor and marks with a clip how far they have copied.
+
+They never interrupt the secretary. If they are called away after pinning a note and before moving the clip, on coming back they will pin the same note again. Whoever reads the board spots the repeat by the line number.
+"""
+
+[preveja]
+intro = """
+**CDC** reads the database log and turns each change into an event. **Debezium** is a set of connectors that does this, and **Kafka Connect** is the program that runs connectors. In the event, `c` is create, `u` is update and `d` is delete.
+
+The code is a small model: a database log with four changes and a connector that fails once. There is no real database, Kafka or Debezium.
+"""
+codigo = '''
+db_log = [("c", 1, "Ana"), ("u", 1, "Ana Reis"), ("c", 2, "Bia"), ("d", 2, None)]
+topic = []
+saved = 0
+for attempt in [1, 2]:
+    for position in range(saved, len(db_log)):
+        operation, key, name = db_log[position]
+        topic.append((position, operation, key, name))
+        if attempt == 1 and position == 2:
+            print("The connector failed before saving the position")
+            break
+        saved = position + 1
+print(f"Positions in the topic: {[m[0] for m in topic]}")
+'''
+pergunta = "The database has 4 changes. How many events reach the topic: 3, 4 or 5?"
+resposta = "Five arrive. Position 2 was published but not saved. On the second attempt the connector starts again at 2 and publishes it once more. Nothing was lost, and something was repeated."
+
+[rodar]
+intro = "Watch `saved` when the connector fails: it is 2, the position not yet marked as done. That is where everything starts again."
+
+[[linhas]]
+n = 1
+faz = "Creates the database log, with operation, key and name."
+porque = "The database already writes this log to recover from failures. The connector only reads it."
+[[linhas]]
+n = 2
+faz = "Creates the empty topic."
+porque = "By default, Debezium creates one topic for each table."
+[[linhas]]
+n = 3
+faz = "Keeps the next position to read."
+porque = "In distributed mode, Connect keeps this position in a topic inside Kafka itself."
+[[linhas]]
+n = 4
+faz = "Gives the connector two lives."
+porque = "The second one plays the part of the restart."
+[[linhas]]
+n = 5
+faz = "Goes through the log from the saved position."
+porque = "The saved position, not the program's memory, decides where it starts again."
+[[linhas]]
+n = 6
+faz = "Takes apart the three pieces of the change."
+porque = "The deletion is in the log too. A query on the table would never show it."
+[[linhas]]
+n = 7
+faz = "Publishes the event with its source position."
+porque = "The position travels with it because it is what lets you recognise the repeat."
+[[linhas]]
+n = 8
+faz = "Picks the moment of the failure."
+porque = "It comes after publishing and before saving. It is the worst possible moment."
+[[linhas]]
+n = 9
+faz = "Records the failure."
+porque = "In a real system, the alert comes from the status of the connector's task."
+[[linhas]]
+n = 10
+faz = "Ends this life of the connector."
+porque = "Position 2 was published and not saved."
+[[linhas]]
+n = 11
+faz = "Saves the next position."
+porque = "Saving after publishing is what avoids the loss. The price is the repeat."
+[[linhas]]
+n = 12
+faz = "Shows the positions that reached the topic."
+porque = "The 2 appears twice, in order."
+
+[arquitetura]
+decisao = "The case is fictional. The Maré Alta club has a PostgreSQL database with 30 tables and wants to tell three systems about each change to its records. The decision: **Debezium on Kafka Connect** in distributed mode, with two servers, reading only the 4 tables agreed with the people who look after the database. Every reader applies changes by key and position, so as to tolerate repeats."
+validade = """
+Review it if one of these conditions appears:
+
+**The connector stays down for a long time.** PostgreSQL keeps the log that the connector has not read yet, and the database disk fills up. Set up an alert and a limit before first use.
+
+**The structure of the tables is unstable.** The event copies the table. If that changes every week, prefer an events table made for the outside, the **outbox** pattern.
+
+**A delay of hours is acceptable.** A scheduled incremental load has fewer pieces to look after.
+"""
+[[arquitetura.opcoes]]
+nome = "Debezium on Kafka Connect"
+ganha = "It also captures deletions and in-between changes, without altering the source system."
+custa = "One more service to run and a special permission in the database."
+motivo = "Chosen: three systems need the deletions, and the records system cannot be altered now."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Periodic query by modification date"
+ganha = "Uses ordinary SQL and no new piece."
+custa = "It does not see deleted rows and misses what changed twice between queries."
+motivo = "Turned down: a member's departure would be invisible."
+[[arquitetura.opcoes]]
+nome = "The system writes to the database and publishes to Kafka"
+ganha = "The event is born with its business meaning."
+custa = "These are two writes with no shared transaction. A failure between them leaves the two sides different."
+motivo = "Turned down: it swaps a repeat, which can be handled, for a divergence, which hides."
+
+[quebre]
+intro = "One of the readers builds a list of members. For each create event, it adds a line."
+codigo = '''
+topic = [(0, "c", 1, "Ana"), (1, "u", 1, "Ana Reis"), (2, "c", 2, "Bia"), (2, "c", 2, "Bia")]
+members = []
+for position, operation, key, name in topic:
+    if operation == "c":
+        members.append(name)
+print(f"{len(members)} members: {members}")
+'''
+ler = "There are two people, and the list says 3. Bia went in twice because of the repeated event. There is a second error hiding: Ana changed her name, and the list does not know, because the program ignores `u`."
+conserto = '''
+topic = [(0, "c", 1, "Ana"), (1, "u", 1, "Ana Reis"), (2, "c", 2, "Bia"), (2, "c", 2, "Bia")]
+members, applied = {}, -1
+for position, operation, key, name in topic:
+    if position <= applied:
+        continue
+    if operation == "d":
+        members.pop(key, None)
+    else:
+        members[key] = name
+    applied = position
+print(f"{len(members)} members: {list(members.values())}")
+'''
+porque = "The position discards what was already applied, and the key makes create and update have the same effect. The model has a single partition. With several, keep the last position applied for each key, together with the data."
+
+[agora]
+pedido = """
+The database log does not keep the whole history. So, the first time, Debezium takes a **snapshot**: it reads the current rows as `r` events and then follows the log from the snapshot's position.
+
+The table has Ana and Bia at position 3. Then come the changes `(3, "c", 3, "Caio")` and `(4, "d", 2, None)`. Build the events and the final table.
+"""
+dica = "Turn each row of the snapshot into an event with operation `r`. Apply `r`, `c` and `u` in the same way."
+solucao = '''
+snapshot = {1: "Ana", 2: "Bia"}
+changes = [(3, "c", 3, "Caio"), (4, "d", 2, None)]
+events = [(2, "r", key, name) for key, name in snapshot.items()] + changes
+table = {}
+for position, operation, key, name in events:
+    if operation == "d":
+        table.pop(key, None)
+    else:
+        table[key] = name
+print(f"Operations: {[e[1] for e in events]}")
+print(f"Table: {table}")
+'''
+explica = "Whoever arrives through the topic gets the same table that the database has, with no separate load. The model uses the last position covered by the snapshot, 2, and goes on at 3. Snapshot and log fit together without a gap because the position was noted."
+
+[lembrar]
+resumo = "The connector reads the log, publishes and only then saves the position. The reader applies by key and ignores a repeated position."
+[[lembrar.perguntas]]
+p = "Who runs the connector: the broker?"
+r = "No. It is Kafka Connect, a separate program with servers of its own. In distributed mode, tasks move to another server when one fails."
+[[lembrar.perguntas]]
+p = "What does Debezium guarantee when something goes wrong?"
+r = "It loses no changes, but it can repeat some during recovery. The documentation speaks of \"at least once\" in those cases."
+[[lembrar.perguntas]]
+p = "What risk does a stopped connector bring to the source PostgreSQL?"
+r = "The database keeps the log that has not been read, even during the outage. The disk can fill up and affect the main system."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Andreakis and Papapanagiotou (2020), DBLog: A Watermark Based Change-Data-Capture Framework"
+url = "https://doi.org/10.48550/arXiv.2010.12597"
+apoia = "The log does not keep the whole history, and the snapshot has to be combined with it. It is a preprint, with no peer review stated. DOI 10.48550/arXiv.2010.12597."
+[[fontes]]
+tipo = "oficial"
+texto = "Debezium 3.8: connector for PostgreSQL"
+url = "https://debezium.io/documentation/reference/stable/connectors/postgresql.html"
+apoia = "The initial snapshot, the event's operations, the guarantee under failure and the log kept during an outage. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: Kafka Connect guide"
+url = "https://kafka.apache.org/44/kafka-connect/user-guide/"
+apoia = "Distributed mode, the internal topics for positions and configuration, and the limits of \"exactly once\" in connectors."
+
+[[visuais]]
+id = "mural"
+secao = "imagine"
+titulo = "The note was pinned, but the clip did not move"
+como = "Illustration. The notebook is the database log, the board is the topic, and the yellow clip is the saved position."
+alt = "A notebook with lines 0 to 3 and a clip at line 2. Next to it, a cork board with notes 0, 1, 2 and another 2"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="40" width="132" height="190" rx="5" fill="#e6edf3"/><rect x="14" y="40" width="14" height="190" fill="#6aaeff"/><rect x="214" y="40" width="174" height="190" rx="6" fill="#a16207" stroke="#5b3517" stroke-width="7"/><text x="44" y="78" text-anchor="start" font-size="18" fill="#14181d" font-weight="700">0  c</text><path d="M84 72h46" stroke="#94a3b8" stroke-width="3"/><text x="44" y="120" text-anchor="start" font-size="18" fill="#14181d" font-weight="700">1  u</text><path d="M84 114h46" stroke="#94a3b8" stroke-width="3"/><text x="44" y="162" text-anchor="start" font-size="18" fill="#14181d" font-weight="700">2  c</text><path d="M84 156h46" stroke="#94a3b8" stroke-width="3"/><text x="44" y="204" text-anchor="start" font-size="18" fill="#14181d" font-weight="700">3  d</text><path d="M84 198h46" stroke="#94a3b8" stroke-width="3"/><path d="M136 142h26a9 9 0 0 1 0 18h-34a6 6 0 0 1 0-12h28" fill="none" stroke="#facc15" stroke-width="4"/><rect x="230" y="58" width="60" height="56" fill="#e6edf3"/><circle cx="260" cy="62" r="6" fill="#dc2626"/><text x="260" y="98" text-anchor="middle" font-size="22" fill="#14181d" font-weight="700">0</text><rect x="308" y="64" width="60" height="56" fill="#e6edf3"/><circle cx="338" cy="68" r="6" fill="#dc2626"/><text x="338" y="104" text-anchor="middle" font-size="22" fill="#14181d" font-weight="700">1</text><rect x="232" y="142" width="60" height="56" fill="#e6edf3"/><circle cx="262" cy="146" r="6" fill="#dc2626"/><text x="262" y="182" text-anchor="middle" font-size="22" fill="#14181d" font-weight="700">2</text><rect x="308" y="148" width="60" height="56" fill="#fb8b8b"/><circle cx="338" cy="152" r="6" fill="#dc2626"/><text x="338" y="188" text-anchor="middle" font-size="22" fill="#14181d" font-weight="700">2</text><path d="M168 100L206 100" fill="none" stroke="#facc15" stroke-width="2.5"/><polygon points="208 100 197 94 197 106" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M168 100L206 100"/></circle><text x="80" y="26" text-anchor="middle" font-size="16" fill="#6aaeff">database log</text><text x="300" y="26" text-anchor="middle" font-size="16" fill="#facc15">topic</text></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "The connector publishes first and saves the position after"
+como = "Flow. Follow the arrows from source to destination. The positions box lives inside Kafka."
+alt = "The PostgreSQL log is read by the Debezium connector, which publishes to the topic and then saves the position; readers apply by key"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="20" y="20" width="150" height="52" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="95.0" y="42.0" text-anchor="middle" font-size="17" fill="#e6edf3">PostgreSQL</text><text x="95.0" y="61.0" text-anchor="middle" font-size="15" fill="#a9b7c6">database log</text><rect x="230" y="20" width="150" height="52" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="305.0" y="42.0" text-anchor="middle" font-size="17" fill="#e6edf3">Debezium</text><text x="305.0" y="61.0" text-anchor="middle" font-size="15" fill="#a9b7c6">on Connect</text><rect x="20" y="118" width="360" height="86" rx="12" fill="none" stroke="#facc15" stroke-width="2"/><text x="200" y="224" text-anchor="middle" font-size="16" fill="#facc15">Kafka</text><rect x="36" y="136" width="150" height="52" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="111.0" y="158.0" text-anchor="middle" font-size="17" fill="#e6edf3">topic</text><text x="111.0" y="177.0" text-anchor="middle" font-size="15" fill="#a9b7c6">events</text><rect x="216" y="136" width="150" height="52" rx="9" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="291.0" y="158.0" text-anchor="middle" font-size="17" fill="#e6edf3">positions</text><text x="291.0" y="177.0" text-anchor="middle" font-size="15" fill="#a9b7c6">internal topic</text><path d="M170 46L226 46" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><polygon points="228 46 217 40 217 52" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M170 46L226 46"/></circle><text x="198" y="90" text-anchor="end" font-size="16" fill="#a9b7c6">1 publish</text><text x="326" y="100" text-anchor="start" font-size="16" fill="#a9b7c6">2 save</text><path d="M256 72L256 98L111 98L111 132" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><polygon points="111 134 105 123 117 123" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M256 72L256 98L111 98L111 132"/></circle><path d="M316 72L316 132" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><polygon points="316 134 310 123 322 123" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M316 72L316 132"/></circle><rect x="36" y="238" width="150" height="44" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="111.0" y="266.12" text-anchor="middle" font-size="17" fill="#e6edf3">readers</text><path d="M111 188L111 234" fill="none" stroke="#34d399" stroke-width="2.5"/><polygon points="111 236 105 225 117 225" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M111 188L111 234"/></circle></svg>
+'''

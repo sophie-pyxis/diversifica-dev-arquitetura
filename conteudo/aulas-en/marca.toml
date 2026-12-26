@@ -1,0 +1,225 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A watermark is a bet: \"I think I have seen everything up to this minute\". It decides when to close the window. Whatever arrives later needs a destination agreed beforehand."
+imagine = """
+The school trip leaves at 10:00. The coordinator knows that someone is always late, so she waits a little. Once she has seen children for the 10:10 outing arrive, she concludes that everyone for 10:00 has come, and the coach leaves.
+
+It is a good guess, not a certainty. If Rita turns up later, someone has to know what to do: ring the family, drive her there or mark her absent. The worst choice is to pretend she never signed up.
+"""
+
+[preveja]
+intro = """
+This **watermark** is the one used in streams. It is not the one from incremental loads, which records how far you have read the source. Here it estimates up to which event time the stream is complete. The most common rule: the largest event time seen, minus some **slack**.
+
+The code is a small model with a single window, from 10:00 to 10:05, and one source. The numbers are minutes after 10:00. The donations are invented.
+"""
+codigo = '''
+slack, end = 2, 5
+largest, total, closed, late = 0, 0, False, []
+for minute, amount in [(1, 10), (4, 30), (3, 20), (7, 50), (2, 40)]:
+    largest = max(largest, minute)
+    mark = largest - slack
+    if minute < end and not closed:
+        total += amount
+    elif minute < end:
+        late.append((minute, amount))
+    if mark >= end and not closed:
+        closed = True
+        print(f"Watermark at {mark}: window closes with {total}")
+print(f"Late: {late}")
+'''
+pergunta = "The donation from minute 3 arrives after the one from 4, and the one from minute 2 arrives last. With what total does the window close: 40, 60 or 100?"
+resposta = "It closes with 60. The one from minute 3 arrived out of order, but the slack saved it. The one from minute 7 took the watermark to 5 and closed the window. The one from minute 2, for 40, arrived late. The full truth would be 100."
+
+[rodar]
+intro = "Watch `mark` in each round: -1, 2, 2, 5, 5. It never goes back, because it depends on the largest minute seen."
+
+[[linhas]]
+n = 1
+faz = "Sets the slack to 2 minutes and the end of the window at minute 5."
+porque = "The slack is the delay you are willing to wait for."
+[[linhas]]
+n = 2
+faz = "Prepares the largest minute seen, the total, the closing flag and the list of late ones."
+porque = "Keeping the late ones in a separate list stops them from vanishing without a trace."
+[[linhas]]
+n = 3
+faz = "Goes through the donations in the order they arrive."
+porque = "The first number is the event time, which comes out of order."
+[[linhas]]
+n = 4
+faz = "Updates the largest minute seen."
+porque = "An old event does not make the clock go backwards."
+[[linhas]]
+n = 5
+faz = "Works out the watermark."
+porque = "It says: \"I no longer expect anything before this minute\"."
+[[linhas]]
+n = 6
+faz = "Checks whether the donation belongs to the window and whether the window is open."
+porque = "Event time decides the window; the watermark decides whether there is still time."
+[[linhas]]
+n = 7
+faz = "Adds the amount."
+porque = "Minute 3 goes in here, even though it arrived after 4."
+[[linhas]]
+n = 8
+faz = "Recognises a donation for a window that has already closed."
+porque = "It belongs to a past that the system considered finished."
+[[linhas]]
+n = 9
+faz = "Keeps the late one apart."
+porque = "In Flink this is called a side output. Without it, the default is to drop it."
+[[linhas]]
+n = 10
+faz = "Asks whether the watermark has reached the end of the window."
+porque = "It is this meeting, not the clock on the wall, that closes the window."
+[[linhas]]
+n = 11
+faz = "Marks the window as closed."
+porque = "From here on the result has been published."
+[[linhas]]
+n = 12
+faz = "Publishes the total."
+porque = "The number comes out 2 minutes after the end, in event time. That is the price of the slack."
+[[linhas]]
+n = 13
+faz = "Shows what was left out."
+porque = "Measuring the late ones tells you whether the slack was well chosen."
+
+[arquitetura]
+decisao = "The case is fictional. The Warm Blanket campaign shows donations on a big screen every 5 minutes, and the accounts come out the next day. In a measurement invented for this lesson, 95% of donations arrive within 2 minutes and 99.9% within 30. The decision: **2 minutes** of slack for the screen, a side output for the late ones and a **batch recount** at night for the official figure."
+validade = """
+Review it if one of these conditions appears:
+
+**The late share grows.** Follow the percentage that goes to the side output. If it rises, the slack is too short or the network has changed.
+
+**The screen starts to decide something.** If someone ends the campaign based on the partial figure, it needs a "partial" label or more slack.
+
+**One of the sources stops.** With several inputs, the smallest watermark among them counts. A silent source holds back every window until it is declared idle.
+"""
+[[arquitetura.opcoes]]
+nome = "2 minutes of slack, side output and a nightly recount"
+ganha = "A screen close to real time and a complete official figure."
+custa = "Two calculation paths, which have to be compared."
+motivo = "Chosen: the public accepts a partial figure, and the accounts do not."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "30 minutes of slack"
+ganha = "Almost nothing arrives late."
+custa = "The screen shows half an hour ago, and about six more windows stay open."
+motivo = "Turned down: 5 minutes of detail lose their point with a 30-minute wait."
+[[arquitetura.opcoes]]
+nome = "Reopen the window for each late one, for up to 30 minutes"
+ganha = "The screen corrects itself."
+custa = "The state is kept for longer, and the screen has to know how to replace a number."
+motivo = "Turned down for now: the current screen only adds lines. It is the next improvement."
+
+[quebre]
+intro = "A phone with a fast clock sends a donation marked minute 90. The next donations are normal."
+codigo = '''
+slack, end = 2, 5
+largest, total, late = 0, 0, 0
+for minute, amount in [(1, 10), (90, 5), (3, 20), (4, 30)]:
+    if largest - slack >= end and minute < end:
+        late += 1
+    elif minute < end:
+        total += amount
+    largest = max(largest, minute)
+print(f"Total: {total}. Late: {late}")
+'''
+ler = """
+The total is 10, and two good donations were treated as late. A single event from the future took the watermark to 88 and closed everything. The program gives no warning: it followed the rule.
+
+Suspect this when the count of late events jumps all at once, with no change in the network.
+"""
+conserto = '''
+slack, end, tolerance = 2, 5, 10
+largest, total, late = 0, 0, 0
+for minute, amount in [(1, 10), (90, 5), (3, 20), (4, 30)]:
+    if minute > largest + tolerance:
+        print(f"Minute {minute} suspicious: left out")
+        continue
+    if largest - slack >= end and minute < end:
+        late += 1
+    elif minute < end:
+        total += amount
+    largest = max(largest, minute)
+print(f"Total: {total}. Late: {late}")
+'''
+porque = "The suspicious event does not move the watermark and is set aside for review. In production, compare the event time with the arrival time on the server, which is more reliable than the jump between events: after a long, normal silence, this test would refuse good data."
+
+[agora]
+pedido = """
+Now the window accepts corrections. It closes with the watermark at 5, and it is kept until the watermark reaches 5 plus the **allowed lateness** of 3. Each late event within the limit publishes a new total.
+
+After closing with 60, `(8, 5)`, `(2, 40)`, `(11, 5)` and `(3, 15)` arrive. The slack is still 2, and the largest minute seen is 7. Show what each late event causes.
+"""
+dica = "Update the watermark first. If `mark < end + allowed`, the late event can still correct. If not, it goes to the side output."
+solucao = '''
+slack, end, allowed = 2, 5, 3
+largest, total = 7, 60
+for minute, amount in [(8, 5), (2, 40), (11, 5), (3, 15)]:
+    largest = max(largest, minute)
+    mark = largest - slack
+    if minute >= end:
+        continue
+    if mark < end + allowed:
+        total += amount
+        print(f"Minute {minute}, watermark {mark}: corrects to {total}")
+    else:
+        print(f"Minute {minute}, watermark {mark}: too late, {amount} set aside")
+'''
+explica = "The one from minute 2 corrects the total to 100, because the watermark was still at 6. The one from minute 3 finds the watermark at 9, and the window has already been deleted. Whoever receives the totals has to know that 100 **replaces** 60."
+
+[lembrar]
+resumo = "The watermark closes the window by estimate. Choose the slack from the measured delay, and give a destination to whatever comes later."
+[[lembrar.perguntas]]
+p = "Does more slack solve lateness?"
+r = "It reduces losses and charges for it in waiting and in memory, because more windows stay open."
+[[lembrar.perguntas]]
+p = "The events have stopped arriving. Does the last window close?"
+r = "With this lesson's rule alone, no: without a new event, the watermark does not move. You need another way to advance it, or to declare the input idle."
+[[lembrar.perguntas]]
+p = "What are the four destinations for a late event?"
+r = "Drop it, set it aside, reopen the window for a time or recalculate in batch. The choice belongs to the people who use the number."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Akidau and others (2021), Watermarks in stream processing systems"
+url = "https://doi.org/10.14778/3476311.3476389"
+apoia = "What a watermark is, what it is for and how Flink and Google Cloud Dataflow implement it. DOI 10.14778/3476311.3476389."
+[[fontes]]
+tipo = "cientifica"
+texto = "Srivastava and Widom (2004), Flexible time management in data stream systems"
+url = "https://doi.org/10.1145/1055558.1055596"
+apoia = "How to estimate a progress signal when inputs are delayed, out of order or stopped. DOI 10.1145/1055558.1055596."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: generating watermarks"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/event-time/generating_watermarks/"
+apoia = "The rule with fixed slack, the smallest watermark among the inputs and declaring idleness. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: windows, allowed lateness and side output"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/"
+apoia = "Allowed lateness is zero by default, and what arrives later is dropped unless there is a side output."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "The coach leaves on an estimate, and Rita needs a plan"
+como = "Illustration. The clock shows the departure time plus the slack. The girl on the right arrived later."
+alt = "A yellow school coach moves away, a clock above and a child with a rucksack on the pavement"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect y="186" width="400" height="54" fill="#1e293b"/><path d="M10 212H390" stroke="#facc15" stroke-width="4" stroke-dasharray="22 16"/><g><animateTransform attributeName="transform" type="translate" values="0 0;-14 0;0 0" dur="3.6s" repeatCount="indefinite"/><path d="M36 96q0-14 14-14h170q14 0 14 14v84h-198z" fill="#facc15"/><rect x="36" y="142" width="198" height="7" fill="#14181d"/><rect x="50" y="96" width="36" height="32" rx="3" fill="#cfe3ff"/><circle cx="68" cy="114" r="9" fill="#7c4a21"/><rect x="95" y="96" width="36" height="32" rx="3" fill="#cfe3ff"/><circle cx="113" cy="114" r="9" fill="#7c4a21"/><rect x="140" y="96" width="36" height="32" rx="3" fill="#cfe3ff"/><circle cx="158" cy="114" r="9" fill="#7c4a21"/><rect x="185" y="96" width="36" height="32" rx="3" fill="#cfe3ff"/><circle cx="203" cy="114" r="9" fill="#7c4a21"/><circle cx="82" cy="184" r="17" fill="#14181d"/><circle cx="82" cy="184" r="7" fill="#a9b7c6"/><circle cx="190" cy="184" r="17" fill="#14181d"/><circle cx="190" cy="184" r="7" fill="#a9b7c6"/></g><circle cx="330" cy="116" r="15" fill="#7c4a21"/><path d="M314 114q2-20 18-18 16 2 14 24l-6-10q-14 2-26 4z" fill="#14181d"/><rect x="317" y="132" width="26" height="34" rx="6" fill="#f472b6"/><rect x="341" y="134" width="12" height="24" rx="4" fill="#6aaeff"/><path d="M324 166v24M336 166v24" stroke="#cbd5e1" stroke-width="6"/><circle cx="284" cy="48" r="28" fill="#e6edf3" stroke="#a9b7c6" stroke-width="4"/><path d="M284 48L272 32M284 48l5-18" stroke="#14181d" stroke-width="4" stroke-linecap="round"/><text x="330" y="86" text-anchor="middle" font-size="17" fill="#f472b6" font-weight="700">Rita</text><text x="130" y="60" text-anchor="middle" font-size="17" fill="#e6edf3">10:00 plus 2 minutes</text></svg>
+'''
+[[visuais]]
+id = "regua"
+secao = "rodar"
+titulo = "The window closes when the watermark reaches minute 5"
+como = "Ruler of minutes. The numbers below change with the program. The red dot is the one that arrived late."
+alt = "Axis from 0 to 8 with the window from 0 to 5 in blue, dots at minutes 1, 3, 4 and 7, a red dot at 2 and a yellow line at 5"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="30" y="60" width="210" height="80" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><path d="M30 140H366" stroke="#a9b7c6" stroke-width="2"/><text x="30" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">0</text><text x="72" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">1</text><text x="114" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">2</text><text x="156" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">3</text><text x="198" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">4</text><text x="240" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">5</text><text x="282" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">6</text><text x="324" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">7</text><text x="366" y="164" text-anchor="middle" font-size="16" fill="#a9b7c6">8</text><rect x="58" y="86" width="28" height="28" rx="14" fill="#facc15" stroke="#facc15" stroke-width="2"/><text x="72.0" y="105.76" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">1</text><rect x="184" y="86" width="28" height="28" rx="14" fill="#facc15" stroke="#facc15" stroke-width="2"/><text x="198.0" y="105.76" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">2</text><rect x="142" y="86" width="28" height="28" rx="14" fill="#facc15" stroke="#facc15" stroke-width="2"/><text x="156.0" y="105.76" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">3</text><rect x="310" y="86" width="28" height="28" rx="14" fill="#facc15" stroke="#facc15" stroke-width="2"/><text x="324.0" y="105.76" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">4</text><rect x="100" y="86" width="28" height="28" rx="14" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><text x="114.0" y="105.76" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">5</text><path d="M240 44V148" stroke="#facc15" stroke-width="4"/><text x="248" y="54" text-anchor="start" font-size="16" fill="#facc15">closes here</text><text x="135" y="50" text-anchor="middle" font-size="16" fill="#6aaeff">window 0 to 5</text><text x="200" y="190" text-anchor="middle" font-size="16" fill="#a9b7c6">in the dot: order of arrival</text><text x="30" y="234" text-anchor="start" font-size="17" fill="#a9b7c6">watermark:</text><text x="130" y="235" font-size="24" font-weight="700" fill="#facc15" data-valor="mark" data-vazio="0">5</text><text x="230" y="234" text-anchor="start" font-size="17" fill="#a9b7c6">total:</text><text x="330" y="235" font-size="24" font-weight="700" fill="#facc15" data-valor="total" data-vazio="0">60</text></svg>
+'''

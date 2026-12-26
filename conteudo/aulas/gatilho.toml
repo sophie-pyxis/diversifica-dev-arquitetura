@@ -1,0 +1,195 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O gatilho decide quando mostrar um resultado que ainda pode mudar. O modo de acumulação diz se o próximo número soma, substitui ou desfaz o anterior. Quem mostra e quem recebe precisam combinar."
+imagine = """
+Noite de eleição do grêmio da escola. A mesa anuncia parciais: "50 votos para a chapa Azul". Meia hora depois, diz "60".
+
+São 60 no total ou mais 60? Quem anota no quadro precisa saber. Se apaga e escreve, espera o total. Se vai somando, espera só os votos novos. A mesa pode estar certa, o quadro pode estar certo, e o número final sair errado.
+"""
+
+[preveja]
+intro = """
+Cada vez que a janela mostra um resultado, ela emite um **painel** (*pane*). O modelo Dataflow define três modos. **Descartar** emite só o que é novo. **Acumular** emite o total até ali. **Acumular e retratar** desfaz o valor antigo e emite o novo.
+
+O código recebe três levas de votos da mesma janela: uma parcial, a do fechamento e uma atrasada. É um modelo pequeno, sem relógio.
+"""
+codigo = '''
+total, anterior = 0, 0
+paineis = {"descarta": [], "acumula": [], "retrata": []}
+for votos in [50, 10, 40]:
+    total += votos
+    paineis["descarta"].append(votos)
+    paineis["acumula"].append(total)
+    if anterior:
+        paineis["retrata"].append(-anterior)
+    paineis["retrata"].append(total)
+    anterior = total
+for modo, valores in paineis.items():
+    print(f"{modo}: {valores} soma {sum(valores)}")
+'''
+pergunta = "O total verdadeiro é 100. Um quadro que **soma** tudo o que recebe do modo `acumula` mostra 100 ou 210?"
+resposta = "Mostra 210, porque 50, 60 e 100 já contêm uns aos outros. Para quem soma, servem `descarta` e `retrata`, que dão 100. Para quem substitui, serve `acumula`, cujo último valor é 100."
+
+[rodar]
+intro = "Olhe os três valores dentro de `paineis` na segunda volta. O mesmo fato, 10 votos novos, aparece de três jeitos."
+
+[[linhas]]
+n = 1
+faz = "Começa com o total e o último valor mostrado em zero."
+porque = "O modo que retrata precisa lembrar o que já disse."
+[[linhas]]
+n = 2
+faz = "Cria uma lista de painéis para cada modo."
+porque = "Assim os três são comparados com os mesmos votos."
+[[linhas]]
+n = 3
+faz = "Recebe três levas de votos."
+porque = "Cada leva corresponde a um disparo do gatilho."
+[[linhas]]
+n = 4
+faz = "Atualiza o total da janela."
+porque = "É o estado da janela. Descartar é o único modo que poderia viver sem ele."
+[[linhas]]
+n = 5
+faz = "No modo que descarta, emite só os votos novos."
+porque = "Serve para um destino que soma."
+[[linhas]]
+n = 6
+faz = "No modo que acumula, emite o total até aqui."
+porque = "Serve para um destino que substitui pelo nome da janela."
+[[linhas]]
+n = 7
+faz = "Pergunta se já houve um valor antes."
+porque = "No primeiro painel não há nada para desfazer."
+[[linhas]]
+n = 8
+faz = "Desfaz o valor anterior."
+porque = "A retratação permite que uma segunda soma, adiante, se corrija."
+[[linhas]]
+n = 9
+faz = "Emite o valor novo no mesmo modo."
+porque = "Juntas, as duas mensagens dizem \"tire o antigo e ponha este\"."
+[[linhas]]
+n = 10
+faz = "Lembra o valor que acabou de mostrar."
+porque = "Ele será desfeito na próxima volta."
+[[linhas]]
+n = 11
+faz = "Percorre os três modos."
+porque = "Os dados são os mesmos; só a conversa com o destino muda."
+[[linhas]]
+n = 12
+faz = "Mostra os painéis e a soma deles."
+porque = "A soma revela qual modo combina com um destino que soma."
+
+[arquitetura]
+decisao = "O caso é fictício. A escola Monte Claro mostra a apuração em um telão e guarda os totais em uma tabela com uma linha por urna. A decisão: disparo **antecipado a cada 2 minutos**, um disparo quando a janela fecha e um a cada atraso de até 1 hora, no modo que **acumula**. A tabela substitui a linha pela chave da urna, e o telão mostra \"parcial\" até o fechamento."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**Outro sistema passa a somar os painéis.** Somar totais repete votos. Ofereça a ele a tabela, ou mude para descartar.
+
+**Uma soma depende da outra.** Se o total da escola nasce dos painéis das urnas, cada correção precisa retratar o valor antigo.
+
+**Os disparos custam demais.** Mil urnas a cada 2 minutos são 500 gravações por minuto. Espace os disparos quando ninguém estiver olhando.
+"""
+[[arquitetura.opcoes]]
+nome = "Acumular, com substituição pela chave"
+ganha = "Repetir um painel não muda a tabela. O último valor é o certo."
+custa = "O destino precisa ter chave e aceitar atualização."
+motivo = "Escolhida: a tabela já tem uma linha por urna."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Descartar, com soma no destino"
+ganha = "Mensagens pequenas e menos estado guardado."
+custa = "Um painel repetido ou perdido estraga o total."
+motivo = "Recusada: o destino teria de reconhecer painéis repetidos."
+[[arquitetura.opcoes]]
+nome = "Um só resultado, no fim"
+ganha = "Um número por urna, sem correção."
+custa = "Ninguém vê nada até o fechamento, e o voto atrasado fica fora."
+motivo = "Recusada: a escola quer acompanhar, e há urnas que chegam depois."
+
+[quebre]
+intro = "O programa foi configurado para descartar, e a tabela de destino substitui a linha pela chave da urna."
+codigo = '''
+tabela = {}
+for votos in [50, 10, 40]:
+    tabela["urna-1"] = votos
+print(f"Total no telão: {tabela['urna-1']}")
+'''
+ler = "O telão mostra 40, a última leva. Durante a noite, ele mostrou 50, caiu para 10 e subiu para 40. Um total de votos que **diminui** é o sinal de que emissor e destino não combinaram o modo."
+conserto = '''
+tabela = {}
+total = 0
+for votos in [50, 10, 40]:
+    total += votos
+    tabela["urna-1"] = total
+print(f"Total no telão: {tabela['urna-1']}")
+'''
+porque = "Quem substitui precisa receber o total. A janela passou a acumular, e cada painel vale por si. Outra saída seria manter o descarte e fazer a tabela somar, mas aí uma mensagem repetida contaria duas vezes."
+
+[agora]
+pedido = """
+Escreva um gatilho por quantidade: mostre um parcial a cada 3 votos e o resultado final quando a urna fechar. Os votos chegam um a um: `["azul", "verde", "azul", "azul", "verde"]`.
+
+Use o modo que acumula e diga se cada painel é parcial ou final.
+"""
+dica = "Conte com um dicionário. Dispare quando `numero % 3 == 0`, com `enumerate(votos, 1)`. O final fica fora do laço."
+solucao = '''
+votos = ["azul", "verde", "azul", "azul", "verde"]
+contagem = {}
+for numero, chapa in enumerate(votos, 1):
+    contagem[chapa] = contagem.get(chapa, 0) + 1
+    if numero % 3 == 0:
+        print(f"PARCIAL com {numero} votos: {contagem}")
+print(f"FINAL com {len(votos)} votos: {contagem}")
+'''
+explica = "Saem dois painéis. Os votos 4 e 5 não completam um grupo de três, e só o disparo final os mostra. Um gatilho só por quantidade, sem o final, deixaria esses votos presos na janela."
+
+[lembrar]
+resumo = "O gatilho escolhe o momento, o modo escolhe o significado, e o destino precisa saber dos dois."
+[[lembrar.perguntas]]
+p = "Quando a janela por tempo do evento dispara, por padrão, no Flink?"
+r = "Quando a marca d'água passa do fim da janela. Com atraso permitido, cada evento atrasado pode disparar de novo."
+[[lembrar.perguntas]]
+p = "O painel mostrou 50 e depois 100. Qual está certo?"
+r = "Os dois, em momentos diferentes. O primeiro é parcial. Mostre essa palavra na tela até o fechamento."
+[[lembrar.perguntas]]
+p = "Por que uma segunda soma precisa de retratação?"
+r = "Ela já somou o valor antigo. Sem receber o \"menos 50\", ficaria com 50 mais 60."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Akidau e outros (2015), The dataflow model"
+url = "https://doi.org/10.14778/2824032.2824076"
+apoia = "Os gatilhos como o \"quando\" e os três modos de refinar um resultado. DOI 10.14778/2824032.2824076."
+[[fontes]]
+tipo = "cientifica"
+texto = "Begoli e outros (2019), One SQL to Rule Them All"
+url = "https://doi.org/10.1145/3299869.3314040"
+apoia = "Uma proposta para controlar em SQL quando o resultado de um fluxo é emitido. DOI 10.1145/3299869.3314040."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Flink 2.4: gatilhos de janela"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/"
+apoia = "O gatilho padrão, o disparo com e sem limpeza e o gatilho por quantidade. Consultado em 26 de dezembro de 2026."
+
+[[visuais]]
+id = "quadro"
+secao = "imagine"
+titulo = "O mesmo \"60\" vira 60 ou 110, conforme quem anota"
+como = "Ilustração. A mesa anuncia 50 e depois 60. O quadro da esquerda substitui; o da direita soma."
+alt = "Um alto-falante anuncia 50 e 60. Um quadro mostra 50 riscado e 60; o outro mostra 50 mais 60 igual a 110"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M176 40l44-22v60l-44-22h-14v-16z" fill="#facc15"/><path d="M176 58l6 26h12l-6-24z" fill="#a16207"/><path d="M230 34q10 14 0 28M240 26q18 22 0 44" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"/><text x="128" y="56" text-anchor="middle" font-size="22" fill="#e6edf3" font-weight="700">50</text><text x="280" y="56" text-anchor="middle" font-size="22" fill="#facc15" font-weight="700">60</text><rect x="16" y="104" width="172" height="98" rx="5" fill="#14532d" stroke="#8a5a2b" stroke-width="7"/><rect x="212" y="104" width="172" height="98" rx="5" fill="#14532d" stroke="#8a5a2b" stroke-width="7"/><text x="66" y="164" text-anchor="middle" font-size="28" fill="#a9b7c6" font-weight="700">50</text><path d="M44 156h44" stroke="#fb8b8b" stroke-width="4"/><text x="134" y="164" text-anchor="middle" font-size="32" fill="#e6edf3" font-weight="700">60</text><text x="298" y="142" text-anchor="middle" font-size="24" fill="#e6edf3" font-weight="700">50 + 60</text><text x="298" y="180" text-anchor="middle" font-size="28" fill="#fb8b8b" font-weight="700">= 110</text><text x="102" y="232" text-anchor="middle" font-size="17" fill="#34d399">apaga e escreve</text><text x="298" y="232" text-anchor="middle" font-size="17" fill="#fb8b8b">vai somando</text></svg>
+'''
+[[visuais]]
+id = "paineis"
+secao = "linhas"
+titulo = "Três jeitos de contar os mesmos 100 votos"
+como = "Cada linha é um modo e cada caixa é um painel emitido. À direita, o tipo de destino que combina."
+alt = "Descarta emite 50, 10 e 40; acumula emite 50, 60 e 100; retrata emite 50, depois menos 50 e 60, depois menos 60 e 100"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="12" y="30" text-anchor="start" font-size="17" fill="#6aaeff" font-weight="700">Descarta</text><text x="388" y="30" text-anchor="end" font-size="16" fill="#a9b7c6">para quem soma</text><rect x="12" y="40" width="122" height="40" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="73.0" y="66.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">50</text><rect x="139" y="40" width="122" height="40" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200.0" y="66.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">10</text><rect x="266" y="40" width="122" height="40" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="327.0" y="66.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">40</text><text x="12" y="116" text-anchor="start" font-size="17" fill="#34d399" font-weight="700">Acumula</text><text x="388" y="116" text-anchor="end" font-size="16" fill="#a9b7c6">para quem substitui</text><rect x="12" y="126" width="122" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="73.0" y="152.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">50</text><rect x="139" y="126" width="122" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="152.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">60</text><rect x="266" y="126" width="122" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="327.0" y="152.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">100</text><text x="12" y="202" text-anchor="start" font-size="17" fill="#c084fc" font-weight="700">Retrata</text><text x="388" y="202" text-anchor="end" font-size="16" fill="#a9b7c6">para somas em cadeia</text><rect x="12" y="212" width="122" height="40" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="73.0" y="238.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">50</text><rect x="139" y="212" width="122" height="40" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200.0" y="238.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">−50 +60</text><rect x="266" y="212" width="122" height="40" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="327.0" y="238.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">−60 +100</text></svg>
+'''

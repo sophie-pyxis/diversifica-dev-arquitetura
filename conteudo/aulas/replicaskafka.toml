@@ -1,0 +1,202 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Uma mensagem confirmada está segura enquanto sobreviver uma réplica em dia. Se a regra aceita gravar com uma só cópia, ou promove uma cópia atrasada, o que foi confirmado pode sumir."
+imagine = """
+Uma avó dita uma receita, e três primos anotam. Ela só passa ao próximo passo quando todos os que estão acompanhando escreveram. O primo que foi atender a porta deixa de contar até voltar e copiar o que perdeu.
+
+Se todos saírem menos um, ela continua ditando? Se continuar e esse caderno cair na água, a receita some. Se promoverem o caderno de quem saiu no começo, a família ganha uma receita incompleta e acredita nela.
+"""
+
+[preveja]
+intro = """
+Cada partição tem um **líder**, que recebe as escritas, e **seguidores**, que copiam. As réplicas em dia, com o líder incluído, formam o **ISR** (*in-sync replicas*). A opção `min.insync.replicas` diz quantas precisam estar em dia para aceitar uma escrita com `acks=all`.
+
+O código é um modelo pequeno, com três brokers e réplicas que saem do ISR. Não há rede nem relógio: no Kafka, uma réplica sai por perder contato ou por passar 30 segundos atrasada, no valor padrão.
+"""
+codigo = '''
+minimo = 2
+copias = {"b1": [], "b2": [], "b3": []}
+isr = ["b1", "b2", "b3"]
+for mensagem, saiu in [("m1", None), ("m2", "b3"), ("m3", "b2")]:
+    if saiu:
+        isr.remove(saiu)
+    if len(isr) >= minimo:
+        for broker in isr:
+            copias[broker].append(mensagem)
+        print(f"{mensagem}: confirmada com {len(isr)} cópias")
+    else:
+        print(f"{mensagem}: recusada, só {isr} em dia")
+print(copias)
+'''
+pergunta = "Antes da `m3`, sobra só o `b1` em dia. A `m3` é confirmada ou recusada?"
+resposta = "É recusada, porque o mínimo é 2. O produtor recebe um erro e sabe que não gravou. As mensagens `m1` e `m2`, confirmadas, estão em pelo menos dois brokers."
+
+[rodar]
+intro = "Olhe `isr` encolher e `copias` crescer de forma desigual. O `b3` para na `m1`. Guarde esse detalhe para a parte do erro."
+
+[[linhas]]
+n = 1
+faz = "Exige duas réplicas em dia para aceitar escrita."
+porque = "O padrão do Kafka é 1. Este número é uma decisão de quem cria o tópico."
+[[linhas]]
+n = 2
+faz = "Cria uma cópia vazia em cada broker."
+porque = "São três réplicas da mesma partição, com os mesmos offsets."
+[[linhas]]
+n = 3
+faz = "Começa com as três em dia."
+porque = "O ISR muda com o tempo. Estar na lista de réplicas não garante estar em dia."
+[[linhas]]
+n = 4
+faz = "Percorre três mensagens e diz quem saiu antes de cada uma."
+porque = "`None` quer dizer que ninguém saiu."
+[[linhas]]
+n = 5
+faz = "Verifica se alguém saiu."
+porque = "Uma queda acontece entre duas escritas, sem avisar o produtor."
+[[linhas]]
+n = 6
+faz = "Tira o broker do ISR."
+porque = "A partir daqui o líder deixa de esperar por ele. Um servidor lento não trava os outros."
+[[linhas]]
+n = 7
+faz = "Compara o tamanho do ISR com o mínimo."
+porque = "Esta linha escolhe entre continuar aceitando e proteger o que já foi aceito."
+[[linhas]]
+n = 8
+faz = "Percorre quem está em dia."
+porque = "Com `acks=all`, \"todas\" quer dizer todas do ISR, e não as três atribuídas."
+[[linhas]]
+n = 9
+faz = "Grava a mensagem em cada cópia em dia."
+porque = "Só depois disso a mensagem pode ser entregue a quem lê."
+[[linhas]]
+n = 10
+faz = "Confirma ao produtor."
+porque = "A promessa é feita com pelo menos duas cópias."
+[[linhas]]
+n = 11
+faz = "Trata o caso com cópias de menos."
+porque = "A partição continua legível. Só a escrita para."
+[[linhas]]
+n = 12
+faz = "Avisa a recusa."
+porque = "O erro real se chama `NotEnoughReplicas`. O produtor pode esperar e tentar de novo."
+[[linhas]]
+n = 13
+faz = "Mostra o que cada broker guarda."
+porque = "O `b3` tem uma mensagem a menos. Se virasse líder agora, ela sumiria."
+
+[arquitetura]
+decisao = "O caso é fictício. A plataforma de doações Mãos Dadas guarda cada doação paga em um tópico. A decisão: três réplicas em três zonas (prédios com energia e rede separadas), `min.insync.replicas=2`, `acks=all` e `unclean.leader.election.enable=false`, que proíbe promover uma réplica atrasada. Com duas zonas fora, a escrita para."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**Parar custa mais do que perder.** Para contagem de cliques, talvez valha aceitar escrita com uma cópia. Registre quem decidiu.
+
+**As réplicas dividem a mesma falha.** Três cópias no mesmo prédio caem juntas. O Kafka não força a gravação em disco a cada mensagem, então uma queda de energia comum às três pode levar mensagens confirmadas.
+
+**Uma região inteira passa a ser um risco.** Réplicas em zonas não cobrem a perda da região. É outro desenho, com outro custo.
+"""
+[[arquitetura.opcoes]]
+nome = "3 réplicas, mínimo 2, sem eleição suja"
+ganha = "Uma queda não para nada. O que foi confirmado fica em duas cópias ou mais."
+custa = "Três vezes o disco. Com duas quedas, a escrita para."
+motivo = "Escolhida: a plataforma prefere pedir para tentar de novo a perder uma doação."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "3 réplicas, mínimo 3"
+ganha = "Toda confirmação tem três cópias."
+custa = "Uma só queda, ou um reinício planejado, para a escrita."
+motivo = "Recusada: cada atualização de servidor viraria uma parada."
+[[arquitetura.opcoes]]
+nome = "3 réplicas, mínimo 1"
+ganha = "Aceita escrita até com um só broker em dia."
+custa = "Pode confirmar com uma cópia. Se ela se perder, a mensagem confirmada some."
+motivo = "Recusada: é o padrão do Kafka, e parece seguro por ter três réplicas."
+
+[quebre]
+intro = "O mesmo roteiro com duas mudanças: o mínimo ficou em 1, e a eleição suja (*unclean*) foi ligada para voltar rápido. O `b1` pifou de vez, e o `b3`, atrasado, foi promovido a líder."
+codigo = '''
+confirmadas = ["m1", "m2", "m3"]
+copias = {"b2": ["m1", "m2"], "b3": ["m1"]}
+eleicao_suja = True
+lider = "b3" if eleicao_suja else None
+restou = copias[lider]
+perdidas = [m for m in confirmadas if m not in restou]
+print(f"Líder {lider}. Confirmadas e perdidas: {perdidas}")
+'''
+ler = "O cluster voltou a funcionar, sem erro, e duas mensagens confirmadas sumiram. A `m3` só existia no `b1`. A `m2` ainda estava no `b2`, mas a cópia do novo líder passa a ser a verdade, e o `b2` descarta o que tinha a mais."
+conserto = '''
+confirmadas = ["m1", "m2"]
+copias = {"b2": ["m1", "m2"], "b3": ["m1"]}
+seguras = [b for b, tem in copias.items() if tem == confirmadas]
+lider = seguras[0] if seguras else None
+perdidas = [m for m in confirmadas if m not in copias[lider]]
+print(f"Líder {lider}. Confirmadas e perdidas: {perdidas}")
+'''
+porque = "Com o mínimo em 2, a `m3` nunca foi confirmada, então não há promessa quebrada. E só assume quem tem tudo o que foi confirmado. Desde a 4.0 o Kafka registra as réplicas fora do ISR que podem assumir sem perda. Em clusters novos, isso vem ligado a partir da 4.1."
+
+[agora]
+pedido = """
+Compare quatro configurações quando **um** broker cai e quando **dois** caem. Cada uma é um par: réplicas e mínimo. Use `(3, 2)`, `(3, 3)`, `(3, 1)` e `(2, 1)`.
+
+Mostre se a escrita continua e qual é o menor número de cópias que uma confirmação pode ter.
+"""
+dica = "Depois de `q` quedas sobram `replicas - q`. A escrita continua se esse número for maior ou igual ao mínimo. O menor número de cópias é o próprio mínimo."
+solucao = '''
+for replicas, minimo in [(3, 2), (3, 3), (3, 1), (2, 1)]:
+    escrita = []
+    for quedas in [1, 2]:
+        vivas = replicas - quedas
+        escrita.append("grava" if vivas >= minimo else "para")
+    print(f"{replicas} réplicas, mínimo {minimo}: {escrita}, garante {minimo} cópia(s)")
+'''
+explica = "Só a combinação 3 e 2 aguenta uma queda e ainda garante duas cópias. A 3 e 1 nunca para, e é por isso que engana: confirma até quando resta um único servidor em dia."
+
+[lembrar]
+resumo = "Réplicas contam o que você tem, o ISR conta o que está em dia, e o mínimo decide quando é melhor parar."
+[[lembrar.perguntas]]
+p = "`acks=all` com três réplicas sempre grava em três lugares?"
+r = "Não. Grava em todas as que estão em dia. Se duas saíram do ISR e o mínimo é 1, confirma com uma cópia."
+[[lembrar.perguntas]]
+p = "Quando uma mensagem confirmada ainda pode sumir?"
+r = "Quando todas as cópias em dia se perdem juntas, quando uma réplica atrasada vira líder, ou quando o produtor usa `acks=1` e o líder cai antes da cópia."
+[[lembrar.perguntas]]
+p = "Por que uma réplica que volta não entra no ISR na hora?"
+r = "Ela precisa copiar o que perdeu. Até alcançar o líder, promovê-la significaria perder mensagens."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wang e outros (2015), Building a replicated logging system with Apache Kafka"
+url = "https://doi.org/10.14778/2824032.2824063"
+apoia = "A experiência de replicar os logs do Kafka para guardar dados que são a fonte da verdade. DOI 10.14778/2824032.2824063."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: desenho, seção de replicação"
+url = "https://kafka.apache.org/44/design/design/"
+apoia = "O que é confirmado, o ISR, a eleição suja, e por que a durabilidade não depende de forçar o disco. Consultado em 26 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Kafka 4.4: réplicas elegíveis a líder (KIP-966)"
+url = "https://kafka.apache.org/44/operations/eligible-leader-replicas/"
+apoia = "As réplicas fora do ISR que podem assumir sem perda, e em que versão isso passou a vir ligado."
+
+[[visuais]]
+id = "receita"
+secao = "imagine"
+titulo = "Quem saiu no começo tem a receita incompleta"
+como = "Ilustração. Cada caderno é uma réplica. Os cadernos com contorno verde estão em dia; o tracejado parou no passo 1."
+alt = "Três cadernos de receita. Os dois primeiros têm os passos 1 e 2. O terceiro, tracejado, tem só o passo 1"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="18" y="54" width="108" height="142" rx="6" fill="#e6edf3" stroke="#34d399" stroke-width="4"/><circle cx="32" cy="54" r="4" fill="#14181d"/><circle cx="48" cy="54" r="4" fill="#14181d"/><circle cx="64" cy="54" r="4" fill="#14181d"/><circle cx="80" cy="54" r="4" fill="#14181d"/><circle cx="96" cy="54" r="4" fill="#14181d"/><circle cx="112" cy="54" r="4" fill="#14181d"/><text x="40" y="100" text-anchor="middle" font-size="18" fill="#14181d" font-weight="700">m1</text><path d="M60 94h54M60 104h36" stroke="#94a3b8" stroke-width="3"/><text x="40" y="146" text-anchor="middle" font-size="18" fill="#14181d" font-weight="700">m2</text><path d="M60 140h54M60 150h36" stroke="#94a3b8" stroke-width="3"/><text x="72" y="220" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">b1</text><rect x="146" y="54" width="108" height="142" rx="6" fill="#e6edf3" stroke="#34d399" stroke-width="4"/><circle cx="160" cy="54" r="4" fill="#14181d"/><circle cx="176" cy="54" r="4" fill="#14181d"/><circle cx="192" cy="54" r="4" fill="#14181d"/><circle cx="208" cy="54" r="4" fill="#14181d"/><circle cx="224" cy="54" r="4" fill="#14181d"/><circle cx="240" cy="54" r="4" fill="#14181d"/><text x="168" y="100" text-anchor="middle" font-size="18" fill="#14181d" font-weight="700">m1</text><path d="M188 94h54M188 104h36" stroke="#94a3b8" stroke-width="3"/><text x="168" y="146" text-anchor="middle" font-size="18" fill="#14181d" font-weight="700">m2</text><path d="M188 140h54M188 150h36" stroke="#94a3b8" stroke-width="3"/><text x="200" y="220" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">b2</text><rect x="274" y="54" width="108" height="142" rx="6" fill="#e6edf3" stroke="#fb8b8b" stroke-width="4" stroke-dasharray="6 5"/><circle cx="288" cy="54" r="4" fill="#14181d"/><circle cx="304" cy="54" r="4" fill="#14181d"/><circle cx="320" cy="54" r="4" fill="#14181d"/><circle cx="336" cy="54" r="4" fill="#14181d"/><circle cx="352" cy="54" r="4" fill="#14181d"/><circle cx="368" cy="54" r="4" fill="#14181d"/><text x="296" y="100" text-anchor="middle" font-size="18" fill="#14181d" font-weight="700">m1</text><path d="M316 94h54M316 104h36" stroke="#94a3b8" stroke-width="3"/><text x="328" y="146" text-anchor="middle" font-size="26" fill="#b91c1c" font-weight="700">?</text><text x="328" y="220" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">b3</text><text x="146" y="34" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">em dia (ISR)</text><text x="328" y="34" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">atrasado</text><text x="82" y="242" text-anchor="middle" font-size="16" fill="#facc15">líder</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "linhas"
+titulo = "Uma réplica entra e sai do ISR; só quem está em dia pode liderar"
+como = "Estados. Siga as setas para ver o que leva uma réplica de um estado a outro."
+alt = "Estados de uma réplica: em dia, atrasada e líder, com setas para atraso, alcançar o líder, eleição e queda do líder"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="20" y="70" width="130" height="50" rx="25" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="85.0" y="101.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">Em dia</text><rect x="250" y="70" width="130" height="50" rx="25" fill="#3d3413" stroke="#facc15" stroke-width="2"/><text x="315.0" y="101.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">Líder</text><rect x="135" y="172" width="130" height="50" rx="25" fill="#432426" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="200.0" y="203.48" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">Atrasada</text><path d="M150 95L246 95" fill="none" stroke="#34d399" stroke-width="2.5"/><polygon points="248 95 237 89 237 101" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 95L246 95"/></circle><text x="198" y="84" text-anchor="middle" font-size="16" fill="#34d399">é eleita</text><path d="M60 120L60 206L131 206" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><polygon points="133 206 122 200 122 212" fill="#fb8b8b"/><text x="14" y="224" text-anchor="start" font-size="16" fill="#fb8b8b">perde o ritmo</text><path d="M160 172L160 150L110 150L110 124" fill="none" stroke="#34d399" stroke-width="2.5"/><polygon points="110 122 104 133 116 133" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M160 172L160 150L110 150L110 124"/></circle><text x="172" y="146" text-anchor="start" font-size="16" fill="#34d399">alcança</text><path d="M330 120L330 197L269 197" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><polygon points="267 197 278 191 278 203" fill="#fb8b8b"/><text x="394" y="224" text-anchor="end" font-size="16" fill="#fb8b8b">cai e volta</text><text x="200" y="36" text-anchor="middle" font-size="16" fill="#a9b7c6">o ISR é o grupo das réplicas em dia</text></svg>
+'''
