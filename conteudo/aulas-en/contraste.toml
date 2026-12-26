@@ -1,0 +1,170 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Contrast is a number you can calculate, and not a hunch. And no information may depend on colour alone."
+imagine = """
+On the school blackboard, white chalk on a dark surface can be read from the back of the room. Grey chalk almost vanishes. The person who wrote it is close by, in good light, and does not even notice. Someone far away, with glare from the window or with low vision, notices at once.
+
+The **contrast ratio** compares the light of the two colours. It goes from 1, equal colours, to 21, black and white.
+"""
+
+[preveja]
+intro = "Here we use Python to do the sum from WCAG, the W3C accessibility standard. A colour such as `#999999` is three numbers in base 16: red, green and blue."
+codigo = '''
+def luminance(colour):
+    parts = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    light = [p / 12.92 if p <= 0.04045 else ((p + 0.055) / 1.055) ** 2.4 for p in parts]
+    return 0.2126 * light[0] + 0.7152 * light[1] + 0.0722 * light[2]
+
+def contrast(one, other):
+    dark, bright = sorted([luminance(one), luminance(other)])
+    return (bright + 0.05) / (dark + 0.05)
+
+for colour in ["#000000", "#767676", "#999999"]:
+    ratio = contrast(colour, "#ffffff")
+    print(f"{colour} on white: {ratio:.2f}, passes: {ratio >= 4.5}")
+'''
+pergunta = "The minimum for ordinary text is 4.5. Does the grey `#999999` on white pass: yes or no?"
+resposta = "It does not: the ratio is 2.85. The grey `#767676` passes by a small margin, with 4.54. Black gives 21, the largest possible value."
+
+[rodar]
+intro = "Move forward to the lines of the `for` and watch `ratio`. It falls with each lighter colour. Letters and background are always a pair: contrast belongs to the pair, and not to a single colour."
+[[linhas]]
+n = 1
+faz = "Creates the function that measures the light of a colour."
+porque = "**Relative luminance** is how bright the colour is, from 0 for black to 1 for white."
+[[linhas]]
+n = 2
+faz = "Separates red, green and blue and brings each one into the range from 0 to 1."
+porque = '`int("99", 16)` reads the text in base 16 and gives 153. The largest value is 255.'
+[[linhas]]
+n = 3
+faz = "Undoes the curve that screens use to store colours."
+porque = "Twice the number is not twice the light. The values 0.04045 and 2.4 come from the sRGB standard, cited in WCAG."
+[[linhas]]
+n = 4
+faz = "Adds the three lights with different weights."
+porque = "The eye receives far more brightness from green than from blue."
+[[linhas]]
+n = 6
+faz = "Creates the function that compares two colours."
+porque = "The order of the arguments does not matter, because the next line sorts them out."
+[[linhas]]
+n = 7
+faz = "Puts the two luminances in order."
+porque = "`sorted` returns the smaller first, which is the darker one."
+[[linhas]]
+n = 8
+faz = "Divides the brighter by the darker."
+porque = "The 0.05 stands for ambient light reflected by the screen, which brightens even black."
+[[linhas]]
+n = 10
+faz = "Goes through three letter colours."
+porque = "Black and two greys that are common in supporting text."
+[[linhas]]
+n = 11
+faz = "Works out the ratio with a white background."
+porque = "If the background changes, the sum has to be done again."
+[[linhas]]
+n = 12
+faz = "Shows the ratio and whether it reaches 4.5."
+porque = "The comparison uses the full number. Rounding 4.499 to 4.5 would approve a colour that does not pass."
+
+[quebre]
+intro = "Someone wrote the division without sorting and tested it with white letters on black. It worked. Then they swapped the colours."
+codigo = '''
+black, white = 0.0, 1.0
+
+def contrast(letters, background):
+    return (letters + 0.05) / (background + 0.05)
+
+print(f"White on black: {contrast(white, black):.2f}")
+print(f"Black on white: {contrast(black, white):.2f}")
+'''
+ler = """
+There is no error message. The sign is in the second number: 0.05. The contrast ratio is never below 1, and black on white has to give the same as white on black.
+
+A program with this fault would fail every page with dark letters on a light background.
+"""
+conserto = '''
+black, white = 0.0, 1.0
+
+def contrast(letters, background):
+    dark, bright = sorted([letters, background])
+    return (bright + 0.05) / (dark + 0.05)
+
+print(f"White on black: {contrast(white, black):.2f}")
+print(f"Black on white: {contrast(black, white):.2f}")
+'''
+porque = "The formula asks for the brighter colour on top, whether it is the letters or the background. Testing both directions would have shown the error, and a test that swaps the arguments protects the function."
+
+[agora]
+pedido = 'A dashboard uses red letters `#c62828` for "failed" and green ones `#2e7d32` for "passed", on white. Work out the contrast of each with the background **and** between the two. Then show the results in a way that does not depend on colour.'
+dica = "Reuse the lesson's functions. At the end, write the word and a symbol next to each result."
+solucao = '''
+def luminance(colour):
+    parts = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    light = [p / 12.92 if p <= 0.04045 else ((p + 0.055) / 1.055) ** 2.4 for p in parts]
+    return 0.2126 * light[0] + 0.7152 * light[1] + 0.0722 * light[2]
+
+def contrast(one, other):
+    dark, bright = sorted([luminance(one), luminance(other)])
+    return (bright + 0.05) / (dark + 0.05)
+
+red, green, white = "#c62828", "#2e7d32", "#ffffff"
+print(f"Red on white: {contrast(red, white):.2f}")
+print(f"Green on white: {contrast(green, white):.2f}")
+print(f"Red with green: {contrast(red, green):.2f}")
+for test, passed in [("login", True), ("search", False)]:
+    print("✓ passed" if passed else "✗ failed", test)
+'''
+explica = "Both sets of letters pass on white, with 5.62 and 5.13. Between the two, the ratio is 1.10: they have almost the same brightness, so someone who does not tell red from green sees two identical words. The symbol and the text solve it, and the colour stays as reinforcement."
+
+[lembrar]
+resumo = "Measure the pair of letters and background; and say with a word or a shape what the colour says."
+[[lembrar.perguntas]]
+p = "What is the WCAG 2.2 level AA minimum for text?"
+r = "4.5 for ordinary text and 3 for large text: from 24 pixels, or about 18.5 pixels in bold."
+[[lembrar.perguntas]]
+p = "Red and green both pass against the background. Can I now use them as the only signal?"
+r = "No. They are two separate criteria. Add a word, a symbol or a shape."
+[[lembrar.perguntas]]
+p = "Why does green weigh more than blue in the sum?"
+r = "Because it contributes far more to the brightness the eye perceives."
+
+[[fontes]]
+tipo = "norma"
+texto = "WCAG 2.2: Contrast (Minimum), criterion 1.4.3 (W3C)"
+url = "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum"
+apoia = "The luminance formula, the minimums of 4.5 and 3 and the definition of large text."
+
+[[fontes]]
+tipo = "norma"
+texto = "WCAG 2.2: Use of Color, criterion 1.4.1 (W3C)"
+url = "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color"
+apoia = "Colour may not be the only visual means of conveying information."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Birch (2012), Worldwide prevalence of red-green color deficiency"
+url = "https://doi.org/10.1364/JOSAA.29.000313"
+apoia = "Inherited difficulty with red and green affects about 8% of men and 0.4% of women in European populations, and varies in others. DOI 10.1364/JOSAA.29.000313."
+
+[[visuais]]
+id = "lousa"
+secao = "rodar"
+titulo = "The same sentence, three contrasts"
+como = "Real samples of the lesson's colours on white. Move away from the screen and see which sentence vanishes first."
+alt = "Three white strips with the sentence Class at 2pm: in black, ratio 21, passes; in grey 767676, ratio 4.54, passes; in grey 999999, ratio 2.85, fails"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="16" y="16" width="220" height="56" fill="#ffffff" rx="5"/><rect x="16" y="86" width="220" height="56" fill="#ffffff" rx="5"/><rect x="16" y="156" width="220" height="56" fill="#ffffff" rx="5"/><text x="32" y="51" font-size="22" fill="#000000">Class at 2pm</text><text x="32" y="121" font-size="22" fill="#767676">Class at 2pm</text><text x="32" y="191" font-size="22" fill="#999999">Class at 2pm</text><text x="252" y="51" font-size="20" fill="#e6edf3" font-weight="700">21.00</text><text x="252" y="121" font-size="20" fill="#e6edf3" font-weight="700">4.54</text><text x="252" y="191" font-size="20" fill="#e6edf3" font-weight="700">2.85</text><g fill="none" stroke-width="5"><path d="M336 42l12 13 24-28M336 112l12 13 24-28" stroke="#34d399"/><path d="M340 172l26 26M366 172l-26 26" stroke="#fb8b8b"/></g></svg>
+'''
+
+[[visuais]]
+id = "sinais"
+secao = "agora"
+titulo = "Without colour, only the right-hand panel still informs"
+como = "Both panels are in grey, as in a printout. Try to say which test failed in each one."
+alt = "On the left, three identical grey circles next to login, search and upload. On the right, the same tests with a tick, a cross and a tick, and the words passed and failed."
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="12" y="40" width="150" height="172" fill="#17202c" rx="8" stroke="#64748b" stroke-width="2"/><rect x="180" y="40" width="208" height="172" fill="#17202c" rx="8" stroke="#64748b" stroke-width="2"/><text x="87" y="28" font-size="16" fill="#a9b7c6" text-anchor="middle">colour only</text><text x="284" y="28" font-size="16" fill="#a9b7c6" text-anchor="middle">symbol and word</text><g fill="#8b949e"><circle cx="40" cy="76" r="11"/><circle cx="40" cy="126" r="11"/><circle cx="40" cy="176" r="11"/></g><text x="62" y="82" font-size="17" fill="#e6edf3">login</text><text x="62" y="132" font-size="17" fill="#e6edf3">search</text><text x="62" y="182" font-size="17" fill="#e6edf3">upload</text><g fill="none" stroke="#e6edf3" stroke-width="4"><path d="M196 76l8 9 14-17M196 176l8 9 14-17M198 118l16 16M214 118l-16 16"/></g><text x="230" y="82" font-size="17" fill="#e6edf3">login</text><text x="230" y="132" font-size="17" fill="#e6edf3">search</text><text x="230" y="182" font-size="17" fill="#e6edf3">upload</text><text x="376" y="82" font-size="16" fill="#a9b7c6" text-anchor="end">passed</text><text x="376" y="132" font-size="16" fill="#e6edf3" text-anchor="end" font-weight="700">failed</text><text x="376" y="182" font-size="16" fill="#a9b7c6" text-anchor="end">passed</text></svg>
+'''

@@ -1,0 +1,174 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Abrir uma página é uma conversa: o navegador descobre a máquina, faz um pedido, recebe texto com marcas e desenha a tela a partir dele."
+imagine = """
+Você quer um livro que está em outra cidade. Primeiro procura o endereço da biblioteca em uma lista. Depois manda uma carta com o pedido. A biblioteca responde com o livro, ou com um aviso de que ele não existe. Só então você abre o livro e lê.
+
+O navegador faz o mesmo caminho. O nome do site é o nome da biblioteca, a lista de endereços se chama **DNS**, e a máquina que responde se chama **servidor**.
+"""
+
+[preveja]
+intro = "Este programa **imita** o caminho com dicionários, sem usar a rede. O nome e o número da máquina são reservados para exemplos."
+codigo = '''
+from urllib.parse import urlsplit
+
+nomes = {"biblioteca.example": "192.0.2.10"}
+paginas = {"/livros": "<h1>Livros</h1><p>3 livros novos</p>"}
+partes = urlsplit("https://biblioteca.example/livros")
+maquina = nomes[partes.hostname]
+print(f"1. {partes.hostname} fica em {maquina}")
+print(f"2. Pedido: GET {partes.path}")
+corpo = paginas[partes.path]
+print(f"3. Resposta: 200 {corpo}")
+for marca, papel in [("h1", "título"), ("p", "parágrafo")]:
+    texto = corpo.split(f"<{marca}>")[1].split(f"</{marca}>")[0]
+    print(f"4. Desenha {papel}: {texto}")
+'''
+pergunta = "O que o servidor devolve no passo 3: uma imagem pronta da página ou um texto com marcas?"
+resposta = "Um texto com marcas, escrito em HTML. O número 200 quer dizer que deu certo. Quem transforma esse texto em tela é o navegador, no passo 4."
+
+[rodar]
+intro = "Avance passo a passo e olhe a caixa `corpo`: ela guarda o texto que chegou. As linhas numeradas da tela mostram as quatro etapas."
+[[linhas]]
+n = 1
+faz = "Traz `urlsplit`, uma função que separa as partes de um endereço."
+porque = "Um endereço tem regras próprias. Usar a função pronta evita erros de corte."
+[[linhas]]
+n = 3
+faz = "Cria a lista de nomes e números de máquina."
+porque = "Pessoas lembram nomes; a rede entrega para números. Na internet, o DNS faz essa tradução."
+[[linhas]]
+n = 4
+faz = "Guarda a página que o servidor conhece."
+porque = "A chave é o caminho e o valor é o HTML. Um servidor de verdade pode ler um arquivo ou montar o texto na hora."
+[[linhas]]
+n = 5
+faz = "Separa o endereço em partes."
+porque = "`https` diz como conversar, o nome diz com quem, e o caminho diz o que você quer."
+[[linhas]]
+n = 6
+faz = "Procura o número da máquina pelo nome."
+porque = "Sem esse número, o pedido não tem para onde ir."
+[[linhas]]
+n = 7
+faz = "Mostra o nome e a máquina."
+porque = "É a primeira etapa. O navegador costuma guardar a resposta por um tempo para não perguntar de novo."
+[[linhas]]
+n = 8
+faz = "Mostra o pedido."
+porque = "`GET` é o verbo que pede para receber algo, e `/livros` é o que se pede."
+[[linhas]]
+n = 9
+faz = "O servidor procura a página pelo caminho."
+porque = "A mesma máquina guarda muitas páginas. O caminho escolhe uma."
+[[linhas]]
+n = 10
+faz = "Mostra a resposta: o número e o texto."
+porque = "O número vem antes do conteúdo e conta o resultado. 200 é sucesso."
+[[linhas]]
+n = 11
+faz = "Percorre as marcas que este navegador de mentira entende."
+porque = "Um navegador real conhece mais de cem marcas e o papel de cada uma."
+[[linhas]]
+n = 12
+faz = "Corta o texto que está entre a marca que abre e a que fecha."
+porque = "É uma versão mínima do que se chama interpretar o HTML. O navegador real usa regras muito mais completas."
+[[linhas]]
+n = 13
+faz = "Mostra o papel e o texto de cada parte."
+porque = "O papel decide a aparência inicial e também o que um leitor de tela anuncia."
+
+[quebre]
+intro = 'A pessoa digitou `/livro`, sem o "s". O servidor deste programa não previu isso.'
+codigo = '''
+paginas = {"/livros": "<h1>Livros</h1>"}
+caminho = "/livro"
+print(f"Pedido: GET {caminho}")
+corpo = paginas[caminho]
+print(f"Resposta: 200 {corpo}")
+'''
+ler = """
+A última linha diz `KeyError: '/livro'`: o dicionário não tem essa chave. O pedido saiu, mas não houve resposta.
+
+Compare com a vida real. Se a máquina não existe ou não responde, o navegador mostra uma tela de erro dele. Se a máquina responde que a página não existe, você vê um **404**. São problemas diferentes: no segundo, a rede e o servidor funcionaram.
+"""
+conserto = '''
+paginas = {"/livros": "<h1>Livros</h1>"}
+caminho = "/livro"
+print(f"Pedido: GET {caminho}")
+if caminho in paginas:
+    print(f"Resposta: 200 {paginas[caminho]}")
+else:
+    print("Resposta: 404 <h1>Página não encontrada</h1>")
+'''
+porque = "Não achar uma página é parte da conversa, então o servidor responde com o número 404 e um texto que a pessoa entende."
+
+[agora]
+pedido = "Uma página costuma citar outros arquivos: uma folha de estilo, uma imagem. Cada um vira um novo pedido. Faça um programa que começa em `/livros`, encontra os arquivos citados e mostra **todos** os pedidos, com a contagem no fim."
+dica = "Guarde os pedidos que faltam em uma lista e use `while` com `pop(0)`. Para saber se um arquivo foi citado, procure o caminho dele entre aspas dentro do texto."
+solucao = '''
+arquivos = {
+    "/livros": '<link rel="stylesheet" href="/estilo.css"><img src="/capa.svg" alt="">',
+    "/estilo.css": "h1 { color: gold }",
+    "/capa.svg": "<svg></svg>",
+}
+faltam = ["/livros"]
+total = 0
+while faltam:
+    caminho = faltam.pop(0)
+    total = total + 1
+    print(f"GET {caminho}")
+    for outro in arquivos:
+        if f'"{outro}"' in arquivos[caminho]:
+            faltam.append(outro)
+print(f"Pedidos: {total}")
+'''
+explica = "Você digitou um endereço e o navegador fez três pedidos. Por isso uma página pode aparecer primeiro sem estilo ou sem imagem: esses arquivos chegam depois. O navegador real pede vários ao mesmo tempo."
+
+[lembrar]
+resumo = "Nome, máquina, pedido, resposta em texto, desenho na tela."
+[[lembrar.perguntas]]
+p = "O que o DNS faz?"
+r = "Traduz o nome do site no número da máquina que vai responder."
+[[lembrar.perguntas]]
+p = "Quem transforma o HTML em desenho: o servidor ou o navegador?"
+r = "O navegador, no aparelho da pessoa. Por isso a mesma página pode aparecer de formas diferentes em aparelhos diferentes."
+[[lembrar.perguntas]]
+p = "Você vê um 404. A rede caiu?"
+r = "Não. O servidor recebeu o pedido e respondeu que não encontrou o que foi pedido."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: HTTP Semantics (IETF)"
+url = "https://www.rfc-editor.org/rfc/rfc9110.html"
+apoia = "O papel de cliente e servidor, o método `GET` e os códigos 200 e 404."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 1034: Domain Names, Concepts and Facilities (IETF)"
+url = "https://www.rfc-editor.org/rfc/rfc1034.html"
+apoia = "O DNS como serviço que liga nomes a endereços."
+
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: How browsers work"
+url = "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work"
+apoia = "As etapas entre o endereço e o desenho: nome, pedido, resposta, leitura do HTML e pintura."
+
+[[visuais]]
+id = "caminho"
+secao = "imagine"
+titulo = "O que viaja é texto; o desenho nasce no seu aparelho"
+como = "Ilustração. Siga o ponto amarelo: o pedido vai por cima e o texto volta por baixo. Só depois a tela aparece."
+alt = "Um computador com a página Livros desenhada, ligado a uma estante de servidor. Uma seta leva o pedido GET e outra traz o texto em HTML."
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="16" y="56" width="160" height="112" fill="#17202c" rx="8" stroke="#6aaeff" stroke-width="3"/><rect x="28" y="68" width="136" height="88" fill="#f8fafc" rx="3"/><text x="38" y="98" font-size="21" fill="#14181d" font-weight="700">Livros</text><text x="38" y="124" font-size="15" fill="#334155">3 livros novos</text><path d="M80 168h32v20H80zM60 188h72v8H60z" fill="#6aaeff"/><text x="96" y="222" font-size="16" fill="#e6edf3" text-anchor="middle">seu navegador</text><g><rect x="300" y="40" width="78" height="150" fill="#17202c" rx="8" stroke="#34d399" stroke-width="3"/><rect x="310" y="52" width="58" height="30" fill="#173a30" rx="4"/><rect x="310" y="90" width="58" height="30" fill="#173a30" rx="4"/><rect x="310" y="128" width="58" height="30" fill="#173a30" rx="4"/></g><g fill="#34d399"><circle cx="322" cy="67" r="4"/><circle cx="322" cy="105" r="4"/><circle cx="322" cy="143" r="4"/></g><text x="339" y="222" font-size="16" fill="#e6edf3" text-anchor="middle">servidor</text><path d="M184 82H288M292 142H188" stroke="#a9b7c6" stroke-width="2.5" fill="none"/><path d="M284 75l12 7-12 7zM192 135l-12 7 12 7z" fill="#a9b7c6"/><text x="238" y="68" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700" font-family="monospace">GET</text><text x="238" y="170" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700" font-family="monospace">&lt;h1></text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M184 82H290V142H188"/></circle></svg>
+'''
+
+[[visuais]]
+id = "conversa"
+secao = "linhas"
+titulo = "Duas perguntas e duas respostas antes do primeiro desenho"
+como = "Sequência. O tempo desce. Setas para a direita são perguntas; para a esquerda, respostas."
+alt = "O navegador pergunta ao DNS onde fica o site, recebe 192.0.2.10, pede a página ao servidor e recebe 200 com HTML"
+spec = '''{"type":"sequence","title":"","represents":"a abertura de uma página","width":640,"tipos":{"app":"Quem pede","source":"Lista de nomes","platform":"Quem responde"},"participants":[{"id":"n","label":"Navegador","kind":"app"},{"id":"d","label":"DNS","kind":"source"},{"id":"s","label":"Servidor","kind":"platform"}],"messages":[{"from":"n","to":"d","label":"onde fica?","kind":"sync"},{"from":"d","to":"n","label":"192.0.2.10","kind":"return"},{"from":"n","to":"s","label":"GET /livros","kind":"sync"},{"from":"s","to":"n","label":"200 e HTML","kind":"return"}]}'''
