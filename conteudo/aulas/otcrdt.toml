@@ -1,0 +1,211 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Em um texto compartilhado, a OT corrige a **posição** de cada edição, e o CRDT dá a cada letra uma **identidade** que não muda. As duas chegam ao mesmo texto em todas as telas, com custos diferentes."
+imagine = """
+Em uma fila de cadeiras numeradas, alguém coloca uma cadeira nova no começo. Quem tinha o bilhete "cadeira 5" precisa trocar o bilhete para 6. Isso é ajustar posições.
+
+Em outro teatro, cada cadeira tem o nome de uma artista. Chegam cadeiras novas, e o bilhete continua valendo. O preço é guardar os nomes, até o das cadeiras que já foram retiradas.
+"""
+
+[preveja]
+intro = "**O caso.** Ana e Davi editam a palavra PRATO ao mesmo tempo, sem ver um ao outro. Ana põe `3` na posição 0. Davi põe `S` na posição 5. Cada tela aplica a própria edição primeiro e depois a que chega. O programa trata só de inserções; um editor real também apaga, formata e desfaz."
+codigo = '''
+def por(texto, posicao, letra):
+    return texto[:posicao] + letra + texto[posicao:]
+
+def ajustar(posicao, outra):
+    return posicao + 1 if outra <= posicao else posicao
+
+ana, davi = (0, "3"), (5, "S")
+tela_ana, tela_davi = por("PRATO", *ana), por("PRATO", *davi)
+print("sem ajuste, Ana vê:", por(tela_ana, *davi))
+print("sem ajuste, Davi vê:", por(tela_davi, *ana))
+print("com ajuste, Ana vê:", por(tela_ana, ajustar(davi[0], ana[0]), davi[1]))
+print("com ajuste, Davi vê:", por(tela_davi, ajustar(ana[0], davi[0]), ana[1]))
+'''
+pergunta = "Sem ajuste, Ana e Davi terminam com o mesmo texto: sim, não, ou depende de quem digitou mais rápido?"
+resposta = "Não. Ana vê `3PRATSO` e Davi vê `3PRATOS`. A posição 5 de Davi foi contada em um texto sem o `3`. Com o ajuste, ela vira 6 na tela de Ana, e as duas ficam iguais."
+
+[rodar]
+intro = "Olhe `davi` e a tela de Ana. O `5` fala de um texto que não existe mais ali. Transformar a operação é traduzi-la para o texto atual."
+
+[[linhas]]
+n = 1
+faz = "Cria a função que insere uma letra."
+porque = "É a operação que viaja pela rede: posição e letra."
+[[linhas]]
+n = 2
+faz = "Monta o texto novo."
+porque = "Tudo depois da posição anda uma casa."
+[[linhas]]
+n = 4
+faz = "Cria a transformação."
+porque = "É o T de OT: transformação operacional."
+[[linhas]]
+n = 5
+faz = "Soma 1 se a outra inserção foi antes ou no mesmo lugar."
+porque = "Quem entrou antes empurrou a posição."
+[[linhas]]
+n = 7
+faz = "Guarda as duas operações."
+porque = "Elas são simultâneas: nenhuma conhecia a outra."
+[[linhas]]
+n = 8
+faz = "Aplica em cada tela a edição local."
+porque = "A pessoa vê o que digitou na hora, sem esperar a rede."
+[[linhas]]
+n = 9
+faz = "Aplica a de Davi na tela de Ana, sem ajuste."
+porque = "O `S` cai uma letra antes do lugar certo."
+[[linhas]]
+n = 10
+faz = "Aplica a de Ana na tela de Davi, sem ajuste."
+porque = "Esta dá certo por sorte, porque o começo não se moveu."
+[[linhas]]
+n = 11
+faz = "Repete com ajuste na tela de Ana."
+porque = "O 5 vira 6."
+[[linhas]]
+n = 12
+faz = "Repete com ajuste na tela de Davi."
+porque = "O 0 continua 0, já que o `S` entrou depois dele."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, usa OT com um servidor central para as propostas de crédito editadas em grupo, por meio de uma biblioteca madura. A restrição é ter uma única versão oficial, com a ordem das mudanças registrada para auditoria, e todos trabalham conectados. O preço é que o servidor vira peça obrigatória, e quem fica sem internet lê, mas não edita."
+validade = """
+**Editar sem internet virar requisito.** Com horas de separação, um CRDT costuma ser a escolha mais natural, porque junta sem uma ordem central.
+
+**O servidor não puder ler o conteúdo.** Se o texto é cifrado de ponta a ponta, ele não consegue transformar as operações. As telas precisam fazer a união.
+
+**O time pensar em escrever o próprio algoritmo.** Não escreva. Gomes e outros lembram que vários algoritmos publicados foram depois mostrados incorretos.
+"""
+[[arquitetura.opcoes]]
+nome = "OT com servidor central"
+ganha = "Pouco dado extra, e uma ordem oficial das mudanças."
+custa = "Servidor obrigatório e regras de transformação difíceis de acertar."
+motivo = "Escolhida: o servidor já existe e a auditoria pede uma ordem."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "CRDT de texto"
+ganha = "Edita sem internet e junta sem servidor central."
+custa = "Identificadores e letras apagadas ocupam espaço, e a ordem para auditoria vem à parte."
+motivo = "Recusada: pagaria por uma liberdade que este caso não usa."
+[[arquitetura.opcoes]]
+nome = "Travar o parágrafo"
+ganha = "Fácil de explicar, sem conflito."
+custa = "Uma pessoa espera a outra, e travas esquecidas seguram o trabalho."
+motivo = "Recusada: as revisões acontecem no mesmo parágrafo, na mesma hora."
+
+[quebre]
+intro = "Agora as duas pessoas inserem **no mesmo lugar**, a posição 5: Ana põe `S` e Davi põe `!`. A função de ajuste é a mesma."
+codigo = '''
+def por(texto, posicao, letra):
+    return texto[:posicao] + letra + texto[posicao:]
+
+def ajustar(posicao, outra):
+    return posicao + 1 if outra <= posicao else posicao
+
+tela_ana = por(por("PRATO", 5, "S"), ajustar(5, 5), "!")
+tela_davi = por(por("PRATO", 5, "!"), ajustar(5, 5), "S")
+print("Ana vê:", tela_ana)
+print("Davi vê:", tela_davi)
+print("iguais:", tela_ana == tela_davi)
+'''
+ler = "Ana vê `PRATOS!` e Davi vê `PRATO!S`. Cada tela cedeu o lugar para a edição que já estava lá, e as edições chegaram em ordens diferentes. O erro é silencioso: as pessoas seguem trabalhando em textos diferentes."
+conserto = '''
+def por(texto, posicao, letra):
+    return texto[:posicao] + letra + texto[posicao:]
+
+def ajustar(posicao, quem, outra, outra_pessoa):
+    empurra = outra < posicao or (outra == posicao and outra_pessoa < quem)
+    return posicao + 1 if empurra else posicao
+
+tela_ana = por(por("PRATO", 5, "S"), ajustar(5, "davi", 5, "ana"), "!")
+tela_davi = por(por("PRATO", 5, "!"), ajustar(5, "ana", 5, "davi"), "S")
+print("Ana vê:", tela_ana)
+print("Davi vê:", tela_davi)
+print("iguais:", tela_ana == tela_davi)
+'''
+porque = "O empate precisa de uma regra que todas as telas apliquem igual. Aqui vence o nome que vem antes no alfabeto. A regra não é justa nem lê intenções: ela só é a mesma em todo lugar. Com três pessoas e com letras apagadas, os casos se multiplicam. É por isso que se usa uma biblioteca testada e, muitas vezes, um servidor que dá a ordem."
+
+[agora]
+pedido = "Faça a versão CRDT. Cada letra tem uma identidade `(lugar, autora)`, e o texto é a lista de letras em ordem de identidade. PRATO usa os lugares 1 a 5. Ana põe `3` no lugar 0.5 e `S` no 6. Davi põe `?` no 6 e `!` no 7, e depois apaga o `?`. Junte nas duas ordens e mostre o texto e quantas letras ficam guardadas."
+dica = "Guarde as letras em um dicionário e as apagadas em um conjunto de identidades. `a | b` une dois dicionários."
+solucao = '''
+base = {(lugar, ""): letra for lugar, letra in enumerate("PRATO", 1)}
+ana = base | {(0.5, "ana"): "3", (6, "ana"): "S"}
+davi = base | {(6, "davi"): "?", (7, "davi"): "!"}
+apagadas = {(6, "davi")}
+
+def texto(letras):
+    return "".join(letras[i] for i in sorted(letras) if i not in apagadas)
+
+print("Ana junta Davi:", texto(ana | davi))
+print("Davi junta Ana:", texto(davi | ana))
+print("letras guardadas:", len(ana | davi), "| visíveis:", len(texto(ana | davi)))
+'''
+explica = "As duas ordens dão `3PRATOS!`, e nenhuma posição foi ajustada. O empate no lugar 6 se resolve pela autora, que faz parte da identidade. São 9 letras guardadas para 8 visíveis. Este modelo é pequeno: com números entre 0 e 1, palavras digitadas no mesmo ponto podem se misturar letra a letra, e os CRDTs de texto de verdade usam estruturas melhores para isso."
+
+[lembrar]
+resumo = "OT traduz posições e gosta de uma ordem central; CRDT dá identidade às letras e paga em dados guardados."
+[[lembrar.perguntas]]
+p = "Por que a posição 5 de Davi estava errada na tela de Ana?"
+r = "Porque ela foi contada em um texto sem a letra que Ana tinha acabado de inserir."
+[[lembrar.perguntas]]
+p = "O que substitui o ajuste de posição em um CRDT de texto?"
+r = "A identidade de cada letra. Ela não muda quando outras letras entram ou saem."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"OT ou CRDT para um editor colaborativo?\""
+r = "Pergunto se há edição sem internet, se existe um servidor que pode ordenar e ler o conteúdo, e quanto histórico cabe guardar. Sempre conectado e com servidor, OT atende bem. Separação longa ou sem servidor, CRDT. Nos dois casos, biblioteca pronta."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ellis e Gibbs (1989), Concurrency control in groupware systems"
+url = "https://doi.org/10.1145/67544.66963"
+apoia = "O algoritmo original para edição de texto em grupo sem travas, apoiado no significado das operações. DOI 10.1145/67544.66963."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Nichols, Curtis, Dixon e Lamping (1995), High-latency, low-bandwidth windowing in the Jupiter collaboration system"
+url = "https://doi.org/10.1145/215585.215706"
+apoia = "Transformação de operações com um servidor central compartilhado. DOI 10.1145/215585.215706."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gomes, Kleppmann, Mulligan e Beresford (2017), Verifying strong eventual consistency in distributed systems"
+url = "https://doi.org/10.1145/3133933"
+apoia = "Muitos algoritmos publicados foram depois mostrados incorretos; os autores provam CRDTs com um assistente de provas. DOI 10.1145/3133933."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Shapiro, Preguiça, Baquero e Zawirski (2011), Conflict-Free Replicated Data Types"
+url = "https://doi.org/10.1007/978-3-642-24550-3_29"
+apoia = "A convergência sem consenso quando as operações simultâneas podem trocar de ordem. DOI 10.1007/978-3-642-24550-3_29."
+
+[[visuais]]
+id = "cadeiras"
+secao = "imagine"
+titulo = "Número muda quando a fila muda; nome não"
+como = "Ilustração. A cadeira amarela é a nova. Compare os números de baixo com os nomes."
+alt = "Em cima, cadeiras numeradas andam uma casa depois que entra uma nova; embaixo, cadeiras com nomes continuam iguais"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M24 42h50v34h-50z" fill="#facc15"/><rect x="20" y="78" width="58" height="12" rx="4" fill="#facc15"/><path d="M28 90v18M70 90v18" fill="none" stroke="#facc15" stroke-width="4"/><text x="49" y="66" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">1</text><path d="M98 42h50v34h-50z" fill="#6aaeff"/><rect x="94" y="78" width="58" height="12" rx="4" fill="#6aaeff"/><path d="M102 90v18M144 90v18" fill="none" stroke="#6aaeff" stroke-width="4"/><text x="123" y="66" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">1→2</text><path d="M172 42h50v34h-50z" fill="#6aaeff"/><rect x="168" y="78" width="58" height="12" rx="4" fill="#6aaeff"/><path d="M176 90v18M218 90v18" fill="none" stroke="#6aaeff" stroke-width="4"/><text x="197" y="66" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">2→3</text><path d="M246 42h50v34h-50z" fill="#6aaeff"/><rect x="242" y="78" width="58" height="12" rx="4" fill="#6aaeff"/><path d="M250 90v18M292 90v18" fill="none" stroke="#6aaeff" stroke-width="4"/><text x="271" y="66" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">3→4</text><path d="M320 42h50v34h-50z" fill="#6aaeff"/><rect x="316" y="78" width="58" height="12" rx="4" fill="#6aaeff"/><path d="M324 90v18M366 90v18" fill="none" stroke="#6aaeff" stroke-width="4"/><text x="345" y="66" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">4→5</text><path d="M24 168h50v34h-50z" fill="#facc15"/><rect x="20" y="204" width="58" height="12" rx="4" fill="#facc15"/><path d="M28 216v18M70 216v18" fill="none" stroke="#facc15" stroke-width="4"/><text x="49" y="192" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">Bia</text><path d="M98 168h50v34h-50z" fill="#c084fc"/><rect x="94" y="204" width="58" height="12" rx="4" fill="#c084fc"/><path d="M102 216v18M144 216v18" fill="none" stroke="#c084fc" stroke-width="4"/><text x="123" y="192" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">Eva</text><path d="M172 168h50v34h-50z" fill="#c084fc"/><rect x="168" y="204" width="58" height="12" rx="4" fill="#c084fc"/><path d="M176 216v18M218 216v18" fill="none" stroke="#c084fc" stroke-width="4"/><text x="197" y="192" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">Ivo</text><path d="M246 168h50v34h-50z" fill="#c084fc"/><rect x="242" y="204" width="58" height="12" rx="4" fill="#c084fc"/><path d="M250 216v18M292 216v18" fill="none" stroke="#c084fc" stroke-width="4"/><text x="271" y="192" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">Lia</text><path d="M320 168h50v34h-50z" fill="#c084fc"/><rect x="316" y="204" width="58" height="12" rx="4" fill="#c084fc"/><path d="M324 216v18M366 216v18" fill="none" stroke="#c084fc" stroke-width="4"/><text x="345" y="192" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">Noé</text><text x="200" y="28" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">OT: troque o número do bilhete</text><text x="200" y="154" font-size="17" fill="#c084fc" text-anchor="middle" font-weight="700">CRDT: o nome continua valendo</text><text x="200" y="258" font-size="15" fill="#a9b7c6" text-anchor="middle">amarelo: cadeira nova</text></svg>
+'''
+
+[[visuais]]
+id = "ajuste"
+secao = "rodar"
+titulo = "O 5 de Davi vira 6 na tela de Ana"
+como = "Siga a seta. Em cima, a posição que Davi contou; embaixo, a mesma letra no texto de Ana."
+alt = "No texto PRATO a inserção é na posição 5; no texto 3PRATO o mesmo ponto é a posição 6"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="70" y="40" width="46" height="46" rx="5" fill="#222c38"/><text x="93" y="71" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">P</text><text x="93" y="104" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><rect x="120" y="40" width="46" height="46" rx="5" fill="#222c38"/><text x="143" y="71" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">R</text><text x="143" y="104" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><rect x="170" y="40" width="46" height="46" rx="5" fill="#222c38"/><text x="193" y="71" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">A</text><text x="193" y="104" font-size="15" fill="#a9b7c6" text-anchor="middle">2</text><rect x="220" y="40" width="46" height="46" rx="5" fill="#222c38"/><text x="243" y="71" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">T</text><text x="243" y="104" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><rect x="270" y="40" width="46" height="46" rx="5" fill="#222c38"/><text x="293" y="71" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">O</text><text x="293" y="104" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><rect x="320" y="40" width="46" height="46" rx="5" fill="#facc15"/><text x="343" y="71" font-size="22" fill="#14181d" text-anchor="middle" font-weight="700">S</text><text x="343" y="104" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><rect x="20" y="160" width="46" height="46" rx="5" fill="#6aaeff"/><text x="43" y="191" font-size="22" fill="#14181d" text-anchor="middle" font-weight="700">3</text><text x="43" y="224" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><rect x="70" y="160" width="46" height="46" rx="5" fill="#222c38"/><text x="93" y="191" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">P</text><text x="93" y="224" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><rect x="120" y="160" width="46" height="46" rx="5" fill="#222c38"/><text x="143" y="191" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">R</text><text x="143" y="224" font-size="15" fill="#a9b7c6" text-anchor="middle">2</text><rect x="170" y="160" width="46" height="46" rx="5" fill="#222c38"/><text x="193" y="191" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">A</text><text x="193" y="224" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><rect x="220" y="160" width="46" height="46" rx="5" fill="#222c38"/><text x="243" y="191" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">T</text><text x="243" y="224" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><rect x="270" y="160" width="46" height="46" rx="5" fill="#222c38"/><text x="293" y="191" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">O</text><text x="293" y="224" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><rect x="320" y="160" width="46" height="46" rx="5" fill="#facc15"/><text x="343" y="191" font-size="22" fill="#14181d" text-anchor="middle" font-weight="700">S</text><text x="343" y="224" font-size="15" fill="#a9b7c6" text-anchor="middle">6</text><path d="M343 112 L343 154" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M343.0 154.0L337.0 144.0L349.0 144.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M343 112 L343 154"/></circle><text x="20" y="28" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">Davi insere S</text><text x="20" y="148" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">Ana já pôs o 3</text><text x="326" y="138" font-size="16" fill="#e6edf3" text-anchor="end" font-weight="700">5 + 1 = 6</text></svg>
+'''
+
+[[visuais]]
+id = "escolha"
+secao = "lembrar"
+titulo = "O caso do banco pede ordem central"
+como = "Compare as colunas. Os círculos vão de vazio, que atende pouco, a cheio, que atende por completo."
+alt = "Matriz com ordem para auditoria, edição sem internet e pouco dado extra; OT vence com peso maior na auditoria"
+spec = '''{"type": "decision", "title": "", "represents": "notas de 0 a 4 dadas para este caso", "criteria": [{"name": "Ordem p/ auditoria", "weight": 3}, {"name": "Edita sem internet", "weight": 1}, {"name": "Pouco dado extra", "weight": 1}], "options": [{"name": "OT", "scores": [4, 1, 3], "chosen": true}, {"name": "CRDT", "scores": [2, 4, 1]}, {"name": "Trava", "scores": [3, 0, 4]}]}'''

@@ -1,0 +1,202 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "CAP is about one moment only: when the network separates the machines, each operation either waits and refuses, or answers and risks disagreeing. PACELC adds the rest of the time, when the trade is between speed and consistency."
+imagine = """
+Two box offices sell tickets for the same concert and talk by phone. One ticket is left, and the line goes dead. A box office can say "I can't sell right now", or sell and hope the other one hasn't sold it too.
+
+With the line working, the question is smaller and comes up every day: call the other office before each sale, and let the queue wait, or sell now and tell them later?
+"""
+
+[preveja]
+intro = "**The case.** Banco Alameda, a fictional bank, keeps copies of its data in São Paulo and in Recife. A round trip between the two takes 40 ms, an invented number. The program shows what happens to a write made in Recife, which in this story is the side without a majority when the network splits. In the simulation the refusal is immediate; in real life it usually comes after a deadline."
+codigo = '''
+def write(network_ok, prefers):
+    if network_ok:
+        return "accepted", 42 if prefers == "consistency" else 2
+    if prefers == "consistency":
+        return "refused", 2
+    return "accepted and may diverge", 2
+
+for network_ok in (True, False):
+    for prefers in ("consistency", "speed and an answer"):
+        result, ms = write(network_ok, prefers)
+        state = "network ok" if network_ok else "partition"
+        print(f"{state}, {prefers}: {result}, {ms} ms")
+'''
+pergunta = "With the network working well, does a design that prefers consistency pay anything: nothing, a little time or a refusal?"
+resposta = "It pays in time: 42 ms instead of 2, on every write, because it waits for the other city to confirm. CAP says nothing about this, since there is no partition. It is the second half of PACELC. The refusal only appears when the network splits."
+
+[rodar]
+intro = "Read the lines in two pairs. In the first, the difference is in the milliseconds. In the second, it is in the answer."
+
+[[linhas]]
+n = 1
+faz = "Creates the function that represents a write in Recife."
+porque = "It receives the state of the network and the preference of the design."
+[[linhas]]
+n = 2
+faz = "Checks whether the cities can talk."
+porque = "It is almost always so, which is why this line weighs so much day to day."
+[[linhas]]
+n = 3
+faz = "Accepts the write and returns the time."
+porque = "Consistency waits for the round trip. The other option confirms here and tells the other side later."
+[[linhas]]
+n = 4
+faz = "Checks the preference during the partition."
+porque = "Only now does CAP come into play."
+[[linhas]]
+n = 5
+faz = "Refuses."
+porque = "The side without a majority doesn't know what the other did, so it doesn't answer as if it knew."
+[[linhas]]
+n = 6
+faz = "Accepts without asking anyone."
+porque = "The person is served, and the two cities may end up with different values."
+[[linhas]]
+n = 8
+faz = "Tests the good network and the split one."
+porque = "A partition is not a design choice: it happens."
+[[linhas]]
+n = 9
+faz = "Tests both preferences."
+porque = "What you choose is the reaction."
+[[linhas]]
+n = 10
+faz = "Makes the write."
+porque = "Keeps the answer and the time."
+[[linhas]]
+n = 11
+faz = "Gives the situation a name."
+porque = "A partition is the network divided into groups that can't talk to each other."
+[[linhas]]
+n = 12
+faz = "Shows the result."
+porque = "Four cases, and none of them is free."
+
+[arquitetura]
+decisao = "The choice is made per **operation**, not per database. Withdrawals and payments prefer consistency: without a majority, the service refuses with a clear message. The favourites list and the browsing history accept writes on both sides and are merged later. The constraint is that the balance can't go negative. The price is 40 ms more on every payment and refusals on the isolated side during a partition."
+validade = """
+**The distance changes.** Between two buildings in the same city the round trip may be 1 or 2 ms, and consistency is almost free on a normal day.
+
+**The business accepts a limit on losses.** Allowing small payments without checking during the partition is a risk decision, with an owner and a maximum amount.
+
+**The operation works in any order.** Adding points on both sides gives the same total in any order. Then accepting during the partition creates no conflict, as long as each addition counts once.
+"""
+[[arquitetura.opcoes]]
+nome = "Choose per operation"
+ganha = "Each piece of data pays only for what it needs."
+custa = "Two rules to explain, test and run."
+motivo = "Chosen: a balance and a favourites list don't cause the same harm."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Consistency for everything"
+ganha = "A single rule."
+custa = "Favourites stop along with the network, and every write takes 42 ms."
+motivo = "Turned down: it charges everyone for what only money requires."
+[[arquitetura.opcoes]]
+nome = "Always accept everything"
+ganha = "Nobody hears a no."
+custa = "Two withdrawals may use the same balance."
+motivo = "Turned down: a negative account becomes a loss and a wrongful charge."
+
+[quebre]
+intro = "During the partition, both sides accept withdrawals by looking only at their own copy. The balance is 100."
+codigo = '''
+copies = {"São Paulo": 100, "Recife": 100}
+withdrawn = 0
+for side, amount in (("São Paulo", 80), ("Recife", 80)):
+    if copies[side] >= amount:
+        copies[side] -= amount
+        withdrawn += amount
+        print(side, "authorises", amount)
+print("balance when the network is back:", 100 - withdrawn)
+'''
+ler = "Both withdrawals were authorised, and the final balance is -60. Each side did the right sum with what it knew. The rule \"never negative\" involves both copies, and neither can guarantee it alone."
+conserto = '''
+copies = {"São Paulo": 100, "Recife": 100}
+majority = "São Paulo"
+withdrawn = 0
+for side, amount in (("São Paulo", 80), ("Recife", 80)):
+    if side == majority and copies[side] >= amount:
+        copies[side] -= amount
+        withdrawn += amount
+        print(side, "authorises", amount)
+    else:
+        print(side, "refuses", amount)
+print("balance when the network is back:", 100 - withdrawn)
+'''
+porque = "Only the side with a majority carries on. With two copies there is no majority after the split, so there is a third, small one, somewhere else, that helps to break the tie. Notice that the system still serves people through São Paulo. For CAP it is no longer \"available\", because the definition requires an answer from **every** node that is up."
+
+[agora]
+pedido = "There is a middle way. Before the partition, split the balance of 100 into quotas of 50 for each side. Each side authorises withdrawals within its own quota, without talking to the other. Test, in this order: São Paulo 30, Recife 40, Recife 30, São Paulo 20. Does the balance go negative? Is anyone refused without need?"
+dica = "Keep the quotas in a dictionary. The authorisation looks only at that side's quota."
+solucao = '''
+quota = {"São Paulo": 50, "Recife": 50}
+for side, amount in (("São Paulo", 30), ("Recife", 40), ("Recife", 30), ("São Paulo", 20)):
+    if amount <= quota[side]:
+        quota[side] -= amount
+        print(side, "authorises", amount)
+    else:
+        print(side, "refuses", amount, "| there was in total", sum(quota.values()))
+print("final balance:", sum(quota.values()))
+'''
+explica = "The balance ends at 10 and never goes negative. The price is a refusal that wasn't necessary: Recife said no to 30 when the quotas still added up to 30. CAP still holds, since nobody sees the exact balance and some requests are refused. What changed is the guarantee being asked for: instead of \"everyone sees the same value\", only \"never negative\"."
+
+[lembrar]
+resumo = "In a partition, choose between refusing and diverging; outside it, between waiting and reading something old. Decide per operation."
+[[lembrar.perguntas]]
+p = "Why is \"pick two out of three\" misleading?"
+r = "Because the partition isn't optional. The real choice comes when it happens, and it may differ for each operation."
+[[lembrar.perguntas]]
+p = "What does PACELC add?"
+r = "Outside a partition there is a trade too: wait for the other copies, with more latency, or answer now, with the risk of a stale read."
+[[lembrar.perguntas]]
+p = "In an interview: \"is your database CP or AP?\""
+r = "It depends on the operation and the configuration. I say which guarantee each operation offers, what it does without a majority and what it costs on a normal day. The C in CAP is linearizability, not the C in ACID."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gilbert and Lynch (2002), Brewer's conjecture and the feasibility of consistent, available, partition-tolerant web services"
+url = "https://doi.org/10.1145/564585.564601"
+apoia = "The proof of the theorem and the definitions: consistency as an atomic object and availability as an answer from every node that is up. DOI 10.1145/564585.564601."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Brewer (2012), CAP twelve years later: How the \"rules\" have changed"
+url = "https://doi.org/10.1109/mc.2012.37"
+apoia = "Handling partitions explicitly lets designers balance consistency and availability. DOI 10.1109/mc.2012.37."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Abadi (2012), Consistency Tradeoffs in Modern Distributed Database System Design"
+url = "https://doi.org/10.1109/mc.2012.33"
+apoia = "PACELC and the trade between consistency and latency, which shapes databases more than is often said. DOI 10.1109/mc.2012.33."
+
+[[visuais]]
+id = "guiches"
+secao = "imagine"
+titulo = "With the line dead, only two answers are left"
+como = "Illustration. The cut wire is the partition. Each box office has to answer without hearing the other."
+alt = "Two box offices with a cut phone cable between them; one says I can't and the other says sold; there is only one ticket"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 90H144V214H20Z" fill="#17202c" stroke="#6aaeff" stroke-width="3"/><path d="M14 90L28 62H136L150 90Z" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><rect x="42" y="106" width="80" height="56" rx="4" fill="#0a0e12"/><circle cx="82" cy="130" r="14" fill="#6aaeff"/><path d="M60 162Q82 138 104 162Z" fill="#6aaeff" stroke="#6aaeff" stroke-width="1"/><text x="82" y="192" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">I can't</text><path d="M256 90H380V214H256Z" fill="#17202c" stroke="#facc15" stroke-width="3"/><path d="M250 90L264 62H372L386 90Z" fill="#3a3213" stroke="#facc15" stroke-width="2"/><rect x="278" y="106" width="80" height="56" rx="4" fill="#0a0e12"/><circle cx="318" cy="130" r="14" fill="#facc15"/><path d="M296 162Q318 138 340 162Z" fill="#facc15" stroke="#facc15" stroke-width="1"/><text x="318" y="192" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">sold!</text><path d="M144 128Q166 150 184 130" fill="none" stroke="#94a3b8" stroke-width="4"/><path d="M216 126Q234 150 256 128" fill="none" stroke="#94a3b8" stroke-width="4"/><path d="M190 116l20 24m0-24l-20 24" fill="none" stroke="#fb8b8b" stroke-width="5"/><path d="M160 22h80v12a7 7 0 0 0 0 14v12h-80v-12a7 7 0 0 0 0-14z" fill="#f472b6"/><text x="200" y="47" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">1 seat</text><text x="82" y="238" font-size="16" fill="#a9b7c6" text-anchor="middle">refuses</text><text x="318" y="238" font-size="16" fill="#a9b7c6" text-anchor="middle">takes the risk</text></svg>
+'''
+
+[[visuais]]
+id = "pacelc"
+secao = "linhas"
+titulo = "Two questions, one for each state of the network"
+como = "Read from top to bottom. The left side is rare; the right side happens all day."
+alt = "If there is a partition, choose between availability and consistency; if there isn't, choose between latency and consistency"
+spec = '''{"type": "tree", "title": "", "represents": "PACELC", "tipos": {"decision": "Question", "risk": "Network split", "platform": "Network fine"}, "nodes": [{"id": "r", "label": "A partition?", "kind": "decision"}, {"id": "p", "label": "yes: A or C", "parent": "r", "kind": "risk"}, {"id": "e", "label": "no: L or C", "parent": "r", "kind": "platform"}, {"id": "p1", "label": "diverge | refuse", "parent": "p", "kind": "risk"}, {"id": "e1", "label": "2 ms | 42 ms", "parent": "e", "kind": "platform"}]}'''
+
+[[visuais]]
+id = "cotas"
+secao = "agora"
+titulo = "The quota avoids a negative balance and refuses a little too much"
+como = "Each column is one side. The bands are accepted withdrawals; what is left is at the top."
+alt = "São Paulo uses 30 and 20 of its 50; Recife uses 40 and refuses a withdrawal of 30 because it has only 10 left"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="85" y="30" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">São Paulo</text><text x="205" y="30" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Recife</text><rect x="40" y="44" width="90" height="64" rx="3" fill="#facc15"/><rect x="40" y="110" width="90" height="96" rx="3" fill="#6aaeff"/><text x="85" y="82" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">20</text><text x="85" y="164" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">30</text><rect x="160" y="44" width="90" height="32" rx="3" fill="#334155"/><rect x="160" y="78" width="90" height="128" rx="3" fill="#6aaeff"/><text x="205" y="66" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">10 left</text><text x="205" y="148" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">40</text><rect x="286" y="44" width="100" height="60" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="336.0" y="71.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">30</text><text x="336.0" y="91.0" font-size="15" fill="#a9b7c6" text-anchor="middle">refused</text><text x="336" y="132" font-size="15" fill="#a9b7c6" text-anchor="middle">there was 30</text><text x="336" y="152" font-size="15" fill="#a9b7c6" text-anchor="middle">on both sides</text><text x="200" y="240" font-size="16" fill="#a9b7c6" text-anchor="middle">a quota of 50 for each side</text></svg>
+'''

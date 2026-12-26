@@ -1,0 +1,204 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Two majorities of the same group always have someone in common. A group of machines uses this to decide one single thing, even with failures: the leader needs the majority, and a growing number, the term, contradicts whoever fell behind."
+imagine = """
+A block of flats has a board of 5 members. A decision is valid with 3 signatures. Two opposite decisions would need 6 signatures, so at least one person would have signed both, and she notices.
+
+The minutes are numbered. If the former chair comes back from a trip with a paper from meeting 1, and the board is already on meeting 2, the members point to the number and refuse.
+"""
+
+[preveja]
+intro = "**The case.** Banco Alameda, a fictional bank, keeps its payment log on 5 servers. The network cuts off servers 0 and 1, where the leader of term 1 is. The other side elects a leader in term 2. The program puts into a single function what the Raft protocol does in several steps: it doesn't simulate the election, the log or the timeouts."
+codigo = '''
+seen = [1, 1, 1, 1, 1]
+
+def write(reaches, term):
+    votes = 0
+    for server in reaches:
+        if term >= seen[server]:
+            seen[server] = term
+            votes += 1
+    return f"{votes} votes, valid: {votes > len(seen) // 2}"
+
+print("leader of term 1, cut off:", write([0, 1], 1))
+print("leader of term 2:", write([2, 3, 4], 2))
+print("the term 1 leader is back:", write([0, 1, 2, 3, 4], 1))
+'''
+pergunta = "When the network is back, the old leader reaches all 5 servers and tries to write. How many accept: 5, 3 or 2?"
+resposta = "Only 2, and the write isn't valid. Servers 2, 3 and 4 have already seen term 2 and refuse term 1. At no time were there two valid writes. In Raft, when it sees the higher term, the old leader stops being the leader."
+
+[rodar]
+intro = "Look at the list `seen` after the second write: `[1, 1, 2, 2, 2]`. It is the memory that protects the group."
+
+[[linhas]]
+n = 1
+faz = "Stores the highest term each server has seen."
+porque = "In a real system this is on disk, to survive a restart."
+[[linhas]]
+n = 3
+faz = "Creates the write, with the servers reached and the term of whoever asks."
+porque = "The leader never decides alone."
+[[linhas]]
+n = 4
+faz = "Clears the vote count."
+porque = "Each request needs its own majority."
+[[linhas]]
+n = 5
+faz = "Asks each server reached."
+porque = "Those on the other side of the partition don't even appear."
+[[linhas]]
+n = 6
+faz = "Compares the terms."
+porque = "A lower term means a leadership that is over."
+[[linhas]]
+n = 7
+faz = "Updates the server's memory."
+porque = "This is what prevents a return to the past."
+[[linhas]]
+n = 8
+faz = "Adds the vote."
+porque = "A server that refuses doesn't count."
+[[linhas]]
+n = 9
+faz = "Says whether there was a majority."
+porque = "The count uses the 5 in the group, not the ones that replied."
+[[linhas]]
+n = 11
+faz = "Simulates the isolated leader."
+porque = "With 2 out of 5 it writes nothing, even though it believes it is the leader."
+[[linhas]]
+n = 12
+faz = "Simulates the new leader."
+porque = "With 3 out of 5 the group keeps working."
+[[linhas]]
+n = 13
+faz = "Simulates the return of the old one."
+porque = "Reaching everyone is no use with an expired term."
+
+[arquitetura]
+decisao = "The payment log uses 5 servers in 3 zones (2, 2 and 1), with an existing consensus protocol in the style of Raft. Losing a whole zone leaves at least 3 up. The constraint is to keep writing with one zone down and never have two truths. The price is a round trip between zones on every write, and five machines for the same data."
+validade = """
+**The zones are far apart.** Between continents, waiting for the majority may take more than 100 ms per write. Consider one leader per region.
+
+**The data can diverge and be merged later.** A favourites list doesn't need consensus, and consensus is expensive.
+
+**The majority goes down.** With 3 of 5 out, the group stops. That is the correct behaviour. Forcing a return with the minority may erase confirmed writes.
+"""
+[[arquitetura.opcoes]]
+nome = "5 servers in 3 zones, with consensus"
+ganha = "Survives the loss of a zone, or of any 2 servers."
+custa = "Five copies and waiting for the majority."
+motivo = "Chosen: it covers the loss of a zone, which is the constraint."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "3 servers, one per zone"
+ganha = "Lower cost."
+custa = "With one zone under maintenance, any other failure stops everything."
+motivo = "Turned down: it leaves no margin during maintenance."
+[[arquitetura.opcoes]]
+nome = "2 servers with automatic takeover"
+ganha = "Only two machines."
+custa = "If the link between them fails, either both become leader or neither does."
+motivo = "Turned down: with two there is no majority after a split."
+
+[quebre]
+intro = "Another system uses read and write quorums with 3 replicas: it writes to 2 and reads from 2. As 2 + 2 is greater than 3, the team concludes that every read sees the newest value. A write of version 2 is **in progress**: it has reached replica 0 and not yet the others."
+codigo = '''
+replicas = [2, 1, 1]
+
+def read(which):
+    return max(replicas[i] for i in which)
+
+print("Ana reads version", read([0, 1]))
+print("Bento then reads version", read([1, 2]))
+'''
+ler = "Ana sees version 2. Bento reads **after** her and sees version 1. The new value appeared and vanished. Both respected R + W > N. The overlap guarantees finding a **finished** write; while a write is in progress, different reads may land on different sides."
+conserto = '''
+replicas = [2, 1, 1]
+
+def read(which):
+    version = max(replicas[i] for i in which)
+    for i in which:
+        replicas[i] = version
+    return version
+
+print("Ana reads version", read([0, 1]))
+print("Bento then reads version", read([1, 2]))
+'''
+porque = "Before answering, the read writes the newest version to the quorum it consulted. That way, any later read finds at least that version. This is the idea of Attiya, Bar-Noy and Dolev for obtaining an atomic register, and it costs a second round trip. **Linearizable** means this: each operation seems to happen at one instant between the request and the reply. R + W > N helps, but doesn't guarantee that property on its own."
+
+[agora]
+pedido = "Compare group sizes. For 3, 4, 5, 6 and 7 servers, show how many make a majority and how many can fail without stopping the group. Is it worth going from 3 to 4?"
+dica = "The majority is `n // 2 + 1`. The group survives `n - majority` failures."
+solucao = '''
+for n in range(3, 8):
+    majority = n // 2 + 1
+    print(f"{n} servers: majority {majority}, survives {n - majority} down")
+'''
+explica = "With 4 servers the majority rises to 3 and the group still survives only one failure: one more machine to pay for and to break, with no gain. That is why groups usually have an odd size. And more servers don't make writing faster, since the majority grows too."
+
+[lembrar]
+resumo = "Majorities overlap, terms contradict the past, and R + W > N alone isn't enough to always read the newest value."
+[[lembrar.perguntas]]
+p = "Why can't two leaders both write with a majority at the same time?"
+r = "Because the two majorities would have a server in common, and it refuses the lower term."
+[[lembrar.perguntas]]
+p = "What does the term solve that the majority alone doesn't?"
+r = "It says which leadership is newer. Without it, a server wouldn't know to refuse the old leader when it comes back."
+[[lembrar.perguntas]]
+p = "In an interview: \"does R + W > N guarantee linearizable reads?\""
+r = "Not on its own. Writes in progress, conflicts settled by the clock and quorums that use stand-in machines break the guarantee. You need, for example, to write back during the read or to go through a leader that confirms its majority."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ongaro and Ousterhout (2014), In Search of an Understandable Consensus Algorithm"
+url = "https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro"
+apoia = "The Raft protocol: at most one leader per term, a majority to write, and confirming leadership before a read."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gifford (1979), Weighted voting for replicated data"
+url = "https://doi.org/10.1145/800215.806583"
+apoia = "The rule that r + w exceeds the total number of votes, and the use of version numbers. DOI 10.1145/800215.806583."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Herlihy and Wing (1990), Linearizability: a correctness condition for concurrent objects"
+url = "https://doi.org/10.1145/78969.78972"
+apoia = "The definition of linearizability. DOI 10.1145/78969.78972."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Attiya, Bar-Noy and Dolev (1995), Sharing memory robustly in message-passing systems"
+url = "https://doi.org/10.1145/200836.200869"
+apoia = "How to obtain an atomic register over a network with failures, as long as a majority works. DOI 10.1145/200836.200869."
+
+[[visuais]]
+id = "maioria"
+secao = "imagine"
+titulo = "Two majorities of 5 always share one person"
+como = "Illustration. Each circle is a board member. The blue and yellow outlines are two possible majorities."
+alt = "Five people; the blue group has the first three and the yellow the last three; the person in the middle is in both"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="14" y="52" width="224" height="104" rx="50" fill="#16273d" fill-opacity=".6" stroke="#6aaeff" stroke-width="3"/><rect x="162" y="64" width="224" height="104" rx="50" fill="#3a3213" fill-opacity=".6" stroke="#facc15" stroke-width="3" stroke-dasharray="8 5"/><circle cx="54" cy="98" r="14" fill="#6aaeff"/><path d="M30 142Q54 100 78 142Z" fill="#6aaeff" stroke="#6aaeff" stroke-width="1"/><circle cx="124" cy="98" r="14" fill="#6aaeff"/><path d="M100 142Q124 100 148 142Z" fill="#6aaeff" stroke="#6aaeff" stroke-width="1"/><circle cx="200" cy="98" r="14" fill="#f472b6"/><path d="M176 142Q200 100 224 142Z" fill="#f472b6" stroke="#f472b6" stroke-width="1"/><circle cx="276" cy="98" r="14" fill="#facc15"/><path d="M252 142Q276 100 300 142Z" fill="#facc15" stroke="#facc15" stroke-width="1"/><circle cx="346" cy="98" r="14" fill="#facc15"/><path d="M322 142Q346 100 370 142Z" fill="#facc15" stroke="#facc15" stroke-width="1"/><text x="80" y="34" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">decision A</text><text x="320" y="34" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">decision B</text><text x="200" y="206" font-size="18" fill="#f472b6" text-anchor="middle" font-weight="700">she would sign both</text></svg>
+'''
+
+[[visuais]]
+id = "termos"
+secao = "rodar"
+titulo = "The old leader comes back and the number contradicts it"
+como = "Three moments, from top to bottom. The number in each square is the highest term that server has seen."
+alt = "First 2 votes in term 1; then 3 votes in term 2; finally the old leader gets only 2 votes because three servers have seen term 2"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="16" y="28" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">term 1 asks, cut off</text><rect x="16" y="38" width="44" height="40" rx="6" fill="#6aaeff"/><text x="38" y="65" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">1</text><rect x="68" y="38" width="44" height="40" rx="6" fill="#6aaeff"/><text x="90" y="65" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">1</text><rect x="120" y="38" width="44" height="40" rx="6" fill="#222c38"/><text x="142" y="65" font-size="20" fill="#a9b7c6" text-anchor="middle" font-weight="700">1</text><rect x="172" y="38" width="44" height="40" rx="6" fill="#222c38"/><text x="194" y="65" font-size="20" fill="#a9b7c6" text-anchor="middle" font-weight="700">1</text><rect x="224" y="38" width="44" height="40" rx="6" fill="#222c38"/><text x="246" y="65" font-size="20" fill="#a9b7c6" text-anchor="middle" font-weight="700">1</text><text x="288" y="58" font-size="17" fill="#fb8b8b" text-anchor="start" font-weight="700">2 votes</text><text x="288" y="78" font-size="15" fill="#a9b7c6" text-anchor="start">not valid</text><text x="16" y="114" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">term 2 asks</text><rect x="16" y="124" width="44" height="40" rx="6" fill="#222c38"/><text x="38" y="151" font-size="20" fill="#a9b7c6" text-anchor="middle" font-weight="700">1</text><rect x="68" y="124" width="44" height="40" rx="6" fill="#222c38"/><text x="90" y="151" font-size="20" fill="#a9b7c6" text-anchor="middle" font-weight="700">1</text><rect x="120" y="124" width="44" height="40" rx="6" fill="#facc15"/><text x="142" y="151" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><rect x="172" y="124" width="44" height="40" rx="6" fill="#facc15"/><text x="194" y="151" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><rect x="224" y="124" width="44" height="40" rx="6" fill="#facc15"/><text x="246" y="151" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><text x="288" y="144" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">3 votes</text><text x="288" y="164" font-size="15" fill="#a9b7c6" text-anchor="start">valid</text><text x="16" y="200" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">term 1 is back</text><rect x="16" y="210" width="44" height="40" rx="6" fill="#6aaeff"/><text x="38" y="237" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">1</text><rect x="68" y="210" width="44" height="40" rx="6" fill="#6aaeff"/><text x="90" y="237" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">1</text><rect x="120" y="210" width="44" height="40" rx="6" fill="#222c38"/><text x="142" y="237" font-size="20" fill="#a9b7c6" text-anchor="middle" font-weight="700">2</text><rect x="172" y="210" width="44" height="40" rx="6" fill="#222c38"/><text x="194" y="237" font-size="20" fill="#a9b7c6" text-anchor="middle" font-weight="700">2</text><rect x="224" y="210" width="44" height="40" rx="6" fill="#222c38"/><text x="246" y="237" font-size="20" fill="#a9b7c6" text-anchor="middle" font-weight="700">2</text><text x="288" y="230" font-size="17" fill="#fb8b8b" text-anchor="start" font-weight="700">2 votes</text><text x="288" y="250" font-size="15" fill="#a9b7c6" text-anchor="start">not valid</text></svg>
+'''
+
+[[visuais]]
+id = "leituras"
+secao = "quebre"
+titulo = "During the write, the order of reads may be reversed"
+como = "Sequence from top to bottom. The write hasn't finished when the two reads happen."
+alt = "The write reaches replica 0; Ana reads and sees 2; Bento reads later and sees 1"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="70" y="28" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">R0</text><path d="M70 38V240" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 5"/><text x="200" y="28" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">R1</text><path d="M200 38V240" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 5"/><text x="330" y="28" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">R2</text><path d="M330 38V240" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 5"/><rect x="24" y="52" width="92" height="30" rx="5" fill="#facc15"/><text x="70" y="73" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">writes 2</text><rect x="40" y="104" width="190" height="50" rx="24" fill="#17202c" stroke="#34d399" stroke-width="3"/><text x="135.0" y="135" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">Ana gets 2, 1: sees 2</text><rect x="170" y="176" width="196" height="50" rx="24" fill="#17202c" stroke="#fb8b8b" stroke-width="3"/><text x="268.0" y="207" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">Bento gets 1, 1: sees 1</text><text x="20" y="205" font-size="15" fill="#a9b7c6" text-anchor="start">later</text></svg>
+'''

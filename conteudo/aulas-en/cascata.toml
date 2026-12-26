@@ -1,0 +1,209 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "In a cascading failure, the reaction of the healthy parts adds load to the sick one. Retries multiply from layer to layer, and work that nobody is waiting for takes the place of useful work."
+imagine = """
+A car breaks down on an avenue. Drivers divert through the side streets. The streets fill up, the buses run late, and people who were taking the bus call a car. The tow truck removes the broken car in ten minutes. The congestion lasts all afternoon.
+
+The breakdown started the problem. What kept it going was each person's reaction, sensible for them and terrible for everyone together.
+"""
+
+[preveja]
+intro = "**The case.** At Banco Alameda, a fictional bank, a request goes through three layers: the app, the account service and the balance service. Only the last one talks to the database, and it is down. Each layer makes up to the given number of attempts. The function counts how many calls reach the database because of **one** tap on the screen."
+codigo = '''
+def calls(layer, attempts):
+    if layer == 0:
+        return 1
+    total = 0
+    for attempt in range(attempts):
+        total += calls(layer - 1, attempts)
+    return total
+
+for attempts in (1, 2, 3):
+    print(f"{attempts} per layer: {calls(3, attempts)} at the database")
+'''
+pergunta = "With 3 attempts in each of the 3 layers, how many calls reach the database: 9, 12 or 27?"
+resposta = "It is 27. Each attempt at the top causes three in the next layer, and the counts multiply: 3 × 3 × 3. Google's reliability book gives the example with four attempts per layer: 64."
+
+[rodar]
+intro = "Look at how the result grows from 1 to 8 and to 27. One more attempt per layer seems little to each team, which sees only its own layer."
+
+[[linhas]]
+n = 1
+faz = "Creates the function that counts calls from a given layer."
+porque = "The three layers follow the same rule, so one function serves them all."
+[[linhas]]
+n = 2
+faz = "Checks whether it has reached the database."
+porque = "Layer 0 is the bottom of the stack."
+[[linhas]]
+n = 3
+faz = "Counts one call."
+porque = "The database is down, but it still spends resources to receive and refuse."
+[[linhas]]
+n = 4
+faz = "Starts the count for this layer."
+porque = "Each layer knows only the one below it."
+[[linhas]]
+n = 5
+faz = "Repeats for each attempt."
+porque = "They all fail, so every attempt is used. It is the worst case."
+[[linhas]]
+n = 6
+faz = "Adds what the layer below caused."
+porque = "This is where the multiplication happens."
+[[linhas]]
+n = 7
+faz = "Returns the total."
+porque = "The layer above will multiply this number again."
+[[linhas]]
+n = 9
+faz = "Tests 1, 2 and 3 attempts."
+porque = "One attempt means no retry."
+[[linhas]]
+n = 10
+faz = "Shows how many reach the database."
+porque = "It is the load it gets precisely when it is at its worst."
+
+[arquitetura]
+decisao = "Only the service nearest the customer retries, once, and with a **budget**: retries never go above 10% of requests. Every request carries the time at which it stops making sense, and each layer drops what is past its time. The constraint is protecting the database, which has only 20% of headroom. The price is that, in long failures, more people see an error straight away."
+validade = """
+**Failures are always short and rare.** One more retry close to the database may be worth it, as long as the layers above don't retry as well.
+
+**A new layer joins the path.** Libraries and proxies often retry by default. Check the configuration, because the multiplication comes back without anyone writing code.
+
+**The machines' clocks disagree.** The time limit depends on them. If the difference is large, send how much time is **left**, and not the time of day.
+"""
+[[arquitetura.opcoes]]
+nome = "Retry in one layer, with a budget and a deadline"
+ganha = "The extra load stays at 10% or less."
+custa = "More visible errors in long failures and one rule shared by every team."
+motivo = "Chosen: it limits the load in the worst case, which is when it matters."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Each layer retries 3 times"
+ganha = "Hides short failures well."
+custa = "Up to 27 times the load when the database goes down."
+motivo = "Turned down: it turns a short failure into a long outage."
+[[arquitetura.opcoes]]
+nome = "Never retry"
+ganha = "Predictable load."
+custa = "Every momentary failure reaches the person."
+motivo = "Turned down: one limited retry settles short failures at a small cost."
+
+[quebre]
+intro = "The service handles 100 requests per second, in order of arrival. The customer gives up after 2 seconds, but the request stays in the queue. For 5 seconds 300 arrive per second, and after that only 90, below capacity."
+codigo = '''
+def minute():
+    queue, useful, useless = [], 0, 0
+    for second in range(60):
+        queue += [second] * (300 if second < 5 else 90)
+        batch, queue = queue[:100], queue[100:]
+        for arrival in batch:
+            if second - arrival <= 2:
+                useful += 1
+            else:
+                useless += 1
+    return useful, useless
+
+useful, useless = minute()
+print(f"useful {useful}, useless {useless}")
+'''
+ler = "Only 400 replies were useful, and 5,600 went to people who had already given up. The excess lasted 5 seconds, but the service spent the rest of the minute 100% busy without helping anyone. The backlog keeps the problem alive after the cause has gone."
+conserto = '''
+def minute():
+    queue, useful, useless = [], 0, 0
+    for second in range(60):
+        queue += [second] * (300 if second < 5 else 90)
+        queue = [arrival for arrival in queue if second - arrival <= 2]
+        batch, queue = queue[:100], queue[100:]
+        for arrival in batch:
+            if second - arrival <= 2:
+                useful += 1
+            else:
+                useless += 1
+    return useful, useless
+
+useful, useless = minute()
+print(f"useful {useful}, useless {useless}")
+'''
+porque = "Throwing away the expired request **before** working on it frees capacity for those still waiting: 5,650 useful replies. Dropping costs nothing here, a simplification. In the real world it costs a little, so it should be the first thing the service does. Bronson and others call metastable a failure that carries on by itself after the trigger is gone."
+
+[agora]
+pedido = "Write the retry budget. Each new request earns 1 credit, up to a maximum of 100. Each retry costs 10. Simulate 1,000 requests in two situations: 5 in every 100 fail on the first attempt and work on the second; and everything always fails. Each request may retry up to 2 times. Show the total number of calls."
+dica = "Use `i % 100 < 5` to choose which ones fail in the first situation. Only retry if there are 10 credits."
+solucao = '''
+def send(down):
+    calls, credits = 0, 0
+    for i in range(1000):
+        calls += 1
+        credits = min(credits + 1, 100)
+        failed = down or i % 100 < 5
+        for retry in range(2):
+            if failed and credits >= 10:
+                credits -= 10
+                calls += 1
+                failed = down
+    return calls
+
+print("rare failures:", send(False), "calls")
+print("everything down:", send(True), "calls")
+'''
+explica = "With rare failures there were 1,045 calls: 45 of the 50 requests that failed were able to retry. The first 5 were not, because the credit starts at zero. With everything down there were 1,100. Without a budget there would be 3,000, three times the load at the worst moment. The limit hardly shows on a good day and holds back the bad one."
+
+[lembrar]
+resumo = "Retry in one place, with a budget, and don't work for people who have already left."
+[[lembrar.perguntas]]
+p = "Why do attempts multiply between layers instead of adding up?"
+r = "Because each attempt in one layer triggers all the attempts of the layer below."
+[[lembrar.perguntas]]
+p = "Why is the service still in trouble after the excess ends?"
+r = "The queue is full of expired requests. It spends its capacity on them, and the new ones expire while they wait."
+[[lembrar.perguntas]]
+p = "In an interview: \"the trigger has gone and the system doesn't come back; what do you do?\""
+r = "I look for what is sustaining the problem: an old queue, retries, an empty cache. Then I reduce the load, drop what has expired and bring traffic back gradually."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bronson, Aghayev, Charapko and Zhu (2021), Metastable failures in distributed systems"
+url = "https://doi.org/10.1145/3458336.3465286"
+apoia = "The failure that persists after the trigger is gone, through an effect that sustains it, often amplified work. DOI 10.1145/3458336.3465286."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, ch. 22: Addressing Cascading Failures"
+url = "https://sre.google/sre-book/addressing-cascading-failures/"
+apoia = "The 64 calls caused by three layers with four attempts, the retry budget and deadline propagation."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Huang and others (2022), Metastable Failures in the Wild"
+url = "https://www.usenix.org/conference/osdi22/presentation/huang-lexiang"
+apoia = "A study of failures of this kind in real systems."
+
+[[visuais]]
+id = "leque"
+secao = "linhas"
+titulo = "One tap becomes 27 calls"
+como = "Read from top to bottom. Each row multiplies the row above by 3."
+alt = "One dot at the top opens into 3, then 9 and then 27 dots above the database box"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><path d="M235.0 34L138.3 84" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M235.0 34L235.0 84" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M235.0 34L331.7 84" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M138.3 84L106.1 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M138.3 84L138.3 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M138.3 84L170.6 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M235.0 84L202.8 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M235.0 84L235.0 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M235.0 84L267.2 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M331.7 84L299.4 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M331.7 84L331.7 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M331.7 84L363.9 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M106.1 134L95.4 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M106.1 134L106.1 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M106.1 134L116.9 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M138.3 134L127.6 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M138.3 134L138.3 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M138.3 134L149.1 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M170.6 134L159.8 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M170.6 134L170.6 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M170.6 134L181.3 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M202.8 134L192.0 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M202.8 134L202.8 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M202.8 134L213.5 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M235.0 134L224.3 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M235.0 134L235.0 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M235.0 134L245.7 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M267.2 134L256.5 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M267.2 134L267.2 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M267.2 134L278.0 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M299.4 134L288.7 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M299.4 134L299.4 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M299.4 134L310.2 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M331.7 134L320.9 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M331.7 134L331.7 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M331.7 134L342.4 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M363.9 134L353.1 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M363.9 134L363.9 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M363.9 134L374.6 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><circle cx="235.0" cy="34" r="10" fill="#6aaeff"/><text x="12" y="40" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">1 tap</text><circle cx="138.3" cy="84" r="8" fill="#c084fc"/><circle cx="235.0" cy="84" r="8" fill="#c084fc"/><circle cx="331.7" cy="84" r="8" fill="#c084fc"/><text x="12" y="90" font-size="16" fill="#c084fc" text-anchor="start" font-weight="700">3</text><circle cx="106.1" cy="134" r="6" fill="#facc15"/><circle cx="138.3" cy="134" r="6" fill="#facc15"/><circle cx="170.6" cy="134" r="6" fill="#facc15"/><circle cx="202.8" cy="134" r="6" fill="#facc15"/><circle cx="235.0" cy="134" r="6" fill="#facc15"/><circle cx="267.2" cy="134" r="6" fill="#facc15"/><circle cx="299.4" cy="134" r="6" fill="#facc15"/><circle cx="331.7" cy="134" r="6" fill="#facc15"/><circle cx="363.9" cy="134" r="6" fill="#facc15"/><text x="12" y="140" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">9</text><circle cx="95.4" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="106.1" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="116.9" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="127.6" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="138.3" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="149.1" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="159.8" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="170.6" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="181.3" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="192.0" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="202.8" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="213.5" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="224.3" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="235.0" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="245.7" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="256.5" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="267.2" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="278.0" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="288.7" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="299.4" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="310.2" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="320.9" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="331.7" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="342.4" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="353.1" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="363.9" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="374.6" cy="184" r="4.5" fill="#fb8b8b"/><text x="12" y="190" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">27</text><rect x="90" y="206" width="290" height="46" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="235.0" y="235.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">database down</text></svg>
+'''
+
+[[visuais]]
+id = "minuto"
+secao = "quebre"
+titulo = "The excess lasted 5 seconds; the outage lasted the minute"
+como = "Each bar is the work done in the minute. Red is work for people who had already given up."
+alt = "Without dropping, the bar is almost all red: 400 useful and 5,600 useless; with dropping, it is all green: 5,650 useful"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><text x="20" y="34" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">serves everything, in order</text><rect x="20" y="46" width="24" height="44" rx="3" fill="#34d399"/><rect x="44" y="46" width="336" height="44" rx="3" fill="#fb8b8b"/><text x="212" y="74" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">5,600 useless</text><text x="20" y="112" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">400 useful</text><text x="20" y="150" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">drops what expired</text><rect x="20" y="162" width="339" height="44" rx="3" fill="#34d399"/><text x="190" y="190" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">5,650 useful</text></svg>
+'''
+
+[[visuais]]
+id = "ciclo"
+secao = "lembrar"
+titulo = "The reaction feeds the problem"
+como = "Cycle. Each turn adds load. The budget and the dropping break the cycle."
+alt = "Cycle of four steps: queue grows, deadline passes, customer retries, load rises"
+spec = '''{"type": "cycle", "title": "", "represents": "the overload cycle", "width": 640, "radius": 95, "center": "no limit", "tipos": {"app": "Effect", "risk": "Reaction"}, "steps": [{"label": "Queue grows", "kind": "app"}, {"label": "Time runs out", "kind": "app"}, {"label": "Client retries", "kind": "risk"}, {"label": "Load rises", "kind": "risk"}]}'''

@@ -1,0 +1,211 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Quando o prazo acaba sem resposta, quem pediu não sabe se a operação aconteceu. Esse é um terceiro resultado, \"desconhecido\", e ele precisa de um caminho próprio no programa."
+imagine = """
+Você viaja e deixa um bilhete na porta da vizinha: "pode regar as plantas?". Dois dias depois, nenhuma mensagem. Talvez o vento tenha levado o bilhete. Talvez ela tenha regado e esquecido de avisar. O seu silêncio de lá é igual nos dois casos.
+
+Se você pedir a outra pessoa para regar também, pode afogar as plantas. A melhor pergunta é outra: "as plantas já foram regadas?".
+"""
+
+[preveja]
+intro = "**O caso.** O aplicativo do Banco Alameda, fictício, pede um pagamento de R$ 30 a outro serviço. A rede pode perder o pedido ou perder a resposta. A função simula os dois casos com um texto que diz qual falha acontece. Não há rede de verdade."
+codigo = '''
+def pagar(falha, conta):
+    if falha == "pedido perdido":
+        return "sem resposta"
+    conta["saldo"] -= 30
+    if falha == "resposta perdida":
+        return "sem resposta"
+    return "pago"
+
+for falha in ("nenhuma", "pedido perdido", "resposta perdida"):
+    conta = {"saldo": 100}
+    resposta = pagar(falha, conta)
+    print(f"{falha}: o app vê '{resposta}', saldo {conta['saldo']}")
+'''
+pergunta = "Em duas das falhas o aplicativo vê \"sem resposta\". O saldo nelas é igual ou diferente?"
+resposta = "Diferente. Com o pedido perdido o saldo é 100. Com a resposta perdida é 70. O aplicativo vê a mesma coisa nos dois casos, então nenhuma regra escrita só no aplicativo consegue adivinhar qual deles aconteceu."
+
+[rodar]
+intro = "Cubra a coluna do saldo com a mão e leia o resto. É tudo o que o aplicativo enxerga."
+
+[[linhas]]
+n = 1
+faz = "Cria a função que faz o papel do outro serviço."
+porque = "Ela recebe a falha para podermos comparar os casos."
+[[linhas]]
+n = 2
+faz = "Verifica se o pedido se perdeu no caminho."
+porque = "O serviço nem ficou sabendo."
+[[linhas]]
+n = 3
+faz = "Devolve o silêncio."
+porque = "Do lado de cá, silêncio é tudo o que existe."
+[[linhas]]
+n = 4
+faz = "Tira o dinheiro da conta."
+porque = "A partir desta linha, o efeito existe."
+[[linhas]]
+n = 5
+faz = "Verifica se a resposta se perdeu na volta."
+porque = "O trabalho foi feito e ninguém contou."
+[[linhas]]
+n = 6
+faz = "Devolve o mesmo silêncio."
+porque = "É idêntico ao da linha 3, com um efeito oposto."
+[[linhas]]
+n = 7
+faz = "Devolve a confirmação."
+porque = "O único caso em que o aplicativo tem certeza."
+[[linhas]]
+n = 9
+faz = "Percorre as três situações."
+porque = "Um serviço lento demais seria uma quarta, com o mesmo silêncio."
+[[linhas]]
+n = 10
+faz = "Cria uma conta nova com 100."
+porque = "Cada situação começa do mesmo ponto."
+[[linhas]]
+n = 11
+faz = "Faz o pagamento."
+porque = "O aplicativo só guarda o que voltou."
+[[linhas]]
+n = 12
+faz = "Mostra o que o aplicativo vê e o saldo real."
+porque = "Só nós vemos as duas coisas. Em produção, elas estão em máquinas diferentes."
+
+[arquitetura]
+decisao = "O aplicativo grava o pagamento como `pendente`, com uma chave única, **antes** de enviar. Se não houver resposta em 2 segundos, ele mostra \"estamos confirmando\" e consulta o estado pela mesma chave. Uma nova tentativa usa a mesma chave. A restrição é que o cliente nunca pode pagar duas vezes. O preço é uma tela com um terceiro estado, uma rotina que resolve pendências e o serviço guardar as chaves."
+validade = """
+**A operação for só leitura.** Consultar o saldo de novo não muda nada. Repita sem cerimônia.
+
+**O outro serviço não reconhecer chaves.** Sem isso, repetir é arriscado. Restam a consulta, a conciliação com o extrato dele ou uma pessoa que decida.
+
+**A pendência passar do prazo combinado.** Defina quem resolve e em quanto tempo. Um pendente eterno é só outro jeito de esconder a dúvida.
+"""
+[[arquitetura.opcoes]]
+nome = "Estado pendente, mesma chave e consulta"
+ganha = "Nunca paga duas vezes e diz a verdade na tela."
+custa = "Mais um estado, uma rotina de resolução e chaves guardadas."
+motivo = "Escolhida: é a única que trata o desconhecido como desconhecido."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tratar o prazo esgotado como falha"
+ganha = "Código curto, com dois resultados."
+custa = "Convida a pessoa a pagar de novo."
+motivo = "Recusada: afirma algo que o aplicativo não sabe."
+[[arquitetura.opcoes]]
+nome = "Prazo muito maior"
+ganha = "Menos casos sem resposta."
+custa = "A tela trava, e a dúvida continua existindo quando a máquina cai."
+motivo = "Recusada: diminui a frequência, não resolve o caso."
+
+[quebre]
+intro = "O aplicativo tratou o prazo esgotado como falha e tentou de novo com uma chave **nova**. O serviço guarda cada chave uma única vez."
+codigo = '''
+pagos = {}
+
+def pagar(chave, perde_resposta):
+    pagos.setdefault(chave, 30)
+    if perde_resposta:
+        raise TimeoutError("sem resposta")
+
+try:
+    pagar("k-1", perde_resposta=True)
+except TimeoutError:
+    pagar("k-2", perde_resposta=False)
+print("debitado:", sum(pagos.values()))
+'''
+ler = "Não há erro na tela: o aplicativo tratou o `TimeoutError` e seguiu. Mas foram debitados 60 reais. A primeira chamada tinha funcionado, e a chave `k-2` disse ao serviço que era outro pagamento."
+conserto = '''
+pagos = {}
+
+def pagar(chave, perde_resposta):
+    pagos.setdefault(chave, 30)
+    if perde_resposta:
+        raise TimeoutError("sem resposta")
+
+try:
+    pagar("k-1", perde_resposta=True)
+except TimeoutError:
+    pagar("k-1", perde_resposta=False)
+print("debitado:", sum(pagos.values()))
+'''
+porque = "A chave identifica a **intenção** da pessoa, não a tentativa. Com `k-1` nas duas vezes, `setdefault` encontra o pagamento e não cria outro. A chave precisa ser gravada antes do primeiro envio: se o aplicativo cair, ele volta sabendo qual usar."
+
+[agora]
+pedido = "O aplicativo consulta e o serviço responde \"não encontrei k-1\". O aplicativo avisa que nada foi pago. Só que o pedido estava **atrasado** na rede e chega depois. Crie uma função `encerrar(chave)` que resolva isso: se a chave não existe, ela fica marcada como cancelada, e o pedido atrasado é recusado. Se já foi paga, a resposta é \"pago\"."
+dica = "`setdefault` devolve o valor que já existe ou grava um novo. Em `pagar`, confira o cancelamento antes de tudo."
+solucao = '''
+registro = {}
+
+def pagar(chave):
+    return registro.setdefault(chave, "pago")
+
+def encerrar(chave):
+    return registro.setdefault(chave, "cancelado")
+
+print("encerrar k-1:", encerrar("k-1"))
+print("pedido atrasado de k-1:", pagar("k-1"))
+print("pagar k-2:", pagar("k-2"))
+print("encerrar k-2:", encerrar("k-2"))
+'''
+explica = "Quem chega primeiro decide, e a decisão não muda mais. \"Não encontrei\" sozinho só fala do instante da consulta. Encerrar transforma a dúvida em um fato. Em um serviço de verdade, essa escolha precisa ser uma operação indivisível no banco, porque os dois pedidos podem chegar juntos."
+
+[lembrar]
+resumo = "Sem resposta quer dizer \"não sei\": guarde como pendente, consulte e repita com a mesma chave."
+[[lembrar.perguntas]]
+p = "Quais situações diferentes parecem iguais para quem só vê o prazo esgotar?"
+r = "O pedido se perdeu, a resposta se perdeu, o serviço caiu no meio ou está lento."
+[[lembrar.perguntas]]
+p = "Por que a chave é criada antes do primeiro envio?"
+r = "Para a nova tentativa, mesmo depois de uma queda do aplicativo, usar a mesma chave e ser reconhecida."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"dá para detectar com certeza que o outro lado caiu?\""
+r = "Só pela troca de mensagens em uma rede sem limite de atraso, não. Fischer, Lynch e Paterson lembram que um processo parado e um muito lento são indistinguíveis nesse modelo. O prazo é uma suspeita, não uma prova."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Fischer, Lynch e Paterson (1985), Impossibility of distributed consensus with one faulty process"
+url = "https://doi.org/10.1145/3149.214121"
+apoia = "Em um sistema sem limite de atraso, um processo não distingue outro que parou de outro muito lento. DOI 10.1145/3149.214121."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer, Reed e Clark (1984), End-to-end arguments in system design"
+url = "https://doi.org/10.1145/357401.357402"
+apoia = "Por que confirmar a entrega e eliminar repetições cabe às pontas, e não só à rede. DOI 10.1145/357401.357402."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: HTTP Semantics"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "Quais métodos HTTP são idempotentes e podem ser repetidos depois de uma falha de comunicação."
+
+[[visuais]]
+id = "silencio"
+secao = "imagine"
+titulo = "O mesmo silêncio, duas histórias"
+como = "Ilustração. À esquerda, o bilhete voa e as plantas secam. À direita, as plantas foram regadas e a mensagem de volta não saiu."
+alt = "À esquerda uma planta murcha com o bilhete voando; à direita uma planta viva com gotas de água; nas duas, o celular mostra nenhuma mensagem"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="10" y="10" width="186" height="190" rx="12" fill="#17202c"/><rect x="204" y="10" width="186" height="190" rx="12" fill="#17202c"/><path d="M40 150H100L90 188H50Z" fill="#c56a3a" stroke="#a4572c" stroke-width="2"/><path d="M234 150H294L284 188H244Z" fill="#c56a3a" stroke="#a4572c" stroke-width="2"/><path d="M70 150Q66 112 40 116M70 150Q74 120 98 132M70 134Q58 100 82 96" fill="none" stroke="#a08a4a" stroke-width="6"/><path d="M264 150V92M264 126Q236 122 234 96Q262 98 264 126M264 112Q292 108 294 82Q266 84 264 112" fill="#1d6b4f" stroke="#34d399" stroke-width="5"/><g class="move"><path d="M120 50l42-8 8 28-42 8z" fill="#e6edf3"/><path d="M128 58l28-5M130 66l28-5" stroke="#64748b" stroke-width="2"/><animateTransform attributeName="transform" type="translate" values="-20 10;8 -4;-20 10" dur="4s" repeatCount="indefinite"/></g><path d="M322 60q-6 10 0 14q6-4 0-14z" fill="#6aaeff" stroke="#6aaeff" stroke-width="1"/><path d="M338 84q-6 10 0 14q6-4 0-14z" fill="#6aaeff" stroke="#6aaeff" stroke-width="1"/><path d="M316 100q-6 10 0 14q6-4 0-14z" fill="#6aaeff" stroke="#6aaeff" stroke-width="1"/><path d="M346 46q-6 10 0 14q6-4 0-14z" fill="#6aaeff" stroke="#6aaeff" stroke-width="1"/><text x="68" y="36" font-size="15" fill="#e6edf3" text-anchor="middle">bilhete voou</text><text x="280" y="36" font-size="15" fill="#e6edf3" text-anchor="middle">regou, não avisou</text><text x="200" y="240" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">você vê: nenhuma mensagem</text></svg>
+'''
+
+[[visuais]]
+id = "estados"
+secao = "lembrar"
+titulo = "\"Desconhecido\" tem caminho de saída"
+como = "Estados do pagamento no aplicativo. De pendente só se sai com uma resposta do serviço."
+alt = "Pendente vai para pago quando o serviço confirma, ou para cancelado quando a chave é encerrada"
+spec = '''{"type": "state", "title": "", "represents": "um pagamento no app", "states": [{"id": "p", "label": "Pendente", "col": 0, "row": 0, "initial": true}, {"id": "g", "label": "Pago", "col": 1, "row": 0, "final": true}, {"id": "c", "label": "Cancelado", "col": 0, "row": 1, "final": true}], "transitions": [{"from": "p", "to": "g", "label": "confirma"}, {"from": "p", "to": "c", "label": "encerra"}]}'''
+
+[[visuais]]
+id = "perdas"
+secao = "rodar"
+titulo = "A rede pode falhar na ida ou na volta"
+como = "Cada linha é uma situação. O X marca onde a mensagem se perdeu."
+alt = "Na primeira linha a resposta chega e o saldo é 70; na segunda o pedido se perde e o saldo é 100; na terceira a resposta se perde e o saldo é 70"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><text x="52" y="24" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">App</text><text x="330" y="24" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">Serviço</text><rect x="12" y="40" width="80" height="56" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="52.0" y="74.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">pago</text><rect x="270" y="40" width="120" height="56" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="330.0" y="74.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">saldo 70</text><path d="M98 58 L264 58" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M264.0 58.0L254.0 64.0L254.0 52.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M98 58 L264 58"/></circle><path d="M264 80 L98 80" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M98.0 80.0L108.0 74.0L108.0 86.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M264 80 L98 80"/></circle><rect x="12" y="124" width="80" height="56" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="52.0" y="158.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">?</text><rect x="270" y="124" width="120" height="56" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="330.0" y="158.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">saldo 100</text><path d="M98 142 L264 142" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M264.0 142.0L254.0 148.0L254.0 136.0z" fill="#6aaeff"/><path d="M172.0 133.0L190.0 151.0M190.0 133.0L172.0 151.0" stroke="#fb8b8b" stroke-width="4"/><rect x="12" y="208" width="80" height="56" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="52.0" y="242.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">?</text><rect x="270" y="208" width="120" height="56" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="330.0" y="242.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">saldo 70</text><path d="M98 226 L264 226" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M264.0 226.0L254.0 232.0L254.0 220.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M98 226 L264 226"/></circle><path d="M264 248 L98 248" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M98.0 248.0L108.0 242.0L108.0 254.0z" fill="#34d399"/><path d="M172.0 239.0L190.0 257.0M190.0 239.0L172.0 257.0" stroke="#fb8b8b" stroke-width="4"/></svg>
+'''

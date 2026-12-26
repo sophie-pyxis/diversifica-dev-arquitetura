@@ -1,0 +1,216 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Dividir os dados é dar a cada máquina uma parte, escolhida por uma chave. A chave decide se a carga fica bem espalhada, e a regra de distribuição decide quanto precisa mudar de lugar quando entra uma máquina."
+imagine = """
+O arquivo de uma escola tem 4 armários, e a secretaria comprou o quinto. Se a regra for "divida o número da matrícula pelo total de armários e olhe o resto", quase toda pasta troca de lugar no mesmo dia.
+
+Com outra regra, o armário novo recebe um punhado de pastas de cada um dos antigos, e o resto nem se mexe. As duas regras funcionavam igual até o quinto armário chegar.
+"""
+
+[preveja]
+intro = "**O caso.** O Banco Alameda, fictício, tem 1.000 contas de exemplo em 4 máquinas e vai colocar a quinta. A função `ponto` transforma o código da conta em um número grande e sempre igual. O programa conta quantas contas mudam de máquina pela regra do resto e pelo **hash consistente**, em que máquinas e contas ocupam pontos de um círculo."
+codigo = '''
+from bisect import bisect
+from hashlib import sha256
+
+def ponto(texto):
+    return int(sha256(texto.encode()).hexdigest(), 16)
+
+def circulo(maquinas):
+    return sorted((ponto(f"{m}-{v}"), m) for m in maquinas for v in range(100))
+
+def dona(roda, conta):
+    return roda[bisect(roda, (ponto(conta), "")) % len(roda)][1]
+
+contas = list(map("c{}".format, range(1000)))
+antes, depois = circulo("ABCD"), circulo("ABCDE")
+print("resto:", sum(ponto(c) % 4 != ponto(c) % 5 for c in contas), "mudam")
+print("círculo:", sum(dona(antes, c) != dona(depois, c) for c in contas), "mudam")
+'''
+pergunta = "A quinta máquina deveria receber cerca de 200 das 1.000 contas. Pela regra do resto, quantas mudam de lugar: 200, 500 ou 800?"
+resposta = "Quase 800: mudam 791. No círculo mudam 216, e todas vão para a máquina nova. A regra do resto está certa a cada momento, mas trocar o 4 por 5 dá outra resposta para quase toda conta."
+
+[rodar]
+intro = "Compare os dois números com 200, o mínimo para a máquina nova ficar com a parte dela."
+
+[[linhas]]
+n = 1
+faz = "Traz a busca rápida em lista ordenada."
+porque = "Ela acha o próximo ponto do círculo sem percorrer tudo."
+[[linhas]]
+n = 2
+faz = "Traz a função de resumo."
+porque = "O `hash` do Python muda a cada execução para textos. Este dá sempre o mesmo valor."
+[[linhas]]
+n = 4
+faz = "Cria a função que dá um ponto a um texto."
+porque = "Contas e máquinas usam a mesma escala."
+[[linhas]]
+n = 5
+faz = "Transforma o resumo em número."
+porque = "Contas parecidas ficam em pontos distantes, e isso espalha a carga."
+[[linhas]]
+n = 7
+faz = "Cria o círculo."
+porque = "Ele é uma lista ordenada de pontos com o nome da máquina."
+[[linhas]]
+n = 8
+faz = "Dá 100 pontos a cada máquina."
+porque = "Com um ponto só, os pedaços ficariam muito desiguais."
+[[linhas]]
+n = 10
+faz = "Cria a função que acha a dona de uma conta."
+porque = "Qualquer servidor faz essa conta sozinho, sem perguntar a ninguém."
+[[linhas]]
+n = 11
+faz = "Procura o primeiro ponto depois da conta."
+porque = "O `%` fecha o círculo: depois do último ponto vem o primeiro."
+[[linhas]]
+n = 13
+faz = "Cria os códigos, de `c0` a `c999`."
+porque = "`map` aplica o formato a cada número. O número da conta é a chave de divisão."
+[[linhas]]
+n = 14
+faz = "Monta o círculo com 4 e com 5 máquinas."
+porque = "Os pontos das 4 antigas são os mesmos nos dois."
+[[linhas]]
+n = 15
+faz = "Conta as mudanças pela regra do resto."
+porque = "Mudou o divisor, mudou quase tudo."
+[[linhas]]
+n = 16
+faz = "Conta as mudanças no círculo."
+porque = "Uma conta só muda se um ponto da máquina E caiu logo à frente dela."
+
+[arquitetura]
+decisao = "Os lançamentos são divididos pela **conta**, em 256 fatias fixas. Uma tabela pequena diz em qual das 4 máquinas está cada fatia. Colocar a quinta máquina é copiar umas 51 fatias, uma por vez, e trocar a linha da tabela quando a cópia estiver igual. A restrição é crescer sem parar o serviço. O preço é cuidar da tabela e consultar várias máquinas quando a pergunta não traz a conta."
+validade = """
+**Uma conta ficar enorme.** Se uma só gera mais do que uma máquina aguenta, nenhuma divisão por conta resolve. Ela precisa de tratamento próprio.
+
+**A pergunta mais comum mudar.** Se o uso principal passar a ser "todos os pagamentos de hoje", a divisão por conta obriga a consultar todas as máquinas. Crie uma cópia organizada por data.
+
+**Uma máquina ainda der conta.** Dividir traz transações entre partes e operação mais difícil. Adie enquanto uma máquina maior resolver.
+"""
+[[arquitetura.opcoes]]
+nome = "256 fatias fixas e uma tabela"
+ganha = "Move só o necessário, e a equipe escolhe o que vai para onde."
+custa = "A tabela precisa estar certa em todos os servidores."
+motivo = "Escolhida: a mudança é gradual e pode voltar atrás."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Círculo de hash consistente"
+ganha = "Não precisa de tabela central."
+custa = "Os pedaços saem desiguais, e é mais difícil mover um deles de propósito."
+motivo = "Recusada aqui: boa quando máquinas entram e saem o tempo todo, o que não acontece neste caso."
+[[arquitetura.opcoes]]
+nome = "Resto da divisão pelo número de máquinas"
+ganha = "Uma linha de código."
+custa = "Cerca de 80% dos dados mudam a cada máquina nova."
+motivo = "Recusada: cada crescimento viraria uma migração completa."
+
+[quebre]
+intro = "Outra equipe escolheu a **data** como chave, porque os relatórios são por dia. Hoje são 1.000 pagamentos."
+codigo = '''
+from collections import Counter
+
+dia = "2026-12-26"
+contas = list(map("c{}".format, range(1000)))
+carga = Counter(int(dia[-2:]) % 4 for conta in contas)
+print("máquinas usadas:", len(carga))
+print("na mais cheia:", max(carga.values()))
+'''
+ler = "Só uma máquina trabalha, com os 1.000 pagamentos. As outras três estão paradas, e amanhã o peso passa inteiro para a vizinha. A divisão existe no disco, mas não na carga."
+conserto = '''
+from collections import Counter
+from hashlib import sha256
+
+def ponto(texto):
+    return int(sha256(texto.encode()).hexdigest(), 16)
+
+dia = "2026-12-26"
+contas = list(map("c{}".format, range(1000)))
+carga = Counter(ponto(conta) % 4 for conta in contas)
+print("máquinas usadas:", len(carga))
+print("na mais cheia:", max(carga.values()))
+'''
+porque = "A chave precisa ter muitos valores ativos **ao mesmo tempo**. A conta tem; a data de hoje é uma só. O relatório por dia continua possível: ele consulta as quatro máquinas e soma, ou lê uma cópia feita para isso. O exemplo usa 4 partes e o resto para ficar curto."
+
+[agora]
+pedido = "Uma loja gigante recebe 400 dos 1.000 pagamentos, todos na mesma conta. Mostre a carga da máquina mais cheia. Depois divida só essa conta em 4 pedaços, com um sufixo de 0 a 3, e meça de novo. O que fica mais caro?"
+dica = "A chave nova é `f\"{conta}-{i % 4}\"` só para a conta `loja`."
+solucao = '''
+from collections import Counter
+from hashlib import sha256
+
+def parte(texto):
+    return int(sha256(texto.encode()).hexdigest(), 16) % 4
+
+contas = ["loja"] * 400 + list(map("c{}".format, range(600)))
+junta = Counter(parte(conta) for conta in contas)
+separada = Counter(
+    parte(f"{conta}-{i % 4}" if conta == "loja" else conta) for i, conta in enumerate(contas)
+)
+print("mais cheia, conta inteira:", max(junta.values()))
+print("mais cheia, em 4 pedaços:", max(separada.values()))
+'''
+explica = "A mais cheia cai de 549 para 268. Espalhar por hash não resolvia, porque a mesma chave dá sempre a mesma máquina. O preço está na leitura: o extrato da loja agora consulta 4 pedaços e junta. E a ordem entre os pedaços precisa vir de outro lugar, como uma sequência gravada no lançamento. Faça isso só para as contas que precisam."
+
+[lembrar]
+resumo = "Escolha uma chave com muitos valores ativos e planeje a mudança antes de precisar dela."
+[[lembrar.perguntas]]
+p = "Por que a data é uma chave de divisão ruim para gravação?"
+r = "Porque tudo o que chega agora tem a mesma data e vai para a mesma máquina."
+[[lembrar.perguntas]]
+p = "Qual a vantagem de ter mais fatias do que máquinas?"
+r = "Crescer vira mover algumas fatias inteiras. A regra que leva a conta à fatia nunca muda."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"o que você perde ao dividir os dados?\""
+r = "Transações e junções simples entre partes, ordem global e consultas sem a chave. Por isso escolho a chave que deixa junta a operação mais importante, como tudo de uma conta."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Karger e outros (1997), Consistent hashing and random trees"
+url = "https://doi.org/10.1145/258533.258660"
+apoia = "O hash consistente, que muda o mínimo quando o conjunto de máquinas muda. DOI 10.1145/258533.258660."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "DeCandia e outros (2007), Dynamo: Amazon's highly available key-value store"
+url = "https://doi.org/10.1145/1294261.1294281"
+apoia = "O uso de vários pontos virtuais por máquina no círculo. DOI 10.1145/1294261.1294281."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Redis: especificação do cluster (em inglês)"
+url = "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/"
+apoia = "Um exemplo real de fatias fixas: 16.384, distribuídas entre as máquinas."
+
+[[visuais]]
+id = "armarios"
+secao = "imagine"
+titulo = "O quinto armário só precisa de um punhado de cada"
+como = "Ilustração. Cinza são as pastas que ficam; amarelo, as que mudam para o armário novo."
+alt = "Quatro armários cedem uma gaveta cada um para o quinto armário; as outras pastas ficam onde estavam"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="60" width="58" height="150" rx="5" fill="#334155"/><rect x="20" y="68" width="46" height="23" rx="3" fill="#facc15"/><rect x="36" y="77" width="14" height="4" rx="2" fill="#0f1419"/><rect x="20" y="96" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="36" y="105" width="14" height="4" rx="2" fill="#0f1419"/><rect x="20" y="124" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="36" y="133" width="14" height="4" rx="2" fill="#0f1419"/><rect x="20" y="152" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="36" y="161" width="14" height="4" rx="2" fill="#0f1419"/><rect x="20" y="180" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="36" y="189" width="14" height="4" rx="2" fill="#0f1419"/><text x="43" y="236" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">A</text><rect x="88" y="60" width="58" height="150" rx="5" fill="#334155"/><rect x="94" y="68" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="110" y="77" width="14" height="4" rx="2" fill="#0f1419"/><rect x="94" y="96" width="46" height="23" rx="3" fill="#facc15"/><rect x="110" y="105" width="14" height="4" rx="2" fill="#0f1419"/><rect x="94" y="124" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="110" y="133" width="14" height="4" rx="2" fill="#0f1419"/><rect x="94" y="152" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="110" y="161" width="14" height="4" rx="2" fill="#0f1419"/><rect x="94" y="180" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="110" y="189" width="14" height="4" rx="2" fill="#0f1419"/><text x="117" y="236" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">B</text><rect x="162" y="60" width="58" height="150" rx="5" fill="#334155"/><rect x="168" y="68" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="184" y="77" width="14" height="4" rx="2" fill="#0f1419"/><rect x="168" y="96" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="184" y="105" width="14" height="4" rx="2" fill="#0f1419"/><rect x="168" y="124" width="46" height="23" rx="3" fill="#facc15"/><rect x="184" y="133" width="14" height="4" rx="2" fill="#0f1419"/><rect x="168" y="152" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="184" y="161" width="14" height="4" rx="2" fill="#0f1419"/><rect x="168" y="180" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="184" y="189" width="14" height="4" rx="2" fill="#0f1419"/><text x="191" y="236" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">C</text><rect x="236" y="60" width="58" height="150" rx="5" fill="#334155"/><rect x="242" y="68" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="258" y="77" width="14" height="4" rx="2" fill="#0f1419"/><rect x="242" y="96" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="258" y="105" width="14" height="4" rx="2" fill="#0f1419"/><rect x="242" y="124" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="258" y="133" width="14" height="4" rx="2" fill="#0f1419"/><rect x="242" y="152" width="46" height="23" rx="3" fill="#facc15"/><rect x="258" y="161" width="14" height="4" rx="2" fill="#0f1419"/><rect x="242" y="180" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="258" y="189" width="14" height="4" rx="2" fill="#0f1419"/><text x="265" y="236" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">D</text><rect x="326" y="60" width="58" height="150" rx="5" fill="#334155"/><rect x="332" y="68" width="46" height="23" rx="3" fill="#facc15"/><rect x="348" y="77" width="14" height="4" rx="2" fill="#0f1419"/><rect x="332" y="96" width="46" height="23" rx="3" fill="#facc15"/><rect x="348" y="105" width="14" height="4" rx="2" fill="#0f1419"/><rect x="332" y="124" width="46" height="23" rx="3" fill="#facc15"/><rect x="348" y="133" width="14" height="4" rx="2" fill="#0f1419"/><rect x="332" y="152" width="46" height="23" rx="3" fill="#facc15"/><rect x="348" y="161" width="14" height="4" rx="2" fill="#0f1419"/><rect x="332" y="180" width="46" height="23" rx="3" fill="#0f1419"/><rect x="348" y="189" width="14" height="4" rx="2" fill="#334155"/><text x="355" y="236" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">E</text><path d="M43 54 L43 20 L349 20 L349 56" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M349.0 56.0L343.0 46.0L355.0 46.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.0s" repeatCount="indefinite" path="M43 54 L43 20 L349 20 L349 56"/></circle><path d="M117 58V20M191 58V20M265 58V20" fill="none" stroke="#facc15" stroke-width="2.5"/></svg>
+'''
+
+[[visuais]]
+id = "mudam"
+secao = "rodar"
+titulo = "Crescer pode mexer em quase tudo ou só no necessário"
+como = "Cada barra são as 1.000 contas. O amarelo é o que muda de máquina. O traço marca o mínimo, 200."
+alt = "Pela regra do resto mudam 791 contas; pelo círculo mudam 216"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><text x="20" y="34" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">resto da divisão</text><rect x="20" y="44" width="360" height="44" rx="3" fill="#334155"/><rect x="20" y="44" width="284.8" height="44" rx="3" fill="#facc15"/><text x="112" y="72" font-size="17" fill="#14181d" text-anchor="start" font-weight="700">791 mudam</text><text x="20" y="124" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">círculo</text><rect x="20" y="134" width="360" height="44" rx="3" fill="#334155"/><rect x="20" y="134" width="77.8" height="44" rx="3" fill="#facc15"/><text x="112" y="162" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">216 mudam</text><path d="M92 38V184" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="6 5"/><text x="92" y="206" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">mínimo: 200</text></svg>
+'''
+
+[[visuais]]
+id = "tabela"
+secao = "lembrar"
+titulo = "A conta acha a fatia; a tabela acha a máquina"
+como = "Siga da esquerda para a direita. Só a última etapa muda quando entra uma máquina."
+alt = "A conta vira um número, que dá a fatia 37 de 256; a tabela diz que a fatia 37 está na máquina B, ou na E depois da mudança"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><rect x="10" y="70" width="96" height="60" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="58.0" y="97.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Conta</text><text x="58.0" y="117.0" font-size="15" fill="#a9b7c6" text-anchor="middle">c812</text><path d="M108 100 L146 100" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M146.0 100.0L136.0 106.0L136.0 94.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M108 100 L146 100"/></circle><rect x="150" y="70" width="104" height="60" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="202.0" y="97.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Fatia 37</text><text x="202.0" y="117.0" font-size="15" fill="#a9b7c6" text-anchor="middle">de 256</text><path d="M256 90 L296 54" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M296.0 54.0L292.6 65.1L284.6 56.2z" fill="#94a3b8"/><path d="M256 110 L296 150" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M296.0 150.0L284.7 147.2L293.2 138.7z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M256 110 L296 150"/></circle><rect x="300" y="24" width="90" height="54" rx="9" fill="#222c38" stroke="#94a3b8" stroke-width="2"/><text x="345.0" y="48.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">B</text><text x="345.0" y="68.0" font-size="15" fill="#a9b7c6" text-anchor="middle">antes</text><rect x="300" y="124" width="90" height="54" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="345.0" y="148.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">E</text><text x="345.0" y="168.0" font-size="15" fill="#a9b7c6" text-anchor="middle">depois</text><text x="130" y="46" font-size="15" fill="#a9b7c6" text-anchor="middle">regra fixa</text><text x="200" y="176" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">só a tabela muda</text></svg>
+'''

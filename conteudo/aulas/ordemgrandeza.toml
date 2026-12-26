@@ -1,0 +1,196 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Uma conta de guardanapo multiplica poucos números arredondados para descobrir o tamanho de um problema. Ela mostra qual recurso decide o desenho antes de alguém escolher um produto."
+imagine = """
+A associação do bairro vai servir almoço para 300 pessoas. Ninguém conta grãos. A cozinheira pensa: um punhado por prato, 300 pratos, uns 25 quilos de arroz. Com isso ela já sabe que a panela de casa não serve e que o fogão da escola dá conta.
+
+Se o número certo for 22 ou 28 quilos, a decisão é a mesma. A conta só precisa ser boa o bastante para escolher a panela.
+"""
+
+[preveja]
+intro = "**O caso.** O Banco Alameda é fictício e quer guardar os comprovantes de pagamento por 5 anos. Todos os números são inventados para a aula: 8 milhões de comprovantes por dia, 2 mil bytes cada, 3 cópias e um pico de 5 vezes a média."
+codigo = '''
+por_dia = 8_000_000
+bytes_cada = 2_000
+pico = 5
+anos = 5
+copias = 3
+media = por_dia / 86_400
+no_pico = media * pico
+disco = por_dia * 365 * anos * bytes_cada * copias
+banda = no_pico * bytes_cada * 8
+print(f"pedidos: {media:.0f} por segundo, {no_pico:.0f} no pico")
+print(f"disco: {disco / 1e12:.1f} TB")
+print(f"banda: {banda / 1e6:.1f} Mbit/s")
+'''
+pergunta = "Qual recurso vai pedir mais atenção: os pedidos por segundo, o disco de 5 anos ou a banda de rede?"
+resposta = "O disco: 87,6 TB. São 463 gravações por segundo no pico e 7,4 Mbit/s de rede, números que não assustam. O volume que se acumula por cinco anos é o que muda o desenho."
+
+[rodar]
+intro = "Avance até a linha 8. Ela tem cinco fatores: se um deles dobrar, o disco dobra. Olhe também a linha 9, onde o `8` transforma bytes em bits."
+
+[[linhas]]
+n = 1
+faz = "Guarda quantos comprovantes chegam por dia."
+porque = "É o ponto de partida. Escreva de onde veio, porque todo o resto depende dele."
+[[linhas]]
+n = 2
+faz = "Guarda o tamanho de um comprovante."
+porque = "Meça alguns exemplos reais quando puder: tamanho chutado erra por dez vezes."
+[[linhas]]
+n = 3
+faz = "Guarda quantas vezes o pico supera a média."
+porque = "O serviço precisa aguentar a hora cheia, e a média esconde essa hora."
+[[linhas]]
+n = 4
+faz = "Guarda o prazo de retenção."
+porque = "Prazo é decisão de negócio e de lei, e aqui vale tanto quanto o tamanho."
+[[linhas]]
+n = 5
+faz = "Guarda quantas cópias existem."
+porque = "Cópia protege contra perda, mas ocupa disco de verdade."
+[[linhas]]
+n = 6
+faz = "Divide o dia por 86.400 segundos."
+porque = "Transforma um número de reunião em um número que uma máquina entende. Dá 93."
+[[linhas]]
+n = 7
+faz = "Aplica o pico."
+porque = "São 463 por segundo, o número que dimensiona o serviço."
+[[linhas]]
+n = 8
+faz = "Multiplica tudo o que se acumula."
+porque = "Disco soma o passado inteiro. Por isso cresce mesmo com tráfego constante."
+[[linhas]]
+n = 9
+faz = "Multiplica os bytes por 8."
+porque = "Rede costuma ser vendida em bits por segundo, e arquivo costuma ser medido em bytes."
+[[linhas]]
+n = 10
+faz = "Mostra os pedidos."
+porque = "Sem casas decimais, porque a precisão da entrada não permite mais."
+[[linhas]]
+n = 11
+faz = "Mostra o disco em terabytes."
+porque = "Aqui 1 TB é 1 trilhão de bytes. TiB é outra unidade, cerca de 10% maior."
+[[linhas]]
+n = 12
+faz = "Mostra a banda."
+porque = "Compare com o link que existe, na mesma unidade."
+
+[arquitetura]
+decisao = "Manter 90 dias de comprovantes no banco de dados, que dá uns 4,3 TB com as três cópias, e mover o resto para armazenamento de objetos, organizado por conta e mês. A restrição é o custo de guardar e copiar 87,6 TB no banco transacional. O preço é ter dois lugares para consultar e uma rotina de mudança para operar."
+validade = """
+**O tamanho real for outro.** Se a medição mostrar 200 bytes por comprovante, o total cai para 8,8 TB e um lugar só pode ser suficiente.
+
+**A consulta antiga ficar comum.** A separação supõe que quase ninguém abre comprovante com mais de 90 dias. Meça isso antes.
+
+**O prazo de guarda mudar.** Os 5 anos do caso são inventados. O prazo de verdade vem da área jurídica, por tipo de documento.
+"""
+[[arquitetura.opcoes]]
+nome = "90 dias no banco, resto em objetos"
+ganha = "O banco fica pequeno, com cópia e restauração mais curtas."
+custa = "Dois caminhos de leitura e uma rotina que move os dados."
+motivo = "Escolhida: a conta mostrou que o acúmulo é o problema, e isto ataca o acúmulo."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tudo no banco transacional"
+ganha = "Uma consulta só, sem rotina extra."
+custa = "87,6 TB para guardar, copiar e restaurar."
+motivo = "Recusada: o dado de quatro anos atrás disputaria recurso com o pagamento de agora."
+[[arquitetura.opcoes]]
+nome = "Mais máquinas para receber pedidos"
+ganha = "Folga para mais gravações por segundo."
+custa = "Dinheiro gasto onde não falta capacidade."
+motivo = "Recusada: 463 gravações pequenas por segundo não são o limite deste caso."
+
+[quebre]
+intro = "Agora o banco quer enviar o comprovante em PDF, de 300 mil bytes, 50 por segundo. O link é de 100 Mbit/s."
+codigo = '''
+por_segundo = 50
+bytes_pdf = 300_000
+link = 100
+uso = por_segundo * bytes_pdf / 1e6
+print(f"usa {uso:.0f} de {link}")
+print("cabe" if uso <= link else "não cabe")
+'''
+ler = "O programa diz que usa 15 de 100 e que cabe. O 15 está em **megabytes** por segundo. O 100 está em **megabits** por segundo. O Python compara os números sem saber que as unidades são diferentes."
+conserto = '''
+por_segundo = 50
+bytes_pdf = 300_000
+link_mbit = 100
+uso_mbit = por_segundo * bytes_pdf * 8 / 1e6
+print(f"usa {uso_mbit:.0f} de {link_mbit} Mbit/s")
+print("cabe" if uso_mbit <= link_mbit else "não cabe")
+'''
+porque = "Um byte tem 8 bits, então são 120 Mbit/s e o link não aguenta. Escrever a unidade no nome da variável faz o erro aparecer na leitura. E ainda faltaria somar cabeçalhos e deixar folga: ninguém planeja um link para viver em 100%."
+
+[agora]
+pedido = "Uma estimativa com um número só parece mais certa do que é. Calcule três cenários, com pico e tamanho: baixo (3 vezes, 1.000 bytes), provável (5 vezes, 2.000) e alto (10 vezes, 6.000). Mostre pedidos no pico e disco. Alguma resposta mudaria a decisão?"
+dica = "Guarde os cenários em uma lista de tuplas e repita as mesmas contas para cada um."
+solucao = '''
+cenarios = [("baixo", 3, 1_000), ("provável", 5, 2_000), ("alto", 10, 6_000)]
+for nome, pico, tamanho in cenarios:
+    no_pico = 8_000_000 / 86_400 * pico
+    disco = 8_000_000 * 365 * 5 * tamanho * 3 / 1e12
+    print(f"{nome}: {no_pico:.0f} por segundo, {disco:.0f} TB")
+'''
+explica = "O disco vai de 44 a 263 TB, seis vezes de diferença, e em todos os cenários é ele que incomoda. A decisão resiste. Se o cenário baixo levasse a outra escolha, você saberia exatamente qual número medir primeiro."
+
+[lembrar]
+resumo = "Arredonde, escreva as unidades, calcule o pico e procure o recurso que decide o desenho."
+[[lembrar.perguntas]]
+p = "Por que calcular o pico e não a média?"
+r = "Porque o serviço falha na hora mais cheia. A média mistura essa hora com a madrugada."
+[[lembrar.perguntas]]
+p = "Qual erro aparece ao comparar megabytes com megabits?"
+r = "Um erro de 8 vezes. O uso parece caber no link quando não cabe."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"sua estimativa pode estar errada por três vezes; ela serve para quê?\""
+r = "Para saber qual recurso limita e se a decisão muda dentro da faixa. Se não muda, siga. Se muda, meça o número que mais pesa antes de decidir."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bentley (1984), Programming pearls: the back of the envelope"
+url = "https://doi.org/10.1145/357994.381168"
+apoia = "Coluna da Communications of the ACM dedicada a este tipo de estimativa. Consultamos o registro, não o texto completo. DOI 10.1145/357994.381168."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook, cap. 12: Non-Abstract Large System Design"
+url = "https://sre.google/workbook/non-abstract-design/"
+apoia = "Um desenho feito em rodadas, com contas de memória, disco e rede para descobrir quantas máquinas são necessárias."
+
+[[fontes]]
+tipo = "oficial"
+texto = "NIST, prefixos binários"
+url = "https://physics.nist.gov/cuu/Units/binary.html"
+apoia = "A diferença entre os prefixos decimais, como tera, e os binários, como tebi."
+
+[[visuais]]
+id = "panela"
+secao = "imagine"
+titulo = "O tamanho da panela decide; o número exato de grãos, não"
+como = "Ilustração. Compare a altura do arroz com a de cada panela. A faixa clara é a margem de erro da conta."
+alt = "Duas panelas: a de casa, de 5 quilos, transborda; a da escola, de 40 quilos, recebe entre 22 e 28 quilos com folga"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 214H380" fill="none" stroke="#94a3b8" stroke-width="2"/><rect x="52" y="164" width="86" height="50" rx="8" fill="#334155"/><path d="M44 164H146" fill="none" stroke="#94a3b8" stroke-width="5"/><path d="M36 180H52M138 180H154" fill="none" stroke="#94a3b8" stroke-width="7"/><path d="M58 162Q95 92 132 162Z" fill="#e6edf3" stroke="#6aaeff" stroke-width="2"/><path d="M50 206q-14-10-10-24M142 206q14-10 8-26" fill="none" stroke="#e6edf3" stroke-width="5"/><text x="95" y="240" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">casa: 5 kg</text><text x="95" y="82" font-size="16" fill="#fb8b8b" text-anchor="middle">transborda</text><rect x="212" y="60" width="150" height="154" rx="10" fill="#334155"/><path d="M204 60H370" fill="none" stroke="#94a3b8" stroke-width="5"/><path d="M194 88H212M362 88H380" fill="none" stroke="#94a3b8" stroke-width="8"/><rect x="220" y="118" width="134" height="90" rx="6" fill="#e6edf3"/><rect x="220" y="106" width="134" height="24" rx="3" fill="#facc15" opacity="0.75"/><text x="287" y="123" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">22 a 28 kg</text><text x="287" y="240" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">escola: 40 kg</text><text x="287" y="44" font-size="16" fill="#34d399" text-anchor="middle">sobra espaço</text></svg>
+'''
+
+[[visuais]]
+id = "fatores"
+secao = "linhas"
+titulo = "O disco é o produto de cinco escolhas"
+como = "Árvore. Cada caixa de baixo entra na multiplicação. Mudar qualquer uma muda o total na mesma proporção."
+alt = "O total de 87,6 TB vem de comprovantes por dia, tamanho, dias guardados e cópias"
+spec = '''{"type": "tree", "title": "", "represents": "os fatores do disco", "tipos": {"gold": "Resultado", "source": "Vem do negócio", "app": "Vem do desenho"}, "nodes": [{"id": "d", "label": "87,6 TB", "kind": "gold"}, {"id": "a", "label": "8 milhões por dia", "parent": "d", "kind": "source"}, {"id": "b", "label": "365 dias × 5 anos", "parent": "a", "kind": "source"}, {"id": "c", "label": "2.000 bytes", "parent": "d", "kind": "app"}, {"id": "e", "label": "3 cópias", "parent": "c", "kind": "app"}]}'''
+
+[[visuais]]
+id = "faixa"
+secao = "agora"
+titulo = "A faixa vai de 44 a 263 TB, e o disco segue sendo o problema"
+como = "Barras na mesma escala, de 0 a 263 TB. A linha tracejada marca os 4,3 TB que ficam no banco com a decisão."
+alt = "Três barras: cenário baixo com 44 TB, provável com 88 TB e alto com 263 TB"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><text x="20" y="44" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">baixo</text><rect x="120" y="24" width="42" height="30" rx="3" fill="#6aaeff"/><text x="170" y="45" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">44 TB</text><text x="20" y="94" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">provável</text><rect x="120" y="74" width="84" height="30" rx="3" fill="#facc15"/><text x="212" y="95" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">88 TB</text><text x="20" y="144" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">alto</text><rect x="120" y="124" width="250" height="30" rx="3" fill="#f472b6"/><text x="360" y="145" font-size="16" fill="#14181d" text-anchor="end" font-weight="700">263 TB</text><path d="M124 14V170" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="6 5"/><text x="120" y="196" font-size="15" fill="#34d399" text-anchor="start">4,3 TB no banco (90 dias, provável)</text><text x="20" y="220" font-size="15" fill="#a9b7c6" text-anchor="start">Números inventados para a aula.</text></svg>
+'''

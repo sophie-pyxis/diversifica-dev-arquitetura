@@ -1,0 +1,185 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Quando chega mais trabalho do que cabe, alguma coisa vai ficar de fora. Descartar é escolher o quê, cedo e por prioridade. Degradar é entregar uma versão mais barata para caber mais gente."
+imagine = """
+Falta luz no prédio, e o gerador não aguenta tudo. Ele alimenta um elevador, a luz das escadas e o portão. A piscina e o salão de festas ficam apagados.
+
+Ninguém decide isso no escuro, com o gerador engasgando. A lista foi feita antes, em uma reunião, com calma.
+"""
+
+[preveja]
+intro = "**O caso.** O Banco Alameda, fictício, atende 100 pedidos por segundo. Em um dia de pagamento de salários chegam 230. A lista está em ordem de prioridade. O programa compara duas regras: atender por prioridade, ou tratar todos igual, quando cada tipo recebe uma fatia proporcional ao que chegou. Os números são inventados."
+codigo = '''
+capacidade = 100
+chegam = {"pagar": 60, "ver saldo": 80, "ver ofertas": 90}
+total = sum(chegam.values())
+livre = capacidade
+for tipo, quantos in chegam.items():
+    atende = min(livre, quantos)
+    livre -= atende
+    igual = capacidade * quantos / total
+    print(f"{tipo}: {atende} de {quantos} por prioridade, {igual:.0f} sem ela")
+'''
+pergunta = "Tratando todos igual, quantos dos 60 pagamentos passam por segundo: 60, 26 ou 0?"
+resposta = "Passam 26. Mais da metade dos pagamentos falha enquanto o banco mostra 39 ofertas. Com prioridade, os 60 passam, o saldo recebe 40 e as ofertas, nenhuma. O total atendido é o mesmo nas duas regras: 100."
+
+[rodar]
+intro = "Siga a variável `livre`: 100, 40, 0. Quem está no alto da lista come primeiro, e o fim da lista fica com a sobra."
+
+[[linhas]]
+n = 1
+faz = "Guarda a capacidade por segundo."
+porque = "Use um valor medido em teste de carga, com folga."
+[[linhas]]
+n = 2
+faz = "Guarda quanto chega de cada tipo, do mais ao menos importante."
+porque = "Esta ordem é uma decisão de negócio, não de programação."
+[[linhas]]
+n = 3
+faz = "Soma tudo o que chega."
+porque = "São 230, mais que o dobro do que cabe."
+[[linhas]]
+n = 4
+faz = "Começa com toda a capacidade livre."
+porque = "Ela vai sendo gasta de cima para baixo."
+[[linhas]]
+n = 5
+faz = "Percorre os tipos na ordem da lista."
+porque = "O dicionário mantém a ordem em que foi escrito."
+[[linhas]]
+n = 6
+faz = "Atende o que couber."
+porque = "`min` impede prometer mais do que existe."
+[[linhas]]
+n = 7
+faz = "Desconta do que resta."
+porque = "O próximo tipo só vê a sobra."
+[[linhas]]
+n = 8
+faz = "Calcula a fatia sem prioridade."
+porque = "É o que acontece na prática quando ninguém escolhe: quem chega mais, leva mais."
+[[linhas]]
+n = 9
+faz = "Mostra as duas regras."
+porque = "A diferença entre elas não custa nenhuma máquina."
+
+[arquitetura]
+decisao = "Cada pedido carrega uma de três classes: essencial (pagar), importante (saldo) e opcional (ofertas). Na entrada, antes de qualquer trabalho caro, o serviço recusa a classe mais baixa quando a espera na fila passa de 100 ms, e avança para a seguinte se não for suficiente. O saldo passa a vir de uma cópia de até 1 minuto, com o horário na tela. A restrição é que pagamento de salário não pode falhar. O preço é ofertas fora do ar nos picos e uma lista de prioridades que o negócio precisa manter."
+validade = """
+**O excesso for permanente.** Descartar todo dia é falta de capacidade. A medida compra tempo, não substitui o investimento.
+
+**Tudo virar essencial.** Se cada equipe marca o próprio pedido como prioritário, a lista perde a função. Um dono precisa dizer não.
+
+**O próprio essencial passar da capacidade.** Com 130 pagamentos por segundo, a prioridade não resolve. Aí vale limitar por cliente ou formar fila, com aviso.
+"""
+[[arquitetura.opcoes]]
+nome = "Descartar por classe e degradar o saldo"
+ganha = "Pagamento protegido e saldo para todos."
+custa = "Ofertas somem no pico, e o saldo pode ter 1 minuto."
+motivo = "Escolhida: protege o que causa dano de verdade se falhar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Máquinas a mais o ano todo"
+ganha = "Ninguém é recusado no pico previsto."
+custa = "Mais que o dobro da capacidade, parada quase sempre."
+motivo = "Recusada como única defesa: um pico maior que o previsto continua derrubando tudo."
+[[arquitetura.opcoes]]
+nome = "Recusar todos na mesma proporção"
+ganha = "Regra igual e sem lista para manter."
+custa = "Só 26 de 60 pagamentos passam."
+motivo = "Recusada: tratar tudo igual aqui é escolher as ofertas."
+
+[quebre]
+intro = "O balanceador pergunta a cada máquina se ela está viva. A equipe deu a essa pergunta a prioridade mais baixa. Chegam 450 pedidos por segundo para 4 máquinas de 100."
+codigo = '''
+maquinas = 4
+for rodada in range(1, 6):
+    sobrecarga = 450 > maquinas * 100
+    print(f"rodada {rodada}, máquinas ativas: {maquinas}")
+    if sobrecarga and maquinas > 0:
+        maquinas -= 1
+'''
+ler = "Na sobrecarga, a verificação de saúde é descartada, o balanceador conclui que a máquina morreu e a retira. As que sobram ficam mais cheias, e a próxima cai. Em quatro rodadas não resta nenhuma. Um excesso de 12% virou queda total."
+conserto = '''
+maquinas = 4
+for rodada in range(1, 6):
+    atendidos = min(450, maquinas * 100)
+    print(f"rodada {rodada}, máquinas ativas: {maquinas}, atendidos: {atendidos}")
+'''
+porque = "A verificação de \"estou viva\" precisa responder mesmo sob carga: ela fica fora da fila e não faz trabalho caro. Estar cheia é diferente de estar morta. Assim as 4 máquinas seguem, 400 pedidos são atendidos e 50 são recusados. A simulação exagera a velocidade: na prática, o balanceador exige várias falhas seguidas."
+
+[agora]
+pedido = "Agora degrade em vez de recusar. Um pagamento custa 1 unidade. O saldo custa 1 completo ou 0,25 vindo da cópia. As ofertas custam 1 ou 0,1 em versão estática. Com 100 unidades, calcule quantos de cada tipo são atendidos na versão completa e na barata. O pagamento não tem versão barata."
+dica = "Guarde o custo de cada tipo em um dicionário. O número atendido é `min(quantos, livre / custo)`. Desconte `atendidos * custo`."
+solucao = '''
+chegam = {"pagar": 60, "ver saldo": 80, "ver ofertas": 90}
+completo = {"pagar": 1, "ver saldo": 1, "ver ofertas": 1}
+barato = {"pagar": 1, "ver saldo": 0.25, "ver ofertas": 0.1}
+for nome, custos in (("completo", completo), ("barato", barato)):
+    livre = 100
+    print(nome)
+    for tipo, quantos in chegam.items():
+        atende = min(quantos, livre / custos[tipo])
+        livre -= atende * custos[tipo]
+        print(f"  {tipo}: {atende:.0f} de {quantos}")
+    print(f"  sobra: {livre:.0f}")
+'''
+explica = "Na versão barata os 230 pedidos cabem, e ainda sobram 11 unidades. O saldo de um minuto atrás serve para quem quer conferir a conta, desde que a tela diga o horário. Para autorizar um pagamento ele não serve: essa consulta faz parte do pagamento e continua completa."
+
+[lembrar]
+resumo = "Decida antes o que some primeiro, recuse cedo e ofereça uma versão mais barata quando ela for honesta."
+[[lembrar.perguntas]]
+p = "Por que recusar na entrada, e não no meio do trabalho?"
+r = "Porque recusar cedo custa pouco. Um pedido abandonado no meio já gastou a capacidade que faltava."
+[[lembrar.perguntas]]
+p = "Por que a verificação de saúde fica fora do descarte?"
+r = "Se ela for descartada, a máquina cheia parece morta, é retirada, e a carga cai sobre as outras."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"quem decide o que é descartado?\""
+r = "O negócio decide a ordem, antes da crise e por escrito. A engenharia garante que ela seja aplicada e mede quanto foi recusado em cada classe."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Zhou e outros (2018), Overload Control for Scaling WeChat Microservices"
+url = "https://doi.org/10.1145/3267809.3267823"
+apoia = "Cada serviço vigia a própria carga e dispara o descarte em colaboração com os demais. DOI 10.1145/3267809.3267823."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, cap. 21: Handling Overload"
+url = "https://sre.google/sre-book/handling-overload/"
+apoia = "As classes de importância de um pedido e as respostas degradadas."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Welsh, Culler e Brewer (2001), SEDA: an architecture for well-conditioned, scalable internet services"
+url = "https://doi.org/10.1145/502034.502057"
+apoia = "O descarte adaptativo como um dos mecanismos para manter um serviço estável quando a demanda passa da capacidade. DOI 10.1145/502034.502057."
+
+[[visuais]]
+id = "predio"
+secao = "imagine"
+titulo = "O gerador alimenta o que foi escolhido antes"
+como = "Ilustração. Janela amarela tem luz; janela escura foi desligada de propósito."
+alt = "Prédio à noite com a escada, o elevador e o portão iluminados pelo gerador, e a piscina e o salão apagados"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M10 226H390" fill="none" stroke="#94a3b8" stroke-width="3"/><rect x="120" y="24" width="180" height="202" rx="6" fill="#222c38"/><rect x="134" y="40" width="52" height="150" rx="4" fill="#facc15" opacity="0.9"/><path d="M140 60h20v16h20" fill="none" stroke="#14181d" stroke-width="3"/><path d="M140 92h20v16h20" fill="none" stroke="#14181d" stroke-width="3"/><path d="M140 124h20v16h20" fill="none" stroke="#14181d" stroke-width="3"/><path d="M140 156h20v16h20" fill="none" stroke="#14181d" stroke-width="3"/><rect x="196" y="40" width="38" height="150" rx="4" fill="#0f1419"/><g class="move"><rect x="200" y="150" width="30" height="36" rx="3" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -104;0 0" dur="6s" repeatCount="indefinite"/></g><rect x="244" y="40" width="46" height="28" rx="3" fill="#0f1419"/><rect x="244" y="78" width="46" height="28" rx="3" fill="#0f1419"/><rect x="244" y="116" width="46" height="28" rx="3" fill="#0f1419"/><rect x="244" y="154" width="46" height="28" rx="3" fill="#0f1419"/><text x="160" y="210" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">escada</text><text x="215" y="210" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">elev.</text><text x="267" y="210" font-size="15" fill="#94a3b8" text-anchor="middle">salão</text><rect x="16" y="176" width="72" height="46" rx="6" fill="#34d399"/><text x="52" y="205" font-size="15" fill="#14181d" text-anchor="middle" font-weight="700">gerador</text><path d="M90 199 L118 199" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M118.0 199.0L108.0 205.0L108.0 193.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M90 199 L118 199"/></circle><rect x="318" y="150" width="64" height="72" rx="4" fill="#0f1419"/><path d="M318 150h64v72h-64z" fill="none" stroke="#facc15" stroke-width="3"/><path d="M334 150v72M350 150v72M366 150v72" fill="none" stroke="#facc15" stroke-width="3"/><text x="350" y="140" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">portão</text><text x="350" y="60" font-size="15" fill="#94a3b8" text-anchor="middle">piscina:</text><text x="350" y="80" font-size="15" fill="#94a3b8" text-anchor="middle">desligada</text><text x="60" y="60" font-size="15" fill="#e6edf3" text-anchor="middle">lista feita</text><text x="60" y="80" font-size="15" fill="#e6edf3" text-anchor="middle">antes</text></svg>
+'''
+
+[[visuais]]
+id = "fatias"
+secao = "rodar"
+titulo = "Os mesmos 100 lugares, divididos de dois jeitos"
+como = "Cada barra soma 100. Compare o tamanho da parte verde, a dos pagamentos."
+alt = "Por prioridade, 60 pagamentos e 40 saldos; sem prioridade, 26 pagamentos, 35 saldos e 39 ofertas"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><text x="20" y="32" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">por prioridade</text><rect x="20" y="44" width="216" height="48" rx="3" fill="#34d399"/><rect x="236" y="44" width="144" height="48" rx="3" fill="#6aaeff"/><text x="128" y="74" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">60 pagar</text><text x="308" y="74" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">40 saldo</text><text x="20" y="132" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">todos iguais</text><rect x="20" y="144" width="94" height="48" rx="3" fill="#34d399"/><rect x="114" y="144" width="126" height="48" rx="3" fill="#6aaeff"/><rect x="240" y="144" width="140" height="48" rx="3" fill="#f472b6"/><text x="67" y="174" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">26 pagar</text><text x="177" y="174" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">35 saldo</text><text x="310" y="174" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">39 ofertas</text><text x="200" y="218" font-size="15" fill="#a9b7c6" text-anchor="middle">chegaram 60, 80 e 90</text></svg>
+'''
+
+[[visuais]]
+id = "ordem"
+secao = "lembrar"
+titulo = "Quanto mais alto, mais tarde é descartado"
+como = "Pirâmide de classes. O descarte começa na base e sobe só se for preciso."
+alt = "Três níveis: essencial é pagar, importante é o saldo, opcional são as ofertas"
+spec = '''{"type": "pyramid", "title": "", "represents": "as classes de pedido", "levels": [{"label": "Essencial: pagar", "sub": "nunca de propósito"}, {"label": "Importante: saldo", "sub": "primeiro degrada"}, {"label": "Opcional: ofertas", "sub": "sai primeiro"}]}'''

@@ -1,0 +1,196 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Em um sistema estável, a quantidade média de pedidos lá dentro é a taxa de chegada vezes o tempo médio que cada um passa lá. Se o tempo triplica, a lotação triplica, mesmo sem nenhum cliente novo."
+imagine = """
+Um museu recebe 120 visitantes por hora, e cada pessoa fica meia hora. Em um instante qualquer há umas 60 pessoas lá dentro. O museu abre uma exposição que segura todo mundo por uma hora e meia. A bilheteria continua vendendo 120 por hora, mas agora são 180 pessoas nas salas.
+
+Ninguém fez propaganda. O que lotou o museu foi a demora.
+"""
+
+[preveja]
+intro = "**O caso.** O serviço de extrato do Banco Alameda, fictício, recebe 50 consultas por segundo, uma a cada 20 ms. Cada consulta ocupa uma conexão com o banco de dados entre 100 e 499 ms. O programa cria 1.000 consultas com sorteio de semente fixa e conta quantas estão abertas ao mesmo tempo. É uma simulação: não há rede nem banco de verdade."
+codigo = '''
+from random import Random
+
+def medir(lentidao):
+    sorteio = Random(4)
+    pedidos = [(i * 20, sorteio.randrange(100, 500) * lentidao) for i in range(1000)]
+    instantes = range(5000, 20000, 10)
+    dentro = [sum(c <= t < c + d for c, d in pedidos) for t in instantes]
+    espera = sum(d for c, d in pedidos) / len(pedidos)
+    return espera, sum(dentro) / len(dentro)
+
+for lentidao in (1, 3):
+    espera, dentro = medir(lentidao)
+    print(f"tempo médio {espera:.0f} ms: {dentro:.1f} conexões em uso")
+'''
+pergunta = "Com o tempo normal, cerca de 15 conexões ficam em uso. Se cada consulta demorar 3 vezes mais, quantas ficam: 15, 45 ou 150?"
+resposta = "Cerca de 45, e a contagem mostra 44,8. A taxa de chegada não mudou. A lei de Little prevê isso: 50 por segundo × 0,879 segundo = 43,9. A pequena diferença existe porque a contagem olha só uma parte da simulação."
+
+[rodar]
+intro = "Compare as duas linhas da saída. Depois faça a conta à mão: divida o tempo por 1.000 para virar segundos e multiplique por 50."
+
+[[linhas]]
+n = 1
+faz = "Traz o gerador de sorteios."
+porque = "Com semente fixa, a lista de tempos é sempre a mesma."
+[[linhas]]
+n = 3
+faz = "Cria a função que mede uma situação."
+porque = "O mesmo teste roda com o banco normal e com o banco lento."
+[[linhas]]
+n = 4
+faz = "Prepara o sorteio com a semente 4."
+porque = "As duas medições usam os mesmos tempos de base, então só a lentidão muda."
+[[linhas]]
+n = 5
+faz = "Cria 1.000 pares: quando chegou e quanto durou."
+porque = "Uma chegada a cada 20 ms são 50 por segundo. É o λ (lambda) da lei."
+[[linhas]]
+n = 6
+faz = "Escolhe instantes para olhar, de 5 a 20 segundos."
+porque = "O começo fica de fora: o sistema ainda está enchendo e a lei vale para a média em regime estável."
+[[linhas]]
+n = 7
+faz = "Conta, em cada instante, quantas consultas já chegaram e não terminaram."
+porque = "É a lotação medida de verdade, sem usar a fórmula."
+[[linhas]]
+n = 8
+faz = "Calcula o tempo médio."
+porque = "É o W da lei: o tempo todo dentro do sistema, não só o de processamento."
+[[linhas]]
+n = 9
+faz = "Devolve o tempo e a lotação média."
+porque = "A lotação é o L da lei."
+[[linhas]]
+n = 11
+faz = "Testa o banco normal e o banco 3 vezes mais lento."
+porque = "Ninguém mexe na quantidade de clientes."
+[[linhas]]
+n = 12
+faz = "Mede a situação."
+porque = "A função devolve os dois valores juntos."
+[[linhas]]
+n = 13
+faz = "Mostra o tempo e as conexões em uso."
+porque = "É aqui que a demora vira lotação."
+
+[arquitetura]
+decisao = "O serviço usa no máximo 30 conexões, o dobro das 15 do dia normal, e cada consulta espera até 200 ms por uma vaga antes de responder \"tente de novo\". A restrição é o banco de dados, que aceita 200 conexões divididas entre seis serviços. O preço: se o banco ficar 3 vezes mais lento, parte das consultas será recusada, porque seriam necessárias 45."
+validade = """
+**A chegada ou o tempo mudarem.** Refaça a conta quando a taxa ou a duração média mudar. O número 30 não é uma constante da natureza.
+
+**O sistema não estiver estável.** Se chega mais do que sai, a lotação cresce sem parar e não existe média para calcular. Antes da lei, confira se a vazão acompanha a chegada.
+
+**A folga precisar de garantia.** A lei fala de médias. O pico se estuda com medição ou simulação, porque a média não diz quanto ele sobe.
+"""
+[[arquitetura.opcoes]]
+nome = "30 conexões, com espera curta e recusa"
+ganha = "Protege o banco e deixa folga para a variação do dia normal."
+custa = "Recusa pedidos quando o banco fica muito lento."
+motivo = "Escolhida: 6 serviços de 30 usam 180 das 200 conexões."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "15 conexões, a média exata"
+ganha = "Usa o mínimo do banco."
+custa = "Qualquer variação vira fila."
+motivo = "Recusada: a média é o meio, e metade do tempo a necessidade passa dela."
+[[arquitetura.opcoes]]
+nome = "Abrir quantas conexões forem pedidas"
+ganha = "Ninguém é recusado pelo serviço."
+custa = "Um banco lento recebe cada vez mais conexões e fica mais lento."
+motivo = "Recusada: transfere o problema para os outros cinco serviços."
+
+[quebre]
+intro = "Alguém anotou o tempo do painel, que está em milissegundos, e calculou o tamanho do conjunto de conexões."
+codigo = '''
+por_segundo = 50
+tempo = 300
+conexoes = por_segundo * tempo
+print(f"abrir {conexoes} conexões")
+'''
+ler = "O programa pede 15.000 conexões, sem erro nenhum. A taxa está em pedidos por **segundo** e o tempo em **milissegundos**. O resultado saiu mil vezes maior."
+conserto = '''
+por_segundo = 50
+tempo_ms = 300
+conexoes = por_segundo * tempo_ms / 1000
+print(f"em média {conexoes:.0f} conexões em uso")
+'''
+porque = "Chegada e tempo precisam usar a mesma unidade de tempo. O resultado certo é 15, e é uma **média**: serve de ponto de partida para o limite, não como o próprio limite."
+
+[agora]
+pedido = "Descubra quanto custa usar a média exata como limite. Simule 3.000 consultas em uma fila por ordem de chegada, com um número fixo de conexões, e mostre a espera média para 14, 15, 16 e 20. A chegada varia um pouco dentro de cada intervalo de 20 ms."
+dica = "Guarde em uma lista a hora em que cada conexão fica livre. Cada consulta pega a conexão que libera primeiro, com `min`, e começa quando as duas estiverem prontas."
+solucao = '''
+from random import Random
+
+def espera_media(vagas):
+    sorteio = Random(4)
+    livre_em = [0] * vagas
+    esperas = 0
+    for i in range(3000):
+        chegou = i * 20 + sorteio.randrange(20)
+        vaga = livre_em.index(min(livre_em))
+        comeco = max(chegou, livre_em[vaga])
+        livre_em[vaga] = comeco + sorteio.randrange(100, 500)
+        esperas += comeco - chegou
+    return esperas / 3000
+
+for vagas in (14, 15, 16, 20):
+    print(f"{vagas} conexões: espera média de {espera_media(vagas):.0f} ms")
+'''
+explica = "Com 14, a espera média passa de 1,9 segundo e continuaria subindo em uma simulação mais longa, porque chega mais trabalho do que sai. Com 15 são 117 ms, com 16 são 10 e com 20 não há espera visível. Perto do limite, uma conexão a mais vale muito; longe dele, quase nada. Chegadas mais irregulares que estas pediriam mais folga."
+
+[lembrar]
+resumo = "Lotação média = taxa de chegada × tempo médio, com as mesmas unidades e em um sistema estável."
+[[lembrar.perguntas]]
+p = "O tempo de resposta dobrou e o tráfego não mudou. O que acontece com as conexões em uso?"
+r = "Dobram, em média. A demora ocupa vagas do mesmo jeito que clientes novos."
+[[lembrar.perguntas]]
+p = "Por que não usar o resultado da lei como limite exato?"
+r = "Porque ele é uma média. A necessidade passa dele com frequência, e no limite exato cada variação vira fila."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"quais são as condições para usar a lei de Little?\""
+r = "Médias finitas, um sistema estável no período medido e o mesmo limite para contar chegadas, tempo e lotação. Ela não exige saber a distribuição dos tempos, e também não diz nada sobre o pico."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Little (1961), A proof for the queuing formula: L = λW"
+url = "https://doi.org/10.1287/opre.9.3.383"
+apoia = "A prova da relação entre lotação, chegada e tempo, com as condições em que ela vale. DOI 10.1287/opre.9.3.383."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Little (2011), Little's Law as Viewed on Its 50th Anniversary"
+url = "https://doi.org/10.1287/opre.1110.0940"
+apoia = "O uso da lei na prática, inclusive em arquitetura de computadores, cinquenta anos depois. DOI 10.1287/opre.1110.0940."
+
+[[visuais]]
+id = "museu"
+secao = "imagine"
+titulo = "A mesma bilheteria, o triplo de gente"
+como = "Cada ponto são 10 pessoas. A porta recebe 120 por hora nos dois casos. Muda só o tempo da visita."
+alt = "Duas salas de museu: com visita de meia hora há 6 pontos, 60 pessoas; com visita de uma hora e meia há 18 pontos, 180 pessoas"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M26 82L106 44L186 82Z" fill="#222c38" stroke="#94a3b8" stroke-width="2"/><path d="M34 84H178V200H34Z" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="106" y="76" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">30 min</text><circle cx="56" cy="110" r="7" fill="#6aaeff"/><circle cx="76" cy="110" r="7" fill="#6aaeff"/><circle cx="96" cy="110" r="7" fill="#6aaeff"/><circle cx="116" cy="110" r="7" fill="#6aaeff"/><circle cx="136" cy="110" r="7" fill="#6aaeff"/><circle cx="156" cy="110" r="7" fill="#6aaeff"/><text x="106" y="226" font-size="18" fill="#6aaeff" text-anchor="middle" font-weight="700">60 pessoas</text><path d="M214 82L294 44L374 82Z" fill="#222c38" stroke="#94a3b8" stroke-width="2"/><path d="M222 84H366V200H222Z" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="294" y="76" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">90 min</text><circle cx="244" cy="110" r="7" fill="#facc15"/><circle cx="264" cy="110" r="7" fill="#facc15"/><circle cx="284" cy="110" r="7" fill="#facc15"/><circle cx="304" cy="110" r="7" fill="#facc15"/><circle cx="324" cy="110" r="7" fill="#facc15"/><circle cx="344" cy="110" r="7" fill="#facc15"/><circle cx="244" cy="140" r="7" fill="#facc15"/><circle cx="264" cy="140" r="7" fill="#facc15"/><circle cx="284" cy="140" r="7" fill="#facc15"/><circle cx="304" cy="140" r="7" fill="#facc15"/><circle cx="324" cy="140" r="7" fill="#facc15"/><circle cx="344" cy="140" r="7" fill="#facc15"/><circle cx="244" cy="170" r="7" fill="#facc15"/><circle cx="264" cy="170" r="7" fill="#facc15"/><circle cx="284" cy="170" r="7" fill="#facc15"/><circle cx="304" cy="170" r="7" fill="#facc15"/><circle cx="324" cy="170" r="7" fill="#facc15"/><circle cx="344" cy="170" r="7" fill="#facc15"/><text x="294" y="226" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">180 pessoas</text><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle">entram 120 por hora nos dois</text><text x="106" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">120 × 0,5 h</text><text x="294" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">120 × 1,5 h</text></svg>
+'''
+
+[[visuais]]
+id = "espera"
+secao = "agora"
+titulo = "Perto do limite, uma conexão a mais muda tudo"
+como = "Barras com a espera média da simulação. A primeira passa da escala: são 1.977 ms."
+alt = "Espera média de 1.977 ms com 14 conexões, 117 com 15, 10 com 16 e 0 com 20"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M40 210H380" fill="none" stroke="#94a3b8" stroke-width="2"/><rect x="60" y="50" width="54" height="160" rx="3" fill="#fb8b8b"/><text x="87" y="42" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">1.977 ms</text><text x="87" y="232" font-size="16" fill="#e6edf3" text-anchor="middle">14</text><rect x="144" y="116" width="54" height="94" rx="3" fill="#facc15"/><text x="171" y="108" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">117 ms</text><text x="171" y="232" font-size="16" fill="#e6edf3" text-anchor="middle">15</text><rect x="228" y="201" width="54" height="9" rx="3" fill="#34d399"/><text x="255" y="193" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">10 ms</text><text x="255" y="232" font-size="16" fill="#e6edf3" text-anchor="middle">16</text><rect x="312" y="208" width="54" height="2" rx="3" fill="#34d399"/><text x="339" y="200" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">0 ms</text><text x="339" y="232" font-size="16" fill="#e6edf3" text-anchor="middle">20</text><path d="M52 92L122 78M52 102L122 88" fill="none" stroke="#0f1419" stroke-width="5"/><text x="210" y="256" font-size="15" fill="#a9b7c6" text-anchor="middle">conexões disponíveis</text><text x="200" y="22" font-size="16" fill="#e6edf3" text-anchor="middle">espera média</text></svg>
+'''
+
+[[visuais]]
+id = "conta"
+secao = "rodar"
+titulo = "A lei tem três partes, e duas dão a terceira"
+como = "Leia da esquerda para a direita. Os valores são do banco normal da aula."
+alt = "Chegada de 50 por segundo vezes tempo de 0,293 segundo é igual a 14,6 pedidos dentro do serviço"
+svg = '''
+<svg viewBox="0 0 400 170" font-family="system-ui"><rect width="400" height="170" fill="#0f1419"/><rect x="10" y="40" width="108" height="76" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="64.0" y="75.0" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">λ = 50</text><text x="64.0" y="95.0" font-size="15" fill="#a9b7c6" text-anchor="middle">por segundo</text><text x="134" y="86" font-size="26" fill="#e6edf3" text-anchor="middle" font-weight="700">×</text><rect x="150" y="40" width="104" height="76" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="202.0" y="75.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">W = 0,293</text><text x="202.0" y="95.0" font-size="15" fill="#a9b7c6" text-anchor="middle">segundo</text><text x="270" y="86" font-size="26" fill="#e6edf3" text-anchor="middle" font-weight="700">=</text><rect x="286" y="40" width="104" height="76" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="338.0" y="75.0" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">L = 14,6</text><text x="338.0" y="95.0" font-size="15" fill="#a9b7c6" text-anchor="middle">lá dentro</text><text x="64" y="142" font-size="16" fill="#a9b7c6" text-anchor="middle">chegada</text><text x="202" y="142" font-size="16" fill="#a9b7c6" text-anchor="middle">tempo</text><text x="338" y="142" font-size="16" fill="#a9b7c6" text-anchor="middle">lotação</text></svg>
+'''

@@ -1,0 +1,190 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Quando uma tela espera várias chamadas em paralelo, ela termina junto com a mais lenta. Uma lentidão rara em cada serviço vira uma lentidão comum na tela."
+imagine = """
+O ônibus da excursão sai quando as 40 pessoas chegarem. Cada uma é pontual em 99 de cada 100 passeios. Parece um grupo confiável. Mesmo assim, em 1 de cada 3 passeios o ônibus sai atrasado, porque um único atraso segura todo mundo.
+
+O passeio sente o atraso de qualquer pessoa, e quanto maior o grupo, maior a chance de haver uma.
+"""
+
+[preveja]
+intro = "**O caso.** No Banco Alameda, fictício, cada serviço responde devagar em 1% das vezes. A tela inicial chama vários ao mesmo tempo e só aparece quando o último responde. O programa simula 5.000 telas com semente fixa e compara com a conta. Ele supõe que as lentidões são **independentes**: uma não provoca a outra."
+codigo = '''
+from random import Random
+
+sorteio = Random(7)
+
+def tela_lenta(chamadas):
+    return any(sorteio.random() < 0.01 for _ in range(chamadas))
+
+for chamadas in (1, 10, 100):
+    vistas = sum(tela_lenta(chamadas) for _ in range(5000)) / 5000
+    conta = 1 - 0.99 ** chamadas
+    print(f"chamadas {chamadas}: {vistas:.1%} lentas, conta {conta:.1%}")
+'''
+pergunta = "Com 100 chamadas em paralelo, quantas telas ficam lentas: 1%, 10% ou mais da metade?"
+resposta = "Mais da metade: 63,9% na simulação e 63,4% na conta. Dean e Barroso usam esse mesmo cenário no artigo de 2013. O 1% de cada serviço continua igual. O que mudou foi a quantidade de chances de encontrar um lento."
+
+[rodar]
+intro = "Compare as duas porcentagens de cada linha. Elas ficam próximas porque a conta e o sorteio partem da mesma suposição de independência."
+
+[[linhas]]
+n = 1
+faz = "Traz o gerador de sorteios."
+porque = "A semente fixa repete a mesma história em toda execução."
+[[linhas]]
+n = 3
+faz = "Prepara o sorteio."
+porque = "Todas as telas usam a mesma sequência."
+[[linhas]]
+n = 5
+faz = "Cria a função que simula uma tela."
+porque = "Devolve verdadeiro se a tela ficou lenta."
+[[linhas]]
+n = 6
+faz = "Sorteia cada chamada e pergunta se alguma foi lenta."
+porque = "`any` é a regra da tela: uma chamada lenta já é suficiente."
+[[linhas]]
+n = 8
+faz = "Testa três quantidades de chamadas."
+porque = "O serviço é o mesmo nas três."
+[[linhas]]
+n = 9
+faz = "Simula 5.000 telas e tira a proporção de lentas."
+porque = "É o que um painel mostraria."
+[[linhas]]
+n = 10
+faz = "Calcula a chance pela fórmula."
+porque = "`0.99 ** chamadas` é a chance de todas serem rápidas. O resto é a chance de ao menos uma ser lenta."
+[[linhas]]
+n = 11
+faz = "Mostra as duas."
+porque = "Se elas discordassem muito, a conta ou a suposição estaria errada."
+
+[arquitetura]
+decisao = "A tela inicial passa a depender de uma única chamada, para um resumo já pronto com saldo e avisos. As outras 39 informações aparecem se chegarem em até 200 ms, e o espaço delas fica reservado se não chegarem. A restrição é a meta de 99% das telas em até 300 ms. O preço é manter o resumo atualizado e aceitar que ele tenha alguns segundos de atraso, com o horário à vista."
+validade = """
+**Uma informação virar obrigatória.** Cada item que a tela não pode dispensar volta para a conta. Com 5 obrigatórios de 99%, a chance de tudo ser rápido cai para 95,1%.
+
+**A lentidão tiver causa comum.** Se todos os serviços usam o mesmo banco, eles ficam lentos juntos e a conta independente não descreve o caso. O remédio está no banco.
+
+**O resumo atrasar demais.** Se a pessoa precisa do valor exato para decidir um pagamento, consulte a fonte naquele momento.
+"""
+[[arquitetura.opcoes]]
+nome = "Um resumo obrigatório, o resto opcional"
+ganha = "A meta passa a depender de uma chamada."
+custa = "Manter o resumo e desenhar a tela incompleta."
+motivo = "Escolhida: ataca a quantidade de esperas, que é a causa."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Exigir mais de cada serviço"
+ganha = "Nenhuma mudança na tela."
+custa = "Cada um dos 40 precisaria ser rápido em 99,975% das vezes."
+motivo = "Recusada: são 40 equipes atrás de uma meta muito cara."
+[[arquitetura.opcoes]]
+nome = "Enviar cada chamada em dobro quando demora"
+ganha = "Corta a cauda sem mudar os serviços."
+custa = "Mais carga, e só serve para leitura ou operação que pode repetir."
+motivo = "Recusada como solução única: boa para a chamada do resumo, mas mantém 40 dependências."
+
+[quebre]
+intro = "Uma equipe promete a tela rápida com o raciocínio: cada um dos 40 serviços é rápido em 99% das vezes, então a tela também é."
+codigo = '''
+servicos = [0.99] * 40
+tela = sum(servicos) / len(servicos)
+print(f"telas rápidas: {tela:.1%}")
+'''
+ler = "O programa mostra 99,0%. Ele tirou a **média** das chances. Mas a tela não recebe um serviço sorteado: ela precisa dos 40 ao mesmo tempo."
+conserto = '''
+from math import prod
+
+servicos = [0.99] * 40
+tela = prod(servicos)
+print(f"telas rápidas: {tela:.1%}")
+'''
+porque = "Para eventos independentes que precisam acontecer juntos, as chances se multiplicam. O resultado é 66,9%: uma em cada três telas é lenta. O mesmo engano aparece quando alguém tira a média dos p99 de vários serviços e chama o resultado de p99 da tela."
+
+[agora]
+pedido = "Dean e Barroso descrevem o pedido de reserva: se a resposta não chegar em um prazo curto, envie uma cópia a outra réplica e use a que chegar primeiro. Simule 2.000 telas de 40 chamadas. Uma chamada leva 1.000 ms em 1% das vezes, 50 ms em cerca de 4% e 10 ms no resto. Envie a cópia após 20 ms. Compare telas lentas e envios."
+dica = "Se a primeira resposta levar mais de 20 ms, o tempo final é o menor entre ela e `20 + segunda`. A função pode devolver o tempo e quantos envios fez."
+solucao = '''
+from random import Random
+
+sorteio = Random(7)
+
+def servico():
+    if sorteio.random() < 0.01:
+        return 1000
+    return 50 if sorteio.random() < 0.04 else 10
+
+def chamar(reserva):
+    primeira = servico()
+    if not reserva or primeira <= 20:
+        return primeira, 1
+    return min(primeira, 20 + servico()), 2
+
+def simular(reserva):
+    lentas = envios = 0
+    for _ in range(2000):
+        respostas = [chamar(reserva) for _ in range(40)]
+        lentas += max(tempo for tempo, _ in respostas) >= 1000
+        envios += sum(quantos for _, quantos in respostas)
+    return lentas / 2000, envios / 80000
+
+for reserva in (False, True):
+    lentas, envios = simular(reserva)
+    print(f"reserva {reserva}: {lentas:.1%} lentas, {envios:.2f} envio por chamada")
+'''
+explica = "As telas lentas caem de 32,6% para 0,2%, com 5% de envios a mais. O ganho depende de a segunda réplica ser independente da primeira. Se a lentidão for sobrecarga geral, a cópia piora o problema. E um pagamento só pode ser enviado em dobro se o serviço reconhecer a repetição."
+
+[lembrar]
+resumo = "Esperar todos é esperar o mais lento: conte quantas chamadas são obrigatórias."
+[[lembrar.perguntas]]
+p = "Cada serviço é rápido em 99% das vezes. Por que a tela com 40 chamadas não é?"
+r = "Porque ela precisa que todas sejam rápidas ao mesmo tempo. Se forem independentes, isso acontece em 66,9% das vezes."
+[[lembrar.perguntas]]
+p = "Quando o pedido de reserva é perigoso?"
+r = "Quando o sistema já está sobrecarregado, porque aumenta a carga, e quando a operação não pode ser repetida."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"como você reduziria a cauda de uma tela com muitas dependências?\""
+r = "Primeiro, menos esperas obrigatórias. Depois, prazo e resposta parcial. Só então técnicas como o pedido de reserva, com limite de envios extras."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dean e Barroso (2013), The tail at scale"
+url = "https://doi.org/10.1145/2408776.2408794"
+apoia = "O cenário de 100 servidores com 63% de pedidos lentos, e o pedido de reserva enviado depois de uma espera curta. DOI 10.1145/2408776.2408794."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "DeCandia e outros (2007), Dynamo: Amazon's highly available key-value store"
+url = "https://doi.org/10.1145/1294261.1294281"
+apoia = "Metas de tempo medidas no percentil 99,9, e não na média. DOI 10.1145/1294261.1294281."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "Quem chega por último marca a hora da saída"
+como = "Ilustração. Cada ponto é uma pessoa. O ponto amarelo ainda está a caminho, e o ônibus cheio espera por ele."
+alt = "Ônibus parado com quase todos os lugares ocupados, uma pessoa ainda na rua e um relógio mostrando 20 minutos de atraso"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M10 206H390" fill="none" stroke="#94a3b8" stroke-width="3"/><rect x="30" y="70" width="230" height="116" rx="16" fill="#16273d" stroke="#6aaeff" stroke-width="3"/><rect x="46" y="88" width="40" height="34" rx="5" fill="#0f1419"/><circle cx="66" cy="107" r="9" fill="#6aaeff"/><rect x="96" y="88" width="40" height="34" rx="5" fill="#0f1419"/><circle cx="116" cy="107" r="9" fill="#6aaeff"/><rect x="146" y="88" width="40" height="34" rx="5" fill="#0f1419"/><circle cx="166" cy="107" r="9" fill="#6aaeff"/><rect x="196" y="88" width="40" height="34" rx="5" fill="#0f1419"/><circle cx="216" cy="107" r="9" fill="#6aaeff"/><circle cx="58" cy="146" r="6" fill="#6aaeff"/><circle cx="78" cy="146" r="6" fill="#6aaeff"/><circle cx="98" cy="146" r="6" fill="#6aaeff"/><circle cx="118" cy="146" r="6" fill="#6aaeff"/><circle cx="138" cy="146" r="6" fill="#6aaeff"/><circle cx="158" cy="146" r="6" fill="#6aaeff"/><circle cx="178" cy="146" r="6" fill="#6aaeff"/><circle cx="198" cy="146" r="6" fill="#6aaeff"/><circle cx="218" cy="146" r="6" fill="#6aaeff"/><circle cx="82" cy="188" r="17" fill="#0a0e12" stroke="#94a3b8" stroke-width="2.5"/><circle cx="208" cy="188" r="17" fill="#0a0e12" stroke="#94a3b8" stroke-width="2.5"/><g class="move"><circle cx="350" cy="150" r="11" fill="#facc15"/><path d="M350 162V188M338 170H362M350 188L341 204M350 188L359 204" fill="none" stroke="#facc15" stroke-width="4"/><animateTransform attributeName="transform" type="translate" values="22 0;-50 0;-50 0" keyTimes="0;.8;1" dur="4s" repeatCount="indefinite"/></g><text x="145" y="44" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">39 já chegaram</text><text x="326" y="60" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">falta 1</text><text x="326" y="84" font-size="15" fill="#a9b7c6" text-anchor="middle">atraso: 20 min</text><text x="200" y="230" font-size="16" fill="#e6edf3" text-anchor="middle">o passeio inteiro atrasa 20 min</text></svg>
+'''
+
+[[visuais]]
+id = "curva"
+secao = "rodar"
+titulo = "O serviço fica igual; a tela piora a cada chamada nova"
+como = "Linha com a porcentagem de telas lentas pela conta `1 - 0,99^n`. O eixo de baixo é o número de chamadas."
+alt = "Linha que sobe de 1% com uma chamada para 9,6% com 10, 33% com 40 e 63% com 100"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M50 220H380M50 30V220" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M50 220.0 L65 206.8 L80 194.2 L95 182.2 L110 170.8 L125 160.0 L140 149.7 L155 139.9 L170 130.6 L185 121.8 L200 113.4 L215 105.3 L230 97.7 L245 90.5 L260 83.6 L275 77.1 L290 70.8 L305 64.9 L320 59.3 L335 53.9 L350 48.8" fill="none" stroke="#f472b6" stroke-width="4"/><circle cx="80" cy="194.2" r="6" fill="#facc15"/><text x="94" y="212" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">9,6%</text><circle cx="170" cy="130.6" r="6" fill="#facc15"/><text x="160" y="118" font-size="17" fill="#e6edf3" text-anchor="end" font-weight="700">33%</text><circle cx="350" cy="48.8" r="6" fill="#facc15"/><text x="344" y="34" font-size="17" fill="#e6edf3" text-anchor="end" font-weight="700">63%</text><text x="80" y="242" font-size="15" fill="#a9b7c6" text-anchor="middle">10</text><text x="170" y="242" font-size="15" fill="#a9b7c6" text-anchor="middle">40</text><text x="350" y="242" font-size="15" fill="#a9b7c6" text-anchor="middle">100</text><text x="215" y="262" font-size="15" fill="#a9b7c6" text-anchor="middle">chamadas em paralelo</text><text x="60" y="24" font-size="15" fill="#a9b7c6" text-anchor="start">telas lentas</text></svg>
+'''
+
+[[visuais]]
+id = "reserva"
+secao = "agora"
+titulo = "A cópia só sai para quem demora"
+como = "Sequência de cima para baixo. A segunda réplica recebe o pedido só depois de 20 ms sem resposta."
+alt = "A tela pede à réplica A, espera 20 ms, pede à réplica B, recebe a resposta de B e cancela o pedido a A"
+spec = '''{"type": "sequence", "title": "", "represents": "um pedido de reserva", "width": 640, "tipos": {"silver": "Lenta agora", "app": "Quem pede", "gold": "Responde antes"}, "participants": [{"id": "a", "label": "Réplica A", "kind": "silver"}, {"id": "t", "label": "Tela", "kind": "app"}, {"id": "b", "label": "Réplica B", "kind": "gold"}], "messages": [{"from": "t", "to": "a", "label": "0 ms: pede", "kind": "sync"}, {"from": "t", "to": "b", "label": "20 ms: pede cópia", "kind": "sync"}, {"from": "b", "to": "t", "label": "30 ms: resposta", "kind": "return"}, {"from": "t", "to": "a", "label": "cancela", "kind": "sync"}]}'''

@@ -1,0 +1,177 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Scaling up means using a bigger machine. Scaling out means using more machines. Either way, you only gain if you increase the resource that is at its limit."
+imagine = """
+The pizzeria is slow. The owner buys two more ovens, and it is still slow. In the kitchen a single person stretches the dough, at 50 bases an hour. With one oven or three, 50 pizzas come out each hour.
+
+The money went on the oven because it is big and in plain sight. The limit was in the hands of the person stretching the dough.
+"""
+
+[preveja]
+intro = "**The case.** At Banco Alameda, a fictional bank, each request uses 12 ms of processor in the application and 2 ms of writing in the database. Each application machine has 4 cores, that is, 4,000 ms of processor per second. The database writes one transaction at a time, a simplification for the lesson. Every number is invented."
+codigo = '''
+app_ms = 12
+database_ms = 2
+for machines in (1, 2, 4, 8):
+    app = machines * 4000 / app_ms
+    database = 1000 / database_ms
+    ceiling = min(app, database)
+    limit = "application" if app < database else "database"
+    print(f"machines {machines}: {ceiling:.0f} requests per second, limit: {limit}")
+'''
+pergunta = "The team goes from 4 to 8 machines. How much does the total of requests per second grow: does it double, grow a little or stay the same?"
+resposta = "It stays the same: 500 with 4 and 500 with 8. The second machine did help, from 333 to 500. From there on the limit is the database, and the application gains capacity that nobody can use."
+
+[rodar]
+intro = "Look at the word at the end of each line. The moment it changes from `application` to `database` is the moment to stop buying machines."
+
+[[linhas]]
+n = 1
+faz = "Stores the processor time a request uses in the application."
+porque = "It comes from measurement: processor time divided by requests."
+[[linhas]]
+n = 2
+faz = "Stores the writing time in the database."
+porque = "It is small, so nobody suspects it."
+[[linhas]]
+n = 3
+faz = "Tests four numbers of machines."
+porque = "This is scaling out."
+[[linhas]]
+n = 4
+faz = "Works out how many requests the application can take."
+porque = "It grows with the number of machines."
+[[linhas]]
+n = 5
+faz = "Works out how many requests the database can take."
+porque = "It doesn't depend on `machines`: there is one database for all of them."
+[[linhas]]
+n = 6
+faz = "Keeps the smaller of the two."
+porque = "The request goes through both places, so the tighter one rules."
+[[linhas]]
+n = 7
+faz = "Finds out which one is tighter."
+porque = "Knowing the name of the limit is worth more than knowing the total."
+[[linhas]]
+n = 8
+faz = "Shows the total and the limit."
+porque = "A capacity report that doesn't name the limit invites the wrong purchase."
+
+[arquitetura]
+decisao = "The bank has to serve 800 requests per second next year. The team merges two writes into one, which cuts database use from 2 to 1 ms per request and takes its limit to 1,000. The application needs 3 machines and gets 4, so that one can fail. The price is three weeks of work and an audit record written together with the payment, which means revising the tests."
+validade = """
+**Demand goes past 1,000 per second.** The database becomes the limit again. The next step is a bigger machine for it, which usually needs little change to the code.
+
+**The biggest machine available isn't enough.** Then writes have to be split between databases, at the cost of choosing a key and losing transactions across parts.
+
+**The profile changes.** A heavy report on the same database changes the 2 ms. Measure again before repeating the sum.
+"""
+[[arquitetura.opcoes]]
+nome = "Reduce the work in the database"
+ganha = "Doubles the limit with no new machine."
+custa = "Three weeks of work and tests."
+motivo = "Chosen: it tackles the limiting resource and covers the 800."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "The database on a bigger machine"
+ganha = "Little change to the code."
+custa = "A higher monthly cost and a window for the switch."
+motivo = "Turned down for now: it is the next step if demand goes past 1,000."
+[[arquitetura.opcoes]]
+nome = "Split the data between several databases"
+ganha = "Writes grow with the number of parts."
+custa = "A key to split by, transfers between parts and harder operations."
+motivo = "Turned down: it solves a size the bank doesn't have yet."
+
+[quebre]
+intro = "The application now runs on two machines. The person's session stayed in the memory of the machine where she logged in."
+codigo = '''
+memories = [{}, {}]
+
+def serve(number, action, person):
+    sessions = memories[number % 2]
+    if action == "log in":
+        sessions[person] = "connected"
+    return sessions[person]
+
+print(serve(0, "log in", "Iara"))
+print(serve(1, "see balance", "Iara"))
+'''
+ler = "The first line works and the second fails with `KeyError: 'Iara'`. Request 0 went to machine 0, which kept the session. Request 1 went to machine 1, which has never seen Iara. To her, the bank \"forgot\" the login."
+conserto = '''
+sessions = {}
+
+def serve(machine, action, person):
+    if action == "log in":
+        sessions[person] = f"connected by machine {machine}"
+    return sessions[person]
+
+print(serve(0, "log in", "Iara"))
+print(serve(1, "see balance", "Iara"))
+'''
+porque = "To scale out, any machine must be able to serve any request. State leaves the memory and goes to a shared place, such as a database or a cache. Here the single dictionary plays that part. The shared place goes into the sum: it has a limit too."
+
+[agora]
+pedido = "Not all work can be split. Suppose 5% of each task needs coordination and can't be done in parallel. The gain with `n` machines is `1 / (0.05 + 0.95 / n)`, the sum known as Amdahl's law. Show the gain for 1, 2, 4, 8, 16 and 64."
+dica = "Go through the numbers with a `for` and show the gain with one decimal place. Then think about what happens to `0.95 / n` when `n` is huge."
+solucao = '''
+coordination = 0.05
+for n in (1, 2, 4, 8, 16, 64):
+    gain = 1 / (coordination + (1 - coordination) / n)
+    print(f"machines {n}: {gain:.1f} times")
+print(f"ceiling: {1 / coordination:.0f} times")
+'''
+explica = "With 8 machines the gain is 5.9 times. With 64, only 15.4. The ceiling is 20, however many machines there are. The sum assumes a problem of fixed size and no extra cost of communication. In real systems, coordination can grow with the number of machines, and the total may even fall."
+
+[lembrar]
+resumo = "Find the resource at its limit before choosing between a bigger machine and more machines."
+[[lembrar.perguntas]]
+p = "Why might doubling the application machines gain nothing?"
+r = "Because the request also goes through another resource, and that one is at its limit."
+[[lembrar.perguntas]]
+p = "What does an application need in order to scale out?"
+r = "Any machine has to be able to serve any request. The person's state lives outside the memory of a single machine."
+[[lembrar.perguntas]]
+p = "In an interview: \"when would you choose a bigger machine?\""
+r = "When the limit is in something hard to split, such as writes to a database, and a bigger machine still exists at an acceptable price. It has a ceiling and, on its own, it is still a single point of failure."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Amdahl (1967), Validity of the single processor approach to achieving large scale computing capabilities"
+url = "https://doi.org/10.1145/1465482.1465560"
+apoia = "The origin of the argument that there are limits to linking many machines for one task. We read the abstract; the formula is the form used today. DOI 10.1145/1465482.1465560."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "McSherry, Isard and Murray (2015), Scalability! But at what COST?"
+url = "https://www.usenix.org/conference/hotos15/workshop-program/presentation/mcsherry"
+apoia = "The proposal to compare a distributed system with a good single-threaded version before praising how it scales."
+
+[[visuais]]
+id = "cozinha"
+secao = "imagine"
+titulo = "Three ovens don't speed up one person on the dough"
+como = "Illustration. Follow it from left to right. The number below is how much each stage can do in an hour."
+alt = "One person stretches 50 bases an hour and feeds three ovens that together could bake 180; two ovens are empty"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><circle cx="80" cy="66" r="20" fill="#facc15"/><path d="M58 58Q80 26 102 58Z" fill="#e6edf3" stroke="#e6edf3" stroke-width="2"/><path d="M80 88V140M80 104L50 128M80 104L112 128" fill="none" stroke="#facc15" stroke-width="7"/><rect x="20" y="140" width="122" height="14" rx="3" fill="#8b5e34"/><ellipse cx="80" cy="136" rx="34" ry="7" fill="#f3e3c0"/><path d="M34 154V200M128 154V200" fill="none" stroke="#8b5e34" stroke-width="6"/><path d="M152 120 L212 120" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M212.0 120.0L202.0 126.0L202.0 114.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M152 120 L212 120"/></circle><rect x="222" y="70" width="50" height="96" rx="8" fill="#222c38" stroke="#94a3b8" stroke-width="2"/><rect x="229" y="104" width="36" height="44" rx="4" fill="#0a0e12"/><ellipse cx="247" cy="138" rx="15" ry="5" fill="#facc15"/><path d="M234 148H260" fill="none" stroke="#fb8b8b" stroke-width="4"/><circle cx="234" cy="86" r="4" fill="#94a3b8"/><circle cx="247" cy="86" r="4" fill="#94a3b8"/><circle cx="260" cy="86" r="4" fill="#94a3b8"/><rect x="278" y="70" width="50" height="96" rx="8" fill="#222c38" stroke="#94a3b8" stroke-width="2"/><rect x="285" y="104" width="36" height="44" rx="4" fill="#0a0e12"/><circle cx="290" cy="86" r="4" fill="#94a3b8"/><circle cx="303" cy="86" r="4" fill="#94a3b8"/><circle cx="316" cy="86" r="4" fill="#94a3b8"/><rect x="334" y="70" width="50" height="96" rx="8" fill="#222c38" stroke="#94a3b8" stroke-width="2"/><rect x="341" y="104" width="36" height="44" rx="4" fill="#0a0e12"/><circle cx="346" cy="86" r="4" fill="#94a3b8"/><circle cx="359" cy="86" r="4" fill="#94a3b8"/><circle cx="372" cy="86" r="4" fill="#94a3b8"/><text x="80" y="226" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">50 an hour</text><text x="303" y="196" font-size="18" fill="#94a3b8" text-anchor="middle" font-weight="700">180 an hour</text><text x="303" y="218" font-size="15" fill="#a9b7c6" text-anchor="middle">2 empty ovens</text><text x="303" y="52" font-size="16" fill="#e6edf3" text-anchor="middle">new ovens</text></svg>
+'''
+
+[[visuais]]
+id = "teto"
+secao = "rodar"
+titulo = "After the second machine, money doesn't turn into requests"
+como = "The grey bar is what the application could take. The blue part is what really gets through. The yellow line is the database."
+alt = "Bars for 1, 2, 4 and 8 machines; what gets through is 333 and then always 500, while application capacity rises to 2,667"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><path d="M40 220H384" fill="none" stroke="#94a3b8" stroke-width="2"/><rect x="60" y="198.022" width="50" height="22.0" rx="3" fill="#334155"/><rect x="60" y="198.022" width="50" height="22.0" rx="3" fill="#6aaeff"/><text x="85" y="215" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">333</text><text x="85" y="242" font-size="16" fill="#e6edf3" text-anchor="middle">1</text><rect x="142" y="175.978" width="50" height="44.0" rx="3" fill="#334155"/><rect x="142" y="187.0" width="50" height="33.0" rx="3" fill="#6aaeff"/><text x="167" y="167.978" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">667</text><text x="167" y="242" font-size="16" fill="#e6edf3" text-anchor="middle">2</text><rect x="224" y="132.022" width="50" height="88.0" rx="3" fill="#334155"/><rect x="224" y="187.0" width="50" height="33.0" rx="3" fill="#6aaeff"/><text x="249" y="124.02199999999999" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">1,333</text><text x="249" y="242" font-size="16" fill="#e6edf3" text-anchor="middle">4</text><rect x="306" y="43.97799999999998" width="50" height="176.0" rx="3" fill="#334155"/><rect x="306" y="187.0" width="50" height="33.0" rx="3" fill="#6aaeff"/><text x="331" y="35.97799999999998" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">2,667</text><text x="331" y="242" font-size="16" fill="#e6edf3" text-anchor="middle">8</text><path d="M44 187H384" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/><text x="48" y="150" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">database: 500</text><text x="208" y="268" font-size="15" fill="#a9b7c6" text-anchor="middle">application machines</text></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "lembrar"
+titulo = "Work on the limit, one step at a time"
+como = "Staircase. Each step only makes sense when the one before is no longer enough."
+alt = "Four steps: measure the limit, reduce the work, bigger machine and split the data"
+spec = '''{"type": "staircase", "title": "", "represents": "the order of the measures", "steps": [{"label": "Measure"}, {"label": "Reduce"}, {"label": "Bigger"}, {"label": "Split"}], "markers": [{"at": 1, "label": "decision"}]}'''

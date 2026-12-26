@@ -1,0 +1,211 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "When the deadline passes with no reply, the caller doesn't know whether the operation happened. That is a third result, \"unknown\", and it needs its own path in the program."
+imagine = """
+You go away and leave a note on your neighbour's door: "could you water the plants?". Two days later, no message. Perhaps the wind took the note. Perhaps she watered them and forgot to tell you. From where you are, the silence is the same in both cases.
+
+If you ask someone else to water them too, you may drown the plants. There is a better question: "have the plants been watered?".
+"""
+
+[preveja]
+intro = "**The case.** The app of Banco Alameda, a fictional bank, asks another service for a payment of 30 pounds. The network may lose the request or lose the reply. The function simulates both cases with a text that says which failure happens. There is no real network."
+codigo = '''
+def pay(failure, account):
+    if failure == "request lost":
+        return "no reply"
+    account["balance"] -= 30
+    if failure == "reply lost":
+        return "no reply"
+    return "paid"
+
+for failure in ("none", "request lost", "reply lost"):
+    account = {"balance": 100}
+    reply = pay(failure, account)
+    print(f"{failure}: the app sees '{reply}', balance {account['balance']}")
+'''
+pergunta = "In two of the failures the app sees \"no reply\". Is the balance in them the same or different?"
+resposta = "Different. With the request lost the balance is 100. With the reply lost it is 70. The app sees the same thing in both cases, so no rule written only in the app can guess which one happened."
+
+[rodar]
+intro = "Cover the balance with your hand and read the rest. That is all the app can see."
+
+[[linhas]]
+n = 1
+faz = "Creates the function that plays the other service."
+porque = "It receives the failure so that we can compare the cases."
+[[linhas]]
+n = 2
+faz = "Checks whether the request was lost on the way."
+porque = "The service never found out."
+[[linhas]]
+n = 3
+faz = "Returns silence."
+porque = "On this side, silence is all there is."
+[[linhas]]
+n = 4
+faz = "Takes the money from the account."
+porque = "From this line on, the effect exists."
+[[linhas]]
+n = 5
+faz = "Checks whether the reply was lost on the way back."
+porque = "The work was done and nobody said so."
+[[linhas]]
+n = 6
+faz = "Returns the same silence."
+porque = "It is identical to line 3, with the opposite effect."
+[[linhas]]
+n = 7
+faz = "Returns the confirmation."
+porque = "The only case in which the app is certain."
+[[linhas]]
+n = 9
+faz = "Goes through the three situations."
+porque = "A service that is too slow would be a fourth, with the same silence."
+[[linhas]]
+n = 10
+faz = "Creates a new account with 100."
+porque = "Each situation starts from the same point."
+[[linhas]]
+n = 11
+faz = "Makes the payment."
+porque = "The app keeps only what came back."
+[[linhas]]
+n = 12
+faz = "Shows what the app sees and the real balance."
+porque = "Only we see both. In production they are on different machines."
+
+[arquitetura]
+decisao = "The app saves the payment as `pending`, with a unique key, **before** sending it. If there is no reply in 2 seconds, it shows \"we are confirming\" and queries the state by the same key. A new attempt uses the same key. The constraint is that the customer must never pay twice. The price is a screen with a third state, a routine that settles pending payments, and the service having to store the keys."
+validade = """
+**The operation only reads.** Asking for the balance again changes nothing. Repeat it without ceremony.
+
+**The other service doesn't recognise keys.** Without that, repeating is risky. What is left is the query, reconciliation against its statement or a person who decides.
+
+**A pending payment goes past the agreed time.** Define who settles it and how soon. Pending for ever is another way of hiding the doubt.
+"""
+[[arquitetura.opcoes]]
+nome = "Pending state, same key and a query"
+ganha = "Never pays twice and tells the truth on the screen."
+custa = "One more state, a settling routine and stored keys."
+motivo = "Chosen: it is the only one that treats the unknown as unknown."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Treat the timeout as a failure"
+ganha = "Short code, with two results."
+custa = "Invites the person to pay again."
+motivo = "Turned down: it states something the app doesn't know."
+[[arquitetura.opcoes]]
+nome = "A much longer deadline"
+ganha = "Fewer cases with no reply."
+custa = "The screen freezes, and the doubt is still there when the machine goes down."
+motivo = "Turned down: it lowers the frequency without settling the case."
+
+[quebre]
+intro = "The app treated the timeout as a failure and tried again with a **new** key. The service stores each key only once."
+codigo = '''
+paid = {}
+
+def pay(key, loses_reply):
+    paid.setdefault(key, 30)
+    if loses_reply:
+        raise TimeoutError("no reply")
+
+try:
+    pay("k-1", loses_reply=True)
+except TimeoutError:
+    pay("k-2", loses_reply=False)
+print("debited:", sum(paid.values()))
+'''
+ler = "There is no error on the screen: the app handled the `TimeoutError` and carried on. But 60 pounds were debited. The first call had worked, and the key `k-2` told the service that this was another payment."
+conserto = '''
+paid = {}
+
+def pay(key, loses_reply):
+    paid.setdefault(key, 30)
+    if loses_reply:
+        raise TimeoutError("no reply")
+
+try:
+    pay("k-1", loses_reply=True)
+except TimeoutError:
+    pay("k-1", loses_reply=False)
+print("debited:", sum(paid.values()))
+'''
+porque = "The key identifies the person's **intention**, not the attempt. With `k-1` both times, `setdefault` finds the payment and doesn't create another. The key has to be saved before the first send: if the app goes down, it comes back knowing which one to use."
+
+[agora]
+pedido = "The app queries and the service replies \"I can't find k-1\". The app says that nothing was paid. But the request was **delayed** in the network and arrives later. Create a function `close(key)` that settles this: if the key doesn't exist, it is marked as cancelled, and the late request is refused. If it has been paid, the reply is \"paid\"."
+dica = "`setdefault` returns the value already there or saves a new one. In `pay`, a cancelled key must stay cancelled."
+solucao = '''
+record = {}
+
+def pay(key):
+    return record.setdefault(key, "paid")
+
+def close(key):
+    return record.setdefault(key, "cancelled")
+
+print("close k-1:", close("k-1"))
+print("late request for k-1:", pay("k-1"))
+print("pay k-2:", pay("k-2"))
+print("close k-2:", close("k-2"))
+'''
+explica = "Whoever arrives first decides, and the decision no longer changes. \"I can't find it\" on its own speaks only of the moment of the query. Closing turns the doubt into a fact. In a real service, this choice has to be an indivisible operation in the database, because the two requests may arrive together."
+
+[lembrar]
+resumo = "No reply means \"I don't know\": save it as pending, query, and repeat with the same key."
+[[lembrar.perguntas]]
+p = "Which different situations look the same to someone who only sees the timeout?"
+r = "The request was lost, the reply was lost, the service went down halfway or it is slow."
+[[lembrar.perguntas]]
+p = "Why is the key created before the first send?"
+r = "So that a new attempt, even after the app goes down, uses the same key and is recognised."
+[[lembrar.perguntas]]
+p = "In an interview: \"can you detect for certain that the other side is down?\""
+r = "Not from messages alone in a network with no limit on delay. Fischer, Lynch and Paterson point out that a stopped process and a very slow one can't be told apart in that model. A timeout is a suspicion, not proof."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Fischer, Lynch and Paterson (1985), Impossibility of distributed consensus with one faulty process"
+url = "https://doi.org/10.1145/3149.214121"
+apoia = "In a system with no limit on delay, a process can't tell one that has stopped from one that is very slow. DOI 10.1145/3149.214121."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer, Reed and Clark (1984), End-to-end arguments in system design"
+url = "https://doi.org/10.1145/357401.357402"
+apoia = "Why confirming delivery and removing duplicates belongs to the ends, and not only to the network. DOI 10.1145/357401.357402."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: HTTP Semantics"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "Which HTTP methods are idempotent and may be repeated after a communication failure."
+
+[[visuais]]
+id = "silencio"
+secao = "imagine"
+titulo = "The same silence, two stories"
+como = "Illustration. On the left, the note blows away and the plants dry out. On the right, the plants were watered and the message back never went."
+alt = "On the left a wilted plant with the note blowing away; on the right a healthy plant with drops of water; in both, the phone shows no messages"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="10" y="10" width="186" height="190" rx="12" fill="#17202c"/><rect x="204" y="10" width="186" height="190" rx="12" fill="#17202c"/><path d="M40 150H100L90 188H50Z" fill="#c56a3a" stroke="#a4572c" stroke-width="2"/><path d="M234 150H294L284 188H244Z" fill="#c56a3a" stroke="#a4572c" stroke-width="2"/><path d="M70 150Q66 112 40 116M70 150Q74 120 98 132M70 134Q58 100 82 96" fill="none" stroke="#a08a4a" stroke-width="6"/><path d="M264 150V92M264 126Q236 122 234 96Q262 98 264 126M264 112Q292 108 294 82Q266 84 264 112" fill="#1d6b4f" stroke="#34d399" stroke-width="5"/><g class="move"><path d="M120 50l42-8 8 28-42 8z" fill="#e6edf3"/><path d="M128 58l28-5M130 66l28-5" stroke="#64748b" stroke-width="2"/><animateTransform attributeName="transform" type="translate" values="-20 10;8 -4;-20 10" dur="4s" repeatCount="indefinite"/></g><path d="M322 60q-6 10 0 14q6-4 0-14z" fill="#6aaeff" stroke="#6aaeff" stroke-width="1"/><path d="M338 84q-6 10 0 14q6-4 0-14z" fill="#6aaeff" stroke="#6aaeff" stroke-width="1"/><path d="M316 100q-6 10 0 14q6-4 0-14z" fill="#6aaeff" stroke="#6aaeff" stroke-width="1"/><path d="M346 46q-6 10 0 14q6-4 0-14z" fill="#6aaeff" stroke="#6aaeff" stroke-width="1"/><text x="68" y="36" font-size="15" fill="#e6edf3" text-anchor="middle">note lost</text><text x="280" y="36" font-size="15" fill="#e6edf3" text-anchor="middle">watered, didn't say</text><text x="200" y="240" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">you see: no messages</text></svg>
+'''
+
+[[visuais]]
+id = "estados"
+secao = "lembrar"
+titulo = "\"Unknown\" has a way out"
+como = "States of the payment in the app. You only leave pending with an answer from the service."
+alt = "Pending goes to paid when the service confirms, or to cancelled when the key is closed"
+spec = '''{"type": "state", "title": "", "represents": "a payment in the app", "states": [{"id": "p", "label": "Pending", "col": 0, "row": 0, "initial": true}, {"id": "g", "label": "Paid", "col": 1, "row": 0, "final": true}, {"id": "c", "label": "Cancelled", "col": 0, "row": 1, "final": true}], "transitions": [{"from": "p", "to": "g", "label": "confirms"}, {"from": "p", "to": "c", "label": "closes"}]}'''
+
+[[visuais]]
+id = "perdas"
+secao = "rodar"
+titulo = "The network may fail on the way there or back"
+como = "Each row is one situation. The X marks where the message was lost."
+alt = "In the first row the reply arrives and the balance is 70; in the second the request is lost and the balance is 100; in the third the reply is lost and the balance is 70"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><text x="52" y="24" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">App</text><text x="330" y="24" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">Service</text><rect x="12" y="40" width="80" height="56" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="52.0" y="74.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">paid</text><rect x="270" y="40" width="120" height="56" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="330.0" y="74.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">balance 70</text><path d="M98 58 L264 58" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M264.0 58.0L254.0 64.0L254.0 52.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M98 58 L264 58"/></circle><path d="M264 80 L98 80" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M98.0 80.0L108.0 74.0L108.0 86.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M264 80 L98 80"/></circle><rect x="12" y="124" width="80" height="56" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="52.0" y="158.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">?</text><rect x="270" y="124" width="120" height="56" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="330.0" y="158.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">balance 100</text><path d="M98 142 L264 142" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M264.0 142.0L254.0 148.0L254.0 136.0z" fill="#6aaeff"/><path d="M172.0 133.0L190.0 151.0M190.0 133.0L172.0 151.0" stroke="#fb8b8b" stroke-width="4"/><rect x="12" y="208" width="80" height="56" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="52.0" y="242.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">?</text><rect x="270" y="208" width="120" height="56" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="330.0" y="242.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">balance 70</text><path d="M98 226 L264 226" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M264.0 226.0L254.0 232.0L254.0 220.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M98 226 L264 226"/></circle><path d="M264 248 L98 248" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M98.0 248.0L108.0 242.0L108.0 254.0z" fill="#34d399"/><path d="M172.0 239.0L190.0 257.0M190.0 239.0L172.0 257.0" stroke="#fb8b8b" stroke-width="4"/></svg>
+'''

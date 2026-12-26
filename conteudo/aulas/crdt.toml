@@ -1,0 +1,198 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Quando duas pessoas mudam a mesma coisa sem se ver, alguém precisa juntar as versões. Um CRDT é um tipo de dado cuja união dá o mesmo resultado em qualquer ordem e mesmo repetida. A OT ajusta cada operação ao que já aconteceu."
+imagine = """
+Duas irmãs fazem a lista do mercado, cada uma no seu papel. Uma escreve arroz; a outra escreve feijão. Se elas jogarem fora o papel mais antigo, somem ideias boas. Se juntarem os dois papéis, não importa qual foi lido primeiro.
+
+E o que foi riscado? Riscar precisa ficar escrito. Se uma irmã arranca a palavra do papel dela, a palavra volta quando os papéis se juntam.
+"""
+
+[preveja]
+intro = "**O caso.** O mutirão da Horta da Vila, inventado, usa dois tablets sem internet. A lista começa com pá e luva. Ana acrescenta adubo e tira a luva. Beto acrescenta semente. O programa guarda dois conjuntos: o que já foi posto e o que já foi tirado. A sincronização é uma chamada de função, sem rede de verdade."
+codigo = '''
+ana = {"postos": ["adubo", "luva", "pá"], "tirados": ["luva"]}
+beto = {"postos": ["luva", "pá", "semente"], "tirados": []}
+
+def unir(a, b):
+    return {nome: sorted(set(a[nome]) | set(b[nome])) for nome in a}
+
+def lista(estado):
+    return [item for item in estado["postos"] if item not in estado["tirados"]]
+
+print("Ana recebe Beto:", lista(unir(ana, beto)))
+print("Beto recebe Ana:", lista(unir(beto, ana)))
+print("chega repetido:", lista(unir(unir(ana, beto), beto)))
+'''
+pergunta = "No tablet de Beto a luva ainda está na lista. Depois de juntar, ela volta, some ou aparece só para ele?"
+resposta = "Some para os dois, e as três linhas são iguais: adubo, pá e semente. Nada do que foi acrescentado se perdeu. A luva continua guardada em `postos` e também em `tirados`, e por isso todos sabem que ela foi retirada."
+
+[rodar]
+intro = "Compare as três linhas. Trocar a ordem e repetir a mensagem não muda nada. É isso que permite sincronizar por uma rede ruim."
+
+[[linhas]]
+n = 1
+faz = "Guarda o estado de Ana."
+porque = "Tirar a luva é **acrescentar** a luva ao grupo dos tirados."
+[[linhas]]
+n = 2
+faz = "Guarda o estado de Beto."
+porque = "Ele não sabe nada sobre a luva."
+[[linhas]]
+n = 4
+faz = "Cria a função que junta dois estados."
+porque = "Não há servidor decidindo quem ganha."
+[[linhas]]
+n = 5
+faz = "Une os postos com os postos e os tirados com os tirados."
+porque = "União de conjuntos não depende da ordem nem de quantas vezes é feita."
+[[linhas]]
+n = 7
+faz = "Cria a função que monta a lista visível."
+porque = "O que se guarda é mais do que o que se mostra."
+[[linhas]]
+n = 8
+faz = "Mostra só o que foi posto e não foi tirado."
+porque = "O item riscado some da tela, mas continua guardado."
+[[linhas]]
+n = 10
+faz = "Ana junta o estado de Beto ao dela."
+porque = "Uma ordem possível."
+[[linhas]]
+n = 11
+faz = "Beto junta o estado de Ana ao dele."
+porque = "A outra ordem, com o mesmo resultado."
+[[linhas]]
+n = 12
+faz = "Junta Beto duas vezes."
+porque = "Mensagem repetida é comum quando a rede falha."
+
+[arquitetura]
+decisao = "A lista do mutirão usa um CRDT de conjunto, vindo de uma biblioteca conhecida, com um identificador único para cada item acrescentado. A restrição é funcionar por horas sem internet, em tablets que se encontram sem servidor. O preço é guardar os itens tirados, explicar que uma mudança pode aparecer depois, e aceitar que o CRDT não conhece as regras do mutirão."
+validade = """
+**Houver uma regra que envolve todos.** "No máximo 10 sacos de adubo" não sobrevive à união: cada tablet pode pôr 8. Limite exige coordenação ou cotas.
+
+**O significado entrar em conflito.** Se Ana aprova e Beto recusa o mesmo pedido, as réplicas ficam iguais, mas alguém precisa decidir.
+
+**Todos estiverem sempre ligados a um servidor.** Aí o servidor pode ordenar as mudanças, e a OT ou uma versão por registro podem custar menos.
+"""
+[[arquitetura.opcoes]]
+nome = "CRDT de conjunto"
+ganha = "Edita sem internet e junta em qualquer ordem."
+custa = "Guarda os itens tirados, e a tela muda depois da sincronização."
+motivo = "Escolhida: é a única que aceita horas sem ligação e nada perde."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "OT com um servidor"
+ganha = "Guarda pouco além do texto e das operações recentes."
+custa = "Alguém precisa ordenar as operações."
+motivo = "Recusada: no campo não há servidor ao alcance."
+[[arquitetura.opcoes]]
+nome = "A última gravação vence"
+ganha = "Uma linha de código."
+custa = "Apaga em silêncio o trabalho de uma das pessoas."
+motivo = "Recusada: adubo ou semente sumiria."
+[[arquitetura.opcoes]]
+nome = "Recusar quem gravou com versão antiga"
+ganha = "Ninguém perde sem saber."
+custa = "Depois de horas, a pessoa refaz tudo à mão."
+motivo = "Recusada: boa para um cadastro editado por poucos, com internet."
+
+[quebre]
+intro = "O mutirão também conta mudas plantadas. Ana plantou 5 e Beto, 3. Para juntar, alguém somou os números. A mensagem de Beto chegou duas vezes."
+codigo = '''
+def unir(meu, recebido):
+    return meu + recebido
+
+ana, beto = 5, 3
+total = unir(ana, beto)
+total = unir(total, beto)
+print("mudas:", total)
+'''
+ler = "Aparecem 11 mudas, e foram 8. Somar dá o mesmo resultado em qualquer ordem, mas **não** aceita repetição. Trocar a soma por `max` também erraria: daria 5."
+conserto = '''
+def unir(meu, recebido):
+    return {quem: max(meu[quem], recebido[quem]) for quem in meu}
+
+ana = {"ana": 5, "beto": 0}
+beto = {"ana": 0, "beto": 3}
+total = unir(ana, beto)
+total = unir(total, beto)
+print("mudas:", sum(total.values()))
+'''
+porque = "Cada tablet só aumenta a **própria** contagem, e a união fica com a maior de cada um. A maior entre 3 e 3 é 3, então repetir não soma de novo. As três propriedades juntas são o segredo: a ordem não importa, o agrupamento não importa, a repetição não importa. Para diminuir, use um segundo contador só de retiradas."
+
+[agora]
+pedido = "Resolva o mesmo encontro do outro jeito, com OT. A lista tem ordem: pá, luva, balde. Ana insere adubo na posição 0. Ao mesmo tempo, Beto tira o item da posição 1, a luva. O servidor recebeu Ana primeiro. Aplique a operação de Beto sem ajuste e com ajuste."
+dica = "Se Ana inseriu antes ou na mesma posição, tudo o que vinha depois andou uma casa. `lista.pop(posicao)` tira o item."
+solucao = '''
+def ajustar(posicao, inserida_em):
+    return posicao + 1 if inserida_em <= posicao else posicao
+
+for com_ajuste in (False, True):
+    itens = ["pá", "luva", "balde"]
+    itens.insert(0, "adubo")
+    posicao = ajustar(1, 0) if com_ajuste else 1
+    tirado = itens.pop(posicao)
+    print(f"ajuste {com_ajuste}: tirou {tirado}, ficou {itens}")
+'''
+explica = "Sem ajuste sairia a pá, que ninguém quis tirar. A OT guarda pouco, mas precisa saber em que ordem as operações entraram, e aqui quem disse foi o servidor. O CRDT dispensou essa ordem porque cada item tem nome próprio, e pagou guardando os tirados. A próxima aula leva essa comparação para um texto."
+
+[lembrar]
+resumo = "CRDT junta estados sem combinar ordem; OT ajusta operações a uma ordem; nenhum dos dois conhece a regra do negócio."
+[[lembrar.perguntas]]
+p = "Quais três propriedades a união de um CRDT de estado precisa ter?"
+r = "A ordem não muda o resultado, o agrupamento não muda o resultado, e repetir não muda o resultado."
+[[lembrar.perguntas]]
+p = "Por que os itens tirados continuam guardados?"
+r = "Porque uma cópia que ainda não soube da retirada traria o item de volta na próxima união."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"dá para usar CRDT no saldo de uma conta?\""
+r = "Para somar depósitos, sim. Para impedir saldo negativo, não sozinho: a regra envolve todas as réplicas ao mesmo tempo e pede coordenação ou cotas por réplica."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Shapiro, Preguiça, Baquero e Zawirski (2011), Conflict-Free Replicated Data Types"
+url = "https://doi.org/10.1007/978-3-642-24550-3_29"
+apoia = "As condições para réplicas convergirem sem consenso, e o conjunto que guarda acrescentados e tirados. DOI 10.1007/978-3-642-24550-3_29."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ellis e Gibbs (1989), Concurrency control in groupware systems"
+url = "https://doi.org/10.1145/67544.66963"
+apoia = "Um algoritmo para edição em grupo em tempo real, em que as pessoas editam sem pedir trava. DOI 10.1145/67544.66963."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Automerge: documentação (em inglês)"
+url = "https://automerge.org/docs/hello/"
+apoia = "Exemplo de biblioteca pronta para juntar edições feitas em aparelhos separados."
+
+[[visuais]]
+id = "papeis"
+secao = "imagine"
+titulo = "Juntar os papéis guarda o que as duas escreveram"
+como = "Ilustração. As duas listas de cima viram a de baixo. O item riscado continua escrito."
+alt = "Duas listas de papel, uma com arroz e sal riscado, outra com feijão e sal; a lista unida tem arroz, feijão e sal riscado"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><g transform="rotate(-3 95 70)"><rect x="30" y="16" width="130" height="104" rx="3" fill="#e6edf3"/><text x="95" y="40" font-size="15" fill="#5b6675" text-anchor="middle">uma irmã</text><text x="95" y="72" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">arroz</text><text x="95" y="102" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">sal</text><path d="M72 96H118" fill="none" stroke="#b91c1c" stroke-width="3"/></g><g transform="rotate(3 305 70)"><rect x="240" y="16" width="130" height="104" rx="3" fill="#e6edf3"/><text x="305" y="40" font-size="15" fill="#5b6675" text-anchor="middle">a outra</text><text x="305" y="72" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">feijão</text><text x="305" y="102" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">sal</text></g><path d="M100 132 L150 164" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M150.0 164.0L138.3 163.7L144.8 153.6z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M100 132 L150 164"/></circle><path d="M300 132 L250 164" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M250.0 164.0L255.2 153.6L261.7 163.7z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M300 132 L250 164"/></circle><rect x="110" y="170" width="180" height="110" rx="3" fill="#e6edf3"/><text x="200" y="200" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">arroz</text><text x="200" y="232" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">feijão</text><text x="200" y="264" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">sal</text><path d="M177 258H223" fill="none" stroke="#b91c1c" stroke-width="3"/></svg>
+'''
+
+[[visuais]]
+id = "uniao"
+secao = "rodar"
+titulo = "Guardar os tirados impede que eles voltem"
+como = "O círculo azul é Ana, o amarelo é Beto. A faixa de baixo é o conjunto dos tirados."
+alt = "Ana tem adubo, Beto tem semente, os dois têm pá e luva; a luva está também nos tirados, então não aparece na lista"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><circle cx="145" cy="104" r="86" fill="#16273d" fill-opacity=".8" stroke="#6aaeff" stroke-width="3"/><circle cx="255" cy="104" r="86" fill="#3a3213" fill-opacity=".6" stroke="#facc15" stroke-width="3" stroke-dasharray="8 5"/><text x="110" y="72" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">Ana</text><text x="290" y="72" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">Beto</text><text x="112" y="112" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">adubo</text><text x="290" y="112" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">semente</text><text x="200" y="90" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">pá</text><text x="200" y="128" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">luva</text><path d="M176 123H224" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M200 140 L200 206" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M200.0 206.0L194.0 196.0L206.0 196.0z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 140 L200 206"/></circle><rect x="60" y="210" width="280" height="42" rx="8" fill="#43262a"/><text x="200" y="237" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">tirados: luva</text></svg>
+'''
+
+[[visuais]]
+id = "troca"
+secao = "agora"
+titulo = "Cada técnica paga em um lugar diferente"
+como = "Quadrante com posições aproximadas, para comparar. À direita, precisa mais de um servidor. No alto, guarda mais dados."
+alt = "CRDT guarda mais e depende pouco de servidor; OT guarda pouco e costuma depender dele; última gravação guarda pouco e perde edições"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M60 214H384M60 24V214" fill="none" stroke="#94a3b8" stroke-width="2"/><rect x="84" y="40" width="130" height="56" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="149.0" y="65.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">CRDT</text><text x="149.0" y="85.0" font-size="15" fill="#a9b7c6" text-anchor="middle">sem servidor</text><rect x="246" y="136" width="130" height="56" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="311.0" y="161.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">OT</text><text x="311.0" y="181.0" font-size="15" fill="#a9b7c6" text-anchor="middle">ordem central</text><rect x="84" y="136" width="130" height="56" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="149.0" y="161.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Última vence</text><text x="149.0" y="181.0" font-size="15" fill="#a9b7c6" text-anchor="middle">perde edição</text><text x="222" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">depende de servidor, mais à direita</text><g transform="rotate(-90 34 120)"><text x="34" y="124" font-size="15" fill="#a9b7c6" text-anchor="middle"></text></g><text x="20" y="16" font-size="15" fill="#a9b7c6" text-anchor="start">guarda mais</text><text x="20" y="232" font-size="15" fill="#a9b7c6" text-anchor="middle"></text></svg>
+'''

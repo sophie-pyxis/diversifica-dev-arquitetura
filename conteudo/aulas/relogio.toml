@@ -1,0 +1,206 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Relógios de máquinas diferentes discordam, então a hora sozinha não prova quem veio antes. Um relógio lógico conta acontecimentos e segue as mensagens: se um fato pode ter causado outro, o número dele é menor."
+imagine = """
+Nina e Otto trocam cartas numeradas. Otto escreve com a data errada, porque o calendário dele está cinco dias atrasado. Pela data, a resposta de Otto veio antes da pergunta de Nina.
+
+Eles combinam uma regra: cada carta leva um número maior que o de qualquer carta já lida ou escrita. A data continua errada, mas ninguém mais confunde pergunta com resposta.
+"""
+
+[preveja]
+intro = "**O caso.** Na Cooperativa Boa Safra, inventada, a loja recebe um pedido e avisa o estoque. O relógio do estoque está 5 segundos atrasado. O parâmetro `real` é a hora verdadeira, que só nós, de fora, conhecemos. O programa guarda para cada fato a hora local e a marca lógica de Lamport."
+codigo = '''
+desvio = {"loja": 0, "estoque": -5}
+logico = {"loja": 0, "estoque": 0}
+registro = []
+
+def anotar(maquina, fato, real, recebida=0):
+    logico[maquina] = max(logico[maquina], recebida) + 1
+    registro.append((real + desvio[maquina], logico[maquina], fato))
+    return logico[maquina]
+
+marca = anotar("loja", "pedido", 100)
+anotar("estoque", "separação", 102, marca)
+anotar("estoque", "envio", 104)
+print("pela hora:", [f for h, m, f in sorted(registro)])
+print("pela marca:", [f for m, h, f in sorted((m, h, f) for h, m, f in registro)])
+'''
+pergunta = "Ordenando pela hora anotada em cada máquina, qual fato aparece por último: o pedido, a separação ou o envio?"
+resposta = "O pedido. Pela hora, o estoque separou às 97 e enviou às 99 algo que só foi pedido às 100. A marca lógica dá a ordem certa, 1, 2 e 3, porque o aviso da loja levou o número junto."
+
+[rodar]
+intro = "Veja o dicionário `logico` mudar. Na segunda anotação, o estoque salta de 0 para 2, porque recebeu a marca 1."
+
+[[linhas]]
+n = 1
+faz = "Guarda o erro do relógio de cada máquina."
+porque = "Em produção esse erro existe, muda com o tempo e ninguém o vê diretamente."
+[[linhas]]
+n = 2
+faz = "Guarda o relógio lógico de cada máquina."
+porque = "Ele não mede tempo: só conta acontecimentos."
+[[linhas]]
+n = 3
+faz = "Cria o registro de fatos."
+porque = "É como juntar os logs de vários serviços."
+[[linhas]]
+n = 5
+faz = "Cria a função que anota um fato."
+porque = "`recebida` é a marca que veio na mensagem, ou 0 se não houve mensagem."
+[[linhas]]
+n = 6
+faz = "Pega o maior entre o próprio número e o recebido, e soma 1."
+porque = "É a regra de Lamport: o efeito fica com número maior que a causa."
+[[linhas]]
+n = 7
+faz = "Guarda hora local, marca e fato."
+porque = "As duas informações lado a lado, para comparar."
+[[linhas]]
+n = 8
+faz = "Devolve a marca."
+porque = "Ela viaja junto com a próxima mensagem."
+[[linhas]]
+n = 10
+faz = "Anota o pedido na hora 100."
+porque = "Marca 1."
+[[linhas]]
+n = 11
+faz = "Anota a separação, com a marca recebida."
+porque = "Marca 2, mesmo com o relógio marcando 97."
+[[linhas]]
+n = 12
+faz = "Anota o envio, sem mensagem nova."
+porque = "Marca 3. Dentro de uma máquina, a contagem segue sozinha."
+[[linhas]]
+n = 13
+faz = "Ordena pela hora."
+porque = "O resultado parece plausível e está errado."
+[[linhas]]
+n = 14
+faz = "Ordena pela marca."
+porque = "A causa vem antes do efeito."
+
+[arquitetura]
+decisao = "No Banco Alameda, cada conta tem um número de sequência, dado pelo único lugar que grava aquela conta. O extrato segue essa sequência. A hora fica guardada em UTC, para mostrar à pessoa e para investigar, e nunca decide a ordem dos lançamentos. A restrição é que a mesma conta precisa dar o mesmo extrato sempre. O preço é que lançamentos de contas diferentes não têm uma ordem garantida entre si."
+validade = """
+**Dois lugares gravarem a mesma conta.** Um contador só não existe mais. Aí é preciso consenso ou uma marca que reconheça fatos simultâneos.
+
+**Uma regra pedir ordem entre contas.** Um relatório de "quem pagou primeiro no país" exige um serviço que ordene tudo ou relógios com erro conhecido.
+
+**A lei pedir a hora do fato.** Guarde a hora mesmo assim, com sincronização vigiada. Ela é uma informação necessária, só não serve de desempate.
+"""
+[[arquitetura.opcoes]]
+nome = "Sequência por conta, hora só informativa"
+ganha = "Ordem firme onde ela importa."
+custa = "Um único ponto de gravação por conta, e nenhuma ordem entre contas."
+motivo = "Escolhida: o extrato só precisa de ordem dentro da conta."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ordenar pela hora de cada máquina"
+ganha = "Nada para construir."
+custa = "Relógios desalinhados trocam lançamentos de lugar."
+motivo = "Recusada: o erro é raro, silencioso e aparece no extrato."
+[[arquitetura.opcoes]]
+nome = "Banco com relógio de erro conhecido"
+ganha = "Ordem entre todas as contas do mundo."
+custa = "Produto específico e uma espera em cada gravação."
+motivo = "Recusada: resolve um problema que o extrato não tem."
+
+[quebre]
+intro = "Lia informa um endereço pela máquina A e, 30 segundos depois, corrige pela B. O relógio da A está um minuto adiantado. A regra do sistema é: vale a escrita com a hora maior."
+codigo = '''
+escritas = [
+    {"maquina": "A", "hora": 100 + 60, "endereco": "Rua Velha, 1"},
+    {"maquina": "B", "hora": 130, "endereco": "Rua Nova, 9"},
+]
+atual = max(escritas, key=lambda e: e["hora"])
+print("vale:", atual["endereco"])
+'''
+ler = "O sistema ficou com \"Rua Velha, 1\". A correção foi feita depois, mas a hora 130 é menor que 160. A escrita mais nova foi descartada sem erro e sem aviso. Essa regra se chama \"última escrita vence\", e aqui a última perdeu."
+conserto = '''
+escritas = [
+    {"maquina": "A", "versao": 1, "endereco": "Rua Velha, 1"},
+    {"maquina": "B", "versao": 2, "endereco": "Rua Nova, 9"},
+]
+atual = max(escritas, key=lambda e: e["versao"])
+print("vale:", atual["endereco"])
+'''
+porque = "A máquina B leu a versão 1 antes de corrigir, então grava a versão 2. A ordem vem do que ela **sabia**, e não da hora. Falta um cuidado: se duas máquinas lessem a versão 1 e as duas gravassem a 2, haveria um conflito. O banco precisa recusar a segunda gravação."
+
+[agora]
+pedido = "A marca de Lamport tem um limite: número menor não prova que um fato causou o outro. Use um **vetor**, com um contador por máquina. Escreva `relacao(a, b)`: \"antes\" se todo contador de `a` for menor ou igual ao de `b` e eles forem diferentes; \"depois\" no caso contrário; senão \"simultâneos\". Compare `(2, 0)` com `(0, 1)` e `(2, 0)` com `(2, 2)`."
+dica = "Use `all(x <= y for x, y in zip(a, b))` nos dois sentidos."
+solucao = '''
+def relacao(a, b):
+    if a == b:
+        return "o mesmo ponto"
+    if all(x <= y for x, y in zip(a, b)):
+        return "antes"
+    if all(y <= x for x, y in zip(a, b)):
+        return "depois"
+    return "simultâneos"
+
+print("(2, 0) e (0, 1):", relacao((2, 0), (0, 1)))
+print("(2, 0) e (2, 2):", relacao((2, 0), (2, 2)))
+'''
+explica = "No primeiro par, nenhuma máquina sabia da outra: os fatos são simultâneos, e uma marca de Lamport diria 2 e 1 como se houvesse ordem. No segundo, o fato `(2, 2)` já conhecia os dois da primeira máquina. O vetor detecta o conflito, mas não o resolve, e cresce com o número de máquinas."
+
+[lembrar]
+resumo = "A hora serve para mostrar; para ordenar, use sequência, versão ou marca que viaja com a mensagem."
+[[lembrar.perguntas]]
+p = "O que a marca de Lamport garante?"
+r = "Se um fato pode ter causado outro, a marca dele é menor. O contrário não vale: marca menor não prova causa."
+[[lembrar.perguntas]]
+p = "Por que sincronizar os relógios com NTP não resolve tudo?"
+r = "Porque a sincronização reduz o erro, mas não o elimina. Dois fatos mais próximos do que o erro podem aparecer trocados."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"como o Spanner ordena transações no mundo inteiro?\""
+r = "Ele usa relógios com a incerteza conhecida e espera essa incerteza passar antes de tornar a transação visível. A garantia depende de o limite do erro ser verdadeiro."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lamport (1978), Time, clocks, and the ordering of events in a distributed system"
+url = "https://doi.org/10.1145/359545.359563"
+apoia = "A relação \"aconteceu antes\", os relógios lógicos e a definição de fatos simultâneos. DOI 10.1145/359545.359563."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Corbett e outros (2013), Spanner: Google's Globally Distributed Database"
+url = "https://doi.org/10.1145/2491245"
+apoia = "Uma interface de tempo que mostra a incerteza do relógio e sustenta a ordem entre transações. DOI 10.1145/2491245."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 5905: Network Time Protocol Version 4"
+url = "https://www.rfc-editor.org/rfc/rfc5905"
+apoia = "Como os relógios são sincronizados e a precisão típica, que nunca é zero."
+
+[[visuais]]
+id = "cartas"
+secao = "imagine"
+titulo = "A data mente; o número da carta não"
+como = "Ilustração. Compare as datas, que estão invertidas, com os números nos selos, que seguem a conversa."
+alt = "Duas cartas: a de Nina tem data 10 de maio e número 1; a resposta de Otto tem data 6 de maio e número 2"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="18" y="44" width="166" height="120" rx="5" fill="#e6edf3"/><path d="M18 44l83 50 83-50" fill="none" stroke="#94a3b8" stroke-width="2"/><circle cx="156" cy="138" r="18" fill="#6aaeff"/><text x="156" y="145" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">1</text><text x="30" y="130" font-size="17" fill="#14181d" text-anchor="start" font-weight="700">Nina</text><text x="30" y="151" font-size="16" fill="#33404f" text-anchor="start" font-weight="700">10 de maio</text><rect x="216" y="44" width="166" height="120" rx="5" fill="#e6edf3"/><path d="M216 44l83 50 83-50" fill="none" stroke="#94a3b8" stroke-width="2"/><circle cx="354" cy="138" r="18" fill="#facc15"/><text x="354" y="145" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><text x="228" y="130" font-size="17" fill="#14181d" text-anchor="start" font-weight="700">Otto</text><text x="228" y="151" font-size="16" fill="#7a1f1f" text-anchor="start" font-weight="700">6 de maio</text><path d="M186 104 L214 104" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M214.0 104.0L204.0 110.0L204.0 98.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M186 104 L214 104"/></circle><text x="100" y="30" font-size="16" fill="#a9b7c6" text-anchor="middle">pergunta</text><text x="300" y="30" font-size="16" fill="#a9b7c6" text-anchor="middle">resposta</text><text x="200" y="196" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">pela data: resposta antes da pergunta</text><text x="200" y="222" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">pelo número: 1, depois 2</text></svg>
+'''
+
+[[visuais]]
+id = "linhas"
+secao = "rodar"
+titulo = "A mensagem leva o número, e a ordem vai junto"
+como = "Duas linhas do tempo. Dentro do círculo está a marca lógica; ao lado, a hora que a máquina anotou."
+alt = "A loja anota pedido com marca 1 e hora 100; a mensagem chega ao estoque, que anota separação com marca 2 e hora 97 e envio com marca 3 e hora 99"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="16" y="60" font-size="17" fill="#6aaeff" text-anchor="start" font-weight="700">loja</text><text x="16" y="190" font-size="17" fill="#facc15" text-anchor="start" font-weight="700">estoque</text><path d="M88 54H384M88 184H384" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M128 70 L216 164" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M216.0 164.0L204.8 160.8L213.5 152.6z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M128 70 L216 164"/></circle><text x="192" y="112" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">leva o 1</text><circle cx="116" cy="54" r="20" fill="#6aaeff"/><text x="116" y="61" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">1</text><circle cx="226" cy="184" r="20" fill="#facc15"/><text x="226" y="191" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><circle cx="336" cy="184" r="20" fill="#facc15"/><text x="336" y="191" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">3</text><text x="116" y="24" font-size="16" fill="#e6edf3" text-anchor="middle">pedido 100</text><text x="226" y="226" font-size="16" fill="#e6edf3" text-anchor="middle">separação</text><text x="226" y="246" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">97</text><text x="336" y="226" font-size="16" fill="#e6edf3" text-anchor="middle">envio</text><text x="336" y="246" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">99</text><text x="60" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">hora:</text></svg>
+'''
+
+[[visuais]]
+id = "vetores"
+secao = "agora"
+titulo = "Só o vetor percebe que ninguém sabia de ninguém"
+como = "Compare os contadores posição por posição. Se cada lado ganha em uma, os fatos são simultâneos."
+alt = "2 e 0 contra 0 e 1: cada um é maior em uma posição, simultâneos; 2 e 0 contra 2 e 2: o segundo é maior ou igual em tudo, vem depois"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="20" y="40" width="42" height="42" rx="6" fill="#34d399"/><text x="41" y="68" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><rect x="66" y="40" width="42" height="42" rx="6" fill="#94a3b8"/><text x="87" y="68" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">0</text><rect x="150" y="40" width="42" height="42" rx="6" fill="#94a3b8"/><text x="171" y="68" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">0</text><rect x="196" y="40" width="42" height="42" rx="6" fill="#34d399"/><text x="217" y="68" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">1</text><text x="258" y="60" font-size="17" fill="#fb8b8b" text-anchor="start" font-weight="700">simultâneos</text><text x="258" y="80" font-size="15" fill="#a9b7c6" text-anchor="start">um ganha cada</text><rect x="20" y="140" width="42" height="42" rx="6" fill="#94a3b8"/><text x="41" y="168" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><rect x="66" y="140" width="42" height="42" rx="6" fill="#94a3b8"/><text x="87" y="168" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">0</text><rect x="150" y="140" width="42" height="42" rx="6" fill="#94a3b8"/><text x="171" y="168" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><rect x="196" y="140" width="42" height="42" rx="6" fill="#34d399"/><text x="217" y="168" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><text x="258" y="160" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">antes</text><text x="258" y="180" font-size="15" fill="#a9b7c6" text-anchor="start">nunca maior</text><text x="20" y="28" font-size="15" fill="#a9b7c6" text-anchor="start">verde: o maior da posição</text><text x="131" y="67" font-size="17" fill="#a9b7c6" text-anchor="middle">e</text><text x="131" y="167" font-size="17" fill="#a9b7c6" text-anchor="middle">e</text></svg>
+'''

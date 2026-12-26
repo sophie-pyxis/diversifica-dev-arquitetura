@@ -1,0 +1,185 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Uma réplica é uma cópia que recebe as mudanças depois. Quem lê nela pode ver o passado. A pergunta de projeto é quanto atraso cada tela aceita e o que fazer quando ele passa disso."
+imagine = """
+No restaurante, a cozinha muda o prato do dia às 12h05. O quadro da entrada só é reescrito quando alguém passa por lá, uns minutos depois. Quem chega às 12h06 lê o quadro, pede o prato antigo e ouve que acabou.
+
+O quadro não mentiu por defeito. Ele é uma cópia, e toda cópia tem um atraso.
+"""
+
+[preveja]
+intro = "**O caso.** No Banco Alameda, fictício, toda escrita vai para o banco **líder**. Uma **réplica** recebe cada mudança 3 segundos depois, sem que o líder espere por ela. O programa guarda a hora e o saldo de cada escrita e pergunta aos dois. O atraso real varia com a carga; aqui ele é fixo."
+codigo = '''
+escritas = [(0, 100), (5, 70), (9, 120)]
+
+def ler(agora, atraso):
+    visiveis = [saldo for hora, saldo in escritas if hora + atraso <= agora]
+    return visiveis[-1]
+
+for agora in (4, 6, 8, 10, 12):
+    lider, replica = ler(agora, 0), ler(agora, 3)
+    situacao = "igual" if lider == replica else "réplica antiga"
+    print(f"{agora} s: líder {lider}, réplica {replica}, {situacao}")
+'''
+pergunta = "No segundo 6, um segundo depois de um saque, a réplica mostra 100, 70 ou 120?"
+resposta = "Mostra 100. O saque foi gravado no segundo 5 e só aparece na réplica no segundo 8. No segundo 10 acontece de novo com o depósito. Nos outros momentos as duas respostas são iguais, e por isso o problema passa despercebido nos testes."
+
+[rodar]
+intro = "Procure as linhas com `réplica antiga`. Elas aparecem nos 3 segundos depois de cada escrita: essa é a janela de inconsistência."
+
+[[linhas]]
+n = 1
+faz = "Guarda a hora e o saldo de cada escrita."
+porque = "É o registro de mudanças, que o líder envia para a réplica em ordem."
+[[linhas]]
+n = 3
+faz = "Cria a função de leitura."
+porque = "O líder é uma réplica com atraso zero."
+[[linhas]]
+n = 4
+faz = "Filtra as escritas que já chegaram àquela cópia."
+porque = "A escrita existe desde `hora`, mas só fica visível depois do atraso."
+[[linhas]]
+n = 5
+faz = "Devolve a mais recente entre as visíveis."
+porque = "A resposta é um saldo que existiu de verdade, só que pode ser antigo."
+[[linhas]]
+n = 7
+faz = "Escolhe cinco momentos."
+porque = "Dois deles caem dentro da janela."
+[[linhas]]
+n = 8
+faz = "Lê nas duas cópias."
+porque = "No mesmo instante, com a mesma pergunta."
+[[linhas]]
+n = 9
+faz = "Compara as respostas."
+porque = "Em produção ninguém faz esta comparação, então é preciso medir o atraso."
+[[linhas]]
+n = 10
+faz = "Mostra o resultado."
+porque = "Nenhuma das leituras deu erro. Leitura antiga não avisa."
+
+[arquitetura]
+decisao = "As telas de extrato e de gráficos leem da réplica e mostram o horário do dado. A autorização de pagamento lê sempre do líder. Depois de uma escrita, a sessão da pessoa guarda a versão gravada e só aceita uma réplica que já tenha chegado nela; se não houver, lê do líder. A restrição é que o líder está com 80% de uso e não aguenta todas as leituras. O preço é passar a versão entre as chamadas e vigiar o atraso."
+validade = """
+**O atraso passar de 10 segundos.** Tire a réplica do rodízio e alerte. Uma réplica muito atrasada devolve quase toda a leitura ao líder.
+
+**O líder cair.** Se a réplica assumir, as escritas que não chegaram a ela se perdem. Quem não aceita essa perda precisa de confirmação síncrona, que custa tempo em cada escrita.
+
+**A leitura decidir algo irreversível.** Limite, saldo para pagar e trava não podem vir de uma cópia com atraso.
+"""
+[[arquitetura.opcoes]]
+nome = "Réplica com versão mínima e volta ao líder"
+ganha = "Alivia o líder e a pessoa vê o que gravou."
+custa = "A versão viaja com a sessão, e parte das leituras volta ao líder."
+motivo = "Escolhida: trata cada leitura pelo que ela precisa."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ler tudo do líder"
+ganha = "Nenhuma leitura antiga por atraso."
+custa = "O líder já está em 80% de uso."
+motivo = "Recusada: trocaria leituras antigas por um sistema lento para todos."
+[[arquitetura.opcoes]]
+nome = "Esperar a réplica em cada escrita"
+ganha = "A réplica confirma antes de a pessoa ver o sucesso."
+custa = "Toda escrita fica mais lenta e para se a réplica cair."
+motivo = "Recusada para o extrato: caro demais para uma tela de consulta."
+
+[quebre]
+intro = "Agora há duas réplicas, uma com 1 segundo de atraso e outra com 6. O balanceador manda cada leitura para uma delas. Davi atualiza a tela duas vezes."
+codigo = '''
+escritas = [(0, 100), (5, 70), (9, 120)]
+
+def ler(agora, atraso):
+    return [saldo for hora, saldo in escritas if hora + atraso <= agora][-1]
+
+print("7 s, réplica A:", ler(7, 1))
+print("8 s, réplica B:", ler(8, 6))
+'''
+ler = "Davi vê 70 e, um segundo depois, 100. Para ele, o tempo andou para trás e o saque sumiu. Cada réplica respondeu com um estado que existiu. A combinação das duas é que não faz sentido."
+conserto = '''
+escritas = [(0, 100), (5, 70), (9, 120)]
+
+def ler(agora, atraso):
+    return [(hora, saldo) for hora, saldo in escritas if hora + atraso <= agora][-1]
+
+vista, saldo = ler(7, 1)
+print("7 s, réplica A:", saldo)
+versao, saldo = ler(8, 6)
+if versao < vista:
+    versao, saldo = ler(8, 0)
+print("8 s, B estava atrás, líder:", saldo)
+'''
+porque = "A sessão guarda a versão mais nova que já viu e recusa respostas anteriores a ela. Essa garantia se chama **leitura monotônica**. Mandar a mesma pessoa sempre para a mesma réplica também ajuda, até o dia em que essa réplica cai."
+
+[agora]
+pedido = "Meça quanto a regra custa. Uma pessoa grava e lê 1, 2, 4 e 8 segundos depois. Para réplicas com atraso de 1, 3 e 9 segundos, conte quantas das quatro leituras precisam ir ao líder para que ela veja o que gravou."
+dica = "A réplica serve se `espera >= atraso`. Conte os casos em que isso é falso."
+solucao = '''
+for atraso in (1, 3, 9):
+    no_lider = 0
+    for espera in (1, 2, 4, 8):
+        if espera < atraso:
+            no_lider += 1
+    print(f"atraso de {atraso} s: {no_lider} de 4 leituras no líder")
+'''
+explica = "Com 1 segundo de atraso, nenhuma. Com 3, metade. Com 9, todas: a réplica existe, custa dinheiro e não alivia nada para quem acabou de gravar. A regra protege a pessoa, mas transforma atraso em carga no líder. Por isso o atraso precisa de meta e alerta."
+
+[lembrar]
+resumo = "Ler da réplica é ler o passado: saiba de quanto tempo atrás e quem não pode aceitar isso."
+[[lembrar.perguntas]]
+p = "Por que a leitura antiga não aparece como erro?"
+r = "Porque a réplica responde um valor que foi verdadeiro. Só a comparação com o líder, ou com uma versão, mostra o atraso."
+[[lembrar.perguntas]]
+p = "Qual a diferença entre ver o que gravei e leitura monotônica?"
+r = "A primeira garante que minha escrita aparece para mim. A segunda garante que eu não volto a um estado mais antigo que um já visto."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"replicação assíncrona pode perder dados?\""
+r = "Sim. O que o líder confirmou e ainda não enviou se perde se ele não voltar. A replicação síncrona reduz esse risco e cobra em tempo e em disponibilidade de escrita."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Vogels (2009), Eventually consistent"
+url = "https://doi.org/10.1145/1435417.1435432"
+apoia = "A janela de inconsistência e as garantias de ler o que se gravou e de leitura monotônica. DOI 10.1145/1435417.1435432."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bailis e outros (2012), Probabilistically bounded staleness for practical partial quorums"
+url = "https://doi.org/10.14778/2212351.2212359"
+apoia = "Uma forma de medir quão antigas são as leituras em sistemas replicados, em vez de só dizer \"eventual\". DOI 10.14778/2212351.2212359."
+
+[[fontes]]
+tipo = "oficial"
+texto = "PostgreSQL: Hot Standby (em inglês)"
+url = "https://www.postgresql.org/docs/current/hot-standby.html"
+apoia = "A documentação avisa que a mesma consulta pode dar resultados diferentes no principal e na cópia."
+
+[[visuais]]
+id = "quadro"
+secao = "imagine"
+titulo = "O quadro mostra o que a cozinha já mudou"
+como = "Ilustração. À direita, a cozinha. À esquerda, a cópia na entrada. O ponto é a notícia a caminho."
+alt = "Quadro da entrada ainda com feijoada às 12h06 e panela na cozinha já com moqueca desde as 12h05"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M40 190L26 232M150 190L164 232" fill="none" stroke="#8b5e34" stroke-width="6"/><rect x="22" y="40" width="146" height="152" rx="6" fill="#8b5e34"/><rect x="32" y="50" width="126" height="132" rx="3" fill="#1c3a30"/><text x="95" y="82" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">PRATO DO DIA</text><text x="95" y="122" font-size="20" fill="#facc15" text-anchor="middle" font-weight="700">feijoada</text><text x="95" y="158" font-size="17" fill="#e6edf3" text-anchor="middle">12:06</text><rect x="262" y="120" width="110" height="70" rx="8" fill="#94a3b8"/><path d="M252 120H382" fill="none" stroke="#e6edf3" stroke-width="7"/><path d="M262 146h-14M372 146h14" fill="none" stroke="#94a3b8" stroke-width="9"/><path class="move" d="M292 104q-8-12 0-24t0-24" fill="none" stroke="#a9b7c6" stroke-width="3"/><path class="move" d="M318 104q-8-12 0-24t0-24" fill="none" stroke="#a9b7c6" stroke-width="3"/><path class="move" d="M344 104q-8-12 0-24t0-24" fill="none" stroke="#a9b7c6" stroke-width="3"/><text x="317" y="162" font-size="18" fill="#14181d" text-anchor="middle" font-weight="700">moqueca</text><text x="317" y="216" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">cozinha, 12:05</text><text x="95" y="24" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">cópia na entrada</text><path d="M246 170 L174 170" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M174.0 170.0L184.0 164.0L184.0 176.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-0s" repeatCount="indefinite" path="M246 170 L174 170"/></circle><text x="209" y="152" font-size="15" fill="#a9b7c6" text-anchor="middle">atraso</text></svg>
+'''
+
+[[visuais]]
+id = "janela"
+secao = "rodar"
+titulo = "A leitura antiga mora nos 3 segundos após a escrita"
+como = "Duas faixas no mesmo relógio. Nas áreas marcadas as cores não combinam: ali a réplica está atrás."
+alt = "O líder muda no segundo 5 e no 9; a réplica muda no 8 e no 12; entre 5 e 8 e entre 9 e 12 elas discordam"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M150 30V196H228V30Z" fill="#43262a" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><path d="M254 30V196H332V30Z" fill="#43262a" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><rect x="20" y="50" width="127" height="42" rx="4" fill="#6aaeff"/><text x="84" y="77" font-size="18" fill="#14181d" text-anchor="middle" font-weight="700">100</text><rect x="150" y="50" width="101" height="42" rx="4" fill="#facc15"/><text x="201" y="77" font-size="18" fill="#14181d" text-anchor="middle" font-weight="700">70</text><rect x="254" y="50" width="127" height="42" rx="4" fill="#34d399"/><text x="318" y="77" font-size="18" fill="#14181d" text-anchor="middle" font-weight="700">120</text><rect x="20" y="130" width="205" height="42" rx="4" fill="#6aaeff"/><text x="123" y="157" font-size="18" fill="#14181d" text-anchor="middle" font-weight="700">100</text><rect x="228" y="130" width="101" height="42" rx="4" fill="#facc15"/><text x="279" y="157" font-size="18" fill="#14181d" text-anchor="middle" font-weight="700">70</text><rect x="332" y="130" width="49" height="42" rx="4" fill="#34d399"/><text x="357" y="157" font-size="18" fill="#14181d" text-anchor="middle" font-weight="700">120</text><text x="24" y="44" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">líder</text><text x="24" y="124" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">réplica</text><text x="20" y="216" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="150" y="216" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><text x="228" y="216" font-size="15" fill="#a9b7c6" text-anchor="middle">8</text><text x="254" y="216" font-size="15" fill="#a9b7c6" text-anchor="middle">9</text><text x="332" y="216" font-size="15" fill="#a9b7c6" text-anchor="middle">12</text><text x="200" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">segundos; em vermelho, leitura antiga</text></svg>
+'''
+
+[[visuais]]
+id = "rota"
+secao = "lembrar"
+titulo = "Cada leitura vai para quem pode responder"
+como = "Árvore. Comece no alto e siga o caso que descreve a sua tela."
+alt = "Leitura para decidir pagamento vai ao líder; leitura de consulta vai à réplica; se a réplica não chegou à versão da sessão, vai ao líder"
+spec = '''{"type": "tree", "title": "", "represents": "a rota de uma leitura", "tipos": {"decision": "Pergunta", "platform": "Sempre atual", "silver": "Pode atrasar"}, "nodes": [{"id": "r", "label": "Decide dinheiro?", "kind": "decision"}, {"id": "l", "label": "sim: líder", "parent": "r", "kind": "platform"}, {"id": "v", "label": "não: já tem versão?", "parent": "r", "kind": "decision"}, {"id": "s", "label": "sim: réplica", "parent": "v", "kind": "silver"}, {"id": "n", "label": "não: líder", "parent": "v", "kind": "platform"}]}'''

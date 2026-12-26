@@ -1,0 +1,177 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Escalar para cima é usar uma máquina maior. Escalar para os lados é usar mais máquinas. Nos dois casos, só há ganho se você aumentar o recurso que está no limite."
+imagine = """
+A pizzaria demora. A dona compra mais dois fornos, e a demora continua. Na cozinha há uma única pessoa abrindo a massa, e ela abre 50 discos por hora. Com um forno ou com três, saem 50 pizzas por hora.
+
+O dinheiro foi para o forno porque ele é grande e fica à vista. O limite estava nas mãos de quem abre a massa.
+"""
+
+[preveja]
+intro = "**O caso.** No Banco Alameda, fictício, cada pedido usa 12 ms de processador na aplicação e 2 ms de escrita no banco de dados. Cada máquina da aplicação tem 4 núcleos, ou seja, 4.000 ms de processador por segundo. O banco grava uma transação por vez, uma simplificação da aula. Todos os números são inventados."
+codigo = '''
+app_ms = 12
+banco_ms = 2
+for maquinas in (1, 2, 4, 8):
+    app = maquinas * 4000 / app_ms
+    banco = 1000 / banco_ms
+    teto = min(app, banco)
+    limite = "aplicação" if app < banco else "banco"
+    print(f"máquinas {maquinas}: {teto:.0f} pedidos por segundo, limite: {limite}")
+'''
+pergunta = "A equipe passa de 4 para 8 máquinas. Quanto cresce o total de pedidos por segundo: dobra, cresce um pouco ou não cresce?"
+resposta = "Não cresce: 500 com 4 e 500 com 8. A segunda máquina ainda ajudou, de 333 para 500. A partir daí o limite é o banco, e a aplicação ganha capacidade que ninguém consegue usar."
+
+[rodar]
+intro = "Olhe a palavra no fim de cada linha. O momento em que ela muda de `aplicação` para `banco` é o momento de parar de comprar máquinas."
+
+[[linhas]]
+n = 1
+faz = "Guarda o processador que um pedido usa na aplicação."
+porque = "Vem de medição: tempo de processador dividido por pedidos."
+[[linhas]]
+n = 2
+faz = "Guarda o tempo de escrita no banco."
+porque = "É pequeno, e por isso ninguém desconfia dele."
+[[linhas]]
+n = 3
+faz = "Testa quatro quantidades de máquinas."
+porque = "É a escala para os lados."
+[[linhas]]
+n = 4
+faz = "Calcula quantos pedidos a aplicação aguenta."
+porque = "Cresce com o número de máquinas."
+[[linhas]]
+n = 5
+faz = "Calcula quantos pedidos o banco aguenta."
+porque = "Não depende de `maquinas`: o banco é um só para todas."
+[[linhas]]
+n = 6
+faz = "Fica com o menor dos dois."
+porque = "O pedido passa pelos dois lugares, então o mais apertado manda."
+[[linhas]]
+n = 7
+faz = "Descobre quem é o mais apertado."
+porque = "Saber o nome do limite vale mais do que saber o total."
+[[linhas]]
+n = 8
+faz = "Mostra o total e o limite."
+porque = "Um relatório de capacidade sem o nome do limite convida à compra errada."
+
+[arquitetura]
+decisao = "O banco precisa atender 800 pedidos por segundo no ano que vem. A equipe junta duas escritas em uma, o que reduz o uso do banco de 2 para 1 ms por pedido e leva o limite dele a 1.000. Para a aplicação são necessárias 3 máquinas, e ficam 4, para uma poder cair. O preço são três semanas de trabalho e um registro de auditoria gravado junto com o pagamento, o que exige rever os testes."
+validade = """
+**A demanda passar de 1.000 por segundo.** O banco volta a ser o limite. O próximo passo é uma máquina maior para ele, que costuma exigir pouca mudança no código.
+
+**A maior máquina disponível não der conta.** Aí a escrita precisa ser dividida entre bancos, com o custo de escolher uma chave e perder transações entre partes.
+
+**O perfil mudar.** Um relatório pesado no mesmo banco muda os 2 ms. Meça de novo antes de repetir a conta.
+"""
+[[arquitetura.opcoes]]
+nome = "Reduzir o trabalho no banco"
+ganha = "Dobra o limite sem nova máquina."
+custa = "Três semanas de trabalho e testes."
+motivo = "Escolhida: ataca o recurso que limita e cobre os 800."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Banco em uma máquina maior"
+ganha = "Pouca mudança no código."
+custa = "Custo mensal maior e uma janela de troca."
+motivo = "Recusada por agora: é o próximo passo se a demanda passar de 1.000."
+[[arquitetura.opcoes]]
+nome = "Dividir os dados entre vários bancos"
+ganha = "A escrita cresce com o número de partes."
+custa = "Chave de divisão, transferências entre partes e operação mais difícil."
+motivo = "Recusada: resolve um tamanho que o banco ainda não tem."
+
+[quebre]
+intro = "A aplicação passou a rodar em duas máquinas. A sessão da pessoa ficou na memória da máquina em que ela entrou."
+codigo = '''
+memorias = [{}, {}]
+
+def atender(numero, acao, pessoa):
+    sessoes = memorias[numero % 2]
+    if acao == "entrar":
+        sessoes[pessoa] = "conectada"
+    return sessoes[pessoa]
+
+print(atender(0, "entrar", "Iara"))
+print(atender(1, "ver saldo", "Iara"))
+'''
+ler = "A primeira linha funciona e a segunda falha com `KeyError: 'Iara'`. O pedido 0 foi para a máquina 0, que guardou a sessão. O pedido 1 foi para a máquina 1, que nunca viu Iara. Para ela, o banco \"esqueceu\" o login."
+conserto = '''
+sessoes = {}
+
+def atender(maquina, acao, pessoa):
+    if acao == "entrar":
+        sessoes[pessoa] = f"conectada pela máquina {maquina}"
+    return sessoes[pessoa]
+
+print(atender(0, "entrar", "Iara"))
+print(atender(1, "ver saldo", "Iara"))
+'''
+porque = "Para escalar para os lados, qualquer máquina precisa poder atender qualquer pedido. O estado sai da memória e vai para um lugar compartilhado, como um banco ou um cache. Aqui o dicionário único faz esse papel. O lugar compartilhado entra na conta: ele também tem limite."
+
+[agora]
+pedido = "Nem todo trabalho se divide. Suponha que 5% de cada tarefa precise de coordenação e não possa ser feita em paralelo. O ganho com `n` máquinas é `1 / (0.05 + 0.95 / n)`, a conta conhecida como lei de Amdahl. Mostre o ganho para 1, 2, 4, 8, 16 e 64."
+dica = "Percorra as quantidades com um `for` e mostre o ganho com uma casa decimal. Pense depois no que acontece com `0.95 / n` quando `n` é enorme."
+solucao = '''
+coordenacao = 0.05
+for n in (1, 2, 4, 8, 16, 64):
+    ganho = 1 / (coordenacao + (1 - coordenacao) / n)
+    print(f"máquinas {n}: {ganho:.1f} vezes")
+print(f"teto: {1 / coordenacao:.0f} vezes")
+'''
+explica = "Com 8 máquinas o ganho é de 5,9 vezes. Com 64, só 15,4. O teto é 20, por mais máquinas que existam. A conta supõe um problema de tamanho fixo e nenhuma despesa extra de comunicação. Em sistemas reais, a coordenação pode crescer com o número de máquinas e o total até cair."
+
+[lembrar]
+resumo = "Descubra o recurso no limite antes de escolher entre máquina maior e mais máquinas."
+[[lembrar.perguntas]]
+p = "Por que dobrar as máquinas da aplicação pode não aumentar nada?"
+r = "Porque o pedido também passa por outro recurso, e é ele que está no limite."
+[[lembrar.perguntas]]
+p = "O que uma aplicação precisa para escalar para os lados?"
+r = "Que qualquer máquina atenda qualquer pedido. O estado da pessoa fica fora da memória de uma máquina só."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"quando você escolheria uma máquina maior?\""
+r = "Quando o limite está em algo difícil de dividir, como a escrita de um banco, e ainda há máquina maior a um preço aceitável. Ela tem um teto e, sozinha, continua sendo um ponto único de falha."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Amdahl (1967), Validity of the single processor approach to achieving large scale computing capabilities"
+url = "https://doi.org/10.1145/1465482.1465560"
+apoia = "Origem do argumento de que há limites em ligar muitas máquinas para uma mesma tarefa. Lemos o resumo; a fórmula é a forma usada hoje. DOI 10.1145/1465482.1465560."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "McSherry, Isard e Murray (2015), Scalability! But at what COST?"
+url = "https://www.usenix.org/conference/hotos15/workshop-program/presentation/mcsherry"
+apoia = "A proposta de comparar um sistema distribuído com uma boa versão de uma só linha de execução antes de elogiar a escala dele."
+
+[[visuais]]
+id = "cozinha"
+secao = "imagine"
+titulo = "Três fornos não aceleram uma única pessoa na massa"
+como = "Ilustração. Siga da esquerda para a direita. O número embaixo é quanto cada etapa consegue por hora."
+alt = "Uma pessoa abre 50 discos de massa por hora e alimenta três fornos que juntos assariam 180; dois fornos estão vazios"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><circle cx="80" cy="66" r="20" fill="#facc15"/><path d="M58 58Q80 26 102 58Z" fill="#e6edf3" stroke="#e6edf3" stroke-width="2"/><path d="M80 88V140M80 104L50 128M80 104L112 128" fill="none" stroke="#facc15" stroke-width="7"/><rect x="20" y="140" width="122" height="14" rx="3" fill="#8b5e34"/><ellipse cx="80" cy="136" rx="34" ry="7" fill="#f3e3c0"/><path d="M34 154V200M128 154V200" fill="none" stroke="#8b5e34" stroke-width="6"/><path d="M152 120 L212 120" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M212.0 120.0L202.0 126.0L202.0 114.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M152 120 L212 120"/></circle><rect x="222" y="70" width="50" height="96" rx="8" fill="#222c38" stroke="#94a3b8" stroke-width="2"/><rect x="229" y="104" width="36" height="44" rx="4" fill="#0a0e12"/><ellipse cx="247" cy="138" rx="15" ry="5" fill="#facc15"/><path d="M234 148H260" fill="none" stroke="#fb8b8b" stroke-width="4"/><circle cx="234" cy="86" r="4" fill="#94a3b8"/><circle cx="247" cy="86" r="4" fill="#94a3b8"/><circle cx="260" cy="86" r="4" fill="#94a3b8"/><rect x="278" y="70" width="50" height="96" rx="8" fill="#222c38" stroke="#94a3b8" stroke-width="2"/><rect x="285" y="104" width="36" height="44" rx="4" fill="#0a0e12"/><circle cx="290" cy="86" r="4" fill="#94a3b8"/><circle cx="303" cy="86" r="4" fill="#94a3b8"/><circle cx="316" cy="86" r="4" fill="#94a3b8"/><rect x="334" y="70" width="50" height="96" rx="8" fill="#222c38" stroke="#94a3b8" stroke-width="2"/><rect x="341" y="104" width="36" height="44" rx="4" fill="#0a0e12"/><circle cx="346" cy="86" r="4" fill="#94a3b8"/><circle cx="359" cy="86" r="4" fill="#94a3b8"/><circle cx="372" cy="86" r="4" fill="#94a3b8"/><text x="80" y="226" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">50 por hora</text><text x="303" y="196" font-size="18" fill="#94a3b8" text-anchor="middle" font-weight="700">180 por hora</text><text x="303" y="218" font-size="15" fill="#a9b7c6" text-anchor="middle">2 fornos vazios</text><text x="303" y="52" font-size="16" fill="#e6edf3" text-anchor="middle">fornos novos</text></svg>
+'''
+
+[[visuais]]
+id = "teto"
+secao = "rodar"
+titulo = "Depois da segunda máquina, o dinheiro não vira pedido"
+como = "A barra cinza é o que a aplicação aguentaria. A parte azul é o que passa de verdade. A linha amarela é o banco."
+alt = "Barras para 1, 2, 4 e 8 máquinas; o que passa é 333 e depois sempre 500, enquanto a capacidade da aplicação sobe até 2.667"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><path d="M40 220H384" fill="none" stroke="#94a3b8" stroke-width="2"/><rect x="60" y="198.022" width="50" height="22.0" rx="3" fill="#334155"/><rect x="60" y="198.022" width="50" height="22.0" rx="3" fill="#6aaeff"/><text x="85" y="215" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">333</text><text x="85" y="242" font-size="16" fill="#e6edf3" text-anchor="middle">1</text><rect x="142" y="175.978" width="50" height="44.0" rx="3" fill="#334155"/><rect x="142" y="187.0" width="50" height="33.0" rx="3" fill="#6aaeff"/><text x="167" y="167.978" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">667</text><text x="167" y="242" font-size="16" fill="#e6edf3" text-anchor="middle">2</text><rect x="224" y="132.022" width="50" height="88.0" rx="3" fill="#334155"/><rect x="224" y="187.0" width="50" height="33.0" rx="3" fill="#6aaeff"/><text x="249" y="124.02199999999999" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">1.333</text><text x="249" y="242" font-size="16" fill="#e6edf3" text-anchor="middle">4</text><rect x="306" y="43.97799999999998" width="50" height="176.0" rx="3" fill="#334155"/><rect x="306" y="187.0" width="50" height="33.0" rx="3" fill="#6aaeff"/><text x="331" y="35.97799999999998" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">2.667</text><text x="331" y="242" font-size="16" fill="#e6edf3" text-anchor="middle">8</text><path d="M44 187H384" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/><text x="48" y="150" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">banco: 500</text><text x="208" y="268" font-size="15" fill="#a9b7c6" text-anchor="middle">máquinas da aplicação</text></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "lembrar"
+titulo = "Mexa no limite, uma etapa de cada vez"
+como = "Escada. Cada degrau só faz sentido quando o anterior não dá mais conta."
+alt = "Quatro degraus: medir o limite, reduzir o trabalho, máquina maior e dividir os dados"
+spec = '''{"type": "staircase", "title": "", "represents": "a ordem das medidas", "steps": [{"label": "Medir"}, {"label": "Reduzir"}, {"label": "Máquina maior"}, {"label": "Dividir"}], "markers": [{"at": 1, "label": "decisão"}]}'''

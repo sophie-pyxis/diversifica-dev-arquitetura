@@ -1,0 +1,209 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Em uma falha em cascata, a reação das partes saudáveis aumenta a carga da parte doente. Novas tentativas se multiplicam entre camadas, e o trabalho que ninguém espera mais ocupa o lugar do trabalho útil."
+imagine = """
+Um carro quebra em uma avenida. Os motoristas desviam pelas ruas do bairro. As ruas enchem, os ônibus atrasam, e quem ia de ônibus chama um carro. O guincho leva o carro quebrado em dez minutos. O congestionamento dura a tarde inteira.
+
+A quebra começou o problema. O que o manteve foi a reação de cada pessoa, sensata para ela e péssima para o conjunto.
+"""
+
+[preveja]
+intro = "**O caso.** No Banco Alameda, fictício, um pedido passa por três camadas: aplicativo, serviço de conta e serviço de saldo. Só a última fala com o banco de dados, e ele está fora do ar. Cada camada faz até o número de tentativas indicado. A função conta quantas chamadas chegam ao banco por causa de **um** toque na tela."
+codigo = '''
+def chamadas(camada, tentativas):
+    if camada == 0:
+        return 1
+    total = 0
+    for tentativa in range(tentativas):
+        total += chamadas(camada - 1, tentativas)
+    return total
+
+for tentativas in (1, 2, 3):
+    print(f"{tentativas} por camada: {chamadas(3, tentativas)} no banco")
+'''
+pergunta = "Com 3 tentativas em cada uma das 3 camadas, quantas chamadas chegam ao banco: 9, 12 ou 27?"
+resposta = "São 27. Cada tentativa de cima provoca três na camada seguinte, e as contas se multiplicam: 3 × 3 × 3. O livro de confiabilidade do Google dá o exemplo com quatro tentativas por camada: 64."
+
+[rodar]
+intro = "Olhe como o resultado cresce de 1 para 8 e para 27. Subir uma tentativa por camada parece pouco para cada equipe, que só vê a própria camada."
+
+[[linhas]]
+n = 1
+faz = "Cria a função que conta chamadas a partir de uma camada."
+porque = "As três camadas seguem a mesma regra, então uma função serve para todas."
+[[linhas]]
+n = 2
+faz = "Verifica se chegou ao banco."
+porque = "A camada 0 é o fundo da pilha."
+[[linhas]]
+n = 3
+faz = "Conta uma chamada."
+porque = "O banco está fora do ar, mas ainda gasta recurso para receber e recusar."
+[[linhas]]
+n = 4
+faz = "Começa a contagem desta camada."
+porque = "Cada camada só conhece a camada logo abaixo."
+[[linhas]]
+n = 5
+faz = "Repete para cada tentativa."
+porque = "Todas falham, então todas as tentativas são usadas. É o pior caso."
+[[linhas]]
+n = 6
+faz = "Soma o que a camada de baixo provocou."
+porque = "Aqui acontece a multiplicação."
+[[linhas]]
+n = 7
+faz = "Devolve o total."
+porque = "A camada de cima vai multiplicar este número de novo."
+[[linhas]]
+n = 9
+faz = "Testa 1, 2 e 3 tentativas."
+porque = "Uma tentativa quer dizer nenhuma repetição."
+[[linhas]]
+n = 10
+faz = "Mostra quantas chegam ao banco."
+porque = "É a carga que ele recebe justamente quando está pior."
+
+[arquitetura]
+decisao = "Só o serviço mais próximo do cliente repete, uma única vez, e com um **orçamento**: as repetições não passam de 10% dos pedidos. Todo pedido leva o horário em que perde o sentido, e cada camada descarta o que passou da hora. A restrição é proteger o banco de dados, que tem só 20% de folga. O preço é que, em falhas longas, mais pessoas veem um erro de imediato."
+validade = """
+**A falha for sempre curta e rara.** Uma repetição a mais perto do banco pode valer a pena, desde que as camadas de cima não repitam também.
+
+**Uma camada nova entrar no caminho.** Bibliotecas e proxies costumam repetir por padrão. Confira a configuração, porque a multiplicação volta sem ninguém escrever código.
+
+**Os relógios das máquinas discordarem.** O horário limite depende deles. Se a diferença for grande, envie quanto tempo **resta**, e não a hora.
+"""
+[[arquitetura.opcoes]]
+nome = "Repetir em uma camada, com orçamento e prazo"
+ganha = "A carga extra fica em no máximo 10%."
+custa = "Mais erros visíveis em falhas longas e uma regra comum a todas as equipes."
+motivo = "Escolhida: limita a carga no pior caso, que é quando importa."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Cada camada repete 3 vezes"
+ganha = "Esconde bem as falhas curtas."
+custa = "Até 27 vezes a carga quando o banco cai."
+motivo = "Recusada: transforma uma falha curta em uma queda longa."
+[[arquitetura.opcoes]]
+nome = "Nunca repetir"
+ganha = "Carga previsível."
+custa = "Toda falha de um instante aparece para a pessoa."
+motivo = "Recusada: uma repetição com limite resolve as falhas curtas por um custo pequeno."
+
+[quebre]
+intro = "O serviço atende 100 pedidos por segundo, por ordem de chegada. O cliente desiste após 2 segundos, mas o pedido continua na fila. Durante 5 segundos chegam 300 por segundo, e depois só 90, abaixo da capacidade."
+codigo = '''
+def minuto():
+    fila, uteis, inuteis = [], 0, 0
+    for segundo in range(60):
+        fila += [segundo] * (300 if segundo < 5 else 90)
+        lote, fila = fila[:100], fila[100:]
+        for chegada in lote:
+            if segundo - chegada <= 2:
+                uteis += 1
+            else:
+                inuteis += 1
+    return uteis, inuteis
+
+uteis, inuteis = minuto()
+print(f"úteis {uteis}, inúteis {inuteis}")
+'''
+ler = "Só 400 respostas foram úteis, e 5.600 foram para quem já tinha desistido. O excesso durou 5 segundos, mas o serviço passou o resto do minuto 100% ocupado sem ajudar ninguém. A fila acumulada mantém o problema vivo depois que a causa foi embora."
+conserto = '''
+def minuto():
+    fila, uteis, inuteis = [], 0, 0
+    for segundo in range(60):
+        fila += [segundo] * (300 if segundo < 5 else 90)
+        fila = [chegada for chegada in fila if segundo - chegada <= 2]
+        lote, fila = fila[:100], fila[100:]
+        for chegada in lote:
+            if segundo - chegada <= 2:
+                uteis += 1
+            else:
+                inuteis += 1
+    return uteis, inuteis
+
+uteis, inuteis = minuto()
+print(f"úteis {uteis}, inúteis {inuteis}")
+'''
+porque = "Jogar fora o pedido vencido **antes** de trabalhar nele libera a capacidade para quem ainda espera: 5.650 respostas úteis. Descartar aqui custa zero, uma simplificação. No mundo real custa pouco, e por isso deve ser a primeira coisa que o serviço faz. Bronson e outros chamam de metaestável a falha que continua sozinha depois que o gatilho some."
+
+[agora]
+pedido = "Escreva o orçamento de repetição. Cada pedido novo rende 1 crédito, até o máximo de 100. Cada repetição custa 10. Simule 1.000 pedidos em duas situações: 5 em cada 100 falham na primeira tentativa e funcionam na segunda; e tudo falha sempre. Cada pedido pode repetir até 2 vezes. Mostre o total de chamadas."
+dica = "Use `i % 100 < 5` para escolher quem falha na primeira situação. Só repita se houver 10 créditos."
+solucao = '''
+def enviar(fora_do_ar):
+    chamadas, creditos = 0, 0
+    for i in range(1000):
+        chamadas += 1
+        creditos = min(creditos + 1, 100)
+        falhou = fora_do_ar or i % 100 < 5
+        for repeticao in range(2):
+            if falhou and creditos >= 10:
+                creditos -= 10
+                chamadas += 1
+                falhou = fora_do_ar
+    return chamadas
+
+print("falhas raras:", enviar(False), "chamadas")
+print("tudo fora do ar:", enviar(True), "chamadas")
+'''
+explica = "Com falhas raras saíram 1.045 chamadas: 45 dos 50 pedidos que falharam puderam repetir. Os 5 primeiros não, porque o saldo começa em zero. Com tudo fora do ar foram 1.100. Sem orçamento seriam 3.000, o triplo da carga no pior momento. O limite quase não aparece no dia bom e segura o dia ruim."
+
+[lembrar]
+resumo = "Repita em um lugar só, com orçamento, e não trabalhe para quem já foi embora."
+[[lembrar.perguntas]]
+p = "Por que as tentativas se multiplicam entre camadas em vez de se somar?"
+r = "Porque cada tentativa de uma camada dispara todas as tentativas da camada de baixo."
+[[lembrar.perguntas]]
+p = "Por que o serviço continua mal depois que o excesso acaba?"
+r = "A fila está cheia de pedidos vencidos. Ele gasta a capacidade com eles, e os novos também vencem enquanto esperam."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"o gatilho passou e o sistema não volta; o que você faz?\""
+r = "Procuro o que sustenta o problema: fila velha, repetições, cache vazio. Depois reduzo a carga, descarto o vencido e volto o tráfego aos poucos."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bronson, Aghayev, Charapko e Zhu (2021), Metastable failures in distributed systems"
+url = "https://doi.org/10.1145/3458336.3465286"
+apoia = "A falha que persiste depois que o gatilho some, por um efeito que a sustenta, muitas vezes trabalho multiplicado. DOI 10.1145/3458336.3465286."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, cap. 22: Addressing Cascading Failures"
+url = "https://sre.google/sre-book/addressing-cascading-failures/"
+apoia = "As 64 chamadas causadas por três camadas com quatro tentativas, o orçamento de repetição e a propagação de prazos."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Huang e outros (2022), Metastable Failures in the Wild"
+url = "https://www.usenix.org/conference/osdi22/presentation/huang-lexiang"
+apoia = "Estudo de falhas desse tipo em sistemas reais."
+
+[[visuais]]
+id = "leque"
+secao = "linhas"
+titulo = "Um toque vira 27 chamadas"
+como = "Leia de cima para baixo. Cada linha multiplica por 3 a linha de cima."
+alt = "Um ponto no alto se abre em 3, depois em 9 e em 27 pontos sobre a caixa do banco de dados"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><path d="M235.0 34L138.3 84" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M235.0 34L235.0 84" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M235.0 34L331.7 84" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M138.3 84L106.1 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M138.3 84L138.3 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M138.3 84L170.6 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M235.0 84L202.8 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M235.0 84L235.0 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M235.0 84L267.2 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M331.7 84L299.4 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M331.7 84L331.7 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M331.7 84L363.9 134" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M106.1 134L95.4 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M106.1 134L106.1 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M106.1 134L116.9 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M138.3 134L127.6 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M138.3 134L138.3 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M138.3 134L149.1 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M170.6 134L159.8 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M170.6 134L170.6 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M170.6 134L181.3 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M202.8 134L192.0 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M202.8 134L202.8 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M202.8 134L213.5 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M235.0 134L224.3 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M235.0 134L235.0 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M235.0 134L245.7 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M267.2 134L256.5 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M267.2 134L267.2 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M267.2 134L278.0 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M299.4 134L288.7 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M299.4 134L299.4 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M299.4 134L310.2 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M331.7 134L320.9 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M331.7 134L331.7 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M331.7 134L342.4 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M363.9 134L353.1 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M363.9 134L363.9 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M363.9 134L374.6 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/><circle cx="235.0" cy="34" r="10" fill="#6aaeff"/><text x="12" y="40" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">1 toque</text><circle cx="138.3" cy="84" r="8" fill="#c084fc"/><circle cx="235.0" cy="84" r="8" fill="#c084fc"/><circle cx="331.7" cy="84" r="8" fill="#c084fc"/><text x="12" y="90" font-size="16" fill="#c084fc" text-anchor="start" font-weight="700">3</text><circle cx="106.1" cy="134" r="6" fill="#facc15"/><circle cx="138.3" cy="134" r="6" fill="#facc15"/><circle cx="170.6" cy="134" r="6" fill="#facc15"/><circle cx="202.8" cy="134" r="6" fill="#facc15"/><circle cx="235.0" cy="134" r="6" fill="#facc15"/><circle cx="267.2" cy="134" r="6" fill="#facc15"/><circle cx="299.4" cy="134" r="6" fill="#facc15"/><circle cx="331.7" cy="134" r="6" fill="#facc15"/><circle cx="363.9" cy="134" r="6" fill="#facc15"/><text x="12" y="140" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">9</text><circle cx="95.4" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="106.1" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="116.9" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="127.6" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="138.3" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="149.1" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="159.8" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="170.6" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="181.3" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="192.0" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="202.8" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="213.5" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="224.3" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="235.0" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="245.7" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="256.5" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="267.2" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="278.0" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="288.7" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="299.4" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="310.2" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="320.9" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="331.7" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="342.4" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="353.1" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="363.9" cy="184" r="4.5" fill="#fb8b8b"/><circle cx="374.6" cy="184" r="4.5" fill="#fb8b8b"/><text x="12" y="190" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">27</text><rect x="90" y="206" width="290" height="46" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="235.0" y="235.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">banco fora do ar</text></svg>
+'''
+
+[[visuais]]
+id = "minuto"
+secao = "quebre"
+titulo = "O excesso durou 5 segundos; a queda durou o minuto"
+como = "Cada barra é o trabalho feito no minuto. O vermelho é trabalho para quem já desistiu."
+alt = "Sem descarte, a barra fica quase toda vermelha: 400 úteis e 5.600 inúteis; com descarte, fica toda verde: 5.650 úteis"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><text x="20" y="34" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">atende tudo, por ordem</text><rect x="20" y="46" width="24" height="44" rx="3" fill="#34d399"/><rect x="44" y="46" width="336" height="44" rx="3" fill="#fb8b8b"/><text x="212" y="74" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">5.600 inúteis</text><text x="20" y="112" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">400 úteis</text><text x="20" y="150" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">descarta o vencido</text><rect x="20" y="162" width="339" height="44" rx="3" fill="#34d399"/><text x="190" y="190" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">5.650 úteis</text></svg>
+'''
+
+[[visuais]]
+id = "ciclo"
+secao = "lembrar"
+titulo = "A reação alimenta o problema"
+como = "Ciclo. Cada volta aumenta a carga. O orçamento e o descarte quebram o ciclo."
+alt = "Ciclo de quatro passos: fila cresce, prazo vence, cliente repete, carga sobe"
+spec = '''{"type": "cycle", "title": "", "represents": "o ciclo da sobrecarga", "width": 640, "radius": 95, "center": "sem limite", "tipos": {"app": "Efeito", "risk": "Reação"}, "steps": [{"label": "Fila cresce", "kind": "app"}, {"label": "Prazo vence", "kind": "app"}, {"label": "Cliente repete", "kind": "risk"}, {"label": "Carga sobe", "kind": "risk"}]}'''

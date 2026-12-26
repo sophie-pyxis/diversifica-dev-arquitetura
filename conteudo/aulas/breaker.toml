@@ -1,0 +1,238 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O disjuntor para de chamar um serviço que está falhando e testa de tempos em tempos se ele voltou. O anteparo separa os recursos, para que uma dependência lenta não gaste os que servem às outras."
+imagine = """
+Em casa, um chuveiro com defeito faz cair o disjuntor. Você perde o banho quente, e a fiação não queima. Depois do conserto, alguém liga a chave de novo para ver se ela segura.
+
+No quadro de luz há outra proteção: cada parte da casa tem o seu circuito. O chuveiro cai e a geladeira continua gelando.
+"""
+
+[preveja]
+intro = "**O caso.** No Banco Alameda, fictício, o pagamento consulta um serviço de pontos, uma vez por segundo. Ele sai do ar do segundo 2 ao 8, e cada chamada nesse período espera 3 segundos até o prazo acabar. O disjuntor abre após 3 falhas seguidas e recusa por alguns segundos. O relógio é a variável `segundo`: nada espera de verdade."
+codigo = '''
+falhas = aberto_ate = espera = 0
+for segundo in range(14):
+    if segundo < aberto_ate:
+        print(segundo, "recusa na hora")
+        continue
+    if 2 <= segundo < 9:
+        falhas += 1
+        espera += 3
+        print(segundo, "espera e falha")
+        if falhas >= 3:
+            aberto_ate = segundo + 4
+    else:
+        falhas = 0
+        print(segundo, "responde")
+print("espera total:", espera, "s")
+'''
+pergunta = "Sem disjuntor, as 7 chamadas da queda somariam 21 segundos de espera. Com ele, quantos segundos: 0, 12 ou 21?"
+resposta = "São 12: três falhas para abrir e uma no teste do segundo 8. Repare no preço: o serviço voltou no segundo 9, mas o disjuntor só testou de novo no 12. Ele troca espera longa por recusa rápida, e às vezes recusa quando já daria certo."
+
+[rodar]
+intro = "Observe `aberto_ate` nos segundos 4 e 8. No 8 acontece o teste: uma única chamada passa, falha, e o circuito volta a abrir."
+
+[[linhas]]
+n = 1
+faz = "Zera as falhas seguidas, a hora de testar e a espera acumulada."
+porque = "O disjuntor é isto: um contador e um horário."
+[[linhas]]
+n = 2
+faz = "Avança o relógio, uma chamada por segundo."
+porque = "Relógio simulado permite estudar 14 segundos sem esperar."
+[[linhas]]
+n = 3
+faz = "Verifica se o circuito está aberto."
+porque = "Aberto quer dizer \"não deixa passar\", como em um circuito elétrico."
+[[linhas]]
+n = 4
+faz = "Mostra a recusa imediata."
+porque = "Quem chamou fica livre para usar uma alternativa."
+[[linhas]]
+n = 5
+faz = "Pula o resto."
+porque = "O serviço doente não recebe nada, e isso ajuda na recuperação dele."
+[[linhas]]
+n = 6
+faz = "Simula o período fora do ar."
+porque = "Em produção, o programa só descobre isso pela falha."
+[[linhas]]
+n = 7
+faz = "Conta mais uma falha seguida."
+porque = "Falhas seguidas são um critério curto. Muitos produtos usam a proporção em uma janela de tempo."
+[[linhas]]
+n = 8
+faz = "Soma os 3 segundos perdidos."
+porque = "É tempo em que uma linha de execução ficou presa."
+[[linhas]]
+n = 9
+faz = "Mostra a falha."
+porque = "Repare que ela só aparece quando o circuito deixou passar."
+[[linhas]]
+n = 10
+faz = "Verifica se chegou ao limite."
+porque = "Após a pausa o contador continua em 3 ou mais, então uma falha no teste já reabre."
+[[linhas]]
+n = 11
+faz = "Abre por alguns segundos."
+porque = "O teste acontece quando esse horário chega. É o estado meio-aberto."
+[[linhas]]
+n = 12
+faz = "Trata o serviço saudável."
+porque = "Este caminho também encerra o teste com sucesso."
+[[linhas]]
+n = 13
+faz = "Zera o contador."
+porque = "O circuito fecha e tudo volta ao normal."
+[[linhas]]
+n = 14
+faz = "Mostra a resposta."
+porque = "A partir do segundo 12, vida normal."
+[[linhas]]
+n = 15
+faz = "Mostra a espera total."
+porque = "Compare com os 21 segundos sem proteção."
+
+[arquitetura]
+decisao = "O pagamento chama o serviço de pontos com prazo de 300 ms, dentro de um disjuntor e com no máximo 3 das 10 conexões. Com o circuito aberto, o pagamento segue e os pontos entram depois, por uma fila. A restrição é que o pagamento nunca pode depender dos pontos. O preço é calibrar os limites, vigiar cada abertura e combinar com o negócio que os pontos podem atrasar."
+validade = """
+**A dependência for obrigatória.** Sem autorização de saldo não existe pagamento. O disjuntor ainda libera recursos e responde rápido, mas a resposta é um erro honesto.
+
+**O tráfego for pequeno.** Com duas chamadas por minuto, três falhas podem levar mais de um minuto. Use prazo curto e um alerta.
+
+**A falha vier de um só cliente ou de uma só parte.** Um disjuntor único fecha a porta para todos. Separe por parte, se o serviço for dividido.
+"""
+[[arquitetura.opcoes]]
+nome = "Prazo, disjuntor e conexões separadas"
+ganha = "A lentidão dos pontos não chega ao pagamento."
+custa = "Três números para calibrar e pontos com atraso."
+motivo = "Escolhida: cada peça cobre um buraco da outra."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só o prazo de 300 ms"
+ganha = "Uma configuração, sem estado."
+custa = "Durante a queda, todo pagamento perde 300 ms, e as conexões ficam ocupadas."
+motivo = "Recusada: limita cada espera, mas repete a mesma espera em todos."
+[[arquitetura.opcoes]]
+nome = "Só o disjuntor, com conexões em comum"
+ganha = "Recusa rápida depois de abrir."
+custa = "Antes de abrir, as chamadas lentas já podem ter ocupado tudo."
+motivo = "Recusada: a proteção chega tarde quando a dependência fica lenta sem falhar."
+
+[quebre]
+intro = "O serviço de pontos agora está muito lento: quem entra não sai. O programa tem 10 conexões para tudo. Chegam 60 pedidos, metade de cada tipo."
+codigo = '''
+livres = 10
+pagos = 0
+for chegada in range(60):
+    tipo = "pontos" if chegada % 2 == 0 else "pagamento"
+    if livres == 0:
+        continue
+    if tipo == "pontos":
+        livres -= 1
+    else:
+        pagos += 1
+print(pagos, "de 30 pagamentos")
+'''
+ler = "Só 9 dos 30 pagamentos passaram, e o serviço de pagamento estava perfeito. Cada chamada de pontos prendeu uma conexão. Na décima, não sobrou nenhuma para ninguém."
+conserto = '''
+livres = {"pontos": 3, "pagamento": 7}
+pagos = 0
+for chegada in range(60):
+    tipo = "pontos" if chegada % 2 == 0 else "pagamento"
+    if livres[tipo] == 0:
+        continue
+    if tipo == "pontos":
+        livres[tipo] -= 1
+    else:
+        pagos += 1
+print(pagos, "de 30 pagamentos")
+'''
+porque = "Com o anteparo, os pontos esgotam só as 3 conexões deles. O nome vem das divisórias que impedem um navio de encher inteiro. O custo é a sobra: em um dia calmo, o pagamento não pode usar as 3 dos pontos. A simulação trata o pagamento como instantâneo. Na vida real ele também ocupa a conexão por um tempo."
+
+[agora]
+pedido = "Três clientes seguidos digitam um valor maior que o saldo, e o serviço responde \"saldo insuficiente\". Um disjuntor ingênuo conta isso como falha e abre para todo mundo. Escreva `abre(resultados, contam)`, que diz em qual chamada o circuito abre, contando só os tipos em `contam`. Teste com recusas de negócio e com prazos esgotados."
+dica = "Percorra os resultados com `enumerate`. Se o resultado está em `contam`, some um. Senão, volte a zero."
+solucao = '''
+def abre(resultados, contam):
+    seguidas = 0
+    for numero, resultado in enumerate(resultados, 1):
+        seguidas = seguidas + 1 if resultado in contam else 0
+        if seguidas == 3:
+            return f"abre na chamada {numero}"
+    return "continua fechado"
+
+negocio = ["ok"] + ["saldo insuficiente"] * 3 + ["ok"]
+queda = ["ok"] + ["prazo esgotado"] * 4
+tudo = {"saldo insuficiente", "prazo esgotado"}
+print("contando tudo:", abre(negocio, tudo))
+print("só falha técnica:", abre(negocio, {"prazo esgotado"}))
+print("queda real:", abre(queda, {"prazo esgotado"}))
+'''
+explica = "\"Saldo insuficiente\" é uma resposta correta e rápida: prova que o serviço está vivo. Contar esse resultado deixaria todos sem pagamento por causa de três pessoas. Conte prazo esgotado, conexão recusada e erro interno do servidor."
+
+[lembrar]
+resumo = "Prazo limita a espera, disjuntor evita repeti-la, anteparo impede que ela se espalhe."
+[[lembrar.perguntas]]
+p = "O que acontece no estado meio-aberto?"
+r = "Poucas chamadas passam como teste. Se derem certo, o circuito fecha. Se falharem, volta a abrir."
+[[lembrar.perguntas]]
+p = "Por que o disjuntor precisa de um prazo em cada chamada?"
+r = "Sem prazo, uma chamada lenta não vira falha, e o contador nunca anda."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"o circuito abriu; o que a pessoa vê?\""
+r = "O que foi combinado antes com o negócio: o pagamento segue sem os pontos, com aviso. Se não houver alternativa aceitável, um erro claro e rápido."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Molchanov e Zhmaiev (2018), Circuit breaker in systems based on microservices architecture"
+url = "https://doi.org/10.20998/2522-9052.2018.4.13"
+apoia = "Como o circuito abre por proporção de erros, espera e deixa passar uma chamada de teste. DOI 10.20998/2522-9052.2018.4.13."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Michael Nygard, Release It!, 2ª edição"
+url = "https://pragprog.com/titles/mnee2/release-it-second-edition/"
+apoia = "Livro técnico sobre estabilidade em produção, que popularizou os dois padrões."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: padrão Circuit Breaker (em inglês)"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+apoia = "Os três estados e o cuidado de olhar o tipo de erro."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: padrão Bulkhead (em inglês)"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead"
+apoia = "A separação de recursos por dependência e a origem do nome."
+
+[[visuais]]
+id = "quadro"
+secao = "imagine"
+titulo = "Um circuito cai e os outros continuam"
+como = "Ilustração. A chave para baixo é o circuito aberto. O raio marca onde está o defeito."
+alt = "Quadro de luz com três chaves: a do chuveiro está para baixo e apagada; as da geladeira e das lâmpadas estão para cima e ligadas"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="16" width="360" height="218" rx="12" fill="#222c38"/><rect x="38" y="62" width="84" height="96" rx="8" fill="#0f1419"/><path d="M38 62h84v96h-84z" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><rect x="62" y="110" width="36" height="38" rx="5" fill="#fb8b8b"/><text x="80" y="50" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">chuveiro</text><text x="80" y="184" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">aberto</text><rect x="158" y="62" width="84" height="96" rx="8" fill="#0f1419"/><path d="M158 62h84v96h-84z" fill="none" stroke="#34d399" stroke-width="2.5"/><rect x="182" y="72" width="36" height="38" rx="5" fill="#34d399"/><text x="200" y="50" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">geladeira</text><text x="200" y="184" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">ligada</text><rect x="278" y="62" width="84" height="96" rx="8" fill="#0f1419"/><path d="M278 62h84v96h-84z" fill="none" stroke="#34d399" stroke-width="2.5"/><rect x="302" y="72" width="36" height="38" rx="5" fill="#34d399"/><text x="320" y="50" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">luzes</text><text x="320" y="184" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">ligadas</text><path d="M84 194l-12 18h12l-6 16 20-22h-12l8-12z" fill="#facc15" stroke="#facc15" stroke-width="1"/><text x="258" y="216" font-size="15" fill="#a9b7c6" text-anchor="middle">cada um no seu circuito</text></svg>
+'''
+
+[[visuais]]
+id = "estados"
+secao = "rodar"
+titulo = "Aberto recusa; meio-aberto testa"
+como = "Estados do disjuntor. Comece em fechado, onde as chamadas passam."
+alt = "Fechado vai para aberto após 3 falhas; aberto vai para meio-aberto após a pausa; o teste leva de volta a fechado ou a aberto"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="20" y="30" width="130" height="56" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="85.0" y="55.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Fechado</text><text x="85.0" y="75.0" font-size="15" fill="#a9b7c6" text-anchor="middle">deixa passar</text><rect x="250" y="30" width="130" height="56" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="315.0" y="55.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Aberto</text><text x="315.0" y="75.0" font-size="15" fill="#a9b7c6" text-anchor="middle">recusa</text><rect x="135" y="186" width="130" height="56" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="200.0" y="211.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Meio-aberto</text><text x="200.0" y="231.0" font-size="15" fill="#a9b7c6" text-anchor="middle">um teste</text><path d="M152 58 L246 58" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M246.0 58.0L236.0 64.0L236.0 52.0z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M152 58 L246 58"/></circle><text x="200" y="46" font-size="15" fill="#a9b7c6" text-anchor="middle">3 falhas</text><path d="M296 90 L246 182" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M246.0 182.0L245.5 170.3L256.0 176.1z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.6s" repeatCount="indefinite" path="M296 90 L246 182"/></circle><text x="286" y="146" font-size="15" fill="#a9b7c6" text-anchor="start">pausa</text><path d="M268 214 L352 214 L352 90" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M352.0 90.0L358.0 100.0L346.0 100.0z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M268 214 L352 214 L352 90"/></circle><text x="312" y="236" font-size="15" fill="#a9b7c6" text-anchor="middle">falhou</text><path d="M150 182 L90 90" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M90.0 90.0L100.5 95.1L90.4 101.7z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.8s" repeatCount="indefinite" path="M150 182 L90 90"/></circle><text x="100" y="146" font-size="15" fill="#a9b7c6" text-anchor="end">deu certo</text></svg>
+'''
+
+[[visuais]]
+id = "vagas"
+secao = "quebre"
+titulo = "Vagas separadas salvam 21 pagamentos"
+como = "Cada quadrado é uma conexão. O vermelho está preso nos pontos; o verde está livre para pagar."
+alt = "Com vagas em comum, as 10 estão presas e só 9 pagamentos passam; separadas, 3 estão presas, 7 livres e 30 pagamentos passam"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="20" y="30" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">em comum</text><text x="380" y="30" font-size="17" fill="#fb8b8b" text-anchor="end" font-weight="700">9 de 30 pagos</text><rect x="20" y="44" width="30" height="40" rx="4" fill="#fb8b8b"/><path d="M27 56l16 16m0-16l-16 16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="56" y="44" width="30" height="40" rx="4" fill="#fb8b8b"/><path d="M63 56l16 16m0-16l-16 16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="92" y="44" width="30" height="40" rx="4" fill="#fb8b8b"/><path d="M99 56l16 16m0-16l-16 16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="128" y="44" width="30" height="40" rx="4" fill="#fb8b8b"/><path d="M135 56l16 16m0-16l-16 16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="164" y="44" width="30" height="40" rx="4" fill="#fb8b8b"/><path d="M171 56l16 16m0-16l-16 16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="200" y="44" width="30" height="40" rx="4" fill="#fb8b8b"/><path d="M207 56l16 16m0-16l-16 16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="236" y="44" width="30" height="40" rx="4" fill="#fb8b8b"/><path d="M243 56l16 16m0-16l-16 16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="272" y="44" width="30" height="40" rx="4" fill="#fb8b8b"/><path d="M279 56l16 16m0-16l-16 16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="308" y="44" width="30" height="40" rx="4" fill="#fb8b8b"/><path d="M315 56l16 16m0-16l-16 16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="344" y="44" width="30" height="40" rx="4" fill="#fb8b8b"/><path d="M351 56l16 16m0-16l-16 16" fill="none" stroke="#14181d" stroke-width="3"/><text x="20" y="134" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">separadas</text><text x="380" y="134" font-size="17" fill="#34d399" text-anchor="end" font-weight="700">30 de 30 pagos</text><rect x="20" y="148" width="28" height="40" rx="4" fill="#fb8b8b"/><path d="M26 160l16 16m0-16l-16 16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="56" y="148" width="28" height="40" rx="4" fill="#fb8b8b"/><path d="M62 160l16 16m0-16l-16 16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="92" y="148" width="28" height="40" rx="4" fill="#fb8b8b"/><path d="M98 160l16 16m0-16l-16 16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="134" y="148" width="28" height="40" rx="4" fill="#34d399"/><path d="M140 168l6 8 10-16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="170" y="148" width="28" height="40" rx="4" fill="#34d399"/><path d="M176 168l6 8 10-16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="206" y="148" width="28" height="40" rx="4" fill="#34d399"/><path d="M212 168l6 8 10-16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="242" y="148" width="28" height="40" rx="4" fill="#34d399"/><path d="M248 168l6 8 10-16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="278" y="148" width="28" height="40" rx="4" fill="#34d399"/><path d="M284 168l6 8 10-16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="314" y="148" width="28" height="40" rx="4" fill="#34d399"/><path d="M320 168l6 8 10-16" fill="none" stroke="#14181d" stroke-width="3"/><rect x="350" y="148" width="28" height="40" rx="4" fill="#34d399"/><path d="M356 168l6 8 10-16" fill="none" stroke="#14181d" stroke-width="3"/><path d="M129 142V196" fill="none" stroke="#e6edf3" stroke-width="4"/><text x="72" y="216" font-size="15" fill="#a9b7c6" text-anchor="middle">pontos</text><text x="256" y="216" font-size="15" fill="#a9b7c6" text-anchor="middle">pagamento</text></svg>
+'''

@@ -1,0 +1,202 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O CAP fala de um momento só: quando a rede separa as máquinas, cada operação ou espera e recusa, ou responde e arrisca discordar. O PACELC lembra o resto do tempo, em que a troca é entre rapidez e consistência."
+imagine = """
+Dois guichês vendem ingressos do mesmo show e se falam por telefone. Resta um ingresso, e a linha cai. O guichê pode dizer "não consigo vender agora" ou vender e torcer para o outro não ter vendido também.
+
+Com a linha boa, a dúvida é menor e aparece todo dia: ligar para o outro antes de cada venda, e deixar a fila esperar, ou vender logo e avisar depois?
+"""
+
+[preveja]
+intro = "**O caso.** O Banco Alameda, fictício, tem cópias dos dados em São Paulo e no Recife. Uma mensagem de ida e volta entre as duas leva 40 ms, número inventado. O programa mostra o que acontece com uma escrita feita no Recife, que nesta história é o lado sem maioria quando a rede se parte. Na simulação a recusa é imediata; na vida real ela costuma vir depois de um prazo."
+codigo = '''
+def gravar(rede_boa, prefere):
+    if rede_boa:
+        return "aceita", 42 if prefere == "consistência" else 2
+    if prefere == "consistência":
+        return "recusa", 2
+    return "aceita e pode divergir", 2
+
+for rede_boa in (True, False):
+    for prefere in ("consistência", "rapidez e resposta"):
+        resultado, ms = gravar(rede_boa, prefere)
+        estado = "rede boa" if rede_boa else "partição"
+        print(f"{estado}, {prefere}: {resultado}, {ms} ms")
+'''
+pergunta = "Com a rede funcionando bem, quem prefere consistência paga alguma coisa: nada, um pouco de tempo ou uma recusa?"
+resposta = "Paga tempo: 42 ms em vez de 2, em toda escrita, porque espera a outra cidade confirmar. O CAP não fala disso, já que não há partição. É a segunda metade do PACELC. A recusa só aparece quando a rede se parte."
+
+[rodar]
+intro = "Leia as linhas em dois pares. No primeiro, a diferença está nos milissegundos. No segundo, está na resposta."
+
+[[linhas]]
+n = 1
+faz = "Cria a função que representa uma escrita no Recife."
+porque = "Ela recebe a situação da rede e a preferência do projeto."
+[[linhas]]
+n = 2
+faz = "Verifica se as cidades conseguem conversar."
+porque = "É quase sempre assim, e por isso esta linha pesa tanto no dia a dia."
+[[linhas]]
+n = 3
+faz = "Aceita a escrita e devolve o tempo."
+porque = "Consistência espera a ida e volta. A outra opção confirma aqui e avisa depois."
+[[linhas]]
+n = 4
+faz = "Verifica a preferência durante a partição."
+porque = "Só agora o CAP entra em cena."
+[[linhas]]
+n = 5
+faz = "Recusa."
+porque = "O lado sem maioria não sabe o que o outro fez, então não responde como se soubesse."
+[[linhas]]
+n = 6
+faz = "Aceita sem consultar ninguém."
+porque = "A pessoa é atendida, e as duas cidades podem ficar com valores diferentes."
+[[linhas]]
+n = 8
+faz = "Testa a rede boa e a partida."
+porque = "Partição não é escolha de projeto: ela acontece."
+[[linhas]]
+n = 9
+faz = "Testa as duas preferências."
+porque = "O que se escolhe é a reação."
+[[linhas]]
+n = 10
+faz = "Faz a escrita."
+porque = "Guarda a resposta e o tempo."
+[[linhas]]
+n = 11
+faz = "Dá um nome à situação."
+porque = "Partição é a rede dividida em grupos que não se falam."
+[[linhas]]
+n = 12
+faz = "Mostra o resultado."
+porque = "Quatro casos, e nenhum é de graça."
+
+[arquitetura]
+decisao = "A escolha é por **operação**, não por banco de dados. Saque e pagamento preferem consistência: sem maioria, o serviço recusa com uma mensagem clara. A lista de favoritos e o histórico de navegação aceitam escrita dos dois lados e se juntam depois. A restrição é que o saldo não pode ficar negativo. O preço é 40 ms a mais em cada pagamento e recusas no lado isolado durante uma partição."
+validade = """
+**A distância mudar.** Entre dois prédios da mesma cidade a ida e volta pode ser de 1 ou 2 ms, e a consistência fica quase de graça no dia normal.
+
+**O negócio aceitar um limite de perda.** Permitir pagamentos pequenos sem consulta durante a partição é uma decisão de risco, com dono e valor máximo.
+
+**A operação combinar com qualquer ordem.** Somar pontos dos dois lados dá o mesmo total em qualquer ordem. Aí aceitar durante a partição não cria conflito, desde que cada soma conte uma vez.
+"""
+[[arquitetura.opcoes]]
+nome = "Escolher por operação"
+ganha = "Cada dado paga só pelo que precisa."
+custa = "Duas regras para explicar, testar e operar."
+motivo = "Escolhida: saldo e lista de favoritos não têm o mesmo dano."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Consistência em tudo"
+ganha = "Uma regra só."
+custa = "Favoritos param junto com a rede, e toda escrita leva 42 ms."
+motivo = "Recusada: cobra de todos o que só o dinheiro exige."
+[[arquitetura.opcoes]]
+nome = "Sempre aceitar em tudo"
+ganha = "Ninguém ouve um não."
+custa = "Dois saques podem usar o mesmo saldo."
+motivo = "Recusada: a conta negativa vira prejuízo e cobrança indevida."
+
+[quebre]
+intro = "Durante a partição, os dois lados aceitam saques olhando só para a própria cópia. O saldo é 100."
+codigo = '''
+copias = {"São Paulo": 100, "Recife": 100}
+sacado = 0
+for lado, valor in (("São Paulo", 80), ("Recife", 80)):
+    if copias[lado] >= valor:
+        copias[lado] -= valor
+        sacado += valor
+        print(lado, "autoriza", valor)
+print("saldo quando a rede volta:", 100 - sacado)
+'''
+ler = "Os dois saques foram autorizados, e o saldo final é -60. Cada lado fez a conta certa com o que sabia. A regra \"nunca negativo\" envolve as duas cópias, e nenhuma delas consegue garanti-la sozinha."
+conserto = '''
+copias = {"São Paulo": 100, "Recife": 100}
+maioria = "São Paulo"
+sacado = 0
+for lado, valor in (("São Paulo", 80), ("Recife", 80)):
+    if lado == maioria and copias[lado] >= valor:
+        copias[lado] -= valor
+        sacado += valor
+        print(lado, "autoriza", valor)
+    else:
+        print(lado, "recusa", valor)
+print("saldo quando a rede volta:", 100 - sacado)
+'''
+porque = "Só o lado com maioria continua. Com duas cópias não existe maioria depois da divisão, por isso há uma terceira, pequena, em outro lugar, que ajuda a desempatar. Repare que o sistema continua atendendo por São Paulo. Para o CAP ele já não é \"disponível\", porque a definição exige resposta de **todo** nó que está de pé."
+
+[agora]
+pedido = "Há um meio-termo. Antes da partição, divida o saldo de 100 em cotas de 50 para cada lado. Cada lado autoriza saques dentro da própria cota, sem falar com o outro. Teste, nesta ordem: São Paulo 30, Recife 40, Recife 30, São Paulo 20. O saldo fica negativo? Alguém é recusado sem precisar?"
+dica = "Guarde as cotas em um dicionário. A autorização olha só a cota do lado."
+solucao = '''
+cota = {"São Paulo": 50, "Recife": 50}
+for lado, valor in (("São Paulo", 30), ("Recife", 40), ("Recife", 30), ("São Paulo", 20)):
+    if valor <= cota[lado]:
+        cota[lado] -= valor
+        print(lado, "autoriza", valor)
+    else:
+        print(lado, "recusa", valor, "| havia no total", sum(cota.values()))
+print("saldo final:", sum(cota.values()))
+'''
+explica = "O saldo termina em 10 e nunca fica negativo. O preço é uma recusa que não era necessária: o Recife negou 30 quando ainda havia 30 na soma das cotas. O CAP continua valendo, já que ninguém enxerga o saldo exato e parte dos pedidos é recusada. O que mudou foi a garantia pedida: em vez de \"todos veem o mesmo valor\", só \"nunca negativo\"."
+
+[lembrar]
+resumo = "Na partição, escolha entre recusar e divergir; fora dela, entre esperar e ler algo antigo. Decida por operação."
+[[lembrar.perguntas]]
+p = "Por que \"escolha dois de três\" engana?"
+r = "Porque a partição não é opcional. A escolha real acontece quando ela ocorre, e pode ser diferente para cada operação."
+[[lembrar.perguntas]]
+p = "O que o PACELC acrescenta?"
+r = "Fora da partição também há uma troca: esperar as outras cópias, com mais latência, ou responder logo, com risco de leitura antiga."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"seu banco é CP ou AP?\""
+r = "Depende da operação e da configuração. Eu digo qual garantia cada operação oferece, o que ela faz sem maioria e quanto custa em um dia normal. O C do CAP é linearizabilidade, e não o C de ACID."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gilbert e Lynch (2002), Brewer's conjecture and the feasibility of consistent, available, partition-tolerant web services"
+url = "https://doi.org/10.1145/564585.564601"
+apoia = "A prova do teorema e as definições: consistência como objeto atômico e disponibilidade como resposta de todo nó de pé. DOI 10.1145/564585.564601."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Brewer (2012), CAP twelve years later: How the \"rules\" have changed"
+url = "https://doi.org/10.1109/mc.2012.37"
+apoia = "Tratar a partição de forma explícita permite equilibrar consistência e disponibilidade. DOI 10.1109/mc.2012.37."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Abadi (2012), Consistency Tradeoffs in Modern Distributed Database System Design"
+url = "https://doi.org/10.1109/mc.2012.33"
+apoia = "O PACELC e a troca entre consistência e latência, que influencia os bancos mais do que se costuma dizer. DOI 10.1109/mc.2012.33."
+
+[[visuais]]
+id = "guiches"
+secao = "imagine"
+titulo = "Com a linha muda, só restam duas respostas"
+como = "Ilustração. O fio cortado é a partição. Cada guichê precisa responder sem ouvir o outro."
+alt = "Dois guichês com um cabo de telefone cortado entre eles; um diz não posso e o outro diz vendido; o ingresso é um só"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 90H144V214H20Z" fill="#17202c" stroke="#6aaeff" stroke-width="3"/><path d="M14 90L28 62H136L150 90Z" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><rect x="42" y="106" width="80" height="56" rx="4" fill="#0a0e12"/><circle cx="82" cy="130" r="14" fill="#6aaeff"/><path d="M60 162Q82 138 104 162Z" fill="#6aaeff" stroke="#6aaeff" stroke-width="1"/><text x="82" y="192" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">não posso</text><path d="M256 90H380V214H256Z" fill="#17202c" stroke="#facc15" stroke-width="3"/><path d="M250 90L264 62H372L386 90Z" fill="#3a3213" stroke="#facc15" stroke-width="2"/><rect x="278" y="106" width="80" height="56" rx="4" fill="#0a0e12"/><circle cx="318" cy="130" r="14" fill="#facc15"/><path d="M296 162Q318 138 340 162Z" fill="#facc15" stroke="#facc15" stroke-width="1"/><text x="318" y="192" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">vendido!</text><path d="M144 128Q166 150 184 130" fill="none" stroke="#94a3b8" stroke-width="4"/><path d="M216 126Q234 150 256 128" fill="none" stroke="#94a3b8" stroke-width="4"/><path d="M190 116l20 24m0-24l-20 24" fill="none" stroke="#fb8b8b" stroke-width="5"/><path d="M160 22h80v12a7 7 0 0 0 0 14v12h-80v-12a7 7 0 0 0 0-14z" fill="#f472b6"/><text x="200" y="47" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">1 lugar</text><text x="82" y="238" font-size="16" fill="#a9b7c6" text-anchor="middle">recusa</text><text x="318" y="238" font-size="16" fill="#a9b7c6" text-anchor="middle">arrisca</text></svg>
+'''
+
+[[visuais]]
+id = "pacelc"
+secao = "linhas"
+titulo = "Duas perguntas, uma para cada estado da rede"
+como = "Leia de cima para baixo. O lado esquerdo é raro; o direito acontece o dia inteiro."
+alt = "Se há partição, escolha entre disponibilidade e consistência; se não há, escolha entre latência e consistência"
+spec = '''{"type": "tree", "title": "", "represents": "PACELC", "tipos": {"decision": "Pergunta", "risk": "Rede partida", "platform": "Rede boa"}, "nodes": [{"id": "r", "label": "Há partição?", "kind": "decision"}, {"id": "p", "label": "sim: A ou C", "parent": "r", "kind": "risk"}, {"id": "e", "label": "não: L ou C", "parent": "r", "kind": "platform"}, {"id": "p1", "label": "divergir | recusar", "parent": "p", "kind": "risk"}, {"id": "e1", "label": "2 ms | 42 ms", "parent": "e", "kind": "platform"}]}'''
+
+[[visuais]]
+id = "cotas"
+secao = "agora"
+titulo = "A cota evita o negativo e recusa um pouco a mais"
+como = "Cada coluna é um lado. As faixas são saques aceitos; o que sobrou está no alto."
+alt = "São Paulo usa 30 e 20 dos seus 50; o Recife usa 40 e recusa um saque de 30 por ter só 10"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="85" y="30" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">São Paulo</text><text x="205" y="30" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Recife</text><rect x="40" y="44" width="90" height="64" rx="3" fill="#facc15"/><rect x="40" y="110" width="90" height="96" rx="3" fill="#6aaeff"/><text x="85" y="82" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">20</text><text x="85" y="164" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">30</text><rect x="160" y="44" width="90" height="32" rx="3" fill="#334155"/><rect x="160" y="78" width="90" height="128" rx="3" fill="#6aaeff"/><text x="205" y="66" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">resta 10</text><text x="205" y="148" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">40</text><rect x="286" y="44" width="100" height="60" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="336.0" y="71.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">30</text><text x="336.0" y="91.0" font-size="15" fill="#a9b7c6" text-anchor="middle">recusado</text><text x="336" y="132" font-size="15" fill="#a9b7c6" text-anchor="middle">havia 30</text><text x="336" y="152" font-size="15" fill="#a9b7c6" text-anchor="middle">nos dois lados</text><text x="200" y="240" font-size="16" fill="#a9b7c6" text-anchor="middle">cota de 50 para cada lado</text></svg>
+'''

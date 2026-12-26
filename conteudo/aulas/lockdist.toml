@@ -1,0 +1,253 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Uma trava distribuída vence sozinha, para não ficar presa se a dona cair. Por isso duas máquinas podem acreditar que têm a trava. Um número crescente, o token de proteção, permite que o destino recuse a que ficou para trás."
+imagine = """
+A quadra do bairro é alugada por hora, e cada reserva recebe uma ficha numerada. Teo tem a ficha 33, adormece no banco e acorda depois do horário. Para ele, a quadra ainda é dele.
+
+Na porta, o zelador já deixou entrar a ficha 34. Ele não discute o relógio de Teo: olha o número e diz não. Sem o zelador, haveria dois times na quadra, cada um com razão na própria cabeça.
+"""
+
+[preveja]
+intro = "**O caso.** No Banco Alameda, fictício, só um robô por vez pode gravar o relatório da noite. A trava vale 30 segundos. O robô A pega a trava no segundo 0 e fica congelado por 40 segundos, o que acontece com pausas de memória, máquina suspensa ou rede lenta. O tempo é um número passado à função: nada congela de verdade."
+codigo = '''
+trava = {"vence": 0, "token": 32}
+arquivo = {"maior": 0, "texto": ""}
+
+def pegar(agora):
+    if agora < trava["vence"]:
+        return None
+    trava.update(vence=agora + 30, token=trava["token"] + 1)
+    return trava["token"]
+
+def gravar(token, texto):
+    if token < arquivo["maior"]:
+        return "recusada"
+    arquivo.update(maior=token, texto=texto)
+    return "aceita"
+
+a = pegar(agora=0)
+b = pegar(agora=35)
+print(f"B, token {b}:", gravar(b, "relatório de B"))
+print(f"A acorda, token {a}:", gravar(a, "relatório de A"))
+'''
+pergunta = "Quando A acorda, no segundo 40, ele ainda acha que tem a trava. A gravação dele é aceita, recusada ou nem chega ao arquivo?"
+resposta = "Ela chega e é recusada. A trava não impediu A de tentar: ele não sabia que tinha vencido. Quem protegeu o arquivo foi o próprio arquivo, ao comparar 33 com 34."
+
+[rodar]
+intro = "Note onde está a verificação. Ela fica em `gravar`, do lado do destino, e não no robô."
+
+[[linhas]]
+n = 1
+faz = "Cria a trava, com a hora em que vence e o último token."
+porque = "O prazo existe para o sistema não parar se a dona sumir."
+[[linhas]]
+n = 2
+faz = "Cria o arquivo, que lembra o maior token já visto."
+porque = "O destino precisa participar da proteção."
+[[linhas]]
+n = 4
+faz = "Cria a função que pede a trava."
+porque = "Aqui ela é um dicionário. Em produção, é um serviço com cópias e consenso."
+[[linhas]]
+n = 5
+faz = "Verifica se ela ainda está válida."
+porque = "Antes do vencimento, ninguém mais entra."
+[[linhas]]
+n = 6
+faz = "Recusa o pedido."
+porque = "Quem não conseguiu tenta mais tarde ou desiste."
+[[linhas]]
+n = 7
+faz = "Renova o prazo e soma 1 ao token."
+porque = "O número nunca se repete nem diminui, mesmo que a trava troque de dona mil vezes."
+[[linhas]]
+n = 8
+faz = "Entrega o token."
+porque = "É a ficha numerada que acompanha cada gravação."
+[[linhas]]
+n = 10
+faz = "Cria a gravação no destino."
+porque = "Todo pedido traz o token."
+[[linhas]]
+n = 11
+faz = "Compara com o maior já visto."
+porque = "Menor quer dizer: alguém mais novo já passou por aqui."
+[[linhas]]
+n = 12
+faz = "Recusa."
+porque = "O robô atrasado descobre agora que perdeu a vez."
+[[linhas]]
+n = 13
+faz = "Guarda o token e o texto juntos."
+porque = "Em um banco real, comparar e gravar precisam ser uma operação indivisível."
+[[linhas]]
+n = 14
+faz = "Confirma."
+porque = "O arquivo tem uma única história."
+[[linhas]]
+n = 16
+faz = "A pega a trava."
+porque = "Token 33, válido até o segundo 30."
+[[linhas]]
+n = 17
+faz = "B pega a trava no segundo 35."
+porque = "Token 34. Neste momento os dois acreditam ter a vez."
+[[linhas]]
+n = 18
+faz = "B grava."
+porque = "O arquivo passa a exigir 34 ou mais."
+[[linhas]]
+n = 19
+faz = "A acorda e tenta."
+porque = "O 33 é barrado."
+
+[arquitetura]
+decisao = "Para lançar os juros da noite, o banco usa uma **chave única** por conta e dia na tabela, e não depende de trava para estar certo. Uma trava comum, com prazo, evita que dois robôs façam o mesmo cálculo à toa: se ela falhar, o custo é trabalho repetido. A restrição é que nenhum cliente receba juros duas vezes. O preço é desenhar a gravação para reconhecer a repetição."
+validade = """
+**O destino não souber comparar.** Um serviço externo que aceita qualquer gravação não confere chave nem token. Peça a ele uma chave de idempotência ou concentre as gravações em um único processo.
+
+**O efeito for fora do banco.** Um e-mail enviado duas vezes não volta. O token protege o que o confere, e nada mais.
+
+**O trabalho durar mais que o prazo.** Renovar a trava reduz as trocas, mas não elimina a pausa que acontece logo depois da renovação.
+"""
+[[arquitetura.opcoes]]
+nome = "Chave única no destino, trava só para economizar"
+ganha = "A correção vem do banco, que é um lugar só."
+custa = "A gravação precisa caber em uma linha por conta e dia."
+motivo = "Escolhida: funciona mesmo se a trava falhar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Trava com token de proteção"
+ganha = "Serve quando não há uma chave natural para a operação."
+custa = "O destino guarda e compara o maior token."
+motivo = "Recusada aqui: é a segunda melhor, porque os juros já têm uma chave natural."
+[[arquitetura.opcoes]]
+nome = "Trava com prazo, sem token"
+ganha = "Pouco código."
+custa = "Dois robôs podem gravar depois de uma pausa."
+motivo = "Recusada: funciona nos testes e falha no dia da pausa longa."
+
+[quebre]
+intro = "A versão sem token confere a trava antes de começar e depois grava. O robô A congela entre os dois passos."
+codigo = '''
+trava = {"vence": 0}
+arquivo = []
+
+def pegar(agora):
+    if agora < trava["vence"]:
+        return False
+    trava["vence"] = agora + 30
+    return True
+
+if pegar(agora=0):
+    pausa = 35
+    if pegar(agora=pausa):
+        arquivo.append("B gravou")
+    arquivo.append("A gravou por cima")
+print(arquivo)
+'''
+ler = "As duas gravações aconteceram, e a mais velha ficou por último. Nenhuma regra da trava foi quebrada: ela venceu no segundo 30 e foi para B, como combinado. A pausa caiu entre \"tenho a trava\" e \"gravo\"."
+conserto = '''
+trava = {"vence": 0, "token": 32}
+arquivo, maior = [], 0
+
+def pegar(agora):
+    if agora < trava["vence"]:
+        return None
+    trava["vence"] = agora + 30
+    trava["token"] += 1
+    return trava["token"]
+
+a = pegar(agora=0)
+b = pegar(agora=35)
+for nome, token in (("B", b), ("A", a)):
+    if token >= maior:
+        maior = token
+        arquivo.append(f"{nome} gravou")
+print(arquivo)
+'''
+porque = "Conferir a hora de novo antes de gravar só encurta a janela, porque a pausa pode vir depois da conferência. O token fecha a janela no destino. Há um cuidado: se A gravar **antes** de B aparecer no arquivo, o 33 é aceito. Por isso B primeiro registra o seu token no destino e só depois lê os dados em que vai trabalhar."
+
+[agora]
+pedido = "Agora dispense a trava. Crie no SQLite uma tabela `juros` com chave primária em conta e dia. Dois robôs tentam lançar 7 reais para a conta `c1` no mesmo dia. Mostre quantas linhas cada um criou e o total de juros."
+dica = "`INSERT OR IGNORE` não grava quando a chave já existe, e `rowcount` diz quantas linhas entraram."
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE juros (conta TEXT, dia TEXT, valor INTEGER, PRIMARY KEY (conta, dia))")
+
+def lancar(robo):
+    with banco:
+        novas = banco.execute("INSERT OR IGNORE INTO juros VALUES ('c1', '2026-12-26', 7)").rowcount
+    print(f"{robo}, linhas novas: {novas}")
+
+lancar("robô A")
+lancar("robô B")
+print("total:", banco.execute("SELECT SUM(valor) FROM juros").fetchone()[0])
+'''
+explica = "O segundo robô não criou nada, e o total é 7. Não importa quem chegou antes nem quanto durou a pausa. O banco já sabe recusar repetição, e usar isso é melhor do que coordenar robôs por fora. Se o valor puder ser corrigido, acrescente uma versão à gravação."
+
+[lembrar]
+resumo = "Trava com prazo evita trabalho repetido; quem garante o resultado certo é o destino, com token ou chave única."
+[[lembrar.perguntas]]
+p = "Por que a trava distribuída tem prazo?"
+r = "Para não ficar presa para sempre se a máquina que a pegou cair."
+[[lembrar.perguntas]]
+p = "O que o token protege, e o que ele não protege?"
+r = "Protege o destino que compara os números. Não protege um serviço que ignora o token nem um efeito externo já feito."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"posso usar uma trava no Redis para garantir um único pagamento?\""
+r = "Para economizar trabalho, sim. Para garantir, não sozinha: uma pausa maior que o prazo deixa dois processos ativos. Eu garanto com chave única ou versão no banco do pagamento."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray e Cheriton (1989), Leases: an efficient fault-tolerant mechanism for distributed file cache consistency"
+url = "https://doi.org/10.1145/74850.74870"
+apoia = "A concessão com prazo, base das travas que vencem sozinhas. DOI 10.1145/74850.74870."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Burrows (2006), The Chubby Lock Service for Loosely-Coupled Distributed Systems"
+url = "https://www.usenix.org/legacy/event/osdi06/tech/burrows.html"
+apoia = "O serviço entrega um número de geração da trava, e o destino recusa o que não é mais válido."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Kleppmann (2016), How to do distributed locking"
+url = "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html"
+apoia = "O token de proteção e a diferença entre trava para economizar e trava para garantir."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Redis: travas distribuídas (em inglês)"
+url = "https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/"
+apoia = "A própria documentação recomenda tokens de proteção quando a correção importa."
+
+[[visuais]]
+id = "quadra"
+secao = "imagine"
+titulo = "O número na porta decide, não a memória de quem chega"
+como = "Ilustração. A ficha 34 já entrou. A 33 é mais antiga e não passa mais."
+alt = "Portão de uma quadra com um zelador; uma pessoa com a ficha 34 está dentro e outra com a ficha 33 é barrada do lado de fora"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="210" y="40" width="176" height="160" rx="4" fill="#1d5c43"/><path d="M210 120H386M298 40V200M222 90V150M374 90V150" fill="none" stroke="#e6edf3" stroke-width="2"/><circle cx="298" cy="120" r="24" fill="none" stroke="#e6edf3" stroke-width="2.5"/><path d="M200 34V206" fill="none" stroke="#94a3b8" stroke-width="7"/><circle cx="52" cy="96" r="15" fill="#fb8b8b"/><path d="M30 146Q52 100 74 146Z" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="1"/><circle cx="150" cy="96" r="15" fill="#94a3b8"/><path d="M128 146Q150 100 172 146Z" fill="#94a3b8" stroke="#94a3b8" stroke-width="1"/><circle cx="338" cy="56" r="15" fill="#34d399"/><path d="M316 106Q338 60 360 106Z" fill="#34d399" stroke="#34d399" stroke-width="1"/><rect x="30" y="42" width="44" height="30" rx="4" fill="#fb8b8b"/><text x="52" y="64" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">33</text><rect x="276" y="56" width="44" height="30" rx="4" fill="#34d399"/><text x="298" y="78" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">34</text><path d="M100 104l20 20m0-20l-20 20" fill="none" stroke="#fb8b8b" stroke-width="5"/><text x="150" y="170" font-size="15" fill="#a9b7c6" text-anchor="middle">zelador</text><text x="52" y="170" font-size="15" fill="#a9b7c6" text-anchor="middle">Teo</text><text x="108" y="226" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">33 é menor que 34</text><text x="298" y="226" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">em jogo</text></svg>
+'''
+
+[[visuais]]
+id = "pausa"
+secao = "rodar"
+titulo = "Entre 35 e 40 segundos, dois robôs se acham donos"
+como = "Duas linhas do tempo. O trecho tracejado é a pausa de A. As caixas mostram o token enviado."
+alt = "A pega a trava no segundo 0 e congela até o 40; a trava vence no 30; B pega no 35 e grava; A acorda e é recusado"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="14" y="76" font-size="20" fill="#6aaeff" text-anchor="start" font-weight="700">A</text><text x="14" y="166" font-size="20" fill="#facc15" text-anchor="start" font-weight="700">B</text><path d="M48 70H290" fill="none" stroke="#6aaeff" stroke-width="5" stroke-dasharray="6 5"/><path d="M290 70H384" fill="none" stroke="#6aaeff" stroke-width="5"/><path d="M258 160H384" fill="none" stroke="#facc15" stroke-width="5"/><circle cx="48" cy="70" r="8" fill="#6aaeff"/><circle cx="258" cy="160" r="8" fill="#facc15"/><path d="M230 36V86" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><text x="230" y="26" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">trava vence: 30 s</text><text x="130" y="54" font-size="16" fill="#a9b7c6" text-anchor="middle">congelado</text><rect x="286" y="84" width="86" height="46" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="329.0" y="113.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">token 33</text><rect x="270" y="176" width="86" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="313.0" y="205.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">token 34</text><text x="278" y="112" font-size="15" fill="#fb8b8b" text-anchor="end">recusado</text><text x="262" y="204" font-size="15" fill="#34d399" text-anchor="end">aceito</text><text x="48" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="230" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">30</text><text x="262" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">35</text><text x="294" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">40 s</text></svg>
+'''
+
+[[visuais]]
+id = "quando"
+secao = "lembrar"
+titulo = "Antes de criar uma trava, faça duas perguntas"
+como = "Árvore. Comece no alto. A trava com token só aparece no último caso."
+alt = "Se repetir só custa trabalho, trava com prazo; se repetir causa dano e existe chave natural, chave única; se não existe, trava com token"
+spec = '''{"type": "tree", "title": "", "represents": "a escolha da proteção", "tipos": {"decision": "Pergunta", "gold": "Garante", "app": "Só economiza"}, "nodes": [{"id": "r", "label": "Repetir faz mal?", "kind": "decision"}, {"id": "n", "label": "não: trava e prazo", "parent": "r", "kind": "app"}, {"id": "s", "label": "sim: tem chave?", "parent": "r", "kind": "decision"}, {"id": "u", "label": "sim: chave única", "parent": "s", "kind": "gold"}, {"id": "t", "label": "não: token", "parent": "s", "kind": "gold"}]}'''

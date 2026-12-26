@@ -1,0 +1,185 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A replica is a copy that receives changes later. Whoever reads from it may see the past. The design question is how much lag each screen accepts and what to do when it goes beyond that."
+imagine = """
+At the restaurant, the kitchen changes the dish of the day at 12:05. The board at the door is only rewritten when someone walks past, a few minutes later. Whoever arrives at 12:06 reads the board, orders the old dish and hears that it has run out.
+
+The board didn't lie because it was faulty. It is a copy, and every copy has a lag.
+"""
+
+[preveja]
+intro = "**The case.** At Banco Alameda, a fictional bank, every write goes to the **leader** database. A **replica** receives each change 3 seconds later, and the leader doesn't wait for it. The program keeps the time and the balance of each write and asks both. Real lag varies with the load; here it is fixed."
+codigo = '''
+writes = [(0, 100), (5, 70), (9, 120)]
+
+def read(now, lag):
+    visible = [balance for time, balance in writes if time + lag <= now]
+    return visible[-1]
+
+for now in (4, 6, 8, 10, 12):
+    leader, replica = read(now, 0), read(now, 3)
+    state = "same" if leader == replica else "stale replica"
+    print(f"{now} s: leader {leader}, replica {replica}, {state}")
+'''
+pergunta = "At second 6, one second after a withdrawal, does the replica show 100, 70 or 120?"
+resposta = "It shows 100. The withdrawal was written at second 5 and only appears in the replica at second 8. At second 10 it happens again with the deposit. At the other moments the two answers match, which is why the problem goes unnoticed in tests."
+
+[rodar]
+intro = "Look for the lines with `stale replica`. They appear in the 3 seconds after each write: that is the inconsistency window."
+
+[[linhas]]
+n = 1
+faz = "Stores the time and the balance of each write."
+porque = "It is the log of changes, which the leader sends to the replica in order."
+[[linhas]]
+n = 3
+faz = "Creates the read function."
+porque = "The leader is a replica with zero lag."
+[[linhas]]
+n = 4
+faz = "Filters the writes that have reached that copy."
+porque = "The write exists since `time`, but it is only visible after the lag."
+[[linhas]]
+n = 5
+faz = "Returns the most recent of the visible ones."
+porque = "The answer is a balance that really existed, but it may be old."
+[[linhas]]
+n = 7
+faz = "Chooses five moments."
+porque = "Two of them fall inside the window."
+[[linhas]]
+n = 8
+faz = "Reads from both copies."
+porque = "At the same instant, with the same question."
+[[linhas]]
+n = 9
+faz = "Compares the answers."
+porque = "In production nobody makes this comparison, so you have to measure the lag."
+[[linhas]]
+n = 10
+faz = "Shows the result."
+porque = "None of the reads gave an error. A stale read gives no warning."
+
+[arquitetura]
+decisao = "The statement and chart screens read from the replica and show the time of the data. Payment authorisation always reads from the leader. After a write, the person's session keeps the version written and only accepts a replica that has reached it; if there is none, it reads from the leader. The constraint is that the leader is at 80% of its capacity and can't take every read. The price is passing the version between calls and watching the lag."
+validade = """
+**The lag goes past 10 seconds.** Take the replica out of rotation and raise an alert. A replica far behind sends almost all reads back to the leader.
+
+**The leader goes down.** If the replica takes over, the writes that never reached it are lost. If you can't accept that loss, you need synchronous confirmation, which costs time on every write.
+
+**The read decides something irreversible.** A limit, a balance to pay with or a lock can't come from a copy with lag.
+"""
+[[arquitetura.opcoes]]
+nome = "Replica with a minimum version, falling back to the leader"
+ganha = "Relieves the leader, and people see what they wrote."
+custa = "The version travels with the session, and some reads go back to the leader."
+motivo = "Chosen: it treats each read according to its need."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Read everything from the leader"
+ganha = "No stale reads caused by lag."
+custa = "The leader is already at 80%."
+motivo = "Turned down: it would trade stale reads for a system that is slow for everyone."
+[[arquitetura.opcoes]]
+nome = "Wait for the replica on every write"
+ganha = "The replica confirms before the person sees success."
+custa = "Every write is slower, and it stops if the replica goes down."
+motivo = "Turned down for statements: too expensive for a screen that only shows data."
+
+[quebre]
+intro = "Now there are two replicas, one with a lag of 1 second and the other of 6. The balancer sends each read to one of them. Davi refreshes the screen twice."
+codigo = '''
+writes = [(0, 100), (5, 70), (9, 120)]
+
+def read(now, lag):
+    return [balance for time, balance in writes if time + lag <= now][-1]
+
+print("7 s, replica A:", read(7, 1))
+print("8 s, replica B:", read(8, 6))
+'''
+ler = "Davi sees 70 and, one second later, 100. To him, time went backwards and the withdrawal vanished. Each replica answered with a state that did exist. It is the combination of the two that makes no sense."
+conserto = '''
+writes = [(0, 100), (5, 70), (9, 120)]
+
+def read(now, lag):
+    return [(time, balance) for time, balance in writes if time + lag <= now][-1]
+
+seen, balance = read(7, 1)
+print("7 s, replica A:", balance)
+version, balance = read(8, 6)
+if version < seen:
+    version, balance = read(8, 0)
+print("8 s, B was behind, leader:", balance)
+'''
+porque = "The session keeps the newest version it has seen and refuses anything earlier. This guarantee is called **monotonic reads**. Always sending the same person to the same replica also helps, until the day that replica goes down."
+
+[agora]
+pedido = "Measure what the rule costs. A person writes and then reads 1, 2, 4 and 8 seconds later. For replicas with a lag of 1, 3 and 9 seconds, count how many of the four reads have to go to the leader for her to see what she wrote."
+dica = "The replica will do if `wait >= lag`. Count the cases in which that is false."
+solucao = '''
+for lag in (1, 3, 9):
+    on_leader = 0
+    for wait in (1, 2, 4, 8):
+        if wait < lag:
+            on_leader += 1
+    print(f"lag of {lag} s: {on_leader} of 4 reads on the leader")
+'''
+explica = "With a lag of 1 second, none. With 3, half. With 9, all of them: the replica exists, costs money and brings no relief for people who have recently written something. The rule protects the person but turns lag into load on the leader. That is why lag needs a target and an alert."
+
+[lembrar]
+resumo = "Reading from a replica is reading the past: know how far back, and who can't accept it."
+[[lembrar.perguntas]]
+p = "Why doesn't a stale read show up as an error?"
+r = "Because the replica returns a value that used to be true. Only a comparison with the leader, or with a version, reveals the lag."
+[[lembrar.perguntas]]
+p = "What is the difference between reading your writes and monotonic reads?"
+r = "The first guarantees that my write is visible to me. The second guarantees that I don't go back to a state older than one I have seen."
+[[lembrar.perguntas]]
+p = "In an interview: \"can asynchronous replication lose data?\""
+r = "Yes. Whatever the leader confirmed and hadn't yet sent is lost if it doesn't come back. Synchronous replication reduces that risk and charges for it in time and in write availability."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Vogels (2009), Eventually consistent"
+url = "https://doi.org/10.1145/1435417.1435432"
+apoia = "The inconsistency window, and the read-your-writes and monotonic read guarantees. DOI 10.1145/1435417.1435432."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bailis and others (2012), Probabilistically bounded staleness for practical partial quorums"
+url = "https://doi.org/10.14778/2212351.2212359"
+apoia = "A way of measuring how stale reads are in replicated systems, instead of only saying \"eventual\". DOI 10.14778/2212351.2212359."
+
+[[fontes]]
+tipo = "oficial"
+texto = "PostgreSQL: Hot Standby"
+url = "https://www.postgresql.org/docs/current/hot-standby.html"
+apoia = "The documentation warns that the same query may give different results on the primary and on the standby."
+
+[[visuais]]
+id = "quadro"
+secao = "imagine"
+titulo = "The board shows what the kitchen has already changed"
+como = "Illustration. On the right, the kitchen. On the left, the copy at the door. The dot is the news on its way."
+alt = "Board at the door still showing bean stew at 12:06 and a pot in the kitchen already with fish stew since 12:05"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M40 190L26 232M150 190L164 232" fill="none" stroke="#8b5e34" stroke-width="6"/><rect x="22" y="40" width="146" height="152" rx="6" fill="#8b5e34"/><rect x="32" y="50" width="126" height="132" rx="3" fill="#1c3a30"/><text x="95" y="82" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">DISH OF DAY</text><text x="95" y="122" font-size="20" fill="#facc15" text-anchor="middle" font-weight="700">bean stew</text><text x="95" y="158" font-size="17" fill="#e6edf3" text-anchor="middle">12:06</text><rect x="262" y="120" width="110" height="70" rx="8" fill="#94a3b8"/><path d="M252 120H382" fill="none" stroke="#e6edf3" stroke-width="7"/><path d="M262 146h-14M372 146h14" fill="none" stroke="#94a3b8" stroke-width="9"/><path class="move" d="M292 104q-8-12 0-24t0-24" fill="none" stroke="#a9b7c6" stroke-width="3"/><path class="move" d="M318 104q-8-12 0-24t0-24" fill="none" stroke="#a9b7c6" stroke-width="3"/><path class="move" d="M344 104q-8-12 0-24t0-24" fill="none" stroke="#a9b7c6" stroke-width="3"/><text x="317" y="162" font-size="18" fill="#14181d" text-anchor="middle" font-weight="700">fish stew</text><text x="317" y="216" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">kitchen, 12:05</text><text x="95" y="24" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">copy at the door</text><path d="M246 170 L174 170" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M174.0 170.0L184.0 164.0L184.0 176.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-0s" repeatCount="indefinite" path="M246 170 L174 170"/></circle><text x="209" y="152" font-size="15" fill="#a9b7c6" text-anchor="middle">lag</text></svg>
+'''
+
+[[visuais]]
+id = "janela"
+secao = "rodar"
+titulo = "The stale read lives in the 3 seconds after the write"
+como = "Two bands on the same clock. In the marked areas the colours don't match: there the replica is behind."
+alt = "The leader changes at second 5 and at 9; the replica changes at 8 and at 12; between 5 and 8 and between 9 and 12 they disagree"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M150 30V196H228V30Z" fill="#43262a" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><path d="M254 30V196H332V30Z" fill="#43262a" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><rect x="20" y="50" width="127" height="42" rx="4" fill="#6aaeff"/><text x="84" y="77" font-size="18" fill="#14181d" text-anchor="middle" font-weight="700">100</text><rect x="150" y="50" width="101" height="42" rx="4" fill="#facc15"/><text x="201" y="77" font-size="18" fill="#14181d" text-anchor="middle" font-weight="700">70</text><rect x="254" y="50" width="127" height="42" rx="4" fill="#34d399"/><text x="318" y="77" font-size="18" fill="#14181d" text-anchor="middle" font-weight="700">120</text><rect x="20" y="130" width="205" height="42" rx="4" fill="#6aaeff"/><text x="123" y="157" font-size="18" fill="#14181d" text-anchor="middle" font-weight="700">100</text><rect x="228" y="130" width="101" height="42" rx="4" fill="#facc15"/><text x="279" y="157" font-size="18" fill="#14181d" text-anchor="middle" font-weight="700">70</text><rect x="332" y="130" width="49" height="42" rx="4" fill="#34d399"/><text x="357" y="157" font-size="18" fill="#14181d" text-anchor="middle" font-weight="700">120</text><text x="24" y="44" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">leader</text><text x="24" y="124" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">replica</text><text x="20" y="216" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="150" y="216" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><text x="228" y="216" font-size="15" fill="#a9b7c6" text-anchor="middle">8</text><text x="254" y="216" font-size="15" fill="#a9b7c6" text-anchor="middle">9</text><text x="332" y="216" font-size="15" fill="#a9b7c6" text-anchor="middle">12</text><text x="200" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">seconds; in red, stale read</text></svg>
+'''
+
+[[visuais]]
+id = "rota"
+secao = "lembrar"
+titulo = "Each read goes to whoever can answer it"
+como = "Tree. Start at the top and follow the case that describes your screen."
+alt = "A read that decides a payment goes to the leader; a read that only shows data goes to the replica; if the replica hasn't reached the session's version, it goes to the leader"
+spec = '''{"type": "tree", "title": "", "represents": "the route of a read", "tipos": {"decision": "Question", "platform": "Always current", "silver": "May lag"}, "nodes": [{"id": "r", "label": "Decides money?", "kind": "decision"}, {"id": "l", "label": "yes: leader", "parent": "r", "kind": "platform"}, {"id": "v", "label": "no: has version?", "parent": "r", "kind": "decision"}, {"id": "s", "label": "yes: replica", "parent": "v", "kind": "silver"}, {"id": "n", "label": "no: leader", "parent": "v", "kind": "platform"}]}'''

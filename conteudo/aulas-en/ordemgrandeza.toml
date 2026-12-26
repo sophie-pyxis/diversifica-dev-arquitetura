@@ -1,0 +1,196 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A back-of-the-envelope estimate multiplies a few rounded numbers to find the size of a problem. It shows which resource drives the design before anyone picks a product."
+imagine = """
+The residents' association is serving lunch to 300 people. Nobody counts grains. The cook thinks: a handful per plate, 300 plates, about 25 kilos of rice. That already tells her the pot from home won't do and the school cooker will.
+
+If the right number is 22 or 28 kilos, the decision is the same. The sum only has to be good enough to choose the pot.
+"""
+
+[preveja]
+intro = "**The case.** Banco Alameda is a fictional bank and wants to keep payment receipts for 5 years. Every number is invented for the lesson: 8 million receipts a day, 2 thousand bytes each, 3 copies and a peak of 5 times the average."
+codigo = '''
+per_day = 8_000_000
+bytes_each = 2_000
+peak = 5
+years = 5
+copies = 3
+average = per_day / 86_400
+at_peak = average * peak
+disk = per_day * 365 * years * bytes_each * copies
+bandwidth = at_peak * bytes_each * 8
+print(f"requests: {average:.0f} per second, {at_peak:.0f} at peak")
+print(f"disk: {disk / 1e12:.1f} TB")
+print(f"bandwidth: {bandwidth / 1e6:.1f} Mbit/s")
+'''
+pergunta = "Which resource will need the most attention: requests per second, five years of disk or network bandwidth?"
+resposta = "The disk: 87.6 TB. There are 463 writes per second at peak and 7.4 Mbit/s of network, which are unremarkable numbers. The volume that piles up over five years is what changes the design."
+
+[rodar]
+intro = "Step to line 8. It has five factors: if one of them doubles, the disk doubles. Look at line 9 too, where the `8` turns bytes into bits."
+
+[[linhas]]
+n = 1
+faz = "Stores how many receipts arrive each day."
+porque = "It is the starting point. Write down where it came from, because everything else depends on it."
+[[linhas]]
+n = 2
+faz = "Stores the size of one receipt."
+porque = "Measure a few real examples when you can: a guessed size can be wrong by ten times."
+[[linhas]]
+n = 3
+faz = "Stores how many times the peak exceeds the average."
+porque = "The service has to survive the busy hour, and the average hides that hour."
+[[linhas]]
+n = 4
+faz = "Stores the retention period."
+porque = "The period is a business and legal decision, and here it weighs as much as the size."
+[[linhas]]
+n = 5
+faz = "Stores how many copies exist."
+porque = "Copies protect against loss, but they take up real disk."
+[[linhas]]
+n = 6
+faz = "Divides the day by 86,400 seconds."
+porque = "It turns a meeting-room number into one a machine understands. It gives 93."
+[[linhas]]
+n = 7
+faz = "Applies the peak."
+porque = "That is 463 per second, the number that sizes the service."
+[[linhas]]
+n = 8
+faz = "Multiplies everything that piles up."
+porque = "Disk adds up the whole past. That is why it grows even with steady traffic."
+[[linhas]]
+n = 9
+faz = "Multiplies the bytes by 8."
+porque = "Networks are usually sold in bits per second, and files are usually measured in bytes."
+[[linhas]]
+n = 10
+faz = "Shows the requests."
+porque = "No decimal places, because the precision of the input doesn't allow them."
+[[linhas]]
+n = 11
+faz = "Shows the disk in terabytes."
+porque = "Here 1 TB is 1 trillion bytes. TiB is another unit, about 10% larger."
+[[linhas]]
+n = 12
+faz = "Shows the bandwidth."
+porque = "Compare it with the link you have, in the same unit."
+
+[arquitetura]
+decisao = "Keep 90 days of receipts in the database, about 4.3 TB with the three copies, and move the rest to object storage, organised by account and month. The constraint is the cost of storing and copying 87.6 TB in the transactional database. The price is two places to query and a routine that moves data and has to be run."
+validade = """
+**The real size is different.** If measurement shows 200 bytes per receipt, the total falls to 8.8 TB and a single place may be enough.
+
+**Old receipts are read often.** The split assumes that hardly anyone opens a receipt older than 90 days. Measure that first.
+
+**The retention period changes.** The 5 years in this case are invented. The real period comes from the legal team, for each type of document.
+"""
+[[arquitetura.opcoes]]
+nome = "90 days in the database, the rest in objects"
+ganha = "The database stays small, with shorter backups and restores."
+custa = "Two read paths and a routine that moves the data."
+motivo = "Chosen: the estimate showed that accumulation is the problem, and this tackles accumulation."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Everything in the transactional database"
+ganha = "A single query, with no extra routine."
+custa = "87.6 TB to store, copy and restore."
+motivo = "Turned down: data from four years ago would compete with the payment being made now."
+[[arquitetura.opcoes]]
+nome = "More machines to take requests"
+ganha = "Room for more writes per second."
+custa = "Money spent where capacity isn't short."
+motivo = "Turned down: 463 small writes per second is not the limit in this case."
+
+[quebre]
+intro = "Now the bank wants to send the receipt as a PDF of 300 thousand bytes, 50 per second. The link is 100 Mbit/s."
+codigo = '''
+per_second = 50
+pdf_bytes = 300_000
+link = 100
+use = per_second * pdf_bytes / 1e6
+print(f"uses {use:.0f} of {link}")
+print("fits" if use <= link else "doesn't fit")
+'''
+ler = "The program says it uses 15 of 100 and that it fits. The 15 is in **megabytes** per second. The 100 is in **megabits** per second. Python compares the numbers without knowing that the units differ."
+conserto = '''
+per_second = 50
+pdf_bytes = 300_000
+link_mbit = 100
+use_mbit = per_second * pdf_bytes * 8 / 1e6
+print(f"uses {use_mbit:.0f} of {link_mbit} Mbit/s")
+print("fits" if use_mbit <= link_mbit else "doesn't fit")
+'''
+porque = "A byte has 8 bits, so this is 120 Mbit/s and the link can't take it. Writing the unit in the variable name makes the mistake visible as you read. You would still need to add headers and leave headroom: nobody plans for a link to live at 100%."
+
+[agora]
+pedido = "An estimate with a single number looks more certain than it is. Work out three scenarios, with peak and size: low (3 times, 1,000 bytes), likely (5 times, 2,000) and high (10 times, 6,000). Show requests at peak and disk. Would any answer change the decision?"
+dica = "Keep the scenarios in a list of tuples and repeat the same sums for each one."
+solucao = '''
+scenarios = [("low", 3, 1_000), ("likely", 5, 2_000), ("high", 10, 6_000)]
+for name, peak, size in scenarios:
+    at_peak = 8_000_000 / 86_400 * peak
+    disk = 8_000_000 * 365 * 5 * size * 3 / 1e12
+    print(f"{name}: {at_peak:.0f} per second, {disk:.0f} TB")
+'''
+explica = "The disk ranges from 44 to 263 TB, a sixfold difference, and in every scenario it is the one that hurts. The decision holds. If the low scenario led to another choice, you would know exactly which number to measure first."
+
+[lembrar]
+resumo = "Round, write the units, work out the peak and look for the resource that drives the design."
+[[lembrar.perguntas]]
+p = "Why work out the peak and not the average?"
+r = "Because the service fails at its busiest hour. The average mixes that hour with the middle of the night."
+[[lembrar.perguntas]]
+p = "What goes wrong when you compare megabytes with megabits?"
+r = "You are out by 8 times. The use seems to fit the link when it doesn't."
+[[lembrar.perguntas]]
+p = "In an interview: \"your estimate could be three times out; what is it good for?\""
+r = "For knowing which resource sets the limit and whether the decision changes within the range. If it doesn't, carry on. If it does, measure the number that weighs most before deciding."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bentley (1984), Programming pearls: the back of the envelope"
+url = "https://doi.org/10.1145/357994.381168"
+apoia = "A Communications of the ACM column devoted to this kind of estimate. We checked the record, not the full text. DOI 10.1145/357994.381168."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook, ch. 12: Non-Abstract Large System Design"
+url = "https://sre.google/workbook/non-abstract-design/"
+apoia = "A design worked out in rounds, with sums for memory, disk and network to find out how many machines are needed."
+
+[[fontes]]
+tipo = "oficial"
+texto = "NIST, binary prefixes"
+url = "https://physics.nist.gov/cuu/Units/binary.html"
+apoia = "The difference between decimal prefixes, such as tera, and binary ones, such as tebi."
+
+[[visuais]]
+id = "panela"
+secao = "imagine"
+titulo = "The size of the pot decides; the exact number of grains doesn't"
+como = "Illustration. Compare the height of the rice with each pot. The pale band is the margin of error of the sum."
+alt = "Two pots: the one from home, 5 kilos, overflows; the school one, 40 kilos, takes 22 to 28 kilos with room to spare"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 214H380" fill="none" stroke="#94a3b8" stroke-width="2"/><rect x="52" y="164" width="86" height="50" rx="8" fill="#334155"/><path d="M44 164H146" fill="none" stroke="#94a3b8" stroke-width="5"/><path d="M36 180H52M138 180H154" fill="none" stroke="#94a3b8" stroke-width="7"/><path d="M58 162Q95 92 132 162Z" fill="#e6edf3" stroke="#6aaeff" stroke-width="2"/><path d="M50 206q-14-10-10-24M142 206q14-10 8-26" fill="none" stroke="#e6edf3" stroke-width="5"/><text x="95" y="240" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">home: 5 kg</text><text x="95" y="82" font-size="16" fill="#fb8b8b" text-anchor="middle">overflows</text><rect x="212" y="60" width="150" height="154" rx="10" fill="#334155"/><path d="M204 60H370" fill="none" stroke="#94a3b8" stroke-width="5"/><path d="M194 88H212M362 88H380" fill="none" stroke="#94a3b8" stroke-width="8"/><rect x="220" y="118" width="134" height="90" rx="6" fill="#e6edf3"/><rect x="220" y="106" width="134" height="24" rx="3" fill="#facc15" opacity="0.75"/><text x="287" y="123" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">22 to 28 kg</text><text x="287" y="240" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">school: 40 kg</text><text x="287" y="44" font-size="16" fill="#34d399" text-anchor="middle">room to spare</text></svg>
+'''
+
+[[visuais]]
+id = "fatores"
+secao = "linhas"
+titulo = "The disk is the product of five choices"
+como = "Tree. Every lower box goes into the multiplication. Changing any of them changes the total in the same proportion."
+alt = "The total of 87.6 TB comes from receipts per day, size, days kept and copies"
+spec = '''{"type": "tree", "title": "", "represents": "the factors of the disk", "tipos": {"gold": "Result", "source": "From the business", "app": "From the design"}, "nodes": [{"id": "d", "label": "87.6 TB", "kind": "gold"}, {"id": "a", "label": "8 million a day", "parent": "d", "kind": "source"}, {"id": "b", "label": "365 days × 5 years", "parent": "a", "kind": "source"}, {"id": "c", "label": "2,000 bytes", "parent": "d", "kind": "app"}, {"id": "e", "label": "3 copies", "parent": "c", "kind": "app"}]}'''
+
+[[visuais]]
+id = "faixa"
+secao = "agora"
+titulo = "The range runs from 44 to 263 TB, and the disk is still the problem"
+como = "Bars on one scale, from 0 to 263 TB. The dashed line marks the 4.3 TB left in the database by the decision."
+alt = "Three bars: low scenario with 44 TB, likely with 88 TB and high with 263 TB"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><text x="20" y="44" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">low</text><rect x="120" y="24" width="42" height="30" rx="3" fill="#6aaeff"/><text x="170" y="45" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">44 TB</text><text x="20" y="94" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">likely</text><rect x="120" y="74" width="84" height="30" rx="3" fill="#facc15"/><text x="212" y="95" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">88 TB</text><text x="20" y="144" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">high</text><rect x="120" y="124" width="250" height="30" rx="3" fill="#f472b6"/><text x="360" y="145" font-size="16" fill="#14181d" text-anchor="end" font-weight="700">263 TB</text><path d="M124 14V170" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="6 5"/><text x="120" y="196" font-size="15" fill="#34d399" text-anchor="start">4.3 TB in the database (90 days, likely)</text><text x="20" y="220" font-size="15" fill="#a9b7c6" text-anchor="start">Numbers invented for the lesson.</text></svg>
+'''

@@ -1,0 +1,253 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A distributed lock expires by itself, so that it doesn't stay stuck if its holder goes down. That means two machines may believe they hold the lock. A growing number, the fencing token, lets the destination refuse the one that fell behind."
+imagine = """
+The neighbourhood court is rented by the hour, and each booking gets a numbered ticket. Teo has ticket 33, falls asleep on the bench and wakes up after his time. As far as he knows, the court is still his.
+
+At the gate, the caretaker has already let in ticket 34. He doesn't argue with Teo's watch: he looks at the number and says no. Without the caretaker, there would be two teams on the court, each one right in its own mind.
+"""
+
+[preveja]
+intro = "**The case.** At Banco Alameda, a fictional bank, only one robot at a time may write the nightly report. The lock is valid for 30 seconds. Robot A takes the lock at second 0 and freezes for 40 seconds, which happens with memory pauses, a suspended machine or a slow network. Time is a number passed to the function: nothing really freezes."
+codigo = '''
+lock = {"expires": 0, "token": 32}
+file = {"highest": 0, "text": ""}
+
+def acquire(now):
+    if now < lock["expires"]:
+        return None
+    lock.update(expires=now + 30, token=lock["token"] + 1)
+    return lock["token"]
+
+def write(token, text):
+    if token < file["highest"]:
+        return "refused"
+    file.update(highest=token, text=text)
+    return "accepted"
+
+a = acquire(now=0)
+b = acquire(now=35)
+print(f"B, token {b}:", write(b, "report by B"))
+print(f"A wakes up, token {a}:", write(a, "report by A"))
+'''
+pergunta = "When A wakes up, at second 40, it still believes it holds the lock. Is its write accepted, refused or does it never reach the file?"
+resposta = "It arrives and is refused. The lock didn't stop A from trying: A didn't know it had expired. What protected the file was the file itself, by comparing 33 with 34."
+
+[rodar]
+intro = "Notice where the check is. It is in `write`, on the side of the destination, and not in the robot."
+
+[[linhas]]
+n = 1
+faz = "Creates the lock, with its expiry time and the last token."
+porque = "The expiry exists so that the system doesn't stop if the holder vanishes."
+[[linhas]]
+n = 2
+faz = "Creates the file, which remembers the highest token seen."
+porque = "The destination has to take part in the protection."
+[[linhas]]
+n = 4
+faz = "Creates the function that asks for the lock."
+porque = "Here it is a dictionary. In production it is a service with copies and consensus."
+[[linhas]]
+n = 5
+faz = "Checks whether it is still valid."
+porque = "Before it expires, nobody else gets in."
+[[linhas]]
+n = 6
+faz = "Refuses the request."
+porque = "Whoever didn't get it tries later or gives up."
+[[linhas]]
+n = 7
+faz = "Renews the expiry and adds 1 to the token."
+porque = "The number never repeats or goes down, even if the lock changes hands a thousand times."
+[[linhas]]
+n = 8
+faz = "Hands over the token."
+porque = "It is the numbered ticket that goes with every write."
+[[linhas]]
+n = 10
+faz = "Creates the write at the destination."
+porque = "Every request brings its token."
+[[linhas]]
+n = 11
+faz = "Compares it with the highest seen."
+porque = "Lower means: someone newer has already been here."
+[[linhas]]
+n = 12
+faz = "Refuses."
+porque = "The late robot now finds out that it lost its turn."
+[[linhas]]
+n = 13
+faz = "Stores the token and the text together."
+porque = "In a real database, comparing and writing must be one indivisible operation."
+[[linhas]]
+n = 14
+faz = "Confirms."
+porque = "The file has a single history."
+[[linhas]]
+n = 16
+faz = "A takes the lock."
+porque = "Token 33, valid until second 30."
+[[linhas]]
+n = 17
+faz = "B takes the lock at second 35."
+porque = "Token 34. At this moment both believe it is their turn."
+[[linhas]]
+n = 18
+faz = "B writes."
+porque = "The file now requires 34 or higher."
+[[linhas]]
+n = 19
+faz = "A wakes up and tries."
+porque = "The 33 is stopped."
+
+[arquitetura]
+decisao = "To post the nightly interest, the bank uses a **unique key** per account and day in the table, and doesn't depend on a lock to be right. An ordinary lock, with an expiry, prevents two robots from doing the same sums for nothing: if it fails, the cost is repeated work. The constraint is that no customer receives interest twice. The price is designing the write so that it recognises a repeat."
+validade = """
+**The destination can't compare.** An external service that accepts any write checks neither keys nor tokens. Ask it for an idempotency key, or put all the writes in a single process.
+
+**The effect is outside the database.** An email sent twice doesn't come back. The token protects whatever checks it, and nothing else.
+
+**The work takes longer than the expiry.** Renewing the lock reduces the handovers but doesn't remove the pause that comes right after the renewal.
+"""
+[[arquitetura.opcoes]]
+nome = "Unique key at the destination, lock only to save work"
+ganha = "Correctness comes from the database, which is a single place."
+custa = "The write has to fit one row per account and day."
+motivo = "Chosen: it works even if the lock fails."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Lock with a fencing token"
+ganha = "Useful when the operation has no natural key."
+custa = "The destination stores and compares the highest token."
+motivo = "Turned down here: it is the second best, because interest already has a natural key."
+[[arquitetura.opcoes]]
+nome = "Lock with an expiry, no token"
+ganha = "Little code."
+custa = "Two robots may write after a pause."
+motivo = "Turned down: it works in tests and fails on the day of the long pause."
+
+[quebre]
+intro = "The version without a token checks the lock before starting and then writes. Robot A freezes between the two steps."
+codigo = '''
+lock = {"expires": 0}
+file = []
+
+def acquire(now):
+    if now < lock["expires"]:
+        return False
+    lock["expires"] = now + 30
+    return True
+
+if acquire(now=0):
+    pause = 35
+    if acquire(now=pause):
+        file.append("B wrote")
+    file.append("A wrote on top")
+print(file)
+'''
+ler = "Both writes happened, and the older one came last. No rule of the lock was broken: it expired at second 30 and went to B, as agreed. The pause fell between \"I have the lock\" and \"I write\"."
+conserto = '''
+lock = {"expires": 0, "token": 32}
+file, highest = [], 0
+
+def acquire(now):
+    if now < lock["expires"]:
+        return None
+    lock["expires"] = now + 30
+    lock["token"] += 1
+    return lock["token"]
+
+a = acquire(now=0)
+b = acquire(now=35)
+for name, token in (("B", b), ("A", a)):
+    if token >= highest:
+        highest = token
+        file.append(f"{name} wrote")
+print(file)
+'''
+porque = "Checking the time again before writing only shortens the window, because the pause may come after the check. The token closes the window at the destination. One precaution: if A writes **before** B appears at the file, the 33 is accepted. So B first registers its token at the destination and only then reads the data it is going to work on."
+
+[agora]
+pedido = "Now do without the lock. Create an `interest` table in SQLite with a primary key on account and day. Two robots try to post 7 pounds to account `c1` on the same day. Show how many rows each one created and the total interest."
+dica = "`INSERT OR IGNORE` doesn't write when the key already exists, and `rowcount` says how many rows went in."
+solucao = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE interest (account TEXT, day TEXT, amount INTEGER, PRIMARY KEY (account, day))")
+
+def post(robot):
+    with database:
+        new = database.execute("INSERT OR IGNORE INTO interest VALUES ('c1', '2026-12-26', 7)").rowcount
+    print(f"{robot}, new rows: {new}")
+
+post("robot A")
+post("robot B")
+print("total:", database.execute("SELECT SUM(amount) FROM interest").fetchone()[0])
+'''
+explica = "The second robot created nothing, and the total is 7. It doesn't matter who arrived first or how long the pause was. The database already knows how to refuse repeats, and using that is better than coordinating robots from outside. If the amount can be corrected, add a version to the write."
+
+[lembrar]
+resumo = "A lock with an expiry avoids repeated work; the right result is guaranteed by the destination, with a token or a unique key."
+[[lembrar.perguntas]]
+p = "Why does a distributed lock have an expiry?"
+r = "So that it doesn't stay stuck for ever if the machine that took it goes down."
+[[lembrar.perguntas]]
+p = "What does the token protect, and what doesn't it protect?"
+r = "It protects a destination that compares the numbers. It doesn't protect a service that ignores the token, or an external effect already made."
+[[lembrar.perguntas]]
+p = "In an interview: \"can I use a lock in Redis to guarantee a single payment?\""
+r = "To save work, yes. To guarantee it, not on its own: a pause longer than the expiry leaves two processes active. I guarantee it with a unique key or a version in the payment database."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray and Cheriton (1989), Leases: an efficient fault-tolerant mechanism for distributed file cache consistency"
+url = "https://doi.org/10.1145/74850.74870"
+apoia = "The time-limited lease, the basis of locks that expire by themselves. DOI 10.1145/74850.74870."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Burrows (2006), The Chubby Lock Service for Loosely-Coupled Distributed Systems"
+url = "https://www.usenix.org/legacy/event/osdi06/tech/burrows.html"
+apoia = "The service hands out a lock generation number, and the destination refuses one that is no longer valid."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Kleppmann (2016), How to do distributed locking"
+url = "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html"
+apoia = "The fencing token and the difference between a lock for efficiency and a lock for correctness."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Redis: distributed locks"
+url = "https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/"
+apoia = "The documentation itself recommends fencing tokens when correctness matters."
+
+[[visuais]]
+id = "quadra"
+secao = "imagine"
+titulo = "The number at the gate decides, not the memory of whoever arrives"
+como = "Illustration. Ticket 34 is already in. Ticket 33 is older and can no longer pass."
+alt = "Gate of a court with a caretaker; a person with ticket 34 is inside and another with ticket 33 is stopped outside"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="210" y="40" width="176" height="160" rx="4" fill="#1d5c43"/><path d="M210 120H386M298 40V200M222 90V150M374 90V150" fill="none" stroke="#e6edf3" stroke-width="2"/><circle cx="298" cy="120" r="24" fill="none" stroke="#e6edf3" stroke-width="2.5"/><path d="M200 34V206" fill="none" stroke="#94a3b8" stroke-width="7"/><circle cx="52" cy="96" r="15" fill="#fb8b8b"/><path d="M30 146Q52 100 74 146Z" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="1"/><circle cx="150" cy="96" r="15" fill="#94a3b8"/><path d="M128 146Q150 100 172 146Z" fill="#94a3b8" stroke="#94a3b8" stroke-width="1"/><circle cx="338" cy="56" r="15" fill="#34d399"/><path d="M316 106Q338 60 360 106Z" fill="#34d399" stroke="#34d399" stroke-width="1"/><rect x="30" y="42" width="44" height="30" rx="4" fill="#fb8b8b"/><text x="52" y="64" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">33</text><rect x="276" y="56" width="44" height="30" rx="4" fill="#34d399"/><text x="298" y="78" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">34</text><path d="M100 104l20 20m0-20l-20 20" fill="none" stroke="#fb8b8b" stroke-width="5"/><text x="150" y="170" font-size="15" fill="#a9b7c6" text-anchor="middle">caretaker</text><text x="52" y="170" font-size="15" fill="#a9b7c6" text-anchor="middle">Teo</text><text x="108" y="226" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">33 is below 34</text><text x="298" y="226" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">playing</text></svg>
+'''
+
+[[visuais]]
+id = "pausa"
+secao = "rodar"
+titulo = "Between seconds 35 and 40, two robots think they hold it"
+como = "Two timelines. The dashed stretch is A's pause. The boxes show the token sent."
+alt = "A takes the lock at second 0 and freezes until 40; the lock expires at 30; B takes it at 35 and writes; A wakes up and is refused"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="14" y="76" font-size="20" fill="#6aaeff" text-anchor="start" font-weight="700">A</text><text x="14" y="166" font-size="20" fill="#facc15" text-anchor="start" font-weight="700">B</text><path d="M48 70H290" fill="none" stroke="#6aaeff" stroke-width="5" stroke-dasharray="6 5"/><path d="M290 70H384" fill="none" stroke="#6aaeff" stroke-width="5"/><path d="M258 160H384" fill="none" stroke="#facc15" stroke-width="5"/><circle cx="48" cy="70" r="8" fill="#6aaeff"/><circle cx="258" cy="160" r="8" fill="#facc15"/><path d="M230 36V86" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><text x="230" y="26" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">lock expires: 30 s</text><text x="130" y="54" font-size="16" fill="#a9b7c6" text-anchor="middle">frozen</text><rect x="286" y="84" width="86" height="46" rx="9" fill="#43262a" stroke="#fb8b8b" stroke-width="2"/><text x="329.0" y="113.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">token 33</text><rect x="270" y="176" width="86" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="313.0" y="205.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">token 34</text><text x="278" y="112" font-size="15" fill="#fb8b8b" text-anchor="end">refused</text><text x="262" y="204" font-size="15" fill="#34d399" text-anchor="end">accepted</text><text x="48" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="230" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">30</text><text x="262" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">35</text><text x="294" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">40 s</text></svg>
+'''
+
+[[visuais]]
+id = "quando"
+secao = "lembrar"
+titulo = "Before creating a lock, ask two questions"
+como = "Tree. Start at the top. The lock with a token appears only in the last case."
+alt = "If a repeat only costs work, a lock with an expiry; if a repeat does harm and there is a natural key, a unique key; if there isn't, a lock with a token"
+spec = '''{"type": "tree", "title": "", "represents": "choosing the protection", "tipos": {"decision": "Question", "gold": "Guarantees", "app": "Only saves work"}, "nodes": [{"id": "r", "label": "Is a repeat harmful?", "kind": "decision"}, {"id": "n", "label": "no: timed lock", "parent": "r", "kind": "app"}, {"id": "s", "label": "yes: has a key?", "parent": "r", "kind": "decision"}, {"id": "u", "label": "yes: unique key", "parent": "s", "kind": "gold"}, {"id": "t", "label": "no: token", "parent": "s", "kind": "gold"}]}'''

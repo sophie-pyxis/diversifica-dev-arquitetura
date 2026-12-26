@@ -1,0 +1,237 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Se quem produz é mais rápido que quem consome, a fila cresce até faltar memória ou paciência. Contrapressão é o aviso que volta: a fila cheia faz o produtor esperar, diminuir ou ouvir um não."
+imagine = """
+Depois do almoço, Caio lava e Rute enxuga. O escorredor tem lugar para seis pratos. Quando ele enche, Caio para e espera. Ninguém combinou nada: o escorredor cheio já avisa.
+
+Sem o escorredor, Caio empilharia pratos molhados pela cozinha inteira. A pilha não faria Rute enxugar mais rápido. Só esconderia o problema até alguma coisa cair.
+"""
+
+[preveja]
+intro = "**O caso.** No Banco Alameda, fictício, chegam 120 lançamentos por segundo e o serviço grava 100. O programa simula 60 segundos com uma fila quase sem limite e com uma fila de 200 lugares. O relógio é simulado, e os números são inventados."
+codigo = '''
+def simular(limite):
+    fila = maior = recusados = 0
+    for segundo in range(60):
+        entram = min(120, limite - fila)
+        recusados += 120 - entram
+        fila += entram
+        maior = max(maior, fila)
+        fila -= min(100, fila)
+    return maior, recusados
+
+for limite in (1_000_000, 200):
+    maior, recusados = simular(limite)
+    print(f"limite {limite}: fila de até {maior}, espera de até {maior / 100:.0f} s, {recusados} recusados")
+'''
+pergunta = "Em um minuto, com a fila sem limite, quanto espera o último da fila: 1, 2 ou 13 segundos?"
+resposta = "Treze segundos, e a espera aumenta enquanto o excesso durar. Com o limite de 200 ninguém espera mais de 2 segundos, e 1.100 pedidos ouvem um não na hora. As duas filas gravam os mesmos 100 por segundo: a fila grande não aumentou a capacidade."
+
+[rodar]
+intro = "Compare os dois resultados. Uma fila só ajuda quando o excesso é passageiro. Aqui sobram 20 por segundo o tempo todo."
+
+[[linhas]]
+n = 1
+faz = "Cria a função que simula um minuto com um limite."
+porque = "O limite é a única coisa que muda entre os testes."
+[[linhas]]
+n = 2
+faz = "Zera a fila, o maior tamanho e as recusas."
+porque = "São os três números que contam a história."
+[[linhas]]
+n = 3
+faz = "Avança 60 segundos."
+porque = "O tempo é uma volta do laço."
+[[linhas]]
+n = 4
+faz = "Calcula quantos conseguem entrar."
+porque = "Entra o menor valor entre o que chega e o espaço que resta."
+[[linhas]]
+n = 5
+faz = "Conta quem ficou de fora."
+porque = "Recusa visível é a contrapressão chegando ao cliente."
+[[linhas]]
+n = 6
+faz = "Coloca na fila."
+porque = "A fila guarda trabalho aceito, uma promessa a cumprir."
+[[linhas]]
+n = 7
+faz = "Guarda o maior tamanho."
+porque = "Ele define a pior espera e a memória necessária."
+[[linhas]]
+n = 8
+faz = "Grava até 100."
+porque = "É a capacidade real, igual nos dois casos."
+[[linhas]]
+n = 9
+faz = "Devolve os dois resultados."
+porque = "Tamanho e recusa: um cresce quando o outro é zero."
+[[linhas]]
+n = 11
+faz = "Testa uma fila enorme e uma curta."
+porque = "Um milhão faz o papel de \"sem limite\"."
+[[linhas]]
+n = 12
+faz = "Roda a simulação."
+porque = "Mesma chegada e mesma saída."
+[[linhas]]
+n = 13
+faz = "Mostra fila, espera e recusas."
+porque = "A espera é a fila dividida pela vazão de 100 por segundo, a lei de Little usada ao contrário."
+
+[arquitetura]
+decisao = "A importação de arquivos usa uma fila de 200 lugares e **espera** quando ela enche, porque o arquivo pode ser lido mais devagar. A API pública usa a mesma fila, mas responde 429 com o cabeçalho `Retry-After`, porque o banco não controla o ritmo dos clientes. A restrição é responder em até 2 segundos. O preço é uma importação mais lenta nos picos e clientes que precisam tratar a recusa."
+validade = """
+**O excesso for curto.** Se chegam 120 por 5 segundos e depois 50, uma fila de 200 absorve tudo sem recusar ninguém. O limite continua lá como proteção.
+
+**Ninguém puder ser recusado nem esperar.** Um sensor não repete a leitura. Guarde em disco, junte amostras ou aumente a capacidade.
+
+**O gargalo mudar de lugar.** O limite precisa valer em toda a cadeia. Uma fila sem limite no meio engole o aviso.
+"""
+[[arquitetura.opcoes]]
+nome = "Fila curta: esperar no arquivo, recusar na API"
+ganha = "Espera máxima conhecida e memória controlada."
+custa = "Importação mais lenta e recusas visíveis."
+motivo = "Escolhida: cada produtor recebe o aviso que consegue obedecer."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Fila sem limite"
+ganha = "Ninguém ouve um não."
+custa = "Espera de 13 s em um minuto, e a memória acaba um dia."
+motivo = "Recusada: aceita trabalho que não vai entregar a tempo."
+[[arquitetura.opcoes]]
+nome = "Jogar fora os mais antigos"
+ganha = "A fila guarda sempre o mais novo."
+custa = "Lançamentos aceitos desaparecem."
+motivo = "Recusada: serve para posição de um ônibus no mapa, não para dinheiro."
+
+[quebre]
+intro = "A importação usa uma fila de 3 lugares do `asyncio`. Quem escreveu usou `put_nowait`, que coloca na fila sem esperar."
+codigo = '''
+import asyncio
+
+async def gravar(fila, feitos):
+    while True:
+        feitos.append(await fila.get())
+        fila.task_done()
+
+async def importar():
+    fila, feitos = asyncio.Queue(maxsize=3), []
+    tarefa = asyncio.create_task(gravar(fila, feitos))
+    for linha in range(10):
+        fila.put_nowait(linha)
+    await fila.join()
+    tarefa.cancel()
+    print("gravadas:", len(feitos))
+
+asyncio.run(importar())
+'''
+ler = "A última linha diz `QueueFull`: fila cheia. O `for` colocou três linhas e tentou a quarta. Como ele não espera em ponto nenhum, a tarefa que grava nem teve chance de começar."
+conserto = '''
+import asyncio
+
+async def gravar(fila, feitos):
+    while True:
+        feitos.append(await fila.get())
+        fila.task_done()
+
+async def importar():
+    fila, feitos = asyncio.Queue(maxsize=3), []
+    tarefa = asyncio.create_task(gravar(fila, feitos))
+    for linha in range(10):
+        await fila.put(linha)
+    await fila.join()
+    tarefa.cancel()
+    print("gravadas:", len(feitos))
+
+asyncio.run(importar())
+'''
+porque = "`await fila.put` espera quando a fila está cheia e passa a vez para quem grava. Isso é a contrapressão. O erro também estava fazendo o seu trabalho: ele avisou. A pior \"correção\" seria tirar o `maxsize`, porque o aviso sumiria e a memória cresceria em silêncio."
+
+[agora]
+pedido = "Três etapas em sequência: ler faz 200 por segundo, validar faz 150 e gravar faz 100. Entre elas há filas. Simule 60 segundos com filas sem limite e com limite de 100. Mostre o tamanho das duas filas no fim. O leitor também precisa sentir o limite?"
+dica = "Em cada segundo, comece pelo fim: grave, depois valide, depois leia. Validar move no máximo 150, o que há na primeira fila e o espaço que resta na segunda."
+solucao = '''
+def cadeia(limite):
+    para_validar = para_gravar = lidas = 0
+    for segundo in range(60):
+        para_gravar -= min(100, para_gravar)
+        valida = min(150, para_validar, limite - para_gravar)
+        para_validar -= valida
+        para_gravar += valida
+        le = min(200, limite - para_validar)
+        para_validar += le
+        lidas += le
+    return para_validar, para_gravar, lidas
+
+for limite in (1_000_000, 100):
+    a, b, lidas = cadeia(limite)
+    print(f"limite {limite}: validar {a}, gravar {b}, lidas {lidas}")
+'''
+explica = "Sem limite, 3.150 itens esperam a validação e 3.050 a gravação, e as duas filas continuam crescendo. Com limite de 100, cada fila para em 100 e o leitor desce sozinho de 200 para 100 por segundo: leu 6.000 em vez de 12.000. Nada se perdeu, porque o arquivo guarda o que ainda não foi lido. Se o leitor não sentisse o limite, a pilha apareceria na primeira fila."
+
+[lembrar]
+resumo = "Toda fila tem um limite e uma regra para quando ele chega: esperar, recusar ou descartar."
+[[lembrar.perguntas]]
+p = "Por que uma fila maior não resolve um excesso constante?"
+r = "Porque a saída continua a mesma. Ela só adia a recusa e aumenta a espera de todos."
+[[lembrar.perguntas]]
+p = "Quando fazer o produtor esperar e quando recusar?"
+r = "Esperar, quando o produtor é seu e pode ir mais devagar. Recusar, quando ele é de fora e não obedece ao seu ritmo."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"como você escolhe o tamanho da fila?\""
+r = "Multiplico a vazão pela maior espera aceitável. Com 100 por segundo e 2 segundos, são 200 lugares. Depois confiro se um pico curto normal cabe."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jacobson (1988), Congestion avoidance and control"
+url = "https://doi.org/10.1145/52324.52356"
+apoia = "O colapso da internet de 1986 e o ajuste do ritmo de envio ao que a rede aguenta. DOI 10.1145/52324.52356."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Reactive Streams"
+url = "https://www.reactive-streams.org/"
+apoia = "Iniciativa para um padrão de fluxo assíncrono com contrapressão."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca do Python: filas do asyncio"
+url = "https://docs.python.org/pt-br/3/library/asyncio-queue.html"
+apoia = "O efeito de `maxsize`, a espera em `put` e o erro `QueueFull`."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 6585: Additional HTTP Status Codes"
+url = "https://www.rfc-editor.org/rfc/rfc6585"
+apoia = "O código 429 e o uso de `Retry-After` para dizer quanto esperar."
+
+[[visuais]]
+id = "pia"
+secao = "imagine"
+titulo = "O escorredor cheio já é o aviso"
+como = "Ilustração. Siga os pratos da esquerda para a direita. A seta tracejada é a informação que volta."
+alt = "Pia com água à esquerda, escorredor com seis pratos no meio e uma pilha de pratos secos à direita; uma seta volta do escorredor para a pia"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M10 200H390" fill="none" stroke="#94a3b8" stroke-width="4"/><path d="M20 130H116V196H20Z" fill="#16273d" stroke="#94a3b8" stroke-width="3"/><rect x="23" y="150" width="90" height="44" rx="2" fill="#6aaeff" opacity="0.7"/><path d="M44 130V92Q44 78 60 78H74V96" fill="none" stroke="#e6edf3" stroke-width="6"/><circle cx="80" cy="146" r="17" fill="#e6edf3" stroke="#94a3b8" stroke-width="2.5"/><path d="M150 196H264M156 196V160M258 196V160" fill="none" stroke="#facc15" stroke-width="5"/><ellipse cx="170" cy="162" rx="6" ry="30" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="185" cy="162" rx="6" ry="30" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="200" cy="162" rx="6" ry="30" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="215" cy="162" rx="6" ry="30" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="230" cy="162" rx="6" ry="30" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="245" cy="162" rx="6" ry="30" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="342" cy="192" rx="34" ry="6" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="342" cy="183" rx="34" ry="6" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="342" cy="174" rx="34" ry="6" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="342" cy="165" rx="34" ry="6" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><path d="M118 170 L150 170" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M150.0 170.0L140.0 176.0L140.0 164.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M118 170 L150 170"/></circle><path d="M268 170 L304 170" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M304.0 170.0L294.0 176.0L294.0 164.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M268 170 L304 170"/></circle><path d="M208 122 L208 60 L108 60 L108 122" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M108.0 122.0L102.0 112.0L114.0 112.0z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.5s" repeatCount="indefinite" path="M208 122 L208 60 L108 60 L108 122"/></circle><text x="158" y="48" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">cheio: espere</text><text x="66" y="226" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">lavar</text><text x="208" y="226" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">6 lugares</text><text x="342" y="226" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">enxugar</text></svg>
+'''
+
+[[visuais]]
+id = "fila"
+secao = "rodar"
+titulo = "Com limite, a espera para de crescer"
+como = "Duas linhas ao longo de 60 segundos. A vertical é o tempo de espera de quem entra por último."
+alt = "Sem limite a espera sobe em linha reta até 13 segundos; com limite de 200 fica em 2 segundos"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M50 210H380M50 30V210" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M50 194.6L380 41.8" fill="none" stroke="#fb8b8b" stroke-width="4"/><path d="M50 194.6L74 183L380 183" fill="none" stroke="#34d399" stroke-width="4"/><text x="250" y="60" font-size="17" fill="#fb8b8b" text-anchor="end" font-weight="700">sem limite: 13 s</text><text x="376" y="170" font-size="17" fill="#34d399" text-anchor="end" font-weight="700">limite 200: 2 s</text><text x="50" y="232" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="215" y="232" font-size="15" fill="#a9b7c6" text-anchor="middle">30</text><text x="376" y="232" font-size="15" fill="#a9b7c6" text-anchor="middle">60 s</text><text x="60" y="24" font-size="15" fill="#a9b7c6" text-anchor="start">espera</text><text x="215" y="252" font-size="15" fill="#a9b7c6" text-anchor="middle">tempo de simulação</text></svg>
+'''
+
+[[visuais]]
+id = "cadeia"
+secao = "agora"
+titulo = "O aviso anda para trás até chegar a quem lê"
+como = "Siga os pontos cheios para a direita e o tracejado para a esquerda."
+alt = "Ler, validar e gravar ligados por filas de 100 lugares; o limite volta de gravar até ler, e todos andam a 100 por segundo"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><rect x="10" y="60" width="92" height="64" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="56.0" y="89.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Ler</text><text x="56.0" y="109.0" font-size="15" fill="#a9b7c6" text-anchor="middle">200/s</text><rect x="154" y="60" width="92" height="64" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200.0" y="89.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Validar</text><text x="200.0" y="109.0" font-size="15" fill="#a9b7c6" text-anchor="middle">150/s</text><rect x="298" y="60" width="92" height="64" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="344.0" y="89.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Gravar</text><text x="344.0" y="109.0" font-size="15" fill="#a9b7c6" text-anchor="middle">100/s</text><path d="M104 80 L150 80" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M150.0 80.0L140.0 86.0L140.0 74.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M104 80 L150 80"/></circle><path d="M248 80 L294 80" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M294.0 80.0L284.0 86.0L284.0 74.0z" fill="#c084fc"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M248 80 L294 80"/></circle><path d="M294 106 L250 106" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M250.0 106.0L260.0 100.0L260.0 112.0z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.4s" repeatCount="indefinite" path="M294 106 L250 106"/></circle><path d="M150 106 L106 106" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M106.0 106.0L116.0 100.0L116.0 112.0z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.4s" repeatCount="indefinite" path="M150 106 L106 106"/></circle><text x="127" y="46" font-size="15" fill="#a9b7c6" text-anchor="middle">fila</text><text x="271" y="46" font-size="15" fill="#a9b7c6" text-anchor="middle">fila</text><text x="200" y="156" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">cheio, espere</text><text x="200" y="190" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">todos a 100 por segundo</text></svg>
+'''

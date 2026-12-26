@@ -1,0 +1,196 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "In a stable system, the average number of requests inside is the arrival rate times the average time each one spends there. If the time triples, the occupancy triples, even with no new customers."
+imagine = """
+A museum lets in 120 visitors an hour, and each person stays half an hour. At any moment there are about 60 people inside. The museum opens an exhibition that holds everyone for an hour and a half. The ticket office still sells 120 an hour, but now there are 180 people in the rooms.
+
+Nobody advertised. What filled the museum was the length of the visit.
+"""
+
+[preveja]
+intro = "**The case.** The statement service of Banco Alameda, a fictional bank, gets 50 queries per second, one every 20 ms. Each query holds a database connection for 100 to 499 ms. The program creates 1,000 queries with a fixed random seed and counts how many are open at the same time. This is a simulation: there is no real network or database."
+codigo = '''
+from random import Random
+
+def measure(slowness):
+    draw = Random(4)
+    requests = [(i * 20, draw.randrange(100, 500) * slowness) for i in range(1000)]
+    moments = range(5000, 20000, 10)
+    inside = [sum(a <= t < a + d for a, d in requests) for t in moments]
+    time_in = sum(d for a, d in requests) / len(requests)
+    return time_in, sum(inside) / len(inside)
+
+for slowness in (1, 3):
+    time_in, inside = measure(slowness)
+    print(f"average time {time_in:.0f} ms: {inside:.1f} connections in use")
+'''
+pergunta = "At normal speed, about 15 connections are in use. If each query takes 3 times longer, how many will there be: 15, 45 or 150?"
+resposta = "About 45, and the count shows 44.8. The arrival rate hasn't changed. Little's law predicts it: 50 per second × 0.879 seconds = 43.9. The small difference exists because the count looks at only part of the simulation."
+
+[rodar]
+intro = "Compare the two output lines. Then do the sum by hand: divide the time by 1,000 to get seconds and multiply by 50."
+
+[[linhas]]
+n = 1
+faz = "Brings in the random generator."
+porque = "With a fixed seed, the list of times is always the same."
+[[linhas]]
+n = 3
+faz = "Creates the function that measures one situation."
+porque = "The same test runs with a normal database and with a slow one."
+[[linhas]]
+n = 4
+faz = "Prepares the draw with seed 4."
+porque = "Both measurements use the same base times, so only the slowness changes."
+[[linhas]]
+n = 5
+faz = "Creates 1,000 pairs: when it arrived and how long it took."
+porque = "One arrival every 20 ms is 50 per second. That is the λ (lambda) of the law."
+[[linhas]]
+n = 6
+faz = "Chooses moments to look at, from 5 to 20 seconds."
+porque = "The start is left out: the system is still filling up, and the law is about the average in a steady state."
+[[linhas]]
+n = 7
+faz = "Counts, at each moment, how many queries have arrived and not finished."
+porque = "This is the occupancy truly measured, without using the formula."
+[[linhas]]
+n = 8
+faz = "Works out the average time."
+porque = "It is the W of the law: all the time inside the system, not only the processing time."
+[[linhas]]
+n = 9
+faz = "Returns the time and the average occupancy."
+porque = "The occupancy is the L of the law."
+[[linhas]]
+n = 11
+faz = "Tests the normal database and one that is 3 times slower."
+porque = "Nobody touches the number of customers."
+[[linhas]]
+n = 12
+faz = "Measures the situation."
+porque = "The function returns both values together."
+[[linhas]]
+n = 13
+faz = "Shows the time and the connections in use."
+porque = "This is where slowness turns into occupancy."
+
+[arquitetura]
+decisao = "The service uses at most 30 connections, twice the 15 of a normal day, and each query waits up to 200 ms for a free one before answering \"try again\". The constraint is the database, which accepts 200 connections shared by six services. The price: if the database becomes 3 times slower, some queries will be refused, because 45 would be needed."
+validade = """
+**Arrivals or times change.** Redo the sum when the rate or the average duration changes. The number 30 is not a constant of nature.
+
+**The system isn't stable.** If more comes in than goes out, the occupancy grows without end and there is no average to work out. Before using the law, check that throughput keeps up with arrivals.
+
+**The headroom needs a guarantee.** The law is about averages. Study the peak by measuring or simulating, because the average doesn't say how high it goes.
+"""
+[[arquitetura.opcoes]]
+nome = "30 connections, with a short wait and refusal"
+ganha = "Protects the database and leaves room for the variation of a normal day."
+custa = "Refuses requests when the database gets very slow."
+motivo = "Chosen: 6 services with 30 each use 180 of the 200 connections."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "15 connections, the exact average"
+ganha = "Uses the least of the database."
+custa = "Any variation turns into a queue."
+motivo = "Turned down: the average is the middle, and about half the time the need is above it."
+[[arquitetura.opcoes]]
+nome = "Open as many connections as requested"
+ganha = "The service refuses nobody."
+custa = "A slow database gets more and more connections and becomes slower."
+motivo = "Turned down: it passes the problem to the other five services."
+
+[quebre]
+intro = "Someone copied the time from the dashboard, which shows milliseconds, and worked out the size of the connection pool."
+codigo = '''
+per_second = 50
+time_in = 300
+connections = per_second * time_in
+print(f"open {connections} connections")
+'''
+ler = "The program asks for 15000 connections, with no error at all. The rate is in requests per **second** and the time is in **milliseconds**. The result came out a thousand times too large."
+conserto = '''
+per_second = 50
+time_ms = 300
+connections = per_second * time_ms / 1000
+print(f"on average {connections:.0f} connections in use")
+'''
+porque = "Arrivals and time have to use the same unit of time. The right result is 15, and it is an **average**: a starting point for the limit, not the limit itself."
+
+[agora]
+pedido = "Find out what it costs to use the exact average as the limit. Simulate 3,000 queries in a first-come, first-served queue, with a fixed number of connections, and show the average wait for 14, 15, 16 and 20. Arrivals vary a little within each 20 ms interval."
+dica = "Keep a list with the time at which each connection becomes free. Each query takes the one that frees up first, using `min`, and starts when both are ready."
+solucao = '''
+from random import Random
+
+def average_wait(slots):
+    draw = Random(4)
+    free_at = [0] * slots
+    waits = 0
+    for i in range(3000):
+        arrived = i * 20 + draw.randrange(20)
+        slot = free_at.index(min(free_at))
+        start = max(arrived, free_at[slot])
+        free_at[slot] = start + draw.randrange(100, 500)
+        waits += start - arrived
+    return waits / 3000
+
+for slots in (14, 15, 16, 20):
+    print(f"{slots} connections: average wait of {average_wait(slots):.0f} ms")
+'''
+explica = "With 14, the average wait passes 1.9 seconds and would keep climbing in a longer simulation, because more work comes in than goes out. With 15 it is 117 ms, with 16 it is 10, and with 20 there is no visible wait. Near the limit, one more connection is worth a lot; far from it, almost nothing. Arrivals less regular than these would need more headroom."
+
+[lembrar]
+resumo = "Average occupancy = arrival rate × average time, in matching units and in a stable system."
+[[lembrar.perguntas]]
+p = "Response time doubled and traffic didn't change. What happens to the connections in use?"
+r = "They double, on average. Slowness takes up slots the same way new customers do."
+[[lembrar.perguntas]]
+p = "Why not use the result of the law as the exact limit?"
+r = "Because it is an average. The need goes above it often, and at the exact limit every variation turns into a queue."
+[[lembrar.perguntas]]
+p = "In an interview: \"what are the conditions for using Little's law?\""
+r = "Finite averages, a system that is stable over the period measured, and the same boundary for counting arrivals, time and occupancy. It doesn't require you to know the distribution of times, and it says nothing about the peak."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Little (1961), A proof for the queuing formula: L = λW"
+url = "https://doi.org/10.1287/opre.9.3.383"
+apoia = "The proof of the relation between occupancy, arrivals and time, with the conditions under which it holds. DOI 10.1287/opre.9.3.383."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Little (2011), Little's Law as Viewed on Its 50th Anniversary"
+url = "https://doi.org/10.1287/opre.1110.0940"
+apoia = "The use of the law in practice, including in computer architecture, fifty years later. DOI 10.1287/opre.1110.0940."
+
+[[visuais]]
+id = "museu"
+secao = "imagine"
+titulo = "The same ticket office, three times the people"
+como = "Each dot is 10 people. The door lets in 120 an hour in both cases. Only the length of the visit changes."
+alt = "Two museum rooms: with half-hour visits there are 6 dots, 60 people; with visits of an hour and a half there are 18 dots, 180 people"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M26 82L106 44L186 82Z" fill="#222c38" stroke="#94a3b8" stroke-width="2"/><path d="M34 84H178V200H34Z" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="106" y="76" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">30 min</text><circle cx="56" cy="110" r="7" fill="#6aaeff"/><circle cx="76" cy="110" r="7" fill="#6aaeff"/><circle cx="96" cy="110" r="7" fill="#6aaeff"/><circle cx="116" cy="110" r="7" fill="#6aaeff"/><circle cx="136" cy="110" r="7" fill="#6aaeff"/><circle cx="156" cy="110" r="7" fill="#6aaeff"/><text x="106" y="226" font-size="18" fill="#6aaeff" text-anchor="middle" font-weight="700">60 people</text><path d="M214 82L294 44L374 82Z" fill="#222c38" stroke="#94a3b8" stroke-width="2"/><path d="M222 84H366V200H222Z" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="294" y="76" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">90 min</text><circle cx="244" cy="110" r="7" fill="#facc15"/><circle cx="264" cy="110" r="7" fill="#facc15"/><circle cx="284" cy="110" r="7" fill="#facc15"/><circle cx="304" cy="110" r="7" fill="#facc15"/><circle cx="324" cy="110" r="7" fill="#facc15"/><circle cx="344" cy="110" r="7" fill="#facc15"/><circle cx="244" cy="140" r="7" fill="#facc15"/><circle cx="264" cy="140" r="7" fill="#facc15"/><circle cx="284" cy="140" r="7" fill="#facc15"/><circle cx="304" cy="140" r="7" fill="#facc15"/><circle cx="324" cy="140" r="7" fill="#facc15"/><circle cx="344" cy="140" r="7" fill="#facc15"/><circle cx="244" cy="170" r="7" fill="#facc15"/><circle cx="264" cy="170" r="7" fill="#facc15"/><circle cx="284" cy="170" r="7" fill="#facc15"/><circle cx="304" cy="170" r="7" fill="#facc15"/><circle cx="324" cy="170" r="7" fill="#facc15"/><circle cx="344" cy="170" r="7" fill="#facc15"/><text x="294" y="226" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">180 people</text><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle">120 an hour go in, in both</text><text x="106" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">120 × 0.5 h</text><text x="294" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">120 × 1.5 h</text></svg>
+'''
+
+[[visuais]]
+id = "espera"
+secao = "agora"
+titulo = "Near the limit, one more connection changes everything"
+como = "Bars with the average wait in the simulation. The first goes off the scale: it is 1,977 ms."
+alt = "Average wait of 1,977 ms with 14 connections, 117 with 15, 10 with 16 and 0 with 20"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M40 210H380" fill="none" stroke="#94a3b8" stroke-width="2"/><rect x="60" y="50" width="54" height="160" rx="3" fill="#fb8b8b"/><text x="87" y="42" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">1,977 ms</text><text x="87" y="232" font-size="16" fill="#e6edf3" text-anchor="middle">14</text><rect x="144" y="116" width="54" height="94" rx="3" fill="#facc15"/><text x="171" y="108" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">117 ms</text><text x="171" y="232" font-size="16" fill="#e6edf3" text-anchor="middle">15</text><rect x="228" y="201" width="54" height="9" rx="3" fill="#34d399"/><text x="255" y="193" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">10 ms</text><text x="255" y="232" font-size="16" fill="#e6edf3" text-anchor="middle">16</text><rect x="312" y="208" width="54" height="2" rx="3" fill="#34d399"/><text x="339" y="200" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">0 ms</text><text x="339" y="232" font-size="16" fill="#e6edf3" text-anchor="middle">20</text><path d="M52 92L122 78M52 102L122 88" fill="none" stroke="#0f1419" stroke-width="5"/><text x="210" y="256" font-size="15" fill="#a9b7c6" text-anchor="middle">connections available</text><text x="200" y="22" font-size="16" fill="#e6edf3" text-anchor="middle">average wait</text></svg>
+'''
+
+[[visuais]]
+id = "conta"
+secao = "rodar"
+titulo = "The law has three parts, and two give you the third"
+como = "Read from left to right. The values are for the lesson's normal database."
+alt = "Arrivals of 50 per second times 0.293 seconds equals 14.6 requests inside the service"
+svg = '''
+<svg viewBox="0 0 400 170" font-family="system-ui"><rect width="400" height="170" fill="#0f1419"/><rect x="10" y="40" width="108" height="76" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="64.0" y="75.0" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">λ = 50</text><text x="64.0" y="95.0" font-size="15" fill="#a9b7c6" text-anchor="middle">per second</text><text x="134" y="86" font-size="26" fill="#e6edf3" text-anchor="middle" font-weight="700">×</text><rect x="150" y="40" width="104" height="76" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="202.0" y="75.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">W = 0.293</text><text x="202.0" y="95.0" font-size="15" fill="#a9b7c6" text-anchor="middle">seconds</text><text x="270" y="86" font-size="26" fill="#e6edf3" text-anchor="middle" font-weight="700">=</text><rect x="286" y="40" width="104" height="76" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="338.0" y="75.0" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">L = 14.6</text><text x="338.0" y="95.0" font-size="15" fill="#a9b7c6" text-anchor="middle">inside</text><text x="64" y="142" font-size="16" fill="#a9b7c6" text-anchor="middle">arrivals</text><text x="202" y="142" font-size="16" fill="#a9b7c6" text-anchor="middle">time</text><text x="338" y="142" font-size="16" fill="#a9b7c6" text-anchor="middle">occupancy</text></svg>
+'''

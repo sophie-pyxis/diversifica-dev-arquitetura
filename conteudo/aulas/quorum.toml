@@ -1,0 +1,204 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Duas maiorias do mesmo grupo sempre têm alguém em comum. Um grupo de máquinas usa isso para decidir uma coisa só, mesmo com falhas: a líder precisa da maioria, e um número crescente, o termo, desmente quem ficou para trás."
+imagine = """
+Um condomínio tem 5 conselheiras. Uma decisão vale com 3 assinaturas. Duas decisões contrárias precisariam de 6 assinaturas, então pelo menos uma pessoa teria assinado as duas, e ela percebe.
+
+As atas são numeradas. Se a antiga síndica volta de viagem com um papel da ata 1, e o conselho já está na ata 2, as conselheiras mostram o número e recusam.
+"""
+
+[preveja]
+intro = "**O caso.** O Banco Alameda, fictício, guarda o registro de pagamentos em 5 servidores. A rede separa os servidores 0 e 1, onde está a líder do termo 1. O outro lado elege uma líder no termo 2. O programa junta em uma função só o que o protocolo Raft faz em vários passos: ele não simula a eleição, o registro nem os prazos."
+codigo = '''
+visto = [1, 1, 1, 1, 1]
+
+def gravar(alcanca, termo):
+    votos = 0
+    for servidor in alcanca:
+        if termo >= visto[servidor]:
+            visto[servidor] = termo
+            votos += 1
+    return f"{votos} votos, vale: {votos > len(visto) // 2}"
+
+print("líder do termo 1, isolada:", gravar([0, 1], 1))
+print("líder do termo 2:", gravar([2, 3, 4], 2))
+print("a do termo 1 volta:", gravar([0, 1, 2, 3, 4], 1))
+'''
+pergunta = "Quando a rede volta, a líder antiga alcança os 5 servidores e tenta gravar. Quantos aceitam: 5, 3 ou 2?"
+resposta = "Só 2, e a gravação não vale. Os servidores 2, 3 e 4 já viram o termo 2 e recusam o termo 1. Em nenhum momento houve duas gravações válidas. No Raft, ao ver o termo maior, a líder antiga deixa de ser líder."
+
+[rodar]
+intro = "Observe a lista `visto` depois da segunda gravação: `[1, 1, 2, 2, 2]`. Ela é a memória que protege o grupo."
+
+[[linhas]]
+n = 1
+faz = "Guarda o maior termo que cada servidor já viu."
+porque = "Em um sistema real isso fica em disco, para sobreviver a um reinício."
+[[linhas]]
+n = 3
+faz = "Cria a gravação, com os servidores alcançados e o termo de quem pede."
+porque = "A líder nunca decide sozinha."
+[[linhas]]
+n = 4
+faz = "Zera a contagem de votos."
+porque = "Cada pedido precisa da própria maioria."
+[[linhas]]
+n = 5
+faz = "Pergunta a cada servidor alcançado."
+porque = "Os que estão do outro lado da partição nem aparecem."
+[[linhas]]
+n = 6
+faz = "Compara os termos."
+porque = "Termo menor quer dizer uma liderança que já acabou."
+[[linhas]]
+n = 7
+faz = "Atualiza a memória do servidor."
+porque = "É isto que impede a volta ao passado."
+[[linhas]]
+n = 8
+faz = "Soma o voto."
+porque = "Servidor que recusa não conta."
+[[linhas]]
+n = 9
+faz = "Diz se houve maioria."
+porque = "A conta usa os 5 do grupo, e não os que responderam."
+[[linhas]]
+n = 11
+faz = "Simula a líder isolada."
+porque = "Com 2 de 5 ela não grava nada, mesmo se achando líder."
+[[linhas]]
+n = 12
+faz = "Simula a líder nova."
+porque = "Com 3 de 5 o grupo continua trabalhando."
+[[linhas]]
+n = 13
+faz = "Simula a volta da antiga."
+porque = "Alcançar todos não adianta com um termo vencido."
+
+[arquitetura]
+decisao = "O registro de pagamentos usa 5 servidores em 3 zonas (2, 2 e 1), com um protocolo de consenso pronto, no estilo do Raft. Perder uma zona inteira deixa ao menos 3 de pé. A restrição é continuar gravando com uma zona fora do ar sem nunca ter duas verdades. O preço é uma ida e volta entre zonas em cada gravação e cinco máquinas para o mesmo dado."
+validade = """
+**As zonas ficarem longe.** Entre continentes, a espera pela maioria pode passar de 100 ms por gravação. Avalie uma líder por região.
+
+**O dado puder divergir e se juntar depois.** Uma lista de favoritos não precisa de consenso, e ele sai caro.
+
+**A maioria cair.** Com 3 de 5 fora, o grupo para. É o comportamento correto. Forçar a volta com a minoria pode apagar gravações confirmadas.
+"""
+[[arquitetura.opcoes]]
+nome = "5 servidores em 3 zonas, com consenso"
+ganha = "Aguenta a perda de uma zona, ou de 2 servidores quaisquer."
+custa = "Cinco cópias e a espera pela maioria."
+motivo = "Escolhida: cobre a falha de zona, que é a restrição."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "3 servidores, um por zona"
+ganha = "Menos custo."
+custa = "Com uma zona em manutenção, qualquer outra falha para tudo."
+motivo = "Recusada: não deixa margem durante a manutenção."
+[[arquitetura.opcoes]]
+nome = "2 servidores com troca automática"
+ganha = "Só duas máquinas."
+custa = "Se a ligação entre elas cair, ou as duas viram líder, ou nenhuma."
+motivo = "Recusada: com dois não existe maioria depois de uma divisão."
+
+[quebre]
+intro = "Outro sistema usa quórum de leitura e escrita com 3 réplicas: grava em 2 e lê de 2. Como 2 + 2 é maior que 3, a equipe conclui que toda leitura vê o valor mais novo. Uma escrita da versão 2 **está em andamento**: chegou à réplica 0 e ainda não às outras."
+codigo = '''
+replicas = [2, 1, 1]
+
+def ler(quais):
+    return max(replicas[i] for i in quais)
+
+print("Ana lê a versão", ler([0, 1]))
+print("Bento lê depois a versão", ler([1, 2]))
+'''
+ler = "Ana vê a versão 2. Bento lê **depois** dela e vê a versão 1. O valor novo apareceu e sumiu. Os dois respeitaram R + W > N. A sobreposição garante encontrar uma escrita **terminada**; durante uma escrita em andamento, leituras diferentes podem cair em lados diferentes."
+conserto = '''
+replicas = [2, 1, 1]
+
+def ler(quais):
+    versao = max(replicas[i] for i in quais)
+    for i in quais:
+        replicas[i] = versao
+    return versao
+
+print("Ana lê a versão", ler([0, 1]))
+print("Bento lê depois a versão", ler([1, 2]))
+'''
+porque = "Antes de responder, a leitura grava a versão mais nova no quórum que consultou. Assim, qualquer leitura seguinte encontra ao menos aquela versão. É a ideia de Attiya, Bar-Noy e Dolev para obter um registro atômico, e custa uma segunda ida e volta. **Linearizável** quer dizer isto: cada operação parece acontecer em um instante entre o pedido e a resposta. R + W > N ajuda, mas não garante essa propriedade sozinho."
+
+[agora]
+pedido = "Compare tamanhos de grupo. Para 3, 4, 5, 6 e 7 servidores, mostre quantos formam maioria e quantos podem cair sem parar o grupo. Vale a pena passar de 3 para 4?"
+dica = "A maioria é `n // 2 + 1`. O grupo aguenta `n - maioria` quedas."
+solucao = '''
+for n in range(3, 8):
+    maioria = n // 2 + 1
+    print(f"{n} servidores: maioria {maioria}, aguenta {n - maioria} fora")
+'''
+explica = "Com 4 servidores a maioria sobe para 3 e o grupo continua aguentando só uma queda: mais uma máquina para pagar e para falhar, sem ganho. Por isso os grupos costumam ter tamanho ímpar. E mais servidores não deixam a gravação mais rápida, já que a maioria também cresce."
+
+[lembrar]
+resumo = "Maiorias se cruzam, termos desmentem o passado, e R + W > N sozinho não é suficiente para ler sempre o mais novo."
+[[lembrar.perguntas]]
+p = "Por que duas líderes não conseguem gravar ao mesmo tempo com maioria?"
+r = "Porque as duas maiorias teriam um servidor em comum, e ele recusa o termo menor."
+[[lembrar.perguntas]]
+p = "O que o termo resolve que a maioria sozinha não resolve?"
+r = "Ele diz qual liderança é mais nova. Sem isso, um servidor não saberia recusar a líder antiga que voltou."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"R + W > N garante leitura linearizável?\""
+r = "Não sozinho. Escritas em andamento, conflitos decididos pelo relógio e quóruns com máquinas substitutas quebram a garantia. É preciso, por exemplo, regravar na leitura ou passar por uma líder que confirma sua maioria."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ongaro e Ousterhout (2014), In Search of an Understandable Consensus Algorithm"
+url = "https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro"
+apoia = "O protocolo Raft: no máximo uma líder por termo, maioria para gravar e a confirmação da liderança antes de uma leitura."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gifford (1979), Weighted voting for replicated data"
+url = "https://doi.org/10.1145/800215.806583"
+apoia = "A regra r + w maior que o total de votos e o uso de números de versão. DOI 10.1145/800215.806583."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Herlihy e Wing (1990), Linearizability: a correctness condition for concurrent objects"
+url = "https://doi.org/10.1145/78969.78972"
+apoia = "A definição de linearizabilidade. DOI 10.1145/78969.78972."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Attiya, Bar-Noy e Dolev (1995), Sharing memory robustly in message-passing systems"
+url = "https://doi.org/10.1145/200836.200869"
+apoia = "Como obter um registro atômico sobre uma rede com falhas, desde que a maioria funcione. DOI 10.1145/200836.200869."
+
+[[visuais]]
+id = "maioria"
+secao = "imagine"
+titulo = "Duas maiorias de 5 sempre dividem uma pessoa"
+como = "Ilustração. Cada círculo é uma conselheira. O contorno azul e o amarelo são duas maiorias possíveis."
+alt = "Cinco pessoas; o grupo azul reúne as três primeiras e o amarelo as três últimas; a pessoa do meio está nos dois"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="14" y="52" width="224" height="104" rx="50" fill="#16273d" fill-opacity=".6" stroke="#6aaeff" stroke-width="3"/><rect x="162" y="64" width="224" height="104" rx="50" fill="#3a3213" fill-opacity=".6" stroke="#facc15" stroke-width="3" stroke-dasharray="8 5"/><circle cx="54" cy="98" r="14" fill="#6aaeff"/><path d="M30 142Q54 100 78 142Z" fill="#6aaeff" stroke="#6aaeff" stroke-width="1"/><circle cx="124" cy="98" r="14" fill="#6aaeff"/><path d="M100 142Q124 100 148 142Z" fill="#6aaeff" stroke="#6aaeff" stroke-width="1"/><circle cx="200" cy="98" r="14" fill="#f472b6"/><path d="M176 142Q200 100 224 142Z" fill="#f472b6" stroke="#f472b6" stroke-width="1"/><circle cx="276" cy="98" r="14" fill="#facc15"/><path d="M252 142Q276 100 300 142Z" fill="#facc15" stroke="#facc15" stroke-width="1"/><circle cx="346" cy="98" r="14" fill="#facc15"/><path d="M322 142Q346 100 370 142Z" fill="#facc15" stroke="#facc15" stroke-width="1"/><text x="80" y="34" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">decisão A</text><text x="320" y="34" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">decisão B</text><text x="200" y="206" font-size="18" fill="#f472b6" text-anchor="middle" font-weight="700">ela assinaria as duas</text></svg>
+'''
+
+[[visuais]]
+id = "termos"
+secao = "rodar"
+titulo = "A líder antiga volta e é desmentida pelo número"
+como = "Três momentos, de cima para baixo. O número em cada quadrado é o maior termo que o servidor viu."
+alt = "Primeiro 2 votos no termo 1; depois 3 votos no termo 2; por fim a antiga recebe só 2 votos porque três servidores já viram o termo 2"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="16" y="28" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">termo 1 pede, isolada</text><rect x="16" y="38" width="44" height="40" rx="6" fill="#6aaeff"/><text x="38" y="65" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">1</text><rect x="68" y="38" width="44" height="40" rx="6" fill="#6aaeff"/><text x="90" y="65" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">1</text><rect x="120" y="38" width="44" height="40" rx="6" fill="#222c38"/><text x="142" y="65" font-size="20" fill="#a9b7c6" text-anchor="middle" font-weight="700">1</text><rect x="172" y="38" width="44" height="40" rx="6" fill="#222c38"/><text x="194" y="65" font-size="20" fill="#a9b7c6" text-anchor="middle" font-weight="700">1</text><rect x="224" y="38" width="44" height="40" rx="6" fill="#222c38"/><text x="246" y="65" font-size="20" fill="#a9b7c6" text-anchor="middle" font-weight="700">1</text><text x="288" y="58" font-size="17" fill="#fb8b8b" text-anchor="start" font-weight="700">2 votos</text><text x="288" y="78" font-size="15" fill="#a9b7c6" text-anchor="start">não vale</text><text x="16" y="114" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">termo 2 pede</text><rect x="16" y="124" width="44" height="40" rx="6" fill="#222c38"/><text x="38" y="151" font-size="20" fill="#a9b7c6" text-anchor="middle" font-weight="700">1</text><rect x="68" y="124" width="44" height="40" rx="6" fill="#222c38"/><text x="90" y="151" font-size="20" fill="#a9b7c6" text-anchor="middle" font-weight="700">1</text><rect x="120" y="124" width="44" height="40" rx="6" fill="#facc15"/><text x="142" y="151" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><rect x="172" y="124" width="44" height="40" rx="6" fill="#facc15"/><text x="194" y="151" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><rect x="224" y="124" width="44" height="40" rx="6" fill="#facc15"/><text x="246" y="151" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><text x="288" y="144" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">3 votos</text><text x="288" y="164" font-size="15" fill="#a9b7c6" text-anchor="start">vale</text><text x="16" y="200" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">termo 1 volta</text><rect x="16" y="210" width="44" height="40" rx="6" fill="#6aaeff"/><text x="38" y="237" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">1</text><rect x="68" y="210" width="44" height="40" rx="6" fill="#6aaeff"/><text x="90" y="237" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">1</text><rect x="120" y="210" width="44" height="40" rx="6" fill="#222c38"/><text x="142" y="237" font-size="20" fill="#a9b7c6" text-anchor="middle" font-weight="700">2</text><rect x="172" y="210" width="44" height="40" rx="6" fill="#222c38"/><text x="194" y="237" font-size="20" fill="#a9b7c6" text-anchor="middle" font-weight="700">2</text><rect x="224" y="210" width="44" height="40" rx="6" fill="#222c38"/><text x="246" y="237" font-size="20" fill="#a9b7c6" text-anchor="middle" font-weight="700">2</text><text x="288" y="230" font-size="17" fill="#fb8b8b" text-anchor="start" font-weight="700">2 votos</text><text x="288" y="250" font-size="15" fill="#a9b7c6" text-anchor="start">não vale</text></svg>
+'''
+
+[[visuais]]
+id = "leituras"
+secao = "quebre"
+titulo = "Durante a escrita, a ordem das leituras pode se inverter"
+como = "Sequência de cima para baixo. A escrita ainda não terminou quando as duas leituras acontecem."
+alt = "A escrita chega à réplica 0; Ana lê e vê 2; Bento lê depois e vê 1"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="70" y="28" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">R0</text><path d="M70 38V240" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 5"/><text x="200" y="28" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">R1</text><path d="M200 38V240" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 5"/><text x="330" y="28" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">R2</text><path d="M330 38V240" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 5"/><rect x="24" y="52" width="92" height="30" rx="5" fill="#facc15"/><text x="70" y="73" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">grava 2</text><rect x="40" y="104" width="190" height="50" rx="24" fill="#17202c" stroke="#34d399" stroke-width="3"/><text x="135.0" y="135" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">Ana lê 2 e 1: vê 2</text><rect x="170" y="176" width="196" height="50" rx="24" fill="#17202c" stroke="#fb8b8b" stroke-width="3"/><text x="268.0" y="207" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">Bento lê 1 e 1: vê 1</text><text x="20" y="205" font-size="15" fill="#a9b7c6" text-anchor="start">depois</text></svg>
+'''

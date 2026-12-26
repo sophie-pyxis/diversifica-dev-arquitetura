@@ -1,0 +1,237 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "If the producer is faster than the consumer, the queue grows until memory or patience runs out. Backpressure is the signal that travels back: a full queue makes the producer wait, slow down or hear a no."
+imagine = """
+After lunch, Caio washes and Rute dries. The dish rack holds six plates. When it fills up, Caio stops and waits. Nobody agreed on anything: the full rack gives the signal.
+
+Without the rack, Caio would stack wet plates all over the kitchen. The pile wouldn't make Rute dry any faster. It would only hide the problem until something fell.
+"""
+
+[preveja]
+intro = "**The case.** At Banco Alameda, a fictional bank, 120 entries arrive per second and the service writes 100. The program simulates 60 seconds with a queue that has almost no limit and with a queue of 200 places. The clock is simulated, and the numbers are invented."
+codigo = '''
+def simulate(limit):
+    queue = largest = refused = 0
+    for second in range(60):
+        enter = min(120, limit - queue)
+        refused += 120 - enter
+        queue += enter
+        largest = max(largest, queue)
+        queue -= min(100, queue)
+    return largest, refused
+
+for limit in (1_000_000, 200):
+    largest, refused = simulate(limit)
+    print(f"limit {limit}: queue of up to {largest}, wait of up to {largest / 100:.0f} s, {refused} refused")
+'''
+pergunta = "After one minute, with the unlimited queue, how long does the last in line wait: 1, 2 or 13 seconds?"
+resposta = "Thirteen seconds, and the wait grows for as long as the excess lasts. With the limit of 200 nobody waits more than 2 seconds, and 1,100 requests hear a no straight away. Both queues write the same 100 per second: the big queue didn't add capacity."
+
+[rodar]
+intro = "Compare the two results. A queue only helps when the excess is passing. Here there are 20 too many per second all the time."
+
+[[linhas]]
+n = 1
+faz = "Creates the function that simulates one minute with a limit."
+porque = "The limit is the only thing that changes between tests."
+[[linhas]]
+n = 2
+faz = "Clears the queue, the largest size and the refusals."
+porque = "These three numbers tell the story."
+[[linhas]]
+n = 3
+faz = "Moves through 60 seconds."
+porque = "Time is one turn of the loop."
+[[linhas]]
+n = 4
+faz = "Works out how many can enter."
+porque = "It is the smaller of what arrives and the space left."
+[[linhas]]
+n = 5
+faz = "Counts who was left out."
+porque = "A visible refusal is backpressure reaching the customer."
+[[linhas]]
+n = 6
+faz = "Puts them in the queue."
+porque = "The queue holds accepted work, a promise to keep."
+[[linhas]]
+n = 7
+faz = "Keeps the largest size."
+porque = "It sets the worst wait and the memory needed."
+[[linhas]]
+n = 8
+faz = "Writes up to 100."
+porque = "It is the real capacity, the same in both cases."
+[[linhas]]
+n = 9
+faz = "Returns the two results."
+porque = "Size and refusals: one grows when the other is zero."
+[[linhas]]
+n = 11
+faz = "Tests a huge queue and a short one."
+porque = "One million plays the part of \"no limit\"."
+[[linhas]]
+n = 12
+faz = "Runs the simulation."
+porque = "Same arrivals and same output."
+[[linhas]]
+n = 13
+faz = "Shows queue, wait and refusals."
+porque = "The wait is the queue divided by the throughput of 100 per second: Little's law turned around."
+
+[arquitetura]
+decisao = "The file import uses a queue of 200 places and **waits** when it fills up, because the file can be read more slowly. The public API uses the same queue but answers 429 with the `Retry-After` header, because the bank doesn't control the customers' pace. The constraint is replying within 2 seconds. The price is a slower import at peak times and customers who have to handle the refusal."
+validade = """
+**The excess is short.** If 120 arrive for 5 seconds and then 50, a queue of 200 absorbs it all without refusing anyone. The limit stays there as protection.
+
+**Nobody can be refused or made to wait.** A sensor doesn't repeat its reading. Store it on disk, merge samples or add capacity.
+
+**The bottleneck moves.** The limit has to hold along the whole chain. One unlimited queue in the middle swallows the signal.
+"""
+[[arquitetura.opcoes]]
+nome = "A short queue: wait on the file, refuse on the API"
+ganha = "A known maximum wait and controlled memory."
+custa = "A slower import and visible refusals."
+motivo = "Chosen: each producer gets the signal it is able to obey."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "An unlimited queue"
+ganha = "Nobody hears a no."
+custa = "A 13 s wait within a minute, and one day memory runs out."
+motivo = "Turned down: it accepts work it won't deliver in time."
+[[arquitetura.opcoes]]
+nome = "Throw away the oldest"
+ganha = "The queue always holds the newest."
+custa = "Accepted entries disappear."
+motivo = "Turned down: it suits the position of a bus on a map, not money."
+
+[quebre]
+intro = "The import uses an `asyncio` queue with 3 places. Whoever wrote it used `put_nowait`, which puts an item in the queue without waiting."
+codigo = '''
+import asyncio
+
+async def write(queue, done):
+    while True:
+        done.append(await queue.get())
+        queue.task_done()
+
+async def import_file():
+    queue, done = asyncio.Queue(maxsize=3), []
+    task = asyncio.create_task(write(queue, done))
+    for line in range(10):
+        queue.put_nowait(line)
+    await queue.join()
+    task.cancel()
+    print("written:", len(done))
+
+asyncio.run(import_file())
+'''
+ler = "The last line says `QueueFull`. The `for` put in three lines and tried the fourth. As it doesn't wait at any point, the task that writes never had a chance to start."
+conserto = '''
+import asyncio
+
+async def write(queue, done):
+    while True:
+        done.append(await queue.get())
+        queue.task_done()
+
+async def import_file():
+    queue, done = asyncio.Queue(maxsize=3), []
+    task = asyncio.create_task(write(queue, done))
+    for line in range(10):
+        await queue.put(line)
+    await queue.join()
+    task.cancel()
+    print("written:", len(done))
+
+asyncio.run(import_file())
+'''
+porque = "`await queue.put` waits when the queue is full and gives the writer its turn. That is backpressure. The error was doing its job too: it gave the signal. The worst \"fix\" would be to remove `maxsize`, because the signal would vanish and memory would grow in silence."
+
+[agora]
+pedido = "Three stages in a row: reading does 200 per second, validating does 150 and writing does 100. There are queues between them. Simulate 60 seconds with unlimited queues and with a limit of 100. Show the size of both queues at the end. Does the reader need to feel the limit too?"
+dica = "In each second, start from the end: write, then validate, then read. Validating moves at most 150, what is in the first queue and the space left in the second."
+solucao = '''
+def chain(limit):
+    to_validate = to_write = read = 0
+    for second in range(60):
+        to_write -= min(100, to_write)
+        validated = min(150, to_validate, limit - to_write)
+        to_validate -= validated
+        to_write += validated
+        new = min(200, limit - to_validate)
+        to_validate += new
+        read += new
+    return to_validate, to_write, read
+
+for limit in (1_000_000, 100):
+    a, b, read = chain(limit)
+    print(f"limit {limit}: to validate {a}, to write {b}, read {read}")
+'''
+explica = "With no limit, 3,150 items wait for validation and 3,050 for writing, and both queues keep growing. With a limit of 100, each queue stops at 100 and the reader slows by itself from 200 to 100 per second: it read 6,000 instead of 12,000. Nothing was lost, because the file keeps what hasn't been read yet. If the reader didn't feel the limit, the pile would appear in the first queue."
+
+[lembrar]
+resumo = "Every queue has a limit and a rule for when it is reached: wait, refuse or drop."
+[[lembrar.perguntas]]
+p = "Why doesn't a bigger queue solve a constant excess?"
+r = "Because the output stays the same. It only postpones the refusal and makes everyone wait longer."
+[[lembrar.perguntas]]
+p = "When should the producer wait and when should you refuse?"
+r = "Wait, when the producer is yours and can go more slowly. Refuse, when it is external and doesn't follow your pace."
+[[lembrar.perguntas]]
+p = "In an interview: \"how do you choose the size of the queue?\""
+r = "I multiply the throughput by the longest acceptable wait. With 100 per second and 2 seconds, that is 200 places. Then I check that a normal short peak fits."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jacobson (1988), Congestion avoidance and control"
+url = "https://doi.org/10.1145/52324.52356"
+apoia = "The internet collapse of 1986 and the adjustment of the sending rate to what the network can take. DOI 10.1145/52324.52356."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Reactive Streams"
+url = "https://www.reactive-streams.org/"
+apoia = "An initiative for a standard of asynchronous streams with back pressure."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: asyncio queues"
+url = "https://docs.python.org/3/library/asyncio-queue.html"
+apoia = "The effect of `maxsize`, the wait in `put` and the `QueueFull` error."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 6585: Additional HTTP Status Codes"
+url = "https://www.rfc-editor.org/rfc/rfc6585"
+apoia = "The 429 code and the use of `Retry-After` to say how long to wait."
+
+[[visuais]]
+id = "pia"
+secao = "imagine"
+titulo = "The full rack is the signal"
+como = "Illustration. Follow the plates from left to right. The dashed arrow is the information travelling back."
+alt = "Sink with water on the left, a rack with six plates in the middle and a stack of dry plates on the right; an arrow goes back from the rack to the sink"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M10 200H390" fill="none" stroke="#94a3b8" stroke-width="4"/><path d="M20 130H116V196H20Z" fill="#16273d" stroke="#94a3b8" stroke-width="3"/><rect x="23" y="150" width="90" height="44" rx="2" fill="#6aaeff" opacity="0.7"/><path d="M44 130V92Q44 78 60 78H74V96" fill="none" stroke="#e6edf3" stroke-width="6"/><circle cx="80" cy="146" r="17" fill="#e6edf3" stroke="#94a3b8" stroke-width="2.5"/><path d="M150 196H264M156 196V160M258 196V160" fill="none" stroke="#facc15" stroke-width="5"/><ellipse cx="170" cy="162" rx="6" ry="30" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="185" cy="162" rx="6" ry="30" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="200" cy="162" rx="6" ry="30" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="215" cy="162" rx="6" ry="30" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="230" cy="162" rx="6" ry="30" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="245" cy="162" rx="6" ry="30" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="342" cy="192" rx="34" ry="6" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="342" cy="183" rx="34" ry="6" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="342" cy="174" rx="34" ry="6" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="342" cy="165" rx="34" ry="6" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><path d="M118 170 L150 170" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M150.0 170.0L140.0 176.0L140.0 164.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M118 170 L150 170"/></circle><path d="M268 170 L304 170" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M304.0 170.0L294.0 176.0L294.0 164.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M268 170 L304 170"/></circle><path d="M208 122 L208 60 L108 60 L108 122" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M108.0 122.0L102.0 112.0L114.0 112.0z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.5s" repeatCount="indefinite" path="M208 122 L208 60 L108 60 L108 122"/></circle><text x="158" y="48" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">full: wait</text><text x="66" y="226" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">wash</text><text x="208" y="226" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">6 places</text><text x="342" y="226" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">dry</text></svg>
+'''
+
+[[visuais]]
+id = "fila"
+secao = "rodar"
+titulo = "With a limit, the wait stops growing"
+como = "Two lines over 60 seconds. The vertical axis is the wait of whoever joins last."
+alt = "With no limit the wait rises in a straight line to 13 seconds; with a limit of 200 it stays at 2 seconds"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M50 210H380M50 30V210" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M50 194.6L380 41.8" fill="none" stroke="#fb8b8b" stroke-width="4"/><path d="M50 194.6L74 183L380 183" fill="none" stroke="#34d399" stroke-width="4"/><text x="250" y="60" font-size="17" fill="#fb8b8b" text-anchor="end" font-weight="700">no limit: 13 s</text><text x="376" y="170" font-size="17" fill="#34d399" text-anchor="end" font-weight="700">limit 200: 2 s</text><text x="50" y="232" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="215" y="232" font-size="15" fill="#a9b7c6" text-anchor="middle">30</text><text x="376" y="232" font-size="15" fill="#a9b7c6" text-anchor="middle">60 s</text><text x="60" y="24" font-size="15" fill="#a9b7c6" text-anchor="start">wait</text><text x="215" y="252" font-size="15" fill="#a9b7c6" text-anchor="middle">simulation time</text></svg>
+'''
+
+[[visuais]]
+id = "cadeia"
+secao = "agora"
+titulo = "The signal travels back until it reaches the reader"
+como = "Follow the solid arrows to the right and the dashed ones to the left."
+alt = "Read, validate and write linked by queues of 100 places; the limit travels back from write to read, and all move at 100 per second"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><rect x="10" y="60" width="92" height="64" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="56.0" y="89.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Read</text><text x="56.0" y="109.0" font-size="15" fill="#a9b7c6" text-anchor="middle">200/s</text><rect x="154" y="60" width="92" height="64" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200.0" y="89.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Validate</text><text x="200.0" y="109.0" font-size="15" fill="#a9b7c6" text-anchor="middle">150/s</text><rect x="298" y="60" width="92" height="64" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="344.0" y="89.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Write</text><text x="344.0" y="109.0" font-size="15" fill="#a9b7c6" text-anchor="middle">100/s</text><path d="M104 80 L150 80" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M150.0 80.0L140.0 86.0L140.0 74.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M104 80 L150 80"/></circle><path d="M248 80 L294 80" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M294.0 80.0L284.0 86.0L284.0 74.0z" fill="#c084fc"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M248 80 L294 80"/></circle><path d="M294 106 L250 106" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M250.0 106.0L260.0 100.0L260.0 112.0z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.4s" repeatCount="indefinite" path="M294 106 L250 106"/></circle><path d="M150 106 L106 106" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M106.0 106.0L116.0 100.0L116.0 112.0z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.4s" repeatCount="indefinite" path="M150 106 L106 106"/></circle><text x="127" y="46" font-size="15" fill="#a9b7c6" text-anchor="middle">queue</text><text x="271" y="46" font-size="15" fill="#a9b7c6" text-anchor="middle">queue</text><text x="200" y="156" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">full, wait</text><text x="200" y="190" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">all at 100 per second</text></svg>
+'''

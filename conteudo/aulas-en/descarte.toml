@@ -1,0 +1,185 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "When more work arrives than fits, something will be left out. Shedding load means choosing what, early and by priority. Degrading means delivering a cheaper version so that more people fit."
+imagine = """
+There is a power cut in the building, and the generator can't carry everything. It feeds one lift, the stair lights and the gate. The pool and the party room stay dark.
+
+Nobody decides this in the dark, with the generator choking. The list was drawn up beforehand, in a meeting, calmly.
+"""
+
+[preveja]
+intro = "**The case.** Banco Alameda, a fictional bank, serves 100 requests per second. On payday 230 arrive. The list is in order of priority. The program compares two rules: serve by priority, or treat everyone the same, when each type gets a share in proportion to what arrived. The numbers are invented."
+codigo = '''
+capacity = 100
+arriving = {"pay": 60, "see balance": 80, "see offers": 90}
+total = sum(arriving.values())
+free = capacity
+for kind, count in arriving.items():
+    served = min(free, count)
+    free -= served
+    same = capacity * count / total
+    print(f"{kind}: {served} of {count} by priority, {same:.0f} without it")
+'''
+pergunta = "Treating everyone the same, how many of the 60 payments get through per second: 60, 26 or 0?"
+resposta = "26 get through. More than half of the payments fail while the bank shows 39 offers. With priority, all 60 get through, balance gets 40 and offers get none. The total served is the same under both rules: 100."
+
+[rodar]
+intro = "Follow the variable `free`: 100, 40, 0. Whoever is at the top of the list eats first, and the end of the list gets what is left."
+
+[[linhas]]
+n = 1
+faz = "Stores the capacity per second."
+porque = "Use a value measured in a load test, with headroom."
+[[linhas]]
+n = 2
+faz = "Stores how much of each type arrives, from most to least important."
+porque = "This order is a business decision, not a programming one."
+[[linhas]]
+n = 3
+faz = "Adds up everything that arrives."
+porque = "It is 230, more than twice what fits."
+[[linhas]]
+n = 4
+faz = "Starts with all the capacity free."
+porque = "It is spent from the top down."
+[[linhas]]
+n = 5
+faz = "Goes through the types in the order of the list."
+porque = "The dictionary keeps the order in which it was written."
+[[linhas]]
+n = 6
+faz = "Serves whatever fits."
+porque = "`min` prevents promising more than there is."
+[[linhas]]
+n = 7
+faz = "Takes it off what remains."
+porque = "The next type sees only what is left."
+[[linhas]]
+n = 8
+faz = "Works out the share without priority."
+porque = "It is what happens in practice when nobody chooses: whoever arrives most gets most."
+[[linhas]]
+n = 9
+faz = "Shows both rules."
+porque = "The difference between them doesn't cost a single machine."
+
+[arquitetura]
+decisao = "Each request carries one of three classes: essential (pay), important (balance) and optional (offers). At the entrance, before any expensive work, the service refuses the lowest class when waiting in the queue goes past 100 ms, and moves on to the next if that isn't enough. The balance now comes from a copy up to 1 minute old, with its time on the screen. The constraint is that salary payments must not fail. The price is offers going dark at peak times and a priority list that the business has to maintain."
+validade = """
+**The excess is permanent.** Shedding every day is a lack of capacity. The measure buys time; it doesn't replace the investment.
+
+**Everything becomes essential.** If each team marks its own request as a priority, the list loses its purpose. An owner has to say no.
+
+**The essential class alone exceeds capacity.** With 130 payments per second, priority doesn't solve it. Then limit per customer or form a queue, with a notice.
+"""
+[[arquitetura.opcoes]]
+nome = "Shed by class and degrade the balance"
+ganha = "Payments protected and a balance for everyone."
+custa = "Offers vanish at the peak, and the balance may be 1 minute old."
+motivo = "Chosen: it protects what does real harm if it fails."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Extra machines all year round"
+ganha = "Nobody is refused at the expected peak."
+custa = "More than twice the capacity, idle almost all the time."
+motivo = "Turned down as the only defence: a peak larger than expected still brings everything down."
+[[arquitetura.opcoes]]
+nome = "Refuse everyone in the same proportion"
+ganha = "One rule for all and no list to maintain."
+custa = "Only 26 of 60 payments get through."
+motivo = "Turned down: treating everything the same here means choosing the offers."
+
+[quebre]
+intro = "The load balancer asks each machine whether it is alive. The team gave that question the lowest priority. 450 requests per second arrive for 4 machines of 100."
+codigo = '''
+machines = 4
+for round_number in range(1, 6):
+    overload = 450 > machines * 100
+    print(f"round {round_number}, machines up: {machines}")
+    if overload and machines > 0:
+        machines -= 1
+'''
+ler = "Under overload the health check is dropped, the balancer concludes that the machine is dead and removes it. The remaining ones get fuller, and the next one falls. In four rounds there are none left. An excess of 12% became a total outage."
+conserto = '''
+machines = 4
+for round_number in range(1, 6):
+    served = min(450, machines * 100)
+    print(f"round {round_number}, machines up: {machines}, served: {served}")
+'''
+porque = "The \"am I alive\" check has to reply even under load: it stays out of the queue and does no expensive work. Being full is different from being dead. That way the 4 machines carry on, 400 requests are served and 50 are refused. The simulation exaggerates the speed: in practice, the balancer requires several failures in a row."
+
+[agora]
+pedido = "Now degrade instead of refusing. A payment costs 1 unit. The balance costs 1 in full or 0.25 from the copy. Offers cost 1 or 0.1 in a static version. With 100 units, work out how many of each type are served in the full version and in the cheap one. The payment has no cheap version."
+dica = "Keep the cost of each type in a dictionary. The number served is `min(count, free / cost)`. Take off `served * cost`."
+solucao = '''
+arriving = {"pay": 60, "see balance": 80, "see offers": 90}
+full = {"pay": 1, "see balance": 1, "see offers": 1}
+cheap = {"pay": 1, "see balance": 0.25, "see offers": 0.1}
+for name, costs in (("full", full), ("cheap", cheap)):
+    free = 100
+    print(name)
+    for kind, count in arriving.items():
+        served = min(count, free / costs[kind])
+        free -= served * costs[kind]
+        print(f"  {kind}: {served:.0f} of {count}")
+    print(f"  left over: {free:.0f}")
+'''
+explica = "In the cheap version all 230 requests fit, with 11 units left over. A balance from a minute ago is fine for someone checking their account, as long as the screen shows the time. It won't do for authorising a payment: that query is part of the payment and stays complete."
+
+[lembrar]
+resumo = "Decide beforehand what goes first, refuse early and offer a cheaper version when it is honest."
+[[lembrar.perguntas]]
+p = "Why refuse at the entrance, and not halfway through the work?"
+r = "Because refusing early costs little. A request abandoned halfway has already spent the capacity that was missing."
+[[lembrar.perguntas]]
+p = "Why does the health check stay out of the shedding?"
+r = "If it is dropped, the full machine looks dead, is removed, and its load falls on the others."
+[[lembrar.perguntas]]
+p = "In an interview: \"who decides what gets dropped?\""
+r = "The business decides the order, before the crisis and in writing. Engineering makes sure it is applied and measures how much was refused in each class."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Zhou and others (2018), Overload Control for Scaling WeChat Microservices"
+url = "https://doi.org/10.1145/3267809.3267823"
+apoia = "Each service watches its own load and triggers shedding in collaboration with the others. DOI 10.1145/3267809.3267823."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, ch. 21: Handling Overload"
+url = "https://sre.google/sre-book/handling-overload/"
+apoia = "The classes of importance of a request, and degraded responses."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Welsh, Culler and Brewer (2001), SEDA: an architecture for well-conditioned, scalable internet services"
+url = "https://doi.org/10.1145/502034.502057"
+apoia = "Adaptive load shedding as one of the mechanisms that keep a service stable when demand exceeds capacity. DOI 10.1145/502034.502057."
+
+[[visuais]]
+id = "predio"
+secao = "imagine"
+titulo = "The generator feeds what was chosen beforehand"
+como = "Illustration. A yellow window has light; a dark one was switched off on purpose."
+alt = "Building at night with the stairs, lift and gate lit by the generator, and the pool and party room dark"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M10 226H390" fill="none" stroke="#94a3b8" stroke-width="3"/><rect x="120" y="24" width="180" height="202" rx="6" fill="#222c38"/><rect x="134" y="40" width="52" height="150" rx="4" fill="#facc15" opacity="0.9"/><path d="M140 60h20v16h20" fill="none" stroke="#14181d" stroke-width="3"/><path d="M140 92h20v16h20" fill="none" stroke="#14181d" stroke-width="3"/><path d="M140 124h20v16h20" fill="none" stroke="#14181d" stroke-width="3"/><path d="M140 156h20v16h20" fill="none" stroke="#14181d" stroke-width="3"/><rect x="196" y="40" width="38" height="150" rx="4" fill="#0f1419"/><g class="move"><rect x="200" y="150" width="30" height="36" rx="3" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -104;0 0" dur="6s" repeatCount="indefinite"/></g><rect x="244" y="40" width="46" height="28" rx="3" fill="#0f1419"/><rect x="244" y="78" width="46" height="28" rx="3" fill="#0f1419"/><rect x="244" y="116" width="46" height="28" rx="3" fill="#0f1419"/><rect x="244" y="154" width="46" height="28" rx="3" fill="#0f1419"/><text x="160" y="210" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">stairs</text><text x="215" y="210" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">lift</text><text x="267" y="210" font-size="15" fill="#94a3b8" text-anchor="middle">party</text><rect x="16" y="176" width="72" height="46" rx="6" fill="#34d399"/><text x="52" y="205" font-size="15" fill="#14181d" text-anchor="middle" font-weight="700">power</text><path d="M90 199 L118 199" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M118.0 199.0L108.0 205.0L108.0 193.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M90 199 L118 199"/></circle><rect x="318" y="150" width="64" height="72" rx="4" fill="#0f1419"/><path d="M318 150h64v72h-64z" fill="none" stroke="#facc15" stroke-width="3"/><path d="M334 150v72M350 150v72M366 150v72" fill="none" stroke="#facc15" stroke-width="3"/><text x="350" y="140" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">gate</text><text x="350" y="60" font-size="15" fill="#94a3b8" text-anchor="middle">pool:</text><text x="350" y="80" font-size="15" fill="#94a3b8" text-anchor="middle">off</text><text x="60" y="60" font-size="15" fill="#e6edf3" text-anchor="middle">list made</text><text x="60" y="80" font-size="15" fill="#e6edf3" text-anchor="middle">beforehand</text></svg>
+'''
+
+[[visuais]]
+id = "fatias"
+secao = "rodar"
+titulo = "The same 100 places, divided in two ways"
+como = "Each bar adds up to 100. Compare the size of the green part, the payments."
+alt = "By priority, 60 payments and 40 balances; without priority, 26 payments, 35 balances and 39 offers"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><text x="20" y="32" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">by priority</text><rect x="20" y="44" width="216" height="48" rx="3" fill="#34d399"/><rect x="236" y="44" width="144" height="48" rx="3" fill="#6aaeff"/><text x="128" y="74" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">60 pay</text><text x="308" y="74" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">40 balance</text><text x="20" y="132" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">all the same</text><rect x="20" y="144" width="94" height="48" rx="3" fill="#34d399"/><rect x="114" y="144" width="126" height="48" rx="3" fill="#6aaeff"/><rect x="240" y="144" width="140" height="48" rx="3" fill="#f472b6"/><text x="67" y="174" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">26 pay</text><text x="177" y="174" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">35 balance</text><text x="310" y="174" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">39 offers</text><text x="200" y="218" font-size="15" fill="#a9b7c6" text-anchor="middle">60, 80 and 90 arrived</text></svg>
+'''
+
+[[visuais]]
+id = "ordem"
+secao = "lembrar"
+titulo = "The higher up, the later it is dropped"
+como = "Pyramid of classes. Shedding starts at the base and climbs only if needed."
+alt = "Three levels: essential is paying, important is the balance, optional is the offers"
+spec = '''{"type": "pyramid", "title": "", "represents": "the classes of request", "levels": [{"label": "Essential: pay", "sub": "never on purpose"}, {"label": "Important: balance", "sub": "degrades first"}, {"label": "Optional: offers", "sub": "goes first"}]}'''

@@ -1,0 +1,190 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "When a screen waits for several calls in parallel, it finishes when the slowest one does. Slowness that is rare in each service becomes common on the screen."
+imagine = """
+The coach for the day trip leaves when all 40 people have arrived. Each one is on time for 99 trips in every 100. That sounds like a reliable group. Even so, on 1 trip in every 3 the coach leaves late, because a single late arrival holds everybody up.
+
+The trip feels anyone's delay, and the bigger the group, the bigger the chance that there is one.
+"""
+
+[preveja]
+intro = "**The case.** At Banco Alameda, a fictional bank, each service replies slowly 1% of the time. The home screen calls several at once and appears only when the last one replies. The program simulates 5,000 screens with a fixed seed and compares them with the formula. It assumes that slow replies are **independent**: one doesn't cause another."
+codigo = '''
+from random import Random
+
+draw = Random(7)
+
+def slow_screen(calls):
+    return any(draw.random() < 0.01 for _ in range(calls))
+
+for calls in (1, 10, 100):
+    seen = sum(slow_screen(calls) for _ in range(5000)) / 5000
+    formula = 1 - 0.99 ** calls
+    print(f"calls {calls}: {seen:.1%} slow, formula {formula:.1%}")
+'''
+pergunta = "With 100 calls in parallel, how many screens are slow: 1%, 10% or more than half?"
+resposta = "More than half: 63.9% in the simulation and 63.4% by the formula. Dean and Barroso use this same scenario in their 2013 article. The 1% of each service hasn't changed. What changed is the number of chances to meet a slow one."
+
+[rodar]
+intro = "Compare the two percentages on each line. They are close because the formula and the draw start from the same assumption of independence."
+
+[[linhas]]
+n = 1
+faz = "Brings in the random generator."
+porque = "The fixed seed repeats the same story in every run."
+[[linhas]]
+n = 3
+faz = "Prepares the draw."
+porque = "Every screen uses the same sequence."
+[[linhas]]
+n = 5
+faz = "Creates the function that simulates one screen."
+porque = "It returns true if the screen was slow."
+[[linhas]]
+n = 6
+faz = "Draws each call and asks whether any was slow."
+porque = "`any` is the rule of the screen: one slow call is enough."
+[[linhas]]
+n = 8
+faz = "Tests three numbers of calls."
+porque = "The service is the same in all three."
+[[linhas]]
+n = 9
+faz = "Simulates 5,000 screens and takes the share of slow ones."
+porque = "It is what a dashboard would show."
+[[linhas]]
+n = 10
+faz = "Works out the chance with the formula."
+porque = "`0.99 ** calls` is the chance that all are fast. The rest is the chance that at least one is slow."
+[[linhas]]
+n = 11
+faz = "Shows both."
+porque = "If they disagreed by much, the formula or the assumption would be wrong."
+
+[arquitetura]
+decisao = "The home screen now depends on a single call, to a summary prepared in advance with balance and notices. The other 39 pieces appear if they arrive within 200 ms, and their space stays reserved if they don't. The constraint is the target of 99% of screens within 300 ms. The price is keeping the summary up to date and accepting that it may be a few seconds old, with its time on display."
+validade = """
+**A piece becomes mandatory.** Each item the screen can't do without goes back into the sum. With 5 mandatory ones at 99%, the chance that all are fast drops to 95.1%.
+
+**The slowness has a common cause.** If every service uses the same database, they get slow together and the independent formula doesn't describe the case. The cure is in the database.
+
+**The summary lags too far behind.** If someone needs the exact figure to decide on a payment, query the source at that moment.
+"""
+[[arquitetura.opcoes]]
+nome = "One mandatory summary, the rest optional"
+ganha = "The target now depends on one call."
+custa = "Maintaining the summary and designing the incomplete screen."
+motivo = "Chosen: it tackles the number of waits, which is the cause."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Demand more from each service"
+ganha = "No change to the screen."
+custa = "Each of the 40 would have to be fast 99.975% of the time."
+motivo = "Turned down: that is 40 teams chasing a very expensive target."
+[[arquitetura.opcoes]]
+nome = "Send each call twice when it is slow"
+ganha = "Cuts the tail without changing the services."
+custa = "More load, and it only suits reads or operations that can repeat."
+motivo = "Turned down as the only solution: good for the summary call, but it keeps 40 dependencies."
+
+[quebre]
+intro = "A team promises a fast screen with this reasoning: each of the 40 services is fast 99% of the time, so the screen is too."
+codigo = '''
+services = [0.99] * 40
+screen = sum(services) / len(services)
+print(f"fast screens: {screen:.1%}")
+'''
+ler = "The program shows 99.0%. It took the **average** of the chances. But the screen doesn't get one service at random: it needs all 40 at once."
+conserto = '''
+from math import prod
+
+services = [0.99] * 40
+screen = prod(services)
+print(f"fast screens: {screen:.1%}")
+'''
+porque = "For independent events that must happen together, the chances are multiplied. The result is 66.9%: one screen in three is slow. The same mistake appears when someone averages the p99 of several services and calls the result the p99 of the screen."
+
+[agora]
+pedido = "Dean and Barroso describe the hedged request: if the reply doesn't arrive within a short time, send a copy to another replica and use whichever arrives first. Simulate 2,000 screens of 40 calls. A call takes 1,000 ms 1% of the time, 50 ms about 4% of the time and 10 ms otherwise. Send the copy after 20 ms. Compare slow screens and calls sent."
+dica = "If the first reply takes more than 20 ms, the final time is the smaller of it and `20 + second`. The function can return the time and how many calls it sent."
+solucao = '''
+from random import Random
+
+draw = Random(7)
+
+def service():
+    if draw.random() < 0.01:
+        return 1000
+    return 50 if draw.random() < 0.04 else 10
+
+def call(hedge):
+    first = service()
+    if not hedge or first <= 20:
+        return first, 1
+    return min(first, 20 + service()), 2
+
+def simulate(hedge):
+    slow = sent = 0
+    for _ in range(2000):
+        replies = [call(hedge) for _ in range(40)]
+        slow += max(time for time, _ in replies) >= 1000
+        sent += sum(count for _, count in replies)
+    return slow / 2000, sent / 80000
+
+for hedge in (False, True):
+    slow, sent = simulate(hedge)
+    print(f"hedge {hedge}: {slow:.1%} slow, {sent:.2f} sent per call")
+'''
+explica = "Slow screens fall from 32.6% to 0.2%, with 5% more calls sent. The gain depends on the second replica being independent of the first. If the slowness is general overload, the copy makes it worse. And a payment may only be sent twice if the service recognises the repeat."
+
+[lembrar]
+resumo = "Waiting for everyone means waiting for the slowest: count how many calls are mandatory."
+[[lembrar.perguntas]]
+p = "Each service is fast 99% of the time. Why isn't the screen with 40 calls?"
+r = "Because it needs all of them to be fast at once. If they are independent, that happens 66.9% of the time."
+[[lembrar.perguntas]]
+p = "When is a hedged request dangerous?"
+r = "When the system is already overloaded, because it adds load, and when the operation can't be repeated."
+[[lembrar.perguntas]]
+p = "In an interview: \"how would you cut the tail of a screen with many dependencies?\""
+r = "First, fewer mandatory waits. Then a deadline and a partial answer. Only then techniques such as hedged requests, with a cap on the extra calls."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dean and Barroso (2013), The tail at scale"
+url = "https://doi.org/10.1145/2408776.2408794"
+apoia = "The scenario of 100 servers with 63% of slow requests, and the hedged request sent after a short wait. DOI 10.1145/2408776.2408794."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "DeCandia and others (2007), Dynamo: Amazon's highly available key-value store"
+url = "https://doi.org/10.1145/1294261.1294281"
+apoia = "Time targets measured at the 99.9th percentile, and not on the average. DOI 10.1145/1294261.1294281."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "Whoever arrives last sets the departure time"
+como = "Illustration. Each dot is a person. The yellow dot is still on the way, and the full coach waits for it."
+alt = "A parked coach with almost every seat taken, one person still on the road and a clock showing a 20-minute delay"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M10 206H390" fill="none" stroke="#94a3b8" stroke-width="3"/><rect x="30" y="70" width="230" height="116" rx="16" fill="#16273d" stroke="#6aaeff" stroke-width="3"/><rect x="46" y="88" width="40" height="34" rx="5" fill="#0f1419"/><circle cx="66" cy="107" r="9" fill="#6aaeff"/><rect x="96" y="88" width="40" height="34" rx="5" fill="#0f1419"/><circle cx="116" cy="107" r="9" fill="#6aaeff"/><rect x="146" y="88" width="40" height="34" rx="5" fill="#0f1419"/><circle cx="166" cy="107" r="9" fill="#6aaeff"/><rect x="196" y="88" width="40" height="34" rx="5" fill="#0f1419"/><circle cx="216" cy="107" r="9" fill="#6aaeff"/><circle cx="58" cy="146" r="6" fill="#6aaeff"/><circle cx="78" cy="146" r="6" fill="#6aaeff"/><circle cx="98" cy="146" r="6" fill="#6aaeff"/><circle cx="118" cy="146" r="6" fill="#6aaeff"/><circle cx="138" cy="146" r="6" fill="#6aaeff"/><circle cx="158" cy="146" r="6" fill="#6aaeff"/><circle cx="178" cy="146" r="6" fill="#6aaeff"/><circle cx="198" cy="146" r="6" fill="#6aaeff"/><circle cx="218" cy="146" r="6" fill="#6aaeff"/><circle cx="82" cy="188" r="17" fill="#0a0e12" stroke="#94a3b8" stroke-width="2.5"/><circle cx="208" cy="188" r="17" fill="#0a0e12" stroke="#94a3b8" stroke-width="2.5"/><g class="move"><circle cx="350" cy="150" r="11" fill="#facc15"/><path d="M350 162V188M338 170H362M350 188L341 204M350 188L359 204" fill="none" stroke="#facc15" stroke-width="4"/><animateTransform attributeName="transform" type="translate" values="22 0;-50 0;-50 0" keyTimes="0;.8;1" dur="4s" repeatCount="indefinite"/></g><text x="145" y="44" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">39 are here</text><text x="326" y="60" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">1 missing</text><text x="326" y="84" font-size="15" fill="#a9b7c6" text-anchor="middle">delay: 20 min</text><text x="200" y="230" font-size="16" fill="#e6edf3" text-anchor="middle">the whole trip is 20 min late</text></svg>
+'''
+
+[[visuais]]
+id = "curva"
+secao = "rodar"
+titulo = "The service stays the same; the screen worsens with each new call"
+como = "Line with the percentage of slow screens from the formula `1 - 0.99^n`. The bottom axis is the number of calls."
+alt = "Line rising from 1% with one call to 9.6% with 10, 33% with 40 and 63% with 100"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M50 220H380M50 30V220" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M50 220.0 L65 206.8 L80 194.2 L95 182.2 L110 170.8 L125 160.0 L140 149.7 L155 139.9 L170 130.6 L185 121.8 L200 113.4 L215 105.3 L230 97.7 L245 90.5 L260 83.6 L275 77.1 L290 70.8 L305 64.9 L320 59.3 L335 53.9 L350 48.8" fill="none" stroke="#f472b6" stroke-width="4"/><circle cx="80" cy="194.2" r="6" fill="#facc15"/><text x="94" y="212" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">9.6%</text><circle cx="170" cy="130.6" r="6" fill="#facc15"/><text x="160" y="118" font-size="17" fill="#e6edf3" text-anchor="end" font-weight="700">33%</text><circle cx="350" cy="48.8" r="6" fill="#facc15"/><text x="344" y="34" font-size="17" fill="#e6edf3" text-anchor="end" font-weight="700">63%</text><text x="80" y="242" font-size="15" fill="#a9b7c6" text-anchor="middle">10</text><text x="170" y="242" font-size="15" fill="#a9b7c6" text-anchor="middle">40</text><text x="350" y="242" font-size="15" fill="#a9b7c6" text-anchor="middle">100</text><text x="215" y="262" font-size="15" fill="#a9b7c6" text-anchor="middle">parallel calls</text><text x="60" y="24" font-size="15" fill="#a9b7c6" text-anchor="start">slow screens</text></svg>
+'''
+
+[[visuais]]
+id = "reserva"
+secao = "agora"
+titulo = "The copy goes out only for the slow ones"
+como = "Sequence from top to bottom. The second replica gets the request only after 20 ms without a reply."
+alt = "The screen asks replica A, waits 20 ms, asks replica B, gets B's reply and cancels the request to A"
+spec = '''{"type": "sequence", "title": "", "represents": "a hedged request", "width": 640, "tipos": {"silver": "Slow now", "app": "Who asks", "gold": "Replies first"}, "participants": [{"id": "a", "label": "Replica A", "kind": "silver"}, {"id": "t", "label": "Screen", "kind": "app"}, {"id": "b", "label": "Replica B", "kind": "gold"}], "messages": [{"from": "t", "to": "a", "label": "0 ms: asks", "kind": "sync"}, {"from": "t", "to": "b", "label": "20 ms: sends copy", "kind": "sync"}, {"from": "b", "to": "t", "label": "30 ms: reply", "kind": "return"}, {"from": "t", "to": "a", "label": "cancels", "kind": "sync"}]}'''

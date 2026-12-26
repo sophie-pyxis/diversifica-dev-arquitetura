@@ -1,0 +1,206 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Clocks on different machines disagree, so the time alone doesn't prove what came first. A logical clock counts events and follows the messages: if one fact may have caused another, its number is lower."
+imagine = """
+Nina and Otto exchange numbered letters. Otto writes the wrong date, because his calendar is five days behind. Going by the dates, Otto's answer came before Nina's question.
+
+They agree on a rule: each letter carries a number higher than any letter already read or written. The date is still wrong, but nobody mixes up question and answer any more.
+"""
+
+[preveja]
+intro = "**The case.** At Boa Safra, an invented cooperative, the shop takes an order and tells the stockroom. The stockroom clock is 5 seconds behind. The parameter `real` is the true time, which only we, from outside, know. For each fact the program keeps the local time and Lamport's logical mark."
+codigo = '''
+drift = {"shop": 0, "stock": -5}
+logical = {"shop": 0, "stock": 0}
+log = []
+
+def note(machine, fact, real, received=0):
+    logical[machine] = max(logical[machine], received) + 1
+    log.append((real + drift[machine], logical[machine], fact))
+    return logical[machine]
+
+mark = note("shop", "order", 100)
+note("stock", "packing", 102, mark)
+note("stock", "dispatch", 104)
+print("by time:", [f for t, m, f in sorted(log)])
+print("by mark:", [f for m, t, f in sorted((m, t, f) for t, m, f in log)])
+'''
+pergunta = "Sorting by the time noted on each machine, which fact comes last: the order, the packing or the dispatch?"
+resposta = "The order. By the time, the stockroom packed at 97 and dispatched at 99 something only ordered at 100. The logical mark gives the right order, 1, 2 and 3, because the shop's message carried the number along."
+
+[rodar]
+intro = "Watch the dictionary `logical` change. At the second note, the stockroom jumps from 0 to 2, because it received mark 1."
+
+[[linhas]]
+n = 1
+faz = "Stores the clock error of each machine."
+porque = "In production this error exists, changes over time and nobody sees it directly."
+[[linhas]]
+n = 2
+faz = "Stores the logical clock of each machine."
+porque = "It doesn't measure time: it only counts events."
+[[linhas]]
+n = 3
+faz = "Creates the log of facts."
+porque = "It is like bringing together the logs of several services."
+[[linhas]]
+n = 5
+faz = "Creates the function that notes a fact."
+porque = "`received` is the mark that came in the message, or 0 if there was no message."
+[[linhas]]
+n = 6
+faz = "Takes the larger of its own number and the one received, and adds 1."
+porque = "It is Lamport's rule: the effect gets a higher number than the cause."
+[[linhas]]
+n = 7
+faz = "Stores local time, mark and fact."
+porque = "Both pieces side by side, for comparison."
+[[linhas]]
+n = 8
+faz = "Returns the mark."
+porque = "It travels with the next message."
+[[linhas]]
+n = 10
+faz = "Notes the order at time 100."
+porque = "Mark 1."
+[[linhas]]
+n = 11
+faz = "Notes the packing, with the mark received."
+porque = "Mark 2, even though the clock says 97."
+[[linhas]]
+n = 12
+faz = "Notes the dispatch, with no new message."
+porque = "Mark 3. Inside one machine, the count carries on by itself."
+[[linhas]]
+n = 13
+faz = "Sorts by time."
+porque = "The result looks plausible and is wrong."
+[[linhas]]
+n = 14
+faz = "Sorts by mark."
+porque = "The cause comes before the effect."
+
+[arquitetura]
+decisao = "At Banco Alameda, each account has a sequence number, given by the only place that writes to that account. The statement follows that sequence. The time is stored in UTC, to show people and to investigate, and never decides the order of entries. The constraint is that the same account must always give the same statement. The price is that entries from different accounts have no guaranteed order between them."
+validade = """
+**Two places write to the same account.** There is no longer a single counter. Then you need consensus, or a mark that recognises concurrent facts.
+
+**A rule asks for order across accounts.** A report on "who paid first in the country" requires a service that orders everything, or clocks with a known error.
+
+**The law asks for the time of the fact.** Store the time anyway, with monitored synchronisation. It is necessary information; it is only unfit as a tie-breaker.
+"""
+[[arquitetura.opcoes]]
+nome = "A sequence per account, time for information only"
+ganha = "Firm order where it matters."
+custa = "A single writing point per account, and no order between accounts."
+motivo = "Chosen: the statement only needs order within the account."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Sort by each machine's time"
+ganha = "Nothing to build."
+custa = "Misaligned clocks swap entries around."
+motivo = "Turned down: the error is rare, silent and shows up on the statement."
+[[arquitetura.opcoes]]
+nome = "A database with clocks of known error"
+ganha = "Order across every account in the world."
+custa = "A specific product and a wait on every write."
+motivo = "Turned down: it solves a problem the statement doesn't have."
+
+[quebre]
+intro = "Lia enters an address through machine A and, 30 seconds later, corrects it through B. Machine A's clock is one minute ahead. The rule of the system is: the write with the latest time wins."
+codigo = '''
+writes = [
+    {"machine": "A", "time": 100 + 60, "address": "1 Old Street"},
+    {"machine": "B", "time": 130, "address": "9 New Street"},
+]
+current = max(writes, key=lambda w: w["time"])
+print("current:", current["address"])
+'''
+ler = "The system kept \"1 Old Street\". The correction was made later, but time 130 is lower than 160. The newer write was thrown away with no error and no warning. This rule is called \"last write wins\", and here the last one lost."
+conserto = '''
+writes = [
+    {"machine": "A", "version": 1, "address": "1 Old Street"},
+    {"machine": "B", "version": 2, "address": "9 New Street"},
+]
+current = max(writes, key=lambda w: w["version"])
+print("current:", current["address"])
+'''
+porque = "Machine B read version 1 before correcting it, so it writes version 2. The order comes from what it **knew**, not from the time. One precaution is missing: if two machines read version 1 and both wrote version 2, there would be a conflict. The database has to refuse the second write."
+
+[agora]
+pedido = "Lamport's mark has a limit: a lower number doesn't prove that one fact caused the other. Use a **vector**, with one counter per machine. Write `relation(a, b)`: \"before\" if every counter in `a` is less than or equal to the one in `b` and they differ; \"after\" in the opposite case; otherwise \"concurrent\". Compare `(2, 0)` with `(0, 1)` and `(2, 0)` with `(2, 2)`."
+dica = "Use `all(x <= y for x, y in zip(a, b))` in both directions."
+solucao = '''
+def relation(a, b):
+    if a == b:
+        return "the same point"
+    if all(x <= y for x, y in zip(a, b)):
+        return "before"
+    if all(y <= x for x, y in zip(a, b)):
+        return "after"
+    return "concurrent"
+
+print("(2, 0) and (0, 1):", relation((2, 0), (0, 1)))
+print("(2, 0) and (2, 2):", relation((2, 0), (2, 2)))
+'''
+explica = "In the first pair, neither machine knew about the other: the facts are concurrent, and Lamport's marks would say 2 and 1 as if there were an order. In the second, the fact `(2, 2)` already knew both facts of the first machine. The vector detects the conflict but doesn't settle it, and it grows with the number of machines."
+
+[lembrar]
+resumo = "Use the time for display; for ordering, use a sequence, a version or a mark that travels with the message."
+[[lembrar.perguntas]]
+p = "What does Lamport's mark guarantee?"
+r = "If one fact may have caused another, its mark is lower. The converse doesn't hold: a lower mark doesn't prove a cause."
+[[lembrar.perguntas]]
+p = "Why doesn't synchronising clocks with NTP solve everything?"
+r = "Because synchronisation reduces the error but doesn't remove it. Two facts closer together than the error may appear swapped."
+[[lembrar.perguntas]]
+p = "In an interview: \"how does Spanner order transactions across the world?\""
+r = "It uses clocks with a known uncertainty and waits for that uncertainty to pass before making the transaction visible. The guarantee depends on the bound on the error being true."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lamport (1978), Time, clocks, and the ordering of events in a distributed system"
+url = "https://doi.org/10.1145/359545.359563"
+apoia = "The \"happened before\" relation, logical clocks and the definition of concurrent events. DOI 10.1145/359545.359563."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Corbett and others (2013), Spanner: Google's Globally Distributed Database"
+url = "https://doi.org/10.1145/2491245"
+apoia = "A time interface that exposes clock uncertainty and supports the order between transactions. DOI 10.1145/2491245."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 5905: Network Time Protocol Version 4"
+url = "https://www.rfc-editor.org/rfc/rfc5905"
+apoia = "How clocks are synchronised and the typical precision, which is never zero."
+
+[[visuais]]
+id = "cartas"
+secao = "imagine"
+titulo = "The date lies; the number on the letter doesn't"
+como = "Illustration. Compare the dates, which are reversed, with the numbers on the stamps, which follow the conversation."
+alt = "Two letters: Nina's is dated 10 May and numbered 1; Otto's answer is dated 6 May and numbered 2"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="18" y="44" width="166" height="120" rx="5" fill="#e6edf3"/><path d="M18 44l83 50 83-50" fill="none" stroke="#94a3b8" stroke-width="2"/><circle cx="156" cy="138" r="18" fill="#6aaeff"/><text x="156" y="145" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">1</text><text x="30" y="130" font-size="17" fill="#14181d" text-anchor="start" font-weight="700">Nina</text><text x="30" y="151" font-size="16" fill="#33404f" text-anchor="start" font-weight="700">10 May</text><rect x="216" y="44" width="166" height="120" rx="5" fill="#e6edf3"/><path d="M216 44l83 50 83-50" fill="none" stroke="#94a3b8" stroke-width="2"/><circle cx="354" cy="138" r="18" fill="#facc15"/><text x="354" y="145" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><text x="228" y="130" font-size="17" fill="#14181d" text-anchor="start" font-weight="700">Otto</text><text x="228" y="151" font-size="16" fill="#7a1f1f" text-anchor="start" font-weight="700">6 May</text><path d="M186 104 L214 104" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M214.0 104.0L204.0 110.0L204.0 98.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M186 104 L214 104"/></circle><text x="100" y="30" font-size="16" fill="#a9b7c6" text-anchor="middle">question</text><text x="300" y="30" font-size="16" fill="#a9b7c6" text-anchor="middle">answer</text><text x="200" y="196" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">by date: answer before question</text><text x="200" y="222" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">by number: 1, then 2</text></svg>
+'''
+
+[[visuais]]
+id = "linhas"
+secao = "rodar"
+titulo = "The message carries the number, and the order goes with it"
+como = "Two timelines. The logical mark is inside the circle; next to it is the time noted by the machine."
+alt = "The shop notes the order with mark 1 and time 100; the message reaches the stockroom, which notes the packing with mark 2 and time 97 and the dispatch with mark 3 and time 99"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="16" y="60" font-size="17" fill="#6aaeff" text-anchor="start" font-weight="700">shop</text><text x="16" y="190" font-size="17" fill="#facc15" text-anchor="start" font-weight="700">stock</text><path d="M88 54H384M88 184H384" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M128 70 L216 164" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M216.0 164.0L204.8 160.8L213.5 152.6z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M128 70 L216 164"/></circle><text x="192" y="112" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">carries 1</text><circle cx="116" cy="54" r="20" fill="#6aaeff"/><text x="116" y="61" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">1</text><circle cx="226" cy="184" r="20" fill="#facc15"/><text x="226" y="191" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><circle cx="336" cy="184" r="20" fill="#facc15"/><text x="336" y="191" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">3</text><text x="116" y="24" font-size="16" fill="#e6edf3" text-anchor="middle">order 100</text><text x="226" y="226" font-size="16" fill="#e6edf3" text-anchor="middle">packing</text><text x="226" y="246" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">97</text><text x="336" y="226" font-size="16" fill="#e6edf3" text-anchor="middle">dispatch</text><text x="336" y="246" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">99</text><text x="60" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">time:</text></svg>
+'''
+
+[[visuais]]
+id = "vetores"
+secao = "agora"
+titulo = "Only the vector notices that neither knew of the other"
+como = "Compare the counters position by position. If each side wins one, the facts are concurrent."
+alt = "2 and 0 against 0 and 1: each is larger in one position, concurrent; 2 and 0 against 2 and 2: the second is larger or equal in all, it comes after"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="20" y="40" width="42" height="42" rx="6" fill="#34d399"/><text x="41" y="68" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><rect x="66" y="40" width="42" height="42" rx="6" fill="#94a3b8"/><text x="87" y="68" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">0</text><rect x="150" y="40" width="42" height="42" rx="6" fill="#94a3b8"/><text x="171" y="68" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">0</text><rect x="196" y="40" width="42" height="42" rx="6" fill="#34d399"/><text x="217" y="68" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">1</text><text x="258" y="60" font-size="17" fill="#fb8b8b" text-anchor="start" font-weight="700">concurrent</text><text x="258" y="80" font-size="15" fill="#a9b7c6" text-anchor="start">one win each</text><rect x="20" y="140" width="42" height="42" rx="6" fill="#94a3b8"/><text x="41" y="168" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><rect x="66" y="140" width="42" height="42" rx="6" fill="#94a3b8"/><text x="87" y="168" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">0</text><rect x="150" y="140" width="42" height="42" rx="6" fill="#94a3b8"/><text x="171" y="168" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><rect x="196" y="140" width="42" height="42" rx="6" fill="#34d399"/><text x="217" y="168" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">2</text><text x="258" y="160" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">before</text><text x="258" y="180" font-size="15" fill="#a9b7c6" text-anchor="start">never larger</text><text x="20" y="28" font-size="15" fill="#a9b7c6" text-anchor="start">green: the larger in that position</text><text x="131" y="67" font-size="17" fill="#a9b7c6" text-anchor="middle">&amp;</text><text x="131" y="167" font-size="17" fill="#a9b7c6" text-anchor="middle">&amp;</text></svg>
+'''

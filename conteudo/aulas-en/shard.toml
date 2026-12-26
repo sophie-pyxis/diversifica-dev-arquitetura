@@ -1,0 +1,216 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Splitting the data means giving each machine a part, chosen by a key. The key decides whether the load is well spread, and the distribution rule decides how much has to move when a machine is added."
+imagine = """
+A school's records are kept in 4 cabinets, and the office has bought a fifth. If the rule is "divide the enrolment number by the number of cabinets and look at the remainder", almost every folder changes place on the same day.
+
+With another rule, the new cabinet gets a handful of folders from each of the old ones, and the rest don't move at all. Both rules worked equally well until the fifth cabinet arrived.
+"""
+
+[preveja]
+intro = "**The case.** Banco Alameda, a fictional bank, has 1,000 sample accounts on 4 machines and is adding a fifth. The function `point` turns the account code into a large number that is always the same. The program counts how many accounts change machine under the remainder rule and under **consistent hashing**, in which machines and accounts sit at points on a circle."
+codigo = '''
+from bisect import bisect
+from hashlib import sha256
+
+def point(text):
+    return int(sha256(text.encode()).hexdigest(), 16)
+
+def circle(machines):
+    return sorted((point(f"{m}-{v}"), m) for m in machines for v in range(100))
+
+def owner(ring, account):
+    return ring[bisect(ring, (point(account), "")) % len(ring)][1]
+
+accounts = list(map("c{}".format, range(1000)))
+before, after = circle("ABCD"), circle("ABCDE")
+print("remainder:", sum(point(c) % 4 != point(c) % 5 for c in accounts), "move")
+print("circle:", sum(owner(before, c) != owner(after, c) for c in accounts), "move")
+'''
+pergunta = "The fifth machine should get about 200 of the 1,000 accounts. Under the remainder rule, how many change place: 200, 500 or 800?"
+resposta = "Almost 800: 791 move. On the circle 216 move, and all of them go to the new machine. The remainder rule is right at every moment, but changing the 4 to 5 gives a different answer for almost every account."
+
+[rodar]
+intro = "Compare both numbers with 200, the minimum for the new machine to get its share."
+
+[[linhas]]
+n = 1
+faz = "Brings in fast search in a sorted list."
+porque = "It finds the next point on the circle without going through everything."
+[[linhas]]
+n = 2
+faz = "Brings in the digest function."
+porque = "Python's `hash` changes with each run for text. This one always gives the same value."
+[[linhas]]
+n = 4
+faz = "Creates the function that gives a point to a text."
+porque = "Accounts and machines use the same scale."
+[[linhas]]
+n = 5
+faz = "Turns the digest into a number."
+porque = "Similar accounts end up at distant points, and that spreads the load."
+[[linhas]]
+n = 7
+faz = "Creates the circle."
+porque = "It is a sorted list of points with the name of the machine."
+[[linhas]]
+n = 8
+faz = "Gives 100 points to each machine."
+porque = "With a single point, the pieces would be very uneven."
+[[linhas]]
+n = 10
+faz = "Creates the function that finds an account's owner."
+porque = "Any server does this sum alone, without asking anyone."
+[[linhas]]
+n = 11
+faz = "Looks for the first point after the account."
+porque = "The `%` closes the circle: after the last point comes the first."
+[[linhas]]
+n = 13
+faz = "Creates the codes, from `c0` to `c999`."
+porque = "`map` applies the format to each number. The account number is the shard key."
+[[linhas]]
+n = 14
+faz = "Builds the circle with 4 and with 5 machines."
+porque = "The points of the 4 old ones are the same in both."
+[[linhas]]
+n = 15
+faz = "Counts the moves under the remainder rule."
+porque = "The divisor changed, so almost everything changed."
+[[linhas]]
+n = 16
+faz = "Counts the moves on the circle."
+porque = "An account only moves if a point of machine E landed right in front of it."
+
+[arquitetura]
+decisao = "Entries are split by **account**, into 256 fixed slices. A small table says which of the 4 machines holds each slice. Adding the fifth machine means copying about 51 slices, one at a time, and changing the row in the table when the copy matches. The constraint is growing without stopping the service. The price is looking after the table and querying several machines when the question doesn't include the account."
+validade = """
+**One account becomes huge.** If a single one produces more than a machine can take, no split by account solves it. It needs its own treatment.
+
+**The most common question changes.** If the main use becomes "all of today's payments", a split by account forces you to query every machine. Create a copy organised by date.
+
+**One machine still copes.** Splitting brings transactions across parts and harder operations. Put it off for as long as a bigger machine solves it.
+"""
+[[arquitetura.opcoes]]
+nome = "256 fixed slices and a table"
+ganha = "Moves only what is needed, and the team chooses what goes where."
+custa = "The table has to be right on every server."
+motivo = "Chosen: the move is gradual and can be undone."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A consistent hashing circle"
+ganha = "Needs no central table."
+custa = "The pieces come out uneven, and it is harder to move one on purpose."
+motivo = "Turned down here: good when machines come and go all the time, which isn't this case."
+[[arquitetura.opcoes]]
+nome = "Remainder of dividing by the number of machines"
+ganha = "One line of code."
+custa = "About 80% of the data moves with each new machine."
+motivo = "Turned down: every step of growth would be a full migration."
+
+[quebre]
+intro = "Another team chose the **date** as the key, because the reports are daily. Today there are 1,000 payments."
+codigo = '''
+from collections import Counter
+
+day = "2026-12-26"
+accounts = list(map("c{}".format, range(1000)))
+load = Counter(int(day[-2:]) % 4 for account in accounts)
+print("machines in use:", len(load))
+print("on the fullest:", max(load.values()))
+'''
+ler = "Only one machine is working, with all 1,000 payments. The other three are idle, and tomorrow the whole weight moves to the next one. The split exists on disk but not in the load."
+conserto = '''
+from collections import Counter
+from hashlib import sha256
+
+def point(text):
+    return int(sha256(text.encode()).hexdigest(), 16)
+
+day = "2026-12-26"
+accounts = list(map("c{}".format, range(1000)))
+load = Counter(point(account) % 4 for account in accounts)
+print("machines in use:", len(load))
+print("on the fullest:", max(load.values()))
+'''
+porque = "The key needs many values active **at the same time**. The account has them; there is only one today. The daily report is still possible: it queries the four machines and adds up, or reads a copy made for it. The example uses 4 parts and the remainder to stay short."
+
+[agora]
+pedido = "A giant shop receives 400 of the 1,000 payments, all in the same account. Show the load of the fullest machine. Then split only that account into 4 pieces, with a suffix from 0 to 3, and measure again. What becomes more expensive?"
+dica = "The new key is `f\"{account}-{i % 4}\"` only for the account `loja` (Portuguese for \"shop\")."
+solucao = '''
+from collections import Counter
+from hashlib import sha256
+
+def part(text):
+    return int(sha256(text.encode()).hexdigest(), 16) % 4
+
+accounts = ["loja"] * 400 + list(map("c{}".format, range(600)))
+whole = Counter(part(account) for account in accounts)
+split = Counter(
+    part(f"{account}-{i % 4}" if account == "loja" else account) for i, account in enumerate(accounts)
+)
+print("fullest, whole account:", max(whole.values()))
+print("fullest, in 4 pieces:", max(split.values()))
+'''
+explica = "The fullest drops from 549 to 268. Spreading by hash wasn't enough, because the same key always gives the same machine. The price is in reading: the shop's statement now queries 4 pieces and joins them. And the order across the pieces has to come from somewhere else, such as a sequence stored in the entry. Do this only for the accounts that need it."
+
+[lembrar]
+resumo = "Choose a key with many active values and plan the move before you need it."
+[[lembrar.perguntas]]
+p = "Why is the date a bad shard key for writes?"
+r = "Because everything arriving now has the same date and goes to the same machine."
+[[lembrar.perguntas]]
+p = "What is the advantage of having more slices than machines?"
+r = "Growing means moving a few whole slices. The rule that takes an account to its slice never changes."
+[[lembrar.perguntas]]
+p = "In an interview: \"what do you lose when you split the data?\""
+r = "Plain transactions and joins across parts, a global order, and queries without the key. So I choose the key that keeps the most important operation together, such as everything about one account."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Karger and others (1997), Consistent hashing and random trees"
+url = "https://doi.org/10.1145/258533.258660"
+apoia = "Consistent hashing, which changes as little as possible when the set of machines changes. DOI 10.1145/258533.258660."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "DeCandia and others (2007), Dynamo: Amazon's highly available key-value store"
+url = "https://doi.org/10.1145/1294261.1294281"
+apoia = "The use of several virtual points per machine on the circle. DOI 10.1145/1294261.1294281."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Redis: cluster specification"
+url = "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/"
+apoia = "A real example of fixed slices: 16,384, distributed among the machines."
+
+[[visuais]]
+id = "armarios"
+secao = "imagine"
+titulo = "The fifth cabinet only needs a handful from each"
+como = "Illustration. Grey folders stay; yellow ones move to the new cabinet."
+alt = "Four cabinets each give up one drawer to the fifth; the other folders stay where they were"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="60" width="58" height="150" rx="5" fill="#334155"/><rect x="20" y="68" width="46" height="23" rx="3" fill="#facc15"/><rect x="36" y="77" width="14" height="4" rx="2" fill="#0f1419"/><rect x="20" y="96" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="36" y="105" width="14" height="4" rx="2" fill="#0f1419"/><rect x="20" y="124" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="36" y="133" width="14" height="4" rx="2" fill="#0f1419"/><rect x="20" y="152" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="36" y="161" width="14" height="4" rx="2" fill="#0f1419"/><rect x="20" y="180" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="36" y="189" width="14" height="4" rx="2" fill="#0f1419"/><text x="43" y="236" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">A</text><rect x="88" y="60" width="58" height="150" rx="5" fill="#334155"/><rect x="94" y="68" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="110" y="77" width="14" height="4" rx="2" fill="#0f1419"/><rect x="94" y="96" width="46" height="23" rx="3" fill="#facc15"/><rect x="110" y="105" width="14" height="4" rx="2" fill="#0f1419"/><rect x="94" y="124" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="110" y="133" width="14" height="4" rx="2" fill="#0f1419"/><rect x="94" y="152" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="110" y="161" width="14" height="4" rx="2" fill="#0f1419"/><rect x="94" y="180" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="110" y="189" width="14" height="4" rx="2" fill="#0f1419"/><text x="117" y="236" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">B</text><rect x="162" y="60" width="58" height="150" rx="5" fill="#334155"/><rect x="168" y="68" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="184" y="77" width="14" height="4" rx="2" fill="#0f1419"/><rect x="168" y="96" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="184" y="105" width="14" height="4" rx="2" fill="#0f1419"/><rect x="168" y="124" width="46" height="23" rx="3" fill="#facc15"/><rect x="184" y="133" width="14" height="4" rx="2" fill="#0f1419"/><rect x="168" y="152" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="184" y="161" width="14" height="4" rx="2" fill="#0f1419"/><rect x="168" y="180" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="184" y="189" width="14" height="4" rx="2" fill="#0f1419"/><text x="191" y="236" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">C</text><rect x="236" y="60" width="58" height="150" rx="5" fill="#334155"/><rect x="242" y="68" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="258" y="77" width="14" height="4" rx="2" fill="#0f1419"/><rect x="242" y="96" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="258" y="105" width="14" height="4" rx="2" fill="#0f1419"/><rect x="242" y="124" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="258" y="133" width="14" height="4" rx="2" fill="#0f1419"/><rect x="242" y="152" width="46" height="23" rx="3" fill="#facc15"/><rect x="258" y="161" width="14" height="4" rx="2" fill="#0f1419"/><rect x="242" y="180" width="46" height="23" rx="3" fill="#94a3b8"/><rect x="258" y="189" width="14" height="4" rx="2" fill="#0f1419"/><text x="265" y="236" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">D</text><rect x="326" y="60" width="58" height="150" rx="5" fill="#334155"/><rect x="332" y="68" width="46" height="23" rx="3" fill="#facc15"/><rect x="348" y="77" width="14" height="4" rx="2" fill="#0f1419"/><rect x="332" y="96" width="46" height="23" rx="3" fill="#facc15"/><rect x="348" y="105" width="14" height="4" rx="2" fill="#0f1419"/><rect x="332" y="124" width="46" height="23" rx="3" fill="#facc15"/><rect x="348" y="133" width="14" height="4" rx="2" fill="#0f1419"/><rect x="332" y="152" width="46" height="23" rx="3" fill="#facc15"/><rect x="348" y="161" width="14" height="4" rx="2" fill="#0f1419"/><rect x="332" y="180" width="46" height="23" rx="3" fill="#0f1419"/><rect x="348" y="189" width="14" height="4" rx="2" fill="#334155"/><text x="355" y="236" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">E</text><path d="M43 54 L43 20 L349 20 L349 56" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M349.0 56.0L343.0 46.0L355.0 46.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.0s" repeatCount="indefinite" path="M43 54 L43 20 L349 20 L349 56"/></circle><path d="M117 58V20M191 58V20M265 58V20" fill="none" stroke="#facc15" stroke-width="2.5"/></svg>
+'''
+
+[[visuais]]
+id = "mudam"
+secao = "rodar"
+titulo = "Growing can move almost everything or only what is needed"
+como = "Each bar is the 1,000 accounts. Yellow is what changes machine. The mark shows the minimum, 200."
+alt = "Under the remainder rule 791 accounts move; on the circle 216 move"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><text x="20" y="34" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">remainder</text><rect x="20" y="44" width="360" height="44" rx="3" fill="#334155"/><rect x="20" y="44" width="284.8" height="44" rx="3" fill="#facc15"/><text x="112" y="72" font-size="17" fill="#14181d" text-anchor="start" font-weight="700">791 move</text><text x="20" y="124" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">circle</text><rect x="20" y="134" width="360" height="44" rx="3" fill="#334155"/><rect x="20" y="134" width="77.8" height="44" rx="3" fill="#facc15"/><text x="112" y="162" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">216 move</text><path d="M92 38V184" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="6 5"/><text x="92" y="206" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">minimum: 200</text></svg>
+'''
+
+[[visuais]]
+id = "tabela"
+secao = "lembrar"
+titulo = "The account finds the slice; the table finds the machine"
+como = "Follow it from left to right. Only the last step changes when a machine is added."
+alt = "The account becomes a number, which gives slice 37 of 256; the table says slice 37 is on machine B, or on E after the move"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><rect x="10" y="70" width="96" height="60" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="58.0" y="97.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Account</text><text x="58.0" y="117.0" font-size="15" fill="#a9b7c6" text-anchor="middle">c812</text><path d="M108 100 L146 100" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M146.0 100.0L136.0 106.0L136.0 94.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M108 100 L146 100"/></circle><rect x="150" y="70" width="104" height="60" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="202.0" y="97.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Slice 37</text><text x="202.0" y="117.0" font-size="15" fill="#a9b7c6" text-anchor="middle">of 256</text><path d="M256 90 L296 54" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M296.0 54.0L292.6 65.1L284.6 56.2z" fill="#94a3b8"/><path d="M256 110 L296 150" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M296.0 150.0L284.7 147.2L293.2 138.7z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M256 110 L296 150"/></circle><rect x="300" y="24" width="90" height="54" rx="9" fill="#222c38" stroke="#94a3b8" stroke-width="2"/><text x="345.0" y="48.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">B</text><text x="345.0" y="68.0" font-size="15" fill="#a9b7c6" text-anchor="middle">before</text><rect x="300" y="124" width="90" height="54" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="345.0" y="148.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">E</text><text x="345.0" y="168.0" font-size="15" fill="#a9b7c6" text-anchor="middle">after</text><text x="130" y="46" font-size="15" fill="#a9b7c6" text-anchor="middle">fixed rule</text><text x="200" y="176" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">only the table changes</text></svg>
+'''
