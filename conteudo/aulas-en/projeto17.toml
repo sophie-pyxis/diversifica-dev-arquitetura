@@ -1,0 +1,273 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Unblocking a queue takes three steps: measure where the request waits, test a change on some of the requests and present the result with the doubt that remains. The rule for deciding is written before the test."
+imagine = """
+The water comes out weak at the end of the hose. Opening the tap further only stretches the rubber. Follow the hose with your hand and you find the kink, near the flower bed.
+
+Before celebrating, you fill a bucket and time it, as you did before straightening the hose. The bucket is what tells you whether it got better.
+"""
+
+[preveja]
+intro = """
+**The case.** At a fictional university, replacing a student card takes a long time. The team measured requests in working hours and found the wait. Then it tested a change: setting aside half an hour a day for approvals, instead of approving when there is time to spare. A random draw decided which requests went into the test. Invented numbers.
+
+`luck` answers one question: if the change made no difference, how often would shuffling the groups give a gain this large or larger? It is called a permutation test.
+"""
+codigo = '''
+from random import Random
+from statistics import median
+
+def longest_wait(stages, cases):
+    waits = {}
+    for i in range(1, len(stages)):
+        waits[stages[i]] = median(c[i] - c[i - 1] for c in cases)
+    return max(waits.items(), key=lambda pair: pair[1])
+
+def luck(current, trial, times=10000):
+    draw, together = Random(17), current + trial
+    gain, as_large = median(current) - median(trial), 0
+    for _ in range(times):
+        draw.shuffle(together)
+        as_large += median(together[:len(current)]) - median(together[len(current):]) >= gain
+    return as_large / times
+
+stages = ["request", "check", "approval", "delivery"]
+cases = [[0, 3, 31, 35], [0, 5, 45, 47], [0, 2, 38, 44], [0, 4, 30, 33], [0, 6, 42, 45]]
+print("Measure:", longest_wait(stages, cases))
+
+current = [31, 40, 28, 36, 45, 33, 38, 29]
+trial = [22, 30, 18, 35, 26, 21, 24, 28]
+print(f"Test: from {median(current)} to {median(trial)} hours; luck {luck(current, trial):.1%}")
+
+gain = median(current) - median(trial)
+decision = "extend" if gain >= 8 and luck(current, trial) <= 0.05 else "do not extend"
+print("Present:", decision)
+'''
+pergunta = "The rule, written beforehand, asks for a gain of at least 8 hours and luck of up to 5%. The gain was 9.5 hours over 16 requests. Would luck explain that in about half of the shuffles, in 1 in 10 or in fewer than 1 in 100?"
+resposta = "In fewer than 1 in 100: 0.3% of the shuffles. The decision is to extend. That doesn't prove the whole queue will gain 9.5 hours; it says a difference like this would rarely come only from the luck of who fell into each group."
+
+[rodar]
+intro = "The screen has three lines, one per step of the project. Read the first and check it in your head: in the approval of the first case, 31 minus 3 is 28 hours."
+
+[[linhas]]
+n = 1
+faz = "Brings in the random draw."
+porque = "The fixed seed repeats the result."
+[[linhas]]
+n = 2
+faz = "Brings in the median."
+porque = "One very late request moves it less than it moves the mean."
+[[linhas]]
+n = 4
+faz = "Creates the function that measures the waits."
+porque = "Each case is a list of times, in the order of the stages."
+[[linhas]]
+n = 5
+faz = "Prepares the result."
+porque = "One wait per stage."
+[[linhas]]
+n = 6
+faz = "Goes through the stages, from the second on."
+porque = "The wait is always relative to the previous one."
+[[linhas]]
+n = 7
+faz = "Stores the median difference."
+porque = "It includes the queue and the work; what you see is the time of the person waiting."
+[[linhas]]
+n = 8
+faz = "Returns the stage with the longest wait."
+porque = "That is where a change can give the most."
+[[linhas]]
+n = 10
+faz = "Creates the luck function."
+porque = "It assumes no particular shape for the times."
+[[linhas]]
+n = 11
+faz = "Joins the two groups into one."
+porque = "If the change doesn't matter, the group labels can be swapped."
+[[linhas]]
+n = 12
+faz = "Works out the gain seen."
+porque = "It is the measure to be compared."
+[[linhas]]
+n = 13
+faz = "Repeats ten thousand times."
+porque = "More repetitions give a steadier value."
+[[linhas]]
+n = 14
+faz = "Shuffles the times."
+porque = "It creates two groups at random."
+[[linhas]]
+n = 15
+faz = "Counts when luck does as much as the change."
+porque = "True adds 1."
+[[linhas]]
+n = 16
+faz = "Returns the share."
+porque = "The smaller it is, the harder it is to blame luck."
+[[linhas]]
+n = 18
+faz = "Names the stages."
+porque = "They are the four moments noted for each request."
+[[linhas]]
+n = 19
+faz = "Brings five requests followed from start to finish."
+porque = "Few, but whole: no stretch was left out."
+[[linhas]]
+n = 20
+faz = "Shows the longest wait."
+porque = "36 hours at approval."
+[[linhas]]
+n = 22
+faz = "Brings the approval hours under the current way."
+porque = "They are requests from the same period as the test."
+[[linhas]]
+n = 23
+faz = "Brings the hours under the new way."
+porque = "The random draw made the groups comparable."
+[[linhas]]
+n = 24
+faz = "Shows the medians and the luck."
+porque = "The number comes with its doubt beside it."
+[[linhas]]
+n = 26
+faz = "Works out the gain."
+porque = "9.5 hours."
+[[linhas]]
+n = 27
+faz = "Applies the rule written beforehand."
+porque = "Nobody adjusts the limit after seeing the result."
+[[linhas]]
+n = 28
+faz = "Shows the decision."
+porque = "It is the sentence the board needs to hear first."
+
+[arquitetura]
+decisao = "The university sets aside half an hour a day for approvals on every campus and measures again in four weeks. The price is that half-hour, which the approvers no longer have for anything else."
+validade = """
+**The test campus was different.** If the others receive another kind of request, repeat the test at one of them.
+
+**The wait moved.** With fast approval, delivery may become the new queue. Measure the whole path.
+
+**Errors went up.** If more cards come back with wrong details, speed was expensive: stop and review.
+"""
+[[arquitetura.opcoes]]
+nome = "Half an hour a day for approvals"
+ganha = "9.5 hours less in the test median."
+custa = "Half an hour a day from the approvers."
+motivo = "Chosen: it passed the rule and tackles the longest wait."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Hire more people for checking"
+ganha = "Relieves the people who check."
+custa = "A salary, and the approval queue grows."
+motivo = "Turned down: checking takes 4 hours; approval takes 36."
+[[arquitetura.opcoes]]
+nome = "Approve everything automatically"
+ganha = "A wait close to zero."
+custa = "A swapped photo becomes a valid card."
+motivo = "Turned down for now: the test didn't measure that risk."
+
+[quebre]
+intro = "Another campus tested without a random draw: it picked the requests that looked ready. Each request is simple or full, and a full one needs a school record."
+codigo = '''
+from statistics import median
+
+current = [("simple", 20), ("simple", 22), ("full", 40), ("full", 42), ("full", 44), ("full", 46)]
+trial = [("simple", 20), ("simple", 21), ("simple", 22), ("simple", 23), ("full", 41), ("full", 45)]
+before, after = median(h for _, h in current), median(h for _, h in trial)
+print(f"From {before} to {after} hours: extend")
+'''
+ler = "From 41 to 22.5 hours, a huge gain. Count the types: the current way was left with four full requests, and the test with two. The change may have done nothing. The test group was already faster before it began."
+conserto = '''
+from statistics import median
+
+current = [("simple", 20), ("simple", 22), ("full", 40), ("full", 42), ("full", 44), ("full", 46)]
+trial = [("simple", 20), ("simple", 21), ("simple", 22), ("simple", 23), ("full", 41), ("full", 45)]
+for kind in ["simple", "full"]:
+    before = median(h for t, h in current if t == kind)
+    after = median(h for t, h in trial if t == kind)
+    print(f"{kind}: from {before} to {after} hours")
+'''
+porque = "Within each type, almost nothing changed: 21 to 21.5 and 43 to 43. Splitting by type corrects the difference you know about. Drawing the requests at random also takes care of the ones you don't, which is why it comes before any sum."
+
+[agora]
+pedido = "Three campuses finished the test. Write the full rule: a gain of at least 8 hours, luck of up to 5% and cards returned for errors that didn't go up. Answer extend, stop or repeat with more requests, and show the reason."
+dica = "Start with what protects people: if returns went up, the gain doesn't matter. A large gain with high luck calls for more data."
+solucao = '''
+def decide(r):
+    if r["returned_after"] > r["returned_before"]:
+        return "stop: more cards with errors"
+    if r["gain"] < 8:
+        return "stop: the gain doesn't pay for the work"
+    if r["luck"] > 0.05:
+        return "repeat with more requests"
+    return "extend and measure again in 4 weeks"
+
+tests = {
+    "North": {"gain": 9.5, "luck": 0.003, "returned_before": 2, "returned_after": 2},
+    "South": {"gain": 12, "luck": 0.14, "returned_before": 1, "returned_after": 1},
+    "East": {"gain": 15, "luck": 0.01, "returned_before": 1, "returned_after": 6},
+}
+for campus, r in tests.items():
+    print(f"{campus}: gain of {r['gain']} h, luck {r['luck']:.1%}. Decision: {decide(r)}")
+'''
+explica = "The largest gain, at East, is the one that stops: cards with errors went from 1 to 6. To present it, use five sentences: where the wait was, what changed, how much was gained, what the doubt is and which decision you are asking for, with an owner and a date. Now redo it with a queue of your own. Anonymise the requests: times and types are enough, and names stay out."
+
+[lembrar]
+resumo = "Measure the whole path, draw the test at random, write the rule first and show the doubt."
+[[lembrar.perguntas]]
+p = "Why measure the wait before proposing anything?"
+r = "Because the proposal may hit a stage that holds nobody up. Here, checking took 4 hours and approval took 36."
+[[lembrar.perguntas]]
+p = "What does \"luck of 0.3%\" mean?"
+r = "That, if the change made no difference, only 3 in every thousand shuffles of the groups would give a gain this large or larger. It isn't the chance that the change works, and it doesn't say whether the gain is worth the price."
+[[lembrar.perguntas]]
+p = "In an interview: \"how do you know it was your change?\""
+r = "I explain that requests were drawn at random between the two ways, in the same period, and that the rule was written beforehand. I show the gain, the doubt and what I watched so it wouldn't get worse. And I say where I haven't tested yet."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ernst (2004), Permutation Methods: A Basis for Exact Inference"
+url = "https://doi.org/10.1214/088342304000000396"
+apoia = "The reasoning behind permutation tests and the situations where they hold without assuming the shape of the data. DOI 10.1214/088342304000000396."
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation, random"
+url = "https://docs.python.org/3/library/random.html"
+apoia = "`shuffle` shuffles the list itself, and the seed repeats the sequence."
+[[fontes]]
+tipo = "autora"
+texto = "Lean: acompanhe uma solicitação até descobrir onde o banco perde um dia útil (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/lean-acompanhe-uma-solicitacao-ate-descobrir-onde-o-banco-perde-um-dia-util-2lje"
+apoia = "The same path in a hypothetical account opening: define the clock, follow the request and find the handover where it waits."
+
+[[visuais]]
+id = "mangueira"
+secao = "imagine"
+titulo = "The kink holds the water back, not the tap"
+como = "Illustration. The hose is full up to the kink. After it there is only a drip, and the bucket measures how long it takes."
+alt = "A tap on a wall connected to a thick hose that folds into a tight V; after the kink the hose is thin and drips into a bucket with marks"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="0" y="0" width="34" height="270" fill="#475569"/><path d="M34 60h34v16h-34zM60 60v30h16V60z" fill="#a9b7c6"/><path d="M52 44h28v8H52zM63 50h6v12h-6z" fill="#fb8b8b"/><path d="M68 92q0 96 60 96 44 0 58-74" fill="none" stroke="#34d399" stroke-width="22" stroke-linecap="round"/><path d="M186 114l16 72q6 22 44 14 30-8 56-62" fill="none" stroke="#15803d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="188" cy="110" r="26" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="7 5"/><g class="move"><path d="M308 146q8 12 0 18-8-6 0-18z" fill="#6aaeff"/><animateTransform attributeName="transform" type="translate" values="0 0;0 34;0 34" dur="1.8s" repeatCount="indefinite"/></g><path d="M272 176h78l-9 70h-60z" fill="#334155" stroke="#a9b7c6" stroke-width="3"/><path d="M280 228h62l-3 18h-56z" fill="#6aaeff"/><path d="M330 192h14M330 208h12M330 224h10" stroke="#e6edf3" stroke-width="2.5"/><text x="188" y="66" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">36 h here</text><text x="104" y="236" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">water held back</text><text x="330" y="118" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">only a drip</text></svg>
+'''
+
+[[visuais]]
+id = "esperas"
+secao = "rodar"
+titulo = "Approval holds almost all the wait"
+como = "Median hours at each stage, for the five requests followed from start to finish."
+alt = "Bar chart: check 4 hours, approval 36, delivery 3"
+spec = '''
+{"type": "chart", "mode": "bar", "title": "", "represents": "working hours, median", "x": ["Check", "Approval", "Delivery"], "series": [{"name": "Hours", "values": [4, 36, 3]}]}
+'''
+
+[[visuais]]
+id = "mistura"
+secao = "quebre"
+titulo = "The test got the light requests"
+como = "Each square is a request. Blue is simple; striped pink is full. The two groups didn't start out equal."
+alt = "Current group with two simple requests and four full ones; test group with four simple and two full"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="16" y="34" font-size="17" fill="#a9b7c6" text-anchor="start" font-weight="700">current way: 41 h</text><rect x="16" y="46" width="52" height="44" rx="6" fill="#6aaeff"/><rect x="78" y="46" width="52" height="44" rx="6" fill="#6aaeff"/><rect x="140" y="46" width="52" height="44" rx="6" fill="#f472b6"/><rect x="202" y="46" width="52" height="44" rx="6" fill="#f472b6"/><rect x="264" y="46" width="52" height="44" rx="6" fill="#f472b6"/><rect x="326" y="46" width="52" height="44" rx="6" fill="#f472b6"/><text x="16" y="130" font-size="17" fill="#facc15" text-anchor="start" font-weight="700">test: 22.5 h</text><rect x="16" y="142" width="52" height="44" rx="6" fill="#6aaeff"/><rect x="78" y="142" width="52" height="44" rx="6" fill="#6aaeff"/><rect x="140" y="142" width="52" height="44" rx="6" fill="#6aaeff"/><rect x="202" y="142" width="52" height="44" rx="6" fill="#6aaeff"/><rect x="264" y="142" width="52" height="44" rx="6" fill="#f472b6"/><rect x="326" y="142" width="52" height="44" rx="6" fill="#f472b6"/><g stroke="#3d2738" stroke-width="4"><path d="M150 86l30-36M212 86l30-36M274 86l30-36M336 86l30-36M274 182l30-36M336 182l30-36"/></g><rect x="60" y="208" width="18" height="18" rx="4" fill="#6aaeff"/><text x="86" y="223" font-size="15" fill="#a9b7c6" text-anchor="start">simple</text><rect x="200" y="208" width="18" height="18" rx="4" fill="#f472b6"/><text x="226" y="223" font-size="15" fill="#a9b7c6" text-anchor="start">full</text></svg>
+'''

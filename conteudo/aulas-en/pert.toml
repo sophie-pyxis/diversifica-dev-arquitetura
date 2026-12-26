@@ -1,0 +1,216 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "From an optimistic, a most likely and a pessimistic value, PERT works out a mean that takes the bad side into account. The sum assumes independent tasks in sequence. Outside that, it promises more than it knows."
+imagine = """
+The bus usually takes 20 minutes to get to work. On a great day, it takes 15. On a rainy day with an accident, it takes 60. It never takes minus 20.
+
+That is why a month's average sits above the "usual" 20: the bad side has far more room than the good one.
+"""
+
+[preveja]
+intro = "**The case.** Aroeira Clinic, which is fictional, is replacing its appointment diary. There are three tasks in sequence, each with three invented values in days. **Variance** measures spread; here it is the square of the standard deviation, which PERT approximates as one sixth of the range."
+codigo = '''
+from math import sqrt
+tasks = {
+    "move the diary": (6, 10, 26),
+    "screens": (4, 6, 14),
+    "training": (3, 5, 13),
+}
+mean = variance = likely_total = 0
+for optimistic, likely, pessimistic in tasks.values():
+    mean += (optimistic + 4 * likely + pessimistic) / 6
+    variance += ((pessimistic - optimistic) / 6) ** 2
+    likely_total += likely
+deviation = sqrt(variance)
+print(f"Sum of the most likely values: {likely_total} days")
+print(f"PERT mean: {mean:.0f} days, deviation {deviation:.1f}")
+print(f"95% (if the curve is normal): {mean + 1.645 * deviation:.0f} days")
+'''
+pergunta = "The most likely values add up to 21 days. Is the PERT mean below, equal to or above that?"
+resposta = "Above: 25 days. In all three tasks, the worst case is much further from the likely value than the best one. Adding only the most likely values ignores that side, and the omission builds up with every task."
+
+[rodar]
+intro = "Watch `mean` and `likely_total` grow at different speeds: 12 against 10, 19 against 16, 25 against 21."
+
+[[linhas]]
+n = 1
+faz = "Brings in the square root."
+porque = "The deviation is the square root of the variance."
+[[linhas]]
+n = 2
+faz = "Opens the tasks."
+porque = "They happen one after another."
+[[linhas]]
+n = 3
+faz = "Moving the diary: 6, 10 or 26 days."
+porque = "The 26 came from asking \"what would make this go badly wrong?\". The conversation is worth as much as the number."
+[[linhas]]
+n = 4
+faz = "Screens: 4, 6 or 14 days."
+porque = "The narrower range says there is less doubt here."
+[[linhas]]
+n = 5
+faz = "Training: 3, 5 or 13 days."
+porque = "It depends on the reception rota."
+[[linhas]]
+n = 7
+faz = "Starts the three totals at zero."
+porque = "Each total answers a different question."
+[[linhas]]
+n = 8
+faz = "Goes through the tasks and separates the three values."
+porque = "Clear names prevent mixing up the order."
+[[linhas]]
+n = 9
+faz = "Adds each task's mean, giving the likely value a weight of 4."
+porque = "Means of tasks in sequence can be added."
+[[linhas]]
+n = 10
+faz = "Adds each task's variance."
+porque = "Variances only add up like this when one task doesn't influence another."
+[[linhas]]
+n = 11
+faz = "Adds only the likely values."
+porque = "That is what many plans do, and it serves as a comparison."
+[[linhas]]
+n = 12
+faz = "Takes the square root of the total variance."
+porque = "The deviation is back in days."
+[[linhas]]
+n = 13
+faz = "Shows the sum that usually goes into the plan."
+porque = "It is 21 days, the most tempting number."
+[[linhas]]
+n = 14
+faz = "Shows the mean and the spread."
+porque = "One without the other says little."
+[[linhas]]
+n = 15
+faz = "Shows a 95% deadline, if the curve is normal."
+porque = "With three tasks, the normal curve is a rough approximation. The challenge tests this."
+
+[arquitetura]
+decisao = "The clinic uses three points to talk about what can go wrong, and takes the mean with a range to the management. The price is half an hour per large task and a number that looks more exact than it is."
+validade = """
+**There is a history now.** With a few dozen similar items finished, forecasting from what happened replaces the three guesses.
+
+**The tasks share a cause of delay.** If the same person or environment holds them all up, adding variances misleads.
+
+**There are parallel paths.** The mean of the whole sits above the mean of each path. Simulate it.
+"""
+[[arquitetura.opcoes]]
+nome = "Three points per large task"
+ganha = "Brings the worst case and its reasons to the table."
+custa = "Depends on people being frank."
+motivo = "Chosen: the clinic has never done a change like this and has no history."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One number per task"
+ganha = "Quick to collect."
+custa = "Here, 4 days below the mean."
+motivo = "Turned down: it hides the most worrying task."
+[[arquitetura.opcoes]]
+nome = "The formula for every small item"
+ganha = "A single rule."
+custa = "Hours of meetings for half-day items."
+motivo = "Turned down: the sum would cost more than the mistake it prevents."
+
+[quebre]
+intro = "This program added the deviations instead of the variances. It looks like the same thing."
+codigo = '''
+ranges = [(6, 26), (4, 14), (3, 13)]
+deviation = sum((worst - best) / 6 for best, worst in ranges)
+print(f"Project deviation: {deviation:.1f} days")
+print(f"95%: {25 + 1.645 * deviation:.0f} days")
+'''
+ler = "The deviation comes out as 6.7 instead of 4.1, and the deadline moves to 36 days. Adding deviations assumes that when one task runs late, all run late together and to the same degree. With independent tasks, a delay in one can be offset by another."
+conserto = '''
+from math import sqrt
+ranges = [(6, 26), (4, 14), (3, 13)]
+deviation = sqrt(sum(((worst - best) / 6) ** 2 for best, worst in ranges))
+print(f"Project deviation: {deviation:.1f} days")
+print(f"95%: {25 + 1.645 * deviation:.0f} days")
+'''
+porque = "Add variances and take the square root at the end. The two results mark the edges of the problem: 32 days if the tasks share nothing, 36 if everything runs late together. A real project usually sits between them."
+
+[agora]
+pedido = "The clinic has two branches, and each will do the same three tasks in parallel. The new diary only opens when **both** finish. Draw 5,000 projects with a fixed seed and compare the mean of one branch with the mean of the whole."
+dica = "To draw a duration between `a` and `b` with likely value `m`, use `a + (b - a) * rng.betavariate(1 + 4*(m-a)/(b-a), 1 + 4*(b-m)/(b-a))`. That curve has exactly the PERT mean. The whole finishes at the `max` of the two branches."
+solucao = '''
+from random import Random
+TASKS = [(6, 10, 26), (4, 6, 14), (3, 5, 13)]
+
+def days(rng):
+    total = 0
+    for a, m, b in TASKS:
+        total += a + (b - a) * rng.betavariate(1 + 4 * (m - a) / (b - a), 1 + 4 * (b - m) / (b - a))
+    return total
+
+def simulate(branches, times=5000):
+    rng = Random(17)
+    ends = [max(days(rng) for _ in range(branches)) for _ in range(times)]
+    return sum(ends) / times, sum(e <= 25 for e in ends) / times
+
+for branches in (1, 2):
+    mean, chance = simulate(branches)
+    print(f"{branches} branch(es): mean {mean:.1f} days, {chance:.0%} finish by day 25")
+'''
+explica = "One branch finishes, on average, in 25.1 days. Both together take 27.5, and the chance of opening by day 25 drops from 52% to 27%. No task got harder: a delay in either branch holds up the opening. The simulation assumes independent branches; if they share the same person, the result changes."
+
+[lembrar]
+resumo = "Three points bring the worst case into the conversation; the formula holds for independent tasks in sequence."
+[[lembrar.perguntas]]
+p = "Why does adding the most likely values usually underestimate?"
+r = "Because the bad side has more room than the good one. The mean sits above the likely value, and the difference builds up in sequence."
+[[lembrar.perguntas]]
+p = "Which assumptions hide in the sum?"
+r = "Independent tasks, a single path, honestly estimated extremes and a deviation of one sixth of the range. Studies from the 1960s already pointed out the errors this brings."
+[[lembrar.perguntas]]
+p = "In an interview: \"do you use PERT?\""
+r = "I use the three points to get people talking about the worst case, and I show a range. With parallel paths or a shared cause of delay, I simulate. With a team history, I prefer the history."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Malcolm, Roseboom, Clark and Fazar (1959), Application of a Technique for Research and Development Program Evaluation"
+url = "https://doi.org/10.1287/opre.7.5.646"
+apoia = "The paper that describes the creation of PERT, with times given by people who know the work and treated as probability. DOI 10.1287/opre.7.5.646."
+[[fontes]]
+tipo = "cientifica"
+texto = "MacCrimmon and Ryavec (1964), An Analytical Study of the PERT Assumptions"
+url = "https://doi.org/10.1287/opre.12.1.16"
+apoia = "Analyses the errors brought by the beta distribution, by the formulas for mean and deviation and by the sums for the whole network. DOI 10.1287/opre.12.1.16."
+[[fontes]]
+tipo = "cientifica"
+texto = "Grubbs (1962), Attempts to Validate Certain PERT Statistics or “Picking on PERT”"
+url = "https://doi.org/10.1287/opre.10.6.912"
+apoia = "The conditions under which the PERT mean and variance hold are rather restrictive. DOI 10.1287/opre.10.6.912."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "The bad side has more room"
+como = "Illustration. The curve peaks at 20 minutes and stretches to the right. The mean sits to the right of the peak."
+alt = "A bus above a lopsided curve running from 15 to 60 minutes, peaking at 20 with the mean marked to the right of the peak"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M40 200C60 198 66 90 90 88C120 86 130 150 190 176C250 196 320 199 372 200z" fill="#1b2f4a" stroke="#6aaeff" stroke-width="3"/><path d="M24 200L386 200" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 80L90 206" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 100L140 206" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g class="move"><rect x="236" y="38" width="120" height="58" rx="10" fill="#facc15"/><g fill="#0f1419"><rect x="246" y="48" width="22" height="20" rx="3"/><rect x="274" y="48" width="22" height="20" rx="3"/><rect x="302" y="48" width="22" height="20" rx="3"/><rect x="330" y="48" width="20" height="34" rx="3"/></g><circle cx="262" cy="98" r="11" fill="#e6edf3"/><circle cx="328" cy="98" r="11" fill="#e6edf3"/><circle cx="262" cy="98" r="4" fill="#0f1419"/><circle cx="328" cy="98" r="4" fill="#0f1419"/><animateTransform attributeName="transform" type="translate" values="0 0;-10 0;0 0" dur="4s" repeatCount="indefinite"/></g><text x="44" y="222" font-size="15" fill="#a9b7c6" text-anchor="middle">15</text><text x="90" y="222" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">20</text><text x="366" y="222" font-size="15" fill="#a9b7c6" text-anchor="middle">60 min</text><text x="90" y="70" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">usual</text><text x="150" y="118" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">mean</text><text x="200" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">minutes of travel</text></svg>
+'''
+
+[[visuais]]
+id = "soma"
+secao = "rodar"
+titulo = "With every task, the gap widens"
+como = "Two lines adding up days. The upper one adds the PERT means; the lower one adds the most likely values."
+alt = "Line chart: accumulated means 12, 19 and 25; accumulated most likely values 10, 16 and 21"
+spec = '''
+{"type": "chart", "mode": "line", "title": "", "represents": "days added per task", "x": ["diary", "screens", "training"], "series": [{"name": "Mean", "values": [12, 19, 25]}, {"name": "Likely", "values": [10, 16, 21]}]}
+'''
+
+[[visuais]]
+id = "junta"
+secao = "agora"
+titulo = "Whoever depends on two waits for the slower one"
+como = "Follow the arrows. Opening only happens when both branches arrive."
+alt = "Two branches with three tasks each lead to an opening box that waits for both"
+svg = '''
+<svg viewBox="0 0 400 200" font-family="system-ui"><rect width="400" height="200" fill="#0f1419"/><rect x="14" y="24" width="160" height="54" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="94" y="46.5" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">North branch</text><text x="94" y="66.5" text-anchor="middle" font-size="15" fill="#b9c5d2">3 tasks</text><rect x="14" y="120" width="160" height="54" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="94" y="142.5" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">South branch</text><text x="94" y="162.5" text-anchor="middle" font-size="15" fill="#b9c5d2">3 tasks</text><rect x="256" y="66" width="130" height="64" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="321" y="93.5" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">Diary opens</text><text x="321" y="113.5" text-anchor="middle" font-size="15" fill="#b9c5d2">at later end</text><path d="M174 51L215 51L215 90L254 90" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M254 90L243.5 84.2L243.5 95.8z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M174 51L215 51L215 90L254 90"/></circle><path d="M174 147L215 147L215 106L254 106" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M254 106L243.5 100.2L243.5 111.8z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M174 147L215 147L215 106L254 106"/></circle></svg>
+'''

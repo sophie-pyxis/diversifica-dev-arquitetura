@@ -1,0 +1,206 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Uma margem escondida em cada tarefa costuma se perder, porque quem termina antes não avisa e a seguinte espera a data. A mesma margem junta, no fim do projeto e à vista, absorve o atraso de qualquer tarefa."
+imagine = """
+Cinco amigos viajam juntos. Se cada um guarda em segredo 50 reais "para emergência", e o pneu fura, quatro notas continuam no bolso e falta dinheiro na oficina.
+
+Se o grupo põe os 250 em um envelope só, o pneu está pago. E todos sabem quanto resta.
+"""
+
+[preveja]
+intro = "**O caso.** Uma gráfica fictícia tem cinco tarefas em sequência e prometeu 70 dias. Na agenda A, cada tarefa ganha 14 dias e a seguinte só começa na data marcada, mesmo que a anterior acabe antes. Na agenda B, a seguinte começa assim que a anterior acaba, e a sobra fica no fim. As durações são sorteadas entre 7 e 20 dias, com 9 como a mais provável. Tudo inventado."
+codigo = '''
+from random import Random
+
+def simular(esperar_data, vezes=10000):
+    sorteio = Random(17)
+    fins = []
+    for _ in range(vezes):
+        dia = 0
+        for tarefa in range(5):
+            if esperar_data:
+                dia = max(dia, tarefa * 14)
+            dia += sorteio.triangular(7, 20, 9)
+        fins.append(dia)
+    return sum(fins) / vezes, sum(f <= 70 for f in fins) / vezes
+
+for nome, esperar in [("margem em cada tarefa", True), ("margem no fim", False)]:
+    media, chance = simular(esperar)
+    print(f"{nome}: termina no dia {media:.0f}, em média; {chance:.0%} até o dia 70")
+'''
+pergunta = "As duas agendas prometem 70 dias e sorteiam as mesmas durações. A chance de cumprir é igual, maior com a margem em cada tarefa ou maior com a margem no fim?"
+resposta = "Maior com a margem no fim: 94% contra 66%. Na agenda A, um dia adiantado some, e um dia atrasado passa adiante. Na B, os adiantados pagam os atrasados."
+
+[rodar]
+intro = "A diferença inteira está em um `if`. Tire o `max` de cabeça e as duas agendas ficam iguais."
+
+[[linhas]]
+n = 1
+faz = "Traz o gerador de sorteios."
+porque = "A semente fixa dá as mesmas durações às duas agendas."
+[[linhas]]
+n = 3
+faz = "Cria a função; `esperar_data` escolhe a agenda."
+porque = "Só uma regra muda, então o efeito é dela."
+[[linhas]]
+n = 4
+faz = "Prepara o sorteio."
+porque = "Recomeça igual em cada chamada."
+[[linhas]]
+n = 5
+faz = "Abre a lista dos dias de término."
+porque = "Cada item é um projeto simulado."
+[[linhas]]
+n = 6
+faz = "Repete o projeto 10.000 vezes."
+porque = "Um só projeto poderia ter sorte."
+[[linhas]]
+n = 7
+faz = "Começa no dia zero."
+porque = "As duas agendas partem juntas."
+[[linhas]]
+n = 8
+faz = "Passa pelas cinco tarefas."
+porque = "Elas dependem uma da outra."
+[[linhas]]
+n = 9
+faz = "Verifica se esta agenda espera a data."
+porque = "É um comportamento comum, e não uma falha de caráter: a próxima pessoa se organizou para aquele dia."
+[[linhas]]
+n = 10
+faz = "Não deixa começar antes da data marcada."
+porque = "Aqui o adiantamento desaparece."
+[[linhas]]
+n = 11
+faz = "Soma a duração sorteada."
+porque = "`triangular` recebe o mínimo, o máximo e o mais provável."
+[[linhas]]
+n = 12
+faz = "Guarda o dia do fim."
+porque = "Vai servir para as duas medidas."
+[[linhas]]
+n = 13
+faz = "Devolve a média e a parte que cumpriu."
+porque = "A média sozinha não diz o risco."
+[[linhas]]
+n = 15
+faz = "Define as duas agendas."
+porque = "A promessa é a mesma: 70 dias."
+[[linhas]]
+n = 16
+faz = "Simula cada uma."
+porque = "Mesmas durações, regras diferentes."
+[[linhas]]
+n = 17
+faz = "Mostra o resultado."
+porque = "A média cai de 69 para 60 dias sem ninguém trabalhar mais depressa."
+
+[arquitetura]
+decisao = "A gráfica junta a margem no fim e combina que quem termina avisa na véspera. O preço é que a próxima pessoa perde a data certa para começar, e a margem fica exposta a quem quiser cortá-la."
+validade = """
+**A próxima etapa não pode começar antes.** Máquina alugada, viagem marcada ou fornecedor com data fixa: ali a margem por etapa faz sentido.
+
+**A margem virou meta escondida.** Se a diretoria conta com os 70 dias menos a margem, ela deixou de existir.
+
+**As tarefas atrasam juntas.** Uma causa comum gasta o envelope inteiro de uma vez.
+"""
+[[arquitetura.opcoes]]
+nome = "Margem única no fim"
+ganha = "94% de chance neste modelo, e o consumo fica à vista."
+custa = "Exige aviso entre as pessoas e uma conversa franca com a diretoria."
+motivo = "Escolhida: todas as tarefas da gráfica podem começar antes."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Margem em cada tarefa"
+ganha = "Cada pessoa tem a sua data certa."
+custa = "66% de chance com a mesma promessa."
+motivo = "Recusada para este projeto."
+[[arquitetura.opcoes]]
+nome = "Sem margem, com cobrança diária"
+ganha = "Promessa mais curta na reunião."
+custa = "O atraso aparece do mesmo jeito, com mais desgaste."
+motivo = "Recusada: cobrança não muda a variação das durações."
+
+[quebre]
+intro = "Dois projetos gastaram metade da margem. O alerta só olha para isso e dá a mesma cor aos dois."
+codigo = '''
+projetos = {"catálogo": (0.20, 0.50), "cartazes": (0.90, 0.50)}
+for nome, (feito, gasto) in projetos.items():
+    cor = "vermelho" if gasto > 0.66 else "amarelo" if gasto > 0.33 else "verde"
+    print(f"{nome}: margem gasta {gasto:.0%}, {cor}")
+'''
+ler = "Os dois aparecem em amarelo. Um tem 90% do trabalho pronto e vai bem. O outro gastou metade da margem em 20% do trabalho: nesse ritmo, ela acaba perto dos 40%. O programa recebeu o número que mostraria isso, `feito`, e não o usou."
+conserto = '''
+projetos = {"catálogo": (0.20, 0.50), "cartazes": (0.90, 0.50)}
+for nome, (feito, gasto) in projetos.items():
+    ritmo = gasto / feito
+    cor = "vermelho" if ritmo > 1.5 else "amarelo" if ritmo > 1 else "verde"
+    print(f"{nome}: gasta {ritmo:.1f} vez a margem prevista, {cor}")
+'''
+porque = "A margem gasta é comparada com o trabalho feito. Acima de 1, ela vai acabar antes do projeto se o ritmo continuar. Os limites 1 e 1,5 são desta aula: escolha os seus e combine o que cada cor faz acontecer."
+
+[agora]
+pedido = "Quanto juntar? Cada tarefa tinha 6 dias de margem. Compare duas regras para projetos de 4, 9 e 25 tarefas: metade da soma das margens, e a raiz da soma dos quadrados."
+dica = "Com margens iguais, a segunda regra dá 6 vezes a raiz do número de tarefas. Ela supõe tarefas independentes, como na PERT."
+solucao = '''
+from math import sqrt
+for tarefas in [4, 9, 25]:
+    margens = [6] * tarefas
+    metade = sum(margens) / 2
+    raiz = sqrt(sum(m ** 2 for m in margens))
+    print(f"{tarefas} tarefas: metade {metade:.0f} dias, raiz {raiz:.0f} dias")
+'''
+explica = "Com 4 tarefas, as duas regras dão 12 dias. Com 25, a metade pede 75 e a raiz, 30. Um estudo de 2001 avisa que a regra da metade pode exagerar muito a proteção. A raiz pode faltar quando as tarefas têm causas comuns de atraso. Compare com a simulação antes de prometer."
+
+[lembrar]
+resumo = "Um envelope só, à vista, comparado com o caminho andado."
+[[lembrar.perguntas]]
+p = "Por que a margem por tarefa se perde?"
+r = "Porque o adiantamento não passa adiante e o atraso passa. Se todos começassem assim que pudessem, a diferença sumiria."
+[[lembrar.perguntas]]
+p = "Como saber se a margem está indo embora cedo demais?"
+r = "Compare a parte gasta com a parte do trabalho concluída. Metade da margem com 90% pronto vai bem; com 20% pronto, não."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"a diretoria viu a margem e quer cortar\""
+r = "Mostro o que ela compra: neste exemplo, a chance de cumprir a data. Pergunto quanto custa atrasar. Se o custo for baixo, dá para cortar, e o risco fica com quem decidiu."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Herroelen e Leus (2001), On the merits and pitfalls of critical chain scheduling"
+url = "https://doi.org/10.1016/S0272-6963(01)00054-7"
+apoia = "Análise crítica da margem única: a regra de 50% pode superestimar muito a proteção, e atualizar o plano com regularidade deu as melhores estimativas. DOI 10.1016/S0272-6963(01)00054-7."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Python, random"
+url = "https://docs.python.org/pt-br/3/library/random.html"
+apoia = "`triangular` sorteia entre um mínimo e um máximo, com um valor mais provável."
+
+[[visuais]]
+id = "envelope"
+secao = "imagine"
+titulo = "A mesma quantia protege mais quando está junta"
+como = "Ilustração. À esquerda, cinco notas em cinco bolsos. À direita, as cinco em um envelope ao lado do pneu."
+alt = "Cinco pessoas, cada uma com uma nota de 50; ao lado, um envelope com 250 e um pneu remendado"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><circle cx="40" cy="40" r="10" fill="#8d5524"/><path d="M24 76v-10q0-14 16-14t16 14v10z" fill="#6aaeff"/><circle cx="96" cy="40" r="10" fill="#f3c9a5"/><path d="M80 76v-10q0-14 16-14t16 14v10z" fill="#f472b6"/><circle cx="152" cy="40" r="10" fill="#c98f62"/><path d="M136 76v-10q0-14 16-14t16 14v10z" fill="#34d399"/><circle cx="68" cy="122" r="10" fill="#5c3a21"/><path d="M52 158v-10q0-14 16-14t16 14v10z" fill="#c084fc"/><circle cx="124" cy="122" r="10" fill="#e0ac69"/><path d="M108 158v-10q0-14 16-14t16 14v10z" fill="#facc15"/><g fill="#86efac" stroke="#14532d" stroke-width="1.5"><rect x="22" y="80" width="36" height="19" rx="2"/><rect x="78" y="80" width="36" height="19" rx="2"/><rect x="134" y="80" width="36" height="19" rx="2"/><rect x="50" y="162" width="36" height="19" rx="2"/><rect x="106" y="162" width="36" height="19" rx="2"/></g><text x="40" y="95" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">50</text><text x="96" y="95" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">50</text><text x="152" y="95" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">50</text><text x="68" y="177" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">50</text><text x="124" y="177" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">50</text><path d="M192 20L192 190" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/><g class="move"><rect x="228" y="26" width="112" height="40" rx="3" fill="#86efac"/><animateTransform attributeName="transform" type="translate" values="0 0;0 6;0 0" dur="3s" repeatCount="indefinite"/></g><path d="M214 48h140v66H214z" fill="#e6edf3"/><path d="M214 48l70 40 70-40" fill="none" stroke="#94a3b8" stroke-width="3"/><text x="284" y="108" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">250</text><circle cx="284" cy="160" r="32" fill="#334155"/><circle cx="284" cy="160" r="15" fill="#94a3b8"/><circle cx="284" cy="160" r="5" fill="#0f1419"/><path d="M302 134l14 12-6 8-14-12z" fill="#34d399"/><text x="96" y="218" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">falta na oficina</text><text x="288" y="218" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">conserto pago</text></svg>
+'''
+
+[[visuais]]
+id = "chances"
+secao = "rodar"
+titulo = "Mesma promessa, 28 pontos de diferença"
+como = "Cada quadrado são 5 projetos em cada 100. Verde com um risco cumpriu os 70 dias; o vazio atrasou."
+alt = "Duas fileiras de vinte quadrados: 13 cheios com margem em cada tarefa e 19 cheios com margem no fim"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><text x="16" y="34" font-size="17" fill="#fb8b8b" text-anchor="start" font-weight="700">margem em cada tarefa: 66%</text><rect x="16" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M24 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="53" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M61 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="90" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M98 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="127" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M135 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="164" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M172 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="201" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M209 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="238" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M246 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="275" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M283 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="312" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M320 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="349" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M357 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="16" y="82" width="32" height="30" rx="4" fill="#34d399"/><path d="M24 98l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="53" y="82" width="32" height="30" rx="4" fill="#34d399"/><path d="M61 98l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="90" y="82" width="32" height="30" rx="4" fill="#34d399"/><path d="M98 98l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="128" y="83" width="30" height="28" rx="4" fill="none" stroke="#fb8b8b" stroke-width="2"/><rect x="165" y="83" width="30" height="28" rx="4" fill="none" stroke="#fb8b8b" stroke-width="2"/><rect x="202" y="83" width="30" height="28" rx="4" fill="none" stroke="#fb8b8b" stroke-width="2"/><rect x="239" y="83" width="30" height="28" rx="4" fill="none" stroke="#fb8b8b" stroke-width="2"/><rect x="276" y="83" width="30" height="28" rx="4" fill="none" stroke="#fb8b8b" stroke-width="2"/><rect x="313" y="83" width="30" height="28" rx="4" fill="none" stroke="#fb8b8b" stroke-width="2"/><rect x="350" y="83" width="30" height="28" rx="4" fill="none" stroke="#fb8b8b" stroke-width="2"/><text x="16" y="138" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">margem no fim: 94%</text><rect x="16" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M24 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="53" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M61 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="90" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M98 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="127" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M135 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="164" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M172 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="201" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M209 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="238" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M246 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="275" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M283 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="312" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M320 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="349" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M357 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="16" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M24 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="53" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M61 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="90" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M98 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="127" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M135 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="164" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M172 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="201" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M209 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="238" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M246 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="275" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M283 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="312" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M320 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="350" y="187" width="30" height="28" rx="4" fill="none" stroke="#fb8b8b" stroke-width="2"/></svg>
+'''
+
+[[visuais]]
+id = "ritmo"
+secao = "quebre"
+titulo = "Metade gasta quer dizer coisas diferentes"
+como = "Na horizontal, o trabalho pronto; na vertical, a margem gasta. Acima da diagonal, a margem acaba antes."
+alt = "Gráfico com uma diagonal; catálogo em 20% pronto e 50% gasto fica acima, cartazes em 90% pronto e 50% gasto fica abaixo"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M60 220L340 20H60z" fill="#3f2529"/><path d="M60 220L340 20V220z" fill="#173a30"/><path d="M60 20L60 220L340 220" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 220L340 20" fill="none" stroke="#e6edf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/><circle cx="116" cy="120" r="10" fill="#fb8b8b"/><text x="132" y="112" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">catálogo</text><circle cx="312" cy="120" r="10" fill="#34d399"/><text x="296" y="144" font-size="16" fill="#e6edf3" text-anchor="end" font-weight="700">cartazes</text><text x="74" y="44" font-size="15" fill="#fb8b8b" text-anchor="start">acaba antes</text><text x="330" y="204" font-size="15" fill="#34d399" text-anchor="end">dá para chegar</text><text x="200" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">trabalho pronto →</text><text x="42" y="120" font-size="15" fill="#a9b7c6" text-anchor="middle" transform="rotate(-90 42 120)">margem gasta →</text></svg>
+'''

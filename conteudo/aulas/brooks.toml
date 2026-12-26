@@ -1,0 +1,201 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Quem chega a um projeto precisa aprender, ocupa quem já sabe e aumenta o número de conversas. Se falta pouco trabalho, esse custo pode ser maior do que a ajuda. Se falta muito, a ajuda pode compensar."
+imagine = """
+Uma cozinha de restaurante está atrasada para o jantar. Chegam três ajudantes ótimos, que nunca estiveram ali. Onde fica a peneira? Qual é a receita da casa? As cozinheiras param para explicar, e o corredor fica apertado.
+
+Contratados na segunda-feira, os três salvariam o sábado. No meio do serviço, atrasam mais.
+"""
+
+[preveja]
+intro = "**O caso.** Um time fictício de 5 pessoas pode receber mais 3. Suposições inventadas: quem chega leva 4 semanas para produzir; até lá, cada um ocupa metade do tempo de alguém; e cada par de pessoas consome 1% da capacidade em combinados. O trabalho é medido em semanas de uma pessoa."
+codigo = '''
+def semanas(trabalho, antigos, novos):
+    pessoas = antigos + novos
+    perda = pessoas * (pessoas - 1) / 2 * 0.01
+    feito = semana = 0
+    while feito < trabalho:
+        semana += 1
+        rende = antigos - 0.5 * novos if semana <= 4 else pessoas
+        feito += rende * (1 - perda)
+    return semana
+
+for trabalho in [30, 120]:
+    print(f"Falta {trabalho}: com 5, {semanas(trabalho, 5, 0)} semanas; "
+          f"com mais 3, {semanas(trabalho, 5, 3)} semanas")
+'''
+pergunta = "Faltam 30 semanas-pessoa. Com três pessoas a mais, o time termina antes, junto ou depois?"
+resposta = "Depois: 8 semanas em vez de 7. Quando os três começam a render, quase tudo já deveria estar pronto. Com 120 por fazer, a conta se inverte: 24 semanas em vez de 27."
+
+[rodar]
+intro = "Faça a conta dos pares à mão: 5 pessoas formam 10 pares, e 8 formam 28. O time cresceu 60%; as conversas possíveis, 180%."
+
+[[linhas]]
+n = 1
+faz = "Cria a função com o trabalho que falta, quem está e quem chega."
+porque = "As mesmas regras valem para os dois cenários."
+[[linhas]]
+n = 2
+faz = "Soma as pessoas."
+porque = "Todas entram na conta das conversas, produzindo ou não."
+[[linhas]]
+n = 3
+faz = "Conta os pares e tira 1% por par."
+porque = "É uma suposição da aula. Nem todo par precisa conversar, e times bem divididos têm menos pares."
+[[linhas]]
+n = 4
+faz = "Zera o trabalho feito e as semanas."
+porque = "A simulação anda semana a semana."
+[[linhas]]
+n = 5
+faz = "Repete até terminar."
+porque = "A última semana conta inteira."
+[[linhas]]
+n = 6
+faz = "Avança uma semana."
+porque = "O calendário anda mesmo quando se rende pouco."
+[[linhas]]
+n = 7
+faz = "Nas 4 primeiras, os novos não produzem e ocupam os antigos."
+porque = "Ensinar é trabalho, e sai do mesmo tempo."
+[[linhas]]
+n = 8
+faz = "Soma o que rendeu, já sem a perda."
+porque = "O que importa é o que sobra depois das conversas."
+[[linhas]]
+n = 9
+faz = "Devolve o número de semanas."
+porque = "É a única coisa que o calendário vê."
+[[linhas]]
+n = 11
+faz = "Testa um fim próximo e um fim distante."
+porque = "O momento da chegada muda a resposta."
+[[linhas]]
+n = 12
+faz = "Mostra o time atual."
+porque = "Sem a comparação, \"8 semanas\" pareceria um bom resultado."
+[[linhas]]
+n = 13
+faz = "Mostra o time maior."
+porque = "A diferença entre os dois é o que se decide."
+
+[arquitetura]
+decisao = "Com 30 semanas-pessoa por fazer, o time não cresce agora. Ele tira itens da entrega e recebe as três pessoas no trabalho seguinte, que é grande. O preço é dizer à diretoria que o dinheiro oferecido não compra as semanas que faltam."
+validade = """
+**Quem chega já conhece o sistema.** Alguém que saiu do projeto no mês passado não leva 4 semanas. Refaça a conta com o tempo dele.
+
+**O trabalho se separa bem.** Traduzir telas ou conferir cadastros pede pouca conversa com o resto.
+
+**Falta mais do que parecia.** Neste modelo, com 50 ou mais por fazer, crescer já compensa.
+"""
+[[arquitetura.opcoes]]
+nome = "Cortar itens agora, crescer no próximo trabalho"
+ganha = "Mantém a data e prepara o time."
+custa = "Uma entrega menor."
+motivo = "Escolhida: três pessoas a mais atrasariam uma semana."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Receber três pessoas agora"
+ganha = "Atende ao pedido da diretoria."
+custa = "Uma semana a mais, e quatro de ensino."
+motivo = "Recusada para este fim próximo."
+[[arquitetura.opcoes]]
+nome = "Pedir horas extras"
+ganha = "Não exige aprender nada."
+custa = "Cansaço, erros e custo; não dura."
+motivo = "Recusada: esconde a diferença entre o prazo e o trabalho."
+
+[quebre]
+intro = "A planilha da contratação divide o trabalho pelo número de pessoas."
+codigo = '''
+from math import ceil
+trabalho = 30
+for pessoas in [5, 8, 30]:
+    print(f"{pessoas} pessoas: {ceil(trabalho / pessoas)} semana(s)")
+'''
+ler = "Com 30 pessoas, uma semana. O resultado absurdo ajuda: ele mostra que a divisão supõe trabalho que se parte à vontade, gente que já chega sabendo e nenhuma conversa. Com 8 pessoas, a mesma suposição promete 4 semanas, e ninguém ri, porque parece possível."
+conserto = '''
+def capacidade(antigos, novos, aprendendo):
+    pessoas = antigos + novos
+    pares = pessoas * (pessoas - 1) // 2
+    rende = antigos - 0.5 * novos if aprendendo else pessoas
+    return pares, rende * (1 - pares * 0.01)
+
+for aprendendo in [True, False]:
+    pares, rende = capacidade(5, 3, aprendendo)
+    print(f"{pares} pares, rende {rende:.2f} por semana")
+print(f"Sem ninguém novo: {capacidade(5, 0, False)[1]:.2f}")
+'''
+porque = "Durante o aprendizado, 8 pessoas rendem 2,52 por semana, contra 4,50 das 5 de antes. Depois rendem 5,76. A pergunta útil é se resta tempo para recuperar as primeiras semanas."
+
+[agora]
+pedido = "Descubra a partir de quanto trabalho restante vale a pena receber três pessoas. Teste de 10 em 10, até 120. Depois troque o tempo de aprendizado de 4 para 1 semana e compare."
+dica = "Faça do aprendizado um parâmetro. Percorra os tamanhos e pare no primeiro em que o time maior termina antes."
+solucao = '''
+def semanas(trabalho, antigos, novos, aprender):
+    pessoas = antigos + novos
+    perda = pessoas * (pessoas - 1) / 2 * 0.01
+    feito = semana = 0
+    while feito < trabalho:
+        semana += 1
+        rende = antigos - 0.5 * novos if semana <= aprender else pessoas
+        feito += rende * (1 - perda)
+    return semana
+
+def ponto_de_virada(aprender):
+    for trabalho in range(10, 130, 10):
+        if semanas(trabalho, 5, 3, aprender) < semanas(trabalho, 5, 0, aprender):
+            return trabalho
+
+for aprender in [4, 1]:
+    print(f"Aprendendo em {aprender} semana(s): compensa a partir de {ponto_de_virada(aprender)}")
+'''
+explica = "XX"
+
+[lembrar]
+resumo = "Antes de somar pessoas, some o ensino, as conversas e o tempo que resta."
+[[lembrar.perguntas]]
+p = "Quantos pares de pessoas há em um time de 9? E de 12?"
+r = "36 e 66. A conta é n vezes n menos 1, dividido por 2. Um terço a mais de gente traz 83% a mais de pares."
+[[lembrar.perguntas]]
+p = "A lei de Brooks diz que contratar é sempre ruim?"
+r = "Não. Na forma popular, ela fala de projeto de software já atrasado, e é uma simplificação. Um modelo publicado em 1989 testou quando pessoas e meses são intercambiáveis."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"tenho verba para mais gente, e o projeto está atrasado. O que você faz?\""
+r = "Pergunto quanto falta, em quanto tempo alguém rende e que parte se separa sem muita conversa. Se falta pouco, uso a verba para tirar impedimentos ou cortar escopo. Se falta muito, trago gente cedo e protejo quem vai ensinar."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Abdel-Hamid (1989), The dynamics of software project staffing: a system dynamics based simulation approach"
+url = "https://doi.org/10.1109/32.21738"
+apoia = "Um modelo de simulação, aplicado a um projeto real, para testar até que ponto pessoas e meses são intercambiáveis. DOI 10.1109/32.21738."
+[[fontes]]
+tipo = "cientifica"
+texto = "Herbsleb e Mockus (2003), An empirical study of speed and communication in globally distributed software development"
+url = "https://doi.org/10.1109/TSE.2003.1205177"
+apoia = "O número de pessoas envolvidas em um item teve forte relação com o tempo de calendário para concluí-lo. DOI 10.1109/TSE.2003.1205177."
+[[fontes]]
+tipo = "tecnica"
+texto = "Frederick Brooks (1995), The Mythical Man-Month, Anniversary Edition"
+url = "https://www.informit.com/store/mythical-man-month-essays-on-software-engineering-anniversary-9780201835953"
+apoia = "O livro que deu nome à ideia. A página da editora confirma a edição e o sumário; o texto completo não foi lido para esta aula."
+
+[[visuais]]
+id = "pares"
+secao = "imagine"
+titulo = "Cinco pessoas, 10 conversas; oito pessoas, 28"
+como = "Cada ponto é uma pessoa e cada linha é um par que talvez precise combinar algo."
+alt = "Duas rodas de pontos ligados entre si: a de cinco pontos tem 10 linhas e a de oito tem 28, bem mais emaranhada"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M165 73L100 26M140 149L100 26M140 149L165 73M60 149L100 26M60 149L165 73M60 149L140 149M35 73L100 26M35 73L165 73M35 73L140 149M35 73L60 149" stroke="#475569" stroke-width="1.8"/><circle cx="100" cy="26" r="12" fill="#6aaeff"/><circle cx="165" cy="73" r="12" fill="#6aaeff"/><circle cx="140" cy="149" r="12" fill="#6aaeff"/><circle cx="60" cy="149" r="12" fill="#6aaeff"/><circle cx="35" cy="73" r="12" fill="#6aaeff"/><path d="M341 43L290 22M362 94L290 22M362 94L341 43M341 145L290 22M341 145L341 43M341 145L362 94M290 166L290 22M290 166L341 43M290 166L362 94M290 166L341 145M239 145L290 22M239 145L341 43M239 145L362 94M239 145L341 145M239 145L290 166M218 94L290 22M218 94L341 43M218 94L362 94M218 94L341 145M218 94L290 166M218 94L239 145M239 43L290 22M239 43L341 43M239 43L362 94M239 43L341 145M239 43L290 166M239 43L239 145M239 43L218 94" stroke="#475569" stroke-width="1.8"/><circle cx="290" cy="22" r="12" fill="#f472b6"/><circle cx="341" cy="43" r="12" fill="#f472b6"/><circle cx="362" cy="94" r="12" fill="#f472b6"/><circle cx="341" cy="145" r="12" fill="#f472b6"/><circle cx="290" cy="166" r="12" fill="#f472b6"/><circle cx="239" cy="145" r="12" fill="#f472b6"/><circle cx="218" cy="94" r="12" fill="#f472b6"/><circle cx="239" cy="43" r="12" fill="#f472b6"/><text x="100" y="200" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">5 pessoas</text><text x="100" y="222" font-size="16" fill="#a9b7c6" text-anchor="middle">10 pares</text><text x="290" y="200" font-size="17" fill="#f472b6" text-anchor="middle" font-weight="700">8 pessoas</text><text x="290" y="222" font-size="16" fill="#a9b7c6" text-anchor="middle">28 pares</text></svg>
+'''
+
+[[visuais]]
+id = "tempo"
+secao = "rodar"
+titulo = "Primeiro cai, depois sobe"
+como = "Trabalho feito por semana. A linha do time maior começa abaixo e só passa a outra na quinta semana."
+alt = "Gráfico de linhas: com 5 pessoas, 4,5 por semana; com 8, 2,5 nas quatro primeiras e 5,8 depois"
+spec = '''
+{"type": "chart", "mode": "line", "title": "", "represents": "trabalho por semana", "x": ["1", "2", "3", "4", "5", "6", "7"], "series": [{"name": "Com 5", "values": [4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5]}, {"name": "Com 8", "values": [2.5, 2.5, 2.5, 2.5, 5.8, 5.8, 5.8]}]}
+'''

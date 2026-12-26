@@ -1,0 +1,208 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A decision can be made in writing if the request says what is being decided, who decides, how long people have to comment and what happens if nobody replies. One unanswered objection stops everything, even if it is the only one."
+imagine = """
+In the family group chat, someone asks "what about Sunday?". Forty messages follow, and on Saturday night nobody knows where lunch will be.
+
+Someone else writes: "I suggest Lurdes's house, at noon. If you can't make it, say so by Thursday. If nobody does, it's settled". By Friday, someone is already buying dessert.
+"""
+
+[preveja]
+intro = "**The case.** A fictional chain of vet clinics needs to choose the format of its appointment code. Dalva owns the decision and asked three people for their views by day 3. If nobody comments, her recommendation stands. The program applies the rule to three situations."
+codigo = '''
+def status(request, replies, day):
+    objections = [p for p, r in replies.items() if r == "objection"]
+    if objections:
+        return "talk to " + ", ".join(objections)
+    silent = [p for p in request["people"] if p not in replies]
+    if silent and day < request["deadline"]:
+        return "wait until day " + str(request["deadline"])
+    if silent and not request["reversible"]:
+        return "confirm with " + ", ".join(silent)
+    return "decided: " + request["default"]
+
+request = {"people": ["Ari", "Bento", "Caia"], "deadline": 3, "reversible": True, "default": "short code"}
+print(status(request, {"Ari": "agree"}, day=1))
+print(status(request, {"Ari": "agree"}, day=3))
+print(status(request | {"reversible": False}, {"Ari": "agree"}, day=3))
+'''
+pergunta = "On day 3, Bento and Caia still haven't replied. Does the program decide, keep waiting, or does it depend on whether the decision can be undone?"
+resposta = "It depends. If it can be undone, silence counts as agreed: \"decided: short code\". If it can't, the program asks each silent person to confirm. Someone who didn't reply may be on leave, and a mistake that is hard to undo shouldn't start there."
+
+[rodar]
+intro = "The last two calls have the same day and the same replies. Only `reversible` changes, and the output changes with it."
+
+[[linhas]]
+n = 1
+faz = "Creates the function with the request, the replies and the day."
+porque = "These are the three facts that change while the clock runs."
+[[linhas]]
+n = 2
+faz = "Picks out who objected."
+porque = "It comes first, because it outweighs the deadline."
+[[linhas]]
+n = 3
+faz = "Checks whether there is any."
+porque = "One is enough to change the path."
+[[linhas]]
+n = 4
+faz = "Says to talk to whoever objected."
+porque = "Half an hour with two people costs less than a meeting with everyone."
+[[linhas]]
+n = 5
+faz = "Lists who hasn't replied."
+porque = "Silence is a fact, and not yet an opinion."
+[[linhas]]
+n = 6
+faz = "Checks whether the deadline is still open."
+porque = "If everyone has replied, there is nothing to wait for."
+[[linhas]]
+n = 7
+faz = "Says to wait."
+porque = "The promised deadline is kept, even when there is a rush."
+[[linhas]]
+n = 8
+faz = "Checks whether the decision is hard to undo."
+porque = "Here silence stops working as an answer."
+[[linhas]]
+n = 9
+faz = "Asks each silent person to confirm."
+porque = "A direct message is often all it takes."
+[[linhas]]
+n = 10
+faz = "Declares the decision."
+porque = "It goes into the record, with the date and the reason."
+[[linhas]]
+n = 12
+faz = "Builds the request."
+porque = "The names, the deadline and the rule for silence were written before the first reply."
+[[linhas]]
+n = 13
+faz = "Tests day 1."
+porque = "Two replies are missing, and there is time."
+[[linhas]]
+n = 14
+faz = "Tests day 3, when it can be undone."
+porque = "The agreed default stands."
+[[linhas]]
+n = 15
+faz = "Tests day 3, when it can't be undone."
+porque = "`|` creates a copy of the request with one field changed."
+
+[arquitetura]
+decisao = "The chain decides in writing whatever is reversible and has clear options. The price is waiting three days for an answer a meeting would give in an hour, with half the people away."
+validade = """
+**Nobody agrees on what the problem is.** A short conversation comes first; text only helps when the question is clear.
+
+**There is a conflict between people.** In writing, the tone gets worse and positions harden. Talk live.
+
+**The decision is urgent.** In an incident, whoever is in command decides now and records it later.
+"""
+[[arquitetura.opcoes]]
+nome = "Written request, 3-day deadline and a rule for silence"
+ganha = "Each person replies when it suits them, and the reason is on record."
+custa = "Someone has to write the request well."
+motivo = "Chosen: the code can be changed the following month."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A meeting with all four clinics"
+ganha = "Questions settled on the spot."
+custa = "A week to find a time that suits everyone."
+motivo = "Turned down for this one; still right for what divides the group."
+[[arquitetura.opcoes]]
+nome = "Dalva decides without asking"
+ganha = "Done today."
+custa = "The people who use the code find the flaw later."
+motivo = "Turned down: asking costs little and may avoid rework."
+
+[quebre]
+intro = "Four replies came in. The program counted votes."
+codigo = '''
+replies = {
+    "Ari": "agree",
+    "Bento": "agree",
+    "Caia": "agree",
+    "Dirce": "objection: the short code repeats across clinics",
+}
+in_favour = sum(r == "agree" for r in replies.values())
+print("approved" if in_favour > len(replies) / 2 else "rejected", f"by {in_favour} to {len(replies) - in_favour}")
+'''
+ler = "Approved by 3 to 1. Dirce pointed out a flaw that would give two appointments the same code, and the answer was a score. Three people agreeing doesn't make the code unique."
+conserto = '''
+replies = {
+    "Ari": "agree",
+    "Bento": "agree",
+    "Caia": "agree",
+    "Dirce": "objection: the short code repeats across clinics",
+}
+addressed = {}
+still_open = {p: r for p, r in replies.items() if r.startswith("objection") and p not in addressed}
+print("decided" if not still_open else f"open: {still_open}")
+addressed["Dirce"] = "the clinic's initials go into the code"
+still_open = {p: r for p, r in replies.items() if r.startswith("objection") and p not in addressed}
+print("decided, with this on record:" if not still_open else "open", addressed)
+'''
+porque = "The question became \"has the objection been answered?\". Answering may mean changing the proposal, as here, or explaining why it goes ahead anyway. The owner decides in both cases. What isn't acceptable is ignoring it."
+
+[agora]
+pedido = "Check the request before you send it. Write a program that reads the text and says which of these parts are missing: decision, options, recommendation, deadline, owner and silence (what happens if nobody replies)."
+dica = "Each line starts with the name of the part and a colon. A part with nothing after it is missing too."
+solucao = '''
+PARTS = ["decision", "options", "recommendation", "deadline", "owner", "silence"]
+text = """decision: choose the format of the appointment code
+options: short code or code with the date
+recommendation: short code, because it fits on the label
+deadline:
+owner: Dalva"""
+
+found = {}
+for line in text.splitlines():
+    part, _, content = line.partition(":")
+    found[part] = content.strip()
+missing = [p for p in PARTS if not found.get(p)]
+print("Ready to send" if not missing else "Missing: " + ", ".join(missing))
+'''
+explica = "The deadline and the rule for silence are missing, the two parts people forget most. Without them, the message becomes an endless conversation. The program checks that parts are present, not that they are good: a fake option, put there to lose, would pass."
+
+[lembrar]
+resumo = "One owner, one deadline, one rule for silence and an answer to every objection."
+[[lembrar.perguntas]]
+p = "When can silence count as agreement?"
+r = "When the request said so, the deadline was reasonable, the right people received it and the decision can be undone."
+[[lembrar.perguntas]]
+p = "Why not settle an objection by voting?"
+r = "Because it may point to a real flaw, and the flaw doesn't vanish with a majority. Answer its content and record the answer."
+[[lembrar.perguntas]]
+p = "In an interview: \"how do you decide with a team in three time zones?\""
+r = "A written request with an owner, options, a recommendation, a deadline that covers a working day in each zone and a rule for silence. A live talk only with whoever objected, and the result goes back into the text."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resnick (2014), RFC 7282: On Consensus and Humming in the IETF"
+url = "https://www.rfc-editor.org/rfc/rfc7282"
+apoia = "An informational document: an open objection prevents consensus, however many people agree; an objection that was addressed can be set aside."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Software Foundation, Decision-Making"
+url = "https://community.apache.org/committers/decisionMaking.html"
+apoia = "Lazy consensus: state the intention in public, usually wait 72 hours and proceed if nobody objects; an objection needs a reason."
+
+[[visuais]]
+id = "grupo"
+secao = "imagine"
+titulo = "The same Sunday, with and without a deadline"
+como = "Illustration of two phones. On the left, an open question. On the right, a proposal with a deadline and what silence means."
+alt = "Two phones: one with many short messages and a question mark; the other with one large message holding a place, a deadline and a rule, and a tick"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="26" y="14" width="150" height="230" rx="18" fill="#17202c" stroke="#94a3b8" stroke-width="4"/><rect x="224" y="14" width="150" height="230" rx="18" fill="#17202c" stroke="#94a3b8" stroke-width="4"/><rect x="40" y="36" width="104" height="30" rx="10" fill="#6aaeff"/><text x="92" y="57" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">and Sunday?</text><rect x="82" y="76" width="82" height="20" rx="9" fill="#94a3b8"/><rect x="40" y="104" width="60" height="20" rx="9" fill="#94a3b8"/><rect x="96" y="132" width="68" height="20" rx="9" fill="#94a3b8"/><rect x="40" y="160" width="88" height="20" rx="9" fill="#94a3b8"/><rect x="74" y="188" width="90" height="20" rx="9" fill="#94a3b8"/><text x="101" y="234" font-size="22" fill="#fb8b8b" text-anchor="middle" font-weight="700">?</text><rect x="238" y="36" width="122" height="126" rx="12" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="299" y="64" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Lurdes's house</text><text x="299" y="94" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">by Thursday</text><text x="299" y="124" font-size="15" fill="#e6edf3" text-anchor="middle">no reply?</text><text x="299" y="148" font-size="15" fill="#e6edf3" text-anchor="middle">it's settled</text><path d="M282 202l12 14 24-30" fill="none" stroke="#34d399" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><text x="101" y="274" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">40 messages</text><text x="299" y="274" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">1 message</text></svg>
+'''
+
+[[visuais]]
+id = "prazo"
+secao = "rodar"
+titulo = "Silence means different things depending on the way back"
+como = "The line is the deadline. On day 3 the path splits: if it can be undone, the default stands; if not, someone confirms."
+alt = "A line from day 0 to day 3 with a moving dot; at the end, one arrow to decided and another to confirm with each person"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M24 116L190 116" fill="none" stroke="#6aaeff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="116" r="7" fill="#6aaeff"/><circle cx="79" cy="116" r="5" fill="#6aaeff"/><circle cx="134" cy="116" r="5" fill="#6aaeff"/><circle cx="190" cy="116" r="8" fill="#facc15"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M24 116H190"/></circle><text x="24" y="146" font-size="15" fill="#a9b7c6" text-anchor="middle">day 0</text><text x="190" y="146" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">day 3</text><text x="104" y="92" font-size="15" fill="#a9b7c6" text-anchor="middle">comments</text><rect x="256" y="22" width="134" height="56" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="323" y="45.5" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">decided</text><text x="323" y="65.5" text-anchor="middle" font-size="15" fill="#b9c5d2">default stands</text><rect x="256" y="154" width="134" height="56" rx="8" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="323" y="177.5" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">confirm</text><text x="323" y="197.5" text-anchor="middle" font-size="15" fill="#b9c5d2">one by one</text><path d="M200 108L254 58" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M254 58L242.4 60.9L250.2 69.4z" fill="#34d399"/><path d="M200 124L254 174" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M254 174L250.2 162.6L242.4 171.1z" fill="#facc15"/><text x="206" y="58" font-size="15" fill="#34d399" text-anchor="end">can be undone</text><text x="206" y="190" font-size="15" fill="#facc15" text-anchor="end">can't be undone</text></svg>
+'''

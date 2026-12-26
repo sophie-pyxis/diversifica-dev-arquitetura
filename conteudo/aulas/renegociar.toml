@@ -1,0 +1,201 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Renegociar um prazo é levar opções a quem decide enquanto ainda há o que escolher. Cada opção vem com a chance de dar certo, calculada com o que o time já entregou."
+imagine = """
+Às três da tarde, você percebe que o bolo de três andares não fica pronto para as sete. Se liga agora, dá para combinar dois andares, ou a festa às oito, ou alguém que venha ajudar a rechear.
+
+Às dez para as sete, só resta pedir desculpa. A notícia é a mesma. O que acabou foram as opções.
+"""
+
+[preveja]
+intro = "**O caso.** O time do aplicativo de um museu fictício terminou de 3 a 7 itens por semana nas últimas oito. Faltam 40 itens e 6 semanas para a exposição. O programa sorteia semanas do histórico, como na previsão pela vazão, e diz a chance de cada proposta. Números inventados."
+codigo = '''
+from random import Random
+
+def chance(itens, semanas, vazao, vezes=10000):
+    sorteio = Random(17)
+    deu = 0
+    for _ in range(vezes):
+        deu += sum(sorteio.choices(vazao, k=semanas)) >= itens
+    return deu / vezes
+
+vazao = [4, 6, 5, 3, 7, 5, 6, 4]
+propostas = [("como está", 40, 6), ("cortar 13 itens", 27, 6), ("abrir 3 semanas depois", 40, 9)]
+for nome, itens, semanas in propostas:
+    print(f"{nome}: {chance(itens, semanas, vazao):.0%}")
+'''
+pergunta = "O time faz 5 itens por semana, em média, e precisaria de quase 7. A chance de cumprir como está é perto de 30%, de 10% ou de zero?"
+resposta = "Perto de zero: seria preciso ter quase só semanas excelentes, seis vezes seguidas. Cortar 13 itens leva a chance a 88%, e abrir três semanas depois, a 93%. A conversa muda de \"vocês conseguem?\" para \"qual das duas?\"."
+
+[rodar]
+intro = "Compare a primeira linha com as outras. A mesma função e o mesmo histórico avaliam as três, então nenhuma opção foi favorecida pela conta."
+
+[[linhas]]
+n = 1
+faz = "Traz o gerador de sorteios."
+porque = "É a mesma ferramenta da previsão pelo histórico."
+[[linhas]]
+n = 3
+faz = "Cria a função que responde a uma proposta."
+porque = "Itens e semanas são as duas coisas que se negociam aqui."
+[[linhas]]
+n = 4
+faz = "Prepara o sorteio com semente fixa."
+porque = "Cada proposta enfrenta sorteios repetíveis."
+[[linhas]]
+n = 5
+faz = "Começa a contar os futuros que deram certo."
+porque = "Cada futuro é uma sequência possível de semanas."
+[[linhas]]
+n = 6
+faz = "Repete dez mil vezes."
+porque = "Poucas repetições dariam uma chance instável."
+[[linhas]]
+n = 7
+faz = "Sorteia as semanas, soma e verifica se alcançou os itens."
+porque = "`choices` pode repetir a mesma semana do histórico. Verdadeiro soma 1."
+[[linhas]]
+n = 8
+faz = "Devolve a parte que deu certo."
+porque = "É a chance, se o futuro se parecer com o histórico."
+[[linhas]]
+n = 10
+faz = "Guarda a vazão das últimas oito semanas."
+porque = "É o dado que sustenta a conversa."
+[[linhas]]
+n = 11
+faz = "Lista três propostas."
+porque = "A situação atual entra na lista, para ser comparada como as outras."
+[[linhas]]
+n = 12
+faz = "Passa por cada uma."
+porque = "Todas pela mesma régua."
+[[linhas]]
+n = 13
+faz = "Mostra a chance."
+porque = "Quem decide escolhe também quanto risco aceita."
+
+[arquitetura]
+decisao = "O museu mantém a data e corta 13 itens, escolhidos pela curadoria. O preço é abrir sem o mapa interativo e sem duas línguas, e ainda conviver com 12% de chance de atraso."
+validade = """
+**A data não é obrigação.** Se a abertura puder mudar sem custo, esperar três semanas entrega mais.
+
+**O corte pegou algo que a lei ou a segurança exigem.** Acessibilidade e proteção de dados não são moeda de troca.
+
+**A vazão mudou.** Se as próximas duas semanas vierem abaixo de 4, refaça a conta e volte à mesa.
+"""
+[[arquitetura.opcoes]]
+nome = "Manter a data e cortar 13 itens"
+ganha = "88% de chance, com a exposição no dia marcado."
+custa = "O aplicativo abre menor."
+motivo = "Escolhida: os convites já saíram, e há 13 itens que podem vir depois."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Mover três semanas"
+ganha = "93% de chance com tudo dentro."
+custa = "Convites refeitos e aluguel do espaço."
+motivo = "Recusada: o custo de mover a abertura é maior que o do corte."
+[[arquitetura.opcoes]]
+nome = "Trazer mais gente agora"
+ganha = "Pode ajudar em trabalhos longos."
+custa = "Quem chega precisa aprender, e são só 6 semanas."
+motivo = "Recusada: o efeito viria depois da abertura."
+
+[quebre]
+intro = "Na pressa, alguém pediu o prazo novo pela média: 40 itens, 5 por semana."
+codigo = '''
+vazao = [4, 6, 5, 3, 7, 5, 6, 4]
+media = sum(vazao) / len(vazao)
+print(f"Prazo novo: {40 / media:.0f} semanas, sem falta")
+'''
+ler = "Oito semanas \"sem falta\". A média fica no meio dos futuros: a chance de cumprir é de 55%. É bem provável que o time volte para pedir outro prazo, e o segundo pedido custa mais confiança que o primeiro."
+conserto = '''
+from random import Random
+
+def chance(itens, semanas, vazao, vezes=10000):
+    sorteio = Random(17)
+    return sum(sum(sorteio.choices(vazao, k=semanas)) >= itens for _ in range(vezes)) / vezes
+
+vazao = [4, 6, 5, 3, 7, 5, 6, 4]
+semanas = 8
+while chance(40, semanas, vazao) < 0.85:
+    semanas += 1
+print(f"Prazo novo: {semanas} semanas, com {chance(40, semanas, vazao):.0%} de chance")
+'''
+porque = "A pergunta passou a ser \"em quantas semanas a chance passa de 85%?\". Uma semana a mais leva de 55% a 93%. O 85% é uma escolha: quem paga pelo atraso ajuda a definir esse número."
+
+[agora]
+pedido = "Quando avisar? Suponha que o time siga a 5 itens por semana. Para 6, 4, 2 e 1 semanas antes da abertura, descubra quantos itens é preciso cortar para ter 85% de chance e que parte do trabalho restante isso representa."
+dica = "Faltam 40, 30, 20 e 15 itens nesses momentos. Aumente o corte de um em um até a chance passar de 85%."
+solucao = '''
+from random import Random
+
+def chance(itens, semanas, vazao, vezes=10000):
+    sorteio = Random(17)
+    return sum(sum(sorteio.choices(vazao, k=semanas)) >= itens for _ in range(vezes)) / vezes
+
+def corte(itens, semanas, vazao):
+    tirar = 0
+    while chance(itens - tirar, semanas, vazao) < 0.85:
+        tirar += 1
+    return tirar
+
+vazao = [4, 6, 5, 3, 7, 5, 6, 4]
+for semanas, faltam in [(6, 40), (4, 30), (2, 20), (1, 15)]:
+    tirar = corte(faltam, semanas, vazao)
+    print(f"semanas: {semanas}, cortar {tirar} de {faltam}, {tirar / faltam:.0%}")
+'''
+explica = "O corte fica entre 11 e 13 itens. O que muda é de onde ele sai: com seis semanas, um terço do que falta; na última, 73%. Quem avisa tarde quase não tem o que escolher, e pode já ter gastado semanas em itens que acabariam cortados."
+
+[lembrar]
+resumo = "Avise enquanto há opções, leve a chance de cada uma e peça uma decisão com data."
+[[lembrar.perguntas]]
+p = "O que levar para a conversa?"
+r = "A situação em uma frase com número, a causa com dado, duas ou três opções com chance e custo, a sua recomendação e a data em que a decisão precisa sair."
+[[lembrar.perguntas]]
+p = "Por que não oferecer a qualidade como opção?"
+r = "Porque o corte de teste ou de segurança não some: volta como conserto, muitas vezes depois da entrega. Escopo e data ficam à vista de todos."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"a data não pode mudar, e o escopo também não\""
+r = "Mostro a chance atual, perto de zero neste exemplo, e pergunto qual das duas dói menos. Se as duas ficarem fixas, registro o risco com quem decidiu e combino um dia para rever, antes do prazo."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Smith e Keil (2002), The reluctance to report bad news on troubled software projects: a theoretical model"
+url = "https://doi.org/10.1046/j.1365-2575.2003.00139.x"
+apoia = "Modelo teórico: a má notícia sobre um projeto às vezes não sobe, ou chega distorcida a quem pode mudar o rumo. DOI 10.1046/j.1365-2575.2003.00139.x."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ning Nan e Harter (2009), Impact of Budget and Schedule Pressure on Software Development Cycle Time and Effort"
+url = "https://doi.org/10.1109/TSE.2009.18"
+apoia = "Em projetos de uma só empresa, a pressão de orçamento teve efeito em forma de U sobre prazo e esforço; a de prazo não mostrou o efeito esperado. Apertar a data não tem ganho garantido. DOI 10.1109/TSE.2009.18."
+
+[[visuais]]
+id = "bolo"
+secao = "imagine"
+titulo = "As opções somem com o relógio"
+como = "Ilustração. O mesmo bolo inacabado às 15h e às 18h50. O que muda é a lista ao lado."
+alt = "Dois relógios com o mesmo bolo de dois andares prontos e um tracejado; às 15h há três opções ao lado, às 18h50 só um pedido de desculpa"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><circle cx="50" cy="66" r="30" fill="#17202c" stroke="#34d399" stroke-width="4"/><path d="M50 46v20h18" fill="none" stroke="#e6edf3" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="210" r="30" fill="#17202c" stroke="#fb8b8b" stroke-width="4"/><path d="M50 210L31 193M50 210L42 226" fill="none" stroke="#e6edf3" stroke-width="4" stroke-linecap="round"/><g><rect x="104" y="86" width="92" height="28" rx="5" fill="#f472b6"/><rect x="118" y="58" width="64" height="28" rx="5" fill="#f9a8d4"/><rect x="132" y="32" width="36" height="26" rx="5" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/><path d="M96 118h108" stroke="#a9b7c6" stroke-width="5" stroke-linecap="round"/></g><rect x="104" y="230" width="92" height="28" rx="5" fill="#f472b6"/><rect x="118" y="202" width="64" height="28" rx="5" fill="#f9a8d4"/><rect x="132" y="176" width="36" height="26" rx="5" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/><path d="M96 262h108" stroke="#a9b7c6" stroke-width="5" stroke-linecap="round"/><text x="50" y="122" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">15h</text><text x="50" y="266" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">18h50</text><rect x="222" y="16" width="166" height="32" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="305" y="37.5" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">dois andares</text><rect x="222" y="56" width="166" height="32" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="305" y="77.5" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">festa às oito</text><rect x="222" y="96" width="166" height="32" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="305" y="117.5" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">mais ajuda</text><path d="M16 146L384 146" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="222" y="200" width="166" height="36" rx="8" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="305" y="223.5" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">pedir desculpa</text></svg>
+'''
+
+[[visuais]]
+id = "propostas"
+secao = "rodar"
+titulo = "Duas opções de verdade e uma esperança"
+como = "Chance de cada proposta, em cada 100 futuros sorteados."
+alt = "Gráfico de barras: como está, 0; cortar 13 itens, 88; três semanas depois, 93"
+spec = '''
+{"type": "chart", "mode": "bar", "title": "", "represents": "futuros que dão certo, em cada 100", "x": ["Hoje", "Cortar", "Adiar"], "series": [{"name": "Chance", "values": [0, 88, 93]}]}
+'''
+
+[[visuais]]
+id = "corte"
+secao = "agora"
+titulo = "O corte é quase igual; a escolha encolhe"
+como = "Cada barra é o trabalho que falta naquele momento. A parte rosa com risco é a que precisa sair."
+alt = "Quatro barras de 40, 30, 20 e 15 itens com cortes de 13, 13, 12 e 11; a parte cortada vai de um terço a quase três quartos"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="74" y="46" font-size="15" fill="#a9b7c6" text-anchor="end">6 sem.</text><text x="74" y="98" font-size="15" fill="#a9b7c6" text-anchor="end">4 sem.</text><text x="74" y="150" font-size="15" fill="#a9b7c6" text-anchor="end">2 sem.</text><text x="74" y="202" font-size="15" fill="#a9b7c6" text-anchor="end">1 sem.</text><rect x="84" y="26" width="169" height="32" rx="3" fill="#6aaeff"/><rect x="253" y="26" width="81" height="32" rx="3" fill="#f472b6"/><rect x="84" y="78" width="106" height="32" rx="3" fill="#6aaeff"/><rect x="190" y="78" width="81" height="32" rx="3" fill="#f472b6"/><rect x="84" y="130" width="50" height="32" rx="3" fill="#6aaeff"/><rect x="134" y="130" width="75" height="32" rx="3" fill="#f472b6"/><rect x="84" y="182" width="25" height="32" rx="3" fill="#6aaeff"/><rect x="109" y="182" width="69" height="32" rx="3" fill="#f472b6"/><g stroke="#3d2738" stroke-width="3"><path d="M264 58l20-32M284 58l20-32M304 58l20-32M200 110l20-32M220 110l20-32M240 110l20-32M144 162l20-32M164 162l20-32M184 162l20-32M118 214l20-32M138 214l20-32"/></g><text x="344" y="48" font-size="17" fill="#f472b6" text-anchor="start" font-weight="700">32%</text><text x="281" y="100" font-size="17" fill="#f472b6" text-anchor="start" font-weight="700">43%</text><text x="219" y="152" font-size="17" fill="#f472b6" text-anchor="start" font-weight="700">60%</text><text x="188" y="204" font-size="17" fill="#f472b6" text-anchor="start" font-weight="700">73%</text><text x="200" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">azul fica, rosa sai</text></svg>
+'''

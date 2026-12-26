@@ -1,0 +1,168 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Solving an incident means getting the service back fast. Solving a problem means finding out why it goes down. They are two jobs, with different urgency, and the second starts when you put similar incidents together."
+imagine = """
+The circuit breaker trips every night. Someone goes to the panel, resets it, and the lights are back in a minute. That is right: nobody wants to sit in the dark during an investigation.
+
+On the fifth night, someone asks what was switched on during the other four. It was always the oven together with the iron. Resetting solved the night. The question solves the month.
+"""
+
+[preveja]
+intro = "**The case.** A fictional city bus company noted the month's incidents: what failed and how many minutes it was down. The program puts the matching ones together, counts and adds up. The numbers are invented. ITIL is a set of service management practices; here we use only two of its ideas, from the public pages."
+codigo = '''
+incidents = [
+    ("stop display", 4), ("card top-up", 50), ("stop display", 5),
+    ("website down", 90), ("stop display", 3), ("card top-up", 45),
+    ("stop display", 4), ("card top-up", 40), ("stop display", 6),
+]
+groups = {}
+for failure, minutes in incidents:
+    groups.setdefault(failure, []).append(minutes)
+
+for failure, times in sorted(groups.items(), key=lambda g: -sum(g[1])):
+    print(f"{failure}: {len(times)}x, {sum(times)} min in total, longest {max(times)}")
+'''
+pergunta = "The display failed most often, and the website had the longest outage. Which failure cost the most minutes in the month: the display, the website or the top-up?"
+resposta = "The top-up, with 135 minutes over three times. It came first on neither list alone: not the most frequent, not the longest. Putting the matching ones together made the case visible."
+
+[rodar]
+intro = "Read the three columns: times, total and longest. Each one points to a different failure."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of incidents, in the order they happened."
+porque = "Day to day, each one looks like an isolated case."
+[[linhas]]
+n = 2
+faz = "Brings the first three."
+porque = "The name of the failure must always be written the same way, or the group splits."
+[[linhas]]
+n = 3
+faz = "Brings the next three."
+porque = "The website went down once, for a long time."
+[[linhas]]
+n = 4
+faz = "Brings the last three."
+porque = "The display fails again for a few minutes."
+[[linhas]]
+n = 6
+faz = "Prepares the groups."
+porque = "Each group is a candidate for a problem record."
+[[linhas]]
+n = 7
+faz = "Goes through each incident."
+porque = "Failure and minutes arrive as a pair."
+[[linhas]]
+n = 8
+faz = "Puts the minutes in the right group."
+porque = "`setdefault` creates the list the first time."
+[[linhas]]
+n = 10
+faz = "Sorts from the largest total to the smallest."
+porque = "The minus sign reverses the order."
+[[linhas]]
+n = 11
+faz = "Shows times, total and longest."
+porque = "Three measures stop you choosing by the fright of the last day."
+
+[quebre]
+intro = "The top-up failed on days 5, 35 and 64, always close to payday. Twelve days after the last failure, the program closes the problem."
+codigo = '''
+failures = [5, 35, 64]
+today = 76
+quiet_days = today - failures[-1]
+print(f"{quiet_days} days without failing:", "close" if quiet_days >= 10 else "keep watching")
+'''
+ler = "The program says close. Between one failure and the next there were always 29 or 30 days, so twelve quiet days are what you would expect with the fault still there. The limit of 10 was chosen without looking at the rhythm of the failure."
+conserto = '''
+failures = [5, 35, 64]
+today = 76
+gaps = [b - a for a, b in zip(failures, failures[1:])]
+wait = 2 * max(gaps)
+quiet_days = today - failures[-1]
+print("Gaps:", gaps)
+print(f"{quiet_days} of {wait} days:", "close" if quiet_days >= wait else "keep watching")
+'''
+porque = "The wait now covers two cycles of the failure. Doubling is this lesson's choice, and three failures are few for knowing the rhythm. Better still is to provoke the condition in a test environment: if the failure doesn't come under the same load as payday, that is stronger evidence than the calendar."
+
+[agora]
+pedido = "The team suspects short network drops. For twelve days there are two signals: the network dropped and the top-up failed. Compare the share of days with a failure when the network dropped and when it didn't."
+dica = "Split the days into two groups by the first signal. In each group, `sum` counts the true values of the second."
+solucao = '''
+days = [
+    (True, True), (False, False), (False, False), (True, True),
+    (False, False), (True, False), (False, True), (False, False),
+    (True, True), (False, False), (False, False), (False, False),
+]
+def rate(days, network_dropped):
+    failures = [failed for dropped, failed in days if dropped == network_dropped]
+    return sum(failures), len(failures)
+
+for dropped in (True, False):
+    failed, total = rate(days, dropped)
+    print(f"network dropped: {'yes' if dropped else 'no'}, top-up failed on {failed} of {total} days")
+'''
+explica = "It failed on 3 of 4 days with a drop and on 1 of 8 without. The suspicion is stronger and not yet proven: twelve days are few, and both signals may share an origin, such as the payday rush. Look at the day that failed with no drop too. The next step is to cut the network on purpose, in testing, and see whether the top-up recovers."
+
+[lembrar]
+resumo = "Get the service back first; then group the matching ones, test the cause and wait out its cycle."
+[[lembrar.perguntas]]
+p = "Why not investigate during the incident?"
+r = "Because people are stuck. The known way out comes first, even a temporary one. Save the times, version and messages before you restart, or the evidence is gone."
+[[lembrar.perguntas]]
+p = "What is a workaround?"
+r = "A known way of getting the service back without removing the cause, such as restarting. It deserves a record: when it applies, who may do it and what to check afterwards."
+[[lembrar.perguntas]]
+p = "In an interview: \"the same incident came back three times, what now?\""
+r = "I open a problem record linked to all three, with an owner. I compare days with and without the failure, test the cause in a controlled environment and close it only after going through the condition that set it off."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ghosh, Shetty, Bansal and Nath (2022), How to fight production incidents?"
+url = "https://doi.org/10.1145/3542929.3563482"
+apoia = "An analysis of hundreds of severe incidents in a cloud service and the write-ups that followed: why they happened, how they were resolved and what delayed the response. DOI 10.1145/3542929.3563482."
+[[fontes]]
+tipo = "oficial"
+texto = "PeopleCert, ITIL 4 Practitioner: Incident Management"
+url = "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil4-practices-incident-management-3684"
+apoia = "Public page: the practice's role is to restore normal service operation quickly."
+[[fontes]]
+tipo = "oficial"
+texto = "PeopleCert, ITIL 4 Practitioner: Problem Management"
+url = "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil4-practices-problem-management-3688"
+apoia = "Public page: reduce the likelihood and impact of incidents by finding causes and managing workarounds and known errors."
+[[fontes]]
+tipo = "autora"
+texto = "ITIL: use incidentes recorrentes para investigar um problema (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/itil-use-incidentes-recorrentes-para-investigar-um-problema-4kae"
+apoia = "The same failure three times, from the documented workaround to the check after the fix."
+
+[[visuais]]
+id = "disjuntor"
+secao = "imagine"
+titulo = "Resetting brings back the light; the question finds the oven"
+como = "Illustration. On the left, the panel with the breaker. On the right, the two appliances that were on all five nights."
+alt = "Electrical panel with one breaker off and five tally marks; beside it, an oven and an iron connected to the same line"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="24" y="24" width="130" height="160" rx="10" fill="#cbd5e1"/><rect x="38" y="40" width="102" height="92" rx="5" fill="#475569"/><g fill="#e6edf3"><rect x="46" y="50" width="22" height="72" rx="3"/><rect x="78" y="50" width="22" height="72" rx="3"/><rect x="110" y="50" width="22" height="72" rx="3"/></g><rect x="51" y="56" width="12" height="28" rx="2" fill="#15803d"/><rect x="115" y="56" width="12" height="28" rx="2" fill="#15803d"/><g class="move"><rect x="83" y="88" width="12" height="28" rx="2" fill="#dc2626"/><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -32;0 -32;0 0" dur="4s" repeatCount="indefinite"/></g><path d="M60 146v26M70 146v26M80 146v26M90 146v26M52 168l46-18" stroke="#0f1419" stroke-width="4" stroke-linecap="round"/><path d="M154 104H214M214 104V64H246M214 104V152H246" fill="none" stroke="#facc15" stroke-width="4"/><rect x="246" y="20" width="96" height="84" rx="8" fill="#94a3b8"/><rect x="258" y="46" width="72" height="46" rx="5" fill="#3a1f12"/><path d="M266 82h56" stroke="#fb923c" stroke-width="5" stroke-linecap="round"/><circle cx="264" cy="34" r="5" fill="#0f1419"/><circle cx="282" cy="34" r="5" fill="#0f1419"/><path d="M246 178q4-42 54-42h34l10 42z" fill="#6aaeff"/><path d="M272 136q4-24 40-22l14 22" fill="none" stroke="#e6edf3" stroke-width="8" stroke-linecap="round"/><path d="M242 184h106" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/><text x="89" y="216" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">incident</text><text x="89" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">reset it now</text><text x="296" y="216" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">problem</text><text x="296" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">find the cause</text></svg>
+'''
+
+[[visuais]]
+id = "tres"
+secao = "rodar"
+titulo = "Only the total shows the top-up"
+como = "Minutes down in the month, by failure."
+alt = "Bar chart: top-up 135, website 90, display 22"
+spec = '''
+{"type": "chart", "mode": "bar", "title": "", "represents": "minutes down in the month", "x": ["Top-up", "Website", "Display"], "series": [{"name": "Minutes", "values": [135, 90, 22]}]}
+'''
+
+[[visuais]]
+id = "ritmo"
+secao = "quebre"
+titulo = "Twelve quiet days fit inside the rhythm of the failure"
+como = "Each bolt is a failure. The green stretch is the quiet days so far; the next failure would be expected around day 94."
+alt = "Time line with failures on days 5, 35 and 64, today on day 76 and a dashed failure on day 94"
+svg = '''
+<svg viewBox="0 0 400 190" font-family="system-ui"><rect width="400" height="190" fill="#0f1419"/><path d="M20 110L384 110" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M252 110L297 110" fill="none" stroke="#34d399" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><g fill="#fb8b8b"><path d="M41 58l-13 28h10l-6 22 18-30H39l8-20z"/><path d="M147 58l-13 28h10l-6 22 18-30h-11l8-20z"/><path d="M254 58l-13 28h10l-6 22 18-30h-11l8-20z"/></g><path d="M365 58l-13 28h10l-6 22 18-30h-11l8-20z" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="4 3"/><path d="M297 122l-8 14h16z" fill="#facc15"/><text x="36" y="36" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">5</text><text x="144" y="36" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">35</text><text x="250" y="36" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">64</text><text x="362" y="36" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">94?</text><text x="297" y="158" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">today, day 76</text><text x="20" y="158" font-size="15" fill="#a9b7c6" text-anchor="start">days of the quarter</text></svg>
+'''

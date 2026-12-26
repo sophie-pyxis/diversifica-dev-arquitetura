@@ -1,0 +1,181 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "If the team has already finished similar items, its past throughput can serve as a forecast. Draw weeks from the history until the list is done, repeat thousands of times and read how many weeks most runs took."
+imagine = """
+A fisherman keeps a slip of paper in a jar for each week, with the amount of fish he brought in. He wants to know when he will reach the 40 kilos he promised.
+
+He draws a slip, writes it down, puts it back and draws another, until they add up to 40. He counts how many he drew. Then he plays the game again many times. The jar doesn't foresee the sea: it shows what tends to happen if the coming weeks are like the past ones.
+"""
+
+[preveja]
+intro = "**The case.** The app team of a fictional library network finished between 3 and 7 items a week over the last eight. There are 40 left. The random seed is fixed, so the screen always shows the same result. Invented numbers."
+codigo = '''
+from random import Random
+
+throughput = [4, 6, 5, 3, 7, 5, 6, 4]
+
+def simulate(remaining, times=10000):
+    rng = Random(17)
+    results = []
+    for _ in range(times):
+        left, weeks = remaining, 0
+        while left > 0:
+            left -= rng.choice(throughput)
+            weeks += 1
+        results.append(weeks)
+    return sorted(results)
+
+deadlines = simulate(40)
+for share in [50, 85, 95]:
+    print(f"{share}% of the simulations: within {deadlines[len(deadlines) * share // 100 - 1]} weeks")
+'''
+pergunta = "The mean is 5 items a week, and 40 divided by 5 gives 8 weeks. Does that deadline cover about half of the simulations, 85% or all of them?"
+resposta = "At least half, and less than 85%. Covering 85% takes 9 weeks, and 95% takes 10. The sum with the mean gives a middle deadline, not a safe one."
+
+[rodar]
+intro = "Read the screen as a question about risk: what does it cost to miss the deadline? Someone who loses little picks the first line. Someone who loses a lot picks the last."
+
+[[linhas]]
+n = 1
+faz = "Brings in the random generator."
+porque = "With a seed, someone else can check the simulation."
+[[linhas]]
+n = 3
+faz = "Stores the throughput of the eight weeks."
+porque = "These are items finished, not items started."
+[[linhas]]
+n = 5
+faz = "Creates the function, with 10,000 repetitions."
+porque = "More repetitions steady the result. They add no information about the team."
+[[linhas]]
+n = 6
+faz = "Prepares the generator with seed 17."
+porque = "Changing the seed changes little; if it changed a lot, there would be too few repetitions."
+[[linhas]]
+n = 7
+faz = "Opens the list of results."
+porque = "Each entry will be one possible future."
+[[linhas]]
+n = 8
+faz = "Repeats the future."
+porque = "The `_` says the turn number doesn't matter."
+[[linhas]]
+n = 9
+faz = "Starts with everything to do and zero weeks."
+porque = "Every future starts from today."
+[[linhas]]
+n = 10
+faz = "Carries on until nothing is left."
+porque = "The last week counts in full."
+[[linhas]]
+n = 11
+faz = "Draws a week from the history and takes it off."
+porque = "`choice` can repeat the same week: the slip goes back into the jar."
+[[linhas]]
+n = 12
+faz = "Counts the week."
+porque = "It is what the calendar charges."
+[[linhas]]
+n = 13
+faz = "Stores how many weeks it took."
+porque = "One simulation alone says nothing."
+[[linhas]]
+n = 14
+faz = "Returns them in order."
+porque = "Sorting lets you read \"within how many weeks\"."
+[[linhas]]
+n = 16
+faz = "Simulates the 40 items."
+porque = "It is the size of today's list."
+[[linhas]]
+n = 17
+faz = "Chooses three levels of coverage."
+porque = "The level belongs to whoever bears the delay."
+[[linhas]]
+n = 18
+faz = "Shows the deadline that covers each share."
+porque = "The result is a sentence with a chance, not a bare date."
+
+[quebre]
+intro = "The full history had ten weeks. Someone deleted the two in which nothing was finished, \"because one had a holiday and the other had a system outage\"."
+codigo = '''
+full = [4, 6, 0, 5, 3, 7, 5, 0, 6, 4]
+throughput = [t for t in full if t > 0]
+mean = sum(throughput) / len(throughput)
+print(f"Mean: {mean:.0f} a week")
+print(f"40 items: {40 / mean:.0f} weeks")
+'''
+ler = "The sum is right for a world with no holidays and no outages. Two of the ten weeks stood still. If that repeats in the same proportion, the middle deadline is 10 weeks, and the screen says 8. The filter `if t > 0` looked like data cleaning."
+conserto = '''
+full = [4, 6, 0, 5, 3, 7, 5, 0, 6, 4]
+stopped = full.count(0)
+mean = sum(full) / len(full)
+print(f"Mean: {mean:.0f} a week, with {stopped} stopped weeks in {len(full)}")
+print(f"40 items: {40 / mean:.0f} weeks")
+'''
+porque = "Zero is a result, and it stays. If you know there will be no holiday in the period, say so in the sentence, as a condition. Removing the data in silence leaves the same assumption hidden inside the number."
+
+[agora]
+pedido = "Now the date is fixed: the book fair is 8 weeks away. Simulate how many items will be ready by then and say how many can be promised with 85% of the simulations on your side."
+dica = "Add up 8 drawn weeks in each repetition. Mind the direction: \"at least this many in 85% of cases\" is the value that leaves 15% below it."
+solucao = '''
+from random import Random
+THROUGHPUT = [4, 6, 5, 3, 7, 5, 6, 4]
+
+def items_in(weeks, times=10000):
+    rng = Random(17)
+    return sorted(sum(rng.choice(THROUGHPUT) for _ in range(weeks)) for _ in range(times))
+
+totals = items_in(8)
+for certainty in [50, 85, 95]:
+    print(f"{certainty}%: at least {totals[len(totals) * (100 - certainty) // 100]} items")
+'''
+explica = "With 85%, you can promise 36 items, not 40. When the question is \"how many items\", more safety asks for a smaller number; when it is \"how many weeks\", for a larger one. Taking the 85th percentile in both sums promises too much in one of them."
+
+[lembrar]
+resumo = "The whole history in the jar, many draws and a sentence with a chance."
+[[lembrar.perguntas]]
+p = "Which conditions does this forecast carry?"
+r = "Items of similar size, the same team, a list that doesn't grow and future weeks like the past ones. A run of bad weeks isn't reproduced either, because each draw is independent."
+[[lembrar.perguntas]]
+p = "Why don't 10,000 repetitions make the forecast truer?"
+r = "They reduce the noise of the draws. The information is still that of eight weeks."
+[[lembrar.perguntas]]
+p = "In an interview: \"how do you forecast without asking everyone for an estimate?\""
+r = "I count items finished per week, simulate with the history and give three deadlines with the coverage of each. I redo it every week, because new data costs little."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Efron (1979), Bootstrap Methods: Another Look at the Jackknife"
+url = "https://doi.org/10.1214/aos/1176344552"
+apoia = "The method of resampling your own data to study how a result varies; the lesson uses the same idea of drawing with replacement. DOI 10.1214/aos/1176344552."
+[[fontes]]
+tipo = "oficial"
+texto = "The Kanban Guide (May 2025)"
+url = "https://kanbanguides.org/the-kanban-guide/2025.5/"
+apoia = "Defines throughput as the count of items finished per unit of time."
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation, random"
+url = "https://docs.python.org/3/library/random.html"
+apoia = "`choice` draws an item from the sequence, and the seed makes the draw repeatable."
+
+[[visuais]]
+id = "pote"
+secao = "imagine"
+titulo = "The slip goes back into the jar before the next draw"
+como = "Illustration. The jar holds weeks from the history. The bottom row is one drawn future, which gets past 40 on the eighth draw."
+alt = "A glass jar with numbered slips, one arrow out and one back, and a row of slips adding up to 41"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="62" y="22" width="96" height="16" rx="6" fill="#94a3b8"/><path d="M58 42h104q10 10 10 24v78q0 14-14 14H62q-14 0-14-14V66q0-14 10-24z" fill="#17202c" stroke="#a9b7c6" stroke-width="4"/><rect x="62" y="114" width="26" height="32" rx="2" fill="#e6edf3"/><rect x="92" y="118" width="26" height="32" rx="2" fill="#facc15"/><rect x="122" y="114" width="26" height="32" rx="2" fill="#e6edf3"/><rect x="70" y="78" width="26" height="32" rx="2" fill="#facc15"/><rect x="102" y="80" width="26" height="32" rx="2" fill="#e6edf3"/><rect x="134" y="78" width="26" height="32" rx="2" fill="#facc15"/><text x="75" y="136" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">4</text><text x="105" y="140" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">6</text><text x="135" y="136" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">5</text><text x="83" y="100" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">3</text><text x="115" y="102" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">7</text><text x="147" y="100" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">5</text><path d="M178 70L250 70" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M250 70L239.5 64.2L239.5 75.8z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M178 70L250 70"/></circle><path d="M250 122L178 122" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M178 122L188.5 127.8L188.5 116.2z" fill="#94a3b8"/><g class="move"><rect x="262" y="74" width="40" height="48" rx="4" fill="#34d399"/><text x="282" y="106" font-size="22" fill="#0f1419" text-anchor="middle" font-weight="700">6</text><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="3s" repeatCount="indefinite"/></g><text x="214" y="58" font-size="15" fill="#34d399" text-anchor="middle">draw</text><text x="214" y="146" font-size="15" fill="#a9b7c6" text-anchor="middle">return</text><rect x="24" y="186" width="36" height="36" rx="4" fill="#34d399"/><rect x="68" y="186" width="36" height="36" rx="4" fill="#34d399"/><rect x="112" y="186" width="36" height="36" rx="4" fill="#34d399"/><rect x="156" y="186" width="36" height="36" rx="4" fill="#34d399"/><rect x="200" y="186" width="36" height="36" rx="4" fill="#34d399"/><rect x="244" y="186" width="36" height="36" rx="4" fill="#34d399"/><rect x="288" y="186" width="36" height="36" rx="4" fill="#34d399"/><rect x="332" y="186" width="36" height="36" rx="4" fill="#34d399"/><text x="42" y="210" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">6</text><text x="86" y="210" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">4</text><text x="130" y="210" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">5</text><text x="174" y="210" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">7</text><text x="218" y="210" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">3</text><text x="262" y="210" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">6</text><text x="306" y="210" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">5</text><text x="350" y="210" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">5</text><text x="200" y="252" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">8 weeks to get past 40</text></svg>
+'''
+
+[[visuais]]
+id = "barras"
+secao = "rodar"
+titulo = "The mean's deadline sits in the middle of the futures"
+como = "Each bar says how many simulations in every 100 finished in that week. Fewer than 1 in 100 went past 10."
+alt = "Bar chart with the share of simulations that finished in 7, 8, 9 and 10 weeks"
+spec = '''
+{"type": "chart", "mode": "bar", "title": "", "represents": "simulations in every 100", "x": ["7", "8", "9", "10"], "series": [{"name": "Simulations", "values": [8, 47, 38, 7]}]}
+'''

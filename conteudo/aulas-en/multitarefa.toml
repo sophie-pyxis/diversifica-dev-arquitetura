@@ -1,0 +1,174 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Three jobs done in slices finish almost together, and late. The same three in sequence finish one by one, and the first comes out much earlier. The cost of picking each one up again makes it worse, but the waiting is there even without it."
+imagine = """
+A dressmaker has three dresses to make. If she sews a little of each every day, all three clients wait until the end of the month. If she finishes one at a time, the first client leaves in the first week, the second in the second, and the last waits as long as she would have anyway.
+
+And there is the time spent changing the thread and the needle and remembering where she stopped.
+"""
+
+[preveja]
+intro = "**The case.** One person has three reports of 30 hours each. The program compares two diaries: finishing one at a time, or doing 3 hours of each in rotation. Each switch costs half an hour to pick things up again. That value was invented: in the laboratory, the measured cost is fractions of a second to seconds, on far smaller tasks."
+codigo = '''
+def simulate(tasks, slice_size, switch):
+    left, hour, end, last = dict(tasks), 0, {}, None
+    while left:
+        for name in list(left):
+            hour += switch if last not in (None, name) else 0
+            done = min(slice_size, left[name])
+            hour, last = hour + done, name
+            left[name] -= done
+            if left[name] == 0:
+                end[name] = hour
+                del left[name]
+    return end
+
+jobs = {"A": 30, "B": 30, "C": 30}
+for diary, slice_size in [("one at a time", 30), ("rotation", 3)]:
+    print(diary, simulate(jobs, slice_size, 0.5))
+'''
+pergunta = "One at a time, report A is ready at hour 30. In rotation, is it ready near hour 30, 60 or 100?"
+resposta = "Near 100: at hour 97.5. The slices of B and C keep getting in front of it. The last report is late too, from hour 91 to 104.5, because of 29 switches instead of 2."
+
+[rodar]
+intro = "Compare the first value on each line, then the last. The gap in the first is huge. The gap in the last comes only from the cost of switching."
+
+[[linhas]]
+n = 1
+faz = "Creates the function that takes the jobs, the slice and the cost of switching."
+porque = "Changing the slice changes the diary; the work is the same."
+[[linhas]]
+n = 2
+faz = "Prepares what is left, the clock, the end times and the last task."
+porque = "`dict(tasks)` makes a copy, so the original list isn't damaged."
+[[linhas]]
+n = 3
+faz = "Repeats while there is work."
+porque = "Both diaries use this same rule."
+[[linhas]]
+n = 4
+faz = "Goes through each job still left."
+porque = "`list` makes a copy, because the dictionary will lose items along the way."
+[[linhas]]
+n = 5
+faz = "Adds the switch if the task is a different one."
+porque = "Carrying on with the same task costs nothing."
+[[linhas]]
+n = 6
+faz = "Takes the slice or the remainder, whichever is smaller."
+porque = "The last piece may be smaller than the slice."
+[[linhas]]
+n = 7
+faz = "Moves the clock and remembers the task."
+porque = "There is only one person: while she does one, the others wait."
+[[linhas]]
+n = 8
+faz = "Takes off what was done."
+porque = "The effort in each report is still 30 hours."
+[[linhas]]
+n = 9
+faz = "Asks whether it is finished."
+porque = "Almost ready is still no use to whoever is waiting."
+[[linhas]]
+n = 10
+faz = "Notes the end time."
+porque = "It is the number that matters to whoever asked."
+[[linhas]]
+n = 11
+faz = "Takes the job off the list."
+porque = "The rotation gets smaller."
+[[linhas]]
+n = 12
+faz = "Returns the three end times."
+porque = "Looking only at the last one would hide the main difference."
+[[linhas]]
+n = 14
+faz = "Creates three equal reports."
+porque = "Equal sizes make the effect clearer."
+[[linhas]]
+n = 15
+faz = "Defines the two diaries."
+porque = "A slice of 30 means finishing before moving on."
+[[linhas]]
+n = 16
+faz = "Shows the end times for each diary."
+porque = "The same person, the same 90 hours of work."
+
+[quebre]
+intro = "Someone wanted to prove that alternating costs nothing. They set the switching cost to zero and compared when everything is ready."
+codigo = '''
+one_at_a_time = {"A": 30, "B": 60, "C": 90}
+rotation = {"A": 84, "B": 87, "C": 90}
+for name, ends in [("one at a time", one_at_a_time), ("rotation", rotation)]:
+    print(f"{name}: everything ready at hour {max(ends.values())}")
+print("Makes no difference")
+'''
+ler = "Both lines say 90, and the conclusion looks right. `max` only looks at whoever came out last. The person who asked for report A waited 84 hours instead of 30, and that number isn't on screen."
+conserto = '''
+one_at_a_time = {"A": 30, "B": 60, "C": 90}
+rotation = {"A": 84, "B": 87, "C": 90}
+for name, ends in [("one at a time", one_at_a_time), ("rotation", rotation)]:
+    wait = sum(ends.values()) / len(ends)
+    print(f"{name}: first at hour {min(ends.values())}, average wait {wait:.0f}")
+'''
+porque = "The average wait shows all three clients: 60 hours against 87, even with free switching. The reason to finish before starting another holds even for someone who changes subject with no effort at all."
+
+[agora]
+pedido = "Now the jobs have different sizes: A takes 30 hours, B takes 5 and C takes 10. Doing one at a time, with half an hour per switch, compare the average wait in the order A, B, C and in order from smallest to largest."
+dica = "With no rotation, the sum is a running total: each end is the previous end, plus the switch, plus the size."
+solucao = '''
+def average_wait(hours, switch=0.5):
+    clock, ends = -switch, []
+    for h in hours:
+        clock += switch + h
+        ends.append(clock)
+    return ends, sum(ends) / len(ends)
+
+for name, order in [("arrival", [30, 5, 10]), ("smallest first", [5, 10, 30])]:
+    ends, mean = average_wait(order)
+    print(f"{name}: {ends}, average wait {mean:.1f}")
+'''
+explica = "The mean drops from 37.2 to 22.2 hours, and everything still ends at hour 46. The large job pays, because it waits longer. Smallest first helps the mean; a legal deadline or someone stuck waiting may change the order."
+
+[lembrar]
+resumo = "In slices, everyone waits until the end; in sequence, only the last one does."
+[[lembrar.perguntas]]
+p = "Why does rotation cause delay even with no switching cost?"
+r = "Because each slice of one job is waiting time for the others. The total hours are the same, and the deliveries bunch up at the end."
+[[lembrar.perguntas]]
+p = "When is it worth switching tasks?"
+r = "When the current one is stuck waiting for someone, when the other frees a blocked person or when something is truly urgent. Write down the next step before you leave."
+[[lembrar.perguntas]]
+p = "In an interview: \"are you good at doing many things at once?\""
+r = "I say I can look after several subjects and that I try to finish one before opening another. I explain the waiting sum and ask how the team chooses the order."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rubinstein, Meyer and Evans (2001), Executive control of cognitive processes in task switching"
+url = "https://doi.org/10.1037/0096-1523.27.4.763"
+apoia = "In four experiments, alternating tasks brought a time cost, larger with complex rules and smaller with cues about the next task. They were short laboratory tasks, not office work. DOI 10.1037/0096-1523.27.4.763."
+[[fontes]]
+tipo = "cientifica"
+texto = "Vasilescu and others (2016), The sky is not the limit: multitasking across GitHub projects"
+url = "https://doi.org/10.1145/2884781.2884875"
+apoia = "People who contribute to many projects had higher productivity when they focused on few per day. It is an association in GitHub data, not proof of cause. DOI 10.1145/2884781.2884875."
+
+[[visuais]]
+id = "vestidos"
+secao = "imagine"
+titulo = "One finished dress serves someone; three halves serve nobody"
+como = "Illustration of the same day in both diaries. Above, one finished dress. Below, three started."
+alt = "Above, one complete pink dress and two dashed outlines; below, three dresses with only a third filled in"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><path d="M40 34l12-14h8q8 10 16 0h8l12 14-12 12-4-4v18l18 52H38l18-52V42l-4 4z" fill="#f472b6"/><g fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5 5"><path d="M125 34l12-14h8q8 10 16 0h8l12 14-12 12-4-4v18l18 52H123l18-52V42l-4 4z"/><path d="M210 34l12-14h8q8 10 16 0h8l12 14-12 12-4-4v18l18 52H208l18-52V42l-4 4z"/></g><text x="292" y="60" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">one by one</text><text x="292" y="84" font-size="15" fill="#a9b7c6" text-anchor="start">1 finished</text><path d="M16 142L384 142" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5 5"><path d="M40 178l12-14h8q8 10 16 0h8l12 14-12 12-4-4v18l18 52H38l18-52V186l-4 4z"/><path d="M125 178l12-14h8q8 10 16 0h8l12 14-12 12-4-4v18l18 52H123l18-52V186l-4 4z"/><path d="M210 178l12-14h8q8 10 16 0h8l12 14-12 12-4-4v18l18 52H208l18-52V186l-4 4z"/></g><path d="M49 224h38l11 32H38zM134 224h38l11 32h-60zM219 224h38l11 32h-60z" fill="#f472b6"/><text x="292" y="204" font-size="17" fill="#fb8b8b" text-anchor="start" font-weight="700">rotation</text><text x="292" y="228" font-size="15" fill="#a9b7c6" text-anchor="start">0 finished</text><text x="150" y="282" font-size="15" fill="#a9b7c6" text-anchor="middle">the same day, the same hours</text></svg>
+'''
+
+[[visuais]]
+id = "agendas"
+secao = "rodar"
+titulo = "The flags spread out in one diary and bunch up in the other"
+como = "Time runs from left to right. Each flag is a delivered report, with its hour."
+alt = "Two time lines: the first with deliveries at hours 30, 60 and 91; the second with alternating slices and deliveries at hours 97, 101 and 104"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="16" y="28" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">one at a time</text><rect x="16" y="70" width="102" height="34" rx="3" fill="#6aaeff"/><text x="67" y="93" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">A</text><path d="M118 104V48l-16 7 16 7" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><rect x="120" y="70" width="102" height="34" rx="3" fill="#f472b6"/><text x="171" y="93" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">B</text><path d="M222 104V48l-16 7 16 7" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><rect x="223" y="70" width="102" height="34" rx="3" fill="#facc15"/><text x="274" y="93" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">C</text><path d="M325 104V48l-16 7 16 7" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><text x="118" y="124" font-size="15" fill="#a9b7c6" text-anchor="middle">30 h</text><text x="222" y="124" font-size="15" fill="#a9b7c6" text-anchor="middle">60.5 h</text><text x="326" y="124" font-size="15" fill="#a9b7c6" text-anchor="middle">91 h</text><text x="16" y="164" font-size="17" fill="#fb8b8b" text-anchor="start" font-weight="700">rotation</text><rect x="16.0" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="27.9" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="39.8" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="51.7" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="63.6" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="75.5" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="87.4" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="99.3" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="111.2" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="123.1" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="135.0" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="146.9" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="158.8" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="170.7" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="182.6" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="194.5" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="206.4" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="218.3" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="230.2" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="242.1" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="254.0" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="265.9" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="277.8" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="289.7" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="301.6" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="313.5" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="325.4" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="337.3" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="349.2" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="361.1" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><path d="M348 224V174l-9 5 9 5" fill="#34d399" stroke="#34d399" stroke-width="2"/><path d="M359 224V174l-9 5 9 5" fill="#34d399" stroke="#34d399" stroke-width="2"/><path d="M371 224V174l-9 5 9 5" fill="#34d399" stroke="#34d399" stroke-width="2"/><text x="384" y="246" font-size="15" fill="#a9b7c6" text-anchor="end">97.5 h, 101 h and 104.5 h</text></svg>
+'''

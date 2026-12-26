@@ -1,0 +1,168 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Resolver um incidente é devolver o serviço depressa. Resolver um problema é achar por que ele cai. São dois trabalhos, com pressa diferente, e o segundo começa quando você junta os incidentes parecidos."
+imagine = """
+O disjuntor cai toda noite. Alguém vai até o quadro, religa, e a luz volta em um minuto. Está certo: ninguém quer ficar no escuro enquanto se investiga.
+
+Na quinta noite, alguém pergunta o que estava ligado nas outras quatro. Era sempre o forno junto com o ferro de passar. Religar resolvia a noite. A pergunta resolve o mês.
+"""
+
+[preveja]
+intro = "**O caso.** Uma empresa municipal de ônibus, fictícia, anotou os incidentes do mês: o que falhou e quantos minutos ficou parado. O programa junta os iguais, conta e soma. Os números são inventados. ITIL é um conjunto de práticas de gestão de serviços; aqui usamos só duas ideias dele, a partir das páginas públicas."
+codigo = '''
+incidentes = [
+    ("painel do ponto", 4), ("recarga do cartão", 50), ("painel do ponto", 5),
+    ("site fora do ar", 90), ("painel do ponto", 3), ("recarga do cartão", 45),
+    ("painel do ponto", 4), ("recarga do cartão", 40), ("painel do ponto", 6),
+]
+grupos = {}
+for falha, minutos in incidentes:
+    grupos.setdefault(falha, []).append(minutos)
+
+for falha, tempos in sorted(grupos.items(), key=lambda g: -sum(g[1])):
+    print(f"{falha}: {len(tempos)}x, {sum(tempos)} min no total, maior {max(tempos)}")
+'''
+pergunta = "O painel falhou mais vezes, e o site teve a parada mais longa. Qual falha tirou mais minutos no mês: o painel, o site ou a recarga?"
+resposta = "A recarga, com 135 minutos em três vezes. Ela não ganhou em nenhuma lista isolada: nem a mais frequente, nem a mais longa. Juntar os iguais fez o caso aparecer."
+
+[rodar]
+intro = "Leia as três colunas: vezes, total e maior. Cada uma aponta para uma falha diferente."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de incidentes, na ordem em que aconteceram."
+porque = "No dia a dia, cada um parece um caso isolado."
+[[linhas]]
+n = 2
+faz = "Traz os primeiros três."
+porque = "O nome da falha precisa ser escrito sempre igual, ou o grupo se divide."
+[[linhas]]
+n = 3
+faz = "Traz os três seguintes."
+porque = "O site caiu uma vez, por muito tempo."
+[[linhas]]
+n = 4
+faz = "Traz os três últimos."
+porque = "O painel volta a falhar por poucos minutos."
+[[linhas]]
+n = 6
+faz = "Prepara os grupos."
+porque = "Cada grupo é candidato a virar um registro de problema."
+[[linhas]]
+n = 7
+faz = "Passa por cada incidente."
+porque = "Falha e minutos chegam em par."
+[[linhas]]
+n = 8
+faz = "Põe os minutos no grupo certo."
+porque = "`setdefault` cria a lista na primeira vez."
+[[linhas]]
+n = 10
+faz = "Ordena do maior total para o menor."
+porque = "O sinal de menos inverte a ordem."
+[[linhas]]
+n = 11
+faz = "Mostra vezes, total e maior."
+porque = "Três medidas evitam escolher pelo susto do último dia."
+
+[quebre]
+intro = "A recarga falhou nos dias 5, 35 e 64, sempre perto do pagamento. Doze dias depois da última falha, o programa encerra o problema."
+codigo = '''
+falhas = [5, 35, 64]
+hoje = 76
+sem_falhar = hoje - falhas[-1]
+print(f"{sem_falhar} dias sem falhar:", "encerrar" if sem_falhar >= 10 else "observar")
+'''
+ler = "O programa manda encerrar. Entre uma falha e outra sempre passaram 29 ou 30 dias, então doze dias calmos são o esperado com o defeito ainda lá. O limite de 10 foi escolhido sem olhar o ritmo da falha."
+conserto = '''
+falhas = [5, 35, 64]
+hoje = 76
+intervalos = [b - a for a, b in zip(falhas, falhas[1:])]
+esperar = 2 * max(intervalos)
+sem_falhar = hoje - falhas[-1]
+print("Intervalos:", intervalos)
+print(f"{sem_falhar} de {esperar} dias:", "encerrar" if sem_falhar >= esperar else "observar")
+'''
+porque = "A espera agora passa por dois ciclos da falha. O dobro é uma escolha desta aula, e três falhas são pouco para conhecer o ritmo. Melhor ainda é provocar a condição em um ambiente de teste: se a falha não vem com a mesma carga do dia do pagamento, a prova é mais forte que o calendário."
+
+[agora]
+pedido = "A equipe suspeita das quedas curtas da rede. Para doze dias, há dois sinais: a rede caiu e a recarga falhou. Compare a parte de dias com falha quando a rede caiu e quando não caiu."
+dica = "Separe os dias em dois grupos pelo primeiro sinal. Em cada grupo, `sum` conta os verdadeiros do segundo."
+solucao = '''
+dias = [
+    (True, True), (False, False), (False, False), (True, True),
+    (False, False), (True, False), (False, True), (False, False),
+    (True, True), (False, False), (False, False), (False, False),
+]
+def taxa(dias, rede_caiu):
+    falhas = [falhou for caiu, falhou in dias if caiu == rede_caiu]
+    return sum(falhas), len(falhas)
+
+for caiu in (True, False):
+    falhou, total = taxa(dias, caiu)
+    print(f"rede caiu: {'sim' if caiu else 'não'}, recarga falhou em {falhou} de {total} dias")
+'''
+explica = "Falhou em 3 de 4 dias com queda e em 1 de 8 sem. A suspeita ganhou força e ainda não está provada: doze dias são poucos, e os dois sinais podem ter a mesma origem, como o movimento do dia do pagamento. Olhe também o dia que falhou sem queda. O próximo passo é derrubar a rede de propósito, em teste, e ver se a recarga se recupera."
+
+[lembrar]
+resumo = "Devolva o serviço primeiro; depois junte os iguais, teste a causa e espere o ciclo dela."
+[[lembrar.perguntas]]
+p = "Por que não investigar durante o incidente?"
+r = "Porque quem usa está parado. Primeiro vem a saída conhecida, mesmo provisória. Guarde horários, versão e mensagens antes de reiniciar, ou a prova some."
+[[lembrar.perguntas]]
+p = "O que é um contorno?"
+r = "Um jeito conhecido de devolver o serviço sem remover a causa, como reiniciar. Ele merece registro: quando vale, quem pode fazer e o que conferir depois."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"o mesmo incidente voltou três vezes, e agora?\""
+r = "Abro um registro de problema ligado aos três, com um dono. Comparo os dias com e sem falha, testo a causa em ambiente controlado e só encerro depois de passar pela condição que a provocava."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ghosh, Shetty, Bansal e Nath (2022), How to fight production incidents?"
+url = "https://doi.org/10.1145/3542929.3563482"
+apoia = "Análise de centenas de incidentes graves de um serviço de nuvem e dos relatos escritos depois: por que ocorreram, como se resolveram e o que atrasou a resposta. DOI 10.1145/3542929.3563482."
+[[fontes]]
+tipo = "oficial"
+texto = "PeopleCert, ITIL 4 Practitioner: Incident Management"
+url = "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil4-practices-incident-management-3684"
+apoia = "Página pública: o papel da prática é restaurar depressa a operação normal do serviço."
+[[fontes]]
+tipo = "oficial"
+texto = "PeopleCert, ITIL 4 Practitioner: Problem Management"
+url = "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil4-practices-problem-management-3688"
+apoia = "Página pública: reduzir a chance e o impacto de incidentes, achando causas e cuidando de contornos e erros conhecidos."
+[[fontes]]
+tipo = "autora"
+texto = "ITIL: use incidentes recorrentes para investigar um problema"
+url = "https://dev.to/sophie-pyxis/itil-use-incidentes-recorrentes-para-investigar-um-problema-4kae"
+apoia = "A mesma falha três vezes, do contorno documentado à verificação depois da correção."
+
+[[visuais]]
+id = "disjuntor"
+secao = "imagine"
+titulo = "Religar devolve a luz; a pergunta acha o forno"
+como = "Ilustração. À esquerda, o quadro com o disjuntor. À direita, os dois aparelhos que estavam ligados nas cinco noites."
+alt = "Quadro de luz com um disjuntor desligado e cinco riscos de contagem; ao lado, um forno e um ferro de passar ligados na mesma linha"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="24" y="24" width="130" height="160" rx="10" fill="#cbd5e1"/><rect x="38" y="40" width="102" height="92" rx="5" fill="#475569"/><g fill="#e6edf3"><rect x="46" y="50" width="22" height="72" rx="3"/><rect x="78" y="50" width="22" height="72" rx="3"/><rect x="110" y="50" width="22" height="72" rx="3"/></g><rect x="51" y="56" width="12" height="28" rx="2" fill="#15803d"/><rect x="115" y="56" width="12" height="28" rx="2" fill="#15803d"/><g class="move"><rect x="83" y="88" width="12" height="28" rx="2" fill="#dc2626"/><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -32;0 -32;0 0" dur="4s" repeatCount="indefinite"/></g><path d="M60 146v26M70 146v26M80 146v26M90 146v26M52 168l46-18" stroke="#0f1419" stroke-width="4" stroke-linecap="round"/><path d="M154 104H214M214 104V64H246M214 104V152H246" fill="none" stroke="#facc15" stroke-width="4"/><rect x="246" y="20" width="96" height="84" rx="8" fill="#94a3b8"/><rect x="258" y="46" width="72" height="46" rx="5" fill="#3a1f12"/><path d="M266 82h56" stroke="#fb923c" stroke-width="5" stroke-linecap="round"/><circle cx="264" cy="34" r="5" fill="#0f1419"/><circle cx="282" cy="34" r="5" fill="#0f1419"/><path d="M246 178q4-42 54-42h34l10 42z" fill="#6aaeff"/><path d="M272 136q4-24 40-22l14 22" fill="none" stroke="#e6edf3" stroke-width="8" stroke-linecap="round"/><path d="M242 184h106" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/><text x="89" y="216" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">incidente</text><text x="89" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">religar agora</text><text x="296" y="216" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">problema</text><text x="296" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">achar a causa</text></svg>
+'''
+
+[[visuais]]
+id = "tres"
+secao = "rodar"
+titulo = "Só o total mostra a recarga"
+como = "Minutos parados no mês, por falha."
+alt = "Gráfico de barras: recarga 135, site 90, painel 22"
+spec = '''
+{"type": "chart", "mode": "bar", "title": "", "represents": "minutos parados no mês", "x": ["Recarga", "Site", "Painel"], "series": [{"name": "Minutos", "values": [135, 90, 22]}]}
+'''
+
+[[visuais]]
+id = "ritmo"
+secao = "quebre"
+titulo = "Doze dias calmos cabem dentro do ritmo da falha"
+como = "Cada raio é uma falha. O trecho verde são os dias calmos até hoje; a próxima falha seria esperada perto do dia 94."
+alt = "Linha de tempo com falhas nos dias 5, 35 e 64, hoje no dia 76 e uma falha tracejada no dia 94"
+svg = '''
+<svg viewBox="0 0 400 190" font-family="system-ui"><rect width="400" height="190" fill="#0f1419"/><path d="M20 110L384 110" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M252 110L297 110" fill="none" stroke="#34d399" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><g fill="#fb8b8b"><path d="M41 58l-13 28h10l-6 22 18-30H39l8-20z"/><path d="M147 58l-13 28h10l-6 22 18-30h-11l8-20z"/><path d="M254 58l-13 28h10l-6 22 18-30h-11l8-20z"/></g><path d="M365 58l-13 28h10l-6 22 18-30h-11l8-20z" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="4 3"/><path d="M297 122l-8 14h16z" fill="#facc15"/><text x="36" y="36" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">5</text><text x="144" y="36" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">35</text><text x="250" y="36" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">64</text><text x="362" y="36" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">94?</text><text x="297" y="158" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">hoje, dia 76</text><text x="20" y="158" font-size="15" fill="#a9b7c6" text-anchor="start">dias do trimestre</text></svg>
+'''

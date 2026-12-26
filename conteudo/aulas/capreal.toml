@@ -1,0 +1,204 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A capacidade de um período é o que sobra depois de férias, feriados, plantão e do trabalho que chega sem aviso. O histórico diz quanto isso costuma ser, e o plano começa por essa sobra."
+imagine = """
+Uma van tem 12 lugares. Um é de quem dirige. Dois levam as cadeirinhas das crianças, e o último banco vai dobrado para caber a cadeira de rodas da Olívia.
+
+Quem vende 12 passagens porque o documento diz 12 deixa gente na calçada. Contar os lugares livres antes de vender é o que permite cumprir a viagem.
+"""
+
+[preveja]
+intro = "**O caso.** O time de sistemas de uma viação fictícia tem 6 pessoas e vai planejar 15 dias úteis. Algumas ausências já são conhecidas. O resto vem do histórico: a parte do tempo que foi para reuniões, suporte e urgências nos quatro períodos anteriores. A unidade é o dia-pessoa, um dia de uma pessoa. Números inventados."
+codigo = '''
+pessoas, dias = 6, 15
+no_papel = pessoas * dias
+
+ausencias = {"feriado": 6, "férias": 5, "plantão": 8}
+livre = no_papel - sum(ausencias.values())
+
+fora_do_plano = [0.32, 0.25, 0.41, 0.30]
+media = sum(fora_do_plano) / len(fora_do_plano)
+
+real = livre * (1 - media)
+ruim = livre * (1 - max(fora_do_plano))
+print(f"No papel: {no_papel}. Livre: {livre}.")
+print(f"Capacidade real: {real:.0f}. Em um período ruim: {ruim:.0f}.")
+'''
+pergunta = "O time tem 90 dias-pessoa no papel. Quantos sobram para o trabalho planejado: perto de 80, de 65 ou de 50?"
+resposta = "Perto de 50: são 48, pouco mais da metade. Em um período como o pior dos quatro, 42. Ninguém trabalhou menos. O suporte e as reuniões também são trabalho, só não estavam no plano."
+
+[rodar]
+intro = "Acompanhe a queda: 90, 71, 48. A primeira descida vem do calendário. A segunda vem do histórico."
+
+[[linhas]]
+n = 1
+faz = "Guarda o tamanho do time e do período."
+porque = "São os dois números que todo mundo já conhece."
+[[linhas]]
+n = 2
+faz = "Multiplica pessoas por dias."
+porque = "É o teto: vale só se ninguém faltar nem for chamado."
+[[linhas]]
+n = 4
+faz = "Lista as ausências conhecidas, em dias-pessoa."
+porque = "Um feriado tira um dia de cada uma das seis pessoas."
+[[linhas]]
+n = 5
+faz = "Desconta as ausências."
+porque = "Sobram 71 dias em que há alguém disponível."
+[[linhas]]
+n = 7
+faz = "Guarda a parte do tempo que saiu do plano em cada período."
+porque = "É medida, e não palpite. Quatro períodos são pouco, e já dizem mais que nenhum."
+[[linhas]]
+n = 8
+faz = "Calcula a média."
+porque = "Dá 32% neste histórico."
+[[linhas]]
+n = 10
+faz = "Tira essa parte do que estava livre."
+porque = "A porcentagem incide sobre os 71, e não sobre os 90, porque foi medida assim."
+[[linhas]]
+n = 11
+faz = "Faz a mesma conta com o pior período."
+porque = "Mostra o que acontece se a urgência voltar."
+[[linhas]]
+n = 12
+faz = "Mostra o começo da conta."
+porque = "Quem lê vê de onde saiu o número final."
+[[linhas]]
+n = 13
+faz = "Mostra a capacidade média e a do período ruim."
+porque = "Dois números permitem combinar o que fica garantido e o que fica no \"se der\"."
+
+[arquitetura]
+decisao = "A viação planeja 41 dias-pessoa dos 48, cerca de 85%, e deixa o resto sem dono para a variação. O preço é uma lista menor na reunião e a conversa sobre o que ficou de fora."
+validade = """
+**O histórico mudou de cara.** Um sistema antigo foi desligado, ou o plantão passou para outro time: meça de novo.
+
+**O time mudou.** Quem chegou ainda está aprendendo, e a média antiga não vale para esse time.
+
+**A urgência não cabe em 32%.** Se todo período é ruim, o problema a tratar é a origem das urgências, e não o plano.
+"""
+[[arquitetura.opcoes]]
+nome = "Planejar 85% da capacidade real"
+ganha = "Absorve parte da variação sem trabalho extra."
+custa = "Menos itens prometidos."
+motivo = "Escolhida: o suporte varia de 25% a 41%, e alguém precisa atendê-lo."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Planejar os 90 dias do papel"
+ganha = "A lista agrada na reunião."
+custa = "Perto de metade fica para trás."
+motivo = "Recusada: esconde as férias e o suporte até o último dia."
+[[arquitetura.opcoes]]
+nome = "Cobrir a diferença com horas extras"
+ganha = "Mantém a lista no curto prazo."
+custa = "Custo, cansaço e regras de jornada que variam por contrato."
+motivo = "Recusada como plano: serve, quando muito, a uma exceção combinada."
+
+[quebre]
+intro = "Três entregas somam 40 dias, e a capacidade real é 48. O programa compara os totais e aprova. As três precisam da Iara, a única pessoa que conhece a bilheteria, e ela tem 9 dias livres."
+codigo = '''
+entregas = {
+    "passe escolar": {"Iara": 5, "outras pessoas": 9},
+    "troca de assento": {"Iara": 6, "outras pessoas": 8},
+    "painel de atrasos": {"Iara": 4, "outras pessoas": 8},
+}
+total = sum(sum(partes.values()) for partes in entregas.values())
+print(f"Precisa de {total}, tem 48:", "cabe" if total <= 48 else "não cabe")
+'''
+ler = "A tela diz que cabe, e a soma está certa. O total mistura dias que não se trocam: um dia livre do Beto não vira um dia da Iara. O plano vai travar com gente disponível, porque todos esperam a mesma pessoa."
+conserto = '''
+entregas = {
+    "passe escolar": {"Iara": 5, "outras pessoas": 9},
+    "troca de assento": {"Iara": 6, "outras pessoas": 8},
+    "painel de atrasos": {"Iara": 4, "outras pessoas": 8},
+}
+livres = {"Iara": 9, "outras pessoas": 39}
+for quem, tem in livres.items():
+    precisa = sum(partes[quem] for partes in entregas.values())
+    print(f"{quem}: precisa de {precisa}, tem {tem}:", "cabe" if precisa <= tem else "não cabe")
+'''
+porque = "A conta por pessoa mostra 15 dias pedidos para 9 livres. Agora há o que decidir: adiar uma entrega ou reservar tempo para outra pessoa aprender a bilheteria com a Iara. A segunda saída custa dias agora e protege as férias dela depois."
+
+[agora]
+pedido = "Monte o plano. O limite é 85% de 48. Primeiro entra o que é obrigatório; depois, a lista na ordem de importância, pulando o que não couber. Mostre também o que ficou de fora."
+dica = "Ordene com `key` por obrigatório. `sorted` mantém a ordem de quem empata, então a importância original se conserva."
+solucao = '''
+limite = 0.85 * 48
+itens = [
+    ("trocar o cadastro", 20, False),
+    ("acessibilidade do site", 14, True),
+    ("painel de atrasos", 10, False),
+    ("ajuste do recibo", 6, False),
+]
+usados, dentro, fora = 0, [], []
+for nome, tamanho, obrigatorio in sorted(itens, key=lambda i: not i[2]):
+    if usados + tamanho <= limite:
+        usados += tamanho
+        dentro.append(nome)
+    else:
+        fora.append(nome)
+print(f"Dentro, {usados} de {limite:.0f}:", dentro)
+print("Fora, com decisão registrada:", fora)
+'''
+explica = "Entram 40 dias de 41, e o painel fica de fora. O ajuste do recibo passou na frente dele por ser pequeno. O programa não sabe se isso é bom: mostre a troca a quem responde pela prioridade, que pode preferir metade do painel. O que ficou de fora aparece com nome, para ninguém descobrir no último dia."
+
+[lembrar]
+resumo = "Conte os lugares livres, por pessoa quando o saber é raro, e só então prometa."
+[[lembrar.perguntas]]
+p = "Por que usar o histórico em vez de uma porcentagem padrão?"
+r = "Porque a parte que foge do plano depende do time, do sistema e da época. Porcentagem copiada de outro lugar mede o outro lugar."
+[[lembrar.perguntas]]
+p = "O total cabe, e mesmo assim o plano trava. O que verificar?"
+r = "Se várias entregas dependem da mesma pessoa ou da mesma máquina. Faça a conta por recurso raro, e não só pela soma."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"por que vocês entregam só metade da capacidade?\""
+r = "Mostro para onde vai a outra metade: férias, plantão e suporte, com o histórico. Depois proponho reduzir a maior origem de urgência e digo quantos dias isso devolveria."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wiesche (2021), Interruptions in Agile Software Development Teams"
+url = "https://doi.org/10.1177/8756972821991365"
+apoia = "Estudo exploratório com quatro times: as interrupções vêm da programação, das interações e do ambiente externo, e podem tanto ajudar quanto atrapalhar. DOI 10.1177/8756972821991365."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, capítulo Being On-Call"
+url = "https://sre.google/sre-book/being-on-call/"
+apoia = "Um exemplo de empresa que põe limite na parte do tempo gasta em plantão e em operação. O número é a escolha dela, e não uma regra geral."
+[[fontes]]
+tipo = "autora"
+texto = "Liderança: planeje a capacidade com o trabalho que realmente chega"
+url = "https://dev.to/sophie-pyxis/lideranca-planeje-a-capacidade-com-o-trabalho-que-realmente-chega-1cem"
+apoia = "Uma semana de trabalho reconstruída, e a habilidade que aparece em duas entregas ao mesmo tempo."
+
+[[visuais]]
+id = "van"
+secao = "imagine"
+titulo = "Doze no documento, sete para vender"
+como = "Ilustração vista de cima. Cada quadrado é um lugar. Os verdes estão livres; os outros já têm uso."
+alt = "Van vista de cima com doze lugares: um da motorista, dois com cadeirinhas, dois ocupados pelo espaço da cadeira de rodas e sete livres"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M40 40h290q36 6 44 56v28q-8 50-44 56H40q-16 0-16-16V56q0-16 16-16z" fill="#1b2f4a" stroke="#6aaeff" stroke-width="4"/><path d="M334 54q22 10 26 46v20q-4 36-26 46z" fill="#6aaeff" opacity=".35"/><rect x="70" y="30" width="40" height="12" rx="4" fill="#334155"/><rect x="70" y="178" width="40" height="12" rx="4" fill="#334155"/><rect x="270" y="30" width="40" height="12" rx="4" fill="#334155"/><rect x="270" y="178" width="40" height="12" rx="4" fill="#334155"/><rect x="288" y="60" width="34" height="34" rx="7" fill="#6aaeff"/><circle cx="305" cy="77" r="9" fill="#c98f62"/><circle cx="332" cy="77" r="9" fill="none" stroke="#e6edf3" stroke-width="3"/><rect x="288" y="128" width="34" height="34" rx="7" fill="#34d399"/><rect x="236" y="60" width="34" height="34" rx="7" fill="#facc15"/><rect x="236" y="98" width="34" height="34" rx="7" fill="#facc15"/><path d="M244 68h18v12q0 8-9 8t-9-8zM244 106h18v12q0 8-9 8t-9-8z" fill="#0f1419"/><rect x="236" y="136" width="34" height="34" rx="7" fill="#34d399"/><rect x="184" y="60" width="34" height="34" rx="7" fill="#34d399"/><rect x="184" y="98" width="34" height="34" rx="7" fill="#34d399"/><rect x="184" y="136" width="34" height="34" rx="7" fill="#34d399"/><rect x="132" y="60" width="34" height="34" rx="7" fill="#34d399"/><rect x="132" y="98" width="34" height="34" rx="7" fill="#34d399"/><g fill="none" stroke="#c084fc" stroke-width="4" stroke-linecap="round"><circle cx="78" cy="116" r="17"/><path d="M64 78v28h26l10 26"/></g><rect x="40" y="58" width="76" height="110" rx="8" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="6 5"/><text x="60" y="226" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">7 livres</text><text x="172" y="226" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">2 cadeirinhas</text><text x="312" y="226" font-size="16" fill="#c084fc" text-anchor="middle" font-weight="700">2 de espaço</text></svg>
+'''
+
+[[visuais]]
+id = "descida"
+secao = "rodar"
+titulo = "De 90 dias no papel a 48 de verdade"
+como = "Cada barra tira uma parte. A maior queda é a do trabalho que não estava no plano."
+alt = "Gráfico em cascata que começa em 90 dias, perde 6 do feriado, 5 de férias, 8 de plantão e 23 fora do plano, e termina em 48"
+spec = '''
+{"type": "waterfall", "title": "", "represents": "dias-pessoa do período", "steps": [{"label": "Papel", "value": 90, "total": true}, {"label": "Feriado", "value": -6}, {"label": "Férias", "value": -5}, {"label": "Plantão", "value": -8}, {"label": "Fora", "value": -23}, {"label": "Real", "value": 48, "total": true}]}
+'''
+
+[[visuais]]
+id = "iara"
+secao = "quebre"
+titulo = "Sobra espaço no time e falta na Iara"
+como = "A caixa é o tempo livre de cada lado. Os blocos são as três entregas. À esquerda, eles passam da borda."
+alt = "Duas caixas: a da Iara, de 9 dias, com três blocos que somam 15 e transbordam; a das outras pessoas, de 39 dias, com blocos que somam 25 e sobra"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="100" y="26" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">Iara</text><text x="290" y="26" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">outras pessoas</text><rect x="60" y="176" width="80" height="50" rx="3" fill="#6aaeff"/><rect x="60" y="114" width="80" height="60" rx="3" fill="#facc15"/><rect x="60" y="72" width="80" height="40" rx="3" fill="#f472b6"/><path d="M56 136V230H144V136" fill="none" stroke="#e6edf3" stroke-width="4"/><path d="M40 136L160 136" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/><text x="100" y="207" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">5</text><text x="100" y="150" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">6</text><text x="100" y="98" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">4</text><rect x="250" y="196" width="80" height="30" rx="3" fill="#6aaeff"/><rect x="250" y="168" width="80" height="27" rx="3" fill="#facc15"/><rect x="250" y="140" width="80" height="27" rx="3" fill="#f472b6"/><path d="M246 98V230H334V98" fill="none" stroke="#e6edf3" stroke-width="4"/><text x="290" y="217" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">9</text><text x="290" y="188" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">8</text><text x="290" y="160" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">8</text><text x="290" y="122" font-size="15" fill="#34d399" text-anchor="middle">sobram 14</text><text x="100" y="256" font-size="15" fill="#fb8b8b" text-anchor="middle">pede 15, tem 9</text><text x="290" y="256" font-size="15" fill="#a9b7c6" text-anchor="middle">pede 25, tem 39</text></svg>
+'''

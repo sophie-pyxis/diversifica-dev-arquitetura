@@ -1,0 +1,201 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "People who join a project need to learn, take up the time of those who already know and increase the number of conversations. If little work is left, that cost can outweigh the help. If plenty is left, the help can pay off."
+imagine = """
+A restaurant kitchen is running late for dinner. Three excellent helpers arrive who have never been there. Where is the sieve? What is the house recipe? The cooks stop to explain, and the corridor gets crowded.
+
+Hired on Monday, those three would save Saturday. In the middle of service, they slow it down.
+"""
+
+[preveja]
+intro = "**The case.** A fictional team of 5 people can take on 3 more. Invented assumptions: a newcomer takes 4 weeks to produce; until then, each takes up half of someone's time; and each pair of people uses 1% of capacity on coordination. Work is measured in weeks of one person."
+codigo = '''
+def weeks(work, current, new):
+    people = current + new
+    loss = people * (people - 1) / 2 * 0.01
+    done = week = 0
+    while done < work:
+        week += 1
+        output = current - 0.5 * new if week <= 4 else people
+        done += output * (1 - loss)
+    return week
+
+for work in [30, 120]:
+    print(f"{work} left: with 5, {weeks(work, 5, 0)} weeks; "
+          f"with 3 more, {weeks(work, 5, 3)} weeks")
+'''
+pergunta = "There are 30 person-weeks left. With three more people, does the team finish earlier, at the same time or later?"
+resposta = "Later: 8 weeks instead of 7. By the time the three start to produce, almost everything should have been done. With 120 left, the sum turns around: 24 weeks instead of 27."
+
+[rodar]
+intro = "Work out the pairs by hand: 5 people make 10 pairs, and 8 make 28. The team grew by 60%; the possible conversations grew by 180%."
+
+[[linhas]]
+n = 1
+faz = "Creates the function with the work left, who is there and who is arriving."
+porque = "The same rules apply to both scenarios."
+[[linhas]]
+n = 2
+faz = "Adds up the people."
+porque = "All of them count for conversations, producing or not."
+[[linhas]]
+n = 3
+faz = "Counts the pairs and takes off 1% per pair."
+porque = "It is this lesson's assumption. Not every pair needs to talk, and well-split teams have fewer pairs."
+[[linhas]]
+n = 4
+faz = "Sets the work done and the weeks to zero."
+porque = "The simulation moves week by week."
+[[linhas]]
+n = 5
+faz = "Repeats until finished."
+porque = "The last week counts in full."
+[[linhas]]
+n = 6
+faz = "Moves on one week."
+porque = "The calendar moves even when little gets done."
+[[linhas]]
+n = 7
+faz = "In the first 4, newcomers don't produce and take up current staff."
+porque = "Teaching is work, and it comes out of the same hours."
+[[linhas]]
+n = 8
+faz = "Adds what was produced, after the loss."
+porque = "What matters is what is left after the conversations."
+[[linhas]]
+n = 9
+faz = "Returns the number of weeks."
+porque = "It is the only thing the calendar sees."
+[[linhas]]
+n = 11
+faz = "Tests a near end and a distant end."
+porque = "When people arrive changes the answer."
+[[linhas]]
+n = 12
+faz = "Shows the current team."
+porque = "Without the comparison, \"8 weeks\" would look like a good result."
+[[linhas]]
+n = 13
+faz = "Shows the larger team."
+porque = "The difference between the two is what is being decided."
+
+[arquitetura]
+decisao = "With 30 person-weeks left, the team doesn't grow now. It takes items out of the delivery and welcomes the three people into the next piece of work, which is large. The price is telling the board that the money on offer doesn't buy the missing weeks."
+validade = """
+**The newcomers already know the system.** Someone who left the project last month doesn't take 4 weeks. Redo the sum with their time.
+
+**The work splits cleanly.** Translating screens or checking records needs little conversation with the rest.
+
+**More is left than it seemed.** In this model, with 50 or more to do, growing already pays off.
+"""
+[[arquitetura.opcoes]]
+nome = "Cut items now, grow for the next piece of work"
+ganha = "Keeps the date and prepares the team."
+custa = "A smaller delivery."
+motivo = "Chosen: three more people would add a week."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Take on three people now"
+ganha = "Does what the board asked."
+custa = "One more week, and four of teaching."
+motivo = "Turned down for an end this close."
+[[arquitetura.opcoes]]
+nome = "Ask for overtime"
+ganha = "Needs no learning."
+custa = "Tiredness, mistakes and cost; it doesn't last."
+motivo = "Turned down: it hides the gap between the deadline and the work."
+
+[quebre]
+intro = "The hiring spreadsheet divides the work by the number of people."
+codigo = '''
+from math import ceil
+work = 30
+for people in [5, 8, 30]:
+    print(f"{people} people: {ceil(work / people)} week(s)")
+'''
+ler = "With 30 people, one week. The absurd result helps: it shows that the division assumes work that splits at will, people who arrive already knowing and no conversation at all. With 8 people, the same assumption promises 4 weeks, and nobody laughs, because it looks possible."
+conserto = '''
+def capacity(current, new, learning):
+    people = current + new
+    pairs = people * (people - 1) // 2
+    output = current - 0.5 * new if learning else people
+    return pairs, output * (1 - pairs * 0.01)
+
+for learning in [True, False]:
+    pairs, output = capacity(5, 3, learning)
+    print(f"{pairs} pairs, output {output:.2f} per week")
+print(f"With nobody new: {capacity(5, 0, False)[1]:.2f}")
+'''
+porque = "While learning, 8 people produce 2.52 a week, against 4.50 from the original 5. Afterwards they produce 5.76. The useful question is whether enough time is left to win back the first weeks."
+
+[agora]
+pedido = "Find out how much work must be left for three more people to pay off. Test in steps of 10, up to 120. Then change the learning time from 4 weeks to 1 and compare."
+dica = "Make the learning time a parameter. Go through the sizes and stop at the first one where the larger team finishes earlier."
+solucao = '''
+def weeks(work, current, new, learning):
+    people = current + new
+    loss = people * (people - 1) / 2 * 0.01
+    done = week = 0
+    while done < work:
+        week += 1
+        output = current - 0.5 * new if week <= learning else people
+        done += output * (1 - loss)
+    return week
+
+def turning_point(learning):
+    for work in range(10, 130, 10):
+        if weeks(work, 5, 3, learning) < weeks(work, 5, 0, learning):
+            return work
+
+for learning in [4, 1]:
+    print(f"Learning in {learning} week(s): pays off from {turning_point(learning)}")
+'''
+explica = "XX"
+
+[lembrar]
+resumo = "Before adding people, add up the teaching, the conversations and the time that is left."
+[[lembrar.perguntas]]
+p = "How many pairs of people are there in a team of 9? And of 12?"
+r = "36 and 66. The sum is n times n minus 1, divided by 2. A third more people brings 83% more pairs."
+[[lembrar.perguntas]]
+p = "Does Brooks's law say hiring is always bad?"
+r = "No. In its popular form it is about a software project that is already late, and it is a simplification. A model published in 1989 tested how far people and months are interchangeable."
+[[lembrar.perguntas]]
+p = "In an interview: \"I have a budget for more people, and the project is late. What do you do?\""
+r = "I ask how much is left, how long someone takes to become productive and which part splits off without much conversation. If little is left, I use the budget to remove blockers, or I cut scope. If plenty is left, I bring people in early and protect whoever will teach."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Abdel-Hamid (1989), The dynamics of software project staffing: a system dynamics based simulation approach"
+url = "https://doi.org/10.1109/32.21738"
+apoia = "A simulation model, applied to a real project, to test how far people and months are interchangeable. DOI 10.1109/32.21738."
+[[fontes]]
+tipo = "cientifica"
+texto = "Herbsleb and Mockus (2003), An empirical study of speed and communication in globally distributed software development"
+url = "https://doi.org/10.1109/TSE.2003.1205177"
+apoia = "The number of people involved in a work item was strongly related to the calendar time to complete it. DOI 10.1109/TSE.2003.1205177."
+[[fontes]]
+tipo = "tecnica"
+texto = "Frederick Brooks (1995), The Mythical Man-Month, Anniversary Edition"
+url = "https://www.informit.com/store/mythical-man-month-essays-on-software-engineering-anniversary-9780201835953"
+apoia = "The book that gave the idea its name. The publisher's page confirms the edition and the contents; the full text wasn't read for this lesson."
+
+[[visuais]]
+id = "pares"
+secao = "imagine"
+titulo = "Five people, 10 conversations; eight people, 28"
+como = "Each dot is a person and each line is a pair that may need to agree on something."
+alt = "Two rings of linked dots: the one with five dots has 10 lines and the one with eight has 28, far more tangled"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M165 73L100 26M140 149L100 26M140 149L165 73M60 149L100 26M60 149L165 73M60 149L140 149M35 73L100 26M35 73L165 73M35 73L140 149M35 73L60 149" stroke="#475569" stroke-width="1.8"/><circle cx="100" cy="26" r="12" fill="#6aaeff"/><circle cx="165" cy="73" r="12" fill="#6aaeff"/><circle cx="140" cy="149" r="12" fill="#6aaeff"/><circle cx="60" cy="149" r="12" fill="#6aaeff"/><circle cx="35" cy="73" r="12" fill="#6aaeff"/><path d="M341 43L290 22M362 94L290 22M362 94L341 43M341 145L290 22M341 145L341 43M341 145L362 94M290 166L290 22M290 166L341 43M290 166L362 94M290 166L341 145M239 145L290 22M239 145L341 43M239 145L362 94M239 145L341 145M239 145L290 166M218 94L290 22M218 94L341 43M218 94L362 94M218 94L341 145M218 94L290 166M218 94L239 145M239 43L290 22M239 43L341 43M239 43L362 94M239 43L341 145M239 43L290 166M239 43L239 145M239 43L218 94" stroke="#475569" stroke-width="1.8"/><circle cx="290" cy="22" r="12" fill="#f472b6"/><circle cx="341" cy="43" r="12" fill="#f472b6"/><circle cx="362" cy="94" r="12" fill="#f472b6"/><circle cx="341" cy="145" r="12" fill="#f472b6"/><circle cx="290" cy="166" r="12" fill="#f472b6"/><circle cx="239" cy="145" r="12" fill="#f472b6"/><circle cx="218" cy="94" r="12" fill="#f472b6"/><circle cx="239" cy="43" r="12" fill="#f472b6"/><text x="100" y="200" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">5 people</text><text x="100" y="222" font-size="16" fill="#a9b7c6" text-anchor="middle">10 pairs</text><text x="290" y="200" font-size="17" fill="#f472b6" text-anchor="middle" font-weight="700">8 people</text><text x="290" y="222" font-size="16" fill="#a9b7c6" text-anchor="middle">28 pairs</text></svg>
+'''
+
+[[visuais]]
+id = "tempo"
+secao = "rodar"
+titulo = "First it drops, then it rises"
+como = "Work done per week. The larger team's line starts below and only overtakes the other in the fifth week."
+alt = "Line chart: with 5 people, 4.5 a week; with 8, 2.5 in the first four weeks and 5.8 afterwards"
+spec = '''
+{"type": "chart", "mode": "line", "title": "", "represents": "work per week", "x": ["1", "2", "3", "4", "5", "6", "7"], "series": [{"name": "With 5", "values": [4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5]}, {"name": "With 8", "values": [2.5, 2.5, 2.5, 2.5, 5.8, 5.8, 5.8]}]}
+'''

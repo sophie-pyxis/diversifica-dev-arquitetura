@@ -1,0 +1,216 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O caminho crítico é a sequência mais longa de tarefas que dependem uma da outra. Um dia perdido nela atrasa a data final. Fora dela existe folga, e é por isso que a margem de segurança tem lugar certo."
+imagine = """
+No almoço de domingo, o feijão leva duas horas no fogo e o arroz leva vinte minutos. Se o arroz atrasar meia hora, ninguém percebe. Se o feijão atrasar dez minutos, o almoço sai dez minutos depois.
+
+Quem cozinha não vigia tudo com a mesma atenção. Vigia o feijão.
+"""
+
+[preveja]
+intro = "**O caso.** A Cooperativa Girassol, fictícia, vai abrir a loja on-line. Cada tarefa tem uma duração em dias e a lista do que precisa vir antes. O programa anda para a frente para achar o prazo e para trás para achar a folga. Números inventados."
+codigo = '''
+tarefas = {
+    "cadastro": (5, []),
+    "frete": (8, []),
+    "fotos": (10, ["cadastro"]),
+    "telas": (7, ["cadastro"]),
+    "teste": (6, ["frete", "fotos", "telas"]),
+}
+fim = {}
+for nome, (dias, antes) in tarefas.items():
+    fim[nome] = dias + max([fim[a] for a in antes], default=0)
+prazo = max(fim.values())
+limite = {nome: prazo for nome in tarefas}
+for nome, (dias, antes) in reversed(tarefas.items()):
+    for a in antes:
+        limite[a] = min(limite[a], limite[nome] - dias)
+print(f"Prazo: {prazo} dias")
+print("Folga:", {nome: limite[nome] - fim[nome] for nome in tarefas})
+'''
+pergunta = "Se as telas atrasarem 2 dias, a abertura da loja atrasa 0, 2 ou 7 dias?"
+resposta = "Zero. As telas têm 3 dias de folga, porque o teste também espera as fotos, que demoram mais. Já 2 dias perdidos no cadastro, nas fotos ou no teste atrasam a abertura em 2 dias."
+
+[rodar]
+intro = "Primeiro veja `fim` crescer. Depois veja `limite` encolher de 21 para trás. Folga zero marca o caminho crítico: cadastro, fotos e teste."
+
+[[linhas]]
+n = 1
+faz = "Abre as tarefas, em uma ordem em que cada uma vem depois das que ela precisa."
+porque = "O laço depende dessa ordem. Em um plano grande, `TopologicalSorter` a encontra."
+[[linhas]]
+n = 2
+faz = "O cadastro leva 5 dias e não espera ninguém."
+porque = "Pode começar hoje."
+[[linhas]]
+n = 3
+faz = "O contrato de frete leva 8 e também começa hoje."
+porque = "Corre ao lado do cadastro."
+[[linhas]]
+n = 4
+faz = "As fotos levam 10 e esperam o cadastro."
+porque = "Só se fotografa o produto que já existe na lista."
+[[linhas]]
+n = 5
+faz = "As telas levam 7 e também esperam o cadastro."
+porque = "Correm ao lado das fotos, se forem outras pessoas."
+[[linhas]]
+n = 6
+faz = "O teste leva 6 e espera os três."
+porque = "Quem espera três sai no ritmo do mais lento."
+[[linhas]]
+n = 8
+faz = "Prepara os dias de término."
+porque = "É a ida: do começo para o fim."
+[[linhas]]
+n = 9
+faz = "Percorre as tarefas na ordem."
+porque = "As anteriores já foram calculadas."
+[[linhas]]
+n = 10
+faz = "O fim é a duração mais o maior fim entre as anteriores."
+porque = "`default=0` cuida de quem não espera ninguém."
+[[linhas]]
+n = 11
+faz = "O prazo é o maior fim."
+porque = "21 dias, com estas durações."
+[[linhas]]
+n = 12
+faz = "Dá a todas o prazo como limite."
+porque = "É o ponto de partida da volta."
+[[linhas]]
+n = 13
+faz = "Percorre de trás para a frente."
+porque = "O limite de uma tarefa vem de quem depende dela."
+[[linhas]]
+n = 14
+faz = "Passa por cada anterior."
+porque = "Ela precisa acabar antes de a seguinte ter de começar."
+[[linhas]]
+n = 15
+faz = "Fica com o limite mais apertado."
+porque = "Se duas dependem de você, vale a mais exigente."
+[[linhas]]
+n = 16
+faz = "Mostra o prazo."
+porque = "Ele supõe que nenhuma duração vai mudar."
+[[linhas]]
+n = 17
+faz = "Mostra a folga: limite menos fim."
+porque = "Folga é quanto a tarefa pode atrasar sem mexer na data."
+
+[arquitetura]
+decisao = "A cooperativa anuncia a abertura para o dia 25: 21 dias de plano e 4 de margem, guardados entre o teste e a data. Cada tarefa fica com a sua duração provável. O preço é explicar à diretoria por que existem 4 dias \"vazios\" no fim."
+validade = """
+**As durações mudaram.** O caminho crítico muda com elas. Recalcule toda semana, e sempre que uma tarefa passar da folga.
+
+**A mesma pessoa faz duas tarefas paralelas.** O desenho das dependências não sabe disso. Inclua a pessoa na conta.
+
+**O trabalho é um fluxo de itens pequenos.** Prever pela vazão dá menos trabalho do que manter uma rede de tarefas.
+"""
+[[arquitetura.opcoes]]
+nome = "Uma margem no fim do caminho crítico"
+ganha = "Protege a data de qualquer atraso, venha de onde vier."
+custa = "Fica à vista e pode ser cortada em uma reunião."
+motivo = "Escolhida: a promessa é a data de abertura, e não a de cada tarefa."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um dia extra em cada tarefa"
+ganha = "Ninguém precisa explicar nada."
+custa = "As telas ganham margem sobre a folga que já tinham."
+motivo = "Recusada: 2 dos 5 dias iriam para tarefas que não movem a data."
+[[arquitetura.opcoes]]
+nome = "Nenhuma margem"
+ganha = "A menor data possível, 21."
+custa = "Um dia ruim nas fotos quebra a promessa."
+motivo = "Recusada: as fotos dependem de produtores e do tempo."
+
+[quebre]
+intro = "O painel vigia só as tarefas que eram críticas no primeiro dia. As telas cresceram de 7 para 12 dias, e ele não avisou."
+codigo = '''
+planejado = {"cadastro": 5, "fotos": 10, "teste": 6}
+atual = {"cadastro": 5, "fotos": 10, "teste": 6, "telas": 12, "frete": 8}
+atrasos = [nome for nome in planejado if atual[nome] > planejado[nome]]
+print("Críticas atrasadas:", atrasos)
+print("Abertura mantida:", sum(planejado.values()), "dias")
+'''
+ler = "Lista vazia e prazo mantido, sem nenhum erro. Acontece que as telas passaram a terminar no dia 17, depois das fotos, no dia 15. A folga de 3 dias acabou e o caminho crítico mudou de lugar. O painel continuou olhando para o caminho antigo."
+conserto = '''
+atual = {"cadastro": 5, "fotos": 10, "teste": 6, "telas": 12, "frete": 8}
+caminhos = [["cadastro", "fotos", "teste"], ["cadastro", "telas", "teste"], ["frete", "teste"]]
+
+def duracao(caminho):
+    return sum(atual[nome] for nome in caminho)
+
+critico = max(caminhos, key=duracao)
+print("Caminho crítico hoje:", critico)
+print("Abertura:", duracao(critico), "dias")
+'''
+porque = "O caminho é recalculado com as durações de hoje. São 23 dias, e agora quem merece atenção são as telas. Um projeto pequeno pode listar os caminhos à mão; um grande usa a ida e a volta do começo da aula."
+
+[agora]
+pedido = "Volte às durações do começo. Descobriram que a mesma pessoa faz as fotos e as telas, então uma espera a outra. Compare o prazo com e sem essa espera, e diga quantos dias o plano escondia."
+dica = "Ponha o cálculo de ida em uma função. No segundo plano, `telas` espera também `fotos`."
+solucao = '''
+def prazo(tarefas):
+    fim = {}
+    for nome, (dias, antes) in tarefas.items():
+        fim[nome] = dias + max([fim[a] for a in antes], default=0)
+    return max(fim.values())
+
+plano = {
+    "cadastro": (5, []),
+    "frete": (8, []),
+    "fotos": (10, ["cadastro"]),
+    "telas": (7, ["cadastro"]),
+    "teste": (6, ["frete", "fotos", "telas"]),
+}
+uma_pessoa = plano | {"telas": (7, ["cadastro", "fotos"])}
+print("Pessoas diferentes:", prazo(plano), "dias")
+print("Uma pessoa só:", prazo(uma_pessoa), "dias")
+print("Escondidos:", prazo(uma_pessoa) - prazo(plano), "dias")
+'''
+explica = "São 28 dias em vez de 21, e a margem de 4 não cobre os 7 que faltavam. Antes de aumentar a margem, vale pedir ajuda para as telas. Margem serve para o que varia; aqui faltava uma pessoa no plano."
+
+[lembrar]
+resumo = "Vigie o feijão, recalcule quando algo muda e guarde a margem perto da data prometida."
+[[lembrar.perguntas]]
+p = "O que quer dizer folga zero?"
+r = "Que qualquer atraso naquela tarefa atrasa a data final. As tarefas com folga zero formam o caminho crítico."
+[[lembrar.perguntas]]
+p = "O caminho crítico pode mudar no meio do projeto?"
+r = "Pode, e costuma mudar. Quando uma tarefa fora dele passa da folga, o caminho passa por ela."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"onde você colocaria a margem de um projeto?\""
+r = "No fim do caminho crítico, à vista, com regra de uso. Verifico também quem está em duas tarefas ao mesmo tempo, porque o método supõe recursos à vontade. E digo que durações de um número só escondem incerteza."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kelley e Walker (1959), Critical-path planning and scheduling"
+url = "https://doi.org/10.1145/1460299.1460318"
+apoia = "O artigo que apresentou o planejamento por caminho crítico para prever, comparar planos e acompanhar o avanço. DOI 10.1145/1460299.1460318."
+[[fontes]]
+tipo = "cientifica"
+texto = "MacCrimmon e Ryavec (1964), An Analytical Study of the PERT Assumptions"
+url = "https://doi.org/10.1287/opre.12.1.16"
+apoia = "Quando as durações são incertas, o estudo trata de quão crítica cada tarefa é, em vez de um só caminho fixo. DOI 10.1287/opre.12.1.16."
+
+[[visuais]]
+id = "rede"
+secao = "rodar"
+titulo = "O caminho grosso define a data"
+como = "Leia da esquerda para a direita. O ponto anda no caminho crítico: 5 + 10 + 6 = 21 dias."
+alt = "Rede de cinco tarefas: cadastro leva a fotos e telas; fotos, telas e frete levam a teste. O caminho cadastro, fotos e teste está destacado"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="10" y="62" width="112" height="54" rx="8" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="66" y="84.5" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">cadastro</text><text x="66" y="104.5" text-anchor="middle" font-size="15" fill="#b9c5d2">5 dias</text><rect x="148" y="20" width="104" height="54" rx="8" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="200" y="42.5" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">fotos</text><text x="200" y="62.5" text-anchor="middle" font-size="15" fill="#b9c5d2">10 dias</text><rect x="148" y="104" width="104" height="54" rx="8" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="200" y="126.5" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">telas</text><text x="200" y="146.5" text-anchor="middle" font-size="15" fill="#b9c5d2">folga 3</text><rect x="148" y="188" width="104" height="54" rx="8" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="200" y="210.5" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">frete</text><text x="200" y="230.5" text-anchor="middle" font-size="15" fill="#b9c5d2">folga 7</text><rect x="284" y="62" width="106" height="54" rx="8" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="337" y="84.5" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">teste</text><text x="337" y="104.5" text-anchor="middle" font-size="15" fill="#b9c5d2">6 dias</text><path d="M122 82L144 56M252 50L280 78" stroke="#facc15" stroke-width="6"/><path d="M122 98L146 122" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M146 122L142.6 110.5L134.5 118.6z" fill="#94a3b8"/><path d="M252 128L296 128L296 118" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M296 118L290.2 128.5L301.8 128.5z" fill="#94a3b8"/><path d="M252 214L350 214L350 118" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M350 118L344.2 128.5L355.8 128.5z" fill="#94a3b8"/><path d="M148 50l-3 13-10-8zM284 82l-13-3 8-10z" fill="#facc15"/><circle class="pulso" r="6" fill="#fb8b8b"><animateMotion dur="3.6s" repeatCount="indefinite" path="M122 82L148 50L252 50L284 82L390 82"/></circle><text x="392" y="44" font-size="16" fill="#facc15" text-anchor="end">dia 21</text></svg>
+'''
+
+[[visuais]]
+id = "margem"
+secao = "quebre"
+titulo = "As telas passaram das fotos"
+como = "Término de cada tarefa que o teste espera, em dias. A barra mais comprida é quem manda na data."
+alt = "Três barras: frete termina no dia 8, fotos no dia 15 e telas no dia 17, com o plano antigo das telas marcado no dia 12"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><text x="104" y="48" font-size="16" fill="#a9b7c6" text-anchor="end">frete</text><rect x="114" y="30" width="120" height="28" rx="4" fill="#94a3b8"/><text x="244" y="50" font-size="16" fill="#e6edf3" text-anchor="start">dia 8</text><text x="104" y="98" font-size="16" fill="#a9b7c6" text-anchor="end">fotos</text><rect x="114" y="80" width="225" height="28" rx="4" fill="#6aaeff"/><text x="330" y="100" font-size="16" fill="#0f1419" text-anchor="end" font-weight="700">dia 15</text><text x="104" y="148" font-size="16" fill="#facc15" text-anchor="end" font-weight="700">telas</text><rect x="114" y="130" width="255" height="28" rx="4" fill="#facc15"/><text x="360" y="150" font-size="16" fill="#0f1419" text-anchor="end" font-weight="700">dia 17</text><path d="M294 124L294 164" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="294" y="188" font-size="15" fill="#fb8b8b" text-anchor="middle">plano antigo: dia 12</text></svg>
+'''

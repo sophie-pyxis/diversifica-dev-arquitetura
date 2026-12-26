@@ -1,0 +1,174 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Três trabalhos em fatias terminam quase juntos, e tarde. Os mesmos três em sequência terminam um a um, e o primeiro sai muito antes. O custo de retomar cada um piora a conta, mas a espera já existe sem ele."
+imagine = """
+Uma costureira tem três vestidos para fazer. Se costurar um pouco de cada por dia, as três clientes esperam até o fim do mês. Se terminar um de cada vez, a primeira cliente sai na primeira semana, a segunda na segunda, e a última espera o mesmo que esperaria antes.
+
+E há o tempo de trocar a linha, a agulha e lembrar onde parou.
+"""
+
+[preveja]
+intro = "**O caso.** Uma pessoa tem três relatórios de 30 horas. O programa compara duas agendas: terminar um por vez, ou fazer 3 horas de cada em rodízio. Cada troca custa meia hora para retomar. Esse valor foi inventado: em laboratório o custo medido é de frações de segundo a segundos, em tarefas muito menores."
+codigo = '''
+def simular(tarefas, fatia, troca):
+    falta, hora, fim, ultima = dict(tarefas), 0, {}, None
+    while falta:
+        for nome in list(falta):
+            hora += troca if ultima not in (None, nome) else 0
+            feito = min(fatia, falta[nome])
+            hora, ultima = hora + feito, nome
+            falta[nome] -= feito
+            if falta[nome] == 0:
+                fim[nome] = hora
+                del falta[nome]
+    return fim
+
+trabalhos = {"A": 30, "B": 30, "C": 30}
+for agenda, fatia in [("um por vez", 30), ("rodízio", 3)]:
+    print(agenda, simular(trabalhos, fatia, 0.5))
+'''
+pergunta = "Um por vez, o relatório A fica pronto na hora 30. No rodízio, ele fica pronto perto da hora 30, 60 ou 100?"
+resposta = "Perto de 100: na hora 97,5. As fatias de B e C entram na frente dele o tempo todo. O último relatório também atrasa, da hora 91 para a 104,5, por causa das 29 trocas em vez de 2."
+
+[rodar]
+intro = "Compare o primeiro valor de cada linha, e depois o último. A diferença do primeiro é enorme. A do último vem só do custo das trocas."
+
+[[linhas]]
+n = 1
+faz = "Cria a função que recebe os trabalhos, a fatia e o custo de trocar."
+porque = "Mudar a fatia muda a agenda; o trabalho é igual."
+[[linhas]]
+n = 2
+faz = "Prepara o que falta, o relógio, os fins e a última tarefa."
+porque = "`dict(tarefas)` copia, para não estragar a lista original."
+[[linhas]]
+n = 3
+faz = "Repete enquanto houver trabalho."
+porque = "As duas agendas usam esta mesma regra."
+[[linhas]]
+n = 4
+faz = "Passa por cada trabalho que ainda falta."
+porque = "`list` faz uma cópia, porque o dicionário vai perder itens no caminho."
+[[linhas]]
+n = 5
+faz = "Soma a troca se a tarefa for outra."
+porque = "Continuar na mesma tarefa não paga nada."
+[[linhas]]
+n = 6
+faz = "Escolhe a fatia ou o resto, o que for menor."
+porque = "O último pedaço pode ser menor que a fatia."
+[[linhas]]
+n = 7
+faz = "Avança o relógio e lembra a tarefa."
+porque = "É uma pessoa só: enquanto ela faz uma, as outras esperam."
+[[linhas]]
+n = 8
+faz = "Desconta o que foi feito."
+porque = "O esforço de cada relatório continua sendo 30 horas."
+[[linhas]]
+n = 9
+faz = "Pergunta se acabou."
+porque = "Quase pronto ainda não serve a quem espera."
+[[linhas]]
+n = 10
+faz = "Anota a hora do fim."
+porque = "É o número que interessa a quem pediu."
+[[linhas]]
+n = 11
+faz = "Tira o trabalho da lista."
+porque = "O rodízio fica menor."
+[[linhas]]
+n = 12
+faz = "Devolve os três fins."
+porque = "Olhar só o último esconderia a diferença principal."
+[[linhas]]
+n = 14
+faz = "Cria três relatórios iguais."
+porque = "Tamanhos iguais deixam o efeito mais visível."
+[[linhas]]
+n = 15
+faz = "Define as duas agendas."
+porque = "Fatia de 30 quer dizer terminar antes de passar adiante."
+[[linhas]]
+n = 16
+faz = "Mostra os fins de cada agenda."
+porque = "Mesma pessoa, mesmas 90 horas de trabalho."
+
+[quebre]
+intro = "Alguém quis provar que alternar não custa nada. Zerou o custo de troca e comparou o dia em que tudo fica pronto."
+codigo = '''
+um_por_vez = {"A": 30, "B": 60, "C": 90}
+rodizio = {"A": 84, "B": 87, "C": 90}
+for nome, fins in [("um por vez", um_por_vez), ("rodízio", rodizio)]:
+    print(f"{nome}: tudo pronto na hora {max(fins.values())}")
+print("Tanto faz")
+'''
+ler = "As duas linhas dizem 90, e a conclusão parece certa. O `max` olha só para quem saiu por último. Quem pediu o relatório A esperou 84 horas em vez de 30, e esse número não aparece na tela."
+conserto = '''
+um_por_vez = {"A": 30, "B": 60, "C": 90}
+rodizio = {"A": 84, "B": 87, "C": 90}
+for nome, fins in [("um por vez", um_por_vez), ("rodízio", rodizio)]:
+    espera = sum(fins.values()) / len(fins)
+    print(f"{nome}: primeiro na hora {min(fins.values())}, espera média {espera:.0f}")
+'''
+porque = "A espera média mostra os três clientes: 60 horas contra 87, mesmo com troca de graça. O motivo para terminar antes de começar outro vale também para quem troca de assunto sem esforço nenhum."
+
+[agora]
+pedido = "Agora os trabalhos têm tamanhos diferentes: A com 30 horas, B com 5 e C com 10. Fazendo um por vez, com meia hora por troca, compare a espera média na ordem A, B, C e na ordem do menor para o maior."
+dica = "Sem rodízio, a conta é uma soma acumulada: cada fim é o fim anterior, mais a troca, mais o tamanho."
+solucao = '''
+def espera_media(horas, troca=0.5):
+    relogio, fins = -troca, []
+    for h in horas:
+        relogio += troca + h
+        fins.append(relogio)
+    return fins, sum(fins) / len(fins)
+
+for nome, ordem in [("chegada", [30, 5, 10]), ("menor antes", [5, 10, 30])]:
+    fins, media = espera_media(ordem)
+    print(f"{nome}: {fins}, espera média {media:.1f}")
+'''
+explica = "A média cai de 37,2 para 22,2 horas, e o fim de tudo continua na hora 46. Quem paga é o trabalho grande, que espera mais. Menor antes ajuda a média; um prazo legal ou alguém parado esperando pode mudar a ordem."
+
+[lembrar]
+resumo = "Em fatias, todo mundo espera pelo fim; em sequência, só o último."
+[[lembrar.perguntas]]
+p = "Por que o rodízio atrasa mesmo sem custo de troca?"
+r = "Porque cada fatia de um trabalho é espera para os outros. O total de horas é o mesmo, e as entregas se juntam no fim."
+[[lembrar.perguntas]]
+p = "Quando vale a pena trocar de tarefa?"
+r = "Quando a atual está parada esperando alguém, quando a outra libera uma pessoa bloqueada ou quando há algo urgente de verdade. Deixe anotado o próximo passo antes de sair."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"você é bom em fazer muitas coisas ao mesmo tempo?\""
+r = "Respondo que consigo cuidar de vários assuntos e que procuro terminar um antes de abrir outro. Explico a conta da espera e pergunto como o time escolhe a ordem."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rubinstein, Meyer e Evans (2001), Executive control of cognitive processes in task switching"
+url = "https://doi.org/10.1037/0096-1523.27.4.763"
+apoia = "Em quatro experimentos, alternar tarefas trouxe custo de tempo, maior com regras complexas e menor com pistas sobre a próxima tarefa. Eram tarefas curtas de laboratório, e não trabalho de escritório. DOI 10.1037/0096-1523.27.4.763."
+[[fontes]]
+tipo = "cientifica"
+texto = "Vasilescu e outros (2016), The sky is not the limit: multitasking across GitHub projects"
+url = "https://doi.org/10.1145/2884781.2884875"
+apoia = "Quem contribui para muitos projetos teve produtividade maior quando se concentrou em poucos por dia. É uma associação em dados do GitHub, e não uma prova de causa. DOI 10.1145/2884781.2884875."
+
+[[visuais]]
+id = "vestidos"
+secao = "imagine"
+titulo = "Um vestido pronto serve a alguém; três pela metade, a ninguém"
+como = "Ilustração do mesmo dia nas duas agendas. Em cima, um vestido pronto. Embaixo, três começados."
+alt = "Em cima, um vestido rosa completo e dois moldes tracejados; embaixo, três vestidos com só um terço pintado"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><path d="M40 34l12-14h8q8 10 16 0h8l12 14-12 12-4-4v18l18 52H38l18-52V42l-4 4z" fill="#f472b6"/><g fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5 5"><path d="M125 34l12-14h8q8 10 16 0h8l12 14-12 12-4-4v18l18 52H123l18-52V42l-4 4z"/><path d="M210 34l12-14h8q8 10 16 0h8l12 14-12 12-4-4v18l18 52H208l18-52V42l-4 4z"/></g><text x="292" y="60" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">um por vez</text><text x="292" y="84" font-size="15" fill="#a9b7c6" text-anchor="start">1 pronto</text><path d="M16 142L384 142" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5 5"><path d="M40 178l12-14h8q8 10 16 0h8l12 14-12 12-4-4v18l18 52H38l18-52V186l-4 4z"/><path d="M125 178l12-14h8q8 10 16 0h8l12 14-12 12-4-4v18l18 52H123l18-52V186l-4 4z"/><path d="M210 178l12-14h8q8 10 16 0h8l12 14-12 12-4-4v18l18 52H208l18-52V186l-4 4z"/></g><path d="M49 224h38l11 32H38zM134 224h38l11 32h-60zM219 224h38l11 32h-60z" fill="#f472b6"/><text x="292" y="204" font-size="17" fill="#fb8b8b" text-anchor="start" font-weight="700">rodízio</text><text x="292" y="228" font-size="15" fill="#a9b7c6" text-anchor="start">0 prontos</text><text x="150" y="282" font-size="15" fill="#a9b7c6" text-anchor="middle">o mesmo dia, as mesmas horas</text></svg>
+'''
+
+[[visuais]]
+id = "agendas"
+secao = "rodar"
+titulo = "As bandeiras se espalham em uma agenda e se juntam na outra"
+como = "O tempo corre da esquerda para a direita. Cada bandeira é um relatório entregue, com a hora."
+alt = "Duas linhas do tempo: a primeira com entregas nas horas 30, 60 e 91; a segunda com fatias alternadas e entregas nas horas 97, 101 e 104"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="16" y="28" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">um por vez</text><rect x="16" y="70" width="102" height="34" rx="3" fill="#6aaeff"/><text x="67" y="93" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">A</text><path d="M118 104V48l-16 7 16 7" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><rect x="120" y="70" width="102" height="34" rx="3" fill="#f472b6"/><text x="171" y="93" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">B</text><path d="M222 104V48l-16 7 16 7" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><rect x="223" y="70" width="102" height="34" rx="3" fill="#facc15"/><text x="274" y="93" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">C</text><path d="M325 104V48l-16 7 16 7" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><text x="118" y="124" font-size="15" fill="#a9b7c6" text-anchor="middle">30 h</text><text x="222" y="124" font-size="15" fill="#a9b7c6" text-anchor="middle">60,5 h</text><text x="326" y="124" font-size="15" fill="#a9b7c6" text-anchor="middle">91 h</text><text x="16" y="164" font-size="17" fill="#fb8b8b" text-anchor="start" font-weight="700">rodízio</text><rect x="16.0" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="27.9" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="39.8" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="51.7" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="63.6" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="75.5" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="87.4" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="99.3" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="111.2" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="123.1" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="135.0" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="146.9" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="158.8" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="170.7" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="182.6" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="194.5" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="206.4" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="218.3" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="230.2" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="242.1" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="254.0" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="265.9" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="277.8" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="289.7" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="301.6" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="313.5" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="325.4" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><rect x="337.3" y="190" width="9.2" height="34" rx="1" fill="#6aaeff"/><rect x="349.2" y="190" width="9.2" height="34" rx="1" fill="#f472b6"/><rect x="361.1" y="190" width="9.2" height="34" rx="1" fill="#facc15"/><path d="M348 224V174l-9 5 9 5" fill="#34d399" stroke="#34d399" stroke-width="2"/><path d="M359 224V174l-9 5 9 5" fill="#34d399" stroke="#34d399" stroke-width="2"/><path d="M371 224V174l-9 5 9 5" fill="#34d399" stroke="#34d399" stroke-width="2"/><text x="384" y="246" font-size="15" fill="#a9b7c6" text-anchor="end">97,5 h, 101 h e 104,5 h</text></svg>
+'''

@@ -1,0 +1,206 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A margin hidden in every task tends to get lost, because whoever finishes early says nothing and the next task waits for its date. The same margin pooled at the end of the project, in plain sight, absorbs a delay from any task."
+imagine = """
+Five friends travel together. If each one secretly keeps 50 pounds "for emergencies" and a tyre bursts, four notes stay in pockets and there isn't enough money at the garage.
+
+If the group puts the 250 in a single envelope, the tyre is paid for. And everyone knows how much is left.
+"""
+
+[preveja]
+intro = "**The case.** A fictional print shop has five tasks in sequence and promised 70 days. In diary A, each task gets 14 days and the next only starts on its date, even if the previous one ends early. In diary B, the next starts as soon as the previous one ends, and the spare time stays at the end. Durations are drawn between 7 and 20 days, with 9 as the most likely. All invented."
+codigo = '''
+from random import Random
+
+def simulate(wait_for_date, times=10000):
+    rng = Random(17)
+    ends = []
+    for _ in range(times):
+        day = 0
+        for task in range(5):
+            if wait_for_date:
+                day = max(day, task * 14)
+            day += rng.triangular(7, 20, 9)
+        ends.append(day)
+    return sum(ends) / times, sum(e <= 70 for e in ends) / times
+
+for name, wait in [("margin in every task", True), ("margin at the end", False)]:
+    mean, chance = simulate(wait)
+    print(f"{name}: ends on day {mean:.0f} on average; {chance:.0%} by day 70")
+'''
+pergunta = "Both diaries promise 70 days and draw the same durations. Is the chance of keeping the promise equal, higher with margin in every task or higher with margin at the end?"
+resposta = "Higher with the margin at the end: 94% against 66%. In diary A, a day gained vanishes, and a day lost is passed on. In B, the days gained pay for the days lost."
+
+[rodar]
+intro = "The whole difference sits in one `if`. Remove the `max` in your head and the two diaries become the same."
+
+[[linhas]]
+n = 1
+faz = "Brings in the random generator."
+porque = "The fixed seed gives both diaries the same durations."
+[[linhas]]
+n = 3
+faz = "Creates the function; `wait_for_date` chooses the diary."
+porque = "Only one rule changes, so the effect comes from it."
+[[linhas]]
+n = 4
+faz = "Prepares the generator."
+porque = "It starts afresh, the same way, in each call."
+[[linhas]]
+n = 5
+faz = "Opens the list of finishing days."
+porque = "Each entry is a simulated project."
+[[linhas]]
+n = 6
+faz = "Repeats the project 10,000 times."
+porque = "A single project might be lucky."
+[[linhas]]
+n = 7
+faz = "Starts on day zero."
+porque = "Both diaries set off together."
+[[linhas]]
+n = 8
+faz = "Goes through the five tasks."
+porque = "They depend on one another."
+[[linhas]]
+n = 9
+faz = "Checks whether this diary waits for the date."
+porque = "It is common behaviour, not a flaw of character: the next person planned for that day."
+[[linhas]]
+n = 10
+faz = "Doesn't let the task start before its date."
+porque = "This is where time gained disappears."
+[[linhas]]
+n = 11
+faz = "Adds the drawn duration."
+porque = "`triangular` takes the minimum, the maximum and the most likely value."
+[[linhas]]
+n = 12
+faz = "Stores the finishing day."
+porque = "It will serve both measures."
+[[linhas]]
+n = 13
+faz = "Returns the mean and the share that kept the promise."
+porque = "The mean alone doesn't tell the risk."
+[[linhas]]
+n = 15
+faz = "Defines the two diaries."
+porque = "The promise is the same: 70 days."
+[[linhas]]
+n = 16
+faz = "Simulates each one."
+porque = "The same durations, different rules."
+[[linhas]]
+n = 17
+faz = "Shows the result."
+porque = "The mean drops from 69 to 60 days with nobody working faster."
+
+[arquitetura]
+decisao = "The print shop pools the margin at the end and agrees that whoever is finishing gives a day's notice. The price is that the next person loses a fixed starting date, and the margin is exposed to anyone who wants to cut it."
+validade = """
+**The next step can't start early.** A hired machine, a booked trip or a supplier with a fixed date: there, a margin per step makes sense.
+
+**The margin became a hidden target.** If the board counts on 70 days minus the margin, it no longer exists.
+
+**The tasks run late together.** A shared cause empties the whole envelope at once.
+"""
+[[arquitetura.opcoes]]
+nome = "A single margin at the end"
+ganha = "A 94% chance in this model, and its use is in plain sight."
+custa = "Needs notice between people and a frank talk with the board."
+motivo = "Chosen: every task in the print shop can start early."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Margin in every task"
+ganha = "Each person has a fixed date."
+custa = "A 66% chance with the same promise."
+motivo = "Turned down for this project."
+[[arquitetura.opcoes]]
+nome = "No margin, with daily chasing"
+ganha = "A shorter promise in the meeting."
+custa = "The delay shows up anyway, with more strain."
+motivo = "Turned down: chasing doesn't change how much durations vary."
+
+[quebre]
+intro = "Two projects have used half of their margin. The alert looks only at that and gives both the same colour."
+codigo = '''
+projects = {"catalogue": (0.20, 0.50), "posters": (0.90, 0.50)}
+for name, (done, used) in projects.items():
+    colour = "red" if used > 0.66 else "amber" if used > 0.33 else "green"
+    print(f"{name}: margin used {used:.0%}, {colour}")
+'''
+ler = "Both show amber. One has 90% of the work done and is fine. The other used half of its margin on 20% of the work: at that pace, it runs out at around 40%. The program received the number that would show it, `done`, and never used it."
+conserto = '''
+projects = {"catalogue": (0.20, 0.50), "posters": (0.90, 0.50)}
+for name, (done, used) in projects.items():
+    pace = used / done
+    colour = "red" if pace > 1.5 else "amber" if pace > 1 else "green"
+    print(f"{name}: uses {pace:.1f} times the expected margin, {colour}")
+'''
+porque = "The margin used is compared with the work done. Above 1, it will run out before the project does if the pace continues. The limits 1 and 1.5 belong to this lesson: choose your own and agree what each colour sets in motion."
+
+[agora]
+pedido = "How much should be pooled? Each task had 6 days of margin. Compare two rules for projects of 4, 9 and 25 tasks: half of the sum of the margins, and the square root of the sum of the squares."
+dica = "With equal margins, the second rule gives 6 times the square root of the number of tasks. It assumes independent tasks, as in PERT."
+solucao = '''
+from math import sqrt
+for tasks in [4, 9, 25]:
+    margins = [6] * tasks
+    half = sum(margins) / 2
+    root = sqrt(sum(m ** 2 for m in margins))
+    print(f"{tasks} tasks: half {half:.0f} days, root {root:.0f} days")
+'''
+explica = "With 4 tasks, both rules give 12 days. With 25, half asks for 75 and the root asks for 30. A 2001 study warns that the half rule can seriously overestimate the protection. The root can fall short when tasks share causes of delay. Compare with the simulation before promising."
+
+[lembrar]
+resumo = "A single envelope, in plain sight, compared with the distance covered."
+[[lembrar.perguntas]]
+p = "Why does the margin per task get lost?"
+r = "Because time gained isn't passed on and time lost is. If everyone started as soon as they could, the difference would vanish."
+[[lembrar.perguntas]]
+p = "How do you know if the margin is going too soon?"
+r = "Compare the share used with the share of work completed. Half the margin with 90% done is fine; with 20% done, it isn't."
+[[lembrar.perguntas]]
+p = "In an interview: \"the board saw the margin and wants to cut it\""
+r = "I show what it buys: in this example, the chance of keeping the date. I ask what being late costs. If the cost is low, it can be cut, and the risk stays with whoever decided."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Herroelen and Leus (2001), On the merits and pitfalls of critical chain scheduling"
+url = "https://doi.org/10.1016/S0272-6963(01)00054-7"
+apoia = "A critical analysis of the single margin: the 50% rule can seriously overestimate the protection, and updating the plan regularly gave the best estimates. DOI 10.1016/S0272-6963(01)00054-7."
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation, random"
+url = "https://docs.python.org/3/library/random.html"
+apoia = "`triangular` draws between a minimum and a maximum, with a most likely value."
+
+[[visuais]]
+id = "envelope"
+secao = "imagine"
+titulo = "The same sum protects more when it is pooled"
+como = "Illustration. On the left, five notes in five pockets. On the right, all five in one envelope beside the tyre."
+alt = "Five people, each with a 50 note; beside them, an envelope with 250 and a patched tyre"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><circle cx="40" cy="40" r="10" fill="#8d5524"/><path d="M24 76v-10q0-14 16-14t16 14v10z" fill="#6aaeff"/><circle cx="96" cy="40" r="10" fill="#f3c9a5"/><path d="M80 76v-10q0-14 16-14t16 14v10z" fill="#f472b6"/><circle cx="152" cy="40" r="10" fill="#c98f62"/><path d="M136 76v-10q0-14 16-14t16 14v10z" fill="#34d399"/><circle cx="68" cy="122" r="10" fill="#5c3a21"/><path d="M52 158v-10q0-14 16-14t16 14v10z" fill="#c084fc"/><circle cx="124" cy="122" r="10" fill="#e0ac69"/><path d="M108 158v-10q0-14 16-14t16 14v10z" fill="#facc15"/><g fill="#86efac" stroke="#14532d" stroke-width="1.5"><rect x="22" y="80" width="36" height="19" rx="2"/><rect x="78" y="80" width="36" height="19" rx="2"/><rect x="134" y="80" width="36" height="19" rx="2"/><rect x="50" y="162" width="36" height="19" rx="2"/><rect x="106" y="162" width="36" height="19" rx="2"/></g><text x="40" y="95" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">50</text><text x="96" y="95" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">50</text><text x="152" y="95" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">50</text><text x="68" y="177" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">50</text><text x="124" y="177" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">50</text><path d="M192 20L192 190" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/><g class="move"><rect x="228" y="26" width="112" height="40" rx="3" fill="#86efac"/><animateTransform attributeName="transform" type="translate" values="0 0;0 6;0 0" dur="3s" repeatCount="indefinite"/></g><path d="M214 48h140v66H214z" fill="#e6edf3"/><path d="M214 48l70 40 70-40" fill="none" stroke="#94a3b8" stroke-width="3"/><text x="284" y="108" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">250</text><circle cx="284" cy="160" r="32" fill="#334155"/><circle cx="284" cy="160" r="15" fill="#94a3b8"/><circle cx="284" cy="160" r="5" fill="#0f1419"/><path d="M302 134l14 12-6 8-14-12z" fill="#34d399"/><text x="96" y="218" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">short at the garage</text><text x="288" y="218" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">repair paid for</text></svg>
+'''
+
+[[visuais]]
+id = "chances"
+secao = "rodar"
+titulo = "The same promise, 28 points apart"
+como = "Each square is 5 projects in every 100. Green with a tick kept to 70 days; an empty one was late."
+alt = "Two sets of twenty squares: 13 filled with margin in every task and 19 filled with margin at the end"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><text x="16" y="34" font-size="17" fill="#fb8b8b" text-anchor="start" font-weight="700">margin in every task: 66%</text><rect x="16" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M24 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="53" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M61 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="90" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M98 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="127" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M135 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="164" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M172 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="201" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M209 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="238" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M246 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="275" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M283 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="312" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M320 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="349" y="46" width="32" height="30" rx="4" fill="#34d399"/><path d="M357 62l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="16" y="82" width="32" height="30" rx="4" fill="#34d399"/><path d="M24 98l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="53" y="82" width="32" height="30" rx="4" fill="#34d399"/><path d="M61 98l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="90" y="82" width="32" height="30" rx="4" fill="#34d399"/><path d="M98 98l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="128" y="83" width="30" height="28" rx="4" fill="none" stroke="#fb8b8b" stroke-width="2"/><rect x="165" y="83" width="30" height="28" rx="4" fill="none" stroke="#fb8b8b" stroke-width="2"/><rect x="202" y="83" width="30" height="28" rx="4" fill="none" stroke="#fb8b8b" stroke-width="2"/><rect x="239" y="83" width="30" height="28" rx="4" fill="none" stroke="#fb8b8b" stroke-width="2"/><rect x="276" y="83" width="30" height="28" rx="4" fill="none" stroke="#fb8b8b" stroke-width="2"/><rect x="313" y="83" width="30" height="28" rx="4" fill="none" stroke="#fb8b8b" stroke-width="2"/><rect x="350" y="83" width="30" height="28" rx="4" fill="none" stroke="#fb8b8b" stroke-width="2"/><text x="16" y="138" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">margin at the end: 94%</text><rect x="16" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M24 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="53" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M61 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="90" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M98 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="127" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M135 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="164" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M172 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="201" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M209 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="238" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M246 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="275" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M283 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="312" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M320 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="349" y="150" width="32" height="30" rx="4" fill="#34d399"/><path d="M357 166l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="16" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M24 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="53" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M61 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="90" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M98 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="127" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M135 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="164" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M172 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="201" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M209 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="238" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M246 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="275" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M283 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="312" y="186" width="32" height="30" rx="4" fill="#34d399"/><path d="M320 202l6 7 11-14" fill="none" stroke="#0f1419" stroke-width="3"/><rect x="350" y="187" width="30" height="28" rx="4" fill="none" stroke="#fb8b8b" stroke-width="2"/></svg>
+'''
+
+[[visuais]]
+id = "ritmo"
+secao = "quebre"
+titulo = "Half used means different things"
+como = "Across, the work done; up, the margin used. Above the diagonal, the margin runs out first."
+alt = "Chart with a diagonal; catalogue at 20% done and 50% used sits above, posters at 90% done and 50% used sits below"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M60 220L340 20H60z" fill="#3f2529"/><path d="M60 220L340 20V220z" fill="#173a30"/><path d="M60 20L60 220L340 220" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 220L340 20" fill="none" stroke="#e6edf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/><circle cx="116" cy="120" r="10" fill="#fb8b8b"/><text x="132" y="112" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">catalogue</text><circle cx="312" cy="120" r="10" fill="#34d399"/><text x="296" y="144" font-size="16" fill="#e6edf3" text-anchor="end" font-weight="700">posters</text><text x="74" y="44" font-size="15" fill="#fb8b8b" text-anchor="start">runs out first</text><text x="330" y="204" font-size="15" fill="#34d399" text-anchor="end">enough to finish</text><text x="200" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">work done →</text><text x="42" y="120" font-size="15" fill="#a9b7c6" text-anchor="middle" transform="rotate(-90 42 120)">margin used →</text></svg>
+'''

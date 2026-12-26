@@ -1,0 +1,204 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Capacity for a period is what is left after holidays, on-call duty and the work that arrives unannounced. History tells you how much that usually is, and the plan starts from what is left."
+imagine = """
+A van has 12 seats. One is for the driver. Two hold child seats, and the last bench is folded away to make room for Olívia's wheelchair.
+
+If you sell 12 tickets because the paperwork says 12, someone is left on the pavement. Counting the free seats before you sell is what lets you keep the promise.
+"""
+
+[preveja]
+intro = "**The case.** The systems team of a fictional coach company has 6 people and is planning 15 working days. Some absences are already known. The rest comes from history: the share of time that went on meetings, support and urgent requests in the four previous periods. The unit is the person-day, one day of one person. Invented numbers."
+codigo = '''
+people, days = 6, 15
+on_paper = people * days
+
+absences = {"bank holiday": 6, "leave": 5, "on call": 8}
+free = on_paper - sum(absences.values())
+
+off_plan = [0.32, 0.25, 0.41, 0.30]
+mean = sum(off_plan) / len(off_plan)
+
+real = free * (1 - mean)
+bad = free * (1 - max(off_plan))
+print(f"On paper: {on_paper}. Free: {free}.")
+print(f"Real capacity: {real:.0f}. In a bad period: {bad:.0f}.")
+'''
+pergunta = "The team has 90 person-days on paper. How many are left for planned work: about 80, 65 or 50?"
+resposta = "About 50: it is 48, a little over half. In a period like the worst of the four, 42. Nobody worked less. Support and meetings are work too, but they weren't in the plan."
+
+[rodar]
+intro = "Follow the drop: 90, 71, 48. The first step down comes from the calendar. The second comes from history."
+
+[[linhas]]
+n = 1
+faz = "Stores the size of the team and of the period."
+porque = "These are the two numbers everyone already knows."
+[[linhas]]
+n = 2
+faz = "Multiplies people by days."
+porque = "It is the ceiling: true only if nobody is away or called out."
+[[linhas]]
+n = 4
+faz = "Lists the known absences, in person-days."
+porque = "One bank holiday takes a day from each of the six people."
+[[linhas]]
+n = 5
+faz = "Takes the absences away."
+porque = "There are 71 days left with someone available."
+[[linhas]]
+n = 7
+faz = "Stores the share of time that went off plan in each period."
+porque = "It is measured, not guessed. Four periods are few, and still say more than none."
+[[linhas]]
+n = 8
+faz = "Works out the mean."
+porque = "It is 32% in this history."
+[[linhas]]
+n = 10
+faz = "Takes that share from what was free."
+porque = "The percentage applies to the 71, not the 90, because that is how it was measured."
+[[linhas]]
+n = 11
+faz = "Does the same sum with the worst period."
+porque = "It shows what happens if the emergencies come back."
+[[linhas]]
+n = 12
+faz = "Shows the start of the sum."
+porque = "Readers can see where the final number came from."
+[[linhas]]
+n = 13
+faz = "Shows the average capacity and the one for a bad period."
+porque = "Two numbers let you agree what is guaranteed and what is \"if we can\"."
+
+[arquitetura]
+decisao = "The coach company plans 41 of the 48 person-days, about 85%, and leaves the rest unassigned for variation. The price is a shorter list in the meeting and a conversation about what was left out."
+validade = """
+**The history no longer looks the same.** An old system was switched off, or on-call duty moved to another team: measure again.
+
+**The team changed.** New people are still learning, and the old mean doesn't hold for this team.
+
+**The urgent work doesn't fit in 32%.** If every period is a bad one, the thing to fix is where the emergencies come from, not the plan.
+"""
+[[arquitetura.opcoes]]
+nome = "Plan 85% of real capacity"
+ganha = "Absorbs part of the variation without extra hours."
+custa = "Fewer items promised."
+motivo = "Chosen: support ranges from 25% to 41%, and someone has to handle it."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Plan the 90 days on paper"
+ganha = "The list pleases the meeting."
+custa = "Close to half gets left behind."
+motivo = "Turned down: it hides leave and support until the last day."
+[[arquitetura.opcoes]]
+nome = "Cover the gap with overtime"
+ganha = "Keeps the list in the short term."
+custa = "Cost, tiredness and working-time rules that vary by contract."
+motivo = "Turned down as a plan: at most, it suits an agreed exception."
+
+[quebre]
+intro = "Three deliveries add up to 40 days, and real capacity is 48. The program compares the totals and approves. All three need Iara, the only person who knows the ticket system, and she has 9 free days."
+codigo = '''
+deliveries = {
+    "school pass": {"Iara": 5, "everyone else": 9},
+    "seat change": {"Iara": 6, "everyone else": 8},
+    "delay board": {"Iara": 4, "everyone else": 8},
+}
+total = sum(sum(parts.values()) for parts in deliveries.values())
+print(f"Needs {total}, has 48:", "fits" if total <= 48 else "does not fit")
+'''
+ler = "The screen says it fits, and the sum is right. The total mixes days that can't be swapped: a free day of Beto's doesn't become a day of Iara's. The plan will stall with people available, because everyone is waiting for the same person."
+conserto = '''
+deliveries = {
+    "school pass": {"Iara": 5, "everyone else": 9},
+    "seat change": {"Iara": 6, "everyone else": 8},
+    "delay board": {"Iara": 4, "everyone else": 8},
+}
+available = {"Iara": 9, "everyone else": 39}
+for who, has in available.items():
+    needs = sum(parts[who] for parts in deliveries.values())
+    print(f"{who}: needs {needs}, has {has}:", "fits" if needs <= has else "does not fit")
+'''
+porque = "Counting per person shows 15 days requested against 9 free. Now there is something to decide: postpone a delivery, or set time aside for someone else to learn the ticket system with Iara. The second costs days now and protects her leave later."
+
+[agora]
+pedido = "Build the plan. The limit is 85% of 48. Mandatory work goes in first; then the list in order of importance, skipping whatever doesn't fit. Show what was left out too."
+dica = "Sort with `key` on mandatory. `sorted` keeps the order of ties, so the original importance is preserved."
+solucao = '''
+limit = 0.85 * 48
+items = [
+    ("replace the records", 20, False),
+    ("website accessibility", 14, True),
+    ("delay board", 10, False),
+    ("receipt fix", 6, False),
+]
+used, included, left_out = 0, [], []
+for name, size, mandatory in sorted(items, key=lambda i: not i[2]):
+    if used + size <= limit:
+        used += size
+        included.append(name)
+    else:
+        left_out.append(name)
+print(f"In, {used} of {limit:.0f}:", included)
+print("Out, with the decision recorded:", left_out)
+'''
+explica = "40 of 41 days go in, and the delay board stays out. The receipt fix went ahead of it because it is small. The program doesn't know whether that is good: show the swap to whoever owns the priorities, who may prefer half a board. What was left out appears by name, so nobody finds out on the last day."
+
+[lembrar]
+resumo = "Count the free seats, per person where the skill is rare, and only then promise."
+[[lembrar.perguntas]]
+p = "Why use history instead of a standard percentage?"
+r = "Because the share that goes off plan depends on the team, the system and the season. A percentage copied from elsewhere measures elsewhere."
+[[lembrar.perguntas]]
+p = "The total fits, and the plan still stalls. What should you check?"
+r = "Whether several deliveries depend on the same person or the same machine. Do the sum per scarce resource, not only for the total."
+[[lembrar.perguntas]]
+p = "In an interview: \"why do you deliver only half your capacity?\""
+r = "I show where the other half goes: leave, on-call duty and support, with the history. Then I propose reducing the largest source of emergencies and say how many days that would give back."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wiesche (2021), Interruptions in Agile Software Development Teams"
+url = "https://doi.org/10.1177/8756972821991365"
+apoia = "An exploratory study of four teams: interruptions come from programming, from interactions and from the external environment, and they can both help and hinder. DOI 10.1177/8756972821991365."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, chapter Being On-Call"
+url = "https://sre.google/sre-book/being-on-call/"
+apoia = "One company's example of capping the share of time spent on call and on operations. The figure is its own choice, not a general rule."
+[[fontes]]
+tipo = "autora"
+texto = "Liderança: planeje a capacidade com o trabalho que realmente chega (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/lideranca-planeje-a-capacidade-com-o-trabalho-que-realmente-chega-1cem"
+apoia = "A working week reconstructed, and the skill that two deliveries need at the same time."
+
+[[visuais]]
+id = "van"
+secao = "imagine"
+titulo = "Twelve on paper, seven to sell"
+como = "Illustration seen from above. Each square is a seat. The green ones are free; the others are taken."
+alt = "Van seen from above with twelve seats: one for the driver, two with child seats, two taken by the wheelchair space and seven free"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M40 40h290q36 6 44 56v28q-8 50-44 56H40q-16 0-16-16V56q0-16 16-16z" fill="#1b2f4a" stroke="#6aaeff" stroke-width="4"/><path d="M334 54q22 10 26 46v20q-4 36-26 46z" fill="#6aaeff" opacity=".35"/><rect x="70" y="30" width="40" height="12" rx="4" fill="#334155"/><rect x="70" y="178" width="40" height="12" rx="4" fill="#334155"/><rect x="270" y="30" width="40" height="12" rx="4" fill="#334155"/><rect x="270" y="178" width="40" height="12" rx="4" fill="#334155"/><rect x="288" y="60" width="34" height="34" rx="7" fill="#6aaeff"/><circle cx="305" cy="77" r="9" fill="#c98f62"/><circle cx="332" cy="77" r="9" fill="none" stroke="#e6edf3" stroke-width="3"/><rect x="288" y="128" width="34" height="34" rx="7" fill="#34d399"/><rect x="236" y="60" width="34" height="34" rx="7" fill="#facc15"/><rect x="236" y="98" width="34" height="34" rx="7" fill="#facc15"/><path d="M244 68h18v12q0 8-9 8t-9-8zM244 106h18v12q0 8-9 8t-9-8z" fill="#0f1419"/><rect x="236" y="136" width="34" height="34" rx="7" fill="#34d399"/><rect x="184" y="60" width="34" height="34" rx="7" fill="#34d399"/><rect x="184" y="98" width="34" height="34" rx="7" fill="#34d399"/><rect x="184" y="136" width="34" height="34" rx="7" fill="#34d399"/><rect x="132" y="60" width="34" height="34" rx="7" fill="#34d399"/><rect x="132" y="98" width="34" height="34" rx="7" fill="#34d399"/><g fill="none" stroke="#c084fc" stroke-width="4" stroke-linecap="round"><circle cx="78" cy="116" r="17"/><path d="M64 78v28h26l10 26"/></g><rect x="40" y="58" width="76" height="110" rx="8" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="6 5"/><text x="60" y="226" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">7 free</text><text x="172" y="226" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">2 child seats</text><text x="312" y="226" font-size="16" fill="#c084fc" text-anchor="middle" font-weight="700">2 for space</text></svg>
+'''
+
+[[visuais]]
+id = "descida"
+secao = "rodar"
+titulo = "From 90 days on paper to 48 real ones"
+como = "Each bar takes a share away. The largest drop is the work that wasn't in the plan."
+alt = "Waterfall chart starting at 90 days, losing 6 for a holiday, 5 for leave, 8 for on-call duty and 23 off plan, ending at 48"
+spec = '''
+{"type": "waterfall", "title": "", "represents": "person-days in the period", "steps": [{"label": "Paper", "value": 90, "total": true}, {"label": "Holiday", "value": -6}, {"label": "Leave", "value": -5}, {"label": "On call", "value": -8}, {"label": "Off plan", "value": -23}, {"label": "Real", "value": 48, "total": true}]}
+'''
+
+[[visuais]]
+id = "iara"
+secao = "quebre"
+titulo = "Room in the team, none left for Iara"
+como = "The box is the free time on each side. The blocks are the three deliveries. On the left, they spill over the edge."
+alt = "Two boxes: Iara's, with 9 days, holding three blocks that add up to 15 and overflow; everyone else's, with 39 days, holding blocks that add up to 25 with room left"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="100" y="26" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">Iara</text><text x="290" y="26" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">everyone else</text><rect x="60" y="176" width="80" height="50" rx="3" fill="#6aaeff"/><rect x="60" y="114" width="80" height="60" rx="3" fill="#facc15"/><rect x="60" y="72" width="80" height="40" rx="3" fill="#f472b6"/><path d="M56 136V230H144V136" fill="none" stroke="#e6edf3" stroke-width="4"/><path d="M40 136L160 136" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/><text x="100" y="207" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">5</text><text x="100" y="150" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">6</text><text x="100" y="98" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">4</text><rect x="250" y="196" width="80" height="30" rx="3" fill="#6aaeff"/><rect x="250" y="168" width="80" height="27" rx="3" fill="#facc15"/><rect x="250" y="140" width="80" height="27" rx="3" fill="#f472b6"/><path d="M246 98V230H334V98" fill="none" stroke="#e6edf3" stroke-width="4"/><text x="290" y="217" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">9</text><text x="290" y="188" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">8</text><text x="290" y="160" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">8</text><text x="290" y="122" font-size="15" fill="#34d399" text-anchor="middle">14 left</text><text x="100" y="256" font-size="15" fill="#fb8b8b" text-anchor="middle">needs 15, has 9</text><text x="290" y="256" font-size="15" fill="#a9b7c6" text-anchor="middle">needs 25, has 39</text></svg>
+'''

@@ -1,0 +1,174 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A hidden dependency is anything the plan needs and doesn't mention. Write \"I need this, from that person, before that\" and ask early: waits that run at the same time only cost the longest one."
+imagine = """
+For a street party, the neighbourhood needs a permit, a borrowed marquee and a sound system. The organiser phones the council, waits for the answer, only then calls the church, waits, and only then looks for the sound.
+
+Three phone calls on the same morning would have done it. The wait would be the permit's, and nothing more.
+"""
+
+[preveja]
+intro = "**The case.** The health team of a fictional council planned \"12 days\" to open online vaccine booking. Three cards show what is missing: what it is, who answers for it and how many days it usually takes. The work only starts once all three are in hand. Invented numbers."
+codigo = '''
+cards = [
+    ("access to the register", "health", 7),
+    ("test environment", "IT", 5),
+    ("wording of the notice", None, 2),
+]
+work = 12
+waits = [days for _, _, days in cards]
+print(f"In the plan: {work} days")
+print(f"Asking one after another: {sum(waits) + work} days")
+print(f"Asking for everything on day one: {max(waits) + work} days")
+for item, owner, _ in cards:
+    if owner is None:
+        print(f"No owner: {item}")
+'''
+pergunta = "If all three things are requested on day one, does booking open in 12, 19 or 26 days?"
+resposta = "In 19: the longest wait, 7 days, plus the 12 days of work. One request after another would give 26. The 12-day plan assumed that everything was already on the table."
+
+[rodar]
+intro = "Notice the change from `sum` to `max`. It is the only difference between the two sums, and it is worth a week."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of cards."
+porque = "Each card came from the question \"what do you need, from whom, before what?\""
+[[linhas]]
+n = 2
+faz = "Access to the register depends on the health department and takes 7 days."
+porque = "It is health data. The request needs a reason and an approval."
+[[linhas]]
+n = 3
+faz = "The environment depends on IT and takes 5."
+porque = "An environment shared with other teams has a queue."
+[[linhas]]
+n = 4
+faz = "The wording of the notice has no owner and takes 2."
+porque = "`None` is honest. Writing \"to be decided\" would hide the gap."
+[[linhas]]
+n = 6
+faz = "Stores the days of work."
+porque = "It was the only number in the plan."
+[[linhas]]
+n = 7
+faz = "Separates the waits."
+porque = "The `_` marks the fields that don't matter here."
+[[linhas]]
+n = 8
+faz = "Shows the original plan."
+porque = "It doesn't lie about the work; it says nothing about the waits."
+[[linhas]]
+n = 9
+faz = "Adds the waits to the work."
+porque = "That is what happens when each request only goes out after the previous answer."
+[[linhas]]
+n = 10
+faz = "Uses only the longest wait."
+porque = "It holds if the requests don't depend on each other. The challenge shows a case where they do."
+[[linhas]]
+n = 11
+faz = "Goes through the cards again."
+porque = "The owners still need checking."
+[[linhas]]
+n = 12
+faz = "Looks for anything without an owner."
+porque = "Two days with no owner can become ten."
+[[linhas]]
+n = 13
+faz = "Shows the item."
+porque = "It is the first subject of the next conversation."
+
+[quebre]
+intro = "Three departments are waiting for one another, and none of them knows. The program uses `TopologicalSorter`, from the standard library, to put each department after the one it needs."
+codigo = '''
+from graphlib import TopologicalSorter
+waits_for = {"purchasing": ["legal"], "legal": ["IT"], "IT": ["purchasing"]}
+order = list(TopologicalSorter(waits_for).static_order())
+print("Order:", order)
+'''
+ler = "The last line is `CycleError`, with the message `nodes are in a cycle`. The list in square brackets shows the loop, and it starts and ends at the same department. No possible order exists, and the program says so at once. At the council no message appears: each department replies \"we are waiting\"."
+conserto = '''
+from graphlib import CycleError, TopologicalSorter
+waits_for = {"purchasing": ["legal"], "legal": ["IT"], "IT": ["purchasing"]}
+try:
+    print(list(TopologicalSorter(waits_for).static_order()))
+except CycleError as error:
+    print("Circle:", " -> ".join(error.args[1]))
+waits_for["IT"] = []
+print("Order:", list(TopologicalSorter(waits_for).static_order()))
+'''
+porque = "The program now shows the loop on one line; each arrow means \"comes before\". People do the fixing: someone decides that IT starts without the purchasing paper. Without that wait, an order is left."
+
+[agora]
+pedido = "Find out who holds up the most. For each item, count how many others wait for it, directly or indirectly. The notice needs the wording; the tests need the environment and the access; opening needs the notice and the tests; the environment needs the access."
+dica = "Write a function that returns the set of everything an item needs, adding what each need also needs. `|` joins sets."
+solucao = '''
+needs = {
+    "notice": ["wording"],
+    "environment": ["access"],
+    "tests": ["environment", "access"],
+    "opening": ["notice", "tests"],
+}
+
+def everything(item):
+    found = set()
+    for before in needs.get(item, []):
+        found |= {before} | everything(before)
+    return found
+
+def held_up(item):
+    return sum(item in everything(other) for other in needs)
+
+for item in sorted(["wording", "access", "environment"], key=held_up, reverse=True):
+    print(f"{item}: {held_up(item)} waiting")
+'''
+explica = "Access holds up three items; wording and environment hold up two each. That is where the requests start. And the environment depends on the access, so those two waits add up: 7 plus 5. The real deadline goes to 24 days, not 19."
+
+[lembrar]
+resumo = "Write down who waits for whom, give each wait an owner and ask on day one."
+[[lembrar.perguntas]]
+p = "Which kinds of dependency tend to stay out of the plan?"
+r = "Something only one person knows, a shared environment, an approval and access to data."
+[[lembrar.perguntas]]
+p = "When can I use the longest wait instead of the sum?"
+r = "When the requests go out on the same day and none depends on another's answer."
+[[lembrar.perguntas]]
+p = "In an interview: \"what do you do in the first week of a project across departments?\""
+r = "I ask each person to complete \"I need X, from Y, before Z\". I gather the cards, look for circles and items without an owner, and send all the long requests on the same day."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Strode (2015), A dependency taxonomy for agile software development projects"
+url = "https://doi.org/10.1007/s10796-015-9574-1"
+apoia = "Analyses dependencies in three cases of agile development and organises them into a classification with decision rules. DOI 10.1007/s10796-015-9574-1."
+[[fontes]]
+tipo = "cientifica"
+texto = "Herbsleb and Mockus (2003), An empirical study of speed and communication in globally distributed software development"
+url = "https://doi.org/10.1109/TSE.2003.1205177"
+apoia = "Items split across sites involved more people and took about two and a half times as long as those done in one place. DOI 10.1109/TSE.2003.1205177."
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation, graphlib"
+url = "https://docs.python.org/3/library/graphlib.html"
+apoia = "`TopologicalSorter` orders by dependency and raises `CycleError` when there is a circle."
+
+[[visuais]]
+id = "circulo"
+secao = "quebre"
+titulo = "Everyone waits, and nobody is stuck on purpose"
+como = "Follow the yellow dot: it goes round and never arrives. The arrow means \"waits for\"."
+alt = "Three people in a triangle, purchasing, legal and IT, linked by arrows that form a circle"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><circle cx="200" cy="34" r="10" fill="#c98f62"/><path d="M184 70v-10q0-14 16-14t16 14v10z" fill="#6aaeff"/><text x="200" y="92" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">purchasing</text><circle cx="330" cy="180" r="10" fill="#f3c9a5"/><path d="M314 216v-10q0-14 16-14t16 14v10z" fill="#f472b6"/><text x="330" y="238" font-size="16" fill="#f472b6" text-anchor="middle" font-weight="700">legal</text><circle cx="70" cy="180" r="10" fill="#8d5524"/><path d="M54 216v-10q0-14 16-14t16 14v10z" fill="#34d399"/><text x="70" y="238" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">IT</text><path d="M246 60L318 160" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M318 160L316.5 148.1L307.2 154.8z" fill="#94a3b8"/><path d="M300 200L100 200" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M100 200L110.5 205.8L110.5 194.2z" fill="#94a3b8"/><path d="M82 160L154 60" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M154 60L143.2 65.2L152.5 71.9z" fill="#94a3b8"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M246 60L318 160L300 200L100 200L82 160L154 60z"/></circle><text x="200" y="274" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">"we are waiting"</text></svg>
+'''
+
+[[visuais]]
+id = "pedidos"
+secao = "rodar"
+titulo = "The same waits, one week less"
+como = "The blocks are days. Above, one request after another. Below, all three go out together and work starts when the longest ends."
+alt = "Above, waits of 7, 5 and 2 days in a line before 12 of work, total 26. Below, all three waits start together, total 19"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><text x="16" y="26" font-size="17" fill="#fb8b8b" text-anchor="start" font-weight="700">one request at a time: 26 days</text><rect x="16" y="42" width="96" height="34" rx="4" fill="#fb8b8b"/><rect x="114" y="42" width="68" height="34" rx="4" fill="#facc15"/><rect x="184" y="42" width="26" height="34" rx="4" fill="#c084fc"/><rect x="212" y="42" width="166" height="34" rx="4" fill="#34d399"/><text x="64" y="64" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">7</text><text x="148" y="64" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">5</text><text x="197" y="64" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">2</text><text x="295" y="64" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">work 12</text><path d="M16 104L384 104" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="16" y="134" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">all on day one: 19 days</text><rect x="16" y="150" width="96" height="28" rx="4" fill="#fb8b8b"/><rect x="16" y="182" width="68" height="28" rx="4" fill="#facc15"/><rect x="16" y="214" width="26" height="28" rx="4" fill="#c084fc"/><rect x="114" y="150" width="166" height="92" rx="4" fill="#34d399"/><text x="64" y="170" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">7</text><text x="50" y="202" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">5</text><text x="29" y="234" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">2</text><text x="197" y="202" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">work 12</text><text x="16" y="268" font-size="15" fill="#a9b7c6" text-anchor="start">access, environment and wording</text></svg>
+'''

@@ -1,0 +1,208 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Uma decisão pode sair por escrito se o pedido diz o que se decide, quem decide, até quando dá para opinar e o que acontece se ninguém responder. Uma objeção sem resposta para tudo, mesmo que seja uma só."
+imagine = """
+No grupo da família, alguém pergunta "e o domingo?". Vêm quarenta mensagens, e no sábado à noite ninguém sabe onde vai ser o almoço.
+
+Outra pessoa escreve: "Proponho a casa da Lurdes, ao meio-dia. Quem não puder, avise até quinta. Se ninguém avisar, está combinado". Na sexta, já tem gente comprando a sobremesa.
+"""
+
+[preveja]
+intro = "**O caso.** Uma rede fictícia de clínicas veterinárias precisa escolher o formato do código de consulta. Dalva é a dona da decisão e pediu a opinião de três pessoas até o dia 3. Se ninguém comentar, vale a recomendação dela. O programa aplica a regra em três situações."
+codigo = '''
+def situacao(pedido, respostas, dia):
+    objecoes = [p for p, r in respostas.items() if r == "objeção"]
+    if objecoes:
+        return "conversar com " + ", ".join(objecoes)
+    calados = [p for p in pedido["pessoas"] if p not in respostas]
+    if calados and dia < pedido["prazo"]:
+        return "esperar até o dia " + str(pedido["prazo"])
+    if calados and not pedido["reversivel"]:
+        return "confirmar com " + ", ".join(calados)
+    return "decidido: " + pedido["padrao"]
+
+pedido = {"pessoas": ["Ari", "Bento", "Caia"], "prazo": 3, "reversivel": True, "padrao": "código curto"}
+print(situacao(pedido, {"Ari": "de acordo"}, dia=1))
+print(situacao(pedido, {"Ari": "de acordo"}, dia=3))
+print(situacao(pedido | {"reversivel": False}, {"Ari": "de acordo"}, dia=3))
+'''
+pergunta = "No dia 3, Bento e Caia ainda não responderam. O programa decide, espera mais ou depende de a decisão ter volta?"
+resposta = "Depende. Com volta, o silêncio vale como combinado: \"decidido: código curto\". Sem volta, o programa pede confirmação a cada pessoa calada. Quem não respondeu pode estar de férias, e um erro difícil de desfazer não deve nascer disso."
+
+[rodar]
+intro = "As duas últimas chamadas têm o mesmo dia e as mesmas respostas. Só `reversivel` muda, e a saída muda com ele."
+
+[[linhas]]
+n = 1
+faz = "Cria a função com o pedido, as respostas e o dia."
+porque = "São os três fatos que mudam enquanto o prazo corre."
+[[linhas]]
+n = 2
+faz = "Separa quem fez objeção."
+porque = "Vem antes de tudo, porque pesa mais que o prazo."
+[[linhas]]
+n = 3
+faz = "Verifica se há alguma."
+porque = "Uma só já muda o caminho."
+[[linhas]]
+n = 4
+faz = "Manda conversar com quem objetou."
+porque = "Meia hora com duas pessoas custa menos que uma reunião com todas."
+[[linhas]]
+n = 5
+faz = "Lista quem não respondeu."
+porque = "Silêncio é um fato, e ainda não é uma opinião."
+[[linhas]]
+n = 6
+faz = "Verifica se o prazo continua aberto."
+porque = "Se todos já responderam, não há o que esperar."
+[[linhas]]
+n = 7
+faz = "Pede para esperar."
+porque = "O prazo prometido se cumpre, mesmo quando há pressa."
+[[linhas]]
+n = 8
+faz = "Verifica se a decisão é difícil de desfazer."
+porque = "Aqui o silêncio deixa de servir como resposta."
+[[linhas]]
+n = 9
+faz = "Pede confirmação a cada pessoa calada."
+porque = "Uma mensagem direta costuma resolver."
+[[linhas]]
+n = 10
+faz = "Declara a decisão."
+porque = "Ela vai para o registro, com data e motivo."
+[[linhas]]
+n = 12
+faz = "Monta o pedido."
+porque = "Os nomes, o prazo e a regra do silêncio foram escritos antes da primeira resposta."
+[[linhas]]
+n = 13
+faz = "Testa no dia 1."
+porque = "Faltam duas respostas, e há tempo."
+[[linhas]]
+n = 14
+faz = "Testa no dia 3, com volta."
+porque = "Vale o padrão combinado."
+[[linhas]]
+n = 15
+faz = "Testa no dia 3, sem volta."
+porque = "`|` cria uma cópia do pedido com um campo trocado."
+
+[arquitetura]
+decisao = "A rede decide por escrito o que é reversível e tem opções claras. O preço é esperar três dias por uma resposta que uma reunião daria em uma hora, com metade das pessoas ausentes."
+validade = """
+**Ninguém concorda sobre qual é o problema.** Uma conversa curta vem antes; o texto só ajuda quando a pergunta está clara.
+
+**Há conflito entre pessoas.** Escrito, o tom piora e as posições endurecem. Fale ao vivo.
+
+**A decisão é urgente.** Em um incidente, quem está no comando decide agora e registra depois.
+"""
+[[arquitetura.opcoes]]
+nome = "Pedido escrito, prazo de 3 dias e regra do silêncio"
+ganha = "Cada pessoa responde na sua hora, e o motivo fica registrado."
+custa = "Alguém precisa escrever bem o pedido."
+motivo = "Escolhida: o código pode ser trocado no mês seguinte."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Reunião com as quatro clínicas"
+ganha = "Dúvidas resolvidas na hora."
+custa = "Uma semana até achar um horário comum."
+motivo = "Recusada para esta; continua valendo para o que divide o grupo."
+[[arquitetura.opcoes]]
+nome = "Dalva decide sem perguntar"
+ganha = "Sai hoje."
+custa = "Quem usa o código descobre o defeito depois."
+motivo = "Recusada: perguntar custa pouco e pode evitar refazer."
+
+[quebre]
+intro = "Chegaram quatro respostas. O programa contou votos."
+codigo = '''
+respostas = {
+    "Ari": "de acordo",
+    "Bento": "de acordo",
+    "Caia": "de acordo",
+    "Dirce": "objeção: o código curto se repete entre clínicas",
+}
+a_favor = sum(r == "de acordo" for r in respostas.values())
+print("aprovado" if a_favor > len(respostas) / 2 else "recusado", f"por {a_favor} a {len(respostas) - a_favor}")
+'''
+ler = "Aprovado por 3 a 1. A Dirce apontou um defeito que faria duas consultas terem o mesmo código, e a resposta foi um placar. Três pessoas de acordo não deixam o código único."
+conserto = '''
+respostas = {
+    "Ari": "de acordo",
+    "Bento": "de acordo",
+    "Caia": "de acordo",
+    "Dirce": "objeção: o código curto se repete entre clínicas",
+}
+tratadas = {}
+abertas = {p: r for p, r in respostas.items() if r.startswith("objeção") and p not in tratadas}
+print("decidido" if not abertas else f"em aberto: {abertas}")
+tratadas["Dirce"] = "a sigla da clínica entra no código"
+abertas = {p: r for p, r in respostas.items() if r.startswith("objeção") and p not in tratadas}
+print("decidido, com o registro:" if not abertas else "em aberto", tratadas)
+'''
+porque = "A pergunta passou a ser \"a objeção foi respondida?\". Responder pode ser mudar a proposta, como aqui, ou explicar por que ela segue assim mesmo. A dona decide nos dois casos. O que não vale é ignorar."
+
+[agora]
+pedido = "Antes de enviar, confira o pedido. Escreva um programa que leia o texto e diga quais destas partes faltam: decisão, opções, recomendação, prazo, dono e silêncio (o que vale se ninguém responder)."
+dica = "Cada linha começa com o nome da parte e dois-pontos. Uma parte sem nada depois também falta."
+solucao = '''
+PARTES = ["decisão", "opções", "recomendação", "prazo", "dono", "silêncio"]
+texto = """decisão: escolher o formato do código de consulta
+opções: código curto ou código com data
+recomendação: código curto, porque cabe na etiqueta
+prazo:
+dono: Dalva"""
+
+achadas = {}
+for linha in texto.splitlines():
+    parte, _, conteudo = linha.partition(":")
+    achadas[parte] = conteudo.strip()
+faltam = [p for p in PARTES if not achadas.get(p)]
+print("Pronto para enviar" if not faltam else "Falta: " + ", ".join(faltam))
+'''
+explica = "Faltam o prazo e a regra do silêncio, as duas partes que mais se esquecem. Sem elas, a mensagem vira conversa sem fim. O programa confere a presença, e não a qualidade: uma opção falsa, posta ali para perder, passaria."
+
+[lembrar]
+resumo = "Um dono, um prazo, uma regra para o silêncio e resposta para cada objeção."
+[[lembrar.perguntas]]
+p = "Quando o silêncio pode valer como concordância?"
+r = "Quando isso foi avisado no pedido, o prazo foi razoável, as pessoas certas receberam e a decisão tem volta."
+[[lembrar.perguntas]]
+p = "Por que não resolver uma objeção por votação?"
+r = "Porque ela pode apontar um defeito real, e o defeito não some com a maioria. Responda ao conteúdo e registre a resposta."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"como você decide com um time em três fusos?\""
+r = "Pedido escrito com dono, opções, recomendação, prazo que cubra um dia útil de cada fuso e regra do silêncio. Conversa ao vivo só com quem objetou, e o resultado volta para o texto."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resnick (2014), RFC 7282: On Consensus and Humming in the IETF"
+url = "https://www.rfc-editor.org/rfc/rfc7282"
+apoia = "Documento informativo: uma objeção em aberto impede o consenso, por mais gente que esteja de acordo; uma objeção tratada pode ser deixada para trás."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Software Foundation, Decision-Making"
+url = "https://community.apache.org/committers/decisionMaking.html"
+apoia = "O consenso por silêncio: avisar a intenção em público, esperar em geral 72 horas e seguir se ninguém objetar; objeção pede motivo."
+
+[[visuais]]
+id = "grupo"
+secao = "imagine"
+titulo = "O mesmo domingo, com e sem prazo"
+como = "Ilustração de dois celulares. À esquerda, uma pergunta aberta. À direita, uma proposta com prazo e com o que acontece no silêncio."
+alt = "Dois celulares: um com muitas mensagens curtas e uma interrogação; outro com uma mensagem grande contendo lugar, prazo e regra, e um sinal de combinado"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="26" y="14" width="150" height="230" rx="18" fill="#17202c" stroke="#94a3b8" stroke-width="4"/><rect x="224" y="14" width="150" height="230" rx="18" fill="#17202c" stroke="#94a3b8" stroke-width="4"/><rect x="40" y="36" width="104" height="30" rx="10" fill="#6aaeff"/><text x="92" y="57" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">e o domingo?</text><rect x="82" y="76" width="82" height="20" rx="9" fill="#94a3b8"/><rect x="40" y="104" width="60" height="20" rx="9" fill="#94a3b8"/><rect x="96" y="132" width="68" height="20" rx="9" fill="#94a3b8"/><rect x="40" y="160" width="88" height="20" rx="9" fill="#94a3b8"/><rect x="74" y="188" width="90" height="20" rx="9" fill="#94a3b8"/><text x="101" y="234" font-size="22" fill="#fb8b8b" text-anchor="middle" font-weight="700">?</text><rect x="238" y="36" width="122" height="126" rx="12" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="299" y="64" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">casa da Lurdes</text><text x="299" y="94" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">até quinta</text><text x="299" y="124" font-size="15" fill="#e6edf3" text-anchor="middle">ninguém avisou?</text><text x="299" y="148" font-size="15" fill="#e6edf3" text-anchor="middle">combinado</text><path d="M282 202l12 14 24-30" fill="none" stroke="#34d399" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><text x="101" y="274" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">40 mensagens</text><text x="299" y="274" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">1 mensagem</text></svg>
+'''
+
+[[visuais]]
+id = "prazo"
+secao = "rodar"
+titulo = "O silêncio muda de sentido conforme a volta"
+como = "A linha é o prazo. No dia 3, o caminho se divide: com volta segue o padrão; sem volta, alguém confirma."
+alt = "Linha do dia 0 ao dia 3 com um ponto andando; no fim, uma seta para decidido e outra para confirmar com cada pessoa"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M24 116L190 116" fill="none" stroke="#6aaeff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="116" r="7" fill="#6aaeff"/><circle cx="79" cy="116" r="5" fill="#6aaeff"/><circle cx="134" cy="116" r="5" fill="#6aaeff"/><circle cx="190" cy="116" r="8" fill="#facc15"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M24 116H190"/></circle><text x="24" y="146" font-size="15" fill="#a9b7c6" text-anchor="middle">dia 0</text><text x="190" y="146" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">dia 3</text><text x="104" y="92" font-size="15" fill="#a9b7c6" text-anchor="middle">comentários</text><rect x="256" y="22" width="134" height="56" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="323" y="45.5" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">decidido</text><text x="323" y="65.5" text-anchor="middle" font-size="15" fill="#b9c5d2">vale o padrão</text><rect x="256" y="154" width="134" height="56" rx="8" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="323" y="177.5" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">confirmar</text><text x="323" y="197.5" text-anchor="middle" font-size="15" fill="#b9c5d2">um a um</text><path d="M200 108L254 58" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M254 58L242.4 60.9L250.2 69.4z" fill="#34d399"/><path d="M200 124L254 174" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M254 174L250.2 162.6L242.4 171.1z" fill="#facc15"/><text x="206" y="58" font-size="15" fill="#34d399" text-anchor="end">tem volta</text><text x="206" y="190" font-size="15" fill="#facc15" text-anchor="end">não tem volta</text></svg>
+'''

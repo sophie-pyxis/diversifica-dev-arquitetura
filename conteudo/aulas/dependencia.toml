@@ -1,0 +1,174 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Dependência escondida é tudo de que o plano precisa e não diz. Escreva \"preciso disto, daquela pessoa, antes daquilo\" e peça cedo: esperas que correm ao mesmo tempo custam só a mais longa."
+imagine = """
+Para uma festa junina na rua, a vizinhança precisa da licença, da tenda emprestada e do som. Quem organiza telefona para a prefeitura, espera a resposta, só então liga para a igreja, espera, e só então procura o som.
+
+Três telefonemas na mesma manhã resolveriam. A espera seria a da licença, e nada mais.
+"""
+
+[preveja]
+intro = "**O caso.** A equipe de saúde de uma prefeitura fictícia planejou \"12 dias\" para abrir o agendamento de vacinas pela internet. Três cartões mostram o que falta: o que é, quem responde e quantos dias costuma levar. O trabalho só começa com os três em mãos. Números inventados."
+codigo = '''
+cartoes = [
+    ("acesso ao cadastro", "saúde", 7),
+    ("ambiente de teste", "informática", 5),
+    ("texto do aviso", None, 2),
+]
+trabalho = 12
+esperas = [dias for _, _, dias in cartoes]
+print(f"No plano: {trabalho} dias")
+print(f"Pedindo um depois do outro: {sum(esperas) + trabalho} dias")
+print(f"Pedindo tudo no primeiro dia: {max(esperas) + trabalho} dias")
+for item, dono, _ in cartoes:
+    if dono is None:
+        print(f"Sem dono: {item}")
+'''
+pergunta = "Pedindo as três coisas no primeiro dia, o agendamento abre em 12, 19 ou 26 dias?"
+resposta = "Em 19: a maior espera, de 7 dias, mais os 12 de trabalho. Um pedido depois do outro daria 26. O plano de 12 dias supunha que tudo já estava na mesa."
+
+[rodar]
+intro = "Repare na troca de `sum` por `max`. É a única diferença entre as duas contas, e vale uma semana."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de cartões."
+porque = "Cada cartão nasceu da pergunta \"de que você precisa, de quem, antes de quê?\"."
+[[linhas]]
+n = 2
+faz = "O acesso ao cadastro depende da área de saúde e leva 7 dias."
+porque = "É dado de saúde. O pedido precisa de motivo e de aprovação."
+[[linhas]]
+n = 3
+faz = "O ambiente depende da informática e leva 5."
+porque = "Um ambiente dividido com outros times tem fila."
+[[linhas]]
+n = 4
+faz = "O texto do aviso não tem dono e leva 2."
+porque = "`None` é honesto. Escrever \"a definir\" esconderia o buraco."
+[[linhas]]
+n = 6
+faz = "Guarda os dias de trabalho."
+porque = "Era o único número do plano."
+[[linhas]]
+n = 7
+faz = "Separa as esperas."
+porque = "O `_` marca os campos que não interessam aqui."
+[[linhas]]
+n = 8
+faz = "Mostra o plano original."
+porque = "Ele não mente sobre o trabalho; cala sobre as esperas."
+[[linhas]]
+n = 9
+faz = "Soma as esperas ao trabalho."
+porque = "É o que acontece quando cada pedido só sai depois da resposta anterior."
+[[linhas]]
+n = 10
+faz = "Usa só a maior espera."
+porque = "Vale se os pedidos não dependem um do outro. O desafio mostra um caso em que dependem."
+[[linhas]]
+n = 11
+faz = "Percorre os cartões de novo."
+porque = "Falta olhar os donos."
+[[linhas]]
+n = 12
+faz = "Procura quem está sem dono."
+porque = "Dois dias sem dono podem virar dez."
+[[linhas]]
+n = 13
+faz = "Mostra o item."
+porque = "É o primeiro assunto da próxima conversa."
+
+[quebre]
+intro = "Três setores esperam um pelo outro, e nenhum sabe. O programa usa `TopologicalSorter`, da biblioteca padrão, para pôr cada setor depois daquele de que ele precisa."
+codigo = '''
+from graphlib import TopologicalSorter
+espera_por = {"compras": ["jurídico"], "jurídico": ["informática"], "informática": ["compras"]}
+ordem = list(TopologicalSorter(espera_por).static_order())
+print("Ordem:", ordem)
+'''
+ler = "A última linha é `CycleError`, com a mensagem `nodes are in a cycle`: há um círculo. A lista entre colchetes mostra a volta, e começa e termina no mesmo setor. Não existe ordem possível, e o programa diz isso na hora. Na prefeitura não aparece mensagem nenhuma: cada setor responde \"estamos aguardando\"."
+conserto = '''
+from graphlib import CycleError, TopologicalSorter
+espera_por = {"compras": ["jurídico"], "jurídico": ["informática"], "informática": ["compras"]}
+try:
+    print(list(TopologicalSorter(espera_por).static_order()))
+except CycleError as erro:
+    print("Círculo:", " -> ".join(erro.args[1]))
+espera_por["informática"] = []
+print("Ordem:", list(TopologicalSorter(espera_por).static_order()))
+'''
+porque = "O programa agora mostra a volta em uma linha; cada seta quer dizer \"vem antes de\". Quem conserta é gente: alguém decide que a informática começa sem o papel de compras. Sem essa espera, sobra uma ordem."
+
+[agora]
+pedido = "Descubra quem segura mais gente. Para cada item, conte quantos outros esperam por ele, direta ou indiretamente. O aviso precisa do texto; os testes precisam do ambiente e do acesso; a abertura precisa do aviso e dos testes; o ambiente precisa do acesso."
+dica = "Escreva uma função que devolve o conjunto de tudo de que um item precisa, somando o que cada necessidade também precisa. `|` une conjuntos."
+solucao = '''
+precisa = {
+    "aviso": ["texto"],
+    "ambiente": ["acesso"],
+    "testes": ["ambiente", "acesso"],
+    "abertura": ["aviso", "testes"],
+}
+
+def tudo(item):
+    achados = set()
+    for antes in precisa.get(item, []):
+        achados |= {antes} | tudo(antes)
+    return achados
+
+def segurados(item):
+    return sum(item in tudo(outro) for outro in precisa)
+
+for item in sorted(["texto", "acesso", "ambiente"], key=segurados, reverse=True):
+    print(f"{item}: {segurados(item)} esperando")
+'''
+explica = "O acesso segura três itens; texto e ambiente, dois cada. É por ele que o pedido começa. E o ambiente depende do acesso, então essas duas esperas se somam: 7 mais 5. O prazo real vai a 24 dias, e não 19."
+
+[lembrar]
+resumo = "Escreva quem espera por quem, dê um dono a cada espera e peça no primeiro dia."
+[[lembrar.perguntas]]
+p = "Que tipos de dependência costumam ficar fora do plano?"
+r = "Uma pessoa que só ela sabe algo, um ambiente dividido, uma aprovação e o acesso a dados."
+[[lembrar.perguntas]]
+p = "Quando posso usar a maior espera em vez da soma?"
+r = "Quando os pedidos saem no mesmo dia e nenhum depende da resposta do outro."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"o que você faz na primeira semana de um projeto entre áreas?\""
+r = "Peço a cada pessoa que complete \"preciso de X, de Y, antes de Z\". Junto os cartões, procuro círculos e itens sem dono e faço todos os pedidos longos no mesmo dia."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Strode (2015), A dependency taxonomy for agile software development projects"
+url = "https://doi.org/10.1007/s10796-015-9574-1"
+apoia = "Analisa dependências em três casos de desenvolvimento ágil e as organiza em uma classificação com regras de decisão. DOI 10.1007/s10796-015-9574-1."
+[[fontes]]
+tipo = "cientifica"
+texto = "Herbsleb e Mockus (2003), An empirical study of speed and communication in globally distributed software development"
+url = "https://doi.org/10.1109/TSE.2003.1205177"
+apoia = "Itens divididos entre locais envolviam mais gente e levaram cerca de duas vezes e meia o tempo dos feitos em um só lugar. DOI 10.1109/TSE.2003.1205177."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Python, graphlib"
+url = "https://docs.python.org/pt-br/3/library/graphlib.html"
+apoia = "`TopologicalSorter` ordena por dependência e lança `CycleError` quando há círculo."
+
+[[visuais]]
+id = "circulo"
+secao = "quebre"
+titulo = "Cada um espera, e ninguém está parado de propósito"
+como = "Siga o ponto amarelo: ele dá a volta e nunca chega. A seta quer dizer \"espera por\"."
+alt = "Três pessoas em triângulo, compras, jurídico e informática, ligadas por setas que formam um círculo"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><circle cx="200" cy="34" r="10" fill="#c98f62"/><path d="M184 70v-10q0-14 16-14t16 14v10z" fill="#6aaeff"/><text x="200" y="92" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">compras</text><circle cx="330" cy="180" r="10" fill="#f3c9a5"/><path d="M314 216v-10q0-14 16-14t16 14v10z" fill="#f472b6"/><text x="330" y="238" font-size="16" fill="#f472b6" text-anchor="middle" font-weight="700">jurídico</text><circle cx="70" cy="180" r="10" fill="#8d5524"/><path d="M54 216v-10q0-14 16-14t16 14v10z" fill="#34d399"/><text x="70" y="238" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">informática</text><path d="M246 60L318 160" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M318 160L316.5 148.1L307.2 154.8z" fill="#94a3b8"/><path d="M300 200L100 200" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M100 200L110.5 205.8L110.5 194.2z" fill="#94a3b8"/><path d="M82 160L154 60" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M154 60L143.2 65.2L152.5 71.9z" fill="#94a3b8"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M246 60L318 160L300 200L100 200L82 160L154 60z"/></circle><text x="200" y="274" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">"estamos aguardando"</text></svg>
+'''
+
+[[visuais]]
+id = "pedidos"
+secao = "rodar"
+titulo = "Mesmas esperas, uma semana a menos"
+como = "Os blocos são dias. Em cima, um pedido depois do outro. Embaixo, os três saem juntos e o trabalho começa no fim do mais longo."
+alt = "Em cima, esperas de 7, 5 e 2 dias em fila antes de 12 de trabalho, total 26. Embaixo, as três esperas começam juntas, total 19"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><text x="16" y="26" font-size="17" fill="#fb8b8b" text-anchor="start" font-weight="700">um pedido por vez: 26 dias</text><rect x="16" y="42" width="96" height="34" rx="4" fill="#fb8b8b"/><rect x="114" y="42" width="68" height="34" rx="4" fill="#facc15"/><rect x="184" y="42" width="26" height="34" rx="4" fill="#c084fc"/><rect x="212" y="42" width="166" height="34" rx="4" fill="#34d399"/><text x="64" y="64" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">7</text><text x="148" y="64" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">5</text><text x="197" y="64" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">2</text><text x="295" y="64" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">trabalho 12</text><path d="M16 104L384 104" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="16" y="134" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">tudo no primeiro dia: 19 dias</text><rect x="16" y="150" width="96" height="28" rx="4" fill="#fb8b8b"/><rect x="16" y="182" width="68" height="28" rx="4" fill="#facc15"/><rect x="16" y="214" width="26" height="28" rx="4" fill="#c084fc"/><rect x="114" y="150" width="166" height="92" rx="4" fill="#34d399"/><text x="64" y="170" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">7</text><text x="50" y="202" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">5</text><text x="29" y="234" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">2</text><text x="197" y="202" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">trabalho 12</text><text x="16" y="268" font-size="15" fill="#a9b7c6" text-anchor="start">acesso, ambiente e texto</text></svg>
+'''
