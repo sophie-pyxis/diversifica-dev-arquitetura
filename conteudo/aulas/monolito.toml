@@ -7,94 +7,88 @@ Uma padaria de bairro faz massa, forno e balcão no mesmo cômodo. Quem percebe 
 Quando a padaria vende para trinta mercados, o cômodo aperta. O problema então é o tamanho, e não o fato de ter sido um cômodo só.
 """
 
+linguagem = "texto"
+
 [preveja]
 intro = """
-**O caso.** A padaria fictícia Grão da Serra tem quatro pessoas na tecnologia e aceita encomendas pelo site. A regra: um pedido só vale se houver pão no estoque.
+**O caso.** A padaria fictícia Grão da Serra tem quatro pessoas na tecnologia e aceita encomendas pelo site. Pedidos e estoque são dois módulos do mesmo sistema.
 
-No monólito, pedido e estoque moram no mesmo banco. O programa grava os dois em uma **transação**: ou tudo vale, ou nada vale.
+Gravar as duas coisas de uma vez só se chama **transação**: ou tudo vale, ou nada vale. A folha mostra como o dia começou.
 """
 codigo = '''
-import sqlite3
-
-banco = sqlite3.connect(":memory:")
-banco.execute("CREATE TABLE estoque (item TEXT, qtd INT CHECK (qtd >= 0))")
-banco.execute("CREATE TABLE pedido (item TEXT, qtd INT)")
-banco.execute("INSERT INTO estoque VALUES ('pão', 5)")
-for qtd in [3, 4]:
-    try:
-        with banco:
-            banco.execute("INSERT INTO pedido VALUES ('pão', ?)", (qtd,))
-            banco.execute("UPDATE estoque SET qtd = qtd - ?", (qtd,))
-        print(qtd, "gravado")
-    except sqlite3.IntegrityError:
-        print(qtd, "nada gravado")
-print("Pedidos:", banco.execute("SELECT count(*) FROM pedido").fetchone()[0])
+O estoque abre o dia com 5 pães.
+Regra da casa: o estoque nunca fica abaixo de zero.
+Pedido e estoque moram no mesmo banco e são gravados em uma transação.
+Primeiro pedido, de Marcos: 3 pães.
+Segundo pedido, de Aiyra: 4 pães.
 '''
 pergunta = "São 5 pães e dois pedidos, de 3 e de 4. Quantos pedidos ficam no banco: 0, 1 ou 2?"
-resposta = "Fica 1. O segundo pedido chegou a ser escrito, mas o estoque ficaria negativo, a regra `CHECK` recusou, e o banco desfez as duas escritas juntas."
+resposta = "Fica 1. O pedido de Marcos deixa 5 − 3 = 2 pães. O de Aiyra chegou a ser escrito, mas o estoque iria a 2 − 4, abaixo de zero. A regra recusou, e o banco desfez as duas escritas juntas."
 
 [rodar]
-intro = "Olhe a segunda volta do laço. O `INSERT` funciona e mesmo assim o pedido some, porque o passo seguinte falhou."
+intro = "Siga os dois pedidos pelo sistema. O segundo é o mais interessante: metade dele chega a ser escrita e some."
+[[rodar.passos]]
+titulo = "Marcos encomenda 3 pães"
+texto = "O site chama o módulo de pedidos, que escreve \"Marcos, 3\" e avisa o módulo de estoque, na mesma casa. O estoque vai de 5 para 2. As duas escritas valem no mesmo instante, e Marcos recebe a confirmação."
+[[rodar.passos]]
+titulo = "Aiyra encomenda 4 pães"
+texto = "O caminho é igual. O módulo de pedidos escreve \"Aiyra, 4\". O de estoque tenta tirar 4 de 2, e a regra da casa não deixa."
+[[rodar.passos]]
+titulo = "O banco volta atrás inteiro"
+texto = "Como as duas escritas estavam na mesma transação, a linha de Aiyra também some. Na tela dela aparece: \"só temos 2 pães hoje\". Ela leva 2 e encomenda o resto para o dia seguinte."
+[[rodar.passos]]
+titulo = "Davi propõe separar"
+texto = "\"Pedidos em um serviço, estoque em outro, cada um com o seu banco.\" Marlene, do balcão, pergunta: \"e se o pedido entrar em um e o pão acabar no outro?\" Davi começa a explicar como desfazer, e a explicação toma o quadro inteiro."
+[[rodar.passos]]
+titulo = "Sábado, 9h: o sistema cai"
+texto = "Com tudo em uma peça, para tudo: site, pedidos e estoque. Marlene anota encomendas em um caderno por 40 minutos. \"Viu?\", diz Davi. Noor responde: \"isso não pede quatro serviços. Pede uma segunda cópia da mesma peça\"."
+[[rodar.passos]]
+titulo = "Davi concorda pela metade"
+texto = "Ele aceita ficar com uma peça e pede uma condição: módulos com fronteira clara por dentro, para o dia em que separar valer a pena. Noor escreve a condição no quadro. É a decisão."
 
 [[linhas]]
 n = 1
-faz = "Traz o SQLite, um banco que vem com o Python."
-porque = "O exemplo usa um banco de verdade, na memória."
+faz = "Dá o ponto de partida."
+porque = "Com 5 pães, cabe só um dos dois pedidos."
+[[linhas]]
+n = 2
+faz = "Escreve um limite que ninguém pode furar."
+porque = "A regra mora no banco, então vale para o site, para o balcão e para qualquer parte que apareça depois."
 [[linhas]]
 n = 3
-faz = "Abre um só banco para tudo."
-porque = "É esta escolha que torna a transação possível."
+faz = "Junta as duas escritas."
+porque = "É esta linha que faz a padaria não prometer pão que não existe. Ela só é possível porque o banco é um só."
 [[linhas]]
 n = 4
-faz = "Cria o estoque, que nunca fica negativo."
-porque = "A regra mora no banco e vale para qualquer parte do programa."
+faz = "Cabe no estoque."
+porque = "As duas escritas valem, e sobram 2."
 [[linhas]]
 n = 5
-faz = "Cria a tabela de pedidos."
-porque = "Ela é de outro módulo, na mesma casa."
-[[linhas]]
-n = 6
-faz = "Começa o dia com 5 pães."
-porque = "Dá para atender só um dos dois pedidos."
-[[linhas]]
-n = 7
-faz = "Recebe um pedido de 3 e outro de 4."
-porque = "O segundo é o caso que interessa."
-[[linhas]]
-n = 8
-faz = "Prepara-se para uma recusa do banco."
-porque = "Faltar pão é uma situação esperada, e não um defeito."
-[[linhas]]
-n = 9
-faz = "Abre a transação."
-porque = "Com `with`, o banco confirma no fim ou desfaz se houver erro."
-[[linhas]]
-n = 10
-faz = "Escreve o pedido."
-porque = "Até o fim do bloco, a escrita é provisória."
-[[linhas]]
-n = 11
-faz = "Baixa o estoque."
-porque = "Se esta linha falhar, a anterior também não vale."
-[[linhas]]
-n = 12
-faz = "Informa que valeu."
-porque = "Só chega aqui quem passou pelas duas escritas."
-[[linhas]]
-n = 13
-faz = "Recebe a recusa da regra."
-porque = "O `CHECK` do estoque gera `IntegrityError`."
-[[linhas]]
-n = 14
-faz = "Informa que nada ficou."
-porque = "Quem atende pode oferecer outra quantidade."
-[[linhas]]
-n = 15
-faz = "Conta os pedidos que ficaram."
-porque = "O número bate com o pão que saiu, sem código de compensação."
+faz = "Não cabe no estoque."
+porque = "Faltar pão é uma situação esperada, e não um defeito. Quem atende oferece outra quantidade."
+
+[decida]
+situacao = "No sábado, a queda durou **40 minutos**. A padaria recebe cerca de 30 encomendas por hora pelo site, então 20 foram para o caderno ou se perderam. Você está no lugar de Noor."
+pergunta = "O que você propõe para o próximo sábado?"
+volta = "Uma peça só não quer dizer uma cópia só. Antes de separar o sistema, pergunte: **o que caiu foi a máquina, ou foi um defeito que cairia junto em qualquer cópia?**"
+[[decida.opcoes]]
+nome = "Uma segunda cópia do mesmo sistema, por 300 ao mês"
+acontece = "As duas cópias usam o mesmo banco. Se uma máquina cai, a outra atende."
+efeitos = [["melhora", "20 encomendas", "não se perdem se a causa for a máquina"], ["igual", "um defeito novo", "derruba as duas cópias do mesmo jeito"], ["piora", "300 por mês", "e o banco continua sendo um ponto só"]]
+leitura = "É a menor mudança que ataca a queda. Se a causa foi um defeito da última entrega, o remédio é outro: voltar à versão anterior depressa."
+[[decida.opcoes]]
+nome = "Separar o estoque em um serviço próprio, em seis semanas"
+acontece = "O balcão consulta o estoque mesmo com o site fora do ar. O pedido passa a depender de duas peças no ar, e não de uma."
+efeitos = [["melhora", "o balcão", "continua vendo o estoque"], ["piora", "a transação", "deixa de existir entre pedido e estoque"], ["piora", "seis semanas", "das quatro pessoas"]]
+leitura = "Isola uma falha e cria outra: agora é preciso saber desfazer um pedido. Faz sentido quando o estoque tiver outro ritmo ou outra equipe."
+[[decida.opcoes]]
+nome = "Um plano de papel: caderno, telefone e uma pessoa avisada"
+acontece = "Nada muda no sistema. No próximo sábado, Marlene sabe em dois minutos o que fazer."
+efeitos = [["melhora", "nenhum custo", "além de um ensaio de meia hora"], ["igual", "o site", "continua parado enquanto dura a queda"], ["piora", "cada encomenda do caderno", "precisa ser digitada depois, com risco de vender pão demais"]]
+leitura = "Protege as pessoas do balcão e serve em qualquer desenho. Sozinho, deixa quem compra pelo site sem resposta."
 
 [arquitetura]
-decisao = "A padaria ficou com um monólito dividido em módulos, um banco e uma entrega. O preço é entregar tudo junto e manter disciplina: um módulo não lê a tabela do outro sem passar pela função dele."
+decisao = "A padaria ficou com um monólito dividido em módulos, um banco e uma entrega. O preço é entregar tudo junto e manter disciplina: um módulo não lê a tabela do outro sem pedir a ele."
 validade = """
 Reveja a decisão se uma destas condições for medida:
 
@@ -113,7 +107,7 @@ escolhida = true
 [[arquitetura.opcoes]]
 nome = "Serviços separados desde o começo"
 ganha = "Cada parte com entrega própria."
-custa = "Rede, dois bancos e código para desfazer pedido sem estoque."
+custa = "Rede, dois bancos e uma regra para desfazer pedido sem estoque."
 motivo = "Recusada: a fronteira entre pedido e produção ainda muda."
 [[arquitetura.opcoes]]
 nome = "Monólito sem divisão interna"
@@ -124,67 +118,45 @@ motivo = "Recusada: sairia caro separar depois."
 [quebre]
 intro = "**Dividir cedo demais.** A equipe pôs pedido e estoque em dois bancos, um por serviço, e manteve o mesmo raciocínio."
 codigo = '''
-import sqlite3
-
-pedidos_db = sqlite3.connect(":memory:")
-estoque_db = sqlite3.connect(":memory:")
-pedidos_db.execute("CREATE TABLE pedido (qtd INT)")
-estoque_db.execute("CREATE TABLE estoque (qtd INT CHECK (qtd >= 0))")
-estoque_db.execute("INSERT INTO estoque VALUES (5)")
-for qtd in [3, 4]:
-    with pedidos_db:
-        pedidos_db.execute("INSERT INTO pedido VALUES (?)", (qtd,))
-    try:
-        with estoque_db:
-            estoque_db.execute("UPDATE estoque SET qtd = qtd - ?", (qtd,))
-    except sqlite3.IntegrityError:
-        pass
-print("Pedidos gravados:", pedidos_db.execute("SELECT count(*) FROM pedido").fetchone()[0])
-print("Sobra:", estoque_db.execute("SELECT qtd FROM estoque").fetchone()[0])
+Banco de pedidos: grava o que chega. Banco de estoque: abre com 5 pães e não fica abaixo de zero.
+Marcos pede 3: o banco de pedidos grava, e o estoque vai de 5 para 2.
+Aiyra pede 4: o banco de pedidos grava.
+Depois, o estoque recusa tirar 4 de 2. Ninguém avisa o banco de pedidos.
+No fim: 2 pedidos gravados e 2 pães na prateleira.
 '''
 ler = """
-Agora são 2 pedidos gravados e sobram 2 pães. O segundo cliente tem confirmação de um pão que não existe.
+Aiyra tem a confirmação de 4 pães, e só existem 2.
 
-Cada banco cumpriu a sua transação. Nenhuma delas cobre os dois. Uma saga resolveria, com um passo para desfazer o pedido, e isso é mais código, mais estados e mais teste.
+Cada banco cumpriu a sua transação. Nenhuma delas cobre os dois. Uma **saga**, sequência de passos em que cada um tem um passo para desfazer, resolveria. Isso quer dizer mais regras, mais situações intermediárias e mais teste.
 """
 conserto = '''
-import sqlite3
-
-banco = sqlite3.connect(":memory:")
-banco.execute("CREATE TABLE pedido (qtd INT)")
-banco.execute("CREATE TABLE estoque (qtd INT CHECK (qtd >= 0))")
-banco.execute("INSERT INTO estoque VALUES (5)")
-for qtd in [3, 4]:
-    try:
-        with banco:
-            banco.execute("INSERT INTO pedido VALUES (?)", (qtd,))
-            banco.execute("UPDATE estoque SET qtd = qtd - ?", (qtd,))
-    except sqlite3.IntegrityError:
-        pass
-print("Pedidos gravados:", banco.execute("SELECT count(*) FROM pedido").fetchone()[0])
-print("Sobra:", banco.execute("SELECT qtd FROM estoque").fetchone()[0])
+Um banco só, com pedidos e estoque. O estoque abre com 5 pães e não fica abaixo de zero.
+Marcos pede 3: as duas escritas valem juntas, e sobram 2.
+Aiyra pede 4: o estoque recusa, e o pedido some junto.
+No fim: 1 pedido gravado e 2 pães na prateleira.
 '''
-porque = "Com um banco, volta a existir uma só transação: 1 pedido e 2 pães. Para quatro pessoas, juntar de novo foi mais barato do que construir a compensação."
+porque = "Com um banco, volta a existir uma só transação: 1 pedido e 2 pães. Para quatro pessoas, juntar de novo foi mais barato do que construir o caminho de desfazer."
 
 [agora]
 pedido = """
-Quando o monólito deixa de servir? Uma pista é a fila da esteira. Cada entrega ocupa a esteira por 40 minutos, cada equipe entrega 2 vezes por dia, e o dia tem 480 minutos.
+Quando o monólito deixa de servir? Uma pista é a fila da esteira, o caminho automático que testa e publica cada mudança. Cada entrega ocupa a esteira por 40 minutos, cada equipe entrega 2 vezes por dia, e o dia tem 480 minutos.
 
-Calcule quantos minutos 2, 4, 6 e 8 equipes ocupam e diga quando não cabe mais.
+Calcule quantos minutos 2, 4, 6 e 8 equipes ocupam e diga quando não cabe mais. Depois escreva o que você tentaria antes de dividir o sistema.
 """
 dica = "Multiplique equipes por 2 e por 40. Compare com 480."
 solucao = '''
-dia = 480
-for equipes in [2, 4, 6, 8]:
-    fila = equipes * 2 * 40
-    print(equipes, "|", fila, "minutos de esteira,", "cabe" if fila <= dia else "não cabe")
+2 equipes: 2 × 2 × 40 = 160 minutos. Cabe.
+4 equipes: 4 × 2 × 40 = 320 minutos. Cabe.
+6 equipes: 6 × 2 × 40 = 480 minutos. Cabe, sem nenhuma folga.
+8 equipes: 8 × 2 × 40 = 640 minutos. Não cabe: faltam 160.
+Antes de dividir: encurtar a esteira ou juntar entregas pequenas.
 '''
-explica = "Com 6 equipes a esteira fica cheia, sem folga para um erro, e com 8 faltam 160 minutos por dia. Antes de dividir o sistema, vale encurtar a esteira ou juntar entregas. Se nada disso resolver, a divisão passa a ter um motivo medido."
+explica = "Com 6 equipes a esteira fica cheia, sem folga para um erro, e com 8 faltam 160 minutos por dia. Se a esteira cair de 40 para 20 minutos, as 8 equipes ocupam 320 e voltam a caber. Se nada disso resolver, a divisão passa a ter um motivo medido."
 
 [lembrar]
 resumo = "Uma peça só é uma boa escolha enquanto ela couber na equipe e o assunto ainda mudar."
 [[lembrar.perguntas]]
-p = "Monólito quer dizer código bagunçado?"
+p = "Monólito quer dizer sistema bagunçado?"
 r = "Não. Quer dizer uma unidade de entrega. Por dentro, ele pode ter módulos com fronteiras claras."
 [[lembrar.perguntas]]
 p = "O que se perde ao separar pedido e estoque em dois bancos?"
@@ -212,7 +184,7 @@ apoia = "O caso do Istio, que trocou microsserviços por uma arquitetura monolí
 tipo = "oficial"
 texto = "Documentação do Python: sqlite3"
 url = "https://docs.python.org/pt-br/3/library/sqlite3.html"
-apoia = "O uso da conexão com `with` para confirmar ou desfazer uma transação."
+apoia = "Um banco real em que uma transação é confirmada inteira ou desfeita inteira, como no caso da aula."
 
 [[visuais]]
 id = "peca"
@@ -224,9 +196,38 @@ svg = '''
 <svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="12" y="34" width="376" height="254" rx="14" fill="#17202c" stroke="#34d399" stroke-width="3"/><text x="200" y="24" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">uma entrega</text><rect x="36" y="54" width="144" height="54" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="108" y="87" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">pedidos</text><rect x="220" y="54" width="144" height="54" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="292" y="87" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">estoque</text><rect x="26" y="122" width="348" height="44" rx="22" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="200" y="150" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">uma transação</text><path d="M60 108L60 196" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M60 196L54.0 185.0L66.0 185.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M60 108L60 196"/></circle><path d="M340 108L340 196" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M340 196L334.0 185.0L346.0 185.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M340 108L340 196"/></circle><path d="M36 209V267A164.0 9 0 0 0 364 267V209" fill="#173a30" stroke="#34d399" stroke-width="2"/><ellipse cx="200.0" cy="209" rx="164.0" ry="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="241.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">um banco</text><text x="200.0" y="261.0" font-size="15" fill="#e6edf3" text-anchor="middle">tabela pedido · tabela estoque</text></svg>
 '''
 [[visuais]]
+id = "conversa"
+secao = "ideia"
+titulo = "A mesma padaria, três medos"
+como = "Pessoas da padaria. Leia o que cada uma teme perder."
+alt = "Davi acha que uma peça só é coisa antiga; Marlene não quer prometer pão que não existe; Noor lembra que são quatro pessoas"
+quadro = '''
+{"tipo": "pessoas", "falas": [{"nome": "Davi", "papel": "tecnologia", "cor": "azul", "cabelo": "curto", "fala": "Uma peça só? Todo mundo está separando tudo em serviços."}, {"nome": "Marlene", "papel": "balcão", "cor": "rosa", "cabelo": "longo", "fala": "Eu só não quero prometer a alguém um pão que não existe."}, {"nome": "Noor", "papel": "tecnologia", "cor": "ouro", "cabelo": "longo", "fala": "Somos quatro. Cada peça nova é mais uma para acordar a gente."}]}
+'''
+[[visuais]]
+id = "copias"
+secao = "rodar"
+titulo = "Uma peça só pode ter mais de uma cópia"
+como = "Em cima, a padaria com uma cópia do sistema; embaixo, com duas cópias iguais e o mesmo banco. O X vermelho mostra onde o pedido para."
+alt = "Com uma cópia, a queda para todos os pedidos. Com duas, a primeira cai e a segunda atende e grava no banco"
+svg = '''
+<svg viewBox="0 0 400 356" font-family="system-ui"><rect width="400" height="356" fill="#0f1419"/><text x="14" y="24" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">uma cópia só</text><rect x="14" y="40" width="96" height="56" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="62" y="74" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Site</text><path d="M110 68L158 68" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="158" cy="68" r="10" fill="#0f1419" stroke="#fb8b8b" stroke-width="2"/><path d="M154 64l8 8m0-8l-8 8" stroke="#fb8b8b" stroke-width="2.5"/><rect x="172" y="40" width="110" height="56" rx="9" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="227" y="65" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Padaria</text><text x="227" y="85" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="400">caiu</text><circle cx="280" cy="42" r="10" fill="#0f1419" stroke="#fb8b8b" stroke-width="2"/><path d="M276 38l8 8m0-8l-8 8" stroke="#fb8b8b" stroke-width="2.5"/><path d="M312 46V90A37.0 8 0 0 0 386 90V46" fill="#173a30" stroke="#34d399" stroke-width="2"/><ellipse cx="349.0" cy="46" rx="37.0" ry="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="349" y="79" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Banco</text><text x="200" y="122" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="400">ninguém encomenda até religar</text><path d="M14 140H386" stroke="#475569" stroke-width="1.5"/><text x="14" y="168" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">duas cópias da mesma peça</text><rect x="14" y="226" width="96" height="56" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="62" y="260" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Site</text><path d="M110 242L158 214" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="158" cy="214" r="10" fill="#0f1419" stroke="#fb8b8b" stroke-width="2"/><path d="M154 210l8 8m0-8l-8 8" stroke="#fb8b8b" stroke-width="2.5"/><path d="M110 264L168 292" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M168.0 292.0L155.5 292.6L160.7 281.8z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M110 264L168 292"/></circle><rect x="172" y="184" width="110" height="56" rx="9" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="227" y="209" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Cópia 1</text><text x="227" y="229" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="400">caiu</text><circle cx="280" cy="186" r="10" fill="#0f1419" stroke="#fb8b8b" stroke-width="2"/><path d="M276 182l8 8m0-8l-8 8" stroke="#fb8b8b" stroke-width="2.5"/><rect x="172" y="266" width="110" height="56" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="227" y="291" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Cópia 2</text><text x="227" y="311" font-size="15" fill="#c9d5e2" text-anchor="middle" font-weight="400">atende</text><path d="M312 232V276A37.0 8 0 0 0 386 276V232" fill="#173a30" stroke="#34d399" stroke-width="2"/><ellipse cx="349.0" cy="232" rx="37.0" ry="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="349" y="265" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Banco</text><path d="M282 292L316 284" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M316.0 284.0L306.7 292.4L303.9 280.7z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M282 292L316 284"/></circle><text x="200" y="346" font-size="15" fill="#34d399" text-anchor="middle" font-weight="400">o pedido segue pela outra</text></svg>
+'''
+[[visuais]]
+id = "pedidos"
+secao = "quebre"
+titulo = "Um banco protege a promessa; dois bancos a deixam escapar"
+como = "Placar. Compare a coluna da esquerda, um banco, com a da direita, dois bancos. São os mesmos 5 pães e os mesmos dois pedidos."
+alt = "Um banco: 1 pedido gravado e 2 pães sobrando. Dois bancos: 2 pedidos gravados e 2 pães sobrando, com 4 prometidos"
+quadro = '''
+{"tipo": "indicadores", "itens": [{"rotulo": "um banco", "valor": "1 pedido", "nota": "3 pães, e havia 5", "bom": "sim"}, {"rotulo": "dois bancos", "valor": "2 pedidos", "nota": "7 pães, e havia 5", "bom": "nao"}, {"rotulo": "um banco", "valor": "0", "nota": "promessas sem pão", "bom": "sim"}, {"rotulo": "dois bancos", "valor": "1", "nota": "promessa sem pão", "bom": "nao"}]}
+'''
+[[visuais]]
 id = "caminho"
 secao = "agora"
 titulo = "Dividir é o último degrau, com motivo medido"
 como = "Escada. Suba da esquerda para a direita. A marca mostra onde a padaria está hoje. Ninguém é obrigado a subir tudo."
 alt = "Escada com três degraus: uma peça, peça com módulos e serviços; a marca está no segundo"
-spec = '''{"title": "", "type": "staircase", "represents": "do monólito aos serviços", "width": 520, "steps": [{"label": "Uma peça"}, {"label": "Com módulos"}, {"label": "Serviços"}], "markers": [{"at": 1, "label": "padaria hoje"}]}'''
+spec = '''
+{"title": "", "type": "staircase", "represents": "do monólito aos serviços", "width": 520, "steps": [{"label": "Uma peça"}, {"label": "Com módulos"}, {"label": "Serviços"}], "markers": [{"at": 1, "label": "padaria hoje"}]}
+'''

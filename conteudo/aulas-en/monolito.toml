@@ -7,94 +7,88 @@ A neighbourhood bakery mixes, bakes and sells in the same room. Whoever notices 
 When the bakery supplies thirty shops, the room gets tight. The problem then is size, not the fact that it was once a single room.
 """
 
+linguagem = "texto"
+
 [preveja]
 intro = """
-**The case.** The fictional bakery Grão da Serra has four people in technology and takes orders through its website. The rule: an order counts only if there is bread in stock.
+**The case.** The fictional bakery Grão da Serra has four people in technology and takes orders through its website. Orders and stock are two modules of the same system.
 
-In the monolith, orders and stock live in the same database. The program saves both in one **transaction**: either everything counts or nothing does.
+Saving both things at once is called a **transaction**: either everything counts or nothing does. The sheet shows how the day began.
 """
 codigo = '''
-import sqlite3
-
-db = sqlite3.connect(":memory:")
-db.execute("CREATE TABLE stock (item TEXT, qty INT CHECK (qty >= 0))")
-db.execute("CREATE TABLE orders (item TEXT, qty INT)")
-db.execute("INSERT INTO stock VALUES ('bread', 5)")
-for qty in [3, 4]:
-    try:
-        with db:
-            db.execute("INSERT INTO orders VALUES ('bread', ?)", (qty,))
-            db.execute("UPDATE stock SET qty = qty - ?", (qty,))
-        print(qty, "saved")
-    except sqlite3.IntegrityError:
-        print(qty, "nothing saved")
-print("Orders:", db.execute("SELECT count(*) FROM orders").fetchone()[0])
+Stock opens the day with 5 loaves.
+House rule: stock never goes below zero.
+Orders and stock live in the same database and are saved in one transaction.
+First order, from Marcos: 3 loaves.
+Second order, from Aiyra: 4 loaves.
 '''
 pergunta = "There are 5 loaves and two orders, for 3 and 4. How many orders stay in the database: 0, 1 or 2?"
-resposta = "There is 1. The second order was written, but stock would have gone negative, the `CHECK` rule refused, and the database undid both writes together."
+resposta = "There is 1. The order from Marcos leaves 5 − 3 = 2 loaves. The one from Aiyra was written, but stock would have gone to 2 − 4, below zero. The rule refused, and the database undid both writes together."
 
 [rodar]
-intro = "Watch the second pass of the loop. The `INSERT` works, and the order still disappears, because the next step failed."
+intro = "Follow the two orders through the system. The second is the more interesting one: half of it gets written and then disappears."
+[[rodar.passos]]
+titulo = "Marcos orders 3 loaves"
+texto = "The website calls the orders module, which writes \"Marcos, 3\" and tells the stock module, under the same roof. Stock goes from 5 to 2. Both writes count at the same instant, and Marcos gets his confirmation."
+[[rodar.passos]]
+titulo = "Aiyra orders 4 loaves"
+texto = "The path is the same. The orders module writes \"Aiyra, 4\". The stock module tries to take 4 from 2, and the house rule does not allow it."
+[[rodar.passos]]
+titulo = "The database undoes all of it"
+texto = "Since both writes were in the same transaction, the line for Aiyra disappears too. Her screen says: \"we only have 2 loaves today\". She takes 2 and orders the rest for the next day."
+[[rodar.passos]]
+titulo = "Davi proposes a split"
+texto = "\"Orders in one service, stock in another, each with its own database.\" Marlene, from the counter, asks: \"and if the order goes into one and the bread runs out in the other?\" Davi starts explaining how to undo it, and the explanation fills the whole board."
+[[rodar.passos]]
+titulo = "Saturday, 9 a.m.: the system goes down"
+texto = "With everything in one unit, everything stops: website, orders and stock. Marlene writes orders in a notebook for 40 minutes. \"See?\" says Davi. Noor answers: \"this does not call for four services. It calls for a second copy of the same unit\"."
+[[rodar.passos]]
+titulo = "Davi agrees halfway"
+texto = "He accepts keeping one unit and asks for one condition: modules with clear boundaries inside, for the day when splitting is worth it. Noor writes the condition on the board. That is the decision."
 
 [[linhas]]
 n = 1
-faz = "Brings in SQLite, a database that comes with Python."
-porque = "The example uses a real database, in memory."
+faz = "Gives the starting point."
+porque = "With 5 loaves, only one of the two orders fits."
+[[linhas]]
+n = 2
+faz = "Writes a limit nobody can break."
+porque = "The rule lives in the database, so it holds for the website, for the counter and for any part added later."
 [[linhas]]
 n = 3
-faz = "Opens a single database for everything."
-porque = "This choice is what makes the transaction possible."
+faz = "Joins the two writes."
+porque = "This is the line that stops the bakery promising bread that does not exist. It is possible only because there is one database."
 [[linhas]]
 n = 4
-faz = "Creates the stock table, which never goes negative."
-porque = "The rule lives in the database and applies to every part of the program."
+faz = "Fits in the stock."
+porque = "Both writes count, and 2 are left."
 [[linhas]]
 n = 5
-faz = "Creates the orders table."
-porque = "It belongs to another module, under the same roof."
-[[linhas]]
-n = 6
-faz = "Starts the day with 5 loaves."
-porque = "It is enough for only one of the two orders."
-[[linhas]]
-n = 7
-faz = "Receives one order for 3 and another for 4."
-porque = "The second is the case that matters."
-[[linhas]]
-n = 8
-faz = "Gets ready for a refusal from the database."
-porque = "Running out of bread is an expected situation, not a defect."
-[[linhas]]
-n = 9
-faz = "Opens the transaction."
-porque = "With `with`, the database commits at the end or rolls back on an error."
-[[linhas]]
-n = 10
-faz = "Writes the order."
-porque = "Until the end of the block, the write is provisional."
-[[linhas]]
-n = 11
-faz = "Takes the loaves out of stock."
-porque = "If this line fails, the previous one does not count either."
-[[linhas]]
-n = 12
-faz = "Reports that it counted."
-porque = "Only an order that passed both writes gets here."
-[[linhas]]
-n = 13
-faz = "Receives the rule's refusal."
-porque = "The stock `CHECK` raises `IntegrityError`."
-[[linhas]]
-n = 14
-faz = "Reports that nothing stayed."
-porque = "Whoever is serving can offer another quantity."
-[[linhas]]
-n = 15
-faz = "Counts the orders that stayed."
-porque = "The number matches the bread that left, with no compensation code."
+faz = "Does not fit in the stock."
+porque = "Running out of bread is an expected situation, not a defect. Whoever is serving offers another quantity."
+
+[decida]
+situacao = "On Saturday, the failure lasted **40 minutes**. The bakery gets about 30 orders an hour through the website, so 20 went into the notebook or were lost. You are in Noor's place."
+pergunta = "What do you propose for next Saturday?"
+volta = "A single unit does not mean a single copy. Before splitting the system, ask: **was it the machine that failed, or a defect that would bring down any copy?**"
+[[decida.opcoes]]
+nome = "A second copy of the same system, for 300 a month"
+acontece = "Both copies use the same database. If one machine goes down, the other answers."
+efeitos = [["melhora", "20 orders", "are not lost if the cause is the machine"], ["igual", "a new defect", "brings down both copies in the same way"], ["piora", "300 a month", "and the database is still a single point"]]
+leitura = "It is the smallest change that tackles the failure. If the cause was a defect in the last release, the remedy is another one: going back to the previous version quickly."
+[[decida.opcoes]]
+nome = "Split stock into its own service, in six weeks"
+acontece = "The counter can check stock even when the website is down. An order now depends on two pieces being up, not one."
+efeitos = [["melhora", "the counter", "can still see the stock"], ["piora", "the transaction", "between order and stock no longer exists"], ["piora", "six weeks", "of all four people"]]
+leitura = "It isolates one failure and creates another: now you need to know how to undo an order. It makes sense when stock has another pace or another team."
+[[decida.opcoes]]
+nome = "A plan on paper: notebook, telephone and one person told"
+acontece = "Nothing changes in the system. Next Saturday, Marlene knows what to do within two minutes."
+efeitos = [["melhora", "no cost", "beyond a half-hour rehearsal"], ["igual", "the website", "is still down for as long as the failure lasts"], ["piora", "each order in the notebook", "has to be typed in later, with a risk of overselling bread"]]
+leitura = "It protects the people at the counter and works with any design. On its own, it leaves those who buy through the website with no answer."
 
 [arquitetura]
-decisao = "The bakery stayed with a monolith divided into modules, one database and one release. The price is releasing everything together and keeping discipline: one module does not read another's table without going through its function."
+decisao = "The bakery stayed with a monolith divided into modules, one database and one release. The price is releasing everything together and keeping discipline: one module does not read another's table without asking it."
 validade = """
 Review the decision if you measure one of these conditions:
 
@@ -113,7 +107,7 @@ escolhida = true
 [[arquitetura.opcoes]]
 nome = "Separate services from the start"
 ganha = "Each part with its own release."
-custa = "A network, two databases and code to undo an order with no stock."
+custa = "A network, two databases and a rule to undo an order with no stock."
 motivo = "Turned down: the boundary between orders and production still moves."
 [[arquitetura.opcoes]]
 nome = "Monolith with no internal division"
@@ -124,67 +118,45 @@ motivo = "Turned down: separating later would be expensive."
 [quebre]
 intro = "**Splitting too early.** The team put orders and stock in two databases, one per service, and kept the same reasoning."
 codigo = '''
-import sqlite3
-
-orders_db = sqlite3.connect(":memory:")
-stock_db = sqlite3.connect(":memory:")
-orders_db.execute("CREATE TABLE orders (qty INT)")
-stock_db.execute("CREATE TABLE stock (qty INT CHECK (qty >= 0))")
-stock_db.execute("INSERT INTO stock VALUES (5)")
-for qty in [3, 4]:
-    with orders_db:
-        orders_db.execute("INSERT INTO orders VALUES (?)", (qty,))
-    try:
-        with stock_db:
-            stock_db.execute("UPDATE stock SET qty = qty - ?", (qty,))
-    except sqlite3.IntegrityError:
-        pass
-print("Orders saved:", orders_db.execute("SELECT count(*) FROM orders").fetchone()[0])
-print("Left:", stock_db.execute("SELECT qty FROM stock").fetchone()[0])
+Orders database: saves whatever arrives. Stock database: opens with 5 loaves and does not go below zero.
+Marcos asks for 3: the orders database saves it, and stock goes from 5 to 2.
+Aiyra asks for 4: the orders database saves it.
+Then stock refuses to take 4 from 2. Nobody tells the orders database.
+At the end: 2 orders saved and 2 loaves on the shelf.
 '''
 ler = """
-Now 2 orders are saved and 2 loaves are left. The second customer has confirmation of bread that does not exist.
+Aiyra has confirmation of 4 loaves, and only 2 exist.
 
-Each database kept its own transaction. Neither covers both. A saga would solve it, with a step to undo the order, and that means more code, more states and more tests.
+Each database kept its own transaction. Neither covers both. A **saga**, a sequence of steps in which each one has a step to undo it, would solve it. That means more rules, more in-between situations and more tests.
 """
 conserto = '''
-import sqlite3
-
-db = sqlite3.connect(":memory:")
-db.execute("CREATE TABLE orders (qty INT)")
-db.execute("CREATE TABLE stock (qty INT CHECK (qty >= 0))")
-db.execute("INSERT INTO stock VALUES (5)")
-for qty in [3, 4]:
-    try:
-        with db:
-            db.execute("INSERT INTO orders VALUES (?)", (qty,))
-            db.execute("UPDATE stock SET qty = qty - ?", (qty,))
-    except sqlite3.IntegrityError:
-        pass
-print("Orders saved:", db.execute("SELECT count(*) FROM orders").fetchone()[0])
-print("Left:", db.execute("SELECT qty FROM stock").fetchone()[0])
+A single database, with orders and stock. Stock opens with 5 loaves and does not go below zero.
+Marcos asks for 3: both writes count together, and 2 are left.
+Aiyra asks for 4: stock refuses, and the order disappears with it.
+At the end: 1 order saved and 2 loaves on the shelf.
 '''
-porque = "With one database, there is a single transaction again: 1 order and 2 loaves. For four people, joining them back was cheaper than building the compensation."
+porque = "With one database, there is a single transaction again: 1 order and 2 loaves. For four people, joining them back was cheaper than building the path to undo."
 
 [agora]
 pedido = """
-When does the monolith stop working? One clue is the pipeline queue. Each release holds the pipeline for 40 minutes, each team releases twice a day, and the day has 480 minutes.
+When does the monolith stop working? One clue is the queue for the pipeline, the automatic path that tests and publishes each change. Each release holds the pipeline for 40 minutes, each team releases twice a day, and the day has 480 minutes.
 
-Work out how many minutes 2, 4, 6 and 8 teams use, and say when it no longer fits.
+Work out how many minutes 2, 4, 6 and 8 teams use, and say when it no longer fits. Then write down what you would try before splitting the system.
 """
 dica = "Multiply teams by 2 and by 40. Compare with 480."
 solucao = '''
-day = 480
-for teams in [2, 4, 6, 8]:
-    queue = teams * 2 * 40
-    print(teams, "|", queue, "pipeline minutes,", "fits" if queue <= day else "does not fit")
+2 teams: 2 × 2 × 40 = 160 minutes. It fits.
+4 teams: 4 × 2 × 40 = 320 minutes. It fits.
+6 teams: 6 × 2 × 40 = 480 minutes. It fits, with no slack at all.
+8 teams: 8 × 2 × 40 = 640 minutes. It does not fit: 160 short.
+Before splitting: shorten the pipeline or group small releases.
 '''
-explica = "With 6 teams the pipeline is full, with no slack for a mistake, and with 8 it is 160 minutes short each day. Before splitting the system, it is worth shortening the pipeline or grouping releases. If none of that works, the split has a measured reason."
+explica = "With 6 teams the pipeline is full, with no slack for a mistake, and with 8 it is 160 minutes short each day. If the pipeline drops from 40 to 20 minutes, the 8 teams use 320 and fit again. If none of that works, the split has a measured reason."
 
 [lembrar]
 resumo = "A single unit is a good choice while it fits the team and the subject is still changing."
 [[lembrar.perguntas]]
-p = "Does monolith mean messy code?"
+p = "Does monolith mean a messy system?"
 r = "No. It means one unit of delivery. Inside, it can have modules with clear boundaries."
 [[lembrar.perguntas]]
 p = "What do you lose by splitting orders and stock into two databases?"
@@ -212,7 +184,7 @@ apoia = "The case of Istio, which moved from microservices to a monolithic archi
 tipo = "oficial"
 texto = "Python documentation: sqlite3"
 url = "https://docs.python.org/3/library/sqlite3.html"
-apoia = "Using the connection with `with` to commit or roll back a transaction."
+apoia = "A real database in which a transaction is committed whole or rolled back whole, as in the case in this lesson."
 
 [[visuais]]
 id = "peca"
@@ -224,9 +196,38 @@ svg = '''
 <svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="12" y="34" width="376" height="254" rx="14" fill="#17202c" stroke="#34d399" stroke-width="3"/><text x="200" y="24" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">one release</text><rect x="36" y="54" width="144" height="54" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="108" y="87" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">orders</text><rect x="220" y="54" width="144" height="54" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="292" y="87" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">stock</text><rect x="26" y="122" width="348" height="44" rx="22" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="200" y="150" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">one transaction</text><path d="M60 108L60 196" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M60 196L54.0 185.0L66.0 185.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M60 108L60 196"/></circle><path d="M340 108L340 196" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M340 196L334.0 185.0L346.0 185.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M340 108L340 196"/></circle><path d="M36 209V267A164.0 9 0 0 0 364 267V209" fill="#173a30" stroke="#34d399" stroke-width="2"/><ellipse cx="200.0" cy="209" rx="164.0" ry="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="241.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">one database</text><text x="200.0" y="261.0" font-size="15" fill="#e6edf3" text-anchor="middle">orders table · stock table</text></svg>
 '''
 [[visuais]]
+id = "conversa"
+secao = "ideia"
+titulo = "The same bakery, three fears"
+como = "People at the bakery. Read what each one is afraid of losing."
+alt = "Davi thinks a single unit is old-fashioned; Marlene does not want to promise bread that does not exist; Noor points out that there are four people"
+quadro = '''
+{"tipo": "pessoas", "falas": [{"nome": "Davi", "papel": "technology", "cor": "azul", "cabelo": "curto", "fala": "A single unit? Everyone is splitting everything into services."}, {"nome": "Marlene", "papel": "counter", "cor": "rosa", "cabelo": "longo", "fala": "I only want to avoid promising someone bread that does not exist."}, {"nome": "Noor", "papel": "technology", "cor": "ouro", "cabelo": "longo", "fala": "There are four of us. Each new piece is one more that can wake us up."}]}
+'''
+[[visuais]]
+id = "copias"
+secao = "rodar"
+titulo = "A single unit can have more than one copy"
+como = "At the top, the bakery with one copy of the system; below, with two identical copies and the same database. The red X shows where the order stops."
+alt = "With one copy, a failure stops every order. With two, the first goes down and the second answers and saves to the database"
+svg = '''
+<svg viewBox="0 0 400 356" font-family="system-ui"><rect width="400" height="356" fill="#0f1419"/><text x="14" y="24" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">a single copy</text><rect x="14" y="40" width="96" height="56" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="62" y="74" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Website</text><path d="M110 68L158 68" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="158" cy="68" r="10" fill="#0f1419" stroke="#fb8b8b" stroke-width="2"/><path d="M154 64l8 8m0-8l-8 8" stroke="#fb8b8b" stroke-width="2.5"/><rect x="172" y="40" width="110" height="56" rx="9" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="227" y="65" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Bakery</text><text x="227" y="85" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="400">down</text><circle cx="280" cy="42" r="10" fill="#0f1419" stroke="#fb8b8b" stroke-width="2"/><path d="M276 38l8 8m0-8l-8 8" stroke="#fb8b8b" stroke-width="2.5"/><path d="M312 46V90A37.0 8 0 0 0 386 90V46" fill="#173a30" stroke="#34d399" stroke-width="2"/><ellipse cx="349.0" cy="46" rx="37.0" ry="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="349" y="79" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Data</text><text x="200" y="122" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="400">nobody orders until it restarts</text><path d="M14 140H386" stroke="#475569" stroke-width="1.5"/><text x="14" y="168" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">two copies of the same unit</text><rect x="14" y="226" width="96" height="56" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="62" y="260" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Website</text><path d="M110 242L158 214" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="158" cy="214" r="10" fill="#0f1419" stroke="#fb8b8b" stroke-width="2"/><path d="M154 210l8 8m0-8l-8 8" stroke="#fb8b8b" stroke-width="2.5"/><path d="M110 264L168 292" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M168.0 292.0L155.5 292.6L160.7 281.8z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M110 264L168 292"/></circle><rect x="172" y="184" width="110" height="56" rx="9" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="227" y="209" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Copy 1</text><text x="227" y="229" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="400">down</text><circle cx="280" cy="186" r="10" fill="#0f1419" stroke="#fb8b8b" stroke-width="2"/><path d="M276 182l8 8m0-8l-8 8" stroke="#fb8b8b" stroke-width="2.5"/><rect x="172" y="266" width="110" height="56" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="227" y="291" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Copy 2</text><text x="227" y="311" font-size="15" fill="#c9d5e2" text-anchor="middle" font-weight="400">answers</text><path d="M312 232V276A37.0 8 0 0 0 386 276V232" fill="#173a30" stroke="#34d399" stroke-width="2"/><ellipse cx="349.0" cy="232" rx="37.0" ry="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="349" y="265" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Data</text><path d="M282 292L316 284" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M316.0 284.0L306.7 292.4L303.9 280.7z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M282 292L316 284"/></circle><text x="200" y="346" font-size="15" fill="#34d399" text-anchor="middle" font-weight="400">the order goes through the other</text></svg>
+'''
+[[visuais]]
+id = "pedidos"
+secao = "quebre"
+titulo = "One database protects the promise; two let it slip"
+como = "Scoreboard. Compare the left column, one database, with the right, two databases. The 5 loaves and the two orders are the same."
+alt = "One database: 1 order saved and 2 loaves left. Two databases: 2 orders saved and 2 loaves left, with 4 promised"
+quadro = '''
+{"tipo": "indicadores", "itens": [{"rotulo": "one database", "valor": "1 order", "nota": "3 loaves of 5", "bom": "sim"}, {"rotulo": "two databases", "valor": "2 orders", "nota": "7 loaves of 5", "bom": "nao"}, {"rotulo": "one database", "valor": "0", "nota": "broken promises", "bom": "sim"}, {"rotulo": "two databases", "valor": "1", "nota": "broken promise", "bom": "nao"}]}
+'''
+[[visuais]]
 id = "caminho"
 secao = "agora"
 titulo = "Splitting is the last step, with a measured reason"
 como = "Staircase. Climb from left to right. The marker shows where the bakery is today. Nobody has to climb all the way."
 alt = "Staircase with three steps: one unit, unit with modules and services; the marker is on the second"
-spec = '''{"title": "", "type": "staircase", "represents": "from monolith to services", "width": 520, "steps": [{"label": "One unit"}, {"label": "With modules"}, {"label": "Services"}], "markers": [{"at": 1, "label": "bakery today"}]}'''
+spec = '''
+{"title": "", "type": "staircase", "represents": "from monolith to services", "width": 520, "steps": [{"label": "One unit"}, {"label": "With modules"}, {"label": "Services"}], "markers": [{"at": 1, "label": "bakery today"}]}
+'''

@@ -7,70 +7,85 @@ A rehearsal room charged by the hour is ideal for someone who plays once a week.
 A band that rehearses eight hours a day does a different sum.
 """
 
+linguagem = "texto"
+
 [preveja]
 intro = """
 **The case.** A fictional bird observatory receives photos from volunteers at unpredictable times. Some nights bring none, and some mornings are full. There is nobody to look after a server.
 
-When the environment sits idle, the platform shuts it down, and the next request waits for a **cold start**. The program counts those starts, assuming 15 minutes until shutdown. That time is invented: the platform does not promise a value.
+A **function** is a small program that the platform starts when work arrives. Starting takes time, the **cold start**. The sheet shows the arrivals of one morning. The 15 minutes are invented: the platform does not promise a value.
 """
 codigo = '''
-arrivals = [0, 2, 3, 40, 41, 90]
-idle = 15
-last = None
-cold_starts = 0
-for minute in arrivals:
-    cold = last is None or minute - last > idle
-    cold_starts += cold
-    print(minute, "cold" if cold else "warm")
-    last = minute
-print("Cold starts:", cold_starts)
+There were 6 photos, at minutes 0, 2, 3, 40, 41 and 90.
+When a photo arrives and nothing is running, the platform starts an environment, and the photo waits.
+When an environment is already running, the photo is processed at once.
+After more than 15 minutes with no photo, the platform shuts the environment down.
+Each photo is finished before the next one arrives.
 '''
 pergunta = "Of the 6 photos, how many wait for a cold start: 1, 3 or 6?"
-resposta = "It is 3: the first, the one at minute 40 and the one at minute 90, which came after a long pause. The others find the environment running."
+resposta = "It is 3: the first, the one at minute 40, after a 37-minute pause, and the one at minute 90, after 49. The others find the environment running."
 
 [rodar]
-intro = "Watch the difference between `minute` and `last` on each pass. It is the pause that decides, not the number of photos."
+intro = "Follow the photo from Iracema, the one at minute 40. It is the pause before it that decides the wait, not the number of photos."
+[[rodar.passos]]
+titulo = "Minute 0: the first photo wakes the system"
+texto = "Nothing is running, and nothing is being charged. The platform prepares an environment, and the photo waits. Those at minutes 2 and 3 find everything ready."
+[[rodar.passos]]
+titulo = "Silence"
+texto = "Nobody takes a photo for more than half an hour. The environment is shut down. Paloma likes this part: \"we do not pay for the silence\"."
+[[rodar.passos]]
+titulo = "Minute 40: the photo from Iracema"
+texto = "It is a thrush, in poor light. The photo joins the queue, the platform starts another environment, and the answer comes 6 seconds later, 4 of them for the start. Iracema does not notice. Sandro does, because he was measuring."
+[[rodar.passos]]
+titulo = "\"What if it were a payment?\""
+texto = "Sandro wants to use the same design in the observatory's shop. Paloma asks how many seconds anyone waits at a checkout before giving up. He crosses the idea out for the shop and keeps it for the photos."
+[[rodar.passos]]
+titulo = "A function dies halfway through"
+texto = "The environment processing the photo from minute 41 dies. The photo does not disappear: it leaves the queue only when someone reports that it is done. Another environment picks it up and starts again."
+[[rodar.passos]]
+titulo = "The detail Sandro did not foresee"
+texto = "The first attempt had already saved \"thrush\" before dying. The second saves it again, and the report counts two birds. The repair is to give each photo a number and save each number once only."
 
 [[linhas]]
 n = 1
-faz = "Lists the minute each photo arrived."
-porque = "There are bursts and silences, as in real use."
+faz = "Shows clusters and silences."
+porque = "That is what real use tends to look like. An average of photos per hour would hide the pauses."
 [[linhas]]
 n = 2
-faz = "Assumes 15 idle minutes until shutdown."
-porque = "The real value varies and may change without notice, so do not design around it."
+faz = "Defines the cold start."
+porque = "Before the first request there is no environment running, and no running cost. The price is that someone waits."
 [[linhas]]
 n = 3
-faz = "There has been no request yet."
-porque = "Before the first, no environment is running, and there is no running cost."
+faz = "Defines the fast path."
+porque = "It is what the photos at minutes 2, 3 and 41 find."
 [[linhas]]
 n = 4
-faz = "Starts the count."
-porque = "Each start is a wait that someone feels."
+faz = "Puts a clock on the pause."
+porque = "The real value varies and can change without notice, so do not design around it."
 [[linhas]]
 n = 5
-faz = "Goes through the arrivals in order."
-porque = "The model assumes one request at a time. Simultaneous requests would start more environments."
-[[linhas]]
-n = 6
-faz = "Decides whether the environment is off."
-porque = "It is off for the first request or after a long pause."
-[[linhas]]
-n = 7
-faz = "Adds 1 when it is cold."
-porque = "In a sum, true counts as 1 and false as 0."
-[[linhas]]
-n = 8
-faz = "Shows the minute and the state."
-porque = "For a bird photo, the extra wait does no harm. For a payment, it may."
-[[linhas]]
-n = 9
-faz = "Keeps this request's minute."
-porque = "The idle clock starts again."
-[[linhas]]
-n = 10
-faz = "Shows the total."
-porque = "Half the requests waited, with little traffic."
+faz = "Keeps the case small."
+porque = "Photos at the same time would start more than one environment, and there would be more cold starts."
+
+[decida]
+situacao = "Of yesterday's 200 photos, 6 failed because of a network hiccup and worked on the second attempt. One is **corrupted**: it always fails. Each attempt at it takes 30 seconds, and the queue hands it back every time. It is 2 a.m., and nobody looks until 6 a.m."
+pergunta = "What should the system do with a photo that fails?"
+volta = "The queue that saves the photo when the function dies is the same one that insists on a photo beyond repair. The question is: **how many times is it worth trying, and who looks at what is left?**"
+[[decida.opcoes]]
+nome = "Keep trying until it works"
+acontece = "The corrupted photo keeps coming back until 6 a.m.: 4 hours are 14,400 seconds, and 14,400 ÷ 30 = 480 attempts."
+efeitos = [["melhora", "6 photos", "with a network hiccup are saved"], ["piora", "480 attempts", "paid for, with no result"], ["igual", "no photo", "is lost, and nobody is told"]]
+leitura = "It looks careful and hides the problem. At a higher volume, a few photos like this take up every slot."
+[[decida.opcoes]]
+nome = "Try 3 times and set it aside for someone to look at"
+acontece = "The corrupted one stops after 3 × 30 = 90 seconds and goes to a separate queue, with a warning."
+efeitos = [["melhora", "6 photos", "are saved on the second attempt"], ["melhora", "90 seconds", "spent on the bad photo, not 4 hours"], ["piora", "one more queue", "that someone has to open every week"]]
+leitura = "It is the most common practice. It works only if the separate queue has a name next to it. With no owner, it becomes a place where photos vanish politely."
+[[decida.opcoes]]
+nome = "Discard it at the first failure"
+acontece = "The corrupted photo is out of the way in 30 seconds. Nothing piles up."
+efeitos = [["melhora", "the system", "is as cheap and direct as it can be"], ["piora", "6 good photos", "are thrown away because of a network hiccup"], ["piora", "7 volunteers", "get no answer and do not know why"]]
+leitura = "It works when losing one item does no harm, such as one temperature reading per second. Here, each photo is a gift from someone."
 
 [arquitetura]
 decisao = "The observatory processes photos with functions, with a cap on simultaneous runs and a queue in front. The price is the cold start, the platform's limits and code that talks to one provider's services."
@@ -101,52 +116,49 @@ custa = "The volunteer waits until the next day."
 motivo = "Turned down: a quick reply is what keeps people sending."
 
 [quebre]
-intro = "**The scale that knocks over the neighbour.** On a migration day, 5,000 photos arrive together. The function scales; the database accepts 100 connections. We use 1,000 simultaneous runs, the default AWS documents per Region (new accounts start with less)."
+intro = "**The scale that knocks over the neighbour.** On a migration day, 5,000 photos arrive together. We use 1,000 simultaneous runs, the default AWS documents per Region (new accounts start with less)."
 codigo = '''
-photos, account_limit, connections = 5000, 1000, 100
-at_once = min(photos, account_limit)
-refused = max(0, at_once - connections)
-print("Refused by the database:", refused)
+In the same minute, 5,000 photos arrive.
+The platform starts 1,000 functions at once, the account limit.
+Each function opens a connection to the database.
+The database accepts 100 connections.
+The other 900 are refused, in the first wave alone.
 '''
 ler = """
-In the first wave, 900 connections are refused. The function did not fail: it did what it promises and passed the peak on to the next piece.
+The function did not fail: it did what it promises and passed the peak on to the next piece.
 
-Scaling one part without looking at the others moves the bottleneck.
+Scaling one part without looking at the others moves the bottleneck. The one that takes the shock is the database, which also serves the search page.
 """
 conserto = '''
-import math
-
-photos, account_limit, connections = 5000, 1000, 100
-reserved = 80
-at_once = min(photos, account_limit, reserved)
-refused = max(0, at_once - connections)
-print("Refused by the database:", refused)
-print("Rounds:", math.ceil(photos / at_once))
+Cap written in the configuration: at most 80 functions at once.
+The database gets up to 80 connections, and 20 are left for other uses.
+The photos that did not fit wait in the queue.
+5,000 ÷ 80 = 62.5, which means 63 rounds.
+Refused: none.
 '''
-porque = "With at most 80 simultaneous runs, the database gets what it can take, and the queue holds the rest for 63 rounds. People wait longer, and no photo is refused. The cap stays below 100 to leave connections for other uses."
+porque = "The database gets what it can take, and the queue holds the rest. People wait longer, and no photo is refused. The cap stays below 100 on purpose: the bird search needs connections too."
 
 [agora]
 pedido = """
-When does the fixed machine become cheaper? Use invented prices: 0.00002 per run and 60 a month for the machine.
+When does the fixed machine become cheaper? Use invented prices: 0.00002 per run of the function and 60 a month for the machine.
 
-Compare 100 thousand, 1 million and 5 million runs a month. Then work out the volume at which the two are equal.
+Compare 100 thousand, 1 million and 5 million runs a month. Then work out the volume at which the two are equal. What does Paloma still need to ask before deciding?
 """
 dica = "The function's cost is volume times price. The break-even is the machine's price divided by the price per run."
 solucao = '''
-per_run, machine = 0.00002, 60
-for runs in [100_000, 1_000_000, 5_000_000]:
-    function = runs * per_run
-    cheaper = "function" if function < machine else "machine"
-    print(f"{runs:,} | {function:.0f} | cheaper: {cheaper}")
-print(f"{machine / per_run:,.0f}")
+100 thousand runs: 100,000 × 0.00002 = 2. The function costs less.
+1 million: 1,000,000 × 0.00002 = 20. The function costs less.
+5 million: 5,000,000 × 0.00002 = 100. The machine, at 60, costs less.
+Break-even: 60 ÷ 0.00002 = 3 million a month.
+Still to ask: "who updates the machine, and how many hours a month does that take?"
 '''
-explica = "The function costs 2, 20 and 100. The break-even is 3 million runs a month. The sum left out people's time to look after the machine, which often decides the case, and services charged separately."
+explica = "The observatory is a long way from 3 million. The sum left out people's time to look after the machine, which often decides the case, and services charged separately, such as the queue and the storage of the photos."
 
 [lembrar]
 resumo = "Pay for use, know the limits and protect the next piece in line."
 [[lembrar.perguntas]]
 p = "Does serverless mean there is no server?"
-r = "There are servers, looked after by the platform. You look after the code, the configuration, the data and the limits."
+r = "There are servers, looked after by the platform. You look after your program, the configuration, the data and the limits."
 [[lembrar.perguntas]]
 p = "Why cap a function that knows how to scale?"
 r = "So as not to pass the peak on to a database or partner that does not scale in the same way."
@@ -176,6 +188,24 @@ url = "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.h
 apoia = "The phases of an execution environment and the cold start."
 
 [[visuais]]
+id = "gente"
+secao = "ideia"
+titulo = "Who sends, who looks after it and who pays"
+como = "People at the observatory. Read what each one expects from the system."
+alt = "Iracema sends photos early and wants an answer; Sandro does not want to look after a server; Paloma asks about the monthly bill"
+quadro = '''
+{"tipo": "pessoas", "falas": [{"nome": "Iracema", "papel": "volunteer", "cor": "rosa", "cabelo": "longo", "fala": "I send the photo at five in the morning. I like to know soon which bird it is."}, {"nome": "Sandro", "papel": "research", "cor": "azul", "cabelo": "curto", "fala": "I study birds. I do not want to wake up to restart a machine."}, {"nome": "Paloma", "papel": "finance", "cor": "ouro", "cabelo": "longo", "fala": "Some nights bring no photo at all. Do we pay for those too?"}]}
+'''
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "The photo waits in the queue; the function shows up when needed"
+como = "Follow the numbers. 1: the photo joins the queue. 2: the platform starts a function. 3: the result goes to the database. The dashed boxes are functions that do not exist yet."
+alt = "Photo, queue, function and database in sequence; below, two running functions and three empty slots"
+svg = '''
+<svg viewBox="0 0 400 296" font-family="system-ui"><rect width="400" height="296" fill="#0f1419"/><rect x="14" y="20" width="100" height="56" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="64" y="54" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Photo</text><path d="M114 48L146 48" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M146.0 48.0L135.0 54.0L135.0 42.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M114 48L146 48"/></circle><circle cx="130" cy="24" r="11" fill="#facc15"/><text x="130" y="29" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">1</text><rect x="150" y="20" width="100" height="56" rx="9" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="200" y="45" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Queue</text><text x="200" y="65" font-size="15" fill="#c9d5e2" text-anchor="middle" font-weight="400">keeps</text><path d="M250 48L282 48" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M282.0 48.0L271.0 54.0L271.0 42.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M250 48L282 48"/></circle><circle cx="266" cy="24" r="11" fill="#facc15"/><text x="266" y="29" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">2</text><rect x="286" y="20" width="100" height="56" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="336" y="54" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Function</text><path d="M336 76L336 116" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M336.0 116.0L330.0 105.0L342.0 105.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M336 76L336 116"/></circle><circle cx="314" cy="96" r="11" fill="#facc15"/><text x="314" y="101" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">3</text><path d="M286 128V170A50.0 8 0 0 0 386 170V128" fill="#173a30" stroke="#34d399" stroke-width="2"/><ellipse cx="336.0" cy="128" rx="50.0" ry="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="336" y="160" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Data</text><text x="14" y="116" font-size="15" fill="#c9d5e2" text-anchor="start" font-weight="400">the platform starts the</text><text x="14" y="138" font-size="15" fill="#c9d5e2" text-anchor="start" font-weight="400">function when photos wait</text><rect x="14" y="212" width="68" height="40" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="48" y="238" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">on</text><rect x="90" y="212" width="68" height="40" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="124" y="238" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">on</text><rect x="166" y="212" width="68" height="40" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/><rect x="242" y="212" width="68" height="40" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/><rect x="318" y="212" width="68" height="40" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/><text x="200" y="280" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="400">with no photos, they are all off</text></svg>
+'''
+[[visuais]]
 id = "pausas"
 secao = "rodar"
 titulo = "After a long pause, the next photo waits"
@@ -185,9 +215,38 @@ svg = '''
 <svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><rect x="30" y="92" width="65" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="174" y="92" width="58" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="354" y="92" width="25" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M20 136H386" stroke="#94a3b8" stroke-width="2"/><g stroke="#6aaeff" stroke-width="3"><path d="M36 42V74M22 50L50 66M22 66L50 50"/></g><text x="36" y="164" font-size="15" fill="#a9b7c6" text-anchor="middle">min 0</text><g stroke="#6aaeff" stroke-width="3"><path d="M174 42V74M160 50L188 66M160 66L188 50"/></g><text x="174" y="164" font-size="15" fill="#a9b7c6" text-anchor="middle">min 40</text><g stroke="#6aaeff" stroke-width="3"><path d="M354 42V74M340 50L368 66M340 66L368 50"/></g><text x="354" y="164" font-size="15" fill="#a9b7c6" text-anchor="middle">min 90</text><circle cx="36" cy="114" r="5" fill="#facc15"/><circle cx="39" cy="114" r="5" fill="#facc15"/><circle cx="47" cy="114" r="5" fill="#facc15"/><circle cx="180" cy="114" r="5" fill="#facc15"/><circle cx="183" cy="114" r="5" fill="#facc15"/><circle cx="358" cy="114" r="5" fill="#facc15"/><text x="108" y="30" font-size="16" fill="#6aaeff" text-anchor="middle">cold start</text><text x="290" y="120" font-size="16" fill="#a9b7c6" text-anchor="middle">off</text><circle cx="106" cy="191" r="5" fill="#facc15"/><text x="118" y="196" font-size="15" fill="#a9b7c6" text-anchor="start">photo</text><rect x="196" y="182" width="24" height="16" rx="3" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="228" y="196" font-size="15" fill="#a9b7c6" text-anchor="start">running</text></svg>
 '''
 [[visuais]]
+id = "queda"
+secao = "rodar"
+titulo = "The function may die, because the queue still has the photo"
+como = "1: the first function dies. 2: the queue hands the same photo to another. 3: the result reaches the database."
+alt = "Function 1 dies; the queue, which did not delete the photo, hands it to function 2, which saves to the database"
+svg = '''
+<svg viewBox="0 0 400 322" font-family="system-ui"><rect width="400" height="322" fill="#0f1419"/><text x="14" y="24" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">a function dies halfway through</text><rect x="14" y="92" width="100" height="60" rx="9" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="64" y="119" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Queue</text><text x="64" y="139" font-size="15" fill="#c9d5e2" text-anchor="middle" font-weight="400">keeps</text><rect x="232" y="44" width="154" height="56" rx="9" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="309" y="69" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Function 1</text><text x="309" y="89" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="400">died</text><circle cx="384" cy="46" r="10" fill="#0f1419" stroke="#fb8b8b" stroke-width="2"/><path d="M380 42l8 8m0-8l-8 8" stroke="#fb8b8b" stroke-width="2.5"/><rect x="232" y="144" width="154" height="56" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="309" y="169" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Function 2</text><text x="309" y="189" font-size="15" fill="#c9d5e2" text-anchor="middle" font-weight="400">tries again</text><path d="M114 108L222 74" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="222" cy="74" r="10" fill="#0f1419" stroke="#fb8b8b" stroke-width="2"/><path d="M218 70l8 8m0-8l-8 8" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="160" cy="74" r="11" fill="#facc15"/><text x="160" y="79" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">1</text><path d="M114 138L228 170" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M228.0 170.0L215.8 172.8L219.0 161.3z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M114 138L228 170"/></circle><circle cx="166" cy="176" r="11" fill="#facc15"/><text x="166" y="181" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">2</text><path d="M309 200L309 234" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M309.0 234.0L303.0 223.0L315.0 223.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M309 200L309 234"/></circle><path d="M259 246V284A50.0 8 0 0 0 359 284V246" fill="#173a30" stroke="#34d399" stroke-width="2"/><ellipse cx="309.0" cy="246" rx="50.0" ry="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="309" y="276" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Data</text><circle cx="286" cy="218" r="11" fill="#facc15"/><text x="286" y="223" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">3</text><text x="14" y="226" font-size="15" fill="#facc15" text-anchor="start" font-weight="400">the photo leaves the</text><text x="14" y="248" font-size="15" fill="#facc15" text-anchor="start" font-weight="400">queue only when done</text></svg>
+'''
+[[visuais]]
+id = "espera"
+secao = "linhas"
+titulo = "The same photo, with the environment off and on"
+como = "Bars on the same scale, in seconds. Dashed: the platform is starting the environment. Blue: the photo is being processed. Invented times."
+alt = "The photo at minute 40 takes 6 seconds, 4 of start and 2 of work; the one at minute 41 takes 2"
+quadro = '''
+{"tipo": "espera", "trabalho": "processes it", "espera": "starts up", "faixas": [{"nome": "Minute 40, cold", "total": "6 seconds", "partes": [{"h": 4, "tipo": "espera", "nome": "start"}, {"h": 2, "tipo": "trabalho"}]}, {"nome": "Minute 41, already on", "total": "2 seconds", "partes": [{"h": 2, "tipo": "trabalho"}]}]}
+'''
+[[visuais]]
+id = "pico"
+secao = "quebre"
+titulo = "The cap trades refusals for waiting"
+como = "Scoreboard for the first wave. On the left, with no cap; on the right, 80 at a time."
+alt = "No cap: 1,000 at once and 900 refused. With a cap: 80 at once, none refused and 63 rounds"
+quadro = '''
+{"tipo": "indicadores", "itens": [{"rotulo": "no cap", "valor": "1,000", "nota": "at once; 100 fit", "bom": "nao"}, {"rotulo": "with a cap", "valor": "80", "nota": "at once; 100 fit", "bom": "sim"}, {"rotulo": "no cap", "valor": "900", "nota": "refused", "bom": "nao"}, {"rotulo": "with a cap", "valor": "0", "nota": "refused, 63 rounds", "bom": "sim"}]}
+'''
+[[visuais]]
 id = "empate"
 secao = "agora"
 titulo = "Above 3 million a month, the fixed machine costs less"
 como = "Lines of cost per month. The function rises with use; the machine always costs the same. Prices invented for the lesson."
 alt = "Function: 0, 20, 40, 60, 80 and 100 for 0 to 5 million runs; machine constant at 60"
-spec = '''{"title": "", "type": "chart", "mode": "line", "represents": "monthly cost and millions of runs", "width": 520, "x": ["0", "1M", "2M", "3M", "4M", "5M"], "series": [{"name": "Function", "values": [0, 20, 40, 60, 80, 100]}, {"name": "Machine", "values": [60, 60, 60, 60, 60, 60]}]}'''
+spec = '''
+{"title": "", "type": "chart", "mode": "line", "represents": "monthly cost and millions of runs", "width": 520, "x": ["0", "1M", "2M", "3M", "4M", "5M"], "series": [{"name": "Function", "values": [0, 20, 40, 60, 80, 100]}, {"name": "Machine", "values": [60, 60, 60, 60, 60, 60]}]}
+'''

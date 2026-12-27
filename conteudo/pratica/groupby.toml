@@ -1,0 +1,753 @@
+linguagem = "sql"
+
+[nomes]
+"nome" = "name"
+"dia" = "day"
+"valor" = "amount"
+"total" = "total"
+"bairro" = "area"
+"pessoa" = "person"
+"turma" = "class_id"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE embarques (linha INTEGER, pessoa VARCHAR);
+INSERT INTO embarques VALUES (10, 'Ana'), (32, 'Beto'), (10, 'Caio'), (10, 'Ana'), (45, 'Dora');
+'''
+inicio = '''
+SELECT linha
+FROM embarques
+ORDER BY linha;
+'''
+solucao = '''
+SELECT linha, count(*) AS viagens
+FROM embarques
+GROUP BY linha
+ORDER BY linha;
+'''
+nomes = { "embarques" = "boardings", "linha" = "route", "viagens" = "trips" }
+[[exercicios.casos]]
+espera = { linhas = '[(10, 3), (32, 1), (45, 1)]', colunas = '["linha", "viagens"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO embarques VALUES (NULL, 'Eva'), (32, 'Eva'), (NULL, 'Rui');
+'''
+espera = { linhas = '[(10, 3), (32, 2), (45, 1), (None, 2)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM embarques;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Embarques por linha"
+pedido = "Cada linha da tabela é um embarque. Mostre cada linha de ônibus uma vez só, com a quantidade de embarques em uma coluna chamada `viagens`."
+dica = "`GROUP BY linha` forma os grupos, e `count(*)` conta as linhas de cada um."
+explica = "Ana embarcou duas vezes na linha 10 e conta duas vezes, porque a pergunta é sobre embarques e não sobre pessoas. No segundo teste há embarques sem linha registrada: eles formam um grupo próprio, com `NULL` no nome. Esse grupo merece atenção, e não um filtro silencioso."
+[exercicios.en]
+titulo = "Boardings by route"
+pedido = "Each row of the table is one boarding. Show each bus route only once, with the number of boardings in a column called `trips`."
+dica = "`GROUP BY route` forms the groups, and `count(*)` counts the rows in each."
+explica = "Ana boarded route 10 twice and counts twice, because the question is about boardings and not about people. In the second test there are boardings with no route recorded: they form a group of their own, with `NULL` as its name. That group deserves attention, not a silent filter."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE coletas (bairro VARCHAR, kg INTEGER);
+INSERT INTO coletas VALUES ('Ipê', 12), ('Lapa', 30), ('Ipê', 8), ('Mooca', 5), ('Lapa', 10);
+'''
+inicio = '''
+SELECT bairro, kg AS total
+FROM coletas
+ORDER BY bairro;
+'''
+solucao = '''
+SELECT bairro, sum(kg) AS total
+FROM coletas
+GROUP BY bairro
+ORDER BY bairro;
+'''
+nomes = { "coletas" = "collections" }
+[[exercicios.casos]]
+espera = { linhas = '[("Ipê", 20), ("Lapa", 40), ("Mooca", 5)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO coletas VALUES ('Mooca', 0), ('Anhembi', 7);
+'''
+espera = { linhas = '[("Anhembi", 7), ("Ipê", 20), ("Lapa", 40), ("Mooca", 5)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM coletas WHERE bairro <> 'Mooca';
+'''
+espera = { linhas = '[("Mooca", 5)]' }
+[exercicios.pt]
+titulo = "Quilos por bairro"
+pedido = "A cooperativa de reciclagem quer o **total de quilos** de cada bairro, uma linha por bairro."
+dica = "Some `kg` com `sum` e agrupe pela coluna que dá nome ao grupo."
+explica = "Uma forma de conferir: a soma dos totais tem de ser igual à soma da tabela inteira, 65 kg. Se não bater, alguma linha se perdeu no caminho. Esse teste leva segundos e funciona para qualquer agrupamento de somas."
+[exercicios.en]
+titulo = "Kilos by area"
+pedido = "The recycling co-operative wants the **total kilos** for each area, one row per area."
+dica = "Add up `kg` with `sum` and group by the column that names the group."
+explica = "One way to check: the sum of the totals must equal the sum of the whole table, 65 kg. If it doesn't, some row was lost along the way. This test takes seconds and works for any grouping of sums."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE emprestimos (leitora VARCHAR, livro INTEGER);
+INSERT INTO emprestimos VALUES
+  ('Iara', 1), ('Iara', 2), ('Joel', 3), ('Iara', 5), ('Kaká', 4), ('Joel', 6);
+'''
+inicio = '''
+SELECT leitora, count(*) AS livros
+FROM emprestimos
+GROUP BY leitora
+ORDER BY leitora;
+'''
+solucao = '''
+SELECT leitora, count(*) AS livros
+FROM emprestimos
+GROUP BY leitora
+HAVING count(*) >= 3
+ORDER BY leitora;
+'''
+nomes = { "emprestimos" = "loans", "leitora" = "reader", "livros" = "books", "livro" = "book" }
+[[exercicios.casos]]
+espera = { linhas = '[("Iara", 3)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO emprestimos VALUES ('Joel', 7), ('Kaká', 8);
+'''
+espera = { linhas = '[("Iara", 3), ("Joel", 3)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM emprestimos WHERE leitora = 'Iara';
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Quem lê bastante"
+pedido = "A biblioteca vai convidar para o clube quem pegou **3 livros ou mais**. A contagem já existe. Filtre os grupos."
+dica = "O filtro sobre a contagem vai no `HAVING`, depois do `GROUP BY`."
+explica = "O `WHERE` não serve aqui porque a contagem ainda não existe quando ele trabalha: primeiro o banco escolhe as linhas, depois forma os grupos, e só então sabe quantas há em cada um. O `HAVING` é o filtro desse último momento."
+[exercicios.en]
+titulo = "Keen readers"
+pedido = "The library will invite to its club anyone who has borrowed **3 books or more**. The count is already there. Filter the groups."
+dica = "The filter on the count goes in `HAVING`, after `GROUP BY`."
+explica = "`WHERE` is no use here because the count doesn't exist yet when it works: first the database chooses the rows, then it forms the groups, and only then does it know how many are in each. `HAVING` is the filter for that last moment."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE notas (turma INTEGER, nota INTEGER);
+INSERT INTO notas VALUES (1, 6), (1, 8), (2, 10), (2, 5), (3, 9), (3, 9);
+'''
+inicio = '''
+SELECT turma, sum(nota) AS media
+FROM notas
+GROUP BY turma
+ORDER BY media DESC, turma;
+'''
+solucao = '''
+SELECT turma, avg(nota) AS media
+FROM notas
+GROUP BY turma
+ORDER BY media DESC, turma;
+'''
+nomes = { "notas" = "marks", "nota" = "mark", "media" = "average" }
+[[exercicios.casos]]
+espera = { linhas = '[(3, 9.0), (2, 7.5), (1, 7.0)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO notas VALUES (3, NULL), (4, 7);
+'''
+espera = { linhas = '[(3, 9.0), (2, 7.5), (1, 7.0), (4, 7.0)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE notas SET nota = 7;
+'''
+espera = { linhas = '[(1, 7.0), (2, 7.0), (3, 7.0)]' }
+[exercicios.pt]
+titulo = "Média por turma"
+pedido = "Mostre a **média** de cada turma, da maior para a menor. No empate, pela turma. A consulta de partida soma."
+dica = "A função da média é `avg`. O apelido `media` já está na ordenação."
+explica = "Somar notas favorece a turma com mais provas. A média tira esse efeito, mas esconde outro: uma turma com uma nota só pode ficar no topo. Quando publicar médias, mostre também quantos valores entraram em cada uma. No segundo teste, a nota ausente da turma 3 não puxa a média para baixo."
+[exercicios.en]
+titulo = "Average by class"
+pedido = "Show the **average** for each class, from highest to lowest. In a tie, go by class. The starting query adds up."
+dica = "The function for the average is `avg`. The nickname `average` is already in the sort."
+explica = "Adding up marks favours the class with more tests. The average removes that effect but hides another: a class with a single mark can end up on top. When you publish averages, also show how many values went into each. In the second test, the missing mark in class 3 doesn't pull its average down."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE visitas (mes INTEGER, pessoa VARCHAR);
+INSERT INTO visitas VALUES (1, 'Lia'), (1, 'Lia'), (1, 'Max'), (2, 'Lia'), (2, 'Nair'), (2, 'Otto'), (2, 'Nair');
+'''
+inicio = '''
+SELECT mes, count(*) AS pessoas
+FROM visitas
+GROUP BY mes
+ORDER BY mes;
+'''
+solucao = '''
+SELECT mes, count(DISTINCT pessoa) AS pessoas
+FROM visitas
+GROUP BY mes
+ORDER BY mes;
+'''
+nomes = { "visitas" = "visits", "mes" = "month_number", "pessoas" = "people" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 2), (2, 3)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO visitas VALUES (3, 'Lia'), (3, 'Lia'), (3, 'Lia'), (3, NULL);
+'''
+espera = { linhas = '[(1, 2), (2, 3), (3, 1)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM visitas WHERE pessoa <> 'Nair';
+'''
+espera = { linhas = '[(2, 1)]' }
+[exercicios.pt]
+titulo = "Pessoas, e não visitas"
+pedido = "O museu quer saber quantas **pessoas diferentes** vieram em cada mês. A consulta de partida conta visitas."
+dica = "Ponha `DISTINCT` dentro dos parênteses da contagem."
+explica = "Lia veio em janeiro e em fevereiro, e conta uma vez em cada mês. Por isso somar as pessoas dos meses não dá as pessoas do ano: ela entraria duas vezes. Contagem de diferentes não se soma. Para o ano, é preciso contar de novo a partir das visitas."
+[exercicios.en]
+titulo = "People, not visits"
+pedido = "The museum wants to know how many **different people** came in each month. The starting query counts visits."
+dica = "Put `DISTINCT` inside the brackets of the count."
+explica = "Lia came in January and in February, and counts once in each month. That's why adding up the monthly people doesn't give the people for the year: she would go in twice. Counts of different values don't add up. For the year, you have to count again from the visits."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE aulas (sala INTEGER, dia DATE, minutos INTEGER);
+INSERT INTO aulas VALUES
+  (1, '2026-08-03', 50), (1, '2026-08-03', 40), (1, '2026-08-04', 60),
+  (2, '2026-08-03', 30), (2, '2026-08-03', 30);
+'''
+inicio = '''
+SELECT sala, sum(minutos) AS uso
+FROM aulas
+GROUP BY sala
+ORDER BY sala;
+'''
+solucao = '''
+SELECT sala, dia, sum(minutos) AS uso
+FROM aulas
+GROUP BY sala, dia
+ORDER BY sala, dia;
+'''
+nomes = { "aulas" = "classes", "sala" = "room", "minutos" = "minutes", "uso" = "used" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, "2026-08-03", 90), (1, "2026-08-04", 60), (2, "2026-08-03", 60)]', colunas = '["sala", "dia", "uso"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO aulas VALUES (2, '2026-08-04', 15), (1, '2026-08-04', 5);
+'''
+espera = { linhas = '[(1, "2026-08-03", 90), (1, "2026-08-04", 65), (2, "2026-08-03", 60), (2, "2026-08-04", 15)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM aulas WHERE dia = '2026-08-03';
+'''
+espera = { linhas = '[(1, "2026-08-04", 60)]' }
+[exercicios.pt]
+titulo = "Uso da sala por dia"
+pedido = "O centro cultural quer os minutos de uso de cada sala **em cada dia**. Hoje o total junta todos os dias. Mostre `sala`, `dia` e `uso`, ordenados por sala e dia."
+dica = "Agrupe por duas colunas. Cada par diferente vira uma linha."
+explica = "Uma linha do resultado agora representa um par de sala e dia, e não uma sala. Repare no que não aparece: a sala 2 não tem linha para o dia 4, porque não houve aula. O agrupamento só mostra o que existe na tabela. Um zero para o dia parado exige uma lista de dias, assunto da próxima aula."
+[exercicios.en]
+titulo = "Room use per day"
+pedido = "The arts centre wants the minutes each room is used **on each day**. At the moment the total mixes all the days. Show `room`, `day` and `used`, sorted by room and day."
+dica = "Group by two columns. Each different pair becomes a row."
+explica = "One row of the result now stands for a pair of room and day, not a room. Notice what doesn't appear: room 2 has no row for the 4th, because there was no class. Grouping only shows what exists in the table. A zero for the idle day needs a list of days, which is a matter for the next lesson."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE vendas (loja INTEGER, valor INTEGER, cancelada BOOLEAN);
+INSERT INTO vendas VALUES (1, 100, false), (1, 40, true), (2, 70, false), (2, 30, false), (3, 90, true);
+'''
+inicio = '''
+SELECT loja, sum(valor) AS total
+FROM vendas
+GROUP BY loja
+ORDER BY loja;
+'''
+solucao = '''
+SELECT loja, sum(valor) AS total
+FROM vendas
+WHERE cancelada = false
+GROUP BY loja
+ORDER BY loja;
+'''
+nomes = { "vendas" = "sales", "loja" = "shop", "cancelada" = "cancelled" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 100), (2, 100)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO vendas VALUES (3, 5, false);
+'''
+espera = { linhas = '[(1, 100), (2, 100), (3, 5)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE vendas SET cancelada = true;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Vendas que valeram"
+pedido = "Some as vendas de cada loja sem contar as **canceladas**."
+dica = "A condição fala de cada venda, e não do grupo. Ela vem antes de agrupar."
+explica = "A loja 3 só teve venda cancelada, e sumiu do resultado em vez de aparecer com zero. O `WHERE` tirou todas as linhas dela, então não há grupo a formar. Quem lê o relatório pode achar que a loja 3 não existe: avise no texto, ou mostre as lojas sem venda."
+[exercicios.en]
+titulo = "Sales that counted"
+pedido = "Add up the sales of each shop without counting the **cancelled** ones."
+dica = "The condition is about each sale, not about the group. It comes before grouping."
+explica = "Shop 3 only had a cancelled sale, and it vanished from the result in place of appearing with zero. `WHERE` removed all its rows, so there is no group to form. A reader may think that shop 3 doesn't exist: say so in the text, or show the shops without sales."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE doacoes (bairro VARCHAR, kg INTEGER);
+INSERT INTO doacoes VALUES ('Ipê', 6), ('Ipê', 7), ('Lapa', 15), ('Lapa', 4), ('Mooca', 9);
+'''
+inicio = '''
+SELECT bairro, sum(kg) AS total
+FROM doacoes
+WHERE kg > 10
+GROUP BY bairro
+ORDER BY bairro;
+'''
+solucao = '''
+SELECT bairro, sum(kg) AS total
+FROM doacoes
+GROUP BY bairro
+HAVING sum(kg) > 10
+ORDER BY bairro;
+'''
+nomes = { "doacoes" = "donations" }
+[[exercicios.casos]]
+espera = { linhas = '[("Ipê", 13), ("Lapa", 19)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO doacoes VALUES ('Mooca', 1), ('Sé', 11);
+'''
+espera = { linhas = '[("Ipê", 13), ("Lapa", 19), ("Sé", 11)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM doacoes WHERE bairro <> 'Mooca';
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "O filtro no lugar errado"
+pedido = "O pedido era: \"bairros que doaram **mais de 10 kg no total**, e quanto doaram\". O Ipê doou 13 kg e não aparece, e a Lapa aparece com menos do que doou. Conserte."
+dica = "O limite de 10 kg vale para uma sacola ou para a soma do bairro?"
+explica = "Nenhuma mensagem avisou, porque a consulta errada responde a outra pergunta válida: quanto pesam as sacolas grandes. A pista estava no total da Lapa: 15 em vez de 19. Quando a frase do pedido tem \"no total\", \"em média\" ou \"ao todo\", o filtro costuma ser do grupo."
+[exercicios.en]
+titulo = "The filter in the wrong place"
+pedido = "The request was: \"areas that donated **more than 10 kg in total**, and how much they donated\". Ipê donated 13 kg and doesn't appear, and Lapa appears with less than it donated. Fix it."
+dica = "Does the limit of 10 kg apply to one bag or to the sum for the area?"
+explica = "No message warned anyone, because the wrong query answers a different valid question: how much the big bags weigh. The clue was in the total for Lapa: 15, when it should be 19. When a request says \"in total\", \"on average\" or \"altogether\", the filter usually belongs to the group."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE pesquisa (turma INTEGER, resposta INTEGER);
+INSERT INTO pesquisa VALUES (1, 5), (1, NULL), (1, 4), (2, NULL), (2, NULL), (3, 3);
+'''
+inicio = '''
+SELECT turma,
+       count(*) AS enviados,
+       count(*) AS respondidos
+FROM pesquisa
+GROUP BY turma
+ORDER BY turma;
+'''
+solucao = '''
+SELECT turma,
+       count(*) AS enviados,
+       count(resposta) AS respondidos
+FROM pesquisa
+GROUP BY turma
+ORDER BY turma;
+'''
+nomes = { "pesquisa" = "survey", "resposta" = "reply", "enviados" = "sent", "respondidos" = "replied" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 3, 2), (2, 2, 0), (3, 1, 1)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO pesquisa VALUES (3, 0), (4, NULL);
+'''
+espera = { linhas = '[(1, 3, 2), (2, 2, 0), (3, 2, 2), (4, 1, 0)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE pesquisa SET resposta = NULL;
+'''
+espera = { linhas = '[(1, 3, 0), (2, 2, 0), (3, 1, 0)]' }
+[exercicios.pt]
+titulo = "Todo mundo respondeu?"
+pedido = "Cada linha é um questionário enviado, e `resposta` fica ausente até a pessoa responder. O relatório diz que todos responderam, e não é verdade. Conserte a coluna `respondidos`."
+dica = "`count(*)` conta linhas. Para contar valores presentes, diga qual coluna olhar."
+explica = "A turma 2 aparece com zero respondido, e continua no resultado porque o questionário foi enviado. Mostrar as duas contagens lado a lado é um bom hábito: a média de uma turma em que uma pessoa em trinta respondeu diz pouco, e só a comparação deixa ver isso."
+[exercicios.en]
+titulo = "Did everyone reply?"
+pedido = "Each row is a questionnaire that was sent, and `reply` stays missing until the person answers. The report says everyone replied, and that isn't true. Fix the `replied` column."
+dica = "`count(*)` counts rows. To count values that are present, say which column to look at."
+explica = "Class 2 appears with zero replies, and it stays in the result because the questionnaire was sent. Showing the two counts side by side is a good habit: the average of a class where one person in thirty replied says little, and only the comparison lets you see that."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE corridas (motorista VARCHAR, dia DATE, valor INTEGER);
+INSERT INTO corridas VALUES
+  ('Rosa', '2026-09-01', 30), ('Rosa', '2026-09-02', 50), ('Saulo', '2026-09-01', 45), ('Rosa', '2026-09-02', 20);
+'''
+inicio = '''
+SELECT motorista, sum(valor) AS total
+FROM corridas
+GROUP BY motorista, dia
+ORDER BY motorista;
+'''
+solucao = '''
+SELECT motorista, sum(valor) AS total
+FROM corridas
+GROUP BY motorista
+ORDER BY motorista;
+'''
+nomes = { "corridas" = "rides", "motorista" = "driver" }
+[[exercicios.casos]]
+espera = { linhas = '[("Rosa", 100), ("Saulo", 45)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO corridas VALUES ('Saulo', '2026-09-03', 5), ('Téo', '2026-09-03', 12);
+'''
+espera = { linhas = '[("Rosa", 100), ("Saulo", 50), ("Téo", 12)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM corridas WHERE motorista = 'Rosa';
+'''
+espera = { linhas = '[("Saulo", 45)]' }
+[exercicios.pt]
+titulo = "Rosa aparece duas vezes"
+pedido = "O relatório devia ter **uma linha por motorista**. Rosa aparece duas vezes, com totais diferentes. Conserte."
+dica = "Compare as colunas do `GROUP BY` com o que cada linha deveria representar."
+explica = "O banco aceita agrupar por uma coluna que não aparece no resultado, e a linha repetida é o sinal disso. A coluna `dia` pode ter sobrado de um relatório anterior. Se alguém tentar resolver a repetição escolhendo a primeira linha de Rosa, o total fica errado de vez."
+[exercicios.en]
+titulo = "Rosa appears twice"
+pedido = "The report should have **one row per driver**. Rosa appears twice, with different totals. Fix it."
+dica = "Compare the columns in `GROUP BY` with what each row should stand for."
+explica = "The database accepts grouping by a column that doesn't appear in the result, and the repeated row is the sign of it. The `day` column may be left over from an earlier report. If someone tries to remove the repetition by picking Rosa's first row, the total ends up wrong for good."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE pedidos (cliente VARCHAR, valor INTEGER, pago BOOLEAN);
+INSERT INTO pedidos VALUES
+  ('Ana', 60, true), ('Ana', 50, true), ('Beto', 200, false), ('Beto', 30, true),
+  ('Cida', 80, true), ('Cida', 20, true), ('Davi', 150, true);
+'''
+inicio = '''
+SELECT cliente, sum(valor) AS total
+FROM pedidos
+GROUP BY cliente;
+'''
+solucao = '''
+SELECT cliente, sum(valor) AS total
+FROM pedidos
+WHERE pago = true
+GROUP BY cliente
+HAVING sum(valor) >= 100
+ORDER BY total DESC, cliente;
+'''
+nomes = { "pedidos" = "orders", "cliente" = "customer", "pago" = "paid" }
+[[exercicios.casos]]
+espera = { linhas = '[("Davi", 150), ("Ana", 110), ("Cida", 100)]', colunas = '["cliente", "total"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO pedidos VALUES ('Beto', 80, true), ('Eva', 99, true);
+'''
+espera = { linhas = '[("Davi", 150), ("Ana", 110), ("Beto", 110), ("Cida", 100)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE pedidos SET pago = false;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Clientes do brinde"
+pedido = "Ganha um brinde quem tem **100 ou mais em pedidos pagos**. Mostre cliente e total, do maior para o menor; no empate, em ordem alfabética."
+dica = "Há um filtro para cada pedido e outro para a soma. Use os dois lugares."
+explica = "Beto tem 230 em pedidos e só 30 pagos. Se o filtro de pagamento faltasse, ele ganharia o brinde sem ter pagado. Ler a consulta na ordem em que ela trabalha ajuda: tabela, linhas pagas, grupos, grupos grandes, colunas, ordem."
+[exercicios.en]
+titulo = "Customers who get a gift"
+pedido = "Anyone with **100 or more in paid orders** gets a gift. Show the customer and the total, from highest to lowest; in a tie, use alphabetical order."
+dica = "There is one filter for each order and another for the sum. Use both places."
+explica = "Beto has 230 in orders and only 30 paid. Without the payment filter, he would get the gift without having paid. It helps to read the query in the order in which it works: table, paid rows, groups, large groups, columns, sorting."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE jogos (equipe VARCHAR, gols INTEGER);
+INSERT INTO jogos VALUES ('Aroeira', 2), ('Aroeira', NULL), ('Buriti', NULL), ('Cedro', 0), ('Cedro', 3);
+'''
+inicio = '''
+SELECT equipe, sum(gols) AS gols_ate_agora
+FROM jogos
+GROUP BY equipe
+ORDER BY equipe;
+'''
+solucao = '''
+SELECT equipe,
+       coalesce(sum(gols), 0) AS gols_ate_agora,
+       count(gols) AS jogados
+FROM jogos
+GROUP BY equipe
+ORDER BY equipe;
+'''
+nomes = { "jogos" = "games", "equipe" = "team", "gols" = "goals", "gols_ate_agora" = "goals_so_far", "jogados" = "played" }
+[[exercicios.casos]]
+espera = { linhas = '[("Aroeira", 2, 1), ("Buriti", 0, 0), ("Cedro", 3, 2)]', colunas = '["equipe", "gols_ate_agora", "jogados"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO jogos VALUES ('Buriti', 1), ('Dendê', NULL);
+'''
+espera = { linhas = '[("Aroeira", 2, 1), ("Buriti", 1, 1), ("Cedro", 3, 2), ("Dendê", 0, 0)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE jogos SET gols = NULL;
+'''
+espera = { linhas = '[("Aroeira", 0, 0), ("Buriti", 0, 0), ("Cedro", 0, 0)]' }
+[exercicios.pt]
+titulo = "Gols até agora"
+pedido = "Jogo ainda não jogado tem `gols` ausente. Mostre os gols **até agora**, com zero para quem não jogou, e acrescente a coluna `jogados` com a quantidade de jogos já realizados."
+dica = "A soma de nenhum valor conhecido dá `NULL`. Troque o resultado da soma, e não cada jogo."
+explica = "Zero gol até agora é uma afirmação verdadeira para quem não jogou, e por isso a troca é honesta. A coluna `jogados` evita a leitura injusta: o Buriti tem zero gol em zero jogo, o que é bem diferente de zero gol em cinco jogos."
+[exercicios.en]
+titulo = "Goals so far"
+pedido = "A game not yet played has `goals` missing. Show the goals **so far**, with zero for teams that haven't played, and add the column `played` with the number of games already played."
+dica = "The sum of no known values gives `NULL`. Swap the result of the sum, not each game."
+explica = "Zero goals so far is a true statement about a team that hasn't played, so the swap is honest. The `played` column prevents an unfair reading: Buriti has zero goals in zero games, which is very different from zero goals in five games."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE compras (loja INTEGER, cliente VARCHAR, valor INTEGER);
+INSERT INTO compras VALUES
+  (1, 'Ana', 10), (1, 'Ana', 30), (1, 'Beto', 20), (2, 'Ana', 50), (2, 'Cida', 25);
+'''
+inicio = '''
+SELECT loja, avg(valor) AS por_cliente
+FROM compras
+GROUP BY loja
+ORDER BY loja;
+'''
+solucao = '''
+SELECT loja, sum(valor) / count(DISTINCT cliente) AS por_cliente
+FROM compras
+GROUP BY loja
+ORDER BY loja;
+'''
+nomes = { "compras" = "purchases", "loja" = "shop", "cliente" = "customer", "por_cliente" = "per_customer" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 30.0), (2, 37.5)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO compras VALUES (3, 'Davi', 5), (3, 'Davi', 10);
+'''
+espera = { linhas = '[(1, 30.0), (2, 37.5), (3, 15.0)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM compras WHERE cliente <> 'Ana';
+'''
+espera = { linhas = '[(1, 40.0), (2, 50.0)]' }
+[exercicios.pt]
+titulo = "Gasto por cliente"
+pedido = "A gerência quer saber quanto **cada cliente** gastou, em média, por loja. A consulta de partida dá a média **por compra**. Mude a conta."
+dica = "Divida o total da loja pela quantidade de clientes diferentes."
+explica = "As duas médias são chamadas de \"média\" nas reuniões, e na loja 1 uma dá 20 e a outra dá 30. O que muda é o número de baixo da divisão. Ao publicar uma média, escreva o divisor no nome: `por_cliente` e `por_compra` evitam uma discussão inteira."
+[exercicios.en]
+titulo = "Spend per customer"
+pedido = "Management wants to know how much **each customer** spent, on average, per shop. The starting query gives the average **per purchase**. Change the sum."
+dica = "Divide the shop's total by the number of different customers."
+explica = "Both averages are called \"the average\" in meetings, and for shop 1 one gives 20 and the other gives 30. What changes is the bottom number of the division. When you publish an average, put the divisor in its name: `per_customer` and `per_purchase` save a whole argument."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE escutas (musica VARCHAR, ouvinte INTEGER);
+INSERT INTO escutas VALUES
+  ('Aurora', 1), ('Aurora', 1), ('Aurora', 1), ('Brisa', 1), ('Brisa', 2), ('Cais', 3), ('Cais', 2), ('Duna', 4);
+'''
+inicio = '''
+SELECT *
+FROM escutas;
+'''
+solucao = '''
+SELECT musica, count(DISTINCT ouvinte) AS ouvintes, count(*) AS escutas
+FROM escutas
+GROUP BY musica
+ORDER BY ouvintes DESC, musica
+LIMIT 2;
+'''
+nomes = { "escutas" = "plays", "musica" = "song", "ouvintes" = "listeners", "ouvinte" = "listener" }
+[[exercicios.casos]]
+espera = { linhas = '[("Brisa", 2, 2), ("Cais", 2, 2)]', colunas = '["musica", "ouvintes", "escutas"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO escutas VALUES ('Duna', 5), ('Duna', 6);
+'''
+espera = { linhas = '[("Duna", 3, 3), ("Brisa", 2, 2)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM escutas WHERE musica <> 'Aurora';
+'''
+espera = { linhas = '[("Aurora", 1, 3)]' }
+[exercicios.pt]
+titulo = "As mais ouvidas da rádio"
+pedido = "A rádio comunitária quer as **duas músicas com mais ouvintes diferentes**. Mostre `musica`, `ouvintes` e `escutas`, que é o total de vezes que tocou para alguém. No empate, em ordem alfabética."
+dica = "São duas contagens com regras diferentes no mesmo grupo. A ordem usa a primeira."
+explica = "Aurora tem mais escutas que todas e ficou de fora: uma pessoa só ouviu três vezes. Escolher a medida é escolher quem ganha. Mostrar as duas lado a lado deixa claro que a lista foi ordenada por pessoas, e quem discordar tem com o que argumentar."
+[exercicios.en]
+titulo = "The radio's most heard"
+pedido = "The community radio wants the **two songs with the most different listeners**. Show `song`, `listeners` and `plays`, which is the total number of times it was heard. In a tie, use alphabetical order."
+dica = "There are two counts with different rules in the same group. The sort uses the first."
+explica = "Aurora has more plays than any other and was left out: one person heard it three times. Choosing the measure is choosing the winner. Showing both side by side makes it clear that the list was sorted by people, and anyone who disagrees has something to argue with."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE cadastros (id INTEGER, nome VARCHAR, nascimento DATE);
+INSERT INTO cadastros VALUES
+  (1, 'Ana Lima', '1990-05-01'), (2, 'Rui Sá', '1985-02-10'), (3, 'Ana Lima', '1990-05-01'),
+  (4, 'Ana Lima', '2001-11-20'), (5, 'Rui Sá', '1985-02-10'), (6, 'Ana Lima', '1990-05-01');
+'''
+inicio = '''
+SELECT *
+FROM cadastros;
+'''
+solucao = '''
+SELECT nome, nascimento, count(*) AS vezes
+FROM cadastros
+GROUP BY nome, nascimento
+HAVING count(*) > 1
+ORDER BY vezes DESC, nome;
+'''
+nomes = { "cadastros" = "registrations", "nascimento" = "born_on", "vezes" = "times" }
+[[exercicios.casos]]
+espera = { linhas = '[("Ana Lima", "1990-05-01", 3), ("Rui Sá", "1985-02-10", 2)]', colunas = '["nome", "nascimento", "vezes"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO cadastros VALUES (7, 'Bia Reis', NULL), (8, 'Bia Reis', NULL);
+'''
+espera = { linhas = '[("Ana Lima", "1990-05-01", 3), ("Bia Reis", None, 2), ("Rui Sá", "1985-02-10", 2)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM cadastros WHERE id > 2;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Cadastros repetidos"
+pedido = "O posto de saúde suspeita que há pessoas cadastradas mais de uma vez. Mostre `nome`, `nascimento` e `vezes` para cada par de nome e nascimento que **se repete**, do mais repetido para o menos. No empate, pelo nome."
+dica = "Uma linha do resultado é um par de nome e nascimento. O filtro é sobre a contagem."
+explica = "A Ana Lima de 2001 ficou de fora: o mesmo nome não faz dela a mesma pessoa. No segundo teste, as duas Bias sem data formam um grupo, porque o agrupamento junta os ausentes, embora `NULL = NULL` não seja verdadeiro. A consulta aponta suspeitas. Unir cadastros de saúde exige uma pessoa conferindo."
+[exercicios.en]
+titulo = "Repeated records"
+pedido = "The health centre suspects that some people are registered more than once. Show `name`, `born_on` and `times` for each pair of name and date of birth that **repeats**, from most repeated to least. In a tie, go by name."
+dica = "One row of the result is a pair of name and date of birth. The filter is on the count."
+explica = "The Ana Lima born in 2001 was left out: having the same name doesn't make her the same person. In the second test, the two Bias without a date form a group, because grouping puts missing values together, although `NULL = NULL` isn't true. The query points to suspects. Merging health records needs a person to check."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "SQL Basics: Simple GROUP BY"
+url = "https://www.codewars.com/kata/58111f4ee10b5301a7000175"
+nivel = 1
+pt = "Contar pessoas por idade."
+en = "Count people by age."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Easy SQL: Counting and Grouping"
+url = "https://www.codewars.com/kata/594633020a561e329a0000a2"
+nivel = 1
+pt = "Contar por grupo e ordenar pela contagem."
+en = "Count by group and sort by the count."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "SQL Basics: Simple HAVING"
+url = "https://www.codewars.com/kata/58164ddf890632ce00000220"
+nivel = 1
+pt = "Ficar só com os grupos de 10 ou mais."
+en = "Keep only the groups of 10 or more."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Revising Aggregations - The Sum Function"
+url = "https://www.hackerrank.com/challenges/revising-aggregations-sum/problem"
+nivel = 1
+pt = "Somar depois de filtrar, com um grupo só: a tabela inteira."
+en = "Add up after filtering, with a single group: the whole table."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Weather Observation Station 4"
+url = "https://www.hackerrank.com/challenges/weather-observation-station-4/problem"
+nivel = 1
+pt = "Total menos quantidade de diferentes: quantos são repetidos?"
+en = "Total minus the number of different ones: how many are repeats?"
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Top Earners"
+url = "https://www.hackerrank.com/challenges/earnings-of-employees/problem"
+nivel = 2
+pt = "Agrupar por um valor calculado e ficar com o maior."
+en = "Group by a calculated value and keep the highest."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "596. Classes With at Least 5 Students"
+url = "https://leetcode.com/problems/classes-with-at-least-5-students/"
+nivel = 1
+pt = "O exercício 3 com outro limite."
+en = "Exercise 3 with another limit."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "182. Duplicate Emails"
+url = "https://leetcode.com/problems/duplicate-emails/"
+nivel = 1
+pt = "Achar os repetidos, como no exercício 15."
+en = "Find the repeats, as in exercise 15."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2356. Number of Unique Subjects Taught by Each Teacher"
+url = "https://leetcode.com/problems/number-of-unique-subjects-taught-by-each-teacher/"
+nivel = 1
+pt = "Contar os diferentes dentro de cada grupo."
+en = "Count the different ones inside each group."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1050. Actors and Directors Who Cooperated At Least Three Times"
+url = "https://leetcode.com/problems/actors-and-directors-who-cooperated-at-least-three-times/"
+nivel = 2
+pt = "Agrupar por um par de colunas e filtrar os grupos."
+en = "Group by a pair of columns and filter the groups."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1741. Find Total Time Spent by Each Employee"
+url = "https://leetcode.com/problems/find-total-time-spent-by-each-employee/"
+nivel = 2
+pt = "Somar uma diferença por pessoa e por dia."
+en = "Add up a difference per person and per day."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "586. Customer Placing the Largest Number of Orders"
+url = "https://leetcode.com/problems/customer-placing-the-largest-number-of-orders/"
+nivel = 2
+pt = "Ordenar os grupos pela contagem e ficar com o primeiro."
+en = "Sort the groups by their count and keep the first."

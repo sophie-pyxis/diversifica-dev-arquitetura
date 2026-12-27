@@ -49,7 +49,7 @@ def trocar(texto: str, nomes: dict[str, str]) -> str:
     if not nomes:
         return texto
     padrao = "|".join(re.escape(x) for x in sorted(nomes, key=len, reverse=True))
-    return re.sub(rf"(?<!\w)(?:{padrao})(?!\w)", lambda m: nomes[m[0]], texto)
+    return re.sub(rf"(?:(?<!\w)|(?<=\\[nt]))(?:{padrao})(?!\w)", lambda m: nomes[m[0]], texto)
 
 
 def carregar(chave: str, idioma: str) -> dict | None:
@@ -61,17 +61,26 @@ def carregar(chave: str, idioma: str) -> dict | None:
     prontos = []
     for n, x in enumerate(dados["exercicios"], 1):
         nomes = comuns | x.get("nomes", {}) if idioma == "en" else {}
+        lingua = x.get("linguagem", dados.get("linguagem", "python"))
+        fixas = (
+            {"linhas", "colunas", "saida", "codigo_de_saida"}
+            if lingua in ("sql", "shell")
+            else {"saida"}
+        )
         casos = [
             {
                 "da": {trocar(k, nomes): trocar(v, nomes) for k, v in c.get("da", {}).items()},
-                "espera": {trocar(k, nomes): trocar(v, nomes) for k, v in c["espera"].items()},
+                "espera": {
+                    k if k in fixas else trocar(k, nomes): trocar(v, nomes)
+                    for k, v in c["espera"].items()
+                },
                 "preparo": trocar(c.get("preparo", ""), nomes),
             }
             for c in x["casos"]
         ]
         prontos.append(
             {"n": n, "fase": x["fase"], "casos": casos, **x[idioma]}
-            | {"linguagem": x.get("linguagem", dados.get("linguagem", "python"))}
+            | {"linguagem": lingua}
             | {"preparo": trocar(x.get("preparo", ""), nomes).strip("\n")}
             | {k: [trocar(v, nomes) for v in x.get(k, [])] for k in ("usa", "evita")}
             | {p: trocar(x[p].strip("\n"), nomes) + "\n" for p in ("inicio", "solucao")}

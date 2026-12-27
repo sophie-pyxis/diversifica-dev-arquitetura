@@ -1,0 +1,838 @@
+linguagem = "sql"
+
+[nomes]
+"nome" = "name"
+"valor" = "amount"
+"total" = "total"
+"dia" = "day"
+"pedidos" = "orders"
+"itens" = "items"
+"pedido_id" = "order_id"
+"frete" = "shipping"
+"produto" = "product"
+"preco" = "price"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE enderecos (cliente_id INTEGER, cidade VARCHAR);
+INSERT INTO enderecos VALUES (1, 'Natal'), (2, 'Recife'), (1, 'Olinda'), (3, 'Natal'), (3, 'Natal');
+'''
+inicio = '''
+SELECT cliente_id, count(*) AS vezes
+FROM enderecos
+GROUP BY cliente_id
+ORDER BY cliente_id;
+'''
+solucao = '''
+SELECT cliente_id, count(*) AS vezes
+FROM enderecos
+GROUP BY cliente_id
+HAVING count(*) > 1
+ORDER BY cliente_id;
+'''
+nomes = { "enderecos" = "addresses", "cliente_id" = "customer_id", "cidade" = "city", "vezes" = "times" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 2), (3, 2)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO enderecos VALUES (2, 'Caruaru'), (4, 'Belém');
+'''
+espera = { linhas = '[(1, 2), (2, 2), (3, 2)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM enderecos WHERE cidade <> 'Recife';
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "A chave se repete?"
+pedido = "Você vai juntar `enderecos` com os clientes. Antes, descubra quais `cliente_id` **aparecem mais de uma vez**: são eles que vão multiplicar linhas."
+dica = "Filtre os grupos pela contagem, com `HAVING`."
+explica = "Zero linha nesta consulta quer dizer que a junção não multiplica nada deste lado. Repare em dois motivos diferentes para a repetição: o cliente 1 tem dois endereços de verdade, e o 3 tem o mesmo endereço gravado duas vezes. O primeiro pede uma regra de escolha. O segundo pede limpeza."
+[exercicios.en]
+titulo = "Does the key repeat?"
+pedido = "You are about to join `addresses` to the customers. First, find out which `customer_id` values **appear more than once**: those are the ones that will multiply rows."
+dica = "Filter the groups by their count, with `HAVING`."
+explica = "Zero rows from this query means the join multiplies nothing on this side. Notice two different reasons for the repetition: customer 1 really has two addresses, and customer 3 has the same address stored twice. The first needs a rule for choosing. The second needs a clean-up."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE pedidos (id INTEGER, loja INTEGER);
+INSERT INTO pedidos VALUES (1, 10), (2, 10), (3, 20);
+CREATE TABLE itens (pedido_id INTEGER, produto VARCHAR);
+INSERT INTO itens VALUES (1, 'pão'), (1, 'leite'), (1, 'café'), (2, 'pão'), (3, 'suco');
+'''
+inicio = '''
+SELECT p.loja, count(*) AS pedidos
+FROM pedidos AS p
+JOIN itens AS i ON i.pedido_id = p.id
+GROUP BY p.loja
+ORDER BY p.loja;
+'''
+solucao = '''
+SELECT p.loja, count(DISTINCT p.id) AS pedidos
+FROM pedidos AS p
+JOIN itens AS i ON i.pedido_id = p.id
+GROUP BY p.loja
+ORDER BY p.loja;
+'''
+nomes = { "p" = "o", "loja" = "shop", "pão" = "bread", "leite" = "milk", "café" = "coffee", "suco" = "juice" }
+[[exercicios.casos]]
+espera = { linhas = '[(10, 2), (20, 1)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO itens VALUES (3, 'pão'), (3, 'pão');
+'''
+espera = { linhas = '[(10, 2), (20, 1)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM itens WHERE pedido_id = 1;
+'''
+espera = { linhas = '[(10, 1), (20, 1)]' }
+[exercicios.pt]
+titulo = "Quantos pedidos?"
+pedido = "A loja 10 teve dois pedidos, e o relatório mostra 4, que é a quantidade de itens. Conte **pedidos**, sem tirar a junção."
+dica = "Conte os `id` de pedido diferentes."
+explica = "`count(DISTINCT p.id)` é seguro porque o `id` é único para cada pedido. Com o mesmo truque em um valor em dinheiro, dois pedidos de preço igual virariam um. Repare ainda no terceiro teste: o pedido 1 perdeu os itens e deixou de ser contado, porque a junção interna o retirou."
+[exercicios.en]
+titulo = "How many orders?"
+pedido = "Shop 10 had two orders, and the report shows 4, which is the number of items. Count **orders**, without removing the join."
+dica = "Count the different order `id` values."
+explica = "`count(DISTINCT o.id)` is safe because the `id` is unique to each order. With the same trick on an amount of money, two orders with an equal price would become one. Notice the third test too: order 1 lost its items and is no longer counted, because the inner join removed it."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE pedidos (id INTEGER, frete INTEGER);
+INSERT INTO pedidos VALUES (1, 15), (2, 15), (3, 8);
+CREATE TABLE itens (pedido_id INTEGER, valor INTEGER);
+INSERT INTO itens VALUES (1, 40), (1, 10), (2, 70), (3, 5), (3, 5);
+'''
+inicio = '''
+SELECT p.id, p.frete, i.total
+FROM pedidos AS p
+JOIN (
+    SELECT pedido_id, valor AS total
+    FROM itens
+) AS i ON i.pedido_id = p.id
+ORDER BY p.id;
+'''
+solucao = '''
+SELECT p.id, p.frete, i.total
+FROM pedidos AS p
+JOIN (
+    SELECT pedido_id, sum(valor) AS total
+    FROM itens
+    GROUP BY pedido_id
+) AS i ON i.pedido_id = p.id
+ORDER BY p.id;
+'''
+nomes = { "p" = "o" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 15, 50), (2, 15, 70), (3, 8, 10)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO itens VALUES (2, 30), (2, NULL);
+'''
+espera = { linhas = '[(1, 15, 50), (2, 15, 100), (3, 8, 10)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM itens WHERE pedido_id = 1;
+'''
+espera = { linhas = '[(2, 15, 70), (3, 8, 10)]' }
+[exercicios.pt]
+titulo = "Resumir antes de juntar"
+pedido = "A consulta entre parênteses devolve uma linha por item, e os pedidos 1 e 3 aparecem duas vezes. Mude só a parte de dentro para devolver **uma linha por pedido**, com a soma em `total`."
+dica = "Dentro dos parênteses, some `valor` e agrupe por `pedido_id`."
+explica = "Rode a parte de dentro sozinha antes de encaixar: ela é uma consulta completa. Se `pedido_id` não se repete ali, a junção é de um para um, e o frete aparece uma vez. O `GROUP BY` de dentro é a garantia disso, não uma coincidência dos dados de hoje."
+[exercicios.en]
+titulo = "Summarise before you join"
+pedido = "The query in brackets returns one row per item, and orders 1 and 3 appear twice. Change only the inner part so that it returns **one row per order**, with the sum in `total`."
+dica = "Inside the brackets, add up `amount` and group by `order_id`."
+explica = "Run the inner part on its own before you fit it in: it is a complete query. If `order_id` doesn't repeat there, the join is one to one, and the shipping appears once. The inner `GROUP BY` is what guarantees that, not a coincidence in today's data."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE turmas (id INTEGER, verba INTEGER);
+INSERT INTO turmas VALUES (1, 500), (2, 300), (3, 500);
+CREATE TABLE compras (turma_id INTEGER, valor INTEGER);
+INSERT INTO compras VALUES (1, 120), (1, 80), (2, 310);
+'''
+inicio = '''
+SELECT t.id, sum(t.verba) AS verba, sum(c.valor) AS gasto
+FROM turmas AS t
+JOIN compras AS c ON c.turma_id = t.id
+GROUP BY t.id
+ORDER BY t.id;
+'''
+solucao = '''
+SELECT t.id, t.verba, coalesce(c.gasto, 0) AS gasto
+FROM turmas AS t
+LEFT JOIN (
+    SELECT turma_id, sum(valor) AS gasto
+    FROM compras
+    GROUP BY turma_id
+) AS c ON c.turma_id = t.id
+ORDER BY t.id;
+'''
+nomes = { "t" = "c", "c" = "p", "turmas" = "classes", "verba" = "budget", "compras" = "purchases", "turma_id" = "class_id", "gasto" = "spent" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 500, 200), (2, 300, 310), (3, 500, 0)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO compras VALUES (3, 1), (3, 2), (3, 3);
+'''
+espera = { linhas = '[(1, 500, 200), (2, 300, 310), (3, 500, 6)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM compras;
+'''
+espera = { linhas = '[(1, 500, 0), (2, 300, 0), (3, 500, 0)]' }
+[exercicios.pt]
+titulo = "A verba de cada turma"
+pedido = "Cada turma tem uma verba para a festa. Mostre `id`, `verba` e `gasto` de **todas** as turmas. A turma 1 aparece com verba de 1000, e a 3 nem aparece. Quem não gastou tem gasto zero."
+dica = "Some as compras por turma dentro de parênteses e use `LEFT JOIN`."
+explica = "A consulta de partida erra nos dois sentidos: dobra a verba de uma turma e apaga a de outra. O total de verbas dela é 1300, e o certo também é 1300. O total bate por acaso, e cada linha está errada. Por isso uma conferência só pelo total geral não é suficiente."
+[exercicios.en]
+titulo = "Each class's budget"
+pedido = "Each class has a budget for the party. Show `id`, `budget` and `spent` for **all** the classes. Class 1 appears with a budget of 1000, and class 3 doesn't appear at all. A class that spent nothing has zero spent."
+dica = "Add up the purchases per class inside brackets and use `LEFT JOIN`."
+explica = "The starting query goes wrong in both directions: it doubles one class's budget and erases another's. Its budgets add up to 1300, and the right total is also 1300. The total matches by accident, and the rows are wrong. That's why a check on the grand total alone isn't enough."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE socias (id INTEGER, nome VARCHAR);
+INSERT INTO socias VALUES (1, 'Alda'), (2, 'Berta'), (3, 'Cida');
+CREATE TABLE pagamentos (socia_id INTEGER, valor INTEGER);
+INSERT INTO pagamentos VALUES (1, 30), (1, 30), (2, 30);
+CREATE TABLE multas (socia_id INTEGER, valor INTEGER);
+INSERT INTO multas VALUES (1, 5), (1, 2), (1, 5);
+'''
+inicio = '''
+SELECT s.nome, sum(p.valor) AS pago, sum(m.valor) AS multa
+FROM socias AS s
+LEFT JOIN pagamentos AS p ON p.socia_id = s.id
+LEFT JOIN multas AS m ON m.socia_id = s.id
+GROUP BY s.id, s.nome
+ORDER BY s.nome;
+'''
+solucao = '''
+SELECT s.nome,
+       coalesce(p.pago, 0) AS pago,
+       coalesce(m.multa, 0) AS multa
+FROM socias AS s
+LEFT JOIN (
+    SELECT socia_id, sum(valor) AS pago
+    FROM pagamentos
+    GROUP BY socia_id
+) AS p ON p.socia_id = s.id
+LEFT JOIN (
+    SELECT socia_id, sum(valor) AS multa
+    FROM multas
+    GROUP BY socia_id
+) AS m ON m.socia_id = s.id
+ORDER BY s.nome;
+'''
+nomes = { "s" = "m", "m" = "f", "socias" = "members", "pagamentos" = "payments", "socia_id" = "member_id", "multas" = "fines", "pago" = "paid", "multa" = "fined" }
+[[exercicios.casos]]
+espera = { linhas = '[("Alda", 60, 12), ("Berta", 30, 0), ("Cida", 0, 0)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO multas VALUES (3, 4), (3, 4);
+'''
+espera = { linhas = '[("Alda", 60, 12), ("Berta", 30, 0), ("Cida", 0, 8)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM multas;
+'''
+espera = { linhas = '[("Alda", 60, 0), ("Berta", 30, 0), ("Cida", 0, 0)]' }
+[exercicios.pt]
+titulo = "Dois lados que se repetem"
+pedido = "Alda fez 2 pagamentos e tem 3 multas. A junção cria 6 linhas para ela, e as duas somas saem erradas. Mostre `nome`, `pago` e `multa` certos para **todas** as sócias, com zero onde não há nada."
+dica = "Resuma pagamentos e multas separadamente, uma linha por sócia em cada um. Só depois junte."
+explica = "Pagamentos e multas não têm relação entre si: só têm a mesma dona. A junção dos dois forma todas as combinações, 2 vezes 3. Nenhum ajuste no fim resolve com segurança, porque o fator é diferente em cada linha. Regra prática: um resumo por tabela de muitos."
+[exercicios.en]
+titulo = "Two sides that repeat"
+pedido = "Alda made 2 payments and has 3 fines. The join creates 6 rows for her, and both sums come out wrong. Show the right `name`, `paid` and `fined` for **all** the members, with zero where there is nothing."
+dica = "Summarise payments and fines separately, one row per member in each. Only then join."
+explica = "Payments and fines have no relation to each other: they only share an owner. Joining the two forms every combination, 2 times 3. No adjustment at the end fixes it safely, because the factor is different in each row. A rule of thumb: one summary for each table on the many side."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE alunos (id INTEGER, nome VARCHAR);
+INSERT INTO alunos VALUES (1, 'Ari'), (2, 'Bel'), (3, 'Cauã');
+CREATE TABLE faltas (aluno_id INTEGER, dia INTEGER);
+INSERT INTO faltas VALUES (1, 3), (1, 9), (2, 3);
+CREATE TABLE livros (aluno_id INTEGER, codigo INTEGER);
+INSERT INTO livros VALUES (1, 501), (1, 502), (3, 503);
+'''
+inicio = '''
+SELECT a.nome, count(f.dia) AS faltas, count(l.codigo) AS livros
+FROM alunos AS a
+LEFT JOIN faltas AS f ON f.aluno_id = a.id
+LEFT JOIN livros AS l ON l.aluno_id = a.id
+GROUP BY a.id, a.nome
+ORDER BY a.nome;
+'''
+solucao = '''
+SELECT a.nome,
+       count(DISTINCT f.dia) AS faltas,
+       count(DISTINCT l.codigo) AS livros
+FROM alunos AS a
+LEFT JOIN faltas AS f ON f.aluno_id = a.id
+LEFT JOIN livros AS l ON l.aluno_id = a.id
+GROUP BY a.id, a.nome
+ORDER BY a.nome;
+'''
+nomes = { "a" = "s", "f" = "a", "l" = "b", "alunos" = "students", "faltas" = "absences", "aluno_id" = "student_id", "livros" = "books", "codigo" = "code" }
+[[exercicios.casos]]
+espera = { linhas = '[("Ari", 2, 2), ("Bel", 1, 0), ("Cauã", 0, 1)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO faltas VALUES (3, 1), (3, 2); INSERT INTO livros VALUES (3, 504), (3, 505);
+'''
+espera = { linhas = '[("Ari", 2, 2), ("Bel", 1, 0), ("Cauã", 2, 3)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM livros;
+'''
+espera = { linhas = '[("Ari", 2, 0), ("Bel", 1, 0), ("Cauã", 0, 0)]' }
+[exercicios.pt]
+titulo = "Faltas e livros de Ari"
+pedido = "Ari faltou 2 dias e pegou 2 livros, e o relatório diz 4 e 4. Cada aluno falta no máximo uma vez por dia, e cada livro tem um código só dele. Corrija as duas contagens."
+dica = "Para cada aluno, o dia da falta e o código do livro não se repetem. Conte os diferentes."
+explica = "Aqui o `DISTINCT` funciona porque o enunciado garante que a coluna contada é única dentro do aluno. Sem essa garantia, resumir cada tabela antes de juntar continua sendo o caminho seguro. Escreva a garantia junto da consulta: quem mudar a regra depois precisa saber que ela sustenta o número."
+[exercicios.en]
+titulo = "Ari's absences and books"
+pedido = "Ari missed 2 days and borrowed 2 books, and the report says 4 and 4. Each student is absent at most once a day, and each book has a code of its own. Correct both counts."
+dica = "For each student, the day of the absence and the code of the book don't repeat. Count the different ones."
+explica = "`DISTINCT` works here because the request guarantees that the counted column is unique within a student. Without that guarantee, summarising each table before joining is still the safe path. Write the guarantee next to the query: anyone who changes the rule later needs to know that the number rests on it."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE vendas (id INTEGER, cliente_id INTEGER, valor INTEGER);
+INSERT INTO vendas VALUES (1, 7, 100), (2, 7, 50), (3, 8, 30);
+CREATE TABLE clientes (id INTEGER, cidade VARCHAR);
+INSERT INTO clientes VALUES (7, 'Natal'), (7, 'Natal'), (8, 'Olinda');
+'''
+inicio = '''
+SELECT c.cidade, sum(v.valor) AS total
+FROM vendas AS v
+JOIN clientes AS c ON c.id = v.cliente_id
+GROUP BY c.cidade
+ORDER BY c.cidade;
+'''
+solucao = '''
+SELECT c.cidade, sum(v.valor) AS total
+FROM vendas AS v
+JOIN (SELECT DISTINCT id, cidade FROM clientes) AS c
+  ON c.id = v.cliente_id
+GROUP BY c.cidade
+ORDER BY c.cidade;
+'''
+nomes = { "v" = "s", "vendas" = "sales", "cliente_id" = "customer_id", "clientes" = "customers", "cidade" = "city" }
+[[exercicios.casos]]
+espera = { linhas = '[("Natal", 150), ("Olinda", 30)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO clientes VALUES (8, 'Olinda'), (8, 'Olinda'), (9, 'Belém');
+'''
+espera = { linhas = '[("Natal", 150), ("Olinda", 30)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM vendas WHERE cliente_id = 7;
+'''
+espera = { linhas = '[("Olinda", 30)]' }
+[exercicios.pt]
+titulo = "O cadastro carregado duas vezes"
+pedido = "Um arquivo foi carregado duas vezes, e o cliente 7 tem duas linhas **idênticas** no cadastro. As vendas de Natal saem dobradas. Use só as linhas diferentes de `clientes`, sem apagar nada."
+dica = "`SELECT DISTINCT id, cidade` devolve cada par uma vez. Ponha essa consulta no lugar da tabela, entre parênteses."
+explica = "O `DISTINCT` está no lugar certo: na origem da repetição, sobre linhas inteiras, e não sobre o dinheiro. Se as duas linhas do cliente 7 tivessem cidades diferentes, ele não ajudaria, e alguém teria de decidir qual vale. Avise também quem carrega o arquivo: a consulta contorna o problema, não o elimina."
+[exercicios.en]
+titulo = "The register loaded twice"
+pedido = "A file was loaded twice, and customer 7 has two **identical** rows in the register. The sales for Natal come out doubled. Use only the different rows of `customers`, without deleting anything."
+dica = "`SELECT DISTINCT id, city` returns each pair once. Put that query in place of the table, in brackets."
+explica = "`DISTINCT` is in the right place: at the source of the repetition, on whole rows, and not on the money. If customer 7's two rows had different cities, it wouldn't help, and someone would have to decide which one counts. Tell whoever loads the file as well: the query works around the problem, it doesn't remove it."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE viagens (id INTEGER, pedagio INTEGER);
+INSERT INTO viagens VALUES (1, 20), (2, 20), (3, 35);
+CREATE TABLE paradas (viagem_id INTEGER, lanche INTEGER);
+INSERT INTO paradas VALUES (1, 12), (1, 18), (2, 9), (3, 10), (3, 10);
+'''
+inicio = '''
+SELECT sum(DISTINCT v.pedagio) AS pedagio, sum(p.lanche) AS lanche
+FROM viagens AS v
+JOIN paradas AS p ON p.viagem_id = v.id;
+'''
+solucao = '''
+SELECT sum(v.pedagio) AS pedagio, sum(p.lanche) AS lanche
+FROM viagens AS v
+LEFT JOIN (
+    SELECT viagem_id, sum(lanche) AS lanche
+    FROM paradas
+    GROUP BY viagem_id
+) AS p ON p.viagem_id = v.id;
+'''
+nomes = { "v" = "t", "p" = "s", "viagens" = "trips", "pedagio" = "toll", "paradas" = "stops", "viagem_id" = "trip_id", "lanche" = "snacks" }
+[[exercicios.casos]]
+espera = { linhas = '[(75, 59)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO viagens VALUES (4, 50);
+'''
+espera = { linhas = '[(125, 59)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE viagens SET pedagio = 20;
+'''
+espera = { linhas = '[(60, 59)]' }
+[exercicios.pt]
+titulo = "O pedágio que encolheu"
+pedido = "Três viagens pagaram pedágio de 20, 20 e 35. O total devia ser 75, e a consulta diz 55. Uma viagem sem parada também pagou pedágio e precisa entrar na soma. Conserte."
+dica = "`DISTINCT` descarta valores iguais, mesmo quando são de viagens diferentes. Resuma as paradas antes de juntar."
+explica = "O remendo parece funcionar enquanto todos os valores são diferentes, e falha no dia em que dois coincidem. No terceiro teste, com todos os pedágios iguais, ele devolveria 20 no lugar de 60. Para testar uma soma, ponha valores repetidos de propósito."
+[exercicios.en]
+titulo = "The toll that shrank"
+pedido = "Three trips paid tolls of 20, 20 and 35. The total should be 75, and the query says 55. A trip with no stops also paid a toll and must go into the sum. Fix it."
+dica = "`DISTINCT` throws away equal values, even when they belong to different trips. Summarise the stops before you join."
+explica = "The patch seems to work while all the values are different, and fails on the day two of them match. In the third test, with every toll equal, it would return 20 where 60 is right. To test a sum, put repeated values in on purpose."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE vendas (id INTEGER, produto VARCHAR, dia DATE, qtd INTEGER);
+INSERT INTO vendas VALUES
+  (1, 'café', '2026-01-15', 2), (2, 'café', '2026-03-10', 1), (3, 'chá', '2026-03-01', 3);
+CREATE TABLE precos (produto VARCHAR, inicio DATE, fim DATE, preco INTEGER);
+INSERT INTO precos VALUES
+  ('café', '2026-01-01', '2026-03-01', 10), ('café', '2026-03-01', '2027-01-01', 12),
+  ('chá', '2026-01-01', '2026-03-01', 5), ('chá', '2026-03-01', '2027-01-01', 6);
+'''
+inicio = '''
+SELECT v.id, v.qtd * p.preco AS total
+FROM vendas AS v
+JOIN precos AS p
+  ON p.produto = v.produto
+ORDER BY v.id, total;
+'''
+solucao = '''
+SELECT v.id, v.qtd * p.preco AS total
+FROM vendas AS v
+JOIN precos AS p
+  ON p.produto = v.produto AND v.dia >= p.inicio AND v.dia < p.fim
+ORDER BY v.id, total;
+'''
+nomes = { "v" = "s", "vendas" = "sales", "café" = "coffee", "chá" = "tea", "qtd" = "qty", "precos" = "prices", "inicio" = "starts", "fim" = "ends" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 20), (2, 12), (3, 18)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO vendas VALUES (4, 'café', '2026-02-28', 1), (5, 'chá', '2025-12-31', 1);
+'''
+espera = { linhas = '[(1, 20), (2, 12), (3, 18), (4, 10)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM precos WHERE inicio = '2026-03-01';
+'''
+espera = { linhas = '[(1, 20)]' }
+[exercicios.pt]
+titulo = "O preço mudou em março"
+pedido = "A tabela de preços guarda a história: cada linha vale de `inicio` até a véspera de `fim`. Cada venda aparece duas vezes, uma com cada preço. Faça a venda usar só o preço **do dia dela**."
+dica = "Acrescente ao `ON` as duas condições de data. O dia de `fim` fica de fora: `<`."
+explica = "A venda 3 aconteceu bem em 1º de março, quando um preço termina e outro começa. Com `<=` no fim, ela teria dois preços naquele dia. Há também o caso contrário: a venda de 2025 não tem preço e some. Um `LEFT JOIN` a mostraria com `NULL`, e seria um bom alerta."
+[exercicios.en]
+titulo = "The price changed in March"
+pedido = "The price table keeps the history: each row is valid from `starts` until the day before `ends`. Each sale appears twice, once with each price. Make each sale use only the price **on its own day**."
+dica = "Add the two date conditions to the `ON`. The `ends` day is left out: `<`."
+explica = "Sale 3 happened right on 1 March, when one price ends and another begins. With `<=` at the end, it would have two prices on that day. There is also the opposite case: the sale from 2025 has no price and vanishes. A `LEFT JOIN` would show it with `NULL`, and that would be a good warning."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE pedidos (id INTEGER, total INTEGER);
+INSERT INTO pedidos VALUES (1, 100), (2, 40), (3, 60);
+CREATE TABLE parcelas (pedido_id INTEGER, valor INTEGER);
+INSERT INTO parcelas VALUES (1, 50), (1, 30), (2, 20), (2, 20);
+'''
+inicio = '''
+SELECT sum(p.total) AS vendido,
+       sum(c.valor) AS recebido
+FROM pedidos AS p
+LEFT JOIN parcelas AS c ON c.pedido_id = p.id;
+'''
+solucao = '''
+SELECT sum(p.total) AS vendido,
+       sum(c.recebido) AS recebido
+FROM pedidos AS p
+LEFT JOIN (
+    SELECT pedido_id, sum(valor) AS recebido
+    FROM parcelas
+    GROUP BY pedido_id
+) AS c ON c.pedido_id = p.id;
+'''
+nomes = { "p" = "o", "c" = "i", "parcelas" = "instalments", "vendido" = "sold", "recebido" = "received" }
+[[exercicios.casos]]
+espera = { linhas = '[(200, 120)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO parcelas VALUES (3, 20), (3, 20), (3, 20);
+'''
+espera = { linhas = '[(200, 180)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM parcelas WHERE pedido_id = 2;
+'''
+espera = { linhas = '[(200, 80)]' }
+[exercicios.pt]
+titulo = "Vendemos mesmo tudo isso?"
+pedido = "O relatório diz que a loja vendeu 340. Os três pedidos somam 200. O valor recebido, 120, está certo. Conserte o vendido sem estragar o recebido."
+dica = "Qual dos dois valores mora no lado \"um\", e qual mora no lado \"muitos\"?"
+explica = "Quando uma coluna do relatório está certa e a outra não, quem lê tende a confiar nas duas. Quem parcela mais vezes infla mais a venda, então o erro cresce junto com o parcelamento e parece uma tendência do negócio. Os pedidos sem parcela, como o 3, saem certos e ajudam a esconder o problema."
+[exercicios.en]
+titulo = "Did we really sell that much?"
+pedido = "The report says the shop sold 340. The three orders add up to 200. The amount received, 120, is right. Fix the sold figure without spoiling the received one."
+dica = "Which of the two values lives on the \"one\" side, and which on the \"many\" side?"
+explica = "When one column in a report is right and the other isn't, readers tend to trust both. Orders paid in more instalments inflate the sales more, so the error grows with the number of instalments and looks like a business trend. Orders without instalments, such as number 3, come out right and help to hide the problem."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE pedidos (id INTEGER, total INTEGER);
+INSERT INTO pedidos VALUES (1, 50), (2, 70), (3, 10), (4, 25);
+CREATE TABLE itens (pedido_id INTEGER, valor INTEGER);
+INSERT INTO itens VALUES (1, 30), (1, 20), (2, 40), (2, 20), (3, 10);
+'''
+inicio = '''
+SELECT p.id, p.total, i.valor AS soma_itens
+FROM pedidos AS p
+JOIN itens AS i ON i.pedido_id = p.id
+ORDER BY p.id;
+'''
+solucao = '''
+SELECT p.id, p.total, i.soma AS soma_itens
+FROM pedidos AS p
+LEFT JOIN (
+    SELECT pedido_id, sum(valor) AS soma
+    FROM itens
+    GROUP BY pedido_id
+) AS i ON i.pedido_id = p.id
+WHERE p.total IS DISTINCT FROM i.soma
+ORDER BY p.id;
+'''
+nomes = { "p" = "o", "soma" = "summed", "soma_itens" = "items_sum" }
+[[exercicios.casos]]
+espera = { linhas = '[(2, 70, 60), (4, 25, None)]', colunas = '["id", "total", "soma_itens"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO itens VALUES (2, 10), (3, 1);
+'''
+espera = { linhas = '[(3, 10, 11), (4, 25, None)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM itens;
+'''
+espera = { linhas = '[(1, 50, None), (2, 70, None), (3, 10, None), (4, 25, None)]' }
+[exercicios.pt]
+titulo = "Pedidos que não fecham"
+pedido = "O total de cada pedido deveria ser igual à soma dos seus itens. Mostre `id`, `total` e `soma_itens` só dos pedidos em que **isso não acontece**, inclusive os que não têm item nenhum (com `NULL` na soma)."
+dica = "Resuma os itens, junte sem perder pedidos e compare com `IS DISTINCT FROM`."
+explica = "Esta consulta é um teste: quando tudo está certo, ela não devolve nada. Times de dados guardam consultas assim e as rodam todo dia. Com `<>` no lugar de `IS DISTINCT FROM`, o pedido 4, que perdeu todos os itens, passaria no teste. O pior caso ficaria invisível."
+[exercicios.en]
+titulo = "Orders that don't add up"
+pedido = "The total of each order should equal the sum of its items. Show `id`, `total` and `items_sum` only for the orders where **that isn't so**, including those with no items at all (with `NULL` as the sum)."
+dica = "Summarise the items, join without losing orders and compare with `IS DISTINCT FROM`."
+explica = "This query is a test: when all is well, it returns nothing. Data teams keep queries like this and run them every day. With `<>` in place of `IS DISTINCT FROM`, order 4, which lost all its items, would pass the test. The worst case would be invisible."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE projetos (id INTEGER, nome VARCHAR, orcamento INTEGER);
+INSERT INTO projetos VALUES (1, 'Horta', 200), (2, 'Mural', 90), (3, 'Rádio', 150);
+CREATE TABLE notas (projeto_id INTEGER, valor INTEGER, aprovada BOOLEAN);
+INSERT INTO notas VALUES (1, 80, true), (1, 90, true), (2, 60, true), (2, 50, true), (2, 500, false);
+'''
+inicio = '''
+SELECT p.nome, sum(p.orcamento) - sum(n.valor) AS saldo
+FROM projetos AS p
+JOIN notas AS n ON n.projeto_id = p.id
+GROUP BY p.id, p.nome
+ORDER BY saldo;
+'''
+solucao = '''
+SELECT p.nome, p.orcamento - coalesce(n.gasto, 0) AS saldo
+FROM projetos AS p
+LEFT JOIN (
+    SELECT projeto_id, sum(valor) AS gasto
+    FROM notas
+    WHERE aprovada = true
+    GROUP BY projeto_id
+) AS n ON n.projeto_id = p.id
+ORDER BY saldo;
+'''
+nomes = { "n" = "r", "projetos" = "projects", "orcamento" = "budget", "Horta" = "Garden", "Rádio" = "Radio", "notas" = "receipts", "projeto_id" = "project_id", "aprovada" = "approved", "saldo" = "balance", "gasto" = "spent" }
+[[exercicios.casos]]
+espera = { linhas = '[("Mural", -20), ("Horta", 30), ("Rádio", 150)]', colunas = '["nome", "saldo"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO notas VALUES (3, 200, true), (3, 10, false);
+'''
+espera = { linhas = '[("Rádio", -50), ("Mural", -20), ("Horta", 30)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM notas;
+'''
+espera = { linhas = '[("Mural", 90), ("Rádio", 150), ("Horta", 200)]' }
+[exercicios.pt]
+titulo = "Saldo dos projetos"
+pedido = "Mostre o saldo de **cada** projeto: orçamento menos as notas **aprovadas**. Do menor saldo para o maior. Projeto sem nota aprovada tem o orçamento inteiro."
+dica = "O filtro da aprovação entra na consulta de dentro, antes da soma."
+explica = "O Mural está 20 acima do que podia gastar. A consulta de partida somava o orçamento três vezes e também a nota recusada: dois erros de sentido contrário, que se compensam em parte. Filtrar dentro dos parênteses mantém os projetos sem nota aprovada, que um `WHERE` do lado de fora eliminaria."
+[exercicios.en]
+titulo = "Project balances"
+pedido = "Show the balance of **each** project: the budget minus the **approved** receipts. From the lowest balance to the highest. A project without approved receipts has its whole budget."
+dica = "The filter on approval goes in the inner query, before the sum."
+explica = "Mural is 20 over what it could spend. The starting query added the budget three times and the refused receipt as well: two errors in opposite directions, which partly cancel out. Filtering inside the brackets keeps the projects without approved receipts, which a `WHERE` on the outside would remove."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE entregas (id INTEGER, bairro_id INTEGER);
+INSERT INTO entregas VALUES (1, 10), (2, 10), (3, 20), (4, 30);
+CREATE TABLE bairros (id INTEGER, nome VARCHAR);
+INSERT INTO bairros VALUES (10, 'Lapa'), (10, 'Lapa Velha'), (20, 'Sé');
+'''
+inicio = '''
+SELECT count(*) AS depois
+FROM entregas AS e
+JOIN bairros AS b ON b.id = e.bairro_id;
+'''
+solucao = '''
+SELECT a.antes, d.depois, d.distintas
+FROM (SELECT count(*) AS antes FROM entregas) AS a
+CROSS JOIN (
+    SELECT count(*) AS depois, count(DISTINCT e.id) AS distintas
+    FROM entregas AS e
+    JOIN bairros AS b ON b.id = e.bairro_id
+) AS d;
+'''
+nomes = { "entregas" = "deliveries", "bairro_id" = "area_id", "bairros" = "areas", "antes" = "before_join", "depois" = "after_join", "distintas" = "different", "Velha" = "Old" }
+[[exercicios.casos]]
+espera = { linhas = '[(4, 5, 3)]', colunas = '["antes", "depois", "distintas"]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM bairros WHERE nome = 'Lapa Velha'; INSERT INTO bairros VALUES (30, 'Mooca');
+'''
+espera = { linhas = '[(4, 4, 4)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM bairros;
+'''
+espera = { linhas = '[(4, 0, 0)]' }
+[exercicios.pt]
+titulo = "Conferir a contagem"
+pedido = "Monte uma conferência em **uma linha** com três colunas: `antes`, a quantidade de entregas na tabela; `depois`, a quantidade de linhas após a junção; `distintas`, a quantidade de entregas diferentes após a junção."
+dica = "Faça duas consultas entre parênteses, cada uma com uma linha, e una com `CROSS JOIN`."
+explica = "Se `depois` for maior que `distintas`, houve repetição. Se `distintas` for menor que `antes`, houve perda. Nos dados iniciais acontecem as duas coisas: 4 entregas viram 5 linhas, e a entrega 4 sumiu. Só no segundo teste os três números são iguais, e aí a junção é segura para somar."
+[exercicios.en]
+titulo = "Check the count"
+pedido = "Build a check in **one row** with three columns: `before_join`, the number of deliveries in the table; `after_join`, the number of rows after the join; `different`, the number of different deliveries after the join."
+dica = "Write two queries in brackets, each with a single row, and combine them with `CROSS JOIN`."
+explica = "If `after_join` is greater than `different`, there was repetition. If `different` is smaller than `before_join`, there was loss. In the starting data both happen: 4 deliveries become 5 rows, and delivery 4 vanished. Only in the second test are the three numbers equal, and then the join is safe for adding up."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE donos (id INTEGER, nome VARCHAR);
+INSERT INTO donos VALUES (1, 'Iara'), (2, 'Jonas'), (3, 'Kátia');
+CREATE TABLE casas (id INTEGER, dono_id INTEGER, aluguel INTEGER);
+INSERT INTO casas VALUES (10, 1, 900), (11, 1, 600), (12, 2, 750);
+CREATE TABLE reparos (casa_id INTEGER, custo INTEGER);
+INSERT INTO reparos VALUES (10, 100), (10, 50), (10, 50), (12, 80);
+'''
+inicio = '''
+SELECT *
+FROM donos;
+'''
+solucao = '''
+SELECT d.nome,
+       sum(c.aluguel) AS alugueis,
+       coalesce(sum(r.custo), 0) AS reparos
+FROM donos AS d
+JOIN casas AS c ON c.dono_id = d.id
+LEFT JOIN (
+    SELECT casa_id, sum(custo) AS custo
+    FROM reparos
+    GROUP BY casa_id
+) AS r ON r.casa_id = c.id
+GROUP BY d.id, d.nome
+ORDER BY d.nome;
+'''
+nomes = { "d" = "o", "c" = "h", "donos" = "owners", "casas" = "houses", "dono_id" = "owner_id", "aluguel" = "rent", "alugueis" = "rents", "reparos" = "repairs", "casa_id" = "house_id", "custo" = "cost" }
+[[exercicios.casos]]
+espera = { linhas = '[("Iara", 1500, 200), ("Jonas", 750, 80)]', colunas = '["nome", "alugueis", "reparos"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO reparos VALUES (11, 40), (11, 60);
+'''
+espera = { linhas = '[("Iara", 1500, 300), ("Jonas", 750, 80)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM reparos;
+'''
+espera = { linhas = '[("Iara", 1500, 0), ("Jonas", 750, 0)]' }
+[exercicios.pt]
+titulo = "Aluguéis e reparos"
+pedido = "Uma imobiliária quer uma linha por dono **que tem casa**: `nome`, `alugueis` (a soma dos aluguéis) e `reparos` (a soma dos custos, zero se não houve). Ordene pelo nome. Um dono pode ter várias casas, e uma casa pode ter vários reparos."
+dica = "Resuma os reparos por casa, o nível em que o aluguel mora. Depois junte e agrupe por dono."
+explica = "São dois degraus: reparo para casa, casa para dono. Só o primeiro precisa de resumo antes, porque o aluguel mora na casa e seria repetido por reparo. Depois disso há uma linha por casa, e as duas somas são seguras. Desenhar os degraus em um papel mostra onde resumir."
+[exercicios.en]
+titulo = "Rents and repairs"
+pedido = "A letting agency wants one row for each owner **who has a house**: `name`, `rents` (the sum of the rents) and `repairs` (the sum of the costs, zero if there were none). Sort by name. An owner may have several houses, and a house may have several repairs."
+dica = "Summarise the repairs per house, the level where the rent lives. Then join and group by owner."
+explica = "There are two steps: repair to house, house to owner. Only the first needs a summary beforehand, because the rent lives on the house and would be repeated for each repair. After that there is one row per house, and both sums are safe. Drawing the steps on paper shows you where to summarise."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE pessoas (id INTEGER, idade INTEGER);
+INSERT INTO pessoas VALUES (1, 20), (2, 40), (3, 60), (4, 90);
+CREATE TABLE visitas (pessoa_id INTEGER, mes INTEGER);
+INSERT INTO visitas VALUES (1, 1), (1, 1), (1, 2), (1, 2), (2, 1), (3, 2);
+'''
+inicio = '''
+SELECT *
+FROM visitas;
+'''
+solucao = '''
+SELECT count(*) AS visitantes, avg(p.idade) AS idade_media
+FROM pessoas AS p
+JOIN (SELECT DISTINCT pessoa_id FROM visitas) AS v
+  ON v.pessoa_id = p.id;
+'''
+nomes = { "pessoas" = "people", "idade" = "age", "visitas" = "visits", "pessoa_id" = "person_id", "mes" = "month_number", "visitantes" = "visitors", "idade_media" = "average_age" }
+[[exercicios.casos]]
+espera = { linhas = '[(3, 40.0)]', colunas = '["visitantes", "idade_media"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO visitas VALUES (4, 2), (4, 2), (2, 1);
+'''
+espera = { linhas = '[(4, 52.5)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM visitas WHERE pessoa_id <> 1;
+'''
+espera = { linhas = '[(1, 20.0)]' }
+[exercicios.pt]
+titulo = "A idade média de quem visita"
+pedido = "O museu quer uma linha com `visitantes`, a quantidade de **pessoas diferentes** que vieram, e `idade_media`, a média de idade delas. Cada pessoa conta uma vez, por mais que volte. Quem nunca veio fica de fora."
+dica = "Transforme `visitas` em uma lista de pessoas sem repetição antes de juntar."
+explica = "Uma média também sofre com a repetição, e isso é mais difícil de perceber: juntando direto, daria 30, uma idade plausível. A pessoa de 20 anos, que voltou quatro vezes, puxa o número para baixo. As duas contas têm nome: idade média do visitante e idade média por visita. Escreva qual delas você publicou."
+[exercicios.en]
+titulo = "The average age of visitors"
+pedido = "The museum wants one row with `visitors`, the number of **different people** who came, and `average_age`, their average age. Each person counts once, however often they return. Anyone who never came is left out."
+dica = "Turn `visits` into a list of people without repetition before you join."
+explica = "An average also suffers from repetition, and that is harder to notice: joining directly would give 30, a plausible age. The 20-year-old, who came four times, pulls the number down. Both sums have a name: average age of visitors and average age per visit. Write down which one you published."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Correcting an SQL Query : Unexpected Data Inflation and Null Value Anomalies"
+url = "https://www.codewars.com/kata/6565d16cec724304be564778"
+nivel = 2
+pt = "O exercício 5 desta página: votos e visitas se multiplicam."
+en = "Exercise 5 on this page: votes and visits multiply each other."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Monthly Landlord Revenue Report Generation"
+url = "https://www.codewars.com/kata/6613c03d77e972004677ecd4"
+nivel = 3
+pt = "O exercício 14 com filtro de mês e valor a pagar."
+en = "Exercise 14 with a month filter and an amount to pay."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "SQL Basics: Simple JOIN with COUNT"
+url = "https://www.codewars.com/kata/580918e24a85b05ad000010c"
+nivel = 1
+pt = "Contar os brinquedos sem repetir a pessoa no resultado."
+en = "Count the toys without repeating the person in the result."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Interviews"
+url = "https://www.hackerrank.com/challenges/interviews/problem"
+nivel = 3
+pt = "Somar duas tabelas de muitos no nível do concurso. Resuma cada uma antes."
+en = "Add up two tables on the many side at contest level. Summarise each one first."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Contest Leaderboard"
+url = "https://www.hackerrank.com/challenges/contest-leaderboard/problem"
+nivel = 2
+pt = "Ficar com a maior nota de cada desafio (`max`) e só depois somar."
+en = "Keep the highest score for each challenge (`max`) and only then add up."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "New Companies"
+url = "https://www.hackerrank.com/challenges/the-company/problem"
+nivel = 2
+pt = "Contar pessoas em tabelas que podem ter linhas repetidas."
+en = "Count people in tables that may have repeated rows."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1251. Average Selling Price"
+url = "https://leetcode.com/problems/average-selling-price/"
+nivel = 2
+pt = "Juntar cada venda ao preço do dia, como no exercício 9."
+en = "Join each sale to the price of its day, as in exercise 9."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1934. Confirmation Rate"
+url = "https://leetcode.com/problems/confirmation-rate/"
+nivel = 2
+pt = "Uma linha por pessoa, com vários pedidos de confirmação ou nenhum."
+en = "One row per person, with several confirmation requests or none."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1280. Students and Examinations"
+url = "https://leetcode.com/problems/students-and-examinations/"
+nivel = 2
+pt = "Todas as combinações de aluno e matéria, com zero onde não há prova."
+en = "Every combination of student and subject, with zero where there is no exam."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "3570. Find Books with No Available Copies"
+url = "https://leetcode.com/problems/find-books-with-no-available-copies/"
+nivel = 2
+pt = "O total de cópias mora no livro; os empréstimos se repetem."
+en = "The number of copies lives on the book; the loans repeat."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "585. Investments in 2016"
+url = "https://leetcode.com/problems/investments-in-2016/"
+nivel = 3
+pt = "Somar cada apólice uma vez, mesmo quando ela tem vários pares."
+en = "Add each policy once, even when it has several matches."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1045. Customers Who Bought All Products"
+url = "https://leetcode.com/problems/customers-who-bought-all-products/"
+nivel = 2
+pt = "Compras repetidas não podem contar como produtos diferentes."
+en = "Repeated purchases mustn't count as different products."

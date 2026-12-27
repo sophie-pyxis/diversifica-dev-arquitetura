@@ -88,8 +88,8 @@ TEXTOS: dict[str, dict[str, str]] = {
     "fase_criar": {"en": "Create", "pt": "Criar"},
     "katas_h": {"en": "More practice elsewhere: {n} katas on this subject", "pt": "Mais prática em outros lugares: {n} katas deste assunto"},
     "katas_p": {
-        "en": "A kata is a short exercise you repeat until it feels natural. These are on well-known platforms, in English. Anyone can read them; sending an answer usually asks for a free account, which this course never requires.",
-        "pt": "Kata é um exercício curto que se repete até ficar natural. Estes ficam em plataformas conhecidas, em inglês. Qualquer pessoa pode ler; enviar a resposta costuma pedir uma conta gratuita, que este curso nunca exige.",
+        "en": "A kata is a short exercise you repeat until it feels natural. These are on well-known platforms, in English. Anyone can read them; sending an answer usually asks for a free account, which this course never requires. If one asks for a function, a list or anything you have not met yet, save the link and come back later.",
+        "pt": "Kata é um exercício curto que se repete até ficar natural. Estes ficam em plataformas conhecidas, em inglês. Qualquer pessoa pode ler; enviar a resposta costuma pedir uma conta gratuita, que este curso nunca exige. Se um deles pedir função, lista ou algo que você ainda não viu, guarde o link e volte depois.",
     },
     "prova": {"en": "Exam", "pt": "Prova"},
     "pontos_n": {"en": "{n} points.", "pt": "{n} pontos."},
@@ -100,8 +100,8 @@ TEXTOS: dict[str, dict[str, str]] = {
         "pt": "Formato oficial usado como referência (PDF), conferido em {data}",
     },
     "como_prova": {
-        "en": "Each case has four answers, and none is absurd. The best one is worth 5 points, the second 3, the third 1 and the last 0. You may look things up, as in the real exam. When you hand it in, you see your result by subject, the reason for every answer and the lessons to review.",
-        "pt": "Cada caso tem quatro respostas, e nenhuma é absurda. A melhor vale 5 pontos, a segunda 3, a terceira 1 e a última 0. Você pode consultar material, como na prova de verdade. Ao entregar, você vê o resultado por assunto, o motivo de cada resposta e as aulas para rever.",
+        "en": "Each case has four answers, and none is absurd. The best one is worth 5 points, the second 3, the third 1 and the last 0. You may look things up. When you hand it in, you see your result by subject, the reason for every answer and the lessons to review.",
+        "pt": "Cada caso tem quatro respostas, e nenhuma é absurda. A melhor vale 5 pontos, a segunda 3, a terceira 1 e a última 0. Você pode consultar material. Ao entregar, você vê o resultado por assunto, o motivo de cada resposta e as aulas para rever.",
     },
     "comecar": {"en": "Start: {n} minutes", "pt": "Começar: {n} minutos"},
     "entregar": {"en": "Hand in", "pt": "Entregar"},

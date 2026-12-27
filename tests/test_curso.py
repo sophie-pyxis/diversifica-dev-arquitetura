@@ -356,6 +356,10 @@ def test_ilustracoes_da_autora():
 PRATICAS = sorted((RAIZ / "conteudo" / "pratica").glob("*.toml"))
 PROVAS = sorted((RAIZ / "conteudo" / "provas").glob("*.toml"))
 PLATAFORMAS = {
+    "freeCodeCamp": "freecodecamp.org",
+    "MDN": "developer.mozilla.org",
+    "Frontend Mentor": "frontendmentor.io",
+    "W3C": "w3.org",
     "Exercism": "exercism.org", "Codewars": "codewars.com", "HackerRank": "hackerrank.com", "LeetCode": "leetcode.com",
     "Rosalind": "rosalind.info", "Advent of Code": "adventofcode.com", "Kattis": "open.kattis.com", "CSES": "cses.fi",
 }  # fmt: skip
