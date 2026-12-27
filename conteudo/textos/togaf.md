@@ -132,49 +132,44 @@ $$ u_{t+1} = A\,u_t \qquad \Rightarrow \qquad U = \sum_{t=0}^{\infty} A^t u_0 $$
 
 $U$ é o trabalho total, contando tudo o que foi refeito. As páginas citadas são as da versão de 1995, aberta pelo MIT. Os autores aplicaram o modelo ao projeto de freios de automóvel. Trazê-lo para fases de arquitetura é uma transposição desta aula, com números inventados.
 
-Suponha quatro frentes no Banco Alameda: visão, negócio, dados e aplicações, e tecnologia, com 1, 2, 3 e 2 semanas na primeira passada. O programa compara três situações. Na segunda, dados e tecnologia combinaram um **contrato**: um formato estável entre elas, que faz uma mudança de um lado atingir menos o outro. Na terceira, tudo está em disputa.
+Suponha quatro frentes no Banco Alameda: visão, negócio, dados e aplicações, e tecnologia, com 1, 2, 3 e 2 semanas na primeira passada. A aula compara três situações. Na segunda, dados e tecnologia combinaram um **contrato**: um formato estável entre elas, que faz uma mudança de um lado atingir menos o outro. Na terceira, tudo está em disputa.
 
-```python rodar
-import numpy as np
+A primeira tabela é a matriz de hoje. Cada linha mostra que fração daquela frente precisa ser refeita por causa de cada coluna.
 
-semanas = np.array([1, 2, 3, 2])
-base = np.array(
-    [
-        [0.0, 0.1, 0.1, 0.0],
-        [0.3, 0.0, 0.2, 0.1],
-        [0.2, 0.4, 0.0, 0.3],
-        [0.1, 0.1, 0.4, 0.0],
-    ]
-)
-contrato = base.copy()
-contrato[2, 3] = contrato[3, 2] = 0.1
-casos = {
-    "como está": base,
-    "contrato entre C e D": contrato,
-    "tudo em disputa": base * 2,
-}
-for nome, m in casos.items():
-    raio = max(abs(np.linalg.eigvals(m)))
-    fila, gasto = np.ones(4), []
-    for _ in range(6):
-        gasto.append(round(float(semanas @ fila), 1))
-        fila = m @ fila
-    print(f"{nome}: raio {raio:.2f}")
-    print("  semanas por rodada:", gasto)
-    if raio < 1:
-        total = np.linalg.solve(np.eye(4) - m, np.ones(4))
-        print(f"  soma final: {semanas @ total:.1f}")
-    else:
-        print("  a soma não tem fim")
-```
+| Refaz, por causa de | Visão | Negócio | Dados | Tecnologia |
+|---|---|---|---|---|
+| Visão (1 semana) | 0 | 0,1 | 0,1 | 0 |
+| Negócio (2 semanas) | 0,3 | 0 | 0,2 | 0,1 |
+| Dados (3 semanas) | 0,2 | 0,4 | 0 | 0,3 |
+| Tecnologia (2 semanas) | 0,1 | 0,1 | 0,4 | 0 |
 
-Leia primeiro o caso do meio. O contrato mexeu em dois números da matriz, e o total caiu de 20,4 para 15,4 semanas. Nenhuma pessoa trabalhou mais depressa. Agora leia a terceira: cada rodada gera mais trabalho que a anterior, e a soma não tem fim. Uma equipe nessa situação sente que está sempre ocupada e sempre longe.
+Faça a segunda rodada no papel. Na primeira, cada frente trabalhou uma vez. Então some cada linha e multiplique pelas semanas da frente:
+
+- visão: 0,2 × 1 = 0,2
+- negócio: 0,6 × 2 = 1,2
+- dados: 0,9 × 3 = 2,7
+- tecnologia: 0,6 × 2 = 1,2
+
+O total é 5,3 semanas. Com o contrato, as duas frações entre dados e tecnologia, 0,3 e 0,4, caem para 0,1, e a mesma conta dá 0,2 + 1,2 + 2,1 + 0,6 = 4,1. Com tudo em disputa, todas as frações dobram, e a rodada custa 10,6. As rodadas seguintes repetem o passo com o que sobrou em cada frente. Uma planilha dá conta delas.
+
+| Semanas de trabalho | Como está | Contrato entre dados e tecnologia | Tudo em disputa |
+|---|---|---|---|
+| Rodada 1 | 8,0 | 8,0 | 8,0 |
+| Rodada 2 | 5,3 | 4,1 | 10,6 |
+| Rodada 3 | 3,0 | 1,8 | 12,0 |
+| Rodada 4 | 1,7 | 0,8 | 13,9 |
+| Rodada 5 | 1,0 | 0,4 | 15,9 |
+| Rodada 6 | 0,6 | 0,2 | 18,4 |
+| Soma até o fim | 20,4 | 15,4 | não tem fim |
+| Raio da matriz | 0,57 | 0,45 | 1,15 |
+
+Leia primeiro a coluna do meio. O contrato mexeu em dois números da matriz, e o total caiu de 20,4 para 15,4 semanas. Nenhuma pessoa trabalhou mais depressa. Agora leia a última coluna: cada rodada gera mais trabalho que a anterior, e a soma não tem fim. Uma equipe nessa situação sente que está sempre ocupada e sempre longe.
 
 ```svg alt="Gráfico de linhas de seis rodadas. A linha tudo em disputa sobe de 8 para 18,4 semanas. As linhas como está e contrato caem de 8 para perto de zero, a segunda mais depressa" legenda="Eixo vertical: semanas de trabalho na rodada. Duas linhas caem e o trabalho acaba. A de cima sobe: cada rodada cria mais trabalho do que resolve."
 <svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><g stroke="#2b3a4d"><path d="M56 222H360"/><path d="M56 174H360"/><path d="M56 126H360"/><path d="M56 78H360"/><path d="M56 30H360"/></g><text x="48" y="227.0" font-size="15" text-anchor="end" fill="#a9b7c6">0</text><text x="48" y="179.0" font-size="15" text-anchor="end" fill="#a9b7c6">5</text><text x="48" y="131.0" font-size="15" text-anchor="end" fill="#a9b7c6">10</text><text x="48" y="83.0" font-size="15" text-anchor="end" fill="#a9b7c6">15</text><text x="48" y="35.0" font-size="15" text-anchor="end" fill="#a9b7c6">20</text><text x="60" y="244" font-size="15" text-anchor="middle" fill="#a9b7c6">1</text><text x="118" y="244" font-size="15" text-anchor="middle" fill="#a9b7c6">2</text><text x="176" y="244" font-size="15" text-anchor="middle" fill="#a9b7c6">3</text><text x="234" y="244" font-size="15" text-anchor="middle" fill="#a9b7c6">4</text><text x="292" y="244" font-size="15" text-anchor="middle" fill="#a9b7c6">5</text><text x="350" y="244" font-size="15" text-anchor="middle" fill="#a9b7c6">6</text><text x="208" y="268" font-size="15" text-anchor="middle" fill="#a9b7c6">rodada</text><polyline points="60,145.2 118,120.2 176,106.8 234,88.6 292,69.4 350,45.4" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray=""/><circle cx="60" cy="145.2" r="4" fill="#fb8b8b"/><circle cx="118" cy="120.2" r="4" fill="#fb8b8b"/><circle cx="176" cy="106.8" r="4" fill="#fb8b8b"/><circle cx="234" cy="88.6" r="4" fill="#fb8b8b"/><circle cx="292" cy="69.4" r="4" fill="#fb8b8b"/><circle cx="350" cy="45.4" r="4" fill="#fb8b8b"/><polyline points="60,145.2 118,171.1 176,193.2 234,205.7 292,212.4 350,216.2" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4"/><circle cx="60" cy="145.2" r="4" fill="#facc15"/><circle cx="118" cy="171.1" r="4" fill="#facc15"/><circle cx="176" cy="193.2" r="4" fill="#facc15"/><circle cx="234" cy="205.7" r="4" fill="#facc15"/><circle cx="292" cy="212.4" r="4" fill="#facc15"/><circle cx="350" cy="216.2" r="4" fill="#facc15"/><polyline points="60,145.2 118,182.6 176,204.7 234,214.3 292,218.2 350,220.1" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="2 4"/><circle cx="60" cy="145.2" r="4" fill="#34d399"/><circle cx="118" cy="182.6" r="4" fill="#34d399"/><circle cx="176" cy="204.7" r="4" fill="#34d399"/><circle cx="234" cy="214.3" r="4" fill="#34d399"/><circle cx="292" cy="218.2" r="4" fill="#34d399"/><circle cx="350" cy="220.1" r="4" fill="#34d399"/><text x="210" y="62" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">tudo em disputa</text><text x="200" y="166" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">como está</text><text x="70" y="212" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">contrato</text></svg>
 ```
 
-O número chamado de **raio** resume a história. É o maior valor, em módulo, entre os autovalores da matriz. Abaixo de 1, as voltas encolhem. Em 1 ou acima, não. A prova está na parte "Linha a linha".
+O número chamado de **raio**, na última linha da tabela, resume a história. É o maior valor, em módulo, entre os autovalores da matriz. Abaixo de 1, as voltas encolhem. Em 1 ou acima, não. A prova está na parte "Linha a linha".
 
 Os dois caminhos para acelerar também saem do modelo: fazer rodadas mais rápidas ou precisar de menos rodadas [@smith1997, p. 3]. Contratar mais gente ajuda no primeiro. Reduzir o acoplamento ajuda no segundo, e é trabalho de arquitetura.
 
@@ -189,28 +184,24 @@ Isso é melhor que $F$ quando $c + (1-p)F < F$, ou seja, quando
 
 $$ p > \frac{c}{F} $$
 
-A regra cabe em uma frase: **a certeza mínima para pular o começo é a fração do ciclo que você vai refazer mesmo assim**. O programa usa as semanas do desafio da primeira passada.
+A regra cabe em uma frase: **a certeza mínima para pular o começo é a fração do ciclo que você vai refazer mesmo assim**. A tabela usa as semanas do desafio da primeira passada: A 1, B 2, C 3, D 2, E 1, F 1, G 4 e H 1.
 
-```python rodar
-fases = "ABCDEFGH"
-semanas = dict(zip(fases, [1, 2, 3, 2, 1, 1, 4, 1]))
+| Recomeçar em | Semanas até o fim ($c$) | Certeza mínima ($c/F$) |
+|---|---|---|
+| A, volta completa | 15 | não se aplica |
+| B | 14 | 93% |
+| C | 12 | 80% |
+| D | 9 | 60% |
+| E | 7 | 47% |
+| G | 5 | 33% |
 
+Agora ponha três certezas na fórmula, para quem recomeça em C:
 
-def custo(letra):
-    return sum(semanas[f] for f in fases if f >= letra)
-
-
-completo = custo("A")
-print(f"volta completa: {completo} semanas")
-for letra in "BCDEG":
-    curto = custo(letra)
-    print(f"de {letra}: {curto:2} semanas,", end=" ")
-    print(f"exige certeza acima de {curto / completo:.0%}")
-
-for p in (0.6, 0.8, 0.95):
-    esperado = custo("C") + (1 - p) * completo
-    print(f"certeza {p:.0%} em C: {esperado:.2f} semanas")
-```
+| Certeza de que a causa está em C ou depois | Conta | Semanas esperadas |
+|---|---|---|
+| 60% | 12 + 0,40 × 15 | 18 |
+| 80% | 12 + 0,20 × 15 | 15 |
+| 95% | 12 + 0,05 × 15 | 12,75 |
 
 O resultado contraria a intuição. Recomeçar em C economiza 3 semanas, e só vale com mais de 80% de certeza sobre a causa. Com 60%, a esperteza sai mais cara que refazer tudo: 18 semanas contra 15. Já recomeçar em G, que fica no fim, compensa com pouco mais de um terço de certeza.
 
@@ -242,28 +233,19 @@ $$ g_k = q\,(1-q)^k\,D $$
 
 em que $D$ é a distância inicial. Se cada ponto vale $v$ semanas de trabalho e a volta custa $c$, a próxima volta se paga quando $v\,g_k > c$. Como $g_k$ só diminui, a primeira volta que não se paga encerra a sequência: nenhuma das seguintes se pagaria. O critério míope, que olha só um passo, é aqui também o ótimo.
 
-```python rodar
-custo = 12
-q = 0.5
+Com $q$ igual a 0,5, a segunda volta do diário ganharia 19 pontos, a seguinte 9,5 e a outra 4,75. Uma volta de C a H custa 12 semanas. Divida 12 pelo valor do ponto e terá o ganho mínimo que justifica a próxima volta.
 
+| Um ponto vale | Ganho mínimo por volta | Voltas que se pagam | Onde a medida para |
+|---|---|---|---|
+| 0,5 semana | 24 pontos | nenhuma | 62% |
+| 1 semana | 12 pontos | 1, a de 19 | 81% |
+| 2 semanas | 6 pontos | 2, de 19 e 9,5 | 90,5% |
+| 5 semanas | 2,4 pontos | 3, de 19, 9,5 e 4,75 | 95,25% |
 
-def voltas_que_pagam(valor_do_ponto):
-    k, falta = 0, 38
-    while valor_do_ponto * q * falta > custo:
-        falta *= 1 - q
-        k += 1
-    return k, 100 - falta
-
-
-for v in (0.5, 1, 2, 5):
-    k, medida = voltas_que_pagam(v)
-    print(f"ponto vale {v}: {k} voltas, {medida:.1f}%")
-```
-
-Com $q$ igual a 0,5, a meta de 90% só se paga quando cada ponto vale mais de 1,26 semana de trabalho, que é 12 dividido pelos 9,5 pontos da segunda volta. Se valer 1, o certo é parar em 81% e gastar a energia em outra jornada. Uma meta escolhida sem essa conta pode mandar a equipe perseguir pontos que custam mais do que devolvem.
+Com $q$ igual a 0,5, a meta de 90% só se paga quando cada ponto vale mais de 1,26 semana de trabalho, que é 12 dividido pelos 9,5 pontos da volta que a alcança. Se valer 1, o certo é parar em 81% e gastar a energia em outra jornada. Uma meta escolhida sem essa conta pode mandar a equipe perseguir pontos que custam mais do que devolvem.
 
 ::: exercicio Mexa nos números
-Troque `q` para 0,3 e rode de novo. A equipe aprende mais devagar. Ela deveria dar mais voltas ou menos? Antes de rodar, escreva sua previsão.
+Troque $q$ para 0,3 e refaça a tabela em uma folha ou planilha. A equipe aprende mais devagar. Ela deveria dar mais voltas ou menos? Antes de calcular, escreva sua previsão.
 :::
 ::: solucao
 Depende do valor do ponto. Com $q$ menor, a primeira volta ganha menos ($0{,}3 \times 38 = 11{,}4$ pontos), e por isso quem dá pouco valor ao ponto para mais cedo. Em compensação, a distância encolhe devagar, os ganhos seguintes continuam altos por mais tempo e quem dá muito valor ao ponto segue por mais voltas. Com 1 semana por ponto, o ganho de 11,4 fica abaixo do custo de 12, e a equipe para em 62%. Com 5 semanas por ponto, a equipe dá 5 voltas em vez de 3 e chega a 93,6%.
@@ -272,32 +254,19 @@ Depende do valor do ponto. Com $q$ menor, a primeira volta ganha menos ($0{,}3 \
 ## A medida também erra: 91% cumpriu mesmo a promessa?
 As contas anteriores trataram a medida como um fato. Ela é uma amostra. Se a equipe mediu 100 pedidos e 91 ficaram prontos no prazo, outra semana com o mesmo processo poderia mostrar 86 ou 95. Parar a sequência de voltas é uma decisão tomada com esse ruído dentro.
 
-O **intervalo de Wilson** dá a faixa de valores verdadeiros compatíveis com uma proporção observada. O manual de estatística do NIST, o instituto de padrões dos Estados Unidos, o apresenta como um método cujo desempenho pouco depende do tamanho da amostra e da proporção [@nist7241]. O programa aplica o nível usual de 95% às três voltas, supondo 100 pedidos medidos em cada uma.
+O **intervalo de Wilson** dá a faixa de valores verdadeiros compatíveis com uma proporção observada. O manual de estatística do NIST, o instituto de padrões dos Estados Unidos, o apresenta como um método cujo desempenho pouco depende do tamanho da amostra e da proporção [@nist7241]. A tabela aplica o nível usual de 95% às três voltas, supondo 100 pedidos medidos em cada uma. A fórmula é
 
-```python rodar
-from math import sqrt
+$$ \frac{\hat p + \dfrac{z^2}{2n} \pm z\sqrt{\dfrac{\hat p(1-\hat p)}{n} + \dfrac{z^2}{4n^2}}}{1 + \dfrac{z^2}{n}} $$
 
+Aqui $\hat p$ é a proporção medida, $n$ é o número de pedidos e $z = 1{,}96$ corresponde aos 95%. Para 91 em 100, o centro é (0,91 + 0,0192) ÷ 1,0384 = 0,895, e a folga é 0,0593 ÷ 1,0384 = 0,057. A faixa vai de 0,838 a 0,952.
 
-def wilson(acertos, n, z=1.96):
-    p = acertos / n
-    centro = p + z * z / (2 * n)
-    folga = z * sqrt(p * (1 - p) / n + z * z / (4 * n * n))
-    base = 1 + z * z / n
-    return (centro - folga) / base, (centro + folga) / base
-
-
-medidas = [
-    ("volta 1", 62, 100),
-    ("volta 2", 84, 100),
-    ("volta 3", 91, 100),
-    ("volta 3, mais dados", 910, 1000),
-    ("volta 3, mais ainda", 3640, 4000),
-]
-for nome, no_prazo, total in medidas:
-    baixo, alto = wilson(no_prazo, total)
-    print(f"{nome}: {no_prazo}/{total}", end=" ")
-    print(f"entre {baixo:.1%} e {alto:.1%}")
-```
+| Medida | No prazo | Faixa compatível |
+|---|---|---|
+| Volta 1 | 62 de 100 | 52,2% a 70,9% |
+| Volta 2 | 84 de 100 | 75,6% a 89,9% |
+| Volta 3 | 91 de 100 | 83,8% a 95,2% |
+| Volta 3, com mais dados | 910 de 1.000 | 89,1% a 92,6% |
+| Volta 3, com mais ainda | 3.640 de 4.000 | 90,1% a 91,8% |
 
 A subida da volta 1 para a volta 2 resiste ao ruído: as faixas nem se tocam. A da volta 2 para a volta 3 é duvidosa, porque as faixas se sobrepõem. E a frase "cumprimos os 90%" não se sustenta com 100 pedidos: a faixa vai de 83,8% a 95,2%. Mesmo com mil pedidos e os mesmos 91%, o valor verdadeiro ainda poderia estar abaixo da meta. Com quatro mil, a faixa inteira passa dos 90%.
 
@@ -350,36 +319,16 @@ $$ \frac{\partial T}{\partial a_{ij}} = v_i\,U_j, \qquad v = (I-A^{\top})^{-1}w,
 Chame $B = (I-A)^{-1}$. De $(I-A)B = I$ vem, derivando em relação a $a_{ij}$, que $-E_{ij}B + (I-A)\,\partial B = 0$, em que $E_{ij}$ tem 1 na posição $(i,j)$ e zero no resto. Logo $\partial B = B E_{ij} B$. Portanto $\partial T = w^{\top}B\,E_{ij}\,B u_0 = (B^{\top}w)_i\,(Bu_0)_j = v_i\,U_j$.
 :::
 
-Em palavras, a ligação vale o produto de duas coisas: $U_j$, quanto a frente de origem trabalha no total, e $v_i$, quanto custa, somando todas as consequências, uma unidade nova de trabalho na frente de destino. O programa calcula o ganho previsto de reduzir cada ligação em 10% e confere refazendo a conta inteira.
+Em palavras, a ligação vale o produto de duas coisas: $U_j$, quanto a frente de origem trabalha no total, e $v_i$, quanto custa, somando todas as consequências, uma unidade nova de trabalho na frente de destino. A tabela traz as quatro ligações que mais rendem quando cada uma é reduzida em 10%. A última coluna confere a previsão refazendo a conta inteira.
 
-```python rodar
-import numpy as np
+| Ligação, da origem ao destino | Fração na matriz | $U_j$, origem | $v_i$, destino | Ganho previsto, em semanas | Ganho refazendo a conta |
+|---|---|---|---|---|---|
+| Negócio para dados | 0,4 | 2,32 | 6,28 | 0,58 | 0,57 |
+| Dados para tecnologia | 0,4 | 3,01 | 4,42 | 0,53 | 0,52 |
+| Tecnologia para dados | 0,3 | 2,59 | 6,28 | 0,49 | 0,48 |
+| Dados para negócio | 0,2 | 3,01 | 5,38 | 0,32 | 0,32 |
 
-frentes = ["visão", "negócio", "dados", "tecnologia"]
-semanas = np.array([1, 2, 3, 2])
-m = np.array(
-    [
-        [0.0, 0.1, 0.1, 0.0],
-        [0.3, 0.0, 0.2, 0.1],
-        [0.2, 0.4, 0.0, 0.3],
-        [0.1, 0.1, 0.4, 0.0],
-    ]
-)
-i4 = np.eye(4)
-total = np.linalg.solve(i4 - m, np.ones(4))
-peso = np.linalg.solve(i4 - m.T, semanas)
-ganho = np.outer(peso, total) * m
-ordem = np.argsort(-ganho, axis=None, kind="stable")[:4]
-for posicao in ordem:
-    i, j = divmod(int(posicao), 4)
-    corte = m.copy()
-    corte[i, j] *= 0.9
-    novo = semanas @ np.linalg.solve(i4 - corte, np.ones(4))
-    real = semanas @ total - novo
-    print(f"{frentes[j]} -> {frentes[i]}:", end=" ")
-    print(f"previsto {ganho[i, j] * 0.1:.2f},", end=" ")
-    print(f"obtido {real:.2f} semana")
-```
+Confira a primeira linha: 10% de 0,4 é 0,04, e 0,04 × 2,32 × 6,28 = 0,58 semana.
 
 Duas ligações têm o mesmo número na matriz, 0,4: a de negócio para dados e a de dados para tecnologia. A primeira rende mais. O motivo é que trabalho novo em dados custa 3 semanas por unidade e ainda se espalha. Um acordo sobre **quando o negócio pode mudar a definição de um dado** vale, neste caso inventado, mais que um acordo entre equipes técnicas do mesmo tamanho. A conta também mostra o limite: cortar 10% da melhor ligação poupa pouco mais de meia semana em 20. Um contrato só muda o jogo quando corta a ligação de verdade.
 

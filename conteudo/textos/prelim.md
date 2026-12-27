@@ -132,43 +132,29 @@ Uma regra de decisão parece neutra até encontrar pessoas. O caso brasileiro qu
 Se elas e eles não previram lendo, sua equipe também não vai. A saída é parar de ler e **passar casos** pela regra. É o assunto da próxima parte.
 
 # rodar
-## Teste a regra como se testa um programa
+## Teste a regra com todos os casos possíveis
 Três pedidos mostraram que a regra funciona em três situações. Quantas existem? Se um pedido pode ter ou não cada uma de quatro marcas, são $2^4 = 16$ combinações. Ninguém as percorre de cabeça, e quase todas as falhas de uma regra moram em uma combinação que não foi imaginada.
 
-O programa tem três regras com peso e quatro marcas. Conta em quantas combinações mais de uma regra serve. Depois inverte a ordem da lista e vê quantas respostas mudam, em dois modos de ler: "a primeira que serve" e "a mais séria vence". Por fim, procura marca sem regra.
+O teste usa três regras com peso e quatro marcas. Primeiro, conte em quantas combinações mais de uma regra serve. Depois inverta a ordem da lista e veja quantas respostas mudam, em dois modos de ler: "a primeira que serve" e "a mais séria vence". Por fim, procure uma marca sem regra.
 
-```python rodar
-from itertools import combinations
+As três regras da carta têm estes pesos, e a lista está nesta ordem:
 
-marcas = ["equipes", "controle", "dado pessoal", "gasto alto"]
-regras = [
-    ("controle", "risco", 3),
-    ("equipes", "fórum", 1),
-    ("gasto alto", "diretoria", 2),
-]
+| Ordem na página | Marca | Quem decide | Peso |
+|---|---|---|---|
+| 1ª | controle | risco | 3 |
+| 2ª | equipes | fórum | 1 |
+| 3ª | gasto alto | diretoria | 2 |
 
+A quarta marca é dado pessoal, e nenhuma regra fala dela. Só há disputa quando o pedido tem ao menos duas das três marcas com regra. São quatro casos, e cada um aparece duas vezes, com e sem dado pessoal: 4 × 2 = 8 das 16 combinações.
 
-def primeira(pedido, lista):
-    return next((d for m, d, _ in lista if m in pedido), "equipe")
+| Marcas do pedido | Primeira que serve, na ordem da página | Primeira que serve, na ordem inversa | A mais séria, em qualquer ordem |
+|---|---|---|---|
+| controle e equipes | risco | fórum | risco |
+| controle e gasto alto | risco | diretoria | risco |
+| equipes e gasto alto | fórum | diretoria | diretoria |
+| controle, equipes e gasto alto | risco | diretoria | risco |
 
-
-def mais_seria(pedido, lista):
-    servem = [r for r in lista if r[0] in pedido]
-    return max(servem, key=lambda r: r[2])[1] if servem else "equipe"
-
-
-pedidos = [set(c) for k in range(len(marcas) + 1) for c in combinations(marcas, k)]
-print(f"combinações possíveis: {len(pedidos)}")
-disputa = [p for p in pedidos if sum(m in p for m, _, _ in regras) > 1]
-print(f"com mais de uma regra servindo: {len(disputa)}")
-troca = regras[::-1]
-for nome, regra in (("primeira", primeira), ("mais séria", mais_seria)):
-    mudou = sum(regra(p, regras) != regra(p, troca) for p in pedidos)
-    print(f"{nome}: inverter a lista muda {mudou} respostas")
-for m in marcas:
-    if mais_seria({m}, regras) == "equipe":
-        print(f"sem regra própria: {m}")
-```
+Compare a segunda coluna com a terceira, linha por linha. Depois olhe a quarta, que tem uma resposta só.
 
 Em metade das combinações há disputa entre regras. Lendo pela primeira que serve, **todas** essas oito respostas mudam quando alguém reorganiza a página. Lendo pela mais séria, nenhuma. E aparece uma lacuna: um pedido que só envolve dado pessoal cai na equipe por falta de regra, e não porque alguém decidiu isso. Pode até ser a escolha certa. Ela precisa ser uma escolha.
 
@@ -181,37 +167,29 @@ Mandar para o fórum é uma coisa. Outra é o fórum exigir que todas as áreas 
 
 O esforço não sobe em linha reta. Perto da unanimidade, cada pessoa percebe que seu sim é indispensável e pode cobrar por ele. A negociação vira disputa de teimosia [@buchanan1962, cap. 6].
 
-O programa usa nove áreas e fórmulas inventadas com essa forma. O dano a quem ficou de fora é $D(1-k/9)^2$, e o esforço, $2k^2/9$, em que $k$ é o número de áreas que precisam concordar.
+O exemplo usa nove áreas e fórmulas inventadas com essa forma. O dano a quem ficou de fora é $D(1-k/9)^2$, e o esforço, $2k^2/9$, em que $k$ é o número de áreas que precisam concordar.
 
-```python rodar
-areas = 9
+Faça a conta para a fonte única do status, com dano $D = 12$. Quando 4 áreas concordam, o dano é 12 × (5/9)² = 3,7, e o esforço, 2 × 16 ÷ 9 = 3,6. A soma dá 7,3.
 
+| Áreas que concordam | Dano a quem ficou de fora | Esforço | Soma |
+|---|---|---|---|
+| 1 | 9,5 | 0,2 | 9,7 |
+| 2 | 7,3 | 0,9 | 8,1 |
+| 3 | 5,3 | 2,0 | 7,33 |
+| 4 | 3,7 | 3,6 | 7,26 |
+| 5 | 2,4 | 5,6 | 7,9 |
+| 6 | 1,3 | 8,0 | 9,3 |
+| 7 | 0,6 | 10,9 | 11,5 |
+| 8 | 0,1 | 14,2 | 14,4 |
+| 9 | 0 | 18,0 | 18,0 |
 
-def externo(dano, acordos):
-    fora = 1 - acordos / areas
-    return dano * fora**2
+A soma quase empata entre 3 e 4 áreas. As outras duas decisões usam a mesma conta com danos diferentes:
 
-
-def decidir(hora, acordos):
-    return hora * acordos**2 / areas
-
-
-def melhor(dano, hora=2):
-    custos = {k: externo(dano, k) + decidir(hora, k) for k in range(1, areas + 1)}
-    k = min(custos, key=custos.get)
-    return k, custos[k], custos[1], custos[areas]
-
-
-casos = [
-    ("ordem dos campos", 1),
-    ("fonte única do status", 12),
-    ("conta sem verificação", 120),
-]
-for nome, dano in casos:
-    k, m, uma, todas = melhor(dano)
-    print(f"{nome}: {k} de {areas} áreas")
-    print(f"  custo {m:.1f}; uma só {uma:.1f}; todas {todas:.1f}")
-```
+| Decisão | Dano $D$ | Melhor número de áreas | Custo no melhor ponto | Custo com uma só | Custo com todas |
+|---|---|---|---|---|---|
+| Ordem dos campos | 1 | 1 | 1,0 | 1,0 | 18 |
+| Fonte única do status | 12 | 4 | 7,3 | 9,7 | 18 |
+| Conta sem verificação | 120 | 8 | 15,7 | 95 | 18 |
 
 ```svg alt="Três curvas. O dano a quem ficou de fora cai conforme mais áreas concordam, o esforço de acordo sobe, e a soma tem o ponto mais baixo em 4 áreas" legenda="Caso da fonte única do status, com números inventados. Siga a linha cheia até o ponto amarelo: menos áreas machucam alguém, mais áreas travam."
 <svg viewBox="0 0 400 296" font-family="system-ui"><rect width="400" height="296" fill="#0f1419"/><path d="M50 226H370" stroke="#2b3a4d"/><text x="42" y="231.0" font-size="15" text-anchor="end" fill="#a9b7c6">0</text><path d="M50 180H370" stroke="#2b3a4d"/><text x="42" y="185.0" font-size="15" text-anchor="end" fill="#a9b7c6">5</text><path d="M50 134H370" stroke="#2b3a4d"/><text x="42" y="139.0" font-size="15" text-anchor="end" fill="#a9b7c6">10</text><path d="M50 88H370" stroke="#2b3a4d"/><text x="42" y="93.0" font-size="15" text-anchor="end" fill="#a9b7c6">15</text><path d="M50 42H370" stroke="#2b3a4d"/><text x="42" y="47.0" font-size="15" text-anchor="end" fill="#a9b7c6">20</text><text x="58" y="248" font-size="16" text-anchor="middle" fill="#a9b7c6">1</text><text x="172" y="248" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">4</text><text x="362" y="248" font-size="16" text-anchor="middle" fill="#a9b7c6">9</text><polyline points="58,138.8 96,159.2 134,176.9 172,191.9 210,204.2 248,213.7 286,220.5 324,224.6 362,226.0" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 4"/><polyline points="58,224.0 96,217.8 134,207.6 172,193.3 210,174.9 248,152.4 286,125.8 324,95.2 362,60.4" fill="none" stroke="#6aaeff" stroke-width="3" stroke-dasharray="2 4"/><polyline points="58,136.7 96,151.0 134,158.5 172,159.2 210,153.1 248,140.1 286,120.4 324,93.8 362,60.4" fill="none" stroke="#34d399" stroke-width="3"/><path d="M172 159V228" stroke="#facc15" stroke-width="2" stroke-dasharray="3 3"/><circle cx="172" cy="159" r="7" fill="#facc15"/><text x="66" y="56" font-size="15" text-anchor="start" fill="#fb8b8b">dano a quem ficou de fora</text><text x="66" y="78" font-size="15" text-anchor="start" fill="#6aaeff">esforço para chegar ao acordo</text><text x="66" y="34" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">soma dos dois</text><text x="210" y="276" font-size="15" text-anchor="middle" fill="#a9b7c6">áreas que precisam concordar, de 9</text></svg>
@@ -228,42 +206,29 @@ Se o fórum vota, a Preliminar precisa dizer quanto vale o voto de cada área. D
 
 Dennis Leech estudou o Fundo Monetário Internacional, em que os votos seguem a contribuição de cada país. A capacidade de influir em uma decisão **não** é igual à fração dos votos. Nas decisões comuns, o maior contribuinte tinha bem mais poder que os seus 17%. Nas que exigem 85%, os mesmos 17% davam um veto, e o órgão inteiro perdia capacidade de decidir [@leech2002, p. 1-2].
 
-O programa mede o poder contando em quantas combinações o voto de uma área é **decisivo**: com ela a proposta passa, sem ela não. Compara votos conforme o custeio com os mesmos votos limitados por um teto. As áreas e os números são inventados.
+Dá para medir o poder contando em quantas combinações o voto de uma área é **decisivo**: com ela a proposta passa, sem ela não. Vamos comparar votos conforme o custeio com os mesmos votos limitados por um teto. As áreas e os números são inventados.
 
-```python rodar
-from itertools import combinations
+Comece pelos votos conforme quem paga. São 100 votos, e a proposta passa com 51. O canal tem 50 e precisa de mais alguém. As outras três áreas juntas somam 26 + 22 + 2 = 50 e não passam sem ele. O canal é decisivo em 7 combinações: com crédito, com operações, com risco, com cada um dos três pares e com os três juntos. Cada uma das outras é decisiva em uma só, quando está sozinha ao lado do canal. O total é 7 + 1 + 1 + 1 = 10.
 
+| Área | Votos, sem teto | Vezes em que decide | Poder |
+|---|---|---|---|
+| Canal | 50 (50%) | 7 | 70% |
+| Crédito | 26 (26%) | 1 | 10% |
+| Operações | 22 (22%) | 1 | 10% |
+| Risco | 2 (2%) | 1 | 10% |
 
-def decisivas(votos, minimo):
-    nomes = list(votos)
-    conta = dict.fromkeys(nomes, 0)
-    for k in range(len(nomes) + 1):
-        for grupo in combinations(nomes, k):
-            soma = sum(votos[n] for n in grupo)
-            for n in grupo:
-                if soma >= minimo > soma - votos[n]:
-                    conta[n] += 1
-    total = sum(conta.values())
-    return {n: conta[n] / total for n in nomes}
+Agora ninguém pode ter mais de 30 votos. O total cai para 80, e a maioria, para 41. Duas das três áreas grandes já bastam: 56, 52 ou 48 votos. Cada área grande decide em 4 combinações: com cada uma das outras duas, com e sem o risco.
 
-
-def mostra(titulo, votos, minimo):
-    print(titulo)
-    soma = sum(votos.values())
-    for n, poder in decisivas(votos, minimo).items():
-        print(f"  {n}: {votos[n] / soma:.0%} dos votos,", end=" ")
-        print(f"{poder:.0%} do poder")
-
-
-paga = {"canal": 50, "crédito": 26, "operações": 22, "risco": 2}
-mostra("Voto por quanto paga, maioria de 51", paga, 51)
-teto = {n: min(v, 30) for n, v in paga.items()}
-mostra("Com teto de 30, maioria de 41", teto, 41)
-```
+| Área | Votos, com teto de 30 | Vezes em que decide | Poder |
+|---|---|---|---|
+| Canal | 30 (38%) | 4 | 33% |
+| Crédito | 26 (32%) | 4 | 33% |
+| Operações | 22 (28%) | 4 | 33% |
+| Risco | 2 (2%) | 0 | 0% |
 
 No primeiro arranjo, o canal tem metade dos votos e 70% do poder. Crédito, com 26%, e risco, com 2%, têm **o mesmo** poder: cada um só serve para completar a maioria do canal. O teto corrige o exagero, e as três áreas grandes ficam iguais. E produz outro efeito, que ninguém pediu: o voto do risco nunca mais decide nada. Ele continua na mesa, com assento, crachá e poder zero.
 
-Duas conclusões para a carta. Mudar o teto ou a maioria muda quem manda, mesmo sem mexer nos votos, e por isso **a regra precisa ser simulada antes de ser assinada**. E um controle obrigatório não se protege com voto. Protege-se com a regra de peso 3, que o tira da votação. A ideia de medir poder pela posição em que alguém vira o resultado, com outra conta, está em [aula:stake].
+Duas conclusões para a carta. Mudar o teto ou a maioria muda quem manda, mesmo sem mexer nos votos, e por isso **a regra precisa ser testada no papel antes de ser assinada**. E um controle obrigatório não se protege com voto. Protege-se com a regra de peso 3, que o tira da votação. A ideia de medir poder pela posição em que alguém vira o resultado, com outra conta, está em [aula:stake].
 
 ## Quanto vale a semana de preparo
 A parte curta cobrou o preço da fase: uma semana antes do primeiro desenho. Ela se paga? Depende de quantas decisões virão e de quantas iriam para a mesa errada.
@@ -272,25 +237,14 @@ Seja $P$ o custo do preparo em horas, $n$ o número de decisões, $e$ o custo de
 
 $$ n\,(p_0 - p_1)\,e > P $$
 
-```python rodar
-pessoas, dias, horas = 5, 5, 6
-preparo = pessoas * dias * horas
-erro = 30
+Suponha cinco pessoas, por cinco dias, com seis horas por dia: 5 × 5 × 6 = 150 horas de preparo. Cada decisão que vai para a mesa errada custa 30 horas.
 
+| Decisões na mesa errada | O preparo se paga com | Saldo com 6 decisões | Saldo com 40 decisões |
+|---|---|---|---|
+| de 35% para 10% | 150 ÷ (0,25 × 30) = 20 decisões | 45 − 150 = −105 horas | 300 − 150 = +150 horas |
+| de 15% para 10% | 150 ÷ (0,05 × 30) = 100 decisões | 9 − 150 = −141 horas | 60 − 150 = −90 horas |
 
-def ganho(decisoes, antes, depois):
-    return decisoes * (antes - depois) * erro
-
-
-print(f"preparo: {preparo} horas")
-for antes, depois in ((0.35, 0.10), (0.15, 0.10)):
-    ponto = preparo / ((antes - depois) * erro)
-    print(f"de {antes:.0%} para {depois:.0%} de decisões na mesa errada")
-    print(f"  o preparo se paga com {ponto:.0f} decisões")
-    for n in (6, 40):
-        saldo = ganho(n, antes, depois) - preparo
-        print(f"  {n} decisões: saldo de {saldo:+.0f} horas")
-```
+Troque os números pelos da sua organização. O ganho é sempre decisões × queda na proporção × horas por erro.
 
 Com seis decisões pela frente, a semana de cinco pessoas é prejuízo nos dois casos. Uma conversa de uma hora resolveria. Com quarenta, e um terço delas indo para o lugar errado hoje, ela se paga com folga. E se só 15% se perdem, nem quarenta decisões bastam.
 
@@ -298,7 +252,7 @@ A conta explica por que a mesma fase é indispensável em um lugar e burocracia 
 
 # linhas
 ## Por que o peso resiste e a ordem não
-O programa mostrou que "a primeira que serve" depende de como a página está arrumada. Dá para dizer exatamente quando, e a prova traz um efeito colateral que muda a forma de vigiar a regra.
+A tabela de casos mostrou que "a primeira que serve" depende de como a página está arrumada. Dá para dizer exatamente quando, e a prova traz um efeito colateral que muda a forma de vigiar a regra.
 
 Uma carta tem regras $1, \dots, m$. A regra $i$ olha uma marca $a_i$, aponta quem decide, $d_i$, e tem peso $w_i > 0$. Os pesos são todos diferentes, e quem decide também. Um pedido é um conjunto de marcas. Se nenhuma regra serve, decide a equipe, com peso zero. A leitura **pela mais séria** escolhe, entre as regras que servem, a de maior peso.
 
@@ -600,7 +554,7 @@ Uma rede de escolas prevê 15 decisões entre áreas neste ano. Hoje, 6 das 20 �
 ::: solucao
 Hoje, $p_0 = 6/20 = 30\%$. O ganho esperado é $15 \times (0{,}30 - 0{,}10) \times 40 = 120$ horas. Contra 60 de preparo, vale. Com 4 decisões, o ganho é $4 \times 0{,}20 \times 40 = 32$ horas. Não vale.
 
-A resposta madura desconfia do 30%: são 6 em 20, e a proporção verdadeira pode ser bem menor ou maior. Também pergunta se a escola isolada consegue um preparo de 10 horas, uma tarde com cinco linhas escritas. Aí volta a valer. O tamanho do preparo é uma variável, e não um dado.
+A resposta madura desconfia do 30%: são 6 em 20, e a proporção verdadeira pode ser bem menor ou maior. Também pergunta se a escola isolada consegue um preparo de 10 horas, uma tarde com cinco linhas escritas. Aí volta a valer. O tamanho do preparo é uma escolha, e não um dado.
 :::
 
 ::: exercicio 4. O lado do silêncio

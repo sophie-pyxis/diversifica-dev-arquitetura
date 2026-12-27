@@ -121,33 +121,20 @@ O modelo de Aghion e Tirole cabe em poucas linhas. A chefe guarda o direito de d
 
 $$ r = \frac{(1-E)\,e}{E + (1-E)\,e} $$
 
-O programa supõe custos de esforço quadráticos, uma escolha desta aula para simplificar, e procura o ponto em que ninguém ganha mudando o próprio esforço. Os números são inventados. Aumente o custo de a chefe se informar, que é o que acontece quando a agenda dela enche, e veja a última coluna.
+O exemplo supõe custos de esforço quadráticos, uma escolha desta aula para simplificar, e procura o ponto em que ninguém ganha mudando o próprio esforço. Os números são inventados. Aumente o custo de a chefe se informar, que é o que acontece quando a agenda dela enche, e veja a última coluna.
 
-```python rodar
-CONGRUENCIA = 0.7
-GANHO_CHEFE, GANHO_EQUIPE = 1.0, 0.6
+Chame de $c$ o custo de a chefe se informar. Com os valores do exemplo, a chefe ganha 1 quando escolhe o que prefere, e a proposta da equipe agrada a ela em 70% dos casos. A equipe ganha 0,6 quando a própria proposta passa. O melhor esforço de cada lado depende do esforço do outro:
 
+$$ E = \frac{1 - 0{,}7\,e}{c} \qquad e = 0{,}6\,(1 - E) $$
 
-def equilibrio(custo_chefe):
-    chefe = equipe = 0.5
-    for _ in range(400):
-        falta = 1 - CONGRUENCIA * equipe
-        nova = falta * GANHO_CHEFE / custo_chefe
-        equipe = (1 - chefe) * GANHO_EQUIPE
-        chefe = min(nova, 1)
-    return chefe, equipe
+Coloque a segunda igualdade dentro da primeira e isole $E$. O resultado cabe em uma linha: $E = 0{,}58 / (c - 0{,}42)$. Para $c = 6$, por exemplo, $E = 0{,}58 / 5{,}58 \approx 0{,}10$ e $e = 0{,}6 \times 0{,}90 \approx 0{,}54$. Repita a conta para os outros custos, no papel ou em uma planilha, e compare com a tabela.
 
-
-for custo in (1.5, 3, 6, 12):
-    chefe, equipe = equilibrio(custo)
-    da_equipe = (1 - chefe) * equipe
-    parte = da_equipe / (chefe + da_equipe)
-    print(
-        f"custo {custo:4}: chefe informada {chefe:.0%},"
-        f" equipe informada {equipe:.0%},"
-        f" equipe decide de fato {parte:.0%}"
-    )
-```
+| Custo de a chefe se informar | Chefe informada | Equipe informada | Equipe decide de fato |
+|---|---|---|---|
+| 1,5 | 54% | 28% | 19% |
+| 3 | 22% | 47% | 62% |
+| 6 | 10% | 54% | 82% |
+| 12 | 5% | 57% | 92% |
 
 Nada mudou no organograma entre a primeira linha e a última. A letra A está com a mesma pessoa. Mesmo assim, a parte decidida de fato pela equipe foi de 19% para 92%. E a equipe estudou mais, porque passou a valer a pena: a proposta dela tinha chance de sobreviver.
 
@@ -540,7 +527,7 @@ No modelo do texto, a chefe está informada com probabilidade 0,10 e a equipe co
 :::
 
 ::: solucao
-$r = (0{,}90 \times 0{,}54) / (0{,}10 + 0{,}90 \times 0{,}54) = 0{,}486 / 0{,}586 \approx 83\%$. O programa mostra 82% porque usa os valores sem arredondar.
+$r = (0{,}90 \times 0{,}54) / (0{,}10 + 0{,}90 \times 0{,}54) = 0{,}486 / 0{,}586 \approx 83\%$. A tabela mostra 82% porque usa os valores sem arredondar.
 
 O ganho: ela fica informada mais vezes e escolhe a opção que prefere. O custo: a equipe estuda menos, porque a proposta dela tem menos chance de valer. Se a equipe conhece melhor o problema, a organização pode perder. O modelo não diz qual lado vence no caso dela; diz que há dois lados.
 :::

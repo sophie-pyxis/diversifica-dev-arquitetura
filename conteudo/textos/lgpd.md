@@ -185,25 +185,12 @@ $$ U = \bigcup_{p \in P} N(p) $$
 
 Agora olhe para uma leitura, isto é, alguém ou algum programa que busca um conjunto $D$ de campos em nome de $p$. O **excesso** dessa leitura é o que veio e não precisava: $E = D \setminus N(p)$. A barra invertida quer dizer "tirando". Na tela de recibos da primeira passada, $D$ tinha quatro campos e o excesso eram dois.
 
-O trecho em SQL a seguir guarda o mapa em uma tabela, guarda o que cada tela leu em outra e deixa o banco contar. O código é um apoio para quem quiser repetir; o raciocínio está inteiro no texto.
+A conta cabe em uma folha. De um lado, escreva os campos que a finalidade precisa. Do outro, os campos que a tela leu. Risque os que aparecem dos dois lados. O que sobrou no lado da tela é o excesso. Na escola, as duas telas leem os mesmos quatro campos: nome, nascimento, telefone e CPF.
 
-```sql rodar
-create table uso (finalidade varchar, campo varchar);
-insert into uso values
-  ('matricular', 'nome'), ('matricular', 'nascimento'), ('matricular', 'telefone'),
-  ('emitir recibo', 'nome'), ('emitir recibo', 'CPF');
-create table leitura (tela varchar, finalidade varchar, campo varchar);
-insert into leitura values
-  ('recibo', 'emitir recibo', 'nome'), ('recibo', 'emitir recibo', 'CPF'),
-  ('recibo', 'emitir recibo', 'nascimento'), ('recibo', 'emitir recibo', 'telefone'),
-  ('matrícula', 'matricular', 'nome'), ('matrícula', 'matricular', 'nascimento'),
-  ('matrícula', 'matricular', 'telefone'), ('matrícula', 'matricular', 'CPF');
-select l.tela, count(*) as lidos, count(u.campo) as usados,
-       count(*) - count(u.campo) as excesso,
-       string_agg(l.campo, ', ' order by l.campo) filter (where u.campo is null) as sobra
-from leitura l left join uso u using (finalidade, campo)
-group by l.tela order by l.tela;
-```
+| Tela | Finalidade | Campos lidos | Campos usados | Excesso | O que sobra |
+|---|---|---|---|---|---|
+| matrícula | matricular | 4 | 3 (nome, nascimento, telefone) | $4-3=1$ | CPF |
+| recibo | emitir recibo | 4 | 2 (nome, CPF) | $4-2=2$ | nascimento, telefone |
 
 Repare que a tela de matrícula também sobra: ela lê o CPF, que só serve ao recibo. Ninguém tinha notado, porque o CPF está legitimamente na ficha. Esse é o ponto do próximo resultado.
 
@@ -229,23 +216,27 @@ O modelo supõe duas coisas que a vida real contraria: que a lista $N(p)$ esteja
 ## O "mínimo" pode não ser único, e escolher entre mínimos é decisão de projeto
 Muitas finalidades aceitam mais de um campo. Para avisar da mudança de horário servem o telefone **ou** o e-mail. Para confirmar quem busca a criança, uma foto **ou** um telefone para ligar. Para enviar o recibo, o e-mail **ou** o endereço. Qual é a menor ficha que atende a tudo?
 
-```python rodar
-from itertools import combinations
+Comece por um campo só e veja a que ele serve. A finalidade que falta decide se é preciso outro.
 
-precisa = {
-    "avisar da mudança de horário": {"telefone", "e-mail"},
-    "confirmar quem busca a criança": {"foto", "telefone"},
-    "enviar o recibo": {"e-mail", "endereço"},
-}
-campos = sorted(set().union(*precisa.values()))
-for k in range(1, len(campos) + 1):
-    servem = [c for c in combinations(campos, k) if all(set(c) & a for a in precisa.values())]
-    print(k, "campo(s):", servem or "nenhuma ficha serve")
-    if servem:
-        break
-```
+| Campo | Avisar do horário | Confirmar quem busca | Enviar o recibo |
+|---|---|---|---|
+| telefone | serve | serve | falta |
+| e-mail | serve | falta | serve |
+| foto | falta | serve | falta |
+| endereço | falta | falta | serve |
 
-O programa testa todas as combinações, da menor para a maior. Um campo só não atende. Com dois, aparecem três fichas diferentes, todas do mesmo tamanho. Elas não têm o mesmo peso: uma pede a foto de quem busca a criança, outra pede o endereço da casa, e a terceira pede só telefone e e-mail. A lei fala em mínimo, e aqui há três mínimos. O desempate vem de *pertinente* e *proporcional*: fica a ficha que menos expõe.
+Nenhuma linha tem três "serve". Agora forme as seis duplas possíveis com os quatro campos.
+
+| Dupla | O que falta | Atende a tudo? |
+|---|---|---|
+| telefone e e-mail | nada | sim |
+| telefone e endereço | nada | sim |
+| e-mail e foto | nada | sim |
+| telefone e foto | enviar o recibo | não |
+| e-mail e endereço | confirmar quem busca | não |
+| foto e endereço | avisar do horário | não |
+
+As duas tabelas olham todas as combinações, da menor para a maior, e param quando alguma atende. Um campo só não atende. Com dois, aparecem três fichas diferentes, todas do mesmo tamanho. Elas não têm o mesmo peso: uma pede a foto de quem busca a criança, outra pede o endereço da casa, e a terceira pede só telefone e e-mail. A lei fala em mínimo, e aqui há três mínimos. O desempate vem de *pertinente* e *proporcional*: fica a ficha que menos expõe.
 
 Há um segundo aprendizado. Se cada área escolhesse sozinha, uma pediria telefone, outra foto, outra endereço, e a ficha teria três campos. Cada escolha isolada seria mínima, e o conjunto não. Alguém precisa olhar o todo.
 
@@ -292,43 +283,22 @@ Com $a=1$, $b=0{,}5$ e $\tau=0{,}00001$, valores inventados, $n^{*}$ fica perto 
 O modelo ajuda a conversar e não decide nada sozinho. Quem escolhe $\tau$ está fazendo o julgamento de proporcionalidade com outro nome. E a curva erra: os mesmos autores mostram que um ajuste de uma potência só, ou de outras famílias usuais, falha em prever o ganho nas fases finais, e que muitas alternativas superestimam o retorno de mais dados [@shanmugam2022]. Uma equipe otimista com a curva coleta demais de boa-fé.
 
 ## Contar campos mede mal o risco
-Até aqui o número de campos serviu de régua. Ela é prática e enganosa. O experimento a seguir cria 600 pessoas fictícias com seis atributos sorteados e mede quantas ficam **únicas**, isto é, sem ninguém igual, para cada combinação de campos. Quem fica única pode ser reencontrada por alguém que conheça aqueles atributos.
+Até aqui o número de campos serviu de régua. Ela é prática e enganosa. Para esta aula, um sorteio feito em computador, uma única vez, criou 600 pessoas fictícias com seis atributos. Ele mediu quantas ficam **únicas**, isto é, sem ninguém igual, para cada combinação de campos. Quem fica única pode ser reencontrada por alguém que conheça aqueles atributos.
 
-```python rodar
-import random
-from collections import Counter
-from itertools import combinations
+Cada atributo tem um número de respostas possíveis: instrumento, 12; bairro, 40; mês de nascimento, 12; ano de nascimento, 60; turno, 3; gosta de jazz, 2. A tabela mostra, para cada quantidade de campos, a escolha que menos expõe e a que mais expõe. Onde há empate, aparece uma delas.
 
-campos = {
-    "instrumento": 12,
-    "bairro": 40,
-    "mês de nascimento": 12,
-    "ano de nascimento": 60,
-    "turno": 3,
-    "gosta de jazz": 2,
-}
-
-
-def sortear(quantas):
-    random.seed(16)
-    return [{c: random.randrange(n) for c, n in campos.items()} for _ in range(quantas)]
-
-
-pessoas = sortear(600)
-
-
-def unicas(usados):
-    chaves = [tuple(p[c] for c in usados) for p in pessoas]
-    vezes = Counter(chaves)
-    return 100 * sum(vezes[c] == 1 for c in chaves) / len(pessoas)
-
-
-for k in range(1, 7):
-    notas = sorted((unicas(g), g) for g in combinations(campos, k))
-    print(f"{k} campos: de {notas[0][0]:5.1f}% a {notas[-1][0]:5.1f}% de pessoas únicas")
-```
+| Campos | Escolha que menos expõe | Pessoas únicas | Escolha que mais expõe | Pessoas únicas |
+|---|---|---|---|---|
+| 1 | qualquer um | 0,0% | qualquer um | 0,0% |
+| 2 | bairro, gosta de jazz | 0,0% | bairro, ano | 81,0% |
+| 3 | instrumento, turno, gosta de jazz | 0,0% | bairro, mês, ano | 98,3% |
+| 4 | instrumento, mês, turno, gosta de jazz | 48,8% | instrumento, bairro, mês, ano | 99,7% |
+| 5 | todos menos bairro | 98,0% | todos menos gosta de jazz | 100,0% |
+| 6 | todos | 100,0% | todos | 100,0% |
 
 Leia a linha de 2 campos e depois a de 4. A pior dupla isola 81% das pessoas. O melhor quarteto isola 48,8%. Uma ficha com quatro campos bem escolhidos expõe menos que uma com dois mal escolhidos. Quem usa a contagem como meta pode cortar "turno" e "gosta de jazz", comemorar a redução e deixar intactos bairro e ano de nascimento, que fazem quase todo o trabalho de identificar.
+
+Dá para conferir a ordem de grandeza no papel ou em uma planilha. Multiplique as respostas possíveis: bairro e ano formam $40\times60=2400$ combinações, e o melhor quarteto forma $12\times12\times3\times2=864$. Uma pessoa fica única quando nenhuma das outras 599 cai na combinação dela. Com sorteio uniforme, a chance é $(1-1/2400)^{599}\approx78\%$ no primeiro caso e $(1-1/864)^{599}\approx50\%$ no segundo. O sorteio deu 81,0% e 48,8%, perto do esperado. Neste sorteio, o que pesa é o número de combinações, e não o número de campos.
 
 ```svg alt="Seis barras verticais, uma para cada quantidade de campos, de 1 a 6. Cada barra vai do menor ao maior percentual de pessoas únicas: com 1 campo, zero; com 2, de 0 a 81; com 3, de 0 a 98; com 4, de 49 a 99,7; com 5, de 98 a 100; com 6, 100" legenda="Cada barra mostra a distância entre a melhor e a pior escolha com o mesmo número de campos. A barra alta no 2 e no 3 é o recado: ali, qual campo importa mais do que quantos."
 <svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><g stroke="#2b3a4a" stroke-width="1.5"><path d="M56 40H388M56 130H388M56 220H388"/></g><g fill="#a9b7c6" font-size="15" text-anchor="end"><text x="48" y="45">100%</text><text x="48" y="135">50%</text><text x="48" y="225">0%</text></g><g fill="#6aaeff"><rect x="70" y="217" width="34" height="4"/><rect x="124" y="74" width="34" height="146" rx="4"/><rect x="178" y="43" width="34" height="177" rx="4"/><rect x="232" y="41" width="34" height="91" rx="4"/><rect x="286" y="40" width="34" height="5"/><rect x="340" y="38" width="34" height="4"/></g><g fill="#e6edf3" font-size="16" font-weight="700" text-anchor="middle"><text x="87" y="244">1</text><text x="141" y="244">2</text><text x="195" y="244">3</text><text x="249" y="244">4</text><text x="303" y="244">5</text><text x="357" y="244">6</text></g><text x="222" y="268" fill="#a9b7c6" font-size="15" text-anchor="middle">quantidade de campos na ficha</text><text x="56" y="22" fill="#a9b7c6" font-size="15">pessoas únicas, da melhor à pior escolha</text><g stroke="#facc15" stroke-width="2.5" fill="none"><path d="M118 74H164M226 132H272"/></g><g fill="#facc15" font-size="15" font-weight="700"><text x="141" y="66" text-anchor="middle">81</text><text x="249" y="152" text-anchor="middle">49</text></g></svg>
@@ -581,7 +551,7 @@ Os críticos não afirmam que o custo da lei é zero. Afirmam que aquele dado n�
 ## Automatizar a verificação encontra o que tem nome, e perde o que mudou de nome
 Dá para pôr a regra do mapa de campos na esteira de publicação? Denisson Freitas tentou, em dissertação de 2026 na UFS. Ele derivou 17 requisitos da LGPD com apoio de modelos de linguagem e revisão humana, implementou 11 regras de análise de código e testou em uma aplicação feita para conter violações. A ferramenta achou todas [@freitas2026].
 
-Cem por cento soa definitivo. O próprio autor explica por que não é: a análise olha nomes e padrões de texto. Se a variável se chamar `x1` em vez de `cpf`, o alerta não vem. As violações foram plantadas por quem escreveu as regras, em uma só linguagem de programação, e as 11 regras cobrem três dos 17 requisitos [@freitas2026, p. 115-116]. O resultado mostra que é possível detectar o óbvio cedo, o que já vale. Ele não mede quantas violações reais escapariam.
+Cem por cento soa definitivo. O próprio autor explica por que não é: a análise olha nomes e padrões de texto. Se o campo se chamar `x1` em vez de `cpf`, o alerta não vem. As violações foram plantadas por quem escreveu as regras, em uma só linguagem de programação, e as 11 regras cobrem três dos 17 requisitos [@freitas2026, p. 115-116]. O resultado mostra que é possível detectar o óbvio cedo, o que já vale. Ele não mede quantas violações reais escapariam.
 
 Sâmmara Ferrão enfrentou o problema pelo lado dos requisitos. Sua dissertação de 2022 na UnB propõe 129 requisitos de privacidade derivados da LGPD e da ISO/IEC 29100 e os aplica ao consentimento e aos termos de três bancos no Open Banking [@ferrao2022]. Três instituições de um setor muito regulado formam um teste de uso, e ela reconhece a população reduzida como ameaça à validade [@ferrao2022, p. 96].
 

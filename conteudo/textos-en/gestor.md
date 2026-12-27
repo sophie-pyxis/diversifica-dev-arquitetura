@@ -113,7 +113,7 @@ It misleads in four ways.
 ### "It will be quicker if I do it"
 The prediction is right for the task and wrong for the quarter. Someone who manages managers at Microsoft described the hardest part of the job like this: the engineer takes three days, the manager would take one, and the work is to let it take three [@kalliamvakou2019, p. 10]. Anyone promoted for being the best at the task feels that as waste.
 
-The mistake is one of arithmetic. Doing it saves two days, once. Letting someone else do it costs two days now and pays back every time after that, because the question stops coming up. The "Run it and see" part puts a number on that difference.
+The mistake is one of arithmetic. Doing it saves two days, once. Letting someone else do it costs two days now and pays back every time after that, because the question stops coming up. The next part puts a number on that difference.
 
 ### "I already know where the time goes"
 Each person's 8 stuck hours are the assumption that decides the case, and almost nobody measures them. Without a measure, the estimate comes from whatever hurts the person estimating. A manager sees the waiting that reaches her desk. Waiting for another area, for an environment or for a review usually stays out of sight. This is the lesson's inference, not a study's finding; the script in the "Your turn" part lets you test it on your own team.
@@ -167,25 +167,27 @@ There are $N$ people. Each, while working, needs the manager at a rate of $a$ pe
 
 $$ \pi_{k-1}\,(N-k+1)\,a = \pi_k\, d \quad\Longrightarrow\quad \pi_k = \pi_0\,\frac{N!}{(N-k)!}\left(\frac{a}{d}\right)^{k} $$
 
-and $\pi_0$ follows because the sum is 1. Stuck time per person is $\frac{1}{N}\sum_k k\,\pi_k$, and it includes the hour in which the person is being helped. The derivation assumes requests at random and very variable durations (exponential ones).
+and $\pi_0$ follows because the sum is 1. Stuck time per person is $\frac{1}{N}\sum_k k\,\pi_k$, and it includes the hour in which the person is being helped. The derivation assumes requests at random and durations that vary a great deal (exponential ones).
 
-```python rodar
-def queue(n, a, d):
-    """Stuck time per person and how busy the manager is."""
-    p = [1.0]
-    for k in range(n):
-        p.append(p[-1] * (n - k) * a / d)
-    total = sum(p)
-    stuck = sum(k * x for k, x in enumerate(p)) / total
-    return stuck / n, 1 - p[0] / total
+Work it out for a small team of 3 people, one request every 10 hours ($a = 0.1$) and full dedication ($d = 1$). Start with a weight of 1 for "nobody stuck" and, at each step, multiply by the people still working and by $a/d$:
 
+- nobody stuck: 1;
+- one person: $1 \times 3 \times 0.1 = 0.3$;
+- two: $0.3 \times 2 \times 0.1 = 0.06$;
+- three: $0.06 \times 1 \times 0.1 = 0.006$.
 
-print("people  dedication  stuck  manager busy")
-for n in (3, 6, 9, 12):
-    for d in (1.0, 0.5):
-        t, u = queue(n, 0.1, d)
-        print(f"{n:6} {d:11.0%} {t:6.1%} {u:9.0%}")
-```
+The weights add up to 1.366. The average number of people stuck is $(0.3 + 2 \times 0.06 + 3 \times 0.006) / 1.366 = 0.32$. Divided by 3, that is 10.7% of each person's week. The manager is busy whenever someone is stuck: $1 - 1/1.366 = 27\%$. The other rows repeat the same steps, with more terms, and fit in a spreadsheet.
+
+| people | dedication | stuck time | manager busy |
+|---|---|---|---|
+| 3 | 100% | 10.7% | 27% |
+| 3 | 50% | 21.6% | 47% |
+| 6 | 100% | 14.1% | 52% |
+| 6 | 50% | 32.7% | 81% |
+| 9 | 100% | 19.2% | 73% |
+| 9 | 50% | 46.5% | 96% |
+| 12 | 100% | 26.6% | 88% |
+| 12 | 50% | 58.5% | almost 100% |
 
 Read the row for 6 people. With full dedication, the manager is free almost half the time, and even so each person spends 14% of the week stuck. That idleness buys speed. If she gives the team only half her week, the waiting more than doubles: 32.7%.
 
@@ -198,28 +200,17 @@ Notice the shape. Doubling the team from 6 to 12 almost doubles the waiting unde
 ## How much of the week to keep for code
 Now add the two outputs, the team's work and the manager's code, and look for the split that yields most.
 
-```python rodar
-def stuck(n, a, d):
-    p = [1.0]
-    for k in range(n):
-        p.append(p[-1] * (n - k) * a / d)
-    return sum(k * x for k, x in enumerate(p)) / sum(p) / n
+With two people and one request every 10 hours, for example, the total is worth 1.80 people if the manager writes no code, 2.14 if she codes for 60% of the week and 2.00 if she codes for 80%. The best point is in between. The table repeats the search for each team size, trying the week in slices of 5%.
 
-
-def best(n, a):
-    """Share of code that maximises team + manager."""
-
-    def total(d):
-        return n * (1 - stuck(n, a, d)) + (1 - d)
-
-    dedications = [i / 20 for i in range(1, 21)]
-    return 1 - max(dedications, key=total)
-
-
-print("people  request every 10 h  every 20 h")
-for n in (2, 3, 4, 5, 6, 8, 10):
-    print(f"{n:6} {best(n, 0.1):19.0%} {best(n, 0.05):11.0%}")
-```
+| people | best share for code, with a request every 10 h | with a request every 20 h |
+|---|---|---|
+| 2 | 60% | 70% |
+| 3 | 45% | 60% |
+| 4 | 25% | 50% |
+| 5 | 10% | 40% |
+| 6 | 0% | 30% |
+| 8 | 0% | 15% |
+| 10 | 0% | 0% |
 
 With frequent requests (one every 10 working hours), a manager of two people codes for 60% of the week, and a manager of six or more does not code. With rare requests (one every 20), the change is slower: with six people there is still room for 30% of code. The advice "managers don't code" and the advice "managers must code" come out of the same model, with teams of different sizes and different autonomy.
 
@@ -240,34 +231,21 @@ The two ways out carry very different prices. Serving twice as fast runs into th
 ## Answer or teach: worse before better
 So far the frequency of requests has stood still. In life, it moves. It rises a little with every new system and every rule nobody wrote down. And it falls when someone teaches, documents or delegates a decision. Only, teaching spends the same hours as answering.
 
-The simulation below compares two managers with teams of 8. The first only answers. The second sets aside 20% of the week to remove reasons for requests.
+The table below compares two managers with teams of 8. The first only answers. The second sets aside 20% of the week to remove reasons for requests.
 
-```python rodar
-def stuck(n, a, d):
-    p = [1.0]
-    for k in range(n):
-        p.append(p[-1] * (n - k) * a / d)
-    return sum(k * x for k, x in enumerate(p)) / sum(p) / n
+In both teams, each person starts with one request every 10 hours, or 0.100 an hour. Every week, new things add 0.002. The manager who teaches also cuts 5% of the frequency there was. In the first week, then, the first manager's frequency goes to $0.100 + 0.002 = 0.102$, and the second's to $0.100 + 0.002 - 0.005 = 0.097$. Each week, the queue sum says how long each person spends stuck.
 
+| weeks after the start | only answers | teaches 20% |
+|---|---|---|
+| 0 | 17.3% | 23.6% |
+| 2 | 18.3% | 21.7% |
+| 4 | 19.3% | 20.0% |
+| 5 | 19.8% | 19.3% |
+| 8 | 21.3% | 17.2% |
+| 13 | 23.8% | 14.6% |
+| 26 | 30.5% | 10.5% |
 
-def simulate(teaching, weeks=26, people=8):
-    """Part of the week goes to teaching; the rest, to answering."""
-    a, series = 0.10, []
-    for _ in range(weeks + 1):
-        series.append(stuck(people, a, 1 - teaching))
-        a += 0.002 - 0.25 * teaching * a
-    return series
-
-
-only_answers, teaches = simulate(0.0), simulate(0.2)
-print("week  only answers  teaches 20%")
-for s in (0, 2, 4, 8, 13, 26):
-    print(f"{s:4} {only_answers[s]:13.1%} {teaches[s]:12.1%}")
-turn = next(s for s in range(27) if teaches[s] < only_answers[s])
-print("teaching moves ahead in week", turn)
-```
-
-In the first week, the one who teaches looks worse: 23.6% of time stuck against 17.3%. She moves ahead in the fifth. In six months the difference is threefold. If the board looks at the dashboard in week three, it tells the second manager to stop.
+At the start, the one who teaches looks worse: 23.6% of time stuck against 17.3%. She moves ahead after five weeks. In six months the difference is almost threefold. If the board looks at the dashboard in week three, it tells the second manager to stop.
 
 This has a name and a field study. Repenning and Sterman followed two initiatives in one division of a car maker and held 64 interviews with 56 people. They called it the **capability trap**: a loop in which the effort to hit today's target takes the time for looking after the process, the process gets worse, and tomorrow's target demands more effort still [@repenning2002, p. 3]. The shortcut pays at once, and its cost arrives late, far away and mixed with other causes. One of the people interviewed summed up the incentive: nobody gets credit for fixing a problem that never happened [@repenning2002, p. 21].
 
@@ -518,7 +496,7 @@ The script serves those who manage and those who want to understand their own bo
 3. **Sort each line into four destinations**: only I can solve it; someone in the team could, with a rule or access; it depends on another area; it did not need to exist.
 4. **Look at your diary for the same fortnight** and mark each block: I answered, I taught or removed a reason, I produced it myself, I reported upwards, other.
 5. **Swap one block.** One only. Take it out of "produced" or "reported" and put it into "removed a reason", in the fullest destination of step 3.
-6. **Repeat the count in six weeks.** The simulation suggests not judging before the fifth.
+6. **Repeat the count in six weeks.** The model suggests not judging before the fifth.
 
 Here is the completed sheet, with invented numbers, for Marina's team.
 
@@ -529,7 +507,7 @@ Here is the completed sheet, with invented numbers, for Marina's team.
 | another area | 22 | waiting for a test environment | negotiates a deadline with that area, data in hand |
 | did not need to exist | 9 | asking for confirmation of something already decided | records decisions in one place |
 
-The fullest row asks her to get out of the way. It is what the "Run it and see" part predicted: reducing requests is worth as much as answering faster, and costs less.
+The fullest row asks her to get out of the way. It is what the queue sum predicted: reducing requests is worth as much as answering faster, and costs less.
 
 **When not to use it.** In an incident week, in a team that has recently lost someone, or right after a round of cuts. There, the count is read as a search for culprits.
 

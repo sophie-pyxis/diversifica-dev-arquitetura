@@ -79,7 +79,7 @@ The most disputed border is the second. The configuration database answers "what
 
 # preveja
 ## The empty cell is the costliest reading mistake
-Look again at Jatobá's matrix. The `pupil` row has a blank cell under Transport. Almost everyone reads "Transport does not create pupil". The sheet does not say that. It says nobody wrote anything there.
+Look again at Jatobá's matrix. The **pupil** row has a blank cell under Transport. Almost everyone reads "Transport does not create pupil". The sheet does not say that. It says nobody wrote anything there.
 
 Raymond Reiter separated the two readings in 1977, for databases. Under the **closed world assumption**, whatever is not written down is taken to be false. Under the **open world assumption**, whatever is not written down is unknown, and only what can be proved counts [@reiter1977, p. 1]. The first is convenient when the record is complete by construction. An airline's passenger list is like that: anyone not on it did not board.
 
@@ -143,40 +143,30 @@ Jatobá's team did not start with the spreadsheet. It started with the head offi
 
 Step 5 weighs the most. Ehrensperger and colleagues asked 26 enterprise architecture experts how the information is gathered. The most cited challenge, by 26.9% of them, was resources: manual collection takes time, and teams end up gathering only what they judge most important [@ehrensperger2020, p. 8]. The script makes that cut beforehand, in the open, instead of letting it happen through tiredness.
 
-## The crossing with three states, in one query
-The code below runs in SQL and rebuilds the matrix with two changes. Each application has a code, so that its name may vary. And a fifth application has turned up, the Portal, for which nobody replied.
+## The crossing with three states, on one sheet
+The table below rebuilds the matrix with two changes. Each application has a code, so that its name may vary. And a fifth application has turned up, the Portal, for which nobody replied.
 
-```sql rodar
-create table application(code text, name text);
-insert into application values
-  ('A1','Enrolment'), ('A2','Meals'),
-  ('A3','Library'), ('A4','Transport'), ('A5','Portal');
-create table cell(code text, item text, state text);
-insert into cell values
-  ('A1','pupil','creates'),      ('A1','address','creates'),
-  ('A2','pupil','creates'),      ('A2','address','does not'),
-  ('A3','pupil','creates'),      ('A3','address','does not'),
-  ('A4','pupil','does not'),  ('A4','address','does not');
-with grid as (
-  select a.name, d.item, coalesce(c.state, 'no answer') as state
-  from application a
-  cross join (select distinct item from cell) d
-  left join cell c on c.code = a.code and c.item = d.item
-)
-select item,
-       count(*) filter (where state = 'creates') as minimum,
-       count(*) filter (where state <> 'does not') as maximum,
-       string_agg(name, ', ' order by name)
-         filter (where state = 'no answer') as ask
-from grid group by item order by item;
-```
+| Application | Pupil | Address |
+|---|---|---|
+| A1, Enrolment | creates | creates |
+| A2, Meals | creates | does not |
+| A3, Library | creates | does not |
+| A4, Transport | does not | does not |
+| A5, Portal | no answer | no answer |
 
-Read the two middle columns as a range. The `pupil` data has at least 3 sources and at most 4. The `address` data has between 1 and 2. The decision on `pupil` can be taken today: with 3 or with 4, there is a conflict. The decision on `address` cannot: if the Portal creates addresses too, the case changes shape.
+Now count each column twice. The first time, only the "creates" cells: that is the minimum number of sources. The second time, add the "no answer" cells: that is the maximum, if every one of them turns out to be "creates".
 
-Notice the `cross join`. It manufactures every possible pair before looking for the answers. That is what separates the matrix from a list of links: without it, the Portal would vanish from the result, in silence, and the range would become a false number.
+| Data | Minimum | Maximum | Who to ask |
+|---|---|---|---|
+| Pupil | 3 | 3 + 1 = 4 | Portal |
+| Address | 1 | 1 + 1 = 2 | Portal |
 
-::: experimento Change it, and predict before you run
-Change the last line of the insert so that Transport also has no answer for `pupil`, by deleting the pair. The minimum stays the same and the maximum rises to 5. Then add a new data item, `route`, created only by Transport. How many applications appear in the column of those who need asking? The other four, because nobody said anything about them.
+Read the two middle columns as a range. The **pupil** data has at least 3 sources and at most 4. The **address** data has between 1 and 2. The decision on **pupil** can be taken today: with 3 or with 4, there is a conflict. The decision on **address** cannot: if the Portal creates addresses too, the case changes shape.
+
+Notice the order of the work. First you write down every possible pair, with every application in the catalogue. Only then do you look for the answers. That is what separates the matrix from a list of links: whoever starts from the answers received leaves the Portal out, in silence, and the range becomes a false number.
+
+::: experimento Change one cell, and predict before you count
+Copy the first table onto paper or into a spreadsheet. Change the cell for Transport and pupil to "no answer". The minimum stays the same, and the maximum rises to 5. Then add a column, **route**, created only by Transport. How many applications will need asking? The other four, because nobody said anything about them.
 :::
 
 ## How many applications are missing? Two incomplete lists can answer

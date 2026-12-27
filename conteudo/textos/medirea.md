@@ -123,30 +123,29 @@ O tempo mediano para decidir foi de 6 dias, dentro do limite de 10. A conta usou
 
 O problema tem nome em medicina e em engenharia: **censura**. De quem ainda espera, sabemos só que o tempo é maior que o já decorrido. O manual de estatística do instituto de padrões dos Estados Unidos descreve o remédio, o procedimento de Kaplan e Meier, que aproveita as observações incompletas sem supor uma forma para a curva [@nist2012]. A cada dia em que alguém decide, ele pergunta que fração das que ainda estavam esperando saiu.
 
-Suponha que, além das sete fechadas, a Nascente tenha cinco abertas, esperando há 12, 20, 30, 38 e 60 dias. O programa compara as duas contas.
+Suponha que, além das sete fechadas, a Nascente tenha cinco abertas, esperando há 12, 20, 30, 38 e 60 dias. A tabela segue as doze, dia a dia.
 
-```python rodar
-def mediana_com_abertas(fechadas, abertas):
-    parte_esperando = 1.0
-    for dia in sorted(set(fechadas)):
-        em_jogo = sum(d >= dia for d in fechadas + abertas)
-        decididas = fechadas.count(dia)
-        parte_esperando *= 1 - decididas / em_jogo
-        if parte_esperando <= 0.5:
-            return dia
-    return None
+| Dia da decisão | Esperavam até esse dia | Saíram nesse dia | Parte que continua esperando |
+|---|---|---|---|
+| 2 | 12 | 1 | 11/12 = 92% |
+| 3 | 11 | 1 | 10/12 = 83% |
+| 4 | 10 | 1 | 9/12 = 75% |
+| 6 | 9 | 1 | 8/12 = 67% |
+| 7 | 8 | 1 | 7/12 = 58% |
+| 9 | 7 | 1 | 6/12 = 50% |
+| 45 | 2 | 1 | 1/2 × 6/12 = 25% |
 
+| Conta | Mediana |
+|---|---|
+| Só as sete fechadas: 2, 3, 4, **6**, 7, 9, 45 | 6 dias |
+| Com as cinco abertas: o primeiro dia em que resta metade ou menos | 9 dias |
 
-fechadas = [2, 3, 4, 6, 7, 9, 45]
-abertas = [12, 20, 30, 38, 60]
-print("Só as fechadas:", sorted(fechadas)[len(fechadas) // 2])
-print("Com as abertas:", mediana_com_abertas(fechadas, abertas))
-```
+Leia uma linha por vez. No dia 2, doze decisões esperavam e uma saiu: restam 11 em 12. Assim vai até o dia 9, quando resta a metade exata. No dia 45, só duas ainda estavam em observação: a que foi decidida nesse dia e a aberta há 60 dias. As outras quatro abertas já tinham saído da conta, no dia até onde se sabe delas.
 
 A mediana passa de 6 para 9 dias. O sinal continua verde, por pouco. Agora faça o experimento do quadro.
 
 ::: experimento Uma decisão a mais na fila
-Acrescente uma decisão aberta há 14 dias à lista das abertas e rode de novo. Tente prever antes. A mediana salta de 9 para 45. Com ela, menos da metade das decisões tinha saído até o dia 9, e a próxima saída conhecida só ocorre no dia 45.
+Acrescente uma decisão aberta há 14 dias e refaça a tabela em um papel ou em uma planilha, começando com 13 em vez de 12. Tente prever antes. No dia 9 restam 7 em 13, ou 54%. A mediana salta de 9 para 45. Com a decisão nova, menos da metade tinha saído até o dia 9, e a próxima saída conhecida só ocorre no dia 45.
 
 O salto não é defeito do método. Ele avisa que a empresa sabe muito pouco sobre o que acontece entre 9 e 45 dias. Com doze ou treze casos, mostre a lista inteira e deixe a mediana para quando houver mais.
 :::
@@ -332,17 +331,28 @@ Quem precisa convencer uma diretoria costuma citar um número: projetos com arqu
 
 O trabalho examinou 49 projetos de desenvolvimento de programas, por entrevista de múltipla escolha com a pessoa que fez a arquitetura ou gerenciou o projeto [@slot2010, p. 81 e 83]. Cruzou dez características ligadas à arquitetura com oito medidas de sucesso. São 80 testes. Dezenove deram resultado abaixo do corte de 5% [@slot2010, p. 89]. O achado famoso é um deles: onde o cliente tinha um processo de governança de arquitetura, o estouro médio foi de 3%, contra 22% onde não tinha [@slot2010, p. 91].
 
-Oitenta testes com corte de 5% produzem, em média, quatro achados mesmo que **nada** esteja ligado a nada. Dezenove é bem mais que quatro, então alguma ligação existe. A pergunta é quais das dezenove merecem confiança. Há regras para isso. A mais dura divide o corte pelo número de testes. Uma intermediária, de Benjamini e Hochberg, aceita uma fração pequena de achados falsos entre os anunciados. O programa aplica as duas aos valores publicados na tabela da tese [@slot2010, p. 90].
+Oitenta testes com corte de 5% produzem, em média, quatro achados mesmo que **nada** esteja ligado a nada. Dezenove é bem mais que quatro, então alguma ligação existe. A pergunta é quais das dezenove merecem confiança. Há regras para isso. A mais dura divide o corte pelo número de testes. Uma intermediária, de Benjamini e Hochberg, aceita uma fração pequena de achados falsos entre os anunciados. A tabela aplica a intermediária aos valores publicados na tabela da tese [@slot2010, p. 90].
 
-```python rodar
-p = [0.0, 0.1, 0.2, 0.2, 0.2, 0.3, 0.3, 0.6, 0.8, 1.0, 1.5, 1.8, 1.8, 1.9, 2.4, 2.6, 3.5, 3.6, 5.0]
-testes = 80
-print("Achados com p até 5%:", len(p))
-print("Esperados por acaso, sem efeito nenhum:", testes * 0.05)
-print("Resistem à regra mais dura:", sum(x <= 5 / testes for x in p))
-resistem = max(k for k, x in enumerate(p, 1) if x <= 5 * k / testes)
-print("Resistem à regra intermediária:", resistem)
-```
+| Posição | Valor-p publicado | Corte da regra intermediária | Fica abaixo? |
+|---|---|---|---|
+| 1 | 0,0% | 0,062% | sim |
+| 2 | 0,1% | 0,125% | sim |
+| 3 | 0,2% | 0,188% | não |
+| 4 | 0,2% | 0,250% | sim |
+| 5 | 0,2% | 0,312% | sim |
+| 6 | 0,3% | 0,375% | sim |
+| 7 | 0,3% | 0,438% | sim |
+| 8 | 0,6% | 0,500% | não |
+| 9 a 19 | de 0,8% a 5,0% | de 0,563% a 1,188% | não |
+
+Na regra mais dura, o corte é um só: 5% dividido por 80, ou 0,0625%. Só o primeiro valor passa. Na intermediária, o corte cresce com a posição: 0,0625% vezes 1, vezes 2, vezes 3. Procura-se a **última** linha que fica abaixo do seu corte, aqui a sétima, e aceitam-se todas até ela, inclusive a terceira.
+
+| Contagem | Achados |
+|---|---|
+| Com valor-p até 5% | 19 |
+| Esperados por acaso, sem efeito nenhum: 80 × 5% | 4 |
+| Resistem à regra mais dura | 1 |
+| Resistem à regra intermediária | 7 |
 
 Pela regra dura, resta 1 dos 19. Pela intermediária, 7, e o do orçamento está entre eles, com 0,3%. Ou seja: o resultado mais citado aguenta a primeira crítica. A conta é desta aula, sobre valores arredondados pela tese, e a regra intermediária supõe um tipo de dependência entre os testes que não dá para conferir ali.
 
@@ -412,7 +422,7 @@ Compare os dois casos. Nos dois havia meta, publicação e consequência. Na Ing
 ## No Rio e em São Paulo, o jogo mudou de forma conforme quem olhava
 A tese de Pedro Marin acompanhou os sistemas de metas das duas maiores prefeituras do país, com 15 entrevistas: 12 pessoas da gestão pública e 3 da sociedade civil [@marin2016, p. 7 e 35].
 
-No Rio de Janeiro, o sistema servia sobretudo ao desempenho. Havia acordos entre as secretarias e a equipe central, com pagamento variável. Segundo pessoas da equipe central, acontecia com relativa frequência de as secretarias turvarem os resultados que informavam. A resposta foi checar no local, com a controladoria, e adotar indicadores feitos por gente de fora da prefeitura, que resistem mais [@marin2016, p. 114].
+No Rio de Janeiro, o sistema servia sobretudo ao desempenho. Havia acordos entre as secretarias e a equipe central, com um pagamento que dependia do resultado. Segundo pessoas da equipe central, acontecia com relativa frequência de as secretarias turvarem os resultados que informavam. A resposta foi checar no local, com a controladoria, e adotar indicadores feitos por gente de fora da prefeitura, que resistem mais [@marin2016, p. 114].
 
 Em São Paulo, o programa de metas é um compromisso público, e quem olha é a sociedade. Ali o ajuste aparecia para fora: indícios de que a própria equipe de monitoramento apresentava os dados do modo mais favorável, e de metas inadequadas mantidas porque abandoná-las custaria caro na política [@marin2016, p. 152].
 

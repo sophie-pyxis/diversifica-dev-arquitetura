@@ -148,21 +148,21 @@ O lado direito é o **limite** da tarefa. Em palavras: a vantagem de Lúcia prec
 
 A perda $P$ pode ser lida como dias para desfazer vezes o custo de cada dia. É assim que o prazo de volta entra na regra. Todos os números abaixo são inventados, em reais.
 
-```python rodar
-def vale(tarefa, chefe, pessoa, dias, por_dia, espera, tempo):
-    perda = dias * por_dia
-    segurar = (1 - chefe) * perda + espera + tempo
-    entregar = (1 - pessoa) * perda
-    limite = (espera + tempo) / (chefe - pessoa)
-    print(f"{tarefa:10} {perda:7} {segurar:8.0f} {entregar:9.0f} {limite:8.0f}")
+| tarefa | Lúcia acerta | Davi acerta | dias para desfazer | custo por dia | espera + tempo de Lúcia |
+|---|---|---|---|---|---|
+| cadastro | 98% | 96% | 1 | 50 | 30 + 10 |
+| oficina | 95% | 88% | 2 | 100 | 40 + 20 |
+| livros | 95% | 85% | 60 | 100 | 60 + 90 |
+| sistema | 80% | 40% | 90 | 400 | 80 + 200 |
 
+Siga a compra dos livros. A perda é $60 \times 100 = 6.000$. Segurar custa $5\% \times 6.000 + 60 + 90 = 450$. Entregar custa $15\% \times 6.000 = 900$. O limite é $150 / 0{,}10 = 1.500$, bem abaixo dos 6.000. Refaça as outras no papel ou em uma planilha:
 
-print("tarefa       perda  segurar  entregar   limite")
-vale("cadastro", 0.98, 0.96, 1, 50, 30, 10)
-vale("oficina", 0.95, 0.88, 2, 100, 40, 20)
-vale("livros", 0.95, 0.85, 60, 100, 60, 90)
-vale("sistema", 0.80, 0.40, 90, 400, 80, 200)
-```
+| tarefa | perda | segurar | entregar | limite |
+|---|---|---|---|---|
+| cadastro | 50 | 41 | 2 | 2.000 |
+| oficina | 200 | 70 | 24 | 857 |
+| livros | 6.000 | 450 | 900 | 1.500 |
+| sistema | 36.000 | 7.480 | 21.600 | 700 |
 
 As duas primeiras tarefas ficam bem abaixo do limite: entregar. As duas últimas ficam acima: segurar, ou dividir. Quatro leituras.
 
@@ -192,12 +192,16 @@ Suponha que a pessoa erre com chance $e$ em cada entrega, de forma independente.
 
 $$ e_{\max} = 1 - 0{,}05^{1/n} $$
 
-```python rodar
-print("boas seguidas   taxa de erro ainda possível")
-for boas in [2, 5, 10, 30, 100, 300]:
-    teto = 1 - 0.05 ** (1 / boas)
-    print(f"{boas:13} {teto:16.0%}")
-```
+Com duas entregas, a conta cabe em uma linha: a raiz quadrada de 0,05 é 0,22, e $1 - 0{,}22 = 0{,}78$.
+
+| entregas boas seguidas | taxa de erro ainda possível |
+|---|---|
+| 2 | 78% |
+| 5 | 45% |
+| 10 | 26% |
+| 30 | 10% |
+| 100 | 3% |
+| 300 | 1% |
 
 ```svg alt="Curva que desce depressa e depois devagar: com 2 entregas boas a taxa de erro ainda possível é 78 por cento, com 10 é 26, com 30 é 10" legenda="A curva mostra o pior caso que ainda combina com o que se viu. Ela cai depressa no começo e quase para. O que falta de prova, no erro caro, só a reversibilidade cobre."
 <svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M56 30V206H384" fill="none" stroke="#94a3b8" stroke-width="2.5"/><polyline points="73.2,50.7 81.8,79.7 90.4,100.6 99.0,115.9 107.6,127.4 116.2,136.4 124.8,143.5 133.4,149.4 142.0,154.2 150.6,158.3 159.2,161.8 167.8,164.8 176.4,167.5 185.0,169.8 193.6,171.9 202.2,173.7 210.8,175.3 219.4,176.8 228.0,178.2 236.6,179.4 245.2,180.5 253.8,181.6 262.4,182.5 271.0,183.4 279.6,184.2 288.2,185.0 296.8,185.7 305.4,186.4 314.0,187.0 322.6,187.6 331.2,188.1 339.8,188.6 348.4,189.1 357.0,189.6 365.6,190.0" fill="none" stroke="#6aaeff" stroke-width="3.5"/><circle cx="73" cy="51" r="5" fill="#facc15"/><text x="83" y="45" font-size="15" fill="#facc15">78%</text><circle cx="142" cy="154" r="5" fill="#facc15"/><text x="152" y="148" font-size="15" fill="#facc15">26%</text><circle cx="314" cy="187" r="5" fill="#facc15"/><text x="324" y="181" font-size="15" fill="#facc15">10%</text><g font-size="15" fill="#e6edf3" text-anchor="end"><text x="50" y="211">0</text><text x="50" y="111">50%</text></g><g font-size="15" text-anchor="middle" fill="#e6edf3"><text x="73" y="226">2</text><text x="142" y="226">10</text><text x="228" y="226">20</text><text x="314" y="226">30</text></g><text x="220" y="250" font-size="15" text-anchor="middle" fill="#a9b7c6">entregas boas seguidas</text><text x="150" y="26" font-size="15" fill="#a9b7c6">maior taxa de erro ainda possível</text></svg>
@@ -255,28 +259,16 @@ Leia esta linha devagar [@aghion1997, p. 10]. O lado direito é o custo de se es
 
 **Quando a líder entrega o direito.** A pessoa que descobriu escolhe o próprio favorito, e ninguém reverte. O fator $1 - E$ some da frente do ganho dela, e a iniciativa sobe. O custo para a líder é receber $\alpha B$ no lugar de $B$ quando as duas descobriram coisas diferentes.
 
-Rode a versão numérica. Ela usa $B = b = 1$, o mesmo alinhamento para os dois lados e custo $1{,}2 \cdot x^2/2$. Os valores são da aula.
+Ponha números. A conta usa $B = b = 1$, o mesmo alinhamento para os dois lados e custo $1{,}2 \cdot x^2/2$. Os valores são da aula.
 
-```python rodar
-def jogo(alfa, delegou, custo=1.2):
-    E = e = 0.5
-    for _ in range(400):
-        if delegou:
-            E, e = (1 - e) / custo, (1 - alfa * E) / custo
-        else:
-            E, e = (1 - alfa * e) / custo, (1 - E) / custo
-    if delegou:
-        ganho = e * alfa + (1 - e) * E
-    else:
-        ganho = E + (1 - E) * e * alfa
-    return e, ganho - custo * E * E / 2
+Com o direito guardado, os esforços saem de $E = (1 - \alpha e)/1{,}2$ e $e = (1 - E)/1{,}2$. Para $\alpha = 0{,}5$, a solução é $E = 0{,}745$ e $e = 0{,}213$. Confira: $(1 - 0{,}5 \times 0{,}213)/1{,}2 = 0{,}745$ e $(1 - 0{,}745)/1{,}2 = 0{,}213$. Com o direito entregue, os dois papéis se invertem, e a iniciativa vai a 0,745. Falta o ganho da líder, já sem o custo do próprio esforço. Se ela guarda, é $0{,}745 + 0{,}255 \times 0{,}213 \times 0{,}5 - 0{,}6 \times 0{,}745^2 = 0{,}44$. Se ela entrega, é $0{,}745 \times 0{,}5 + 0{,}255 \times 0{,}213 - 0{,}6 \times 0{,}213^2 = 0{,}40$.
 
-
-print("alinhamento   iniciativa: guarda, entrega   ganho: guarda, entrega")
-for alfa in [0.3, 0.5, 0.7, 0.9]:
-    (e1, g1), (e2, g2) = jogo(alfa, False), jogo(alfa, True)
-    print(f"{alfa:11} {e1:20.2f} {e2:8.2f} {g1:16.2f} {g2:8.2f}")
-```
+| alinhamento | iniciativa, se guarda | iniciativa, se entrega | ganho, se guarda | ganho, se entrega |
+|---|---|---|---|---|
+| 0,3 | 0,18 | 0,79 | 0,43 | 0,26 |
+| 0,5 | 0,21 | 0,74 | 0,44 | 0,40 |
+| 0,7 | 0,27 | 0,68 | 0,46 | 0,52 |
+| 0,9 | 0,37 | 0,56 | 0,52 | 0,58 |
 
 A iniciativa sobe em todas as linhas quando o direito é entregue. O ganho da líder, não. Com alinhamento de 0,3 ou 0,5, ela perde ao entregar. Com 0,7 ou 0,9, ganha. A virada está perto de 0,57.
 

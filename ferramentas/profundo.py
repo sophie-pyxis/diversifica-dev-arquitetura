@@ -264,6 +264,8 @@ class Leitor:
         if tipo in ("definicao", "teorema", "lema", "exercicio", "experimento"):
             self.contas[tipo] = self.contas.get(tipo, 0) + 1
             rotulo += f" {self.contas[tipo]}"
+            # A numeração é automática: um número escrito no título sairia dobrado ("Exercício 4. 4.").
+            nome = re.sub(r"^\d+\.\s+", "", nome)
         titulo = f"{rotulo}. {self.linha(nome)}" if nome else rotulo
         return f'<div class="quadro q-{tipo}"><p class="quadro-t">{titulo}</p>{corpo}</div>'
 

@@ -197,35 +197,16 @@ em que $[\cdot]$ vale 1 quando a condição é verdadeira e 0 quando é falsa. S
 
 Isso tem uma defesa: a equipe só tem quatro formas de agir, e guardar mais do que se usa é ruído. O problema aparece perto da linha. Suponha que cada nota esteja certa com probabilidade 0,6 e errada por um ponto, para cima ou para baixo, com probabilidade 0,2 de cada lado. Esses números são inventados para a aula; o que interessa é o formato da resposta.
 
-```python rodar
-ERRO = {-1: 0.2, 0: 0.6, 1: 0.2}
+Faça a conta com papel e lápis. Para cada nota, pergunte se um ponto a mais ou a menos atravessa a linha entre 3 e 4. Uma nota 4 atravessa se cair; uma nota 3 atravessa se subir. Nos dois casos, a chance é 0,2. As outras notas nunca atravessam.
 
-
-def lugar(poder, interesse):
-    return poder >= 4, interesse >= 4
-
-
-def chance_de_mudar(poder, interesse):
-    total = 0
-    for a, pa in ERRO.items():
-        for b, pb in ERRO.items():
-            novo = lugar(poder + a, interesse + b)
-            if novo != lugar(poder, interesse):
-                total += pa * pb
-    return total
-
-
-pessoas = [
-    ("Secretária", 5, 5),
-    ("Finanças", 4, 2),
-    ("Bibliotecárias", 2, 5),
-    ("Leitores", 3, 5),
-    ("Encarregado", 2, 2),
-    ("Sindicato", 3, 3),
-]
-for nome, p, i in pessoas:
-    print(f"{nome:15} {chance_de_mudar(p, i):.2f}")
-```
+| Pessoa | Poder, interesse | O poder pode atravessar? | O interesse pode atravessar? | Chance de mudar de lugar |
+|---|---|---|---|---|
+| Secretária | 5, 5 | Não: cai para 4 | Não: cai para 4 | 0 |
+| Finanças | 4, 2 | Sim, se cair para 3 | Não: sobe para 3 | 0,20 |
+| Bibliotecárias | 2, 5 | Não: sobe para 3 | Não: cai para 4 | 0 |
+| Leitores | 3, 5 | Sim, se subir para 4 | Não: cai para 4 | 0,20 |
+| Encarregado | 2, 2 | Não: sobe para 3 | Não: sobe para 3 | 0 |
+| Sindicato | 3, 3 | Sim, se subir para 4 | Sim, se subir para 4 | 0,36 |
 
 Quem está longe da linha não muda. Quem está a um ponto em uma das notas muda de lugar uma vez em cada cinco. Quem está a um ponto nas duas, como o sindicato, muda 36% das vezes, porque $1 - 0{,}8 \times 0{,}8 = 0{,}36$.
 
@@ -242,36 +223,18 @@ Os índices somam 1, porque cada ordem tem exatamente uma pessoa decisiva.
 
 Aplique à biblioteca. O sistema entra no ar se houver o sim da Secretária, o de Finanças, o parecer favorável do encarregado e o aceite de pelo menos uma das três chefes de unidade, para o piloto.
 
-```python rodar
-from fractions import Fraction
-from itertools import permutations
+São seis pessoas e, portanto, $6! = 720$ ordens possíveis. A tabela mostra em quantas delas cada uma é a decisiva.
 
-VETO = {"Secretária", "Finanças", "Encarregado"}
-UNIDADES = {"Chefe Norte", "Chefe Sul", "Chefe Leste"}
+| Pessoa | Ordens em que é decisiva | Índice | Em decimal |
+|---|---|---|---|
+| Secretária | 228 de 720 | 19/60 | 0,317 |
+| Finanças | 228 de 720 | 19/60 | 0,317 |
+| Encarregado | 228 de 720 | 19/60 | 0,317 |
+| Chefe Norte | 12 de 720 | 1/60 | 0,017 |
+| Chefe Sul | 12 de 720 | 1/60 | 0,017 |
+| Chefe Leste | 12 de 720 | 1/60 | 0,017 |
 
-
-def aprova(grupo):
-    return VETO <= grupo and bool(grupo & UNIDADES)
-
-
-def indice(pessoas):
-    vezes = dict.fromkeys(pessoas, 0)
-    ordens = list(permutations(pessoas))
-    for ordem in ordens:
-        grupo = set()
-        for pessoa in ordem:
-            grupo.add(pessoa)
-            if aprova(grupo):
-                vezes[pessoa] += 1
-                break
-    return {p: Fraction(v, len(ordens)) for p, v in vezes.items()}
-
-
-for pessoa, parte in indice(sorted(VETO | UNIDADES)).items():
-    print(f"{pessoa:12} {str(parte):6} {float(parte):.3f}")
-```
-
-O encarregado, com nota de poder 2, tem o mesmo índice da Secretária, com nota 5: 19/60, perto de 32%. Cada chefe de unidade, também com nota 2, fica com 1/60. Dá para conferir uma delas à mão: a Chefe Norte só é decisiva quando as três pessoas com veto vieram antes e as outras duas chefes vêm depois. São $3! \times 2! = 12$ ordens em 720, ou 1/60.
+O encarregado, com nota de poder 2, tem o mesmo índice da Secretária, com nota 5: 19/60, perto de 32%. Cada chefe de unidade, também com nota 2, fica com 1/60. Dá para conferir uma delas à mão: a Chefe Norte só é decisiva quando as três pessoas com veto vieram antes e as outras duas chefes vêm depois. São $3! \times 2! = 12$ ordens em 720, ou 1/60. As três chefes somam 36 ordens. As outras 684 se repartem por igual entre as três pessoas com veto, porque a regra trata as três do mesmo jeito: 228 para cada uma, ou 19/60.
 
 ```svg alt="Quatro linhas comparam a nota de poder de 1 a 5 com o índice calculado. Secretária e Finanças têm nota 5 e índice 19 sobre 60. O encarregado tem nota 2 e o mesmo índice. Cada chefe de unidade tem nota 2 e índice 1 sobre 60" legenda="Compare as duas colunas na linha destacada. A nota põe o encarregado junto de uma chefe de unidade. A regra o põe junto da Secretária."
 <svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><text x="150" y="28" font-size="16" font-weight="700" fill="#facc15">Nota de poder</text><text x="282" y="28" font-size="16" font-weight="700" fill="#6aaeff">Índice</text><text x="14" y="77" font-size="16" fill="#e6edf3">Secretária</text><rect x="150" y="60" width="16" height="24" rx="3" fill="#facc15"/><rect x="170" y="60" width="16" height="24" rx="3" fill="#facc15"/><rect x="190" y="60" width="16" height="24" rx="3" fill="#facc15"/><rect x="210" y="60" width="16" height="24" rx="3" fill="#facc15"/><rect x="230" y="60" width="16" height="24" rx="3" fill="#facc15"/><rect x="282" y="60" width="46" height="24" rx="3" fill="#6aaeff"/><text x="336" y="78" font-size="16" font-weight="700" fill="#e6edf3">19/60</text><text x="14" y="137" font-size="16" fill="#e6edf3">Finanças</text><rect x="150" y="120" width="16" height="24" rx="3" fill="#facc15"/><rect x="170" y="120" width="16" height="24" rx="3" fill="#facc15"/><rect x="190" y="120" width="16" height="24" rx="3" fill="#facc15"/><rect x="210" y="120" width="16" height="24" rx="3" fill="#facc15"/><rect x="230" y="120" width="16" height="24" rx="3" fill="#facc15"/><rect x="282" y="120" width="46" height="24" rx="3" fill="#6aaeff"/><text x="336" y="138" font-size="16" font-weight="700" fill="#e6edf3">19/60</text><rect x="6" y="166" width="388" height="52" rx="8" fill="#17202c" stroke="#f472b6" stroke-width="2"/><text x="14" y="197" font-size="16" fill="#e6edf3">Encarregado</text><rect x="150" y="180" width="16" height="24" rx="3" fill="#facc15"/><rect x="170" y="180" width="16" height="24" rx="3" fill="#facc15"/><rect x="190" y="180" width="16" height="24" rx="3" fill="#24303d"/><rect x="210" y="180" width="16" height="24" rx="3" fill="#24303d"/><rect x="230" y="180" width="16" height="24" rx="3" fill="#24303d"/><rect x="282" y="180" width="46" height="24" rx="3" fill="#6aaeff"/><text x="336" y="198" font-size="16" font-weight="700" fill="#e6edf3">19/60</text><text x="14" y="257" font-size="16" fill="#e6edf3">Cada chefe</text><rect x="150" y="240" width="16" height="24" rx="3" fill="#facc15"/><rect x="170" y="240" width="16" height="24" rx="3" fill="#facc15"/><rect x="190" y="240" width="16" height="24" rx="3" fill="#24303d"/><rect x="210" y="240" width="16" height="24" rx="3" fill="#24303d"/><rect x="230" y="240" width="16" height="24" rx="3" fill="#24303d"/><rect x="282" y="240" width="3" height="24" rx="3" fill="#6aaeff"/><text x="292" y="258" font-size="16" font-weight="700" fill="#e6edf3">1/60</text></svg>

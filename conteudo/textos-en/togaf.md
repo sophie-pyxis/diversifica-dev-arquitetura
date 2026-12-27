@@ -132,49 +132,44 @@ $$ u_{t+1} = A\,u_t \qquad \Rightarrow \qquad U = \sum_{t=0}^{\infty} A^t u_0 $$
 
 $U$ is the total work, counting everything that was redone. The pages cited are from the 1995 version, opened by MIT. The authors applied the model to the design of car brakes. Bringing it to architecture phases is a transfer made by this lesson, with made-up numbers.
 
-Suppose four fronts at Banco Alameda: vision, business, data and applications, and technology, with 1, 2, 3 and 2 weeks on the first run. The program compares three situations. In the second, data and technology agreed a **contract**: a stable format between them, which makes a change on one side reach the other less. In the third, everything is disputed.
+Suppose four fronts at Banco Alameda: vision, business, data and applications, and technology, with 1, 2, 3 and 2 weeks on the first run. The lesson compares three situations. In the second, data and technology agreed a **contract**: a stable format between them, which makes a change on one side reach the other less. In the third, everything is disputed.
 
-```python rodar
-import numpy as np
+The first table is today's matrix. Each row shows what fraction of that front has to be redone because of each column.
 
-weeks = np.array([1, 2, 3, 2])
-current = np.array(
-    [
-        [0.0, 0.1, 0.1, 0.0],
-        [0.3, 0.0, 0.2, 0.1],
-        [0.2, 0.4, 0.0, 0.3],
-        [0.1, 0.1, 0.4, 0.0],
-    ]
-)
-contract = current.copy()
-contract[2, 3] = contract[3, 2] = 0.1
-cases = {
-    "as it is": current,
-    "contract between C and D": contract,
-    "everything disputed": current * 2,
-}
-for name, m in cases.items():
-    radius = max(abs(np.linalg.eigvals(m)))
-    queue, spent = np.ones(4), []
-    for _ in range(6):
-        spent.append(round(float(weeks @ queue), 1))
-        queue = m @ queue
-    print(f"{name}: radius {radius:.2f}")
-    print("  weeks per round:", spent)
-    if radius < 1:
-        total = np.linalg.solve(np.eye(4) - m, np.ones(4))
-        print(f"  final sum: {weeks @ total:.1f}")
-    else:
-        print("  the sum has no end")
-```
+| Redone because of | Vision | Business | Data | Technology |
+|---|---|---|---|---|
+| Vision (1 week) | 0 | 0.1 | 0.1 | 0 |
+| Business (2 weeks) | 0.3 | 0 | 0.2 | 0.1 |
+| Data (3 weeks) | 0.2 | 0.4 | 0 | 0.3 |
+| Technology (2 weeks) | 0.1 | 0.1 | 0.4 | 0 |
 
-Read the middle case first. The contract touched two numbers in the matrix, and the total fell from 20.4 to 15.4 weeks. Nobody worked faster. Now read the third: each round creates more work than the one before, and the sum has no end. A team in this situation feels always busy and always far away.
+Work out the second round on paper. In the first, each front did its work once. So add up each row and multiply by the weeks of that front:
+
+- vision: 0.2 × 1 = 0.2
+- business: 0.6 × 2 = 1.2
+- data: 0.9 × 3 = 2.7
+- technology: 0.6 × 2 = 1.2
+
+The total is 5.3 weeks. With the contract, the two fractions between data and technology, 0.3 and 0.4, fall to 0.1, and the same sum gives 0.2 + 1.2 + 2.1 + 0.6 = 4.1. With everything disputed, all the fractions double, and the round costs 10.6. The following rounds repeat the step with what was left on each front. A spreadsheet can handle them.
+
+| Weeks of work | As it is | Contract between data and technology | Everything disputed |
+|---|---|---|---|
+| Round 1 | 8.0 | 8.0 | 8.0 |
+| Round 2 | 5.3 | 4.1 | 10.6 |
+| Round 3 | 3.0 | 1.8 | 12.0 |
+| Round 4 | 1.7 | 0.8 | 13.9 |
+| Round 5 | 1.0 | 0.4 | 15.9 |
+| Round 6 | 0.6 | 0.2 | 18.4 |
+| Sum to the end | 20.4 | 15.4 | has no end |
+| Radius of the matrix | 0.57 | 0.45 | 1.15 |
+
+Read the middle column first. The contract touched two numbers in the matrix, and the total fell from 20.4 to 15.4 weeks. Nobody worked faster. Now read the last column: each round creates more work than the one before, and the sum has no end. A team in this situation feels always busy and always far away.
 
 ```svg alt="Line chart over six rounds. The line everything disputed rises from 8 to 18.4 weeks. The lines as it is and contract fall from 8 to near zero, the second one faster" legenda="Vertical axis: weeks of work in the round. Two lines fall and the work ends. The top one rises: each round creates more work than it settles."
 <svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><g stroke="#2b3a4d"><path d="M56 222H360"/><path d="M56 174H360"/><path d="M56 126H360"/><path d="M56 78H360"/><path d="M56 30H360"/></g><text x="48" y="227.0" font-size="15" text-anchor="end" fill="#a9b7c6">0</text><text x="48" y="179.0" font-size="15" text-anchor="end" fill="#a9b7c6">5</text><text x="48" y="131.0" font-size="15" text-anchor="end" fill="#a9b7c6">10</text><text x="48" y="83.0" font-size="15" text-anchor="end" fill="#a9b7c6">15</text><text x="48" y="35.0" font-size="15" text-anchor="end" fill="#a9b7c6">20</text><text x="60" y="244" font-size="15" text-anchor="middle" fill="#a9b7c6">1</text><text x="118" y="244" font-size="15" text-anchor="middle" fill="#a9b7c6">2</text><text x="176" y="244" font-size="15" text-anchor="middle" fill="#a9b7c6">3</text><text x="234" y="244" font-size="15" text-anchor="middle" fill="#a9b7c6">4</text><text x="292" y="244" font-size="15" text-anchor="middle" fill="#a9b7c6">5</text><text x="350" y="244" font-size="15" text-anchor="middle" fill="#a9b7c6">6</text><text x="208" y="268" font-size="15" text-anchor="middle" fill="#a9b7c6">round</text><polyline points="60,145.2 118,120.2 176,106.8 234,88.6 292,69.4 350,45.4" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray=""/><circle cx="60" cy="145.2" r="4" fill="#fb8b8b"/><circle cx="118" cy="120.2" r="4" fill="#fb8b8b"/><circle cx="176" cy="106.8" r="4" fill="#fb8b8b"/><circle cx="234" cy="88.6" r="4" fill="#fb8b8b"/><circle cx="292" cy="69.4" r="4" fill="#fb8b8b"/><circle cx="350" cy="45.4" r="4" fill="#fb8b8b"/><polyline points="60,145.2 118,171.1 176,193.2 234,205.7 292,212.4 350,216.2" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4"/><circle cx="60" cy="145.2" r="4" fill="#facc15"/><circle cx="118" cy="171.1" r="4" fill="#facc15"/><circle cx="176" cy="193.2" r="4" fill="#facc15"/><circle cx="234" cy="205.7" r="4" fill="#facc15"/><circle cx="292" cy="212.4" r="4" fill="#facc15"/><circle cx="350" cy="216.2" r="4" fill="#facc15"/><polyline points="60,145.2 118,182.6 176,204.7 234,214.3 292,218.2 350,220.1" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="2 4"/><circle cx="60" cy="145.2" r="4" fill="#34d399"/><circle cx="118" cy="182.6" r="4" fill="#34d399"/><circle cx="176" cy="204.7" r="4" fill="#34d399"/><circle cx="234" cy="214.3" r="4" fill="#34d399"/><circle cx="292" cy="218.2" r="4" fill="#34d399"/><circle cx="350" cy="220.1" r="4" fill="#34d399"/><text x="210" y="62" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">everything disputed</text><text x="200" y="166" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">as it is</text><text x="70" y="212" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">contract</text></svg>
 ```
 
-The number called the **radius** sums up the story. It is the largest value, in magnitude, among the eigenvalues of the matrix. Below 1, the rounds shrink. At 1 or above, they do not. The proof is in "Line by line".
+The number called the **radius**, in the last row of the table, sums up the story. It is the largest value, in magnitude, among the eigenvalues of the matrix. Below 1, the rounds shrink. At 1 or above, they do not. The proof is in "Line by line".
 
 The two ways to speed up also come out of the model: run faster rounds or need fewer rounds [@smith1997, p. 3]. Hiring more people helps the first. Reducing coupling helps the second, and it is architecture work.
 
@@ -189,28 +184,24 @@ That beats $F$ when $c + (1-p)F < F$, in other words, when
 
 $$ p > \frac{c}{F} $$
 
-The rule fits in one sentence: **the least confidence you need to skip the beginning is the fraction of the cycle you will redo anyway**. The program uses the weeks from the first-pass challenge.
+The rule fits in one sentence: **the least confidence you need to skip the beginning is the fraction of the cycle you will redo anyway**. The table uses the weeks from the first-pass challenge: A 1, B 2, C 3, D 2, E 1, F 1, G 4 and H 1.
 
-```python rodar
-phases = "ABCDEFGH"
-weeks = dict(zip(phases, [1, 2, 3, 2, 1, 1, 4, 1]))
+| Restart at | Weeks to the end ($c$) | Least confidence ($c/F$) |
+|---|---|---|
+| A, the full pass | 15 | does not apply |
+| B | 14 | 93% |
+| C | 12 | 80% |
+| D | 9 | 60% |
+| E | 7 | 47% |
+| G | 5 | 33% |
 
+Now put three levels of confidence into the formula, for a team restarting at C:
 
-def cost(letter):
-    return sum(weeks[f] for f in phases if f >= letter)
-
-
-full = cost("A")
-print(f"full pass: {full} weeks")
-for letter in "BCDEG":
-    short = cost(letter)
-    print(f"from {letter}: {short:2} weeks,", end=" ")
-    print(f"needs confidence above {short / full:.0%}")
-
-for p in (0.6, 0.8, 0.95):
-    expected = cost("C") + (1 - p) * full
-    print(f"confidence {p:.0%} in C: {expected:.2f} weeks")
-```
+| Confidence that the cause lies in C or later | Sum | Expected weeks |
+|---|---|---|
+| 60% | 12 + 0.40 × 15 | 18 |
+| 80% | 12 + 0.20 × 15 | 15 |
+| 95% | 12 + 0.05 × 15 | 12.75 |
 
 The result goes against intuition. Restarting at C saves 3 weeks, and it pays only with more than 80% confidence in the cause. At 60%, being clever costs more than redoing everything: 18 weeks against 15. Restarting at G, near the end, pays with little more than a third of confidence.
 
@@ -242,28 +233,19 @@ $$ g_k = q\,(1-q)^k\,D $$
 
 where $D$ is the initial distance. If each point is worth $v$ weeks of work and the pass costs $c$, the next pass pays when $v\,g_k > c$. Since $g_k$ only falls, the first pass that does not pay ends the sequence: none of the following ones would pay. The short-sighted rule, which looks one step ahead, is also the best rule here.
 
-```python rodar
-cost = 12
-q = 0.5
+With $q$ equal to 0.5, the second pass in the diary would gain 19 points, the next 9.5 and the one after 4.75. A pass from C to H costs 12 weeks. Divide 12 by the value of a point and you have the smallest gain that justifies the next pass.
 
+| A point is worth | Smallest gain per pass | Passes that pay | Where the measurement stops |
+|---|---|---|---|
+| 0.5 week | 24 points | none | 62% |
+| 1 week | 12 points | 1, the one of 19 | 81% |
+| 2 weeks | 6 points | 2, of 19 and 9.5 | 90.5% |
+| 5 weeks | 2.4 points | 3, of 19, 9.5 and 4.75 | 95.25% |
 
-def passes_that_pay(point_value):
-    k, missing = 0, 38
-    while point_value * q * missing > cost:
-        missing *= 1 - q
-        k += 1
-    return k, 100 - missing
-
-
-for v in (0.5, 1, 2, 5):
-    k, measured = passes_that_pay(v)
-    print(f"point worth {v}: {k} passes, {measured:.1f}%")
-```
-
-With $q$ equal to 0.5, the 90% target pays only when each point is worth more than 1.26 weeks of work, which is 12 divided by the 9.5 points of the second pass. If a point is worth 1, the right thing is to stop at 81% and spend the energy on another journey. A target chosen without this sum can send the team after points that cost more than they return.
+With $q$ equal to 0.5, the 90% target pays only when each point is worth more than 1.26 weeks of work, which is 12 divided by the 9.5 points of the pass that reaches it. If a point is worth 1, the right thing is to stop at 81% and spend the energy on another journey. A target chosen without this sum can send the team after points that cost more than they return.
 
 ::: exercicio Play with the numbers
-Change `q` to 0.3 and run it again. The team learns more slowly. Should it make more passes or fewer? Write down your prediction before you run it.
+Change $q$ to 0.3 and redo the table on paper or in a spreadsheet. The team learns more slowly. Should it make more passes or fewer? Write down your prediction before you work it out.
 :::
 ::: solucao
 It depends on the value of the point. With a smaller $q$, the first pass gains less ($0.3 \times 38 = 11.4$ points), so a team that puts a low value on the point stops earlier. On the other hand, the distance shrinks slowly, later gains stay high for longer, and a team that puts a high value on the point goes on for more passes. At 1 week per point, the gain of 11.4 falls below the cost of 12, and the team stops at 62%. At 5 weeks per point, the team makes 5 passes instead of 3 and reaches 93.6%.
@@ -272,32 +254,19 @@ It depends on the value of the point. With a smaller $q$, the first pass gains l
 ## The measurement errs too: did 91% really keep the promise?
 The sums so far treated the measurement as a fact. It is a sample. If the team measured 100 requests and 91 were ready on time, another week with the same process might show 86 or 95. Ending the sequence of passes is a decision taken with that noise inside it.
 
-The **Wilson interval** gives the range of true values compatible with an observed proportion. The statistics handbook of NIST, the United States standards institute, presents it as a method whose performance depends little on the sample size and on the proportion [@nist7241]. The program applies the usual 95% level to the three passes, assuming 100 requests measured in each.
+The **Wilson interval** gives the range of true values compatible with an observed proportion. The statistics handbook of NIST, the United States standards institute, presents it as a method whose performance depends little on the sample size and on the proportion [@nist7241]. The table applies the usual 95% level to the three passes, assuming 100 requests measured in each. The formula is
 
-```python rodar
-from math import sqrt
+$$ \frac{\hat p + \dfrac{z^2}{2n} \pm z\sqrt{\dfrac{\hat p(1-\hat p)}{n} + \dfrac{z^2}{4n^2}}}{1 + \dfrac{z^2}{n}} $$
 
+Here $\hat p$ is the measured proportion, $n$ is the number of requests and $z = 1.96$ corresponds to the 95%. For 91 out of 100, the centre is (0.91 + 0.0192) ÷ 1.0384 = 0.895, and the margin is 0.0593 ÷ 1.0384 = 0.057. The range runs from 0.838 to 0.952.
 
-def wilson(hits, n, z=1.96):
-    p = hits / n
-    cbetween = p + z * z / (2 * n)
-    slack = z * sqrt(p * (1 - p) / n + z * z / (4 * n * n))
-    scale = 1 + z * z / n
-    return (cbetween - slack) / scale, (cbetween + slack) / scale
-
-
-measures = [
-    ("pass 1", 62, 100),
-    ("pass 2", 84, 100),
-    ("pass 3", 91, 100),
-    ("pass 3, more data", 910, 1000),
-    ("pass 3, even more", 3640, 4000),
-]
-for name, on_time, total in measures:
-    low, high = wilson(on_time, total)
-    print(f"{name}: {on_time}/{total}", end=" ")
-    print(f"between {low:.1%} and {high:.1%}")
-```
+| Measurement | On time | Compatible range |
+|---|---|---|
+| Pass 1 | 62 of 100 | 52.2% to 70.9% |
+| Pass 2 | 84 of 100 | 75.6% to 89.9% |
+| Pass 3 | 91 of 100 | 83.8% to 95.2% |
+| Pass 3, with more data | 910 of 1,000 | 89.1% to 92.6% |
+| Pass 3, with more still | 3,640 of 4,000 | 90.1% to 91.8% |
 
 The rise from pass 1 to pass 2 survives the noise: the ranges do not even touch. The rise from pass 2 to pass 3 is doubtful, because the ranges overlap. And the sentence "we met the 90%" does not stand up with 100 requests: the range runs from 83.8% to 95.2%. Even with a thousand requests and the same 91%, the true value might still lie below the target. With four thousand, the whole range is above 90%.
 
@@ -350,36 +319,16 @@ $$ \frac{\partial T}{\partial a_{ij}} = v_i\,U_j, \qquad v = (I-A^{\top})^{-1}w,
 Call $B = (I-A)^{-1}$. From $(I-A)B = I$ it follows, differentiating with respect to $a_{ij}$, that $-E_{ij}B + (I-A)\,\partial B = 0$, where $E_{ij}$ has 1 in position $(i,j)$ and zero elsewhere. So $\partial B = B E_{ij} B$. Hence $\partial T = w^{\top}B\,E_{ij}\,B u_0 = (B^{\top}w)_i\,(Bu_0)_j = v_i\,U_j$.
 :::
 
-In words, the link is worth the product of two things: $U_j$, how much the front of origin works in total, and $v_i$, how much one new unit of work on the receiving front costs once every consequence is added up. The program works out the predicted gain from reducing each link by 10% and checks it by redoing the whole sum.
+In words, the link is worth the product of two things: $U_j$, how much the front of origin works in total, and $v_i$, how much one new unit of work on the receiving front costs once every consequence is added up. The table shows the four links that pay most when each is reduced by 10%. The last column checks the prediction by redoing the whole sum.
 
-```python rodar
-import numpy as np
+| Link, from origin to destination | Fraction in the matrix | $U_j$, origin | $v_i$, destination | Predicted gain, in weeks | Gain when the sum is redone |
+|---|---|---|---|---|---|
+| Business to data | 0.4 | 2.32 | 6.28 | 0.58 | 0.57 |
+| Data to technology | 0.4 | 3.01 | 4.42 | 0.53 | 0.52 |
+| Technology to data | 0.3 | 2.59 | 6.28 | 0.49 | 0.48 |
+| Data to business | 0.2 | 3.01 | 5.38 | 0.32 | 0.32 |
 
-fronts = ["vision", "business", "data", "technology"]
-weeks = np.array([1, 2, 3, 2])
-m = np.array(
-    [
-        [0.0, 0.1, 0.1, 0.0],
-        [0.3, 0.0, 0.2, 0.1],
-        [0.2, 0.4, 0.0, 0.3],
-        [0.1, 0.1, 0.4, 0.0],
-    ]
-)
-i4 = np.eye(4)
-total = np.linalg.solve(i4 - m, np.ones(4))
-weight = np.linalg.solve(i4 - m.T, weeks)
-gain = np.outer(weight, total) * m
-order = np.argsort(-gain, axis=None, kind="stable")[:4]
-for position in order:
-    i, j = divmod(int(position), 4)
-    cut = m.copy()
-    cut[i, j] *= 0.9
-    new = weeks @ np.linalg.solve(i4 - cut, np.ones(4))
-    actual = weeks @ total - new
-    print(f"{fronts[j]} -> {fronts[i]}:", end=" ")
-    print(f"predicted {gain[i, j] * 0.1:.2f},", end=" ")
-    print(f"obtained {actual:.2f} week")
-```
+Check the first row: 10% of 0.4 is 0.04, and 0.04 × 2.32 × 6.28 = 0.58 week.
 
 Two links have the same number in the matrix, 0.4: the one from business to data and the one from data to technology. The first pays more. The reason is that new work on data costs 3 weeks per unit and then spreads. An agreement about **when the business may change the definition of a piece of data** is worth more, in this made-up case, than an agreement of the same size between technical teams. The sum also shows the limit: cutting 10% of the best link saves little more than half a week in 20. A contract changes the game only when it really cuts the link.
 

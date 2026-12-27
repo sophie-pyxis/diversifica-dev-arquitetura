@@ -175,33 +175,16 @@ Ask each area to write down, without talking, how many areas the choice affects 
 
 # rodar
 ## Does the hospital's yardstick survive a change of limit?
-The 20-day limit was invented. Before using a number like that, it is worth asking how much the answer depends on it. The calculation below changes the limit and shows which choices go to the table.
+The 20-day limit was invented. Before using a number like that, it is worth asking how much the answer depends on it. The table below changes the limit, from 0 to 130 days, and shows which choices go to the hospital's table.
 
-```python rodar
-choices = [
-    ("screen colour", 1, 1),
-    ("identifier", 4, 120),
-    ("charts", 1, 30),
-    ("keeping results", 3, 90),
-    ("reminder time", 2, 1),
-]
+| Limit | What goes to the table |
+|---|---|
+| 0 days | Identifier, keeping results and reminder time |
+| From 1 to 89 days | Identifier and keeping results |
+| From 90 to 119 days | Identifier |
+| 120 days or more | Nothing |
 
-
-def agenda(limit):
-    return [name for name, areas, days in choices if areas > 1 and days > limit]
-
-
-def show():
-    previous = None
-    for limit in range(0, 131):
-        current = agenda(limit)
-        if current != previous:
-            print(f"from {limit:3} days: {current}")
-            previous = current
-
-
-show()
-```
+To redo the table on paper, first set aside the three choices that affect more than one area: the identifier, with 120 days, keeping results, with 90, and the reminder, with 1. Each one leaves the table when the limit reaches its number of days, because the rule asks for **more** days than the limit.
 
 Any limit from 1 to 89 days gives the same agenda. The team can stop arguing about whether 15, 20 or 30 is right. The result changes at 90 days, because the retention period leaves the table. That is the point worth discussing: is 90 days a good estimate for redoing the retention period? If it could be 120 or 60, the position of that choice depends on an assumption, and not on the limit.
 
@@ -226,34 +209,34 @@ What the model shows runs against the reflex to centralise:
 - If the need for coordination is small, the distributed arrangement wins for any bias.
 - The central one wins when both grow together: areas very focused on themselves **and** a high need for coordination.
 
-The code uses the formulas in proposition 4 of the article. The values are losses, on a scale where total uncertainty is 1. Lower is better. The column `best` is what would be lost with perfect information.
+The sums use the formulas in proposition 4 of the article. The values are losses, on a scale where total uncertainty is 1. Lower is better. The column **Best** is what would be lost with perfect information. If you prefer, skip the formulas and go straight to the table.
 
-```python rodar
-def losses(bias, delta):
-    v, d = bias, delta
-    # how far each side exaggerates
-    stretch_c = (2 * v - 1) * d / (v + d)
-    stretch_d = (2 * v - 1) * (v + d) / (v * (1 - v) + d)
-    # information lost in the conversation
-    noise_c = stretch_c / (3 + 4 * stretch_c)
-    noise_d = stretch_d / (3 + 4 * stretch_d)
-    best = 2 * d / (1 + 4 * d)
-    central = best + (1 - best) * noise_c
-    a = 2 * (v**2 + d) * d / (v + 2 * d) ** 2
-    b = 4 * v**3 + 6 * v**2 * d + 2 * d**2 - v**2
-    b = d**2 * b / ((v + d) ** 2 * (v + 2 * d) ** 2)
-    return best, central, a + b * noise_d
+$$ e_c = \frac{(2\lambda-1)\,\delta}{\lambda+\delta} \qquad e_d = \frac{(2\lambda-1)(\lambda+\delta)}{\lambda(1-\lambda)+\delta} \qquad r = \frac{e}{3+4e} $$
 
+The letter $e$ is how far each side exaggerates when speaking, and $r$ is the information lost in the conversation because of it. The index $c$ is for the central arrangement, and $d$, for the distributed one. With these numbers, the best possible loss is $I$, the central one is $C$ and the distributed one is $D$:
 
-print("bias  delta   best  central  distributed  winner")
-for bias in (0.55, 0.8, 1.0):
-    for delta in (0.1, 0.25, 1, 4):
-        i, c, d = losses(bias, delta)
-        winner = "central" if c < d else "distributed"
-        print(f"{bias:4} {delta:6} {i:6.3f} {c:8.4f} {d:12.4f}  {winner}")
-```
+$$ I = \frac{2\delta}{1+4\delta} \qquad C = I + (1-I)\,r_c \qquad D = \frac{2(\lambda^2+\delta)\,\delta}{(\lambda+2\delta)^2} + b\,r_d $$
 
-Read the rows where the bias is 0.55. The distributed arrangement wins in all of them, and the difference almost disappears when $\delta$ reaches 4. Now the rows with a bias of 1. With $\delta = 0.1$ the distributed one still wins. From 0.25 the central one takes over. What changes the answer is the combination.
+$$ b = \frac{\delta^2\,(4\lambda^3+6\lambda^2\delta+2\delta^2-\lambda^2)}{(\lambda+\delta)^2(\lambda+2\delta)^2} $$
+
+| Bias | $\delta$ | Best | Central | Distributed | Loses less |
+|---|---|---|---|---|---|
+| 0.55 | 0.1 | 0.143 | 0.1472 | 0.1443 | distributed |
+| 0.55 | 0.25 | 0.250 | 0.2575 | 0.2542 | distributed |
+| 0.55 | 1 | 0.400 | 0.4119 | 0.4101 | distributed |
+| 0.55 | 4 | 0.471 | 0.4845 | 0.4839 | distributed |
+| 0.8 | 0.1 | 0.143 | 0.1603 | 0.1521 | distributed |
+| 0.8 | 0.25 | 0.250 | 0.2800 | 0.2774 | distributed |
+| 0.8 | 1 | 0.400 | 0.4462 | 0.4579 | central |
+| 0.8 | 4 | 0.471 | 0.5235 | 0.5318 | central |
+| 1 | 0.1 | 0.143 | 0.1660 | 0.1576 | distributed |
+| 1 | 0.25 | 0.250 | 0.2895 | 0.2957 | central |
+| 1 | 1 | 0.400 | 0.4600 | 0.5000 | central |
+| 1 | 4 | 0.471 | 0.5389 | 0.5667 | central |
+
+Work out one row by hand to see where it comes from. With a bias of 1 and $\delta = 1$, the best possible loss is $2/5 = 0.4$. In the central arrangement, the exaggeration is $1/2$, and the noise, $0.5/5 = 0.1$. The loss comes to $0.4 + 0.6 \times 0.1 = 0.46$. In the distributed one, the exaggeration is $2/1 = 2$, and the noise, $2/11 \approx 0.182$. The first term is $4/9 \approx 0.444$, and $b = 11/36 \approx 0.306$. The loss comes to $0.444 + 0.306 \times 0.182 \approx 0.5$. The central one wins by 0.04.
+
+Go back to the table and read the rows where the bias is 0.55. The distributed arrangement wins in all of them, and the difference almost disappears when $\delta$ reaches 4. Now the rows with a bias of 1. With $\delta = 0.1$ the distributed one still wins. From 0.25 the central one takes over. What changes the answer is the combination.
 
 ```svg alt="Map with two regions. Deciding at the centre takes the top right, with strong bias and important coordination. Deciding in the areas takes the rest" legenda="Further right, coordination matters more. Further up, each person pulls harder for their own area. The centre wins only in the corner where both are large. Below the dashed line, the areas always win."
 <svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="62" y="36" width="310" height="170" fill="#173a30"/><path d="M112.1 36 L112.1 36.0 L114.3 47.1 L116.5 56.5 L118.7 64.7 L120.9 72.0 L123.1 78.4 L125.3 84.0 L127.5 89.1 L138.6 108.3 L151.8 123.1 L165.1 132.9 L178.3 140.0 L191.6 145.4 L204.8 149.6 L218.1 152.9 L231.3 155.7 L244.6 158.0 L257.8 160.0 L271.1 161.7 L284.3 163.1 L297.6 164.4 L310.8 165.6 L324.1 166.6 L337.3 167.5 L350.6 168.4 L363.8 169.1 L372 169.6L372 36z" fill="#322a46" stroke="#c084fc" stroke-width="3"/><path d="M62 36V206H372" fill="none" stroke="#a9b7c6" stroke-width="2"/><text x="62" y="22" font-size="15" fill="#a9b7c6" text-anchor="start">bias towards own area</text><text x="217" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">how much coordination matters</text><text x="62" y="228" font-size="15" fill="#a9b7c6" text-anchor="start">little</text><text x="372" y="228" font-size="15" fill="#a9b7c6" text-anchor="end">a lot</text><text x="54" y="44" font-size="15" fill="#a9b7c6" text-anchor="end">1</text><text x="54" y="210" font-size="15" fill="#a9b7c6" text-anchor="end">0.5</text><text x="54" y="174.57142857142858" font-size="15" fill="#a9b7c6" text-anchor="end">0.61</text><path d="M62 169.6H372" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="4 5"/><text x="270" y="90" font-size="17" fill="#c084fc" text-anchor="middle" font-weight="700">decide at</text><text x="270" y="111" font-size="17" fill="#c084fc" text-anchor="middle" font-weight="700">the centre</text><text x="76" y="194" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">decide in the areas</text></svg>
@@ -366,31 +349,15 @@ Many texts link architecture to savings or agility with a single arrow. The stud
 
 The important reading lies in what is missing. The architecture practices had **no** relevant direct arrow to performance. They pass through two means: projects following the norms and people understanding the organisation better. The indirect paths can be added up by multiplying the coefficients along each route. The sum is this lesson's own, from the coefficients published in figure 2 of the study, and it assumes linear relationships.
 
-```python rodar
-# standardised coefficients, figure 2 of Foorthuis and others
-practice_compliance = 0.46
-practice_insight = 0.34
-compliance_insight = 0.23
-compliance_capability = 0.15
-insight_capability = 0.62
-insight_project = capability_project = 0.21
-insight_org = 0.28
-capability_org = 0.49
-project_org = 0.15
+| From practices to | Sum | Total |
+|---|---|---|
+| Compliance | direct arrow | 0.46 |
+| Insight | 0.34 + 0.46 × 0.23 | 0.45 |
+| Capabilities | 0.46 × 0.15 + 0.446 × 0.62 | 0.35 |
+| Projects | 0.446 × 0.21 + 0.345 × 0.21 | 0.17 |
+| Organisation | 0.446 × 0.28 + 0.345 × 0.49 + 0.166 × 0.15 | 0.32 |
 
-comp = practice_compliance
-ins = practice_insight + comp * compliance_insight
-cap = comp * compliance_capability + ins * insight_capability
-proj = ins * insight_project + cap * capability_project
-org = ins * insight_org + cap * capability_org + proj * project_org
-for name, value in [
-    ("insight", ins),
-    ("capabilities", cap),
-    ("projects", proj),
-    ("organisation", org),
-]:
-    print(f"from practices to {name}: {value:.2f}")
-```
+Read from top to bottom: each row uses the results of the ones above, with three decimal places so that rounding does not build up.
 
 One more standard deviation in practices goes with about 0.32 in the organisation's performance and 0.17 in the projects'. The study itself stresses this difference: the model explains 59.8% of the variation in perceived organisational performance and 14.0% in project performance [@foorthuis2016, p. 17].
 
@@ -446,39 +413,36 @@ The sum for the whole may work out and the decision still fail, because the cost
 
 In the example, three areas can create registers alone or together. The values are fictional, in thousands of pounds.
 
-```python rodar
-from itertools import permutations
+| Who creates the register | Cost |
+|---|---|
+| Reception alone | 60 |
+| Laboratory alone | 40 |
+| Pharmacy alone | 20 |
+| Reception and laboratory | 75 |
+| Reception and pharmacy | 65 |
+| Laboratory and pharmacy | 50 |
+| All three together | 90 |
 
-cost = {
-    "": 0,
-    "R": 60,
-    "L": 40,
-    "P": 20,
-    "RL": 75,
-    "RP": 65,
-    "LP": 50,
-    "RLP": 90,
-}
-names = {"R": "reception", "L": "laboratory", "P": "pharmacy"}
+Now imagine the areas entering the room one at a time. Whoever comes in pays the amount by which the cost rose on their arrival. There are six possible orders.
 
+| Order of arrival | Reception | Laboratory | Pharmacy |
+|---|---|---|---|
+| Reception, laboratory, pharmacy | 60 | 15 | 15 |
+| Reception, pharmacy, laboratory | 60 | 25 | 5 |
+| Laboratory, reception, pharmacy | 35 | 40 | 15 |
+| Laboratory, pharmacy, reception | 40 | 40 | 10 |
+| Pharmacy, reception, laboratory | 45 | 25 | 20 |
+| Pharmacy, laboratory, reception | 40 | 30 | 20 |
+| **Sum** | 280 | 175 | 85 |
+| **Average, dividing by 6** | 46.7 | 29.2 | 14.2 |
 
-def of(group):
-    return cost["".join(x for x in "RLP" if x in group)]
+The average is the Shapley value. Compare it with the other two ways to pay:
 
-
-def shapley(area):
-    orders = list(permutations("RLP"))
-    total = 0
-    for order in orders:
-        before = order[: order.index(area)]
-        total += of(before + (area,)) - of(before)
-    return total / len(orders)
-
-
-print("area         alone  equal  Shapley")
-for a in "RLP":
-    print(f"{names[a]:12} {of(a):5} {of('RLP') / 3:6.1f} {shapley(a):8.1f}")
-```
+| Area | Alone | Equal split | Shapley |
+|---|---|---|---|
+| Reception | 60 | 30 | 46.7 |
+| Laboratory | 40 | 30 | 29.2 |
+| Pharmacy | 20 | 30 | 14.2 |
 
 An equal split looks fair and breaks the deal: the pharmacy would pay 30 for something it could do alone for 20. If it can, it leaves. With the Shapley value, all three pay less than they would alone, and the saving of 30 is shared among them.
 

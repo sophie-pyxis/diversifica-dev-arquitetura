@@ -123,30 +123,29 @@ The median time to decide was 6 days, within the limit of 10. The sum used seven
 
 The problem has a name in medicine and engineering: **censoring**. Of those still waiting, all we know is that the time is longer than what has already passed. The statistics handbook of the United States standards institute describes the remedy, the Kaplan-Meier procedure, which makes use of incomplete observations without assuming a shape for the curve [@nist2012]. On each day when someone decides, it asks what share of those still waiting have left.
 
-Suppose that, besides the seven closed ones, Nascente has five open, waiting for 12, 20, 30, 38 and 60 days. The program compares the two sums.
+Suppose that, besides the seven closed ones, Nascente has five open, waiting for 12, 20, 30, 38 and 60 days. The table follows all twelve, day by day.
 
-```python rodar
-def median_with_open(closed, still_open):
-    share_waiting = 1.0
-    for day in sorted(set(closed)):
-        at_risk = sum(d >= day for d in closed + still_open)
-        decided = closed.count(day)
-        share_waiting *= 1 - decided / at_risk
-        if share_waiting <= 0.5:
-            return day
-    return None
+| Day of the decision | Waiting until that day | Left on that day | Share still waiting |
+|---|---|---|---|
+| 2 | 12 | 1 | 11/12 = 92% |
+| 3 | 11 | 1 | 10/12 = 83% |
+| 4 | 10 | 1 | 9/12 = 75% |
+| 6 | 9 | 1 | 8/12 = 67% |
+| 7 | 8 | 1 | 7/12 = 58% |
+| 9 | 7 | 1 | 6/12 = 50% |
+| 45 | 2 | 1 | 1/2 × 6/12 = 25% |
 
+| Sum | Median |
+|---|---|
+| The seven closed ones only: 2, 3, 4, **6**, 7, 9, 45 | 6 days |
+| With the five open ones: the first day on which half or fewer remain | 9 days |
 
-closed = [2, 3, 4, 6, 7, 9, 45]
-still_open = [12, 20, 30, 38, 60]
-print("Closed only:", sorted(closed)[len(closed) // 2])
-print("With open ones:", median_with_open(closed, still_open))
-```
+Read one row at a time. On day 2, twelve decisions were waiting and one left: 11 in 12 remain. It goes on like that until day 9, when exactly half remain. On day 45, only two were still under observation: the one decided that day and the one open for 60 days. The other four open ones had already left the sum, on the last day for which anything is known about them.
 
 The median goes from 6 to 9 days. The signal is still green, narrowly. Now try the experiment in the box.
 
 ::: experimento One more decision in the queue
-Add a decision that has been open for 14 days to the list of open ones and run it again. Try to predict first. The median jumps from 9 to 45. With it, fewer than half of the decisions had left by day 9, and the next known departure happens only on day 45.
+Add a decision that has been open for 14 days and redo the table on paper or in a spreadsheet, starting with 13 instead of 12. Try to predict first. On day 9, 7 in 13 remain, or 54%. The median jumps from 9 to 45. With the new decision, fewer than half had left by day 9, and the next known departure happens only on day 45.
 
 The jump is not a flaw in the method. It warns that the company knows very little about what happens between 9 and 45 days. With twelve or thirteen cases, show the whole list and leave the median for when there are more.
 :::
@@ -332,17 +331,28 @@ Those who need to persuade a board often quote a number: projects with architect
 
 The work examined 49 software development projects, through a multiple-choice interview with the person who had done the architecture or managed the project [@slot2010, p. 81 and 83]. It crossed ten characteristics linked to architecture with eight measures of success. That makes 80 tests. Nineteen came out below the 5% cut-off [@slot2010, p. 89]. The famous finding is one of them: where the customer had an architecture governance process, the mean overrun was 3%, against 22% where it did not [@slot2010, p. 91].
 
-Eighty tests with a 5% cut-off produce, on average, four findings even if **nothing** is linked to anything. Nineteen is well above four, so some link exists. The question is which of the nineteen deserve trust. There are rules for this. The strictest divides the cut-off by the number of tests. A middle one, from Benjamini and Hochberg, accepts a small share of false findings among those announced. The program applies both to the values published in the thesis table [@slot2010, p. 90].
+Eighty tests with a 5% cut-off produce, on average, four findings even if **nothing** is linked to anything. Nineteen is well above four, so some link exists. The question is which of the nineteen deserve trust. There are rules for this. The strictest divides the cut-off by the number of tests. A middle one, from Benjamini and Hochberg, accepts a small share of false findings among those announced. The table applies the middle one to the values published in the thesis table [@slot2010, p. 90].
 
-```python rodar
-p = [0.0, 0.1, 0.2, 0.2, 0.2, 0.3, 0.3, 0.6, 0.8, 1.0, 1.5, 1.8, 1.8, 1.9, 2.4, 2.6, 3.5, 3.6, 5.0]
-tests = 80
-print("Findings with p up to 5%:", len(p))
-print("Expected by chance, with no effect at all:", tests * 0.05)
-print("Survive the strictest rule:", sum(x <= 5 / tests for x in p))
-survive = max(k for k, x in enumerate(p, 1) if x <= 5 * k / tests)
-print("Survive the middle rule:", survive)
-```
+| Position | Published p-value | Cut-off of the middle rule | Is it below? |
+|---|---|---|---|
+| 1 | 0.0% | 0.062% | yes |
+| 2 | 0.1% | 0.125% | yes |
+| 3 | 0.2% | 0.188% | no |
+| 4 | 0.2% | 0.250% | yes |
+| 5 | 0.2% | 0.312% | yes |
+| 6 | 0.3% | 0.375% | yes |
+| 7 | 0.3% | 0.438% | yes |
+| 8 | 0.6% | 0.500% | no |
+| 9 to 19 | from 0.8% to 5.0% | from 0.563% to 1.188% | no |
+
+In the strictest rule there is a single cut-off: 5% divided by 80, or 0.0625%. Only the first value passes. In the middle rule, the cut-off grows with the position: 0.0625% times 1, times 2, times 3. You look for the **last** row that falls below its own cut-off, here the seventh, and accept every one up to it, including the third.
+
+| Count | Findings |
+|---|---|
+| With a p-value up to 5% | 19 |
+| Expected by chance, with no effect at all: 80 × 5% | 4 |
+| Survive the strictest rule | 1 |
+| Survive the middle rule | 7 |
 
 By the strict rule, 1 of the 19 is left. By the middle one, 7, and the budget finding is among them, at 0.3%. In other words, the most quoted result survives the first criticism. The sum is this lesson's own, on values rounded by the thesis, and the middle rule assumes a kind of dependence between the tests that cannot be checked there.
 
@@ -412,7 +422,7 @@ Compare the two cases. In both there were targets, publication and consequences.
 ## In Rio and in São Paulo, the game changed shape with whoever was watching
 Pedro Marin's thesis followed the target systems of Brazil's two largest city governments, with 15 interviews: 12 people from public management and 3 from civil society [@marin2016, p. 7 and 35].
 
-In Rio de Janeiro, the system served performance above all. There were agreements between the departments and the central team, with variable pay. According to people on the central team, it happened fairly often that departments blurred the results they reported. The response was to check on the spot, with the city's audit office, and to adopt indicators made by people outside the city government, which hold out better [@marin2016, p. 114].
+In Rio de Janeiro, the system served performance above all. There were agreements between the departments and the central team, with pay that depended on the result. According to people on the central team, it happened fairly often that departments blurred the results they reported. The response was to check on the spot, with the city's audit office, and to adopt indicators made by people outside the city government, which hold out better [@marin2016, p. 114].
 
 In São Paulo, the programme of targets is a public commitment, and the one watching is society. There the adjusting faced outwards: signs that the monitoring team itself presented the data in the most favourable way, and that unsuitable targets were kept because dropping them would be politically expensive [@marin2016, p. 152].
 

@@ -148,21 +148,21 @@ The right-hand side is the task's **limit**. In words: Lúcia's advantage has to
 
 The loss $P$ can be read as days to undo times the cost of each day. That is how the way back enters the rule. All the figures below are invented, in pounds.
 
-```python rodar
-def weigh(task, leader, person, days, per_day, waiting, time):
-    loss = days * per_day
-    keep = (1 - leader) * loss + waiting + time
-    hand_over = (1 - person) * loss
-    limit = (waiting + time) / (leader - person)
-    print(f"{task:10} {loss:7} {keep:8.0f} {hand_over:9.0f} {limit:8.0f}")
+| task | Lúcia is right | Davi is right | days to undo | cost per day | waiting + Lúcia's time |
+|---|---|---|---|---|---|
+| membership | 98% | 96% | 1 | 50 | 30 + 10 |
+| workshop | 95% | 88% | 2 | 100 | 40 + 20 |
+| books | 95% | 85% | 60 | 100 | 60 + 90 |
+| system | 80% | 40% | 90 | 400 | 80 + 200 |
 
+Follow the purchase of the books. The loss is $60 \times 100 = 6{,}000$. Holding on costs $5\% \times 6{,}000 + 60 + 90 = 450$. Handing over costs $15\% \times 6{,}000 = 900$. The limit is $150 / 0.10 = 1{,}500$, well below the 6,000. Redo the others on paper or in a spreadsheet:
 
-print("task          loss     keep  hand over  limit")
-weigh("membership", 0.98, 0.96, 1, 50, 30, 10)
-weigh("workshop", 0.95, 0.88, 2, 100, 40, 20)
-weigh("books", 0.95, 0.85, 60, 100, 60, 90)
-weigh("system", 0.80, 0.40, 90, 400, 80, 200)
-```
+| task | loss | hold on | hand over | limit |
+|---|---|---|---|---|
+| membership | 50 | 41 | 2 | 2,000 |
+| workshop | 200 | 70 | 24 | 857 |
+| books | 6,000 | 450 | 900 | 1,500 |
+| system | 36,000 | 7,480 | 21,600 | 700 |
 
 The first two tasks sit well below the limit: hand over. The last two sit above it: hold on, or share. Four readings.
 
@@ -192,12 +192,16 @@ Suppose the person goes wrong with chance $e$ in each delivery, independently. T
 
 $$ e_{\max} = 1 - 0.05^{1/n} $$
 
-```python rodar
-print("good in a row   error rate still possible")
-for good in [2, 5, 10, 30, 100, 300]:
-    ceiling = 1 - 0.05 ** (1 / good)
-    print(f"{good:13} {ceiling:16.0%}")
-```
+With two deliveries, the sum fits on one line: the square root of 0.05 is 0.22, and $1 - 0.22 = 0.78$.
+
+| good deliveries in a row | error rate still possible |
+|---|---|
+| 2 | 78% |
+| 5 | 45% |
+| 10 | 26% |
+| 30 | 10% |
+| 100 | 3% |
+| 300 | 1% |
 
 ```svg alt="A curve that falls quickly and then slowly: with 2 good deliveries the error rate still possible is 78 per cent, with 10 it is 26, with 30 it is 10" legenda="The curve shows the worst case that still fits what was seen. It falls quickly at first and then nearly stops. Where a mistake is expensive, only reversibility covers the missing proof."
 <svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M56 30V206H384" fill="none" stroke="#94a3b8" stroke-width="2.5"/><polyline points="73.2,50.7 81.8,79.7 90.4,100.6 99.0,115.9 107.6,127.4 116.2,136.4 124.8,143.5 133.4,149.4 142.0,154.2 150.6,158.3 159.2,161.8 167.8,164.8 176.4,167.5 185.0,169.8 193.6,171.9 202.2,173.7 210.8,175.3 219.4,176.8 228.0,178.2 236.6,179.4 245.2,180.5 253.8,181.6 262.4,182.5 271.0,183.4 279.6,184.2 288.2,185.0 296.8,185.7 305.4,186.4 314.0,187.0 322.6,187.6 331.2,188.1 339.8,188.6 348.4,189.1 357.0,189.6 365.6,190.0" fill="none" stroke="#6aaeff" stroke-width="3.5"/><circle cx="73" cy="51" r="5" fill="#facc15"/><text x="83" y="45" font-size="15" fill="#facc15">78%</text><circle cx="142" cy="154" r="5" fill="#facc15"/><text x="152" y="148" font-size="15" fill="#facc15">26%</text><circle cx="314" cy="187" r="5" fill="#facc15"/><text x="324" y="181" font-size="15" fill="#facc15">10%</text><g font-size="15" fill="#e6edf3" text-anchor="end"><text x="50" y="211">0</text><text x="50" y="111">50%</text></g><g font-size="15" text-anchor="middle" fill="#e6edf3"><text x="73" y="226">2</text><text x="142" y="226">10</text><text x="228" y="226">20</text><text x="314" y="226">30</text></g><text x="220" y="250" font-size="15" text-anchor="middle" fill="#a9b7c6">good deliveries in a row</text><text x="150" y="26" font-size="15" fill="#a9b7c6">highest error rate still possible</text></svg>
@@ -255,28 +259,16 @@ Read this line slowly [@aghion1997, p. 10]. The right-hand side is the cost of w
 
 **When the leader hands over the right.** The person who found out chooses their own favourite, and nobody reverses it. The factor $1 - E$ disappears from the front of their gain, and initiative rises. The cost to the leader is receiving $\alpha B$ in place of $B$ when the two of them discovered different things.
 
-Run the numerical version. It uses $B = b = 1$, the same alignment for both sides and a cost of $1.2 \cdot x^2/2$. The values belong to the lesson.
+Put numbers in. The sum uses $B = b = 1$, the same alignment for both sides and a cost of $1.2 \cdot x^2/2$. The values belong to the lesson.
 
-```python rodar
-def game(alpha, handed_over, cost=1.2):
-    E = e = 0.5
-    for _ in range(400):
-        if handed_over:
-            E, e = (1 - e) / cost, (1 - alpha * E) / cost
-        else:
-            E, e = (1 - alpha * e) / cost, (1 - E) / cost
-    if handed_over:
-        gain = e * alpha + (1 - e) * E
-    else:
-        gain = E + (1 - E) * e * alpha
-    return e, gain - cost * E * E / 2
+With the right kept, the efforts come from $E = (1 - \alpha e)/1.2$ and $e = (1 - E)/1.2$. For $\alpha = 0.5$, the solution is $E = 0.745$ and $e = 0.213$. Check it: $(1 - 0.5 \times 0.213)/1.2 = 0.745$ and $(1 - 0.745)/1.2 = 0.213$. With the right handed over, the two roles swap, and initiative goes to 0.745. That leaves the leader's gain, already net of the cost of her own effort. If she keeps the right, it is $0.745 + 0.255 \times 0.213 \times 0.5 - 0.6 \times 0.745^2 = 0.44$. If she hands it over, it is $0.745 \times 0.5 + 0.255 \times 0.213 - 0.6 \times 0.213^2 = 0.40$.
 
-
-print("alignment   initiative: kept, handed over   gain: kept, handed over")
-for alpha in [0.3, 0.5, 0.7, 0.9]:
-    (e1, g1), (e2, g2) = game(alpha, False), game(alpha, True)
-    print(f"{alpha:9} {e1:16.2f} {e2:12.2f} {g1:13.2f} {g2:12.2f}")
-```
+| alignment | initiative, if kept | initiative, if handed over | gain, if kept | gain, if handed over |
+|---|---|---|---|---|
+| 0.3 | 0.18 | 0.79 | 0.43 | 0.26 |
+| 0.5 | 0.21 | 0.74 | 0.44 | 0.40 |
+| 0.7 | 0.27 | 0.68 | 0.46 | 0.52 |
+| 0.9 | 0.37 | 0.56 | 0.52 | 0.58 |
 
 Initiative rises in every row when the right is handed over. The leader's gain does not. With an alignment of 0.3 or 0.5, she loses by handing over. With 0.7 or 0.9, she gains. The turning point is near 0.57.
 
@@ -296,7 +288,7 @@ Brazil's Law 9,784, of 1999, governs federal administrative procedure. The chapt
 | matters and powers | to decide what? | to choose the publisher and the titles |
 | limits | how far? | 8,000 including delivery, by 30 April |
 | duration | how long does this agreement last? | this purchase; review in a month |
-| aims | what for? | the May club, half in large print |
+| aims | what for? | the May club, half in large type |
 | appeal | whom to turn to if someone disagrees? | Lúcia, on Friday |
 | reservation | what does not go with it? | the final word on the purchase |
 
@@ -330,7 +322,7 @@ One rule of the place surprises anyone expecting diffuse leadership. Several peo
 
 | what you can hand over | what you can keep | the sentence |
 |---|---|---|
-| direction and doing | the watching | "You run it. I will read the minutes." |
+| direction and doing | the watching | "You lead it. I will read the minutes." |
 | doing | the direction | "This is the route. The way is yours." |
 | direction | the teaching | "Decide, and tell me your reasoning on Friday." |
 | everything | nothing, for this month | "It is yours. I will be back on the 30th." |
@@ -471,7 +463,7 @@ There is a cost that only shows years later. The small, reversible tasks, the fi
 | field | example |
 |---|---|
 | Decide what | the publisher and the titles |
-| What for | the May club, 40 people, half in large print |
+| What for | the May club, 40 people, half in large type |
 | Limits | 8,000 including delivery, by 30 April |
 | Level | "recommend, I decide" |
 | What you need to know and may not know | the last publisher was two weeks late |
@@ -643,7 +635,7 @@ Noor wants to know whether to hand the decision to Caio. In one page at most, an
 
 **One defensible answer.** Caio decides the pilot and tells Noor. Before starting, he proposes the criteria that would make them give up. The contract stays at "recommend, I decide", signed under the company's formal limits of authority.
 
-**Another defensible answer.** Benedita and Caio run it together, she with the knowledge of the operation and he with that of suppliers. It is slower at the start, reduces dependence on one person and corrects a pattern: six years with no invitation call for an explanation. It weakens if Benedita does not want it or has no time, and so the first step is to ask.
+**Another defensible answer.** Benedita and Caio lead it together, she with the knowledge of the operation and he with that of suppliers. It is slower at the start, reduces dependence on one person and corrects a pattern: six years with no invitation call for an explanation. It weakens if Benedita does not want it or has no time, and so the first step is to ask.
 
 **What would change the answer.** The supplier turning down the pilot. A legal requirement about who signs. A concrete example of haste that did harm.
 

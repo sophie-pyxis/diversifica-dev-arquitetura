@@ -216,32 +216,33 @@ Seja $F(n)$ o número de times com limiar menor ou igual a $n$. $F$ nunca diminu
 O resultado que importa para Lia está escondido na palavra "menor". Pode haver um ponto de parada com todos dentro e outro com quase ninguém. Saindo do zero, o grupo cai sempre no pior dos dois. **Todos estariam melhor juntos, e ninguém chega lá sozinho.**
 
 ## Cinco centésimos de hora separam dez adesões de uma
-O programa abaixo compara os dois bairros da previsão. Neles, $e = 5$ horas e $s = 0{,}5$. A única diferença é que o segundo time do bairro B ganha 4 horas, e não 4,5. Os números são inventados.
+A tabela abaixo compara os dois bairros da previsão. Neles, $e = 5$ horas e $s = 0{,}5$. A única diferença é que o segundo time do bairro B ganha 4 horas, e não 4,5. Os números são inventados.
 
-```python rodar
-def corrente(ganhos, esforco, ajuda_mutua):
-    dentro = 0
-    while True:
-        agora = sum(g + ajuda_mutua * dentro >= esforco for g in ganhos)
-        if agora == dentro:
-            return dentro
-        dentro = agora
+Calcule o limiar de cada time no papel. É quanto falta para o ganho chegar a 5, dividido por meia hora, arredondado para cima. Quem ganha 4 horas precisa ver $(5 - 4)/0{,}5 = 2$ times dentro.
 
+| Time | Ganho em A | Limiar em A | Ganho em B | Limiar em B |
+|---|---|---|---|---|
+| 1 | 5 | 0 | 5 | 0 |
+| 2 | 4,5 | 1 | 4 | **2** |
+| 3 | 4 | 2 | 4 | 2 |
+| 4 | 3,5 | 3 | 3,5 | 3 |
+| 5 | 3 | 4 | 3 | 4 |
+| 6 | 2,5 | 5 | 2,5 | 5 |
+| 7 | 2 | 6 | 2 | 6 |
+| 8 | 1,5 | 7 | 1,5 | 7 |
+| 9 | 1 | 8 | 1 | 8 |
+| 10 | 0,5 | 9 | 0,5 | 9 |
+| **Média de ganho e adesão** | **2,75** | **10 de 10** | **2,70** | **1 de 10** |
 
-bairro_a = [5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5]
-bairro_b = [5, 4.0, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5]
-for nome, g in [("A", bairro_a), ("B", bairro_b)]:
-    media = sum(g) / len(g)
-    n = corrente(g, 5, 0.5)
-    print(f"{nome}: ganho médio {media:.2f} h, {n} de 10 adotam")
+Agora percorra a fila. Em A, o time 1 entra sozinho, o time 2 vê um dentro e entra, o time 3 vê dois, e assim até o fim. Em B, o time 1 entra, e os times 2 e 3 esperam por dois.
 
-print("Meia hora de ajuda a um só time de B:")
-for i in (1, 5, 9):
-    g = bairro_b.copy()
-    g[i] += 0.5
-    n = corrente(g, 5, 0.5)
-    print(f"  time {i + 1}: {n} de 10 adotam")
-```
+E se Lia der meia hora de ajuda a um só time do bairro B? Meia hora baixa o limiar dele em 1.
+
+| Quem recebe a ajuda | O limiar passa de | Quantos adotam |
+|---|---|---|
+| Time 2 | 2 para 1 | 10 de 10 |
+| Time 6 | 5 para 4 | 1 de 10 |
+| Time 10 | 9 para 8 | 1 de 10 |
 
 O ganho médio caiu de 2,75 para 2,70 horas. A adesão caiu de dez times para um. No bairro B, o primeiro time entra. Ninguém tem limiar 1, e a corrente quebra ali.
 
@@ -249,7 +250,7 @@ O ganho médio caiu de 2,75 para 2,70 horas. A adesão caiu de dez times para um
 <svg viewBox="0 0 400 228" font-family="system-ui"><rect width="400" height="228" fill="#0f1419"/><text x="12" y="34" font-size="15" fill="#e6edf3" font-weight="700">Limiares de 0 a 9</text><circle cx="28" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="28" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">0</text><circle cx="66" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="66" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">1</text><circle cx="104" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="104" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">2</text><circle cx="142" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="142" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">3</text><circle cx="180" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="180" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">4</text><circle cx="218" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="218" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">5</text><circle cx="256" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="256" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">6</text><circle cx="294" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="294" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">7</text><circle cx="332" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="332" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">8</text><circle cx="370" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="370" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">9</text><text x="12" y="108" font-size="15" fill="#34d399">10 de 10 adotam</text><text x="12" y="140" font-size="15" fill="#e6edf3" font-weight="700">Um limiar 1 virou 2</text><circle cx="28" cy="172" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="28" y="177" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">0</text><circle cx="66" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="66" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">2</text><circle cx="104" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="104" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">2</text><circle cx="142" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="142" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">3</text><circle cx="180" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="180" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">4</text><circle cx="218" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="218" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">5</text><circle cx="256" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="256" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">6</text><circle cx="294" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="294" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">7</text><circle cx="332" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="332" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">8</text><circle cx="370" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="370" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">9</text><text x="12" y="214" font-size="15" fill="#fb8b8b">1 de 10 adota: falta quem entre em segundo</text><path d="M47 154V190" stroke="#facc15" stroke-width="3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M28 44H370"/></circle></svg>
 ```
 
-A segunda parte da saída vale mais do que a primeira. Lia tem meia hora de ajuda para dar. Se ela a oferece ao time 2, os dez entram. Se a oferece ao time 10, que tem o menor ganho e reclama mais, continua com um. O instinto manda ajudar quem está mais longe. O modelo manda ajudar **quem está mais perto e parado**.
+A segunda tabela vale mais do que a primeira. Lia tem meia hora de ajuda para dar. Se ela a oferece ao time 2, os dez entram. Se a oferece ao time 10, que tem o menor ganho e reclama mais, continua com um. O instinto manda ajudar quem está mais longe. O modelo manda ajudar **quem está mais perto e parado**.
 
 O exemplo original de Granovetter tinha duas multidões de 100 pessoas que diferiam em uma só: na segunda, ninguém tinha limiar 1. Na primeira, todos agem. Na segunda, uma pessoa fica sozinha [@macy2020, p. 629]. Michael Macy e Anna Evtushenko retomaram o modelo em 2020 e acharam um contraponto: quando as pessoas agem com um pouco de acaso, o resultado fica *menos* sensível a esses detalhes e mais previsível. Em grupos que nunca começariam, um primeiro passo dado por acaso pode disparar a corrente [@macy2020]. Isso favorece uma prática barata: convide muita gente a experimentar uma tarde, sem compromisso. Você está comprando acasos.
 
@@ -268,45 +269,15 @@ $$ H = \sum_{k=1}^{N} \max\left(0,\ t_{(k)} - (k-1)\right) $$
 **O custo.** Depois da ajuda, cada time ocupa uma posição diferente da fila, e o da posição $k$ precisa ter limiar no máximo $k-1$. Levar um time de limiar $t$ até a posição $k$ custa pelo menos $\max(0, t-(k-1))$. Falta escolher quem ocupa cada posição. Essa função é convexa na diferença $t-(k-1)$. Para custos assim, trocar dois times que estão fora de ordem nunca aumenta o total. Portanto a ordem crescente é a mais barata, e ela dá $H$. ∎
 :::
 
-```python rodar
-from itertools import product
+Três casos com cinco times mostram a fórmula em uso. A conta de cada coluna é o limiar menos a posição na fila, contada a partir de zero; quando dá negativo, vale zero.
 
+| Limiares em ordem | Adotam sem ajuda | Ajuda por posição | Total $H$ |
+|---|---|---|---|
+| 1, 1, 2, 5, 5 | 0 | 1 + 0 + 0 + 2 + 1 | 4 horas |
+| 0, 0, 4, 4, 4 | 2 | 0 + 0 + 2 + 1 + 0 | 3 horas |
+| 2, 2, 2, 2, 2 | 0 | 2 + 1 + 0 + 0 + 0 | 3 horas |
 
-def adotam(limiares):
-    n = 0
-    while (m := sum(t <= n for t in limiares)) != n:
-        n = m
-    return n
-
-
-def menor_ajuda(limiares):
-    em_ordem = sorted(limiares)
-    return sum(max(0, t - k) for k, t in enumerate(em_ordem))
-
-
-def na_forca_bruta(limiares):
-    opcoes = product(*[range(t + 1) for t in limiares])
-    servem = [
-        sum(corte)
-        for corte in opcoes
-        if adotam([t - c for t, c in zip(limiares, corte)]) == len(limiares)
-    ]
-    return min(servem)
-
-
-for caso in ([1, 1, 2, 5, 5], [0, 0, 4, 4, 4], [2, 2, 2, 2, 2]):
-    print(
-        caso,
-        "adotam sozinhos:",
-        adotam(caso),
-        "| ajuda pela fórmula:",
-        menor_ajuda(caso),
-        "| testando tudo:",
-        na_forca_bruta(caso),
-    )
-```
-
-A última coluna testa todas as distribuições possíveis e confirma a fórmula nos três casos. O caso do meio é o mais instrutivo. Dois times entram sozinhos, e três esperam, cada um, por quatro. A fórmula manda gastar 2 horas com um deles e 1 hora com outro. O terceiro entra de graça.
+Ao preparar a aula, testamos todas as formas de distribuir horas inteiras nos três casos: nenhuma custa menos do que a fórmula diz. O caso do meio é o mais instrutivo. Dois times entram sozinhos, e três esperam, cada um, por quatro. A fórmula manda gastar 2 horas com um deles e 1 hora com outro. O terceiro entra de graça.
 
 Um cuidado: o modelo só conhece horas. Ele supõe que Lia sabe os limiares, que uma hora de ajuda vale o mesmo para todos e que quem entrou não sai. Na vida real, você descobre os limiares perguntando: "de quem você gostaria de ouvir como foi, antes de decidir?". A resposta dá o número e os nomes.
 
@@ -350,35 +321,23 @@ $$ x^{*} = \sum_i \pi_i\, x_i^{(0)}, \qquad \pi W = \pi, \quad \sum_i \pi_i = 1 
 
 O número $\pi_i$ é a influência da pessoa $i$: quanto da opinião inicial dela sobra no acordo. A conta que mostra isso cabe em uma linha. Como $\pi W = \pi$, a quantidade $\pi\, x^{(r)}$ não muda de uma rodada para a outra. No começo ela vale $\sum_i \pi_i x_i^{(0)}$. No fim, com todos iguais a $x^{*}$, ela vale $x^{*}$.
 
-```python rodar
-nomes = ["Merenda", "Matrícula", "Transporte"]
-escuta = [
-    [0.6, 0.4, 0.0],
-    [0.2, 0.5, 0.3],
-    [0.0, 0.3, 0.7],
-]
-horas = [2.0, 5.0, 8.0]
+Eis o exemplo, com números inventados. Três times estimam quantas horas a mudança vai tomar. Cada linha diz como um time reparte a atenção na conversa.
 
+| Quem escuta | Peso para Merenda | Peso para Matrícula | Peso para Transporte | Estimativa inicial |
+|---|---|---|---|---|
+| Merenda | 0,6 | 0,4 | 0 | 2 horas |
+| Matrícula | 0,2 | 0,5 | 0,3 | 5 horas |
+| Transporte | 0 | 0,3 | 0,7 | 8 horas |
 
-def rodada(opinioes):
-    return [sum(peso * o for peso, o in zip(linha, opinioes)) for linha in escuta]
+Faça a primeira rodada à mão. Merenda passa a $0{,}6 \times 2 + 0{,}4 \times 5 = 3{,}2$. Matrícula passa a $0{,}2 \times 2 + 0{,}5 \times 5 + 0{,}3 \times 8 = 5{,}3$. Transporte passa a $0{,}3 \times 5 + 0{,}7 \times 8 = 7{,}1$. Uma planilha faz as seguintes.
 
+| Depois de | Merenda | Matrícula | Transporte |
+|---|---|---|---|
+| 1 rodada | 3,20 | 5,30 | 7,10 |
+| 5 rodadas | 5,18 | 5,55 | 5,86 |
+| 40 rodadas | 5,60 | 5,60 | 5,60 |
 
-def depois_de(rodadas, opinioes):
-    for _ in range(rodadas):
-        opinioes = rodada(opinioes)
-    return opinioes
-
-
-for r in (1, 5, 40):
-    texto = "  ".join(f"{h:.2f}" for h in depois_de(r, horas))
-    print(f"depois de {r:>2} rodadas: {texto}")
-
-for i, nome in enumerate(nomes):
-    so_ela = [1.0 if j == i else 0.0 for j in range(3)]
-    peso = depois_de(200, so_ela)[0]
-    print(f"peso de {nome} no acordo: {peso:.0%}")
-```
+A influência de cada time é $\pi = (20\%, 40\%, 40\%)$. Confira com $\pi W = \pi$: para Merenda, $0{,}2 \times 0{,}6 + 0{,}4 \times 0{,}2 = 0{,}2$. E o acordo sai direto da fórmula: $0{,}2 \times 2 + 0{,}4 \times 5 + 0{,}4 \times 8 = 5{,}6$.
 
 As três estimativas iniciais eram 2, 5 e 8 horas, com média 5. O acordo ficou em 5,60. Transporte pesa o dobro de Merenda, e ninguém votou isso.
 

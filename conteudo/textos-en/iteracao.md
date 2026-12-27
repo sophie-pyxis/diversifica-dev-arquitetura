@@ -57,7 +57,7 @@ In the ADM, going back to phase C is usually single-loop: the promise stays, the
 One practical consequence, which is an inference of this lesson: count the two separately. If in a year every return went to C and D, either the promise was perfect or nobody felt authorised to say that it was not.
 
 ## Iterating is one answer to not knowing, and there are three others
-Going back always seems virtuous, and it is not. Arnoud De Meyer, Christoph Loch and Michael Pich distinguish the kind of not knowing in a project before choosing how to run it [@demeyer2006, p. 4-9]. The formal argument is in an earlier article by the same authors [@pich2002].
+Going back always seems virtuous, and it is not. Arnoud De Meyer, Christoph Loch and Michael Pich distinguish the kind of not knowing in a project before choosing how to manage it [@demeyer2006, p. 4-9]. The formal argument is in an earlier article by the same authors [@pich2002].
 
 - **Variation.** Everything is known, and times fluctuate a little. Answer: a plan with slack.
 - **Foreseeable risk.** We know what may go wrong, and not whether it will. Answer: a plan with alternatives ready.
@@ -68,7 +68,7 @@ Their example is worth reading. A mining company and an engineering firm built t
 
 Notice what was missing. The team was iterating. The board believed it was looking at a plan. **An iteration that only one side recognises is read by the other side as failure.** Saying aloud "this part is unknown ground, and we will be coming back" is part of the work of phase A.
 
-| What we know about the one-day account | Kind | How to run it |
+| What we know about the one-day account | Kind | How to manage it |
 |---|---|---|
 | Each signature takes from 1 to 3 days | Variation | Slack in the schedule |
 | The verification supplier may go down | Foreseeable risk | A contracted alternative |
@@ -136,52 +136,29 @@ The case in the first pass redid everything from the corrected phase to the phas
 
 The problem is an old acquaintance of people who build large programs. When a file changes, the build tool must know which results have gone stale. Andrey Mokhov, Neil Mitchell and Simon Peyton Jones define a good build as one that runs a task at most once, and only if it depends, directly or indirectly, on something that changed [@mokhov2018, p. 79:3]. They also describe a refinement, **early cutoff**: if the redone task gives the same result as before, whatever depends on it need not be redone [@mokhov2018, p. 79:5].
 
-The program applies the three rules to eight pieces of the account design. The weights and links are invented.
+The table describes eight pieces of the account design. The weeks and links are invented. With it, you can apply the three rules in pencil.
 
-```python rodar
-uses = {
-    "flow": ["promise"],
-    "legal limit": ["promise"],
-    "data": ["flow"],
-    "screens": ["flow"],
-    "integration": ["data"],
-    "network": ["legal limit"],
-    "packages": ["screens", "integration", "network"],
-}
-weeks = {
-    "promise": 1,
-    "flow": 2,
-    "legal limit": 1,
-    "data": 3,
-    "screens": 2,
-    "integration": 2,
-    "network": 2,
-    "packages": 1,
-}
+| Piece | Weeks | Uses |
+|---|---|---|
+| promise | 1 | nothing |
+| flow | 2 | promise |
+| legal limit | 1 | promise |
+| data | 3 | flow |
+| screens | 2 | flow |
+| integration | 2 | data |
+| network | 2 | legal limit |
+| packages | 1 | screens, integration and network |
 
+Suppose the data changed. Mark that piece in pencil, go down the table and mark every piece that uses one already marked. Then add up the weeks.
 
-def reach(changed, same=()):
-    redo = [changed]
-    for piece, sources in uses.items():
-        touched = any(s in redo and s not in same for s in sources)
-        if touched and piece not in redo:
-            redo.append(piece)
-    return redo
+| Situation | What to redo | Sum | Weeks |
+|---|---|---|---|
+| Calendar: everything from data on | data, screens, integration, network, packages | 3 + 2 + 2 + 2 + 1 | 10 |
+| Dependency: only what depends on it | data, integration, packages | 3 + 2 + 1 | 6 |
+| Early cutoff: data comes back the same in what the others use | data | 3 | 3 |
+| Dependency, when the promise changes | all eight pieces | 1 + 2 + 1 + 3 + 2 + 2 + 2 + 1 | 14 |
 
-
-def show(title, pieces):
-    total = sum(weeks[p] for p in pieces)
-    print(f"{title}: {total} weeks ({', '.join(pieces)})")
-
-
-order = list(weeks)
-show("Everything from data on", order[order.index("data") :])
-show("Only what depends on it", reach("data"))
-show("Data comes back the same", reach("data", same=["data"]))
-show("The promise changes", reach("promise"))
-```
-
-The calendar rule says to redo 10 weeks. The dependency rule, 6: screens and network do not use the data and stand. The third line is the most valuable. The team redoes the data, compares, and finds that what the others were using stayed the same. It stops there, at 3 weeks. The last line shows the opposite: changing the promise brings everything down.
+The calendar rule says to redo 10 weeks. The dependency rule, 6: screens and network do not use the data and stand. The third row, early cutoff, is the most valuable. The team redoes the data, compares, and finds that what the others were using stayed the same. It stops there, at 3 weeks. The last row shows the opposite: changing the promise brings everything down.
 
 ```svg alt="Eight pieces linked by dependency. Data changed; integration and packages, which depend on it, are in red; screens, network and the rest stay grey" legenda="Follow the thick lines from data. Only what lies on their path needs reviewing. Screens and network come later in the calendar and do not depend on data."
 <svg viewBox="0 0 400 362" font-family="system-ui"><rect width="400" height="362" fill="#0f1419"/><path d="M198 56L86 82" stroke="#5b6b7d" stroke-width="2" fill="none"/><circle cx="86" cy="82" r="4.5" fill="#5b6b7d"/><path d="M198 56L322 82" stroke="#5b6b7d" stroke-width="2" fill="none"/><circle cx="322" cy="82" r="4.5" fill="#5b6b7d"/><path d="M86 126L74 152" stroke="#5b6b7d" stroke-width="2" fill="none"/><circle cx="74" cy="152" r="4.5" fill="#5b6b7d"/><path d="M86 126L220 152" stroke="#5b6b7d" stroke-width="2" fill="none"/><circle cx="220" cy="152" r="4.5" fill="#5b6b7d"/><path d="M74 196L74 222" stroke="#fb8b8b" stroke-width="3" fill="none"/><circle cx="74" cy="222" r="4.5" fill="#fb8b8b"/><path d="M322 126L322 222" stroke="#5b6b7d" stroke-width="2" fill="none"/><circle cx="322" cy="222" r="4.5" fill="#5b6b7d"/><path d="M220 196L198 292" stroke="#5b6b7d" stroke-width="2" fill="none"/><circle cx="198" cy="292" r="4.5" fill="#5b6b7d"/><path d="M74 266L198 292" stroke="#fb8b8b" stroke-width="3" fill="none"/><circle cx="198" cy="292" r="4.5" fill="#fb8b8b"/><path d="M322 266L198 292" stroke="#5b6b7d" stroke-width="2" fill="none"/><circle cx="198" cy="292" r="4.5" fill="#5b6b7d"/><rect x="132" y="12" width="132" height="44" rx="8" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5"/><text x="198" y="39" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">promise</text><rect x="20" y="82" width="132" height="44" rx="8" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5"/><text x="86" y="109" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">flow</text><rect x="256" y="82" width="132" height="44" rx="8" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5"/><text x="322" y="109" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">legal limit</text><rect x="8" y="152" width="132" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="2.5"/><text x="74" y="179" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">data</text><rect x="154" y="152" width="132" height="44" rx="8" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5"/><text x="220" y="179" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">screens</text><rect x="8" y="222" width="132" height="44" rx="8" fill="#3f2529" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="74" y="249" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">integration</text><rect x="256" y="222" width="132" height="44" rx="8" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5"/><text x="322" y="249" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">network</text><rect x="132" y="292" width="132" height="44" rx="8" fill="#3f2529" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="198" y="319" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">packages</text><text x="12" y="356" font-size="15" text-anchor="start" fill="#fb8b8b">yellow changed; red needs reviewing</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M74 196V222M74 266L198 292"/></circle></svg>
@@ -190,7 +167,7 @@ The calendar rule says to redo 10 weeks. The dependency rule, 6: screens and net
 Early cutoff has a condition that teams forget: it only works if someone **compares** the new version with the old one, in the parts the other pieces use. Without the comparison, "the document changed" becomes "everything changed", and the whole architecture is reopened over a comma. Ask whoever makes a correction for a sentence in this form: "X changed; anyone who only uses Y need not look".
 
 ::: limite What the record does not guarantee
-The program only sees the links that were written down. A study that we will meet in "Break it on purpose" followed thousands of changes in a large system and found change spreading between parts with no documented link. Treat the calculated list as the minimum to review, and leave one open question for the neighbours: "does this touch anything of yours that is not here?".
+The table only shows the links that were written down. A study that we will meet in "Break it on purpose" followed thousands of changes in a large system and found change spreading between parts with no documented link. Treat the calculated list as the minimum to review, and leave one open question for the neighbours: "does this touch anything of yours that is not here?".
 :::
 
 ## The pilot only pays if it reveals half the damage
@@ -200,23 +177,22 @@ Call $c$ the cost of the pilot, $R$ the rework that will come if nothing is done
 
 $$ q\,d\,R > c \qquad\Longleftrightarrow\qquad d > \frac{c}{q\,R} $$
 
-```python rodar
-plan, rework = 9, 13
-no_pilot = plan + rework
-cost = 0.3 * no_pilot
-print(f"pilot: {cost:.1f} weeks")
-print(f"must reveal more than {cost / rework:.0%}")
-for reveals in (1.0, 0.8, 0.5, 0.3):
-    total = cost + plan + (1 - reveals) * rework
-    balance = no_pilot - total
-    print(f"reveals {reveals:.0%}: {total:.1f} weeks, balance {balance:+.1f}")
+The pilot costs 30% of 22 weeks, that is, 6.6. The rework it tries to avoid is 13 weeks, which is 22 minus the plan of 9. Dividing 6.6 by 13 gives 51%, and that is the least it must reveal.
 
-print("and if the surprise may not exist?")
-for chance in (1.0, 0.7, 0.4):
-    minimum = cost / (chance * rework)
-    text = f"{minimum:.0%}" if minimum <= 1 else "impossible"
-    print(f"chance of a surprise {chance:.0%}: minimum {text}")
-```
+| The pilot reveals | Sum: pilot + plan + what slipped through | Total in weeks | Compared with 22 |
+|---|---|---|---|
+| 100% | 6.6 + 9 + 0 | 15.6 | saves 6.4 |
+| 80% | 6.6 + 9 + 2.6 | 18.2 | saves 3.8 |
+| 50% | 6.6 + 9 + 6.5 | 22.1 | loses 0.1 |
+| 30% | 6.6 + 9 + 9.1 | 24.7 | loses 2.7 |
+
+And if the surprise may not exist at all? The minimum rises, because some pilots will have nothing to reveal.
+
+| Chance that there is a surprise | Sum | Least the pilot must reveal |
+|---|---|---|
+| 100% | 6.6 ÷ 13 | 51% |
+| 70% | 6.6 ÷ 9.1 | 73% |
+| 40% | 6.6 ÷ 5.2 | impossible: above 100% |
 
 With the bank's numbers, the pilot must reveal more than 51% of the rework. If it reveals half, the team breaks even. If it reveals 30%, going straight ahead would have been better. And if the chance of a surprise is 40%, no pilot at this price pays, however faithful it is.
 
@@ -246,70 +222,52 @@ In words: **schedule the first return, when almost nothing has been checked; mov
 ## Measuring several times and stopping when it works is a way to fool yourself
 A team iterates. At the end of each cycle it measures 100 applications and compares them with the 90% target. In the fifth cycle, the measure gives 91, and everyone celebrates. It may be learning. It may be luck with patience.
 
-Suppose the worst: nothing improved, and the true rate is 85% all along. The program works out the chance that at least one of the measures reaches the target.
+Suppose the worst: nothing improved, and the true rate is 85% all along. What is the chance that at least one of the measures reaches the target?
 
-```python rodar
-from math import comb
+The binomial distribution gives the chance of 90 or more successes in 100 when each application has an 85% chance: 9.94%. A spreadsheet has this calculation ready. The rest is multiplication. Failing one measure has a chance of 90.06%; failing five in a row, 0.9006 multiplied by itself five times, or 59.2%. That leaves 40.8% for at least one pass.
 
+| What the team does | Chance of passing without having improved |
+|---|---|
+| Measures once | 9.9% |
+| Measures up to 2 times and stops on a pass | 18.9% |
+| Measures up to 5 times and stops on a pass | 40.8% |
+| Measures up to 10 times and stops on a pass | 64.9% |
+| Passes once and confirms with another 400 applications | 0.02% |
+| Does five cycles with that confirmation | 0.11% |
 
-def passes(p, n, target):
-    return sum(comb(n, k) * p**k * (1 - p) ** (n - k) for k in range(target, n + 1))
-
-
-one = passes(0.85, 100, 90)
-print(f"measure once: {one:.1%} chance of passing")
-for times in (2, 5, 10):
-    some = 1 - (1 - one) ** times
-    print(f"measure {times} times and stop on a pass: {some:.1%}")
-confirm = one * passes(0.85, 400, 360)
-print(f"pass and confirm with 400: {confirm:.2%}")
-five = 1 - (1 - confirm) ** 5
-print(f"five cycles under that rule: {five:.2%}")
-```
+The chance of also passing the confirmation, with 360 or more out of 400, is 0.21%. Multiplied by 9.94%, it gives the 0.02% in the table.
 
 Measuring once, the chance of passing by luck is about 10%. Measuring five times and stopping on a pass, it goes above 40%. **Anyone who iterates until the measure passes is, in part, drawing lots.** Clinical research knows this as repeated analysis of accumulating data. John Ludbrook points out that clinical trials adjust the yardstick when they peek at the data midway, and that in laboratories many people peek in secret and do not adjust [@ludbrook2003]. The sum above differs from his in one respect: each cycle gathers new applications, so the measures are independent.
 
-The defence is cheap and is in the last two lines of the output. When a cycle passes, measure again with more applications before declaring it. With a confirmation of 400, the chance of passing by luck falls to 0.02% per cycle. The price is one more week. The discussion of the margin of the measure is in [aula:togaf]. The new point is that **repeating the cycle raises the risk of fooling yourself, and the plan must provide for the confirmation**.
+The defence is cheap and is in the last two rows of the table. When a cycle passes, measure again with more applications before declaring it. With a confirmation of 400, the chance of passing by luck falls to 0.02% per cycle. The price is one more week. The discussion of the margin of the measure is in [aula:togaf]. The new point is that **repeating the cycle raises the risk of fooling yourself, and the plan must provide for the confirmation**.
 
 ## Where a return spends its time
 A change that needs 12 hours of work can take weeks. Christian Terwiesch and Christoph Loch followed change requests in the design of a car's climate control. The tasks, added up, did not exceed 10 days. The request sometimes took months, or a year, and up to 90% of that time was waiting [@terwiesch1999, p. 8]. In the numerical example they built, one trip through the process takes 64.2 working hours for 5.5 hours of work [@terwiesch1999, p. 12].
 
-The culprit is how busy each desk is. When a person works at a fraction $\rho$ of capacity, the time spent waiting in front of them is, for requests that arrive at no fixed time and tasks of quite variable length,
+The culprit is how busy each desk is. When a person works at a fraction $\rho$ of capacity, the time spent waiting in front of them is, for requests that arrive at no fixed time and tasks whose length varies a good deal,
 
 $$ \text{wait} = \frac{\rho}{1-\rho}\times \text{task time} $$
 
-With half the diary full, the wait equals the task. At 90%, it is nine times the task. The program applies the formula to an invented route through the bank.
+With half the diary full, the wait equals the task. At 90%, it is nine times the task. The table applies the formula to an invented route through the bank.
 
-```python rodar
-def wait(load, work, variation=1.0):
-    # Pollaczek-Khinchine formula
-    return variation * load / (1 - load) * work
+| Desk | Load | Hours of work | Sum for the wait | Hours waiting |
+|---|---|---|---|---|
+| Process owner | 50% | 2 | 0.5 ÷ 0.5 × 2 | 2 |
+| Data team | 70% | 6 | 0.7 ÷ 0.3 × 6 | 14 |
+| Risk | 80% | 2 | 0.8 ÷ 0.2 × 2 | 8 |
+| Architecture | 90% | 1 | 0.9 ÷ 0.1 × 1 | 9 |
+| Finance | 60% | 1 | 0.6 ÷ 0.4 × 1 | 1.5 |
+| Total |  | 12 |  | 34.5 |
 
+Now compare two changes. In the first, the data team decides for architecture: the architecture desk leaves the route, and the data desk goes to 7 hours of work and 75% load, which gives 21 hours waiting. In the second, no desk goes above 70%: the wait at risk falls to 4.7 hours and the one at architecture to 2.3.
 
-desks = {
-    "process owner": (0.50, 2),
-    "data team": (0.70, 6),
-    "risk": (0.80, 2),
-    "architecture": (0.90, 1),
-    "finance": (0.60, 1),
-}
+| Route | Work | Waiting | Share of the time with someone working |
+|---|---|---|---|
+| As it is | 12 h | 34.5 h | 26% |
+| Data decides for architecture | 12 h | 32.5 h | 27% |
+| No desk above 70% | 12 h | 24.5 h | 33% |
 
-
-def route(name, desks):
-    worked = sum(t for _, t in desks.values())
-    idle = sum(wait(u, t) for u, t in desks.values())
-    share = worked / (worked + idle)
-    print(f"{name}: {worked} h of work, {idle:.1f} h waiting")
-    print(f"  someone is working {share:.0%} of the time")
-
-
-route("as it is", desks)
-merged = desks | {"data team": (0.75, 7)}
-del merged["architecture"]
-route("data decides for architecture", merged)
-slack = {n: (min(u, 0.70), t) for n, (u, t) in desks.items()}
-route("no desk above 70%", slack)
-```
+The formula is the case of the Pollaczek and Khinchine relation in which the standard deviation of the task length equals its mean. With tasks that always take the same time, the wait would fall by half.
 
 ```svg alt="Bars by desk: process with 2 hours of work and 2 waiting, data with 6 and 14, risk with 2 and 8, architecture with 1 and 9, finance with 1 and 1.5" legenda="The green part is work; the red part is waiting, with the hours beside it. Architecture spends 1 hour on the request and holds it for 9."
 <svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="130" y="53" font-size="15" text-anchor="end" fill="#e6edf3">process</text><rect x="140" y="34" width="22" height="26" fill="#34d399"/><rect x="162" y="34" width="22" height="26" fill="#3f2529" stroke="#fb8b8b" stroke-width="1.5" stroke-dasharray="5 4"/><text x="190" y="53" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">2</text><text x="130" y="93" font-size="15" text-anchor="end" fill="#e6edf3">data</text><rect x="140" y="74" width="66" height="26" fill="#34d399"/><rect x="206" y="74" width="154" height="26" fill="#3f2529" stroke="#fb8b8b" stroke-width="1.5" stroke-dasharray="5 4"/><text x="366" y="93" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">14</text><text x="130" y="133" font-size="15" text-anchor="end" fill="#e6edf3">risk</text><rect x="140" y="114" width="22" height="26" fill="#34d399"/><rect x="162" y="114" width="88" height="26" fill="#3f2529" stroke="#fb8b8b" stroke-width="1.5" stroke-dasharray="5 4"/><text x="256" y="133" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">8</text><text x="130" y="173" font-size="15" text-anchor="end" fill="#e6edf3">architecture</text><rect x="140" y="154" width="11" height="26" fill="#34d399"/><rect x="151" y="154" width="99" height="26" fill="#3f2529" stroke="#fb8b8b" stroke-width="1.5" stroke-dasharray="5 4"/><text x="256" y="173" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">9</text><text x="130" y="213" font-size="15" text-anchor="end" fill="#e6edf3">finance</text><rect x="140" y="194" width="11" height="26" fill="#34d399"/><rect x="151" y="194" width="16.5" height="26" fill="#3f2529" stroke="#fb8b8b" stroke-width="1.5" stroke-dasharray="5 4"/><text x="173.5" y="213" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">1.5</text><rect x="20" y="244" width="16" height="16" fill="#34d399"/><text x="44" y="257" font-size="15" text-anchor="start" fill="#a9b7c6">hours of work</text><rect x="200" y="244" width="16" height="16" fill="#3f2529" stroke="#fb8b8b" stroke-width="1.5"/><text x="224" y="257" font-size="15" text-anchor="start" fill="#a9b7c6">hours waiting</text></svg>
@@ -321,7 +279,7 @@ Go back to the 9-week plan. If each return passes through five desks, it does no
 
 # linhas
 ## The calendar rule never forgets, and almost always exaggerates
-The program compared two rules for going back. It is worth proving what each one guarantees, because the proof tells you when to use which.
+The table of the eight pieces compared two rules for going back. It is worth proving what each one guarantees, because the proof tells you when to use which.
 
 Take a design with pieces $1, 2, \dots, n$, numbered in the order they were made. Write $i \to j$ when piece $j$ uses piece $i$, and suppose that every piece only uses earlier ones: $i \to j$ implies $i < j$. If piece $k$ changes, a piece is **at risk** when there is a path from $k$ to it.
 
@@ -375,7 +333,7 @@ A judge finds, halfway through a case, that an earlier act is invalid. What fall
 
 Article 281 says that, once an act is annulled, those that depend on it lose effect, and that the nullity of one part does not harm the parts that are independent. That is the set at risk. Article 282 obliges the judge to **declare which acts are affected** and what must be done to repeat or correct them, and forbids repeating the act when the flaw did not harm the party. That is the impact list and early cutoff. Article 283 orders the annulment only of what cannot be kept.
 
-| Rule in the code | Rule for the ADM |
+| Rule in the law | Rule for the ADM |
 |---|---|
 | Acts depending on the annulled one fall | Review those who use the corrected decision |
 | Independent acts do not fall | Say what is still valid, in writing |
@@ -592,7 +550,7 @@ The case of the iron plant showed the price of a board that does not know it is 
 Notice what the architect did not say: that iterating is modern, that the method demands it, that it will work. She gave a time for the slice, a way of giving notice and a request.
 
 ## The reopening minutes
-These are the smallest minutes that satisfy the rules of the Code of Civil Procedure, translated. Five lines, written on the day.
+These are the smallest minutes that satisfy the rules of Brazil's Code of Civil Procedure, translated. Five lines, written on the day.
 
 | Line | Example |
 |---|---|

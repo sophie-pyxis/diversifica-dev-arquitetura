@@ -113,41 +113,28 @@ Read this with two precautions. The account of the game gives neither sample nor
 
 # rodar
 ## Move the yardstick and see who stays in front
-The program from the first pass treated the step from 4 to 5 as equal to the step from 1 to 2. Nobody measured that. Going from "does not work" to "works sometimes" may be cheap, and going from "very good" to "excellent" may be worth more or cost more.
+The sum from the first pass treated the step from 4 to 5 as equal to the step from 1 to 2. Nobody measured that. Going from "does not work" to "works sometimes" may be cheap, and going from "very good" to "excellent" may be worth more or cost more.
 
-The experiment below tests the assumption. Each of the four steps between levels can be worth 1, 2 or 3. That gives $3^4 = 81$ yardsticks, all of which respect the order of the levels. For each one, the program works out the heat again and notes the first two.
+The experiment below tests the assumption. Each of the four steps between levels can be worth 1, 2 or 3. That gives $3^4 = 81$ yardsticks, all of which respect the order of the levels. For each one, we work out the heat again and note the first two.
 
-```python rodar
-from collections import Counter
-from itertools import product
+You can count them without testing each one. "Booking" is almost always in front, so the contest is for the second place. The heat of "Supplies" is 3 times the sum of the first two steps. That of "Beds" is 5 times the last step.
 
-heat_map = {
-    "Booking": (5, 2, 4),
-    "Beds": (5, 4, 5),
-    "Supplies": (3, 1, 3),
-    "Archive": (1, 1, 2),
-    "Results": (4, 4, 4),
-}
+| The last step is worth | Heat of Beds | Combinations of the first two steps in which Supplies wins | Tie | Beds wins |
+|---|---|---|---|---|
+| 1 | 5 | 9 | 0 | 0 |
+| 2 | 10 | 6 | 0 | 3 |
+| 3 | 15 | 1 | 2 | 6 |
+| **Sum, out of 27** | | 16 | 2 | 9 |
+| **Times the 3 values of the third step, out of 81** | | 48 | 6 | 27 |
 
+The word "almost" still has to be corrected for. If the first step is worth 3 and the next two are worth 1, "Supplies" has $3 \times 4 = 12$ and "Booking" falls to $5 \times 2 = 10$. That is three yardsticks, one for each value of the last step. With 1, the pair is the same. With 2, "Beds" and "Booking" tie on 10. With 3, "Beds" and "Supplies" take both places.
 
-def pair(steps):
-    value = {1: 0}
-    for level, step in enumerate(steps, 2):
-        value[level] = value[level - 1] + step
-    heat = {
-        name: i * (value[target] - value[today]) for name, (i, today, target) in heat_map.items()
-    }
-    order = sorted(heat, key=heat.get, reverse=True)
-    if heat[order[1]] == heat[order[2]]:
-        return "tie for the second place"
-    return " + ".join(sorted(order[:2]))
-
-
-counts = Counter(pair(p) for p in product((1, 2, 3), repeat=4))
-print("yardsticks tested:", counts.total())
-for names, times in counts.most_common():
-    print(f"{names}: {times}")
-```
+| First two | Yardsticks, out of 81 |
+|---|---|
+| Booking and Supplies | 47 |
+| Booking and Beds | 26 |
+| Tie for the second place | 7 |
+| Beds and Supplies | 1 |
 
 "Booking" and "Supplies", the choice of the first pass, win in 47 of the 81 yardsticks, or 58%. In 26, the second place goes to "Beds". In 7, there is a tie. In a single yardstick, "Beds" and "Supplies" leave "Booking" out.
 
@@ -174,55 +161,26 @@ Make this table only for the border between what goes in and what stays out. Tha
 ## Add the price and the order changes again
 The family in winter wanted more comfort for the same money. Heat forgot the second half of the sentence. Suppose that closing each distance has these costs, in units of £100,000, and that the budget is 9. The numbers are invented.
 
-```python rodar
-from itertools import combinations
+| Capability | Heat | Cost | Points per unit spent |
+|---|---|---|---|
+| Booking | 10 | 9 | 1.1 |
+| Supplies | 6 | 3 | 2.0 |
+| Beds | 5 | 4 | 1.25 |
+| Archive | 1 | 1 | 1.0 |
 
-items = {
-    "Booking": (10, 9),
-    "Supplies": (6, 3),
-    "Beds": (5, 4),
-    "Archive": (1, 1),
-}
-BUDGET = 9
+Now fill the budget of 9 in three ways.
 
+| Way of choosing | What goes in | Points | Cost |
+|---|---|---|---|
+| From hottest to coldest | Booking | 10 | 9 |
+| By what yields most per unit spent | Supplies, Beds, Archive | 12 | 8 |
+| The best of all the combinations that fit | Supplies, Beds, Archive | 12 | 8 |
 
-def total(names, column):
-    return sum(items[n][column] for n in names)
-
-
-def in_order(order):
-    chosen = []
-    for name in order:
-        if total(chosen, 1) + items[name][1] <= BUDGET:
-            chosen.append(name)
-    return chosen
-
-
-def best():
-    groups = [g for k in range(5) for g in combinations(items, k)]
-    fits = [g for g in groups if total(g, 1) <= BUDGET]
-    return max(fits, key=lambda g: total(g, 0))
-
-
-def ratio(name):
-    return items[name][0] / items[name][1]
-
-
-by_heat = in_order(sorted(items, key=lambda n: -items[n][0]))
-by_pound = in_order(sorted(items, key=ratio, reverse=True))
-for label, group in (
-    ("by heat", by_heat),
-    ("per pound spent", by_pound),
-    ("best set", best()),
-):
-    points, cost = total(group, 0), total(group, 1)
-    print(f"{label}: {', '.join(group)}")
-    print(f"   {points} points, cost {cost}")
-```
+The last row takes little work to check. "Booking" costs 9 and fits with nothing else. Without it, the other three fit together, and there is no way past 6 + 5 + 1 = 12.
 
 In order of heat, "Booking" uses up the whole budget and delivers 10 points. Choosing by points per pound, three capabilities fit, with 12 points, and there is still 1 left over. The hottest capability in the hospital was left out of the best combination.
 
-This is a classic problem, the **knapsack**: choosing items with a value and a weight to fit within a limit. Ranking by the ratio of value to weight tends to do well, and can go wrong when a large item narrowly fails to fit. With four or ten items, testing every combination is possible, as the program does. With ten, there are 1,024.
+This is a classic problem, the **knapsack**: choosing items with a value and a weight to fit within a limit. Ranking by the ratio of value to weight tends to do well, and can go wrong when a large item narrowly fails to fit. With four or ten items, checking every combination is possible. With four, there are 16; with ten, 1,024, and then a spreadsheet helps.
 
 ::: exemplo When the ratio also goes wrong
 Budget 10. Item X is worth 9 and costs 4. Item Y is worth 8 and costs 5. Item W is worth 19 and costs 10. The ratio puts X in front (2.25 per unit), then W (1.9), then Y (1.6). X goes in, W no longer fits, Y goes in: 17 points. The best was W alone, with 19. The defect appears when there is an item that is large and good, which is exactly the case of projects that change an organisation.
@@ -305,38 +263,20 @@ If the stretches to be covered differ, with $a_A < m_A$ and $a_B < m_B$, and B's
 Give value $t$ to the step that only B covers and value 1 to each of the others. A's distance stays fixed, at most 4. B's is at least $t$. Choose $t$ greater than $4\,w_A / w_B$. Then $h_B \ge w_B\, t > 4\,w_A \ge h_A$.
 :::
 
-Apply this to Santa Aurora. The program compares the ten pairs and treats as a separate case whatever is already on target: zero distance is zero on any yardstick.
+Apply this to Santa Aurora. The table compares the ten pairs and treats as a separate case whatever is already on target: zero distance is zero on any yardstick.
 
-```python rodar
-from itertools import combinations
-
-heat_map = {
-    "Booking": (5, 2, 4),
-    "Beds": (5, 4, 5),
-    "Supplies": (3, 1, 3),
-    "Archive": (1, 1, 2),
-    "Results": (4, 4, 4),
-}
-
-
-def beats(a, b):
-    ia, ha, ma = heat_map[a]
-    ib, hb, mb = heat_map[b]
-    if ma == ha:
-        return False
-    if mb == hb:
-        return True
-    return ia >= ib and ha <= hb and ma >= mb
-
-
-for a, b in combinations(heat_map, 2):
-    if beats(a, b):
-        print(f"{a} above {b}: firm")
-    elif beats(b, a):
-        print(f"{b} above {a}: firm")
-    else:
-        print(f"{a} and {b}: depends on the yardstick")
-```
+| Pair | Result | Why |
+|---|---|---|
+| Booking and Beds | Depends on the yardstick | One covers 2 to 4, and the other, 4 to 5 |
+| Booking and Supplies | Depends on the yardstick | Only Supplies covers the step from 1 to 2 |
+| Booking and Archive | Depends on the yardstick | Only Archive covers the step from 1 to 2 |
+| Beds and Supplies | Depends on the yardstick | No step in common |
+| Beds and Archive | Depends on the yardstick | No step in common |
+| Supplies above Archive | Firm | Weighs more and covers everything Archive covers |
+| Booking above Results | Firm | Results is already on target |
+| Beds above Results | Firm | Results is already on target |
+| Supplies above Results | Firm | Results is already on target |
+| Archive above Results | Firm | Results is already on target |
 
 Five pairs are firm. Four of them only say that "Results", already on target, comes last. The fifth is "Supplies above Archive". **All the rest of the order depends on the yardstick.** That includes the contest that filled the first pass.
 
@@ -672,7 +612,7 @@ Recommend what to do, on one page. Say what is firm, what depends on assumptions
 **What would change the conclusion:** if the next budget resembles the previous one as much as before, the map is decorating inertia.
 :::
 
-::: aberto Do those who use the service give different scores from those who run it?
+::: aberto Do those who use the service give different scores from those who operate it?
 **Why it is open:** the organisations studied assess in meetings between architects and business owners [@kotusev2024, p. 208-209]; the paper does not describe the presence of the people served.
 **Method:** the same level descriptions, applied separately to both groups.
 **Data:** scores by capability and by group, with an observed indicator to settle differences.

@@ -197,35 +197,16 @@ where $[\cdot]$ is 1 when the condition is true and 0 when it is false. There ar
 
 There is a defence for this: the team has only four ways to act, and keeping more than you use is noise. The problem appears near the line. Suppose each score is right with probability 0.6 and wrong by one point, up or down, with probability 0.2 on each side. These numbers were invented for the lesson; what matters is the shape of the answer.
 
-```python rodar
-ERROR = {-1: 0.2, 0: 0.6, 1: 0.2}
+Do the sum with pencil and paper. For each score, ask whether one point more or less crosses the line between 3 and 4. A 4 crosses if it falls; a 3 crosses if it rises. In both cases the chance is 0.2. The other scores never cross.
 
-
-def place(power, interest):
-    return power >= 4, interest >= 4
-
-
-def chance_of_moving(power, interest):
-    total = 0
-    for a, pa in ERROR.items():
-        for b, pb in ERROR.items():
-            new = place(power + a, interest + b)
-            if new != place(power, interest):
-                total += pa * pb
-    return total
-
-
-people = [
-    ("Head of Culture", 5, 5),
-    ("Finance", 4, 2),
-    ("Librarians", 2, 5),
-    ("Readers", 3, 5),
-    ("Data officer", 2, 2),
-    ("Union", 3, 3),
-]
-for name, p, i in people:
-    print(f"{name:15} {chance_of_moving(p, i):.2f}")
-```
+| Person | Power, interest | Can the power cross? | Can the interest cross? | Chance of changing place |
+|---|---|---|---|---|
+| Head of Culture | 5, 5 | No: falls to 4 | No: falls to 4 | 0 |
+| Finance | 4, 2 | Yes, if it falls to 3 | No: rises to 3 | 0.20 |
+| Librarians | 2, 5 | No: rises to 3 | No: falls to 4 | 0 |
+| Readers | 3, 5 | Yes, if it rises to 4 | No: falls to 4 | 0.20 |
+| Data officer | 2, 2 | No: rises to 3 | No: rises to 3 | 0 |
+| Union | 3, 3 | Yes, if it rises to 4 | Yes, if it rises to 4 | 0.36 |
 
 People far from the line do not move. People one point away on one of the scores change place one time in five. Those one point away on both, like the union, move 36% of the time, because $1 - 0.8 \times 0.8 = 0.36$.
 
@@ -242,36 +223,18 @@ The indices add up to 1, because each order has exactly one pivotal person.
 
 Apply it to the library. The system goes live if there is a yes from the Head of Culture, a yes from Finance, a favourable opinion from the data protection officer and acceptance by at least one of the three branch managers, for the pilot.
 
-```python rodar
-from fractions import Fraction
-from itertools import permutations
+There are six people and so $6! = 720$ possible orders. The table shows in how many of them each person is the pivotal one.
 
-VETO = {"Culture", "Finance", "Data officer"}
-BRANCHES = {"North", "South", "East"}
+| Person | Orders in which they are pivotal | Index | As a decimal |
+|---|---|---|---|
+| Head of Culture | 228 of 720 | 19/60 | 0.317 |
+| Finance | 228 of 720 | 19/60 | 0.317 |
+| Data officer | 228 of 720 | 19/60 | 0.317 |
+| North manager | 12 of 720 | 1/60 | 0.017 |
+| South manager | 12 of 720 | 1/60 | 0.017 |
+| East manager | 12 of 720 | 1/60 | 0.017 |
 
-
-def approves(group):
-    return VETO <= group and bool(group & BRANCHES)
-
-
-def index(people):
-    times = dict.fromkeys(people, 0)
-    orders = list(permutations(people))
-    for order in orders:
-        group = set()
-        for person in order:
-            group.add(person)
-            if approves(group):
-                times[person] += 1
-                break
-    return {p: Fraction(v, len(orders)) for p, v in times.items()}
-
-
-for person, share in index(sorted(VETO | BRANCHES)).items():
-    print(f"{person:12} {str(share):6} {float(share):.3f}")
-```
-
-The data protection officer, with a power score of 2, has the same index as the Head of Culture, with a score of 5: 19/60, close to 32%. Each branch manager, also with a score of 2, gets 1/60. You can check one of them by hand: the North manager is pivotal only when the three people with a veto came before and the other two managers come after. That is $3! \times 2! = 12$ orders out of 720, or 1/60.
+The data protection officer, with a power score of 2, has the same index as the Head of Culture, with a score of 5: 19/60, close to 32%. Each branch manager, also with a score of 2, gets 1/60. You can check one of them by hand: the North manager is pivotal only when the three people with a veto came before and the other two managers come after. That is $3! \times 2! = 12$ orders out of 720, or 1/60. The three managers add up to 36 orders. The other 684 are shared equally among the three people with a veto, because the rule treats all three the same way: 228 each, or 19/60.
 
 ```svg alt="Four rows compare the power score from 1 to 5 with the calculated index. Culture and Finance score 5 with an index of 19 over 60. The data protection officer scores 2 with the same index. Each branch manager scores 2 with an index of 1 over 60" legenda="Compare the two columns in the highlighted row. The score puts the data protection officer next to a branch manager. The rule puts him next to the Head of Culture."
 <svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><text x="150" y="28" font-size="16" font-weight="700" fill="#facc15">Power score</text><text x="282" y="28" font-size="16" font-weight="700" fill="#6aaeff">Index</text><text x="14" y="77" font-size="16" fill="#e6edf3">Culture</text><rect x="150" y="60" width="16" height="24" rx="3" fill="#facc15"/><rect x="170" y="60" width="16" height="24" rx="3" fill="#facc15"/><rect x="190" y="60" width="16" height="24" rx="3" fill="#facc15"/><rect x="210" y="60" width="16" height="24" rx="3" fill="#facc15"/><rect x="230" y="60" width="16" height="24" rx="3" fill="#facc15"/><rect x="282" y="60" width="46" height="24" rx="3" fill="#6aaeff"/><text x="336" y="78" font-size="16" font-weight="700" fill="#e6edf3">19/60</text><text x="14" y="137" font-size="16" fill="#e6edf3">Finance</text><rect x="150" y="120" width="16" height="24" rx="3" fill="#facc15"/><rect x="170" y="120" width="16" height="24" rx="3" fill="#facc15"/><rect x="190" y="120" width="16" height="24" rx="3" fill="#facc15"/><rect x="210" y="120" width="16" height="24" rx="3" fill="#facc15"/><rect x="230" y="120" width="16" height="24" rx="3" fill="#facc15"/><rect x="282" y="120" width="46" height="24" rx="3" fill="#6aaeff"/><text x="336" y="138" font-size="16" font-weight="700" fill="#e6edf3">19/60</text><rect x="6" y="166" width="388" height="52" rx="8" fill="#17202c" stroke="#f472b6" stroke-width="2"/><text x="14" y="197" font-size="16" fill="#e6edf3">Data officer</text><rect x="150" y="180" width="16" height="24" rx="3" fill="#facc15"/><rect x="170" y="180" width="16" height="24" rx="3" fill="#facc15"/><rect x="190" y="180" width="16" height="24" rx="3" fill="#24303d"/><rect x="210" y="180" width="16" height="24" rx="3" fill="#24303d"/><rect x="230" y="180" width="16" height="24" rx="3" fill="#24303d"/><rect x="282" y="180" width="46" height="24" rx="3" fill="#6aaeff"/><text x="336" y="198" font-size="16" font-weight="700" fill="#e6edf3">19/60</text><text x="14" y="257" font-size="16" fill="#e6edf3">Each manager</text><rect x="150" y="240" width="16" height="24" rx="3" fill="#facc15"/><rect x="170" y="240" width="16" height="24" rx="3" fill="#facc15"/><rect x="190" y="240" width="16" height="24" rx="3" fill="#24303d"/><rect x="210" y="240" width="16" height="24" rx="3" fill="#24303d"/><rect x="230" y="240" width="16" height="24" rx="3" fill="#24303d"/><rect x="282" y="240" width="3" height="24" rx="3" fill="#6aaeff"/><text x="292" y="258" font-size="16" font-weight="700" fill="#e6edf3">1/60</text></svg>

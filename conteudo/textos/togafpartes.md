@@ -6,7 +6,7 @@ Você já sabe que o padrão tem duas partes e que se entra pela pergunta. Falta
 **Padrão**: texto que uma entidade publica como referência comum e versiona. **Guia**: texto que orienta o uso do padrão em uma situação. **Moldura**: estrutura de ideias que o padrão propõe. **Biblioteca**: o conjunto maior em que padrão e guias convivem com estudos de caso, artigos e cartões de consulta. As definições são desta aula, para uso prático.
 :::
 
-No catálogo do The Open Group, o código do documento já dá uma pista. O padrão é o C220, classificado como padrão técnico [@c220]. O guia de capacidades é o G211, do tipo guia [@g211]. O texto introdutório da 10ª edição é o W212, do tipo artigo [@w212]. A letra parece indicar o tipo: C para padrão, G para guia, W para artigo. É uma inferência nossa a partir das fichas que abrimos, e não uma regra que tenhamos lido.
+No catálogo do The Open Group, a sigla do documento já dá uma pista. O padrão é o C220, classificado como padrão técnico [@c220]. O guia de capacidades é o G211, do tipo guia [@g211]. O texto introdutório da 10ª edição é o W212, do tipo artigo [@w212]. A letra parece indicar o tipo: C para padrão, G para guia, W para artigo. É uma inferência nossa a partir das fichas que abrimos, e não uma regra que tenhamos lido.
 
 Há uma surpresa nessas fichas. Os guias da série têm o tipo "guia", e a página do padrão diz que o TOGAF **se divide** em conteúdo fundamental e guias da série [@c220]. O mesmo documento é, portanto, um guia pela ficha e parte de um padrão pela página-mãe. Para quem precisa dizer "seguimos o padrão", isso importa, e a parte "Linha a linha" volta ao ponto.
 
@@ -119,50 +119,25 @@ Escolha uma dúvida real. Peça a três pessoas que escrevam, sem conversar, a p
 
 # rodar
 ## Apelidos valem mais que uma busca melhor
-O primeiro experimento compara dois índices do mesmo acervo. Um só tem títulos. O outro acrescenta **apelidos**: palavras que a sua equipe usa. Os títulos são de guias reais da série [@c220], alguns encurtados. Os apelidos e os pedidos são inventados.
+A primeira comparação é entre dois índices do mesmo acervo. Um só tem títulos. O outro acrescenta **apelidos**: palavras que a sua equipe usa. Os títulos são de guias reais da série [@c220], alguns encurtados. Os apelidos e os pedidos são inventados.
 
-```python rodar
-indice = {
-    "Business Capabilities, Version 2": "capacidade o que fazemos",
-    "Value Streams": "jornada etapas valor cliente",
-    "Architecture Skills Framework": "competência vaga cargo",
-    "Applying the TOGAF ADM using Agile Sprints": "ágil sprint",
-    "Enabling Enterprise Agility": "ágil time produto",
-    "Integrating Risk and Security": "segurança ameaça risco",
-    "Architecture Maturity Models": "maturidade nota diagnóstico",
-    "Business Scenarios": "requisito problema história",
-}
-pedidos = [
-    ("agile", "Applying the TOGAF ADM using Agile Sprints"),
-    ("jornada", "Value Streams"),
-    ("ameaça", "Integrating Risk and Security"),
-    ("vaga", "Architecture Skills Framework"),
-    ("maturity", "Architecture Maturity Models"),
-    ("requisito", "Business Scenarios"),
-    ("salário", None),
-]
+O índice tem oito guias. Seis pedidos têm resposta em um deles, e o sétimo não tem resposta em nenhum. Um pedido é achado quando a palavra aparece no texto do índice.
 
+| Palavra pedida | Guia que responde | Apelidos do guia | Só com títulos | Com apelidos |
+|---|---|---|---|---|
+| agile | Applying the TOGAF ADM using Agile Sprints | ágil, sprint | achou | achou |
+| jornada | Value Streams | jornada, etapas, valor, cliente | não achou | achou |
+| ameaça | Integrating Risk and Security | segurança, ameaça, risco | não achou | achou |
+| vaga | Architecture Skills Framework | competência, vaga, cargo | não achou | achou |
+| maturity | Architecture Maturity Models | maturidade, nota, diagnóstico | achou | achou |
+| requisito | Business Scenarios | requisito, problema, história | não achou | achou |
+| salário | nenhum | nenhum | não achou | não achou |
 
-def procurar(palavra, com_apelidos):
-    achados = []
-    for titulo, apelidos in indice.items():
-        campo = titulo + (" " + apelidos if com_apelidos else "")
-        if palavra in campo.lower():
-            achados.append(titulo)
-    return achados
+Refaça o teste com o seu índice: uma pessoa lê a palavra em voz alta, e outra procura na folha com o dedo.
 
+Com títulos, a busca acha 2 de 6: as duas palavras que por acaso coincidem com o inglês do título. Com uma linha de apelidos por guia, acha 6. O jeito de procurar não mudou. Mudou quem escreveu a etiqueta.
 
-existem = [p for p in pedidos if p[1]]
-for modo in (False, True):
-    certos = sum(t in procurar(p, modo) for p, t in existem)
-    nome = "título e apelidos" if modo else "só o título"
-    print(f"{nome}: achou {certos} de {len(existem)}")
-print("salário:", procurar("salário", True) or "não achado")
-```
-
-Com títulos, a busca acha 2 de 6: as duas palavras que por acaso coincidem com o inglês do título. Com uma linha de apelidos por guia, acha 6. Nenhum algoritmo mudou. Mudou quem escreveu a etiqueta.
-
-O número 6 de 6 é bonito demais, e o motivo é honesto dizer: nós escrevemos os apelidos conhecendo os pedidos. Na vida real, cada busca que falha deve **virar** um apelido novo. O índice melhora com os erros, desde que alguém os anote. A última linha importa tanto quanto as outras: para um assunto que não está ali, a resposta é "não achado".
+O número 6 de 6 é bonito demais, e o motivo é honesto dizer: nós escrevemos os apelidos conhecendo os pedidos. Na vida real, cada busca que falha deve **virar** um apelido novo. O índice melhora com os erros, desde que alguém os anote. A última linha da tabela importa tanto quanto as outras: para um assunto que não está ali, a resposta é "não achado".
 
 ## Seis caminhos que não passam pela caixa de busca
 O índice cobre o caso em que você tem uma palavra. Bates descreve seis estratégias que as pessoas usam de verdade para achar textos, e só uma delas é a busca por assunto [@bates1989]. Aplicadas a uma coleção como o TOGAF, elas viram atalhos. A coluna da direita é nossa.
@@ -187,18 +162,11 @@ $$ \frac{m}{a} \approx \frac{b}{N} \qquad \Rightarrow \qquad \hat N = \frac{a\,b
 
 É a conta usada para estimar quantos peixes há em um lago marcando alguns e pescando de novo. A técnica já foi levada à avaliação de buscas em revisões de literatura [@spoor1996].
 
-```python rodar
-casos = [
-    ("listas parecidas", 9, 8, 7),
-    ("listas diferentes", 9, 8, 3),
-    ("quase sem repetição", 9, 8, 1),
-]
-for nome, a, b, comuns in casos:
-    vistos = a + b - comuns
-    total = a * b / comuns
-    print(f"{nome}: vistos {vistos}, estimados {total:.1f},", end=" ")
-    print(f"faltariam {total - vistos:.1f}")
-```
+| Situação | Primeira pessoa | Segunda pessoa | Em comum | Vistos ao todo | Total estimado | Faltariam |
+|---|---|---|---|---|---|---|
+| Listas parecidas | 9 | 8 | 7 | 9 + 8 − 7 = 10 | 72 ÷ 7 = 10,3 | 0,3 |
+| Listas diferentes | 9 | 8 | 3 | 9 + 8 − 3 = 14 | 72 ÷ 3 = 24 | 10 |
+| Quase sem repetição | 9 | 8 | 1 | 9 + 8 − 1 = 16 | 72 ÷ 1 = 72 | 56 |
 
 Nas três situações, cada pessoa achou quase o mesmo número de documentos. O que muda é a repetição. Listas muito parecidas sugerem que quase tudo foi visto. Listas quase sem repetição são um alarme: o que falta é maior que o que se viu.
 
@@ -211,52 +179,29 @@ Ela supõe buscas independentes e documentos igualmente fáceis de achar. Duas p
 :::
 
 ## Em que ordem abrir os guias
-Você tem cinco guias candidatos e quer gastar poucas páginas até achar a resposta. Por qual começar? O programa usa o número de páginas das fichas públicas de cinco guias: 130, 143, 46, 37 e 88 [@g184; @g186; @g20f; @g210; @g217]. As chances de cada um ter a resposta são inventadas, para a pergunta "como fazer arquitetura junto com times ágeis?". Elas somam 90%: há 10% de chance de não estar em nenhum.
+Você tem cinco guias candidatos e quer gastar poucas páginas até achar a resposta. Por qual começar? A tabela usa o número de páginas das fichas públicas de cinco guias: 130, 143, 46, 37 e 88 [@g184; @g186; @g20f; @g210; @g217]. As chances de cada um ter a resposta são inventadas, para a pergunta "como fazer arquitetura junto com times ágeis?". Elas somam 90%: há 10% de chance de não estar em nenhum.
 
-```python rodar
-from itertools import permutations
+| Guia | Páginas | Chance de ter a resposta | Chance por página |
+|---|---|---|---|
+| G210 | 37 | 35% | 0,95% |
+| G20F | 46 | 25% | 0,54% |
+| G217 | 88 | 10% | 0,11% |
+| G186 | 143 | 15% | 0,10% |
+| G184 | 130 | 5% | 0,04% |
 
-guias = {
-    "G184": (130, 0.05),
-    "G186": (143, 0.15),
-    "G20F": (46, 0.25),
-    "G210": (37, 0.35),
-    "G217": (88, 0.10),
-}
+A média de páginas lidas se calcula assim: multiplique a chance de cada guia pelo total de páginas lidas até o fim dele e some. Os 10% em que nenhum responde pagam a leitura inteira, de 444 páginas. Na ordem da tabela, as páginas acumuladas são 37, 83, 171, 314 e 444. A soma fica 12,95 + 20,75 + 17,1 + 47,1 + 22,2 + 44,4 = 164,5, ou cerca de 165.
 
+| Como ordenar | Ordem de leitura | Páginas, em média |
+|---|---|---|
+| Pela sigla do guia | G184, G186, G20F, G210, G217 | 341 |
+| Do mais provável ao menos | G210, G20F, G186, G217, G184 | 166 |
+| Pela chance por página | G210, G20F, G217, G186, G184 | 165 |
 
-def paginas_esperadas(ordem):
-    lidas = esperado = 0
-    falta = 1.0
-    for g in ordem:
-        paginas, chance = guias[g]
-        lidas += paginas
-        esperado += chance * lidas
-        falta -= chance
-    return esperado + falta * lidas
+Cinco guias podem ser lidos em 5 × 4 × 3 × 2 × 1 = 120 ordens. Conferimos todas para esta aula, e nenhuma fica abaixo de 165.
 
+Ler na ordem das siglas custa, em média, 341 páginas. Começar pelo mais provável custa 166. A melhor regra possível divide a chance pelo número de páginas e economiza mais uma. A parte "Linha a linha" prova que essa razão é sempre ótima.
 
-por_codigo = sorted(guias)
-por_chance = sorted(guias, key=lambda g: -guias[g][1])
-por_razao = sorted(guias, key=lambda g: -guias[g][1] / guias[g][0])
-for nome, ordem in [
-    ("ordem do código", por_codigo),
-    ("mais provável", por_chance),
-    ("chance por página", por_razao),
-]:
-    print(f"{nome}: {' '.join(ordem)} = {paginas_esperadas(ordem):.0f}")
-
-
-def melhor():
-    return min(paginas_esperadas(o) for o in permutations(guias))
-
-
-print(f"melhor entre as 120 ordens: {melhor():.0f}")
-```
-
-Ler na ordem dos códigos custa, em média, 341 páginas. Começar pelo mais provável custa 166. A melhor regra possível divide a chance pelo número de páginas e economiza mais uma. A parte "Linha a linha" prova que essa razão é sempre ótima.
-
-A lição prática está no tamanho das diferenças. Pensar um minuto sobre onde a resposta deve estar corta a leitura pela metade. Refinar a conta depois disso rende quase nada. Gaste o minuto; dispense a planilha.
+A lição prática está no tamanho das diferenças. Pensar um minuto sobre onde a resposta deve estar corta a leitura pela metade. Refinar a conta depois disso rende quase nada. Gaste o minuto; dispense a casa decimal.
 
 ## Quando nem vale a pena abrir o padrão
 Falta a pergunta que vem antes de todas: consultar compensa? Consultar também é uma decisão com custo. Suponha que, sem ler, a equipe erre a escolha com probabilidade $e$, e que o erro custe $K$ horas de retrabalho. Ler custa $c$ horas e evita o erro com probabilidade $p$, a chance de o texto ter mesmo a resposta e de ela ser entendida. Ler compensa quando
@@ -278,26 +223,17 @@ $$ C(T) = \frac{R}{T} + \frac{u\,h\,\delta\,T}{2}, \qquad T^* = \sqrt{\frac{2R}{
 
 O valor ótimo vem de igualar a zero a derivada, $-R/T^2 + uh\delta/2 = 0$. É a mesma forma do problema clássico de quanto estocar por vez.
 
-```python rodar
-from math import sqrt
+Suponha uma revisão de 3 horas, 4 mudanças por ano, 30 consultas por ano e um quarto de hora perdido em cada consulta por mudança não registrada. A conta de seis meses, por exemplo, tem duas revisões por ano, que somam 6 horas, e um atraso médio de 1 mudança, que custa 30 × 0,25 × 1 = 7,5 horas.
 
-revisar = 3.0
-mudancas = 4
-consultas = 30
-erro = 0.25
+| Revisar a cada | Horas de revisão por ano | Horas perdidas nas consultas | Total por ano |
+|---|---|---|---|
+| 1 mês | 36 | 1,25 | 37,25 |
+| 3 meses | 12 | 3,75 | 15,75 |
+| 6 meses | 6 | 7,5 | 13,5 |
+| 12 meses | 3 | 15 | 18 |
+| 24 meses | 1,5 | 30 | 31,5 |
 
-
-def custo_anual(meses):
-    anos = meses / 12
-    atraso = mudancas * anos / 2
-    return revisar / anos + consultas * erro * atraso
-
-
-for meses in (1, 3, 6, 12, 24):
-    print(f"a cada {meses:2} meses: {custo_anual(meses):5.1f} h por ano")
-otimo = 12 * sqrt(2 * revisar / (consultas * erro * mudancas))
-print(f"melhor intervalo: {otimo:.1f} meses")
-```
+A fórmula do intervalo ótimo dá $\sqrt{6/30} \approx 0{,}447$ ano, ou 5,4 meses.
 
 Com estes números inventados, uma revisão a cada cinco ou seis meses custa menos. Mais importante é a forma da curva: entre 3 e 12 meses o custo muda pouco, e o erro grave está nas pontas. Repare também no papel de $u$. Um índice consultado trinta vezes por ano merece cuidado. Quando as consultas se aproximam de zero, o melhor intervalo cresce sem limite. É o jeito da conta dizer: apague.
 
@@ -319,7 +255,7 @@ A quinta linha merece cuidado. Uma frase pode ser verdadeira como fato sobre que
 ## Citar sem edição é citar quase nada
 "Segundo o TOGAF" não é uma referência. A frase pode apontar para um livro de 692 páginas, outro de 532 ou uma coleção de quase 1.800, com respostas diferentes para a mesma pergunta. Uma citação útil tem cinco peças:
 
-1. **Documento**: qual dos seis, ou qual guia, com o código quando houver.
+1. **Documento**: qual dos seis, ou qual guia, com a sigla quando houver, como C220 ou G184.
 2. **Edição e correção**: 10ª edição, com ou sem a correção de maio de 2025.
 3. **Lugar**: capítulo ou seção. Página muda com o formato.
 4. **Data de consulta**: coleções vivas mudam sem mudar de nome.
@@ -360,7 +296,7 @@ O governo dos Estados Unidos respondeu por escrito. Quando um regulamento federa
 A terceira linha é a sugestão desta aula. Ela aceita que o mundo muda e mantém a decisão dentro de casa. A escolha pesa mais quando a política serve de prova a uma auditoria ou a um regulador: ali, a remissão aberta deixa sem resposta a pergunta "o que valia no dia do fato?". Em contrato ou norma de verdade, quem redige essa frase é o jurídico.
 
 ## A regra da melhor ordem de leitura
-O experimento da parte "Veja rodar" sugeriu dividir a chance pelo número de páginas. A prova usa um argumento de troca, comum em problemas de ordenação.
+A comparação da parte "Veja rodar" sugeriu dividir a chance pelo número de páginas. A prova usa um argumento de troca, comum em problemas de ordenação.
 
 ::: teorema Ordem ótima de inspeção
 Há $n$ documentos. O documento $i$ tem $c_i > 0$ páginas e contém a resposta com probabilidade $p_i$. No máximo um deles a contém. Lê-se um por vez, inteiro, até achar. O número esperado de páginas é mínimo quando os documentos são lidos em ordem decrescente de $p_i / c_i$.
@@ -653,7 +589,7 @@ Uma resposta defensável, entre outras:
 
 **Dado.** Acerto conforme gabarito feito por duas pessoas independentes, tempo e a confiança que a pessoa declara. O cruzamento entre confiança e acerto testa se quem erra percebe que errou.
 
-**Ameaças.** Quem escreve os apelidos não pode conhecer as perguntas, ou o resultado se repete por construção, como no experimento da parte "Veja rodar". Estudantes não são arquitetas em exercício. O acesso ao texto depende de licença, que precisa ser obtida antes.
+**Ameaças.** Quem escreve os apelidos não pode conhecer as perguntas, ou o resultado se repete por construção, como na comparação da parte "Veja rodar". Estudantes não são arquitetas em exercício. O acesso ao texto depende de licença, que precisa ser obtida antes.
 
 **Um primeiro passo sem experimento.** Repetir a tarefa de Chequer com mais pessoas e medir a concordância entre elas. Ele viu a divergência e deixou a hipótese para um trabalho futuro [@chequer2013, p. 94]. Um número para essa concordância já seria contribuição.
 

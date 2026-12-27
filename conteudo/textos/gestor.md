@@ -113,7 +113,7 @@ Ela engana em quatro pontos.
 ### "Se eu fizer, sai mais rápido"
 A previsão está certa para a tarefa e errada para o trimestre. Uma pessoa que gerencia gerentes na Microsoft descreveu assim a parte mais difícil do cargo: a engenheira leva três dias, a gerente levaria um, e o trabalho é deixar que leve três [@kalliamvakou2019, p. 10]. Quem foi promovida por ser a melhor na tarefa sente isso como desperdício.
 
-O erro é de conta. Fazer economiza dois dias uma vez. Deixar fazer custa dois dias agora e rende todas as vezes seguintes, porque a pergunta para de subir. A parte "Rode e veja" põe um número nessa diferença.
+O erro é de conta. Fazer economiza dois dias uma vez. Deixar fazer custa dois dias agora e rende todas as vezes seguintes, porque a pergunta para de subir. A próxima parte põe um número nessa diferença.
 
 ### "Já sei onde o tempo se perde"
 As 8 horas travadas de cada pessoa são a premissa que decide o caso, e quase ninguém as mede. Sem medida, a estimativa vem do que dói em quem estima. Quem gerencia vê a espera que chega até a sua mesa. A espera por outra área, por um ambiente ou por uma revisão costuma ficar fora da vista. Esta é uma inferência da aula, e não achado de estudo; o roteiro da parte "Agora você" serve para testá-la no seu time.
@@ -167,25 +167,27 @@ São $N$ pessoas. Cada uma, trabalhando, precisa da gestora a uma taxa $a$ por h
 
 $$ \pi_{k-1}\,(N-k+1)\,a = \pi_k\, d \quad\Longrightarrow\quad \pi_k = \pi_0\,\frac{N!}{(N-k)!}\left(\frac{a}{d}\right)^{k} $$
 
-e $\pi_0$ sai de a soma dar 1. O tempo travado por pessoa é $\frac{1}{N}\sum_k k\,\pi_k$, e ele inclui a hora em que ela está sendo atendida. A dedução supõe pedidos ao acaso e durações muito variáveis (exponenciais).
+e $\pi_0$ sai de a soma dar 1. O tempo travado por pessoa é $\frac{1}{N}\sum_k k\,\pi_k$, e ele inclui a hora em que ela está sendo atendida. A dedução supõe pedidos ao acaso e durações que variam muito (exponenciais).
 
-```python rodar
-def fila(n, a, d):
-    """Tempo travado por pessoa e ocupação de quem gerencia."""
-    p = [1.0]
-    for k in range(n):
-        p.append(p[-1] * (n - k) * a / d)
-    total = sum(p)
-    travadas = sum(k * x for k, x in enumerate(p)) / total
-    return travadas / n, 1 - p[0] / total
+Faça a conta com um time pequeno, de 3 pessoas, um pedido a cada 10 horas ($a = 0{,}1$) e dedicação inteira ($d = 1$). Comece com peso 1 para "ninguém travado" e multiplique, a cada passo, pelas pessoas que ainda trabalham e por $a/d$:
 
+- ninguém travado: 1;
+- uma pessoa: $1 \times 3 \times 0{,}1 = 0{,}3$;
+- duas: $0{,}3 \times 2 \times 0{,}1 = 0{,}06$;
+- três: $0{,}06 \times 1 \times 0{,}1 = 0{,}006$.
 
-print("pessoas  dedicação  travado  gestora ocupada")
-for n in (3, 6, 9, 12):
-    for d in (1.0, 0.5):
-        t, u = fila(n, 0.1, d)
-        print(f"{n:7} {d:10.0%} {t:8.1%} {u:10.0%}")
-```
+Os pesos somam 1,366. A média de pessoas travadas é $(0{,}3 + 2 \times 0{,}06 + 3 \times 0{,}006) / 1{,}366 = 0{,}32$. Dividida por 3, dá 10,7% da semana de cada uma. A gestora está ocupada sempre que alguém está travado: $1 - 1/1{,}366 = 27\%$. As outras linhas repetem os mesmos passos, com mais parcelas, e cabem em uma planilha.
+
+| pessoas | dedicação | tempo travado | gestora ocupada |
+|---|---|---|---|
+| 3 | 100% | 10,7% | 27% |
+| 3 | 50% | 21,6% | 47% |
+| 6 | 100% | 14,1% | 52% |
+| 6 | 50% | 32,7% | 81% |
+| 9 | 100% | 19,2% | 73% |
+| 9 | 50% | 46,5% | 96% |
+| 12 | 100% | 26,6% | 88% |
+| 12 | 50% | 58,5% | quase 100% |
 
 Leia a linha de 6 pessoas. Com dedicação inteira, a gestora fica livre em quase metade do tempo, e mesmo assim cada pessoa passa 14% da semana travada. É ócio que compra rapidez. Se ela dedicar só metade da semana ao time, a espera mais que dobra: 32,7%.
 
@@ -196,30 +198,19 @@ Leia a linha de 6 pessoas. Com dedicação inteira, a gestora fica livre em quas
 Repare na forma. Dobrar o time de 6 para 12 quase dobra a espera com dedicação inteira, de 14,1% para 26,6%. A gerente ocupada demais não fica um pouco mais lenta: cada pessoa nova traz pedidos e entra na fila dos pedidos das outras.
 
 ## Quanto da semana guardar para código
-Agora some as duas produções, o trabalho do time e o código da gestora, e procure a divisão que rende mais.
+Agora some as duas produções, o trabalho do time e o que a gestora programa, e procure a divisão que rende mais.
 
-```python rodar
-def travado(n, a, d):
-    p = [1.0]
-    for k in range(n):
-        p.append(p[-1] * (n - k) * a / d)
-    return sum(k * x for k, x in enumerate(p)) / sum(p) / n
+Com duas pessoas e um pedido a cada 10 horas, por exemplo, o total equivale a 1,80 pessoa se a gestora não programa, a 2,14 se ela programa 60% da semana e a 2,00 se programa 80%. O melhor ponto está no meio. A tabela repete a busca para cada tamanho de time, testando a semana em fatias de 5%.
 
-
-def melhor(n, a):
-    """Fração de código que maximiza time + gestora."""
-
-    def total(d):
-        return n * (1 - travado(n, a, d)) + (1 - d)
-
-    dedicacoes = [i / 20 for i in range(1, 21)]
-    return 1 - max(dedicacoes, key=total)
-
-
-print("pessoas  pedido a cada 10 h  a cada 20 h")
-for n in (2, 3, 4, 5, 6, 8, 10):
-    print(f"{n:7} {melhor(n, 0.1):19.0%} {melhor(n, 0.05):12.0%}")
-```
+| pessoas | melhor parte para código, com pedido a cada 10 h | com pedido a cada 20 h |
+|---|---|---|
+| 2 | 60% | 70% |
+| 3 | 45% | 60% |
+| 4 | 25% | 50% |
+| 5 | 10% | 40% |
+| 6 | 0% | 30% |
+| 8 | 0% | 15% |
+| 10 | 0% | 0% |
 
 Com pedidos frequentes (um a cada 10 horas de trabalho), quem tem duas pessoas programa 60% da semana, e quem tem seis ou mais não programa. Com pedidos raros (um a cada 20), a mudança é mais lenta: com seis pessoas ainda cabem 30% de código. O conselho "gerente não programa" e o conselho "gerente precisa programar" saem do mesmo modelo, com times de tamanhos e autonomias diferentes.
 
@@ -240,36 +231,23 @@ As duas saídas têm preços muito diferentes. Atender duas vezes mais rápido e
 ## Atender ou ensinar: piora antes de melhorar
 Até aqui a frequência dos pedidos ficou parada. Na vida, ela se move. Sobe um pouco a cada sistema novo, a cada regra que ninguém escreveu. E desce quando alguém ensina, documenta ou delega uma decisão. Só que ensinar gasta as mesmas horas que atender.
 
-A simulação abaixo compara duas gerentes com times de 8 pessoas. A primeira só atende. A segunda separa 20% da semana para eliminar motivos de pedido.
+A tabela abaixo compara duas gerentes com times de 8 pessoas. A primeira só atende. A segunda separa 20% da semana para eliminar motivos de pedido.
 
-```python rodar
-def travado(n, a, d):
-    p = [1.0]
-    for k in range(n):
-        p.append(p[-1] * (n - k) * a / d)
-    return sum(k * x for k, x in enumerate(p)) / sum(p) / n
+Nos dois times, cada pessoa começa com um pedido a cada 10 horas, ou 0,100 por hora. Toda semana, a novidade soma 0,002. Quem ensina também corta 5% da frequência que havia. Na primeira semana, então, a frequência da primeira gerente vai a $0{,}100 + 0{,}002 = 0{,}102$, e a da segunda, a $0{,}100 + 0{,}002 - 0{,}005 = 0{,}097$. A cada semana, a conta da fila diz quanto tempo cada pessoa passa travada.
 
+| semanas depois do começo | só atende | ensina 20% |
+|---|---|---|
+| 0 | 17,3% | 23,6% |
+| 2 | 18,3% | 21,7% |
+| 4 | 19,3% | 20,0% |
+| 5 | 19,8% | 19,3% |
+| 8 | 21,3% | 17,2% |
+| 13 | 23,8% | 14,6% |
+| 26 | 30,5% | 10,5% |
 
-def simular(ensino, semanas=26, pessoas=8):
-    """Parte da semana vai para ensinar; o resto, para atender."""
-    a, serie = 0.10, []
-    for _ in range(semanas + 1):
-        serie.append(travado(pessoas, a, 1 - ensino))
-        a += 0.002 - 0.25 * ensino * a
-    return serie
+No começo, quem ensina parece pior: 23,6% de tempo travado contra 17,3%. Passa à frente depois de cinco semanas. Em seis meses a diferença é de quase três vezes. Se a diretoria olhar o painel na terceira semana, manda a segunda gerente parar.
 
-
-so_atende, ensina = simular(0.0), simular(0.2)
-print("semana  só atende  ensina 20%")
-for s in (0, 2, 4, 8, 13, 26):
-    print(f"{s:6} {so_atende[s]:10.1%} {ensina[s]:11.1%}")
-virada = next(s for s in range(27) if ensina[s] < so_atende[s])
-print("ensinar passa à frente na semana", virada)
-```
-
-Na primeira semana, quem ensina parece pior: 23,6% de tempo travado contra 17,3%. Passa à frente na quinta. Em seis meses a diferença é de três vezes. Se a diretoria olhar o painel na terceira semana, manda a segunda gerente parar.
-
-Isso tem nome e estudo de campo. Repenning e Sterman acompanharam duas iniciativas em uma divisão de uma montadora e fizeram 64 entrevistas com 56 pessoas. Chamaram de **armadilha de capacidade** o laço em que o esforço para bater a meta de hoje toma o tempo de cuidar do processo, o processo piora, e a meta de amanhã exige ainda mais esforço [@repenning2002, p. 3]. O atalho rende na hora, e o custo chega tarde, longe e misturado com outras causas. Uma das pessoas ouvidas resumiu o incentivo: ninguém recebe crédito por ter consertado um problema que nunca aconteceu [@repenning2002, p. 21].
+Isso tem nome e estudo de campo. Repenning e Sterman acompanharam duas iniciativas em uma divisão de uma montadora e fizeram 64 entrevistas com 56 pessoas. Chamaram de **armadilha de capacidade** o círculo em que o esforço para bater a meta de hoje toma o tempo de cuidar do processo, o processo piora, e a meta de amanhã exige ainda mais esforço [@repenning2002, p. 3]. O atalho rende na hora, e o custo chega tarde, longe e misturado com outras causas. Uma das pessoas ouvidas resumiu o incentivo: ninguém recebe crédito por ter consertado um problema que nunca aconteceu [@repenning2002, p. 21].
 
 A gerência é o cargo em que essa escolha se repete toda semana. A pergunta que protege contra a armadilha é curta: **quantas das minhas horas desta semana reduziram os pedidos da semana que vem?**
 
@@ -408,7 +386,7 @@ Em software, o estudo de referência ouviu 37 pessoas e depois recebeu 563 respo
 
 As três primeiras são assunto de aulas próprias: [aula:heroi], [aula:delegar] e [aula:feedbackdificil]. A quarta também: [aula:metricaspessoas]. O que as une é a régua. Cada semana dessas é boa por uma medida que não pergunta o que mudou no trabalho das outras pessoas.
 
-A heroína tem evidência direta. No estudo da Microsoft, gerentes que continuaram produzindo código descreveram exaustão, e reconheceram que sobravam menos oportunidades para o time crescer [@kalliamvakou2019, p. 11]. O laço se fecha sozinho: ela resolve, o time pergunta mais, ela tem menos tempo, e resolver parece ainda mais urgente. No modelo da fila, é um $a$ que sobe porque $d$ caiu.
+A heroína tem evidência direta. No estudo da Microsoft, gerentes que continuaram produzindo código descreveram exaustão, e reconheceram que sobravam menos oportunidades para o time crescer [@kalliamvakou2019, p. 11]. O círculo se fecha sozinho: ela resolve, o time pergunta mais, ela tem menos tempo, e resolver parece ainda mais urgente. No modelo da fila, é um $a$ que sobe porque $d$ caiu.
 
 ## O hábito que ajudava e agora atrapalha
 Uma dissertação do MIT, de 1979, estudou o que há de difícil na passagem de engenharia para gerência e chegou a uma distinção útil. Há conhecimento que *falta*, como ler um orçamento. E há conhecimento que *sobra*: um hábito bom aplicado no lugar errado [@beckham1979, p. 17].
@@ -439,7 +417,7 @@ O primeiro perguntou o que faz uma gerente ser *grande*. Entre pessoas que já p
 
 O segundo perguntou à população inteira, em todos os setores, se a chefia é "competente no trabalho dela" [@artz2016, p. 6]. A palavra técnica está no título da interpretação, e não na pergunta. Uma chefia que organiza bem pode receber nota máxima ali. A pergunta mais próxima do nosso caso, "sua chefia conseguiria fazer o seu trabalho?", só existia nos dados britânicos, com cerca de 1.600 pessoas, e também teve efeito positivo, bem menor: 0,06 quando entra junto com a outra, que fica em 0,28 [@artz2016, p. 5-6].
 
-A leitura que concilia os dois, e que é da aula: existe um **piso**. Abaixo dele, quem gerencia não entende o que está travado, avalia mal e perde o respeito do time. Acima dele, cada hora a mais de técnica rende pouco e custa horas de gente. Marina reserva 2 horas por semana para ler o código do time. Isso mantém o piso; não busca o teto.
+A leitura que concilia os dois, e que é da aula: existe um **piso**. Abaixo dele, quem gerencia não entende o que está travado, avalia mal e perde o respeito do time. Acima dele, cada hora a mais de técnica rende pouco e custa horas de gente. Marina reserva 2 horas por semana para ler código do time. Isso mantém o piso; não busca o teto.
 
 ## Dá para viver sem gerência no meio?
 Dá, em alguns lugares. A Buurtzorg, de cuidado domiciliar na Holanda, tem mais de 14 mil profissionais, times de 12 pessoas, cerca de 20 orientadores sem autoridade formal e só dois cargos de gestão. A Reaktor, de software, na Finlândia, tem cerca de 550 pessoas e nenhuma camada intermediária [@martela2022, p. 20-21].
@@ -518,7 +496,7 @@ O roteiro serve a quem gerencia e a quem quer entender a própria chefia. Leva c
 3. **Classifique cada linha em quatro destinos**: só eu posso resolver; alguém do time poderia, com uma regra ou acesso; depende de outra área; não precisava existir.
 4. **Olhe a sua agenda da mesma quinzena** e marque cada bloco: atendi, ensinei ou eliminei motivo, produzi eu mesma, informei para cima, outro.
 5. **Troque um bloco.** Um só. Tire um de "produzi" ou "informei" e ponha em "eliminei motivo", no destino mais cheio do passo 3.
-6. **Repita a contagem em seis semanas.** A simulação sugere não julgar antes da quinta.
+6. **Repita a contagem em seis semanas.** O modelo sugere não julgar antes da quinta.
 
 Aqui está a folha preenchida, com números inventados, do time de Marina.
 
@@ -529,7 +507,7 @@ Aqui está a folha preenchida, com números inventados, do time de Marina.
 | outra área | 22 | esperar ambiente de teste | negocia um prazo com a área, com os dados na mão |
 | não precisava existir | 9 | pedir confirmação do que já estava decidido | registra decisões em um lugar só |
 
-A linha mais cheia pede para ela sair do caminho. É o que a parte "Rode e veja" previa: reduzir pedidos vale tanto quanto atender mais rápido, e custa menos.
+A linha mais cheia pede para ela sair do caminho. É o que a conta da fila previa: reduzir pedidos vale tanto quanto atender mais rápido, e custa menos.
 
 **Quando não usar.** Em semana de incidente, em time que acabou de perder alguém ou logo depois de um corte. A contagem, ali, é lida como busca de culpados.
 

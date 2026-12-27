@@ -127,29 +127,17 @@ $$ E = \frac{T}{2} \cdot \frac{1 + c}{1 - c} $$
 A espera até a próxima data marcada é uniforme entre 0 e $T$, com média $T/2$. A partir dela, o número de cancelamentos seguidos é $k$ com chance $c^k(1-c)$, e a média disso é $c/(1-c)$. Cada um soma $T$. Então $E = T/2 + T\,c/(1-c) = \frac{T}{2} \cdot \frac{(1-c) + 2c}{1-c}$, que é a expressão do teorema.
 :::
 
-```python rodar
-import random
+Refaça a terceira linha no papel. Um cancelamento em cada três quer dizer $c = 1/3$. Então $(1 + 1/3) / (1 - 1/3) = 2$, e a espera é $3{,}5 \times 2 = 7$ dias.
 
+| ritmo | encontros cancelados | conta | espera média |
+|---|---|---|---|
+| 7 dias | nenhum | 3,5 × 1 | 3,5 dias |
+| 7 dias | 20% | 3,5 × 1,5 | 5,25 dias |
+| 7 dias | um em cada três | 3,5 × 2 | 7 dias |
+| 7 dias | metade | 3,5 × 3 | 10,5 dias |
+| 14 dias | nenhum | 7 × 1 | 7 dias |
 
-def espera(ritmo, cancela, vezes=20000):
-    """Espera média, em dias, com encontros cancelados."""
-    sorte = random.Random(11)
-    soma = 0
-    for _ in range(vezes):
-        dias = sorte.uniform(0, ritmo)
-        while sorte.random() < cancela:
-            dias += ritmo
-        soma += dias
-    return soma / vezes
-
-
-print("ritmo  cancela  sorteio  fórmula")
-for ritmo, c in ((7, 0), (7, 0.2), (7, 1 / 3), (7, 0.5), (14, 0)):
-    formula = ritmo * (1 + c) / (2 * (1 - c))
-    print(f"{ritmo:5} {c:8.0%} {espera(ritmo, c):8.1f} {formula:8.1f}")
-```
-
-O programa sorteia vinte mil fatos e confirma a fórmula. A terceira linha é a que interessa: **um encontro semanal que cai uma vez em cada três equivale a um quinzenal que nunca cai**. Os dois dão espera média de 7 dias. O quinzenal cumprido custa menos horas e ainda evita a mensagem que o cancelamento passa.
+Vinte mil fatos sorteados para cada linha deram os mesmos valores, com diferença de no máximo 0,1 dia. A terceira linha é a que interessa: **um encontro semanal que cai uma vez em cada três equivale a um quinzenal que nunca cai**. Os dois dão espera média de 7 dias. O quinzenal cumprido custa menos horas e ainda evita a mensagem que o cancelamento passa.
 
 ```svg alt="Curva da espera média do encontro semanal: 3,5 dias sem cancelamento, 7 dias com um terço cancelado e 14 dias com 60 por cento; uma linha tracejada marca os 7 dias do quinzenal" legenda="Siga a curva azul para a direita. No ponto verde, o semanal que falha uma vez em três empata com o quinzenal cumprido. Dali em diante, ele é pior."
 <svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><text x="16" y="24" font-size="15" text-anchor="start" fill="#a9b7c6">Espera média, em dias</text><path d="M48 40V226H376" stroke="#a9b7c6" stroke-width="2" fill="none"/><path d="M48 142H376" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/><path d="M48 184L64 181L80 179L97 176L113 173L129 169L145 166L161 162L178 157L194 153L210 148L226 143L242 137L259 130L275 123L291 115L307 106L323 97L340 85L356 73L372 58" stroke="#6aaeff" stroke-width="4" fill="none"/><path d="M228 142V226" stroke="#e6edf3" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="228" cy="142" r="7" fill="#34d399"/><text x="56" y="132" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">quinzenal que nunca cai: 7</text><text x="286" y="86" font-size="15" text-anchor="end" fill="#6aaeff" font-weight="700">semanal</text><text x="40" y="231" font-size="15" text-anchor="end" fill="#a9b7c6">0</text><text x="40" y="171" font-size="15" text-anchor="end" fill="#a9b7c6">5</text><text x="40" y="111" font-size="15" text-anchor="end" fill="#a9b7c6">10</text><text x="48" y="246" font-size="15" text-anchor="middle" fill="#a9b7c6">0%</text><text x="228.0" y="246" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">33%</text><text x="372.0" y="246" font-size="15" text-anchor="middle" fill="#a9b7c6">60%</text><text x="212" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">parte dos encontros semanais que cai</text></svg>
@@ -330,7 +318,7 @@ As pessoas entrevistadas por Assis e Braga separavam o comentário de quem o faz
 
 O acordo entre os dois estudos vale mais do que cada um. Um contou respostas de 303 pessoas; o outro ouviu quinze com calma. Quando métodos tão diferentes apontam para o preparo, dá para apostar nele com menos dúvida do que na maioria dos conselhos desta aula.
 
-A consequência incomoda quem coordena área que não domina. Você não vai conhecer o trabalho de Bia como ela. Pode dizer isso: "não sei avaliar a parte técnica; vi o efeito no posto. Quem do time pode olhar o código com você?" Admitir o limite custa menos crédito do que um palpite.
+A consequência incomoda quem coordena área que não domina. Você não vai conhecer o trabalho de Bia como ela. Pode dizer isso: "não sei avaliar a parte técnica; vi o efeito no posto. Quem do time pode olhar essa parte com você?" Admitir o limite custa menos crédito do que um palpite.
 
 ## A mesma frase, quatro vezes
 Veja o caso de quarta-feira melhorar aos poucos. Cada versão conserta uma coisa e deixa outra.

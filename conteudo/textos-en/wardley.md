@@ -111,45 +111,29 @@ The logic fits on one line. Compare the disagreement **within** each piece with 
 
 $$ \alpha = 1 - \frac{D_{\text{within}}}{D_{\text{by chance}}} $$
 
-A value of 1 is perfect agreement. Zero is what chance would give. The program uses five pieces, three from the case and two new ones, with invented scores.
+A value of 1 is perfect agreement. Zero is what chance would give. The table has five pieces, three from the case and two new ones, with invented scores.
 
-```python rodar
-from itertools import combinations
+| Piece | Readings | Spread between highest and lowest |
+|---|---|---|
+| Send messages | 3, 3, 3 | 0 |
+| Digital map | 3, 2, 2 | 1 |
+| Arrival time | 1, 2, 1 | 1 |
+| Customer records | 3, 1, 2 | 2 |
+| Payment | 3, 3, 2 | 1 |
 
-scores = {
-    "Send messages": [3, 3, 3],
-    "Digital map": [3, 2, 2],
-    "Arrival time": [1, 2, 1],
-    "Customer records": [3, 1, 2],
-    "Payment": [3, 3, 2],
-}
+The sum fits on one sheet of paper. There are 15 scores: three 1s, five 2s and seven 3s. In this measure, the distance between two scores depends on how many scores lie along the way. Add up the scores from one end to the other, take away half of the two ends and square the result:
 
+- **From 1 to 2:** $3 + 5 - (3 + 5)/2 = 4$, and $4^2 = 16$.
+- **From 2 to 3:** $5 + 7 - (5 + 7)/2 = 6$, and $6^2 = 36$.
+- **From 1 to 3:** $3 + 5 + 7 - (3 + 7)/2 = 10$, and $10^2 = 100$.
 
-def alpha(rows):
-    """Krippendorff alpha, with a rank distance."""
-    pool = [v for row in rows for v in row]
-    count_of = {v: pool.count(v) for v in range(4)}
+**Within the pieces** there are 15 pairs, three per piece. The totals are 0 for messages, 72 for the map, 32 for the arrival time, 152 for customer records and 72 for payment. Together they make 328, and the mean is $328/15 \approx 21.9$.
 
-    def dist(a, b):
-        a, b = min(a, b), max(a, b)
-        span = sum(count_of[g] for g in range(a, b + 1))
-        return (span - (count_of[a] + count_of[b]) / 2) ** 2
+**By chance**, the 15 scores form 105 pairs. There are $3 \cdot 5 = 15$ pairs of 1 with 2, $5 \cdot 7 = 35$ pairs of 2 with 3 and $3 \cdot 7 = 21$ pairs of 1 with 3. The total is $15 \cdot 16 + 35 \cdot 36 + 21 \cdot 100 = 3{,}600$, and the mean is $3{,}600/105 \approx 34.3$.
 
-    def mean(pairs):
-        d = [dist(a, b) for a, b in pairs]
-        return sum(d) / len(d)
+$$ \alpha = 1 - \frac{21.9}{34.3} \approx 0.36 $$
 
-    within = [p for x in rows for p in combinations(x, 2)]
-    return 1 - mean(within) / mean(combinations(pool, 2))
-
-
-value = alpha(scores.values())
-print(f"Agreement among the three people: {value:.2f}")
-for part, n in scores.items():
-    print(f"{part}: spread {max(n) - min(n)}")
-```
-
-The agreement is 0.36, which is low. In research that codes texts, the authors of the measure use 0.80 as an example of a high requirement and 0.70 as a relaxed one [@hayes2007, p. 7]. A meeting's map does not need research standards. It needs to show **where** the argument is. The spread for each piece does that: customer records ran from 1 to 3. Without them, alpha rises to 0.55, a sum you can redo by deleting the line. "Customer records" are probably two pieces: keeping names and addresses, which many sell, and knowing who prefers the back gate, which nobody sells.
+The agreement is 0.36, which is low. In research that codes texts, the authors of the measure use 0.80 as an example of a high requirement and 0.70 as a relaxed one [@hayes2007, p. 7]. A meeting's map does not need research standards. It needs to show **where** the argument is. The spread for each piece does that: customer records ran from 1 to 3. Without them, alpha rises to 0.55, a sum you can redo by crossing out the row and counting the 12 scores that are left. "Customer records" are probably two pieces: keeping names and addresses, which many sell, and knowing who prefers the back gate, which nobody sells.
 
 The measure makes sense only if each person assesses **alone** before speaking. Once the manager has said "this is a commodity", three equal scores measure hierarchy, not the market.
 
@@ -204,20 +188,16 @@ $$ V = s + \delta\left[(1-q)\,V + q \cdot 0\right] $$
 Solving, $V\,(1 - \delta + \delta q) = s$. The factor in brackets is positive, because $\delta < 1$. Building pays when the cost is less than $V$.
 :::
 
-The program uses a saving of 120 thousand a year and $\delta = 0.9$.
+The table uses a saving of 120 thousand a year and $\delta = 0.9$.
 
-```python rodar
-def years_that_count(q, discount=0.9):
-    """Multiplies the yearly saving: ceiling on the build cost."""
-    return 1 / (1 - discount + discount * q)
+| Chance per year, $q$ | Working | Years that count | Ceiling for building, in thousands |
+|---|---|---|---|
+| 0% | $1/0.10$ | 10.00 | 1,200 |
+| 10% | $1/0.19$ | 5.26 | 632 |
+| 30% | $1/0.37$ | 2.70 | 324 |
+| 50% | $1/0.55$ | 1.82 | 218 |
 
-
-saving = 120
-print("chance per year  years that count  ceiling for building")
-for q in (0.0, 0.1, 0.3, 0.5):
-    years = years_that_count(q)
-    print(f"{q:>15.0%}  {years:>16.2f}  {saving * years:>20.0f}")
-```
+The divisor is $0.1 + 0.9\,q$, and the ceiling is 120 times the years that count. Redo the 10% row on paper: $0.1 + 0.09 = 0.19$; $1/0.19 \approx 5.26$; $120/0.19 \approx 632$.
 
 ```svg alt="A curve falling from 1,200 thousand at zero chance to 632 at 10%, 324 at 30% and 218 at 50%. A dashed line at 400 thousand crosses the curve at 22%" legenda="Read the purple line: building costs 400 thousand. Left of the crossing, the ceiling is above the cost, and building pays. Right of it, building does not."
 <svg viewBox="0 0 400 306" font-family="system-ui"><rect width="400" height="306" fill="#0f1419"/><path d="M62 34V250H388" stroke="#a9b7c6" stroke-width="2.5" fill="none"/><path d="M62 182H376" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="6 5"/><polyline points="62 46 74 77 87 100 99 118 112 131 124 143 136 152 149 160 161 166 174 172 186 177 198 182 211 185 223 189 236 192 248 195 260 197 273 200 285 202 298 204 310 206 322 207 335 209 347 210 360 212 372 213" stroke="#facc15" stroke-width="4" fill="none"/><circle cx="62" cy="46" r="6" fill="#facc15"/><circle cx="124" cy="143" r="6" fill="#facc15"/><circle cx="248" cy="195" r="6" fill="#facc15"/><circle cx="372" cy="213" r="6" fill="#facc15"/><text x="78.4" y="49.99999999999997" font-size="15" text-anchor="start" fill="#e6edf3">1,200</text><text x="136.0" y="140.56" font-size="15" text-anchor="start" fill="#e6edf3">632</text><text x="248.0" y="218.92" font-size="15" text-anchor="middle" fill="#e6edf3">324</text><text x="370.0" y="232.94" font-size="15" text-anchor="middle" fill="#e6edf3">218</text><circle cx="200" cy="182" r="7" fill="#0f1419" stroke="#c084fc" stroke-width="3"/><text x="205.764" y="168.0" font-size="15" text-anchor="start" fill="#c084fc" font-weight="700">break-even at 22%</text><text x="62" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">0</text><text x="124" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">10%</text><text x="248" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">30%</text><text x="372" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">50%</text><text x="8" y="22" font-size="15" text-anchor="start" fill="#a9b7c6">ceiling for building, in £ thousand</text><text x="388" y="294" font-size="15" text-anchor="end" fill="#a9b7c6">chance per year that the market catches up</text></svg>
@@ -362,31 +342,25 @@ Read the case with an eye on who is speaking. It is the person who adopted the m
 ## Two rulers set at the same point agree by construction
 Go back to the origin of the axis. Certainty and ubiquity only grow, and both were defined to read 100% at the same moment. The author saw a strong correlation between them and read it as a sign of a common path [@wardley2018, ch. 7]. How much of that correlation would come free?
 
-It can be tested. The program creates two series that have no relation to each other. Each one only climbs, in random steps, and each is divided by its own final value, so that it ends at 100%. Then it measures the correlation. It does this with 2,000 pairs.
+It can be tested. For this lesson we drew 2,000 pairs of series with no relation to each other. Each series only climbs, in 40 random steps, and is divided by its own final value, so that it ends at 100%. Then we measured the correlation of each pair.
 
-```python rodar
-from random import Random
-from statistics import correlation, median
+| What was measured in 2,000 unrelated pairs | Correlation |
+|---|---|
+| The middle one, with half the pairs above and half below | 0.984 |
+| The lowest of all | 0.896 |
 
+You can see the effect with an ordinary die and a spreadsheet. Throw it six times for each series and keep a running total. One example:
 
-def rising(draw, steps=40):
-    """A series that only climbs, ending at 100%."""
-    total, series = 0.0, []
-    for _ in range(steps):
-        total += draw.expovariate(1)
-        series.append(total)
-    return [v / total for v in series]
+| Throw | Series A, die | A, running total | Series B, die | B, running total |
+|---|---|---|---|---|
+| 1 | 2 | 2 | 6 | 6 |
+| 2 | 5 | 7 | 1 | 7 |
+| 3 | 1 | 8 | 4 | 11 |
+| 4 | 6 | 14 | 2 | 13 |
+| 5 | 3 | 17 | 5 | 18 |
+| 6 | 3 | 20 | 2 | 20 |
 
-
-def experiment(pairs=2000):
-    draw = Random(7)
-    return [correlation(rising(draw), rising(draw)) for _ in range(pairs)]
-
-
-values = sorted(experiment())
-print(f"Median correlation: {median(values):.3f}")
-print(f"Lowest in 2,000 pairs: {values[0]:.3f}")
-```
+Both end at 20, which becomes 100%. The die for series A knew nothing about the die for series B, and one was nearly always high when the other was low. Even so, the correlation between the two running totals is 0.967. Dividing each column by its own end does not change that number, because correlation does not depend on the unit. What the division does is put both lines on the same drawing, ending at the same point.
 
 The median correlation between **unrelated** series is 0.984, and the lowest of the 2,000 pairs is 0.896. Any two things that only grow, set to finish together, seem to follow the same path.
 
@@ -521,7 +495,7 @@ When the decision has already been taken and the map will only decorate it. When
 
 # agora
 ## Exercises, from recognition to an exam question
-::: exercicio 1. Four sentences about the same piece
+::: exercicio Four sentences about the same piece
 The local health centre uses an electronic diary. Say which of the four ideas from the first part (diffusion, evolution, maturity, age) each sentence describes: (a) "we have used it since 2015"; (b) "seven out of ten centres in the city have it already"; (c) "twenty companies sell it, with similar contracts"; (d) "reception gets one appointment wrong a month".
 :::
 
@@ -529,7 +503,7 @@ The local health centre uses an electronic diary. Say which of the four ideas fr
 (a) age, (b) diffusion, (c) evolution, (d) process maturity. Only (c) helps to place the piece on the horizontal axis. (b) misleads most, because it seems to speak of the market: it measures how many centres adopted it, not whether the activity is standardised. A custom built piece may be in seven out of ten centres, built seven times in different ways.
 :::
 
-::: exercicio 2. Map or invention?
+::: exercicio Map or invention?
 A team drew: person, at the top; "app", right below; "database", above the app; "cloud", on the right; "strong brand", on the left, with no line. Point out three problems using this lesson's definition.
 :::
 
@@ -537,7 +511,7 @@ A team drew: person, at the top; "app", right below; "database", above the app; 
 **Height.** The app needs the database, and the database is above it. The rule "if A needs B, A sits above" was broken. **Anchor.** There is a person, and the need is missing: "app" is what the team offers. **Loose piece.** "Strong brand" is related to nothing. Either someone writes which piece it depends on and which depends on it, or it goes. A fourth problem is the name "cloud", which lumps together processing, storage and services at different stages.
 :::
 
-::: exercicio 3. How much to spend
+::: exercicio How much to spend
 A school wants to build its own enrolment system. It saves 50 thousand a year compared with the generic product, and $\delta = 0.9$. The team believes there is a 20% chance a year of a product appearing that meets the network's rules. (a) What is the ceiling for building? (b) The proposal costs 220 thousand. What chance a year would make the sum break even?
 :::
 
@@ -545,7 +519,7 @@ A school wants to build its own enrolment system. It saves 50 thousand a year co
 (a) $50 / (0.1 + 0.18) = 50/0.28 \approx 178.6$ thousand. The proposal of 220 thousand passes the ceiling. (b) $q^{*} = (50/220 - 0.1)/0.9 \approx 14\%$. The school should build only if it believes the chance is below 14% a year, which is the same as expecting it in about seven years. A good answer ends with a search: who already sells to networks with a similar rule?
 :::
 
-::: exercicio 4. Two scores and a boss
+::: exercicio Two scores and a boss
 Five people placed the same piece: 2, 2, 2, 2 and 0. The director says: "four against one, it is a product". What do you ask before agreeing?
 :::
 
@@ -553,7 +527,7 @@ Five people placed the same piece: 2, 2, 2, 2 and 0. The director says: "four ag
 The middle reading is 2, and the map may record 2. Two questions are still missing. Were the five readings independent, or did four people repeat the first? And what fact is behind the 0? If the person who gave 0 is the only one who has worked with the piece and saw that the products on sale do not cover the case, the piece has two parts, and the majority voted on one of them. A spread of 2 on the card is an invitation to split the piece.
 :::
 
-::: exercicio 5. Find the circularity
+::: exercicio Find the circularity
 A consultancy claims: "we studied 40 companies and, in all of them, the pieces at commodity had many suppliers and a standard price. This validates the stage model". What is the problem?
 :::
 
@@ -562,7 +536,7 @@ The pieces were placed at commodity **because** they had many suppliers and a st
 :::
 
 ## A qualifying question: the bus cooperative
-::: exercicio 6. Predicting how full the bus will be
+::: exercicio Predicting how full the bus will be
 Rota Mansa, a fictional bus cooperative, wants to tell people how full the next bus will be. The numbers are invented.
 
 - **Readings.** Three people gave 1, 1 and 3 to "predict crowding". The one who gave 3 had seen two products at a trade fair.

@@ -142,22 +142,15 @@ If $p\,h\,d \le w$, no amount justifies going up: waiting eats the whole gain. T
 
 First: there really is a ceiling on the amount, and it is not arbitrary. Second: the ceiling **depends on the risk**. Each level of $p$ has its own. Third, and least expected: the ceiling also depends on how **slow** the board is.
 
-The program below works out the ceiling for three levels of risk. It uses a loss of 60% of the amount, a check that avoids half of it, and two meeting scenarios. Amounts are in thousands of pounds.
+The table below shows the ceiling for three levels of risk. It uses a loss of 60% of the amount, a check that avoids half of it, and two meeting scenarios. Amounts are in thousands of pounds.
 
-```python rodar
-def ceiling(p, harm=0.6, avoid=0.5, fixed=20, wait=0.02):
-    """Amount above which going up pays, in £ thousand."""
-    gain = p * harm * avoid - wait
-    return None if gain <= 0 else round(fixed / gain)
+| Risk | Chance of going wrong | Ceiling with a meeting every 2 months | Ceiling with a monthly meeting |
+|---|---|---|---|
+| 1 | 5% | never goes up | 2,000 |
+| 2 | 15% | 800 | 286 |
+| 3 | 35% | 235 | 105 |
 
-
-risks = {1: 0.05, 2: 0.15, 3: 0.35}
-print("risk  meeting every 2 months  meeting every month")
-for level, p in risks.items():
-    slow = ceiling(p)
-    fast = ceiling(p, fixed=10, wait=0.01)
-    print(f"{level:>4}  {str(slow or 'never'):>22}  {fast:>19}")
-```
+With a meeting every two months, going up costs a fixed 20 thousand plus 2% of the amount. With a monthly one, 10 thousand plus 1%. Redo the row for risk 2 on paper: the harm avoided is $0.15 \cdot 0.6 \cdot 0.5 = 0.045$, or 4.5% of the amount. Take away the 2% for waiting and 2.5% is left. The ceiling is $20/0.025 = 800$. At risk 1, the harm avoided is 1.5%, less than the 2% for waiting, which is why no amount pays.
 
 In the column for a meeting every two months, a request with risk 1 should never go up. One with risk 2 goes up from 800 thousand, and one with risk 3 from 235 thousand. The case in the first pass stands almost entirely: the scans in the cloud, at 300 thousand and risk 3, go up; the opening hours, at 450 thousand and risk 2, stay.
 
@@ -196,26 +189,16 @@ This derivative is negative for $c < 1-b$ and positive for $1-b < c < 1+b$. For 
 Substitute. The first piece is $b^2(1-2b)$. In the second, set $u = 1-b-\theta$, which runs from $-b$ to $b$: $\int_{-b}^{b} u^2 du = \tfrac{2}{3}b^3$. The total is $b^2 - \tfrac{4}{3}b^3$. The derivative of that expression in $b$ is $2b - 4b^2 = 2b(1-2b)$, positive for $b < 1/2$. The loss grows with the bias up to $1/4 - 1/6 = 1/12$, at $b = 1/2$.
 :::
 
-The idea of restricting instead of forbidding or freeing is classic in economics, and the study by Dominguez-Martinez and Sloof summarises that lineage when it sets up their experiment [@dominguez2026]. The proof above was written for this lesson, for one particular case. The program checks the formula by direct summation.
+The idea of restricting instead of forbidding or freeing is classic in economics, and the study by Dominguez-Martinez and Sloof summarises that lineage when it sets up their experiment [@dominguez2026]. The proof above was written for this lesson, for one particular case. The table applies the formula to four biases. We checked the same values by a second route, averaging the loss directly over 20 thousand projects spread evenly between 0 and 1.
 
-```python rodar
-def loss(bias, limit=None, steps=20_000):
-    """Average of (decision - ideal) squared."""
-    total = 0
-    for i in range(steps):
-        ideal = (i + 0.5) / steps
-        decision = ideal + bias
-        if limit is not None:
-            decision = min(decision, limit)
-        total += (decision - ideal) ** 2
-    return total / steps
+| Bias $b$ | No limit, $b^2$ | With the best limit, $b^2 - \tfrac{4}{3}b^3$ | Board with no information, 1/12 |
+|---|---|---|---|
+| 0.1 | 0.0100 | 0.0087 | 0.0833 |
+| 0.2 | 0.0400 | 0.0293 | 0.0833 |
+| 0.3 | 0.0900 | 0.0540 | 0.0833 |
+| 0.5 | 0.2500 | 0.0833 | 0.0833 |
 
-
-print("bias  no limit  with limit  board with no information")
-for b in (0.1, 0.2, 0.3, 0.5):
-    free, fenced = loss(b), loss(b, 1 - b)
-    print(f"{b:>4}  {free:>8.4f}  {fenced:>10.4f}  {1 / 12:>25.4f}")
-```
+To redo the row for 0.3: $0.3^2 = 0.09$ and $0.3^3 = 0.027$. Four thirds of 0.027 is 0.036, and $0.09 - 0.036 = 0.054$.
 
 ```svg alt="Three lines of loss against the gap between interests. The dashed red line, no limit, climbs quickly to 0.25. The dotted purple line, the board in the dark, is flat at 0.083. The green line, with the best limit, stays below the other two and only touches the purple one at the end" legenda="Compare the heights at each point of the axis. The red line crosses the purple one near 0.29: there, anyone who sees only two options starts to centralise. The green line stays below both up to 0.5."
 <svg viewBox="0 0 400 306" font-family="system-ui"><rect width="400" height="306" fill="#0f1419"/><path d="M56 34V250H384" stroke="#a9b7c6" stroke-width="2.5" fill="none"/><path d="M56 181.7H372" stroke="#c084fc" stroke-width="3" stroke-dasharray="3 5"/><polyline points="56 250.0 72 249.5 87 247.9 102 245.4 118 241.8 134 237.2 149 231.6 164 224.9 180 217.2 196 208.5 211 198.8 226 188.0 242 176.2 258 163.4 273 149.6 288 134.7 304 118.8 320 101.9 335 83.9 350 65.0 366 45.0" stroke="#fb8b8b" stroke-width="3.5" fill="none" stroke-dasharray="9 5"/><polyline points="56 250.0 72 249.5 87 248.1 102 245.8 118 242.9 134 239.3 149 235.2 164 230.7 180 225.9 196 220.9 211 215.8 226 210.7 242 205.7 258 200.9 273 196.4 288 192.3 304 188.8 320 185.8 335 183.6 350 182.2 366 181.7" stroke="#34d399" stroke-width="4" fill="none"/><text x="8" y="22" font-size="15" text-anchor="start" fill="#a9b7c6">the board's average loss</text><text x="384" y="294" font-size="15" text-anchor="end" fill="#a9b7c6">gap between interests</text><text x="56" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">0</text><text x="118" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">0.1</text><text x="180" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">0.2</text><text x="242" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">0.3</text><text x="304" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">0.4</text><text x="366" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">0.5</text><text x="300" y="96" font-size="16" text-anchor="end" fill="#fb8b8b" font-weight="700">no limit</text><text x="66" y="172" font-size="16" text-anchor="start" fill="#c084fc" font-weight="700">board in the dark</text><text x="376" y="226" font-size="16" text-anchor="end" fill="#34d399" font-weight="700">with the best limit</text></svg>
@@ -232,14 +215,17 @@ The board knows $b$, the loss is symmetrical, there is a single decision and nob
 ## Each extra signature refuses more good things
 The second option turned down in the first pass was "the board approves everything". A variation is common: instead of a board that approves everything, a queue of signatures. Raaj Sah and Joseph Stiglitz studied what happens to errors in that case. When everyone has the same ability to judge, the structure in which anyone may approve accepts more bad projects, and the hierarchy in which everyone must approve refuses more good ones [@sah1984].
 
-The sum takes two lines. If each person approves a good project with probability $g$ and a bad one with probability $r$, and the assessments are independent, $n$ signatures in series let through $g^n$ of the good ones and $r^n$ of the bad ones. The program uses 90% and 20%.
+The sum takes two lines. If each person approves a good project with probability $g$ and a bad one with probability $r$, and the assessments are independent, $n$ signatures in series let through $g^n$ of the good ones and $r^n$ of the bad ones. The table uses 90% and 20%.
 
-```python rodar
-good, bad = 0.9, 0.2
-print("signatures  good approved  bad approved")
-for n in range(1, 6):
-    print(f"{n:>10}  {good**n:>13.1%}  {bad**n:>12.1%}")
-```
+| Signatures | Good approved | Bad approved |
+|---|---|---|
+| 1 | 90.0% | 20.0% |
+| 2 | 81.0% | 4.0% |
+| 3 | 72.9% | 0.8% |
+| 4 | 65.6% | 0.2% |
+| 5 | 59.0% | 0.03% |
+
+Each row is the one above multiplied by 0.9 for the good ones and by 0.2 for the bad ones. You can carry the table on with pencil and paper.
 
 From the first to the second signature, the bad ones approved fall from 20% to 4%, an enormous protection. From the second to the third they fall by 3.2 points, and the good ones approved fall by 8.1. With five signatures, four in ten good projects were refused. Nobody sees those four: the bad project that was approved makes the news, and the good one that was refused makes silence.
 
@@ -465,7 +451,7 @@ In a small organisation, where the same people know, decide and bear the result,
 
 # agora
 ## Exercises, from recognition to an exam question
-::: exercicio 1. Four steps, four names
+::: exercicio Four steps, four names
 At a neighbourhood community library, the coordinator, Naiara, proposes buying a lending system, approves the purchase, hires the supplier and, at the end of the year, writes the report saying that it went well. The residents' association maintains the library. Write down who takes each of the four steps and propose the smallest change that separates management from control.
 :::
 
@@ -473,7 +459,7 @@ At a neighbourhood community library, the coordinator, Naiara, proposes buying a
 Naiara takes all four. The smallest change removes ratification and monitoring from her: the association approves in writing the spending range and the expected result, and another person measures the result on an agreed date. Naiara goes on proposing and carrying out, because she is the one who knows. An answer that also takes away the work misses the target: it moves the decision away from the knowledge.
 :::
 
-::: exercicio 2. A cooperative's ceiling
+::: exercicio A cooperative's ceiling
 Use the ceiling model from this lesson. In a cooperative, 40% of the amount is lost when a project goes wrong, the board's check avoids half the loss, and going up costs a fixed 12 thousand plus 1% of the amount. Work out the ceiling for a risk of 10% and of 30%. Then say what happens with a risk of 5%.
 :::
 
@@ -481,7 +467,7 @@ Use the ceiling model from this lesson. In a cooperative, 40% of the amount is l
 The gain per pound is $p \cdot 0.4 \cdot 0.5 - 0.01 = 0.2p - 0.01$. With $p = 0.10$ it is 0.01, and the ceiling is $12/0.01 = 1{,}200$ thousand. With $p = 0.30$ it is 0.05, and the ceiling is $12/0.05 = 240$ thousand. With $p = 0.05$ the gain is zero: no amount justifies going up. Notice that tripling the risk divided the ceiling by five, not by three, because the cost of waiting comes out of the gain before the division.
 :::
 
-::: exercicio 3. Cutting a signature
+::: exercicio Cutting a signature
 A company demands two signatures in series. Each person approves 90% of good projects and 20% of bad ones. Of those that arrive, 70% are good. A good one earns 100. How much does a bad project have to cost for the second signature to pay its way?
 :::
 
@@ -489,27 +475,23 @@ A company demands two signatures in series. Each person approves 90% of good pro
 The second signature pays when $(1-\alpha) L\, r(1-r) > \alpha G\, g(1-g)$. On the right: $0.7 \cdot 100 \cdot 0.09 = 6.3$. On the left: $0.3 \cdot L \cdot 0.16 = 0.048 L$. The turning point is $L = 131.25$. If a bad project costs less than that, the second signature destroys value. The sum assumes independent assessments; if the second person copies the first, the signature loses in both cases.
 :::
 
-::: exercicio 4. The step in the spreadsheet
+::: exercicio The step in the spreadsheet
 In one year, an organisation recorded 41 requests between 480 and 500 thousand and 9 between 500 and 520 thousand. The ceiling is 500. If there were nothing special about the ceiling, a request in that narrow band would land on one side or the other with similar chances. Test that hypothesis and say what the result does **not** prove.
 :::
 
 ::: solucao Unlikely by luck, and still no culprit
 Under the hypothesis, the number below the ceiling follows a binomial with 50 trials and probability 1/2.
 
-```python rodar
-from math import comb
+Having 41 or more below the ceiling is the same as having 9 or fewer above it. Count in how many ways that happens and divide by all the ways of sharing 50 requests between two sides:
 
-below, above = 41, 9
-n = below + above
-chance = sum(comb(n, k) for k in range(below, n + 1)) / 2**n
-print(f"{below} of {n} right below the ceiling")
-print(f"Chance of 41 or more by luck: {chance:.7f}")
-```
+$$ P(\text{41 or more}) = \frac{\binom{50}{0} + \binom{50}{1} + \dots + \binom{50}{9}}{2^{50}} \approx \frac{3.16 \cdot 10^{9}}{1.13 \cdot 10^{15}} \approx 0.0000028 $$
+
+A spreadsheet does this sum with its cumulative binomial distribution function: 9 successes, 50 trials, probability 0.5.
 
 The chance is about 3 in a million. Luck is out, and three explanations remain. Requests split so as not to go up. Projects honestly trimmed to fit, cutting what was superfluous. Suppliers who know the ceiling and quote right below it. The next step is to read the 41 and add up those with the same purpose. One caveat about method: the chance of 1/2 is approximate, because there are usually more small requests than large ones. With 41 against 9, it does not change the conclusion.
 :::
 
-::: exercicio 5. The committee and the law
+::: exercicio The committee and the law
 The articles of a listed Brazilian company create a Digital Transformation Committee, with two officers and an outside consultant, and say that it "sets the general direction of technology investments, in place of the board". Point out the problem and rewrite the sentence.
 :::
 
@@ -518,7 +500,7 @@ Setting the general direction of the business is a duty of the board, and the le
 :::
 
 ## A qualifying question: four figures that do not fit together
-::: exercicio 6. The Vale Claro network
+::: exercicio The Vale Claro network
 Vale Claro, a fictional network of clinics, adopted limits two years ago: a ceiling of 300 thousand and risk up to 2. The numbers are invented.
 
 - **Time.** The median time to a decision fell from 41 to 9 days.

@@ -15,13 +15,13 @@ A carta traz ainda um limite. Há desacordos em que as pessoas têm objetivos di
 ## A ideia é bem mais velha do que as empresas de tecnologia
 A expressão costuma ser atribuída a empresas de tecnologia dos anos 1980 e 1990. Nesta busca não encontramos uma fonte primária que permita dizer quem a criou. A *prática*, porém, tem um parente antigo na política: a **responsabilidade coletiva** do gabinete britânico.
 
-O código que rege ministras e ministros do Reino Unido diz o essencial em uma frase. Cada pessoa pode argumentar com liberdade em privado, e todas mantêm uma frente unida depois da decisão, que obriga o governo inteiro [@ukcabinet2025, item 5.1 e 5.3]. Quem não consegue sustentar a posição deve, em princípio, sair do cargo. Na prática, a cobrança depende da força de quem chefia o governo [@ifg2020].
+A norma de conduta que rege ministras e ministros do Reino Unido, o *Ministerial Code*, diz o essencial em uma frase. Cada pessoa pode argumentar com liberdade em privado, e todas mantêm uma frente unida depois da decisão, que obriga o governo inteiro [@ukcabinet2025, item 5.1 e 5.3]. Quem não consegue sustentar a posição deve, em princípio, sair do cargo. Na prática, a cobrança depende da força de quem chefia o governo [@ifg2020].
 
 A história mostra duas coisas que a versão empresarial esconde.
 
 **A regra já foi suspensa de propósito.** Em 1932, o governo de coalizão fez um "acordo para divergir" sobre tarifas, porque a alternativa era perder os ministros liberais. Em 1975, ministros puderam fazer campanha contra a posição oficial em um referendo [@kippin2021, p. 4 da versão aceita]. Quando o desacordo é sobre um princípio, exigir uma só voz pode custar a equipe.
 
-**O preço da frente unida é o segredo.** O mesmo código pede que as opiniões individuais e o caminho da decisão não sejam divulgados [@ukcabinet2025, item 5.3]. O grupo fala com uma voz, e quem está fora não fica sabendo que havia dúvida.
+**O preço da frente unida é o segredo.** A mesma norma pede que as opiniões individuais e o caminho da decisão não sejam divulgados [@ukcabinet2025, item 5.3]. O grupo fala com uma voz, e quem está fora não fica sabendo que havia dúvida.
 
 Um segundo parente vem de um partido revolucionário. Em 1906, um texto de Lenin sobre um congresso de sua organização propôs crítica livre antes de uma ação ser decidida e nenhuma campanha contra ela enquanto durasse [@lenin1906]. É a mesma estrutura no tempo: antes, fala-se; durante, age-se junto. A comparação serve de alerta, e não de elogio. A fórmula não diz quem decide onde começa e onde termina a ação. Quem controla essa resposta controla quanto tempo as outras pessoas passam caladas. Em uma empresa, a pergunta equivalente é: até quando vale este compromisso? O fim marcado no papel responde a ela.
 
@@ -177,23 +177,12 @@ Seja $h(x) = \frac{x}{G+x}$, com $G > 0$ e $x \ge 0$. Temos $h(x) = 1 - \frac{G}
 
 Os números abaixo são inventados. O ganho é 100, a perda sem volta é 80, e o custo de um teste de três meses que se desfaz é 20.
 
-```python rodar
-ganho, perda, custo_do_teste = 100, 80, 20
-crencas = {"direção": 0.7, "Rosa": 0.3}
+Faça a conta para Rosa, que dá 30% de chance. Sem volta: $0{,}3 \times 100 - 0{,}7 \times 80 = 30 - 56 = -26$. Com o teste: $0{,}3 \times 100 - 0{,}7 \times 20 = 30 - 14 = +16$. A chance de corte sai da fração do teorema: $80/180 \approx 44\%$ e $20/120 \approx 17\%$.
 
-
-def valor(p, quanto_perco):
-    return p * ganho - (1 - p) * quanto_perco
-
-
-for caso, perco in [("sem volta", perda), ("teste com gatilho", custo_do_teste)]:
-    corte = perco / (ganho + perco)
-    print(f"{caso}: vale tentar com chance acima de {corte:.0%}")
-    for pessoa, p in crencas.items():
-        v = valor(p, perco)
-        voto = "tentar" if v > 0 else "não tentar"
-        print(f"  {pessoa} ({p:.0%}): {v:+.0f}, {voto}")
-```
+| Caso | Vale tentar acima de | Direção, 70% | Rosa, 30% |
+|---|---|---|---|
+| Sem volta | 44% | +46, tentar | −26, não tentar |
+| Teste com gatilho | 17% | +64, tentar | +16, tentar |
 
 ```svg alt="Gráfico do valor esperado pela chance de dar certo: sem volta, a reta cruza o zero em 44%; com gatilho, cruza em 17%; Rosa, em 30%, fica abaixo de zero na primeira e acima na segunda" legenda="Ache a linha de Rosa e suba. Na reta tracejada ela está abaixo de zero, e na cheia está acima. A faixa escura reúne as opiniões que passam de não para sim quando existe volta."
 <svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><rect x="109" y="36" width="89" height="188" fill="#3a3216"/><path d="M56 36V224M56 140H376" stroke="#94a3b8" stroke-width="2" fill="none"/><path d="M56 220L376 40" stroke="#fb8b8b" stroke-width="3.5" stroke-dasharray="9 5"/><path d="M56 160L376 40" stroke="#34d399" stroke-width="3.5"/><text x="48" y="45" font-size="15" text-anchor="end" fill="#b9c5d2">100</text><text x="48" y="145" font-size="15" text-anchor="end" fill="#b9c5d2">0</text><text x="48" y="225" font-size="15" text-anchor="end" fill="#b9c5d2">-80</text><path d="M152 36V224" stroke="#f472b6" stroke-width="2" stroke-dasharray="3 5"/><text x="152" y="244" font-size="15" text-anchor="middle" fill="#f472b6" font-weight="700">Rosa: 30%</text><circle cx="152" cy="166" r="6" fill="#f472b6"/><circle cx="152" cy="124" r="6" fill="#f472b6"/><path d="M280 36V224" stroke="#6aaeff" stroke-width="2" stroke-dasharray="3 5"/><text x="280" y="244" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">direção: 70%</text><circle cx="280" cy="94" r="6" fill="#6aaeff"/><circle cx="280" cy="76" r="6" fill="#6aaeff"/><text x="16" y="24" font-size="15" fill="#34d399" font-weight="700">com gatilho</text><text x="384" y="24" font-size="15" text-anchor="end" fill="#fb8b8b" font-weight="700">sem volta</text><text x="216" y="268" font-size="15" text-anchor="middle" fill="#b9c5d2">chance de dar certo</text></svg>
@@ -222,27 +211,20 @@ $$ E = \frac{1+p}{p^2} $$
 Isso completa a conta. ∎
 :::
 
-Com um domingo fraco em cada cinco, $E = 1{,}2/0{,}04 = 30$ domingos. Com um em cada dois, $E = 1{,}5/0{,}25 = 6$. O programa calcula a chance de disparar dentro de um trimestre de doze domingos, para três regras.
+Com um domingo fraco em cada cinco, $E = 1{,}2/0{,}04 = 30$ domingos. Com um em cada dois, $E = 1{,}5/0{,}25 = 6$. A tabela mostra a chance de disparar dentro de um trimestre de doze domingos, para três regras.
 
-```python rodar
-def chance_de_disparar(p, domingos, seguidos):
-    # estado[k] = chance de estar com k fracos em sequência
-    estado = [1.0] + [0.0] * seguidos
-    for _ in range(domingos):
-        novo = [0.0] * (seguidos + 1)
-        novo[seguidos] = estado[seguidos]
-        for k in range(seguidos):
-            novo[0] += estado[k] * (1 - p)
-            novo[k + 1] += estado[k] * p
-        estado = novo
-    return estado[seguidos]
+| Domingos fracos | Regra de 1 fraco | Regra de 2 seguidos | Regra de 3 seguidos |
+|---|---|---|---|
+| 10% | 72% | 10% | 1% |
+| 20% | 93% | 32% | 6% |
+| 50% | 100% | 91% | 58% |
+| 70% | 100% | 99% | 91% |
 
+Os valores estão arredondados: 100% quer dizer mais de 99,5%. A primeira coluna se confere no papel: a chance de pelo menos um fraco é $1 - (1-p)^{12}$, e com $p = 0{,}2$ dá $1 - 0{,}8^{12} \approx 93\%$. A segunda cabe em uma planilha. Chame de $S_n$ a chance de passar $n$ domingos sem dois fracos seguidos. Comece com $S_0 = S_1 = 1$ e preencha para baixo:
 
-print("domingos fracos   1 fraco   2 seguidos   3 seguidos")
-for p in (0.1, 0.2, 0.5, 0.7):
-    r = [chance_de_disparar(p, 12, s) for s in (1, 2, 3)]
-    print(f"{p:>10.0%} {r[0]:>13.0%} {r[1]:>10.0%} {r[2]:>12.0%}")
-```
+$$ S_n = (1-p)\,S_{n-1} + p\,(1-p)\,S_{n-2} $$
+
+O último domingo foi bom, ou foi fraco e veio depois de um bom. A chance de disparar é $1 - S_{12}$.
 
 ```svg alt="Curvas da chance de o gatilho disparar em 12 domingos: com um domingo fraco, sobe quase de imediato; com dois seguidos, passa de 32% a 91% entre 20% e 50%; com três seguidos, de 6% a 58%" legenda="A altura é a chance de a conversa reabrir em 12 domingos. Na primeira vertical, em 20%, o projeto vai bem e toda reabertura é alarme falso. Na segunda, em 50%, vai mal e toda demora é custo."
 <svg viewBox="0 0 400 266" font-family="system-ui"><rect width="400" height="266" fill="#0f1419"/><path d="M60 44V210H380.0" fill="none" stroke="#94a3b8" stroke-width="2"/><text x="52" y="215" font-size="15" text-anchor="end" fill="#b9c5d2">0%</text><text x="52" y="135.0" font-size="15" text-anchor="end" fill="#b9c5d2">50%</text><text x="52" y="55" font-size="15" text-anchor="end" fill="#b9c5d2">100%</text><text x="140" y="230" font-size="15" text-anchor="middle" fill="#b9c5d2">20%</text><text x="260" y="230" font-size="15" text-anchor="middle" fill="#b9c5d2">50%</text><text x="380" y="230" font-size="15" text-anchor="middle" fill="#b9c5d2">80%</text><path d="M140.0 44V210M260.0 44V210" stroke="#5b6b7d" stroke-width="1.5" stroke-dasharray="4 5"/><polyline points="60.0,210.0 70.0,168.1 80.0,136.5 90.0,112.8 100.0,95.2 110.0,82.2 120.0,72.8 130.0,65.9 140.0,61.0 150.0,57.5 160.0,55.1 170.0,53.4 180.0,52.2 190.0,51.4 200.0,50.9 210.0,50.6 220.0,50.3 230.0,50.2 240.0,50.1 250.0,50.1 260.0,50.0 270.0,50.0 280.0,50.0 290.0,50.0 300.0,50.0 310.0,50.0 320.0,50.0 330.0,50.0 340.0,50.0 350.0,50.0 360.0,50.0 370.0,50.0 380.0,50.0" fill="none" stroke="#fb8b8b" stroke-width="3.5" stroke-dasharray="3 5"/><circle cx="140.0" cy="61.0" r="5" fill="#fb8b8b"/><polyline points="60.0,210.0 70.0,208.9 80.0,205.8 90.0,200.9 100.0,194.5 110.0,186.7 120.0,177.9 130.0,168.4 140.0,158.4 150.0,148.2 160.0,137.9 170.0,127.9 180.0,118.2 190.0,109.0 200.0,100.5 210.0,92.6 220.0,85.5 230.0,79.1 240.0,73.6 250.0,68.8 260.0,64.7 270.0,61.3 280.0,58.5 290.0,56.3 300.0,54.5 310.0,53.2 320.0,52.2 330.0,51.4 340.0,50.9 350.0,50.5 360.0,50.3 370.0,50.2 380.0,50.1" fill="none" stroke="#34d399" stroke-width="3.5"/><circle cx="140.0" cy="158.4" r="5" fill="#34d399"/><polyline points="60.0,210.0 70.0,210.0 80.0,209.8 90.0,209.4 100.0,208.5 110.0,207.2 120.0,205.4 130.0,202.8 140.0,199.7 150.0,195.7 160.0,191.1 170.0,185.8 180.0,179.8 190.0,173.2 200.0,166.0 210.0,158.3 220.0,150.3 230.0,142.0 240.0,133.5 250.0,125.0 260.0,116.6 270.0,108.4 280.0,100.5 290.0,93.0 300.0,86.0 310.0,79.6 320.0,73.8 330.0,68.7 340.0,64.3 350.0,60.6 360.0,57.6 370.0,55.2 380.0,53.4" fill="none" stroke="#6aaeff" stroke-width="3.5" stroke-dasharray="10 5"/><circle cx="140.0" cy="199.7" r="5" fill="#6aaeff"/><text x="12" y="24" font-size="15" fill="#fb8b8b" font-weight="700">1 fraco</text><text x="140" y="24" font-size="15" fill="#34d399" font-weight="700">2 seguidos</text><text x="272" y="24" font-size="15" fill="#6aaeff" font-weight="700">3 seguidos</text><text x="220" y="254" font-size="15" text-anchor="middle" fill="#b9c5d2">chance de cada domingo ser fraco</text></svg>
@@ -273,27 +255,14 @@ Três conselhos saem da conta:
 ## Quanto custa a chefia falar primeiro
 A primeira metade da frase, discordar, também tem uma conta. Nove pessoas votam se o domingo vai dar certo. Cada uma, pensando sozinha, acerta em 60% das vezes. A primeira a falar é a diretora. Algumas das outras oito, em vez de dizer o que pensam, repetem a voz dela.
 
-```python rodar
-from math import comb
+| Quantas repetem a primeira voz | A maioria acerta |
+|---|---|
+| 0 de 8 | 73% |
+| 2 de 8 | 67% |
+| 4 de 8 | 60% |
+| 8 de 8 | 60% |
 
-
-def maioria_certa(pessoas, copiam, p):
-    # a primeira pessoa fala; 'copiam' repetem a voz dela
-    livres = pessoas - 1 - copiam
-    precisa = pessoas // 2 + 1
-    total = 0
-    for primeira_certa, chance in ((1, p), (0, 1 - p)):
-        votos = primeira_certa * (1 + copiam)
-        for k in range(livres + 1):
-            if votos + k >= precisa:
-                total += chance * comb(livres, k) * p**k * (1 - p) ** (livres - k)
-    return total
-
-
-for copiam in (0, 2, 4, 8):
-    r = maioria_certa(9, copiam, 0.6)
-    print(f"{copiam} de 8 repetem a primeira voz: a maioria acerta {r:.0%}")
-```
+Refaça a linha de duas pessoas. A diretora e as duas somam três votos iguais, e sobram seis pessoas livres. Se a diretora acerta, faltam dois acertos entre as seis, o que ocorre em 95,9% das vezes. Se ela erra, são precisos cinco entre as seis, o que ocorre em 23,3%. Juntando: $0{,}6 \times 0{,}959 + 0{,}4 \times 0{,}233 \approx 0{,}67$.
 
 Com nove cabeças independentes, a maioria acerta 73% das vezes, bem mais do que qualquer pessoa sozinha. Quando duas repetem a primeira voz, o ganho cai pela metade: 67%. **Quando quatro repetem, ele some.** A diretora mais quatro formam a maioria, e o resultado da votação é a opinião dela, com oito testemunhas.
 
@@ -328,15 +297,12 @@ A volta barata diminui o que se perde ao errar, e com isso diminui $V$. O modelo
 ## Ajudar de má vontade apaga a informação
 Suponha que a equipe comece com 50% de chance de a ideia ser boa. Uma ideia ruim falha em 90% das vezes. Uma ideia boa, executada com cuidado, falha em 20%. Executada de má vontade, falha em 70%. (Números inventados.) O teste falhou. O que se aprende?
 
-```python rodar
-antes = 0.5  # chance de a ideia ser boa
-falha_se_ruim = 0.9
-for modo, falha_se_boa in [("com cuidado", 0.2), ("de má vontade", 0.7)]:
-    boa_e_falhou = antes * falha_se_boa
-    ruim_e_falhou = (1 - antes) * falha_se_ruim
-    depois = boa_e_falhou / (boa_e_falhou + ruim_e_falhou)
-    print(f"{modo}: falhou, e a ideia ainda pode ser boa: {depois:.0%}")
-```
+Imagine 100 ideias nessa situação, 50 boas e 50 ruins, e conte as que falham.
+
+| Execução | Boas que falham | Ruins que falham | Total de falhas | Chance de a ideia que falhou ser boa |
+|---|---|---|---|---|
+| Com cuidado | 10 de 50 | 45 de 50 | 55 | 10 ÷ 55 = 18% |
+| De má vontade | 35 de 50 | 45 de 50 | 80 | 35 ÷ 80 = 44% |
 
 Com cuidado, a falha derruba a chance de 50% para 18%. A ideia era provavelmente ruim, e Rosa tinha razão. De má vontade, a chance só cai para 44%. Ninguém aprendeu quase nada. A direção vai dizer que faltou empenho, e a suspeita dela é razoável.
 
@@ -421,7 +387,7 @@ Fontes: [@lei6404; @cpc2015; @resbcb61; @ukcabinet2025].
 
 **A lei das companhias trata a discordância como um ato, e não como um sentimento.** Não adianta ter discordado por dentro. A regra alcança quem administra a companhia, e o parágrafo começa lembrando que ninguém responde pelo ilícito de outra pessoa da administração, a menos que seja conivente, deixe de descobri-lo por negligência ou, sabendo, não aja para impedir [@lei6404, art. 158, § 1º]. Para um ilícito, portanto, registrar e seguir adiante não resolve por si. Isso é explicação educativa: quem ocupa cargo de administração deve perguntar ao jurídico como e quando registrar.
 
-**O código de processo pensa em quem vem depois.** O voto vencido vale "para todos os fins legais". Uma pessoa que recorre pode se apoiar nele. E o voto pode ser mudado até a proclamação do resultado [@cpc2015, art. 941, § 1º e § 3º]. É a trilha outra vez: há um momento em que argumentar ainda muda a decisão, e ele tem hora para acabar.
+**A lei do processo civil pensa em quem vem depois.** O voto vencido vale "para todos os fins legais". Uma pessoa que recorre pode se apoiar nele. E o voto pode ser mudado até a proclamação do resultado [@cpc2015, art. 941, § 1º e § 3º]. É a trilha outra vez: há um momento em que argumentar ainda muda a decisão, e ele tem hora para acabar.
 
 **O regulamento do Copom faz as duas coisas.** Decide por maioria, sem esperar consenso, e publica quem ficou de cada lado. O colegiado inteiro responde pela taxa. Ninguém precisa fingir.
 
@@ -486,7 +452,7 @@ Para quem recebe a contestação: não levar para o lado pessoal, criar espaço,
 O guia é uma intenção escrita. Não achamos avaliação que mostre se mudou a conduta do ministério.
 
 ## Um caso do software: quando a decisão sai e a briga fica
-Nem sempre quem sofre é quem perdeu. Em 2018, a linguagem Python discutiu uma proposta de sintaxe, a PEP 572. O texto foi levado à discussão pública sete vezes entre fevereiro e julho [@pep572]. O criador da linguagem tinha a palavra final e a aprovou.
+Nem sempre quem sofre é quem perdeu. Em 2018, a comunidade de uma linguagem de programação muito usada discutiu uma proposta de mudança na escrita, a PEP 572. O texto foi levado à discussão pública sete vezes entre fevereiro e julho [@pep572]. O criador da linguagem tinha a palavra final e a aprovou.
 
 Dias depois, ele escreveu à lista de quem mantém o projeto. Não queria mais lutar tanto por uma proposta e descobrir que tanta gente desprezava as suas decisões. Deixava o papel de decidir e não nomeava substituto [@python2018]. A mensagem dele é uma versão da história, a de quem estava no centro, e não um estudo do que aconteceu.
 

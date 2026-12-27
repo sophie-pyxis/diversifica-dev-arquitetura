@@ -143,16 +143,17 @@ We can put a number on that intuition. Suppose an item really is useful and the 
 
 $$ \Pr[\text{no use in } t \text{ years}] = e^{-t/k} $$
 
-This is the Poisson model, the simplest one for rare and independent events. Run it with several values.
+This is the Poisson model, the simplest one for rare and independent events. The table does the sum for five items, from the most used to the rarest.
 
-```python rodar
-from math import exp, log
+| One occasion for use every | No use in 1 year | No use in 3 years | How long to watch to be wrong only 5% of the time |
+|---|---|---|---|
+| Three months | 2% | 0% | 0.7 years |
+| 1 year | 37% | 5% | 3.0 years |
+| 2 years | 61% | 22% | 6.0 years |
+| 5 years | 82% | 55% | 15.0 years |
+| 10 years | 90% | 74% | 30.0 years |
 
-print("one use every | none in 1 yr | none in 3 yrs | 5% window")
-for k in (0.25, 1, 2, 5, 10):
-    one, three, window = exp(-1 / k), exp(-3 / k), k * log(20)
-    print(f"{k:>6} years | {one:>11.0%} | {three:>12.0%} | {window:.1f} years")
-```
+Check the 5-year row with a calculator. In 1 year, $t/k = 1/5 = 0.2$, and $e^{-0.2} \approx 0.82$. In 3 years, $t/k = 0.6$, and $e^{-0.6} \approx 0.55$. The last column comes from the theorem below.
 
 ```svg alt="Two curves that fall over time. The one for an item used every year falls fast; the one for an item used once every five years is still above 80% after one year" legenda="Height is the chance that a useful item has not been used yet. Yellow is yearly use; blue is use every five years. At the dashed line, one year of waiting barely separates the rare and useful from the useless."
 <svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><path d="M52 30V214H388" fill="none" stroke="#64748b" stroke-width="2"/><path d="M52.0 38.0 L58.6 69.9 L65.2 96.0 L71.8 117.4 L78.4 134.9 L85.0 149.3 L91.6 161.0 L98.2 170.6 L104.8 178.5 L111.4 184.9 L118.0 190.2 L124.6 194.5 L131.2 198.0 L137.8 200.9 L144.4 203.3 L151.0 205.2 L157.6 206.8 L164.2 208.1 L170.8 209.2 L177.4 210.1 L184.0 210.8 L190.6 211.4 L197.2 211.8 L203.8 212.2 L210.4 212.6 L217.0 212.8 L223.6 213.0 L230.2 213.2 L236.8 213.3 L243.4 213.5 L250.0 213.6 L256.6 213.6 L263.2 213.7 L269.8 213.8 L276.4 213.8 L283.0 213.8 L289.6 213.9 L296.2 213.9 L302.8 213.9 L309.4 213.9 L316.0 213.9 L322.6 214.0 L329.2 214.0 L335.8 214.0 L342.4 214.0 L349.0 214.0 L355.6 214.0 L362.2 214.0 L368.8 214.0 L375.4 214.0 L382.0 214.0" fill="none" stroke="#facc15" stroke-width="4"/><path d="M52.0 38.0 L58.6 44.9 L65.2 51.5 L71.8 57.9 L78.4 64.0 L85.0 69.9 L91.6 75.6 L98.2 81.0 L104.8 86.2 L111.4 91.2 L118.0 96.0 L124.6 100.6 L131.2 105.1 L137.8 109.4 L144.4 113.5 L151.0 117.4 L157.6 121.2 L164.2 124.8 L170.8 128.3 L177.4 131.7 L184.0 134.9 L190.6 138.0 L197.2 141.0 L203.8 143.9 L210.4 146.6 L217.0 149.3 L223.6 151.8 L230.2 154.2 L236.8 156.6 L243.4 158.8 L250.0 161.0 L256.6 163.1 L263.2 165.1 L269.8 167.0 L276.4 168.8 L283.0 170.6 L289.6 172.3 L296.2 173.9 L302.8 175.5 L309.4 177.0 L316.0 178.5 L322.6 179.9 L329.2 181.2 L335.8 182.5 L342.4 183.7 L349.0 184.9 L355.6 186.0 L362.2 187.1 L368.8 188.2 L375.4 189.2 L382.0 190.2" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M85 30V214" stroke="#e6edf3" stroke-width="2" stroke-dasharray="5 5"/><circle cx="85" cy="69.9" r="6" fill="#6aaeff"/><circle cx="85" cy="149.3" r="6" fill="#facc15"/><text x="97" y="61.903387458275205" font-size="16" text-anchor="start" fill="#6aaeff" font-weight="700">82%</text><text x="97" y="145.25321835382616" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">37%</text><text x="48" y="42" font-size="15" text-anchor="end" fill="#a9b7c6">100%</text><text x="48" y="218" font-size="15" text-anchor="end" fill="#a9b7c6">0</text><text x="85" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">1</text><text x="217" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">5</text><text x="382" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">10</text><text x="220" y="256" font-size="15" text-anchor="middle" fill="#a9b7c6">years with no use at all</text><text x="384" y="92" font-size="15" text-anchor="end" fill="#6aaeff" font-weight="700">used every 5 years</text><text x="164" y="197" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">used every year</text><circle class="pulso" r="5" fill="#fff"><animateMotion dur="5s" repeatCount="indefinite" path="M52.0 38.0 L68.5 54.7 L85.0 69.9 L101.5 83.6 L118.0 96.0 L134.5 107.3 L151.0 117.4 L167.5 126.6 L184.0 134.9 L200.5 142.4 L217.0 149.3 L233.5 155.4 L250.0 161.0 L266.5 166.0 L283.0 170.6 L299.5 174.7 L316.0 178.5 L332.5 181.8 L349.0 184.9 L365.5 187.7 L382.0 190.2"/></circle><text x="200" y="286" font-size="15" text-anchor="middle" fill="#e6edf3">A year of zero says little about a rare item.</text></svg>
@@ -250,22 +251,15 @@ Suppose a rule goes wrong at random, at a small rate $\lambda$ per year; that ea
 In a cycle of $T$ years the rule breaks with probability close to $\lambda T$. When it breaks, the moment is roughly uniform over the interval, and it stays wrong for $T/2$ on average. The expected harm in the cycle is $h \cdot \lambda T \cdot T/2$. Dividing the cost of the cycle, $R + h\lambda T^2/2$, by $T$ gives $R/T + h\lambda T/2$. The derivative in $T$ is $-R/T^2 + h\lambda/2$, which vanishes at $T^2 = 2R/(h\lambda)$. The second derivative, $2R/T^3$, is positive, so it is a minimum.
 :::
 
-```python rodar
-from math import exp, sqrt
+Take a rate of $\lambda = 0.07$ per year and a review that costs $R = 20$. The sum $2R/\lambda$ gives $40/0.07 \approx 571$. What remains is to divide by the yearly harm and take the square root.
 
-RATE = 0.07
-print(f"still valid after 3 years: {exp(-3 * RATE):.0%}")
-review = 20
-for name, harm in [
-    ("field name", 5),
-    ("data exchange standard", 50),
-    ("access rule for health data", 500),
-]:
-    interval = sqrt(2 * review / (harm * RATE))
-    print(f"{name}: review every {interval:.1f} years")
-```
+| Rule | Harm per year, $h$ | $571/h$ | Review every |
+|---|---|---|---|
+| Field name | 5 | 114 | 10.7 years |
+| Data exchange standard | 50 | 11.4 | 3.4 years |
+| Access rule for health data | 500 | 1.14 | 1.1 years |
 
-The rate of 0.07 per year comes from the medical data: with it, 81% of recommendations survive three years. The costs are invented. What is interesting is the shape, not the number. **A rule ten times more harmful calls for review about three times as often**, not ten, because of the square root. And a yearly review for every rule is wrong for almost all of them: it spends too much on the harmless ones and too little on the serious ones.
+The rate of 0.07 per year comes from the medical data: with it, $e^{-0.21} \approx 81\%$ of recommendations survive three years. The costs are invented. What is interesting is the shape, not the number. **A rule ten times more harmful calls for review about three times as often**, not ten, because of the square root. And a yearly review for every rule is wrong for almost all of them: here it suits only the most serious one and spends too much on the other two. Read the 10.7 years as an order of magnitude, because there $\lambda T$ reaches 0.75 and is no longer small, as the theorem requires.
 
 ::: limite Borrowing numbers from another field
 A clinical recommendation ages because science moves on. A data standard ages because a supplier, a law or a new volume arrives. In this search we did not find a survival study of architecture standards. Use 0.07 as a starting point and replace it with your own history: how many rules really changed over the last three years?

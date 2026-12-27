@@ -126,35 +126,17 @@ O valor 1 é concordância total. Perto de 0 é o que o sorteio daria. Abaixo de
 
 O exemplo usa 20 propostas fictícias da prefeitura, avaliadas por Lia e Caio. Primeiro eles usam "Tratar bem o cidadão". Depois usam "Pedir uma vez", com a implicação e um exemplo ao lado.
 
-```python rodar
-def kappa(lia, caio):
-    n = len(lia)
-    iguais = sum(a == b for a, b in zip(lia, caio)) / n
-    sim_lia = lia.count("s") / n
-    sim_caio = caio.count("s") / n
-    acaso = sim_lia * sim_caio
-    acaso += (1 - sim_lia) * (1 - sim_caio)
-    return iguais, acaso, (iguais - acaso) / (1 - acaso)
+| | "Tratar bem o cidadão" | "Pedir uma vez" |
+|---|---|---|
+| Os dois dizem "segue" | 9 | 11 |
+| Lia diz "segue", Caio diz "rever" | 5 | 1 |
+| Lia diz "rever", Caio diz "segue" | 3 | 1 |
+| Os dois dizem "rever" | 3 | 7 |
+| **Respostas iguais** | 12 de 20, 60% | 18 de 20, 90% |
+| **Esperado por acaso** | 54% | 52% |
+| **Kappa** | 0,13 | 0,79 |
 
-
-# s = segue, r = rever; uma letra por proposta
-provas = {
-    "Tratar bem o cidadão": (
-        "ssssssssssssssrrrrrr",
-        "sssssssssrrrrrsssrrr",
-    ),
-    "Pedir uma vez": (
-        "ssssssssssssrrrrrrrr",
-        "sssssssssssrsrrrrrrr",
-    ),
-}
-for nome, (lia, caio) in provas.items():
-    iguais, acaso, k = kappa(lia, caio)
-    print(nome)
-    print(f"  respostas iguais: {iguais:.0%}")
-    print(f"  esperado por acaso: {acaso:.0%}")
-    print(f"  kappa: {k:.2f}")
-```
+Refaça a primeira coluna no papel. Lia disse "segue" em 14 das 20 propostas, 70%, e Caio, em 12, 60%. Se cada um respondesse sem olhar a proposta, os dois diriam "segue" em $0{,}7 \times 0{,}6 = 42\%$ dos casos e "rever" em $0{,}3 \times 0{,}4 = 12\%$. A soma, 54%, é o acaso. O kappa é $(0{,}60 - 0{,}54)/(1 - 0{,}54) = 0{,}06/0{,}46 \approx 0{,}13$. Na segunda coluna, cada um disse "segue" em 12. O acaso é $0{,}36 + 0{,}16 = 52\%$, e o kappa, $0{,}38/0{,}48 \approx 0{,}79$.
 
 Com a frase vaga, eles concordam em 12 de 20 e o kappa é 0,13. Parece mais da metade, e é quase só sorte. Com a frase trabalhada, concordam em 18 de 20, e o kappa vai a 0,79.
 
@@ -336,26 +318,15 @@ Vale separar três tipos de exceção, porque cada um pede uma resposta.
 - **De sentido.** O endereço da poda é outra coisa. Não deveria ser exceção: o enunciado precisa mudar.
 - **De conflito.** A assistência social não compartilha a situação da família. Outro princípio, ou a lei, vence ali. Precisa de fronteira escrita.
 
-Quantas exceções são muitas? Escreva, junto com o princípio, a parte dos casos em que você **espera** exceção. Depois dá para calcular quando o observado foge do esperado. O código supõe 10% de exceções esperadas e procura o número que o acaso produziria em menos de 5% das vezes.
+Quantas exceções são muitas? Escreva, junto com o princípio, a parte dos casos em que você **espera** exceção. Depois dá para calcular quando o observado foge do esperado. A tabela supõe 10% de exceções esperadas e mostra o número que o acaso produziria em menos de 5% das vezes.
 
-```python rodar
-from math import comb
+| Casos | Exceções que pedem conversa | Chance por acaso | Com uma exceção a menos |
+|---|---|---|---|
+| 8 | 3 ou mais | 3,8% | 18,7% |
+| 20 | 5 ou mais | 4,3% | 13,3% |
+| 40 | 8 ou mais | 4,2% | 10,0% |
 
-
-def ao_menos(k, n, p):
-    """Chance de k ou mais exceções em n casos."""
-    return sum(comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(k, n + 1))
-
-
-previsto = 0.10
-print("casos  exceções que pedem conversa  por acaso")
-for casos in (8, 20, 40):
-    k = 0
-    while ao_menos(k, casos, previsto) >= 0.05:
-        k += 1
-    chance = ao_menos(k, casos, previsto)
-    print(f"{casos:5} {k:18} ou mais {chance:12.1%}")
-```
+Para 8 casos, a conta cabe no papel. A chance de nenhuma exceção é $0{,}9^8 \approx 43{,}0\%$. A de exatamente uma é $8 \times 0{,}1 \times 0{,}9^7 \approx 38{,}3\%$. A de exatamente duas é $28 \times 0{,}1^2 \times 0{,}9^6 \approx 14{,}9\%$. Somadas, dão 96,2%. Sobram 3,8% para três ou mais. Para 20 e 40 casos, uma planilha com a distribuição binomial faz o mesmo.
 
 Em 8 formulários, 3 exceções já pedem uma conversa. Em 40, são 8. A conta supõe que os casos são independentes, o que raramente é exato: três exceções da mesma secretaria no mesmo mês podem ter uma causa só. Use o número como campainha, e nunca como sentença. A leitura do **motivo** das exceções vale mais que a contagem.
 

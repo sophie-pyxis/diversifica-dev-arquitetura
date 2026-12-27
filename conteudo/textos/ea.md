@@ -175,33 +175,16 @@ Peça que cada área escreva, sem conversar, quantas áreas a escolha atinge e q
 
 # rodar
 ## A régua do hospital aguenta mudar o limite?
-O limite de 20 dias foi inventado. Antes de usar um número assim, vale perguntar quanto a resposta depende dele. A conta abaixo muda o limite e mostra quais escolhas vão para a mesa.
+O limite de 20 dias foi inventado. Antes de usar um número assim, vale perguntar quanto a resposta depende dele. A tabela abaixo muda o limite, de 0 a 130 dias, e mostra quais escolhas vão para a mesa.
 
-```python rodar
-escolhas = [
-    ("cor do painel", 1, 1),
-    ("identificador", 4, 120),
-    ("gráficos", 1, 30),
-    ("prazo dos exames", 3, 90),
-    ("horário do aviso", 2, 1),
-]
+| Limite | O que vai para a mesa |
+|---|---|
+| 0 dia | Identificador, prazo dos exames e horário do aviso |
+| De 1 a 89 dias | Identificador e prazo dos exames |
+| De 90 a 119 dias | Identificador |
+| 120 dias ou mais | Nada |
 
-
-def pauta(limite):
-    return [nome for nome, areas, dias in escolhas if areas > 1 and dias > limite]
-
-
-def mostrar():
-    anterior = None
-    for limite in range(0, 131):
-        atual = pauta(limite)
-        if atual != anterior:
-            print(f"a partir de {limite:3} dias: {atual}")
-            anterior = atual
-
-
-mostrar()
-```
+Para refazer a tabela no papel, separe primeiro as três escolhas que atingem mais de uma área: o identificador, com 120 dias, o prazo dos exames, com 90, e o aviso, com 1. Cada uma sai da mesa quando o limite alcança o seu número de dias, porque a regra pede **mais** dias que o limite.
 
 Qualquer limite de 1 a 89 dias dá a mesma pauta. A equipe pode parar de discutir se o certo é 15, 20 ou 30. A conta muda aos 90 dias, porque o prazo de guarda dos exames sai da mesa. Esse é o ponto que merece conversa: a estimativa de 90 dias para refazer o prazo é boa? Se ela puder ser 120 ou 60, a posição dessa escolha depende de uma suposição, e não do limite.
 
@@ -226,34 +209,34 @@ O que o modelo mostra contraria o reflexo de centralizar:
 - Se a necessidade de coordenar é pequena, o distribuído vence para qualquer viés.
 - O central vence quando as duas coisas crescem juntas: áreas muito voltadas para si **e** necessidade alta de coordenar.
 
-O código usa as fórmulas da proposição 4 do artigo. Os valores são perdas, em uma escala em que a incerteza total vale 1. Menor é melhor. A coluna `ideal` é o que se perderia com informação perfeita.
+As contas usam as fórmulas da proposição 4 do artigo. Os valores são perdas, em uma escala em que a incerteza total vale 1. Menor é melhor. A coluna **Ideal** é o que se perderia com informação perfeita. Quem preferir pode pular as fórmulas e ir direto à tabela.
 
-```python rodar
-def perdas(vies, delta):
-    v, d = vies, delta
-    # quanto cada lado exagera ao falar
-    exagero_c = (2 * v - 1) * d / (v + d)
-    exagero_d = (2 * v - 1) * (v + d) / (v * (1 - v) + d)
-    # informação que se perde na conversa
-    ruido_c = exagero_c / (3 + 4 * exagero_c)
-    ruido_d = exagero_d / (3 + 4 * exagero_d)
-    ideal = 2 * d / (1 + 4 * d)
-    central = ideal + (1 - ideal) * ruido_c
-    a = 2 * (v**2 + d) * d / (v + 2 * d) ** 2
-    b = 4 * v**3 + 6 * v**2 * d + 2 * d**2 - v**2
-    b = d**2 * b / ((v + d) ** 2 * (v + 2 * d) ** 2)
-    return ideal, central, a + b * ruido_d
+$$ e_c = \frac{(2\lambda-1)\,\delta}{\lambda+\delta} \qquad e_d = \frac{(2\lambda-1)(\lambda+\delta)}{\lambda(1-\lambda)+\delta} \qquad r = \frac{e}{3+4e} $$
 
+A letra $e$ é quanto cada lado exagera ao falar, e $r$ é a informação que se perde na conversa por causa disso. O índice $c$ é do arranjo central, e $d$, do distribuído. Com esses números, a perda ideal é $I$, a do central é $C$ e a do distribuído é $D$:
 
-print("viés  delta  ideal  central  distribuído  melhor")
-for vies in (0.55, 0.8, 1.0):
-    for delta in (0.1, 0.25, 1, 4):
-        i, c, d = perdas(vies, delta)
-        melhor = "central" if c < d else "distribuído"
-        print(f"{vies:4} {delta:6} {i:6.3f} {c:8.4f} {d:12.4f}  {melhor}")
-```
+$$ I = \frac{2\delta}{1+4\delta} \qquad C = I + (1-I)\,r_c \qquad D = \frac{2(\lambda^2+\delta)\,\delta}{(\lambda+2\delta)^2} + b\,r_d $$
 
-Leia a linha em que o viés é 0,55. O distribuído ganha em todas, e a diferença quase some quando $\delta$ chega a 4. Agora a linha do viés 1. Com $\delta = 0{,}1$ o distribuído ainda ganha. A partir de 0,25 o central assume. O que muda a resposta é a combinação.
+$$ b = \frac{\delta^2\,(4\lambda^3+6\lambda^2\delta+2\delta^2-\lambda^2)}{(\lambda+\delta)^2(\lambda+2\delta)^2} $$
+
+| Viés | $\delta$ | Ideal | Central | Distribuído | Perde menos |
+|---|---|---|---|---|---|
+| 0,55 | 0,1 | 0,143 | 0,1472 | 0,1443 | distribuído |
+| 0,55 | 0,25 | 0,250 | 0,2575 | 0,2542 | distribuído |
+| 0,55 | 1 | 0,400 | 0,4119 | 0,4101 | distribuído |
+| 0,55 | 4 | 0,471 | 0,4845 | 0,4839 | distribuído |
+| 0,8 | 0,1 | 0,143 | 0,1603 | 0,1521 | distribuído |
+| 0,8 | 0,25 | 0,250 | 0,2800 | 0,2774 | distribuído |
+| 0,8 | 1 | 0,400 | 0,4462 | 0,4579 | central |
+| 0,8 | 4 | 0,471 | 0,5235 | 0,5318 | central |
+| 1 | 0,1 | 0,143 | 0,1660 | 0,1576 | distribuído |
+| 1 | 0,25 | 0,250 | 0,2895 | 0,2957 | central |
+| 1 | 1 | 0,400 | 0,4600 | 0,5000 | central |
+| 1 | 4 | 0,471 | 0,5389 | 0,5667 | central |
+
+Faça uma linha à mão para ver de onde ela vem. Com viés 1 e $\delta = 1$, a perda ideal é $2/5 = 0{,}4$. No central, o exagero é $1/2$, e o ruído, $0{,}5/5 = 0{,}1$. A perda fica em $0{,}4 + 0{,}6 \times 0{,}1 = 0{,}46$. No distribuído, o exagero é $2/1 = 2$, e o ruído, $2/11 \approx 0{,}182$. O primeiro termo é $4/9 \approx 0{,}444$, e $b = 11/36 \approx 0{,}306$. A perda fica em $0{,}444 + 0{,}306 \times 0{,}182 \approx 0{,}5$. O central vence por 0,04.
+
+Volte à tabela e leia as linhas em que o viés é 0,55. O distribuído ganha em todas, e a diferença quase some quando $\delta$ chega a 4. Agora as linhas do viés 1. Com $\delta = 0{,}1$ o distribuído ainda ganha. A partir de 0,25 o central assume. O que muda a resposta é a combinação.
 
 ```svg alt="Mapa com duas regiões. A de decidir no centro ocupa o alto à direita, com viés grande e coordenação importante. A de decidir nas áreas ocupa o resto" legenda="Para a direita, coordenar importa mais. Para cima, cada pessoa puxa mais para a própria área. O centro só vence no canto em que as duas coisas são grandes. Abaixo da linha tracejada, as áreas vencem sempre."
 <svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="62" y="36" width="310" height="170" fill="#173a30"/><path d="M112.1 36 L112.1 36.0 L114.3 47.1 L116.5 56.5 L118.7 64.7 L120.9 72.0 L123.1 78.4 L125.3 84.0 L127.5 89.1 L138.6 108.3 L151.8 123.1 L165.1 132.9 L178.3 140.0 L191.6 145.4 L204.8 149.6 L218.1 152.9 L231.3 155.7 L244.6 158.0 L257.8 160.0 L271.1 161.7 L284.3 163.1 L297.6 164.4 L310.8 165.6 L324.1 166.6 L337.3 167.5 L350.6 168.4 L363.8 169.1 L372 169.6L372 36z" fill="#322a46" stroke="#c084fc" stroke-width="3"/><path d="M62 36V206H372" fill="none" stroke="#a9b7c6" stroke-width="2"/><text x="62" y="22" font-size="15" fill="#a9b7c6" text-anchor="start">viés para a própria área</text><text x="217" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">quanto importa coordenar</text><text x="62" y="228" font-size="15" fill="#a9b7c6" text-anchor="start">pouco</text><text x="372" y="228" font-size="15" fill="#a9b7c6" text-anchor="end">muito</text><text x="54" y="44" font-size="15" fill="#a9b7c6" text-anchor="end">1</text><text x="54" y="210" font-size="15" fill="#a9b7c6" text-anchor="end">0,5</text><text x="54" y="174.57142857142858" font-size="15" fill="#a9b7c6" text-anchor="end">0,61</text><path d="M62 169.6H372" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="4 5"/><text x="270" y="90" font-size="17" fill="#c084fc" text-anchor="middle" font-weight="700">decidir</text><text x="270" y="111" font-size="17" fill="#c084fc" text-anchor="middle" font-weight="700">no centro</text><text x="76" y="194" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">decidir nas áreas</text></svg>
@@ -366,31 +349,15 @@ Muitos textos ligam arquitetura a economia ou agilidade com uma seta só. O estu
 
 A leitura importante está no que falta. As práticas de arquitetura **não** tiveram seta direta relevante para o resultado. Elas passam por dois meios: os projetos seguirem as normas e as pessoas entenderem melhor a organização. Dá para somar os caminhos indiretos multiplicando os coeficientes de cada trajeto. A soma é conta da aula, a partir dos coeficientes publicados na figura 2 do estudo, e supõe relações lineares.
 
-```python rodar
-# coeficientes padronizados, figura 2 de Foorthuis e outros
-pratica_conformidade = 0.46
-pratica_entendimento = 0.34
-conformidade_entendimento = 0.23
-conformidade_capacidade = 0.15
-entendimento_capacidade = 0.62
-entendimento_projeto = capacidade_projeto = 0.21
-entendimento_org = 0.28
-capacidade_org = 0.49
-projeto_org = 0.15
+| Das práticas até | Conta | Soma |
+|---|---|---|
+| Conformidade | seta direta | 0,46 |
+| Entendimento | 0,34 + 0,46 × 0,23 | 0,45 |
+| Capacidades | 0,46 × 0,15 + 0,446 × 0,62 | 0,35 |
+| Projetos | 0,446 × 0,21 + 0,345 × 0,21 | 0,17 |
+| Organização | 0,446 × 0,28 + 0,345 × 0,49 + 0,166 × 0,15 | 0,32 |
 
-conf = pratica_conformidade
-ent = pratica_entendimento + conf * conformidade_entendimento
-cap = conf * conformidade_capacidade + ent * entendimento_capacidade
-proj = ent * entendimento_projeto + cap * capacidade_projeto
-org = ent * entendimento_org + cap * capacidade_org + proj * projeto_org
-for nome, valor in [
-    ("entendimento", ent),
-    ("capacidades", cap),
-    ("projetos", proj),
-    ("organização", org),
-]:
-    print(f"das práticas até {nome}: {valor:.2f}")
-```
+Leia de cima para baixo: cada linha usa os resultados das anteriores, com três casas para o arredondamento não se acumular.
 
 Um desvio-padrão a mais nas práticas acompanha cerca de 0,32 no resultado da organização e 0,17 no dos projetos. O próprio estudo destaca essa diferença: o modelo explica 59,8% da variação do resultado organizacional percebido e 14,0% do resultado dos projetos [@foorthuis2016, p. 17].
 
@@ -446,39 +413,36 @@ A conta do conjunto pode fechar e a decisão ainda assim fracassar, porque o cus
 
 No exemplo, três áreas podem criar cadastros sozinhas ou juntas. Os valores são fictícios, em mil reais.
 
-```python rodar
-from itertools import permutations
+| Quem faz o cadastro | Custo |
+|---|---|
+| Só a recepção | 60 |
+| Só o laboratório | 40 |
+| Só a farmácia | 20 |
+| Recepção e laboratório | 75 |
+| Recepção e farmácia | 65 |
+| Laboratório e farmácia | 50 |
+| As três juntas | 90 |
 
-custo = {
-    "": 0,
-    "R": 60,
-    "L": 40,
-    "F": 20,
-    "RL": 75,
-    "RF": 65,
-    "LF": 50,
-    "RLF": 90,
-}
-nomes = {"R": "recepção", "L": "laboratório", "F": "farmácia"}
+Agora imagine as áreas entrando na sala uma de cada vez. Quem entra paga o que o custo subiu com a sua chegada. Há seis ordens possíveis.
 
+| Ordem de chegada | Recepção | Laboratório | Farmácia |
+|---|---|---|---|
+| Recepção, laboratório, farmácia | 60 | 15 | 15 |
+| Recepção, farmácia, laboratório | 60 | 25 | 5 |
+| Laboratório, recepção, farmácia | 35 | 40 | 15 |
+| Laboratório, farmácia, recepção | 40 | 40 | 10 |
+| Farmácia, recepção, laboratório | 45 | 25 | 20 |
+| Farmácia, laboratório, recepção | 40 | 30 | 20 |
+| **Soma** | 280 | 175 | 85 |
+| **Média, dividindo por 6** | 46,7 | 29,2 | 14,2 |
 
-def de(grupo):
-    return custo["".join(x for x in "RLF" if x in grupo)]
+A média é o valor de Shapley. Compare com as outras duas formas de pagar:
 
-
-def shapley(area):
-    ordens = list(permutations("RLF"))
-    soma = 0
-    for ordem in ordens:
-        antes = ordem[: ordem.index(area)]
-        soma += de(antes + (area,)) - de(antes)
-    return soma / len(ordens)
-
-
-print("área         sozinha  igual  Shapley")
-for a in "RLF":
-    print(f"{nomes[a]:12} {de(a):7} {de('RLF') / 3:6.1f} {shapley(a):8.1f}")
-```
+| Área | Sozinha | Divisão igual | Shapley |
+|---|---|---|---|
+| Recepção | 60 | 30 | 46,7 |
+| Laboratório | 40 | 30 | 29,2 |
+| Farmácia | 20 | 30 | 14,2 |
 
 A divisão igual parece justa e quebra o acordo: a farmácia pagaria 30 por algo que faria sozinha com 20. Se puder, ela sai. Com o valor de Shapley, as três pagam menos do que pagariam sozinhas, e a economia de 30 fica dividida entre elas.
 

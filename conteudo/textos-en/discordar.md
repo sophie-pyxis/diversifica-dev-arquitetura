@@ -15,13 +15,13 @@ The letter also sets a limit. There are disagreements in which people have diffe
 ## The idea is much older than technology companies
 The expression is usually credited to technology companies of the 1980s and 1990s. In this search we did not find a primary source that lets us say who created it. The *practice*, though, has an old relative in politics: the **collective responsibility** of the British cabinet.
 
-The code that governs ministers in the United Kingdom says the essential in one sentence. Each person can argue freely in private, and all of them keep a united front after the decision, which binds the whole government [@ukcabinet2025, item 5.1 and 5.3]. Anyone who cannot sustain the position should, in principle, leave office. In practice, enforcement depends on how strong the head of government is [@ifg2020].
+The *Ministerial Code*, which governs ministers in the United Kingdom, says the essential in one sentence. Each person can argue freely in private, and all of them keep a united front after the decision, which binds the whole government [@ukcabinet2025, item 5.1 and 5.3]. Anyone who cannot sustain the position should, in principle, leave office. In practice, enforcement depends on how strong the head of government is [@ifg2020].
 
 History shows two things that the corporate version hides.
 
 **The rule has been suspended on purpose.** In 1932 the coalition government made an "agreement to differ" on tariffs, because the alternative was to lose the Liberal ministers. In 1975 ministers were allowed to campaign against the official position in a referendum [@kippin2021, p. 4 of the accepted version]. When the disagreement is about a principle, demanding a single voice may cost you the team.
 
-**The price of the united front is secrecy.** The same code asks that individual opinions and the road to the decision should not be disclosed [@ukcabinet2025, item 5.3]. The group speaks with one voice, and those outside never learn that there was doubt.
+**The price of the united front is secrecy.** The same document asks that individual opinions and the road to the decision should not be disclosed [@ukcabinet2025, item 5.3]. The group speaks with one voice, and those outside never learn that there was doubt.
 
 A second relative comes from a revolutionary party. In 1906 a text by Lenin about a congress of his organisation proposed free criticism before an action is decided and no campaign against it for as long as it lasts [@lenin1906]. It is the same structure in time: before, people speak; during, they act together. The comparison is a warning, and not praise. The formula does not say who decides where the action begins and where it ends. Whoever controls that answer controls how long the other people stay quiet. In a company, the equivalent question is: until when does this commitment hold? An end date on paper answers it.
 
@@ -177,23 +177,12 @@ Let $h(x) = \frac{x}{G+x}$, with $G > 0$ and $x \ge 0$. We have $h(x) = 1 - \fra
 
 The numbers below are invented. The gain is 100, the loss with no way back is 80, and the cost of a three-month trial that can be undone is 20.
 
-```python rodar
-gain, loss, cost_of_trial = 100, 80, 20
-beliefs = {"management": 0.7, "Rosa": 0.3}
+Do the sum for Rosa, who gives it a 30% chance. With no way back: $0.3 \times 100 - 0.7 \times 80 = 30 - 56 = -26$. With the trial: $0.3 \times 100 - 0.7 \times 20 = 30 - 14 = +16$. The cut-off chance comes from the fraction in the theorem: $80/180 \approx 44\%$ and $20/120 \approx 17\%$.
 
-
-def value(p, what_i_lose):
-    return p * gain - (1 - p) * what_i_lose
-
-
-for case, lose in [("no way back", loss), ("trial with a trigger", cost_of_trial)]:
-    cut = lose / (gain + lose)
-    print(f"{case}: worth trying with a chance above {cut:.0%}")
-    for person, p in beliefs.items():
-        v = value(p, lose)
-        vote = "try" if v > 0 else "do not try"
-        print(f"  {person} ({p:.0%}): {v:+.0f}, {vote}")
-```
+| Case | Worth trying above | Management, 70% | Rosa, 30% |
+|---|---|---|---|
+| No way back | 44% | +46, try | −26, do not try |
+| Trial with a trigger | 17% | +64, try | +16, try |
 
 ```svg alt="Chart of expected value against the chance of success: with no way back the line crosses zero at 44%; with a trigger it crosses at 17%; Rosa, at 30%, is below zero on the first and above on the second" legenda="Find Rosa's line and go up. On the dashed line she is below zero, and on the solid one she is above. The dark band holds the opinions that move from no to yes when there is a way back."
 <svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><rect x="109" y="36" width="89" height="188" fill="#3a3216"/><path d="M56 36V224M56 140H376" stroke="#94a3b8" stroke-width="2" fill="none"/><path d="M56 220L376 40" stroke="#fb8b8b" stroke-width="3.5" stroke-dasharray="9 5"/><path d="M56 160L376 40" stroke="#34d399" stroke-width="3.5"/><text x="48" y="45" font-size="15" text-anchor="end" fill="#b9c5d2">100</text><text x="48" y="145" font-size="15" text-anchor="end" fill="#b9c5d2">0</text><text x="48" y="225" font-size="15" text-anchor="end" fill="#b9c5d2">-80</text><path d="M152 36V224" stroke="#f472b6" stroke-width="2" stroke-dasharray="3 5"/><text x="152" y="244" font-size="15" text-anchor="middle" fill="#f472b6" font-weight="700">Rosa: 30%</text><circle cx="152" cy="166" r="6" fill="#f472b6"/><circle cx="152" cy="124" r="6" fill="#f472b6"/><path d="M280 36V224" stroke="#6aaeff" stroke-width="2" stroke-dasharray="3 5"/><text x="280" y="244" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">managers: 70%</text><circle cx="280" cy="94" r="6" fill="#6aaeff"/><circle cx="280" cy="76" r="6" fill="#6aaeff"/><text x="16" y="24" font-size="15" fill="#34d399" font-weight="700">with a trigger</text><text x="384" y="24" font-size="15" text-anchor="end" fill="#fb8b8b" font-weight="700">no way back</text><text x="216" y="268" font-size="15" text-anchor="middle" fill="#b9c5d2">chance that it works</text></svg>
@@ -222,27 +211,20 @@ $$ E = \frac{1+p}{p^2} $$
 That completes the sum. ∎
 :::
 
-With one weak Sunday in five, $E = 1.2/0.04 = 30$ Sundays. With one in two, $E = 1.5/0.25 = 6$. The program works out the chance of firing within a quarter of twelve Sundays, for three rules.
+With one weak Sunday in five, $E = 1.2/0.04 = 30$ Sundays. With one in two, $E = 1.5/0.25 = 6$. The table shows the chance of firing within a quarter of twelve Sundays, for three rules.
 
-```python rodar
-def chance_of_firing(p, sundays, in_a_row):
-    # state[k] = chance of having k weak ones in a row
-    state = [1.0] + [0.0] * in_a_row
-    for _ in range(sundays):
-        new = [0.0] * (in_a_row + 1)
-        new[in_a_row] = state[in_a_row]
-        for k in range(in_a_row):
-            new[0] += state[k] * (1 - p)
-            new[k + 1] += state[k] * p
-        state = new
-    return state[in_a_row]
+| Weak Sundays | Rule of 1 weak | Rule of 2 in a row | Rule of 3 in a row |
+|---|---|---|---|
+| 10% | 72% | 10% | 1% |
+| 20% | 93% | 32% | 6% |
+| 50% | 100% | 91% | 58% |
+| 70% | 100% | 99% | 91% |
 
+The values are rounded: 100% means more than 99.5%. You can check the first column on paper: the chance of at least one weak Sunday is $1 - (1-p)^{12}$, and with $p = 0.2$ it gives $1 - 0.8^{12} \approx 93\%$. The second fits in a spreadsheet. Call $S_n$ the chance of going $n$ Sundays without two weak ones in a row. Start with $S_0 = S_1 = 1$ and fill downwards:
 
-print("weak Sundays     1 weak    2 in a row   3 in a row")
-for p in (0.1, 0.2, 0.5, 0.7):
-    r = [chance_of_firing(p, 12, s) for s in (1, 2, 3)]
-    print(f"{p:>10.0%} {r[0]:>13.0%} {r[1]:>10.0%} {r[2]:>12.0%}")
-```
+$$ S_n = (1-p)\,S_{n-1} + p\,(1-p)\,S_{n-2} $$
+
+The last Sunday was good, or it was weak and came after a good one. The chance of firing is $1 - S_{12}$.
 
 ```svg alt="Curves of the chance of the trigger firing in 12 Sundays: with one weak Sunday it climbs almost at once; with two in a row it goes from 32% to 91% between 20% and 50%; with three in a row, from 6% to 58%" legenda="Height is the chance of the conversation reopening within 12 Sundays. At the first vertical, 20%, the project is doing well and every reopening is a false alarm. At the second, 50%, it is doing badly and every delay is a cost."
 <svg viewBox="0 0 400 266" font-family="system-ui"><rect width="400" height="266" fill="#0f1419"/><path d="M60 44V210H380.0" fill="none" stroke="#94a3b8" stroke-width="2"/><text x="52" y="215" font-size="15" text-anchor="end" fill="#b9c5d2">0%</text><text x="52" y="135.0" font-size="15" text-anchor="end" fill="#b9c5d2">50%</text><text x="52" y="55" font-size="15" text-anchor="end" fill="#b9c5d2">100%</text><text x="140" y="230" font-size="15" text-anchor="middle" fill="#b9c5d2">20%</text><text x="260" y="230" font-size="15" text-anchor="middle" fill="#b9c5d2">50%</text><text x="380" y="230" font-size="15" text-anchor="middle" fill="#b9c5d2">80%</text><path d="M140.0 44V210M260.0 44V210" stroke="#5b6b7d" stroke-width="1.5" stroke-dasharray="4 5"/><polyline points="60.0,210.0 70.0,168.1 80.0,136.5 90.0,112.8 100.0,95.2 110.0,82.2 120.0,72.8 130.0,65.9 140.0,61.0 150.0,57.5 160.0,55.1 170.0,53.4 180.0,52.2 190.0,51.4 200.0,50.9 210.0,50.6 220.0,50.3 230.0,50.2 240.0,50.1 250.0,50.1 260.0,50.0 270.0,50.0 280.0,50.0 290.0,50.0 300.0,50.0 310.0,50.0 320.0,50.0 330.0,50.0 340.0,50.0 350.0,50.0 360.0,50.0 370.0,50.0 380.0,50.0" fill="none" stroke="#fb8b8b" stroke-width="3.5" stroke-dasharray="3 5"/><circle cx="140.0" cy="61.0" r="5" fill="#fb8b8b"/><polyline points="60.0,210.0 70.0,208.9 80.0,205.8 90.0,200.9 100.0,194.5 110.0,186.7 120.0,177.9 130.0,168.4 140.0,158.4 150.0,148.2 160.0,137.9 170.0,127.9 180.0,118.2 190.0,109.0 200.0,100.5 210.0,92.6 220.0,85.5 230.0,79.1 240.0,73.6 250.0,68.8 260.0,64.7 270.0,61.3 280.0,58.5 290.0,56.3 300.0,54.5 310.0,53.2 320.0,52.2 330.0,51.4 340.0,50.9 350.0,50.5 360.0,50.3 370.0,50.2 380.0,50.1" fill="none" stroke="#34d399" stroke-width="3.5"/><circle cx="140.0" cy="158.4" r="5" fill="#34d399"/><polyline points="60.0,210.0 70.0,210.0 80.0,209.8 90.0,209.4 100.0,208.5 110.0,207.2 120.0,205.4 130.0,202.8 140.0,199.7 150.0,195.7 160.0,191.1 170.0,185.8 180.0,179.8 190.0,173.2 200.0,166.0 210.0,158.3 220.0,150.3 230.0,142.0 240.0,133.5 250.0,125.0 260.0,116.6 270.0,108.4 280.0,100.5 290.0,93.0 300.0,86.0 310.0,79.6 320.0,73.8 330.0,68.7 340.0,64.3 350.0,60.6 360.0,57.6 370.0,55.2 380.0,53.4" fill="none" stroke="#6aaeff" stroke-width="3.5" stroke-dasharray="10 5"/><circle cx="140.0" cy="199.7" r="5" fill="#6aaeff"/><text x="12" y="24" font-size="15" fill="#fb8b8b" font-weight="700">1 weak</text><text x="140" y="24" font-size="15" fill="#34d399" font-weight="700">2 in a row</text><text x="272" y="24" font-size="15" fill="#6aaeff" font-weight="700">3 in a row</text><text x="220" y="254" font-size="15" text-anchor="middle" fill="#b9c5d2">chance of each Sunday being weak</text></svg>
@@ -273,27 +255,14 @@ Three pieces of advice come out of the sum:
 ## What it costs when the boss speaks first
 The first half of the phrase, disagreeing, also has a sum. Nine people vote on whether Sundays will work. Each one, thinking alone, is right 60% of the time. The first to speak is the director. Some of the other eight, instead of saying what they think, repeat her voice.
 
-```python rodar
-from math import comb
+| How many repeat the first voice | The majority is right |
+|---|---|
+| 0 of 8 | 73% |
+| 2 of 8 | 67% |
+| 4 of 8 | 60% |
+| 8 of 8 | 60% |
 
-
-def majority_right(people, copying, p):
-    # the first person speaks; 'copying' repeat that voice
-    free = people - 1 - copying
-    needed = people // 2 + 1
-    total = 0
-    for first_right, chance in ((1, p), (0, 1 - p)):
-        votes = first_right * (1 + copying)
-        for k in range(free + 1):
-            if votes + k >= needed:
-                total += chance * comb(free, k) * p**k * (1 - p) ** (free - k)
-    return total
-
-
-for copying in (0, 2, 4, 8):
-    r = majority_right(9, copying, 0.6)
-    print(f"{copying} of 8 repeat the first voice: the majority is right {r:.0%}")
-```
+Work out the row with two people again. The director and those two make three equal votes, and six people are left free. If the director is right, two more right votes are needed among the six, which happens 95.9% of the time. If she is wrong, five of the six are needed, which happens 23.3% of the time. Together: $0.6 \times 0.959 + 0.4 \times 0.233 \approx 0.67$.
 
 With nine independent heads, the majority is right 73% of the time, much better than any single person. When two repeat the first voice, the gain falls by half: 67%. **When four repeat it, it vanishes.** The director plus four make a majority, and the result of the vote is her opinion, with eight witnesses.
 
@@ -328,15 +297,12 @@ A cheap way back reduces what you lose by being wrong, and so it reduces $V$. Th
 ## Helping grudgingly wipes out the information
 Suppose the team starts with a 50% chance that the idea is good. A bad idea fails 90% of the time. A good idea, carried out with care, fails 20%. Carried out grudgingly, it fails 70%. (Invented numbers.) The trial failed. What have you learned?
 
-```python rodar
-before = 0.5  # chance that the idea is good
-fails_if_bad = 0.9
-for mode, fails_if_good in [("with care", 0.2), ("grudgingly", 0.7)]:
-    good_and_failed = before * fails_if_good
-    bad_and_failed = (1 - before) * fails_if_bad
-    after = good_and_failed / (good_and_failed + bad_and_failed)
-    print(f"{mode}: it failed, and the idea may still be good: {after:.0%}")
-```
+Imagine 100 ideas in this situation, 50 good and 50 bad, and count the ones that fail.
+
+| Execution | Good ones that fail | Bad ones that fail | Total failures | Chance that the failed idea was good |
+|---|---|---|---|---|
+| With care | 10 of 50 | 45 of 50 | 55 | 10 ÷ 55 = 18% |
+| Grudgingly | 35 of 50 | 45 of 50 | 80 | 35 ÷ 80 = 44% |
 
 With care, the failure brings the chance down from 50% to 18%. The idea was probably bad, and Rosa was right. Grudgingly, the chance only falls to 44%. Nobody has learned much. The management will say there was a lack of effort, and its suspicion is reasonable.
 
@@ -421,7 +387,7 @@ Sources: [@lei6404; @cpc2015; @resbcb61; @ukcabinet2025].
 
 **The company law treats disagreement as an act, and not as a feeling.** Having disagreed inwardly is no use. The rule applies to those who run the company, and the paragraph opens by recalling that nobody answers for another officer's unlawful act, unless they connive at it, neglect to discover it or, knowing of it, fail to act to prevent it [@lei6404, article 158, paragraph 1]. For an unlawful act, then, recording and moving on does not settle the matter by itself. This is an educational explanation: anyone who holds such an office should ask a lawyer how and when to record.
 
-**The code of procedure thinks of whoever comes later.** The losing vote counts "for all legal purposes". Someone who appeals can lean on it. And a vote may be changed until the result is announced [@cpc2015, article 941, paragraphs 1 and 3]. It is the trail again: there is a moment when arguing still changes the decision, and it has a time to end.
+**Civil procedure law thinks of whoever comes later.** The losing vote counts "for all legal purposes". Someone who appeals can lean on it. And a vote may be changed until the result is announced [@cpc2015, article 941, paragraphs 1 and 3]. It is the trail again: there is a moment when arguing still changes the decision, and it has a time to end.
 
 **The rules of Copom do both.** The committee decides by majority, without waiting for consensus, and publishes who stood on each side. The whole committee answers for the rate. Nobody has to pretend.
 
@@ -486,7 +452,7 @@ It is this lesson on a single sheet. Two differences from the NASA rule deserve 
 The guide is a written intention. We found no evaluation that shows whether it changed the ministry's conduct.
 
 ## A software case: when the decision comes and the quarrel stays
-The one who suffers is not always the one who lost. In 2018 the Python language discussed a proposal about syntax, PEP 572. The text was put to public discussion seven times between February and July [@pep572]. The creator of the language had the final word and approved it.
+The one who suffers is not always the one who lost. In 2018 the community of a widely used programming language discussed a proposal to change how it is written, PEP 572. The text was put to public discussion seven times between February and July [@pep572]. The creator of the language had the final word and approved it.
 
 Days later he wrote to the list of those who maintain the project. He no longer wanted to fight so hard for a proposal and find that so many people despised his decisions. He was leaving the role of deciding and naming no successor [@python2018]. His message is one version of the story, that of the person at the centre, and not a study of what happened.
 

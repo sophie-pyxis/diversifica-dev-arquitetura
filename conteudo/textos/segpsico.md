@@ -108,27 +108,16 @@ São oito unidades. O estudo é a origem de uma boa pergunta, e não a prova de 
 ## A auditoria também tem margem, e ela é larga
 A parte curta usou 8 erros em 200 para estimar 40 em mil. O número 40 é o centro de uma faixa. Convém ver o tamanho dela antes de acusar alguém.
 
-```python rodar
-from math import sqrt
+A conta usa a fórmula de Wilson, com 95% de confiança, que funciona bem quando a proporção é pequena. Com $p = 0{,}04$, $n = 200$ e $z = 1{,}96$, o centro da faixa é $(0{,}04 + 1{,}96^2/400) / (1 + 1{,}96^2/200) = 4{,}87\%$, e a folga é de 2,83 pontos para cada lado. A faixa vai de 2,04% a 7,69%. Em 1.000 exames, são de 20 a 77 erros.
 
+Agora divida o que cada time contou pelos dois extremos, 76,9 e 20,4 erros:
 
-def faixa(achados, amostra, z=1.96):
-    p = achados / amostra
-    base = 1 + z * z / amostra
-    centro = (p + z * z / (2 * amostra)) / base
-    folga = p * (1 - p) / amostra + (z / (2 * amostra)) ** 2
-    folga = z * sqrt(folga) / base
-    return centro - folga, centro + folga
+| time | contou | se houve 76,9 erros | se houve 20,4 erros |
+|---|---|---|---|
+| manhã | 11 | 14% dos erros | 54% dos erros |
+| tarde | 34 | 44% dos erros | todos |
 
-
-menor, maior = faixa(8, 200)
-print(f"taxa de erro: 4.0%, faixa de {menor:.1%} a {maior:.1%}")
-print(f"em 1.000 exames: de {menor * 1000:.0f} a {maior * 1000:.0f}")
-for time, contados in [("manhã", 11), ("tarde", 34)]:
-    baixo = contados / (maior * 1000)
-    alto = min(contados / (menor * 1000), 1)
-    print(f"{time}: contou de {baixo:.0%} a {alto:.0%} dos erros")
-```
+O último quadro diz "todos" porque ninguém conta mais erros do que os que existem: se a tarde contou 34, houve pelo menos 34.
 
 A taxa verdadeira pode estar entre 2% e quase 8%. Com isso, a manhã pode ter contado mais da metade dos erros, e a tarde, menos da metade. As faixas se encostam.
 
@@ -205,37 +194,19 @@ Ninguém avisa com chance $s^n = (c/b)^{n/(n-1)}$. O expoente $n/(n-1) = 1 + 1/(
 Com $c/b = 0{,}2$, a chance de ninguém avisar é 4% com duas testemunhas, 13% com cinco e 17% com dez. O resultado é da teoria, com gente que calcula igual e não conversa. O próprio Diekmann nota que a resposta muda quando as pessoas podem se comunicar [@diekmann1985]. É esse o conselho escondido no teorema: diante de um erro que várias pessoas viram, combinem em voz alta quem avisa. Uma função com nome, "quem achar escreve no canal", vale mais que um apelo à coragem de todas.
 
 ## A armadilha: quem para de falar para de aprender
-O $\hat{q}$ de Rui não caiu do céu. Ele vem de episódios. No modelo abaixo, cada time começa supondo uma chance de castigo de 1 em 5. A cada problema, se a chance estimada estiver abaixo do limite de 25%, alguém fala e o time vê a reação. Se estiver acima, ninguém fala, **e nenhuma informação nova chega**. Todas as lideranças de uma linha da tabela têm o mesmo comportamento real. Os números são inventados.
+O $\hat{q}$ de Rui não caiu do céu. Ele vem de episódios. No modelo abaixo, cada time começa supondo uma chance de castigo de 1 em 5. A cada problema, se a chance estimada estiver abaixo do limite de 25%, alguém fala e o time vê a reação. Se estiver acima, ninguém fala, **e nenhuma informação nova chega**. Todas as lideranças de uma linha da tabela, mais adiante, têm o mesmo comportamento real. Os números são inventados.
 
-```python rodar
-from random import Random
+Faça as primeiras rodadas no papel. O time começa com 1 episódio ruim em 5, ou 20%. Se a primeira reação de verdade for ruim, passa a 2 em 6, ou 33%: acima do limite, e o time se cala ali. Se vierem três boas antes, a conta está em 1 em 8, e uma reação ruim a leva a 2 em 9, ou 22%. O time continua falando. Com os quatro exemplos da liderança, ele parte de 1 em 9, e a primeira bronca leva a 2 em 10, ainda abaixo do limite.
 
+A tabela mostra a parte dos times que se cala em até 200 problemas, com 4 mil times sorteados em cada quadro:
 
-def calou(castigo, exemplos, limite=0.25, problemas=200):
-    ruins, boas = 1, 4 + exemplos
-    for _ in range(problemas):
-        if ruins / (ruins + boas) >= limite:
-            return True
-        if sorteio.random() < castigo:
-            ruins += 1
-        else:
-            boas += 1
-    return False
+| reação ruim da liderança | sem exemplo | com 4 exemplos da liderança |
+|---|---|---|
+| 2 em 100 vezes | 6% | 0% |
+| 10 em 100 vezes | 34% | 6% |
+| 20 em 100 vezes | 74% | 45% |
 
-
-def parte(castigo, exemplos, times=4000):
-    calados = sum(calou(castigo, exemplos) for _ in range(times))
-    return calados / times
-
-
-sorteio = Random(7)
-print("castigo   sem exemplo   com 4 exemplos da liderança")
-for castigo in [0.02, 0.10, 0.20]:
-    sem, com = parte(castigo, 0), parte(castigo, 4)
-    print(f"{castigo:7.0%} {sem:13.0%} {com:15.0%}")
-```
-
-Leia a linha do meio. Quatro mil times têm lideranças idênticas, que reagem mal uma vez em dez. Em um terço deles, o time se cala para sempre. A diferença entre os calados e os outros é a **ordem** dos episódios: naqueles, a reação ruim veio cedo.
+Leia a linha do meio. Os quatro mil times têm lideranças idênticas, que reagem mal uma vez em dez. Em um terço deles, o time se cala para sempre. A diferença entre os calados e os outros é a **ordem** dos episódios: naqueles, a reação ruim veio cedo.
 
 ```svg alt="Três pares de barras. Com reação ruim em 2 por cento das vezes, 6 por cento dos times se calam sem exemplo e zero com exemplo. Com 10 por cento, 34 contra 6. Com 20 por cento, 74 contra 45" legenda="Compare as duas barras de cada par. O exemplo da liderança protege muito quando ela reage mal pouco, e protege menos quando reage mal com frequência."
 <svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><path d="M52 200H384" stroke="#94a3b8" stroke-width="2.5"/><rect x="70" y="189" width="38" height="11" fill="#fb8b8b"/><rect x="114" y="198" width="38" height="2" fill="#34d399"/><text x="89" y="183" font-size="15" text-anchor="middle" fill="#e6edf3">6%</text><text x="133" y="192" font-size="15" text-anchor="middle" fill="#e6edf3">0%</text><text x="111" y="221" font-size="15" text-anchor="middle" fill="#e6edf3">2%</text><rect x="180" y="135" width="38" height="65" fill="#fb8b8b"/><rect x="224" y="189" width="38" height="11" fill="#34d399"/><text x="199" y="129" font-size="15" text-anchor="middle" fill="#e6edf3">34%</text><text x="243" y="183" font-size="15" text-anchor="middle" fill="#e6edf3">6%</text><text x="221" y="221" font-size="15" text-anchor="middle" fill="#e6edf3">10%</text><rect x="290" y="59" width="38" height="141" fill="#fb8b8b"/><rect x="334" y="114" width="38" height="86" fill="#34d399"/><text x="309" y="53" font-size="15" text-anchor="middle" fill="#e6edf3">74%</text><text x="353" y="108" font-size="15" text-anchor="middle" fill="#e6edf3">45%</text><text x="331" y="221" font-size="15" text-anchor="middle" fill="#e6edf3">20%</text><text x="218" y="242" font-size="15" text-anchor="middle" fill="#a9b7c6">chance real de a liderança reagir mal</text><rect x="22" y="252" width="13" height="13" fill="#fb8b8b"/><text x="41" y="264" font-size="15" fill="#fb8b8b">sem exemplo</text><rect x="172" y="252" width="13" height="13" fill="#34d399"/><text x="191" y="264" font-size="15" fill="#34d399">com exemplo</text><text x="52" y="24" font-size="15" fill="#e6edf3">times que se calam para sempre</text></svg>
@@ -282,22 +253,12 @@ $$ ICC(1) = \frac{F - 1}{F - 1 + k} \qquad\qquad ICC(2) = \frac{F-1}{F} $$
 
 A primeira diz quanto da variação vem de pertencer ao time. A segunda diz quanto a **média** do time é confiável, e cresce com o número de respostas. Veja dois conjuntos de três times com a mesma média geral.
 
-```python rodar
-def icc(times):
-    k, g = len(times[0]), len(times)
-    medias = [sum(t) / k for t in times]
-    geral = sum(medias) / g
-    entre = k * sum((m - geral) ** 2 for m in medias) / (g - 1)
-    dentro = sum((x - m) ** 2 for t, m in zip(times, medias) for x in t) / (g * (k - 1))
-    f = entre / dentro
-    return round(geral, 2), round((f - 1) / (f - 1 + k), 2)
+| conjunto | time 1 | time 2 | time 3 | médias dos times |
+|---|---|---|---|---|
+| os times concordam | 2, 2, 1, 2 | 3, 4, 3, 3 | 5, 4, 5, 5 | 1,75; 3,25; 4,75 |
+| os times se espalham | 2, 5, 1, 5 | 3, 2, 5, 3 | 4, 1, 5, 3 | 3,25; 3,25; 3,25 |
 
-
-concordam = [[2, 2, 1, 2], [3, 4, 3, 3], [5, 4, 5, 5]]
-espalhados = [[2, 5, 1, 5], [3, 2, 5, 3], [4, 1, 5, 3]]
-print("times que concordam (média, ICC):", icc(concordam))
-print("times espalhados    (média, ICC):", icc(espalhados))
-```
+No primeiro conjunto, a variação entre times é 9 e a de dentro é 0,25. Então $F = 9 / 0{,}25 = 36$ e, com $k = 4$, $ICC(1) = 35/39 = 0{,}90$. No segundo, as três médias são iguais: a variação entre times é zero, $F = 0$ e $ICC(1) = -1/3 = -0{,}33$.
 
 No primeiro, saber o time de uma pessoa quase entrega a resposta dela. No segundo, o time não informa nada, e o índice sai negativo, o que na prática se lê como zero. A média geral é 3,25 nos dois. Um painel que mostrasse só a média não distinguiria um caso do outro.
 
@@ -420,9 +381,9 @@ Uma leitura que concilia os cinco, e que é desta aula: **a segurança paga quan
 O que nenhum desses estudos mostra é que baixar a segurança **de propósito** melhora alguma coisa. Todos comparam times que já eram diferentes.
 
 ## O estudo do Google virou prova de algo que ele não testou
-A página pública do projeto Aristóteles conta que a equipe estudou 180 times, de engenharia e de vendas, com mais de 35 modelos estatísticos sobre centenas de variáveis, e pôs a segurança psicológica em primeiro lugar entre cinco dinâmicas [@google2015].
+A página pública do projeto Aristóteles conta que a equipe estudou 180 times, de engenharia e de vendas, com mais de 35 modelos estatísticos sobre centenas de fatores, e pôs a segurança psicológica em primeiro lugar entre cinco dinâmicas [@google2015].
 
-Leia com atenção o que está lá. É um estudo interno, sem artigo revisado por pares que tenhamos encontrado. A empresa mudou os testes até achar o que era robusto, um procedimento honesto para explorar e fraco para confirmar. Parte do desempenho veio de avaliação de pessoas de dentro. A própria página avisa que variáveis sem efeito ali, como o tamanho do time, podem importar em outro lugar. E as outras quatro dinâmicas, entre elas confiabilidade e clareza de estrutura, sumiram da maioria das apresentações que citam o estudo.
+Leia com atenção o que está lá. É um estudo interno, sem artigo revisado por pares que tenhamos encontrado. A empresa mudou os testes até achar o que era robusto, um procedimento honesto para explorar e fraco para confirmar. Parte do desempenho veio de avaliação de pessoas de dentro. A própria página avisa que fatores sem efeito ali, como o tamanho do time, podem importar em outro lugar. E as outras quatro dinâmicas, entre elas confiabilidade e clareza de estrutura, sumiram da maioria das apresentações que citam o estudo.
 
 ## Em times de software, a clareza empata ou ganha
 Per Lenberg e Robert Feldt perguntaram a 217 pessoas de 38 times suecos sobre duas coisas: segurança psicológica e **clareza das normas**, isto é, saber que comportamento o time aceita e espera. As duas previam o desempenho relatado e a satisfação. A clareza previa mais: coeficiente de 0,32 contra 0,25 no desempenho, e de 0,40 contra 0,23 na satisfação [@lenberg2018, p. 5-6]. Tudo veio do mesmo questionário, com o desconto que você já sabe fazer.

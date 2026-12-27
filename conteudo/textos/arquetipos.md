@@ -199,27 +199,17 @@ $S$ é a perda de quem vai de solver, e $A$, a de quem vai de architect. Existe 
 
 $$ O(p) = 1 + 14p + 8(1-p) = 9 + 6p $$
 
-```python rodar
-SOLVER, PADRAO, ADESAO, FIM = 8, 6, 8, 26
+Refaça uma linha no papel. Se a chance é de 50%, solver perde $8 + 5{,}4 = 13{,}4$ semanas; architect, $26 - 6 = 20$; olhar antes, $9 + 3 = 12$. A tabela traz as outras, em semanas com queda dentro de 26:
 
-
-def perdas(p, volta):
-    """Semanas de queda esperadas em 26, se a causa é o
-    padrão com chance p e a queda volta em parte delas."""
-    solver = SOLVER + p * volta * (FIM - SOLVER)
-    pronto = PADRAO + ADESAO
-    arquiteta = p * pronto + (1 - p) * FIM
-    antes = 1 + p * pronto + (1 - p) * SOLVER
-    return solver, arquiteta, antes
-
-
-print("chance  solver  padrão  olhar antes  menor perda")
-nomes = ("solver", "padrão", "olhar antes")
-for p in (0.1, 0.2, 0.3, 0.5, 0.7, 0.9, 1.0):
-    v = perdas(p, volta=0.6)
-    melhor = nomes[v.index(min(v))]
-    print(f"{p:6.0%} {v[0]:7.1f} {v[1]:7.1f} {v[2]:12.1f}  {melhor}")
-```
+| chance de ser o padrão | ir de solver | ir de architect | olhar antes | menor perda |
+|---|---|---|---|---|
+| 10% | 9,1 | 24,8 | 9,6 | solver |
+| 20% | 10,2 | 23,6 | 10,2 | solver, por pouco |
+| 30% | 11,2 | 22,4 | 10,8 | olhar antes |
+| 50% | 13,4 | 20,0 | 12,0 | olhar antes |
+| 70% | 15,6 | 17,6 | 13,2 | olhar antes |
+| 90% | 17,7 | 15,2 | 14,4 | olhar antes |
+| 100% | 18,8 | 14,0 | 15,0 | architect |
 
 ::: teorema Quando vale olhar antes
 Com estes números, solver ganha se $p < 0{,}21$, architect ganha se $p > 0{,}94$, e olhar a causa por uma semana ganha em todo o meio.
@@ -235,7 +225,7 @@ As três funções são retas em $p$. Olhar ganha de solver quando $9 + 6p < 8 +
 
 A leitura principal é larga e resiste a mexer nos números: **escolher o papel antes de saber a causa só compensa para quem tem quase certeza**. Se Dandara fosse obrigada a escolher sem olhar, precisaria de quase 80% de confiança na falta de padrão para começar por ele. O pedido chegou com o nome "integração que cai", e o nome já sugere um papel. Vale desconfiar dele.
 
-A conta também tem o que perde. Ela trata uma semana de queda como igual a outra, ignora o que o padrão economiza em outros times e supõe que uma semana é suficiente para descobrir a causa. Mude `volta` para 1 no código e veja: a confiança exigida cai de 79% para 60%.
+A conta também tem o que perde. Ela trata uma semana de queda como igual a outra, ignora o que o padrão economiza em outros times e supõe que uma semana é suficiente para descobrir a causa. Troque também a premissa dos 60%. Se a queda voltasse em todas as semanas restantes, a perda de solver seria $8 + 18p$, e a confiança exigida cairia de 79% para 60%, porque $18/30 = 0{,}60$.
 
 ## Por que existe alguém para o problema difícil, e o que aumenta o alcance dela
 A economia tem uma resposta para a existência do solver. No modelo de Luis Garicano, trabalhar é resolver problemas, uns comuns e outros raros. Ensinar tudo a todo mundo custa caro. Sai mais barato que a maioria aprenda o que é frequente e que poucas pessoas aprendam o raro, atendendo quem travar [@garicano2014, p. 4 e 13-14].
@@ -403,7 +393,7 @@ Os dados estão nas páginas 35 a 37 do relatório [@oig2016, p. 35-37].
 
 Agora as ressalvas, que ensinam tanto quanto o caso.
 
-**A história heroica é incompleta.** A versão popular fala de um punhado de gente brilhante que salvou o site. O relatório registra também a disposição de quem já estava lá para abrir o trabalho e a decisão de corrigir o código existente em vez de recomeçar [@oig2016, p. 35-36]. No ciclo seguinte, uma pessoa da agência resumiu a mudança dizendo que tentaram se afastar dos atos heroicos [@oig2016, p. 47].
+**A história heroica é incompleta.** A versão popular fala de um punhado de gente brilhante que salvou o site. O relatório registra também a disposição de quem já estava lá para abrir o trabalho e a decisão de corrigir o que já existia em vez de recomeçar [@oig2016, p. 35-36]. No ciclo seguinte, uma pessoa da agência resumiu a mudança dizendo que tentaram se afastar dos atos heroicos [@oig2016, p. 47].
 
 **Havia dinheiro, urgência e atenção presidencial.** Quase nenhum projeto tem as três. O que funcionou ali não prova que chamar solvers de fora funcione em uma terça-feira comum.
 

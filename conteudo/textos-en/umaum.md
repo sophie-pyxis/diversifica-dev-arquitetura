@@ -127,29 +127,17 @@ $$ E = \frac{T}{2} \cdot \frac{1 + c}{1 - c} $$
 The wait until the next scheduled date is uniform between 0 and $T$, with mean $T/2$. From there on, the number of cancellations in a row is $k$ with chance $c^k(1-c)$, and its mean is $c/(1-c)$. Each one adds $T$. So $E = T/2 + T\,c/(1-c) = \frac{T}{2} \cdot \frac{(1-c) + 2c}{1-c}$, which is the expression in the theorem.
 :::
 
-```python rodar
-import random
+Redo the third row on paper. One cancellation in three means $c = 1/3$. So $(1 + 1/3) / (1 - 1/3) = 2$, and the wait is $3.5 \times 2 = 7$ days.
 
+| rhythm | meetings cancelled | sum | average wait |
+|---|---|---|---|
+| 7 days | none | 3.5 × 1 | 3.5 days |
+| 7 days | 20% | 3.5 × 1.5 | 5.25 days |
+| 7 days | one in three | 3.5 × 2 | 7 days |
+| 7 days | half | 3.5 × 3 | 10.5 days |
+| 14 days | none | 7 × 1 | 7 days |
 
-def wait(rhythm, cancel, times=20000):
-    """Average wait, in days, with cancelled meetings."""
-    luck = random.Random(11)
-    total = 0
-    for _ in range(times):
-        days = luck.uniform(0, rhythm)
-        while luck.random() < cancel:
-            days += rhythm
-        total += days
-    return total / times
-
-
-print("rhythm  cancel    draw  formula")
-for rhythm, c in ((7, 0), (7, 0.2), (7, 1 / 3), (7, 0.5), (14, 0)):
-    formula = rhythm * (1 + c) / (2 * (1 - c))
-    print(f"{rhythm:6} {c:7.0%} {wait(rhythm, c):7.1f} {formula:8.1f}")
-```
-
-The program draws twenty thousand events and confirms the formula. The third line is the one that matters: **a weekly meeting that falls through one time in three equals a fortnightly one that never does**. Both give an average wait of 7 days. The fortnightly meeting that is kept costs fewer hours and also avoids the message that a cancellation sends.
+Twenty thousand events drawn for each row gave the same values, to within 0.1 of a day. The third row is the one that matters: **a weekly meeting that falls through one time in three equals a fortnightly one that never does**. Both give an average wait of 7 days. The fortnightly meeting that is kept costs fewer hours and also avoids the message that a cancellation sends.
 
 ```svg alt="Curve of the average wait for a weekly meeting: 3.5 days with no cancellations, 7 days with a third cancelled and 14 days with 60 per cent; a dashed line marks the 7 days of the fortnightly meeting" legenda="Follow the blue curve to the right. At the green dot, the weekly meeting that fails one time in three ties with the fortnightly one that is kept. From there on, it is worse."
 <svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><text x="16" y="24" font-size="15" text-anchor="start" fill="#a9b7c6">Average wait, in days</text><path d="M48 40V226H376" stroke="#a9b7c6" stroke-width="2" fill="none"/><path d="M48 142H376" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/><path d="M48 184L64 181L80 179L97 176L113 173L129 169L145 166L161 162L178 157L194 153L210 148L226 143L242 137L259 130L275 123L291 115L307 106L323 97L340 85L356 73L372 58" stroke="#6aaeff" stroke-width="4" fill="none"/><path d="M228 142V226" stroke="#e6edf3" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="228" cy="142" r="7" fill="#34d399"/><text x="56" y="132" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">fortnightly, kept: 7</text><text x="286" y="86" font-size="15" text-anchor="end" fill="#6aaeff" font-weight="700">weekly</text><text x="40" y="231" font-size="15" text-anchor="end" fill="#a9b7c6">0</text><text x="40" y="171" font-size="15" text-anchor="end" fill="#a9b7c6">5</text><text x="40" y="111" font-size="15" text-anchor="end" fill="#a9b7c6">10</text><text x="48" y="246" font-size="15" text-anchor="middle" fill="#a9b7c6">0%</text><text x="228.0" y="246" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">33%</text><text x="372.0" y="246" font-size="15" text-anchor="middle" fill="#a9b7c6">60%</text><text x="212" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">share of weekly meetings cancelled</text></svg>
@@ -330,7 +318,7 @@ The people interviewed by Assis and Braga separated the comment from whoever mad
 
 The agreement between the two studies is worth more than each one. One counted the answers of 303 people; the other listened to fifteen at length. When methods so different point to preparation, you can bet on it with less doubt than on most of the advice in this lesson.
 
-The consequence is uncomfortable for anyone coordinating a field they do not master. You will never know Bia's work as she does. You can say so: "I cannot judge the technical part; I saw the effect at the clinic. Who on the team could look at the code with you?" Admitting the limit costs less credit than a guess.
+The consequence is uncomfortable for anyone coordinating a field they do not master. You will never know Bia's work as she does. You can say so: "I cannot judge the technical part; I saw the effect at the clinic. Who on the team could look at that part with you?" Admitting the limit costs less credit than a guess.
 
 ## The same sentence, four times
 Watch Wednesday's case improve little by little. Each version repairs one thing and leaves another.
@@ -442,7 +430,7 @@ Where supervision was considered **effective** by those who received it, there w
 
 Read the result with the caution the authors ask for. There are few studies per question, from different countries and professions, and someone who is burnt out may judge their supervision more harshly. Even so, it fits the study of the 303 people, in which quality swallowed frequency, and the remark Flinchum recorded from someone who wanted no meeting at all: the conversation there had only one side [@flinchum2022, p. 54].
 
-The practical consequence goes against a habit of management programmes. Making the meeting compulsory guarantees the meeting. If the manager does not know how to run it, the obligation multiplies bad meetings, and those are not neutral. First help the people who run them. Then demand the frequency.
+The practical consequence goes against a habit of management programmes. Making the meeting compulsory guarantees the meeting. If the manager does not know how to hold it, the obligation multiplies bad meetings, and those are not neutral. First help the people who run them. Then demand the frequency.
 
 ## When the person does not want to talk
 Silence has several causes, and each one calls for something different. The list is this lesson's.

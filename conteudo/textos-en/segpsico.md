@@ -108,27 +108,16 @@ There are eight units. The study is the source of a good question, not proof tha
 ## The audit has a margin too, and it is wide
 The short part used 8 mistakes in 200 to estimate 40 in a thousand. The number 40 is the centre of a range. It is worth seeing how wide that range is before accusing anyone.
 
-```python rodar
-from math import sqrt
+The sum uses Wilson's formula, with 95% confidence, which works well when the proportion is small. With $p = 0.04$, $n = 200$ and $z = 1.96$, the centre of the range is $(0.04 + 1.96^2/400) / (1 + 1.96^2/200) = 4.87\%$, and the margin is 2.83 points either way. The range runs from 2.04% to 7.69%. In 1,000 results, that is 20 to 77 mistakes.
 
+Now divide what each team reported by the two extremes, 76.9 and 20.4 mistakes:
 
-def interval(found, sample, z=1.96):
-    p = found / sample
-    base = 1 + z * z / sample
-    centre = (p + z * z / (2 * sample)) / base
-    margin = p * (1 - p) / sample + (z / (2 * sample)) ** 2
-    margin = z * sqrt(margin) / base
-    return centre - margin, centre + margin
+| team | reported | if there were 76.9 mistakes | if there were 20.4 mistakes |
+|---|---|---|---|
+| morning | 11 | 14% of the mistakes | 54% of the mistakes |
+| afternoon | 34 | 44% of the mistakes | all of them |
 
-
-low, high = interval(8, 200)
-print(f"mistake rate: 4.0%, range from {low:.1%} to {high:.1%}")
-print(f"in 1,000 results: from {low * 1000:.0f} to {high * 1000:.0f}")
-for team, reported in [("morning", 11), ("afternoon", 34)]:
-    least = reported / (high * 1000)
-    most = min(reported / (low * 1000), 1)
-    print(f"{team}: reported {least:.0%} to {most:.0%} of them")
-```
+The last cell says "all of them" because nobody reports more mistakes than there are: if the afternoon team reported 34, there were at least 34.
 
 The true rate may lie anywhere between 2% and almost 8%. If so, the morning team may have reported more than half its mistakes, and the afternoon team fewer than half. The ranges touch.
 
@@ -205,37 +194,19 @@ Nobody speaks with chance $s^n = (c/b)^{n/(n-1)}$. The exponent $n/(n-1) = 1 + 1
 With $c/b = 0.2$, the chance that nobody speaks up is 4% with two witnesses, 13% with five and 17% with ten. The result belongs to theory, with people who calculate alike and do not talk. Diekmann himself notes that the answer changes when people can communicate [@diekmann1985]. That is the advice hidden in the theorem: faced with a mistake that several people saw, agree aloud who will report it. A named duty, "whoever finds it writes in the channel", is worth more than an appeal to everyone's courage.
 
 ## The trap: people who stop speaking stop learning
-Rui's $\hat{q}$ did not fall from the sky. It comes from episodes. In the model below, each team starts by assuming a 1 in 5 chance of punishment. At each problem, if the estimated chance is below the 25% limit, someone speaks and the team sees the reaction. If it is above, nobody speaks, **and no new information arrives**. All the leaders in one row of the table behave in exactly the same way. The figures are invented.
+Rui's $\hat{q}$ did not fall from the sky. It comes from episodes. In the model below, each team starts by assuming a 1 in 5 chance of punishment. At each problem, if the estimated chance is below the 25% limit, someone speaks and the team sees the reaction. If it is above, nobody speaks, **and no new information arrives**. All the leaders in one row of the table further down behave in exactly the same way. The figures are invented.
 
-```python rodar
-from random import Random
+Work through the first rounds on paper. The team starts with 1 bad episode in 5, or 20%. If the first real reaction is bad, that becomes 2 in 6, or 33%: above the limit, and the team goes silent there. If three good ones come first, the count stands at 1 in 8, and a bad reaction takes it to 2 in 9, or 22%. The team goes on speaking. With the leader's four examples, it starts from 1 in 9, and the first telling-off takes it to 2 in 10, still below the limit.
 
+The table shows the share of teams that go silent within 200 problems, with 4,000 teams drawn for each cell:
 
-def silent(punished, examples, limit=0.25, problems=200):
-    bad, good = 1, 4 + examples
-    for _ in range(problems):
-        if bad / (bad + good) >= limit:
-            return True
-        if draw.random() < punished:
-            bad += 1
-        else:
-            good += 1
-    return False
+| bad reaction from the leader | no example | with 4 examples from the leader |
+|---|---|---|
+| 2 times in 100 | 6% | 0% |
+| 10 times in 100 | 34% | 6% |
+| 20 times in 100 | 74% | 45% |
 
-
-def share(punished, examples, teams=4000):
-    quiet = sum(silent(punished, examples) for _ in range(teams))
-    return quiet / teams
-
-
-draw = Random(7)
-print("punished   no example   with 4 examples from the leader")
-for punished in [0.02, 0.10, 0.20]:
-    without, given = share(punished, 0), share(punished, 4)
-    print(f"{punished:8.0%} {without:12.0%} {given:15.0%}")
-```
-
-Read the middle row. Four thousand teams have identical leaders, who react badly one time in ten. In a third of them, the team goes silent for good. The difference between the silent ones and the others is the **order** of the episodes: in the silent ones, the bad reaction came early.
+Read the middle row. The four thousand teams have identical leaders, who react badly one time in ten. In a third of them, the team goes silent for good. The difference between the silent ones and the others is the **order** of the episodes: in the silent ones, the bad reaction came early.
 
 ```svg alt="Three pairs of bars. With a bad reaction 2 per cent of the time, 6 per cent of teams go silent with no example and none with one. At 10 per cent, 34 against 6. At 20 per cent, 74 against 45" legenda="Compare the two bars in each pair. The leader's example protects a great deal when bad reactions are rare, and less when they are frequent."
 <svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><path d="M52 200H384" stroke="#94a3b8" stroke-width="2.5"/><rect x="70" y="189" width="38" height="11" fill="#fb8b8b"/><rect x="114" y="198" width="38" height="2" fill="#34d399"/><text x="89" y="183" font-size="15" text-anchor="middle" fill="#e6edf3">6%</text><text x="133" y="192" font-size="15" text-anchor="middle" fill="#e6edf3">0%</text><text x="111" y="221" font-size="15" text-anchor="middle" fill="#e6edf3">2%</text><rect x="180" y="135" width="38" height="65" fill="#fb8b8b"/><rect x="224" y="189" width="38" height="11" fill="#34d399"/><text x="199" y="129" font-size="15" text-anchor="middle" fill="#e6edf3">34%</text><text x="243" y="183" font-size="15" text-anchor="middle" fill="#e6edf3">6%</text><text x="221" y="221" font-size="15" text-anchor="middle" fill="#e6edf3">10%</text><rect x="290" y="59" width="38" height="141" fill="#fb8b8b"/><rect x="334" y="114" width="38" height="86" fill="#34d399"/><text x="309" y="53" font-size="15" text-anchor="middle" fill="#e6edf3">74%</text><text x="353" y="108" font-size="15" text-anchor="middle" fill="#e6edf3">45%</text><text x="331" y="221" font-size="15" text-anchor="middle" fill="#e6edf3">20%</text><text x="218" y="242" font-size="15" text-anchor="middle" fill="#a9b7c6">real chance that the leader reacts badly</text><rect x="22" y="252" width="13" height="13" fill="#fb8b8b"/><text x="41" y="264" font-size="15" fill="#fb8b8b">no example</text><rect x="172" y="252" width="13" height="13" fill="#34d399"/><text x="191" y="264" font-size="15" fill="#34d399">with example</text><text x="52" y="24" font-size="15" fill="#e6edf3">teams that go silent for good</text></svg>
@@ -282,22 +253,12 @@ $$ ICC(1) = \frac{F - 1}{F - 1 + k} \qquad\qquad ICC(2) = \frac{F-1}{F} $$
 
 The first says how much of the variation comes from belonging to the team. The second says how reliable the team's **average** is, and it grows with the number of answers. Look at two sets of three teams with the same overall average.
 
-```python rodar
-def icc(teams):
-    k, g = len(teams[0]), len(teams)
-    means = [sum(t) / k for t in teams]
-    overall = sum(means) / g
-    between = k * sum((m - overall) ** 2 for m in means) / (g - 1)
-    within = sum((x - m) ** 2 for t, m in zip(teams, means) for x in t) / (g * (k - 1))
-    f = between / within
-    return round(overall, 2), round((f - 1) / (f - 1 + k), 2)
+| set | team 1 | team 2 | team 3 | team averages |
+|---|---|---|---|---|
+| the teams agree | 2, 2, 1, 2 | 3, 4, 3, 3 | 5, 4, 5, 5 | 1.75; 3.25; 4.75 |
+| the teams are scattered | 2, 5, 1, 5 | 3, 2, 5, 3 | 4, 1, 5, 3 | 3.25; 3.25; 3.25 |
 
-
-agree = [[2, 2, 1, 2], [3, 4, 3, 3], [5, 4, 5, 5]]
-scattered = [[2, 5, 1, 5], [3, 2, 5, 3], [4, 1, 5, 3]]
-print("teams that agree (mean, ICC):", icc(agree))
-print("scattered teams  (mean, ICC):", icc(scattered))
-```
+In the first set, the variation between teams is 9 and the variation within them is 0.25. So $F = 9 / 0.25 = 36$ and, with $k = 4$, $ICC(1) = 35/39 = 0.90$. In the second, the three averages are equal: the variation between teams is zero, $F = 0$ and $ICC(1) = -1/3 = -0.33$.
 
 In the first set, knowing someone's team almost gives their answer away. In the second, the team tells you nothing, and the index comes out negative, which in practice is read as zero. The overall average is 3.25 in both. A dashboard that showed only the average could not tell one case from the other.
 
@@ -420,9 +381,9 @@ One reading that reconciles all five, and which belongs to this lesson: **safety
 What none of these studies shows is that lowering safety **on purpose** improves anything. All of them compare teams that were already different.
 
 ## Google's study became proof of something it did not test
-The public page on Project Aristotle says that the team studied 180 teams, from engineering and sales, with more than 35 statistical models on hundreds of variables, and placed psychological safety first among five dynamics [@google2015].
+The public page on Project Aristotle says that the team studied 180 teams, from engineering and sales, with more than 35 statistical models on hundreds of factors, and placed psychological safety first among five dynamics [@google2015].
 
-Read carefully what is there. It is an internal study, with no peer-reviewed article that we could find. The company varied its tests until it found what was robust, an honest procedure for exploring and a weak one for confirming. Part of the performance came from ratings by insiders. The page itself warns that variables with no effect there, such as team size, may matter elsewhere. And the other four dynamics, among them dependability and clarity of structure, have vanished from most of the presentations that cite the study.
+Read carefully what is there. It is an internal study, with no peer-reviewed article that we could find. The company varied its tests until it found what was robust, an honest procedure for exploring and a weak one for confirming. Part of the performance came from ratings by insiders. The page itself warns that factors with no effect there, such as team size, may matter elsewhere. And the other four dynamics, among them dependability and clarity of structure, have vanished from most of the presentations that cite the study.
 
 ## In software teams, clarity draws level or wins
 Per Lenberg and Robert Feldt asked 217 people from 38 Swedish teams about two things: psychological safety and **clarity of norms**, that is, knowing what behaviour the team accepts and expects. Both predicted the performance and satisfaction that people reported. Clarity predicted more: a coefficient of 0.32 against 0.25 for performance, and of 0.40 against 0.23 for satisfaction [@lenberg2018, p. 5-6]. It all came from the same questionnaire, with the deduction you now know how to make.

@@ -79,7 +79,7 @@ A fronteira mais disputada é a segunda. A base de configuração responde "o qu
 
 # preveja
 ## A célula vazia é o erro de leitura mais caro
-Veja de novo a matriz da Jatobá. A linha `aluno` tem uma célula em branco sob Transporte. Quase todo mundo lê "Transporte não cria aluno". O papel não diz isso. Ele diz que ninguém escreveu nada ali.
+Veja de novo a matriz da Jatobá. A linha **aluno** tem uma célula em branco sob Transporte. Quase todo mundo lê "Transporte não cria aluno". O papel não diz isso. Ele diz que ninguém escreveu nada ali.
 
 Raymond Reiter separou as duas leituras em 1977, para bancos de dados. Na **suposição de mundo fechado**, o que não está escrito é tomado como falso. Na **suposição de mundo aberto**, o que não está escrito é desconhecido, e só vale o que pode ser demonstrado [@reiter1977, p. 1]. A primeira é cômoda quando o registro é completo por construção. A lista de passageiros de um avião é assim: quem não está nela não embarcou.
 
@@ -143,40 +143,30 @@ A equipe da Jatobá não começou pela planilha. Começou pela frase da direçã
 
 O passo 5 é o que mais pesa. Ehrensperger e colegas ouviram 26 especialistas em arquitetura corporativa sobre como a informação é coletada. O desafio mais citado, por 26,9% deles, foi o de recursos: a coleta manual consome tempo, e as equipes acabam recolhendo só o que julgam mais importante [@ehrensperger2020, p. 8]. O roteiro faz esse corte antes, às claras, em vez de deixá-lo acontecer por cansaço.
 
-## O cruzamento com os três estados, em uma consulta
-O código abaixo roda em SQL e refaz a matriz com duas mudanças. Cada aplicação tem um código, para o nome poder variar. E apareceu uma quinta aplicação, o Portal, para a qual ninguém respondeu.
+## O cruzamento com os três estados, em uma folha
+A tabela abaixo refaz a matriz com duas mudanças. Cada aplicação tem um código, para o nome poder variar. E apareceu uma quinta aplicação, o Portal, para a qual ninguém respondeu.
 
-```sql rodar
-create table aplicacao(cod text, nome text);
-insert into aplicacao values
-  ('A1','Matrícula'), ('A2','Merenda'),
-  ('A3','Biblioteca'), ('A4','Transporte'), ('A5','Portal');
-create table celula(cod text, dado text, estado text);
-insert into celula values
-  ('A1','aluno','cria'),      ('A1','endereço','cria'),
-  ('A2','aluno','cria'),      ('A2','endereço','não cria'),
-  ('A3','aluno','cria'),      ('A3','endereço','não cria'),
-  ('A4','aluno','não cria'),  ('A4','endereço','não cria');
-with grade as (
-  select a.nome, d.dado, coalesce(c.estado, 'sem resposta') as estado
-  from aplicacao a
-  cross join (select distinct dado from celula) d
-  left join celula c on c.cod = a.cod and c.dado = d.dado
-)
-select dado,
-       count(*) filter (where estado = 'cria') as minimo,
-       count(*) filter (where estado <> 'não cria') as maximo,
-       string_agg(nome, ', ' order by nome)
-         filter (where estado = 'sem resposta') as perguntar_a
-from grade group by dado order by dado;
-```
+| Aplicação | Aluno | Endereço |
+|---|---|---|
+| A1, Matrícula | cria | cria |
+| A2, Merenda | cria | não cria |
+| A3, Biblioteca | cria | não cria |
+| A4, Transporte | não cria | não cria |
+| A5, Portal | sem resposta | sem resposta |
 
-Leia as duas colunas do meio como um intervalo. O dado `aluno` tem no mínimo 3 origens e no máximo 4. O dado `endereço` tem entre 1 e 2. A decisão sobre `aluno` pode ser tomada hoje: com 3 ou com 4, há conflito. A decisão sobre `endereço` não pode: se o Portal também cria endereço, o caso muda de figura.
+Agora conte cada coluna duas vezes. Na primeira, só as casas "cria": é o mínimo de origens. Na segunda, some as casas "sem resposta": é o máximo, se todas elas forem "cria".
 
-Repare no `cross join`. Ele fabrica todos os pares possíveis antes de procurar as respostas. É isso que separa a matriz da lista de ligações: sem ele, o Portal sumiria do resultado, em silêncio, e o intervalo viraria um número falso.
+| Dado | Mínimo | Máximo | A quem perguntar |
+|---|---|---|---|
+| Aluno | 3 | 3 + 1 = 4 | Portal |
+| Endereço | 1 | 1 + 1 = 2 | Portal |
 
-::: experimento Mude e preveja antes de rodar
-Troque a última linha da inserção para que o Transporte também tenha `aluno` sem resposta, apagando o par. O mínimo não muda e o máximo sobe para 5. Depois acrescente um dado novo, `rota`, criado só pelo Transporte. Quantas aplicações aparecem na coluna de quem precisa ser perguntado? As outras quatro, porque ninguém disse nada sobre elas.
+Leia as duas colunas do meio como um intervalo. O dado **aluno** tem no mínimo 3 origens e no máximo 4. O dado **endereço** tem entre 1 e 2. A decisão sobre **aluno** pode ser tomada hoje: com 3 ou com 4, há conflito. A decisão sobre **endereço** não pode: se o Portal também cria endereço, o caso muda de figura.
+
+Repare na ordem do trabalho. Primeiro se escrevem todos os pares possíveis, com todas as aplicações do catálogo. Só depois se procuram as respostas. É isso que separa a matriz da lista de ligações: quem começa pelas respostas recebidas deixa o Portal de fora, em silêncio, e o intervalo vira um número falso.
+
+::: experimento Mude uma casa e preveja antes de contar
+Copie a primeira tabela em um papel ou em uma planilha. Troque a casa de Transporte e aluno para "sem resposta". O mínimo não muda, e o máximo sobe para 5. Depois acrescente uma coluna, **rota**, criado só pelo Transporte. A quantas aplicações será preciso perguntar? Às outras quatro, porque ninguém disse nada sobre elas.
 :::
 
 ## Quantas aplicações faltam na lista? Duas listas incompletas respondem
@@ -400,7 +390,7 @@ O órgão de auditoria do Congresso dos Estados Unidos avaliou em 2016 os invent
 
 Quatro agências cumpriam as quatro práticas. As três primeiras linhas melhoraram às vésperas de um prazo do governo, em maio de 2016, e o relatório atribui a melhora ao prazo [@gao2016, p. 11]. A quarta linha não tem prazo que a resolva. Uma ordem produz uma lista. Só um uso recorrente produz uma lista atual.
 
-O remédio que esta aula defende é ligar o inventário a um ato que já acontece: não se renova contrato, não se libera orçamento e não se abre exceção sem o código da aplicação. Aí a lista se corrige porque alguém precisa dela para receber uma assinatura. A próxima seção mostra por que essa forma de cobrar é melhor que uma ordem.
+O remédio que esta aula defende é ligar o inventário a um ato que já acontece: não se renova contrato, não se libera orçamento e não se abre exceção sem um código de aplicação válido. Aí a lista se corrige porque alguém precisa dela para receber uma assinatura. A próxima seção mostra por que essa forma de cobrar é melhor que uma ordem.
 
 ## A matriz é útil, pouco usada, e obrigar pode piorar
 Volte ao estudo de Bischoff, Aier e Winter. Foram 60 questionários de pessoas de países de língua alemã e de comunidades profissionais, entre novembro de 2013 e fevereiro de 2014. Em uma escala de 1 a 5, o mapa de aplicações teve uso médio de 3,30. A matriz de aplicação por dado ficou em 2,44. Entre os 26 artefatos, as quatro notas mais baixas são das quatro matrizes de cruzamento [@bischoff2014, p. 4-5]. Todas caíram na classe dos incômodos: pouco uso, e uso que sobe quando há cobrança.
@@ -461,7 +451,7 @@ Para uma matriz, esse é o pior defeito possível. O valor dela está nas célul
 # agora
 ## Exercícios, do reconhecimento à prova
 ::: exercicio 1. Qual artefato, e para quem
-Para cada pedido, diga se a resposta começa por catálogo, matriz ou diagrama: (a) a compradora quer saber quais contratos vencem neste semestre; (b) o time de dados vai trocar o código de turma e quer saber quem quebra; (c) uma mãe pergunta por que o endereço novo demora dois dias para chegar ao ônibus; (d) a direção quer saber se há aplicações que não servem a nenhum dado.
+Para cada pedido, diga se a resposta começa por catálogo, matriz ou diagrama: (a) a compradora quer saber quais contratos vencem neste semestre; (b) o time de dados vai trocar o formato do código de turma e quer saber quem quebra; (c) uma mãe pergunta por que o endereço novo demora dois dias para chegar ao ônibus; (d) a direção quer saber se há aplicações que não servem a nenhum dado.
 :::
 ::: solucao
 (a) Catálogo, filtrado pela data de fim. (b) Matriz de aplicação por dado, com o verbo "lê", e não "cria". (c) Diagrama do caminho do endereço, com três ou quatro caixas. (d) Os dois: a matriz mostra a coluna vazia, e o catálogo garante que a aplicação sem ligações ainda exista para ser vista. O item (b) é o que mais derruba, porque a matriz da primeira passada tem o verbo errado para ele.
@@ -555,7 +545,7 @@ Três perguntas para a próxima segunda-feira, diante de um artefato que já exi
 ::: experimento Um projeto de pesquisa que cabe em um mestrado
 **Pergunta.** Prender a atualização do catálogo a um ato administrativo mantém mais linhas certas do que uma campanha anual?
 
-**Desenho.** Uma organização pública com muitas unidades. Metade, sorteada, passa a exigir o código da aplicação em todo pedido de contratação ou renovação. A outra metade segue com a campanha anual.
+**Desenho.** Uma organização pública com muitas unidades. Metade, sorteada, passa a exigir um código de aplicação válido em todo pedido de contratação ou renovação. A outra metade segue com a campanha anual.
 
 **Medida.** A cada dois meses, sortear 40 linhas por grupo e conferir quatro campos com quem opera, sem dizer à pessoa que confere de que grupo a linha veio.
 

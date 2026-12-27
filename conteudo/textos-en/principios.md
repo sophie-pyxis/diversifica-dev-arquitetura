@@ -126,35 +126,17 @@ The value 1 is total agreement. Close to 0 is what drawing lots would give. Belo
 
 The example uses 20 fictional proposals to the council, assessed by Lia and Caio. First they use "Treat residents well". Then they use "Ask once", with the implication and an example beside it.
 
-```python rodar
-def kappa(lia, caio):
-    n = len(lia)
-    same = sum(a == b for a, b in zip(lia, caio)) / n
-    yes_lia = lia.count("g") / n
-    yes_caio = caio.count("g") / n
-    chance = yes_lia * yes_caio
-    chance += (1 - yes_lia) * (1 - yes_caio)
-    return same, chance, (same - chance) / (1 - chance)
+| | "Treat residents well" | "Ask once" |
+|---|---|---|
+| Both say "go ahead" | 9 | 11 |
+| Lia says "go ahead", Caio says "review" | 5 | 1 |
+| Lia says "review", Caio says "go ahead" | 3 | 1 |
+| Both say "review" | 3 | 7 |
+| **Equal answers** | 12 of 20, 60% | 18 of 20, 90% |
+| **Expected by chance** | 54% | 52% |
+| **Kappa** | 0.13 | 0.79 |
 
-
-# g = go ahead, r = review; one letter per proposal
-trials = {
-    "Treat residents well": (
-        "ggggggggggggggrrrrrr",
-        "gggggggggrrrrrgggrrr",
-    ),
-    "Ask once": (
-        "ggggggggggggrrrrrrrr",
-        "gggggggggggrgrrrrrrr",
-    ),
-}
-for name, (lia, caio) in trials.items():
-    same, chance, k = kappa(lia, caio)
-    print(name)
-    print(f"  same answers: {same:.0%}")
-    print(f"  expected by chance: {chance:.0%}")
-    print(f"  kappa: {k:.2f}")
-```
+Work out the first column on paper. Lia said "go ahead" to 14 of the 20 proposals, 70%, and Caio to 12, 60%. If each answered without looking at the proposal, both would say "go ahead" in $0.7 \times 0.6 = 42\%$ of cases and "review" in $0.3 \times 0.4 = 12\%$. The sum, 54%, is chance. Kappa is $(0.60 - 0.54)/(1 - 0.54) = 0.06/0.46 \approx 0.13$. In the second column, each said "go ahead" to 12. Chance is $0.36 + 0.16 = 52\%$, and kappa, $0.38/0.48 \approx 0.79$.
 
 With the vague sentence, they agree on 12 out of 20 and kappa is 0.13. It looks like more than half, and it is almost all luck. With the worked sentence, they agree on 18 out of 20, and kappa rises to 0.79.
 
@@ -336,26 +318,15 @@ It is worth separating three types of exception, because each calls for a differ
 - **Of meaning.** The pruning address is something else. It should not be an exception: the statement needs to change.
 - **Of conflict.** Social services do not share a family's situation. Another principle, or the law, prevails there. It needs a written boundary.
 
-How many exceptions are too many? Write, together with the principle, the share of cases in which you **expect** an exception. Then you can work out when what is observed departs from what was expected. The code assumes 10% of expected exceptions and looks for the number that chance would produce less than 5% of the time.
+How many exceptions are too many? Write, together with the principle, the share of cases in which you **expect** an exception. Then you can work out when what is observed departs from what was expected. The table assumes 10% of expected exceptions and shows the number that chance would produce less than 5% of the time.
 
-```python rodar
-from math import comb
+| Cases | Exceptions that call for a conversation | Chance | With one exception fewer |
+|---|---|---|---|
+| 8 | 3 or more | 3.8% | 18.7% |
+| 20 | 5 or more | 4.3% | 13.3% |
+| 40 | 8 or more | 4.2% | 10.0% |
 
-
-def at_least(k, n, p):
-    """Chance of k or more exceptions in n cases."""
-    return sum(comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(k, n + 1))
-
-
-expected = 0.10
-print("cases  exceptions that call for a talk  by chance")
-for cases in (8, 20, 40):
-    k = 0
-    while at_least(k, cases, expected) >= 0.05:
-        k += 1
-    chance = at_least(k, cases, expected)
-    print(f"{cases:5} {k:20} or more {chance:12.1%}")
-```
+For 8 cases, the sum fits on paper. The chance of no exception is $0.9^8 \approx 43.0\%$. That of exactly one is $8 \times 0.1 \times 0.9^7 \approx 38.3\%$. That of exactly two is $28 \times 0.1^2 \times 0.9^6 \approx 14.9\%$. Added together, they give 96.2%. That leaves 3.8% for three or more. For 20 and 40 cases, a spreadsheet with the binomial distribution does the same.
 
 In 8 forms, 3 exceptions already call for a conversation. In 40, it takes 8. The sum assumes that cases are independent, which is rarely exact: three exceptions from the same department in the same month may have a single cause. Use the number as a bell, never as a verdict. Reading the **reasons** for the exceptions is worth more than counting them.
 

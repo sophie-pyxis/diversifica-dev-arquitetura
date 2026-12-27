@@ -136,52 +136,29 @@ O caso da primeira passada refez da fase corrigida até a fase da descoberta. É
 
 O problema é velho conhecido de quem constrói programas grandes. Quando um arquivo muda, a ferramenta de montagem precisa saber quais resultados ficaram velhos. Andrey Mokhov, Neil Mitchell e Simon Peyton Jones definem a boa montagem como a que executa uma tarefa no máximo uma vez, e só se ela depende, direta ou indiretamente, de algo que mudou [@mokhov2018, p. 79:3]. Descrevem ainda um refinamento, o **corte antecipado**: se a tarefa refeita dá o mesmo resultado de antes, quem depende dela não precisa ser refeito [@mokhov2018, p. 79:5].
 
-O programa aplica as três regras a oito peças do desenho da conta. Pesos e ligações são inventados.
+A tabela descreve oito peças do desenho da conta. Semanas e ligações são inventadas. Nela dá para aplicar as três regras com um lápis.
 
-```python rodar
-usa = {
-    "fluxo": ["promessa"],
-    "prazo legal": ["promessa"],
-    "dados": ["fluxo"],
-    "telas": ["fluxo"],
-    "integração": ["dados"],
-    "rede": ["prazo legal"],
-    "pacotes": ["telas", "integração", "rede"],
-}
-semanas = {
-    "promessa": 1,
-    "fluxo": 2,
-    "prazo legal": 1,
-    "dados": 3,
-    "telas": 2,
-    "integração": 2,
-    "rede": 2,
-    "pacotes": 1,
-}
+| Peça | Semanas | Usa |
+|---|---|---|
+| promessa | 1 | nada |
+| fluxo | 2 | promessa |
+| prazo legal | 1 | promessa |
+| dados | 3 | fluxo |
+| telas | 2 | fluxo |
+| integração | 2 | dados |
+| rede | 2 | prazo legal |
+| pacotes | 1 | telas, integração e rede |
 
+Suponha que os dados mudaram. Marque a peça com o lápis, desça pela tabela e marque toda peça que usa alguma já marcada. Depois some as semanas.
 
-def alcance(mudou, iguais=()):
-    refaz = [mudou]
-    for peca, fontes in usa.items():
-        tocada = any(f in refaz and f not in iguais for f in fontes)
-        if tocada and peca not in refaz:
-            refaz.append(peca)
-    return refaz
+| Situação | O que refazer | Conta | Semanas |
+|---|---|---|---|
+| Calendário: tudo desde os dados | dados, telas, integração, rede, pacotes | 3 + 2 + 2 + 2 + 1 | 10 |
+| Dependência: só quem depende | dados, integração, pacotes | 3 + 2 + 1 | 6 |
+| Corte antecipado: os dados voltam iguais no que os outros usam | dados | 3 | 3 |
+| Dependência, quando muda a promessa | as oito peças | 1 + 2 + 1 + 3 + 2 + 2 + 2 + 1 | 14 |
 
-
-def conta(titulo, pecas):
-    total = sum(semanas[p] for p in pecas)
-    print(f"{titulo}: {total} semanas ({', '.join(pecas)})")
-
-
-ordem = list(semanas)
-conta("Tudo desde os dados", ordem[ordem.index("dados") :])
-conta("Só quem depende", alcance("dados"))
-conta("Dados voltam iguais", alcance("dados", iguais=["dados"]))
-conta("Muda a promessa", alcance("promessa"))
-```
-
-A regra do calendário manda refazer 10 semanas. A regra da dependência, 6: telas e rede não usam os dados e ficam de pé. A terceira linha é a mais valiosa. A equipe refaz os dados, compara e descobre que o que os outros usavam continuou igual. Para ali, com 3 semanas. A última linha mostra o oposto: mudar a promessa derruba tudo.
+A regra do calendário manda refazer 10 semanas. A regra da dependência, 6: telas e rede não usam os dados e ficam de pé. A terceira linha, a do corte antecipado, é a mais valiosa. A equipe refaz os dados, compara e descobre que o que os outros usavam continuou igual. Para ali, com 3 semanas. A última linha mostra o oposto: mudar a promessa derruba tudo.
 
 ```svg alt="Oito peças ligadas por dependência. Dados mudou; integração e pacotes, que dependem dele, estão em vermelho; telas, rede e as demais continuam em cinza" legenda="Siga as linhas grossas a partir de dados. Só o que está no caminho delas precisa de revisão. Telas e rede vêm depois no calendário e não dependem de dados."
 <svg viewBox="0 0 400 362" font-family="system-ui"><rect width="400" height="362" fill="#0f1419"/><path d="M198 56L86 82" stroke="#5b6b7d" stroke-width="2" fill="none"/><circle cx="86" cy="82" r="4.5" fill="#5b6b7d"/><path d="M198 56L322 82" stroke="#5b6b7d" stroke-width="2" fill="none"/><circle cx="322" cy="82" r="4.5" fill="#5b6b7d"/><path d="M86 126L74 152" stroke="#5b6b7d" stroke-width="2" fill="none"/><circle cx="74" cy="152" r="4.5" fill="#5b6b7d"/><path d="M86 126L220 152" stroke="#5b6b7d" stroke-width="2" fill="none"/><circle cx="220" cy="152" r="4.5" fill="#5b6b7d"/><path d="M74 196L74 222" stroke="#fb8b8b" stroke-width="3" fill="none"/><circle cx="74" cy="222" r="4.5" fill="#fb8b8b"/><path d="M322 126L322 222" stroke="#5b6b7d" stroke-width="2" fill="none"/><circle cx="322" cy="222" r="4.5" fill="#5b6b7d"/><path d="M220 196L198 292" stroke="#5b6b7d" stroke-width="2" fill="none"/><circle cx="198" cy="292" r="4.5" fill="#5b6b7d"/><path d="M74 266L198 292" stroke="#fb8b8b" stroke-width="3" fill="none"/><circle cx="198" cy="292" r="4.5" fill="#fb8b8b"/><path d="M322 266L198 292" stroke="#5b6b7d" stroke-width="2" fill="none"/><circle cx="198" cy="292" r="4.5" fill="#5b6b7d"/><rect x="132" y="12" width="132" height="44" rx="8" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5"/><text x="198" y="39" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">promessa</text><rect x="20" y="82" width="132" height="44" rx="8" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5"/><text x="86" y="109" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">fluxo</text><rect x="256" y="82" width="132" height="44" rx="8" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5"/><text x="322" y="109" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">prazo legal</text><rect x="8" y="152" width="132" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="2.5"/><text x="74" y="179" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">dados</text><rect x="154" y="152" width="132" height="44" rx="8" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5"/><text x="220" y="179" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">telas</text><rect x="8" y="222" width="132" height="44" rx="8" fill="#3f2529" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="74" y="249" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">integração</text><rect x="256" y="222" width="132" height="44" rx="8" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5"/><text x="322" y="249" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">rede</text><rect x="132" y="292" width="132" height="44" rx="8" fill="#3f2529" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="198" y="319" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">pacotes</text><text x="12" y="356" font-size="15" text-anchor="start" fill="#fb8b8b">amarelo mudou; vermelho precisa ser revisto</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M74 196V222M74 266L198 292"/></circle></svg>
@@ -190,7 +167,7 @@ A regra do calendário manda refazer 10 semanas. A regra da dependência, 6: tel
 O corte antecipado tem uma condição que as equipes esquecem: só funciona se alguém **compara** a versão nova com a antiga, naquilo que as outras peças usam. Sem a comparação, "mudou o documento" vira "mudou tudo", e a arquitetura inteira é reaberta por causa de uma vírgula. Peça a quem corrige uma frase com este formato: "mudou X; quem usa só Y não precisa olhar".
 
 ::: limite O que o registro não garante
-O programa só enxerga as ligações escritas. Um estudo que veremos em "Quebre de propósito" acompanhou milhares de mudanças em um sistema grande e encontrou mudança se espalhando entre partes sem ligação documentada. Trate a lista calculada como o mínimo a rever, e deixe uma pergunta aberta para as vizinhas: "isso toca alguma coisa sua que não está aqui?".
+A tabela só mostra as ligações escritas. Um estudo que veremos em "Quebre de propósito" acompanhou milhares de mudanças em um sistema grande e encontrou mudança se espalhando entre partes sem ligação documentada. Trate a lista calculada como o mínimo a rever, e deixe uma pergunta aberta para as vizinhas: "isso toca alguma coisa sua que não está aqui?".
 :::
 
 ## O piloto só compensa se revelar metade do estrago
@@ -200,23 +177,22 @@ Chame de $c$ o custo do piloto, de $R$ o retrabalho que virá se nada for feito,
 
 $$ q\,d\,R > c \qquad\Longleftrightarrow\qquad d > \frac{c}{q\,R} $$
 
-```python rodar
-plano, retrabalho = 9, 13
-sem_piloto = plano + retrabalho
-custo = 0.3 * sem_piloto
-print(f"piloto: {custo:.1f} semanas")
-print(f"precisa revelar mais de {custo / retrabalho:.0%}")
-for revela in (1.0, 0.8, 0.5, 0.3):
-    total = custo + plano + (1 - revela) * retrabalho
-    saldo = sem_piloto - total
-    print(f"revela {revela:.0%}: {total:.1f} semanas, saldo {saldo:+.1f}")
+O piloto custa 30% de 22 semanas, ou seja, 6,6. O retrabalho que ele tenta evitar é de 13 semanas, que é 22 menos o plano de 9. A divisão 6,6 ÷ 13 dá 51%, e esse é o mínimo que ele precisa revelar.
 
-print("e se a surpresa talvez nem exista?")
-for chance in (1.0, 0.7, 0.4):
-    minimo = custo / (chance * retrabalho)
-    texto = f"{minimo:.0%}" if minimo <= 1 else "impossível"
-    print(f"chance de surpresa {chance:.0%}: mínimo {texto}")
-```
+| O piloto revela | Conta: piloto + plano + o que escapou | Total em semanas | Comparado a 22 |
+|---|---|---|---|
+| 100% | 6,6 + 9 + 0 | 15,6 | poupa 6,4 |
+| 80% | 6,6 + 9 + 2,6 | 18,2 | poupa 3,8 |
+| 50% | 6,6 + 9 + 6,5 | 22,1 | perde 0,1 |
+| 30% | 6,6 + 9 + 9,1 | 24,7 | perde 2,7 |
+
+E se a surpresa talvez nem exista? O mínimo sobe, porque parte dos pilotos não terá o que revelar.
+
+| Chance de haver surpresa | Conta | Mínimo que o piloto precisa revelar |
+|---|---|---|
+| 100% | 6,6 ÷ 13 | 51% |
+| 70% | 6,6 ÷ 9,1 | 73% |
+| 40% | 6,6 ÷ 5,2 | impossível: passa de 100% |
 
 Com os números do banco, o piloto precisa revelar mais de 51% do retrabalho. Se revelar metade, a equipe empata. Se revelar 30%, teria sido melhor seguir direto. E se a chance de surpresa for de 40%, nenhum piloto desse preço se paga, por mais fiel que seja.
 
@@ -246,70 +222,52 @@ Em palavras: **marque a primeira volta, quando quase nada foi conferido; passe a
 ## Medir várias vezes e parar quando der certo é um jeito de se enganar
 Uma equipe itera. Ao fim de cada volta mede 100 pedidos e compara com a meta de 90%. Na quinta volta, a medida dá 91, e todos comemoram. Pode ser aprendizado. Pode ser sorte com paciência.
 
-Suponha o pior: nada melhorou, e a taxa verdadeira é 85% o tempo todo. O programa calcula a chance de ao menos uma das medidas bater a meta.
+Suponha o pior: nada melhorou, e a taxa verdadeira é 85% o tempo todo. Qual é a chance de ao menos uma das medidas bater a meta?
 
-```python rodar
-from math import comb
+A distribuição binomial dá a chance de 90 ou mais acertos em 100 quando cada pedido tem 85% de chance: 9,94%. Uma planilha tem essa conta pronta. O resto se faz com multiplicação. Falhar em uma medida tem chance de 90,06%; falhar em cinco seguidas, 0,9006 multiplicado por si mesmo cinco vezes, ou 59,2%. Sobram 40,8% para ao menos um acerto.
 
+| O que a equipe faz | Chance de aprovar sem ter melhorado |
+|---|---|
+| Mede uma vez | 9,9% |
+| Mede até 2 vezes e para no acerto | 18,9% |
+| Mede até 5 vezes e para no acerto | 40,8% |
+| Mede até 10 vezes e para no acerto | 64,9% |
+| Passa uma vez e confirma com outros 400 pedidos | 0,02% |
+| Faz cinco voltas com essa confirmação | 0,11% |
 
-def passa(p, n, meta):
-    return sum(comb(n, k) * p**k * (1 - p) ** (n - k) for k in range(meta, n + 1))
-
-
-uma = passa(0.85, 100, 90)
-print(f"medir uma vez: {uma:.1%} de chance de passar")
-for vezes in (2, 5, 10):
-    alguma = 1 - (1 - uma) ** vezes
-    print(f"medir {vezes} vezes e parar no acerto: {alguma:.1%}")
-confirma = uma * passa(0.85, 400, 360)
-print(f"passar e confirmar com 400: {confirma:.2%}")
-cinco = 1 - (1 - confirma) ** 5
-print(f"cinco voltas com essa regra: {cinco:.2%}")
-```
+A chance de passar também na confirmação, com 360 ou mais em 400, é de 0,21%. Multiplicada por 9,94%, dá os 0,02% da tabela.
 
 Medindo uma vez, a chance de aprovação por sorte é de cerca de 10%. Medindo cinco vezes e parando no acerto, passa de 40%. **Quem itera até a medida passar está, em parte, sorteando.** A pesquisa clínica conhece isso como análise repetida de dados que se acumulam. John Ludbrook lembra que o ensaio clínico ajusta a régua quando espia os dados no meio do caminho, e que em laboratório muita gente espia em segredo e não ajusta [@ludbrook2003]. A conta acima é mais severa que a dele em um ponto: cada volta colhe pedidos novos, de modo que as medidas são independentes.
 
-A defesa é barata e está nas duas últimas linhas da saída. Quando uma volta passar, meça de novo com mais pedidos antes de declarar. Com uma confirmação de 400, a chance de aprovar por sorte cai para 0,02% por volta. O preço é uma semana a mais. A discussão sobre a margem da medida está em [aula:togaf]. O ponto novo é que **repetir a volta aumenta o risco de se enganar, e o plano precisa prever a confirmação**.
+A defesa é barata e está nas duas últimas linhas da tabela. Quando uma volta passar, meça de novo com mais pedidos antes de declarar. Com uma confirmação de 400, a chance de aprovar por sorte cai para 0,02% por volta. O preço é uma semana a mais. A discussão sobre a margem da medida está em [aula:togaf]. O ponto novo é que **repetir a volta aumenta o risco de se enganar, e o plano precisa prever a confirmação**.
 
 ## Onde a volta passa o tempo
 Uma mudança aprovada em 12 horas de trabalho pode levar semanas. Christian Terwiesch e Christoph Loch acompanharam pedidos de mudança no projeto do ar-condicionado de um carro. As tarefas, somadas, não passavam de 10 dias. O pedido às vezes levava meses, ou um ano, e até 90% desse tempo era espera [@terwiesch1999, p. 8]. No exemplo numérico que montaram, uma passagem pelo processo leva 64,2 horas de expediente para 5,5 horas de trabalho [@terwiesch1999, p. 12].
 
-O vilão é a ocupação de cada mesa. Quando uma pessoa trabalha a uma fração $\rho$ da capacidade, o tempo parado antes dela é, para pedidos que chegam sem hora certa e tarefas de duração bem variável,
+O vilão é a ocupação de cada mesa. Quando uma pessoa trabalha a uma fração $\rho$ da capacidade, o tempo parado antes dela é, para pedidos que chegam sem hora certa e tarefas cuja duração varia bastante,
 
 $$ \text{espera} = \frac{\rho}{1-\rho}\times \text{tempo da tarefa} $$
 
-Com metade da agenda ocupada, a espera é igual à tarefa. Com 90%, é nove vezes a tarefa. O programa aplica a fórmula a um percurso inventado pelo banco.
+Com metade da agenda ocupada, a espera é igual à tarefa. Com 90%, é nove vezes a tarefa. A tabela aplica a fórmula a um percurso inventado pelo banco.
 
-```python rodar
-def espera(uso, trabalho, variacao=1.0):
-    # fórmula de Pollaczek-Khintchine
-    return variacao * uso / (1 - uso) * trabalho
+| Mesa | Ocupação | Horas de trabalho | Conta da espera | Horas paradas |
+|---|---|---|---|---|
+| Dona do processo | 50% | 2 | 0,5 ÷ 0,5 × 2 | 2 |
+| Equipe de dados | 70% | 6 | 0,7 ÷ 0,3 × 6 | 14 |
+| Risco | 80% | 2 | 0,8 ÷ 0,2 × 2 | 8 |
+| Arquitetura | 90% | 1 | 0,9 ÷ 0,1 × 1 | 9 |
+| Financeiro | 60% | 1 | 0,6 ÷ 0,4 × 1 | 1,5 |
+| Total |  | 12 |  | 34,5 |
 
+Agora compare duas mudanças. Na primeira, a equipe de dados decide pela arquitetura: a mesa de arquitetura sai do percurso, e a de dados passa a 7 horas de trabalho e 75% de ocupação, o que dá 21 horas paradas. Na segunda, nenhuma mesa passa de 70%: a espera do risco cai para 4,7 horas e a da arquitetura, para 2,3.
 
-mesas = {
-    "dona do processo": (0.50, 2),
-    "equipe de dados": (0.70, 6),
-    "risco": (0.80, 2),
-    "arquitetura": (0.90, 1),
-    "financeiro": (0.60, 1),
-}
+| Percurso | Trabalho | Parado | Parte do tempo com alguém trabalhando |
+|---|---|---|---|
+| Como está | 12 h | 34,5 h | 26% |
+| Dados decide pela arquitetura | 12 h | 32,5 h | 27% |
+| Nenhuma mesa acima de 70% | 12 h | 24,5 h | 33% |
 
-
-def percurso(nome, mesas):
-    feito = sum(t for _, t in mesas.values())
-    parado = sum(espera(u, t) for u, t in mesas.values())
-    parte = feito / (feito + parado)
-    print(f"{nome}: {feito} h de trabalho, {parado:.1f} h parado")
-    print(f"  alguém trabalha em {parte:.0%} do tempo")
-
-
-percurso("como está", mesas)
-juntas = mesas | {"equipe de dados": (0.75, 7)}
-del juntas["arquitetura"]
-percurso("dados decide pela arquitetura", juntas)
-folga = {n: (min(u, 0.70), t) for n, (u, t) in mesas.items()}
-percurso("nenhuma mesa acima de 70%", folga)
-```
+A fórmula é o caso da relação de Pollaczek e Khinchine em que o desvio padrão da duração das tarefas é igual à média. Com tarefas de duração sempre igual, a espera cairia pela metade.
 
 ```svg alt="Barras por mesa: processo com 2 horas de trabalho e 2 paradas, dados com 6 e 14, risco com 2 e 8, arquitetura com 1 e 9, financeiro com 1 e 1,5" legenda="O trecho verde é trabalho; o vermelho, espera, com as horas ao lado. A arquitetura gasta 1 hora no pedido e o segura por 9."
 <svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="130" y="53" font-size="15" text-anchor="end" fill="#e6edf3">processo</text><rect x="140" y="34" width="22" height="26" fill="#34d399"/><rect x="162" y="34" width="22" height="26" fill="#3f2529" stroke="#fb8b8b" stroke-width="1.5" stroke-dasharray="5 4"/><text x="190" y="53" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">2</text><text x="130" y="93" font-size="15" text-anchor="end" fill="#e6edf3">dados</text><rect x="140" y="74" width="66" height="26" fill="#34d399"/><rect x="206" y="74" width="154" height="26" fill="#3f2529" stroke="#fb8b8b" stroke-width="1.5" stroke-dasharray="5 4"/><text x="366" y="93" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">14</text><text x="130" y="133" font-size="15" text-anchor="end" fill="#e6edf3">risco</text><rect x="140" y="114" width="22" height="26" fill="#34d399"/><rect x="162" y="114" width="88" height="26" fill="#3f2529" stroke="#fb8b8b" stroke-width="1.5" stroke-dasharray="5 4"/><text x="256" y="133" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">8</text><text x="130" y="173" font-size="15" text-anchor="end" fill="#e6edf3">arquitetura</text><rect x="140" y="154" width="11" height="26" fill="#34d399"/><rect x="151" y="154" width="99" height="26" fill="#3f2529" stroke="#fb8b8b" stroke-width="1.5" stroke-dasharray="5 4"/><text x="256" y="173" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">9</text><text x="130" y="213" font-size="15" text-anchor="end" fill="#e6edf3">financeiro</text><rect x="140" y="194" width="11" height="26" fill="#34d399"/><rect x="151" y="194" width="16.5" height="26" fill="#3f2529" stroke="#fb8b8b" stroke-width="1.5" stroke-dasharray="5 4"/><text x="173.5" y="213" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">1,5</text><rect x="20" y="244" width="16" height="16" fill="#34d399"/><text x="44" y="257" font-size="15" text-anchor="start" fill="#a9b7c6">horas de trabalho</text><rect x="200" y="244" width="16" height="16" fill="#3f2529" stroke="#fb8b8b" stroke-width="1.5"/><text x="224" y="257" font-size="15" text-anchor="start" fill="#a9b7c6">horas paradas</text></svg>
@@ -321,7 +279,7 @@ Volte ao plano de 9 semanas. Se cada volta passa por cinco mesas, ela não custa
 
 # linhas
 ## A regra do calendário nunca esquece, e quase sempre exagera
-O programa comparou duas regras de volta. Vale provar o que cada uma garante, porque a prova diz quando usar qual.
+A tabela das oito peças comparou duas regras de volta. Vale provar o que cada uma garante, porque a prova diz quando usar qual.
 
 Seja um desenho com peças $1, 2, \dots, n$, numeradas na ordem em que foram feitas. Escreva $i \to j$ quando a peça $j$ usa a peça $i$, e suponha que toda peça só usa peças anteriores: $i \to j$ implica $i < j$. Se a peça $k$ muda, uma peça está **em risco** quando existe um caminho de $k$ até ela.
 
@@ -371,11 +329,11 @@ Para escolher o que congelar primeiro, cruze duas perguntas. Que chance esta dec
 O canto de baixo à direita é o lugar da primeira volta. No Banco Alameda, é a hora da ativação: ninguém conferiu se ela existe, e o prazo prometido se apoia nela. O canto de cima à direita é o presente que se dá às outras equipes. Uma decisão congelada com data e nome vale mais para elas do que um documento bonito ainda em discussão.
 
 ## O processo civil resolveu isso por escrito
-Um juiz descobre, no meio de um processo, que um ato anterior é inválido. O que cai junto? O Código de Processo Civil brasileiro responde em três artigos, e eles são a regra de volta mais bem escrita que encontramos [@cpc2015].
+Um juiz descobre, no meio de um processo, que um ato anterior é inválido. O que cai junto? A lei brasileira, no Código de Processo Civil, responde em três artigos, e eles são a regra de volta mais bem escrita que encontramos [@cpc2015].
 
 O artigo 281 diz que, anulado o ato, perdem efeito os que dependem dele, e que a nulidade de uma parte não prejudica as que são independentes. É o conjunto em risco. O artigo 282 obriga o juiz a **declarar quais atos são atingidos** e o que fazer para repeti-los ou corrigi-los, e proíbe repetir o ato quando a falha não prejudicou a parte. É a lista de impacto e o corte antecipado. O artigo 283 manda anular só o que não puder ser aproveitado.
 
-| Regra do código | Regra para o ADM |
+| Regra da lei | Regra para o ADM |
 |---|---|
 | Caem os atos que dependem do anulado | Reveja quem usa a decisão corrigida |
 | Não caem os independentes | Diga o que continua valendo, por escrito |

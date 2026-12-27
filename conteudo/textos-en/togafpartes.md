@@ -6,7 +6,7 @@ You already know that the standard has two parts and that you enter through the 
 **Standard**: a text that a body publishes as a common reference and versions. **Guide**: a text that directs the use of the standard in a situation. **Framework**: the structure of ideas the standard proposes. **Library**: the larger set in which the standard and the guides live alongside case studies, papers and reference cards. The definitions belong to this lesson, for practical use.
 :::
 
-In The Open Group's catalogue, the document code already gives a clue. The standard is C220, classified as a technical standard [@c220]. The capabilities guide is G211, of type guide [@g211]. The introduction to the 10th Edition is W212, of type white paper [@w212]. The letter seems to indicate the type: C for standard, G for guide, W for paper. That is our inference from the record pages we opened, and not a rule we have read.
+In The Open Group's catalogue, the document reference already gives a clue. The standard is C220, classified as a technical standard [@c220]. The capabilities guide is G211, of type guide [@g211]. The introduction to the 10th Edition is W212, of type white paper [@w212]. The letter seems to indicate the type: C for standard, G for guide, W for paper. That is our inference from the record pages we opened, and not a rule we have read.
 
 There is a surprise in those records. The series guides have the type "guide", and the page of the standard says that TOGAF **is divided into** Fundamental Content and Series Guides [@c220]. The same document is therefore a guide by its record and part of a standard by the parent page. For anyone who has to say "we follow the standard", that matters, and "Line by line" returns to the point.
 
@@ -119,50 +119,25 @@ Choose a real question. Ask three people to write down, without talking, the wor
 
 # rodar
 ## Aliases are worth more than a better search
-The first experiment compares two indexes of the same stock. One has only titles. The other adds **aliases**: words that your team uses. The titles belong to real guides in the series [@c220], some of them shortened. The aliases and the requests are made up.
+The first comparison is between two indexes of the same stock. One has only titles. The other adds **aliases**: words that your team uses. The titles belong to real guides in the series [@c220], some of them shortened. The aliases and the requests are made up.
 
-```python rodar
-index = {
-    "Business Capabilities, Version 2": "what we do function",
-    "Value Streams": "journey stages customer",
-    "Architecture Skills Framework": "job competence post",
-    "Applying the TOGAF ADM using Agile Sprints": "scrum",
-    "Enabling Enterprise Agility": "agile team product",
-    "Integrating Risk and Security": "safety threat attack",
-    "Architecture Maturity Models": "score diagnosis",
-    "Business Scenarios": "requirement problem story",
-}
-requests = [
-    ("sprint", "Applying the TOGAF ADM using Agile Sprints"),
-    ("journey", "Value Streams"),
-    ("threat", "Integrating Risk and Security"),
-    ("job", "Architecture Skills Framework"),
-    ("maturity", "Architecture Maturity Models"),
-    ("requirement", "Business Scenarios"),
-    ("salary", None),
-]
+The index has eight guides. Six requests have an answer in one of them, and the seventh has no answer in any. A request is found when the word appears in the text of the index.
 
+| Word asked for | Guide that answers | Aliases of the guide | Titles only | With aliases |
+|---|---|---|---|---|
+| sprint | Applying the TOGAF ADM using Agile Sprints | scrum | found | found |
+| journey | Value Streams | journey, stages, customer | not found | found |
+| threat | Integrating Risk and Security | safety, threat, attack | not found | found |
+| job | Architecture Skills Framework | job, competence, post | not found | found |
+| maturity | Architecture Maturity Models | score, diagnosis | found | found |
+| requirement | Business Scenarios | requirement, problem, story | not found | found |
+| salary | none | none | not found | not found |
 
-def search(word, with_aliases):
-    found = []
-    for title, aliases in index.items():
-        field = title + (" " + aliases if with_aliases else "")
-        if word in field.lower():
-            found.append(title)
-    return found
+Repeat the test with your own index: one person reads the word aloud, and another looks for it on the sheet with a finger.
 
+With titles, the search finds 2 of 6: the two words that happen to match the title. With one line of aliases per guide, it finds 6. The way of searching did not change. What changed was who wrote the label.
 
-existing = [r for r in requests if r[1]]
-for mode in (False, True):
-    right = sum(t in search(w, mode) for w, t in existing)
-    name = "title and aliases" if mode else "title only"
-    print(f"{name}: found {right} of {len(existing)}")
-print("salary:", search("salary", True) or "not found")
-```
-
-With titles, the search finds 2 of 6: the two words that happen to match the title. With one line of aliases per guide, it finds 6. No algorithm changed. What changed was who wrote the label.
-
-The figure of 6 out of 6 is too good, and it is honest to say why: we wrote the aliases knowing the requests. In real life, each search that fails should **become** a new alias. The index improves with its mistakes, as long as someone writes them down. The last line matters as much as the others: for a subject that is not there, the answer is "not found".
+The figure of 6 out of 6 is too good, and it is honest to say why: we wrote the aliases knowing the requests. In real life, each search that fails should **become** a new alias. The index improves with its mistakes, as long as someone writes them down. The last row of the table matters as much as the others: for a subject that is not there, the answer is "not found".
 
 ## Six routes that do not pass through the search box
 The index covers the case in which you have a word. Bates describes six strategies that people really use to find texts, and only one of them is searching by subject [@bates1989]. Applied to a collection like TOGAF, they become shortcuts. The right-hand column is ours.
@@ -187,18 +162,11 @@ $$ \frac{m}{a} \approx \frac{b}{N} \qquad \Rightarrow \qquad \hat N = \frac{a\,b
 
 It is the sum used to estimate how many fish live in a lake by marking some and fishing again. The technique has already been taken to the assessment of searches in literature reviews [@spoor1996].
 
-```python rodar
-cases = [
-    ("similar lists", 9, 8, 7),
-    ("different lists", 9, 8, 3),
-    ("almost no repetition", 9, 8, 1),
-]
-for name, a, b, common in cases:
-    seen = a + b - common
-    total = a * b / common
-    print(f"{name}: seen {seen}, estimated {total:.1f},", end=" ")
-    print(f"missing {total - seen:.1f}")
-```
+| Situation | First person | Second person | In common | Seen in all | Estimated total | Missing |
+|---|---|---|---|---|---|---|
+| Similar lists | 9 | 8 | 7 | 9 + 8 − 7 = 10 | 72 ÷ 7 = 10.3 | 0.3 |
+| Different lists | 9 | 8 | 3 | 9 + 8 − 3 = 14 | 72 ÷ 3 = 24 | 10 |
+| Almost no repetition | 9 | 8 | 1 | 9 + 8 − 1 = 16 | 72 ÷ 1 = 72 | 56 |
 
 In the three situations, each person found the same number of documents. What changes is the repetition. Very similar lists suggest that almost everything has been seen. Lists with almost no repetition are an alarm: what is missing is larger than what was seen.
 
@@ -211,52 +179,29 @@ It assumes independent searches and documents that are equally likely to be foun
 :::
 
 ## In which order to open the guides
-You have five candidate guides and want to spend few pages before finding the answer. Which one comes first? The program uses the number of pages from the public records of five guides: 130, 143, 46, 37 and 88 [@g184; @g186; @g20f; @g210; @g217]. The chances of each one holding the answer are made up, for the question "how do we do architecture together with agile teams?". They add up to 90%: there is a 10% chance that it is in none of them.
+You have five candidate guides and want to spend few pages before finding the answer. Which one comes first? The table uses the number of pages from the public records of five guides: 130, 143, 46, 37 and 88 [@g184; @g186; @g20f; @g210; @g217]. The chances of each one holding the answer are made up, for the question "how do we do architecture together with agile teams?". They add up to 90%: there is a 10% chance that it is in none of them.
 
-```python rodar
-from itertools import permutations
+| Guide | Pages | Chance of holding the answer | Chance per page |
+|---|---|---|---|
+| G210 | 37 | 35% | 0.95% |
+| G20F | 46 | 25% | 0.54% |
+| G217 | 88 | 10% | 0.11% |
+| G186 | 143 | 15% | 0.10% |
+| G184 | 130 | 5% | 0.04% |
 
-guides = {
-    "G184": (130, 0.05),
-    "G186": (143, 0.15),
-    "G20F": (46, 0.25),
-    "G210": (37, 0.35),
-    "G217": (88, 0.10),
-}
+The average number of pages read is worked out like this: multiply the chance of each guide by the total pages read up to its end, and add up. The 10% in which none of them answers pays for the whole reading, 444 pages. In the order of the table, the running totals are 37, 83, 171, 314 and 444. The sum is 12.95 + 20.75 + 17.1 + 47.1 + 22.2 + 44.4 = 164.5, or about 165.
 
+| How to order | Reading order | Pages, on average |
+|---|---|---|
+| By the reference of the guide | G184, G186, G20F, G210, G217 | 341 |
+| From most to least likely | G210, G20F, G186, G217, G184 | 166 |
+| By chance per page | G210, G20F, G217, G186, G184 | 165 |
 
-def expected_pages(order):
-    read = expected = 0
-    left = 1.0
-    for g in order:
-        pages, chance = guides[g]
-        read += pages
-        expected += chance * read
-        left -= chance
-    return expected + left * read
+Five guides can be read in 5 × 4 × 3 × 2 × 1 = 120 orders. We checked them all for this lesson, and none falls below 165.
 
+Reading in the order of the references costs 341 pages on average. Starting with the most likely costs 166. The best possible rule divides the chance by the number of pages and saves one more. "Line by line" proves that this ratio is always the best.
 
-by_code = sorted(guides)
-by_chance = sorted(guides, key=lambda g: -guides[g][1])
-by_ratio = sorted(guides, key=lambda g: -guides[g][1] / guides[g][0])
-for name, order in [
-    ("order of the codes", by_code),
-    ("most likely", by_chance),
-    ("chance per page", by_ratio),
-]:
-    print(f"{name}: {' '.join(order)} = {expected_pages(order):.0f}")
-
-
-def best():
-    return min(expected_pages(o) for o in permutations(guides))
-
-
-print(f"best of the 120 orders: {best():.0f}")
-```
-
-Reading in the order of the codes costs 341 pages on average. Starting with the most likely costs 166. The best possible rule divides the chance by the number of pages and saves one more. "Line by line" proves that this ratio is always the best.
-
-The practical lesson lies in the size of the differences. Thinking for a minute about where the answer should be cuts the reading in half. Refining the sum after that yields almost nothing. Spend the minute; skip the spreadsheet.
+The practical lesson lies in the size of the differences. Thinking for a minute about where the answer should be cuts the reading in half. Refining the sum after that yields almost nothing. Spend the minute; skip the decimal places.
 
 ## When opening the standard is not worth it at all
 There is a question that comes before all the others: does consulting pay? Consulting is also a decision with a cost. Suppose that, without reading, the team makes the wrong choice with probability $e$, and that the mistake costs $K$ hours of rework. Reading costs $c$ hours and prevents the mistake with probability $p$, the chance that the text really has the answer and that it is understood. Reading pays when
@@ -278,26 +223,17 @@ $$ C(T) = \frac{R}{T} + \frac{u\,h\,\delta\,T}{2}, \qquad T^* = \sqrt{\frac{2R}{
 
 The best value comes from setting the derivative to zero, $-R/T^2 + uh\delta/2 = 0$. It has the same form as the classic problem of how much to stock at a time.
 
-```python rodar
-from math import sqrt
+Suppose a review of 3 hours, 4 changes a year, 30 consultations a year and a quarter of an hour lost in each consultation per change not recorded. The sum for six months, for example, has two reviews a year, which add up to 6 hours, and an average backlog of 1 change, which costs 30 × 0.25 × 1 = 7.5 hours.
 
-review = 3.0
-changes = 4
-lookups = 30
-lost = 0.25
+| Review every | Hours of review a year | Hours lost in consultations | Total a year |
+|---|---|---|---|
+| 1 month | 36 | 1.25 | 37.25 |
+| 3 months | 12 | 3.75 | 15.75 |
+| 6 months | 6 | 7.5 | 13.5 |
+| 12 months | 3 | 15 | 18 |
+| 24 months | 1.5 | 30 | 31.5 |
 
-
-def yearly_cost(months):
-    years = months / 12
-    backlog = changes * years / 2
-    return review / years + lookups * lost * backlog
-
-
-for months in (1, 3, 6, 12, 24):
-    print(f"every {months:2} months: {yearly_cost(months):5.1f} h a year")
-best = 12 * sqrt(2 * review / (lookups * lost * changes))
-print(f"best interval: {best:.1f} months")
-```
+The formula for the best interval gives $\sqrt{6/30} \approx 0.447$ of a year, or 5.4 months.
 
 With these made-up numbers, a review every five or six months costs least. More important is the shape of the curve: between 3 and 12 months the cost changes little, and the serious mistake lies at the ends. Notice too the role of $u$. An index consulted thirty times a year deserves care. As the consultations approach zero, the best interval grows without limit. It is the sum's way of saying: delete it.
 
@@ -319,7 +255,7 @@ The fifth row deserves care. A sentence can be true as a fact about the speaker 
 ## Citing without an edition is citing almost nothing
 "According to TOGAF" is not a reference. The phrase may point to a book of 692 pages, another of 532 or a collection of almost 1,800, with different answers to the same question. A useful citation has five parts:
 
-1. **Document**: which of the six, or which guide, with its code when there is one.
+1. **Document**: which of the six, or which guide, with its reference when there is one, such as C220 or G184.
 2. **Edition and correction**: 10th Edition, with or without the May 2025 corrigendum.
 3. **Place**: chapter or section. The page changes with the format.
 4. **Date consulted**: living collections change without changing their name.
@@ -360,7 +296,7 @@ The United States government answered in writing. When a federal regulation inco
 The third row is this lesson's suggestion. It accepts that the world changes and keeps the decision in house. The choice weighs more when the policy serves as evidence to an auditor or a regulator: there, the open reference leaves unanswered the question "what was in force on the day it happened?". In a real contract or regulation, it is the lawyers who write that sentence.
 
 ## The rule for the best reading order
-The experiment in "Watch it run" suggested dividing the chance by the number of pages. The proof uses an exchange argument, common in ordering problems.
+The comparison in "Watch it run" suggested dividing the chance by the number of pages. The proof uses an exchange argument, common in ordering problems.
 
 ::: teorema Best inspection order
 There are $n$ documents. Document $i$ has $c_i > 0$ pages and holds the answer with probability $p_i$. At most one of them holds it. They are read one at a time, in full, until the answer is found. The expected number of pages is smallest when the documents are read in decreasing order of $p_i / c_i$.
@@ -653,7 +589,7 @@ One answer that can be defended, among others:
 
 **Data.** Correctness against an answer key made by two independent people, time, and the confidence the person declares. Crossing confidence with correctness tests whether those who are wrong notice it.
 
-**Threats.** Whoever writes the aliases must not know the questions, or the result repeats itself by construction, as in the experiment in "Watch it run". Students are not practising architects. Access to the text depends on a licence, which has to be obtained first.
+**Threats.** Whoever writes the aliases must not know the questions, or the result repeats itself by construction, as in the comparison in "Watch it run". Students are not practising architects. Access to the text depends on a licence, which has to be obtained first.
 
 **A first step without an experiment.** Repeat Chequer's task with more people and measure the agreement between them. He saw the divergence and left the hypothesis for future work [@chequer2013, p. 94]. A number for that agreement would already be a contribution.
 

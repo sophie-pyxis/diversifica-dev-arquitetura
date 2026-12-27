@@ -143,16 +143,17 @@ Dá para pôr número nessa intuição. Suponha que um item seja realmente útil
 
 $$ \Pr[\text{nenhum uso em } t \text{ anos}] = e^{-t/k} $$
 
-É o modelo de Poisson, o mais simples para eventos raros e independentes. Rode com vários valores.
+É o modelo de Poisson, o mais simples para eventos raros e independentes. A tabela traz a conta para cinco itens, do mais usado ao mais raro.
 
-```python rodar
-from math import exp, log
+| Uma ocasião de uso a cada | Nenhum uso em 1 ano | Nenhum uso em 3 anos | Quanto observar para errar só 5% das vezes |
+|---|---|---|---|
+| Três meses | 2% | 0% | 0,7 anos |
+| 1 ano | 37% | 5% | 3,0 anos |
+| 2 anos | 61% | 22% | 6,0 anos |
+| 5 anos | 82% | 55% | 15,0 anos |
+| 10 anos | 90% | 74% | 30,0 anos |
 
-print("um uso a cada | zero em 1 ano | zero em 3 anos | janela 5%")
-for k in (0.25, 1, 2, 5, 10):
-    um, tres, janela = exp(-1 / k), exp(-3 / k), k * log(20)
-    print(f"{k:>7} anos | {um:>11.0%} | {tres:>12.0%} | {janela:.1f} anos")
-```
+Confira a linha dos 5 anos com uma calculadora. Em 1 ano, $t/k = 1/5 = 0{,}2$, e $e^{-0{,}2} \approx 0{,}82$. Em 3 anos, $t/k = 0{,}6$, e $e^{-0{,}6} \approx 0{,}55$. A última coluna vem do teorema logo abaixo.
 
 ```svg alt="Duas curvas que descem com o tempo. A do item usado todo ano cai depressa; a do item usado uma vez a cada cinco anos continua acima de 80% depois de um ano" legenda="A altura é a chance de um item útil ainda não ter sido usado. A amarela é de uso anual; a azul, de uso a cada cinco anos. Na linha tracejada, um ano de espera quase não separa o útil raro do inútil."
 <svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><path d="M52 30V214H388" fill="none" stroke="#64748b" stroke-width="2"/><path d="M52.0 38.0 L58.6 69.9 L65.2 96.0 L71.8 117.4 L78.4 134.9 L85.0 149.3 L91.6 161.0 L98.2 170.6 L104.8 178.5 L111.4 184.9 L118.0 190.2 L124.6 194.5 L131.2 198.0 L137.8 200.9 L144.4 203.3 L151.0 205.2 L157.6 206.8 L164.2 208.1 L170.8 209.2 L177.4 210.1 L184.0 210.8 L190.6 211.4 L197.2 211.8 L203.8 212.2 L210.4 212.6 L217.0 212.8 L223.6 213.0 L230.2 213.2 L236.8 213.3 L243.4 213.5 L250.0 213.6 L256.6 213.6 L263.2 213.7 L269.8 213.8 L276.4 213.8 L283.0 213.8 L289.6 213.9 L296.2 213.9 L302.8 213.9 L309.4 213.9 L316.0 213.9 L322.6 214.0 L329.2 214.0 L335.8 214.0 L342.4 214.0 L349.0 214.0 L355.6 214.0 L362.2 214.0 L368.8 214.0 L375.4 214.0 L382.0 214.0" fill="none" stroke="#facc15" stroke-width="4"/><path d="M52.0 38.0 L58.6 44.9 L65.2 51.5 L71.8 57.9 L78.4 64.0 L85.0 69.9 L91.6 75.6 L98.2 81.0 L104.8 86.2 L111.4 91.2 L118.0 96.0 L124.6 100.6 L131.2 105.1 L137.8 109.4 L144.4 113.5 L151.0 117.4 L157.6 121.2 L164.2 124.8 L170.8 128.3 L177.4 131.7 L184.0 134.9 L190.6 138.0 L197.2 141.0 L203.8 143.9 L210.4 146.6 L217.0 149.3 L223.6 151.8 L230.2 154.2 L236.8 156.6 L243.4 158.8 L250.0 161.0 L256.6 163.1 L263.2 165.1 L269.8 167.0 L276.4 168.8 L283.0 170.6 L289.6 172.3 L296.2 173.9 L302.8 175.5 L309.4 177.0 L316.0 178.5 L322.6 179.9 L329.2 181.2 L335.8 182.5 L342.4 183.7 L349.0 184.9 L355.6 186.0 L362.2 187.1 L368.8 188.2 L375.4 189.2 L382.0 190.2" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M85 30V214" stroke="#e6edf3" stroke-width="2" stroke-dasharray="5 5"/><circle cx="85" cy="69.9" r="6" fill="#6aaeff"/><circle cx="85" cy="149.3" r="6" fill="#facc15"/><text x="97" y="61.903387458275205" font-size="16" text-anchor="start" fill="#6aaeff" font-weight="700">82%</text><text x="97" y="145.25321835382616" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">37%</text><text x="48" y="42" font-size="15" text-anchor="end" fill="#a9b7c6">100%</text><text x="48" y="218" font-size="15" text-anchor="end" fill="#a9b7c6">0</text><text x="85" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">1</text><text x="217" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">5</text><text x="382" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">10</text><text x="220" y="256" font-size="15" text-anchor="middle" fill="#a9b7c6">anos sem nenhum uso</text><text x="384" y="92" font-size="15" text-anchor="end" fill="#6aaeff" font-weight="700">usado a cada 5 anos</text><text x="164" y="197" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">usado todo ano</text><circle class="pulso" r="5" fill="#fff"><animateMotion dur="5s" repeatCount="indefinite" path="M52.0 38.0 L68.5 54.7 L85.0 69.9 L101.5 83.6 L118.0 96.0 L134.5 107.3 L151.0 117.4 L167.5 126.6 L184.0 134.9 L200.5 142.4 L217.0 149.3 L233.5 155.4 L250.0 161.0 L266.5 166.0 L283.0 170.6 L299.5 174.7 L316.0 178.5 L332.5 181.8 L349.0 184.9 L365.5 187.7 L382.0 190.2"/></circle><text x="200" y="286" font-size="15" text-anchor="middle" fill="#e6edf3">Zero em um ano pesa pouco para o que é raro.</text></svg>
@@ -250,22 +251,15 @@ Suponha que uma regra se torne errada ao acaso, com taxa pequena $\lambda$ por a
 Em um ciclo de $T$ anos, a regra quebra com probabilidade próxima de $\lambda T$. Quando quebra, o momento é aproximadamente uniforme no intervalo, e ela fica errada em média por $T/2$. O dano esperado no ciclo é $h \cdot \lambda T \cdot T/2$. Dividindo o custo do ciclo, $R + h\lambda T^2/2$, por $T$, sai $R/T + h\lambda T/2$. A derivada em $T$ é $-R/T^2 + h\lambda/2$, que se anula em $T^2 = 2R/(h\lambda)$. A segunda derivada, $2R/T^3$, é positiva, então é um mínimo.
 :::
 
-```python rodar
-from math import exp, sqrt
+Use a taxa $\lambda = 0{,}07$ por ano e uma revisão que custa $R = 20$. A conta $2R/\lambda$ dá $40/0{,}07 \approx 571$. Falta dividir pelo dano anual e tirar a raiz.
 
-TAXA = 0.07
-print(f"válidas depois de 3 anos: {exp(-3 * TAXA):.0%}")
-revisar = 20
-for nome, dano in [
-    ("nome de campo", 5),
-    ("padrão de troca de dados", 50),
-    ("regra de acesso a dado de saúde", 500),
-]:
-    intervalo = sqrt(2 * revisar / (dano * TAXA))
-    print(f"{nome}: rever a cada {intervalo:.1f} anos")
-```
+| Regra | Dano por ano, $h$ | $571/h$ | Rever a cada |
+|---|---|---|---|
+| Nome de campo | 5 | 114 | 10,7 anos |
+| Padrão de troca de dados | 50 | 11,4 | 3,4 anos |
+| Regra de acesso a dado de saúde | 500 | 1,14 | 1,1 ano |
 
-A taxa de 0,07 por ano sai dos dados da medicina: com ela, 81% das recomendações sobrevivem três anos. Os custos são inventados. O resultado interessante é a forma, e não o número. **Uma regra dez vezes mais perigosa pede revisão três vezes mais frequente**, e não dez, por causa da raiz quadrada. E a revisão anual para todas as regras é errada para quase todas: gasta demais com as inofensivas e de menos com as graves.
+A taxa de 0,07 por ano sai dos dados da medicina: com ela, $e^{-0{,}21} \approx 81\%$ das recomendações sobrevivem três anos. Os custos são inventados. O resultado interessante é a forma, e não o número. **Uma regra dez vezes mais perigosa pede revisão três vezes mais frequente**, e não dez, por causa da raiz quadrada. E a revisão anual para todas as regras erra em quase todas: aqui ela só serve para a mais grave e gasta demais com as outras duas. Leia os 10,7 anos como ordem de grandeza, porque ali $\lambda T$ chega a 0,75 e deixa de ser pequeno, como o teorema pede.
 
 ::: limite Emprestar números de outra área
 Recomendação clínica envelhece porque a ciência anda. Um padrão de dados envelhece porque chega um fornecedor, uma lei ou um volume novo. Não encontramos, nesta busca, um estudo de sobrevivência de padrões de arquitetura. Use 0,07 como ponto de partida e troque pelo seu histórico: quantas regras mudaram de fato nos últimos três anos?
@@ -454,7 +448,7 @@ O que explica a variação interessa a qualquer arquiteta. A distância é menor
 O estudo é sobre Estados, com décadas de dados, e a passagem para uma universidade é desta aula. Ela sugere um teste barato antes de publicar qualquer padrão: quem o escreveu vai aplicá-lo em **um** projeto, até o fim, antes que ele valha para os outros. E sugere um limite: se a equipe consegue cuidar de quinze regras, a décima sexta entra quando uma sair.
 
 ## Dar dono melhora mesmo?
-A primeira passada recomenda um nome. É hora de perguntar que evidência sustenta isso. O lugar em que a pergunta foi mais medida é o código, onde o registro mostra quem mexeu em quê.
+A primeira passada recomenda um nome. É hora de perguntar que evidência sustenta isso. O lugar em que a pergunta foi mais medida é o desenvolvimento de programas, onde o registro mostra quem mexeu em quê.
 
 | Estudo | O que examinou | Resultado |
 |---|---|---|

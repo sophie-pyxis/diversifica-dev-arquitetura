@@ -111,45 +111,29 @@ A lógica cabe em uma linha. Compare a discordância **dentro** de cada peça co
 
 $$ \alpha = 1 - \frac{D_{\text{dentro}}}{D_{\text{ao acaso}}} $$
 
-Valor 1 é acordo perfeito. Zero é o que o acaso daria. O programa usa cinco peças, três do caso e duas novas, com notas inventadas.
+Valor 1 é acordo perfeito. Zero é o que o acaso daria. A tabela tem cinco peças, três do caso e duas novas, com notas inventadas.
 
-```python rodar
-from itertools import combinations
+| Peça | Leituras | Distância entre a maior e a menor |
+|---|---|---|
+| Envio de mensagem | 3, 3, 3 | 0 |
+| Mapa digital | 3, 2, 2 | 1 |
+| Hora de chegada | 1, 2, 1 | 1 |
+| Cadastro | 3, 1, 2 | 2 |
+| Pagamento | 3, 3, 2 | 1 |
 
-notas = {
-    "Mensagem": [3, 3, 3],
-    "Mapa digital": [3, 2, 2],
-    "Hora de chegada": [1, 2, 1],
-    "Cadastro": [3, 1, 2],
-    "Pagamento": [3, 3, 2],
-}
+A conta cabe em uma folha. São 15 notas: três notas 1, cinco notas 2 e sete notas 3. Nesta medida, a distância entre duas notas depende de quantas notas há no caminho. Some as notas de uma ponta à outra, tire metade das duas pontas e eleve ao quadrado:
 
+- **De 1 a 2:** $3 + 5 - (3 + 5)/2 = 4$, e $4^2 = 16$.
+- **De 2 a 3:** $5 + 7 - (5 + 7)/2 = 6$, e $6^2 = 36$.
+- **De 1 a 3:** $3 + 5 + 7 - (3 + 7)/2 = 10$, e $10^2 = 100$.
 
-def alfa(linhas):
-    """Alfa de Krippendorff, com distância por postos."""
-    todas = [v for linha in linhas for v in linha]
-    conta = {v: todas.count(v) for v in range(4)}
+**Dentro das peças** há 15 pares, três por peça. As somas são 0 para mensagem, 72 para o mapa, 32 para a hora de chegada, 152 para o cadastro e 72 para o pagamento. O total é 328, e a média, $328/15 \approx 21{,}9$.
 
-    def dist(a, b):
-        a, b = min(a, b), max(a, b)
-        meio = sum(conta[g] for g in range(a, b + 1))
-        return (meio - (conta[a] + conta[b]) / 2) ** 2
+**Ao acaso**, as 15 notas formam 105 pares. São $3 \cdot 5 = 15$ pares de 1 com 2, $5 \cdot 7 = 35$ pares de 2 com 3 e $3 \cdot 7 = 21$ pares de 1 com 3. O total é $15 \cdot 16 + 35 \cdot 36 + 21 \cdot 100 = 3.600$, e a média, $3.600/105 \approx 34{,}3$.
 
-    def media(pares):
-        d = [dist(a, b) for a, b in pares]
-        return sum(d) / len(d)
+$$ \alpha = 1 - \frac{21{,}9}{34{,}3} \approx 0{,}36 $$
 
-    dentro = [p for x in linhas for p in combinations(x, 2)]
-    return 1 - media(dentro) / media(combinations(todas, 2))
-
-
-valor = alfa(notas.values())
-print(f"Acordo entre as três pessoas: {valor:.2f}")
-for peca, n in notas.items():
-    print(f"{peca}: distância {max(n) - min(n)}")
-```
-
-O acordo é 0,36, baixo. Na pesquisa com codificação de textos, as autorias da medida usam 0,80 como exemplo de exigência alta e 0,70 como exigência relaxada [@hayes2007, p. 7]. Um mapa de reunião não precisa de rigor de pesquisa. Precisa mostrar **onde** a discussão está. A distância por peça faz isso: o cadastro foi de 1 a 3. Sem ele, o alfa sobe para 0,55, conta que você pode refazer apagando a linha. Provavelmente "cadastro" são duas peças: guardar nomes e endereços, que muitos vendem, e saber quem prefere o portão dos fundos, que ninguém vende.
+O acordo é 0,36, baixo. Na pesquisa com codificação de textos, as autorias da medida usam 0,80 como exemplo de exigência alta e 0,70 como exigência relaxada [@hayes2007, p. 7]. Um mapa de reunião não precisa de rigor de pesquisa. Precisa mostrar **onde** a discussão está. A distância por peça faz isso: o cadastro foi de 1 a 3. Sem ele, o alfa sobe para 0,55, conta que você pode refazer riscando a linha e contando as 12 notas que sobram. Provavelmente "cadastro" são duas peças: guardar nomes e endereços, que muitos vendem, e saber quem prefere o portão dos fundos, que ninguém vende.
 
 A medida só faz sentido se cada pessoa avaliar **sozinha** antes de falar. Depois que a gerente disse "isto é commodity", três notas iguais medem hierarquia, e não mercado.
 
@@ -204,20 +188,16 @@ $$ V = s + \delta\left[(1-q)\,V + q \cdot 0\right] $$
 Isolando, $V\,(1 - \delta + \delta q) = s$. O fator entre parênteses é positivo, porque $\delta < 1$. Construir compensa quando o custo é menor que $V$.
 :::
 
-O programa usa economia de 120 mil por ano e $\delta = 0{,}9$.
+A tabela usa economia de 120 mil por ano e $\delta = 0{,}9$.
 
-```python rodar
-def anos_para_pagar(q, desconto=0.9):
-    """Multiplica a economia anual: teto do custo de construir."""
-    return 1 / (1 - desconto + desconto * q)
+| Chance por ano, $q$ | Conta | Anos que contam | Teto para construir, em mil |
+|---|---|---|---|
+| 0% | $1/0{,}10$ | 10,00 | 1.200 |
+| 10% | $1/0{,}19$ | 5,26 | 632 |
+| 30% | $1/0{,}37$ | 2,70 | 324 |
+| 50% | $1/0{,}55$ | 1,82 | 218 |
 
-
-economia = 120
-print("chance por ano  anos que contam  teto para construir")
-for q in (0.0, 0.1, 0.3, 0.5):
-    anos = anos_para_pagar(q)
-    print(f"{q:>14.0%}  {anos:>15.2f}  {economia * anos:>19.0f}")
-```
+O divisor é $0{,}1 + 0{,}9\,q$, e o teto é 120 vezes os anos que contam. Refaça a linha dos 10% no papel: $0{,}1 + 0{,}09 = 0{,}19$; $1/0{,}19 \approx 5{,}26$; $120/0{,}19 \approx 632$.
 
 ```svg alt="Curva que desce de 1.200 mil com chance zero para 632 com 10%, 324 com 30% e 218 com 50%. Uma linha tracejada na altura de 400 mil cruza a curva em 22%" legenda="Leia a linha roxa: construir custa 400 mil. À esquerda do cruzamento, o teto está acima do custo, e construir se paga. À direita, não."
 <svg viewBox="0 0 400 306" font-family="system-ui"><rect width="400" height="306" fill="#0f1419"/><path d="M62 34V250H388" stroke="#a9b7c6" stroke-width="2.5" fill="none"/><path d="M62 182H376" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="6 5"/><polyline points="62 46 74 77 87 100 99 118 112 131 124 143 136 152 149 160 161 166 174 172 186 177 198 182 211 185 223 189 236 192 248 195 260 197 273 200 285 202 298 204 310 206 322 207 335 209 347 210 360 212 372 213" stroke="#facc15" stroke-width="4" fill="none"/><circle cx="62" cy="46" r="6" fill="#facc15"/><circle cx="124" cy="143" r="6" fill="#facc15"/><circle cx="248" cy="195" r="6" fill="#facc15"/><circle cx="372" cy="213" r="6" fill="#facc15"/><text x="78.4" y="49.99999999999997" font-size="15" text-anchor="start" fill="#e6edf3">1.200</text><text x="136.0" y="140.56" font-size="15" text-anchor="start" fill="#e6edf3">632</text><text x="248.0" y="218.92" font-size="15" text-anchor="middle" fill="#e6edf3">324</text><text x="370.0" y="232.94" font-size="15" text-anchor="middle" fill="#e6edf3">218</text><circle cx="200" cy="182" r="7" fill="#0f1419" stroke="#c084fc" stroke-width="3"/><text x="205.764" y="168.0" font-size="15" text-anchor="start" fill="#c084fc" font-weight="700">empate em 22%</text><text x="62" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">0</text><text x="124" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">10%</text><text x="248" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">30%</text><text x="372" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">50%</text><text x="8" y="22" font-size="15" text-anchor="start" fill="#a9b7c6">teto para construir, em mil reais</text><text x="388" y="294" font-size="15" text-anchor="end" fill="#a9b7c6">chance por ano de o mercado alcançar</text></svg>
@@ -362,31 +342,25 @@ Leia o caso com atenção a quem fala. É a pessoa que adotou o método, meses d
 ## Duas réguas acertadas no mesmo ponto concordam por construção
 Volte à origem do eixo. Certeza e ubiquidade só crescem, e as duas foram definidas para valer 100% no mesmo momento. O autor viu uma correlação forte entre elas e a leu como sinal de um caminho comum [@wardley2018, cap. 7]. Quanto dessa correlação viria de graça?
 
-Dá para testar. O programa cria duas séries que não têm nenhuma relação entre si. Cada uma só sobe, em passos sorteados, e cada uma é dividida pelo próprio valor final, para terminar em 100%. Depois mede a correlação. Faz isso com 2.000 pares.
+Dá para testar. Para esta aula, sorteamos 2.000 pares de séries sem nenhuma relação entre si. Cada série só sobe, em 40 passos sorteados, e é dividida pelo próprio valor final, para terminar em 100%. Depois medimos a correlação de cada par.
 
-```python rodar
-from random import Random
-from statistics import correlation, median
+| O que se mediu em 2.000 pares sem relação | Correlação |
+|---|---|
+| A do meio, com metade dos pares acima e metade abaixo | 0,984 |
+| A menor de todas | 0,896 |
 
+Você pode ver o efeito com um dado comum e uma planilha. Jogue seis vezes para cada série e vá somando. Um exemplo:
 
-def crescente(sorteio, passos=40):
-    """Série que só sobe, terminada em 100%."""
-    total, serie = 0.0, []
-    for _ in range(passos):
-        total += sorteio.expovariate(1)
-        serie.append(total)
-    return [v / total for v in serie]
+| Jogada | Série A, dado | A somada | Série B, dado | B somada |
+|---|---|---|---|---|
+| 1 | 2 | 2 | 6 | 6 |
+| 2 | 5 | 7 | 1 | 7 |
+| 3 | 1 | 8 | 4 | 11 |
+| 4 | 6 | 14 | 2 | 13 |
+| 5 | 3 | 17 | 5 | 18 |
+| 6 | 3 | 20 | 2 | 20 |
 
-
-def experimento(pares=2000):
-    sorteio = Random(7)
-    return [correlation(crescente(sorteio), crescente(sorteio)) for _ in range(pares)]
-
-
-valores = sorted(experimento())
-print(f"Correlação mediana: {median(valores):.3f}")
-print(f"Menor em 2.000 pares: {valores[0]:.3f}")
-```
+As duas terminam em 20, que vira 100%. O dado da série A não sabia nada do dado da série B, e quase sempre um foi alto quando o outro foi baixo. Mesmo assim, a correlação entre as duas colunas somadas é 0,967. Dividir cada coluna pelo próprio fim não muda esse número, porque a correlação não depende da unidade. O que a divisão faz é pôr as duas linhas no mesmo desenho, terminando no mesmo ponto.
 
 A correlação mediana entre séries **sem relação** é 0,984, e a menor dos 2.000 pares é 0,896. Duas coisas quaisquer que só crescem, acertadas para acabar juntas, parecem seguir o mesmo caminho.
 
@@ -521,7 +495,7 @@ Quando a decisão já foi tomada e o mapa só vai enfeitá-la. Quando há uma ú
 
 # agora
 ## Exercícios, do reconhecimento à prova
-::: exercicio 1. Quatro frases sobre a mesma peça
+::: exercicio Quatro frases sobre a mesma peça
 O posto de saúde do bairro usa uma agenda eletrônica. Diga qual das quatro ideias da primeira parte (difusão, evolução, maturidade, idade) cada frase descreve: (a) "usamos desde 2015"; (b) "sete de cada dez postos da cidade já têm"; (c) "há vinte empresas que vendem, com contrato parecido"; (d) "a recepção erra um horário por mês".
 :::
 
@@ -529,7 +503,7 @@ O posto de saúde do bairro usa uma agenda eletrônica. Diga qual das quatro ide
 (a) idade, (b) difusão, (c) evolução, (d) maturidade de processo. Só a (c) ajuda a posicionar a peça no eixo horizontal. A (b) engana mais, porque parece falar de mercado: ela mede quantos postos adotaram, e não se a atividade está padronizada. Uma peça sob medida pode estar em sete de cada dez postos, feita sete vezes de jeitos diferentes.
 :::
 
-::: exercicio 2. Mapa ou invenção?
+::: exercicio Mapa ou invenção?
 Uma equipe desenhou: pessoa, no alto; "aplicativo", logo abaixo; "banco de dados", acima do aplicativo; "nuvem", à direita; "marca forte", à esquerda, sem linha. Aponte três problemas usando a definição da aula.
 :::
 
@@ -537,7 +511,7 @@ Uma equipe desenhou: pessoa, no alto; "aplicativo", logo abaixo; "banco de dados
 **Altura.** O aplicativo precisa do banco de dados, e o banco está acima. A regra "se A precisa de B, A fica acima" foi quebrada. **Âncora.** Há uma pessoa, e falta a necessidade: "aplicativo" é o que a equipe oferece. **Peça solta.** "Marca forte" não tem relação com nada. Ou alguém escreve de que peça ela depende e qual depende dela, ou ela sai. Um quarto problema é o nome "nuvem", que junta processamento, armazenamento e serviços em estágios diferentes.
 :::
 
-::: exercicio 3. Até quanto gastar
+::: exercicio Até quanto gastar
 Uma escola quer construir um sistema próprio de matrícula. Ele economiza 50 mil por ano em relação ao produto genérico, e $\delta = 0{,}9$. A equipe acredita em 20% de chance por ano de surgir um produto que atenda às regras da rede. (a) Qual é o teto para construir? (b) A proposta custa 220 mil. Que chance por ano faria a conta empatar?
 :::
 
@@ -545,7 +519,7 @@ Uma escola quer construir um sistema próprio de matrícula. Ele economiza 50 mi
 (a) $50 / (0{,}1 + 0{,}18) = 50/0{,}28 \approx 178{,}6$ mil. A proposta de 220 mil passa do teto. (b) $q^{*} = (50/220 - 0{,}1)/0{,}9 \approx 14\%$. A escola só deveria construir se acreditar que a chance é menor que 14% ao ano, o que equivale a esperar uns sete anos. A boa resposta termina com uma busca: quem já vende para redes com regra parecida?
 :::
 
-::: exercicio 4. Duas notas e um chefe
+::: exercicio Duas notas e um chefe
 Cinco pessoas posicionaram a mesma peça: 2, 2, 2, 2 e 0. A diretora diz: "quatro contra um, é produto". O que você pergunta antes de concordar?
 :::
 
@@ -553,7 +527,7 @@ Cinco pessoas posicionaram a mesma peça: 2, 2, 2, 2 e 0. A diretora diz: "quatr
 A leitura do meio é 2, e o mapa pode registrar 2. Ainda faltam duas perguntas. As cinco leituras foram independentes, ou quatro pessoas repetiram a primeira? E que fato está por trás do 0? Se quem deu 0 é a única que trabalhou com a peça e viu que os produtos à venda não atendem ao caso, a peça tem duas partes, e a maioria votou sobre uma delas. Distância 2 na ficha é um convite para dividir a peça.
 :::
 
-::: exercicio 5. Ache a circularidade
+::: exercicio Ache a circularidade
 Uma consultoria afirma: "analisamos 40 empresas e, em todas, as peças em commodity tinham muitos fornecedores e preço padrão. Isso valida o modelo de estágios". Qual é o problema?
 :::
 
@@ -562,7 +536,7 @@ As peças foram postas em commodity **porque** tinham muitos fornecedores e pre�
 :::
 
 ## Uma questão de qualificação: a cooperativa de ônibus
-::: exercicio 6. Prever a lotação
+::: exercicio Prever a lotação
 A Rota Mansa, cooperativa de ônibus fictícia, quer avisar às pessoas quão cheio virá o próximo carro. Os números são inventados.
 
 - **Leituras.** Três pessoas deram 1, 1 e 3 para "prever lotação". Quem deu 3 viu dois produtos em uma feira do setor.

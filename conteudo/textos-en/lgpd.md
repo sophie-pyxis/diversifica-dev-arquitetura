@@ -185,25 +185,12 @@ $$ U = \bigcup_{p \in P} N(p) $$
 
 Now look at a read, that is, some person or program fetching a set $D$ of fields on behalf of $p$. The **excess** of that read is what came and was not needed: $E = D \setminus N(p)$. The backslash means "taking away". On the receipts screen of the first pass, $D$ had four fields and the excess was two.
 
-The SQL below keeps the map in one table, keeps what each screen read in another, and lets the database count. The code is an aid for anyone who wants to repeat it; the reasoning is all in the text.
+The sum fits on a sheet of paper. On one side, write the fields the purpose needs. On the other, the fields the screen read. Cross out those that appear on both sides. What is left on the screen side is the excess. At the school, both screens read the same four fields: name, date of birth, phone and CPF.
 
-```sql rodar
-create table uses (purpose varchar, field varchar);
-insert into uses values
-  ('enrol', 'name'), ('enrol', 'date of birth'), ('enrol', 'phone'),
-  ('issue receipt', 'name'), ('issue receipt', 'CPF');
-create table reads (screen varchar, purpose varchar, field varchar);
-insert into reads values
-  ('receipt', 'issue receipt', 'name'), ('receipt', 'issue receipt', 'CPF'),
-  ('receipt', 'issue receipt', 'date of birth'), ('receipt', 'issue receipt', 'phone'),
-  ('enrolment', 'enrol', 'name'), ('enrolment', 'enrol', 'date of birth'),
-  ('enrolment', 'enrol', 'phone'), ('enrolment', 'enrol', 'CPF');
-select r.screen, count(*) as fetched, count(u.field) as used,
-       count(*) - count(u.field) as excess,
-       string_agg(r.field, ', ' order by r.field) filter (where u.field is null) as left_over
-from reads r left join uses u using (purpose, field)
-group by r.screen order by r.screen;
-```
+| Screen | Purpose | Fields read | Fields used | Excess | What is left over |
+|---|---|---|---|---|---|
+| enrolment | enrol | 4 | 3 (name, date of birth, phone) | $4-3=1$ | CPF |
+| receipt | issue receipt | 4 | 2 (name, CPF) | $4-2=2$ | date of birth, phone |
 
 Notice that the enrolment screen has something left over as well: it reads the CPF, which only serves the receipt. Nobody had noticed, because the CPF is legitimately on the form. That is the point of the next result.
 
@@ -229,23 +216,27 @@ The model assumes two things that real life contradicts: that the list $N(p)$ is
 ## The "minimum" may not be unique, and choosing between minima is a design decision
 Many purposes accept more than one field. To announce a timetable change, a phone number **or** an email will do. To confirm who is collecting the child, a photo **or** a phone number to ring. To send the receipt, an email **or** an address. What is the smallest form that serves them all?
 
-```python rodar
-from itertools import combinations
+Start with a single field and see what it serves. The purpose left unserved decides whether another is needed.
 
-needs = {
-    "announce a timetable change": {"phone", "email"},
-    "confirm who collects the child": {"photo", "phone"},
-    "send the receipt": {"email", "address"},
-}
-fields = sorted(set().union(*needs.values()))
-for k in range(1, len(fields) + 1):
-    fit = [c for c in combinations(fields, k) if all(set(c) & a for a in needs.values())]
-    print(k, "field(s):", fit or "no form will do")
-    if fit:
-        break
-```
+| Field | Announce the timetable | Confirm who collects | Send the receipt |
+|---|---|---|---|
+| phone | serves | serves | missing |
+| email | serves | missing | serves |
+| photo | missing | serves | missing |
+| address | missing | missing | serves |
 
-The program tries every combination, from the smallest to the largest. One field alone does not serve. With two, three different forms appear, all the same size. They do not weigh the same: one asks for a photo of whoever collects the child, another asks for the home address, and the third asks only for phone and email. The law speaks of the minimum, and here there are three minima. The tie-break comes from *relevant* and *proportionate*: keep the form that exposes least.
+No row has three "serves". Now form the six possible pairs from the four fields.
+
+| Pair | What is missing | Does it serve them all? |
+|---|---|---|
+| phone and email | nothing | yes |
+| phone and address | nothing | yes |
+| email and photo | nothing | yes |
+| phone and photo | sending the receipt | no |
+| email and address | confirming who collects | no |
+| photo and address | announcing the timetable | no |
+
+The two tables go through every combination, from the smallest to the largest, and stop when one serves. One field alone does not serve. With two, three different forms appear, all the same size. They do not weigh the same: one asks for a photo of whoever collects the child, another asks for the home address, and the third asks only for phone and email. The law speaks of the minimum, and here there are three minima. The tie-break comes from *relevant* and *proportionate*: keep the form that exposes least.
 
 There is a second lesson. If each department chose alone, one would ask for the phone, another for the photo, another for the address, and the form would have three fields. Each separate choice would be minimal, and the whole would not. Someone has to look at everything together.
 
@@ -292,43 +283,22 @@ With $a=1$, $b=0.5$ and $\tau=0.00001$, invented values, $n^{*}$ is close to 1,3
 The model helps the conversation and decides nothing on its own. Whoever chooses $\tau$ is making the judgement of proportionality under another name. And the curve can be wrong: the same authors show that a fit with a single power, or with other usual families, fails to predict the gain in the final stages, and that many alternatives overestimate the return on more data [@shanmugam2022]. A team that is optimistic about the curve collects too much in good faith.
 
 ## Counting fields measures risk badly
-Until now the number of fields has served as a ruler. It is handy and misleading. The experiment below creates 600 fictional people with six attributes drawn at random and measures how many are **unique**, with nobody like them, for each combination of fields. Anyone who is unique can be found again by someone who knows those attributes.
+Until now the number of fields has served as a ruler. It is handy and misleading. For this lesson, a random draw made on a computer, once only, created 600 fictional people with six attributes. It measured how many are **unique**, with nobody like them, for each combination of fields. Anyone who is unique can be found again by someone who knows those attributes.
 
-```python rodar
-import random
-from collections import Counter
-from itertools import combinations
+Each attribute has a number of possible answers: instrument, 12; district, 40; birth month, 12; birth year, 60; time slot, 3; likes jazz, 2. The table shows, for each number of fields, the choice that exposes least and the one that exposes most. Where there is a tie, one of them is shown.
 
-fields = {
-    "instrument": 12,
-    "district": 40,
-    "birth month": 12,
-    "birth year": 60,
-    "time slot": 3,
-    "likes jazz": 2,
-}
-
-
-def draw(how_many):
-    random.seed(16)
-    return [{f: random.randrange(n) for f, n in fields.items()} for _ in range(how_many)]
-
-
-people = draw(600)
-
-
-def unique(used):
-    keys = [tuple(p[f] for f in used) for p in people]
-    times = Counter(keys)
-    return 100 * sum(times[k] == 1 for k in keys) / len(people)
-
-
-for k in range(1, 7):
-    marks = sorted((unique(g), g) for g in combinations(fields, k))
-    print(f"{k} fields: from {marks[0][0]:5.1f}% to {marks[-1][0]:5.1f}% of people are unique")
-```
+| Fields | Choice that exposes least | Unique people | Choice that exposes most | Unique people |
+|---|---|---|---|---|
+| 1 | any one | 0.0% | any one | 0.0% |
+| 2 | district, likes jazz | 0.0% | district, year | 81.0% |
+| 3 | instrument, time slot, likes jazz | 0.0% | district, month, year | 98.3% |
+| 4 | instrument, month, time slot, likes jazz | 48.8% | instrument, district, month, year | 99.7% |
+| 5 | all but district | 98.0% | all but likes jazz | 100.0% |
+| 6 | all | 100.0% | all | 100.0% |
 
 Read the line for 2 fields and then the one for 4. The worst pair singles out 81% of people. The best set of four singles out 48.8%. A form with four well-chosen fields exposes less than one with two badly chosen fields. Anyone who uses the count as a target can cut "time slot" and "likes jazz", celebrate the reduction and leave district and year of birth untouched, when those two do almost all the identifying.
+
+You can check the order of magnitude on paper or in a spreadsheet. Multiply the possible answers: district and year form $40\times60=2400$ combinations, and the best set of four forms $12\times12\times3\times2=864$. A person is unique when none of the other 599 falls into the same combination. With a uniform draw, the chance is $(1-1/2400)^{599}\approx78\%$ in the first case and $(1-1/864)^{599}\approx50\%$ in the second. The draw gave 81.0% and 48.8%, close to what was expected. In this draw, what matters is the number of combinations, not the number of fields.
 
 ```svg alt="Six vertical bars, one for each number of fields from 1 to 6. Each bar runs from the lowest to the highest percentage of unique people: with 1 field, zero; with 2, from 0 to 81; with 3, from 0 to 98; with 4, from 49 to 99.7; with 5, from 98 to 100; with 6, 100" legenda="Each bar shows the distance between the best and the worst choice with the same number of fields. The tall bars at 2 and 3 carry the message: there, which field matters more than how many."
 <svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><g stroke="#2b3a4a" stroke-width="1.5"><path d="M56 40H388M56 130H388M56 220H388"/></g><g fill="#a9b7c6" font-size="15" text-anchor="end"><text x="48" y="45">100%</text><text x="48" y="135">50%</text><text x="48" y="225">0%</text></g><g fill="#6aaeff"><rect x="70" y="217" width="34" height="4"/><rect x="124" y="74" width="34" height="146" rx="4"/><rect x="178" y="43" width="34" height="177" rx="4"/><rect x="232" y="41" width="34" height="91" rx="4"/><rect x="286" y="40" width="34" height="5"/><rect x="340" y="38" width="34" height="4"/></g><g fill="#e6edf3" font-size="16" font-weight="700" text-anchor="middle"><text x="87" y="244">1</text><text x="141" y="244">2</text><text x="195" y="244">3</text><text x="249" y="244">4</text><text x="303" y="244">5</text><text x="357" y="244">6</text></g><text x="222" y="268" fill="#a9b7c6" font-size="15" text-anchor="middle">number of fields on the form</text><text x="56" y="22" fill="#a9b7c6" font-size="15">unique people, best to worst choice</text><g stroke="#facc15" stroke-width="2.5" fill="none"><path d="M118 74H164M226 132H272"/></g><g fill="#facc15" font-size="15" font-weight="700"><text x="141" y="66" text-anchor="middle">81</text><text x="249" y="152" text-anchor="middle">49</text></g></svg>
@@ -581,7 +551,7 @@ The critics do not claim that the cost of the law is zero. They claim that this 
 ## Automating the check finds what has a name, and misses what changed its name
 Can the field map's rule be placed in the release pipeline? Denisson Freitas tried, in a 2026 master's dissertation at UFS. He derived 17 requirements from the LGPD with the help of language models and human review, implemented 11 code analysis rules and tested them on an application built to contain violations. The tool found them all [@freitas2026].
 
-One hundred per cent sounds final. The author himself explains why it is not: the analysis looks at names and text patterns. If the variable is called `x1` instead of `cpf`, no alert comes. The violations were planted by the person who wrote the rules, in a single programming language, and the 11 rules cover three of the 17 requirements [@freitas2026, pp. 115-116]. The result shows that the glaring cases can be caught early, which is already worth having. It does not measure how many real violations would slip through.
+One hundred per cent sounds final. The author himself explains why it is not: the analysis looks at names and text patterns. If the field is called `x1` instead of `cpf`, no alert comes. The violations were planted by the person who wrote the rules, in a single programming language, and the 11 rules cover three of the 17 requirements [@freitas2026, pp. 115-116]. The result shows that the glaring cases can be caught early, which is already worth having. It does not measure how many real violations would slip through.
 
 Sâmmara Ferrão faced the problem from the side of requirements. Her 2022 master's dissertation at UnB proposes 129 privacy requirements derived from the LGPD and ISO/IEC 29100 and applies them to the consent flow and terms of three banks in Open Banking [@ferrao2022]. Three institutions from a heavily regulated sector make a trial of use, and she acknowledges the small population as a threat to validity [@ferrao2022, p. 96].
 

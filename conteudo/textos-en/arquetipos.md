@@ -199,27 +199,17 @@ $S$ is the loss when she goes as a solver, and $A$ when she goes as an architect
 
 $$ O(p) = 1 + 14p + 8(1-p) = 9 + 6p $$
 
-```python rodar
-SOLVER, STANDARD, UPTAKE, END = 8, 6, 8, 26
+Redo one row on paper. If the chance is 50%, solver loses $8 + 5.4 = 13.4$ weeks; architect, $26 - 6 = 20$; looking first, $9 + 3 = 12$. The table gives the others, in failing weeks out of 26:
 
-
-def losses(p, back):
-    """Expected failing weeks out of 26, if the cause is the
-    standard with chance p and failures return in part."""
-    solver = SOLVER + p * back * (END - SOLVER)
-    ready = STANDARD + UPTAKE
-    architect = p * ready + (1 - p) * END
-    look = 1 + p * ready + (1 - p) * SOLVER
-    return solver, architect, look
-
-
-print("chance  solver  standard  look first  smallest loss")
-names = ("solver", "standard", "look first")
-for p in (0.1, 0.2, 0.3, 0.5, 0.7, 0.9, 1.0):
-    v = losses(p, back=0.6)
-    best = names[v.index(min(v))]
-    print(f"{p:6.0%} {v[0]:7.1f} {v[1]:9.1f} {v[2]:11.1f}  {best}")
-```
+| chance it is the standard | go as solver | go as architect | look first | smallest loss |
+|---|---|---|---|---|
+| 10% | 9.1 | 24.8 | 9.6 | solver |
+| 20% | 10.2 | 23.6 | 10.2 | solver, narrowly |
+| 30% | 11.2 | 22.4 | 10.8 | look first |
+| 50% | 13.4 | 20.0 | 12.0 | look first |
+| 70% | 15.6 | 17.6 | 13.2 | look first |
+| 90% | 17.7 | 15.2 | 14.4 | look first |
+| 100% | 18.8 | 14.0 | 15.0 | architect |
 
 ::: teorema When it pays to look first
 With these figures, solver wins if $p < 0.21$, architect wins if $p > 0.94$, and looking at the cause for a week wins everywhere in between.
@@ -235,7 +225,7 @@ The three functions are straight lines in $p$. Looking beats solver when $9 + 6p
 
 The main reading is broad and survives changes in the figures: **choosing the role before knowing the cause pays off only for those who are nearly certain**. If Dandara had to choose without looking, she would need almost 80% confidence in the missing standard to begin with it. The request arrived under the name "failing integration", and the name already suggests a role. Treat it with suspicion.
 
-The sum has its losses too. It treats one failing week as equal to another, ignores what the standard saves in other teams and assumes that a week is enough to find the cause. Change `back` to 1 in the code and see: the confidence required falls from 79% to 60%.
+The sum has its losses too. It treats one failing week as equal to another, ignores what the standard saves in other teams and assumes that a week is enough to find the cause. Change the 60% assumption as well. If failures came back in every remaining week, the solver's loss would be $8 + 18p$, and the confidence required would fall from 79% to 60%, because $18/30 = 0.60$.
 
 ## Why someone exists for the hard problem, and what extends their reach
 Economics has an answer for the solver's existence. In Luis Garicano's model, to work is to solve problems, some common and some rare. Teaching everything to everyone is expensive. It is cheaper for most people to learn what is frequent and for a few to learn what is rare, attending to whoever gets stuck [@garicano2014, p. 4 and 13-14].
@@ -293,7 +283,7 @@ The six lines of the case fit on a sheet that Dandara can send to the three peop
 | Role | Solver for the orders integration | People expecting the standard and the team from her |
 | Question | Why does the integration fail, and what makes it stop? | The role turning into "helping with integration" |
 | Dates | From 3 August to 25 September; the first week is diagnosis only | Nobody knowing when it ends |
-| Decides alone | Changing the code and the alerts of the integration | Asking permission for every adjustment |
+| Decides alone | Changing the integration's code and alerts | Asking permission for every adjustment |
 | Decides with someone else | Event format, with Caio and the three teams | Creating a standard hidden inside the fix |
 | Does not decide | The registration team's deadline, and hiring | Borrowing authority nobody gave |
 | Sign of the end | Four weeks without a failure **or** a cause outside the integration | Staying out of habit |
@@ -403,7 +393,7 @@ The facts are on pages 35 to 37 of the report [@oig2016, p. 35-37].
 
 Now the caveats, which teach as much as the case.
 
-**The heroic story is incomplete.** The popular version tells of a handful of brilliant people who saved the site. The report also records the willingness of those already there to open up their work, and the decision to correct the existing code instead of starting again [@oig2016, p. 35-36]. In the following cycle, someone at the agency summed up the change by saying they had tried to move away from heroics [@oig2016, p. 47].
+**The heroic story is incomplete.** The popular version tells of a handful of brilliant people who saved the site. The report also records the willingness of those already there to open up their work, and the decision to correct what already existed instead of starting again [@oig2016, p. 35-36]. In the following cycle, someone at the agency summed up the change by saying they had tried to move away from heroics [@oig2016, p. 47].
 
 **There was money, urgency and presidential attention.** Hardly any project has all three. What worked there does not prove that calling in solvers from outside works on an ordinary Tuesday.
 

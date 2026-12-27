@@ -142,22 +142,15 @@ Se $p\,h\,d \le w$, nenhum valor justifica subir: a espera come todo o ganho. O 
 
 Primeira: existe mesmo um teto de valor, e ele não é arbitrário. Segunda: o teto **depende do risco**. Cada nível de $p$ tem o seu. Terceira, a menos óbvia: o teto também depende de quão **lento** é o conselho.
 
-O programa abaixo calcula o teto para três níveis de risco. Usa perda de 60% do valor, conferência que evita metade dela, e dois cenários de reunião. Os valores estão em mil reais.
+A tabela abaixo mostra o teto para três níveis de risco. Usa perda de 60% do valor, conferência que evita metade dela, e dois cenários de reunião. Os valores estão em mil reais.
 
-```python rodar
-def teto(p, dano=0.6, evita=0.5, fixo=20, espera=0.02):
-    """Valor a partir do qual vale subir, em mil reais."""
-    ganho = p * dano * evita - espera
-    return None if ganho <= 0 else round(fixo / ganho)
+| Risco | Chance de dar errado | Teto com reunião a cada 2 meses | Teto com reunião por mês |
+|---|---|---|---|
+| 1 | 5% | nunca sobe | 2.000 |
+| 2 | 15% | 800 | 286 |
+| 3 | 35% | 235 | 105 |
 
-
-riscos = {1: 0.05, 2: 0.15, 3: 0.35}
-print("risco  reunião a cada 2 meses  reunião por mês")
-for n, p in riscos.items():
-    lento = teto(p)
-    rapido = teto(p, fixo=10, espera=0.01)
-    print(f"{n:>5}  {str(lento or 'nunca'):>23}  {rapido:>15}")
-```
+Na reunião a cada dois meses, subir custa 20 mil fixos mais 2% do valor. Na mensal, 10 mil mais 1%. Refaça a linha do risco 2 no papel: o dano evitado é $0{,}15 \cdot 0{,}6 \cdot 0{,}5 = 0{,}045$, ou 4,5% do valor. Tire os 2% da espera e sobram 2,5%. O teto é $20/0{,}025 = 800$. No risco 1, o dano evitado é 1,5%, menor que os 2% da espera, e por isso nenhum valor compensa.
 
 Na coluna da reunião a cada dois meses, um pedido de risco 1 nunca deveria subir. Um de risco 2 sobe a partir de 800 mil, e um de risco 3 a partir de 235 mil. O caso da primeira passada fica quase todo de pé: os exames na nuvem, com 300 mil e risco 3, sobem; o atendimento, com 450 mil e risco 2, fica.
 
@@ -196,26 +189,16 @@ Essa derivada é negativa para $c < 1-b$ e positiva para $1-b < c < 1+b$. Para $
 Substitua. O primeiro pedaço vale $b^2(1-2b)$. No segundo, troque $u = 1-b-\theta$, que vai de $-b$ a $b$: $\int_{-b}^{b} u^2 du = \tfrac{2}{3}b^3$. A soma é $b^2 - \tfrac{4}{3}b^3$. A derivada dessa expressão em $b$ é $2b - 4b^2 = 2b(1-2b)$, positiva para $b < 1/2$. A perda cresce com o desvio até $1/4 - 1/6 = 1/12$, em $b = 1/2$.
 :::
 
-A ideia de restringir em vez de proibir ou liberar é clássica na economia, e o estudo de Dominguez-Martinez e Sloof resume essa linhagem ao montar o experimento deles [@dominguez2026]. A demonstração acima foi escrita para esta aula, para um caso particular. O programa confere a fórmula por soma direta.
+A ideia de restringir em vez de proibir ou liberar é clássica na economia, e o estudo de Dominguez-Martinez e Sloof resume essa linhagem ao montar o experimento deles [@dominguez2026]. A demonstração acima foi escrita para esta aula, para um caso particular. A tabela aplica a fórmula a quatro desvios. Conferimos os mesmos valores por um segundo caminho, a média direta da perda em 20 mil projetos espalhados por igual entre 0 e 1.
 
-```python rodar
-def perda(desvio, limite=None, passos=20_000):
-    """Média de (decisão - ideal) ao quadrado."""
-    total = 0
-    for i in range(passos):
-        ideal = (i + 0.5) / passos
-        decisao = ideal + desvio
-        if limite is not None:
-            decisao = min(decisao, limite)
-        total += (decisao - ideal) ** 2
-    return total / passos
+| Desvio $b$ | Sem limite, $b^2$ | Com o melhor limite, $b^2 - \tfrac{4}{3}b^3$ | Conselho sem informação, 1/12 |
+|---|---|---|---|
+| 0,1 | 0,0100 | 0,0087 | 0,0833 |
+| 0,2 | 0,0400 | 0,0293 | 0,0833 |
+| 0,3 | 0,0900 | 0,0540 | 0,0833 |
+| 0,5 | 0,2500 | 0,0833 | 0,0833 |
 
-
-print("desvio  sem limite  com limite  conselho sem informação")
-for b in (0.1, 0.2, 0.3, 0.5):
-    livre, cerca = perda(b), perda(b, 1 - b)
-    print(f"{b:>6}  {livre:>10.4f}  {cerca:>10.4f}  {1 / 12:>23.4f}")
-```
+Para refazer a linha do 0,3: $0{,}3^2 = 0{,}09$ e $0{,}3^3 = 0{,}027$. Quatro terços de 0,027 são 0,036, e $0{,}09 - 0{,}036 = 0{,}054$.
 
 ```svg alt="Três linhas de perda contra o desvio de interesses. A linha tracejada vermelha, sem limite, sobe rápido até 0,25. A linha roxa pontilhada, do conselho no escuro, é reta em 0,083. A linha verde, com o melhor limite, fica sempre abaixo das outras duas e só toca a roxa no fim" legenda="Compare as alturas em cada ponto do eixo. A linha vermelha cruza a roxa perto de 0,29: ali, quem só vê duas opções passa a centralizar. A linha verde continua abaixo das duas até 0,5."
 <svg viewBox="0 0 400 306" font-family="system-ui"><rect width="400" height="306" fill="#0f1419"/><path d="M56 34V250H384" stroke="#a9b7c6" stroke-width="2.5" fill="none"/><path d="M56 181.7H372" stroke="#c084fc" stroke-width="3" stroke-dasharray="3 5"/><polyline points="56 250.0 72 249.5 87 247.9 102 245.4 118 241.8 134 237.2 149 231.6 164 224.9 180 217.2 196 208.5 211 198.8 226 188.0 242 176.2 258 163.4 273 149.6 288 134.7 304 118.8 320 101.9 335 83.9 350 65.0 366 45.0" stroke="#fb8b8b" stroke-width="3.5" fill="none" stroke-dasharray="9 5"/><polyline points="56 250.0 72 249.5 87 248.1 102 245.8 118 242.9 134 239.3 149 235.2 164 230.7 180 225.9 196 220.9 211 215.8 226 210.7 242 205.7 258 200.9 273 196.4 288 192.3 304 188.8 320 185.8 335 183.6 350 182.2 366 181.7" stroke="#34d399" stroke-width="4" fill="none"/><text x="8" y="22" font-size="15" text-anchor="start" fill="#a9b7c6">perda média do conselho</text><text x="384" y="294" font-size="15" text-anchor="end" fill="#a9b7c6">desvio de interesses</text><text x="56" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">0</text><text x="118" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">0,1</text><text x="180" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">0,2</text><text x="242" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">0,3</text><text x="304" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">0,4</text><text x="366" y="270" font-size="15" text-anchor="middle" fill="#a9b7c6">0,5</text><text x="300" y="96" font-size="16" text-anchor="end" fill="#fb8b8b" font-weight="700">sem limite</text><text x="66" y="172" font-size="16" text-anchor="start" fill="#c084fc" font-weight="700">conselho no escuro</text><text x="376" y="226" font-size="16" text-anchor="end" fill="#34d399" font-weight="700">com o melhor limite</text></svg>
@@ -232,14 +215,17 @@ O conselho conhece $b$, a perda é simétrica, há uma decisão só e ninguém a
 ## Cada assinatura a mais recusa mais coisa boa
 A segunda opção recusada na primeira passada foi "o conselho aprova tudo". Uma variação dela é comum: em vez de um conselho que aprova tudo, uma fila de assinaturas. Raaj Sah e Joseph Stiglitz estudaram o que acontece com os erros nesse caso. Quando todos têm a mesma capacidade de julgar, a estrutura em que qualquer um pode aprovar aceita mais projetos ruins, e a hierarquia em que todos precisam aprovar recusa mais projetos bons [@sah1984].
 
-A conta se faz em duas linhas. Se cada pessoa aprova um projeto bom com probabilidade $g$ e um ruim com probabilidade $r$, e as avaliações são independentes, $n$ assinaturas em série deixam passar $g^n$ dos bons e $r^n$ dos ruins. O programa usa 90% e 20%.
+A conta se faz em duas linhas. Se cada pessoa aprova um projeto bom com probabilidade $g$ e um ruim com probabilidade $r$, e as avaliações são independentes, $n$ assinaturas em série deixam passar $g^n$ dos bons e $r^n$ dos ruins. A tabela usa 90% e 20%.
 
-```python rodar
-bom, ruim = 0.9, 0.2
-print("assinaturas  bons aprovados  ruins aprovados")
-for n in range(1, 6):
-    print(f"{n:>11}  {bom**n:>14.1%}  {ruim**n:>15.1%}")
-```
+| Assinaturas | Bons aprovados | Ruins aprovados |
+|---|---|---|
+| 1 | 90,0% | 20,0% |
+| 2 | 81,0% | 4,0% |
+| 3 | 72,9% | 0,8% |
+| 4 | 65,6% | 0,2% |
+| 5 | 59,0% | 0,03% |
+
+Cada linha é a anterior multiplicada por 0,9 nos bons e por 0,2 nos ruins. Dá para continuar a tabela no papel.
 
 Da primeira para a segunda assinatura, os ruins aprovados caem de 20% para 4%, uma proteção enorme. Da segunda para a terceira, caem 3,2 pontos, e os bons aprovados caem 8,1. Com cinco assinaturas, quatro em cada dez projetos bons foram recusados. Ninguém vê esses quatro: o projeto ruim aprovado vira notícia, e o bom recusado vira silêncio.
 
@@ -465,7 +451,7 @@ Em uma organização pequena, em que as mesmas pessoas sabem, decidem e arcam co
 
 # agora
 ## Exercícios, do reconhecimento à prova
-::: exercicio 1. Quatro passos, quatro nomes
+::: exercicio Quatro passos, quatro nomes
 Na biblioteca comunitária de um bairro, a coordenadora Naiara propõe comprar um sistema de empréstimos, aprova a compra, contrata o fornecedor e, no fim do ano, escreve o relatório dizendo que deu certo. A associação de moradores mantém a biblioteca. Escreva quem faz cada um dos quatro passos e proponha a menor mudança que separe gestão de controle.
 :::
 
@@ -473,7 +459,7 @@ Na biblioteca comunitária de um bairro, a coordenadora Naiara propõe comprar u
 Naiara faz os quatro. A menor mudança tira dela a ratificação e o monitoramento: a associação aprova por escrito a faixa de gasto e o resultado esperado, e outra pessoa mede o resultado em uma data combinada. Naiara continua propondo e executando, porque é ela quem sabe. Resposta que tira também a execução erra o alvo: leva a decisão para longe do conhecimento.
 :::
 
-::: exercicio 2. O teto de uma cooperativa
+::: exercicio O teto de uma cooperativa
 Use o modelo do teto desta aula. Em uma cooperativa, perde-se 40% do valor quando um projeto dá errado, a conferência do conselho evita metade da perda, subir custa 12 mil fixos mais 1% do valor. Calcule o teto para risco de 10% e de 30%. Depois diga o que acontece com risco de 5%.
 :::
 
@@ -481,7 +467,7 @@ Use o modelo do teto desta aula. Em uma cooperativa, perde-se 40% do valor quand
 O ganho por real é $p \cdot 0{,}4 \cdot 0{,}5 - 0{,}01 = 0{,}2p - 0{,}01$. Com $p = 0{,}10$, dá 0,01, e o teto é $12/0{,}01 = 1.200$ mil. Com $p = 0{,}30$, dá 0,05, e o teto é $12/0{,}05 = 240$ mil. Com $p = 0{,}05$, o ganho é zero: nenhum valor justifica subir. Repare que triplicar o risco dividiu o teto por cinco, e não por três, porque o custo da espera sai do ganho antes da divisão.
 :::
 
-::: exercicio 3. Cortar uma assinatura
+::: exercicio Cortar uma assinatura
 Uma empresa exige duas assinaturas em série. Cada pessoa aprova 90% dos projetos bons e 20% dos ruins. Dos que chegam, 70% são bons. Um bom rende 100. Quanto precisa custar um projeto ruim para que a segunda assinatura compense?
 :::
 
@@ -489,27 +475,23 @@ Uma empresa exige duas assinaturas em série. Cada pessoa aprova 90% dos projeto
 A segunda assinatura compensa quando $(1-\alpha) L\, r(1-r) > \alpha G\, g(1-g)$. À direita: $0{,}7 \cdot 100 \cdot 0{,}09 = 6{,}3$. À esquerda: $0{,}3 \cdot L \cdot 0{,}16 = 0{,}048 L$. A virada está em $L = 131{,}25$. Se um projeto ruim custa menos que isso, a segunda assinatura destrói valor. A conta supõe avaliações independentes; se a segunda pessoa copia a primeira, a assinatura perde nos dois casos.
 :::
 
-::: exercicio 4. O degrau na planilha
+::: exercicio O degrau na planilha
 Em um ano, uma organização registrou 41 pedidos entre 480 e 500 mil e 9 entre 500 e 520 mil. O teto é 500. Se não houvesse nada de especial no teto, um pedido dessa faixa estreita cairia de um lado ou do outro com chances parecidas. Teste essa hipótese e diga o que o resultado **não** prova.
 :::
 
 ::: solucao Improvável por acaso, e ainda sem culpado
 Sob a hipótese, o número abaixo do teto segue uma binomial com 50 tentativas e probabilidade 1/2.
 
-```python rodar
-from math import comb
+Ter 41 ou mais abaixo do teto é o mesmo que ter 9 ou menos acima. Conte de quantas maneiras isso acontece e divida pelo total de maneiras de repartir 50 pedidos em dois lados:
 
-abaixo, acima = 41, 9
-n = abaixo + acima
-chance = sum(comb(n, k) for k in range(abaixo, n + 1)) / 2**n
-print(f"{abaixo} de {n} logo abaixo do teto")
-print(f"Chance de 41 ou mais por acaso: {chance:.7f}")
-```
+$$ P(\text{41 ou mais}) = \frac{\binom{50}{0} + \binom{50}{1} + \dots + \binom{50}{9}}{2^{50}} \approx \frac{3{,}16 \cdot 10^{9}}{1{,}13 \cdot 10^{15}} \approx 0{,}0000028 $$
+
+Uma planilha faz essa soma com a função de distribuição binomial acumulada: 9 sucessos, 50 tentativas, probabilidade 0,5.
 
 A chance é de cerca de 3 em um milhão. O acaso está fora, e restam três explicações. Pedidos divididos para não subir. Projetos ajustados com honestidade para caber, cortando o supérfluo. Fornecedores que conhecem o teto e cotam logo abaixo. O próximo passo é ler os 41 e somar os que têm o mesmo objeto. Uma ressalva de método: a chance de 1/2 é aproximada, porque há em geral mais pedidos pequenos do que grandes. Com 41 contra 9, ela não muda a conclusão.
 :::
 
-::: exercicio 5. O comitê e a lei
+::: exercicio O comitê e a lei
 O estatuto de uma companhia aberta cria um Comitê de Transformação Digital, com duas diretoras e um consultor externo, e diz que ele "fixa a orientação geral dos investimentos em tecnologia, em substituição ao conselho". Aponte o problema e reescreva a frase.
 :::
 
@@ -518,7 +500,7 @@ Fixar a orientação geral dos negócios é atribuição do conselho, e as atrib
 :::
 
 ## Uma questão de qualificação: quatro dados que não combinam
-::: exercicio 6. A rede Vale Claro
+::: exercicio A rede Vale Claro
 A rede de clínicas Vale Claro, fictícia, adotou balizas há dois anos: teto de 300 mil e risco até 2. Os números são inventados.
 
 - **Tempo.** O prazo mediano de decisão caiu de 41 para 9 dias.

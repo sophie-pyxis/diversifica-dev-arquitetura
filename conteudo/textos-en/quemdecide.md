@@ -121,33 +121,20 @@ Aghion and Tirole's model fits in a few lines. The manager keeps the right to de
 
 $$ r = \frac{(1-E)\,e}{E + (1-E)\,e} $$
 
-The program assumes quadratic costs of effort, a choice of this lesson to keep things short, and looks for the point at which nobody gains by changing their own effort. The numbers are invented. Raise the cost of the manager informing herself, which is what happens when her diary fills up, and look at the last column.
+The example assumes quadratic costs of effort, a choice of this lesson to keep things short, and looks for the point at which nobody gains by changing their own effort. The numbers are invented. Raise the cost of the manager informing herself, which is what happens when her diary fills up, and look at the last column.
 
-```python rodar
-CONGRUENCE = 0.7
-MANAGER_GAIN, TEAM_GAIN = 1.0, 0.6
+Call $c$ the cost of the manager informing herself. With the values of the example, the manager gains 1 when she chooses what she prefers, and the team's proposal suits her in 70% of cases. The team gains 0.6 when its own proposal goes through. The best effort on each side depends on the effort of the other:
 
+$$ E = \frac{1 - 0.7\,e}{c} \qquad e = 0.6\,(1 - E) $$
 
-def equilibrium(manager_cost):
-    manager = team = 0.5
-    for _ in range(400):
-        gap = 1 - CONGRUENCE * team
-        new = gap * MANAGER_GAIN / manager_cost
-        team = (1 - manager) * TEAM_GAIN
-        manager = min(new, 1)
-    return manager, team
+Put the second equation inside the first and solve for $E$. The result fits on one line: $E = 0.58 / (c - 0.42)$. For $c = 6$, for example, $E = 0.58 / 5.58 \approx 0.10$ and $e = 0.6 \times 0.90 \approx 0.54$. Repeat the sum for the other costs, on paper or in a spreadsheet, and compare with the table.
 
-
-for cost in (1.5, 3, 6, 12):
-    manager, team = equilibrium(cost)
-    by_team = (1 - manager) * team
-    share = by_team / (manager + by_team)
-    print(
-        f"cost {cost:4}: manager informed {manager:.0%},"
-        f" team informed {team:.0%},"
-        f" team really decides {share:.0%}"
-    )
-```
+| Cost of the manager informing herself | Manager informed | Team informed | Team really decides |
+|---|---|---|---|
+| 1.5 | 54% | 28% | 19% |
+| 3 | 22% | 47% | 62% |
+| 6 | 10% | 54% | 82% |
+| 12 | 5% | 57% | 92% |
 
 Nothing changed in the organisation chart between the first line and the last. The letter A is with the same person. Even so, the share really decided by the team went from 19% to 92%. And the team studied more, because it became worth it: its proposal had a chance of surviving.
 
@@ -540,7 +527,7 @@ In the model in the text, the manager is informed with probability 0.10 and the 
 :::
 
 ::: solucao
-$r = (0.90 \times 0.54) / (0.10 + 0.90 \times 0.54) = 0.486 / 0.586 \approx 83\%$. The program shows 82% because it uses the unrounded values.
+$r = (0.90 \times 0.54) / (0.10 + 0.90 \times 0.54) = 0.486 / 0.586 \approx 83\%$. The table shows 82% because it uses the unrounded values.
 
 The gain: she is informed more often and chooses the option she prefers. The cost: the team studies less, because its proposal has less chance of standing. If the team knows the problem better, the organisation may lose. The model does not say which side wins in her case; it says that there are two sides.
 :::

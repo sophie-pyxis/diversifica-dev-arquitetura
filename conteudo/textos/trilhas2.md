@@ -135,30 +135,14 @@ Uma consequência prática sai direto da fórmula: **atividade que ocupa as mesm
 ## Se todas as notas estiverem um pouco erradas
 Notas não são medidas. Sorteie cada uma dentro de uma folga em torno do valor que Joana deu, e veja com que frequência a resposta se mantém.
 
-```python rodar
-import random
+Antes de sortear, faça o pior caso no papel. Suponha que as três notas erram meio ponto, todas na direção que favorece a gestão. A vantagem da técnica, de 0,73, perde $0{,}5 \times (0{,}60 + 0{,}33 + 0{,}27) = 0{,}60$. Ainda sobram 0,13. Com meio ponto de erro, portanto, a técnica não perde nunca. Com um ponto inteiro, o pior caso tira 1,20, e ela pode perder. Para saber com que frequência, foram feitos 20 mil sorteios para cada linha:
 
-
-def sortear(folga, vezes=20000):
-    """Sorteia as notas em torno das que Joana deu."""
-    sorte = random.Random(7)
-    tecnica = perto = 0
-    for _ in range(vezes):
-        pessoas = 2 + sorte.uniform(-folga, folga)
-        prazos = -2 + sorte.uniform(-folga, folga)
-        desenho = 1 + sorte.uniform(-folga, folga)
-        gestao = (16 * pessoas + 10 * prazos + 4 * desenho) / 30
-        outra = (8 * pessoas + 22 * desenho) / 30
-        tecnica += outra > gestao
-        perto += abs(outra - gestao) < 0.30
-    return tecnica / vezes, perto / vezes
-
-
-print("folga em cada nota  técnica vence  empate técnico")
-for folga in (0.5, 1.0, 1.5, 2.0):
-    v, p = sortear(folga)
-    print(f"{folga:18} {v:14.0%} {p:15.0%}")
-```
+| folga em cada nota | a técnica vence | diferença menor que 0,30 |
+|---|---|---|
+| 0,5 ponto | 100% | 1% |
+| 1 ponto | 96% | 17% |
+| 1,5 ponto | 86% | 22% |
+| 2 pontos | 78% | 20% |
 
 Com meio ponto de folga, a técnica vence sempre. Com um ponto, ainda vence em 96% dos sorteios, mas em 17% deles a diferença é pequena demais para decidir. Com dois pontos, vence em 78%. A resposta de Joana aguenta bastante erro. A de outra pessoa pode não aguentar, e vale fazer esse teste antes de confiar em uma casa decimal. Os sorteios supõem erros independentes e iguais para todas as notas, o que é otimista: quem está cansada tende a dar nota baixa a tudo.
 
@@ -180,33 +164,23 @@ e $v \ge 0$ sempre. Vale fazer o experimento quando $v$ supera o seu custo. Se o
 :::
 
 ::: demonstracao Prova
-A estimativa depois do teste, $M$, é a média combinada de crença e observação. Antes de o teste acontecer, $M$ é uma variável normal de média $\mu$ e desvio $s$ (resultado padrão da atualização de uma normal por outra). Quem pode escolher recebe $\max(0, M)$, tomando a trilha técnica como zero. Para $M$ normal,
+A estimativa depois do teste, $M$, é a média combinada de crença e observação. Antes de o teste acontecer, $M$ segue uma distribuição normal de média $\mu$ e desvio $s$ (resultado padrão da atualização de uma normal por outra). Quem pode escolher recebe $\max(0, M)$, tomando a trilha técnica como zero. Para $M$ normal,
 
 $$ E[\max(0,M)] = \int_{0}^{\infty} m\,\frac{1}{s}\,\varphi\!\left(\frac{m-\mu}{s}\right)dm = \mu\,\Phi\!\left(\frac{\mu}{s}\right) + s\,\varphi\!\left(\frac{\mu}{s}\right) $$
 
 Sem o teste, ela receberia $\max(0,\mu)$. A diferença é $v$. Como $\max(0,\cdot)$ é convexa, a média de $\max(0,M)$ nunca é menor que $\max(0, E[M])$, e $v \ge 0$. Se a escolha já está fixada, ela recebe $E[M] = \mu$ em um caso ou $0$ no outro, com ou sem teste: $v = 0$. $\square$
 :::
 
-```python rodar
-from math import erf, exp, pi, sqrt
+Faça a última linha da tabela no papel. Joana está no empate, $\mu = 0$, e tem pouca certeza, $\sigma = 0{,}8$. O teste tem ruído $\tau = 0{,}4$. Então $s = 0{,}64 / \sqrt{0{,}64 + 0{,}16} = 0{,}716$. Com $\mu = 0$, a fórmula se reduz a $s\,\varphi(0)$, e $\varphi(0) = 0{,}399$. O valor é $0{,}716 \times 0{,}399 = 0{,}285$. As outras linhas usam a mesma fórmula. Certeza alta quer dizer $\sigma = 0{,}3$.
 
-
-def valor_do_teste(media, incerteza, ruido):
-    """Quanto o teste melhora a decisão, em nota média por hora."""
-    s = incerteza**2 / sqrt(incerteza**2 + ruido**2)
-    z = media / s
-    densidade = exp(-z * z / 2) / sqrt(2 * pi)
-    acumulada = (1 + erf(z / sqrt(2))) / 2
-    return media * acumulada + s * densidade - max(0, media)
-
-
-print("vantagem   certeza   valor")
-print("da gestão  inicial   do teste")
-for media in (-0.73, -0.2, 0.0):
-    for nome, incerteza in (("alta", 0.3), ("baixa", 0.8)):
-        v = valor_do_teste(media, incerteza, 0.4)
-        print(f"{media:9.2f}  {nome:8} {v:9.3f}")
-```
+| vantagem da gestão no começo | certeza inicial | valor do teste |
+|---|---|---|
+| -0,73 | alta | 0,000 |
+| -0,73 | baixa | 0,057 |
+| -0,20 | alta | 0,012 |
+| -0,20 | baixa | 0,197 |
+| 0 | alta | 0,072 |
+| 0 | baixa | 0,285 |
 
 Três leituras.
 
@@ -223,37 +197,19 @@ Ele trata a vantagem como um número fixo a descobrir. As pessoas mudam enquanto
 ## Promover a melhor técnica: a conta do outro lado da mesa
 Troque de cadeira. A diretora tem um time de 8 pessoas e uma vaga de gerência. Ela conhece a habilidade técnica de cada uma. A de gerenciar, não.
 
-Suponha que os dois talentos têm uma ligação $\rho$, entre -1 e 1. Se ela escolher a melhor técnica entre 8, a qualidade gerencial esperada é $\rho$ vezes o quanto a melhor de 8 se destaca, cerca de 1,4 desvio padrão. Com $\rho = 0{,}2$, dá 0,3. A simulação compara essa regra com um sorteio e com um teste no trabalho cujo resultado tem tanto ruído quanto sinal.
+Suponha que os dois talentos têm uma ligação $\rho$, entre -1 e 1. Se ela escolher a melhor técnica entre 8, a qualidade gerencial esperada é $\rho$ vezes o quanto a melhor de 8 se destaca, cerca de 1,4 desvio padrão. Com $\rho = 0{,}2$, dá 0,3. Compare essa regra com um sorteio, que rende a média do time, zero, e com um teste no trabalho cujo resultado tem tanto ruído quanto sinal. Um teste assim tem correlação de $1/\sqrt{2} = 0{,}71$ com a qualidade gerencial, e rende $1{,}42 \times 0{,}71 = 1{,}01$. A primeira coluna multiplica 1,42 pela ligação. Tudo em desvios padrão.
 
-```python rodar
-import random
-
-
-def promover(ligacao, vezes=20000, time=8):
-    """Qualidade média de quem é promovida, em desvios padrão."""
-    sorte = random.Random(11)
-    soma = {"melhor técnica": 0, "sorteio": 0, "teste no trabalho": 0}
-    resto = (1 - ligacao**2) ** 0.5
-    for _ in range(vezes):
-        tec = [sorte.gauss(0, 1) for _ in range(time)]
-        ger = [ligacao * t + resto * sorte.gauss(0, 1) for t in tec]
-        visto = [g + sorte.gauss(0, 1) for g in ger]
-        soma["melhor técnica"] += ger[tec.index(max(tec))]
-        soma["sorteio"] += ger[0]
-        soma["teste no trabalho"] += ger[visto.index(max(visto))]
-    return {k: v / vezes for k, v in soma.items()}
-
-
-for ligacao in (0.6, 0.2, 0.0, -0.2):
-    print("ligação entre os dois talentos:", ligacao)
-    for regra, nota in promover(ligacao).items():
-        print(f"   {regra:18} {round(nota, 1) + 0.0:.1f}")
-```
+| ligação entre os talentos | melhor técnica | sorteio | teste no trabalho |
+|---|---|---|---|
+| 0,6 | 0,85 | 0 | 1,01 |
+| 0,2 | 0,28 | 0 | 1,01 |
+| 0 | 0 | 0 | 1,01 |
+| -0,2 | -0,28 | 0 | 1,01 |
 
 O teste ruidoso rende cerca de 1 desvio em todos os cenários, porque olha para o que interessa. A regra da melhor técnica só chega perto quando os talentos andam muito juntos, e fica *abaixo do sorteio* se a ligação for negativa. O valor real de $\rho$ em times de tecnologia, não conhecemos. A parte seguinte mostra um lugar em que ele foi estimado, e o sinal não agradou.
 
 ::: teorema Quando o desempenho atual é um guia melhor do que o teste
-Sejam os dois talentos variáveis normais com desvio 1 e ligação $\rho$, e seja o teste a qualidade gerencial somada a um ruído de desvio $\tau$. Escolher a melhor técnica dá uma gerência melhor, em média, do que escolher pelo teste se, e somente se, $\rho > 1/\sqrt{1+\tau^2}$.
+Suponha que os dois talentos sigam distribuições normais com desvio 1 e ligação $\rho$, e que o teste seja a qualidade gerencial somada a um ruído de desvio $\tau$. Escolher a melhor técnica dá uma gerência melhor, em média, do que escolher pelo teste se, e somente se, $\rho > 1/\sqrt{1+\tau^2}$.
 :::
 
 ::: demonstracao Prova
@@ -270,7 +226,7 @@ A organização deles tem 160 postos em seis níveis. A cada passo, quem sai abr
 ::: debate Vale promover ao acaso?
 **A favor.** Quem não sabe em qual dos dois mundos está evita a perda grande sorteando. É um raciocínio de seguro, e está correto dentro do modelo.
 
-**Contra.** O modelo só oferece à empresa dois sinais: a melhor e a pior *no trabalho atual*. Na nossa simulação, um terceiro sinal, mesmo cheio de ruído, vence o sorteio com folga. E o modelo deixa de fora o incentivo, que Benson, Li e Shue tratam como a razão mais provável para as empresas insistirem na regra [@benson2019, p. 2090-2092]. Se a promoção for sorte, por que se esforçar?
+**Contra.** O modelo só oferece à empresa dois sinais: a melhor e a pior *no trabalho atual*. Na nossa conta, um terceiro sinal, mesmo cheio de ruído, vence o sorteio com folga. E o modelo deixa de fora o incentivo, que Benson, Li e Shue tratam como a razão mais provável para as empresas insistirem na regra [@benson2019, p. 2090-2092]. Se a promoção for sorte, por que se esforçar?
 :::
 
 O estudo italiano é útil pelo que torna visível: a pergunta não é se a pessoa é boa, e sim **quanto do que a faz boa viaja com ela**. Para cada convite, liste as três qualidades que mais pesaram. Depois marque quais servem no posto novo. Se nenhuma servir, você está sorteando sem saber, e com a pior das bolas.
@@ -590,7 +546,7 @@ Troque de lado. Um convite honesto cabe em uma folha e aumenta a chance de a pes
 Depois observe a sua própria reação. Se a ideia de perder essa pessoa do time técnico lhe pesa mais do que a dúvida dela, você também tem um interesse na resposta. Declare-o.
 
 ## A mesma preparação, para uma entrevista
-Diga a semana que você quer ter, o que perde com a escolha e o que já testou. Por exemplo: "Quero passar a maior parte da semana com pessoas e prioridades. Perco o contato diário com o código, e isso me custa. No ano passado coordenei um planejamento por três meses; aprendi que gosto de negociar prazo e que preciso de ajuda para dar retorno difícil." A frase sobre a perda é a que faz as outras serem acreditadas.
+Diga a semana que você quer ter, o que perde com a escolha e o que já testou. Por exemplo: "Quero passar a maior parte da semana com pessoas e prioridades. Perco a prática diária de programar, e isso me custa. No ano passado coordenei um planejamento por três meses; aprendi que gosto de negociar prazo e que preciso de ajuda para dar retorno difícil." A frase sobre a perda é a que faz as outras serem acreditadas.
 
 ## Exercícios
 ::: exercicio 1. A nota que decide

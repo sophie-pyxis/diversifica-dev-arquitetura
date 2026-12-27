@@ -132,43 +132,29 @@ A decision rule looks neutral until it meets people. The Brazilian case that you
 If they did not foresee it by reading, neither will your team. The way out is to stop reading and **pass cases** through the rule. That is the subject of the next part.
 
 # rodar
-## Test the rule as you would test a program
+## Test the rule with every possible case
 Three requests showed that the rule works in three situations. How many are there? If a request may or may not have each of four marks, there are $2^4 = 16$ combinations. Nobody goes through them in their head, and almost all the failures of a rule live in a combination that was not imagined.
 
-The program has three weighted rules and four marks. It counts in how many combinations more than one rule fits. Then it reverses the order of the list and sees how many answers change, under two ways of reading: "the first that fits" and "the most serious wins". Finally, it looks for a mark with no rule.
+The test uses three weighted rules and four marks. First, count in how many combinations more than one rule fits. Then reverse the order of the list and see how many answers change, under two ways of reading: "the first that fits" and "the most serious wins". Finally, look for a mark with no rule.
 
-```python rodar
-from itertools import combinations
+The three rules of the charter have these weights, and the list is in this order:
 
-marks = ["teams", "control", "personal data", "high spend"]
-rules = [
-    ("control", "risk", 3),
-    ("teams", "forum", 1),
-    ("high spend", "directors", 2),
-]
+| Order on the page | Mark | Who decides | Weight |
+|---|---|---|---|
+| 1st | control | risk | 3 |
+| 2nd | teams | forum | 1 |
+| 3rd | high spend | directors | 2 |
 
+The fourth mark is personal data, and no rule mentions it. Rules compete only when the request has at least two of the three marks that have a rule. That makes four cases, and each appears twice, with and without personal data: 4 × 2 = 8 of the 16 combinations.
 
-def first(request, table):
-    return next((d for m, d, _ in table if m in request), "team")
+| Marks on the request | First that fits, in page order | First that fits, in reverse order | The most serious, in any order |
+|---|---|---|---|
+| control and teams | risk | forum | risk |
+| control and high spend | risk | directors | risk |
+| teams and high spend | forum | directors | directors |
+| control, teams and high spend | risk | directors | risk |
 
-
-def most_serious(request, table):
-    fit = [r for r in table if r[0] in request]
-    return max(fit, key=lambda r: r[2])[1] if fit else "team"
-
-
-requests = [set(c) for k in range(len(marks) + 1) for c in combinations(marks, k)]
-print(f"possible combinations: {len(requests)}")
-clash = [p for p in requests if sum(m in p for m, _, _ in rules) > 1]
-print(f"with more than one rule fitting: {len(clash)}")
-flipped = rules[::-1]
-for name, read in (("first", first), ("most serious", most_serious)):
-    moved = sum(read(p, rules) != read(p, flipped) for p in requests)
-    print(f"{name}: reversing the list changes {moved} answers")
-for m in marks:
-    if most_serious({m}, rules) == "team":
-        print(f"no rule of its own: {m}")
-```
+Compare the second column with the third, row by row. Then look at the fourth, which has a single answer.
 
 In half of the combinations, rules compete. Reading by the first that fits, **all** eight of those answers change when someone reorders the page. Reading by the most serious, none does. And a gap appears: a request that involves only personal data falls to the team for lack of a rule, and not because someone decided so. It may even be the right choice. It needs to be a choice.
 
@@ -181,37 +167,29 @@ Sending something to the forum is one thing. Another is for the forum to demand 
 
 The effort does not rise in a straight line. Near unanimity, each person realises that their yes is indispensable and can charge for it. Negotiation becomes a contest of stubbornness [@buchanan1962, ch. 6].
 
-The program uses nine areas and invented formulas of that shape. The harm to those left out is $D(1-k/9)^2$, and the effort, $2k^2/9$, where $k$ is the number of areas that must agree.
+The example uses nine areas and invented formulas of that shape. The harm to those left out is $D(1-k/9)^2$, and the effort, $2k^2/9$, where $k$ is the number of areas that must agree.
 
-```python rodar
-areas = 9
+Work it out for the single source for status, with harm $D = 12$. When 4 areas agree, the harm is 12 × (5/9)² = 3.7, and the effort, 2 × 16 ÷ 9 = 3.6. The sum is 7.3.
 
+| Areas that agree | Harm to those left out | Effort | Sum |
+|---|---|---|---|
+| 1 | 9.5 | 0.2 | 9.7 |
+| 2 | 7.3 | 0.9 | 8.1 |
+| 3 | 5.3 | 2.0 | 7.33 |
+| 4 | 3.7 | 3.6 | 7.26 |
+| 5 | 2.4 | 5.6 | 7.9 |
+| 6 | 1.3 | 8.0 | 9.3 |
+| 7 | 0.6 | 10.9 | 11.5 |
+| 8 | 0.1 | 14.2 | 14.4 |
+| 9 | 0 | 18.0 | 18.0 |
 
-def external(harm, agreeing):
-    outside = 1 - agreeing / areas
-    return harm * outside**2
+The sum is almost a tie between 3 and 4 areas. The other two decisions use the same calculation with different harms:
 
-
-def deciding(hour, agreeing):
-    return hour * agreeing**2 / areas
-
-
-def best(harm, hour=2):
-    costs = {k: external(harm, k) + deciding(hour, k) for k in range(1, areas + 1)}
-    k = min(costs, key=costs.get)
-    return k, costs[k], costs[1], costs[areas]
-
-
-cases = [
-    ("order of the fields", 1),
-    ("single source for status", 12),
-    ("account without verification", 120),
-]
-for name, harm in cases:
-    k, m, one, every = best(harm)
-    print(f"{name}: {k} of {areas} areas")
-    print(f"  cost {m:.1f}; one alone {one:.1f}; all {every:.1f}")
-```
+| Decision | Harm $D$ | Best number of areas | Cost at the best point | Cost with one alone | Cost with all |
+|---|---|---|---|---|---|
+| Order of the fields | 1 | 1 | 1.0 | 1.0 | 18 |
+| Single source for status | 12 | 4 | 7.3 | 9.7 | 18 |
+| Account without verification | 120 | 8 | 15.7 | 95 | 18 |
 
 ```svg alt="Three curves. The harm to those left out falls as more areas agree, the effort to agree rises, and the sum has its lowest point at 4 areas" legenda="The case of the single source for status, with invented numbers. Follow the solid line to the yellow point: fewer areas hurt someone, more areas jam."
 <svg viewBox="0 0 400 296" font-family="system-ui"><rect width="400" height="296" fill="#0f1419"/><path d="M50 226H370" stroke="#2b3a4d"/><text x="42" y="231.0" font-size="15" text-anchor="end" fill="#a9b7c6">0</text><path d="M50 180H370" stroke="#2b3a4d"/><text x="42" y="185.0" font-size="15" text-anchor="end" fill="#a9b7c6">5</text><path d="M50 134H370" stroke="#2b3a4d"/><text x="42" y="139.0" font-size="15" text-anchor="end" fill="#a9b7c6">10</text><path d="M50 88H370" stroke="#2b3a4d"/><text x="42" y="93.0" font-size="15" text-anchor="end" fill="#a9b7c6">15</text><path d="M50 42H370" stroke="#2b3a4d"/><text x="42" y="47.0" font-size="15" text-anchor="end" fill="#a9b7c6">20</text><text x="58" y="248" font-size="16" text-anchor="middle" fill="#a9b7c6">1</text><text x="172" y="248" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">4</text><text x="362" y="248" font-size="16" text-anchor="middle" fill="#a9b7c6">9</text><polyline points="58,138.8 96,159.2 134,176.9 172,191.9 210,204.2 248,213.7 286,220.5 324,224.6 362,226.0" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 4"/><polyline points="58,224.0 96,217.8 134,207.6 172,193.3 210,174.9 248,152.4 286,125.8 324,95.2 362,60.4" fill="none" stroke="#6aaeff" stroke-width="3" stroke-dasharray="2 4"/><polyline points="58,136.7 96,151.0 134,158.5 172,159.2 210,153.1 248,140.1 286,120.4 324,93.8 362,60.4" fill="none" stroke="#34d399" stroke-width="3"/><path d="M172 159V228" stroke="#facc15" stroke-width="2" stroke-dasharray="3 3"/><circle cx="172" cy="159" r="7" fill="#facc15"/><text x="66" y="56" font-size="15" text-anchor="start" fill="#fb8b8b">harm to those left out</text><text x="66" y="78" font-size="15" text-anchor="start" fill="#6aaeff">effort to reach agreement</text><text x="66" y="34" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">sum of the two</text><text x="210" y="276" font-size="15" text-anchor="middle" fill="#a9b7c6">areas that must agree, out of 9</text></svg>
@@ -228,42 +206,29 @@ If the forum votes, the Preliminary Phase must say how much each area's vote is 
 
 Dennis Leech studied the International Monetary Fund, where votes follow each country's contribution. The ability to influence a decision is **not** equal to the share of the votes. In ordinary decisions, the largest contributor had much more power than its 17%. In those that require 85%, the same 17% gave it a veto, and the whole body lost capacity to decide [@leech2002, p. 1-2].
 
-The program measures power by counting in how many combinations an area's vote is **decisive**: with it the proposal passes, without it, it does not. It compares votes by funding with the same votes limited by a cap. The areas and the numbers are invented.
+You can measure power by counting in how many combinations an area's vote is **decisive**: with it the proposal passes, without it, it does not. Let us compare votes by funding with the same votes limited by a cap. The areas and the numbers are invented.
 
-```python rodar
-from itertools import combinations
+Start with votes according to who pays. There are 100 votes, and the proposal passes with 51. The channel has 50 and needs one more area. The other three together add up to 26 + 22 + 2 = 50 and do not pass without it. The channel is decisive in 7 combinations: with credit, with operations, with risk, with each of the three pairs and with all three together. Each of the others is decisive in only one, when it stands alone beside the channel. The total is 7 + 1 + 1 + 1 = 10.
 
+| Area | Votes, no cap | Times it decides | Power |
+|---|---|---|---|
+| Channel | 50 (50%) | 7 | 70% |
+| Credit | 26 (26%) | 1 | 10% |
+| Operations | 22 (22%) | 1 | 10% |
+| Risk | 2 (2%) | 1 | 10% |
 
-def decisive(votes, minimum):
-    names = list(votes)
-    count = dict.fromkeys(names, 0)
-    for k in range(len(names) + 1):
-        for group in combinations(names, k):
-            total = sum(votes[n] for n in group)
-            for n in group:
-                if total >= minimum > total - votes[n]:
-                    count[n] += 1
-    whole = sum(count.values())
-    return {n: count[n] / whole for n in names}
+Now nobody may have more than 30 votes. The total falls to 80, and the majority to 41. Two of the three large areas are enough: 56, 52 or 48 votes. Each large area decides in 4 combinations: with each of the other two, with and without risk.
 
-
-def show(title, votes, minimum):
-    print(title)
-    total = sum(votes.values())
-    for n, power in decisive(votes, minimum).items():
-        print(f"  {n}: {votes[n] / total:.0%} of the votes,", end=" ")
-        print(f"{power:.0%} of the power")
-
-
-pays = {"channel": 50, "credit": 26, "operations": 22, "risk": 2}
-show("Votes by funding, majority of 51", pays, 51)
-capped = {n: min(v, 30) for n, v in pays.items()}
-show("With a cap of 30, majority of 41", capped, 41)
-```
+| Area | Votes, with a cap of 30 | Times it decides | Power |
+|---|---|---|---|
+| Channel | 30 (38%) | 4 | 33% |
+| Credit | 26 (32%) | 4 | 33% |
+| Operations | 22 (28%) | 4 | 33% |
+| Risk | 2 (2%) | 0 | 0% |
 
 In the first arrangement, the channel has half of the votes and 70% of the power. Credit, with 26%, and risk, with 2%, have **the same** power: each only serves to complete the channel's majority. The cap corrects the exaggeration, and the three large areas become equal. And it produces another effect, which nobody asked for: the vote of risk never decides anything again. It is still at the table, with a seat, a badge and zero power.
 
-Two conclusions for the charter. Changing the cap or the majority changes who rules, even without touching the votes, and so **the rule must be simulated before it is signed**. And a mandatory control is not protected by a vote. It is protected by the rule of weight 3, which takes it out of the voting. The idea of measuring power by the position in which someone turns the result, with a different count, is in [aula:stake].
+Two conclusions for the charter. Changing the cap or the majority changes who rules, even without touching the votes, and so **the rule must be tested on paper before it is signed**. And a mandatory control is not protected by a vote. It is protected by the rule of weight 3, which takes it out of the voting. The idea of measuring power by the position in which someone turns the result, with a different count, is in [aula:stake].
 
 ## What the week of preparation is worth
 The short part named the price of the phase: a week before the first design. Does it pay for itself? It depends on how many decisions will come and on how many would go to the wrong desk.
@@ -272,25 +237,14 @@ Let $P$ be the cost of the preparation in hours, $n$ the number of decisions, $e
 
 $$ n\,(p_0 - p_1)\,e > P $$
 
-```python rodar
-people, days, hours = 5, 5, 6
-setup = people * days * hours
-mistake = 30
+Suppose five people, for five days, at six hours a day: 5 × 5 × 6 = 150 hours of preparation. Each decision that goes to the wrong desk costs 30 hours.
 
+| Decisions at the wrong desk | The preparation pays with | Balance with 6 decisions | Balance with 40 decisions |
+|---|---|---|---|
+| from 35% to 10% | 150 ÷ (0.25 × 30) = 20 decisions | 45 − 150 = −105 hours | 300 − 150 = +150 hours |
+| from 15% to 10% | 150 ÷ (0.05 × 30) = 100 decisions | 9 − 150 = −141 hours | 60 − 150 = −90 hours |
 
-def gain(decisions, before, after):
-    return decisions * (before - after) * mistake
-
-
-print(f"setup: {setup} hours")
-for before, after in ((0.35, 0.10), (0.15, 0.10)):
-    point = setup / ((before - after) * mistake)
-    print(f"from {before:.0%} to {after:.0%} at the wrong desk")
-    print(f"  the setup pays for itself with {point:.0f} decisions")
-    for n in (6, 40):
-        balance = gain(n, before, after) - setup
-        print(f"  {n} decisions: balance of {balance:+.0f} hours")
-```
+Replace the numbers with those of your organisation. The gain is always decisions × fall in the proportion × hours per mistake.
 
 With six decisions ahead, the week of five people is a loss in both cases. An hour's conversation would settle it. With forty, and a third of them going to the wrong place today, it pays comfortably. And if only 15% go astray, not even forty decisions are enough.
 
@@ -298,7 +252,7 @@ The sum explains why the same phase is indispensable in one place and bureaucrac
 
 # linhas
 ## Why the weight resists and the order does not
-The program showed that "the first that fits" depends on how the page is arranged. It is possible to say exactly when, and the proof brings a side effect that changes how the rule should be watched.
+The table of cases showed that "the first that fits" depends on how the page is arranged. It is possible to say exactly when, and the proof brings a side effect that changes how the rule should be watched.
 
 A charter has rules $1, \dots, m$. Rule $i$ looks at a mark $a_i$, points to who decides, $d_i$, and has a weight $w_i > 0$. The weights are all different, and so are those who decide. A request is a set of marks. If no rule fits, the team decides, with weight zero. Reading **by the most serious** chooses, among the rules that fit, the one with the greatest weight.
 
@@ -600,7 +554,7 @@ A network of schools expects 15 decisions between areas this year. Today, 6 of t
 ::: solucao
 Today, $p_0 = 6/20 = 30\%$. The expected gain is $15 \times (0.30 - 0.10) \times 40 = 120$ hours. Against 60 of preparation, it is worth it. With 4 decisions, the gain is $4 \times 0.20 \times 40 = 32$ hours. It is not.
 
-A mature answer distrusts the 30%: it is 6 in 20, and the true proportion may be much lower or higher. It also asks whether the single school could manage a preparation of 10 hours, an afternoon with five written lines. Then it becomes worth it again. The size of the preparation is a variable, and not a given.
+A mature answer distrusts the 30%: it is 6 in 20, and the true proportion may be much lower or higher. It also asks whether the single school could manage a preparation of 10 hours, an afternoon with five written lines. Then it becomes worth it again. The size of the preparation is a choice, and not a given.
 :::
 
 ::: exercicio 4. The side of silence

@@ -135,30 +135,14 @@ A practical consequence comes straight out of the formula: **an activity that fi
 ## If every score is a little wrong
 Scores are not measurements. Draw each one within some slack around the value Joana gave, and see how often the answer holds.
 
-```python rodar
-import random
+Before drawing anything, work out the worst case on paper. Suppose all three scores are half a point off, each in the direction that favours management. The technical track's lead of 0.73 loses $0.5 \times (0.60 + 0.33 + 0.27) = 0.60$. That still leaves 0.13. With half a point of error, then, the technical track never loses. With a whole point, the worst case takes away 1.20, and it can lose. To see how often, 20,000 draws were made for each row:
 
-
-def draw(slack, times=20000):
-    """Draws the scores around the ones Joana gave."""
-    chance = random.Random(7)
-    technical = close = 0
-    for _ in range(times):
-        people = 2 + chance.uniform(-slack, slack)
-        deadlines = -2 + chance.uniform(-slack, slack)
-        design = 1 + chance.uniform(-slack, slack)
-        managing = (16 * people + 10 * deadlines + 4 * design) / 30
-        other = (8 * people + 22 * design) / 30
-        technical += other > managing
-        close += abs(other - managing) < 0.30
-    return technical / times, close / times
-
-
-print("slack in each score  technical wins  too close")
-for slack in (0.5, 1.0, 1.5, 2.0):
-    w, c = draw(slack)
-    print(f"{slack:19} {w:15.0%} {c:10.0%}")
-```
+| slack in each score | technical wins | difference below 0.30 |
+|---|---|---|
+| 0.5 points | 100% | 1% |
+| 1 point | 96% | 17% |
+| 1.5 points | 86% | 22% |
+| 2 points | 78% | 20% |
 
 With half a point of slack, the technical track always wins. With one point, it still wins in 96% of the draws, but in 17% of them the difference is too small to decide. With two points, it wins in 78%. Joana's answer can stand a good deal of error. Someone else's may not, and it is worth running this test before trusting a decimal place. The draws assume independent errors of equal size for every score, which is optimistic: someone who is tired tends to score everything low.
 
@@ -180,33 +164,23 @@ and $v \ge 0$ always. The experiment is worth running when $v$ exceeds its cost.
 :::
 
 ::: demonstracao Proof
-The estimate after the trial, $M$, is the combined average of belief and observation. Before the trial takes place, $M$ is a normal variable with mean $\mu$ and deviation $s$ (the standard result for updating one normal with another). Someone who can choose receives $\max(0, M)$, taking the technical track as zero. For a normal $M$,
+The estimate after the trial, $M$, is the combined average of belief and observation. Before the trial takes place, $M$ follows a normal distribution with mean $\mu$ and deviation $s$ (the standard result for updating one normal with another). Someone who can choose receives $\max(0, M)$, taking the technical track as zero. For a normal $M$,
 
 $$ E[\max(0,M)] = \int_{0}^{\infty} m\,\frac{1}{s}\,\varphi\!\left(\frac{m-\mu}{s}\right)dm = \mu\,\Phi\!\left(\frac{\mu}{s}\right) + s\,\varphi\!\left(\frac{\mu}{s}\right) $$
 
 Without the trial, she would receive $\max(0,\mu)$. The difference is $v$. As $\max(0,\cdot)$ is convex, the average of $\max(0,M)$ is never below $\max(0, E[M])$, and $v \ge 0$. If the choice is already fixed, she receives $E[M] = \mu$ in one case or $0$ in the other, with or without the trial: $v = 0$. $\square$
 :::
 
-```python rodar
-from math import erf, exp, pi, sqrt
+Work out the last row of the table on paper. Joana is at a tie, $\mu = 0$, and has little certainty, $\sigma = 0.8$. The trial has noise $\tau = 0.4$. So $s = 0.64 / \sqrt{0.64 + 0.16} = 0.716$. With $\mu = 0$, the formula shrinks to $s\,\varphi(0)$, and $\varphi(0) = 0.399$. The value is $0.716 \times 0.399 = 0.285$. The other rows use the same formula. High certainty means $\sigma = 0.3$.
 
-
-def value_of_trial(mean, uncertainty, noise):
-    """How much the trial improves the choice, in score per hour."""
-    s = uncertainty**2 / sqrt(uncertainty**2 + noise**2)
-    z = mean / s
-    density = exp(-z * z / 2) / sqrt(2 * pi)
-    cumulative = (1 + erf(z / sqrt(2))) / 2
-    return mean * cumulative + s * density - max(0, mean)
-
-
-print("management  initial    value of")
-print("advantage   certainty  the trial")
-for mean in (-0.73, -0.2, 0.0):
-    for name, uncertainty in (("high", 0.3), ("low", 0.8)):
-        v = value_of_trial(mean, uncertainty, 0.4)
-        print(f"{mean:10.2f}  {name:9} {v:10.3f}")
-```
+| management's lead at the start | initial certainty | value of the trial |
+|---|---|---|
+| -0.73 | high | 0.000 |
+| -0.73 | low | 0.057 |
+| -0.20 | high | 0.012 |
+| -0.20 | low | 0.197 |
+| 0 | high | 0.072 |
+| 0 | low | 0.285 |
 
 Three readings.
 
@@ -223,37 +197,19 @@ It treats the advantage as a fixed number to be discovered. People change while 
 ## Promoting the best engineer: the sum from the other side of the table
 Change chairs. The director has a team of 8 and one management vacancy. She knows each person's technical skill. Their skill at managing she does not know.
 
-Suppose the two talents have a link $\rho$, between -1 and 1. If she picks the best engineer of 8, the expected managerial quality is $\rho$ times how far the best of 8 stands out, about 1.4 standard deviations. With $\rho = 0.2$, that makes 0.3. The simulation compares this rule with a draw and with a trial on the job whose result has as much noise as signal.
+Suppose the two talents have a link $\rho$, between -1 and 1. If she picks the best engineer of 8, the expected managerial quality is $\rho$ times how far the best of 8 stands out, about 1.4 standard deviations. With $\rho = 0.2$, that makes 0.3. Compare this rule with a draw, which yields the team average, zero, and with a trial on the job whose result has as much noise as signal. Such a trial has a correlation of $1/\sqrt{2} = 0.71$ with managerial quality, and yields $1.42 \times 0.71 = 1.01$. The first column multiplies 1.42 by the link. Everything is in standard deviations.
 
-```python rodar
-import random
-
-
-def promote(link, times=20000, team=8):
-    """Average quality of the one promoted, in standard deviations."""
-    chance = random.Random(11)
-    total = {"best engineer": 0, "a draw": 0, "trial on the job": 0}
-    rest = (1 - link**2) ** 0.5
-    for _ in range(times):
-        tech = [chance.gauss(0, 1) for _ in range(team)]
-        man = [link * t + rest * chance.gauss(0, 1) for t in tech]
-        seen = [m + chance.gauss(0, 1) for m in man]
-        total["best engineer"] += man[tech.index(max(tech))]
-        total["a draw"] += man[0]
-        total["trial on the job"] += man[seen.index(max(seen))]
-    return {k: v / times for k, v in total.items()}
-
-
-for link in (0.6, 0.2, 0.0, -0.2):
-    print("link between the two talents:", link)
-    for rule, score in promote(link).items():
-        print(f"   {rule:17} {round(score, 1) + 0.0:.1f}")
-```
+| link between the talents | best engineer | a draw | trial on the job |
+|---|---|---|---|
+| 0.6 | 0.85 | 0 | 1.01 |
+| 0.2 | 0.28 | 0 | 1.01 |
+| 0 | 0 | 0 | 1.01 |
+| -0.2 | -0.28 | 0 | 1.01 |
 
 The noisy trial yields about 1 deviation in every scenario, because it looks at what matters. The best-engineer rule comes close only when the talents go very much together, and falls *below the draw* if the link is negative. The true value of $\rho$ in technology teams we do not know. The next part shows one place where it was estimated, and the sign was not pleasing.
 
 ::: teorema When present performance is a better guide than the trial
-Let the two talents be normal variables with deviation 1 and link $\rho$, and let the trial be managerial quality plus noise of deviation $\tau$. Picking the best engineer gives a better manager, on average, than picking by the trial if and only if $\rho > 1/\sqrt{1+\tau^2}$.
+Suppose the two talents follow normal distributions with deviation 1 and link $\rho$, and that the trial is managerial quality plus noise of deviation $\tau$. Picking the best engineer gives a better manager, on average, than picking by the trial if and only if $\rho > 1/\sqrt{1+\tau^2}$.
 :::
 
 ::: demonstracao Proof
@@ -270,7 +226,7 @@ Their organisation has 160 posts on six levels. At each step, whoever leaves ope
 ::: debate Is it worth promoting at random?
 **For.** Someone who does not know which of the two worlds they are in avoids the large loss by drawing lots. It is an insurance argument, and it is correct within the model.
 
-**Against.** The model offers the company only two signals: the best and the worst *in the present job*. In our simulation a third signal, even one full of noise, beats the draw comfortably. And the model leaves out the incentive, which Benson, Li and Shue treat as the likeliest reason for companies to persist with the rule [@benson2019, p. 2090-2092]. If promotion is luck, why try?
+**Against.** The model offers the company only two signals: the best and the worst *in the present job*. In our sum a third signal, even one full of noise, beats the draw comfortably. And the model leaves out the incentive, which Benson, Li and Shue treat as the likeliest reason for companies to persist with the rule [@benson2019, p. 2090-2092]. If promotion is luck, why try?
 :::
 
 The Italian study is useful for what it makes visible: the question is not whether the person is good, but **how much of what makes them good travels with them**. For each invitation, list the three qualities that weighed most. Then mark which ones serve in the new post. If none does, you are drawing lots without knowing it, and with the worst of the tickets.
@@ -590,7 +546,7 @@ Change sides. An honest invitation fits on one sheet, and raises the chance that
 Then watch your own reaction. If the idea of losing this person from the technical team weighs on you more than her doubt does, you too have an interest in the answer. Declare it.
 
 ## The same preparation, for an interview
-Say which week you want to have, what you lose by choosing it and what you have already tested. For example: "I want to spend most of the week with people and priorities. I lose daily contact with the code, and that costs me. Last year I led a planning round for three months; I learnt that I like negotiating deadlines and that I need help with difficult feedback." The sentence about the loss is the one that makes the others credible.
+Say which week you want to have, what you lose by choosing it and what you have already tested. For example: "I want to spend most of the week with people and priorities. I lose the daily practice of coding, and that costs me. Last year I led a planning round for three months; I learnt that I like negotiating deadlines and that I need help with difficult feedback." The sentence about the loss is the one that makes the others credible.
 
 ## Exercises
 ::: exercicio 1. The score that decides

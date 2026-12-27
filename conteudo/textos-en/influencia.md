@@ -215,32 +215,33 @@ Let $F(n)$ be the number of teams with threshold less than or equal to $n$. $F$ 
 The result that matters to Lia is hidden in the word "smallest". There may be one stopping point with everybody inside and another with almost nobody. Starting from zero, the group always falls into the worse of the two. **Everyone would be better off together, and nobody gets there alone.**
 
 ## Five hundredths of an hour separate ten adoptions from one
-The program below compares the two districts from the prediction. In them, $e = 5$ hours and $s = 0.5$. The only difference is that the second team in district B gains 4 hours, and not 4.5. The numbers are invented.
+The table below compares the two districts from the prediction. In them, $e = 5$ hours and $s = 0.5$. The only difference is that the second team in district B gains 4 hours, and not 4.5. The numbers are invented.
 
-```python rodar
-def chain(gains, effort, mutual_help):
-    inside = 0
-    while True:
-        now = sum(g + mutual_help * inside >= effort for g in gains)
-        if now == inside:
-            return inside
-        inside = now
+Work out each team's threshold on paper. It is what the gain needs to reach 5, divided by half an hour, rounded up. A team that gains 4 hours needs to see $(5 - 4)/0.5 = 2$ teams inside.
 
+| Team | Gain in A | Threshold in A | Gain in B | Threshold in B |
+|---|---|---|---|---|
+| 1 | 5 | 0 | 5 | 0 |
+| 2 | 4.5 | 1 | 4 | **2** |
+| 3 | 4 | 2 | 4 | 2 |
+| 4 | 3.5 | 3 | 3.5 | 3 |
+| 5 | 3 | 4 | 3 | 4 |
+| 6 | 2.5 | 5 | 2.5 | 5 |
+| 7 | 2 | 6 | 2 | 6 |
+| 8 | 1.5 | 7 | 1.5 | 7 |
+| 9 | 1 | 8 | 1 | 8 |
+| 10 | 0.5 | 9 | 0.5 | 9 |
+| **Average gain and adoption** | **2.75** | **10 of 10** | **2.70** | **1 of 10** |
 
-district_a = [5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5]
-district_b = [5, 4.0, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5]
-for name, g in [("A", district_a), ("B", district_b)]:
-    mean = sum(g) / len(g)
-    n = chain(g, 5, 0.5)
-    print(f"{name}: mean gain {mean:.2f} h, {n} of 10 adopt")
+Now walk along the queue. In A, team 1 joins on its own, team 2 sees one inside and joins, team 3 sees two, and so on to the end. In B, team 1 joins, and teams 2 and 3 both wait for two.
 
-print("Half an hour of help to a single team in B:")
-for i in (1, 5, 9):
-    g = district_b.copy()
-    g[i] += 0.5
-    n = chain(g, 5, 0.5)
-    print(f"  team {i + 1}: {n} of 10 adopt")
-```
+What if Lia gives half an hour of help to a single team in district B? Half an hour lowers its threshold by 1.
+
+| Who gets the help | The threshold goes from | How many adopt |
+|---|---|---|
+| Team 2 | 2 to 1 | 10 of 10 |
+| Team 6 | 5 to 4 | 1 of 10 |
+| Team 10 | 9 to 8 | 1 of 10 |
 
 The average gain fell from 2.75 to 2.70 hours. Adoption fell from ten teams to one. In district B the first team joins. Nobody has a threshold of 1, and the chain breaks there.
 
@@ -248,7 +249,7 @@ The average gain fell from 2.75 to 2.70 hours. Adoption fell from ten teams to o
 <svg viewBox="0 0 400 228" font-family="system-ui"><rect width="400" height="228" fill="#0f1419"/><text x="12" y="34" font-size="15" fill="#e6edf3" font-weight="700">Thresholds from 0 to 9</text><circle cx="28" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="28" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">0</text><circle cx="66" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="66" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">1</text><circle cx="104" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="104" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">2</text><circle cx="142" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="142" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">3</text><circle cx="180" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="180" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">4</text><circle cx="218" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="218" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">5</text><circle cx="256" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="256" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">6</text><circle cx="294" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="294" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">7</text><circle cx="332" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="332" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">8</text><circle cx="370" cy="66" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="370" y="71" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">9</text><text x="12" y="108" font-size="15" fill="#34d399">10 of 10 adopt</text><text x="12" y="140" font-size="15" fill="#e6edf3" font-weight="700">One threshold of 1 became 2</text><circle cx="28" cy="172" r="16" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="28" y="177" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">0</text><circle cx="66" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="66" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">2</text><circle cx="104" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="104" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">2</text><circle cx="142" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="142" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">3</text><circle cx="180" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="180" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">4</text><circle cx="218" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="218" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">5</text><circle cx="256" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="256" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">6</text><circle cx="294" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="294" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">7</text><circle cx="332" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="332" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">8</text><circle cx="370" cy="172" r="16" fill="#17202c" stroke="#5b6b7d" stroke-width="2.5" stroke-dasharray="4 4"/><text x="370" y="177" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">9</text><text x="12" y="214" font-size="15" fill="#fb8b8b">1 of 10 adopts: nobody goes second</text><path d="M47 154V190" stroke="#facc15" stroke-width="3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M28 44H370"/></circle></svg>
 ```
 
-The second part of the output is worth more than the first. Lia has half an hour of help to give. If she offers it to team 2, all ten join. If she offers it to team 10, which gains least and complains most, she still has one. Instinct says help whoever is furthest away. The model says help **whoever is closest and stuck**.
+The second table is worth more than the first. Lia has half an hour of help to give. If she offers it to team 2, all ten join. If she offers it to team 10, which gains least and complains most, she still has one. Instinct says help whoever is furthest away. The model says help **whoever is closest and stuck**.
 
 Granovetter's original example had two crowds of 100 people that differed in a single person: in the second, nobody had a threshold of 1. In the first, everyone acts. In the second, one person is left alone [@macy2020, p. 629]. Michael Macy and Anna Evtushenko returned to the model in 2020 and found a counterpoint: when people act with a little randomness, the result becomes *less* sensitive to these details and more predictable. In groups that would never get started, a first step taken by chance can set off the chain [@macy2020]. That favours a cheap practice: invite many people to try it for an afternoon, with no commitment. You are buying chances.
 
@@ -267,45 +268,15 @@ $$ H = \sum_{k=1}^{N} \max\left(0,\ t_{(k)} - (k-1)\right) $$
 **The cost.** After the help, each team holds a different place in the queue, and the one in position $k$ must have a threshold of at most $k-1$. Taking a team with threshold $t$ to position $k$ costs at least $\max(0, t-(k-1))$. It remains to choose who holds each place. This function is convex in the difference $t-(k-1)$. For costs like that, swapping two teams that are out of order never increases the total. So increasing order is the cheapest, and it gives $H$. ∎
 :::
 
-```python rodar
-from itertools import product
+Three cases with five teams show the formula in use. The sum for each place is the threshold minus the position in the queue, counted from zero; when it comes out negative, it counts as zero.
 
+| Thresholds in order | Adopt without help | Help by position | Total $H$ |
+|---|---|---|---|
+| 1, 1, 2, 5, 5 | 0 | 1 + 0 + 0 + 2 + 1 | 4 hours |
+| 0, 0, 4, 4, 4 | 2 | 0 + 0 + 2 + 1 + 0 | 3 hours |
+| 2, 2, 2, 2, 2 | 0 | 2 + 1 + 0 + 0 + 0 | 3 hours |
 
-def adopters(thresholds):
-    n = 0
-    while (m := sum(t <= n for t in thresholds)) != n:
-        n = m
-    return n
-
-
-def least_help(thresholds):
-    in_order = sorted(thresholds)
-    return sum(max(0, t - k) for k, t in enumerate(in_order))
-
-
-def brute_force(thresholds):
-    options = product(*[range(t + 1) for t in thresholds])
-    enough = [
-        sum(cut)
-        for cut in options
-        if adopters([t - c for t, c in zip(thresholds, cut)]) == len(thresholds)
-    ]
-    return min(enough)
-
-
-for case in ([1, 1, 2, 5, 5], [0, 0, 4, 4, 4], [2, 2, 2, 2, 2]):
-    print(
-        case,
-        "adopt on their own:",
-        adopters(case),
-        "| help by the formula:",
-        least_help(case),
-        "| trying everything:",
-        brute_force(case),
-    )
-```
-
-The last column tests every possible distribution and confirms the formula in the three cases. The middle case teaches most. Two teams join on their own, and three each wait for four. The formula says spend 2 hours on one of them and 1 hour on another. The third joins free of charge.
+While preparing this lesson, we tested every way of sharing out whole hours in the three cases: none costs less than the formula says. The middle case teaches most. Two teams join on their own, and three each wait for four. The formula says spend 2 hours on one of them and 1 hour on another. The third joins free of charge.
 
 A caution: the model knows only hours. It assumes that Lia knows the thresholds, that an hour of help is worth the same to everyone and that nobody who joined will leave. In real life you find the thresholds by asking: "who would you like to hear from about how it went, before you decide?". The answer gives you the number and the names.
 
@@ -349,35 +320,23 @@ $$ x^{*} = \sum_i \pi_i\, x_i^{(0)}, \qquad \pi W = \pi, \quad \sum_i \pi_i = 1 
 
 The number $\pi_i$ is the influence of person $i$: how much of their initial opinion is left in the agreement. The sum that shows it fits on one line. Since $\pi W = \pi$, the quantity $\pi\, x^{(r)}$ does not change from one round to the next. At the start it is worth $\sum_i \pi_i x_i^{(0)}$. At the end, with everyone equal to $x^{*}$, it is worth $x^{*}$.
 
-```python rodar
-names = ["Meals", "Enrolment", "Transport"]
-listens = [
-    [0.6, 0.4, 0.0],
-    [0.2, 0.5, 0.3],
-    [0.0, 0.3, 0.7],
-]
-hours = [2.0, 5.0, 8.0]
+Here is the example, with invented numbers. Three teams estimate how many hours the change will take. Each row says how a team shares out its attention in the conversation.
 
+| Who listens | Weight on Meals | Weight on Enrolment | Weight on Transport | First estimate |
+|---|---|---|---|---|
+| Meals | 0.6 | 0.4 | 0 | 2 hours |
+| Enrolment | 0.2 | 0.5 | 0.3 | 5 hours |
+| Transport | 0 | 0.3 | 0.7 | 8 hours |
 
-def one_round(opinions):
-    return [sum(weight * o for weight, o in zip(row, opinions)) for row in listens]
+Do the first round by hand. Meals moves to $0.6 \times 2 + 0.4 \times 5 = 3.2$. Enrolment moves to $0.2 \times 2 + 0.5 \times 5 + 0.3 \times 8 = 5.3$. Transport moves to $0.3 \times 5 + 0.7 \times 8 = 7.1$. A spreadsheet does the rest.
 
+| After | Meals | Enrolment | Transport |
+|---|---|---|---|
+| 1 round | 3.20 | 5.30 | 7.10 |
+| 5 rounds | 5.18 | 5.55 | 5.86 |
+| 40 rounds | 5.60 | 5.60 | 5.60 |
 
-def after(rounds, opinions):
-    for _ in range(rounds):
-        opinions = one_round(opinions)
-    return opinions
-
-
-for r in (1, 5, 40):
-    text = "  ".join(f"{h:.2f}" for h in after(r, hours))
-    print(f"after {r:>2} rounds: {text}")
-
-for i, name in enumerate(names):
-    only_them = [1.0 if j == i else 0.0 for j in range(3)]
-    share = after(200, only_them)[0]
-    print(f"weight of {name} in the agreement: {share:.0%}")
-```
+The influence of each team is $\pi = (20\%, 40\%, 40\%)$. Check it with $\pi W = \pi$: for Meals, $0.2 \times 0.6 + 0.4 \times 0.2 = 0.2$. And the agreement comes straight from the formula: $0.2 \times 2 + 0.4 \times 5 + 0.4 \times 8 = 5.6$.
 
 The three initial estimates were 2, 5 and 8 hours, with an average of 5. The agreement came out at 5.60. Transport weighs twice as much as Meals, and nobody voted for that.
 

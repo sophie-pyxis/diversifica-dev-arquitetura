@@ -113,39 +113,28 @@ Leia com dois cuidados. O relato do jogo não traz amostra nem método. E a cons
 
 # rodar
 ## Mexa na régua e veja quem continua na frente
-O programa da primeira passada tratou o passo de 4 para 5 como igual ao passo de 1 para 2. Ninguém mediu isso. Sair de "não funciona" para "funciona às vezes" pode ser barato, e ir de "muito bom" a "excelente" pode valer mais ou custar mais.
+A conta da primeira passada tratou o passo de 4 para 5 como igual ao passo de 1 para 2. Ninguém mediu isso. Sair de "não funciona" para "funciona às vezes" pode ser barato, e ir de "muito bom" a "excelente" pode valer mais ou custar mais.
 
-O experimento abaixo testa a suposição. Cada um dos quatro passos entre os níveis pode valer 1, 2 ou 3. Isso dá $3^4 = 81$ réguas, todas respeitando a ordem dos níveis. Para cada uma, o programa refaz o calor e anota as duas primeiras.
+O experimento abaixo testa a suposição. Cada um dos quatro passos entre os níveis pode valer 1, 2 ou 3. Isso dá $3^4 = 81$ réguas, todas respeitando a ordem dos níveis. Para cada uma, refazemos o calor e anotamos as duas primeiras.
 
-```python rodar
-from collections import Counter
-from itertools import product
+Dá para contar sem testar uma por uma. "Agendar" quase sempre fica na frente, então a disputa é pela segunda vaga. O calor de "Material" é 3 vezes a soma dos dois primeiros passos. O de "Leito" é 5 vezes o último passo.
 
-mapa = {
-    "Agendar": (5, 2, 4),
-    "Leito": (5, 4, 5),
-    "Material": (3, 1, 3),
-    "Memória": (1, 1, 2),
-    "Resultado": (4, 4, 4),
-}
+| Último passo vale | Calor de Leito | Combinações dos dois primeiros passos em que Material vence | Empate | Leito vence |
+|---|---|---|---|---|
+| 1 | 5 | 9 | 0 | 0 |
+| 2 | 10 | 6 | 0 | 3 |
+| 3 | 15 | 1 | 2 | 6 |
+| **Soma, em 27** | | 16 | 2 | 9 |
+| **Vezes os 3 valores do terceiro passo, em 81** | | 48 | 6 | 27 |
 
+Falta corrigir a palavra "quase". Se o primeiro passo vale 3 e os dois seguintes valem 1, "Material" tem $3 \times 4 = 12$ e "Agendar" cai para $5 \times 2 = 10$. São três réguas, uma para cada valor do último passo. Com 1, a dupla é a mesma. Com 2, "Leito" e "Agendar" empatam em 10. Com 3, "Leito" e "Material" ocupam as duas vagas.
 
-def dupla(passos):
-    valor = {1: 0}
-    for nivel, passo in enumerate(passos, 2):
-        valor[nivel] = valor[nivel - 1] + passo
-    calor = {nome: i * (valor[meta] - valor[hoje]) for nome, (i, hoje, meta) in mapa.items()}
-    ordem = sorted(calor, key=calor.get, reverse=True)
-    if calor[ordem[1]] == calor[ordem[2]]:
-        return "empate na segunda vaga"
-    return " + ".join(sorted(ordem[:2]))
-
-
-contas = Counter(dupla(p) for p in product((1, 2, 3), repeat=4))
-print("réguas testadas:", contas.total())
-for nomes, vezes in contas.most_common():
-    print(f"{nomes}: {vezes}")
-```
+| Duas primeiras | Réguas, de 81 |
+|---|---|
+| Agendar e Material | 47 |
+| Agendar e Leito | 26 |
+| Empate na segunda vaga | 7 |
+| Leito e Material | 1 |
 
 "Agendar" e "Material", a escolha da primeira passada, vencem em 47 das 81 réguas, ou 58%. Em 26, a segunda vaga vai para "Leito". Em 7, há empate. Em uma única régua, "Leito" e "Material" deixam "Agendar" de fora.
 
@@ -172,55 +161,26 @@ Faça essa tabela só para a fronteira entre o que entra e o que fica de fora. �
 ## Ponha o preço e a ordem muda de novo
 A família do inverno queria mais conforto pelo mesmo dinheiro. O calor esqueceu a segunda metade da frase. Suponha que fechar cada distância tenha estes custos, em unidades de R\$ 100 mil, e que a verba seja 9. Os números são inventados.
 
-```python rodar
-from itertools import combinations
+| Capacidade | Calor | Custo | Pontos por unidade gasta |
+|---|---|---|---|
+| Agendar | 10 | 9 | 1,1 |
+| Material | 6 | 3 | 2,0 |
+| Leito | 5 | 4 | 1,25 |
+| Memória | 1 | 1 | 1,0 |
 
-itens = {
-    "Agendar": (10, 9),
-    "Material": (6, 3),
-    "Leito": (5, 4),
-    "Memória": (1, 1),
-}
-VERBA = 9
+Agora encha a verba de 9 de três jeitos.
 
+| Jeito de escolher | O que entra | Pontos | Custo |
+|---|---|---|---|
+| Do mais quente ao mais frio | Agendar | 10 | 9 |
+| De quem rende mais por unidade gasta | Material, Leito, Memória | 12 | 8 |
+| A melhor de todas as combinações que cabem | Material, Leito, Memória | 12 | 8 |
 
-def soma(nomes, coluna):
-    return sum(itens[n][coluna] for n in nomes)
-
-
-def em_ordem(ordem):
-    escolha = []
-    for nome in ordem:
-        if soma(escolha, 1) + itens[nome][1] <= VERBA:
-            escolha.append(nome)
-    return escolha
-
-
-def melhor():
-    grupos = [g for k in range(5) for g in combinations(itens, k)]
-    cabem = [g for g in grupos if soma(g, 1) <= VERBA]
-    return max(cabem, key=lambda g: soma(g, 0))
-
-
-def razao(nome):
-    return itens[nome][0] / itens[nome][1]
-
-
-por_calor = em_ordem(sorted(itens, key=lambda n: -itens[n][0]))
-por_real = em_ordem(sorted(itens, key=razao, reverse=True))
-for rotulo, grupo in (
-    ("pelo calor", por_calor),
-    ("por real gasto", por_real),
-    ("melhor conjunto", melhor()),
-):
-    pontos, custo = soma(grupo, 0), soma(grupo, 1)
-    print(f"{rotulo}: {', '.join(grupo)}")
-    print(f"   {pontos} pontos, custo {custo}")
-```
+A última linha se confere com pouco trabalho. "Agendar" custa 9 e não cabe com mais ninguém. Sem ela, as outras três cabem juntas, e não há como passar de 6 + 5 + 1 = 12.
 
 Pela ordem do calor, "Agendar" consome a verba inteira e entrega 10 pontos. Escolhendo por pontos por real, cabem três capacidades, com 12 pontos, e ainda sobra 1. A capacidade mais quente do hospital ficou de fora da melhor combinação.
 
-Esse é um problema clássico, o da **mochila**: escolher itens com valor e peso para caber em um limite. Ordenar pela razão entre valor e peso costuma ir bem, e pode errar quando um item grande não cabe por pouco. Com quatro ou dez itens, testar todas as combinações é possível, como o programa faz. Com dez, são 1.024.
+Esse é um problema clássico, o da **mochila**: escolher itens com valor e peso para caber em um limite. Ordenar pela razão entre valor e peso costuma ir bem, e pode errar quando um item grande não cabe por pouco. Com quatro ou dez itens, conferir todas as combinações é possível. Com quatro, são 16; com dez, 1.024, e aí uma planilha ajuda.
 
 ::: exemplo Quando a razão também erra
 Verba 10. O item X vale 9 e custa 4. O item Y vale 8 e custa 5. O item W vale 19 e custa 10. A razão põe X na frente (2,25 por unidade), depois W (1,9), depois Y (1,6). X entra, W já não cabe, Y entra: 17 pontos. O melhor era W sozinho, com 19. O defeito aparece quando existe um item grande e bom, que é justamente o caso dos projetos que mudam uma organização.
@@ -303,38 +263,20 @@ Se os trechos a percorrer são diferentes, com $a_A < m_A$ e $a_B < m_B$, e o tr
 Dê valor $t$ ao passo que só B percorre e valor 1 a cada um dos outros. A distância de A fica fixa, no máximo 4. A de B é pelo menos $t$. Escolha $t$ maior que $4\,w_A / w_B$. Então $h_B \ge w_B\, t > 4\,w_A \ge h_A$.
 :::
 
-Aplique ao Santa Aurora. O programa compara os dez pares e trata como caso à parte quem já está na meta: distância zero é zero em qualquer régua.
+Aplique ao Santa Aurora. A tabela compara os dez pares e trata como caso à parte quem já está na meta: distância zero é zero em qualquer régua.
 
-```python rodar
-from itertools import combinations
-
-mapa = {
-    "Agendar": (5, 2, 4),
-    "Leito": (5, 4, 5),
-    "Material": (3, 1, 3),
-    "Memória": (1, 1, 2),
-    "Resultado": (4, 4, 4),
-}
-
-
-def vence(a, b):
-    ia, ha, ma = mapa[a]
-    ib, hb, mb = mapa[b]
-    if ma == ha:
-        return False
-    if mb == hb:
-        return True
-    return ia >= ib and ha <= hb and ma >= mb
-
-
-for a, b in combinations(mapa, 2):
-    if vence(a, b):
-        print(f"{a} acima de {b}: firme")
-    elif vence(b, a):
-        print(f"{b} acima de {a}: firme")
-    else:
-        print(f"{a} e {b}: depende da régua")
-```
+| Par | Resultado | Por quê |
+|---|---|---|
+| Agendar e Leito | Depende da régua | Um percorre de 2 a 4, e o outro, de 4 a 5 |
+| Agendar e Material | Depende da régua | Só Material percorre o passo de 1 para 2 |
+| Agendar e Memória | Depende da régua | Só Memória percorre o passo de 1 para 2 |
+| Leito e Material | Depende da régua | Nenhum passo em comum |
+| Leito e Memória | Depende da régua | Nenhum passo em comum |
+| Material acima de Memória | Firme | Pesa mais e percorre tudo o que Memória percorre |
+| Agendar acima de Resultado | Firme | Resultado já está na meta |
+| Leito acima de Resultado | Firme | Resultado já está na meta |
+| Material acima de Resultado | Firme | Resultado já está na meta |
+| Memória acima de Resultado | Firme | Resultado já está na meta |
 
 Cinco pares são firmes. Quatro deles só dizem que "Resultado", já na meta, fica por último. O quinto é "Material acima de Memória". **Todo o resto da ordem depende da régua.** Isso inclui a disputa que ocupou a primeira passada.
 

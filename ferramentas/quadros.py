@@ -32,10 +32,10 @@ def folha(altura: float, miolo: str) -> str:
     )
 
 
-def gente(x, y, i, cor, escala=1.0) -> str:
+def gente(x, y, i, cor, escala=1.0, longo=None) -> str:
     """Uma pessoa de busto. Pele e cabelo variam pela posição, sem ligação com o papel."""
     pele, cabelo = PELES[i % 6], CABELOS[(i * 5 + 1) % 6]
-    longo = i % 3 == 0
+    longo = i % 3 == 0 if longo is None else longo
     corte = (
         f'<path d="M-15 4C-19-20 19-20 15 4L17 20H-17Z" fill="{cabelo}"/>' if longo else ""
     )  # fmt: skip
@@ -50,11 +50,15 @@ def gente(x, y, i, cor, escala=1.0) -> str:
 def pessoas(d: dict) -> str:
     """Quem está na conversa e o que cada pessoa diz: {"falas": [{nome, papel, cor, fala}]}"""
     y, saida = 14.0, ""
-    for i, p in enumerate(d["falas"]):
+    nomes = list(dict.fromkeys(p["nome"] for p in d["falas"]))
+    # Quem fala duas vezes mantém o rosto. `cabelo`: longo ou curto, para quem escreve escolher.
+    cabelos = {p["nome"]: p["cabelo"] == "longo" for p in d["falas"] if "cabelo" in p}
+    for p in d["falas"]:
+        i = nomes.index(p["nome"])
         linhas = textwrap.wrap(p["fala"], 33)
         alto = max(92, 50 + 20 * len(linhas))
         cor = COR[p.get("cor", "azul")]
-        saida += gente(40, y + 26, i, cor)
+        saida += gente(40, y + 26, i, cor, longo=cabelos.get(p["nome"]))
         saida += (
             f'<path d="M84 {y + 22}l-12 8l12 8z" fill="{PAINEL}" stroke="{cor}" stroke-width="2"/>'
         )
