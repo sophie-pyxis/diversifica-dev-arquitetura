@@ -7,70 +7,90 @@ A lifeguard does not count the swimmers one by one when somebody asks whether th
 If fog comes down, what she saw fifteen minutes ago no longer counts. She does not guess. She switches to the agreed flag, and everyone knows what to do until the view clears.
 """
 
+linguagem = "texto"
+
 [preveja]
 intro = """
-**The case.** Banco Pitanga is a fictional bank. It assesses 8 million payments a day over Pix, Brazil's instant payment system, with a peak of 8 times the average, and set aside 150 ms for the decision. The Central Bank's Manual de Tempos do Pix, version 7.0, read on 26 December 2026, gives 40 seconds as the maximum for a Pix on the primary channel; the assessment is a small fraction of that.
+**The case.** Banco Pitanga is a fictional bank. It assesses 8 million payments a day over Pix, Brazil's instant payment system, and set aside 150 ms for the decision. The Central Bank's Manual de Tempos do Pix, version 7.0, read on 26 December 2026, gives 40 seconds as the maximum for a Pix on the primary channel; the assessment is a small fraction of that.
 
 The **state** is the recent summary of each account, such as "3 Pix in the last 10 minutes". Volumes, times and the 60-second limit are invented. Adding the times is an approximation: percentiles of stages do not add up exactly.
 """
 codigo = '''
-pix_per_day, peak_factor, limit_ms = 8_000_000, 8, 150
-stages = {"network": 15, "read state": 10, "model": 40, "record": 10}
-peak = pix_per_day / 86_400 * peak_factor
-path = sum(stages.values())
-in_flight = peak * path / 1000
-print(f"Peak: {peak:.0f} a second")
-print(f"Path: {path} of {limit_ms} ms, {in_flight:.0f} in flight")
-for age in [2, 40, 900]:
-    mode = "model" if age <= 60 else "local rule"
-    print(f"State {age} s behind: {mode}")
+There are 8 million Pix a day, with a peak of 8 times the average.
+The decision has up to 150 ms.
+The path: network 15 ms, read the state 10 ms, model 40 ms, record 10 ms.
+State up to 60 seconds behind: the model's score counts.
+State older than that: the local rule applies.
+Now: the counter of Pix per account stopped 15 minutes ago.
 '''
-pergunta = "The counter of Pix per account got stuck 15 minutes ago, and the model still answers in 40 ms. Does the bank use the model's score or the local rule?"
+pergunta = "The model still answers in 40 ms. Does the bank use the model's score or the local rule?"
 resposta = "The local rule. The model is fast and blind: with a state 900 seconds old, it cannot see the Pix of the last 15 minutes. Answering on time does not prove that the answer is good."
 
 [rodar]
-intro = "There are two checks. The first is the time of the path, with 75 ms to spare. The second is the age of the state. Only the second changes the mode."
+intro = "Follow Bento as he draws in stages, with Yara across the table. There are two checks: the time of the path and the age of the state. Notice which of them changes the way of deciding."
+[[rodar.passos]]
+titulo = "Stage 1: a single box"
+texto = "\"The Pix arrives, I ask the database for the account's history and decide.\" Bento adds up the times out loud and stops. Counting the account's Pix at every payment is a heavy query on the system that moves the money."
+[[rodar.passos]]
+titulo = "The sum for the peak"
+texto = "8 million ÷ 86,400 seconds is 93 a second; times 8, 741 at the peak. \"Seven hundred heavy queries a second,\" says Yara. \"And at the very hour when fraud hides too.\""
+[[rodar.passos]]
+titulo = "Stage 2: the state is ready"
+texto = "Bento splits it into two paths. One counts the events all the time and keeps the summary ready. The other only reads. Reading takes 10 ms. The fast path adds up to 15 + 10 + 40 + 10 = 75 ms, half the time allowed."
+[[rodar.passos]]
+titulo = "Yara stops the counter"
+texto = "\"The counter got stuck fifteen minutes ago. What does your design do?\" Bento looks at the 75 ms and answers: \"It keeps deciding on time.\" Yara waits. He goes over his own sentence and sees it: on time, and wrong."
+[[rodar.passos]]
+titulo = "Stage 3: the age of the state"
+texto = "He writes a number next to the state box: \"good for 60 s\". At 2 seconds behind, the model. At 40, the model. At 900, the local rule, agreed beforehand, in a calm moment."
+[[rodar.passos]]
+titulo = "What the dashboard has to show"
+texto = "\"How does anyone find out?\" asks Yara. The dashboard gets two numbers: the age of the state and the share of decisions made by the rule. Bento concludes that he started with speed, and the risk was in the age."
 
 [[linhas]]
 n = 1
-faz = "Keeps the volume, the peak factor and the time limit."
-porque = "These are the three numbers you confirm with whoever brought the case."
+faz = "Gives the volume and the peak."
+porque = "It is 741 a second at the worst hour. It is one of the numbers you confirm with whoever brought the case."
 [[linhas]]
 n = 2
-faz = "Splits the time between the stages."
-porque = "Reading the state takes 10 ms because it is ready. Counting on the spot would take much longer."
+faz = "Gives the time allowed."
+porque = "It includes room for a bad day. Using all 150 would mean living on the edge."
 [[linhas]]
 n = 3
-faz = "Works out the Pix per second at the peak."
-porque = "The peak is also where fraud hides."
+faz = "Shares out the time."
+porque = "Reading costs 10 ms because the state is ready. Counting on the spot would take much longer."
 [[linhas]]
 n = 4
-faz = "Adds up the stages of the path."
-porque = "The sum shows the slack before you choose a larger model."
+faz = "Says how long the model can see."
+porque = "The switch was agreed beforehand, not in the middle of an outage."
 [[linhas]]
 n = 5
-faz = "Works out how many decisions are open at the same time."
-porque = "It is Little's law. The result sizes the servers."
+faz = "Says what takes its place."
+porque = "The person gets an answer, even with one part stopped."
 [[linhas]]
 n = 6
-faz = "Shows the peak."
-porque = "Seven hundred a second already gives the conversation an order of magnitude."
-[[linhas]]
-n = 7
-faz = "Shows the time and the decisions in flight."
-porque = "Half the time is free, and it protects you on a bad day."
-[[linhas]]
-n = 8
-faz = "Tests three ages of the state."
-porque = "A normal lag, a tolerated lag and a stopped counter."
-[[linhas]]
-n = 9
-faz = "Picks the mode by the age."
-porque = "The switch was agreed beforehand, in a calm moment."
-[[linhas]]
-n = 10
-faz = "Shows the mode of each case."
-porque = "The dashboard has to show how many decisions came from the rule."
+faz = "Tells what broke."
+porque = "Nothing looks wrong from outside: the response time is still excellent."
+
+[decida]
+situacao = "Yara questions the limit: \"Why **60 seconds**, and not another number?\" At the peak, 741 Pix a second go through. On a normal day the lag is 2 seconds, and now and then it reaches 40."
+pergunta = "Which limit do you defend?"
+volta = "No limit is free: each one trades unseen fraud for honest people waiting. Ask yourself: **how many Pix may the model miss before its score stops counting?**"
+[[decida.opcoes]]
+nome = "5 seconds"
+acontece = "The model hardly ever decides blind. Every time the lag reaches 40 seconds, the bank falls back on the local rule."
+efeitos = [["melhora", "3.7 thousand Pix", "is the most the model fails to see at the peak"], ["igual", "2 seconds", "of normal lag fit with room to spare"], ["piora", "40 seconds", "of lag are enough for the rule to hold honest people"]]
+leitura = "It protects against fast fraud and changes mode often. It is worth it only if the local rule is good."
+[[decida.opcoes]]
+nome = "60 seconds"
+acontece = "Common lags go through. A real outage changes the mode within a minute."
+efeitos = [["melhora", "40 seconds", "of lag still use the model"], ["melhora", "1 minute", "is the time until the rule takes over"], ["piora", "44 thousand Pix", "may go by without the model seeing them, at the peak"]]
+leitura = "It is a middle way you can explain with two numbers. Review it if the common fraud fits inside one minute."
+[[decida.opcoes]]
+nome = "15 minutes"
+acontece = "The bank hardly ever changes mode. A short stop goes by unnoticed, even by those who should notice."
+efeitos = [["melhora", "hardly any", "honest person held by the rule"], ["igual", "75 ms", "to answer, even with the counter stopped"], ["piora", "667 thousand Pix", "may go by without the model seeing them, at the peak"]]
+leitura = "It avoids bothering people and trusts an old picture too much. It suits signals that change slowly, such as how long the account has existed."
 
 [arquitetura]
 decisao = "Two paths. On the fast one, the Pix arrives, the service reads the state, applies the model and the rules and answers. On the other, a copy of the event goes to a durable log and updates the account's counter. A state older than 60 seconds, or a model with no answer within 100 ms, leads to the local rule: approve low amounts and hold the rest for analysis. The estimated cost is 90 thousand a month, or 0.0004 per Pix, invented figures. The price is running a log and accepting a state that lags by a few seconds."
@@ -95,45 +115,41 @@ motivo = "Turned down for deciding. Still useful for training the model."
 [quebre]
 intro = "**The repeated event.** The log delivers each event at least once, so it may repeat one. The rule holds an account that goes over 3 Pix in 10 minutes. This person made 3."
 codigo = '''
-events = ["pix-a", "pix-b", "pix-b", "pix-c"]
-counter = 0
-for event in events:
-    counter += 1
-print(f"Count: {counter}. {'Hold' if counter > 3 else 'Go ahead'}")
+Event Pix A arrived. Count: 1.
+Event Pix B arrived. Count: 2.
+Event Pix B arrived again. Count: 3.
+Event Pix C arrived. Count: 4.
+4 is more than 3: the account was held.
 '''
 ler = """
-The count is 4 and an honest customer has her Pix held. The event `pix-b` arrived twice, because the acknowledgement was lost and the log sent it again.
+An honest customer has her Pix held. The event for Pix B arrived twice, because the acknowledgement was lost and the log sent it again.
 
 No part failed. The counter assumed a single delivery that the log never promised.
 """
 conserto = '''
-events = ["pix-a", "pix-b", "pix-b", "pix-c"]
-seen = []
-for event in events:
-    if event not in seen:
-        seen.append(event)
-counter = len(seen)
-print(f"Count: {counter}. {'Hold' if counter > 3 else 'Go ahead'}")
+Event Pix A arrived. It is new. Count: 1.
+Event Pix B arrived. It is new. Count: 2.
+Event Pix B arrived again. Already seen: the count stays at 2.
+Event Pix C arrived. It is new. Count: 3.
+3 does not go over 3: the account carries on.
 '''
-porque = "Every Pix has an identifier, and the counter ignores the ones it has seen. In production you keep only the identifiers of the 10-minute window, so that memory does not grow for ever."
+porque = "Every Pix has an identifier, and the counter ignores the ones it has seen. In production you keep only the identifiers of the 10-minute window, so that memory does not grow for ever. On the board, write \"may repeat\" next to the log's arrow: interviewers often ask."
 
 [agora]
 pedido = """
-A very popular payee receives 30% of the Pix at the peak of 741 a second. Its state sits in a partition that copes with 100 updates a second.
+A very popular payee receives 30% of the Pix at the peak of 741 a second. Its state sits in one place, which copes with 100 updates a second.
 
-Into how many parts do you split its counter? Show the load of each part.
+Into how many parts do you split its counter? Give the load of each part and the price of splitting it.
 """
-dica = "Work out 30% of 741, divide it by 100 and round up with `math.ceil`."
+dica = "Work out 30% of 741, divide it by 100 and round up. Then think about who needs the total."
 solucao = '''
-import math
-
-load = 741 * 0.30
-parts = math.ceil(load / 100)
-print(f"Load of the payee: {load:.0f} a second")
-print(f"Parts: {parts}, with {load / parts:.0f} a second each")
-print(f"To read the total: add up {parts} counters")
+Load of the payee: 741 × 0.30 = 222 a second.
+Parts: 222 ÷ 100 = 2.2. Rounded up, 3.
+Each part receives 222 ÷ 3 = 74 a second.
+Price: to know the total, you have to read and add 3 counters.
+Out loud: "I split only the accounts that go over 100 a second; the others stay as they are."
 '''
-explica = "Three parts, with 74 a second each. The price shows up when reading: adding three counters costs a little more than reading one. Do it only for the accounts that need it, not for all of them."
+explica = "The price shows up when reading: adding three counters costs a little more than reading one. That is why splitting is worth it only for the accounts that need it. If the payee doubles in size, it will take 5 parts, and reading starts to weigh."
 
 [lembrar]
 resumo = "One path decides, another prepares the state; the age of the state chooses between the model and an agreed rule."
@@ -173,6 +189,24 @@ svg = '''
 <svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect width="400" height="150" fill="#1b2f4a"/><path d="M0 118q25-14 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V176H0z" fill="#2563eb"/><path d="M0 170Q200 150 400 170V250H0z" fill="#e2c9a6"/><path d="M66 224L84 120H128L146 224M78 160H134M74 190H140" stroke="#7c4a1e" stroke-width="7" fill="none"/><rect x="74" y="112" width="64" height="10" rx="3" fill="#7c4a1e"/><circle cx="106" cy="70" r="12" fill="#8d5a3b"/><path d="M92 112V94q0-10 14-10t14 10v18z" fill="#facc15"/><path d="M116 92l22-12" stroke="#8d5a3b" stroke-width="6"/><rect x="134" y="70" width="18" height="10" rx="3" fill="#0b0f14"/><path d="M226 210V86" stroke="#f8fafc" stroke-width="5"/><path class="move" d="M226 88h48l-12 16 12 16h-48z" fill="#34d399"/><text x="232" y="234" font-size="17" text-anchor="middle" fill="#1d2630" font-weight="700">I can see</text><path d="M328 210V86" stroke="#f8fafc" stroke-width="5"/><path class="move" d="M328 88h48l-12 16 12 16h-48z" fill="#fb8b8b"/><text x="334" y="234" font-size="17" text-anchor="middle" fill="#1d2630" font-weight="700">I cannot see</text></svg>
 '''
 [[visuais]]
+id = "sala"
+secao = "ideia"
+titulo = "Fast for some, right for others"
+como = "People connected to the same decision. Look for what each one fears."
+alt = "A customer wants the Pix at once; the risk team fears fraud; operations fears bringing down the payments system; Bento asks how old the information is"
+quadro = '''
+{"tipo": "pessoas", "falas": [{"nome": "Socorro", "papel": "customer", "cor": "verde", "cabelo": "longo", "fala": "I am at the till, with a queue behind me. The Pix must go now."}, {"nome": "Heitor", "papel": "risk", "cor": "vermelho", "cabelo": "curto", "fala": "Fraud is in a hurry too. In one minute, the account is empty."}, {"nome": "Kenji", "papel": "operations", "cor": "cinza", "cabelo": "curto", "fala": "Do not run heavy sums on the payments database."}, {"nome": "Bento", "papel": "candidate", "cor": "azul", "cabelo": "curto", "fala": "What do we know about this account, and how old is it?"}]}
+'''
+[[visuais]]
+id = "cresce"
+secao = "rodar"
+titulo = "The drawing grows in three stages"
+como = "Three moments of the same board, from top to bottom. The yellow boxes with a + are new at that stage. The arrows show where the information goes."
+alt = "In the first stage the decision queries the database; in the second, events feed a counter that keeps the state ready; in the third, the decision checks the age of the state and may use the local rule"
+svg = '''
+<svg viewBox="0 0 400 286" font-family="system-ui"><rect width="400" height="286" fill="#0f1419"/><text x="10" y="25" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="600">1. Count at every Pix</text><rect x="10.0" y="39" width="112.0" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="3"/><text x="66" y="66" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Pix</text><circle cx="119.0" cy="39" r="8" fill="#facc15"/><text x="119" y="44" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">+</text><rect x="144.0" y="39" width="112.0" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="3"/><text x="200" y="66" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Decision</text><circle cx="253.0" cy="39" r="8" fill="#facc15"/><text x="253" y="44" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">+</text><path d="M125.0 61H135.0" stroke="#a9bdd3" stroke-width="2.5"/><path d="M142.0 61l-9 -6v12z" fill="#a9bdd3"/><rect x="278.0" y="39" width="112.0" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="3"/><text x="334" y="57" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Payments</text><text x="334" y="75" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">database</text><circle cx="387.0" cy="39" r="8" fill="#facc15"/><text x="387" y="44" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">+</text><path d="M259.0 61H269.0" stroke="#a9bdd3" stroke-width="2.5"/><path d="M276.0 61l-9 -6v12z" fill="#a9bdd3"/><text x="10" y="117" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="600">2. The state is ready</text><rect x="10.0" y="131" width="78.5" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="3"/><text x="49.2" y="158" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Events</text><circle cx="85.5" cy="131" r="8" fill="#facc15"/><text x="85.5" y="136" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">+</text><rect x="110.5" y="131" width="78.5" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="3"/><text x="149.8" y="158" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Counter</text><circle cx="186.0" cy="131" r="8" fill="#facc15"/><text x="186" y="136" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">+</text><path d="M91.5 153H101.5" stroke="#a9bdd3" stroke-width="2.5"/><path d="M108.5 153l-9 -6v12z" fill="#a9bdd3"/><rect x="211.0" y="131" width="78.5" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="3"/><text x="250.2" y="158" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">State</text><circle cx="286.5" cy="131" r="8" fill="#facc15"/><text x="286.5" y="136" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">+</text><path d="M192.0 153H202.0" stroke="#a9bdd3" stroke-width="2.5"/><path d="M209.0 153l-9 -6v12z" fill="#a9bdd3"/><rect x="311.5" y="131" width="78.5" height="44" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="1.5"/><text x="350.8" y="158" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="500">Decision</text><path d="M292.5 153H302.5" stroke="#a9bdd3" stroke-width="2.5"/><path d="M309.5 153l-9 -6v12z" fill="#a9bdd3"/><text x="10" y="209" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="600">3. The state has an age</text><rect x="10.0" y="223" width="78.5" height="44" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="1.5"/><text x="49.2" y="250" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="500">State</text><rect x="110.5" y="223" width="78.5" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="3"/><text x="149.8" y="241" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Up to</text><text x="149.8" y="259" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">60 s?</text><circle cx="186.0" cy="223" r="8" fill="#facc15"/><text x="186" y="228" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">+</text><path d="M91.5 245H101.5" stroke="#a9bdd3" stroke-width="2.5"/><path d="M108.5 245l-9 -6v12z" fill="#a9bdd3"/><rect x="211.0" y="223" width="78.5" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="3"/><text x="250.2" y="241" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">If not,</text><text x="250.2" y="259" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">rule</text><circle cx="286.5" cy="223" r="8" fill="#facc15"/><text x="286.5" y="228" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">+</text><path d="M192.0 245H202.0" stroke="#a9bdd3" stroke-width="2.5"/><path d="M209.0 245l-9 -6v12z" fill="#a9bdd3"/><rect x="311.5" y="223" width="78.5" height="44" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="1.5"/><text x="350.8" y="250" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="500">Answer</text><path d="M292.5 245H302.5" stroke="#a9bdd3" stroke-width="2.5"/><path d="M309.5 245l-9 -6v12z" fill="#a9bdd3"/></svg>
+'''
+[[visuais]]
 id = "caminhos"
 secao = "rodar"
 titulo = "The payment reads the state; the other path works it out"
@@ -180,4 +214,22 @@ como = "Solid arrows are the fast path, and the dots move quickly. Dashed arrows
 alt = "Pix arrives, goes through the 75-millisecond decision and gets an answer; a copy goes to the events, the per-account counter and the state read by the decision"
 svg = '''
 <svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><rect x="12" y="14" width="112" height="52" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="68" y="45.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Pix arrives</text><rect x="158" y="14" width="112" height="52" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="214" y="35.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Decision</text><text x="214" y="55.5" font-size="15" text-anchor="middle" fill="#b9c5d2">75 ms</text><rect x="304" y="14" width="84" height="52" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="346" y="45.5" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">answer</text><path d="M124 40L146 40" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M156 40L146.0 46.0L146.0 34.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" repeatCount="indefinite" path="M124 40L146 40"/></circle><path d="M270 40L292 40" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M302 40L292.0 46.0L292.0 34.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" repeatCount="indefinite" path="M270 40L292 40"/></circle><rect x="12" y="168" width="112" height="56" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="68" y="191.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Events</text><text x="68" y="211.5" font-size="15" text-anchor="middle" fill="#b9c5d2">durable log</text><rect x="158" y="168" width="112" height="56" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="214" y="191.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Counter</text><text x="214" y="211.5" font-size="15" text-anchor="middle" fill="#b9c5d2">per account</text><rect x="158" y="92" width="112" height="46" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="214" y="120.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">State</text><path d="M68 66L68 156" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M68 166L62.0 156.0L74.0 156.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M68 66L68 156"/></circle><path d="M124 196L146 196" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M156 196L146.0 202.0L146.0 190.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M124 196L146 196"/></circle><path d="M214 168L214 150" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M214 140L220.0 150.0L208.0 150.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M214 168L214 150"/></circle><path d="M214 92L214 78" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M214 68L220.0 78.0L208.0 78.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" repeatCount="indefinite" path="M214 92L214 78"/></circle><text x="284" y="112" font-size="15" text-anchor="start" fill="#6aaeff">age up to 60 s</text><text x="284" y="132" font-size="15" text-anchor="start" fill="#6aaeff">or use the rule</text><text x="76" y="122" font-size="15" text-anchor="start" fill="#b9c5d2">copy</text></svg>
+'''
+[[visuais]]
+id = "prazo"
+secao = "linhas"
+titulo = "The path uses half the time allowed"
+como = "Bars in milliseconds, on the same scale. At the top, the stages; at the bottom, the time set aside. The missing part is the room to spare."
+alt = "Network 15, read the state 10, model 40 and record 10 add up to 75 milliseconds, half of the 150 allowed"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><text x="10" y="25" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Path</text><text x="390" y="25" font-size="15" text-anchor="end" fill="#facc15" font-weight="700">75 ms</text><rect x="10.0" y="34" width="38.0" height="32" fill="#6aaeff" stroke="#0f1419" stroke-width="2"/><text x="29" y="56" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">15</text><rect x="48.0" y="34" width="25.3" height="32" fill="#facc15" stroke="#0f1419" stroke-width="2"/><text x="60.7" y="56" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">10</text><rect x="73.3" y="34" width="101.3" height="32" fill="#c084fc" stroke="#0f1419" stroke-width="2"/><text x="124" y="56" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">40</text><rect x="174.7" y="34" width="25.3" height="32" fill="#34d399" stroke="#0f1419" stroke-width="2"/><text x="187.3" y="56" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">10</text><text x="10" y="97" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Time set aside</text><text x="390" y="97" font-size="15" text-anchor="end" fill="#facc15" font-weight="700">150 ms</text><rect x="10.0" y="106" width="380.0" height="32" fill="#94a3b8" stroke="#0f1419" stroke-width="2"/><text x="200" y="128" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">150</text><rect x="10" y="158" width="14" height="14" rx="3" fill="#6aaeff"/><text x="32" y="170" font-size="14" text-anchor="start" fill="#e6edf3" font-weight="400">network</text><rect x="203" y="158" width="14" height="14" rx="3" fill="#facc15"/><text x="225" y="170" font-size="14" text-anchor="start" fill="#e6edf3" font-weight="400">read the state</text><rect x="10" y="182" width="14" height="14" rx="3" fill="#c084fc"/><text x="32" y="194" font-size="14" text-anchor="start" fill="#e6edf3" font-weight="400">model</text><rect x="203" y="182" width="14" height="14" rx="3" fill="#34d399"/><text x="225" y="194" font-size="14" text-anchor="start" fill="#e6edf3" font-weight="400">record</text><rect x="10" y="206" width="14" height="14" rx="3" fill="#94a3b8"/><text x="32" y="218" font-size="14" text-anchor="start" fill="#e6edf3" font-weight="400">allowed</text></svg>
+'''
+[[visuais]]
+id = "saude"
+secao = "lembrar"
+titulo = "A good time and an old state appear together"
+como = "Scoreboard while the counter is stopped. The two numbers on the left look healthy; the ones on the right tell what is wrong."
+alt = "Answer in 75 milliseconds within the limit and model in 40; state 900 seconds old, above the limit of 60, and decisions made by the local rule"
+quadro = '''
+{"tipo": "indicadores", "itens": [{"rotulo": "answer", "valor": "75 ms", "nota": "limit of 150", "bom": "sim"}, {"rotulo": "age of the state", "valor": "900 s", "nota": "limit of 60", "bom": "nao"}, {"rotulo": "model", "valor": "40 ms", "nota": "same as always", "bom": "sim"}, {"rotulo": "mode in use", "valor": "rule", "nota": "agreed beforehand", "bom": "nada"}]}
 '''

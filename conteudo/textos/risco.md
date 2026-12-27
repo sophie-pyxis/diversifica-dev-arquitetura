@@ -189,34 +189,31 @@ A pergunta final do desafio da primeira passada foi quanto a cooperativa suporta
 
 Com esse número, cada resposta ganha uma segunda nota. O contrato com o fornecedor também foi lido com atenção: ele paga metade da perda, **até o limite de 20.000**. O teste reduz todas as chances a um quarto.
 
-```python rodar
-cenarios = [(0.12, 5_000), (0.06, 45_000), (0.02, 135_000)]
+Primeiro, o que o contrato deixa para a cooperativa em cada cenário:
 
+| Cenário | Perda | O fornecedor paga | Fica com a cooperativa |
+|---|---|---|---|
+| A | 5.000 | 2.500, a metade | 2.500 |
+| B | 45.000 | 20.000, porque a metade seria 22.500 e passa do limite | 25.000 |
+| C | 135.000 | 20.000, o limite | 115.000 |
 
-def contrato(perda):
-    return perda - min(perda / 2, 20_000)
+Depois, a média de cada resposta: o custo pago antes, mais a perda que sobra em cada cenário vezes a chance que sobra. Para **dividir**, a conta é
 
+$$ 1.500 + 0{,}12 \times 2.500 + 0{,}06 \times 25.000 + 0{,}02 \times 115.000 = 1.500 + 4.100 = 5.600 $$
 
-respostas = [
-    ("aceitar", 0, 1.00, False),
-    ("reduzir", 2_000, 0.25, False),
-    ("dividir", 1_500, 1.00, True),
-    ("as duas", 3_500, 0.25, True),
-    ("evitar", 5_000, 0.00, False),
-]
-print("resposta | média | passa de 40 mil | pior")
-for nome, custo, sobra, divide in respostas:
-    media, estouro, pior = custo, 0, 0
-    for chance, perda in cenarios:
-        fica = contrato(perda) if divide else perda
-        media += chance * sobra * fica
-        if sobra and fica > 40_000:
-            estouro += chance * sobra
-        pior = max(pior, fica if sobra else 0)
-    print(f"{nome} | {media:.0f} | {estouro:.1%} | {pior:.0f}")
-```
+Para **as duas**, o custo é $2.000 + 1.500 = 3.500$, e os 4.100 caem a um quarto: $3.500 + 1.025 = 4.525$. Feita para as cinco respostas, a conta dá:
 
-A tabela que sai reorganiza a conversa.
+| Resposta | Custo antes | Perda média que sobra | Média total | Chance de passar de 40.000 | Pior perda |
+|---|---|---|---|---|---|
+| Aceitar | 0 | 6.000 | 6.000 | 8% | 135.000 |
+| Reduzir | 2.000 | 1.500 | 3.500 | 2% | 135.000 |
+| Dividir | 1.500 | 4.100 | 5.600 | 2% | 115.000 |
+| As duas | 3.500 | 1.025 | 4.525 | 0,5% | 115.000 |
+| Evitar | 5.000 | 0 | 5.000 | 0% | 0 |
+
+A pior perda não soma o custo pago antes. Refaça uma das linhas no papel ou em uma planilha, e depois troque o limite do contrato por 60.000: a linha de dividir muda bastante.
+
+A tabela reorganiza a conversa.
 
 - **Reduzir** continua com a menor média, 3.500. A chance de passar da reserva cai de 8% para 2%.
 - **Dividir** quase não compensa: média de 5.600. O teto do contrato fez o fornecedor cobrir metade da perda pequena e uma fatia modesta da grande. A proteção termina onde ela mais faz falta.
@@ -459,11 +456,11 @@ O caso não prova que gestão de risco é inútil. O cálculo funcionou: apontou
 :::
 
 ## A cadeia de três partes também simplifica
-O molde desta aula tem um custo, e é melhor dizê-lo do que esperar que alguém descubra. Ele desenha uma linha reta: causa, evento, consequência. Muitos estragos são laços.
+O molde desta aula tem um custo, e é melhor dizê-lo do que esperar que alguém descubra. Ele desenha uma linha reta: causa, evento, consequência. Muitos estragos andam em círculo.
 
 Na cooperativa: um peso errado gera reclamação; a reclamação gera conferência dupla; a conferência gera fila; a fila gera pressa; a pressa gera peso errado. Onde está a causa? Em qualquer ponto, conforme onde se começa a contar. Fran Ackermann e colegas criticam as listas de risco por isso: elas tratam cada linha como independente, enquanto na prática os riscos se alimentam, e o efeito de dois pode ser maior que a soma dos efeitos de cada um [@ackermann2014, p. 3].
 
-O uso honesto é por camadas. Escreva cada risco em três partes, para poder agir. Depois ponha as linhas lado a lado e desenhe setas entre elas. Uma consequência que aparece como causa de outra linha é o começo de um laço. É ali que uma ação só pode aliviar várias linhas, e também onde uma ação bem-intencionada pode piorar tudo, como a conferência dupla que cria a fila.
+O uso honesto é por camadas. Escreva cada risco em três partes, para poder agir. Depois ponha as linhas lado a lado e desenhe setas entre elas. Uma consequência que aparece como causa de outra linha é o começo de um círculo. É ali que uma ação só pode aliviar várias linhas, e também onde uma ação bem-intencionada pode piorar tudo, como a conferência dupla que cria a fila.
 
 A causa única tem ainda um efeito humano. "Digitação errada" aponta para uma pessoa. "Turno de doze horas, tela que não mostra o peso anterior e fila de caminhões" aponta para escolhas de quem organiza o trabalho. Se todas as causas da sua lista são distrações de alguém, a lista parou cedo demais.
 

@@ -118,37 +118,34 @@ Uma linha pode estar verde por quatro razões: foi tratada, nunca foi grave, nin
 
 # rodar
 ## Quatro perguntas que o registro responde sozinho
-A equipe de Rio Manso gastava metade da reunião descobrindo **que linha** olhar. Decidiu que o registro faria isso antes. A consulta abaixo usa SQL, a linguagem de perguntas a tabelas. Você pode ler só o resultado. Ela aplica quatro testes em ordem e para no primeiro que der positivo.
+A equipe de Rio Manso gastava metade da reunião descobrindo **que linha** olhar. Decidiu que o registro faria isso antes. Cada linha passa por quatro testes, em ordem, e para no primeiro que der positivo.
 
 1. Falta dono ou prazo?
 2. O prazo da ação passou?
 3. A revisão passou do ciclo combinado (7, 30 ou 90 dias)?
 4. A nota está igual à da revisão anterior?
 
-```sql rodar
-create table registro (
-  id text, risco text, nivel text, dono text,
-  prazo date, visto date, nota_antes int, nota int);
-insert into registro values
- ('R1','site lento','alto','Iara','2027-03-20','2027-03-08',20,20),
- ('R2','endereço errado','médio',null,null,'2027-02-20',9,9),
- ('R3','carta atrasada','baixo','Davi','2027-03-01','2027-01-05',4,4),
- ('R4','dados expostos','alto','Iara','2027-02-10','2027-03-08',15,15),
- ('R5','escola sem luz','médio','Iara','2027-03-12','2027-01-20',8,8),
- ('R6','sem intérprete','médio','Noa','2027-03-30','2027-03-01',12,6);
-with s as (
-  select *, date '2027-03-10' as hoje,
-    case nivel when 'alto' then 7 when 'médio' then 30
-         else 90 end as ciclo
-  from registro)
-select id, risco, coalesce(dono, '(ninguém)') as dono,
-  case when dono is null or prazo is null then 'incompleta'
-       when prazo < hoje then 'ação vencida'
-       when visto + ciclo < hoje then 'revisão vencida'
-       when nota = nota_antes then 'nada mudou'
-       else 'andando' end as pergunta
-from s order by id;
-```
+Este é o registro no dia 10 de março de 2027. A última coluna compara a nota da revisão anterior com a de agora.
+
+| Linha | Risco | Nível | Dono | Prazo da ação | Vista em | Nota antes e agora |
+|---|---|---|---|---|---|---|
+| R1 | site lento | alto | Iara | 20 de março | 8 de março | 20 e 20 |
+| R2 | endereço errado | médio | (ninguém) | em branco | 20 de fevereiro | 9 e 9 |
+| R3 | carta atrasada | baixo | Davi | 1º de março | 5 de janeiro | 4 e 4 |
+| R4 | dados expostos | alto | Iara | 10 de fevereiro | 8 de março | 15 e 15 |
+| R5 | escola sem luz | médio | Iara | 12 de março | 20 de janeiro | 8 e 8 |
+| R6 | sem intérprete | médio | Noa | 30 de março | 1º de março | 12 e 6 |
+
+Antes de seguir, cubra a tabela de baixo e aplique os quatro testes a cada linha, com um lápis.
+
+| Linha | O que os testes encontram | Pergunta |
+|---|---|---|
+| R1 | Prazo no futuro, vista há 2 dias de um ciclo de 7, nota igual | nada mudou |
+| R2 | Falta dono e falta prazo | incompleta |
+| R3 | O prazo passou há 9 dias | ação vencida |
+| R4 | O prazo passou há 28 dias | ação vencida |
+| R5 | Prazo no futuro, vista há 49 dias de um ciclo de 30 | revisão vencida |
+| R6 | Prazo no futuro, vista há 9 dias de um ciclo de 30, nota menor | andando |
 
 Leia as seis respostas.
 
@@ -158,7 +155,7 @@ Leia as seis respostas.
 - **R1, nada mudou.** Está tudo em ordem, e a nota é a mesma de antes. Pode ser normal: o teste ainda não ocorreu. Se aparecer assim por três revisões, a ação não está mexendo no risco.
 - **R6, andando.** Noa conseguiu intérprete para duas escolas, e a nota caiu de 12 para 6. É a única linha que mostra um risco diminuindo.
 
-Repare no nome da última coluna. A consulta devolve uma **pergunta**, e não uma nota para a pessoa. "Ação vencida" abre uma conversa sobre o que travou. A mesma tabela, chamada de "atrasados por responsável", ensina a mentir na data.
+Repare no nome da última coluna. A conferência devolve uma **pergunta**, e não uma nota para a pessoa. "Ação vencida" abre uma conversa sobre o que travou. A mesma tabela, chamada de "atrasados por responsável", ensina a mentir na data.
 
 Repare também em Iara: três das seis linhas são dela, incluindo as duas de nível alto. O registro não mostra isso na leitura linha por linha. Mostra quando se agrupa por dono. Quem sempre aceita acaba com tudo, e a prefeitura ganha um risco que não está escrito: Iara adoecer em março.
 
@@ -218,9 +215,9 @@ Duas conclusões sobrevivem à imprecisão das entradas.
 O que o modelo ignora também importa. Alguns riscos avisam. Se existe um sinal automático, como a fila do site passando de mil pessoas, a revisão marcada pode ser rara, porque o sinal chama. O melhor investimento em um risco grave costuma ser trocar a agenda por um alarme.
 
 ## A reunião de vinte minutos, com o papel de cada um
-Com a consulta pronta, a equipe refez o encontro. Os tempos são sugestão da aula.
+Com os quatro testes prontos, a equipe refez o encontro. Os tempos são sugestão da aula.
 
-1. **Véspera (automático).** A consulta roda. Cada dono recebe só as suas linhas, com a pergunta. Quem consegue responder por escrito responde.
+1. **Véspera.** Os quatro testes passam por todas as linhas, à mão ou em uma planilha. Cada dono recebe só as suas linhas, com a pergunta. Quem consegue responder por escrito responde.
 2. **Minutos 0 a 2.** Alguém lê em voz alta o que mudou no mundo desde a última vez: uma escola fechou, o contrato foi assinado. Vem antes das linhas, porque pode mudar várias.
 3. **Minutos 2 a 12.** Só as linhas com pergunta aberta. O dono fala primeiro, em três frases: o que fiz, o que descobri, do que preciso.
 4. **Minutos 12 a 16.** O que precisa subir. Para cada pedido: a quem, até quando e quem leva.
@@ -334,23 +331,24 @@ Imagine dez riscos, cada um com 10% de chance. Compare dois mundos:
 - **Separados.** Cada um depende da sua própria causa.
 - **Juntos.** Uma vez em dez, o ano é ruim, com corte de verba no meio do caminho, e cada risco sobe para 55%. Nos outros anos, cada um tem 5%.
 
-Nos dois mundos, cada linha do registro diz "10%": $0{,}1 \times 0{,}55 + 0{,}9 \times 0{,}05 = 0{,}10$. O programa calcula a chance de ocorrerem ao menos 1, 4 ou 6 riscos no mesmo ano.
+Nos dois mundos, cada linha do registro diz "10%": $0{,}1 \times 0{,}55 + 0{,}9 \times 0{,}05 = 0{,}10$. Qual é a chance de ocorrerem ao menos 1, 4 ou 6 riscos no mesmo ano?
 
-```python rodar
-from math import comb
+Comece pelo caso de ao menos 1, que cabe em uma linha: é tudo menos a chance de nenhum ocorrer. No mundo separado, $1 - 0{,}9^{10} = 65{,}13\%$. No mundo junto, faça a conta para cada tipo de ano e pese pela frequência. No ano ruim, $1 - 0{,}45^{10} = 99{,}97\%$. No ano bom, $1 - 0{,}95^{10} = 40{,}13\%$. O resultado é $0{,}1 \times 99{,}97\% + 0{,}9 \times 40{,}13\% = 46{,}11\%$.
 
+Para 4 ou mais e 6 ou mais, some as chances de cada quantidade exata. A de ocorrerem exatamente $i$ entre dez, com chance $p$ cada um, é
 
-def ao_menos(k, n, p):
-    return sum(comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(k, n + 1))
+$$ \binom{10}{i} \, p^{i} (1 - p)^{10 - i} $$
 
+Uma planilha traz essa conta pronta, com o nome de distribuição binomial. Os resultados:
 
-n = 10
-separados = [ao_menos(k, n, 0.10) for k in range(n + 1)]
-juntos = [0.1 * ao_menos(k, n, 0.55) + 0.9 * ao_menos(k, n, 0.05) for k in range(n + 1)]
-print("média:", round(sum(separados[1:]), 2), round(sum(juntos[1:]), 2))
-for k in (1, 4, 6):
-    print(f"{k} ou mais: {separados[k]:.2%} | {juntos[k]:.2%}")
-```
+| No mesmo ano | Separados | Ano ruim (55%) | Ano bom (5%) | Juntos |
+|---|---|---|---|---|
+| 1 ou mais | 65,13% | 99,97% | 40,13% | 46,11% |
+| 4 ou mais | 1,28% | 89,80% | 0,10% | 9,07% |
+| 6 ou mais | 0,01% | 50,44% | menos de 0,01% | 5,04% |
+| Média de riscos | 1 | 5,5 | 0,5 | 1 |
+
+A última coluna é sempre um décimo do ano ruim mais nove décimos do ano bom.
 
 A média é a mesma, um risco por ano. A chance de o ano passar limpo até **melhora** no mundo em que andam juntos. E a chance de quatro ou mais no mesmo ano sobe de 1,3% para 9,1%, sete vezes mais. De seis ou mais, de 0,01% para 5%.
 
@@ -401,7 +399,7 @@ A lei às vezes já decidiu. No trabalho, o programa de riscos precisa estar dis
 
 Quando em dúvida, comece pelo lado de quem corre o risco: escreva a linha que você gostaria de ter lido se fosse com você. Depois retire o que ajudaria um ataque.
 
-## Em um time de software, a linha pode morar perto do código
+## Em um time de software, a linha pode morar perto do sistema
 Um registro em uma planilha do escritório fica longe de quem percebe o risco primeiro, que é quem mexe no sistema. Times que guardam decisões e documentos no repositório podem guardar ali também os riscos técnicos: um arquivo por risco, com os mesmos campos. Ganham três coisas de graça: o histórico de versões, com autor e data; a revisão por outra pessoa antes de mudar uma situação; e a ligação direta com a tarefa, o teste e o incidente.
 
 Há um preço. Quem não usa o repositório não lê: a diretora, a escola, a família. Então o arquivo é a memória, e alguém precisa publicar o recorte para os outros. Riscos que não são técnicos, como a falta de intérprete, não deveriam ir para lá.

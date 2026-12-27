@@ -118,37 +118,34 @@ A line may be green for four reasons: it was treated, it was never serious, nobo
 
 # rodar
 ## Four questions the register answers on its own
-The Rio Manso team used to spend half the meeting finding out **which line** to look at. It decided that the register would do that beforehand. The query below uses SQL, the language for asking questions of tables. You can read only the result. It applies four tests in order and stops at the first that comes out positive.
+The Rio Manso team used to spend half the meeting finding out **which line** to look at. It decided that the register would do that beforehand. Each line goes through four tests, in order, and stops at the first that comes out positive.
 
 1. Is an owner or a date missing?
 2. Has the action's date passed?
 3. Has the review gone past the agreed rhythm (7, 30 or 90 days)?
 4. Is the score the same as in the previous review?
 
-```sql rodar
-create table register (
-  id text, risk text, level text, owner text,
-  due date, seen date, score_before int, score int);
-insert into register values
- ('R1','slow site','high','Iara','2027-03-20','2027-03-08',20,20),
- ('R2','wrong address','medium',null,null,'2027-02-20',9,9),
- ('R3','late letter','low','Davi','2027-03-01','2027-01-05',4,4),
- ('R4','data exposed','high','Iara','2027-02-10','2027-03-08',15,15),
- ('R5','school no power','medium','Iara','2027-03-12','2027-01-20',8,8),
- ('R6','no interpreter','medium','Noa','2027-03-30','2027-03-01',12,6);
-with s as (
-  select *, date '2027-03-10' as today,
-    case level when 'high' then 7 when 'medium' then 30
-         else 90 end as cycle
-  from register)
-select id, risk, coalesce(owner, '(nobody)') as owner,
-  case when owner is null or due is null then 'incomplete'
-       when due < today then 'action overdue'
-       when seen + cycle < today then 'review overdue'
-       when score = score_before then 'nothing changed'
-       else 'moving' end as question
-from s order by id;
-```
+This is the register on 10 March 2027. The last column compares the score at the previous review with the score now.
+
+| Line | Risk | Level | Owner | Action due | Reviewed on | Score before and now |
+|---|---|---|---|---|---|---|
+| R1 | slow site | high | Iara | 20 March | 8 March | 20 and 20 |
+| R2 | wrong address | medium | (nobody) | blank | 20 February | 9 and 9 |
+| R3 | late letter | low | Davi | 1 March | 5 January | 4 and 4 |
+| R4 | data exposed | high | Iara | 10 February | 8 March | 15 and 15 |
+| R5 | school without power | medium | Iara | 12 March | 20 January | 8 and 8 |
+| R6 | no interpreter | medium | Noa | 30 March | 1 March | 12 and 6 |
+
+Before going on, cover the table below and apply the four tests to each line, with a pencil.
+
+| Line | What the tests find | Question |
+|---|---|---|
+| R1 | Date in the future, reviewed 2 days ago on a rhythm of 7, same score | nothing changed |
+| R2 | No owner and no date | incomplete |
+| R3 | The date passed 9 days ago | action overdue |
+| R4 | The date passed 28 days ago | action overdue |
+| R5 | Date in the future, reviewed 49 days ago on a rhythm of 30 | review overdue |
+| R6 | Date in the future, reviewed 9 days ago on a rhythm of 30, lower score | moving |
 
 Read the six answers.
 
@@ -158,7 +155,7 @@ Read the six answers.
 - **R1, nothing changed.** Everything is in order, and the score is the same as before. It may be normal: the test has not taken place yet. If it comes out like this for three reviews, the action is not touching the risk.
 - **R6, moving.** Noa found interpreters for two schools, and the score fell from 12 to 6. It is the only line that shows a risk shrinking.
 
-Notice the name of the last column. The query returns a **question**, and not a grade for the person. "Action overdue" opens a conversation about what got stuck. The same table, headed "late items by person responsible", teaches people to lie about the date.
+Notice the name of the last column. The check returns a **question**, and not a grade for the person. "Action overdue" opens a conversation about what got stuck. The same table, headed "late items by person responsible", teaches people to lie about the date.
 
 Notice Iara as well: three of the six lines are hers, including both high-level ones. The register does not show this when read line by line. It shows it when grouped by owner. The person who always accepts ends up with everything, and the council gains a risk that is not written down: Iara falling ill in March.
 
@@ -218,9 +215,9 @@ Two conclusions survive the imprecision of the inputs.
 What the model leaves out matters as well. Some risks give warning. If there is an automatic signal, such as the site's queue going past a thousand people, the scheduled review can be rare, because the signal calls. The best investment in a serious risk is often to replace the diary with an alarm.
 
 ## The twenty-minute meeting, with a part for each person
-With the query ready, the team redesigned the meeting. The times are this lesson's suggestion.
+With the four tests ready, the team redesigned the meeting. The times are this lesson's suggestion.
 
-1. **The day before (automatic).** The query runs. Each owner receives only their own lines, with the question. Those who can answer in writing do so.
+1. **The day before.** The four tests go through every line, by hand or in a spreadsheet. Each owner receives only their own lines, with the question. Those who can answer in writing do so.
 2. **Minutes 0 to 2.** Someone reads aloud what has changed in the world since last time: a school closed, the contract was signed. It comes before the lines, because it may change several.
 3. **Minutes 2 to 12.** Only the lines with an open question. The owner speaks first, in three sentences: what I did, what I found out, what I need.
 4. **Minutes 12 to 16.** What has to go up. For each request: to whom, by when and who takes it.
@@ -334,23 +331,24 @@ Imagine ten risks, each with a 10% likelihood. Compare two worlds:
 - **Apart.** Each one depends on its own cause.
 - **Together.** One year in ten is a bad year, with funds cut halfway through, and each risk rises to 55%. In the other years, each has 5%.
 
-In both worlds, every line in the register says "10%": $0.1 \times 0.55 + 0.9 \times 0.05 = 0.10$. The program works out the likelihood of at least 1, 4 or 6 risks occurring in the same year.
+In both worlds, every line in the register says "10%": $0.1 \times 0.55 + 0.9 \times 0.05 = 0.10$. What is the likelihood of at least 1, 4 or 6 risks occurring in the same year?
 
-```python rodar
-from math import comb
+Start with the case of at least 1, which fits on one line: it is everything except the chance that none occurs. In the world apart, $1 - 0.9^{10} = 65.13\%$. In the world together, do the sum for each kind of year and weigh it by how often it comes. In the bad year, $1 - 0.45^{10} = 99.97\%$. In the good year, $1 - 0.95^{10} = 40.13\%$. The result is $0.1 \times 99.97\% + 0.9 \times 40.13\% = 46.11\%$.
 
+For 4 or more and 6 or more, add up the chances of each exact number. The chance of exactly $i$ occurring out of ten, each with likelihood $p$, is
 
-def at_least(k, n, p):
-    return sum(comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(k, n + 1))
+$$ \binom{10}{i} \, p^{i} (1 - p)^{10 - i} $$
 
+A spreadsheet has this sum ready made, under the name binomial distribution. The results:
 
-n = 10
-apart = [at_least(k, n, 0.10) for k in range(n + 1)]
-together = [0.1 * at_least(k, n, 0.55) + 0.9 * at_least(k, n, 0.05) for k in range(n + 1)]
-print("mean:", round(sum(apart[1:]), 2), round(sum(together[1:]), 2))
-for k in (1, 4, 6):
-    print(f"{k} or more: {apart[k]:.2%} | {together[k]:.2%}")
-```
+| In the same year | Apart | Bad year (55%) | Good year (5%) | Together |
+|---|---|---|---|---|
+| 1 or more | 65.13% | 99.97% | 40.13% | 46.11% |
+| 4 or more | 1.28% | 89.80% | 0.10% | 9.07% |
+| 6 or more | 0.01% | 50.44% | less than 0.01% | 5.04% |
+| Mean number of risks | 1 | 5.5 | 0.5 | 1 |
+
+The last column is always one tenth of the bad year plus nine tenths of the good year.
 
 The mean is the same, one risk a year. The chance of a clean year even **improves** in the world where they move together. And the likelihood of four or more in the same year rises from 1.3% to 9.1%, seven times more. Of six or more, from 0.01% to 5%.
 
@@ -401,7 +399,7 @@ Sometimes the law has already decided. At work, in Brazil, the risk programme ha
 
 When in doubt, start from the side of the person who runs the risk: write the line you would like to have read if it were you. Then take out what would help an attack.
 
-## In a software team, the line can live near the code
+## In a software team, the line can live near the system
 A register in an office spreadsheet is far from the people who notice the risk first, who are the ones working on the system. Teams that keep decisions and documents in the repository can keep technical risks there too: one file per risk, with the same fields. They gain three things at no cost: the version history, with author and date; review by another person before a status changes; and a direct link to the task, the test and the incident.
 
 There is a price. Those who do not use the repository do not read it: the director, the school, the family. So the file is the memory, and someone has to publish the extract for the others. Risks that are not technical, such as the lack of an interpreter, should not go there.

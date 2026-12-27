@@ -89,9 +89,15 @@ for caso in pedido["casos"]:
     try:
         if faltam:
             raise NameError("faltou " + ", ".join(faltam))
-        with contextlib.redirect_stdout(io.StringIO()):
+        impresso = io.StringIO()
+        with contextlib.redirect_stdout(impresso):
             exec(compile(ast.fix_missing_locations(arvore), "exercicio.py", "exec"), casa)
         for expr, quer in caso["espera"].items():
+            if expr == "saida":  # o que apareceu na tela, sem contar espaços no fim das linhas
+                limpo = "\n".join(x.rstrip() for x in impresso.getvalue().strip().splitlines())
+                respostas.append({"da": caso["da"], "expr": expr, "quer": quer, "veio": limpo,
+                                  "passou": limpo == quer.strip()})
+                continue
             veio, certo = eval(expr, casa), eval(quer)
             respostas.append({"da": caso["da"], "expr": expr, "quer": quer, "veio": repr(veio),
                               "passou": type(veio) is type(certo) and veio == certo})

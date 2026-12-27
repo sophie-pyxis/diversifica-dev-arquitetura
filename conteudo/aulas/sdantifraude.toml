@@ -7,70 +7,90 @@ A salva-vidas não conta as pessoas na água uma por uma quando alguém pergunta
 Se desce uma neblina, o que ela viu há quinze minutos não vale mais. Ela não chuta. Troca a bandeira para a cor combinada, e todos sabem o que fazer até a vista abrir.
 """
 
+linguagem = "texto"
+
 [preveja]
 intro = """
-**O caso.** O Banco Pitanga é fictício. Ele avalia 8 milhões de Pix por dia, com pico de 8 vezes a média, e reservou 150 ms para a decisão. O Manual de Tempos do Pix, versão 7.0, lido em 26/12/2026, dá 40 segundos como limite máximo para um Pix no canal primário; a avaliação é uma fração pequena disso.
+**O caso.** O Banco Pitanga é fictício. Ele avalia 8 milhões de Pix por dia e reservou 150 ms para a decisão. O Manual de Tempos do Pix, versão 7.0, lido em 26/12/2026, dá 40 segundos como limite máximo para um Pix no canal primário; a avaliação é uma fração pequena disso.
 
 O **estado** é o resumo recente de cada conta, como "3 Pix nos últimos 10 minutos". Volumes, tempos e o limite de 60 segundos são inventados. A soma dos tempos é uma aproximação: percentis de etapas não se somam com exatidão.
 """
 codigo = '''
-pix_por_dia, fator_pico, limite_ms = 8_000_000, 8, 150
-etapas = {"rede": 15, "ler estado": 10, "modelo": 40, "registrar": 10}
-pico = pix_por_dia / 86_400 * fator_pico
-caminho = sum(etapas.values())
-em_voo = pico * caminho / 1000
-print(f"Pico: {pico:.0f} por segundo")
-print(f"Caminho: {caminho} de {limite_ms} ms, {em_voo:.0f} em voo")
-for idade in [2, 40, 900]:
-    modo = "modelo" if idade <= 60 else "regra local"
-    print(f"Estado com {idade} s de atraso: {modo}")
+São 8 milhões de Pix por dia, com pico de 8 vezes a média.
+A decisão tem até 150 ms.
+O caminho: rede 15 ms, ler o estado 10 ms, modelo 40 ms, registrar 10 ms.
+Estado com até 60 segundos de atraso: vale a nota do modelo.
+Estado mais velho do que isso: vale a regra local.
+Agora: o contador de Pix por conta está parado há 15 minutos.
 '''
-pergunta = "O contador de Pix por conta travou há 15 minutos, e o modelo continua respondendo em 40 ms. O banco usa a nota do modelo ou a regra local?"
-resposta = "A regra local. O modelo está rápido e cego: com estado de 900 segundos, ele não vê os Pix dos últimos 15 minutos. Responder no prazo não prova que a resposta é boa."
+pergunta = "O modelo continua respondendo em 40 ms. O banco usa a nota do modelo ou a regra local?"
+resposta = "A regra local. O modelo está rápido e cego: com um estado de 900 segundos, ele não vê os Pix dos últimos 15 minutos. Responder no prazo não prova que a resposta é boa."
 
 [rodar]
-intro = "São duas checagens. A primeira é o tempo do caminho, com folga de 75 ms. A segunda é a idade do estado. Só a segunda muda o modo."
+intro = "Acompanhe Bento desenhando em etapas, com Yara do outro lado da mesa. São duas checagens: o tempo do caminho e a idade do estado. Repare em qual delas muda o modo de decidir."
+[[rodar.passos]]
+titulo = "Etapa 1: uma caixa só"
+texto = "\"O Pix chega, eu pergunto ao banco de dados o histórico da conta e decido.\" Bento soma os tempos em voz alta e trava. Contar os Pix da conta a cada pagamento é uma consulta pesada no sistema que move o dinheiro."
+[[rodar.passos]]
+titulo = "A conta do pico"
+texto = "8 milhões ÷ 86.400 segundos dão 93 por segundo; vezes 8, 741 no pico. \"Setecentas consultas pesadas por segundo\", diz Yara. \"E bem na hora em que o golpe também se esconde.\""
+[[rodar.passos]]
+titulo = "Etapa 2: o estado já pronto"
+texto = "Bento separa em dois caminhos. Um conta os eventos o tempo todo e deixa o resumo pronto. O outro só lê. Ler leva 10 ms. O caminho rápido soma 15 + 10 + 40 + 10 = 75 ms, metade do prazo."
+[[rodar.passos]]
+titulo = "Yara para o contador"
+texto = "\"O contador travou há quinze minutos. O que o seu desenho faz?\" Bento olha os 75 ms e responde: \"Continua decidindo no prazo\". Yara espera. Ele relê a própria frase e percebe: no prazo, e errado."
+[[rodar.passos]]
+titulo = "Etapa 3: a idade do estado"
+texto = "Ele escreve um número ao lado da caixa do estado: \"vale até 60 s\". Com 2 segundos de atraso, modelo. Com 40, modelo. Com 900, regra local, combinada antes, em tempo de calma."
+[[rodar.passos]]
+titulo = "O que o painel precisa mostrar"
+texto = "\"Como alguém fica sabendo?\", pergunta Yara. O painel ganha dois números: a idade do estado e a parcela de decisões por regra. Bento conclui que começou pela velocidade, e o risco estava na idade."
 
 [[linhas]]
 n = 1
-faz = "Guarda volume, fator de pico e limite de tempo."
-porque = "São os três números que você confirma com quem trouxe o caso."
+faz = "Diz o volume e o pico."
+porque = "São 741 por segundo na pior hora. É um dos números que você confirma com quem trouxe o caso."
 [[linhas]]
 n = 2
-faz = "Reparte o tempo entre as etapas."
-porque = "Ler o estado leva 10 ms porque ele já está pronto. Contar na hora levaria muito mais."
+faz = "Dá o prazo."
+porque = "Ele inclui folga para um dia ruim. Usar os 150 inteiros seria viver no limite."
 [[linhas]]
 n = 3
-faz = "Calcula os Pix por segundo no pico."
-porque = "É no pico que o golpe também se esconde."
+faz = "Reparte o tempo."
+porque = "Ler custa 10 ms porque o estado já está pronto. Contar na hora levaria muito mais."
 [[linhas]]
 n = 4
-faz = "Soma as etapas do caminho."
-porque = "A soma mostra a folga antes de escolher um modelo maior."
+faz = "Diz até quando o modelo enxerga."
+porque = "A troca foi combinada antes, e não no meio da queda."
 [[linhas]]
 n = 5
-faz = "Calcula quantas decisões estão abertas ao mesmo tempo."
-porque = "É a lei de Little. O resultado dimensiona os servidores."
+faz = "Diz o que entra no lugar."
+porque = "A pessoa recebe uma resposta, mesmo com uma peça parada."
 [[linhas]]
 n = 6
-faz = "Mostra o pico."
-porque = "Setecentos por segundo já dão uma ordem de grandeza para a conversa."
-[[linhas]]
-n = 7
-faz = "Mostra o tempo e as decisões em voo."
-porque = "Metade do tempo está livre, e ela protege contra um dia ruim."
-[[linhas]]
-n = 8
-faz = "Testa três idades do estado."
-porque = "Atraso normal, atraso tolerado e contador parado."
-[[linhas]]
-n = 9
-faz = "Escolhe o modo pela idade."
-porque = "A troca foi combinada antes, em tempo de calma."
-[[linhas]]
-n = 10
-faz = "Mostra o modo de cada caso."
-porque = "O painel precisa mostrar quantas decisões saíram por regra."
+faz = "Conta o que quebrou."
+porque = "Nada parece errado por fora: o tempo de resposta continua ótimo."
+
+[decida]
+situacao = "Yara questiona o limite: \"Por que **60 segundos**, e não outro número?\" No pico passam 741 Pix por segundo. No dia a dia o atraso é de 2 segundos, e às vezes chega a 40."
+pergunta = "Que limite você defende?"
+volta = "Nenhum limite é grátis: um troca golpe não visto por gente honesta esperando. Pergunte: **quantos Pix o modelo pode deixar de ver antes de a nota dele não valer?**"
+[[decida.opcoes]]
+nome = "5 segundos"
+acontece = "O modelo quase nunca decide às cegas. Toda vez que o atraso chega a 40 segundos, o banco cai na regra local."
+efeitos = [["melhora", "3,7 mil Pix", "é o máximo que o modelo deixa de ver no pico"], ["igual", "2 segundos", "de atraso normal cabem com folga"], ["piora", "40 segundos", "de atraso já fazem a regra reter gente honesta"]]
+leitura = "Protege contra o golpe rápido e troca de modo com frequência. Só vale se a regra local for boa."
+[[decida.opcoes]]
+nome = "60 segundos"
+acontece = "Os atrasos comuns passam. Uma queda de verdade muda o modo em um minuto."
+efeitos = [["melhora", "40 segundos", "de atraso ainda usam o modelo"], ["melhora", "1 minuto", "é o tempo até a regra assumir"], ["piora", "44 mil Pix", "podem passar sem que o modelo os veja, no pico"]]
+leitura = "É um meio-termo que se explica com dois números. Precisa ser revisto se o golpe comum couber dentro de um minuto."
+[[decida.opcoes]]
+nome = "15 minutos"
+acontece = "O banco quase nunca muda de modo. Uma parada curta passa sem ninguém notar, nem quem deveria."
+efeitos = [["melhora", "quase nenhuma", "pessoa honesta retida por regra"], ["igual", "75 ms", "de resposta, mesmo com o contador parado"], ["piora", "667 mil Pix", "podem passar sem que o modelo os veja, no pico"]]
+leitura = "Evita incomodar e confia demais em uma foto antiga. Serve para sinais que mudam devagar, como o tempo de conta aberta."
 
 [arquitetura]
 decisao = "Dois caminhos. No rápido, o Pix chega, o serviço lê o estado, aplica modelo e regras e responde. No outro, uma cópia do evento vai para uma fila durável e atualiza o contador da conta. Estado com mais de 60 segundos, ou modelo sem resposta em 100 ms, leva à regra local: aprovar valores baixos e reter o resto para análise. O custo estimado é de 90 mil por mês, ou 0,0004 por Pix, valores inventados. O preço é operar uma fila e aceitar um estado com alguns segundos de atraso."
@@ -95,45 +115,41 @@ motivo = "Recusada para decidir. Continua útil para treinar o modelo."
 [quebre]
 intro = "**O evento repetido.** A fila entrega cada evento pelo menos uma vez, então pode repetir. A regra retém a conta que passar de 3 Pix em 10 minutos. Esta pessoa fez 3."
 codigo = '''
-eventos = ["pix-a", "pix-b", "pix-b", "pix-c"]
-contador = 0
-for evento in eventos:
-    contador += 1
-print(f"Contagem: {contador}. {'Reter' if contador > 3 else 'Seguir'}")
+Chegou o evento Pix A. Contagem: 1.
+Chegou o evento Pix B. Contagem: 2.
+Chegou de novo o evento Pix B. Contagem: 3.
+Chegou o evento Pix C. Contagem: 4.
+4 é mais do que 3: a conta foi retida.
 '''
 ler = """
-A contagem dá 4 e uma cliente honesta tem o Pix retido. O evento `pix-b` chegou duas vezes, porque a confirmação se perdeu e a fila enviou de novo.
+Uma cliente honesta tem o Pix retido. O evento do Pix B chegou duas vezes, porque a confirmação se perdeu e a fila enviou de novo.
 
 Nenhuma peça falhou. O contador supôs uma entrega única que a fila nunca prometeu.
 """
 conserto = '''
-eventos = ["pix-a", "pix-b", "pix-b", "pix-c"]
-vistos = []
-for evento in eventos:
-    if evento not in vistos:
-        vistos.append(evento)
-contador = len(vistos)
-print(f"Contagem: {contador}. {'Reter' if contador > 3 else 'Seguir'}")
+Chegou o evento Pix A. É novo. Contagem: 1.
+Chegou o evento Pix B. É novo. Contagem: 2.
+Chegou de novo o evento Pix B. Já foi visto: a contagem fica em 2.
+Chegou o evento Pix C. É novo. Contagem: 3.
+3 não passa de 3: a conta segue.
 '''
-porque = "Cada Pix tem um identificador, e o contador ignora o que já viu. Em produção, guardam-se só os identificadores da janela de 10 minutos, para a memória não crescer sem fim."
+porque = "Cada Pix tem um identificador, e o contador ignora o que já viu. Em produção, guardam-se só os identificadores da janela de 10 minutos, para a memória não crescer sem fim. No quadro, escreva \"pode repetir\" ao lado da seta da fila: quem conduz costuma perguntar."
 
 [agora]
 pedido = """
-Um recebedor muito popular concentra 30% dos Pix do pico de 741 por segundo. O estado dele fica em uma partição que aguenta 100 atualizações por segundo.
+Um recebedor muito popular concentra 30% dos Pix do pico de 741 por segundo. O estado dele fica em um lugar só, que aguenta 100 atualizações por segundo.
 
-Em quantas partes você divide o contador dele? Mostre a carga de cada parte.
+Em quantas partes você divide o contador dele? Diga a carga de cada parte e o preço dessa divisão.
 """
-dica = "Calcule 30% de 741, divida por 100 e arredonde para cima com `math.ceil`."
+dica = "Calcule 30% de 741, divida por 100 e arredonde para cima. Depois pense em quem precisa do total."
 solucao = '''
-import math
-
-carga = 741 * 0.30
-partes = math.ceil(carga / 100)
-print(f"Carga do recebedor: {carga:.0f} por segundo")
-print(f"Partes: {partes}, com {carga / partes:.0f} por segundo cada")
-print(f"Para ler o total: somar {partes} contadores")
+Carga do recebedor: 741 × 0,30 = 222 por segundo.
+Partes: 222 ÷ 100 = 2,2. Arredondando para cima, 3.
+Cada parte recebe 222 ÷ 3 = 74 por segundo.
+Preço: para saber o total, é preciso ler e somar 3 contadores.
+Em voz alta: "divido só as contas que passam de 100 por segundo; as outras ficam como estão".
 '''
-explica = "Três partes, com 74 por segundo cada. O preço aparece na leitura: somar três contadores custa um pouco mais do que ler um. Faça isso só para as contas que precisam, não para todas."
+explica = "O preço aparece na leitura: somar três contadores custa um pouco mais do que ler um. Por isso a divisão vale só para as contas que precisam. Se o recebedor dobrar de tamanho, serão 5 partes, e a leitura começa a pesar."
 
 [lembrar]
 resumo = "Um caminho decide, outro prepara o estado; a idade do estado escolhe entre modelo e regra combinada."
@@ -173,6 +189,24 @@ svg = '''
 <svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect width="400" height="150" fill="#1b2f4a"/><path d="M0 118q25-14 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V176H0z" fill="#2563eb"/><path d="M0 170Q200 150 400 170V250H0z" fill="#e2c9a6"/><path d="M66 224L84 120H128L146 224M78 160H134M74 190H140" stroke="#7c4a1e" stroke-width="7" fill="none"/><rect x="74" y="112" width="64" height="10" rx="3" fill="#7c4a1e"/><circle cx="106" cy="70" r="12" fill="#8d5a3b"/><path d="M92 112V94q0-10 14-10t14 10v18z" fill="#facc15"/><path d="M116 92l22-12" stroke="#8d5a3b" stroke-width="6"/><rect x="134" y="70" width="18" height="10" rx="3" fill="#0b0f14"/><path d="M226 210V86" stroke="#f8fafc" stroke-width="5"/><path class="move" d="M226 88h48l-12 16 12 16h-48z" fill="#34d399"/><text x="232" y="234" font-size="17" text-anchor="middle" fill="#1d2630" font-weight="700">vejo bem</text><path d="M328 210V86" stroke="#f8fafc" stroke-width="5"/><path class="move" d="M328 88h48l-12 16 12 16h-48z" fill="#fb8b8b"/><text x="334" y="234" font-size="17" text-anchor="middle" fill="#1d2630" font-weight="700">não vejo</text></svg>
 '''
 [[visuais]]
+id = "sala"
+secao = "ideia"
+titulo = "Rápido para uns, certo para outros"
+como = "Pessoas ligadas à mesma decisão. Procure o que cada uma teme."
+alt = "Cliente quer o Pix na hora; a área de risco teme o golpe; a operação teme derrubar o sistema de pagamentos; Bento pergunta de quando é a informação"
+quadro = '''
+{"tipo": "pessoas", "falas": [{"nome": "Socorro", "papel": "cliente", "cor": "verde", "cabelo": "longo", "fala": "Estou no caixa, com fila atrás. O Pix precisa sair agora."}, {"nome": "Heitor", "papel": "risco", "cor": "vermelho", "cabelo": "curto", "fala": "Golpe também tem pressa. Em um minuto, a conta esvazia."}, {"nome": "Kenji", "papel": "operação", "cor": "cinza", "cabelo": "curto", "fala": "Só não façam conta pesada no banco dos pagamentos."}, {"nome": "Bento", "papel": "candidato", "cor": "azul", "cabelo": "curto", "fala": "O que sabemos desta conta, e de quando é essa informação?"}]}
+'''
+[[visuais]]
+id = "cresce"
+secao = "rodar"
+titulo = "O desenho cresce em três etapas"
+como = "Três momentos do mesmo quadro, de cima para baixo. As caixas amarelas com + são novas naquela etapa. A seta mostra por onde a informação anda."
+alt = "Na primeira etapa a decisão consulta o banco; na segunda, eventos alimentam um contador que deixa o estado pronto; na terceira, a decisão confere a idade do estado e pode usar a regra local"
+svg = '''
+<svg viewBox="0 0 400 286" font-family="system-ui"><rect width="400" height="286" fill="#0f1419"/><text x="10" y="25" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="600">1. Contar a cada Pix</text><rect x="10.0" y="39" width="112.0" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="3"/><text x="66" y="66" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Pix</text><circle cx="119.0" cy="39" r="8" fill="#facc15"/><text x="119" y="44" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">+</text><rect x="144.0" y="39" width="112.0" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="3"/><text x="200" y="66" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Decisão</text><circle cx="253.0" cy="39" r="8" fill="#facc15"/><text x="253" y="44" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">+</text><path d="M125.0 61H135.0" stroke="#a9bdd3" stroke-width="2.5"/><path d="M142.0 61l-9 -6v12z" fill="#a9bdd3"/><rect x="278.0" y="39" width="112.0" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="3"/><text x="334" y="57" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Banco de</text><text x="334" y="75" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">pagamento</text><circle cx="387.0" cy="39" r="8" fill="#facc15"/><text x="387" y="44" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">+</text><path d="M259.0 61H269.0" stroke="#a9bdd3" stroke-width="2.5"/><path d="M276.0 61l-9 -6v12z" fill="#a9bdd3"/><text x="10" y="117" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="600">2. O estado já vem pronto</text><rect x="10.0" y="131" width="78.5" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="3"/><text x="49.2" y="158" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Eventos</text><circle cx="85.5" cy="131" r="8" fill="#facc15"/><text x="85.5" y="136" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">+</text><rect x="110.5" y="131" width="78.5" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="3"/><text x="149.8" y="158" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Contador</text><circle cx="186.0" cy="131" r="8" fill="#facc15"/><text x="186" y="136" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">+</text><path d="M91.5 153H101.5" stroke="#a9bdd3" stroke-width="2.5"/><path d="M108.5 153l-9 -6v12z" fill="#a9bdd3"/><rect x="211.0" y="131" width="78.5" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="3"/><text x="250.2" y="158" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Estado</text><circle cx="286.5" cy="131" r="8" fill="#facc15"/><text x="286.5" y="136" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">+</text><path d="M192.0 153H202.0" stroke="#a9bdd3" stroke-width="2.5"/><path d="M209.0 153l-9 -6v12z" fill="#a9bdd3"/><rect x="311.5" y="131" width="78.5" height="44" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="1.5"/><text x="350.8" y="158" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="500">Decisão</text><path d="M292.5 153H302.5" stroke="#a9bdd3" stroke-width="2.5"/><path d="M309.5 153l-9 -6v12z" fill="#a9bdd3"/><text x="10" y="209" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="600">3. O estado tem idade</text><rect x="10.0" y="223" width="78.5" height="44" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="1.5"/><text x="49.2" y="250" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="500">Estado</text><rect x="110.5" y="223" width="78.5" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="3"/><text x="149.8" y="250" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Até 60 s?</text><circle cx="186.0" cy="223" r="8" fill="#facc15"/><text x="186" y="228" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">+</text><path d="M91.5 245H101.5" stroke="#a9bdd3" stroke-width="2.5"/><path d="M108.5 245l-9 -6v12z" fill="#a9bdd3"/><rect x="211.0" y="223" width="78.5" height="44" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="3"/><text x="250.2" y="241" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Senão,</text><text x="250.2" y="259" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">regra</text><circle cx="286.5" cy="223" r="8" fill="#facc15"/><text x="286.5" y="228" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">+</text><path d="M192.0 245H202.0" stroke="#a9bdd3" stroke-width="2.5"/><path d="M209.0 245l-9 -6v12z" fill="#a9bdd3"/><rect x="311.5" y="223" width="78.5" height="44" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="1.5"/><text x="350.8" y="250" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="500">Resposta</text><path d="M292.5 245H302.5" stroke="#a9bdd3" stroke-width="2.5"/><path d="M309.5 245l-9 -6v12z" fill="#a9bdd3"/></svg>
+'''
+[[visuais]]
 id = "caminhos"
 secao = "rodar"
 titulo = "O pagamento lê o estado; quem calcula é o outro caminho"
@@ -180,4 +214,22 @@ como = "As setas cheias são o caminho rápido, e os pontos andam depressa. As t
 alt = "Pix chega, passa pela decisão de 75 milissegundos e recebe resposta; uma cópia vai para os eventos, o contador por conta e o estado lido pela decisão"
 svg = '''
 <svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><rect x="12" y="14" width="112" height="52" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="68" y="45.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Pix chega</text><rect x="158" y="14" width="112" height="52" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="214" y="35.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Decisão</text><text x="214" y="55.5" font-size="15" text-anchor="middle" fill="#b9c5d2">75 ms</text><rect x="304" y="14" width="84" height="52" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="346" y="45.5" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">resposta</text><path d="M124 40L146 40" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M156 40L146.0 46.0L146.0 34.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" repeatCount="indefinite" path="M124 40L146 40"/></circle><path d="M270 40L292 40" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M302 40L292.0 46.0L292.0 34.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" repeatCount="indefinite" path="M270 40L292 40"/></circle><rect x="12" y="168" width="112" height="56" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="68" y="191.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Eventos</text><text x="68" y="211.5" font-size="15" text-anchor="middle" fill="#b9c5d2">fila durável</text><rect x="158" y="168" width="112" height="56" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="214" y="191.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Contador</text><text x="214" y="211.5" font-size="15" text-anchor="middle" fill="#b9c5d2">por conta</text><rect x="158" y="92" width="112" height="46" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="214" y="120.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Estado</text><path d="M68 66L68 156" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M68 166L62.0 156.0L74.0 156.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M68 66L68 156"/></circle><path d="M124 196L146 196" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M156 196L146.0 202.0L146.0 190.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M124 196L146 196"/></circle><path d="M214 168L214 150" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M214 140L220.0 150.0L208.0 150.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M214 168L214 150"/></circle><path d="M214 92L214 78" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M214 68L220.0 78.0L208.0 78.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" repeatCount="indefinite" path="M214 92L214 78"/></circle><text x="284" y="112" font-size="15" text-anchor="start" fill="#6aaeff">idade até 60 s</text><text x="284" y="132" font-size="15" text-anchor="start" fill="#6aaeff">senão, regra</text><text x="76" y="122" font-size="15" text-anchor="start" fill="#b9c5d2">cópia</text></svg>
+'''
+[[visuais]]
+id = "prazo"
+secao = "linhas"
+titulo = "O caminho usa metade do prazo"
+como = "Barras em milissegundos, na mesma escala. Em cima, as etapas; embaixo, o prazo reservado. O espaço que falta é a folga."
+alt = "Rede 15, ler o estado 10, modelo 40 e registrar 10 somam 75 milissegundos, metade do prazo de 150"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><text x="10" y="25" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Caminho</text><text x="390" y="25" font-size="15" text-anchor="end" fill="#facc15" font-weight="700">75 ms</text><rect x="10.0" y="34" width="38.0" height="32" fill="#6aaeff" stroke="#0f1419" stroke-width="2"/><text x="29" y="56" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">15</text><rect x="48.0" y="34" width="25.3" height="32" fill="#facc15" stroke="#0f1419" stroke-width="2"/><text x="60.7" y="56" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">10</text><rect x="73.3" y="34" width="101.3" height="32" fill="#c084fc" stroke="#0f1419" stroke-width="2"/><text x="124" y="56" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">40</text><rect x="174.7" y="34" width="25.3" height="32" fill="#34d399" stroke="#0f1419" stroke-width="2"/><text x="187.3" y="56" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">10</text><text x="10" y="97" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Prazo reservado</text><text x="390" y="97" font-size="15" text-anchor="end" fill="#facc15" font-weight="700">150 ms</text><rect x="10.0" y="106" width="380.0" height="32" fill="#94a3b8" stroke="#0f1419" stroke-width="2"/><text x="200" y="128" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">150</text><rect x="10" y="158" width="14" height="14" rx="3" fill="#6aaeff"/><text x="32" y="170" font-size="14" text-anchor="start" fill="#e6edf3" font-weight="400">rede</text><rect x="203" y="158" width="14" height="14" rx="3" fill="#facc15"/><text x="225" y="170" font-size="14" text-anchor="start" fill="#e6edf3" font-weight="400">ler o estado</text><rect x="10" y="182" width="14" height="14" rx="3" fill="#c084fc"/><text x="32" y="194" font-size="14" text-anchor="start" fill="#e6edf3" font-weight="400">modelo</text><rect x="203" y="182" width="14" height="14" rx="3" fill="#34d399"/><text x="225" y="194" font-size="14" text-anchor="start" fill="#e6edf3" font-weight="400">registrar</text><rect x="10" y="206" width="14" height="14" rx="3" fill="#94a3b8"/><text x="32" y="218" font-size="14" text-anchor="start" fill="#e6edf3" font-weight="400">prazo</text></svg>
+'''
+[[visuais]]
+id = "saude"
+secao = "lembrar"
+titulo = "Tempo bom e estado velho aparecem juntos"
+como = "Placar durante a parada do contador. Os dois números da esquerda parecem saudáveis; os da direita contam o que está errado."
+alt = "Resposta em 75 milissegundos dentro do prazo e modelo em 40; estado com 900 segundos, acima do limite de 60, e decisões por regra local"
+quadro = '''
+{"tipo": "indicadores", "itens": [{"rotulo": "resposta", "valor": "75 ms", "nota": "prazo de 150", "bom": "sim"}, {"rotulo": "idade do estado", "valor": "900 s", "nota": "limite de 60", "bom": "nao"}, {"rotulo": "modelo", "valor": "40 ms", "nota": "no tempo de sempre", "bom": "sim"}, {"rotulo": "modo em uso", "valor": "regra", "nota": "combinada antes", "bom": "nada"}]}
 '''

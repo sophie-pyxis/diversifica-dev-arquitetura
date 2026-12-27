@@ -374,7 +374,8 @@ def test_exercicios(caminho, idioma_):
     assert {x["fase"] for x in exercicios} == set(pratica.FASES)
     for x in exercicios:
         onde = f"{idioma_} {x['n']}. {x['titulo']}"
-        assert len(x["casos"]) >= 2, onde
+        so_saida = all(set(c["espera"]) == {"saida"} for c in x["casos"])
+        assert len(x["casos"]) >= (1 if so_saida else 2), onde
         erros = [
             r
             for r in pratica.conferir(x["solucao"], x["casos"], x["linguagem"], x["preparo"])

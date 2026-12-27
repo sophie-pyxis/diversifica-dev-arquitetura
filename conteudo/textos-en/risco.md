@@ -189,34 +189,31 @@ The final question of the first-pass challenge was how much the cooperative can 
 
 With that number, each response earns a second mark. The contract with the supplier was also read with care: it pays half the loss, **up to a limit of 20,000**. The test cuts every likelihood to a quarter.
 
-```python rodar
-scenarios = [(0.12, 5_000), (0.06, 45_000), (0.02, 135_000)]
+First, what the contract leaves for the cooperative in each scenario:
 
+| Scenario | Loss | The supplier pays | Stays with the cooperative |
+|---|---|---|---|
+| A | 5,000 | 2,500, half | 2,500 |
+| B | 45,000 | 20,000, because half would be 22,500 and goes past the limit | 25,000 |
+| C | 135,000 | 20,000, the limit | 115,000 |
 
-def contract(loss):
-    return loss - min(loss / 2, 20_000)
+Then the mean of each response: the cost paid up front, plus the loss that remains in each scenario times the likelihood that remains. For **share**, the sum is
 
+$$ 1{,}500 + 0.12 \times 2{,}500 + 0.06 \times 25{,}000 + 0.02 \times 115{,}000 = 1{,}500 + 4{,}100 = 5{,}600 $$
 
-responses = [
-    ("accept", 0, 1.00, False),
-    ("reduce", 2_000, 0.25, False),
-    ("share", 1_500, 1.00, True),
-    ("both", 3_500, 0.25, True),
-    ("avoid", 5_000, 0.00, False),
-]
-print("response | mean | goes past 40,000 | worst")
-for name, cost, remains, shared in responses:
-    mean, over, worst = cost, 0, 0
-    for chance, loss in scenarios:
-        left = contract(loss) if shared else loss
-        mean += chance * remains * left
-        if remains and left > 40_000:
-            over += chance * remains
-        worst = max(worst, left if remains else 0)
-    print(f"{name} | {mean:.0f} | {over:.1%} | {worst:.0f}")
-```
+For **both**, the cost is $2{,}000 + 1{,}500 = 3{,}500$, and the 4,100 falls to a quarter: $3{,}500 + 1{,}025 = 4{,}525$. Done for all five responses, the sum gives:
 
-The table that comes out rearranges the conversation.
+| Response | Cost up front | Mean loss that remains | Total mean | Likelihood of going past 40,000 | Worst loss |
+|---|---|---|---|---|---|
+| Accept | 0 | 6,000 | 6,000 | 8% | 135,000 |
+| Reduce | 2,000 | 1,500 | 3,500 | 2% | 135,000 |
+| Share | 1,500 | 4,100 | 5,600 | 2% | 115,000 |
+| Both | 3,500 | 1,025 | 4,525 | 0.5% | 115,000 |
+| Avoid | 5,000 | 0 | 5,000 | 0% | 0 |
+
+The worst loss leaves out the cost paid up front. Redo one of the rows on paper or in a spreadsheet, and then change the contract limit to 60,000: the share row changes a good deal.
+
+The table rearranges the conversation.
 
 - **Reduce** still has the lowest mean, 3,500. The likelihood of going past the reserve falls from 8% to 2%.
 - **Share** hardly pays: a mean of 5,600. The contract's ceiling made the supplier cover half of the small loss and a modest slice of the large one. The protection ends where it is needed most.
@@ -459,11 +456,11 @@ The case does not prove that risk management is useless. The calculation worked:
 :::
 
 ## The three-part chain simplifies too
-This lesson's template has a cost, and it is better to state it than to wait for someone to find out. It draws a straight line: cause, event, consequence. Many kinds of damage are loops.
+This lesson's template has a cost, and it is better to state it than to wait for someone to find out. It draws a straight line: cause, event, consequence. Many kinds of damage go round in circles.
 
 At the cooperative: a wrong weight produces a complaint; the complaint produces a double check; the check produces a queue; the queue produces haste; haste produces a wrong weight. Where is the cause? At any point, depending on where you start telling the story. Fran Ackermann and colleagues criticise risk lists for this: they treat each line as independent, while in practice risks feed one another, and the effect of two may be larger than the sum of their separate effects [@ackermann2014, p. 3].
 
-The honest use is in layers. Write each risk in three parts, so that you can act. Then put the lines side by side and draw arrows between them. A consequence that appears as the cause of another line is the start of a loop. That is where a single action can relieve several lines, and also where a well-meant action can make everything worse, like the double check that creates the queue.
+The honest use is in layers. Write each risk in three parts, so that you can act. Then put the lines side by side and draw arrows between them. A consequence that appears as the cause of another line is the start of a circle. That is where a single action can relieve several lines, and also where a well-meant action can make everything worse, like the double check that creates the queue.
 
 The single cause has a human effect as well. "Typing error" points at a person. "A twelve-hour shift, a screen that does not show the previous weight and a line of lorries" points at the choices of those who organise the work. If every cause on your list is someone's lapse of attention, the list stopped too early.
 

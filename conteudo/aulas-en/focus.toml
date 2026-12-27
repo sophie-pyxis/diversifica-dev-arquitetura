@@ -1,18 +1,5 @@
 minutos = 20
 conferido = "2026-12-26"
-linguagem = "sql"
-preparo = '''
-CREATE TABLE bill (
-    BillingPeriodStart DATE, ServiceProviderName TEXT, ServiceName TEXT,
-    ChargeCategory TEXT, BilledCost INT, EffectiveCost INT, ListCost INT
-);
-INSERT INTO bill VALUES
-    ('2026-01-01', 'Cloud A', 'Annual commitment', 'Purchase', 1200, 0, 1200),
-    ('2026-01-01', 'Cloud A', 'Compute', 'Usage', 0, 100, 140),
-    ('2026-01-01', 'Cloud B', 'Files', 'Usage', 50, 50, 50),
-    ('2026-02-01', 'Cloud A', 'Compute', 'Usage', 0, 100, 140),
-    ('2026-02-01', 'Cloud B', 'Files', 'Usage', 50, 50, 50);
-'''
 ideia = "FOCUS is an open specification that gives the same names and meanings to billing columns from different suppliers. It separates what was charged from what was consumed, and mixing up the two changes the conclusion."
 imagine = """
 Someone travelling through three countries finds three kinds of socket. The device is the same and the power is similar; what changes is the plug. A universal adaptor saves carrying three chargers.
@@ -20,79 +7,113 @@ Someone travelling through three countries finds three kinds of socket. The devi
 Cloud bills are like that. Each supplier picks its own column names, and the team spends days translating before asking the first question. A common format is the adaptor.
 """
 
+linguagem = "texto"
+
 [preveja]
-intro = "On 1 January, the fictional publisher Tide paid 1,200 upfront for a year of compute at Cloud A. Cloud B charges for files by the month. The table uses cost columns from FOCUS 1.5 and leaves out many mandatory ones. The amounts are made up."
+intro = """
+**The case.** On 1 January, the fictional publisher Tide paid 1,200 upfront for a year of compute at Cloud A. Cloud B charges for files by the month. The amounts are made up.
+
+Bianca, an analyst, put both bills into the FOCUS 1.5 format. The sheet shows two of the cost columns: **billed** (`BilledCost`), what was charged, and **effective** (`EffectiveCost`), what was consumed. The full format has many other mandatory columns.
+"""
 codigo = '''
-SELECT
-    BillingPeriodStart AS month,
-    SUM(BilledCost) AS billed,
-    SUM(EffectiveCost) AS effective
-FROM bill
-GROUP BY BillingPeriodStart
-ORDER BY month;
+January, Cloud A, purchase of the annual commitment: billed 1,200, effective 0.
+January, Cloud A, compute usage: billed 0, effective 100.
+January, Cloud B, file usage: billed 50, effective 50.
+February, Cloud A, compute usage: billed 0, effective 100.
+February, Cloud B, file usage: billed 50, effective 50.
 '''
 pergunta = "How much did February cost: 50 or 150?"
-resposta = "Both numbers are right, for different questions. February's charge was 50, because compute had already been paid for. The consumption was 150, because one twelfth of the commitment, 100, was used that month. In January the gap is wider: 1,250 charged and 150 consumed."
+resposta = "Both numbers are right, for different questions. February's charge was 50, because compute had already been paid for. The consumption was 150: the 50 for files plus one twelfth of the commitment, 1,200 ÷ 12 = 100. In January the gap is wider: 1,250 charged and 150 consumed."
 
 [rodar]
-intro = "Compare the two columns for each month. The first follows the money that went out. The second follows the usage."
+intro = "Follow the March meeting, in which two people bring different numbers for the same month. Notice when the argument stops being about who is wrong."
+[[rodar.passos]]
+titulo = "Two numbers on the same table"
+texto = "Nara, from finance, opens the meeting: \"January cost 1,250\". Téo, from engineering, is puzzled: \"I have 150\". Olívia, the director, looks at them both: \"is somebody wrong by more than a thousand?\""
+[[rodar.passos]]
+titulo = "Each defends their own source"
+texto = "Nara shows the paid invoice. Téo shows the usage report. Both documents are true, and the conversation gets stuck on which system is the official one."
+[[rodar.passos]]
+titulo = "Bianca asks something else"
+texto = "\"Which column did each of you add up?\" Nara added billed: 1,200 + 50. Téo added effective: 100 + 50. The rows were the same."
+[[rodar.passos]]
+titulo = "February confirms it"
+texto = "In billed, February falls to 50. In effective, it stays at 150. \"So we saved nothing in February,\" says Olívia. She was about to praise the team for a fall that was only the payment calendar."
+[[rodar.passos]]
+titulo = "Nara changes her mind"
+texto = "\"I was going to ask engineering to correct their report. There is no need. What I need is to say which number is mine.\" Téo admits that he never wrote down which column he used either."
+[[rodar.passos]]
+titulo = "The rule that stays"
+texto = "To check the invoice, billed. To know what the month cost, effective. Every report now carries the name of the column next to the number."
 
 [[linhas]]
 n = 1
-faz = "Starts choosing the columns."
-porque = "The same query works for both suppliers."
+faz = "The money leaves in one go."
+porque = "Billed records the 1,200 in the month of the purchase. The effective cost of this row is 0, because the purchase exists to cover usage that appears in other rows."
 [[linhas]]
 n = 2
-faz = "Takes the start of the billing period."
-porque = "It is the column that says which bill the row belongs to."
+faz = "The usage appears with no charge."
+porque = "January's compute had already been paid for. The effective cost brings here the part of the purchase that covered this month."
 [[linhas]]
 n = 3
-faz = "Adds up `BilledCost`, the cost as invoiced."
-porque = "The sum per invoice has to match the amount payable. It is the cash view."
+faz = "Here the two columns agree."
+porque = "With no upfront purchase and no discount, what is charged in the month is what is consumed in the month."
 [[linhas]]
 n = 4
-faz = "Adds up `EffectiveCost`, the effective cost."
-porque = "It spreads the upfront purchase over the usage it covered. It is the view for anyone who wants to know the month's cost."
+faz = "The same usage, again with no charge."
+porque = "Whoever looks only at billed concludes that February's compute was free."
 [[linhas]]
 n = 5
-faz = "Reads the bill table."
-porque = "The rows from Cloud A and Cloud B are together."
-[[linhas]]
-n = 6
-faz = "Groups the rows of the same month."
-porque = "Without this there would be a single total."
-[[linhas]]
-n = 7
-faz = "Sorts by month."
-porque = "It keeps the reading in calendar order."
+faz = "February's only charge."
+porque = "That is why the month's invoice says 50. Cloud A sent nothing to pay."
+
+[decida]
+situacao = "Olívia asks for **one monthly report** for the board and warns that she will read it in two minutes. You are in Bianca's place."
+pergunta = "Which number goes on the first line?"
+volta = "No number serves every purpose. What separates the three is: **which decision does the board take with this report, paying or changing the usage?**"
+[[decida.opcoes]]
+nome = "Billed only"
+acontece = "January shows 1,250 and February, 50. The board sees a fall of 96% and asks what the team did so well."
+efeitos = [["melhora", "100%", "matches the paid invoices"], ["piora", "1,200", "in January looks like a loss of control"], ["piora", "nobody", "sees what compute costs each month"]]
+leitura = "It suits the treasury, which needs the money on the day. For judging usage it misleads twice: it alarms in January and reassures in February."
+[[decida.opcoes]]
+nome = "Effective only"
+acontece = "Both months show 150. The line is flat, and a change in usage will show."
+efeitos = [["melhora", "150", "a month shows consumption with no jumps"], ["piora", "1,100", "of difference from January's invoice, unexplained"], ["igual", "1,200", "has left the bank account either way"]]
+leitura = "It suits whoever looks after usage. The risk is that finance finds the difference on its own and stops trusting the report."
+[[decida.opcoes]]
+nome = "Effective, with a bridge to billed"
+acontece = "The first line says 150. The second says: \"January invoice, 1,250: includes 1,200 paid for the whole year\"."
+efeitos = [["melhora", "2 readers", "with different needs find their number"], ["melhora", "1,100", "of difference arrives already explained"], ["piora", "1 line", "more to keep correct every month"]]
+leitura = "It answers both questions. It costs discipline: if the bridge is copied from the previous month without checking, it becomes the new mistake."
 
 [quebre]
-intro = "Someone wants the cost of usage over the two months. They keep only the usage rows and add up the billed cost."
+intro = "**Adding the wrong column over the right rows.** Téo wants the cost of usage over the two months. He keeps only the usage rows, leaves the purchase out and adds up billed."
 codigo = '''
-SELECT SUM(BilledCost) AS usage_cost
-FROM bill
-WHERE ChargeCategory = 'Usage';
+Rows chosen: the four usage rows. The purchase row was left out.
+Compute, billed: 0 in January and 0 in February.
+Files, billed: 50 in January and 50 in February.
+Conclusion: "usage over the two months cost 100".
 '''
-ler = "The result is 100, files only. Compute has vanished: the usage rows covered by the commitment have a `BilledCost` of 0, and the purchase of 1,200 sits in a `Purchase` row, which the filter removed."
+ler = "The result is 100, files only. Compute has vanished: usage covered by the commitment has a billed cost of 0, and the 1,200 sits in the purchase row, which he left out. The money is in neither of the two places he looked."
 conserto = '''
-SELECT SUM(EffectiveCost) AS usage_cost
-FROM bill
-WHERE ChargeCategory = 'Usage';
+Rows chosen: the four usage rows.
+Compute, effective: 100 in January and 100 in February.
+Files, effective: 50 in January and 50 in February.
+Conclusion: "usage over the two months cost 300, by effective cost".
 '''
-porque = "For the cost of usage, add up `EffectiveCost`: 300. To check against the invoice, add up `BilledCost` over **all** the rows, including purchases, taxes, credits and adjustments. Pick the column by the question and write in the report which one you used."
+porque = "For the cost of usage, add up effective. To check against the invoice, add up billed over **all** the rows, including purchases, taxes, credits and adjustments. Pick the column by the question and write in the report which one you used."
 
 [agora]
-pedido = "The `ListCost` column holds the list price, with no discount. For the usage rows only, work out the list total, the effective total and the saving as a percentage with one decimal place."
-dica = "The saving is `1 - effective / list`. Use `ROUND(..., 1)` after multiplying by 100."
+pedido = "FOCUS also has the `ListCost` column, the list price, with no discount. Each month, compute would cost 140 at list price, and files, 50. On paper, for the usage rows of the two months only, work out the list total, the effective total and the saving as a percentage. Write the sentence you would take to Olívia."
+dica = "Divide the effective total by the list total. What is missing to reach 100% is the saving."
 solucao = '''
-SELECT
-    SUM(ListCost) AS list_total,
-    SUM(EffectiveCost) AS effective,
-    ROUND(100 * (1 - SUM(EffectiveCost) / SUM(ListCost)), 1) AS saving_pct
-FROM bill
-WHERE ChargeCategory = 'Usage';
+List: 140 + 50 + 140 + 50 = 380.
+Effective: 100 + 50 + 100 + 50 = 300.
+Saving: 380 − 300 = 80; 80 ÷ 380 = 21.1%.
+To Olívia: "the commitment lowered the cost of these two months of usage by 21.1% against the list price; everything we promised was used".
 '''
-explica = "From 380 to 300, a saving of 21.1%. Here the whole commitment was used. In a real bill, the unused part appears in usage rows with `CommitmentDiscountStatus` equal to `Unused`. Leaving those rows out inflates the saving."
+explica = "The end of the sentence matters. Here the whole commitment was used. In a real bill, the unused part appears in usage rows with `CommitmentDiscountStatus` equal to `Unused`. Leaving those rows out inflates the saving."
 
 [lembrar]
 resumo = "The same names for every supplier; billed cost for the invoice, effective cost for the usage."
@@ -128,6 +149,15 @@ url = "https://doi.org/10.48550/arxiv.2510.25914"
 apoia = "Billing data in different formats and taxonomies is treated as a central challenge. It is a paper not yet peer reviewed. DOI 10.48550/arxiv.2510.25914."
 
 [[visuais]]
+id = "mesa"
+secao = "ideia"
+titulo = "Two people who are right, two numbers"
+como = "People in the meeting. Compare the first and second speech bubbles; the third changes the question."
+alt = "Nara says January cost 1,250; Téo says 150; Bianca asks which column each one added up; Olívia wants to know which number to use"
+quadro = '''
+{"tipo": "pessoas", "falas": [{"nome": "Nara", "papel": "finance", "cor": "ouro", "cabelo": "longo", "fala": "January cost 1,250. It is on the invoice I paid."}, {"nome": "Téo", "papel": "engineering", "cor": "azul", "cabelo": "curto", "fala": "I have 150. That is what we used in the month."}, {"nome": "Bianca", "papel": "analysis", "cor": "verde", "cabelo": "longo", "fala": "Before we look for the mistake: which column did each of you add up?"}, {"nome": "Olívia", "papel": "board", "cor": "rosa", "cabelo": "curto", "fala": "If you are both right, which one do I use to decide?"}]}
+'''
+[[visuais]]
 id = "adaptador"
 secao = "imagine"
 titulo = "Three plugs, one format"
@@ -144,6 +174,15 @@ como = "Bars by month. Blue is billed; yellow is effective."
 alt = "January with 1,250 billed and 150 effective; February with 50 billed and 150 effective"
 svg = '''
 <svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><path d="M14 214H386" fill="none" stroke="#64748b" stroke-width="2"/><rect x="42.0" y="50.0" width="66" height="164.0" fill="#6aaeff"/><text x="75.0" y="42.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">1,250</text><rect x="112.0" y="194.3" width="66" height="19.7" fill="#facc15"/><text x="145.0" y="186.3" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">150</text><text x="110.0" y="238" font-size="15" text-anchor="middle" fill="#a9b7c6">January</text><rect x="222.0" y="207.4" width="66" height="6.6" fill="#6aaeff"/><text x="255.0" y="199.4" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">50</text><rect x="292.0" y="194.3" width="66" height="19.7" fill="#facc15"/><text x="325.0" y="186.3" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">150</text><text x="290.0" y="238" font-size="15" text-anchor="middle" fill="#a9b7c6">February</text><rect x="82" y="262" width="14" height="14" fill="#6aaeff"/><text x="104" y="275" font-size="15" text-anchor="start" fill="#e6edf3">billed</text><rect x="226" y="262" width="14" height="14" fill="#facc15"/><text x="248" y="275" font-size="15" text-anchor="start" fill="#e6edf3">effective</text></svg>
+'''
+[[visuais]]
+id = "ano"
+secao = "rodar"
+titulo = "The two paths meet in December"
+como = "Scoreboard. The line adds up the months, from January to December, on the same scale. It assumes the same usage every month and a commitment used in full."
+alt = "Cumulative billed starts at 1,250 and reaches 1,800; cumulative effective starts at 150 and reaches the same 1,800"
+quadro = '''
+{"tipo": "indicadores", "mesma_escala": true, "itens": [{"rotulo": "billed in the year", "valor": "1,800", "nota": "1,250 in January", "bom": "nada", "serie": [1250, 1300, 1350, 1400, 1450, 1500, 1550, 1600, 1650, 1700, 1750, 1800]}, {"rotulo": "effective in the year", "valor": "1,800", "nota": "150 in January", "bom": "nada", "serie": [150, 300, 450, 600, 750, 900, 1050, 1200, 1350, 1500, 1650, 1800]}]}
 '''
 [[visuais]]
 id = "perguntas"
