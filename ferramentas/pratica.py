@@ -31,12 +31,14 @@ FALA = {
         "criado": "Criei {n} exercícios em {pasta}. Abra o primeiro, resolva e rode este comando de novo.",
         "certo": "resolvido", "falta": "ainda não", "placar": "{a} de {b} resolvidos.",
         "caso": "Com {da}, {expr} deveria ser {quer}, e foi {veio}.", "normal": "os dados do arquivo",
+        "usa": "O resultado está certo, mas o programa ainda precisa ter: {trecho}", "evita": "Resolva sem escrever: {trecho}",
         "erro": "O programa parou: {erro}", "nao_ha": "Não há exercícios para '{k}'. Há para: {lista}.",
     },
     "en": {
         "criado": "I created {n} exercises in {pasta}. Open the first one, solve it and run this command again.",
         "certo": "solved", "falta": "not yet", "placar": "{a} of {b} solved.",
         "caso": "With {da}, {expr} should be {quer}, and it was {veio}.", "normal": "the data in the file",
+        "usa": "The result is right, but the program still needs: {trecho}", "evita": "Solve it without writing: {trecho}",
         "erro": "The program stopped: {erro}", "nao_ha": "There are no exercises for '{k}'. There are for: {lista}.",
     },
 }  # fmt: skip
@@ -71,6 +73,7 @@ def carregar(chave: str, idioma: str) -> dict | None:
             {"n": n, "fase": x["fase"], "casos": casos, **x[idioma]}
             | {"linguagem": x.get("linguagem", dados.get("linguagem", "python"))}
             | {"preparo": trocar(x.get("preparo", ""), nomes).strip("\n")}
+            | {k: [trocar(v, nomes) for v in x.get(k, [])] for k in ("usa", "evita")}
             | {p: trocar(x[p].strip("\n"), nomes) + "\n" for p in ("inicio", "solucao")}
         )
     return {"exercicios": prontos, "katas": dados["katas"]}
@@ -88,7 +91,7 @@ for caso in pedido["casos"]:
     casa = {"__name__": "__main__"}
     try:
         if faltam:
-            raise NameError("faltou " + ", ".join(faltam))
+            raise NameError(", ".join(faltam) + " = ?")
         impresso = io.StringIO()
         with contextlib.redirect_stdout(impresso):
             exec(compile(ast.fix_missing_locations(arvore), "exercicio.py", "exec"), casa)
@@ -128,9 +131,7 @@ def conferir(
     try:
         ast.parse(codigo)
     except SyntaxError as erro:
-        return [
-            {"da": {}, "passou": False, "erro": f"SyntaxError: {erro.msg} (linha {erro.lineno})"}
-        ]
+        return [{"da": {}, "passou": False, "erro": f"SyntaxError: {erro.msg} (:{erro.lineno})"}]
     try:
         r = subprocess.run([sys.executable, "-I", "-c", CONFERE], input=json.dumps({"codigo": codigo, "casos": casos}),
                            capture_output=True, text=True, timeout=20, check=False, encoding="utf-8")  # fmt: skip
@@ -143,6 +144,17 @@ def conferir(
 
 def passou(codigo: str, casos: list[dict], linguagem: str = "python", preparo: str = "") -> bool:
     return all(r["passou"] for r in conferir(codigo, casos, linguagem, preparo))
+
+
+def avaliar(codigo: str, x: dict) -> list[dict]:
+    """Confere o resultado e também o caminho: `usa` precisa estar no texto do programa, `evita` não."""
+    respostas = conferir(codigo, x["casos"], x["linguagem"], x["preparo"])
+    junto = re.sub(r"\s+", "", codigo)
+    for lista, quer in ((x["usa"], True), (x["evita"], False)):
+        for trecho in lista:
+            tem = re.sub(r"\s+", "", trecho) in junto
+            respostas.append({"da": {}, "trecho": trecho, "quer": quer, "passou": tem is quer})
+    return respostas
 
 
 def linha_de_comando(args: list[str]) -> int:
@@ -179,9 +191,7 @@ def linha_de_comando(args: list[str]) -> int:
         if so and x["n"] != so:
             continue
         arquivo = pasta / f"{x['n']:02}{ARQUIVO[x['linguagem']][0]}"
-        respostas = conferir(
-            arquivo.read_text(encoding="utf-8"), x["casos"], x["linguagem"], x["preparo"]
-        )
+        respostas = avaliar(arquivo.read_text(encoding="utf-8"), x)
         ok = all(r["passou"] for r in respostas)
         certos += ok
         print(f"{x['n']:02}  {fala['certo'] if ok else fala['falta']:<10} {x['titulo']}")
@@ -191,7 +201,9 @@ def linha_de_comando(args: list[str]) -> int:
             print(
                 "    "
                 + (
-                    fala["erro"].format(erro=r["erro"])
+                    fala["usa" if r["quer"] else "evita"].format(trecho=r["trecho"])
+                    if "trecho" in r
+                    else fala["erro"].format(erro=r["erro"])
                     if "erro" in r
                     else fala["caso"].format(**{**r, "da": dados})
                 )

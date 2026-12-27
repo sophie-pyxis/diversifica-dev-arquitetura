@@ -376,13 +376,9 @@ def test_exercicios(caminho, idioma_):
         onde = f"{idioma_} {x['n']}. {x['titulo']}"
         so_saida = all(set(c["espera"]) == {"saida"} for c in x["casos"])
         assert len(x["casos"]) >= (1 if so_saida else 2), onde
-        erros = [
-            r
-            for r in pratica.conferir(x["solucao"], x["casos"], x["linguagem"], x["preparo"])
-            if not r["passou"]
-        ]
+        erros = [r for r in pratica.avaliar(x["solucao"], x) if not r["passou"]]
         assert not erros, f"{onde}: {erros}"
-        assert not pratica.passou(x["inicio"], x["casos"], x["linguagem"], x["preparo"]), (
+        assert not all(r["passou"] for r in pratica.avaliar(x["inicio"], x)), (
             f"{onde}: já vem resolvido"
         )
         prosa_ = " ".join(x[c] for c in ("titulo", "pedido", "dica", "explica"))

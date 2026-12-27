@@ -7,87 +7,90 @@ A building houses twenty studios. In the old model, whoever gets past the front 
 In the new model, every door checks the badge, the time and the group. The front desk is still useful. It has only stopped being the answer for every door.
 """
 
+linguagem = "texto"
+
 [preveja]
 intro = """
 **The case.** The Tear cultural foundation is fictional. Its payroll used to be open to any computer at head office. Now every request goes through a decision.
 
-NIST calls the piece that answers yes or no the **policy decision point**, and the piece that opens and closes the path the **policy enforcement point**. Here the function `decide` plays the first role.
+NIST calls the piece that answers yes or no the **policy decision point**, and the piece that opens and closes the path the **policy enforcement point**. The sheet below has the rule used by the decision point and three requests from the same morning.
 """
 codigo = '''
-roles = {"Lia": ["payroll"], "Otto": ["calendar"]}
-
-def decide(request):
-    if not request["second_factor"]:
-        return "deny: second factor missing"
-    if request["resource"] not in roles.get(request["who"], []):
-        return "deny: outside the role"
-    if not request["device_up_to_date"]:
-        return "deny: device needs an update"
-    return "allow for 60 minutes"
-
-base = {"resource": "payroll", "second_factor": True, "device_up_to_date": True}
-print("Lia, at home:", decide(base | {"who": "Lia", "network": "home"}))
-print("Otto, at the office:", decide(base | {"who": "Otto", "network": "office"}))
-print("Lia, at the office:", decide(base | {"who": "Lia", "network": "office", "device_up_to_date": False}))
+Rule: the payroll opens with three proofs, which are the second factor, the right role and an up-to-date device.
+Roles: Lia looks after the payroll. Otto looks after the events calendar.
+Time limit: whoever passes all three proofs has 60 minutes. After that, they ask again.
+Request 1: Lia, at home. Second factor, yes. Device up to date, yes.
+Request 2: Otto, at the office. Second factor, yes. Device up to date, yes.
+Request 3: Lia, at the office. Second factor, yes. Device up to date, no: an update is missing.
 '''
-pergunta = "Who can open the payroll: Lia at home, Otto at the office, or Lia at the office with an out-of-date device?"
-resposta = "Only Lia, at home. Otto is on the office network, and payroll is not part of his role. At the office, Lia is using a device that needs an update, and access is denied. The `network` field is in the request, and the decision does not even look at it."
+pergunta = "Who can open the payroll: Lia at home, Otto at the office, or Lia at the office?"
+resposta = "Only Lia, at home. Otto is on the office network, and payroll is not part of his role. At the office, Lia is using a device that needs an update, and access is denied. The place is written in every request, and the rule does not even ask about it."
 
 [rodar]
-intro = "Look for `network` inside `decide`. It is not there. The network can come in as one more signal, and on its own it grants nothing."
+intro = "Follow the morning when the new rule came in. Count how many times someone says \"but I am already inside\"."
+[[rodar.passos]]
+titulo = "Half past seven: Lia, in her kitchen"
+texto = "She confirms the second factor on her phone and opens the payroll. She has 60 minutes. \"I thought it would be harder from home,\" she writes to Ravi, from security. He answers: \"at home or at the office, the questions are the same\"."
+[[rodar.passos]]
+titulo = "Nine o'clock: Otto gets a no"
+texto = "Otto wants to check his own salary and clicks on the payroll. The screen says \"outside your role\". He goes down to see Ravi: \"I have worked here for nine years, and I am at my own desk\". Ravi agrees with both. Neither of them is the role of someone who runs the payroll."
+[[rodar.passos]]
+titulo = "Ravi offers another way"
+texto = "Otto does not need the whole payroll. He needs his own payslip, and that is on another screen, which he can already open. The no became less irritating because it came with a reason and a way out."
+[[rodar.passos]]
+titulo = "Ten o'clock: Lia is stopped too"
+texto = "Lia arrives at the office and turns on the old computer in the room. Same person, same role, and the answer is no: the device lacks an update. She expected the office to be the safest place."
+[[rodar.passos]]
+titulo = "Solange asks what the network is for"
+texto = "Solange, the director, paid a lot for the office network. \"So is it worth nothing?\" Ravi explains that it still filters traffic and can count as one more signal. It has stopped being enough on its own."
+[[rodar.passos]]
+titulo = "Eleven o'clock: the device is updated"
+texto = "The update takes twenty minutes. Lia asks again and gets in. Nobody changed a permission, and nobody made an exception. Solange stops talking about places and starts asking \"how many of the right people did we block today?\"."
 
 [[linhas]]
 n = 1
-faz = "States which resource each person uses."
-porque = "This is least privilege, written by role."
+faz = "Three proofs, and none of them is the place."
+porque = "A stolen password stops at the second factor. The right person on a compromised device is also a risk."
+[[linhas]]
+n = 2
+faz = "It says which resource each person uses."
+porque = "This is least privilege, written by role. Someone not on the list gets a no, because the default is to deny."
 [[linhas]]
 n = 3
-faz = "Defines the decision."
-porque = "A single function, the same for every way in."
+faz = "The permission has an end time."
+porque = "The trust is for this session. After that, the question is asked again."
 [[linhas]]
 n = 4
-faz = "Checks the second factor."
-porque = "A stolen password stops here."
-[[linhas]]
-n = 5
-faz = "Denies with a reason."
-porque = "The reason goes into the log and helps whoever supports the person."
-[[linhas]]
-n = 6
-faz = "Checks the role."
-porque = "Someone not on the list gets an empty list: the default is to deny."
-[[linhas]]
-n = 7
-faz = "Denies what is outside the role."
-porque = "Belonging to the organisation does not entitle you to see salaries."
-[[linhas]]
-n = 8
-faz = "Checks the device."
-porque = "The right person on a compromised device is also a risk."
-[[linhas]]
-n = 9
-faz = "Denies until the device is fixed."
-porque = "The message says what to do."
-[[linhas]]
-n = 10
-faz = "Allows, with a time limit."
-porque = "The trust is for this session. After that, it asks again."
-[[linhas]]
-n = 12
-faz = "Builds a standard request."
-porque = "The three tests change only what matters."
-[[linhas]]
-n = 13
-faz = "Lia, at home, with everything in order."
+faz = "Lia passes all three, away from the office."
 porque = "The place does not stop her."
 [[linhas]]
-n = 14
-faz = "Otto, inside the office."
-porque = "The place does not authorise him."
+n = 5
+faz = "Otto fails on the role, inside the office."
+porque = "Belonging to the organisation does not entitle you to see salaries."
 [[linhas]]
-n = 15
-faz = "Lia, at the office, with an out-of-date device."
-porque = "`|` joins two dictionaries, and the second wins where they overlap."
+n = 6
+faz = "Lia fails on the device, inside the office."
+porque = "The same person gets different answers on the same day. The message says what to fix."
+
+[decida]
+situacao = "A month later, people complain about asking for access all the time. **12 people** use the payroll, 9 at the office and 3 at home, in 8-hour days. With a 60-minute limit, that is 8 requests per person, or **96 a day**. You decide with Ravi."
+pergunta = "What changes in the time limit?"
+volta = "A short limit tires the people working. A long one gives more time to someone who should not be there. The question is: **which signal lets you trust for longer?**"
+[[decida.opcoes]]
+nome = "Keep 60 minutes for everyone"
+acontece = "The 96 requests go on. Some people start approving the second factor without looking, out of habit."
+efeitos = [["melhora", "60 minutes", "is the longest a permission lasts"], ["piora", "96 requests", "a day, and people approving on autopilot"], ["igual", "the rule", "is still a single one, clear to explain"]]
+leitura = "The short limit protects on paper. When the request becomes routine, the protection weakens without anyone changing the rule."
+[[decida.opcoes]]
+nome = "Move everyone to 240 minutes"
+acontece = "That is 2 requests per person, or 24 a day. The complaints stop in the first week."
+efeitos = [["melhora", "24 requests", "a day, instead of 96"], ["piora", "240 minutes", "is how long a wrong permission can last"], ["igual", "the three proofs", "are still required"]]
+leitura = "It cures the tiredness at once. It calls for another protection in its place, such as checking the device during the session."
+[[decida.opcoes]]
+nome = "Give 240 minutes at the office and 60 elsewhere"
+acontece = "The 9 people at the office ask twice, and the 3 at home ask 8 times. That is 18 + 24 = 42 a day."
+efeitos = [["melhora", "42 requests", "a day, instead of 96"], ["piora", "people at home", "ask four times as often as people at the office"], ["igual", "the three proofs", "come before looking at the place"]]
+leitura = "It uses the network as a signal, without letting it authorise. The price is a rule with two limits and a feeling of unequal treatment."
 
 [arquitetura]
 decisao = "Tear starts with the payroll. An enforcement point sits in front of the system, asks for a decision for every 60-minute session and records the reason. The price is a little more friction every hour, an inventory of devices and an identity provider that becomes critical: if it stops, nobody gets in."
@@ -116,50 +119,34 @@ custa = "Months of project, and the access rule still has to be written."
 motivo = "Turned down: without roles and an inventory, the product only repeats the old permissions."
 
 [quebre]
-intro = "Someone complained about the friction, and the team created a shortcut for people at the office."
+intro = "**The office shortcut.** To reduce the complaints, someone added a line at the start of the rule."
 codigo = '''
-roles = {"Lia": ["payroll"], "Otto": ["calendar"]}
-
-def decide(request):
-    if request["network"] == "office":
-        return "allow"
-    if request["resource"] not in roles.get(request["who"], []):
-        return "deny: outside the role"
-    return "allow for 60 minutes"
-
-print(decide({"who": "visitor", "network": "office", "resource": "payroll"}))
+First: if the person is on the office network, open.
+Next: if the resource is not part of their role, deny.
+Last: in all other cases, open for 60 minutes.
+Tuesday: a visitor connects her computer to the office network and asks for the payroll.
+Answer: open.
 '''
-ler = "A visitor connected to the office network opened the payroll. The shortcut comes before the other questions and turns the place into an identity. None of the lines after it is ever read."
+ler = "Follow the visitor through the rule, from top to bottom. She is at the office, and the first line already answers. The questions after it are never asked. The shortcut turned the place into an identity."
 conserto = '''
-roles = {"Lia": ["payroll"], "Otto": ["calendar"]}
-
-def decide(request):
-    if request["resource"] not in roles.get(request["who"], []):
-        return "deny: outside the role"
-    minutes = 240 if request["network"] == "office" else 60
-    return f"allow for {minutes} minutes"
-
-print(decide({"who": "visitor", "network": "office", "resource": "payroll"}))
-print(decide({"who": "Lia", "network": "office", "resource": "payroll"}))
+First: if the resource is not part of the person's role, deny.
+Next: if they are on the office network, open for 240 minutes.
+Last: if they are elsewhere, open for 60 minutes.
+Tuesday: the visitor asks for the payroll. Answer: deny, outside the role.
+Tuesday: Lia, at the office, asks for the payroll. Answer: open for 240 minutes.
 '''
-porque = "The network still helps to reduce friction: someone who has already proved their role gets a longer session at the office. It adjusts the time limit and does not replace the proof. The four hours are the team's choice, to be reviewed against the log."
+porque = "The network still helps to reduce friction: someone who has already proved their role gets a longer session at the office. It adjusts the time limit and does not replace the proof. The 240 minutes are the team's choice, to be reviewed against the log. The example shows only the question about the role; the other two proofs still come before it."
 
 [agora]
-pedido = "Lia's session started well. At minute 25, the protection software reports a problem on her device. Go through the signals every 10 minutes and end the session at the first check where something fails, or at minute 60."
-dica = "Use `range(10, 61, 10)`. The problem will only be seen at the next check after minute 25."
+pedido = "Lia's session started well. At minute 25, the protection software notices a problem on her device. The team wants to know how often to look at the signals. Compare three rhythms, every 20, 10 and 5 minutes: at which minute does the session end, how many minutes was it exposed, and how many checks had been made by then?"
+dica = "For each rhythm, write the minutes of the checks in a row and look for the first one at minute 25 or later."
 solucao = '''
-problem_at_minute = 25
-for minute in range(10, 61, 10):
-    if minute >= problem_at_minute:
-        print(f"minute {minute}: end it, device has a problem")
-        break
-    if minute == 60:
-        print("minute 60: ask for a new decision")
-        break
-    print(f"minute {minute}: carry on")
-print("Exposure:", minute - problem_at_minute, "minutes")
+Every 20 minutes: checks at 20 and 40. Ends at 40. Exposure: 40 − 25 = 15 minutes, with 2 checks.
+Every 10 minutes: checks at 10, 20 and 30. Ends at 30. Exposure: 30 − 25 = 5 minutes, with 3 checks.
+Every 5 minutes: checks at 5, 10, 15, 20 and 25. Ends at 25. Exposure: none, with 5 checks.
+Choice: every 10 minutes for the payroll, to be reviewed after the first month.
 '''
-explica = "The session ends at minute 30, with 5 minutes of exposure. The gap between checks is a decision with a price: checking every minute shrinks the exposure and increases the load. Many platforms also push the warning, without waiting for the next check."
+explica = "The gap between checks is a decision with a price: looking more often shrinks the exposure and increases the load. The zero in the 5-minute rhythm was a coincidence of minute 25. If the problem appeared at 26, the exposure would be 4. Many platforms also push the warning, without waiting for the next check."
 
 [lembrar]
 resumo = "The place does not authorise: decide by person, device, resource and time limit."
@@ -200,3 +187,30 @@ titulo = "Trust expires and is asked for again"
 como = "Cycle. Follow the arrows. The session ends at the time limit or when a signal changes."
 alt = "Cycle with four steps: ask, decide, use and check, with 60 minutes in the centre"
 spec = '''{"type": "cycle", "title": "", "represents": "one session", "width": 640, "radius": 120, "center": "60 min", "steps": [{"label": "Ask", "sub": "person", "kind": "app"}, {"label": "Decide", "sub": "signals", "kind": "env"}, {"label": "Use", "sub": "one resource", "kind": "gold"}, {"label": "Check", "sub": "every 10 min", "kind": "control"}]}'''
+[[visuais]]
+id = "portaria"
+secao = "ideia"
+titulo = "\"I am already inside\" does not answer the question"
+como = "People on the day before the new rule. See which lines are about the place and which are about the person."
+alt = "Otto says he works at the office; Solange recalls the price of the network; Lia asks about people who work from home; Ravi asks who, on what device and for what"
+quadro = '''
+{"tipo": "pessoas", "falas": [{"nome": "Otto", "papel": "calendar", "cor": "rosa", "cabelo": "curto", "fala": "I work at the office. I am already inside, so why more questions?"}, {"nome": "Solange", "papel": "director", "cor": "ouro", "cabelo": "longo", "fala": "We paid a lot for this network. Does it not protect us?"}, {"nome": "Lia", "papel": "payroll", "cor": "azul", "cabelo": "longo", "fala": "And those who work from home, as I sometimes do, are we left out?"}, {"nome": "Ravi", "papel": "security", "cor": "verde", "cabelo": "curto", "fala": "Who is asking, on what device, to open what? The place comes later."}]}
+'''
+[[visuais]]
+id = "pedidos"
+secao = "rodar"
+titulo = "One failure on any proof closes the door"
+como = "Map of the three requests. Four red dots mark the proof that failed. Read each row until you find one. The row with no failure is the one that opens."
+alt = "Lia at home passes all three proofs; Otto at the office fails on the role; Lia at the office fails on the device"
+quadro = '''
+{"tipo": "calor", "colunas": ["2nd factor", "role", "device"], "linhas": [{"nome": "Lia, at home", "notas": [[0, "passes"], [0, "passes"], [0, "passes"]]}, {"nome": "Otto, at the office", "notas": [[0, "passes"], [3, "fails"], [0, "passes"]]}, {"nome": "Lia, at the office", "notas": [[0, "passes"], [0, "passes"], [3, "fails"]]}]}
+'''
+[[visuais]]
+id = "exposicao"
+secao = "lembrar"
+titulo = "The rarer the check, the longer the exposure"
+como = "Bars on the same scale, in minutes. Blue: the session runs well up to minute 25. Dashed: the problem exists and nobody has looked yet."
+alt = "Checking every 20 minutes, 15 of exposure; every 10, 5; every 5, none"
+quadro = '''
+{"tipo": "espera", "faixas": [{"nome": "Every 20 minutes", "total": "15 min exposed", "partes": [{"h": 25, "tipo": "trabalho", "nome": "good session"}, {"h": 15, "tipo": "espera", "nome": "exposed"}]}, {"nome": "Every 10 minutes", "total": "5 min exposed", "partes": [{"h": 25, "tipo": "trabalho", "nome": "good session"}, {"h": 5, "tipo": "espera"}]}, {"nome": "Every 5 minutes", "total": "none exposed", "partes": [{"h": 25, "tipo": "trabalho", "nome": "good session"}]}], "trabalho": "good session", "espera": "problem nobody has seen"}
+'''

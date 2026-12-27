@@ -1,251 +1,124 @@
 minutos = 20
 conferido = "2026-12-26"
-ideia = "Um dossiê defende uma solução em cinco peças que se conferem: desenho, decisão, ameaças, testes e volta. Quando elas vivem no mesmo programa, uma mudança em uma delas acusa as outras."
+ideia = "Um dossiê defende uma solução em cinco peças que se conferem: desenho, decisão, ameaças, testes e volta. Quando elas ficam na mesma pasta e uma cita a outra, mexer em uma delas mostra o que mudou nas demais."
 imagine = """
 Para montar um palco de rua, a equipe leva uma pasta fina. Tem a planta, o motivo de ter escolhido aquela rua, a lista do que pode dar errado, a vistoria assinada e o plano para desmontar se ventar.
 
 A planta sozinha convence no papel. O que faz a prefeitura liberar é ver que a vistoria mediu o que está na planta, e que alguém já ensaiou a desmontagem.
 """
 
+linguagem = "texto"
+
 [preveja]
 intro = """
-**O caso.** A Linha Verde, cooperativa de ônibus fictícia, vai trocar a recarga do cartão. O sistema antigo leva um dia para liberar o crédito. A restrição: ninguém pode perder recarga, e os ônibus não param.
+**O caso.** A Linha Verde, cooperativa de ônibus fictícia, vai trocar a recarga do cartão. O sistema antigo, chamado de **legado**, leva um dia para liberar o crédito. A restrição: ninguém pode perder recarga, e os ônibus não param.
 
-O programa é o dossiê. `pecas` e `setas` são o C4 em texto, no nível de contêineres. `adr` guarda a decisão. Cada ameaça aponta para um teste. Os testes são as regras do desenho (fitness functions) e rodam na esteira.
+A folha é o resumo do dossiê. As setas são o C4 em frases, no nível de contêineres. A **fachada** é a peça que recebe todos os pedidos e escolhe para onde cada um vai. Os testes são as regras do desenho (fitness functions), conferidas a cada mudança.
 """
 codigo = '''
-pecas = {"app": "pessoa", "fachada": "programa", "recarga": "programa", "legado": "programa", "saldos": "dados"}
-setas = [
-    ("app", "fachada", "pede recarga", "HTTPS"),
-    ("fachada", "recarga", "envia a onda", "HTTPS"),
-    ("fachada", "legado", "envia o resto", "HTTPS"),
-    ("recarga", "saldos", "grava uma vez", "SQL"),
-    ("recarga", "legado", "copia o crédito", "evento"),
-]
-adr = {
-    "decisao": "recarga nova em ondas, atrás de uma fachada",
-    "recusadas": ["virada única: atinge todos os cartões", "só uma API na frente: a espera de um dia continua"],
-    "preco": "dois sistemas por três meses",
-    "rever_se": "a conferência diária achar diferença",
-}
-ameacas = [("recarga repetida", "teste_repetida"), ("cartão de outra pessoa", "teste_dona"), ("fachada fora do ar", None)]
-
-def recarregar(cartoes, vistas, chave, quem, cartao, valor):
-    if cartoes[cartao]["dona"] != quem:
-        return "negado"
-    if chave not in vistas:
-        vistas.append(chave)
-        cartoes[cartao]["saldo"] += valor
-    return "ok"
-
-def rota(numero, onda):
-    return "recarga" if numero % 100 < onda else "legado"
-
-def teste_desenho():
-    assert all(a in pecas and b in pecas and verbo and meio for a, b, verbo, meio in setas)
-    assert [a for a, b, verbo, meio in setas if b == "saldos"] == ["recarga"]
-
-def teste_adr():
-    assert len(adr["recusadas"]) >= 2 and adr["preco"] and adr["rever_se"]
-
-def teste_repetida():
-    cartoes, vistas = {"c1": {"dona": "Iara", "saldo": 10}}, []
-    for vez in range(2):
-        recarregar(cartoes, vistas, "k1", "Iara", "c1", 20)
-    assert cartoes["c1"]["saldo"] == 30
-
-def teste_dona():
-    assert recarregar({"c1": {"dona": "Iara", "saldo": 10}}, [], "k2", "Tom", "c1", 20) == "negado"
-
-def teste_volta():
-    assert [rota(n, 25) for n in range(100)].count("recarga") == 25
-    assert [rota(n, 0) for n in range(100)].count("legado") == 100
-
-testes = [teste_desenho, teste_adr, teste_repetida, teste_dona, teste_volta]
-for teste in testes:
-    teste()
-print(len(testes), "testes passaram")
-nomes = [teste.__name__ for teste in testes]
-print("Ameaças sem teste:", [nome for nome, teste in ameacas if teste not in nomes])
+Seta 1: o aplicativo pede a recarga à fachada.
+Setas 2 e 3: a fachada envia uma parte dos cartões, a onda, para a recarga nova, e o resto para o legado.
+Seta 4: só a recarga nova grava nos saldos, uma vez por pedido.
+Seta 5: a recarga nova copia cada crédito para o legado.
+Decisão: recarga nova em ondas, atrás de uma fachada. Preço: dois sistemas por três meses. Rever se a conferência diária achar diferença.
+Recusadas: virada única, porque atinge todos os cartões; só uma API na frente do antigo, porque a espera de um dia continua.
+Ameaça 1, recarga repetida. Teste: o mesmo pedido de 20, feito duas vezes, leva o saldo de 10 para 30. Passou.
+Ameaça 2, cartão de outra pessoa. Teste: Tom tenta recarregar o cartão de Iara e recebe um não. Passou.
+Ameaça 3, fachada fora do ar. Teste: em branco.
+Volta: com a onda em 25%, 25 de cada 100 cartões vão para a recarga nova; com a onda em 0%, os 100 vão para o legado. Passou.
+Vistoria: cinco testes feitos e cinco aprovados, sobre desenho, decisão, repetição, dona do cartão e volta.
 '''
-pergunta = "Todos os testes passam. Quantas ameaças o dossiê ainda admite sem teste: nenhuma, 1 ou 2?"
-resposta = "Uma: a fachada fora do ar. Ela está escrita e sem prova, e o programa diz isso em voz alta. Um dossiê que admite o que falta se defende melhor do que um que parece completo."
+pergunta = "A vistoria diz cinco de cinco. Quantas ameaças o dossiê ainda admite sem teste: nenhuma, uma ou duas?"
+resposta = "Uma: a fachada fora do ar. Ela está escrita e sem prova, e a folha diz isso em voz alta. \"Cinco de cinco\" conta os testes que existem, e não os que faltam. Um dossiê que admite o que falta se defende melhor do que um que parece completo."
 
 [rodar]
-intro = "Procure de onde vem cada resposta. O desenho é conferido por `teste_desenho`, a decisão por `teste_adr`, e a volta por `teste_volta`. Mude uma seta de cabeça e diga qual teste cairia."
+intro = "Acompanhe a banca de quarenta minutos em que o dossiê foi defendido. Repare que cada pergunta começa em uma peça e termina em outra."
+[[rodar.passos]]
+titulo = "Zuleica pergunta pelo dinheiro"
+texto = "Zuleica preside a cooperativa. \"Por que pagar dois sistemas por três meses?\" Nair, a arquiteta, não fala de tecnologia. Mostra a restrição: uma falha na virada única pegaria todos os cartões na hora do trabalho. O preço está na folha, e isso encurta a conversa."
+[[rodar.passos]]
+titulo = "Davi pergunta pelo ponto de ônibus"
+texto = "Davi é motorista. \"A pessoa aperta duas vezes porque o sinal caiu. Paga duas?\" Nair aponta a ameaça 1. O pedido leva uma chave, e a segunda vez não soma de novo: 10 + 20 = 30, e não 50. Davi pede para ver o teste, e não a explicação."
+[[rodar.passos]]
+titulo = "Iara, Tom e um presente"
+texto = "\"E se Tom quiser recarregar o cartão da irmã?\", pergunta Zuleica. Hoje a resposta é não. Nair anota: se a recarga de presente for permitida, a decisão e o teste mudam juntos."
+[[rodar.passos]]
+titulo = "A vistoria parece perfeita"
+texto = "Zuleica lê \"cinco de cinco\" e quer encerrar. Caíque, da operação, levanta a mão: \"todo pedido passa pela fachada. O que acontece quando ela cai?\". Nair mostra a linha em branco. Ela mesma a tinha escrito."
+[[rodar.passos]]
+titulo = "O silêncio vira data"
+texto = "Zuleica se irrita: \"então não está pronto\". Davi discorda: \"prefiro saber\". Caíque propõe derrubar a fachada de propósito, em um domingo de madrugada, e medir quanto tempo o aplicativo leva para avisar as pessoas."
+[[rodar.passos]]
+titulo = "A volta é ensaiada na sala"
+texto = "Caíque muda a onda de 25% para 0% no ambiente de ensaio. Os cem cartões de exemplo vão para o legado. Funciona porque o legado recebeu a cópia de cada crédito. Sem a seta 5, voltar atrás apagaria recargas."
+[[rodar.passos]]
+titulo = "Zuleica muda a pergunta final"
+texto = "Ela tinha preparado \"quando fica pronto?\". Troca por \"o que faria vocês pararem?\". A resposta já estava na folha: uma diferença na conferência diária."
 
 [[linhas]]
 n = 1
-faz = "Nomeia as peças e o tipo de cada uma."
-porque = "É a lista de caixas do diagrama de contêineres."
+faz = "O aplicativo conversa com uma peça só."
+porque = "É o ponto onde se desvia. Também é o ponto que, se cair, para tudo."
 [[linhas]]
 n = 2
-faz = "Abre as setas."
-porque = "Cada seta tem origem, destino, verbo e meio."
+faz = "A onda é uma porcentagem que se muda na configuração."
+porque = "O legado continua de pé durante a convivência, e o mesmo cartão cai sempre do mesmo lado."
 [[linhas]]
 n = 3
-faz = "O aplicativo fala só com a fachada."
-porque = "Ela é o ponto onde se desvia."
+faz = "Um dono só para o dado."
+porque = "Alguém vai tentar um atalho um dia. Escrita assim, a regra pode ser conferida."
 [[linhas]]
 n = 4
-faz = "A fachada envia a onda para o novo."
-porque = "A porcentagem é configuração."
+faz = "A cópia que mantém a volta aberta."
+porque = "Sem ela, voltar atrás perderia crédito."
 [[linhas]]
 n = 5
-faz = "O resto vai para o legado."
-porque = "Ele continua de pé durante a convivência."
+faz = "Decisão, preço e gatilho, na mesma linha."
+porque = "O gatilho diz quando a decisão deixa de valer. A vistoria vê se ele existe. A qualidade do motivo é com gente."
 [[linhas]]
 n = 6
-faz = "Só a recarga grava nos saldos."
-porque = "Um dono só para o dado."
+faz = "O que foi recusado, com motivo."
+porque = "Sem isso, a mesma discussão volta em seis meses. Um registro sem recusas é um aviso, e não uma decisão."
 [[linhas]]
 n = 7
-faz = "A recarga manda uma cópia ao legado."
-porque = "Sem essa cópia, voltar atrás perderia crédito."
+faz = "Uma ameaça com teste de resultado conhecido."
+porque = "Um saldo de 50 seria crédito em dobro. A repetição é o que faz um celular sem sinal."
+[[linhas]]
+n = 8
+faz = "Uma ameaça sobre o objeto, e não sobre a pessoa."
+porque = "Tom é quem diz ser. O cartão é que não é dele. A resposta não conta de quem é."
 [[linhas]]
 n = 9
-faz = "Abre o registro da decisão."
-porque = "Ele fica junto do desenho que justifica."
+faz = "A ameaça sem prova."
+porque = "O campo em branco é honesto e dá trabalho para alguém. É a pergunta que a banca faria."
 [[linhas]]
 n = 10
-faz = "A decisão em uma frase."
-porque = "Quem chega entende em segundos."
+faz = "A volta também é testada."
+porque = "Onda em 0% é o botão de emergência. Um botão que ninguém apertou é uma esperança."
 [[linhas]]
 n = 11
-faz = "O que foi recusado, com motivo."
-porque = "Sem isso, a mesma discussão volta em seis meses."
-[[linhas]]
-n = 12
-faz = "O preço."
-porque = "Toda opção tem um."
-[[linhas]]
-n = 13
-faz = "O gatilho de revisão."
-porque = "Diz quando a decisão deixa de valer."
-[[linhas]]
-n = 15
-faz = "Lista ameaças e o teste de cada uma."
-porque = "`None` mostra a que ficou aberta."
-[[linhas]]
-n = 17
-faz = "Define a recarga."
-porque = "É o pedaço da regra que as ameaças atacam."
-[[linhas]]
-n = 18
-faz = "Confere a dona do cartão."
-porque = "Autoriza o objeto, e não só a pessoa."
-[[linhas]]
-n = 19
-faz = "Nega."
-porque = "A resposta não conta de quem é o cartão."
-[[linhas]]
-n = 20
-faz = "Pergunta se a chave é nova."
-porque = "Protege contra a repetição."
-[[linhas]]
-n = 21
-faz = "Guarda a chave."
-porque = "Em um banco, iria na mesma transação do saldo."
-[[linhas]]
-n = 22
-faz = "Soma o crédito."
-porque = "Acontece uma vez por chave."
-[[linhas]]
-n = 23
-faz = "Responde ok."
-porque = "A repetição também recebe ok, sem novo efeito."
-[[linhas]]
-n = 25
-faz = "Define a rota da fachada."
-porque = "Uma função pequena, que se testa sem rede."
-[[linhas]]
-n = 26
-faz = "Compara os dois últimos algarismos com a onda."
-porque = "O mesmo cartão cai sempre no mesmo lado."
-[[linhas]]
-n = 28
-faz = "Testa o desenho."
-porque = "A primeira fitness function."
-[[linhas]]
-n = 29
-faz = "Exige verbo e meio em toda seta, com peças que existem."
-porque = "Uma seta solta reprova."
-[[linhas]]
-n = 30
-faz = "Exige que só a recarga grave nos saldos."
-porque = "Alguém vai tentar um atalho um dia."
-[[linhas]]
-n = 32
-faz = "Testa o registro."
-porque = "Um ADR sem recusas é um aviso, e não uma decisão."
-[[linhas]]
-n = 33
-faz = "Confere recusas, preço e gatilho."
-porque = "O teste vê se existe. A qualidade do motivo é com gente."
-[[linhas]]
-n = 35
-faz = "Testa a repetição."
-porque = "Cobre a primeira ameaça."
-[[linhas]]
-n = 36
-faz = "Começa com 10 no cartão."
-porque = "O preparo é conhecido."
-[[linhas]]
-n = 37
-faz = "Pede duas vezes."
-porque = "É o que faz um celular sem sinal."
-[[linhas]]
-n = 38
-faz = "Usa a mesma chave."
-porque = "A chave vem de quem pede."
-[[linhas]]
-n = 39
-faz = "Espera 30."
-porque = "50 seria crédito em dobro."
-[[linhas]]
-n = 41
-faz = "Testa a dona."
-porque = "Cobre a segunda ameaça."
-[[linhas]]
-n = 42
-faz = "Tom tenta recarregar o cartão de Iara e é negado."
-porque = "Se a regra for recarga de presente, este teste muda junto com o ADR."
-[[linhas]]
-n = 44
-faz = "Testa a volta."
-porque = "Voltar também precisa de prova."
-[[linhas]]
-n = 45
-faz = "Com onda 25, um quarto vai para o novo."
-porque = "A conta usa cem números seguidos."
-[[linhas]]
-n = 46
-faz = "Com onda 0, tudo vai para o legado."
-porque = "É o botão de emergência."
-[[linhas]]
-n = 48
-faz = "Junta os testes."
-porque = "A lista é a vistoria."
-[[linhas]]
-n = 49
-faz = "Passa por cada um."
-porque = "Na esteira, isso roda a cada mudança."
-[[linhas]]
-n = 50
-faz = "Executa."
-porque = "O primeiro que falhar para o programa."
-[[linhas]]
-n = 51
-faz = "Mostra quantos passaram."
-porque = "Só chega aqui se todos passaram."
-[[linhas]]
-n = 52
-faz = "Guarda os nomes."
-porque = "Servem para ligar ameaça e teste."
-[[linhas]]
-n = 53
-faz = "Mostra as ameaças sem teste."
-porque = "É a pergunta que a banca faria."
+faz = "A vistoria conta o que foi conferido."
+porque = "\"Todos passaram\" não quer dizer \"tudo foi testado\". Compare sempre a lista de testes com a de ameaças."
+
+[decida]
+situacao = "A primeira onda, de 5%, está marcada para segunda-feira. A cooperativa tem **40 mil cartões**, então a onda alcança **2 mil**. A fachada, porém, fica no caminho dos 40 mil, e o teste de queda não foi feito. Os números são inventados. A decisão é sua."
+pergunta = "Começa na segunda?"
+volta = "Repare na diferença entre o tamanho da onda e o alcance da falha. A pergunta é: **quantas pessoas param se a peça sem teste cair?**"
+[[decida.opcoes]]
+nome = "Começar na segunda, com Caíque de plantão"
+acontece = "Duas mil pessoas recebem o crédito na hora. Se a fachada cair, as 40 mil ficam sem recarga até alguém agir."
+efeitos = [["melhora", "2 mil cartões", "recebem o crédito na hora"], ["piora", "40 mil cartões", "dependem de uma peça sem teste de queda"], ["igual", "a data", "combinada é mantida"]]
+leitura = "A onda é pequena, e o risco não é. Quem aprova precisa ouvir os dois números na mesma frase."
+[[decida.opcoes]]
+nome = "Adiar uma semana e derrubar a fachada de propósito"
+acontece = "O teste mostra o que o aplicativo diz quando a fachada para, e quanto a troca de rota demora. Todo mundo espera um dia pelo crédito por mais uma semana."
+efeitos = [["melhora", "a ameaça 3", "ganha teste, dona e resultado"], ["piora", "1 semana", "a mais de espera para as 2 mil"], ["piora", "os três meses", "começam atrasados"]]
+leitura = "É a mais segura para o conjunto. O custo é paciência, e uma semana a mais pagando dois sistemas."
+[[decida.opcoes]]
+nome = "Começar na segunda, com fachada só para voluntários"
+acontece = "Duas mil pessoas recebem uma versão do aplicativo que usa a fachada. As outras 38 mil falam direto com o antigo, como hoje."
+efeitos = [["melhora", "38 mil cartões", "ficam fora do alcance da queda"], ["melhora", "2 mil cartões", "recebem o crédito na hora"], ["piora", "2 versões", "do aplicativo para manter"]]
+leitura = "Faz o alcance da falha caber no tamanho da onda. Cria um segundo caminho, que alguém tem de lembrar de fechar."
 
 [arquitetura]
 decisao = "A Linha Verde põe uma fachada na frente da recarga, desvia cartões em ondas de 5%, 25% e 100% e mantém um só dono para os saldos. A volta é uma mudança de configuração, com o legado recebendo cópia. O preço são três meses com dois sistemas, uma peça a mais no caminho e uma conferência diária."
@@ -274,52 +147,36 @@ custa = "O crédito continua a levar um dia."
 motivo = "Recusada como destino. Vira o primeiro passo, porque cria a fachada."
 
 [quebre]
-intro = "Com pressa, alguém ligou a fachada direto nos saldos, para mostrar o crédito mais cedo. O desenho mudou, e o teste rodou na esteira."
+intro = "**O atalho da pressa.** Para mostrar o crédito mais cedo, alguém ligou a fachada direto nos saldos. O desenho mudou, e a vistoria rodou antes de a mudança ir para a rua."
 codigo = '''
-setas = [
-    ("app", "fachada", "pede recarga", "HTTPS"),
-    ("recarga", "saldos", "grava uma vez", "SQL"),
-    ("fachada", "saldos", "grava adiantado", "SQL"),
-]
-donos = [origem for origem, destino, verbo, meio in setas if destino == "saldos"]
-assert donos == ["recarga"], f"saldos tem {len(donos)} donos: {donos}"
+Seta 1: o aplicativo pede a recarga à fachada.
+Seta 4: a recarga nova grava nos saldos, uma vez por pedido.
+Seta nova: a fachada também grava nos saldos, adiantado.
+Regra do desenho: só a recarga nova grava nos saldos.
+Vistoria: reprovada. Os saldos têm dois donos, a recarga nova e a fachada.
 '''
-ler = "O `AssertionError` diz qual regra caiu e quem entrou. Com dois programas gravando, a chave de repetição de um não protege o outro, e a volta ficou sem dono. O teste parou a mudança antes de ela chegar a um ônibus."
+ler = "A mensagem diz qual regra caiu e quem entrou. Com duas peças gravando, a chave de repetição de uma não protege a outra: o mesmo pedido pode somar duas vezes. A volta também fica sem dono. A vistoria parou a mudança antes de ela chegar a um ônibus."
 conserto = '''
-setas = [
-    ("app", "fachada", "pede recarga", "HTTPS"),
-    ("recarga", "saldos", "grava uma vez", "SQL"),
-    ("fachada", "recarga", "consulta o crédito", "HTTPS"),
-]
-donos = [origem for origem, destino, verbo, meio in setas if destino == "saldos"]
-assert donos == ["recarga"], f"saldos tem {len(donos)} donos: {donos}"
-print("Dono dos saldos:", donos[0])
+Seta 1: o aplicativo pede a recarga à fachada.
+Seta 4: a recarga nova grava nos saldos, uma vez por pedido.
+Seta nova: a fachada consulta o crédito na recarga nova.
+Regra do desenho: só a recarga nova grava nos saldos.
+Vistoria: aprovada. Os saldos têm um dono, a recarga nova.
 '''
-porque = "A fachada pergunta à recarga em vez de escrever por conta própria. Se um dia o atalho for mesmo necessário, o caminho é mudar o ADR, a regra e o teste juntos, com motivo. Apagar só o teste esconderia a decisão."
+porque = "A fachada pergunta em vez de escrever por conta própria, e a pessoa vê o crédito cedo do mesmo jeito. Se um dia o atalho for mesmo necessário, o caminho é mudar o ADR, a regra e o teste juntos, com motivo. Apagar só o teste esconderia a decisão."
 
 [agora]
-pedido = "Falta o plano de migração. Escreva `proxima(onda, erro, diferencas, copia_em_dia)`. Ela volta para 0 se a conferência achar diferença, fica onde está se a cópia para o legado estiver atrasada ou se o erro passar de 0,5%, e avança nos outros casos. Rode cinco semanas."
-dica = "Ponha a regra mais grave primeiro. Use a lista `[0, 5, 25, 100]` e o método `index` para achar a próxima onda."
+pedido = "Falta o plano de migração. As ondas são 0%, 5%, 25% e 100%, e a cada semana se decide o próximo passo. Primeira regra: se a conferência achar diferença nos saldos, voltar a 0%. Segunda: se a cópia para o legado estiver atrasada, ou se o erro passar de 0,5%, esperar onde está. Nos outros casos, avançar uma onda. Aplique às cinco semanas, começando em 0%. Semana 1: tudo certo. Semana 2: erro de 0,2%, cópia atrasada. Semana 3: erro de 0,2%, cópia em dia. Semana 4: erro de 0,9%. Semana 5: erro de 0,3% e duas diferenças."
+dica = "Pergunte sempre na mesma ordem: há diferença? A cópia está em dia? O erro passou do limite? A primeira resposta ruim decide."
 solucao = '''
-ondas = [0, 5, 25, 100]
-
-def proxima(onda, erro, diferencas, copia_em_dia):
-    if diferencas > 0:
-        return 0, "voltar: há diferença nos saldos"
-    if not copia_em_dia:
-        return onda, "esperar: sem cópia não há volta"
-    if erro > 0.5:
-        return onda, "esperar: erro acima do limite"
-    lugar = min(ondas.index(onda) + 1, len(ondas) - 1)
-    return ondas[lugar], "avançar"
-
-onda = 0
-semanas = [(0.0, 0, True), (0.2, 0, False), (0.2, 0, True), (0.9, 0, True), (0.3, 2, True)]
-for semana, medidas in enumerate(semanas, 1):
-    onda, motivo = proxima(onda, *medidas)
-    print(f"semana {semana}: {onda}% ({motivo})")
+Semana 1: avançar de 0% para 5%.
+Semana 2: ficar em 5%. Sem cópia em dia não há volta.
+Semana 3: avançar de 5% para 25%.
+Semana 4: ficar em 25%. O erro de 0,9% passa do limite.
+Semana 5: voltar de 25% para 0%. Há diferença em dois saldos.
+Na segunda-feira seguinte: Caíque confere os dois saldos com as pessoas donas dos cartões e registra o ajuste.
 '''
-explica = "O plano chega a 25%, espera uma semana por causa do erro e volta a 0 quando aparecem duas diferenças. Voltar a rota não corrige os dois saldos errados: alguém confere e ajusta, com registro. Para fechar o seu dossiê, troque o caso por um seu, escreva o teste da fachada fora do ar e marque a data de desligar o legado."
+explica = "O erro da semana 5 é baixo, 0,3%, e mesmo assim o plano volta: a regra mais grave vem primeiro. Voltar a rota não corrige os dois saldos errados: alguém confere e ajusta, com registro. Para fechar o seu dossiê, troque o caso por um seu, escreva o teste da fachada fora do ar e marque a data de desligar o legado."
 
 [lembrar]
 resumo = "Desenho, decisão, ameaça, teste e volta: cada peça confere a outra."
@@ -327,8 +184,8 @@ resumo = "Desenho, decisão, ameaça, teste e volta: cada peça confere a outra.
 p = "O que estes testes não provam?"
 r = "Que a fachada aguenta o horário de pico, que a rede real se comporta e que os motivos do ADR são bons. Eles provam o que está escrito neles."
 [[lembrar.perguntas]]
-p = "Por que guardar o desenho como dado?"
-r = "Para que uma regra possa ser testada e para que a mudança apareça na revisão, linha por linha. O diagrama para gente continua necessário."
+p = "Por que escrever cada seta do desenho em uma frase, além da figura?"
+r = "Para que uma regra possa ser conferida e para que a mudança apareça na revisão, linha por linha. A figura continua necessária: é por ela que as pessoas entendem o todo."
 [[lembrar.perguntas]]
 p = "Como você apresenta isto em cinco minutos?"
 r = "Problema e restrição, o desenho, a decisão com o que foi recusado, a pior ameaça com seu teste e como se volta atrás."
@@ -368,3 +225,30 @@ titulo = "Mexeu em uma peça, confira as outras"
 como = "Ciclo. Comece no desenho e siga as setas. A volta ensaiada devolve aprendizado ao desenho."
 alt = "Ciclo com cinco peças: desenho, decisão, ameaça, teste e volta, com dossiê no centro"
 spec = '''{"type": "cycle", "title": "", "represents": "as cinco peças do dossiê", "width": 640, "radius": 120, "center": "dossiê", "steps": [{"label": "Desenho", "sub": "peças e setas", "kind": "app"}, {"label": "Decisão", "sub": "e recusas", "kind": "gold"}, {"label": "Ameaça", "sub": "por seta", "kind": "control"}, {"label": "Teste", "sub": "na esteira", "kind": "env"}, {"label": "Volta", "sub": "ensaiada", "kind": "silver"}]}'''
+[[visuais]]
+id = "banca"
+secao = "ideia"
+titulo = "Cada pessoa da banca puxa uma peça diferente"
+como = "Pessoas na banca. Para cada pergunta, diga que peça do dossiê responde: desenho, decisão, ameaça, teste ou volta."
+alt = "Zuleica pergunta por que dois sistemas; Davi pergunta sobre pagar duas vezes; Caíque pergunta como voltar; Nair diz que cada resposta tem de estar na folha"
+quadro = '''
+{"tipo": "pessoas", "falas": [{"nome": "Zuleica", "papel": "presidência", "cor": "ouro", "cabelo": "longo", "fala": "Por que vamos pagar dois sistemas por três meses?"}, {"nome": "Davi", "papel": "motorista", "cor": "azul", "cabelo": "curto", "fala": "O sinal caiu e a pessoa apertou duas vezes. Paga em dobro?"}, {"nome": "Caíque", "papel": "operação", "cor": "rosa", "cabelo": "curto", "fala": "Se der errado às seis da manhã, como eu desfaço?"}, {"nome": "Nair", "papel": "arquitetura", "cor": "verde", "cabelo": "longo", "fala": "Se a resposta não estiver na folha, o dossiê não está pronto."}]}
+'''
+[[visuais]]
+id = "provas"
+secao = "rodar"
+titulo = "Uma linha escrita não é uma linha provada"
+como = "Mapa das três ameaças. Verde: existe. Vermelho: falta. Leia a segunda coluna de cima para baixo."
+alt = "Recarga repetida e cartão de outra pessoa estão escritas e testadas; fachada fora do ar está escrita e sem teste"
+quadro = '''
+{"tipo": "calor", "colunas": ["escrita", "com teste"], "linhas": [{"nome": "Recarga repetida", "notas": [[3, "sim"], [3, "passou"]]}, {"nome": "Cartão de outra pessoa", "notas": [[3, "sim"], [3, "passou"]]}, {"nome": "Fachada fora do ar", "notas": [[3, "sim"], [0, "em branco"]]}], "alto_bom": [0, 1]}
+'''
+[[visuais]]
+id = "cartoes"
+secao = "agora"
+titulo = "Cada onda alcança mais cartões"
+como = "Cem cartões de exemplo. Amarelo entra na onda de 5%. Azul entra quando ela passa a 25%. Contorno cinza só entra nos 100%."
+alt = "De cem cartões, 5 entram na primeira onda, mais 20 na segunda e 75 na última"
+quadro = '''
+{"tipo": "multidao", "grupos": [{"nome": "na onda de 5%", "n": 5, "cor": "ouro", "marca": "cheio"}, {"nome": "entram na de 25%", "n": 20, "cor": "azul", "marca": "cheio"}, {"nome": "só entram na de 100%", "n": 75, "cor": "cinza", "marca": "contorno"}]}
+'''

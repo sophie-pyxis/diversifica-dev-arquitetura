@@ -1,251 +1,124 @@
 minutos = 20
 conferido = "2026-12-26"
-ideia = "A dossier defends a solution with five parts that check one another: drawing, decision, threats, tests and a way back. When they live in the same program, a change in one of them exposes the others."
+ideia = "A dossier defends a solution with five parts that check one another: drawing, decision, threats, tests and a way back. When they sit in the same folder and refer to one another, touching one of them shows what changed in the rest."
 imagine = """
 To put up a street stage, the crew brings a thin folder. It has the plan, the reason for choosing that street, a list of what can go wrong, the signed inspection and the plan for taking it down if the wind picks up.
 
 The plan alone is convincing on paper. What gets the council's approval is seeing that the inspection measured what is on the plan, and that someone has already rehearsed taking it down.
 """
 
+linguagem = "texto"
+
 [preveja]
 intro = """
-**The case.** Linha Verde, a fictional bus co-operative, is replacing the way its travel cards are topped up. The old system takes a day to release the credit. The constraint: nobody may lose a top-up, and the buses do not stop.
+**The case.** Linha Verde, a fictional bus co-operative, is replacing the way its travel cards are topped up. The old system, called the **legacy** system, takes a day to release the credit. The constraint: nobody may lose a top-up, and the buses do not stop.
 
-The program is the dossier. `parts` and `arrows` are the C4 model in text, at container level. `adr` keeps the decision. Each threat points to a test. The tests are the rules of the design (fitness functions) and run in the pipeline.
+The sheet is a summary of the dossier. The arrows are the C4 model in sentences, at container level. The **facade** is the piece that receives every request and chooses where each one goes. The tests are the rules of the design (fitness functions), checked at every change.
 """
 codigo = '''
-parts = {"app": "person", "facade": "program", "topup": "program", "legacy": "program", "balances": "data"}
-arrows = [
-    ("app", "facade", "asks for a top-up", "HTTPS"),
-    ("facade", "topup", "sends the wave", "HTTPS"),
-    ("facade", "legacy", "sends the rest", "HTTPS"),
-    ("topup", "balances", "writes once", "SQL"),
-    ("topup", "legacy", "copies the credit", "event"),
-]
-adr = {
-    "decision": "new top-up in waves, behind a facade",
-    "rejected": ["single switch: reaches every card", "only an API in front: the one-day wait remains"],
-    "price": "two systems for three months",
-    "review_if": "the daily check finds a difference",
-}
-threats = [("repeated top-up", "test_repeated"), ("someone else's card", "test_owner"), ("facade down", None)]
-
-def top_up(cards, seen, key, who, card, amount):
-    if cards[card]["owner"] != who:
-        return "denied"
-    if key not in seen:
-        seen.append(key)
-        cards[card]["balance"] += amount
-    return "ok"
-
-def route(number, wave):
-    return "topup" if number % 100 < wave else "legacy"
-
-def test_drawing():
-    assert all(a in parts and b in parts and verb and medium for a, b, verb, medium in arrows)
-    assert [a for a, b, verb, medium in arrows if b == "balances"] == ["topup"]
-
-def test_adr():
-    assert len(adr["rejected"]) >= 2 and adr["price"] and adr["review_if"]
-
-def test_repeated():
-    cards, seen = {"c1": {"owner": "Iara", "balance": 10}}, []
-    for time in range(2):
-        top_up(cards, seen, "k1", "Iara", "c1", 20)
-    assert cards["c1"]["balance"] == 30
-
-def test_owner():
-    assert top_up({"c1": {"owner": "Iara", "balance": 10}}, [], "k2", "Tom", "c1", 20) == "denied"
-
-def test_way_back():
-    assert [route(n, 25) for n in range(100)].count("topup") == 25
-    assert [route(n, 0) for n in range(100)].count("legacy") == 100
-
-tests = [test_drawing, test_adr, test_repeated, test_owner, test_way_back]
-for test in tests:
-    test()
-print(len(tests), "tests passed")
-names = [test.__name__ for test in tests]
-print("Threats with no test:", [name for name, test in threats if test not in names])
+Arrow 1: the app asks the facade for the top-up.
+Arrows 2 and 3: the facade sends a share of the cards, the wave, to the new top-up service, and the rest to the legacy system.
+Arrow 4: only the new top-up service writes balances, once per request.
+Arrow 5: the new top-up service copies each credit to the legacy system.
+Decision: a new top-up service in waves, behind a facade. Price: two systems for three months. Review if the daily check finds a difference.
+Rejected: a single switch, because it reaches every card; only an API in front of the old system, because the one-day wait remains.
+Threat 1, repeated top-up. Test: the same request for 20, made twice, takes the balance from 10 to 30. Passed.
+Threat 2, someone else's card. Test: Tom tries to top up Iara's card and gets a no. Passed.
+Threat 3, facade down. Test: blank.
+Way back: with the wave at 25%, 25 of every 100 cards go to the new service; with the wave at 0%, all 100 go to the legacy system. Passed.
+Inspection: five tests done and five passed, on drawing, decision, repetition, card owner and way back.
 '''
-pergunta = "All the tests pass. How many threats does the dossier still admit without a test: none, 1 or 2?"
-resposta = "One: the facade being down. It is written down with no proof, and the program says so out loud. A dossier that admits what is missing holds up better than one that looks complete."
+pergunta = "The inspection says five out of five. How many threats does the dossier still admit without a test: none, one or two?"
+resposta = "One: the facade being down. It is written down with no proof, and the sheet says so out loud. \"Five out of five\" counts the tests that exist, and not the ones that are missing. A dossier that admits what is missing holds up better than one that looks complete."
 
 [rodar]
-intro = "Look for where each answer comes from. The drawing is checked by `test_drawing`, the decision by `test_adr` and the way back by `test_way_back`. Change an arrow in your head and say which test would fail."
+intro = "Follow the forty-minute panel at which the dossier was defended. Notice that every question starts in one part and ends in another."
+[[rodar.passos]]
+titulo = "Zuleica asks about the money"
+texto = "Zuleica chairs the co-operative. \"Why pay for two systems for three months?\" Nair, the architect, does not talk about technology. She shows the constraint: a failure in a single switch would catch every card at commuting time. The price is on the sheet, and that shortens the conversation."
+[[rodar.passos]]
+titulo = "Davi asks about the bus stop"
+texto = "Davi is a driver. \"Someone presses twice because the signal dropped. Do they pay twice?\" Nair points to threat 1. The request carries a key, and the second time adds nothing: 10 + 20 = 30, and not 50. Davi asks to see the test, and not the explanation."
+[[rodar.passos]]
+titulo = "Iara, Tom and a gift"
+texto = "\"What if Tom wants to top up his sister's card?\" asks Zuleica. Today the answer is no. Nair makes a note: if gift top-ups are allowed, the decision and the test change together."
+[[rodar.passos]]
+titulo = "The inspection looks perfect"
+texto = "Zuleica reads \"five out of five\" and wants to finish. Caíque, from operations, raises his hand: \"every request goes through the facade. What happens when it goes down?\". Nair shows the blank line. She had written it herself."
+[[rodar.passos]]
+titulo = "The silence becomes a date"
+texto = "Zuleica is annoyed: \"so it is not ready\". Davi disagrees: \"I would rather know\". Caíque suggests taking the facade down on purpose, in the small hours of a Sunday, and measuring how long the app takes to tell people."
+[[rodar.passos]]
+titulo = "The way back is rehearsed in the room"
+texto = "Caíque changes the wave from 25% to 0% in the rehearsal environment. The hundred sample cards go to the legacy system. It works because the legacy system received a copy of each credit. Without arrow 5, going back would wipe out top-ups."
+[[rodar.passos]]
+titulo = "Zuleica changes her last question"
+texto = "She had prepared \"when will it be ready?\". She swaps it for \"what would make you stop?\". The answer was already on the sheet: a difference in the daily check."
 
 [[linhas]]
 n = 1
-faz = "Names the parts and the type of each one."
-porque = "It is the list of boxes in the container diagram."
+faz = "The app talks to one piece only."
+porque = "It is the point where traffic is diverted. It is also the point that stops everything if it goes down."
 [[linhas]]
 n = 2
-faz = "Opens the arrows."
-porque = "Each arrow has a source, a target, a verb and a medium."
+faz = "The wave is a percentage changed in the configuration."
+porque = "The legacy system stays up while the two live together, and the same card always falls on the same side."
 [[linhas]]
 n = 3
-faz = "The app only talks to the facade."
-porque = "It is the point where traffic is diverted."
+faz = "A single owner for the data."
+porque = "One day, someone will try a shortcut. Written like this, the rule can be checked."
 [[linhas]]
 n = 4
-faz = "The facade sends the wave to the new system."
-porque = "The percentage is configuration."
+faz = "The copy that keeps the way back open."
+porque = "Without it, going back would lose credit."
 [[linhas]]
 n = 5
-faz = "The rest goes to the legacy system."
-porque = "It stays up while the two live together."
+faz = "Decision, price and trigger, on the same line."
+porque = "The trigger says when the decision stops being valid. The inspection sees whether it exists. The quality of the reason is for people."
 [[linhas]]
 n = 6
-faz = "Only the top-up service writes balances."
-porque = "A single owner for the data."
+faz = "What was rejected, with the reason."
+porque = "Without this, the same debate comes back in six months. A record with nothing rejected is a notice, and not a decision."
 [[linhas]]
 n = 7
-faz = "The top-up service sends a copy to the legacy system."
-porque = "Without that copy, going back would lose credit."
+faz = "A threat with a test whose result is known."
+porque = "A balance of 50 would be double credit. Repeating is what a phone with no signal does."
+[[linhas]]
+n = 8
+faz = "A threat about the object, and not about the person."
+porque = "Tom is who he says he is. It is the card that is not his. The answer does not reveal whose it is."
 [[linhas]]
 n = 9
-faz = "Opens the decision record."
-porque = "It sits next to the drawing it justifies."
+faz = "The threat with no proof."
+porque = "The blank field is honest and gives someone work to do. It is the question a review panel would ask."
 [[linhas]]
 n = 10
-faz = "The decision in one sentence."
-porque = "Newcomers understand it in seconds."
+faz = "The way back is tested too."
+porque = "The wave at 0% is the emergency button. A button nobody has pressed is a hope."
 [[linhas]]
 n = 11
-faz = "What was rejected, with the reason."
-porque = "Without this, the same debate comes back in six months."
-[[linhas]]
-n = 12
-faz = "The price."
-porque = "Every option has one."
-[[linhas]]
-n = 13
-faz = "The trigger for review."
-porque = "It says when the decision stops being valid."
-[[linhas]]
-n = 15
-faz = "Lists the threats and the test for each."
-porque = "`None` shows the one left open."
-[[linhas]]
-n = 17
-faz = "Defines the top-up."
-porque = "It is the piece of the rule that the threats aim at."
-[[linhas]]
-n = 18
-faz = "Checks the card's owner."
-porque = "It authorises the object, and not only the person."
-[[linhas]]
-n = 19
-faz = "Denies."
-porque = "The answer does not reveal whose card it is."
-[[linhas]]
-n = 20
-faz = "Asks whether the key is new."
-porque = "Protects against repetition."
-[[linhas]]
-n = 21
-faz = "Keeps the key."
-porque = "In a database, it would go in the same transaction as the balance."
-[[linhas]]
-n = 22
-faz = "Adds the credit."
-porque = "It happens once per key."
-[[linhas]]
-n = 23
-faz = "Answers ok."
-porque = "The repeat also gets ok, with no new effect."
-[[linhas]]
-n = 25
-faz = "Defines the facade's route."
-porque = "A small function that can be tested without a network."
-[[linhas]]
-n = 26
-faz = "Compares the last two digits with the wave."
-porque = "The same card always falls on the same side."
-[[linhas]]
-n = 28
-faz = "Tests the drawing."
-porque = "The first fitness function."
-[[linhas]]
-n = 29
-faz = "Demands a verb and a medium on every arrow, between parts that exist."
-porque = "A loose arrow fails."
-[[linhas]]
-n = 30
-faz = "Demands that only the top-up service writes balances."
-porque = "One day, someone will try a shortcut."
-[[linhas]]
-n = 32
-faz = "Tests the record."
-porque = "An ADR with nothing rejected is a notice, and not a decision."
-[[linhas]]
-n = 33
-faz = "Checks rejections, price and trigger."
-porque = "The test sees whether they exist. The quality of the reason is for people."
-[[linhas]]
-n = 35
-faz = "Tests the repetition."
-porque = "It covers the first threat."
-[[linhas]]
-n = 36
-faz = "Starts with 10 on the card."
-porque = "The setup is known."
-[[linhas]]
-n = 37
-faz = "Asks twice."
-porque = "That is what a phone with no signal does."
-[[linhas]]
-n = 38
-faz = "Uses the same key."
-porque = "The key comes from whoever asks."
-[[linhas]]
-n = 39
-faz = "Expects 30."
-porque = "50 would be double credit."
-[[linhas]]
-n = 41
-faz = "Tests the owner."
-porque = "It covers the second threat."
-[[linhas]]
-n = 42
-faz = "Tom tries to top up Iara's card and is denied."
-porque = "If gift top-ups are allowed, this test changes together with the ADR."
-[[linhas]]
-n = 44
-faz = "Tests the way back."
-porque = "Going back needs proof too."
-[[linhas]]
-n = 45
-faz = "With wave 25, a quarter goes to the new system."
-porque = "The sum uses a hundred consecutive numbers."
-[[linhas]]
-n = 46
-faz = "With wave 0, everything goes to the legacy system."
-porque = "This is the emergency button."
-[[linhas]]
-n = 48
-faz = "Gathers the tests."
-porque = "The list is the inspection."
-[[linhas]]
-n = 49
-faz = "Goes through each one."
-porque = "In the pipeline, this runs at every change."
-[[linhas]]
-n = 50
-faz = "Runs it."
-porque = "The first one to fail stops the program."
-[[linhas]]
-n = 51
-faz = "Shows how many passed."
-porque = "You only get here if all of them passed."
-[[linhas]]
-n = 52
-faz = "Keeps the names."
-porque = "They link threats and tests."
-[[linhas]]
-n = 53
-faz = "Shows the threats with no test."
-porque = "This is the question a review panel would ask."
+faz = "The inspection counts what was checked."
+porque = "\"They all passed\" does not mean \"everything was tested\". Always compare the list of tests with the list of threats."
+
+[decida]
+situacao = "The first wave, of 5%, is set for Monday. The co-operative has **40 thousand cards**, so the wave reaches **2 thousand**. The facade, however, is on the path of all 40 thousand, and the failure test has not been done. The figures are invented. The decision is yours."
+pergunta = "Do you start on Monday?"
+volta = "Notice the difference between the size of the wave and the reach of the failure. The question is: **how many people stop if the untested piece goes down?**"
+[[decida.opcoes]]
+nome = "Start on Monday, with Caíque on call"
+acontece = "Two thousand people get their credit at once. If the facade goes down, all 40 thousand are without top-ups until someone acts."
+efeitos = [["melhora", "2 thousand cards", "get their credit at once"], ["piora", "40 thousand cards", "depend on a piece with no failure test"], ["igual", "the date", "is kept as agreed"]]
+leitura = "The wave is small, and the risk is not. Whoever approves it needs to hear both figures in the same sentence."
+[[decida.opcoes]]
+nome = "Put it off for a week and take the facade down on purpose"
+acontece = "The test shows what the app says when the facade stops, and how long the change of route takes. Everyone waits a day for credit for one more week."
+efeitos = [["melhora", "threat 3", "gets a test, an owner and a result"], ["piora", "1 week", "more of waiting for the 2 thousand"], ["piora", "the three months", "start late"]]
+leitura = "This is the safest for the whole. The cost is patience, and one more week of paying for two systems."
+[[decida.opcoes]]
+nome = "Start on Monday, with the facade for volunteers only"
+acontece = "Two thousand people get a version of the app that uses the facade. The other 38 thousand talk straight to the old system, as today."
+efeitos = [["melhora", "38 thousand cards", "are out of reach of the failure"], ["melhora", "2 thousand cards", "get their credit at once"], ["piora", "2 versions", "of the app to maintain"]]
+leitura = "It makes the reach of the failure fit the size of the wave. It creates a second path, which someone has to remember to close."
 
 [arquitetura]
 decisao = "Linha Verde puts a facade in front of the top-up, diverts cards in waves of 5%, 25% and 100%, and keeps a single owner for the balances. Going back is a configuration change, with the legacy system receiving a copy. The price is three months with two systems, one more piece on the path and a daily check."
@@ -274,52 +147,36 @@ custa = "The credit still takes a day."
 motivo = "Turned down as a destination. It becomes the first step, because it creates the facade."
 
 [quebre]
-intro = "In a hurry, someone connected the facade straight to the balances, to show the credit sooner. The drawing changed, and the test ran in the pipeline."
+intro = "**The shortcut taken in a hurry.** To show the credit sooner, someone connected the facade straight to the balances. The drawing changed, and the inspection was done before the change went out."
 codigo = '''
-arrows = [
-    ("app", "facade", "asks for a top-up", "HTTPS"),
-    ("topup", "balances", "writes once", "SQL"),
-    ("facade", "balances", "writes early", "SQL"),
-]
-owners = [source for source, target, verb, medium in arrows if target == "balances"]
-assert owners == ["topup"], f"balances has {len(owners)} owners: {owners}"
+Arrow 1: the app asks the facade for the top-up.
+Arrow 4: the new top-up service writes balances, once per request.
+New arrow: the facade writes balances too, in advance.
+Rule of the design: only the new top-up service writes balances.
+Inspection: failed. The balances have two owners, the new top-up service and the facade.
 '''
-ler = "The `AssertionError` says which rule failed and who came in. With two programs writing, the repetition key of one does not protect the other, and the way back has no owner. The test stopped the change before it reached a bus."
+ler = "The message says which rule failed and who came in. With two pieces writing, the repetition key of one does not protect the other: the same request may be added twice. The way back has no owner either. The inspection stopped the change before it reached a bus."
 conserto = '''
-arrows = [
-    ("app", "facade", "asks for a top-up", "HTTPS"),
-    ("topup", "balances", "writes once", "SQL"),
-    ("facade", "topup", "asks for the credit", "HTTPS"),
-]
-owners = [source for source, target, verb, medium in arrows if target == "balances"]
-assert owners == ["topup"], f"balances has {len(owners)} owners: {owners}"
-print("Owner of the balances:", owners[0])
+Arrow 1: the app asks the facade for the top-up.
+Arrow 4: the new top-up service writes balances, once per request.
+New arrow: the facade asks the new top-up service for the credit.
+Rule of the design: only the new top-up service writes balances.
+Inspection: passed. The balances have one owner, the new top-up service.
 '''
-porque = "The facade asks the top-up service instead of writing on its own. If the shortcut is ever really needed, the way is to change the ADR, the rule and the test together, with a reason. Deleting only the test would hide the decision."
+porque = "The facade asks instead of writing on its own, and people still see their credit early. If the shortcut is ever really needed, the way is to change the ADR, the rule and the test together, with a reason. Deleting only the test would hide the decision."
 
 [agora]
-pedido = "The migration plan is missing. Write `next_wave(wave, error, differences, copy_up_to_date)`. It goes back to 0 if the check finds a difference, stays where it is if the copy to the legacy system is behind or the error is above 0.5%, and moves forward otherwise. Run five weeks."
-dica = "Put the most serious rule first. Use the list `[0, 5, 25, 100]` and the `index` method to find the next wave."
+pedido = "The migration plan is missing. The waves are 0%, 5%, 25% and 100%, and the next step is decided every week. First rule: if the check finds a difference in the balances, go back to 0%. Second: if the copy to the legacy system is behind, or the error is above 0.5%, wait where you are. Otherwise, move forward one wave. Apply it to the five weeks, starting at 0%. Week 1: all well. Week 2: error of 0.2%, copy behind. Week 3: error of 0.2%, copy up to date. Week 4: error of 0.9%. Week 5: error of 0.3% and two differences."
+dica = "Always ask in the same order: is there a difference? Is the copy up to date? Is the error above the limit? The first bad answer decides."
 solucao = '''
-waves = [0, 5, 25, 100]
-
-def next_wave(wave, error, differences, copy_up_to_date):
-    if differences > 0:
-        return 0, "go back: the balances differ"
-    if not copy_up_to_date:
-        return wave, "wait: no copy, no way back"
-    if error > 0.5:
-        return wave, "wait: error above the limit"
-    place = min(waves.index(wave) + 1, len(waves) - 1)
-    return waves[place], "move forward"
-
-wave = 0
-weeks = [(0.0, 0, True), (0.2, 0, False), (0.2, 0, True), (0.9, 0, True), (0.3, 2, True)]
-for week, measures in enumerate(weeks, 1):
-    wave, reason = next_wave(wave, *measures)
-    print(f"week {week}: {wave}% ({reason})")
+Week 1: move from 0% to 5%.
+Week 2: stay at 5%. With no up-to-date copy there is no way back.
+Week 3: move from 5% to 25%.
+Week 4: stay at 25%. The 0.9% error is above the limit.
+Week 5: go back from 25% to 0%. Two balances differ.
+The following Monday: Caíque checks both balances with the people who own the cards and records the adjustment.
 '''
-explica = "The plan reaches 25%, waits a week because of the error and goes back to 0 when two differences appear. Turning the route back does not fix the two wrong balances: someone checks and adjusts them, on the record. To finish your own dossier, swap the case for one of yours, write the test for the facade being down and set the date for switching off the legacy system."
+explica = "The error in week 5 is low, 0.3%, and the plan still goes back: the most serious rule comes first. Turning the route back does not fix the two wrong balances: someone checks and adjusts them, on the record. To finish your own dossier, swap the case for one of yours, write the test for the facade being down and set the date for switching off the legacy system."
 
 [lembrar]
 resumo = "Drawing, decision, threat, test and way back: each part checks the others."
@@ -327,8 +184,8 @@ resumo = "Drawing, decision, threat, test and way back: each part checks the oth
 p = "What do these tests not prove?"
 r = "That the facade copes with peak time, that the real network behaves, and that the reasons in the ADR are good. They prove what is written in them."
 [[lembrar.perguntas]]
-p = "Why keep the drawing as data?"
-r = "So that a rule can be tested and a change shows up in review, line by line. The diagram for people is still needed."
+p = "Why write each arrow of the drawing as a sentence, as well as the picture?"
+r = "So that a rule can be checked and a change shows up in review, line by line. The picture is still needed: it is how people understand the whole."
 [[lembrar.perguntas]]
 p = "How do you present this in five minutes?"
 r = "Problem and constraint, the drawing, the decision with what was rejected, the worst threat with its test, and how to go back."
@@ -368,3 +225,30 @@ titulo = "Touch one part, check the others"
 como = "Cycle. Start at the drawing and follow the arrows. A rehearsed way back brings lessons to the drawing."
 alt = "Cycle with five parts: drawing, decision, threat, test and way back, with the dossier in the centre"
 spec = '''{"type": "cycle", "title": "", "represents": "the five parts of the dossier", "width": 640, "radius": 120, "center": "dossier", "steps": [{"label": "Drawing", "sub": "parts, arrows", "kind": "app"}, {"label": "Decision", "sub": "and rejections", "kind": "gold"}, {"label": "Threat", "sub": "per arrow", "kind": "control"}, {"label": "Test", "sub": "in the pipeline", "kind": "env"}, {"label": "Way back", "sub": "rehearsed", "kind": "silver"}]}'''
+[[visuais]]
+id = "banca"
+secao = "ideia"
+titulo = "Each person on the panel pulls a different part"
+como = "People on the panel. For each question, say which part of the dossier answers it: drawing, decision, threat, test or way back."
+alt = "Zuleica asks why two systems; Davi asks about paying twice; Caíque asks how to go back; Nair says every answer has to be on the sheet"
+quadro = '''
+{"tipo": "pessoas", "falas": [{"nome": "Zuleica", "papel": "chair", "cor": "ouro", "cabelo": "longo", "fala": "Why are we going to pay for two systems for three months?"}, {"nome": "Davi", "papel": "driver", "cor": "azul", "cabelo": "curto", "fala": "The signal dropped and someone pressed twice. Do they pay double?"}, {"nome": "Caíque", "papel": "operations", "cor": "rosa", "cabelo": "curto", "fala": "If it goes wrong at six in the morning, how do I undo it?"}, {"nome": "Nair", "papel": "architecture", "cor": "verde", "cabelo": "longo", "fala": "If the answer is not on the sheet, the dossier is not ready."}]}
+'''
+[[visuais]]
+id = "provas"
+secao = "rodar"
+titulo = "A line written down is not a line proved"
+como = "Map of the three threats. Green: it exists. Red: it is missing. Read the second column from top to bottom."
+alt = "Repeated top-up and someone else's card are written down and tested; facade down is written down with no test"
+quadro = '''
+{"tipo": "calor", "colunas": ["written", "with a test"], "linhas": [{"nome": "Same top-up twice", "notas": [[3, "yes"], [3, "passed"]]}, {"nome": "Someone else's card", "notas": [[3, "yes"], [3, "passed"]]}, {"nome": "Facade down", "notas": [[3, "yes"], [0, "blank"]]}], "alto_bom": [0, 1]}
+'''
+[[visuais]]
+id = "cartoes"
+secao = "agora"
+titulo = "Each wave reaches more cards"
+como = "A hundred sample cards. Yellow goes in with the 5% wave. Blue goes in when it moves to 25%. Grey outline only goes in at 100%."
+alt = "Of a hundred cards, 5 go in with the first wave, 20 more with the second and 75 with the last"
+quadro = '''
+{"tipo": "multidao", "grupos": [{"nome": "in the 5% wave", "n": 5, "cor": "ouro", "marca": "cheio"}, {"nome": "join at 25%", "n": 20, "cor": "azul", "marca": "cheio"}, {"nome": "only join at 100%", "n": 75, "cor": "cinza", "marca": "contorno"}]}
+'''
