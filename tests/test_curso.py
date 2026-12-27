@@ -394,6 +394,20 @@ def test_exercicios(caminho, idioma_):
         assert PLATAFORMAS[k["plataforma"]] in k["url"] and k["nivel"] in (1, 2, 3) and k[idioma_]
 
 
+def test_print_dentro_da_funcao_nao_derruba_a_correcao():
+    """Quem deixa um print esquecido recebe a nota, e não uma falha do conferidor."""
+    x = {"linguagem": "python", "preparo": "", "usa": [], "evita": []}
+    x["casos"] = [{"da": {}, "espera": {"f()": "2"}, "preparo": ""}]
+    (nota,) = pratica.avaliar("def f():\n    print('oi')\n    return 2\n", x)
+    assert nota["passou"]
+
+
+NOMES_DE_PRODUTO = (
+    "IAM Identity Center", "IAM Access Analyzer", "AWS Organizations", "I/O-Optimized", "Compute Optimizer",
+    "Microsoft Defender for Cloud", "Security Command Center", "Log Analytics", "Network Connectivity Center",
+)  # fmt: skip
+
+
 @pytest.mark.parametrize("caminho", PROVAS, ids=lambda p: p.stem)
 def test_prova(caminho):
     """Prova difícil não se acerta pela forma: nem pela posição, nem pelo tamanho da resposta."""
@@ -419,6 +433,8 @@ def test_prova(caminho):
                     *(p for o in x["opcoes"] for p in (o[0], o[2])),
                 ]
             )
+            for nome in NOMES_DE_PRODUTO:  # nome oficial de serviço fica como o fornecedor escreve
+                texto = texto.replace(nome, "")
             assert not re.findall(PROIBIDAS[lingua], texto, re.I), x["titulo"]
         assert longas <= len(questoes) * 0.4, (
             f"{lingua}: a melhor resposta é a mais longa em {longas}"

@@ -659,6 +659,21 @@ def provas() -> list[dict]:
     ]
 
 
+def caso_rico(texto: str) -> str:
+    """Como `rico`, e aceita blocos de código: uma linha com ``` e a linguagem, o código e outra linha com ```."""
+    saida = ""
+    for i, parte in enumerate(
+        re.split(r"^```(\w*)\n(.*?)\n```$", texto.strip(), flags=re.S | re.M)
+    ):
+        if i % 3 == 0:
+            saida += rico(parte) if parte.strip() else ""
+        elif i % 3 == 1:
+            lingua = parte or "python"
+        else:
+            saida += bloco_codigo(parte, linguagem=lingua)
+    return saida
+
+
 def pagina_prova(prova: dict, prontas: dict) -> str:
     """Prova com tempo, nota por domínio e correção comentada. Sem JavaScript, vira um caderno com gabarito."""
     fala, aulas = prova[IDIOMA], t("pasta_aulas").split("/")[-1]
@@ -675,7 +690,7 @@ def pagina_prova(prova: dict, prontas: dict) -> str:
             for texto, pontos, motivo in sorted(x["opcoes"], key=lambda o: -o[1])
         )
         questoes += (
-            f'<fieldset data-dominio="{q["dominio"]}"><legend>{n}. {e(x["titulo"])}</legend>{rico(x["caso"])}'
+            f'<fieldset data-dominio="{q["dominio"]}"><legend>{n}. {e(x["titulo"])}</legend>{caso_rico(x["caso"])}'
             f'<div class="pergunta">{rico(x["pergunta"])}</div>{opcoes}'
             f'<details class="esconde gabarito"><summary>{t("ver_correcao")}</summary><div><ul class="fontes">{comentarios}</ul>'
             f"<p>{t('para_rever')}: {', '.join(ligar(c) for c in q['aulas'])}</p></div></details></fieldset>"

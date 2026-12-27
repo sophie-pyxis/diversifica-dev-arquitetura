@@ -1,0 +1,737 @@
+niveis = [8, 9]
+minutos = 48
+corte = 87
+pontos = [5, 3, 1, 0]
+conferido = "2026-12-27"
+modelo = "https://docs.aws.amazon.com/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01.html"
+[pt]
+arquivo = "dados"
+titulo = "Prova de modelagem e engenharia de dados"
+resumo = "Vinte e quatro cenários, 48 minutos, 87 pontos de 120 para passar"
+calibre = "A distribuição dos assuntos segue o guia oficial da AWS Certified Data Engineer Associate: 34% ingestão e transformação, 26% armazenamento, 22% operação e 18% segurança e governança. O tempo, dois minutos por questão, é o dela: [65 questões em 130 minutos](https://aws.amazon.com/certification/certified-data-engineer-associate/). A nota mínima oficial é 720, em uma escala de 100 a 1.000 que não é porcentagem; o corte de 72% dos pontos é uma escolha deste curso, inspirada nela. A dificuldade também se compara à da [Google Cloud Professional Data Engineer](https://cloud.google.com/learn/certification/data-engineer) e à da [Databricks Data Engineer Professional](https://www.databricks.com/learn/certification/data-engineer-professional). As questões são originais, os casos são fictícios e nenhum depende de um provedor. Esta prova não é oficial, não é preparatória autorizada, não vale como certificação e não tem ligação com a AWS, o Google nem a Databricks."
+[en]
+arquivo = "data"
+titulo = "Data modelling and engineering exam"
+resumo = "Twenty-four scenarios, 48 minutes, 87 points out of 120 to pass"
+calibre = "The spread of subjects follows the official guide to the AWS Certified Data Engineer Associate: 34% ingestion and transformation, 26% storage, 22% operations and 18% security and governance. The time, two minutes per question, is also taken from it: [65 questions in 130 minutes](https://aws.amazon.com/certification/certified-data-engineer-associate/). The official minimum score is 720, on a scale of 100 to 1,000 that is not a percentage; the pass mark of 72% of the points is this course's choice, inspired by it. The difficulty is also meant to compare with the [Google Cloud Professional Data Engineer](https://cloud.google.com/learn/certification/data-engineer) and the [Databricks Data Engineer Professional](https://www.databricks.com/learn/certification/data-engineer-professional). The questions are original, the cases are fictional and none depends on a provider. This exam is not official, is not authorised exam preparation, does not count as a certification and has no link to AWS, Google or Databricks."
+
+[[questoes]]
+dominio = "ingestao"
+aulas = ["incremental", "cdc"]
+[questoes.pt]
+titulo = "A consulta cancelada que recebe lembrete"
+caso = "Uma rede de clínicas copia a agenda toda noite, pedindo as linhas com `atualizado_em` maior que a última marca. A tabela tem 900 milhões de linhas, e a leitura completa leva 9 horas em uma janela de 4. O sistema é de um fornecedor: cancelar uma consulta apaga a linha, e algumas transações demoram até 40 minutos para confirmar, com a hora do início em `atualizado_em`. Ler o log do banco só será possível daqui a cinco meses. As consultas futuras são 12 milhões, e há índice pela data da consulta. Um cancelamento precisa chegar à cópia em até 24 horas, porque ela dispara os lembretes."
+pergunta = "O que você faz agora?"
+opcoes = [
+  ["Reler 1 hora antes da marca, tirar repetições pela chave e preparar a leitura do log para daqui a cinco meses, quando as exclusões passarão a chegar.", 3, "A folga resolve as transações longas, e o log é o destino certo. Mas são cinco meses de lembretes para consultas canceladas, e o prazo pedido é de 24 horas."],
+  ["Manter a carga noturna e fazer uma leitura completa por mês, em um fim de semana com janela ampliada, para acertar tudo o que se perdeu.", 1, "Corrige as duas falhas, só que com até um mês de atraso. O prazo do caso é de um dia."],
+  ["Reler 1 hora antes da marca, tirar repetições pela chave e comparar toda noite as chaves das consultas futuras, marcando as que sumiram.", 5, "A folga cobre os 40 minutos. A linha apagada não tem `atualizado_em` para buscar, então só a ausência a denuncia. Comparar 12 milhões de chaves pelo índice cabe na janela, porque só o futuro gera lembrete."],
+  ["Gravar como marca o maior `atualizado_em` lido, em vez da hora do servidor que copia, para que nenhuma linha fique entre dois relógios.", 0, "Cura a diferença de relógio, que não é o problema. A transação longa confirma depois com hora antiga e fica para trás, e a exclusão continua invisível."],
+]
+[questoes.en]
+titulo = "The cancelled appointment that gets a reminder"
+caso = "A chain of clinics copies its appointments every night, asking for rows whose `updated_at` is greater than the last mark. The table has 900 million rows, and a full read takes 9 hours in a 4-hour window. The system belongs to a supplier: cancelling an appointment deletes the row, and some transactions take up to 40 minutes to commit, with their start time in `updated_at`. Reading the database log will only be possible in five months. There are 12 million future appointments, and an index on the appointment date. A cancellation must reach the copy within 24 hours, because the copy triggers the reminders."
+pergunta = "What do you do now?"
+opcoes = [
+  ["Read again from 1 hour before the mark, remove repeats by key and prepare to read the log in five months, when deletions will start to arrive.", 3, "The overlap deals with the long transactions, and the log is the right destination. But that means five months of reminders for cancelled appointments, and the deadline is 24 hours."],
+  ["Keep the nightly load and do one full read a month, on a weekend with a longer window, to put right everything that was missed.", 1, "It corrects both faults, but up to a month late. The deadline in the case is one day."],
+  ["Read again from 1 hour before the mark, remove repeats by key and compare future appointment keys nightly, flagging any that vanished.", 5, "The overlap covers the 40 minutes. A deleted row has no `updated_at` to look for, so only its absence gives it away. Comparing 12 million keys through the index fits the window, because only the future triggers reminders."],
+  ["Store the largest `updated_at` read as the mark, instead of the time on the copying server, so that no row falls between two clocks.", 0, "It cures a clock difference, which is not the problem. The long transaction commits later with an old time and is left behind, and the deletion is still invisible."],
+]
+
+[[questoes]]
+dominio = "ingestao"
+aulas = ["chave", "consumidor", "lag"]
+[questoes.pt]
+titulo = "A partição que ficou com o maior cliente"
+caso = "Uma empresa de pagamentos publica movimentos de carteiras digitais em um tópico com 24 partições. A chave é a loja, e uma só loja responde por 35% dos eventos. O saldo é calculado por carteira, e os movimentos de uma mesma carteira precisam ser lidos em ordem. Cada loja tem milhares de carteiras, e a maior carteira tem 0,2% dos eventos. O consumidor da partição pesada já usa 90% da rede da máquina só para ler. O volume deve dobrar em novembro."
+pergunta = "O que você propõe?"
+opcoes = [
+  ["Um tópico novo com a carteira como chave, e a virada dos consumidores só depois de esgotar o tópico antigo.", 5, "A ordem exigida é por carteira, então a chave pode ser mais fina que a loja sem perder nada. Esgotar o antigo antes da virada evita que um movimento novo passe na frente de um velho."],
+  ["Aumentar de 24 para 96 partições, mantendo a loja como chave, e subir a mesma quantidade de consumidores antes de novembro.", 0, "A loja pesada continua inteira em uma partição, agora com 95 vizinhas mais vazias. E mudar o número de partições leva chaves para outro lugar, o que quebra a ordem durante a passagem."],
+  ["Manter a chave e, dentro do consumidor, repartir o trabalho entre várias filas internas, uma por grupo de carteiras.", 3, "Preserva a ordem por carteira e não mexe em quem publica. Seria uma boa saída se o limite fosse o processamento, mas aqui a rede da máquina já está em 90%, e o volume vai dobrar."],
+  ["Usar como chave a loja mais um número de 0 a 9 sorteado a cada evento, para repartir a loja pesada em dez partes.", 1, "Espalha a carga de verdade. Mas dois movimentos da mesma carteira podem cair em partições diferentes, e o saldo passa a depender da sorte."],
+]
+[questoes.en]
+titulo = "The partition that got the largest customer"
+caso = "A payments company publishes digital wallet movements to a topic with 24 partitions. The key is the shop, and a single shop accounts for 35% of the events. The balance is worked out per wallet, and the movements of one wallet must be read in order. Each shop has thousands of wallets, and the largest wallet has 0.2% of the events. The consumer on the heavy partition already uses 90% of its machine's network on reading alone. Volume is expected to double in November."
+pergunta = "What do you propose?"
+opcoes = [
+  ["A new topic with the wallet as the key, with consumers switching over only once the old topic is drained.", 5, "The order required is per wallet, so the key can be finer than the shop with nothing lost. Draining the old topic before the switch stops a new movement overtaking an old one."],
+  ["Go from 24 to 96 partitions, keeping the shop as the key, and add the same number of consumers before November.", 0, "The heavy shop still sits whole in one partition, now with 95 emptier neighbours. And changing the number of partitions moves keys elsewhere, which breaks the order during the change."],
+  ["Keep the key and, inside the consumer, divide the work among several internal queues, one per group of wallets.", 3, "It keeps the order per wallet and leaves publishers alone. It would be a good way out if processing were the limit, but here the machine's network is already at 90%, and volume will double."],
+  ["Use as the key the shop plus a number from 0 to 9 drawn for each event, to divide the heavy shop into ten parts.", 1, "It does spread the load. But two movements of the same wallet can land in different partitions, and the balance starts to depend on luck."],
+]
+
+[[questoes]]
+dominio = "ingestao"
+aulas = ["marca", "estadofluxo", "tempo"]
+[questoes.pt]
+titulo = "O medidor que ficou três dias sem sinal"
+caso = "Uma distribuidora de energia soma o consumo por hora a partir de medidores. Dos eventos, 97% chegam em 2 minutos e 99,6% em 20 minutos; o resto pode levar até 3 dias, quando uma antena cai. A sala de operação precisa do total da hora em até 30 minutos depois que ela termina. A cobrança usa os mesmos totais no fim do mês e não aceita falta. Um teste mostrou que guardar 3 dias de janelas abertas estoura a memória do fluxo, e não há verba para aumentá-la."
+pergunta = "Como você fecha as janelas?"
+opcoes = [
+  ["Pela hora do evento, com tolerância de 3 dias, publicando um total parcial a cada 5 minutos e corrigindo-o até a janela fechar.", 3, "É o desenho mais completo: a operação vê cedo e a cobrança recebe a correção. Mas exige manter abertas as janelas de 3 dias, que o teste mostrou não caberem."],
+  ["Pela hora de chegada, que nunca atrasa, com uma conferência mensal entre a soma do fluxo e a soma dos medidores.", 0, "Nada chega atrasado porque o atraso virou erro de lugar: o consumo de terça entra em sexta. A soma do mês pode bater com todas as horas erradas."],
+  ["Pela hora do evento, com tolerância de 2 minutos, descartando o que vier depois e medindo quanto se perdeu a cada dia.", 1, "É rápido e gasta pouca memória, e medir a perda é honesto. Mas a operação tinha 30 minutos para esperar, e a cobrança não aceita falta."],
+  ["Pela hora do evento, com tolerância de 20 minutos, guardando à parte o que vier depois e refazendo essas horas em lote antes da cobrança.", 5, "Usa a folga que a operação tem, limita a memória e não perde o 0,4% restante. Cada uso recebe o que precisa: um número cedo e um número completo."],
+]
+[questoes.en]
+titulo = "The meter that lost its signal for three days"
+caso = "An electricity distributor adds up consumption per hour from meters. Of the events, 97% arrive within 2 minutes and 99.6% within 20 minutes; the rest can take up to 3 days, when a mast goes down. The control room needs the total for each hour within 30 minutes of its end. Billing uses the same totals at the end of the month and accepts no gaps. A test showed that keeping 3 days of open windows exceeds the stream's memory, and there is no budget to increase it."
+pergunta = "How do you close the windows?"
+opcoes = [
+  ["By event time, with a tolerance of 3 days, publishing a partial total every 5 minutes and correcting it until the window closes.", 3, "It is the most complete design: the control room sees early and billing receives the correction. But it needs 3 days of windows kept open, which the test showed do not fit."],
+  ["By arrival time, which is never late, with a monthly check between the sum of the stream and the sum of the meters.", 0, "Nothing arrives late because lateness became misplacement: Tuesday's consumption lands on Friday. The month's sum may match with every hour wrong."],
+  ["By event time, with a tolerance of 2 minutes, discarding whatever comes later and measuring how much was lost each day.", 1, "It is fast and uses little memory, and measuring the loss is honest. But the control room had 30 minutes to wait, and billing accepts no gaps."],
+  ["By event time, with a tolerance of 20 minutes, setting aside whatever comes later and redoing those hours in batch before billing.", 5, "It uses the slack the control room has, limits memory and does not lose the remaining 0.4%. Each use gets what it needs: an early number and a complete number."],
+]
+
+[[questoes]]
+dominio = "ingestao"
+aulas = ["exatofluxo", "entrega"]
+[questoes.pt]
+titulo = "O crédito que caiu duas vezes"
+caso = """Um programa de fidelidade lê compras de um tópico e chama a API de um parceiro para creditar dinheiro de volta. O motor de fluxo garante exatamente uma vez no estado interno, tira uma foto dele a cada minuto e chama esta função para cada compra:
+
+```python
+def tratar(evento):
+    corpo = {
+        "referencia": str(uuid4()),
+        "pessoa": evento["pessoa"],
+        "valor": evento["cashback"],
+    }
+    parceiro.creditar(corpo)
+```
+
+Depois de uma queda, 312 pessoas receberam o crédito duas vezes. Se uma `referencia` se repetir em até 24 horas, a API devolve o crédito já feito sem criar outro. Cada compra traz um `compra_id` único. O contrato pune tanto o crédito repetido quanto o que falta."""
+pergunta = "Qual correção você faz?"
+opcoes = [
+  ["Gravar cada `compra_id` em uma tabela própria antes de chamar a API e pular as compras que já estiverem lá.", 1, "Acaba com a repetição e cria a falta: se a queda vier entre a gravação e a chamada, a compra fica marcada como creditada sem crédito. O contrato pune os dois."],
+  ["Usar o `compra_id` como `referencia` e, se a parada passar de 24 horas, conferir com o parceiro antes de reenviar.", 5, "O `uuid4()` sorteia outra referência a cada releitura, e o parceiro vê um pedido novo. Com o `compra_id`, a mesma compra repete a mesma referência, e o destino a reconhece. A conferência cobre o período em que ele já esqueceu."],
+  ["Gravar cada `compra_id` em uma tabela própria logo depois da resposta da API e consultar essa tabela antes de cada chamada.", 3, "Reduz muito as repetições e nunca deixa faltar. Sobra uma fresta: uma queda entre a resposta e a gravação repete o crédito. O parceiro oferece um modo de fechá-la."],
+  ["Tirar a foto do estado a cada 5 segundos, para que uma queda faça o motor refazer no máximo 5 segundos de chamadas.", 0, "Diminui o número de vítimas e mantém o defeito. A garantia do motor vale para o estado dele, e a chamada ao parceiro está do lado de fora."],
+]
+[questoes.en]
+titulo = "The credit that landed twice"
+caso = """A loyalty programme reads purchases from a topic and calls a partner's API to credit cashback. The stream engine guarantees exactly once in its internal state, takes a snapshot of it every minute and calls this function for each purchase:
+
+```python
+def handle(event):
+    body = {
+        "reference": str(uuid4()),
+        "person": event["person"],
+        "amount": event["cashback"],
+    }
+    partner.credit(body)
+```
+
+After a crash, 312 people received the credit twice. If a `reference` is repeated within 24 hours, the API returns the credit already made without creating another. Every purchase carries a unique `purchase_id`. The contract penalises both a repeated credit and a missing one."""
+pergunta = "Which fix do you make?"
+opcoes = [
+  ["Write each `purchase_id` to a table of your own before calling the API, and skip the purchases already in it.", 1, "It ends the repeats and creates the gap: if the crash comes between the write and the call, the purchase is marked as credited with no credit. The contract penalises both."],
+  ["Use the `purchase_id` as the `reference`, and check with the partner before resending after 24 hours.", 5, "`uuid4()` draws another reference on every reread, and the partner sees a new request. With the `purchase_id`, the same purchase repeats the same reference, and the destination recognises it. The check covers the period it has already forgotten."],
+  ["Write each `purchase_id` to a table of your own right after the API replies, and look it up there before each call.", 3, "It cuts repeats a great deal and never leaves a gap. A crack remains: a crash between the reply and the write repeats the credit. The partner offers a way to close it."],
+  ["Take the state snapshot every 5 seconds, so that a crash makes the engine redo at most 5 seconds of calls.", 0, "It lowers the number of people affected and keeps the defect. The engine's guarantee covers its own state, and the call to the partner is outside it."],
+]
+
+[[questoes]]
+dominio = "ingestao"
+aulas = ["backfill", "antidag", "medallion"]
+[questoes.pt]
+titulo = "Catorze meses com o imposto errado"
+caso = """O imposto ficou errado por 14 meses em uma tabela diária de vendas. A conta já foi corrigida neste trabalho, que roda uma vez por dia:
+
+```sql
+INSERT INTO vendas_dia
+SELECT v.dia, v.produto,
+       SUM(v.valor) AS valor,
+       SUM(v.valor * a.aliquota) AS imposto
+FROM vendas v
+JOIN aliquotas a ON a.produto = v.produto
+WHERE v.dia = current_date
+GROUP BY v.dia, v.produto;
+```
+
+A tabela `aliquotas` é sobrescrita toda noite, e a camada bronze guarda o arquivo de cada dia. Refazer um dia leva cerca de 30 minutos, um por vez, quase nove dias no total. A auditoria lê a mesma tabela dos painéis e precisa do primeiro trimestre em três dias. Os painéis não podem ficar vazios."""
+pergunta = "Como você refaz o período?"
+opcoes = [
+  ["Aplicar um `UPDATE` com a diferença entre o imposto certo e o errado de cada produto, em uma transação, e documentar a fórmula.", 1, "Cabe no prazo e não esvazia nada. Mas a correção vive fora do código que gera a tabela, e ninguém consegue refazer um desses dias a partir da origem para conferir."],
+  ["Receber a data como entrada, ler as alíquotas daquele dia na bronze, gravar tudo em uma tabela paralela e trocar as duas quando os 14 meses estiverem conferidos.", 3, "O cálculo está certo, e a troca única é a mais segura para quem lê. Mas ela só acontece depois de nove dias, e a auditoria espera três."],
+  ["Receber a data como entrada, ler as alíquotas daquele dia na bronze e trocar um dia por vez, em uma transação, a partir do primeiro trimestre.", 5, "O código tem três prisões ao presente: `current_date`, a tabela de alíquotas de hoje e o `INSERT` que só acrescenta. Trocar o dia inteiro resolve as três, e o primeiro trimestre fica pronto em cerca de dois dias."],
+  ["Apagar os 14 meses e disparar o trabalho, com a conta já corrigida, uma vez para cada dia, com três novas tentativas em caso de falha.", 0, "O `WHERE` só enxerga hoje, então os dias antigos continuariam vazios. E cada disparo acrescentaria as vendas de hoje outra vez."],
+]
+[questoes.en]
+titulo = "Fourteen months with the wrong tax"
+caso = """The tax was wrong for 14 months in a daily sales table. The sum has already been corrected in this job, which runs once a day:
+
+```sql
+INSERT INTO sales_day
+SELECT s.day, s.product,
+       SUM(s.amount) AS amount,
+       SUM(s.amount * r.rate) AS tax
+FROM sales s
+JOIN rates r ON r.product = s.product
+WHERE s.day = current_date
+GROUP BY s.day, s.product;
+```
+
+The `rates` table is overwritten every night, and the bronze layer keeps each day's file. Redoing one day takes about 30 minutes, one at a time, almost nine days in all. The auditors read the same table as the dashboards and need the first quarter in three days. The dashboards cannot be empty."""
+pergunta = "How do you redo the period?"
+opcoes = [
+  ["Apply an `UPDATE` with the difference between the right and the wrong tax for each product, in one transaction, and document the formula.", 1, "It fits the deadline and empties nothing. But the correction lives outside the code that builds the table, and nobody can redo one of those days from the source to check it."],
+  ["Take the date as an input, read that day's rates from bronze, write everything to a parallel table and swap the two once all 14 months are checked.", 3, "The calculation is right, and a single swap is the safest for readers. But it only happens after nine days, and the auditors can wait three."],
+  ["Take the date as an input, read that day's rates from bronze and replace one day at a time, in a transaction, starting with the first quarter.", 5, "The code is tied to the present in three places: `current_date`, today's table of rates and an `INSERT` that only appends. Replacing the whole day solves all three, and the first quarter is ready in about two days."],
+  ["Delete the 14 months and trigger the job, with the sum already corrected, once for each day, with three retries in case of failure.", 0, "The `WHERE` only sees today, so the old days would stay empty. And each run would append today's sales once more."],
+]
+
+[[questoes]]
+dominio = "ingestao"
+aulas = ["schemareg", "evolucao", "contrato"]
+[questoes.pt]
+titulo = "De centavos para reais"
+caso = "Um tópico de vendas guarda um ano de eventos. O campo `valor` é um inteiro em centavos, e a equipe de vendas quer passá-lo para decimal em reais. Nove equipes leem o tópico, cada uma com seu calendário de entregas, e três delas releem o ano inteiro todo mês, na ordem em que as vendas ocorreram. O registro de esquemas recusa mudanças que impeçam a leitura de eventos antigos."
+pergunta = "Como a mudança deve entrar?"
+opcoes = [
+  ["Com um campo opcional novo, `valor_reais`, publicado junto com o antigo, que sai só quando todo o ano guardado já tiver os dois.", 5, "Nenhuma equipe quebra, e cada uma muda no seu tempo. O nome diz a unidade. Esperar um ano garante que quem relê tudo encontre o campo novo em todos os eventos."],
+  ["Com um tópico novo, que já nasce em reais, os dois publicados em paralelo por um ano e uma data combinada para desligar o primeiro.", 3, "É o caminho usual para mudança incompatível, e isola bem o risco. Aqui, porém, três equipes teriam de emendar dois tópicos na ordem certa durante um ano, por causa de um só campo."],
+  ["Mantendo o nome `valor` e somando 1 à versão do esquema, com um aviso por escrito às nove equipes 30 dias antes da troca.", 1, "O aviso é bom, mas o mesmo nome passa a ter dois significados. Quem relê o ano encontra 1990 e 19,90 lado a lado, e o registro só confere a forma."],
+  ["Com uma troca coordenada em um fim de semana, na qual as nove equipes publicam juntas a versão que já lê em reais.", 0, "Parece limpa e ignora os eventos guardados. Na segunda-feira, o código novo lê um ano de centavos como se fossem reais, e depender de nove entregas simultâneas é frágil."],
+]
+[questoes.en]
+titulo = "From pence to pounds"
+caso = "A sales topic keeps one year of events. The `amount` field is a whole number in pence, and the sales team wants to change it to a decimal in pounds. Nine teams read the topic, each with its own release calendar, and three of them reread the whole year every month, in the order in which the sales took place. The schema registry rejects changes that would prevent old events from being read."
+pergunta = "How should the change come in?"
+opcoes = [
+  ["With a new optional field, `amount_pounds`, published next to the old one, which leaves only when the whole stored year has both.", 5, "No team breaks, and each one changes in its own time. The name states the unit. Waiting a year ensures that whoever rereads everything finds the new field in every event."],
+  ["With a new topic, in pounds from the start, both published in parallel for a year and an agreed date to switch off the first one.", 3, "It is the usual path for an incompatible change, and it isolates the risk well. Here, though, three teams would have to splice two topics in the right order for a year, all for one field."],
+  ["Keeping the name `amount` and adding 1 to the schema version, with a written notice to the nine teams 30 days before the change.", 1, "The notice is good, but the same name now has two meanings. Whoever rereads the year finds 1990 and 19.90 side by side, and the registry only checks the shape."],
+  ["With a coordinated switch over a weekend, in which the nine teams release together the version that already reads pounds.", 0, "It looks clean and ignores the stored events. On Monday the new code reads a year of pence as if they were pounds, and relying on nine simultaneous releases is fragile."],
+]
+
+[[questoes]]
+dominio = "ingestao"
+aulas = ["joindup", "grao"]
+[questoes.pt]
+titulo = "O Sul que vendeu 600"
+caso = """No Sul há dois pedidos de 100. O primeiro teve pagamentos de 60 e 40 e duas entregas; o segundo teve dois pagamentos de 50 e uma entrega. Esta consulta mostra 600 vendidos e 300 pagos no Sul:
+
+```sql
+SELECT p.regiao,
+       SUM(p.valor) AS vendido,
+       SUM(g.valor) AS pago
+FROM pedidos p
+JOIN pagamentos g ON g.pedido = p.id
+JOIN entregas e ON e.pedido = p.id
+GROUP BY p.regiao;
+```
+
+O painel também vai abrir cada pedido, com o total vendido, o total pago e o número de entregas."""
+pergunta = "Qual correção você aprova?"
+opcoes = [
+  ["Trocar por `SUM(DISTINCT ...)` nas duas colunas, que ignora as repetições criadas pela junção sem mudar o resto da consulta.", 0, "`DISTINCT` compara valores, e não linhas. Os dois pedidos de 100 viram um só, e os dois pagamentos de 50 também: o Sul mostraria 100 vendidos e 150 pagos."],
+  ["Resumir pagamentos e entregas a uma linha por pedido, cada um em sua etapa, e só então juntar os dois aos pedidos.", 5, "Depois do resumo, as três partes têm o mesmo grão, e a junção não multiplica nada. O Sul mostra 200 vendidos e 200 pagos, e o painel já tem uma linha por pedido para abrir."],
+  ["Dividir cada valor pelo número de linhas que o pedido tem depois da junção, com `COUNT(*) OVER (PARTITION BY p.id)`, e somar por região.", 1, "O vendido fica certo, 200, porque se repete em todas as linhas do pedido. O pago se repete só uma vez por entrega, então o divisor dele é outro: sairia 100."],
+  ["Fazer uma consulta por região para cada uma das três tabelas e juntar os três resultados pela região no fim.", 3, "Os totais por região ficam certos, porque cada soma acontece antes da junção final. Mas o resultado perde o número do pedido, e o painel precisa abrir cada um."],
+]
+[questoes.en]
+titulo = "The South that sold 600"
+caso = """The South has two orders of 100. The first had payments of 60 and 40 and two deliveries; the second had two payments of 50 and one delivery. This query shows 600 sold and 300 paid in the South:
+
+```sql
+SELECT o.region,
+       SUM(o.amount) AS sold,
+       SUM(p.amount) AS paid
+FROM orders o
+JOIN payments p ON p.order_id = o.id
+JOIN deliveries d ON d.order_id = o.id
+GROUP BY o.region;
+```
+
+The dashboard will also open each order, with the total sold, the total paid and the number of deliveries."""
+pergunta = "Which fix do you approve?"
+opcoes = [
+  ["Switch to `SUM(DISTINCT ...)` in both columns, which ignores the repeats created by the join without changing the rest of the query.", 0, "`DISTINCT` compares values, not rows. The two orders of 100 become one, and so do the two payments of 50: the South would show 100 sold and 150 paid."],
+  ["Reduce payments and deliveries to one row per order, each in its own step, and only then join both to the orders.", 5, "After that step the three parts have the same grain, and the join multiplies nothing. The South shows 200 sold and 200 paid, and the dashboard already has one row per order to open."],
+  ["Divide each amount by the number of rows the order has after the join, with `COUNT(*) OVER (PARTITION BY o.id)`, and add up by region.", 1, "The amount sold comes out right, 200, because it repeats on every row of the order. The amount paid repeats only once per delivery, so its divisor is different: it would show 100."],
+  ["Run one query by region for each of the three tables and join the three results by region at the end.", 3, "The totals by region come out right, because each sum happens before the final join. But the result loses the order number, and the dashboard needs to open each order."],
+]
+
+[[questoes]]
+dominio = "ingestao"
+aulas = ["skew", "aqe", "sparkui"]
+[questoes.pt]
+titulo = "Uma tarefa de 71 minutos"
+caso = """Este trecho em PySpark calcula quantos dias se passaram desde a compra anterior de cada cliente:
+
+```python
+janela = Window.partitionBy("cliente").orderBy("dia")
+resultado = (
+    compras
+    .withColumn("antes", F.lag("dia").over(janela))
+    .withColumn("dias", F.datediff("dia", "antes"))
+)
+```
+
+O estágio da janela tem 400 tarefas: a mediana leva 40 segundos, e uma leva 71 minutos. A execução adaptativa está ligada. Compras sem cadastro usam o cliente `0` e são 38% das linhas. O relatório final soma o valor de todas as compras, inclusive essas."""
+pergunta = "O que você muda?"
+opcoes = [
+  ["Diminuir os limites que a execução adaptativa usa para reconhecer uma partição pesada, até ela dividir a tarefa de 71 minutos.", 1, "Esses limites valem para junções. Uma janela precisa de todas as linhas do cliente no mesmo lugar, então a execução adaptativa não divide essa partição, seja qual for o limite."],
+  ["Acrescentar ao `partitionBy` um número de 0 a 31 calculado a partir da compra, para repartir o cliente `0` em 32 tarefas.", 0, "O sal reparte também os clientes de verdade. A compra anterior pode cair em outro grupo, e o número de dias sai errado sem nenhuma mensagem."],
+  ["Tirar as compras sem cadastro antes da janela e entregar o relatório só com clientes identificados, com uma nota que explique o corte.", 3, "Reconhece que a janela não faz sentido para o cliente `0` e resolve o tempo. Mas a soma perde essas compras, e o relatório precisa delas."],
+  ["Separar as compras sem cadastro antes da janela, deixar o número de dias vazio nelas e uni-las de novo ao resultado.", 5, "O cliente `0` não é uma pessoa, e a compra anterior dele não significa nada. Pular esse cálculo tira a tarefa pesada, e a união mantém a soma completa."],
+]
+[questoes.en]
+titulo = "One task of 71 minutes"
+caso = """This piece of PySpark works out how many days have passed since each customer's previous purchase:
+
+```python
+window = Window.partitionBy("customer").orderBy("day")
+result = (
+    purchases
+    .withColumn("before", F.lag("day").over(window))
+    .withColumn("days", F.datediff("day", "before"))
+)
+```
+
+The window stage has 400 tasks: the median takes 40 seconds, and one takes 71 minutes. Adaptive execution is on. Purchases with no registration use customer `0` and are 38% of the rows. The final report adds up the amount of every purchase, those included."""
+pergunta = "What do you change?"
+opcoes = [
+  ["Lower the thresholds that adaptive execution uses to recognise a heavy partition, until it splits the 71-minute task.", 1, "Those thresholds apply to joins. A window needs all of a customer's rows in the same place, so adaptive execution does not split that partition, whatever the threshold."],
+  ["Add to the `partitionBy` a number from 0 to 31 worked out from the purchase, to divide customer `0` into 32 tasks.", 0, "The salt also divides real customers. The previous purchase may fall in another group, and the number of days comes out wrong with no message at all."],
+  ["Remove unregistered purchases before the window and deliver the report with identified customers only, with a note explaining the cut.", 3, "It recognises that the window makes no sense for customer `0` and solves the time. But the sum loses those purchases, and the report needs them."],
+  ["Set unregistered purchases aside before the window, leave their number of days empty and union them back into the result.", 5, "Customer `0` is not a person, and their previous purchase means nothing. Skipping that calculation removes the heavy task, and the union keeps the sum complete."],
+]
+
+[[questoes]]
+dominio = "armazenamento"
+aulas = ["scd", "fato"]
+[questoes.pt]
+titulo = "A vendedora que mudou de região"
+caso = "Uma seguradora paga bônus às regiões pelas vendas de cada mês. Vendedores mudam de região, e o RH só informa a mudança até 20 dias depois. O financeiro quer cada venda na região em que a pessoa estava no dia. A diretoria também quer ver o passado com a equipe de hoje. No último mês, alguém corrigiu a grafia de `Centro Oeste` para `Centro-Oeste`."
+pergunta = "Como você modela a dimensão de vendedores?"
+opcoes = [
+  ["Nova versão com datas de validade a cada mudança de região, grafia corrigida por cima e vendas religadas quando o RH avisar tarde.", 5, "Mudança real cria história, e erro de escrita não. Religar as vendas dos últimos 20 dias corrige o aviso tardio. A chave estável da pessoa leva à versão atual, que responde à diretoria."],
+  ["Nova versão com datas de validade a cada alteração em qualquer coluna, inclusive de grafia, para que nada do que mudou na origem se perca.", 1, "Guarda tudo, mas a mesma região passa a ter dois nomes no relatório. E sem religar as vendas, o aviso tardio do RH deixa até 20 dias na região errada."],
+  ["Gravar a região dentro da própria venda no momento da carga e manter, na dimensão, só a região atual de cada pessoa.", 3, "É enxuto e responde às duas perguntas quando o cadastro está em dia. Aqui o aviso chega até 20 dias depois, e a venda congela a região antiga sem que nada indique o erro."],
+  ["Sobrescrever a região na dimensão e guardar em arquivo os relatórios de bônus já fechados, que passam a valer como registro oficial.", 0, "O arquivo guarda o total e não explica como se chegou a ele. Qualquer pergunta nova sobre o passado usaria a região de hoje e contradiria o bônus pago."],
+]
+[questoes.en]
+titulo = "The salesperson who changed region"
+caso = "An insurer pays bonuses to regions for each month's sales. Salespeople change region, and HR only reports the change up to 20 days later. Finance wants each sale in the region where the person was on that day. The board also wants to see the past with today's team. Last month, someone corrected the spelling of `Mid Lands` to `Midlands`."
+pergunta = "How do you model the salesperson dimension?"
+opcoes = [
+  ["A new version with validity dates for each change of region, spelling corrected in place and sales relinked when HR reports late.", 5, "A real change creates history, and a spelling mistake does not. Relinking the last 20 days of sales corrects the late notice. The person's stable key leads to the current version, which answers the board."],
+  ["A new version with validity dates for each change in any column, spelling included, so that nothing that changed at the source is ever lost.", 1, "It keeps everything, but the same region now has two names in the report. And with no relinking, HR's late notice leaves up to 20 days in the wrong region."],
+  ["Write the region into the sale itself at load time and keep, in the dimension, only each person's current region.", 3, "It is lean and answers both questions when the records are up to date. Here the notice comes up to 20 days later, and the sale freezes the old region with nothing to show the error."],
+  ["Overwrite the region in the dimension and archive the bonus reports already closed, which then count as the official record.", 0, "The archive keeps the total and does not explain how it was reached. Any new question about the past would use today's region and contradict the bonus paid."],
+]
+
+[[questoes]]
+dominio = "armazenamento"
+aulas = ["fato", "grao", "janela"]
+[questoes.pt]
+titulo = "Os dias em que faltou arroz"
+caso = """Uma rede de 120 mercados, com 15 mil produtos em cada um, tem 2 bilhões de movimentos de estoque, incluído o saldo inicial. Toda manhã, 300 gerentes perguntam em quantos dias cada produto ficou zerado nos últimos três anos. A falta dura em geral dois ou três dias. Correções de movimento chegam até 10 dias depois. O arroz da loja 7 acabou no dia 2 e só voltou no dia 5, sem nenhum movimento no meio. Esta consulta devolveu 1:
+
+```sql
+WITH saldo AS (
+  SELECT dia, SUM(SUM(qtd)) OVER (ORDER BY dia) AS fim
+  FROM movimentos
+  WHERE loja = 7 AND produto = 'arroz'
+  GROUP BY dia
+)
+SELECT COUNT(*) AS dias_zerado
+FROM saldo
+WHERE fim = 0;
+```"""
+pergunta = "Que tabela você constrói para essa pergunta?"
+opcoes = [
+  ["Uma foto semanal do saldo de cada produto em cada mercado, calculada pelos movimentos e conferida com a contagem física.", 1, "Custa um sétimo da foto diária e serve para tendência. Mas a falta dura dois ou três dias, e a maioria começaria e terminaria entre duas fotos."],
+  ["Nenhuma tabela nova: uma visão com a mesma conta, que completa os dias sem movimento com um calendário.", 3, "Dá o número certo, 3, e não precisa refazer nada quando há correção. Só que 300 pessoas recalculariam três anos de movimentos toda manhã."],
+  ["Uma foto diária do saldo de cada produto em cada mercado, mesmo sem movimento, refazendo os últimos 10 dias a cada carga.", 5, "O saldo existe também nos dias parados, e a consulta só vê dias com movimento: contou o dia 2 e perdeu o 3 e o 4. São 1,8 milhão de linhas por dia, e refazer 10 dias absorve as correções."],
+  ["Uma tabela com o resultado da parte `saldo` para todos os produtos, atualizada toda noite, para a consulta da manhã ficar leve.", 0, "Deixa a resposta errada mais rápida. O dia zerado e parado continua sem linha, e contar linhas esconde justamente os dias de falta."],
+]
+[questoes.en]
+titulo = "The days when rice ran out"
+caso = """A chain of 120 supermarkets, with 15,000 products in each, has 2 billion stock movements, opening balance included. Every morning, 300 managers ask on how many days each product was at zero over the last three years. A shortage usually lasts two or three days. Corrections to movements arrive up to 10 days later. Rice in shop 7 ran out on day 2 and only came back on day 5, with no movement in between. This query returned 1:
+
+```sql
+WITH balance AS (
+  SELECT day, SUM(SUM(qty)) OVER (ORDER BY day) AS final
+  FROM movements
+  WHERE shop = 7 AND product = 'rice'
+  GROUP BY day
+)
+SELECT COUNT(*) AS days_at_zero
+FROM balance
+WHERE final = 0;
+```"""
+pergunta = "Which table do you build for this question?"
+opcoes = [
+  ["A weekly snapshot of the balance of each product in each shop, worked out from the movements and checked against the physical count.", 1, "It costs a seventh of the daily snapshot and works for trends. But a shortage lasts two or three days, and most would start and end between two snapshots."],
+  ["No new table: a view with the same calculation, which fills in the days with no movement from a calendar.", 3, "It gives the right number, 3, and nothing has to be redone after a correction. But 300 people would recalculate three years of movements every morning."],
+  ["A daily snapshot of the balance of each product in each shop, even with no movement, redoing the last 10 days in each load.", 5, "The balance also exists on still days, and the query only sees days with a movement: it counted day 2 and missed days 3 and 4. That is 1.8 million rows a day, and redoing 10 days absorbs the corrections."],
+  ["A table with the result of the `balance` part for every product, updated every night, so that the morning query is light.", 0, "It makes the wrong answer faster. A still day at zero still has no row, and counting rows hides the very days of shortage."],
+]
+
+[[questoes]]
+dominio = "armazenamento"
+aulas = ["quandovault", "medallion", "scd"]
+[questoes.pt]
+titulo = "O que sabíamos em 10 de março"
+caso = "Uma cooperativa de crédito vai montar seu primeiro repositório analítico. São três fontes, estáveis há seis anos, e uma equipe de quatro pessoas, sem gerador de código. O primeiro painel de risco sai em cinco meses. O regulador pode perguntar, com 48 horas para a resposta, o que a cooperativa sabia em uma data sobre duas das 19 tabelas: limites e garantias. Correções retroativas acontecem nessas duas."
+pergunta = "Que modelo você recomenda?"
+opcoes = [
+  ["Um Data Vault para as três fontes, só com acréscimos, e uma estrela gerada a partir dele para o painel de risco e para as áreas.", 3, "Responde muito bem ao regulador e cresce bem com novas fontes. Aqui são três fontes estáveis, quatro pessoas e cinco meses: a camada extra cobriria 19 tabelas para atender a duas."],
+  ["Uma estrela com a dimensão sempre atual e uma cópia de segurança do banco por dia, guardada por cinco anos, para restaurar a data que o regulador pedir.", 0, "A cópia diária parece uma prova pronta. Restaurar um banco inteiro para cada pergunta gasta as 48 horas, e a cópia não mostra quando nem por que o valor mudou."],
+  ["Um modelo normalizado único, com datas de validade em todas as tabelas, que atenda ao mesmo tempo ao painel e às consultas do regulador.", 1, "Evita repetição e guarda quando cada valor valeu. Mas a validade não diz quando a cooperativa soube, e as correções retroativas ficam invisíveis. O painel ainda pagaria muitas junções."],
+  ["Bronze só com acréscimos e data de chegada, uma estrela por cima e, nas duas tabelas reguladas, a data de validade e a data em que se soube.", 5, "Põe o custo da prova só onde ela é pedida. As duas datas separam o que valia do que se sabia, que é a pergunta do regulador. A bronze intacta permite mudar de modelo depois."],
+]
+[questoes.en]
+titulo = "What we knew on 10 March"
+caso = "A credit union is going to build its first analytical store. It has three sources, stable for six years, and a team of four people with no code generator. The first risk dashboard is due in five months. The regulator may ask, with 48 hours to answer, what the credit union knew on a given date about two of the 19 tables: limits and collateral. Backdated corrections happen in those two."
+pergunta = "Which model do you recommend?"
+opcoes = [
+  ["A Data Vault for the three sources, append only, and a star generated from it for the risk dashboard and for the departments.", 3, "It answers the regulator very well and grows well with new sources. Here there are three stable sources, four people and five months: the extra layer would cover 19 tables to serve two."],
+  ["A star with the dimension always current and one database backup a day, kept for five years, to restore whichever date the regulator asks for.", 0, "The daily backup looks like ready-made proof. Restoring a whole database for each question uses up the 48 hours, and the backup shows neither when nor why the value changed."],
+  ["A single third normal form model, with validity dates in every table, that serves the dashboard and the regulator's questions at the same time.", 1, "It avoids repetition and records when each value applied. But validity does not say when the credit union found out, and backdated corrections stay invisible. The dashboard would also pay for many joins."],
+  ["An append-only bronze with arrival dates, a star on top and, in the two regulated tables, both the validity date and the date it became known.", 5, "It puts the cost of proof only where proof is asked for. The two dates separate what applied from what was known, which is the regulator's question. The intact bronze allows a change of model later."],
+]
+
+[[questoes]]
+dominio = "armazenamento"
+aulas = ["naoparticionar", "agrupar", "layout"]
+[questoes.pt]
+titulo = "Dois milhões de arquivos"
+caso = "Uma tabela aberta guarda três anos de transações: 600 GB, 180 mil clientes, partição por cliente e 2,1 milhões de arquivos. Das consultas, 88% buscam um só cliente nos três anos, e a pessoa espera na tela. As outras 12% são relatórios por mês, à noite, sem pressa. Todo dia chegam transações de quase todos os clientes. O motor guarda, por arquivo, o menor e o maior valor de cada coluna."
+pergunta = "Como você reorganiza a tabela?"
+opcoes = [
+  ["Com partição por mês e linhas ordenadas por cliente dentro de cada mês, compactando os meses que já fecharam.", 3, "É um desenho sólido, com cerca de 17 GB por mês, e deixaria os relatórios ótimos. Mas a busca principal pega os três anos: abriria ao menos 36 arquivos, um por mês."],
+  ["Sem partição, com linhas ordenadas por cliente e depois por data, em arquivos de uns 256 MB, refazendo a ordem toda semana.", 5, "Seriam perto de 2.300 arquivos, com uns 77 clientes em cada um. O menor e o maior valor levam a busca a um ou dois arquivos, mais os recentes. O relatório noturno lê mais, e pode esperar."],
+  ["Com a partição por cliente que já existe, juntando os arquivos de cada pasta em um só e repetindo a compactação toda semana.", 1, "De 2,1 milhões cai para 180 mil arquivos, o que já alivia. Mas cada pasta tem uns 3,3 MB: a compactação não passa de uma partição para outra, e os arquivos seguem minúsculos."],
+  ["Com partição por cliente e por dia, para que os dois filtros mais usados, o de cliente e o de data, pulem direto para a pasta certa.", 0, "Seguir os filtros parece natural. São 180 mil clientes por 1.095 dias, até 197 milhões de pastas, e a busca de três anos abriria até mil arquivos por pessoa."],
+]
+[questoes.en]
+titulo = "Two million files"
+caso = "An open table holds three years of transactions: 600 GB, 180,000 customers, partitioned by customer, in 2.1 million files. Of the queries, 88% look for a single customer over the three years, with someone waiting at the screen. The other 12% are monthly reports, at night, in no hurry. Transactions from almost every customer arrive daily. The engine keeps, per file, the smallest and the largest value of each column."
+pergunta = "How do you reorganise the table?"
+opcoes = [
+  ["Partitioned by month, with rows ordered by customer within each month, compacting the months that have closed.", 3, "It is a solid design, with about 17 GB a month, and would make the reports excellent. But the main search covers three years: it would open at least 36 files, one a month."],
+  ["No partition, with rows ordered by customer and then by date, in files of about 256 MB, restoring the order every week.", 5, "That would be close to 2,300 files, with about 77 customers in each. The smallest and largest values take the search to one or two files, plus the recent ones. The nightly report reads more, and can wait."],
+  ["Partitioned by customer as it is today, merging the files in each folder into a single one and repeating the compaction every week.", 1, "It goes from 2.1 million down to 180,000 files, which is some relief. But each folder holds about 3.3 MB: compaction does not cross partitions, and the files are still tiny."],
+  ["Partitioned by customer and by day, so that the two filters used most, customer and date, both jump straight to the right folder.", 0, "Following the filters seems natural. That is 180,000 customers by 1,095 days, up to 197 million folders, and the three-year search would open up to a thousand files per person."],
+]
+
+[[questoes]]
+dominio = "armazenamento"
+aulas = ["olapreal", "bionde", "cachepainel"]
+[questoes.pt]
+titulo = "Quarenta mil restaurantes na mesma tela"
+caso = "Um aplicativo de entregas quer mostrar a cada um dos seus 40 mil restaurantes as vendas por hora dos últimos 90 dias. São quatro gráficos fixos. No pico, 900 consultas por segundo, com resposta em menos de 1 segundo. O lakehouse recebe os pedidos a cada 5 minutos, atraso que o negócio aceita, e responde em 4 segundos. A equipe tem três pessoas e já opera um banco relacional com folga para leituras por chave."
+pergunta = "De onde a tela deve ler?"
+opcoes = [
+  ["De um resumo por restaurante e hora, calculado no lakehouse a cada carga e publicado no banco relacional existente.", 5, "Os gráficos são fixos, então o resumo serve: até 86,4 milhões de linhas, lidas pela chave do restaurante. A definição continua no lakehouse, e a equipe não ganha mais um sistema para cuidar."],
+  ["De um banco analítico em tempo real, alimentado direto pelo fluxo de pedidos, com os números prontos em poucos segundos.", 3, "Cumpre a latência e a concorrência com sobra, e seria a escolha se os cortes fossem livres. Aqui eles são fixos, e o negócio aceita 5 minutos: seria mais um sistema para três pessoas."],
+  ["Do próprio lakehouse, com um motor de consultas quatro vezes maior e o cache de resultados ligado para as telas repetidas.", 1, "Evita uma segunda cópia. Mas cada restaurante tem o próprio filtro, e o cache de um não serve a outro. Sobram 900 consultas por segundo em um motor feito para poucas e grandes."],
+  ["De uma réplica de leitura do banco de pedidos, que já está em dia e não exige nenhuma carga nova nem outra tabela.", 0, "A réplica tira peso do banco principal, mas cada tela somaria 90 dias de pedidos linha a linha, 900 vezes por segundo. E a regra do que é venda passaria a existir em dois lugares."],
+]
+[questoes.en]
+titulo = "Forty thousand restaurants on the same screen"
+caso = "A delivery app wants to show each of its 40,000 restaurants its hourly sales for the last 90 days. There are four fixed charts. At peak, 900 queries a second, answered in under 1 second. The lakehouse receives orders every 5 minutes, a delay the business accepts, and answers in 4 seconds. The team has three people and already runs a relational database with room for reads by key."
+pergunta = "Where should the screen read from?"
+opcoes = [
+  ["From a summary by restaurant and hour, worked out in the lakehouse at each load and published to the existing relational database.", 5, "The charts are fixed, so a summary works: up to 86.4 million rows, read by restaurant key. The definition stays in the lakehouse, and the team does not gain another system to look after."],
+  ["From a real-time analytical database, fed straight from the stream of orders, with the numbers ready within a few seconds.", 3, "It meets the latency and concurrency with room to spare, and would be the choice if people could slice freely. Here the charts are fixed and 5 minutes is accepted: it would be one more system for three people."],
+  ["From the lakehouse itself, with a query engine four times larger and the result cache switched on for the repeated screens.", 1, "It avoids a second copy. But each restaurant has its own filter, and one restaurant's cache is no use to another. That leaves 900 queries a second on an engine made for a few large ones."],
+  ["From a read replica of the orders database, which is already up to date and needs no new load and no other table.", 0, "The replica takes weight off the main database, but each screen would add up 90 days of orders row by row, 900 times a second. And the rule for what counts as a sale would live in two places."],
+]
+
+[[questoes]]
+dominio = "armazenamento"
+aulas = ["conforme", "identidade", "semantica"]
+[questoes.pt]
+titulo = "Quantos clientes o grupo tem?"
+caso = "Uma rede de farmácias comprou um aplicativo de saúde. A rede tem 1,2 milhão de clientes ativos, e o aplicativo, 900 mil; cada área já tirou as repetições da própria base. Parte dos cadastros dos dois lados tem CPF, e 310 mil CPFs aparecem nos dois. O conselho quer, em duas semanas, o número de clientes do grupo. Em seguida, a mesma base vai mostrar a cada pessoa o histórico de compras dela no aplicativo."
+pergunta = "O que você entrega ao conselho?"
+opcoes = [
+  ["Uma métrica única na camada semântica, clientes ativos, que soma as duas bases com a mesma regra de atividade: 2,1 milhões.", 1, "Uma regra só para os dois é um bom começo. Mas a soma conta duas vezes 310 mil pessoas que você já sabe que são as mesmas."],
+  ["Um só número, obtido ligando também quem não tem CPF por nome parecido e data de nascimento, com 90% de acerto medido em amostra.", 0, "Parece mais completo, e 90% soa bem. Um erro em cada dez ligações mostraria, no passo seguinte, as compras de saúde de uma pessoa a outra."],
+  ["Os dois números lado a lado, cada um com sua definição, e a explicação de que as bases ainda não têm uma chave comum completa.", 3, "É honesto e não corre risco. Mas esconde o que já se sabe, os 310 mil em comum, e deixa o conselho sem resposta sobre o grupo."],
+  ["No máximo 1,79 milhão, com uma dimensão comum que liga só por CPF e mostra à parte quem não pode ser comparado.", 5, "É 1,2 milhão mais 900 mil menos 310 mil. Só a ligação com prova entra, e o teto diz o que falta saber. A mesma dimensão serve ao histórico sem misturar pessoas."],
+]
+[questoes.en]
+titulo = "How many customers does the group have?"
+caso = "A pharmacy chain bought a health app. The chain has 1.2 million active customers and the app has 900,000; each side has already removed repeats from its own records. Some records on both sides carry a national ID number, and 310,000 of those numbers appear on both. The board wants the group's number of customers in two weeks. After that, the same data will show each person their own purchase history in the app."
+pergunta = "What do you give the board?"
+opcoes = [
+  ["A single metric in the semantic layer, active customers, that adds the two sets using the same activity rule: 2.1 million.", 1, "One rule for both is a good start. But the sum counts twice 310,000 people you already know to be the same."],
+  ["One number, reached by also linking people with no ID number through similar names and dates of birth, 90% correct in a sample.", 0, "It looks more complete, and 90% sounds good. One wrong link in ten would, in the next step, show one person's health purchases to another."],
+  ["The two numbers side by side, each with its definition, and an explanation that the two sets do not yet have a complete common key.", 3, "It is honest and takes no risk. But it hides what is already known, the 310,000 in common, and leaves the board with no answer about the group."],
+  ["At most 1.79 million, with a shared dimension that links by ID number only and shows separately who cannot be compared.", 5, "It is 1.2 million plus 900,000 minus 310,000. Only a proven link counts, and the ceiling states what is not yet known. The same dimension serves the history without mixing people up."],
+]
+
+[[questoes]]
+dominio = "operacao"
+aulas = ["tamanho", "repart", "dbu"]
+[questoes.pt]
+titulo = "Sessenta minutos para entregar"
+caso = "Um trabalho em Spark começa às 2h, quando o dado chega, e precisa entregar às 3h. São 6.000 tarefas parecidas, de 45 segundos cada, uma por núcleo. Depois, um último passo junta tudo em um só arquivo: 12 minutos em um núcleo. Com 64 núcleos, o total é de 82 minutos. Não há derramamento em disco. Paga-se por núcleo ligado por hora, até o fim do trabalho. O sistema que recebe lê a pasta inteira, com qualquer número de arquivos."
+pergunta = "Qual mudança você faz?"
+opcoes = [
+  ["Passar para 128 núcleos e manter o arquivo único, para não mexer no formato que o outro sistema recebe hoje.", 3, "Entrega em 47 minutos, com folga. Mas 127 núcleos ficam parados nos 12 minutos finais: são cerca de 101 núcleos-hora, contra 77 na melhor opção, para o mesmo prazo."],
+  ["Manter 64 núcleos em máquinas com o dobro de memória, para encurtar cada tarefa e também a junção do arquivo final.", 0, "Mais memória ajuda quando há derramamento em disco, e o caso diz que não há. As tarefas continuariam com 45 segundos, e o total, perto de 82 minutos."],
+  ["Passar para 96 núcleos e gravar o resultado em 8 arquivos paralelos, em vez de juntar tudo em um só.", 5, "São 47 minutos de tarefas mais 1,5 de gravação: 48 minutos, com cerca de 77 núcleos-hora, menos do que os 88 de hoje. Tira o trecho que nenhuma máquina a mais encurta."],
+  ["Passar para 256 núcleos, que terminam em meia hora e deixam tempo para rodar tudo de novo se algo falhar.", 1, "Poder repetir dentro do prazo tem valor. Mas o caso não pede isso, e o preço é alto: cerca de 126 núcleos-hora, com 255 núcleos parados em 12 dos 30 minutos."],
+]
+[questoes.en]
+titulo = "Sixty minutes to deliver"
+caso = "A Spark job starts at 02:00, when the data arrives, and must deliver by 03:00. It has 6,000 similar tasks of 45 seconds each, one per core. Then a last step gathers everything into a single file: 12 minutes on one core. With 64 cores, the total is 82 minutes. Nothing spills to disk. You pay per core switched on per hour, until the job ends. The receiving system reads the whole folder, with any number of files."
+pergunta = "Which change do you make?"
+opcoes = [
+  ["Move to 128 cores and keep the single file, so as not to touch the format the other system receives today.", 3, "It delivers in 47 minutes, with slack. But 127 cores sit idle for the final 12 minutes: about 101 core-hours, against 77 in the best option, for the same deadline."],
+  ["Keep 64 cores on machines with twice the memory, to shorten each task and the gathering of the final file as well.", 0, "More memory helps when there is spill to disk, and the case says there is none. Tasks would still take 45 seconds, and the total would stay close to 82 minutes."],
+  ["Move to 96 cores and write the result as 8 files in parallel, instead of gathering it all into one.", 5, "That is 47 minutes of tasks plus 1.5 of writing: 48 minutes, with about 77 core-hours, less than today's 88. It removes the stretch that no extra machine can shorten."],
+  ["Move to 256 cores, which finish in half an hour and leave time to run it all again if something fails.", 1, "Being able to repeat within the deadline has value. But the case does not ask for it, and the price is high: about 126 core-hours, with 255 cores idle for 12 of the 30 minutes."],
+]
+
+[[questoes]]
+dominio = "operacao"
+aulas = ["explodecusto", "politicacomp", "dbu"]
+[questoes.pt]
+titulo = "Oitenta mil por mês"
+caso = "A plataforma de dados custa R$ 80.000 por mês. O treino de um modelo de fraude custa R$ 33.750, já foi ajustado e tem uso comprovado. O motor dos painéis custa R$ 29.200: R$ 40 por hora, ligado as 730 horas do mês, com uso em 9 horas de 22 dias úteis. Os trabalhos noturnos custam R$ 17.050: 310 horas a R$ 55 em computação interativa, e o tipo próprio para trabalhos custa R$ 30. O motor leva 2 minutos para ligar, e quem usa os painéis aceita. Você tem uma pessoa livre por duas semanas."
+pergunta = "Por onde você começa?"
+opcoes = [
+  ["Pelos trabalhos noturnos, passando-os para o tipo de computação próprio, que faz a mesma coisa com preço menor por hora.", 3, "É uma economia segura, de R$ 7.750 por mês, e deve ser a próxima. Mas o motor dos painéis desperdiça quase três vezes mais e pede menos trabalho."],
+  ["Pelo motor dos painéis, com desligamento depois de 10 minutos sem consulta, exigido também de todo motor novo.", 5, "O uso real são 198 horas, R$ 7.920. O desperdício chega a R$ 21.280 por mês, o maior dos três, e quase todo ele some com uma configuração. A regra evita que ele volte."],
+  ["Pelo treino do modelo de fraude, que é a maior linha da conta e, por isso, o lugar onde cada 1% de melhora vale mais.", 0, "Maior despesa não é maior desperdício. O treino já foi ajustado e tem uso. Duas semanas ali rendem pouco, enquanto o motor segue ligado de madrugada."],
+  ["Pelo contrato, trocando um compromisso de gasto de um ano por 10% de desconto sobre a conta inteira, sem mexer em nada.", 1, "Rende R$ 8.000 por mês sem trabalho técnico. Mas fixa por um ano um gasto que inclui quase R$ 30.000 de desperdício. Primeiro corte, depois negocie o que sobrar."],
+]
+[questoes.en]
+titulo = "Eighty thousand a month"
+caso = "The data platform costs £80,000 a month. Training a fraud model costs £33,750, has already been tuned and is proven to be used. The dashboard engine costs £29,200: £40 an hour, on for all 730 hours of the month, used for 9 hours on 22 working days. The nightly jobs cost £17,050: 310 hours at £55 on interactive compute, while the type meant for jobs costs £30. The engine takes 2 minutes to start, and dashboard users accept that. You have one person free for two weeks."
+pergunta = "Where do you start?"
+opcoes = [
+  ["With the nightly jobs, moving them to the type of compute meant for jobs, which does the same work at a lower price per hour.", 3, "It is a safe saving, of £7,750 a month, and should come next. But the dashboard engine wastes almost three times as much and takes less work."],
+  ["With the dashboard engine, switching off after 10 minutes with no query, a setting then required of every new engine.", 5, "Real use is 198 hours, £7,920. The waste is up to £21,280 a month, the largest of the three, and one setting removes almost all of it. The rule stops it coming back."],
+  ["With the training of the fraud model, which is the largest line on the bill and so the place where each 1% of improvement is worth most.", 0, "The largest expense is not the largest waste. The training has already been tuned and is used. Two weeks there yield little, while the engine stays on all night."],
+  ["With the contract, exchanging a one-year spending commitment for a 10% discount on the whole bill, with nothing else changed.", 1, "It yields £8,000 a month with no technical work. But it fixes for a year a spend that includes almost £30,000 of waste. Cut first, then negotiate what is left."],
+]
+
+[[questoes]]
+dominio = "operacao"
+aulas = ["gate", "disjuntordados", "dimensoes"]
+[questoes.pt]
+titulo = "O preço negativo das 5h40"
+caso = "Uma rede de farmácias recebe toda madrugada um arquivo com 2,1 milhões de preços, um por loja e produto. As lojas carregam a tabela às 6h, e o caixa cobra o que estiver nela. Hoje, às 5h40, a conferência achou 8.400 linhas com preço vazio ou negativo, 0,4% do total. O normal é até 0,1%. Quando falta um preço novo, a loja usa o de ontem. O restante inclui reduções que começam hoje e já foram anunciadas."
+pergunta = "O que o pipeline deve fazer?"
+opcoes = [
+  ["Bloquear o arquivo inteiro e manter os preços de ontem em todas as lojas, até a origem reenviar um arquivo correto.", 3, "Protege o caixa e é a reação certa quando o erro parece geral. Mas 99,6% das linhas passaram, e segurar tudo cobraria mais caro por produtos com redução já anunciada."],
+  ["Publicar o arquivo inteiro, avisar as lojas afetadas e corrigir as 8.400 linhas durante a manhã, assim que a origem responder.", 1, "Entrega as reduções a tempo e avisa. Mas o caixa cobra o que está na tabela: a partir das 6h, haveria venda com preço vazio ou negativo."],
+  ["Trocar os preços inválidos pela média da categoria na região, publicar tudo às 6h e registrar quais linhas foram estimadas.", 0, "Nenhuma loja fica sem número, e é aí que mora o erro. Um preço inventado passa a ser cobrado e parece certo, enquanto o de ontem estava disponível."],
+  ["Separar as 8.400 linhas, publicar as outras, avisar a origem e parar tudo se a fração inválida passar de 2%.", 5, "As linhas ruins têm um substituto seguro, o preço de ontem, e as boas não esperam por elas. O limite reconhece que, acima de certo ponto, o arquivo inteiro deixa de merecer confiança."],
+]
+[questoes.en]
+titulo = "The negative price at 05:40"
+caso = "Every night a pharmacy chain receives a file with 2.1 million prices, one per shop and product. Shops load the table at 06:00, and the till charges whatever is in it. Today, at 05:40, the check found 8,400 rows with an empty or negative price, 0.4% of the total. The norm is up to 0.1%. When a new price is missing, the shop uses yesterday's. The rest includes reductions that start today and have already been advertised."
+pergunta = "What should the pipeline do?"
+opcoes = [
+  ["Block the whole file and keep yesterday's prices in every shop until the source sends a correct file again.", 3, "It protects the till and is the right reaction when the error looks general. But 99.6% of the rows passed, and holding everything would overcharge for products with an advertised reduction."],
+  ["Publish the whole file, warn the shops affected and correct the 8,400 rows during the morning, as soon as the source replies.", 1, "It delivers the reductions on time and gives a warning. But the till charges what is in the table: from 06:00 there would be sales at an empty or negative price."],
+  ["Replace the invalid prices with the category average for the region, publish everything at 06:00 and record which rows were estimated.", 0, "No shop is left without a number, and that is where the error hides. An invented price is charged and looks right, while yesterday's was available."],
+  ["Set the 8,400 rows aside, publish the others, warn the source and stop everything if the invalid share goes over 2%.", 5, "The bad rows have a safe substitute, yesterday's price, and the good ones do not wait for them. The limit recognises that, beyond a certain point, the whole file no longer deserves trust."],
+]
+
+[[questoes]]
+dominio = "operacao"
+aulas = ["dbtci", "microbatch"]
+[questoes.pt]
+titulo = "O teste que passou e a produção que caiu"
+caso = "Um projeto de transformação tem 640 modelos. Cada pedido de mudança constrói todos em um esquema vazio: 95 minutos, 14 vezes por dia. Mês passado, uma pessoa acrescentou uma coluna a um modelo incremental, configurado para falhar se as colunas mudarem. O teste passou, e a carga da noite falhou. O banco faz cópias instantâneas de tabelas, sem duplicar os dados. O ambiente de teste já aplica as mesmas máscaras da produção."
+pergunta = "Como o teste automático deve funcionar?"
+opcoes = [
+  ["Copiar da produção as tabelas incrementais afetadas e, sobre elas, construir o que mudou e o que depende disso.", 5, "Constrói pouco e, com a tabela já existente, o modelo roda no modo incremental, como à noite. A falha do mês passado apareceria no pedido de mudança."],
+  ["Construir em um esquema vazio só os modelos que mudaram e os que dependem deles, lendo o resto da produção.", 3, "Resolve os 95 minutos, e é a base certa. Mas, em um esquema vazio, o modelo incremental é criado do zero, e a falha do mês passado passaria de novo."],
+  ["Construir só os modelos que mudaram, com uma amostra de 1% dos dados, e deixar os dependentes para a carga da noite.", 1, "É o mais rápido. Mas o que quebra com uma mudança costuma ser o modelo seguinte, e ele só seria testado em produção."],
+  ["Manter a construção completa, repartida em mais processos paralelos, porque só ela garante que os 640 modelos funcionam juntos.", 0, "Mais paralelismo encurta a espera e paga 14 construções completas por dia. A garantia é ilusória: foi essa mesma construção, a partir do vazio, que deixou o erro passar."],
+]
+[questoes.en]
+titulo = "The test that passed and the production that failed"
+caso = "A transformation project has 640 models. Each change request builds all of them in an empty schema: 95 minutes, 14 times a day. Last month, someone added a column to an incremental model that is set to fail if its columns change. The test passed, and the nightly load failed. The database can make instant copies of tables without duplicating the data. The test environment already applies the same masks as production."
+pergunta = "How should the automated test work?"
+opcoes = [
+  ["Copy the affected incremental tables from production and, on top of them, build what changed and what depends on it.", 5, "It builds little and, with the table already there, the model runs in incremental mode, as it does at night. Last month's failure would show up in the change request."],
+  ["Build in an empty schema only the models that changed and those that depend on them, reading the rest from production.", 3, "It solves the 95 minutes, and it is the right foundation. But in an empty schema the incremental model is created from scratch, and last month's failure would get through again."],
+  ["Build only the models that changed, with a 1% sample of the data, and leave those that depend on them to the nightly load.", 1, "It is the fastest. But what a change breaks is often the next model, and that one would only be tested in production."],
+  ["Keep the full build, divided among more parallel processes, because only that ensures the 640 models work together.", 0, "More parallelism shortens the wait and pays for 14 full builds a day. The assurance is an illusion: it was this same build, from empty, that let the error through."],
+]
+
+[[questoes]]
+dominio = "operacao"
+aulas = ["agendadado", "sensor", "frescor"]
+[questoes.pt]
+titulo = "O arquivo que às vezes não vem"
+caso = "O relatório de caixa depende de três cargas e leva 50 minutos para ficar pronto. A diretoria o abre às 7h. Duas cargas terminam às 2h30. A terceira, de um parceiro, chega em geral às 3h, às vezes às 5h40, e não vem quando o parceiro não teve movimento. O financeiro aceita o relatório sem essa parte, desde que venha marcado. Hoje, sensores ocupam 40 das 64 vagas do orquestrador durante a madrugada, e outros trabalhos esperam."
+pergunta = "Como você agenda o relatório?"
+opcoes = [
+  ["Às 3h, com sensores que não ocupam vaga enquanto esperam pelas três cargas e que desistem com erro às 7h.", 3, "Libera as 40 vagas e cobre o atraso das 5h40. Mas no dia sem movimento ele espera até as 7h e falha, na hora em que a diretoria abre o relatório."],
+  ["Às 5h50, horário que já cobre o maior atraso conhecido do parceiro e ainda termina antes das 7h, sem nenhum sensor.", 1, "Funciona nos dias conhecidos e libera as vagas. Mas atrasa todos os dias por causa de alguns e, se o arquivo não vier, usa o que houver sem marcar nada."],
+  ["Quando as três cargas avisarem que terminaram ou, às 6h, sem a parte do parceiro e com essa falta marcada.", 5, "O aviso libera as vagas e adianta os dias normais. O limite das 6h cobre o silêncio, que nenhum evento anuncia, e ainda deixa 50 minutos de trabalho antes das 7h."],
+  ["Às 3h, com o que houver, e de novo às 6h, para que a segunda execução corrija a primeira se o parceiro atrasar.", 0, "Há sempre um relatório pronto, e ninguém sabe qual dos dois está vendo. Um caixa incompleto e sem marca é pior do que um atraso, porque parece certo."],
+]
+[questoes.en]
+titulo = "The file that sometimes never comes"
+caso = "The cash report depends on three loads and takes 50 minutes to prepare. The board opens it at 07:00. Two loads finish at 02:30. The third, from a partner, usually arrives at 03:00, sometimes at 05:40, and does not come when the partner had no activity. Finance accepts the report without that part, as long as it is marked. Today, sensors occupy 40 of the orchestrator's 64 slots during the night, and other jobs wait."
+pergunta = "How do you schedule the report?"
+opcoes = [
+  ["At 03:00, with sensors that hold no slot while they wait for the three loads and give up with an error at 07:00.", 3, "It frees the 40 slots and covers the 05:40 delay. But on a day with no activity it waits until 07:00 and fails, at the moment the board opens the report."],
+  ["At 05:50, a time that already covers the partner's longest known delay and still finishes before 07:00, with no sensor.", 1, "It works on the days we know and frees the slots. But it delays every day because of a few and, if the file does not come, it uses whatever is there and marks nothing."],
+  ["When the three loads report that they have finished or, at 06:00, without the partner's part and with that gap marked.", 5, "The notice frees the slots and brings normal days forward. The 06:00 limit covers silence, which no event announces, and still leaves 50 minutes of work before 07:00."],
+  ["At 03:00, with whatever is there, and again at 06:00, so that the second run corrects the first if the partner is late.", 0, "There is always a report ready, and nobody knows which of the two they are looking at. An incomplete, unmarked cash figure is worse than a delay, because it looks right."],
+]
+
+[[questoes]]
+dominio = "governanca"
+aulas = ["apagardelta", "kafkaseg", "vacuum"]
+[questoes.pt]
+titulo = "Apagar em quinze dias"
+caso = "Uma cliente pediu a eliminação dos seus dados, e a loja promete concluir em 15 dias. O jurídico definiu: as compras ficam por cinco anos, com acesso restrito; nome, telefone e e-mail saem. O contato está em tabelas abertas nas camadas bronze, silver e gold, com 30 dias de versões antigas, e a silver é refeita toda semana a partir da bronze. Um tópico guarda 90 dias de eventos com o e-mail cifrado por uma chave de cada pessoa. Uma transportadora recebeu uma cópia."
+pergunta = "Qual plano atende ao pedido?"
+opcoes = [
+  ["Apagar o contato nas três camadas, encurtar a guarda de versões para 7 dias, limpar os arquivos antigos e esperar o tópico vencer.", 3, "Cuida bem das tabelas, inclusive das versões antigas. Mas o tópico leva até 90 dias para vencer, bem além dos 15, e a cópia da transportadora ficou de fora."],
+  ["Apagar o contato a partir da bronze, limpar as versões antigas em 7 dias, destruir a chave da pessoa e pedir à transportadora a prova da exclusão.", 5, "Alcança cada cópia pelo meio que ela permite, no prazo. Começar pela bronze impede que a carga semanal traga o dado de volta, e as compras ficam, como o jurídico definiu."],
+  ["Trocar nome, telefone e e-mail por um código em todas as tabelas e guardar a correspondência em um cofre com acesso de duas pessoas.", 1, "Reduz a exposição no dia a dia. Mas quem tem o cofre refaz a ligação, então o dado foi escondido, e não eliminado. As versões antigas e as cópias continuam intactas."],
+  ["Apagar todas as linhas da cliente na silver e na gold, que são as camadas consultadas, e registrar no pedido a data da execução.", 0, "Leva junto as compras que precisam ficar. E a bronze intacta devolve o contato na carga da semana seguinte, depois de o pedido ter sido dado como concluído."],
+]
+[questoes.en]
+titulo = "Erase within fifteen days"
+caso = "A customer asked for her data to be erased, and the shop promises to finish within 15 days. The legal team has decided: purchases stay for five years, with restricted access; name, phone and email go. The contact details are in open tables in the bronze, silver and gold layers, with 30 days of old versions, and silver is rebuilt every week from bronze. A topic keeps 90 days of events with the email encrypted under a key for each person. A courier company received a copy."
+pergunta = "Which plan meets the request?"
+opcoes = [
+  ["Delete the contact details in the three layers, cut version retention to 7 days, clean up the old files and wait for the topic to expire.", 3, "It takes good care of the tables, old versions included. But the topic takes up to 90 days to expire, well past the 15, and the courier's copy was left out."],
+  ["Delete the contact details from bronze onwards, clear old versions within 7 days, destroy the person's key and ask the courier for proof of deletion.", 5, "It reaches each copy by the means that copy allows, in time. Starting with bronze stops the weekly load bringing the data back, and the purchases stay, as the legal team decided."],
+  ["Replace name, phone and email with a code in every table and keep the mapping in a vault that only two people can open, with every access recorded.", 1, "It reduces daily exposure. But whoever has the vault can restore the link, so the data was hidden, not erased. The old versions and the copies are still intact."],
+  ["Delete all of the customer's rows in silver and gold, which are the layers people query, and record the date of execution in the request.", 0, "It also removes the purchases that must stay. And the untouched bronze returns the contact details in the following week's load, after the request was marked as finished."],
+]
+
+[[questoes]]
+dominio = "governanca"
+aulas = ["mascara", "kafkaseg"]
+[questoes.pt]
+titulo = "Cruzar sem ver o documento"
+caso = """Doze analistas de fraude cruzam tabelas de contas, cartões e chamados pelo CPF e criam cruzamentos novos toda semana. Uma auditoria decidiu que eles não podem ver nem descobrir o CPF. Um colega propôs trocar o CPF, em todas as tabelas, pelo resultado desta função:
+
+```python
+def codigo(cpf):
+    return sha256(cpf.encode()).hexdigest()
+```
+
+O CPF tem 11 dígitos, e os dois últimos são calculados a partir dos outros nove. Os analistas têm computadores próprios, sabem programar e podem baixar resultados. Um cofre de segredos já existe, fora do alcance deles."""
+pergunta = "O que eles passam a receber no lugar do CPF?"
+opcoes = [
+  ["Os quatro últimos dígitos e a data de nascimento, que juntos costumam identificar a pessoa certa sem revelar o número.", 0, "Costumam, e não sempre. Pessoas diferentes podem coincidir, e uma fraude seria atribuída a quem não a cometeu. A data de nascimento ainda expõe mais um dado pessoal."],
+  ["Tabelas já cruzadas pela equipe de dados, com o CPF mascarado, e um canal para pedir cada cruzamento novo.", 3, "Ninguém vê o CPF, e o cruzamento é exato. Mas a cada semana surgem cruzamentos novos, e a investigação passaria a esperar em uma fila."],
+  ["O resultado da função proposta, igual em todas as tabelas, já que o SHA-256 não pode ser invertido, com acesso registrado.", 1, "O cruzamento funciona. Mas são só um bilhão de CPFs possíveis: um computador comum calcula todos os códigos e procura o que coincide, sem inverter nada."],
+  ["O resultado de uma função como essa, mas com uma chave secreta do cofre no cálculo, e o CPF original mascarado.", 5, "O código igual em todas as tabelas permite qualquer cruzamento. Sem a chave, testar os CPFs possíveis não leva a nada. Continua sendo dado pessoal, e o acesso segue controlado."],
+]
+[questoes.en]
+titulo = "Matching without seeing the number"
+caso = """Twelve fraud analysts match tables of accounts, cards and support calls by national ID number and create new matches every week. An audit decided that they may neither see nor work out the number. A colleague proposed replacing the number, in every table, with the result of this function:
+
+```python
+def code(national_id):
+    return sha256(national_id.encode()).hexdigest()
+```
+
+The number has 11 digits, and the last two are calculated from the other nine. The analysts have their own computers, can program and can download results. A secrets vault already exists, out of their reach."""
+pergunta = "What do they receive in place of the ID number?"
+opcoes = [
+  ["The last four digits and the date of birth, which together usually identify the right person without revealing the number.", 0, "Usually, not always. Different people can coincide, and a fraud would be attributed to someone who did not commit it. The date of birth also exposes one more piece of personal data."],
+  ["Tables already matched by the data team, with the ID number masked, and a channel to request each new match.", 3, "Nobody sees the number, and the match is exact. But new matches come up every week, and the investigation would have to wait in a queue."],
+  ["The result of the proposed function, the same in every table, since SHA-256 cannot be reversed, with access recorded.", 1, "The matching works. But there are only a billion possible numbers: an ordinary computer works out every code and looks for the one that matches, with nothing reversed."],
+  ["The result of a function like this one, but with a secret key from the vault in the calculation, and the original masked.", 5, "The same code in every table allows any match. Without the key, trying the possible numbers leads nowhere. It is still personal data, and access stays controlled."],
+]
+
+[[questoes]]
+dominio = "governanca"
+aulas = ["compartilhar", "evidenciauc"]
+[questoes.pt]
+titulo = "Quarenta e cinco fornecedores"
+caso = "Um supermercado envia por dia, a 45 fornecedores, um arquivo com as vendas dos produtos de cada um. Em abril, um fornecedor recebeu o arquivo de outro. As vendas são corrigidas por até 30 dias, e os arquivos já enviados ficam errados. Cada fornecedor usa uma ferramenta diferente. Quando um contrato termina, o acesso precisa acabar no mesmo dia. A equipe tem cinco pessoas, e as vendas ficam em tabelas abertas em um lakehouse com catálogo."
+pergunta = "O que substitui os arquivos?"
+opcoes = [
+  ["Um compartilhamento de leitura por protocolo aberto, com uma visão filtrada por fornecedor, credencial com prazo e registro de acesso.", 5, "Todos leem a versão corrigida no lugar onde ela está, cada um só as próprias linhas, com a ferramenta que tiver. Cortar a credencial encerra o acesso, embora não alcance o que já foi copiado."],
+  ["Uma API própria, com autenticação por fornecedor, páginas de resultados, limite de chamadas e um registro de cada consulta feita.", 3, "Dá controle fino e corta o acesso no mesmo dia. Mas cinco pessoas teriam de construí-la e mantê-la, e 45 fornecedores, de programar a leitura e buscar 30 dias de correções."],
+  ["Uma pasta cifrada para cada fornecedor, com a própria chave, e o reenvio diário dos arquivos dos últimos 30 dias já corrigidos.", 1, "A chave separada evita que se repita o caso de abril, e o reenvio traz as correções. Mas são 1.350 arquivos por dia, e cada fornecedor teria de trocar os antigos sem se enganar."],
+  ["Usuários para os fornecedores na ferramenta de painéis da empresa, com um filtro em cada painel que mostra só os produtos deles.", 0, "É rápido de montar, e o filtro do painel parece uma barreira. Ele muda o que a tela mostra, e não o que a pessoa pode ler: uma exportação poderia trazer os dados de todos."],
+]
+[questoes.en]
+titulo = "Forty-five suppliers"
+caso = "A supermarket sends 45 suppliers a daily file with the sales of their own products. In April, one supplier received another's file. Sales are corrected for up to 30 days, and files already sent stay wrong. Each supplier uses a different tool. When a contract ends, access must end on the same day. The team has five people, and sales are in open tables in a lakehouse with a catalogue."
+pergunta = "What replaces the files?"
+opcoes = [
+  ["A read-only share over an open protocol, with a filtered view per supplier, credentials that expire and an access log.", 5, "Everyone reads the corrected version where it is, each one only their own rows, with whatever tool they have. Cutting the credential ends access, though it does not reach what was already copied."],
+  ["An API of your own, with authentication per supplier, pages of results, a limit on calls and a log of each query made.", 3, "It gives fine control and cuts access on the same day. But five people would have to build and maintain it, and 45 suppliers would have to program the reading and fetch 30 days of corrections."],
+  ["An encrypted folder for each supplier, with its own key, and a daily resend of the files for the last 30 days, already corrected.", 1, "The separate key prevents a repeat of April, and the resend brings the corrections. But that is 1,350 files a day, and each supplier would have to replace the old ones without a slip."],
+  ["Users for the suppliers in the company's dashboard tool, with a filter on each dashboard that shows only their products.", 0, "It is quick to set up, and the dashboard filter looks like a barrier. It changes what the screen shows, not what the person can read: an export could bring everyone's data."],
+]
+
+[[questoes]]
+dominio = "governanca"
+aulas = ["metastore", "uc", "bundle"]
+[questoes.pt]
+titulo = "O caderno que apagou a produção"
+caso = "Em uma empresa de logística, uma engenheira rodou um caderno de testes e sobrescreveu uma tabela de produção. Ela tinha permissão: teste e produção dividem o mesmo catálogo, e os 22 engenheiros gravam em tudo. A empresa tem dois domínios de dados e opera em uma região, com um ambiente de trabalho para teste e outro para produção. A auditoria usa a linhagem que o serviço de catálogo da região registra. A equipe de plataforma tem duas pessoas e três semanas."
+pergunta = "Que mudança você faz?"
+opcoes = [
+  ["Prefixos `teste_` e `prod_` nos esquemas, uma verificação automática dos nomes e revisão obrigatória de todo caderno que grave em `prod_`.", 1, "Deixa a intenção visível e pega erros na revisão. Mas a permissão continua a mesma: um caderno rodado sem revisão grava onde quiser, como aconteceu."],
+  ["Uma conta de nuvem separada para produção, com rede, identidades e catálogo próprios, e a cópia dos dados que o teste precisar.", 3, "É o isolamento mais forte, e pode ser o destino. Em três semanas, duas pessoas teriam de duplicar rede, identidades e auditoria, e a linhagem ficaria partida em duas."],
+  ["Um catálogo por ambiente e domínio, o de produção aberto só no ambiente de produção e gravado só pela identidade que faz as entregas.", 5, "São quatro catálogos, e o mesmo descuido passa a ficar preso no teste. Pessoas leem a produção, e só a entrega revisada grava nela. A linhagem continua em um só lugar."],
+  ["Escrita em produção só para as duas pessoas mais experientes, que passam a rodar à mão os cadernos aprovados dos outros engenheiros.", 0, "Diminui o número de mãos e mantém o risco: gente cansada, rodando à mão, com permissão total. E 22 engenheiros passam a depender da agenda de dois."],
+]
+[questoes.en]
+titulo = "The notebook that wiped out production"
+caso = "At a logistics company, an engineer ran a test notebook and overwrote a production table. She had permission: test and production share the same catalogue, and all 22 engineers can write anywhere. The company has two data domains and operates in one region, with one workspace for test and another for production. Audit uses the lineage recorded by the region's catalogue service. The platform team has two people and three weeks."
+pergunta = "Which change do you make?"
+opcoes = [
+  ["Prefixes `test_` and `prod_` on the schemas, an automatic check of names and a mandatory review of every notebook that writes to `prod_`.", 1, "It makes the intention visible and catches mistakes in review. But the permission is the same: a notebook run without review writes wherever it likes, as happened."],
+  ["A separate cloud account for production, with its own network, identities and catalogue service, and copies of the data that test needs.", 3, "It is the strongest isolation, and may be the destination. In three weeks, two people would have to duplicate network, identities and audit, and the lineage would be split in two."],
+  ["One catalogue per environment and domain, with production open only in the production workspace and written only by the deployment identity.", 5, "That makes four catalogues, and the same slip is now contained in test. People read production, and only a reviewed deployment writes to it. The lineage stays in one place."],
+  ["Write access to production only for the two most experienced people, who will run the other engineers' approved notebooks by hand.", 0, "It lowers the number of hands and keeps the risk: tired people, running things by hand, with full permission. And 22 engineers come to depend on two diaries."],
+]
+
+[[questoes]]
+dominio = "governanca"
+aulas = ["evidenciauc", "catalogo"]
+[questoes.pt]
+titulo = "Quem leu a folha de pagamento?"
+caso = "Em 28 de maio, salários individuais aparecem em uma planilha que circula na empresa. O arquivo tem dados de 10 a 20 de março. O registro de auditoria da plataforma guarda um ano e mostra, desde 10 de março, 2.000 leituras da tabela `folha`; 1.400 vieram da conta de serviço da ferramenta de painéis, que guarda por 180 dias qual pessoa fez cada consulta. A linhagem mostra uma tabela derivada, `resumo_folha`, também com salários individuais. O conselho quer uma resposta em três dias."
+pergunta = "O que você entrega?"
+opcoes = [
+  ["A lista das pessoas que têm hoje permissão de leitura em `folha` e `resumo_folha`, para que cada gestor explique o uso da sua equipe.", 1, "É rápida e ajuda a reduzir o acesso. Mas quem pode ler não é quem leu, e a permissão de maio pode não ser a de março."],
+  ["As leituras de `folha` e `resumo_folha`, com as pessoas achadas no registro da ferramenta de painéis, e o que ficou sem resposta.", 5, "Os dois registros ainda guardam março, e só juntos levam às pessoas. A linhagem indicou a segunda tabela. Dizer o que falta importa: ler não prova que alguém vazou."],
+  ["As 2.000 leituras de `folha` no registro de auditoria, por conta e horário, com destaque para as maiores e para as feitas fora do expediente.", 3, "Usa a fonte certa, no período certo. Mas 1.400 leituras param em uma conta que não é uma pessoa, e quem leu a tabela derivada nem aparece."],
+  ["O grafo de linhagem de `folha`, que mostra todas as tabelas e painéis que receberam os salários e, por eles, as áreas envolvidas.", 0, "A linhagem mostra por onde o dado passou, e não quem o abriu. Apontar áreas a partir dela acusaria equipes inteiras sem nenhuma prova de leitura."],
+]
+[questoes.en]
+titulo = "Who read the payroll?"
+caso = "On 28 May, individual salaries turn up in a spreadsheet going around the company. The file has data from 10 to 20 March. The platform's audit log is kept for a year and shows, since 10 March, 2,000 reads of the `payroll` table; 1,400 came from the service account of the dashboard tool, which keeps for 180 days which person made each query. Lineage shows a derived table, `payroll_summary`, also with individual salaries. The board wants an answer in three days."
+pergunta = "What do you deliver?"
+opcoes = [
+  ["The list of people who have read permission today on `payroll` and `payroll_summary`, so that each manager can explain their team's use.", 1, "It is quick and helps to reduce access. But who can read is not who did read, and May's permissions may not be March's."],
+  ["The reads of `payroll` and `payroll_summary`, with the people found in the dashboard tool's log, and what was left unanswered.", 5, "Both logs still hold March, and only together do they lead to people. Lineage pointed to the second table. Saying what is missing matters: a read does not prove that someone leaked."],
+  ["The 2,000 reads of `payroll` in the audit log, by account and time, highlighting the largest ones and those made outside working hours.", 3, "It uses the right source, for the right period. But 1,400 reads stop at an account that is not a person, and whoever read the derived table does not even appear."],
+  ["The lineage graph of `payroll`, which shows every table and dashboard that received the salaries and, through them, the departments involved.", 0, "Lineage shows where the data went, not who opened it. Pointing at departments from it would accuse whole teams with no proof that anyone read anything."],
+]
+
+[dominios.pt]
+ingestao = "Ingestão e transformação"
+armazenamento = "Armazenamento e modelagem"
+operacao = "Operação e custo"
+governanca = "Segurança e governança"
+[dominios.en]
+ingestao = "Ingestion and transformation"
+armazenamento = "Storage and modelling"
+operacao = "Operations and cost"
+governanca = "Security and governance"

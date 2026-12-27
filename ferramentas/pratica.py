@@ -110,10 +110,11 @@ for caso in pedido["casos"]:
                 respostas.append({"da": caso["da"], "expr": expr, "quer": quer, "veio": limpo,
                                   "passou": limpo == quer.strip()})
                 continue
-            veio, certo = eval(expr, casa), eval(quer)
-            respostas.append({"da": caso["da"], "expr": expr, "quer": quer, "veio": repr(veio),
-                              "passou": type(veio) is type(certo) and veio == certo})
-    except Exception as erro:
+            with contextlib.redirect_stdout(io.StringIO()):  # um print dentro da função não atrapalha a nota
+                veio, certo = eval(expr, casa), eval(quer)
+                texto, igual = repr(veio), type(veio) is type(certo) and bool(veio == certo)
+            respostas.append({"da": caso["da"], "expr": expr, "quer": quer, "veio": texto, "passou": igual})
+    except (Exception, SystemExit) as erro:
         respostas.append({"da": caso["da"], "passou": False, "erro": f"{type(erro).__name__}: {erro}"})
 json.dump(respostas, sys.stdout)
 """
@@ -166,6 +167,16 @@ def avaliar(codigo: str, x: dict) -> list[dict]:
     return respostas
 
 
+def cabecalho(x: dict) -> str:
+    comentario = ARQUIVO[x["linguagem"]][1]
+    linhas = [
+        f"{x['n']}. {x['titulo']}",
+        *x["pedido"].strip().split("\n"),
+        *x["preparo"].split("\n"),
+    ]
+    return "\n".join(comentario.format(p) for p in linhas if p)
+
+
 def linha_de_comando(args: list[str]) -> int:
     idioma = "pt" if "--pt" in args else "en"
     fala, soltos = FALA[idioma], [a for a in args if not a.startswith("--")]
@@ -179,18 +190,9 @@ def linha_de_comando(args: list[str]) -> int:
     if not pasta.exists():
         pasta.mkdir(parents=True)
         for x in aula["exercicios"]:
-            final, comentario = ARQUIVO[x["linguagem"]]
-            pedido = "\n".join(
-                comentario.format(p)
-                for p in [
-                    f"{x['n']}. {x['titulo']}",
-                    *x["pedido"].strip().split("\n"),
-                    *x["preparo"].split("\n"),
-                ]
-                if p
-            )
+            final = ARQUIVO[x["linguagem"]][0]
             (pasta / f"{x['n']:02}{final}").write_text(
-                f"{pedido}\n\n{x['inicio']}", encoding="utf-8"
+                f"{cabecalho(x)}\n\n{x['inicio']}", encoding="utf-8"
             )
         print(fala["criado"].format(n=len(aula["exercicios"]), pasta=pasta.relative_to(Path.cwd())))
         return 0
@@ -200,7 +202,8 @@ def linha_de_comando(args: list[str]) -> int:
         if so and x["n"] != so:
             continue
         arquivo = pasta / f"{x['n']:02}{ARQUIVO[x['linguagem']][0]}"
-        respostas = avaliar(arquivo.read_text(encoding="utf-8"), x)
+        # O pedido no topo do arquivo não é resposta da pessoa: sai antes de conferir `usa` e `evita`.
+        respostas = avaliar(arquivo.read_text(encoding="utf-8").replace(cabecalho(x), "", 1), x)
         ok = all(r["passou"] for r in respostas)
         certos += ok
         print(f"{x['n']:02}  {fala['certo'] if ok else fala['falta']:<10} {x['titulo']}")
