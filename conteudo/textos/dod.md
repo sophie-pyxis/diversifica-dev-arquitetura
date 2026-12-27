@@ -142,19 +142,16 @@ Seja $q$ a chance de um critério não estar cumprido de verdade e $d$ a chance 
 
 $$ \Pr[\text{em ordem} \mid \text{declarado pronto}] = \left(\frac{1-q}{1-qd}\right)^{n} $$
 
-Rode a conta e troque os valores.
+A tabela traz a conta para $q = 0{,}10$, isto é, 10% de chance de falha em cada linha.
 
-```python rodar
-def em_ordem(n, q, d):
-    return ((1 - q) / (1 - q * d)) ** n
+| Linhas na lista | A conferência vê 50% das falhas | Vê 70% | Vê 90% |
+|---|---|---|---|
+| 5 | 76% | 85% | 95% |
+| 10 | 58% | 72% | 90% |
+| 20 | 34% | 52% | 80% |
+| 30 | 20% | 37% | 72% |
 
-
-q = 0.10  # chance de falha em cada linha
-print("linhas  vê 50%  vê 70%  vê 90%")
-for n in (5, 10, 20, 30):
-    partes = [em_ordem(n, q, d) for d in (0.5, 0.7, 0.9)]
-    print(f"{n:6}", *(f"{p:7.0%}" for p in partes))
-```
+Refaça uma casa, a de dez linhas com conferência que vê 70%. Em cada linha, a chance de estar em ordem é 0,90, e a de ser aprovada é $1 - 0{,}10 \times 0{,}70 = 0{,}93$. A razão é $0{,}90 / 0{,}93 = 0{,}968$. Dez linhas pedem essa razão multiplicada por ela mesma dez vezes: $0{,}968^{10} = 0{,}72$. Em uma planilha, troque os 10% de falha pelos do seu time.
 
 Com 10% de falha por linha e conferência que vê 70% delas, uma lista de dez linhas entrega 72% de itens em ordem entre os que declara prontos. Com vinte linhas, 52%. Isso **não** quer dizer que a lista longa é pior: ela examina mais coisas, e um item que passa nela tem menos falhas do que teria sem conferência. Quer dizer que a frase "pronto, segundo a nossa lista de vinte linhas" promete mais do que consegue sustentar.
 

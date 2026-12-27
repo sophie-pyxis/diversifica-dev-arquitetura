@@ -34,7 +34,7 @@ Esta aula cuida da primeira pergunta e toca nas outras duas quando elas se cruza
 ## Os juristas têm um nome antigo para isso
 A ideia de um acordo com um "enquanto" embutido é muito mais velha que a computação. No direito, ela tem nome em latim: *rebus sic stantibus*, estando as coisas assim.
 
-O lugar em que ela mais ensina é a **sentença**, a decisão mais firme que existe. Depois que um processo termina, ninguém pode julgar a mesma questão de novo. O Código de Processo Civil brasileiro abre uma exceção. Se a relação continua no tempo, como uma pensão paga todo mês, e "sobreveio modificação no estado de fato ou de direito", a parte pode pedir a revisão [@cpc2015, art. 505, I].
+O lugar em que ela mais ensina é a **sentença**, a decisão mais firme que existe. Depois que um processo termina, ninguém pode julgar a mesma questão de novo. A lei brasileira, no Código de Processo Civil, abre uma exceção. Se a relação continua no tempo, como uma pensão paga todo mês, e "sobreveio modificação no estado de fato ou de direito", a parte pode pedir a revisão [@cpc2015, art. 505, I].
 
 Marcela Cardozo estudou o tema em dissertação sobre decisões tributárias. Ela mostra como o Superior Tribunal de Justiça formula a regra: a eficácia da sentença permanece **enquanto se mantiverem inalterados** os pressupostos de fato e de direito que lhe serviram de suporte [@cardozo2022, p. 33]. É a definição de decisão vigente, escrita por um tribunal.
 
@@ -42,7 +42,7 @@ O caso mais comentado veio em 8 de fevereiro de 2023. Duas empresas tinham sente
 
 O julgamento dividiu o tribunal sobre a partir de **quando**. Deixou uma lição que serve a qualquer pasta de registros: uma decisão pode deixar de valer no dia em que o mundo muda, e não no dia em que alguém atualiza o papel. Quem confia só no papel descobre depois, e com juros.
 
-O direito também avisa sobre o abuso da ideia. Para encerrar um contrato porque ficou pesado demais, o Código Civil exige acontecimentos **extraordinários e imprevisíveis** [@codigocivil, art. 478]. Um risco normal do negócio não serve de desculpa. Sem esse freio, todo acordo valeria até a primeira inconveniência. Com decisões de arquitetura é igual: "o contexto mudou" precisa apontar **qual** premissa caiu. "Agora eu prefiro outra coisa" é uma mudança em quem decide, e não no contexto.
+O direito também avisa sobre o abuso da ideia. Para encerrar um contrato porque ficou pesado demais, a regra do Código Civil exige acontecimentos **extraordinários e imprevisíveis** [@codigocivil, art. 478]. Um risco normal do negócio não serve de desculpa. Sem esse freio, todo acordo valeria até a primeira inconveniência. Com decisões de arquitetura é igual: "o contexto mudou" precisa apontar **qual** premissa caiu. "Agora eu prefiro outra coisa" é uma mudança em quem decide, e não no contexto.
 
 ## Quatro jeitos de uma decisão sair de cena
 Modelos de registro costumam oferecer um campo com "substituído" e "obsoleto". São palavras frouxas para situações bem diferentes. O direito público separou quatro, e a separação evita erros caros.
@@ -170,39 +170,19 @@ Quase todo gatilho mal escrito erra aqui. Alguém pega o limite do sistema, desc
 ## Um alarme que toca à toa ensina a não ouvir
 Medidas tremem. Um mês tem festival e muitas gravações. Outro tem férias. Se o gatilho dispara no primeiro mês acima do limite, dispara às vezes por acaso.
 
-A saída clássica é exigir que a medida passe do limite por dois ou três meses seguidos. Isso custa tempo. O programa mede as duas coisas. No primeiro teste, o acervo está parado em 400 e só oscila: todo alarme é falso. No segundo, cresce 10 por mês, e interessa saber quanto espaço já estava ocupado quando o alarme tocou.
+A saída clássica é exigir que a medida passe do limite por dois ou três meses seguidos. Isso custa tempo. Dá para medir as duas coisas. No primeiro teste, o acervo está parado em 400 e só oscila: todo alarme é falso. No segundo, cresce 10 por mês, e interessa saber quanto espaço já estava ocupado quando o alarme tocou.
 
-```python rodar
-import random
+O tremor inventado tem desvio de 40 gigabytes. Com o acervo parado em 400, uma medida só passa de 500 se o acaso somar mais de 100, ou 2,5 desvios. Em uma curva normal, isso acontece em 0,62% dos meses. Parece raro. Em 60 meses, a chance de nunca acontecer é 0,9938 multiplicado por si mesmo 60 vezes, cerca de 69%. Sobram 31% de escolas com ao menos um alarme falso. Dois meses seguidos pedem 0,62% de 0,62%, e a chance em cinco anos cai para perto de 0,2%.
 
+Conferimos com um sorteio de 2 mil escolas para cada linha e medimos também o espaço real no dia do alarme, com o acervo crescendo:
 
-def mes_do_alarme(limite, seguidos, cresce, sorte):
-    gigas, acima = 400.0, 0
-    for mes in range(1, 61):
-        gigas += cresce
-        medida = gigas + sorte.gauss(0, 40)
-        acima = acima + 1 if medida > limite else 0
-        if acima == seguidos:
-            return mes, gigas
-    return None
+| meses seguidos exigidos | escolas com alarme falso em cinco anos | espaço já ocupado quando o alarme toca |
+|---|---|---|
+| 1 | 30% | 474 gigabytes |
+| 2 | menos de 1% | 514 gigabytes |
+| 3 | menos de 1% | 538 gigabytes |
 
-
-def testar(seguidos, cresce):
-    sorte = random.Random(7)
-    casos = [mes_do_alarme(500, seguidos, cresce, sorte) for _ in range(2000)]
-    tocou = [c for c in casos if c]
-    return len(tocou) / len(casos), tocou
-
-
-print("exige  alarme falso  espaço real no alarme")
-for seguidos in [1, 2, 3]:
-    falso, _ = testar(seguidos, cresce=0)
-    _, reais = testar(seguidos, cresce=10)
-    media = sum(gigas for _, gigas in reais) / len(reais)
-    print(f"{seguidos:5} {falso:12.0%} {media:17.0f} GB")
-```
-
-Exigir um mês dá alarme falso em 30% das escolas simuladas, ao longo de cinco anos. Exigir dois meses elimina quase todos e custa 40 gigabytes de atraso. Exigir três custa mais 24 e não compra nada. Os números são inventados, e a forma do resultado se repete: **a segunda confirmação vale muito, e a terceira, pouco.**
+Exigir um mês dá alarme falso em 30% das escolas simuladas, ao longo de cinco anos. Exigir dois meses elimina quase todos os alarmes falsos e custa 40 gigabytes de atraso. Exigir três custa mais 24 e não compra nada. Os números são inventados, e a forma do resultado se repete: **a segunda confirmação vale muito, e a terceira, pouco.**
 
 Junte as duas ideias. Cada confirmação exigida aumenta o $m$ do teorema. Se você pede dois meses seguidos, o gatilho precisa descer mais um mês de crescimento.
 
@@ -246,31 +226,21 @@ A conta supõe risco constante, a moeda. Para o que envelhece como pneu, comece 
 ## Duas datas para a pergunta da família
 A família quer saber onde estava o vídeo de março de 2025. O conserto da parte curta responde com uma data por decisão. Falta um caso, e ele aparece em toda auditoria.
 
-A escola passou a usar a nuvem em 15 de agosto. A pessoa que cuida dos registros só escreveu o ADR 11 em 10 de setembro. Em 1º de setembro, alguém apagou arquivos do computador achando que eram cópias. Consultou a pasta, e ela dizia "computador da escola". Essa pessoa errou?
+Imagine o caso com um atraso. A escola passou a usar a nuvem em 15 de agosto, e a pessoa que cuida dos registros só escreveu o ADR 11 em 10 de setembro. Em 1º de setembro, alguém apagou arquivos do computador achando que eram cópias. Consultou a pasta, e ela dizia "computador da escola". Essa pessoa errou?
 
-São duas perguntas. **O que valia** naquele dia? E **o que estava escrito** naquele dia? Para responder às duas, cada decisão precisa de duas datas: desde quando vale e desde quando está anotada. A consulta abaixo usa as duas.
+São duas perguntas. **O que valia** naquele dia? E **o que estava escrito** naquele dia? Para responder às duas, cada decisão precisa de duas datas: desde quando vale e desde quando está anotada. A tabela abaixo traz as duas.
 
-```sql rodar
-create table decisoes (
-    adr int, decisao text, vale_de date, anotado_em date
-);
-insert into decisoes values
-    (4, 'computador da escola', '2024-02-05', '2024-02-05'),
-    (11, 'nuvem', '2026-08-15', '2026-09-10');
+| decisão | vale desde | escrita em |
+|---|---|---|
+| ADR 4: computador da escola | 5 de fevereiro de 2024 | 5 de fevereiro de 2024 |
+| ADR 11: nuvem | 15 de agosto de 2026 | 10 de setembro de 2026 |
 
-with perguntas (pergunta, dia_do_fato, dia_da_consulta) as (
-    values
-    ('o que valia em 1/set', date '2026-09-01', date '2026-12-01'),
-    ('o que se lia em 1/set', date '2026-09-01', date '2026-09-01')
-)
-select p.pergunta, max_by(d.decisao, d.vale_de) as resposta
-from perguntas p
-join decisoes d
-  on d.vale_de <= p.dia_do_fato
- and d.anotado_em <= p.dia_da_consulta
-group by p.pergunta
-order by p.pergunta desc;
-```
+Para saber **o que valia** em 1º de setembro, olhe a coluna "vale desde" e fique com a data mais recente que já tinha chegado. Para saber **o que se lia** naquele dia, risque antes as linhas que ainda não estavam escritas.
+
+| pergunta sobre 1º de setembro | linhas que contam | resposta |
+|---|---|---|
+| o que valia? | ADR 4 e ADR 11 | nuvem |
+| o que se lia na pasta? | só o ADR 4, porque o 11 ainda não estava escrito | computador da escola |
 
 Em 1º de setembro valia a nuvem, e quem consultasse leria "computador da escola". A pessoa seguiu o que estava escrito. A falha está no intervalo de 26 dias entre decidir e anotar. Sem a segunda data, a investigação culparia quem fez a coisa certa.
 
@@ -304,7 +274,7 @@ A parte curta citou três: medida, data e fato de fora. A experiência pede cinc
 | gente | saiu a última pessoa que opera o banco | a saída é tratada só como assunto de pessoal | a pergunta entra na passagem de serviço |
 | exceção | terceiro pedido para fugir da regra | cada pedido é julgado sozinho | contar exceções por decisão |
 
-A quinta família tem um dado brasileiro por trás. João Arthur Brunet Monteiro, em tese na Universidade Federal de Campina Grande, comparou regras de arquitetura com o código de sistemas reais. Em dois deles, perguntou às equipes o que fazer com cada violação encontrada. Eram **exceções aceitas** 71% e 68% delas. Em duas versões do Eclipse, um programa aberto muito usado, 64% e 99% das violações nunca foram tratadas [@monteiro2014, p. 64]. A tese conclui que a regra, nesses casos, estava escrita de forma geral demais.
+A quinta família tem um dado brasileiro por trás. João Arthur Brunet Monteiro, em tese na Universidade Federal de Campina Grande, comparou regras de arquitetura com sistemas reais por dentro. Em dois deles, perguntou às equipes o que fazer com cada violação encontrada. Eram **exceções aceitas** 71% e 68% delas. Em duas versões do Eclipse, um programa aberto muito usado, 64% e 99% das violações nunca foram tratadas [@monteiro2014, p. 64]. A tese conclui que a regra, nesses casos, estava escrita de forma geral demais.
 
 Leia o número ao contrário. Quando a maior parte das violações é exceção, a regra deixou de descrever o sistema. Alguém já tomou uma decisão nova, uma exceção por vez, e nenhum registro conta isso. **A terceira exceção à mesma decisão é um gatilho.** Três é um número da aula. Escolha o seu, e escolha um.
 
@@ -366,7 +336,7 @@ O ADR 11 foi aceito. Quem fica sabendo? Um registro novo na pasta avisa quem lê
 
 A lista sai de três perguntas. **Quem ainda está obedecendo ao antigo?** As professoras que salvam vídeos. **Quem construiu em cima dele?** A pessoa da cópia de segurança. **Quem prometeu algo com base nele?** A recepção, que diz às famílias onde procurar. Para cada grupo, uma frase diferente: o que muda **para você**, e desde quando. Mandar o ADR 11 inteiro a todos é um jeito de dizer que se avisou sem ter avisado.
 
-O código e as telas também leem decisões. Todo lugar que cita o ADR 4 precisa de uma visita: o comentário ao lado da configuração, o manual, o roteiro de quem chega. Uma busca por "ADR 4" dá a lista em um minuto. É a recompensa por ter escrito o número nesses lugares, como sugere [aula:adr].
+Os sistemas e as telas também leem decisões. Todo lugar que cita o ADR 4 precisa de uma visita: o comentário ao lado da configuração, o manual, o roteiro de quem chega. Uma busca por "ADR 4" dá a lista em um minuto. É a recompensa por ter escrito o número nesses lugares, como sugere [aula:adr].
 
 ## Anular não é substituir
 Volte à quarta saída da tabela do começo. O disco nunca teve 700 gigabytes. Eram 500, e alguém leu errado a etiqueta. O que muda no texto?
@@ -463,7 +433,7 @@ O segundo é sobre a **finalidade** da data. As mesmas pessoas sortearam textos 
 - **Quem mede.** Iara ganhou uma tarefa mensal. Se ninguém reconhece esse trabalho, ele some em três meses, e o gatilho morre sem aviso.
 
 ::: limite O que se sabe e o que é analogia
-Não encontramos, nesta busca, estudo que compare equipes com e sem gatilho em seus registros. As medidas de vida útil vêm da medicina, em amostras de 17 e de 100 documentos. Fukushima e o Tâmisa são um caso cada, escolhidos por serem instrutivos. A tese de Campina Grande examinou poucos sistemas. O que sustenta a prática é o mecanismo, provado nas contas da parte "Veja rodar": um alarme bem posto dá tempo, e um alarme sem dono não dá nada. Quanto isso rende em uma empresa, ninguém mediu, até onde vimos.
+Não encontramos, nesta busca, estudo que compare equipes com e sem gatilho em seus registros. As medidas de vida útil vêm da medicina, em amostras de 17 e de 100 documentos. Fukushima e o Tâmisa são um caso cada, escolhidos por serem instrutivos. A tese de Campina Grande examinou poucos sistemas. O que sustenta a prática é o mecanismo, provado nas contas da parte "Veja acontecer": um alarme bem posto dá tempo, e um alarme sem dono não dá nada. Quanto isso rende em uma empresa, ninguém mediu, até onde vimos.
 :::
 
 # agora
@@ -631,7 +601,7 @@ A diretoria pergunta: "a decisão ainda vale?". Responda em uma página. Diga o 
 
 **Declarada.** Automático quer dizer que ninguém avisou. Quem confiava no papel precisa descobrir por conta própria que ele morreu. No julgamento, parte do tribunal queria que o efeito contasse só dali em diante [@stf2023], porque muita gente tinha agido de boa-fé.
 
-**Em que condição cada um tem razão.** As duas posições respondem a perguntas diferentes. *Desde quando a decisão deixou de ser boa?* Desde que a premissa caiu, tenha alguém notado ou não. *Desde quando as pessoas são responsáveis por não segui-la?* Desde que foram avisadas. Um registro com as duas datas da parte "Veja rodar" guarda as duas respostas e evita que uma engula a outra.
+**Em que condição cada um tem razão.** As duas posições respondem a perguntas diferentes. *Desde quando a decisão deixou de ser boa?* Desde que a premissa caiu, tenha alguém notado ou não. *Desde quando as pessoas são responsáveis por não segui-la?* Desde que foram avisadas. Um registro com as duas datas da parte "Veja acontecer" guarda as duas respostas e evita que uma engula a outra.
 :::
 
 ## Prever ou adaptar?

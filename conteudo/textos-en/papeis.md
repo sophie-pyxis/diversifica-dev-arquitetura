@@ -19,7 +19,7 @@ A team's decisions can be divided in many ways. These four were chosen because t
 |---|---|---|---|
 | What is worth most now? (product) | The life of the product | What people need and the business can sustain | Users and those who pay |
 | By when, with what money? (project) | From start to end of one effort | Costs, dependencies, commitments | Whoever promised and whoever waits |
-| How do we do it inside the team? (technical) | Days to months | The code, the people, what was tried before | The team itself |
+| How do we do it inside the team? (technical) | Days to months | The system, the people, what was tried before | The team itself |
 | What crosses teams or costs a lot to undo? (architecture) | Years | The links between systems and the price of going back | Other teams, in the future |
 
 The idea that a decision should live close to the information is an old one in economics, and [aula:delegar] tells where it came from. What the table adds is that the information for each question lives in **different places**. The person who listens to users is not the one who knows the cost of changing the database. That is why a single head rarely answers all four well, however brilliant it is.
@@ -174,28 +174,16 @@ The lesson has two halves. Giving each question an owner is good, and for decisi
 ## The other side: putting everything in a single queue
 The example in the first pass compared one person deciding everything with four sharing the work. The comparison is fair as a warning and has a flaw: in the second case there are four times as many people deciding. What happens if the **same four people** could answer any question, from a single queue?
 
-Queueing theory gives a surprising answer. Suppose each role receives 3 decisions a week and settles up to 4, with arrivals and times that vary. Run the sum.
+Queueing theory gives a surprising answer. Suppose each role receives 3 decisions a week and settles up to 4, with arrivals and times that vary at random. The table gives the result.
 
-```python rodar
-from math import factorial
+| Arrangement | Average time, from arrival to answer |
+|---|---|
+| Four queues, each person on their own | 5.0 working days |
+| Single queue, all equally fast | 1.9 |
+| Single queue, 10% slower | 2.8 |
+| Single queue, 20% slower | 7.0 |
 
-
-def wait(people, arrive, pace):
-    a = arrive / pace  # work arriving, in people
-    busy = a**people / factorial(people) * people
-    busy /= people - a
-    free = sum(a**k / factorial(k) for k in range(people))
-    queue = busy / (free + busy)  # chance of waiting
-    return queue / (people * pace - arrive) + 1 / pace
-
-
-DAYS = 5  # working days a week
-sep = wait(1, 3, 4) * DAYS
-print(f"Four queues, each person on their own: {sep:.1f} days")
-for loss in (0, 10, 20):
-    pooled = wait(4, 12, 4 * (1 - loss / 100)) * DAYS
-    print(f"Single queue, {loss:2}% slower: {pooled:.1f} days")
-```
+The first two rows fit on paper. In a queue with one person, the average time is 1 divided by the slack: $1/(4 - 3) = 1$ week, or 5 working days. In the single queue with four people, the chance of finding everybody busy is 51%, by Erlang's formula for queues with several people serving. Those who wait, wait $1/(16 - 12) = 0.25$ of a week. Add the quarter of a week for the analysis itself: $0.51 \times 0.25 + 0.25 = 0.38$ of a week, or 1.9 days.
 
 With each person on their own queue, a decision takes on average 5 working days between arriving and leaving. With a single queue and four people equally good at everything, it takes 1.9. The gain comes from a waste that disappears: when separated, one person sits idle while the neighbour's queue grows. It is a classic result, and the more people are pooled the larger the effect [@vanleeuwaarden2017, p. 2].
 
@@ -418,7 +406,7 @@ When the sum of roles stops being compatible, and whether there is a pay differe
 **The users.** None of the four questions belongs to them. If the product person only listens to those who pay, the first question becomes “what is worth most to the board now?”. It is worth checking, once a month, how many decisions changed because of somebody who uses the product.
 
 ## When the border moves: agents that write code
-In 2025, a Microsoft survey of 885 of the company's own product managers recorded how they use generative artificial intelligence at work. Only 12% used it to make prototypes and write code [@ulloa2025, p. 4]. Even so, the subject of roles came up strongly. One participant predicted that engineering will move up, a little further from the code, product management will move down, and the two will swap many responsibilities [@ulloa2025, p. 10].
+In 2025, a Microsoft survey of 885 of the company's own product managers recorded how they use generative artificial intelligence at work. Only 12% used it to make prototypes and write code [@ulloa2025, p. 4]. Even so, the subject of roles came up strongly. One participant predicted that engineering will move up, a little further from the programming, product management will move down, and the two will swap many responsibilities [@ulloa2025, p. 10].
 
 The four questions help in looking at this without alarm. The **task** changes hands: a product person can now make a working prototype in two hours. The **question** stays where it was. A prototype made by the product person does not transfer to them the decision on how the system stores personal data. The new danger is the technical decision taken by omission, inside code nobody read because “it was only a test”.
 
@@ -461,7 +449,7 @@ When the same question causes confusion twice, write a short charter. This is Na
 
 1. **The question I answer:** what affects another system or costs more than a month to undo.
 2. **What I choose:** formats exchanged between systems, contracting a new service, where each piece of data lives.
-3. **What I do not choose:** the order of the requests, dates, how each person writes their code.
+3. **What I do not choose:** the order of the requests, dates, how each person writes their part.
 4. **Whom I hear first:** whoever will do it and whoever will receive it on the other side. In the case of the ticket, Rui and the door staff.
 5. **How quickly:** two working days. Beyond that, whoever asked goes ahead with the option they proposed.
 6. **Until when:** review in March, or when there is a second team.

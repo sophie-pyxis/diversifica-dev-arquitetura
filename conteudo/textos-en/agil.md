@@ -175,28 +175,18 @@ $$ \frac{d \ln U}{dc} = \frac{h}{c(c-h)} - \delta $$
 The first term decreases from $+\infty$ (near $c = h$) to 0. So, for $\delta > 0$, the derivative vanishes exactly once, going from positive to negative: that is the maximum. Setting it to zero gives $c^2 - hc - h/\delta = 0$, whose positive root is the formula in the statement. For $\delta = 0$ the derivative is always positive, and $U$ has no finite maximum.
 :::
 
-The code below works out the useful fraction for four cycles and four loss rates, with half a week of cost per cycle. The values are invented to show the shape of the curve.
+The table below gives the useful fraction for four cycles and four loss rates, with half a week of cost per cycle. The values are invented to show the shape of the curve.
 
-```python rodar
-from math import exp, sqrt
+| Weekly loss | 2-week cycle | 4 weeks | 13 weeks | 52 weeks | Best cycle |
+|---|---|---|---|---|---|
+| 0% | 75% | 88% | 96% | 99% | one only |
+| 2% | 72% | 81% | 74% | 35% | 5.3 weeks |
+| 5% | 68% | 72% | 50% | 7% | 3.4 weeks |
+| 10% | 61% | 59% | 26% | 1% | 2.5 weeks |
 
+Redo one cell on paper, the 4-week cycle with a 2% loss. After the fixed cost, $1 - 0.5/4 = 0.875$ is left. Of what arrives, $e^{-0.02 \times 4} = 0.923$ is still valid. The product is 0.81, or 81%. The best cycle for that row is $(0.5 + \sqrt{0.25 + 100})/2 = 5.3$ weeks. In a spreadsheet, replace the fixed cost with your team's and see where the best cycle moves.
 
-def useful(cycle, loss, cost=0.5):
-    return (1 - cost / cycle) * exp(-loss * cycle)
-
-
-def best(loss, cost=0.5):
-    return (cost + sqrt(cost**2 + 4 * cost / loss)) / 2
-
-
-print(" loss   2 wks   4 wks  13 wks  52 wks  best cycle")
-for loss in [0.0, 0.02, 0.05, 0.10]:
-    row = [f"{useful(c, loss):6.0%}" for c in (2, 4, 13, 52)]
-    end = f"{best(loss):.1f} wks" if loss else "one only"
-    print(f"{loss:5.0%} ", "  ".join(row), "  ", end)
-```
-
-Read the table row by row. With no loss of validity, the one-year cycle wins: 99% against 88% for the four-week cycle. With a 5% weekly loss, the one-year cycle delivers 7% of work that is still valid, and the four-week cycle, 72%. With 10%, the two-week cycle overtakes the four-week one.
+Now read the table row by row. With no loss of validity, the one-year cycle wins: 99% against 88% for the four-week cycle. With a 5% weekly loss, the one-year cycle delivers 7% of work that is still valid, and the four-week cycle, 72%. With 10%, the two-week cycle overtakes the four-week one.
 
 ```svg alt="Chart with three curves of useful work by cycle length. With no loss, the curve climbs to nearly 100%. With a 2% weekly loss it peaks near 5 weeks and falls to 35% at 52. With 10% it peaks at 2.5 weeks and falls to nearly zero" legenda="Follow each curve from left to right. The dots mark the best cycle. The faster decisions lose validity, the shorter the best cycle and the dearer the mistake on the long side. Values from the model, with a fixed cost of half a week."
 <svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><path d="M56 30V226H390" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M56 36H390" stroke="#334155" stroke-width="1" stroke-dasharray="3 5"/><text x="50" y="41" font-size="15" fill="#a9b7c6" text-anchor="end">100%</text><path d="M56 131H390" stroke="#334155" stroke-width="1" stroke-dasharray="3 5"/><text x="50" y="136" font-size="15" fill="#a9b7c6" text-anchor="end">50%</text><text x="138" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">13</text><text x="220" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">26</text><text x="302" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">39</text><text x="384" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">52</text><polyline points="59.8,194.3 61.0,154.8 62.3,131.0 63.6,115.2 64.8,103.9 66.1,95.4 67.3,88.8 68.6,83.5 69.9,79.2 71.1,75.6 72.4,72.5 73.6,69.9 74.9,67.7 78.0,63.1 81.2,59.8 84.3,57.1 87.5,55.0 90.7,53.3 93.8,51.8 96.9,50.6 100.1,49.6 103.2,48.7 106.4,47.9 109.5,47.2 112.7,46.6 115.8,46.0 119.0,45.5 122.1,45.0 125.3,44.6 128.4,44.3 131.6,43.9 134.8,43.6 137.9,43.3 141.1,43.0 144.2,42.8 147.3,42.6 150.5,42.3 153.6,42.1 156.8,41.9 159.9,41.8 163.1,41.6 166.2,41.4 169.4,41.3 172.6,41.1 175.7,41.0 178.8,40.9 182.0,40.8 185.2,40.6 188.3,40.5 191.4,40.4 194.6,40.3 197.8,40.2 200.9,40.1 204.0,40.0 207.2,40.0 210.3,39.9 213.5,39.8 216.7,39.7 219.8,39.7 222.9,39.6 226.1,39.5 229.2,39.5 232.4,39.4 235.5,39.3 238.7,39.3 241.8,39.2 245.0,39.2 248.2,39.1 251.3,39.1 254.4,39.0 257.6,39.0 260.8,38.9 263.9,38.9 267.0,38.8 270.2,38.8 273.4,38.8 276.5,38.7 279.6,38.7 282.8,38.6 285.9,38.6 289.1,38.6 292.2,38.5 295.4,38.5 298.5,38.5 301.7,38.4 304.9,38.4 308.0,38.4 311.1,38.3 314.3,38.3 317.4,38.3 320.6,38.3 323.8,38.2 326.9,38.2 330.1,38.2 333.2,38.2 336.3,38.1 339.5,38.1 342.6,38.1 345.8,38.1 348.9,38.0 352.1,38.0 355.2,38.0 358.4,38.0 361.6,38.0 364.7,37.9 367.8,37.9 371.0,37.9 374.1,37.9 377.3,37.9 380.4,37.8 383.6,37.8" fill="none" stroke="#34d399" stroke-width="3"/><polyline points="59.8,194.7 61.0,155.9 62.3,132.9 63.6,117.8 64.8,107.2 66.1,99.5 67.3,93.6 68.6,89.1 69.9,85.5 71.1,82.6 72.4,80.3 73.6,78.4 74.9,76.9 78.0,74.2 81.2,72.5 84.3,71.6 87.5,71.3 90.7,71.3 93.8,71.5 96.9,72.0 100.1,72.6 103.2,73.4 106.4,74.2 109.5,75.1 112.7,76.1 115.8,77.1 119.0,78.2 122.1,79.3 125.3,80.5 128.4,81.6 131.6,82.8 134.8,83.9 137.9,85.1 141.1,86.3 144.2,87.5 147.3,88.7 150.5,89.9 153.6,91.1 156.8,92.3 159.9,93.5 163.1,94.7 166.2,95.9 169.4,97.1 172.6,98.3 175.7,99.5 178.8,100.7 182.0,101.8 185.2,103.0 188.3,104.1 191.4,105.3 194.6,106.4 197.8,107.5 200.9,108.7 204.0,109.8 207.2,110.9 210.3,112.0 213.5,113.1 216.7,114.1 219.8,115.2 222.9,116.3 226.1,117.3 229.2,118.4 232.4,119.4 235.5,120.4 238.7,121.5 241.8,122.5 245.0,123.5 248.2,124.5 251.3,125.4 254.4,126.4 257.6,127.4 260.8,128.3 263.9,129.3 267.0,130.2 270.2,131.2 273.4,132.1 276.5,133.0 279.6,133.9 282.8,134.8 285.9,135.7 289.1,136.6 292.2,137.4 295.4,138.3 298.5,139.2 301.7,140.0 304.9,140.9 308.0,141.7 311.1,142.5 314.3,143.3 317.4,144.1 320.6,145.0 323.8,145.7 326.9,146.5 330.1,147.3 333.2,148.1 336.3,148.9 339.5,149.6 342.6,150.4 345.8,151.1 348.9,151.8 352.1,152.6 355.2,153.3 358.4,154.0 361.6,154.7 364.7,155.4 367.8,156.1 371.0,156.8 374.1,157.5 377.3,158.2 380.4,158.8 383.6,159.5" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="9 5"/><polyline points="59.8,196.2 61.0,160.2 62.3,140.0 63.6,127.7 64.8,119.8 66.1,114.7 67.3,111.4 68.6,109.3 69.9,108.2 71.1,107.7 72.4,107.7 73.6,108.0 74.9,108.7 78.0,111.2 81.2,114.6 84.3,118.3 87.5,122.3 90.7,126.3 93.8,130.4 96.9,134.4 100.1,138.4 103.2,142.2 106.4,146.0 109.5,149.6 112.7,153.0 115.8,156.4 119.0,159.6 122.1,162.7 125.3,165.6 128.4,168.5 131.6,171.2 134.8,173.7 137.9,176.2 141.1,178.6 144.2,180.8 147.3,183.0 150.5,185.0 153.6,187.0 156.8,188.8 159.9,190.6 163.1,192.3 166.2,193.9 169.4,195.5 172.6,196.9 175.7,198.3 178.8,199.7 182.0,200.9 185.2,202.1 188.3,203.3 191.4,204.4 194.6,205.4 197.8,206.4 200.9,207.4 204.0,208.3 207.2,209.1 210.3,209.9 213.5,210.7 216.7,211.5 219.8,212.2 222.9,212.8 226.1,213.5 229.2,214.1 232.4,214.7 235.5,215.2 238.7,215.7 241.8,216.2 245.0,216.7 248.2,217.1 251.3,217.6 254.4,218.0 257.6,218.4 260.8,218.7 263.9,219.1 267.0,219.4 270.2,219.8 273.4,220.1 276.5,220.3 279.6,220.6 282.8,220.9 285.9,221.1 289.1,221.4 292.2,221.6 295.4,221.8 298.5,222.0 301.7,222.2 304.9,222.4 308.0,222.6 311.1,222.7 314.3,222.9 317.4,223.0 320.6,223.2 323.8,223.3 326.9,223.5 330.1,223.6 333.2,223.7 336.3,223.8 339.5,223.9 342.6,224.0 345.8,224.1 348.9,224.2 352.1,224.3 355.2,224.4 358.4,224.5 361.6,224.5 364.7,224.6 367.8,224.7 371.0,224.7 374.1,224.8 377.3,224.9 380.4,224.9 383.6,225.0" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="3 5"/><circle cx="89.1" cy="71.2" r="6" fill="#facc15"/><circle cx="71.8" cy="107.6" r="6" fill="#fb8b8b"/><text x="250" y="58" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">no loss</text><text x="218" y="94" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">loses 2% a week</text><text x="172" y="176" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">loses 10% a week</text><text x="222" y="274" font-size="15" fill="#a9b7c6" text-anchor="middle">cycle length, in weeks</text><text x="56" y="18" font-size="15" fill="#a9b7c6" text-anchor="start">work still useful</text></svg>
@@ -259,7 +249,7 @@ A value cannot be proved. But each sentence of the Manifesto carries a bet about
 ### Why no contract manages to be complete
 Economics has a whole theory about the Manifesto's third sentence, awarded a prize in 2016. Oliver Hart started from an observation: the parties can almost never write down, in advance, what to do in every future situation. Contracts are **incomplete**. What can be written is something else: **who has the right to decide** when the unforeseen turns up [@nobel2016]. Whoever holds that right has the upper hand in the next negotiation, and so invests more.
 
-Read the Manifesto through that lens. The sentence no longer sets goodwill against paper. It says: in work of discovery, the list of deliverables is the part of the contract that ages first. So spend the ink on the decision rule: who reorders the list, who accepts, how it ends, who owns the code.
+Read the Manifesto through that lens. The sentence no longer sets goodwill against paper. It says: in work of discovery, the list of deliverables is the part of the contract that ages first. So spend the ink on the decision rule: who reorders the list, who accepts, how it ends, who owns the software.
 
 Bengt Holmström, who shared the prize, adds a warning. When a person has several tasks and pay depends only on the one that is simple to measure, they abandon the others [@nobel2016]. A contract that pays per point delivered buys points, and the quality nobody measures drains away. With a sprint paid by the calendar the reverse happens: measurement vanishes, and trust is all that remains.
 
@@ -385,46 +375,20 @@ The second shows a subtle threat. The people invited described one more successf
 ## Two numbers that move together may never touch
 There is an even plainer explanation for the correlation between agile and success: a third thing pulls both. Organisations with experienced people, sponsorship and little artificial hurry adopt agile with less trouble **and** deliver better, with any method.
 
-The program simulates that world. Agile, here, causes nothing: both it and success depend on a common base that nobody measured.
+Picture that world in numbers. Agile, here, causes nothing: both it and success depend on a common base that nobody measured.
 
-```python rodar
-from random import Random
+| Part of the score | Weight in the agile score | Weight in the success score |
+|---|---|---|
+| Common base (experience, sponsorship) | 0.6 | 0.6 |
+| Own part, unconnected with the other | 0.8 | 0.8 |
 
+The sum fits in three lines. Suppose that the base and the own parts vary with no connection between them, all with variance 1.
 
-def correlation(x, y):
-    n = len(x)
-    mx, my = sum(x) / n, sum(y) / n
-    xy = sum((a - mx) * (b - my) for a, b in zip(x, y))
-    xx = sum((a - mx) ** 2 for a in x)
-    yy = sum((b - my) ** 2 for b in y)
-    return xy / (xx * yy) ** 0.5
+1. The variance of each score is $0.6^2 + 0.8^2 = 0.36 + 0.64 = 1$.
+2. The two scores share only the base. The covariance between them is $0.6 \times 0.6 = 0.36$.
+3. With variance 1 on both sides, the correlation is the covariance itself: **0.36**.
 
-
-def projects(n, seed=11):
-    draw = Random(seed)
-    rows = []
-    for _ in range(n):
-        base = draw.gauss(0, 1)
-        agile = 0.6 * base + 0.8 * draw.gauss(0, 1)
-        success = 0.6 * base + 0.8 * draw.gauss(0, 1)
-        rows.append((base, agile, success))
-    return rows
-
-
-def measure(rows):
-    agile = [p[1] for p in rows]
-    return correlation(agile, [p[2] for p in rows])
-
-
-def alike(rows):
-    return [p for p in rows if abs(p[0]) < 0.1]
-
-
-everyone = projects(20000)
-print(f"All projects: {measure(everyone):.2f}")
-close = measure(alike(everyone))
-print(f"Only those with a similar base: {close:.2f}")
-```
+Now compare only projects with the same base. What is left in each score is its own part, and neither knows about the other: the correlation is **zero**. A draw of 20,000 invented projects, made for this lesson, gave 0.36 for all of them and 0.01 for those with nearly the same base.
 
 The correlation of 0.36 comes out of a world in which adopting agile does not change the result of a single project. When we compare projects with a similar base, it disappears. A questionnaire that does not measure the base will see the 0.36 and write that agile improves projects.
 
@@ -519,7 +483,7 @@ In all of them, the shape of the answer is the same. Acknowledge what the person
 For each sentence, say which value of the Manifesto it invokes and whether it uses it well: (a) "we are agile, so we do not write down the reasons for decisions"; (b) "we showed the screen to three receptionists before finishing it"; (c) "the contract fixes scope, deadline and price, and we respond to change".
 :::
 ::: solucao
-(a) It invokes software over documentation, and uses it badly: it reads "over" as "instead of". The reason for a decision is the short record the code does not show. (b) It invokes collaboration and working software, and uses them well, provided something can change after the conversation. (c) It invokes responding to change, and the promise is empty: with all three variables closed, every change will be paid for in quality or overtime. One of the three has to stay open.
+(a) It invokes software over documentation, and uses it badly: it reads "over" as "instead of". The reason for a decision is the short record the software does not show. (b) It invokes collaboration and working software, and uses them well, provided something can change after the conversation. (c) It invokes responding to change, and the promise is empty: with all three sides closed, every change will be paid for in quality or overtime. One of the three has to stay open.
 :::
 ::: exercicio 2. Intermediate: the weight that decides
 Two options for next week, scored from 0 to 10 for value to the user ($a$) and safety of the record ($b$): P = (8, 2) and Q = (5, 6). For which left-side weights $w$ does P win? What changes if the clinic requires $b \ge 4$?

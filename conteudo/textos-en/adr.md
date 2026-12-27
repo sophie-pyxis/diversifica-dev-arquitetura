@@ -1,20 +1,20 @@
 # ideia
-## Two histories, the same code
-The short part says that the code shows what was done and the ADR keeps the reason. It is worth asking whether that is a matter of care. With well-written code and clear names, would the reason not show?
+## Two histories, the same system
+The short part says that the finished system shows what was done and the ADR keeps the reason. It is worth asking whether that is a matter of care. With a well-made system and clear names, would the reason not show?
 
 No, and we can prove it.
 
-::: teorema The code does not determine the reason
-Consider all the decision histories a team might have lived through, and the function that takes each history to the code it left behind. If two histories with different reasons lead to the same code, no reading of the code, however good, can tell them apart.
+::: teorema The finished system does not determine the reason
+Consider all the decision histories a team might have lived through, and the rule that takes each history to the system it left behind. If two histories with different reasons lead to the same system, no examination of the system, however good, can tell them apart.
 :::
 
 ::: demonstracao
-A reading of the code is a rule that takes the code and returns a reason. For the same code it always returns the same answer. If histories $h_1$ and $h_2$ have different reasons and produce the same code, the answer will be wrong for at least one of them.
+Examining the system means following a rule that takes the system and returns a reason. For the same system it always returns the same answer. If histories $h_1$ and $h_2$ have different reasons and produce the same system, the answer will be wrong for at least one of them.
 
-It remains to show such a pair. In $h_1$, the team shows "pending" because 3 in every 100 activations fail. In $h_2$, it shows "pending" because a regulation requires a notice until confirmation. The screen is the same, line by line.
+It remains to show such a pair. In $h_1$, the team shows "pending" because 3 in every 100 activations fail. In $h_2$, it shows "pending" because a regulation requires a notice until confirmation. The screen is the same, letter by letter.
 :::
 
-The difference has a practical consequence. In $h_1$, if the failures end, the screen can change. In $h_2$, it cannot. Someone who has only the code is betting on one of the two histories, and gets no warning of it.
+The difference has a practical consequence. In $h_1$, if the failures end, the screen can change. In $h_2$, it cannot. Someone who has only the system is betting on one of the two histories, and gets no warning of it.
 
 What gets lost is the **paths that were not taken** and the **reasons for not taking them**. They leave no mark on the product. If nobody writes them down, the only copy is in the heads of those who were there.
 
@@ -38,12 +38,12 @@ Keeping the reasoning of a project is older than the name ADR. The history expla
 
 **2005: architecture seen as decisions.** Jeff Tyree and Art Akerman argued that documenting the major decisions makes the architecture more transparent to those affected by it. In the same year Anton Jansen and Jan Bosch proposed seeing architecture as a set of decisions. Uwe van Heesch, Paris Avgeriou and Rich Hilliard cite both among the works that proposed templates for what to record about each one [@heesch2012, p. 1].
 
-**2011: one page, next to the code.** Nygard made three cuts. Instead of one large document, a small file per decision. Instead of a dedicated tool, plain text in the same repository as the code. Instead of a complete debate, context, decision, status and consequences [@nygard2011]. The article itself is written in the format it proposes.
+**2011: one page, kept with the project.** Nygard made three cuts. Instead of one large document, a small file per decision. Instead of a dedicated tool, plain text in the same folder as the program. Instead of a complete debate, context, decision, status and consequences [@nygard2011]. The article itself is written in the format it proposes.
 
 **2025: public policy.** In November 2025 the United Kingdom government published a framework for decision records in the public sector, with levels that run from a single team to the whole of government [@govuk2025].
 
 ```svg alt="Vertical timeline with five milestones: 1970, IBIS; 1986, Parnas and Clements; 2005, architecture as decisions; 2011, Nygard's ADR; 2025, United Kingdom" legenda="From top to bottom. The record shrank until it fitted into the routine, and along the way the rejected option lost its own place."
-<svg viewBox="0 0 400 312" font-family="system-ui"><rect width="400" height="312" fill="#0f1419"/><path d="M84 26V290" stroke="#64748b" stroke-width="3"/><circle cx="84" cy="36" r="8" fill="#c084fc"/><text x="66" y="42" font-size="16" text-anchor="end" fill="#c084fc" font-weight="700">1970</text><text x="106" y="37" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">IBIS</text><text x="106" y="58" font-size="15" text-anchor="start" fill="#a9b7c6">keeps the whole debate</text><circle cx="84" cy="96" r="8" fill="#6aaeff"/><text x="66" y="102" font-size="16" text-anchor="end" fill="#6aaeff" font-weight="700">1986</text><text x="106" y="97" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Parnas and Clements</text><text x="106" y="118" font-size="15" text-anchor="start" fill="#a9b7c6">ask for the rejected options</text><circle cx="84" cy="156" r="8" fill="#34d399"/><text x="66" y="162" font-size="16" text-anchor="end" fill="#34d399" font-weight="700">2005</text><text x="106" y="157" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">architecture as decisions</text><text x="106" y="178" font-size="15" text-anchor="start" fill="#a9b7c6">templates with many fields</text><circle cx="84" cy="216" r="8" fill="#facc15"/><text x="66" y="222" font-size="16" text-anchor="end" fill="#facc15" font-weight="700">2011</text><text x="106" y="217" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Nygard's ADR</text><text x="106" y="238" font-size="15" text-anchor="start" fill="#a9b7c6">one page, next to the code</text><circle cx="84" cy="276" r="8" fill="#f472b6"/><text x="66" y="282" font-size="16" text-anchor="end" fill="#f472b6" font-weight="700">2025</text><text x="106" y="277" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">United Kingdom</text><text x="106" y="298" font-size="15" text-anchor="start" fill="#a9b7c6">guidance for government</text></svg>
+<svg viewBox="0 0 400 312" font-family="system-ui"><rect width="400" height="312" fill="#0f1419"/><path d="M84 26V290" stroke="#64748b" stroke-width="3"/><circle cx="84" cy="36" r="8" fill="#c084fc"/><text x="66" y="42" font-size="16" text-anchor="end" fill="#c084fc" font-weight="700">1970</text><text x="106" y="37" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">IBIS</text><text x="106" y="58" font-size="15" text-anchor="start" fill="#a9b7c6">keeps the whole debate</text><circle cx="84" cy="96" r="8" fill="#6aaeff"/><text x="66" y="102" font-size="16" text-anchor="end" fill="#6aaeff" font-weight="700">1986</text><text x="106" y="97" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Parnas and Clements</text><text x="106" y="118" font-size="15" text-anchor="start" fill="#a9b7c6">ask for the rejected options</text><circle cx="84" cy="156" r="8" fill="#34d399"/><text x="66" y="162" font-size="16" text-anchor="end" fill="#34d399" font-weight="700">2005</text><text x="106" y="157" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">architecture as decisions</text><text x="106" y="178" font-size="15" text-anchor="start" fill="#a9b7c6">templates with many fields</text><circle cx="84" cy="216" r="8" fill="#facc15"/><text x="66" y="222" font-size="16" text-anchor="end" fill="#facc15" font-weight="700">2011</text><text x="106" y="217" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Nygard's ADR</text><text x="106" y="238" font-size="15" text-anchor="start" fill="#a9b7c6">one page, with the project</text><circle cx="84" cy="276" r="8" fill="#f472b6"/><text x="66" y="282" font-size="16" text-anchor="end" fill="#f472b6" font-weight="700">2025</text><text x="106" y="277" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">United Kingdom</text><text x="106" y="298" font-size="15" text-anchor="start" fill="#a9b7c6">guidance for government</text></svg>
 ```
 
 The cut that made the format popular also removed a part. Nygard's template has no place of its own for the alternatives. Parnas and Clements demanded them. Martin Fowler, in 2026, recommends listing the serious alternatives with their pros and cons [@fowler2026]. The part "Predict" shows that this is precisely the piece most often missing in practice.
@@ -92,7 +92,7 @@ The lesson [aula:decisao] gave one ruler: the cost of turning back and how many 
 ## The note that was not there
 The note on the water valve gets the main point right: whoever shut it knew something that whoever arrives does not. It misleads on two points.
 
-The first is that a shut valve **can be seen**. The red tape draws attention and provokes the question. An architecture decision almost never shows. Nobody trips over an option that was rejected. That is why the ADR needs a path leading to it: a number in the code, a link in the error, a line on the service's page.
+The first is that a shut valve **can be seen**. The red tape draws attention and provokes the question. An architecture decision almost never shows. Nobody trips over an option that was rejected. That is why the ADR needs a path leading to it: a number in the description of the screen, a link in the error, a line on the service's page.
 
 The second is that the note may be **wrong**. The pipe was replaced last month and nobody took the paper down. A written reason has an authority that a remembered one lacks, and so an expired record can be worse than none. The lesson [aula:adrvivo] deals with that problem.
 
@@ -150,21 +150,15 @@ $$ R(t) = 1 - (1 - s^t)^k $$
 Each person is still there after $t$ years with probability $s^t$, and has left with probability $1 - s^t$. By independence, all of them have left with probability $(1 - s^t)^k$. At least one remaining is the opposite case.
 :::
 
-```python rodar
-LEAVE = 0.20  # share of people who leave each year (invented)
-GROUP = 3  # people who took part in the decision
+Work out the fifth year, with three people and 20% leaving each year, invented numbers. Each one is still there with a chance of $0.8^5 = 33\%$, and has left with a chance of 67%. All three have left with a chance of $0.67^3 = 30\%$.
 
-
-def someone_remains(years):
-    stayed = (1 - LEAVE) ** years
-    return 1 - (1 - stayed) ** GROUP
-
-
-print("years  someone stays  nobody")
-for years in [1, 2, 3, 5, 8]:
-    stays = someone_remains(years)
-    print(f"{years:5} {stays:14.0%} {1 - stays:7.0%}")
-```
+| After | Someone remains | Nobody remains |
+|---|---|---|
+| 1 year | 99% | 1% |
+| 2 years | 95% | 5% |
+| 3 years | 88% | 12% |
+| 5 years | 70% | 30% |
+| 8 years | 42% | 58% |
 
 With three people and 20% leaving each year, the first year is deceptive: there is almost always someone to ask. In the fifth, for three decisions in ten nobody is left. In the eighth, for more than half.
 
@@ -176,23 +170,13 @@ Writing costs something. Pretending that it does not is a good way to see the pr
 Let $c$ be the time to write, $p$ the chance that someone needs the reason, $n$ the number of times it is consulted in that case, $r$ the time to reconstruct the reason without a record and $\ell$ the time to read. Writing pays when
 $$ p\,n\,(r - \ell) > c \quad\Longleftrightarrow\quad p > \frac{c}{n\,(r - \ell)} $$
 
-```python rodar
-def sums(hours, chance, queries, without, with_it):
-    saves = queries * (without - with_it)
-    return chance * saves, hours / saves
+For the pending account, writing takes 1 hour. If someone needs the reason, they will consult it 3 times, and each time saves $3 - 0.25 = 2.75$ hours. That is 8.25 hours saved. It breaks even at $1 / 8.25 = 12\%$.
 
-
-cases = {
-    "database": (2.0, 0.60, 4, 5.0, 0.25),
-    "pending account": (1.0, 0.50, 3, 3.0, 0.25),
-    "button colour": (1.0, 0.10, 1, 0.5, 0.25),
-}
-print("decision         costs   saves  breaks even at")
-for name, data in cases.items():
-    gain, even = sums(*data)
-    limit = f"{even:.0%}" if even <= 1 else "never"
-    print(f"{name:15} {data[0]:5.1f}h {gain:6.2f}h  {limit}")
-```
+| Decision | Writing | Chance of need | Consultations | Without a record | With a record | Saves, on average | Breaks even at |
+|---|---|---|---|---|---|---|---|
+| database | 2 h | 60% | 4 | 5 h | 0.25 h | 11.4 h | 11% |
+| pending account | 1 h | 50% | 3 | 3 h | 0.25 h | 4.1 h | 12% |
+| button colour | 1 h | 10% | 1 | 0.5 h | 0.25 h | 0.03 h | never |
 
 The values are invented, and the lesson is in the last column. For the choice of database, an 11% chance that someone will ask already pays for the two hours of writing. For the button colour, no chance does. The rule "document everything" and the rule "document nothing" fail for the same reason: they ignore that $r$ varies a great deal from one decision to another.
 
@@ -203,7 +187,7 @@ What does writing cost, when measured? Van Heesch and colleagues followed a proj
 ## A record that nobody finds is worth nothing
 The formula hides a third chance: that the record is **found** by whoever needs it. Call it $a$. The gain becomes $a\,p\,n\,(r-\ell)$. If only one person in four finds the text, the database decision needs a 42% chance of being consulted to break even, not 11%.
 
-People do search. In Tang's survey, three in four of those who did maintenance said that they often consult the documentation before changing the system [@tang2007, p. 70]. But they search at the point where the doubt arises: in the code, in the alert, on the configuration screen. Almost nobody opens the folder of decisions out of curiosity.
+People do search. In Tang's survey, three in four of those who did maintenance said that they often consult the documentation before changing the system [@tang2007, p. 70]. But they search at the point where the doubt arises: in the program, in the alert, on the configuration screen. Almost nobody opens the folder of decisions out of curiosity.
 
 So an hour spent bringing the path to that point yields more than an hour spent improving the text. The ADR's number in a comment beside the strange line takes ten seconds. It is the investment with the best return in this lesson.
 
@@ -239,7 +223,7 @@ The separation matters because the three expire in different ways. A fact ages s
 Nygard asks for neutral language in this part: technical, political, social and project forces, described as facts, with the tension between them in view [@nygard2011]. "Political" is there on purpose. "The management wants to launch before the competitor" is a fact that carried weight. If it is left out, the person of the future will look for a technical explanation that never existed, and will probably invent one.
 
 ## Decision: a sentence that someone can disobey
-"We will show 'pending' until the activation is confirmed" can be verified. Someone opens the screen and looks. "We will prioritise transparency with the customer" cannot. The test is to ask which change in the code would break the record. If none would, the text is an intention.
+"We will show 'pending' until the activation is confirmed" can be verified. Someone opens the screen and looks. "We will prioritise transparency with the customer" cannot. The test is to ask which change in the system would break the record. If none would, the text is an intention.
 
 MADR reserves an optional field for this, confirmation: how to verify that the decision is being carried out [@madr4]. Part of that verification can become an automatic test, the subject of [aula:fitness].
 
@@ -283,15 +267,14 @@ If a record contains $m$ independent decisions, and each changes within a year w
 Each decision survives one year with probability $1-q$ and $t$ years with probability $(1-q)^t$. All $m$ survive together with the product, $(1-q)^{mt}$. Since $0 < 1-q < 1$, the value decreases as $m$ grows.
 :::
 
-```python rodar
-CHANGE = 0.15  # chance of a decision changing in a year (invented)
+Suppose each decision has a 15% chance of changing in a year, an invented number. With three decisions in the same record, the chance that all are still valid after a year is $0.85 \times 0.85 \times 0.85 = 61\%$.
 
-print("decisions in record    all still valid after")
-print("                       1 year  3 years")
-for count in [1, 3, 6, 12]:
-    one = (1 - CHANGE) ** count
-    print(f"{count:20} {one:7.0%} {one**3:8.0%}")
-```
+| Decisions in the record | All valid after 1 year | All valid after 3 years |
+|---|---|---|
+| 1 | 85% | 61% |
+| 3 | 61% | 23% |
+| 6 | 38% | 5% |
+| 12 | 14% | less than 1% |
 
 With six decisions in the same file and a 15% chance of change per year, after three years almost no record is intact. People read a page in which four parts hold and two do not, without knowing which. With one decision per file, the record expires alone and is replaced alone.
 
@@ -376,7 +359,7 @@ The numbers are too small for a test, and the two groups are not the same size [
 
 - **The template changed at the team's request.** At the first workshop, people asked for two more parts: options considered and tags for searching [@ahmeti2024, p. 4].
 - **Remembering stopped being somebody's task.** One person said they liked no longer having to keep it in their head [@ahmeti2024, p. 10-11].
-- **The place decides the use.** A record next to the code is found by those who work on that service, and stays invisible to the other teams. The study did not solve this problem [@ahmeti2024, p. 12-13].
+- **The place decides the use.** A record kept with the project is found by those who work on that service, and stays invisible to the other teams. The study did not solve this problem [@ahmeti2024, p. 12-13].
 - **A criterion for what to record was lacking**, even with seven written guidelines [@ahmeti2024, p. 11-12].
 
 The third item deserves immediate action. A decision that cuts across services needs to live in a shared place and be cited in each of them. The lesson [aula:repositorio] deals with that place.
@@ -435,9 +418,9 @@ The mistakes teach more. One record stated that the system should support more t
 
 Think about what this does to the purpose of the document. An invented, well-written context is the worst possible case: it has the authority of the record and no fact behind it. And the person who could deny it is precisely the one who will leave the team.
 
-Xiyu Zhou and colleagues assessed five models writing reasons for a hundred architecture problems. Of the arguments that experts had not mentioned, about two thirds were considered helpful, and between 1.6% and 3.2% misleading [@zhou2025, p. 1]. The rate looks low. But a helpful argument supplied by a machine after the fact **is not the reason for the decision**. It is a possible reason, one that fits the code. The proof at the start of the lesson applies to it too.
+Xiyu Zhou and colleagues assessed five models writing reasons for a hundred architecture problems. Of the arguments that experts had not mentioned, about two thirds were considered helpful, and between 1.6% and 3.2% misleading [@zhou2025, p. 1]. The rate looks low. But a helpful argument supplied by a machine after the fact **is not the reason for the decision**. It is a possible reason, one that fits what was done. The proof at the start of the lesson applies to it too.
 
-There is one use in which the order is reversed and the risk falls: the machine asks and the person answers. "You mentioned cost; where is the number?" "Which option was left out?" Ruoyu Su and colleagues show another promising use, checking whether the code respects records already written. The models did well when the decision was visible in the code and worse when it depended on infrastructure or on knowledge of the organisation [@su2026, p. 1].
+There is one use in which the order is reversed and the risk falls: the machine asks and the person answers. "You mentioned cost; where is the number?" "Which option was left out?" Ruoyu Su and colleagues show another promising use, checking whether the program respects records already written. The models did well when the decision was visible in the program and worse when it depended on infrastructure or on knowledge of the organisation [@su2026, p. 1].
 
 ## Who loses from a good record
 A record distributes power, and it is worth looking at who is left without it.
@@ -445,7 +428,7 @@ A record distributes power, and it is worth looking at who is left without it.
 - **Those who were not in the room.** The ADR freezes the writer's version. If customer service was against it and was not heard, the text will say "the team decided". Record the disagreement and the name of the area that disagreed, with the person's consent.
 - **Those who arrive and want to change something.** "That was settled in ADR 12" can close a conversation that the record should open. The review field exists to protect whoever proposes the change.
 - **Those who write in a language that is not their own**, or who find long texts difficult. If the form of the text becomes a measure of competence, good ideas lose to good prose. Accept drafts in bullet points, transcribed audio and writing in pairs.
-- **Those who are mentioned.** The history of the code is not erased. Customer data, security flaws that are still open and judgements about people do not go into an ADR. In their place, put a link to the restricted location.
+- **Those who are mentioned.** The history of the project is not erased. Customer data, security flaws that are still open and judgements about people do not go into an ADR. In their place, put a link to the restricted location.
 - **Those who made a mistake.** If the record is used to find someone to blame, the next one will be vague. LINDB requires the practical circumstances that limited the decision-maker's action to be considered [@lindb, art. 22, § 1º]. It is a good rule for any incident review.
 
 ::: limite What the evidence allows us to promise
@@ -462,7 +445,7 @@ There is good evidence that reasons get lost and that people do not reconstruct 
 6. **Say which other records this one rests on.**
 7. **Say what would trigger a review.**
 8. **Ask someone outside the team for a silent reading, in writing.** One question only: "what would you be unable to explain to another person after reading?".
-9. **Accept it with a date and names, and put the record's number where the doubt will arise**: in the code, in the alert, on the service's page.
+9. **Accept it with a date and names, and put the record's number where the doubt will arise**: in the description of the screen, in the alert, on the service's page.
 10. **Schedule the check.** In three or six months, compare the predicted consequences with what happened.
 
 When **not** to write: the choice can be undone in a day and will not look strange to anyone; or there is no decision yet, and what exists is a discussion. Do not write to protect yourself either. A text made as a defence hides precisely what the future needs to know.
@@ -583,7 +566,7 @@ The repository's history keeps every version of the file, so someone may say tha
 
 ## Does the reason fit on paper?
 ::: debate What can be passed on in writing
-**It does not, for Peter Naur.** In 1985 he argued that programming is building a theory of how the program relates to the world. That theory lives in people and cannot be fully expressed. His example is a compiler. A second group received the annotated code, a good deal of written design discussion and advice from its makers. Even so, it proposed extensions that would have destroyed the power of the design, and only the conversation with the original group showed this. Years later, without that conversation, the original structure was still visible and had lost its effect [@naur1985, p. 228-229]. The conclusion is stark: rebuilding the theory of a program from its documentation alone is impossible [@naur1985, p. 235].
+**It does not, for Peter Naur.** In 1985 he argued that programming is building a theory of how the program relates to the world. That theory lives in people and cannot be fully expressed. His example is a compiler. A second group received the annotated program, a good deal of written design discussion and advice from its makers. Even so, it proposed extensions that would have destroyed the power of the design, and only the conversation with the original group showed this. Years later, without that conversation, the original structure was still visible and had lost its effect [@naur1985, p. 228-229]. The conclusion is stark: rebuilding the theory of a program from its documentation alone is impossible [@naur1985, p. 235].
 
 **It fits well enough, for Parnas and Clements.** A year later they wrote that, years on, maintainers would find their answers in the documents, including the rejected alternatives [@parnas1986, p. 10].
 
@@ -612,7 +595,7 @@ The consequence is practical. The record does not replace the passing of knowled
 :::
 
 ## What to take away
-The code keeps the choice. The record keeps what the choice left behind: the facts of that day, the paths rejected and the price accepted. No reading of the code recovers that, and people's memory lasts less than the system does.
+The system keeps the choice. The record keeps what the choice left behind: the facts of that day, the paths rejected and the price accepted. No examination of the system recovers that, and people's memory lasts less than the system does.
 
 Three habits do almost all the work. Write **before** deciding, because that is when writing helps the writer. Write whatever **weakens** your choice, because that is what is most often missing. And **return** to the predicted consequences, because that is where the team learns to decide.
 

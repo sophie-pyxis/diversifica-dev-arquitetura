@@ -45,7 +45,7 @@ O que muda na prática? Aplique cada uma às quatro escolhas da cooperativa.
 |---|---|---|---|---|
 | cor do botão | não | não | não | não |
 | banco de dados | sim | depende | sim | sim |
-| código do pedido | sim | só se alguém notar | sim | sim |
+| número do pedido | sim | só se alguém notar | sim | sim |
 | formato da data | sim | quase nunca | não, são 2 dias | depende do que quebra |
 
 A última linha é a que ensina. Quem usa a régua social ou a da mudança deixa a data passar. Quem usa a do assunto pega, mas pega também dezenas de interfaces sem importância. A régua da aula chega à data por outro caminho, o alcance. **Nenhuma régua é neutra: cada uma tem um tipo de erro preferido**, e escolher a régua é escolher com qual erro se prefere conviver.
@@ -82,7 +82,7 @@ As duas críticas têm alcance desigual. A maior parte do trabalho de uma equipe
 **Reversibilidade** é a propriedade que a primeira coluna da régua mede. Como ajustar o rigor a ela, com portas de ida e de volta, é assunto de [aula:reversivel]. Aqui interessa o passo anterior: descobrir quais escolhas merecem essa pergunta.
 
 # imagine
-A parede acerta em um ponto que passa despercebido. Ninguém descobre que uma parede sustenta o andar de cima olhando para a parede: descobre olhando para o que está **apoiado** nela. Em software é igual. O código do pedido não tem nada de especial por dentro. O que o torna uma parede são as etiquetas, as notas e as planilhas que se apoiam nele.
+A parede acerta em um ponto que passa despercebido. Ninguém descobre que uma parede sustenta o andar de cima olhando para a parede: descobre olhando para o que está **apoiado** nela. Em software é igual. O número do pedido não tem nada de especial por dentro. O que o torna uma parede são as etiquetas, as notas e as planilhas que se apoiam nele.
 
 Ela engana de dois modos. Na casa, a parede nasceu estrutural, e a planta mostra. No software, uma divisória de gesso vira estrutural depois de pronta, porque alguém, em outra sala, encostou uma laje nela sem avisar. A classificação de uma escolha muda com o tempo, e ninguém recebe um aviso.
 
@@ -118,7 +118,7 @@ Antes de qualquer debate, cada pessoa escreve, sozinha, a resposta a duas pergun
 ## O mesmo número muda no mês seguinte
 A régua depende de estimar dias. Quanto se pode confiar em uma estimativa dessas? Stein Grimstad e Magne Jørgensen deram as mesmas sessenta tarefas a sete profissionais experientes, ao longo de três meses. Sem avisar, seis tarefas voltaram, com pelo menos um mês de intervalo. A diferença entre as duas estimativas **da mesma pessoa para a mesma tarefa** foi de 71% em média e de 50% na mediana. Em 28 dos 42 pares, passou de 25% [@grimstad2007, p. 1, 8]. São só sete pessoas, e os próprios autores apontam isso como ameaça à robustez [@grimstad2007, p. 4].
 
-O erro comum de previsão, então, é duplo. Quem lê "60 dias" imagina uma medida, e é um palpite com margem larga. E quem descobre a margem larga conclui que a régua não serve, o que também está errado. A parte "Veja rodar" mostra que uma régua ruim em volta do limite pode ser excelente longe dele.
+O erro comum de previsão, então, é duplo. Quem lê "60 dias" imagina uma medida, e é um palpite com margem larga. E quem descobre a margem larga conclui que a régua não serve, o que também está errado. A parte "Veja acontecer" mostra que uma régua ruim em volta do limite pode ser excelente longe dele.
 
 ## Quem decide nem sempre é quem tem o título
 Pergunte a uma empresa quem toma as decisões de arquitetura, e virá um cargo. Klara Borowa, Dominik Nowak e Mikołaj Nowak perguntaram a 54 pessoas de empresas diferentes, a maior parte na Polônia e em outros países da Europa. Em 38 das 54 equipes não havia arquiteta ou arquiteto formal [@borowa2026, p. 5]. A palavra final ficava em geral com gente sênior ou líderes técnicos, em um papel informal, sustentado por reconhecimento dos colegas [@borowa2026, p. 13]. Entre as pessoas com até três anos de experiência, 26% disseram nunca participar dessas decisões [@borowa2026, p. 7].
@@ -170,26 +170,19 @@ Para a cooperativa, com $m = 1$ e $L^* = 10$, o "ou" afirma que combinar com **u
 Há um motivo para suspeitar de que $k$ seja maior do que as pessoas dizem. Se cada time fica pronto na data combinada com probabilidade 0,9, e os atrasos são independentes, a chance de todos estarem prontos é $0{,}9^t$. Com 3 times, 73%. Com 4, 66%. Com 8, 43%. Mudança que precisa ser simultânea não soma dificuldades: multiplica chances menores que 1.
 
 ## A régua erra muito no meio e pouco nas pontas
-E se os dias estimados vierem com o ruído que Grimstad e Jørgensen mediram? O programa supõe que o custo real existe e que a estimativa o multiplica por um fator aleatório de mediana 1 (uma distribuição log-normal). O espalhamento de 0,42 foi escolhido por nós para que duas estimativas da mesma tarefa difiram 50% na mediana, como no estudo.
+E se os dias estimados vierem com o ruído que Grimstad e Jørgensen mediram? A conta supõe que o custo real existe e que a estimativa o multiplica por um fator aleatório de mediana 1 (uma distribuição log-normal). O espalhamento de 0,42 foi escolhido por nós para que duas estimativas da mesma tarefa difiram 50% na mediana, como no estudo.
 
-```python rodar
-from math import log
-from statistics import NormalDist
-
-normal = NormalDist()
-limite = 10
-
-
-def chance_de_registrar(dias, espalhamento):
-    return normal.cdf(log(dias / limite) / espalhamento)
-
-
-print("custo real  uma estimativa  média de duas")
-for dias in [1, 2, 5, 8, 10, 12, 20, 40, 60]:
-    uma = chance_de_registrar(dias, 0.42)
-    duas = chance_de_registrar(dias, 0.42 / 2**0.42)
-    print(f"{dias:5} dias {uma:14.0%} {duas:14.0%}")
-```
+| Custo real | Chance com uma estimativa | Chance com a média de duas |
+|---|---|---|
+| 1 dia | 0% | 0% |
+| 2 dias | 0% | 0% |
+| 5 dias | 5% | 1% |
+| 8 dias | 30% | 24% |
+| 10 dias | 50% | 50% |
+| 12 dias | 67% | 72% |
+| 20 dias | 95% | 99% |
+| 40 dias | 100% | 100% |
+| 60 dias | 100% | 100% |
 
 Leia a coluna do meio. Uma escolha que custa 40 ou 60 dias passa na régua praticamente sempre, mesmo com palpites tão instáveis. Uma de 1 ou 2 dias, nunca. A confusão mora entre 5 e 20 dias: no limite exato, a régua é uma moeda.
 
@@ -242,7 +235,7 @@ O conserto é somar por **aquilo em que as escolhas se apoiam**, e não por esco
 | conviver | por quanto tempo os dois existem juntos? | semanas gravando nos dois, conferindo |
 | o que saiu de casa | o que já foi entregue e não volta? | notas emitidas, cópias em planilhas alheias |
 
-A primeira é quase constante. A segunda e a terceira **crescem com o uso**. A quarta não se paga com trabalho nenhum: uma nota impressa com o código antigo vai continuar existindo.
+A primeira é quase constante. A segunda e a terceira **crescem com o uso**. A quarta não se paga com trabalho nenhum: uma nota impressa com o número antigo vai continuar existindo.
 
 Isso separa duas escolhas que hoje têm o mesmo número. Uma troca de biblioteca de telas pode custar 12 dias agora e 12 no ano que vem. Um formato de dado gravado custa 4 agora, e cada mês de uso acrescenta mais. A primeira pode esperar. A segunda está encarecendo enquanto a equipe conversa.
 
@@ -289,12 +282,12 @@ em que $D(v)$ reúne tudo o que depende de $v$, direta ou indiretamente. É um l
 
 | Decisão | Depende de | Custo sozinha | Custo de voltar |
 |---|---|---|---|
-| código do pedido | nenhuma | 10 | 10 + 25 + 6 + 8 = 49 |
-| banco de dados | código do pedido | 25 | 25 + 6 + 8 = 39 |
+| número do pedido | nenhuma | 10 | 10 + 25 + 6 + 8 = 49 |
+| banco de dados | número do pedido | 25 | 25 + 6 + 8 = 39 |
 | rotina de cópia | banco | 6 | 6 |
 | relatório mensal | banco | 8 | 8 |
 
-São outros números inventados, só para esta conta. Visto sozinho, o código do pedido custa menos da metade do banco. Visto com o que carrega, é o mais caro da tabela. **A ordem em que se decide importa por isso.** Quem estima cada linha isoladamente erra para menos, e erra mais justamente nas primeiras decisões, as que serão a base das outras.
+São outros números inventados, só para esta conta. Visto sozinho, o número do pedido custa menos da metade do banco. Visto com o que carrega, é o mais caro da tabela. **A ordem em que se decide importa por isso.** Quem estima cada linha isoladamente erra para menos, e erra mais justamente nas primeiras decisões, as que serão a base das outras.
 
 Há duas consequências. A primeira é de pauta: comece pelo que tem mais coisa em cima, e não pelo que parece mais difícil. A segunda é de desenho: cortar uma seta da tabela vale tanto quanto escolher bem. Se o relatório passar a ler uma cópia com formato próprio, ele sai do conjunto do banco, e o custo de voltar no banco cai de 39 para 31 sem que ninguém tenha escolhido um banco melhor. Mohamed Soliman nota que a escolha de tecnologia está entre as mais importantes por realizar vários conceitos de uma vez, e que é difícil de mudar depois de implementada [@soliman2019, p. 146]. Na conta acima, é uma linha com muitas setas chegando.
 
@@ -327,22 +320,16 @@ Em qualquer cenário, $\max(X,Y) \ge X$ e $\max(X,Y) \ge Y$. Tomando a esperanç
 
 Agora ponha a volta na conta. A cooperativa pode adotar já um banco novo. Há 60% de chance de ele servir, com ganho de 100 dias de trabalho poupados, e 40% de não servir, com perda de 80 se ficar com ele. Um teste de duas semanas, que custa 10, revela a resposta. Os números são inventados. Se der errado depois de adotar, a equipe fica com a perda ou paga para voltar, o que for menor.
 
-```python rodar
-def valor(p, bom, ruim, volta, espera):
-    ja = p * bom + (1 - p) * max(ruim, -volta)
-    depois = p * bom - espera
-    return ja, depois
+Faça a primeira linha à mão. Se voltar custa 5 dias, decidir já vale $0{,}6 \times 100 - 0{,}4 \times 5 = 58$. Esperar vale $0{,}6 \times 100 - 10 = 50$, seja qual for o custo de voltar. Se voltar custa 200, a equipe prefere ficar com a perda de 80, e decidir já vale $60 - 0{,}4 \times 80 = 28$.
 
-
-print("custo de voltar  decidir já  esperar  melhor")
-for volta in [5, 15, 25, 40, 80, 200]:
-    ja, depois = valor(0.6, 100, -80, volta, 10)
-    if abs(ja - depois) < 1e-9:
-        melhor = "tanto faz"
-    else:
-        melhor = "já" if ja > depois else "esperar"
-    print(f"{volta:9} dias {ja:12.0f} {depois:9.0f}  {melhor}")
-```
+| Custo de voltar | Decidir já | Esperar | Melhor |
+|---|---|---|---|
+| 5 dias | 58 | 50 | já |
+| 15 dias | 54 | 50 | já |
+| 25 dias | 50 | 50 | tanto faz |
+| 40 dias | 44 | 50 | esperar |
+| 80 dias | 28 | 50 | esperar |
+| 200 dias | 28 | 50 | esperar |
 
 Com volta barata, decidir já ganha: o próprio uso é o teste, e errar custa pouco. Em 25 dias, tanto faz. Acima disso, o teste se paga. A partir de 80 dias a volta deixa de ser usada, porque sai mais barato conviver com o erro, e o valor para de cair.
 
@@ -365,7 +352,7 @@ Isto é leitura de engenharia, para entender a forma da régua. Para saber o que
 ## Ariane 501: uma decisão tomada, combinada e invisível
 Em 4 de junho de 1996, o primeiro voo do foguete Ariane 5 se perdeu cerca de quarenta segundos depois da partida. O relatório da comissão de inquérito é curto, público e uma das melhores leituras que existem sobre decisão de arquitetura, embora não use essa expressão.
 
-O sistema que mede a posição do foguete vinha do Ariane 4. Durante aquele projeto, uma análise achou sete variáveis cuja conversão para número inteiro poderia estourar. Proteger todas gastaria tempo de processador, e havia uma meta de ocupação máxima de 80%. Quatro foram protegidas. Três ficaram sem proteção, porque o raciocínio da época indicou que eram fisicamente limitadas ou tinham grande margem [@ariane1996, seção 2.2].
+O sistema que mede a posição do foguete vinha do Ariane 4. Durante aquele projeto, uma análise achou sete valores cuja conversão para número inteiro poderia estourar. Proteger todas gastaria tempo de processador, e havia uma meta de ocupação máxima de 80%. Quatro foram protegidas. Três ficaram sem proteção, porque o raciocínio da época indicou que eram fisicamente limitadas ou tinham grande margem [@ariane1996, seção 2.2].
 
 Passe as três pela régua. Custo de desfazer: pequeno, algumas linhas. Alcance: alto, pois o relatório ressalta que a escolha foi tomada em conjunto por parceiros do projeto em vários níveis de contrato. Era uma decisão de arquitetura, e foi tratada com seriedade: houve análise e acordo. O que faltou veio depois.
 
@@ -375,22 +362,22 @@ Passe as três pela régua. Custo de desfazer: pequeno, algumas linhas. Alcance:
 
 **Uma segunda decisão, ao lado, tornou a primeira fatal.** A especificação mandava desligar o processador diante de qualquer exceção. Fazia sentido para defeito aleatório de equipamento, em que o reserva assume. O erro era de projeto, e o reserva tinha o mesmo programa.
 
-**Uma terceira explica por que o código estava rodando.** O trecho que falhou só era útil antes da partida, para um tipo de contagem regressiva que o Ariane 5 não usava. Foi mantido por razões de padronização, segundo a comissão, presumivelmente pela ideia de não mexer no que funcionou bem [@ariane1996, seção 2.2].
+**Uma terceira explica por que aquele trecho estava ativo.** A parte que falhou só era útil antes da partida, para um tipo de contagem regressiva que o Ariane 5 não usava. Foi mantido por razões de padronização, segundo a comissão, presumivelmente pela ideia de não mexer no que funcionou bem [@ariane1996, seção 2.2].
 
-```svg alt="Quatro caixas em sequência: três variáveis sem proteção, reuso do equipamento no Ariane 5, regra de desligar em qualquer exceção, e parada do titular e do reserva, que leva à perda da referência" legenda="De cima para baixo, em cada caixa: a escolha ou o fato e, colorida, a suposição que o acompanhava. Cada uma era defensável sozinha."
-<svg viewBox="0 0 400 334" font-family="system-ui"><rect width="400" height="334" fill="#0f1419"/><rect x="24" y="12" width="352" height="50" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="200" y="33" font-size="15" text-anchor="middle" fill="#e6edf3">três variáveis sem proteção</text><text x="200" y="53" font-size="15" text-anchor="middle" fill="#6aaeff">valia para o Ariane 4</text><rect x="24" y="84" width="352" height="50" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="200" y="105" font-size="15" text-anchor="middle" fill="#e6edf3">mesmo equipamento no Ariane 5</text><text x="200" y="125" font-size="15" text-anchor="middle" fill="#facc15">a suposição foi junto, sem aviso</text><rect x="24" y="156" width="352" height="50" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="200" y="177" font-size="15" text-anchor="middle" fill="#e6edf3">qualquer exceção desliga</text><text x="200" y="197" font-size="15" text-anchor="middle" fill="#c084fc">pensado para defeito aleatório</text><rect x="24" y="228" width="352" height="50" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="200" y="249" font-size="15" text-anchor="middle" fill="#e6edf3">titular e reserva param</text><text x="200" y="269" font-size="15" text-anchor="middle" fill="#fb8b8b">os dois têm o mesmo programa</text><path d="M200 63V76" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 75L207 75L200 83z" fill="#94a3b8"/><path d="M200 135V148" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 147L207 147L200 155z" fill="#94a3b8"/><path d="M200 207V220" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 219L207 219L200 227z" fill="#94a3b8"/><path d="M200 279V292" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 291L207 291L200 299z" fill="#94a3b8"/><text x="200" y="320" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">o foguete perde a referência</text></svg>
+```svg alt="Quatro caixas em sequência: três valores sem proteção, reuso do equipamento no Ariane 5, regra de desligar em qualquer exceção, e parada do titular e do reserva, que leva à perda da referência" legenda="De cima para baixo, em cada caixa: a escolha ou o fato e, colorida, a suposição que o acompanhava. Cada uma era defensável sozinha."
+<svg viewBox="0 0 400 334" font-family="system-ui"><rect width="400" height="334" fill="#0f1419"/><rect x="24" y="12" width="352" height="50" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="200" y="33" font-size="15" text-anchor="middle" fill="#e6edf3">três valores sem proteção</text><text x="200" y="53" font-size="15" text-anchor="middle" fill="#6aaeff">valia para o Ariane 4</text><rect x="24" y="84" width="352" height="50" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="200" y="105" font-size="15" text-anchor="middle" fill="#e6edf3">mesmo equipamento no Ariane 5</text><text x="200" y="125" font-size="15" text-anchor="middle" fill="#facc15">a suposição foi junto, sem aviso</text><rect x="24" y="156" width="352" height="50" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="200" y="177" font-size="15" text-anchor="middle" fill="#e6edf3">qualquer exceção desliga</text><text x="200" y="197" font-size="15" text-anchor="middle" fill="#c084fc">pensado para defeito aleatório</text><rect x="24" y="228" width="352" height="50" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="200" y="249" font-size="15" text-anchor="middle" fill="#e6edf3">titular e reserva param</text><text x="200" y="269" font-size="15" text-anchor="middle" fill="#fb8b8b">os dois têm o mesmo programa</text><path d="M200 63V76" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 75L207 75L200 83z" fill="#94a3b8"/><path d="M200 135V148" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 147L207 147L200 155z" fill="#94a3b8"/><path d="M200 207V220" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 219L207 219L200 227z" fill="#94a3b8"/><path d="M200 279V292" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 291L207 291L200 299z" fill="#94a3b8"/><text x="200" y="320" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">o foguete perde a referência</text></svg>
 ```
 
-É tentador concluir "deviam ter registrado melhor". O caso ensina algo mais exigente. **Reutilizar um componente é tomar de novo todas as decisões que estão dentro dele**, e ninguém marcou reunião para isso. A régua da aula, aplicada à escolha "usar o mesmo sistema no foguete novo", acharia um custo de volta alto e um alcance enorme. Aplicada à conversão da variável, anos antes, acharia um detalhe de código. As duas classificações estariam certas, e a segunda ficou velha no dia em que a primeira foi feita.
+É tentador concluir "deviam ter registrado melhor". O caso ensina algo mais exigente. **Reutilizar um componente é tomar de novo todas as decisões que estão dentro dele**, e ninguém marcou reunião para isso. A régua da aula, aplicada à escolha "usar o mesmo sistema no foguete novo", acharia um custo de volta alto e um alcance enorme. Aplicada à conversão daquele valor, anos antes, acharia um detalhe. As duas classificações estariam certas, e a segunda ficou velha no dia em que a primeira foi feita.
 
 Há dois freios a pôr nessa leitura. A comissão atribui a falha também à ausência de um teste com a trajetória real e a limites das revisões; não há uma causa única. E nós lemos sabendo o final. Entre centenas de suposições combinadas naquele programa, a que falhou parece hoje gritar. Na época, era uma linha entre milhares.
 
 ::: exemplo A linha que teria mudado a leitura
-"A conversão da variável de inclinação horizontal não tem proteção. **Vale enquanto** a trajetória for a do Ariane 4. **Rever se** o equipamento for usado em outro lançador." São três frases, a segunda com um prazo que não é uma data. O formato do gatilho de revisão está em [aula:adrvivo].
+"A conversão do valor de inclinação horizontal não tem proteção. **Vale enquanto** a trajetória for a do Ariane 4. **Rever se** o equipamento for usado em outro lançador." São três frases, a segunda com um prazo que não é uma data. O formato do gatilho de revisão está em [aula:adrvivo].
 :::
 
 ## CNPJ: o identificador que virou parede de todo mundo
-O código do pedido da cooperativa tem um primo famoso. O CNPJ identifica pessoas jurídicas no Brasil com 14 posições. Durante a vida toda do cadastro, elas foram números. Isso nunca foi anunciado aos programas do país como uma promessa eterna. Mesmo assim, uma quantidade desconhecida de sistemas se apoiou nela: coluna numérica, tela que só aceita algarismo, validação que recusa letra.
+O número do pedido da cooperativa tem um primo famoso. O CNPJ identifica pessoas jurídicas no Brasil com 14 posições. Durante a vida toda do cadastro, elas foram números. Isso nunca foi anunciado aos programas do país como uma promessa eterna. Mesmo assim, uma quantidade desconhecida de sistemas se apoiou nela: coluna numérica, tela que só aceita algarismo, validação que recusa letra.
 
 A numeração começou a apertar. A Receita Federal decidiu manter as 14 posições e permitir letras nas 12 primeiras, com os dois dígitos verificadores no fim. O motivo declarado é a demanda crescente por números e a necessidade de aumentar as combinações [@receita2026, perguntas 2 e 3]. O primeiro CNPJ com letras foi gerado em 31 de julho de 2026, para uma filial de banco: 00.000.000/E08G-12 [@fazenda2026].
 
@@ -403,34 +390,34 @@ O que torna o caso uma boa aula não é o tamanho, e sim o cuidado com o alcance
 3. **O sentido foi retirado.** As letras são sorteadas, sem estado nem natureza jurídica embutidos, e o sufixo 0001 deixa de ser um sinal permanente de matriz [@receita2026, perguntas 18 e 25]. Menos significado dentro do identificador é menos coisa em que se apoiar.
 4. **A conta do dígito é a mesma.** Cada caractere vale o seu código na tabela ASCII menos 48.
 
-A quarta merece ser vista funcionando. O algarismo zero tem código 48, o um tem 49. Subtraindo 48, os algarismos valem eles mesmos, e por isso a regra nova dá, para os números antigos, exatamente o dígito de sempre.
+A quarta merece ser feita à mão. O algarismo zero tem código 48, o um tem 49. Subtraindo 48, os algarismos valem eles mesmos, e por isso a regra nova dá, para os números antigos, exatamente o dígito de sempre.
 
-```python rodar
-def digito(corpo):
-    soma = 0
-    for posicao, letra in enumerate(reversed(corpo)):
-        peso = 2 + posicao % 8
-        soma += (ord(letra) - 48) * peso
-    resto = soma % 11
-    return "0" if resto < 2 else str(11 - resto)
+Tome o exemplo oficial, `12ABC34501DE`, ainda sem os dois dígitos do fim. Cada caractere vira um valor. Cada valor é multiplicado por um peso, que vai de 2 a 9 da direita para a esquerda e recomeça.
 
+| Caractere | Valor | Peso | Produto |
+|---|---|---|---|
+| 1 | 1 | 5 | 5 |
+| 2 | 2 | 4 | 8 |
+| A | 17 | 3 | 51 |
+| B | 18 | 2 | 36 |
+| C | 19 | 9 | 171 |
+| 3 | 3 | 8 | 24 |
+| 4 | 4 | 7 | 28 |
+| 5 | 5 | 6 | 30 |
+| 0 | 0 | 5 | 0 |
+| 1 | 1 | 4 | 4 |
+| D | 20 | 3 | 60 |
+| E | 21 | 2 | 42 |
 
-def completar(corpo):
-    primeiro = digito(corpo)
-    return corpo + primeiro + digito(corpo + primeiro)
+A soma dos produtos é 459. Dividida por 11, deixa resto 8. O primeiro dígito é $11 - 8 = 3$. (Se o resto fosse 0 ou 1, o dígito seria 0.) Para o segundo, ponha o 3 no fim e repita: os pesos andam uma casa, a soma dá 424, o resto é 6, e o dígito é $11 - 6 = 5$. Refaça em uma planilha, se quiser. Feita com três números, a conta dá:
 
+| Caso | Número completo | Só dígitos? |
+|---|---|---|
+| número antigo | 00000000000191 | sim |
+| exemplo oficial | 12ABC34501DE35 | não |
+| primeiro emitido | 00000000E08G12 | não |
 
-casos = [
-    ("número antigo", "000000000001"),
-    ("exemplo oficial", "12ABC34501DE"),
-    ("primeiro emitido", "00000000E08G"),
-]
-for nome, corpo in casos:
-    cnpj = completar(corpo)
-    print(f"{nome:17} {cnpj}  só dígitos? {cnpj.isdigit()}")
-```
-
-A primeira linha é um número no formato antigo. A segunda é o exemplo do documento da Receita, que termina em 35. A terceira é o primeiro emitido, que termina em 12. O mesmo programa acerta os três. A última coluna mostra onde a parede cai: uma validação que pergunta "são só dígitos?", comum em cadastros, recusa os dois últimos.
+A primeira linha é um número no formato antigo. A segunda é o exemplo do documento da Receita, que termina em 35. A terceira é o primeiro emitido, que termina em 12. A mesma conta acerta os três. A última coluna mostra onde a parede cai: uma validação que pergunta "são só dígitos?", comum em cadastros, recusa os dois últimos.
 
 A lição volta para a cooperativa. Quando se escolhe um identificador, a escolha importante não é "número ou letra". É **o que os outros vão poder supor sobre ele**. A forma barata de tirar a parede dali é dizer desde o primeiro dia, e testar: "é um texto de até 20 caracteres, sem significado, e não faça conta com ele".
 
@@ -473,7 +460,7 @@ Nesta busca, não encontramos um estudo que comparasse equipes com e sem um crit
 ## Quando a régua vira arma
 Toda régua distribui poder, e convém olhar para quem ela favorece.
 
-**Quem define "significativo" define quem entra na sala.** Se a definição é "o que as pessoas experientes dizem que importa", quem não é considerado experiente não tem como apontar um erro na lista. Lembre os 26% de pessoas em início de carreira que nunca participam [@borowa2026, p. 7]. Muitas delas são quem mais lê o código e quem primeiro tropeça no que está errado.
+**Quem define "significativo" define quem entra na sala.** Se a definição é "o que as pessoas experientes dizem que importa", quem não é considerado experiente não tem como apontar um erro na lista. Lembre os 26% de pessoas em início de carreira que nunca participam [@borowa2026, p. 7]. Muitas delas são quem mais lê o que os outros escreveram e quem primeiro tropeça no que está errado.
 
 **Quem paga pelo erro pode não estar entre quem o classifica.** Poort e van Vliet fazem uma distinção que vale copiar: a pessoa de quem vem a preocupação, a que paga pela solução e a que sofre se der errado são papéis separados, e podem ser três pessoas diferentes [@poort2012, p. 5]. Escolher um cadastro que exige telefone celular pode custar um dia para desfazer, e alcançar um só time. Quem não tem celular nem aparece na régua. A pergunta "quem se machuca?" precisa ser feita com o nome de gente de fora.
 
@@ -519,7 +506,7 @@ Uma equipe usa limite de 8 dias e diz que combinar com cada time vizinho custa 3
 :::
 
 ::: solucao
-(a) Pelo teorema da parte "Veja rodar", concordam se, e somente se, $k \ge L^* - m$, ou seja, $3 \ge 8 - 1 = 7$. É falso, então discordam.
+(a) Pelo teorema da parte "Veja acontecer", concordam se, e somente se, $k \ge L^* - m$, ou seja, $3 \ge 8 - 1 = 7$. É falso, então discordam.
 
 (b) $d = 1$ e $t = 2$. O "ou" registra. A conta dá $1 + 3 = 4 < 8$ e não registra.
 
@@ -561,7 +548,7 @@ Classifique as cinco escolhas, diga o que ainda precisa ser descoberto e escreva
 :::
 
 ::: solucao
-**Identificador.** As duas estimativas estão certas, em momentos diferentes. O dado que importa é a distância entre elas: o custo cresce com cartões emitidos. É decisão, e tem prazo: antes do primeiro cartão. O que vale discutir é o que os outros poderão supor sobre o código, e não a sua aparência.
+**Identificador.** As duas estimativas estão certas, em momentos diferentes. O dado que importa é a distância entre elas: o custo cresce com cartões emitidos. É decisão, e tem prazo: antes do primeiro cartão. O que vale discutir é o que os outros poderão supor sobre ele, e não a sua aparência.
 
 **Horário.** Dias de volta desconhecidos, alcance cinco. O problema é a ata: "todos concordaram" foi escrito sem o único time que poderia discordar. É a informação que uma pessoa só tinha. Decisão, com uma pendência: ouvir a cidade ausente. Guardar horário com fuso é barato agora; duas respostas são defensáveis sobre como mostrá-lo.
 

@@ -175,28 +175,18 @@ $$ \frac{d \ln U}{dc} = \frac{h}{c(c-h)} - \delta $$
 O primeiro termo decresce de $+\infty$ (perto de $c = h$) até 0. Logo, para $\delta > 0$, a derivada se anula uma única vez, passando de positiva a negativa: é o máximo. Igualando a zero, $c^2 - hc - h/\delta = 0$, cuja raiz positiva é a fórmula do enunciado. Para $\delta = 0$ a derivada é sempre positiva, e $U$ não tem máximo finito.
 :::
 
-O código abaixo calcula a fração útil para quatro ciclos e quatro taxas de perda, com meia semana de custo por ciclo. Os valores são inventados para mostrar o formato da curva.
+A tabela abaixo traz a fração útil para quatro ciclos e quatro taxas de perda, com meia semana de custo por ciclo. Os valores são inventados para mostrar o formato da curva.
 
-```python rodar
-from math import exp, sqrt
+| Perda por semana | Ciclo de 2 semanas | De 4 | De 13 | De 52 | Melhor ciclo |
+|---|---|---|---|---|---|
+| 0% | 75% | 88% | 96% | 99% | um só |
+| 2% | 72% | 81% | 74% | 35% | 5,3 semanas |
+| 5% | 68% | 72% | 50% | 7% | 3,4 semanas |
+| 10% | 61% | 59% | 26% | 1% | 2,5 semanas |
 
+Refaça uma casa no papel, a do ciclo de 4 semanas com perda de 2%. Depois do custo fixo sobra $1 - 0{,}5/4 = 0{,}875$. Do que chega, ainda vale $e^{-0{,}02 \times 4} = 0{,}923$. O produto é 0,81, ou 81%. O melhor ciclo dessa linha é $(0{,}5 + \sqrt{0{,}25 + 100})/2 = 5{,}3$ semanas. Em uma planilha, troque o custo fixo pelo do seu time e veja para onde o melhor ciclo anda.
 
-def util(ciclo, perda, custo=0.5):
-    return (1 - custo / ciclo) * exp(-perda * ciclo)
-
-
-def melhor(perda, custo=0.5):
-    return (custo + sqrt(custo**2 + 4 * custo / perda)) / 2
-
-
-print("perda   2 sem   4 sem  13 sem  52 sem  melhor ciclo")
-for perda in [0.0, 0.02, 0.05, 0.10]:
-    linha = [f"{util(c, perda):6.0%}" for c in (2, 4, 13, 52)]
-    fim = f"{melhor(perda):.1f} sem" if perda else "um só"
-    print(f"{perda:5.0%} ", "  ".join(linha), "  ", fim)
-```
-
-Leia a tabela por linha. Sem perda de validade, o ciclo de um ano vence: 99% contra 88% do ciclo de quatro semanas. Com 5% de perda por semana, o ciclo de um ano entrega 7% de trabalho ainda válido, e o de quatro semanas, 72%. Com 10%, o de duas semanas passa à frente do de quatro.
+Agora leia a tabela por linha. Sem perda de validade, o ciclo de um ano vence: 99% contra 88% do ciclo de quatro semanas. Com 5% de perda por semana, o ciclo de um ano entrega 7% de trabalho ainda válido, e o de quatro semanas, 72%. Com 10%, o de duas semanas passa à frente do de quatro.
 
 ```svg alt="Gráfico com três curvas de trabalho útil conforme o tamanho do ciclo. Sem perda, a curva sobe até perto de 100%. Com 2% de perda por semana, tem pico perto de 5 semanas e cai para 35% em 52. Com 10%, tem pico em 2,5 semanas e cai para perto de zero" legenda="Siga cada curva da esquerda para a direita. As bolinhas marcam o melhor ciclo. Quanto mais rápido as decisões perdem validade, mais curto é o melhor ciclo e mais caro é errar para o lado longo. Valores do modelo, com custo fixo de meia semana."
 <svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><path d="M56 30V226H390" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M56 36H390" stroke="#334155" stroke-width="1" stroke-dasharray="3 5"/><text x="50" y="41" font-size="15" fill="#a9b7c6" text-anchor="end">100%</text><path d="M56 131H390" stroke="#334155" stroke-width="1" stroke-dasharray="3 5"/><text x="50" y="136" font-size="15" fill="#a9b7c6" text-anchor="end">50%</text><text x="138" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">13</text><text x="220" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">26</text><text x="302" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">39</text><text x="384" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">52</text><polyline points="59.8,194.3 61.0,154.8 62.3,131.0 63.6,115.2 64.8,103.9 66.1,95.4 67.3,88.8 68.6,83.5 69.9,79.2 71.1,75.6 72.4,72.5 73.6,69.9 74.9,67.7 78.0,63.1 81.2,59.8 84.3,57.1 87.5,55.0 90.7,53.3 93.8,51.8 96.9,50.6 100.1,49.6 103.2,48.7 106.4,47.9 109.5,47.2 112.7,46.6 115.8,46.0 119.0,45.5 122.1,45.0 125.3,44.6 128.4,44.3 131.6,43.9 134.8,43.6 137.9,43.3 141.1,43.0 144.2,42.8 147.3,42.6 150.5,42.3 153.6,42.1 156.8,41.9 159.9,41.8 163.1,41.6 166.2,41.4 169.4,41.3 172.6,41.1 175.7,41.0 178.8,40.9 182.0,40.8 185.2,40.6 188.3,40.5 191.4,40.4 194.6,40.3 197.8,40.2 200.9,40.1 204.0,40.0 207.2,40.0 210.3,39.9 213.5,39.8 216.7,39.7 219.8,39.7 222.9,39.6 226.1,39.5 229.2,39.5 232.4,39.4 235.5,39.3 238.7,39.3 241.8,39.2 245.0,39.2 248.2,39.1 251.3,39.1 254.4,39.0 257.6,39.0 260.8,38.9 263.9,38.9 267.0,38.8 270.2,38.8 273.4,38.8 276.5,38.7 279.6,38.7 282.8,38.6 285.9,38.6 289.1,38.6 292.2,38.5 295.4,38.5 298.5,38.5 301.7,38.4 304.9,38.4 308.0,38.4 311.1,38.3 314.3,38.3 317.4,38.3 320.6,38.3 323.8,38.2 326.9,38.2 330.1,38.2 333.2,38.2 336.3,38.1 339.5,38.1 342.6,38.1 345.8,38.1 348.9,38.0 352.1,38.0 355.2,38.0 358.4,38.0 361.6,38.0 364.7,37.9 367.8,37.9 371.0,37.9 374.1,37.9 377.3,37.9 380.4,37.8 383.6,37.8" fill="none" stroke="#34d399" stroke-width="3"/><polyline points="59.8,194.7 61.0,155.9 62.3,132.9 63.6,117.8 64.8,107.2 66.1,99.5 67.3,93.6 68.6,89.1 69.9,85.5 71.1,82.6 72.4,80.3 73.6,78.4 74.9,76.9 78.0,74.2 81.2,72.5 84.3,71.6 87.5,71.3 90.7,71.3 93.8,71.5 96.9,72.0 100.1,72.6 103.2,73.4 106.4,74.2 109.5,75.1 112.7,76.1 115.8,77.1 119.0,78.2 122.1,79.3 125.3,80.5 128.4,81.6 131.6,82.8 134.8,83.9 137.9,85.1 141.1,86.3 144.2,87.5 147.3,88.7 150.5,89.9 153.6,91.1 156.8,92.3 159.9,93.5 163.1,94.7 166.2,95.9 169.4,97.1 172.6,98.3 175.7,99.5 178.8,100.7 182.0,101.8 185.2,103.0 188.3,104.1 191.4,105.3 194.6,106.4 197.8,107.5 200.9,108.7 204.0,109.8 207.2,110.9 210.3,112.0 213.5,113.1 216.7,114.1 219.8,115.2 222.9,116.3 226.1,117.3 229.2,118.4 232.4,119.4 235.5,120.4 238.7,121.5 241.8,122.5 245.0,123.5 248.2,124.5 251.3,125.4 254.4,126.4 257.6,127.4 260.8,128.3 263.9,129.3 267.0,130.2 270.2,131.2 273.4,132.1 276.5,133.0 279.6,133.9 282.8,134.8 285.9,135.7 289.1,136.6 292.2,137.4 295.4,138.3 298.5,139.2 301.7,140.0 304.9,140.9 308.0,141.7 311.1,142.5 314.3,143.3 317.4,144.1 320.6,145.0 323.8,145.7 326.9,146.5 330.1,147.3 333.2,148.1 336.3,148.9 339.5,149.6 342.6,150.4 345.8,151.1 348.9,151.8 352.1,152.6 355.2,153.3 358.4,154.0 361.6,154.7 364.7,155.4 367.8,156.1 371.0,156.8 374.1,157.5 377.3,158.2 380.4,158.8 383.6,159.5" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="9 5"/><polyline points="59.8,196.2 61.0,160.2 62.3,140.0 63.6,127.7 64.8,119.8 66.1,114.7 67.3,111.4 68.6,109.3 69.9,108.2 71.1,107.7 72.4,107.7 73.6,108.0 74.9,108.7 78.0,111.2 81.2,114.6 84.3,118.3 87.5,122.3 90.7,126.3 93.8,130.4 96.9,134.4 100.1,138.4 103.2,142.2 106.4,146.0 109.5,149.6 112.7,153.0 115.8,156.4 119.0,159.6 122.1,162.7 125.3,165.6 128.4,168.5 131.6,171.2 134.8,173.7 137.9,176.2 141.1,178.6 144.2,180.8 147.3,183.0 150.5,185.0 153.6,187.0 156.8,188.8 159.9,190.6 163.1,192.3 166.2,193.9 169.4,195.5 172.6,196.9 175.7,198.3 178.8,199.7 182.0,200.9 185.2,202.1 188.3,203.3 191.4,204.4 194.6,205.4 197.8,206.4 200.9,207.4 204.0,208.3 207.2,209.1 210.3,209.9 213.5,210.7 216.7,211.5 219.8,212.2 222.9,212.8 226.1,213.5 229.2,214.1 232.4,214.7 235.5,215.2 238.7,215.7 241.8,216.2 245.0,216.7 248.2,217.1 251.3,217.6 254.4,218.0 257.6,218.4 260.8,218.7 263.9,219.1 267.0,219.4 270.2,219.8 273.4,220.1 276.5,220.3 279.6,220.6 282.8,220.9 285.9,221.1 289.1,221.4 292.2,221.6 295.4,221.8 298.5,222.0 301.7,222.2 304.9,222.4 308.0,222.6 311.1,222.7 314.3,222.9 317.4,223.0 320.6,223.2 323.8,223.3 326.9,223.5 330.1,223.6 333.2,223.7 336.3,223.8 339.5,223.9 342.6,224.0 345.8,224.1 348.9,224.2 352.1,224.3 355.2,224.4 358.4,224.5 361.6,224.5 364.7,224.6 367.8,224.7 371.0,224.7 374.1,224.8 377.3,224.9 380.4,224.9 383.6,225.0" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="3 5"/><circle cx="89.1" cy="71.2" r="6" fill="#facc15"/><circle cx="71.8" cy="107.6" r="6" fill="#fb8b8b"/><text x="250" y="58" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">sem perda</text><text x="218" y="94" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">perde 2% por semana</text><text x="172" y="176" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">perde 10% por semana</text><text x="222" y="274" font-size="15" fill="#a9b7c6" text-anchor="middle">tamanho do ciclo, em semanas</text><text x="56" y="18" font-size="15" fill="#a9b7c6" text-anchor="start">trabalho ainda útil</text></svg>
@@ -247,7 +237,7 @@ Um valor não se prova. Mas cada frase do Manifesto carrega uma aposta sobre com
 
 **A evidência:** o estudo de MacCormack vai nessa direção, com a versão inicial na mão de clientes explicando uma parte grande da qualidade final [@maccormack2001].
 
-**Onde falha:** software funcionando mede o passado. Quem vai manter, auditar ou operar precisa de registro. E há fatos que o programa não mostra: por que uma alternativa foi recusada, que risco foi aceito e por quem. O adjetivo da frase, "abrangente", faz diferença: o alvo é o volume sem leitor.
+**Onde falha:** software funcionando mede o passado. Quem vai manter, auditar ou operar precisa de registro. E há fatos que o software não mostra: por que uma alternativa foi recusada, que risco foi aceito e por quem. O adjetivo da frase, "abrangente", faz diferença: o alvo é o volume sem leitor.
 
 ### Colaboração com o cliente mais que negociação de contratos
 **A aposta:** ninguém especifica bem, de antemão, o que ainda não viu.
@@ -259,7 +249,7 @@ Um valor não se prova. Mas cada frase do Manifesto carrega uma aposta sobre com
 ### Por que nenhum contrato consegue ser completo
 A economia tem uma teoria inteira sobre a terceira frase do Manifesto, premiada em 2016. Oliver Hart partiu de uma constatação: as partes quase nunca conseguem escrever, de antemão, o que fazer em cada situação futura. Contratos são **incompletos**. O que se pode escrever é outra coisa: **quem tem o direito de decidir** quando surgir o que não estava previsto [@nobel2016]. Quem fica com esse direito leva vantagem na negociação seguinte, e por isso investe mais.
 
-Leia o Manifesto com essa lente. A frase deixa de opor boa vontade a papel. Ela passa a dizer: em trabalho de descoberta, a lista de entregas é a parte do contrato que envelhece primeiro. Então gaste a tinta na regra de decisão: quem reordena a lista, quem aceita, como se encerra, de quem é o código.
+Leia o Manifesto com essa lente. A frase deixa de opor boa vontade a papel. Ela passa a dizer: em trabalho de descoberta, a lista de entregas é a parte do contrato que envelhece primeiro. Então gaste a tinta na regra de decisão: quem reordena a lista, quem aceita, como se encerra, de quem é o software.
 
 Bengt Holmström, que dividiu o prêmio, acrescenta um alerta. Quando a pessoa tem várias tarefas e o pagamento depende só da que se mede sem esforço, ela abandona as outras [@nobel2016]. Um contrato que paga por ponto entregue compra pontos, e a qualidade que ninguém mede vai embora. Com a sprint paga por calendário acontece o inverso: a medição some, e resta confiar.
 
@@ -385,45 +375,20 @@ O segundo mostra uma ameaça sutil. As pessoas convidadas descreviam um projeto 
 ## Dois números que andam juntos podem não se tocar
 Há uma explicação ainda mais simples para a correlação entre ágil e sucesso: uma terceira coisa puxa as duas. Organizações com gente experiente, patrocínio e pouca pressa artificial adotam ágil com mais facilidade **e** entregam melhor, com qualquer método.
 
-O programa simula esse mundo. O ágil, aqui, não causa nada: tanto ele quanto o sucesso dependem de uma base comum, que ninguém mediu.
+Imagine esse mundo com números. O ágil, aqui, não causa nada: tanto ele quanto o sucesso dependem de uma base comum, que ninguém mediu.
 
-```python rodar
-from random import Random
+| Parte da nota | Peso na nota de ágil | Peso na nota de sucesso |
+|---|---|---|
+| Base comum (experiência, patrocínio) | 0,6 | 0,6 |
+| Parte própria, sem ligação com a outra | 0,8 | 0,8 |
 
+A conta cabe em três linhas. Suponha que a base e as partes próprias variem sem ligação entre si, todas com variância 1.
 
-def correlacao(x, y):
-    n = len(x)
-    mx, my = sum(x) / n, sum(y) / n
-    xy = sum((a - mx) * (b - my) for a, b in zip(x, y))
-    xx = sum((a - mx) ** 2 for a in x)
-    yy = sum((b - my) ** 2 for b in y)
-    return xy / (xx * yy) ** 0.5
+1. A variância de cada nota é $0{,}6^2 + 0{,}8^2 = 0{,}36 + 0{,}64 = 1$.
+2. As duas notas só têm a base em comum. A covariância entre elas é $0{,}6 \times 0{,}6 = 0{,}36$.
+3. Com variância 1 dos dois lados, a correlação é a própria covariância: **0,36**.
 
-
-def projetos(n, semente=11):
-    sorteio = Random(semente)
-    lista = []
-    for _ in range(n):
-        base = sorteio.gauss(0, 1)
-        agil = 0.6 * base + 0.8 * sorteio.gauss(0, 1)
-        exito = 0.6 * base + 0.8 * sorteio.gauss(0, 1)
-        lista.append((base, agil, exito))
-    return lista
-
-
-def medir(lista):
-    agil = [p[1] for p in lista]
-    return correlacao(agil, [p[2] for p in lista])
-
-
-def parecidos(lista):
-    return [p for p in lista if abs(p[0]) < 0.1]
-
-
-todos = projetos(20000)
-print(f"Todos os projetos: {medir(todos):.2f}")
-print(f"Só os de base parecida: {medir(parecidos(todos)):.2f}")
-```
+Agora compare só projetos com a mesma base. O que sobra em cada nota é a parte própria, e uma não sabe da outra: a correlação é **zero**. Um sorteio de 20 mil projetos inventados, feito para esta aula, deu 0,36 para todos e 0,01 para os de base quase igual.
 
 A correlação de 0,36 sai de um mundo em que adotar ágil não muda o resultado de nenhum projeto. Quando comparamos projetos com base parecida, ela some. Um questionário que não meça a base verá o 0,36 e escreverá que ágil melhora projetos.
 
@@ -518,7 +483,7 @@ Em todas, a forma da resposta é a mesma. Reconheça o que a pessoa protege, por
 Para cada frase, diga que valor do Manifesto ela invoca e se o usa bem: (a) "somos ágeis, então não escrevemos o motivo das decisões"; (b) "mostramos a tela a três recepcionistas antes de terminar"; (c) "o contrato fecha escopo, prazo e preço, e a gente responde a mudanças".
 :::
 ::: solucao
-(a) Invoca software mais que documentação, e usa mal: lê "mais que" como "em vez de". O motivo da decisão é o registro curto que o código não mostra. (b) Invoca colaboração e software em funcionamento, e usa bem, desde que algo possa mudar depois da conversa. (c) Invoca responder a mudanças, e a promessa é vazia: com as três variáveis fechadas, toda mudança será paga em qualidade ou em hora extra. Uma das três precisa ficar aberta.
+(a) Invoca software mais que documentação, e usa mal: lê "mais que" como "em vez de". O motivo da decisão é o registro curto que o software não mostra. (b) Invoca colaboração e software em funcionamento, e usa bem, desde que algo possa mudar depois da conversa. (c) Invoca responder a mudanças, e a promessa é vazia: com os três lados fechados, toda mudança será paga em qualidade ou em hora extra. Uma das três precisa ficar aberta.
 :::
 ::: exercicio 2. Intermediário: o peso que decide
 Duas opções para a próxima semana, com notas de 0 a 10 para valor ao usuário ($a$) e segurança do registro ($b$): P = (8, 2) e Q = (5, 6). Para que pesos $w$ do lado esquerdo P vence? O que muda se a clínica exigir $b \ge 4$?

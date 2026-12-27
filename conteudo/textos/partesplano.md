@@ -165,40 +165,27 @@ Compare duas ordens iguais em tudo, menos em duas partes vizinhas, $a$ e $b$. Se
 
 O resultado é clássico na teoria dos testes em sequência, que serve também a diagnóstico médico, busca e inspeção de peças. A revisão recente de Tonguç Ünlüyurt o apresenta como o caso resolvido mais simples do problema [@unluyurt2025, p. 7], e a dissertação de Gürkan Işık, orientada por ele, trata dos casos em que as partes se combinam de modos mais complicados [@isik2013].
 
-O índice é um preço: quantas semanas se gastam para cada unidade de chance de descobrir um erro. **Compre primeiro a informação mais barata.** O programa testa todas as ordens e mostra a melhor e a pior.
+O índice é um preço: quantas semanas se gastam para cada unidade de chance de descobrir um erro. **Compre primeiro a informação mais barata.** Com três partes há seis ordens possíveis, e dá para fazer a conta de cada uma no papel.
 
-```python rodar
-from itertools import permutations
+Primeiro caso, com o terminal de 3 semanas:
 
-partes = {  # semanas, chance de a suposição ser falsa
-    "catraca": (2, 0.10),
-    "terminal": (3, 0.40),
-    "site": (4, 0.10),
-}
+| parte | semanas | chance de a suposição ser falsa | índice |
+|---|---|---|---|
+| terminal | 3 | 40% | 3 ÷ 0,4 = 7,5 |
+| catraca | 2 | 10% | 2 ÷ 0,1 = 20 |
+| site | 4 | 10% | 4 ÷ 0,1 = 40 |
 
+Pela ordem do índice, o terminal vem primeiro e sempre custa 3 semanas. A catraca só acontece se ele der certo, com chance 0,6. O site só acontece se os dois derem, com chance 0,6 × 0,9 = 0,54. A média é 3 + 0,6 × 2 + 0,54 × 4 = 3 + 1,2 + 2,16 = **6,36 semanas**.
 
-def semanas_esperadas(ordem, dados):
-    total, chegamos = 0.0, 1.0
-    for nome in ordem:
-        semanas, falha = dados[nome]
-        total += chegamos * semanas
-        chegamos *= 1 - falha
-    return total
+Segundo caso: o terminal passa a custar 12 semanas, e a dúvida sobre a catraca sobe para 20%. Os índices viram 2 ÷ 0,2 = 10 para a catraca, 12 ÷ 0,4 = 30 para o terminal e 40 para o site. A mesma conta, para algumas ordens dos dois casos:
 
-
-def comparar(dados):
-    for nome, (semanas, falha) in dados.items():
-        print(f"  {nome:9} índice {semanas / falha:5.1f}")
-    contas = [(semanas_esperadas(o, dados), o) for o in permutations(dados)]
-    for valor, ordem in (min(contas), max(contas)):
-        print(f"  {valor:5.2f} semanas: {', '.join(ordem)}")
-
-
-print("terminal de 3 semanas")
-comparar(partes)
-print("terminal de 12 semanas")
-comparar({**partes, "catraca": (2, 0.20), "terminal": (12, 0.40)})
-```
+| caso | ordem | semanas gastas, em média |
+|---|---|---|
+| terminal de 3 semanas | terminal, catraca, site (a melhor) | 6,36 |
+| terminal de 3 semanas | site, catraca, terminal (a pior) | 8,23 |
+| terminal de 12 semanas | catraca, terminal, site (a melhor) | 13,52 |
+| terminal de 12 semanas | terminal, catraca, site (o mais arriscado primeiro) | 15,12 |
+| terminal de 12 semanas | site, terminal, catraca (a pior) | 15,88 |
 
 No primeiro caso, o terminal tem o menor índice e vai na frente. No segundo, a suposição do terminal continua sendo a **mais frágil**, com 40%, e mesmo assim a catraca passa a vir antes: custa pouco e revela alguma coisa. Se a regra fosse "o mais arriscado primeiro", a equipe gastaria doze semanas antes de descobrir algo que duas semanas já podiam mostrar.
 
@@ -492,7 +479,7 @@ A Eli Lilly criou uma unidade pequena e independente, a Chorus, com a missão de
 **As partes difíceis ficam sempre para depois.** Um plano em que o próximo passo nunca é o perigoso parece saudável por meses: tudo verde, tudo entregue. Olhe a lista das suposições, e não a das entregas. Se nenhuma mudou de estado em um mês, o plano não está aprendendo.
 
 ## E se você não souber o que está supondo?
-Todo o método desta aula parte de uma lista. Svenja Sommer e Christoph Loch estudaram a situação em que ela não pode ser feita: a **incerteza imprevisível**, quando a equipe nem sabe quais variáveis importam. Nesse caso, dizem, há duas estratégias. Aprender por tentativa e erro, ajustando o alvo ao que aparece. Ou correr vários caminhos ao mesmo tempo e escolher o melhor no fim. O modelo deles compara as duas conforme a complexidade do projeto e o custo de cada uma [@sommer2004].
+Todo o método desta aula parte de uma lista. Svenja Sommer e Christoph Loch estudaram a situação em que ela não pode ser feita: a **incerteza imprevisível**, quando a equipe nem sabe quais fatores importam. Nesse caso, dizem, há duas estratégias. Aprender por tentativa e erro, ajustando o alvo ao que aparece. Ou correr vários caminhos ao mesmo tempo e escolher o melhor no fim. O modelo deles compara as duas conforme a complexidade do projeto e o custo de cada uma [@sommer2004].
 
 A crítica acerta. Um plano com sete suposições escritas dá uma sensação de controle que pode ser falsa: a oitava é a que derruba. Duas defesas ajudam. Reserve uma parte do tempo para **olhar sem pergunta**, como passar um dia inteiro no terminal só observando. E trate a primeira surpresa como informação sobre a lista, e não só sobre o item. Se algo que ninguém tinha escrito acabou de acontecer, a pergunta seguinte é "o que mais, da mesma família, também não escrevemos?".
 
@@ -623,7 +610,7 @@ Em até uma página, diga ao secretário o que fazer nas próximas quatro semana
 ::: debate Hipóteses escritas ou exploração
 **A favor de escrever suposições e testá-las em ordem.** Quatro experimentos com 759 empresas mostram gente desistindo mais cedo de ideias ruins e, em média, com receita maior [@camuffo2024]. O raciocínio do índice diz por onde começar. E uma suposição escrita pode ser contestada por quem sabe mais.
 
-**A favor de explorar sem lista.** Quando nem as variáveis são conhecidas, a lista dá falsa segurança. Sommer e Loch propõem aprender por tentativa ou manter vários caminhos em paralelo [@sommer2004]. Novelli e Spina viram que o método trouxe mais incerteza e resultado pior, no curto prazo, para quem ainda não tinha definido o negócio [@novelli2024].
+**A favor de explorar sem lista.** Quando nem os fatores são conhecidos, a lista dá falsa segurança. Sommer e Loch propõem aprender por tentativa ou manter vários caminhos em paralelo [@sommer2004]. Novelli e Spina viram que o método trouxe mais incerteza e resultado pior, no curto prazo, para quem ainda não tinha definido o negócio [@novelli2024].
 
 **Em que condição cada lado tem razão.** A pergunta que separa os dois é "vocês conseguem dizer o que os faria desistir?". Se conseguem, há hipóteses: teste-as em ordem. Se não conseguem, ainda não há plano, e o trabalho da vez é explorar, com prazo e orçamento pequenos. A maioria dos projetos de software em organizações existentes está no primeiro caso para a tecnologia e no segundo para o comportamento das pessoas. Esta última frase é juízo da aula.
 :::

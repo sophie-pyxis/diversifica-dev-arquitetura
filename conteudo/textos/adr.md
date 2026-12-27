@@ -1,20 +1,20 @@
 # ideia
-## Duas histórias, o mesmo código
-A parte curta diz que o código mostra o que foi feito e o ADR guarda por quê. Vale perguntar se isso é uma questão de capricho. Com código bem escrito e nomes claros, o motivo não apareceria?
+## Duas histórias, o mesmo sistema
+A parte curta diz que o sistema pronto mostra o que foi feito e o ADR guarda por quê. Vale perguntar se isso é uma questão de capricho. Com um sistema bem feito e nomes claros, o motivo não apareceria?
 
 Não, e dá para mostrar.
 
-::: teorema O código não determina o motivo
-Considere todas as histórias de decisão que uma equipe poderia ter vivido e a função que leva cada história ao código que sobrou dela. Se duas histórias com motivos diferentes levam ao mesmo código, nenhuma leitura do código, por melhor que seja, distingue as duas.
+::: teorema O sistema pronto não determina o motivo
+Considere todas as histórias de decisão que uma equipe poderia ter vivido e a regra que leva cada história ao sistema que sobrou dela. Se duas histórias com motivos diferentes levam ao mesmo sistema, nenhum exame do sistema, por melhor que seja, distingue as duas.
 :::
 
 ::: demonstracao
-Uma leitura do código é uma regra que recebe o código e devolve um motivo. Para o mesmo código, ela devolve sempre a mesma resposta. Se as histórias $h_1$ e $h_2$ têm motivos diferentes e produzem o mesmo código, a resposta estará errada em pelo menos uma delas.
+Examinar o sistema é seguir uma regra que recebe o sistema e devolve um motivo. Para o mesmo sistema, ela devolve sempre a mesma resposta. Se as histórias $h_1$ e $h_2$ têm motivos diferentes e produzem o mesmo sistema, a resposta estará errada em pelo menos uma delas.
 
-Falta exibir o par. Em $h_1$, a equipe mostra "pendente" porque 3 de cada 100 ativações falham. Em $h_2$, mostra "pendente" porque uma norma exige aviso até a confirmação. A tela é a mesma, linha por linha.
+Falta exibir o par. Em $h_1$, a equipe mostra "pendente" porque 3 de cada 100 ativações falham. Em $h_2$, mostra "pendente" porque uma norma exige aviso até a confirmação. A tela é a mesma, letra por letra.
 :::
 
-A diferença tem consequência prática. Em $h_1$, se as falhas acabarem, a tela pode mudar. Em $h_2$, não pode. Quem só tem o código está apostando em uma das duas histórias, e não recebe nenhum aviso disso.
+A diferença tem consequência prática. Em $h_1$, se as falhas acabarem, a tela pode mudar. Em $h_2$, não pode. Quem só tem o sistema está apostando em uma das duas histórias, e não recebe nenhum aviso disso.
 
 O que se perde são os **caminhos que não foram seguidos** e as **razões para não segui-los**. Eles não deixam marca no produto. Se não forem escritos, a única cópia fica na cabeça de quem esteve lá.
 
@@ -38,12 +38,12 @@ Guardar o raciocínio de um projeto é mais antigo do que o nome ADR. A históri
 
 **2005: a arquitetura vista como decisões.** Jeff Tyree e Art Akerman defenderam que documentar as decisões principais deixa a arquitetura mais transparente para quem é afetado por ela. No mesmo ano, Anton Jansen e Jan Bosch propuseram enxergar a arquitetura como um conjunto de decisões. Uwe van Heesch, Paris Avgeriou e Rich Hilliard citam os dois trabalhos entre os que propuseram modelos do que registrar em cada uma [@heesch2012, p. 1].
 
-**2011: uma página, junto do código.** Nygard fez três cortes. Em vez de um grande documento, um arquivo pequeno por decisão. Em vez de uma ferramenta própria, texto comum no mesmo repositório do código. Em vez de um debate completo, contexto, decisão, situação e consequências [@nygard2011]. O próprio artigo está escrito no formato que propõe.
+**2011: uma página, junto do projeto.** Nygard fez três cortes. Em vez de um grande documento, um arquivo pequeno por decisão. Em vez de uma ferramenta própria, texto comum na mesma pasta do programa. Em vez de um debate completo, contexto, decisão, situação e consequências [@nygard2011]. O próprio artigo está escrito no formato que propõe.
 
 **2025: política pública.** Em novembro de 2025, o governo do Reino Unido publicou uma estrutura para registros de decisão no setor público, com níveis que vão do time ao governo inteiro [@govuk2025].
 
 ```svg alt="Linha do tempo vertical com cinco marcos: 1970, IBIS; 1986, Parnas e Clements; 2005, arquitetura como decisões; 2011, ADR de Nygard; 2025, Reino Unido" legenda="De cima para baixo. O registro encolheu até caber na rotina, e no caminho a opção recusada perdeu o lugar próprio."
-<svg viewBox="0 0 400 312" font-family="system-ui"><rect width="400" height="312" fill="#0f1419"/><path d="M84 26V290" stroke="#64748b" stroke-width="3"/><circle cx="84" cy="36" r="8" fill="#c084fc"/><text x="66" y="42" font-size="16" text-anchor="end" fill="#c084fc" font-weight="700">1970</text><text x="106" y="37" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">IBIS</text><text x="106" y="58" font-size="15" text-anchor="start" fill="#a9b7c6">guarda o debate inteiro</text><circle cx="84" cy="96" r="8" fill="#6aaeff"/><text x="66" y="102" font-size="16" text-anchor="end" fill="#6aaeff" font-weight="700">1986</text><text x="106" y="97" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Parnas e Clements</text><text x="106" y="118" font-size="15" text-anchor="start" fill="#a9b7c6">pedem as opções recusadas</text><circle cx="84" cy="156" r="8" fill="#34d399"/><text x="66" y="162" font-size="16" text-anchor="end" fill="#34d399" font-weight="700">2005</text><text x="106" y="157" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">arquitetura como decisões</text><text x="106" y="178" font-size="15" text-anchor="start" fill="#a9b7c6">modelos com muitos campos</text><circle cx="84" cy="216" r="8" fill="#facc15"/><text x="66" y="222" font-size="16" text-anchor="end" fill="#facc15" font-weight="700">2011</text><text x="106" y="217" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">ADR de Nygard</text><text x="106" y="238" font-size="15" text-anchor="start" fill="#a9b7c6">uma página, junto do código</text><circle cx="84" cy="276" r="8" fill="#f472b6"/><text x="66" y="282" font-size="16" text-anchor="end" fill="#f472b6" font-weight="700">2025</text><text x="106" y="277" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Reino Unido</text><text x="106" y="298" font-size="15" text-anchor="start" fill="#a9b7c6">orientação para o governo</text></svg>
+<svg viewBox="0 0 400 312" font-family="system-ui"><rect width="400" height="312" fill="#0f1419"/><path d="M84 26V290" stroke="#64748b" stroke-width="3"/><circle cx="84" cy="36" r="8" fill="#c084fc"/><text x="66" y="42" font-size="16" text-anchor="end" fill="#c084fc" font-weight="700">1970</text><text x="106" y="37" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">IBIS</text><text x="106" y="58" font-size="15" text-anchor="start" fill="#a9b7c6">guarda o debate inteiro</text><circle cx="84" cy="96" r="8" fill="#6aaeff"/><text x="66" y="102" font-size="16" text-anchor="end" fill="#6aaeff" font-weight="700">1986</text><text x="106" y="97" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Parnas e Clements</text><text x="106" y="118" font-size="15" text-anchor="start" fill="#a9b7c6">pedem as opções recusadas</text><circle cx="84" cy="156" r="8" fill="#34d399"/><text x="66" y="162" font-size="16" text-anchor="end" fill="#34d399" font-weight="700">2005</text><text x="106" y="157" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">arquitetura como decisões</text><text x="106" y="178" font-size="15" text-anchor="start" fill="#a9b7c6">modelos com muitos campos</text><circle cx="84" cy="216" r="8" fill="#facc15"/><text x="66" y="222" font-size="16" text-anchor="end" fill="#facc15" font-weight="700">2011</text><text x="106" y="217" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">ADR de Nygard</text><text x="106" y="238" font-size="15" text-anchor="start" fill="#a9b7c6">uma página, junto do projeto</text><circle cx="84" cy="276" r="8" fill="#f472b6"/><text x="66" y="282" font-size="16" text-anchor="end" fill="#f472b6" font-weight="700">2025</text><text x="106" y="277" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Reino Unido</text><text x="106" y="298" font-size="15" text-anchor="start" fill="#a9b7c6">orientação para o governo</text></svg>
 ```
 
 O corte que tornou o formato popular também tirou uma peça. O modelo de Nygard não tem um lugar próprio para as alternativas. Parnas e Clements as exigiam. Martin Fowler, em 2026, recomenda listar as alternativas sérias, com prós e contras [@fowler2026]. A parte "Preveja" mostra que é justamente a peça que mais falta na prática.
@@ -92,7 +92,7 @@ A aula [aula:decisao] deu uma régua: custo de voltar atrás e quantos times mud
 ## O bilhete que não estava lá
 O bilhete no registro de água acerta no essencial: quem fechou sabia de algo que quem chega não sabe. Ele engana em dois pontos.
 
-O primeiro é que o registro fechado **se vê**. A fita vermelha chama atenção e provoca a pergunta. Uma decisão de arquitetura quase nunca aparece. Ninguém tropeça em uma opção que foi recusada. Por isso o ADR precisa de um caminho até ele: um número no código, um link no erro, uma linha na página do serviço.
+O primeiro é que o registro fechado **se vê**. A fita vermelha chama atenção e provoca a pergunta. Uma decisão de arquitetura quase nunca aparece. Ninguém tropeça em uma opção que foi recusada. Por isso o ADR precisa de um caminho até ele: um número na descrição da tela, um link no erro, uma linha na página do serviço.
 
 O segundo é que o bilhete pode estar **errado**. O cano foi trocado no mês passado e ninguém tirou o papel. Um motivo escrito tem uma autoridade que um motivo lembrado não tem, e por isso um registro vencido pode ser pior do que nenhum. A aula [aula:adrvivo] trata desse problema.
 
@@ -150,21 +150,15 @@ $$ R(t) = 1 - (1 - s^t)^k $$
 Cada pessoa continua depois de $t$ anos com probabilidade $s^t$, e já saiu com probabilidade $1 - s^t$. Pela independência, todas saíram com probabilidade $(1 - s^t)^k$. Restar ao menos uma é o caso contrário.
 :::
 
-```python rodar
-SAIDA = 0.20  # parte das pessoas que sai por ano (inventado)
-GRUPO = 3  # pessoas que participaram da decisão
+Faça a conta do quinto ano, com três pessoas e saída de 20% ao ano, números inventados. Cada uma ainda está lá com chance $0{,}8^5 = 33\%$, e já saiu com chance 67%. As três saíram com chance $0{,}67^3 = 30\%$.
 
-
-def alguem_ficou(anos):
-    ficou = (1 - SAIDA) ** anos
-    return 1 - (1 - ficou) ** GRUPO
-
-
-print("anos  resta alguém  ninguém")
-for anos in [1, 2, 3, 5, 8]:
-    fica = alguem_ficou(anos)
-    print(f"{anos:4} {fica:13.0%} {1 - fica:8.0%}")
-```
+| Depois de | Resta alguém | Não resta ninguém |
+|---|---|---|
+| 1 ano | 99% | 1% |
+| 2 anos | 95% | 5% |
+| 3 anos | 88% | 12% |
+| 5 anos | 70% | 30% |
+| 8 anos | 42% | 58% |
 
 Com três pessoas e saída de 20% ao ano, o primeiro ano engana: quase sempre há a quem perguntar. No quinto, em três de cada dez decisões não resta ninguém. No oitavo, em mais da metade.
 
@@ -176,23 +170,13 @@ Escrever custa. Fingir que não custa é um bom jeito de ver a prática abandona
 Seja $c$ o tempo para escrever, $p$ a chance de alguém precisar do motivo, $n$ o número de consultas nesse caso, $r$ o tempo para reconstruir o motivo sem registro e $\ell$ o tempo para ler. Escrever compensa quando
 $$ p\,n\,(r - \ell) > c \quad\Longleftrightarrow\quad p > \frac{c}{n\,(r - \ell)} $$
 
-```python rodar
-def contas(horas, chance, consultas, sem, com):
-    poupa = consultas * (sem - com)
-    return chance * poupa, horas / poupa
+Na conta pendente, escrever leva 1 hora. Se alguém precisar do motivo, vai consultá-lo 3 vezes, e cada consulta poupa $3 - 0{,}25 = 2{,}75$ horas. São 8,25 horas poupadas. O empate fica em $1 / 8{,}25 = 12\%$.
 
-
-casos = {
-    "banco de dados": (2.0, 0.60, 4, 5.0, 0.25),
-    "conta pendente": (1.0, 0.50, 3, 3.0, 0.25),
-    "cor do botão": (1.0, 0.10, 1, 0.5, 0.25),
-}
-print("decisão         custa   poupa  empata com chance de")
-for nome, dados in casos.items():
-    ganho, empate = contas(*dados)
-    limite = f"{empate:.0%}" if empate <= 1 else "nenhuma"
-    print(f"{nome:14} {dados[0]:5.1f}h {ganho:6.2f}h  {limite}")
-```
+| Decisão | Escrever | Chance de precisar | Consultas | Sem registro | Com registro | Poupa, em média | Empata com chance de |
+|---|---|---|---|---|---|---|---|
+| banco de dados | 2 h | 60% | 4 | 5 h | 0,25 h | 11,4 h | 11% |
+| conta pendente | 1 h | 50% | 3 | 3 h | 0,25 h | 4,1 h | 12% |
+| cor do botão | 1 h | 10% | 1 | 0,5 h | 0,25 h | 0,03 h | nenhuma |
 
 Os valores são inventados, e a lição está na última coluna. Para a escolha do banco de dados, uma chance de 11% de alguém perguntar já paga as duas horas de escrita. Para a cor do botão, nenhuma chance paga. A régua "documente tudo" e a régua "documente nada" erram pelo mesmo motivo: ignoram que $r$ varia muito de uma decisão para outra.
 
@@ -203,7 +187,7 @@ Quanto custa escrever, medido? Van Heesch e colegas acompanharam um projeto que 
 ## Um registro que ninguém acha vale zero
 A fórmula esconde uma terceira chance: a de o registro ser **encontrado** por quem precisa. Chame-a de $a$. O ganho passa a ser $a\,p\,n\,(r-\ell)$. Se só uma em cada quatro pessoas acha o texto, a decisão do banco de dados precisa de 42% de chance de consulta para empatar, e não de 11%.
 
-As pessoas procuram. Na pesquisa de Tang, três de cada quatro que faziam manutenção disseram consultar a documentação com frequência antes de mudar o sistema [@tang2007, p. 70]. Procuram, porém, no ponto em que a dúvida nasce: no código, no alerta, na tela de configuração. Quase ninguém abre a pasta de decisões por curiosidade.
+As pessoas procuram. Na pesquisa de Tang, três de cada quatro que faziam manutenção disseram consultar a documentação com frequência antes de mudar o sistema [@tang2007, p. 70]. Procuram, porém, no ponto em que a dúvida nasce: no programa, no alerta, na tela de configuração. Quase ninguém abre a pasta de decisões por curiosidade.
 
 Por isso, uma hora gasta em levar o caminho até lá rende mais do que uma hora melhorando o texto. O número do ADR em um comentário ao lado da linha estranha custa dez segundos. É o investimento com o melhor retorno desta aula.
 
@@ -239,7 +223,7 @@ A separação importa porque as três vencem de modos diferentes. Um fato envelh
 Nygard pede linguagem neutra nessa parte: forças técnicas, políticas, sociais e de projeto, descritas como fatos, com a tensão entre elas à vista [@nygard2011]. "Políticas" está ali de propósito. "A diretoria quer estrear antes do concorrente" é um fato que pesou. Se ficar de fora, a pessoa do futuro vai procurar uma explicação técnica que nunca existiu, e provavelmente vai inventar uma.
 
 ## Decisão: uma frase que alguém pode descumprir
-"Mostraremos 'pendente' até a ativação ser confirmada" pode ser verificada. Alguém abre a tela e vê. "Vamos priorizar a transparência com o cliente" não pode. O teste é perguntar que mudança no código desrespeitaria o registro. Se nenhuma, o texto é uma intenção.
+"Mostraremos 'pendente' até a ativação ser confirmada" pode ser verificada. Alguém abre a tela e vê. "Vamos priorizar a transparência com o cliente" não pode. O teste é perguntar que mudança no sistema desrespeitaria o registro. Se nenhuma, o texto é uma intenção.
 
 O MADR reserva um campo opcional para isso, a confirmação: como se verifica que a decisão está sendo cumprida [@madr4]. Uma parte dessa verificação pode virar teste automático, assunto de [aula:fitness].
 
@@ -283,15 +267,14 @@ Se um registro contém $m$ decisões independentes, e cada uma muda em um ano co
 Cada decisão resiste um ano com probabilidade $1-q$ e $t$ anos com probabilidade $(1-q)^t$. As $m$ juntas resistem com o produto, $(1-q)^{mt}$. Como $0 < 1-q < 1$, o valor diminui quando $m$ cresce.
 :::
 
-```python rodar
-MUDA = 0.15  # chance de uma decisão mudar em um ano (inventado)
+Suponha que cada decisão tenha 15% de chance de mudar em um ano, um número inventado. Com três decisões no mesmo registro, a chance de todas valerem depois de um ano é $0{,}85 \times 0{,}85 \times 0{,}85 = 61\%$.
 
-print("decisões no registro   tudo ainda vale após")
-print("                       1 ano   3 anos")
-for quantas in [1, 3, 6, 12]:
-    um = (1 - MUDA) ** quantas
-    print(f"{quantas:20} {um:7.0%} {um**3:8.0%}")
-```
+| Decisões no registro | Tudo vale após 1 ano | Tudo vale após 3 anos |
+|---|---|---|
+| 1 | 85% | 61% |
+| 3 | 61% | 23% |
+| 6 | 38% | 5% |
+| 12 | 14% | menos de 1% |
 
 Com seis decisões no mesmo arquivo e 15% de chance de mudança por ano, depois de três anos quase nenhum registro está inteiro. A pessoa lê uma página em que quatro partes valem e duas não, sem saber quais. Com uma decisão por arquivo, o registro vence sozinho e é trocado sozinho.
 
@@ -376,7 +359,7 @@ Os números são pequenos demais para um teste, e os dois grupos não têm o mes
 
 - **O modelo mudou por pedido do time.** Na oficina inicial, as pessoas pediram duas partes a mais: opções consideradas e etiquetas para busca [@ahmeti2024, p. 4].
 - **Lembrar deixou de ser tarefa de alguém.** Uma pessoa disse gostar de não precisar mais guardar aquilo na cabeça [@ahmeti2024, p. 10-11].
-- **O lugar decide o uso.** O registro perto do código é achado por quem mexe naquele serviço, e fica invisível para os outros times. O estudo não resolveu esse problema [@ahmeti2024, p. 12-13].
+- **O lugar decide o uso.** O registro guardado com o projeto é achado por quem mexe naquele serviço, e fica invisível para os outros times. O estudo não resolveu esse problema [@ahmeti2024, p. 12-13].
 - **Faltou critério para o que registrar**, mesmo com sete orientações escritas [@ahmeti2024, p. 11-12].
 
 O terceiro item merece ação imediata. Uma decisão que atravessa serviços precisa morar em um lugar comum e ser citada em cada um. A aula [aula:repositorio] trata desse lugar.
@@ -435,9 +418,9 @@ Os erros instruem mais. Em um registro, apareceu que o sistema deveria suportar 
 
 Pense no que isso faz com o propósito do documento. Um contexto inventado e bem escrito é o pior caso possível: tem a autoridade do registro e nenhum fato por trás. E quem poderia desmentir é justamente quem vai sair do time.
 
-Xiyu Zhou e colegas avaliaram cinco modelos escrevendo motivos para cem problemas de arquitetura. Dos argumentos que especialistas não tinham citado, cerca de dois terços foram considerados úteis, e entre 1,6% e 3,2%, enganosos [@zhou2025, p. 1]. A taxa parece baixa. Só que um argumento útil dado por uma máquina depois do fato **não é o motivo da decisão**. É uma razão possível, que se ajusta ao código. A demonstração do começo da aula vale para ela também.
+Xiyu Zhou e colegas avaliaram cinco modelos escrevendo motivos para cem problemas de arquitetura. Dos argumentos que especialistas não tinham citado, cerca de dois terços foram considerados úteis, e entre 1,6% e 3,2%, enganosos [@zhou2025, p. 1]. A taxa parece baixa. Só que um argumento útil dado por uma máquina depois do fato **não é o motivo da decisão**. É uma razão possível, que se ajusta ao que foi feito. A demonstração do começo da aula vale para ela também.
 
-Há um uso em que a ordem se inverte e o risco cai: a máquina pergunta e a pessoa responde. "Você citou custo; onde está o número?" "Que opção ficou de fora?" Ruoyu Su e colegas mostram outro uso promissor, o de conferir se o código respeita registros já escritos. Os modelos foram bem quando a decisão era visível no código e pior quando dependia de infraestrutura ou de conhecimento da organização [@su2026, p. 1].
+Há um uso em que a ordem se inverte e o risco cai: a máquina pergunta e a pessoa responde. "Você citou custo; onde está o número?" "Que opção ficou de fora?" Ruoyu Su e colegas mostram outro uso promissor, o de conferir se o programa respeita registros já escritos. Os modelos foram bem quando a decisão era visível no programa e pior quando dependia de infraestrutura ou de conhecimento da organização [@su2026, p. 1].
 
 ## Quem perde com um bom registro
 Um registro distribui poder, e vale olhar para quem fica sem ele.
@@ -445,7 +428,7 @@ Um registro distribui poder, e vale olhar para quem fica sem ele.
 - **Quem não estava na sala.** O ADR congela a versão de quem escreveu. Se o atendimento foi contra e não foi ouvido, o texto dirá "a equipe decidiu". Registre a discordância e o nome da área que discordou, com a concordância da pessoa.
 - **Quem chega e quer mudar.** "Isso já foi decidido no ADR 12" pode encerrar uma conversa que o registro deveria abrir. O campo de revisão existe para proteger quem propõe a mudança.
 - **Quem escreve em uma língua que não é a sua**, ou tem dificuldade com texto longo. Se a forma do texto virar medida de competência, ideias boas perdem para redações boas. Aceite rascunhos em tópicos, áudio transcrito e escrita a quatro mãos.
-- **Quem é citado.** O histórico do código não se apaga. Dados de clientes, falhas de segurança ainda abertas e avaliações sobre pessoas não entram em um ADR. No lugar deles, ponha um link para o local restrito.
+- **Quem é citado.** O histórico do projeto não se apaga. Dados de clientes, falhas de segurança ainda abertas e avaliações sobre pessoas não entram em um ADR. No lugar deles, ponha um link para o local restrito.
 - **Quem errou.** Se o registro for usado para achar culpado, o próximo sairá vago. A LINDB manda considerar as circunstâncias práticas que limitaram a ação de quem decidiu [@lindb, art. 22, § 1º]. É uma boa regra para qualquer revisão de incidente.
 
 ::: limite O que a evidência permite prometer
@@ -462,7 +445,7 @@ Há boa evidência de que o motivo se perde e de que as pessoas não o reconstro
 6. **Diga em que outros registros este se apoia.**
 7. **Diga o que faria rever.**
 8. **Peça leitura em silêncio, por escrito, a alguém de fora do time.** Uma pergunta só: "o que você não conseguiria explicar a outra pessoa depois de ler?".
-9. **Aceite com data e nomes, e ponha o número do registro onde a dúvida vai surgir**: no código, no alerta, na página do serviço.
+9. **Aceite com data e nomes, e ponha o número do registro onde a dúvida vai surgir**: na descrição da tela, no alerta, na página do serviço.
 10. **Marque a conferência.** Em três ou seis meses, compare as consequências previstas com o que aconteceu.
 
 Quando **não** escrever: a escolha se desfaz em um dia e não vai parecer estranha a ninguém; ou ainda não há decisão, e o que existe é uma discussão. Não escreva também para se proteger. Um texto feito como defesa esconde justamente o que o futuro precisa saber.
@@ -583,7 +566,7 @@ O histórico do repositório guarda cada versão do arquivo, e por isso alguém 
 
 ## O motivo cabe no papel?
 ::: debate O que se pode transmitir por escrito
-**Não cabe, para Peter Naur.** Em 1985, ele defendeu que programar é construir uma teoria sobre como o programa se relaciona com o mundo. Essa teoria vive nas pessoas e não pode ser inteiramente expressa. O exemplo dele é um compilador. Um segundo grupo recebeu o código comentado, muita discussão de projeto por escrito e conselhos de quem o fez. Mesmo assim, propôs extensões que destruiriam a força do desenho, e só a conversa com o grupo original mostrou isso. Anos depois, já sem essa conversa, a estrutura original ainda era visível e tinha perdido o efeito [@naur1985, p. 228-229]. A conclusão é dura: refazer a teoria de um programa só pela documentação é impossível [@naur1985, p. 235].
+**Não cabe, para Peter Naur.** Em 1985, ele defendeu que programar é construir uma teoria sobre como o programa se relaciona com o mundo. Essa teoria vive nas pessoas e não pode ser inteiramente expressa. O exemplo dele é um compilador. Um segundo grupo recebeu o programa comentado, muita discussão de projeto por escrito e conselhos de quem o fez. Mesmo assim, propôs extensões que destruiriam a força do desenho, e só a conversa com o grupo original mostrou isso. Anos depois, já sem essa conversa, a estrutura original ainda era visível e tinha perdido o efeito [@naur1985, p. 228-229]. A conclusão é dura: refazer a teoria de um programa só pela documentação é impossível [@naur1985, p. 235].
 
 **Cabe o bastante, para Parnas e Clements.** Um ano depois, eles escreveram que anos mais tarde quem mantém o sistema encontraria as respostas nos documentos, incluindo as alternativas recusadas [@parnas1986, p. 10].
 
@@ -612,7 +595,7 @@ A consequência é prática. O registro não substitui a passagem de conheciment
 :::
 
 ## O que levar daqui
-O código guarda a escolha. O registro guarda o que ela deixou para trás: os fatos daquele dia, os caminhos recusados e o preço aceito. Nenhuma leitura do código recupera isso, e a memória das pessoas dura menos do que o sistema.
+O sistema guarda a escolha. O registro guarda o que ela deixou para trás: os fatos daquele dia, os caminhos recusados e o preço aceito. Nenhum exame do sistema recupera isso, e a memória das pessoas dura menos do que o sistema.
 
 Três hábitos fazem quase todo o trabalho. Escreva **antes** de decidir, porque é quando a escrita ajuda quem escreve. Escreva o que **enfraquece** a sua escolha, porque é o que mais falta. E **volte** às consequências previstas, porque é aí que a equipe aprende a decidir.
 

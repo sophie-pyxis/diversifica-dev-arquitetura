@@ -74,7 +74,7 @@ None of these rules says "three". The number is a practical agreement for a smal
 
 And do more options help? There are clues, of varying quality. Paul Nutt studied 358 decisions in medium and large organisations in the United States and Canada. He reported that half of them failed, and linked the failures to managers who imposed a solution, limited the search for alternatives and used power to carry it through [@nutt1999]. John Ruple and Mark Capone analysed impact statements for oil and gas fields in four American states: those that considered more alternatives ended with larger reductions in environmental impact [@ruple2016].
 
-Both studies show an association. A team with time, money and openness probably studies more options **and** decides better for other reasons. We read the abstracts of these two works, not the full texts. The section "Watch it run" offers an argument that does not depend on them.
+Both studies show an association. A team with time, money and openness probably studies more options **and** decides better for other reasons. We read the abstracts of these two works, not the full texts. The section "Watch it unfold" offers an argument that does not depend on them.
 
 ## Staying as you are is an option and also a yardstick
 The first option in ADR 12 is the rule copied into all three channels. It is what the co-operative already does. It plays two parts that are best kept separate.
@@ -111,7 +111,7 @@ The reason, "because it opens in a power cut", is also good in a quiet way. It i
 
 **The minutes do not say who was absent.** Perhaps the resident who uses a wheelchair would have asked for a fourth option, one that opens automatically. A list of options looks neutral and is already a decision. We shall come back to this.
 
-**Who chose the condition "2,000 a year"?** It may be half the price of a new gate, and then it makes sense. It may be a number that sounded right. The minutes do not say, and two years from now someone will argue about whether 1,900 is "nearly". A limit with the sum beside it ends that argument. In the section "Watch it run", it comes out of the comparison between the options.
+**Who chose the condition "2,000 a year"?** It may be half the price of a new gate, and then it makes sense. It may be a number that sounded right. The minutes do not say, and two years from now someone will argue about whether 1,900 is "nearly". A limit with the sum beside it ends that argument. In the section "Watch it unfold", it comes out of the comparison between the options.
 
 # preveja
 ## How many options does an official document usually hold?
@@ -157,22 +157,18 @@ ADR 12 calls for a review if the service is down for more than 40 minutes in a m
 
 The values are invented. Each mismatch affects 120 orders, and putting each one right costs £18 in refunds and support. The service costs £900 a month to run, plus £4,800 a year to pay for building it. Every minute of downtime costs £30 in lost orders. The table for the day costs £1,200 a year. On the 70 days when rain changes the price in the afternoon, 25 orders go out with the wrong amount.
 
-```python rodar
-def yearly_cost(down, episodes=14, rain=70):
-    copied = episodes * 120 * 18
-    single = 900 * 12 + 4_800 + down * 12 * 30
-    table = 1_200 + rain * 25 * 18
-    return copied, single, table
+The service adds three amounts: 12 × 900 = 10,800 to operate it, 4,800 for building it and 12 × 30 = 360 a year for each minute down per month. The copied rule costs 14 × 120 × 18 = 30,240. The table costs 1,200 + 70 × 25 × 18 = 32,700. In pounds per year:
 
+| minutes down per month | copied rule | single service | table for the day |
+|---|---|---|---|
+| 0 | 30,240 | 15,600 | 32,700 |
+| 12 | 30,240 | 19,920 | 32,700 |
+| 30 | 30,240 | 26,400 | 32,700 |
+| 40 | 30,240 | 30,000 | 32,700 |
+| 41 | 30,240 | 30,360 | 32,700 |
+| 60 | 30,240 | 37,200 | 32,700 |
 
-print("minutes/month   copied  single    table")
-for minutes in [0, 12, 30, 40, 41, 60]:
-    a, b, c = yearly_cost(minutes)
-    print(f"{minutes:13} {a:8,} {b:7,} {c:8,}")
-
-limit = (14 * 120 * 18 - 900 * 12 - 4_800) / (12 * 30)
-print(f"level with the copied rule at: {limit:.1f} minutes")
-```
+The point where it draws level with the copied rule takes one line: (30,240 − 15,600) ÷ 360 = 14,640 ÷ 360 = **40.7 minutes a month**.
 
 Read down the columns. The copied rule always costs the same. So does the table. Only the service changes with downtime, and it crosses the line of the copied rule a little after 40 minutes a month.
 
@@ -183,47 +179,32 @@ Read down the columns. The copied rule always costs the same. So does the table.
 ```
 
 ## The other two conditions come from the same place
-The architecture part of this lesson gives three reasons for a review: downtime, only one channel being left, and prices becoming fixed for the month. Check each one in the program.
+The architecture part of this lesson gives three reasons for a review: downtime, only one channel being left, and prices becoming fixed for the month. Check each one in the sum, on paper or in a spreadsheet.
 
-- **Only one channel.** Change `episodes` to 0. Without three copies there is no mismatch, and the copied rule costs nothing.
-- **Fixed price for the month.** Change `rain` to 0. The table then costs 1,200 and wins comfortably.
+- **Only one channel.** Change the 14 mismatches to 0. Without three copies there is no mismatch, and the copied rule costs nothing.
+- **Fixed price for the month.** Change the 70 days of rain to 0. The table then costs 1,200 and wins comfortably.
 
-Each condition is a variable that, if it changes, changes who comes first. You can do this for all of them at once.
+Each condition is a number that, if it moves, changes who comes first. You can do this for all of them at once.
 
 ## Which number really decides?
-The comparison between the service and the copied rule depends on seven numbers. For each one, with the others held still, the program looks for the value at which the service's lead falls to zero.
+The comparison between the service and the copied rule depends on seven numbers. For each one, with the others held still, we look for the value at which the service's lead falls to zero.
 
-```python rodar
-BASE = {
-    "mismatches per year": 14,
-    "orders per mismatch": 120,
-    "fix per order": 18,
-    "running cost per month": 900,
-    "building cost per year": 4800,
-    "minutes down per month": 12,
-    "loss per minute": 30,
-}
+Today the service is ahead by 30,240 − 19,920 = 10,320 pounds a year. The question, for each number, is how far it has to move to eat up that lead. Two examples worked by hand:
 
+- **Mismatches.** Each one costs 120 × 18 = 2,160. The copied rule draws level with the service at 19,920 ÷ 2,160 = 9.2 mismatches a year.
+- **Running cost.** Each extra pound a month costs 12 a year. The lead vanishes with 10,320 ÷ 12 = 860 pounds more a month, that is, at 900 + 860 = 1,760.
 
-def advantage(v):
-    m, orders, fix, running, build, down, loss = v.values()
-    service = running * 12 + build + down * 12 * loss
-    return m * orders * fix - service
+All seven, with the same sum:
 
-
-def turning_point(name):
-    # the advantage is a line in each number: two sums give zero
-    before = advantage(BASE)
-    step = advantage(BASE | {name: BASE[name] + 1}) - before
-    return BASE[name] - before / step
-
-
-print(f"the service is ahead today by {advantage(BASE):,} a year")
-for name, value in BASE.items():
-    t = turning_point(name)
-    times = t / value
-    print(f"{name:24} {value:5}  turns at {t:8.1f} {times:5.1f}x")
-```
+| number | today | turns at | how many times today's |
+|---|---|---|---|
+| mismatches per year | 14 | 9.2 | 0.7 |
+| orders per mismatch | 120 | 79 | 0.7 |
+| correction per order, in pounds | 18 | 11.9 | 0.7 |
+| running cost per month, in pounds | 900 | 1,760 | 2.0 |
+| building cost per year, in pounds | 4,800 | 15,120 | 3.1 |
+| minutes down per month | 12 | 40.7 | 3.4 |
+| loss per minute, in pounds | 30 | 101.7 | 3.4 |
 
 The last column says how many times the number must grow or shrink to turn the decision. Close to 1 is fragile. Far from 1 has room to spare.
 
@@ -243,65 +224,48 @@ The lesson [aula:tradeoff] does a similar sum for weights and scores. The differ
 ## How often does the trigger go off for nothing?
 The break-even sum uses an **average** per month. The trigger looks at **one month**. The two sound alike and are not. A good service, with an average of 20 minutes, can have a bad month.
 
-The program assumes stops that arrive at random, 1.6 a month on average, with lengths that also vary. It is a common, simplified model with invented numbers.
+To find out how often, assume stops that arrive at random, 1.6 a month on average, with lengths that also vary. It is a common, simplified model with invented numbers.
 
-```python rodar
-from math import exp
-from math import factorial as fact
+Start with the good service, with stops of 12.5 minutes on average: 1.6 × 12.5 = 20 minutes a month. For each number of stops, multiply the chance of the month having that number by the chance of their adding up to more than 40 minutes.
 
-STOPS = 1.6  # stops per month, on average
+| stops in the month | chance of happening | chance of adding up to over 40 | the two together |
+|---|---|---|---|
+| none | 20.2% | 0% | 0% |
+| 1 | 32.3% | 4.1% | 1.3% |
+| 2 | 25.8% | 17.1% | 4.4% |
+| 3 | 13.8% | 38.0% | 5.2% |
+| 4 | 5.5% | 60.3% | 3.3% |
+| 5 or more | 2.4% | about 81% | 1.9% |
 
+The last column adds up to 1.3 + 4.4 + 5.2 + 3.3 + 1.9 = 16.1%. About 16% of months go over the limit. Over a year, the chance that **none** does is 0.84 multiplied by itself 12 times, about 12%. So the chance of at least one alarm is 88%.
 
-def goes_over(limit, length):
-    chance = 0.0
-    for n in range(1, 40):
-        n_stops = exp(-STOPS) * STOPS**n / fact(n)
-        x = limit / length
-        more = sum(exp(-x) * x**k / fact(k) for k in range(n))
-        chance += n_stops * more
-    return chance
+The same sum, with stops twice as long, gives the second row:
 
+| service's monthly average | one month over 40 | any month in 12 |
+|---|---|---|
+| 20 minutes | 16% | 88% |
+| 40 minutes | 38% | over 99% |
 
-print("monthly mean   one month over 40   any in 12")
-for length in [12.5, 25.0]:
-    p = goes_over(40, length)
-    mean = STOPS * length
-    print(f"{mean:8.0f} min {p:15.0%} {1 - (1 - p) ** 12:13.0%}")
-```
-
-A service that is down 20 minutes a month on average, half the limit, goes over 40 in one month out of six. Over a year, the alarm is almost certain to ring at least once.
+A service that is down 20 minutes a month on average, half the limit, goes over 40 in one month out of six. In roughly nine years out of ten, the alarm rings at least once.
 
 Is the trigger wrong? It depends on what it tells you to do. "Review" means opening the sum again, and that costs an hour. "Change the solution" would be another matter. The sentence in the record has to say which. If a review is expensive, use a three-month average, which swings less. The lesson [aula:discordar] works out both errors of an alarm, ringing for nothing and ringing late.
 
 ## How much the third option is worth
 Back to the rule of three options, now with a sum. Suppose the possible options vary in value and the team estimates them with some error. It chooses the one with the highest score. What changes as the list grows?
 
-```python rodar
-import random
+We repeated this choice 40,000 times, by random draw, for each length of list. The options are worth 100 on average and differ from one another with a deviation of 10. The estimate misses with a deviation of 15. The numbers are invented, and the table gives the averages:
 
-SPREAD = 10  # how much the options really differ
-ERROR = 15  # how far an estimate tends to miss
+| options compared | promised, the winner's score | delivered, the true value | let-down |
+|---|---|---|---|
+| 1 | 100 | 100 | 0 |
+| 2 | 110 | 103 | 7 |
+| 3 | 115 | 105 | 11 |
+| 5 | 121 | 106 | 14 |
+| 8 | 126 | 108 | 18 |
 
+The let-down was worked out before rounding: with three options, 115.29 − 104.75 = 10.54.
 
-def choose(how_many, times=40_000):
-    draw = random.Random(7)
-    promised = real = 0.0
-    for _ in range(times):
-        options = []
-        for _ in range(how_many):
-            value = draw.gauss(100, SPREAD)
-            options.append((value + draw.gauss(0, ERROR), value))
-        score, value = max(options)
-        promised += score
-        real += value
-    return promised / times, real / times
-
-
-print("options  promised  delivered  let-down")
-for how_many in [1, 2, 3, 5, 8]:
-    p, r = choose(how_many)
-    print(f"{how_many:7} {p:9.0f} {r:10.0f} {p - r:9.0f}")
-```
+You can see the effect with dice. Suppose three options that are all worth exactly 100. The score of each is 100 plus the roll of a die, minus 3.5, which is the die's average. Roll three times and keep the highest score. Repeat about twenty times. The highest of three dice averages close to 5, so the winner promises about 101.5 and delivers 100.
 
 The "delivered" column is the true value of the chosen option. With one option, it is worth 100 on average. With two, 103. With three, 105. With eight, 108. **Each extra option helps, and helps less than the one before.** Going from one to three yields 5 points. Going from three to eight yields 3 more, with five analyses to pay for.
 
@@ -336,7 +300,7 @@ The inequality is strict whenever there is some chance that the estimate puts an
 
 What should you do on the page? Three things, all of them cheap.
 
-**Discount the winner.** In the program's model there is an exact rule. The expected value of an option, given the score $v$, is $100 + \frac{10^2}{10^2 + 15^2}(v - 100)$. The fraction is 0.31. A score of 115 becomes 104.6. Outside the model the fraction is unknown. The direction is this: the worse the estimate, the closer to the average you should stay.
+**Discount the winner.** In the model of the draw there is an exact rule. The expected value of an option, given the score $v$, is $100 + \frac{10^2}{10^2 + 15^2}(v - 100)$. The fraction is 0.31. A score of 115 becomes 104.6. Outside the model the fraction is unknown. The direction is this: the worse the estimate, the closer to the average you should stay.
 
 **Write the consequence as a range, not as the score from the meeting.** "Between 16 and 27 thousand a year" survives the first year. "It will cost 15,600" does not.
 
@@ -645,7 +609,7 @@ A team listed the options for "improving the site's search": (a) change the data
 ::: solucao
 (a), (c) and (d) are about how the search works. (b) is about who does it, and fits any of the others. "Improving" is not a question either.
 
-A better version: *where does the site's search look up products, so as to answer in under 1 second?* Options: in the current table, as today; in the current table, with a text index; in a separate search service. Option (a) can come back if the current database has no text index, and that then goes into the context. Hiring becomes a consequence: "the separate service needs someone who knows how to run it".
+A better version: *where does the site's search look up products, so as to answer in under 1 second?* Options: in the current table, as today; in the current table, with a text index; in a separate search service. Option (a) can come back if the current database has no text index, and that then goes into the context. Hiring becomes a consequence: "the separate service needs someone who knows how to operate it".
 :::
 
 ::: exercicio Basic: the missing word
@@ -674,7 +638,7 @@ The record has to say **who** these families are. The £40 is the school's cost.
 Four suppliers were assessed. The scores for expected savings, in thousands a year, are 60, 72, 75 and 110. The company's experience with estimates of this kind points to an error with a standard deviation of about 30. The team believes that suppliers like these really differ with a standard deviation of 15 around an average close to 80. What value would you write in the consequences for the one that scored 110? Does the order change? And if only that estimate had been made with a pilot, with an error of 8?
 :::
 ::: solucao
-With the formula in the section "Watch it run", the fraction is 15² ÷ (15² + 30²) = 225 ÷ 1,125 = 0.20. The expected value is 80 + 0.20 × 30 = **86**. Write "we expect about 86 thousand, not 110 thousand".
+With the formula in the section "Watch it unfold", the fraction is 15² ÷ (15² + 30²) = 225 ÷ 1,125 = 0.20. The expected value is 80 + 0.20 × 30 = **86**. Write "we expect about 86 thousand, not 110 thousand".
 
 The order does not change: with the same fraction for all, shrinking keeps the positions. The others become 76, 78.4 and 79. The lead, which looked like 35 thousand over the runner-up, falls to 7 thousand. A difference in timing or risk may decide.
 
@@ -731,7 +695,7 @@ Write the ADR in no more than a page, with three options, and say what you would
 
 **All the reasonable ones.** Environmental laws speak of every alternative, in the Brazilian case [@conama1986, art. 5], or of a reasonable range, in the American one [@usc4332].
 
-**When each is right.** The right number depends on three things: how much the options may differ in value, how much it costs to analyse one more, and how long the decision lasts. A twenty-year public project justifies five analyses. One team's ADR, as a rule, does not. The model in the section "Watch it run" shows the gain shrinking with each option. It does not say where to stop without your own numbers. The part on which everyone agrees is more useful than the number: **leaving things as they are always goes in**.
+**When each is right.** The right number depends on three things: how much the options may differ in value, how much it costs to analyse one more, and how long the decision lasts. A twenty-year public project justifies five analyses. One team's ADR, as a rule, does not. The model in the section "Watch it unfold" shows the gain shrinking with each option. It does not say where to stop without your own numbers. The part on which everyone agrees is more useful than the number: **leaving things as they are always goes in**.
 :::
 
 ## Sum or conversation?

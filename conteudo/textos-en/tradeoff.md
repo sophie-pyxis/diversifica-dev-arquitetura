@@ -8,7 +8,7 @@ Let $a$ and $b$ be two options with scores $a_1, \dots, a_n$ and $b_1, \dots, b_
 
 Apply this to Aurora Theatre. The in-house reservation has 5, 3 and 5. The queue has 4, 2 and 4. The queue loses on all three criteria. Between the two there is no trade-off: there is a worse option.
 
-That should bother you. The queue is not a foolish idea, and plenty of competent people would choose it. If the table says it wins at nothing, there are two explanations. Either the queue really does not suit this theatre, or **the table lacks the criterion on which the queue is good**. In this case it does: the queue copes with many people at once, and none of the three criteria measures that. The part "Watch it run" adds that criterion and shows what happens.
+That should bother you. The queue is not a foolish idea, and plenty of competent people would choose it. If the table says it wins at nothing, there are two explanations. Either the queue really does not suit this theatre, or **the table lacks the criterion on which the queue is good**. In this case it does: the queue copes with many people at once, and none of the three criteria measures that. The part "Watch it unfold" adds that criterion and shows what happens.
 
 So here is the first rule for reading a table: a dominated option is a question about the table before it is an answer about the option.
 
@@ -156,7 +156,7 @@ The natural guess is that experienced people make fewer mistakes in this kind of
 
 The numbers come from Table V of the study [@borowa2025, p. 7] and leave out two pilot pairs. Three results deserve attention. The rise in risks mentioned was not statistically significant. Confirmation bias, which is looking only for whatever supports the choice already made, did not fall significantly either. And practitioners showed **more** bias than students, with and without training. The research team suggests that attachment to a system one has worked on for years may explain it [@borowa2025, p. 8-9].
 
-The limits: people were volunteers, the classification of what they said depends on the reader, and counting biased sentences is a simplification of thought [@borowa2025, p. 10]. Nor did anyone measure whether the decisions got better. The study shows that the *reasoning* changes. That is less than we would like, and it already justifies the "Price" line that this lesson's program prints.
+The limits: people were volunteers, the classification of what they said depends on the reader, and counting biased sentences is a simplification of thought [@borowa2025, p. 10]. Nor did anyone measure whether the decisions got better. The study shows that the *reasoning* changes. That is less than we would like, and it already justifies writing the weak point next to the choice, as the lesson asks.
 
 # rodar
 ## How far the decision is from flipping
@@ -172,94 +172,42 @@ On one side of $w_k^{*}$, $a$ wins; on the other, $b$ wins. So when a single wei
 Replacing $w_k$ with $w_k + t$ changes the lead to $F + t\,d_k$, because the other terms stay the same. As a function of $t$ this is a straight line with slope $d_k \ne 0$, and such a line crosses zero exactly once, at $t = -F/d_k$. The lead has one sign before that point and the opposite sign after it.
 :::
 
-```python rodar
-WEIGHTS = {"unique seat": 5, "deadline": 3, "cost": 2}
-IN_HOUSE = {"unique seat": 5, "deadline": 3, "cost": 5}
-SERVICE = {"unique seat": 4, "deadline": 5, "cost": 1}
+In the lesson, $a$ is the in-house option, $b$ is the service, and the lead is $F = 44 - 37 = 7$.
 
+| Criterion | Weight today | Difference between scores | Weight at which they tie |
+|---|---|---|---|
+| unique seat | 5 | 5 - 4 = 1 | 5 - 7 ÷ 1 = -2 (impossible) |
+| deadline | 3 | 3 - 5 = -2 | 3 + 7 ÷ 2 = 6.5 |
+| cost | 2 | 5 - 1 = 4 | 2 - 7 ÷ 4 = 0.25 |
 
-def tipping_point(criterion):
-    lead = sum(WEIGHTS[c] * (IN_HOUSE[c] - SERVICE[c]) for c in WEIGHTS)
-    gain = IN_HOUSE[criterion] - SERVICE[criterion]
-    return WEIGHTS[criterion] - lead / gain
-
-
-for criterion, weight in WEIGHTS.items():
-    tip = tipping_point(criterion)
-    note = "" if tip >= 0 else " (impossible)"
-    print(f"{criterion:12} today {weight} ties at {tip:.1f}{note}")
-```
-
-Three readings follow. On the deadline, the tipping point is 6.5: the management would have to give the deadline more weight than the unique seat. On cost, it is 0.2: the service would win only if cost hardly mattered. And on the unique seat, the point of balance is negative. A negative weight makes no sense, so **no weight on the unique seat changes this choice**. A meeting that spends an hour on whether that weight should be 4 or 5 is discussing something that decides nothing.
+Three readings follow. On the deadline, the tipping point is 6.5: the management would have to give the deadline more weight than the unique seat. On cost, it is 0.25: the service would win only if cost hardly mattered. And on the unique seat, the point of balance is negative. A negative weight makes no sense, so **no weight on the unique seat changes this choice**. A meeting that spends an hour on whether that weight should be 4 or 5 is discussing something that decides nothing.
 
 The table is there, then, to decide *what is worth discussing*. That is a better use for it than giving the answer.
 
 ## Every weight at once
-Moving one weight at a time does not show what happens when two change together. With three criteria, we can test everything. The program tries every whole-number weight from 1 to 10 and counts who wins. Then it adds the missing criterion, "coping with the peak", with scores invented for the lesson.
+Moving one weight at a time does not show what happens when two change together. With three criteria, we can test everything. We tried every whole-number weight from 1 to 10 and counted who wins. Then we added the missing criterion, "coping with the peak", with scores invented for the lesson.
 
-```python rodar
-from itertools import product
+You can redo it in a spreadsheet with a thousand rows, one per combination. The in-house option beats the service when the weight of the seat, plus 4 times the weight of cost, is more than 2 times the weight of the deadline. On the peak, the scores are 2 for in-house, 5 for the queue and 4 for the service, and the combinations become 10,000.
 
-OPTIONS = {
-    "in-house": (5, 3, 5),
-    "queue": (4, 2, 4),
-    "service": (4, 5, 1),
-}
+| Criteria | In-house | Queue | Service | Tie |
+|---|---|---|---|---|
+| the lesson's three | 874 | 0 | 110 | 16 |
+| the three and the peak | 3,810 | 3,441 | 2,301 | 448 |
 
+In the first row of the table, the queue has zero wins in a thousand combinations. That was to be expected: it is dominated, and the part "Line by line" proves that no weight can save it. In the second row, the queue wins more than a third of the time. **One extra criterion did what no adjustment of weights could do.**
 
-def wins(options, criteria):
-    count = {name: 0 for name in options} | {"tie": 0}
-    for weights in product(range(1, 11), repeat=criteria):
-        total = {
-            name: sum(w * s for w, s in zip(weights, scores)) for name, scores in options.items()
-        }
-        top = max(total.values())
-        owners = [name for name in total if total[name] == top]
-        count[owners[0] if len(owners) == 1 else "tie"] += 1
-    return count
-
-
-print("three criteria:", wins(OPTIONS, 3))
-peak = {"in-house": 2, "queue": 5, "service": 4}
-with_peak = {name: OPTIONS[name] + (peak[name],) for name in OPTIONS}
-print("with the peak:", wins(with_peak, 4))
-```
-
-In the first line, the queue has zero wins in a thousand combinations. That was to be expected: it is dominated, and the part "Line by line" proves that no weight can save it. In the second line, the queue wins more than a third of the time. **One extra criterion did what no adjustment of weights could do.**
-
-Read these counts with care. "Wins in 87% of the combinations" is not "has an 87% chance of being right". The count treats every weight from 1 to 10 as equally plausible, and that is an assumption of the program. The number is good for comparing how firm two decisions are, not for announcing certainty.
+Read these counts with care. "Wins in 87% of the combinations" is not "has an 87% chance of being right". The count treats every weight from 1 to 10 as equally plausible, and that is an assumption of the count. The number is good for comparing how firm two decisions are, not for announcing certainty.
 
 ## What if the scores are wrong?
-Weights are opinions, and so are scores. "Deadline 3" came from somebody's estimate. The program lets each score go up or down by one point, within the scale, and redoes the sum with the lesson's weights.
+Weights are opinions, and so are scores. "Deadline 3" came from somebody's estimate. Let each score go up or down by one point, within the scale, and redo the sum with the lesson's weights.
 
-```python rodar
-from itertools import product
+The in-house scores 5, 3 and 5 turn into $2 \times 3 \times 2 = 12$ combinations, because a 5 can only go down. The service scores 4, 5 and 1 turn into $3 \times 2 \times 2 = 12$. Together, that makes $12 \times 12 = 144$.
 
-WEIGHTS = (5, 3, 2)
-IN_HOUSE = (5, 3, 5)
-SERVICE = (4, 5, 1)
-
-
-def band(score):
-    return [s for s in (score - 1, score, score + 1) if 1 <= s <= 5]
-
-
-def tally():
-    wins, ties, total = 0, 0, 0
-    for a in product(*map(band, IN_HOUSE)):
-        for b in product(*map(band, SERVICE)):
-            lead = sum(w * (x - y) for w, x, y in zip(WEIGHTS, a, b))
-            wins += lead > 0
-            ties += lead == 0
-            total += 1
-    return wins, ties, total
-
-
-wins, ties, total = tally()
-print(f"{total} combinations of scores")
-print(f"in-house wins in {wins} ({wins / total:.0%})")
-print(f"ties in {ties}, loses in {total - wins - ties}")
-```
+| Result | Combinations | Share of the total |
+|---|---|---|
+| in-house wins | 101 | 70% |
+| tie | 12 | 8% |
+| the service wins | 31 | 22% |
 
 The in-house option wins in 70% of the combinations. That is an advantage, and it is far from unanimous. Whoever tells the management that the decision is "44 to 37" is showing a precision that the scores do not have. Whoever says "it wins, unless we got two or three scores wrong in the same direction" is saying what is known.
 
@@ -273,24 +221,17 @@ The weighted sum, on its own, cannot tell the two apart. If you need to, there a
 ## A real case in which uncertainty changed the leader
 The system that processes data from NASA's Earth observation satellites received hundreds of gigabytes a day. Its manager had a limited annual budget and many improvements on the wish list. The team applied the CBAM: it shared 100 votes among ten scenarios, gave each response level a utility from 0 to 100 and worked out, for ten strategies, the benefit divided by the cost [@kazman2002, p. 9-15].
 
-In the first round, the winner was "store the order as soon as it arrives", with a return of 0.79. In the second, the team listed risks. The chosen database might be discontinued, the new interface might need far more code, and so on. With the risks, the maximum cost of that strategy went from 1,200 to about 7,150 [@kazman2002, p. 17-19]. The program repeats the comparison with five of the ten strategies.
+In the first round, the winner was "store the order as soon as it arrives", with a return of 0.79. In the second, the team listed risks. The chosen database might be discontinued, the new interface might need far more code, and so on. With the risks, the maximum cost of that strategy went from 1,200 to about 7,150 [@kazman2002, p. 17-19]. The table repeats the comparison with five of the ten strategies.
 
-```python rodar
-# benefit, estimated cost, lowest and highest return with risks
-STRATEGIES = {
-    "1 store order at once": (950, 1200, 0.119, 0.790),
-    "2 split large orders": (200, 400, 0.409, 0.611),
-    "3 bundle small orders": (275, 400, 0.563, 0.840),
-    "8 notify real failures": (150, 300, 0.409, 0.611),
-    "9 track every item": (225, 1000, 0.123, 0.275),
-}
+Without risk, the return is the benefit divided by the cost: in the first row, $950 / 1200 = 0.79$. With risk, the final column is the midpoint between the worst and the best return: $(0.119 + 0.790) / 2 = 0.45$.
 
-print(f"{'strategy':24} without risk  with risk")
-for name, (gain, cost, worst, best) in STRATEGIES.items():
-    before = gain / cost
-    after = (worst + best) / 2
-    print(f"{name:24} {before:12.2f} {after:10.2f}")
-```
+| Strategy | Benefit | Cost | Without risk | Worst | Best | With risk |
+|---|---|---|---|---|---|---|
+| 1 store order at once | 950 | 1,200 | 0.79 | 0.119 | 0.790 | 0.45 |
+| 2 split large orders | 200 | 400 | 0.50 | 0.409 | 0.611 | 0.51 |
+| 3 bundle small orders | 275 | 400 | 0.69 | 0.563 | 0.840 | 0.70 |
+| 8 notify real failures | 150 | 300 | 0.50 | 0.409 | 0.611 | 0.51 |
+| 9 track every item | 225 | 1,000 | 0.23 | 0.123 | 0.275 | 0.20 |
 
 The leader fell to fourth place. The third strategy, more modest and with no listed risk, took the lead. The report goes further and works out the chance that each ordering is wrong: the probability that the old leader is better than the new one came to 23%. The practical rule it offers is a good one: if that probability between two options falls between 40% and 60%, spend more effort on estimating rather than choosing [@kazman2002, p. 20].
 
@@ -301,8 +242,8 @@ The leader fell to fourth place. The third strategy, more modest and with no lis
 Notice two details of method. The team used votes in multiples of five, because it felt that more precision was not justified [@kazman2002, p. 11]. And it settled the weights by consensus, talking, instead of voting separately as the method asked [@kazman2002, p. 11]. The second choice has a price, which the part "Break it on purpose" discusses.
 
 # linhas
-## Inside line 9
-Line 9 of the program multiplies and adds. Everything good and everything dangerous about the method is there. This part proves four facts about that line.
+## Inside the sum
+The lesson's sum multiplies each score by its weight and adds up. Everything good and everything dangerous about the method is there. This part proves four facts about that sum.
 
 ## Fact 1: a dominated option never wins
 ::: lema A dominated option loses with any weights
@@ -347,26 +288,15 @@ This matters because the balanced design is often what people want. Someone who 
 ## Fact 3: a poor competitor can change the winner
 The scores from 1 to 5 in this lesson were given by people. Many spreadsheets calculate them: the worst option gets 0, the best gets 1, and the rest fall in between, in proportion. It looks more objective. See what happens when a third proposal arrives, an expensive one that nobody intends to hire.
 
-```python rodar
-COST = {
-    "A": 100,
-    "B": 200,
-}  # thousand pounds a year; less is better
-TIME = {"A": 9, "B": 6}  # months; less is better
+A costs 100 thousand pounds a year and takes 9 months. B costs 200 thousand and takes 6. Cost weighs 0.6, and time 0.4. In comes C, which costs 600 thousand and takes 8 months.
 
+| Proposal | Cost, A and B only | Time, A and B only | Total | Cost, with C | Time, with C | Total with C |
+|---|---|---|---|---|---|---|
+| A | 1 | 0 | 0.6 | 1 | 0 | 0.6 |
+| B | 0 | 1 | 0.4 | 0.8 | 1 | 0.88 |
+| C |  |  |  | 0 | 0.33 | 0.13 |
 
-def score(values, who):
-    worst, best = max(values.values()), min(values.values())
-    return (worst - values[who]) / (worst - best)
-
-
-def board(cost, time):
-    return {who: round(0.6 * score(cost, who) + 0.4 * score(time, who), 2) for who in cost}
-
-
-print("A and B only:", board(COST, TIME))
-print("with dear C: ", board(COST | {"C": 600}, TIME | {"C": 8}))
-```
+The score that changes is B's cost. With two proposals, B is the worst and gets 0. With C, the range runs from 100 to 600, and B gets $(600 - 200) / 500 = 0.8$. The total becomes $0.6 \times 0.8 + 0.4 \times 1 = 0.88$.
 
 With two proposals, A wins by 0.6 to 0.4. In comes C, which costs six times as much as A, and B moves ahead, by 0.88 to 0.6. Nothing about A or B has changed. C beats nobody.
 
@@ -377,7 +307,7 @@ The literature calls the phenomenon rank reversal, and it gave rise to one of th
 ::: debate Is a change of order always a flaw?
 David Zalkind separates two cases [@zalkind2008, p. 2-5]. In the first, the new option **brings information**. He recalls a story from Luce and Raiffa: in an unfamiliar restaurant, a customer orders salmon, to be on the safe side. The waiter comes back and says there are also snails and frogs' legs. The customer detests both and, even so, switches from salmon to steak. It makes sense: a restaurant that serves snails probably knows how to cook a steak. In the second case, the change is an **artefact of the calculation**, and then it is a flaw.
 
-The program above shows the second case. A real expensive proposal could produce the first, if it revealed, for example, that A had left maintenance out of its quote.
+The sum above shows the second case. A real expensive proposal could produce the first, if it revealed, for example, that A had left maintenance out of its quote.
 :::
 
 The defence is to fix the scale before opening the proposals: "100 thousand is worth 5, 600 thousand is worth 1". Then one more competitor does not move the ruler.
@@ -387,33 +317,16 @@ In 1979 Robyn Dawes brought together studies in which a sum with **equal** weigh
 
 His thesis is not that experts are useless. People are good at choosing *what* to look at and at coding it. They are poor at combining many pieces of information in their heads [@dawes1979, p. 573]. A good division of labour leaves the criteria and the scores to people, and the adding up to the calculation.
 
-It is tempting to conclude that discussing weights in architecture is a waste of time. Two reasons stand in the way. The first is that Dawes had an outcome to check against, the later rating. In architecture we almost never know what would have happened with the rejected option. The second lies in a caveat in the paper itself: insensitivity to weights seems to hold as long as the variables are not negatively correlated with one another [@dawes1979, p. 577].
+It is tempting to conclude that discussing weights in architecture is a waste of time. Two reasons stand in the way. The first is that Dawes had an outcome to check against, the later rating. In architecture we almost never know what would have happened with the rejected option. The second lies in a caveat in the paper itself: insensitivity to weights seems to hold as long as the measures are not negatively correlated with one another [@dawes1979, p. 577].
 
-And that is exactly the situation of the finalists in a decision. The program generates every option with two scores from 1 to 5 and a sum of up to 7, to imitate a limited budget. Then it discards the dominated ones.
+And that is exactly the situation of the finalists in a decision. Write down every option with two scores from 1 to 5 and a sum of up to 7, to imitate a limited budget. Then cross out the dominated ones.
 
-```python rodar
-from itertools import product
-from statistics import correlation
+| Group | How many | Which | Correlation between the scores |
+|---|---|---|---|
+| all | 19 | from (1, 1) to (5, 2) | -0.38 |
+| finalists | 4 | (2, 5), (3, 4), (4, 3) and (5, 2) | -1.00 |
 
-
-def not_dominated(options):
-    def worse(a, b):
-        return a != b and all(x <= y for x, y in zip(a, b))
-
-    return [a for a in options if not any(worse(a, b) for b in options)]
-
-
-# every option with two scores from 1 to 5 and a sum of up to 7
-everything = [o for o in product(range(1, 6), repeat=2) if sum(o) <= 7]
-finalists = not_dominated(everything)
-for name, group in [
-    ("all", everything),
-    ("finalists", finalists),
-]:
-    link = correlation(*zip(*group))
-    print(f"{name}: {len(group)} options, correlation {link:.2f}")
-print("finalists:", finalists)
-```
+Check the finalists by hand: in every one, the sum is 7. Going up a point on one score means going down a point on the other.
 
 Among all the options, the correlation is already negative, because of the limit. Among those that remain after the discarding, it is the worst possible: each point gained on one criterion costs a point on the other. **The better you are at removing poor options, the more the weights decide on their own.** This conclusion is the lesson's, not Dawes's. It joins his caveat to the definition of dominance.
 

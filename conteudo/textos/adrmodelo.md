@@ -74,7 +74,7 @@ Nenhuma dessas regras diz "três". O número é um acordo prático para uma deci
 
 E mais opções ajudam? Há pistas, de qualidades diferentes. Paul Nutt estudou 358 decisões em organizações de médio e grande porte nos Estados Unidos e no Canadá. Relatou que metade fracassou, e ligou os fracassos a gestores que impunham a solução, limitavam a busca de alternativas e usavam poder para executá-la [@nutt1999]. John Ruple e Mark Capone analisaram estudos de impacto de campos de petróleo e gás em quatro estados americanos: os que consideraram mais alternativas terminaram com reduções maiores do impacto ambiental [@ruple2016].
 
-Os dois estudos mostram associação. Uma equipe com tempo, dinheiro e abertura provavelmente estuda mais opções **e** decide melhor por outros motivos. Lemos os resumos desses dois trabalhos, e não os textos completos. A seção "Veja rodar" traz um argumento que não depende deles.
+Os dois estudos mostram associação. Uma equipe com tempo, dinheiro e abertura provavelmente estuda mais opções **e** decide melhor por outros motivos. Lemos os resumos desses dois trabalhos, e não os textos completos. A seção "Veja acontecer" traz um argumento que não depende deles.
 
 ## Ficar como está é uma opção e também uma régua
 A primeira opção do ADR 12 é a regra copiada nos três canais. É o que a cooperativa já faz. Ela cumpre dois papéis que convém separar.
@@ -111,7 +111,7 @@ A razão, "porque abre na falta de luz", também é boa de um jeito discreto. El
 
 **A ata não diz quem faltou.** Talvez a moradora que usa cadeira de rodas tivesse pedido uma quarta opção, com abertura automática. A lista de opções parece neutra e já é uma decisão. Voltaremos a isso.
 
-**A condição "2 mil por ano" foi escolhida por quem?** Pode ser metade do preço de um portão novo, e então faz sentido. Pode ser um número que soou bem. A ata não conta, e daqui a dois anos alguém vai discutir se 1.900 é "quase". Um limite com a conta ao lado acaba com essa discussão. Na seção "Veja rodar", ele sai da comparação entre as opções.
+**A condição "2 mil por ano" foi escolhida por quem?** Pode ser metade do preço de um portão novo, e então faz sentido. Pode ser um número que soou bem. A ata não conta, e daqui a dois anos alguém vai discutir se 1.900 é "quase". Um limite com a conta ao lado acaba com essa discussão. Na seção "Veja acontecer", ele sai da comparação entre as opções.
 
 # preveja
 ## Quantas opções um documento oficial costuma ter?
@@ -157,22 +157,18 @@ O ADR 12 manda rever se o serviço parar mais de 40 minutos em um mês. Por que 
 
 Os valores são inventados. Cada divergência afeta 120 pedidos, e corrigir cada um custa R\$ 18 entre devolução e atendimento. O serviço custa R\$ 900 por mês para operar, mais R\$ 4.800 por ano para pagar a construção. Cada minuto parado custa R\$ 30 em pedidos perdidos. A tabela do dia custa R\$ 1.200 por ano. Nos 70 dias em que a chuva muda o preço à tarde, 25 pedidos saem com valor errado.
 
-```python rodar
-def custo_anual(parado, episodios=14, chuva=70):
-    copiada = episodios * 120 * 18
-    unico = 900 * 12 + 4_800 + parado * 12 * 30
-    tabela = 1_200 + chuva * 25 * 18
-    return copiada, unico, tabela
+O serviço soma três parcelas: 12 × 900 = 10.800 para operar, 4.800 da construção e 12 × 30 = 360 por ano para cada minuto parado por mês. A regra copiada custa 14 × 120 × 18 = 30.240. A tabela custa 1.200 + 70 × 25 × 18 = 32.700. Em reais por ano:
 
+| minutos parados por mês | regra copiada | serviço único | tabela do dia |
+|---|---|---|---|
+| 0 | 30.240 | 15.600 | 32.700 |
+| 12 | 30.240 | 19.920 | 32.700 |
+| 30 | 30.240 | 26.400 | 32.700 |
+| 40 | 30.240 | 30.000 | 32.700 |
+| 41 | 30.240 | 30.360 | 32.700 |
+| 60 | 30.240 | 37.200 | 32.700 |
 
-print("minutos/mês   copiada   único   tabela")
-for minutos in [0, 12, 30, 40, 41, 60]:
-    a, b, c = custo_anual(minutos)
-    print(f"{minutos:11} {a:9,} {b:7,} {c:8,}")
-
-limite = (14 * 120 * 18 - 900 * 12 - 4_800) / (12 * 30)
-print(f"empate com a regra copiada: {limite:.1f} minutos")
-```
+O empate com a regra copiada sai em uma linha: (30.240 − 15.600) ÷ 360 = 14.640 ÷ 360 = **40,7 minutos por mês**.
 
 Leia por coluna. A regra copiada custa sempre o mesmo. A tabela também. Só o serviço muda com o tempo parado, e cruza a linha da regra copiada um pouco depois de 40 minutos por mês.
 
@@ -183,47 +179,32 @@ Leia por coluna. A regra copiada custa sempre o mesmo. A tabela também. Só o s
 ```
 
 ## As outras duas condições saem do mesmo lugar
-A parte de arquitetura desta aula dá três motivos para rever: o tempo parado, sobrar um canal só e o preço passar a ser fixo no mês. Confira cada um no programa.
+A parte de arquitetura desta aula dá três motivos para rever: o tempo parado, sobrar um canal só e o preço passar a ser fixo no mês. Confira cada um na conta, no papel ou em uma planilha.
 
-- **Um canal só.** Troque `episodios` por 0. Sem três cópias, não há divergência, e a regra copiada custa zero.
-- **Preço fixo no mês.** Troque `chuva` por 0. A tabela passa a custar 1.200 e vence com folga.
+- **Um canal só.** Troque as 14 divergências por 0. Sem três cópias, não há divergência, e a regra copiada custa zero.
+- **Preço fixo no mês.** Troque os 70 dias de chuva por 0. A tabela passa a custar 1.200 e vence com folga.
 
-Cada condição é uma variável que, mudando, troca a primeira colocada. Dá para fazer isso com todas de uma vez.
+Cada condição é um número que, mudando, troca a primeira colocada. Dá para fazer isso com todas de uma vez.
 
 ## Qual número decide de verdade?
-A comparação entre o serviço e a regra copiada depende de sete números. Para cada um, com os outros parados, o programa procura o valor em que a vantagem do serviço chega a zero.
+A comparação entre o serviço e a regra copiada depende de sete números. Para cada um, com os outros parados, procuramos o valor em que a vantagem do serviço chega a zero.
 
-```python rodar
-BASE = {
-    "divergências por ano": 14,
-    "pedidos por divergência": 120,
-    "correção por pedido": 18,
-    "operação por mês": 900,
-    "construção por ano": 4800,
-    "minutos parados por mês": 12,
-    "perda por minuto": 30,
-}
+Hoje o serviço está na frente por 30.240 − 19.920 = 10.320 reais por ano. A pergunta, para cada número, é quanto ele precisa mudar para comer essa vantagem. Dois exemplos feitos à mão:
 
+- **Divergências.** Cada uma custa 120 × 18 = 2.160. A regra copiada empata com o serviço em 19.920 ÷ 2.160 = 9,2 divergências por ano.
+- **Operação.** Cada real a mais por mês custa 12 por ano. A vantagem some com 10.320 ÷ 12 = 860 reais a mais por mês, ou seja, em 900 + 860 = 1.760.
 
-def vantagem(v):
-    d, pedidos, correcao, operar, obra, parado, perda = v.values()
-    servico = operar * 12 + obra + parado * 12 * perda
-    return d * pedidos * correcao - servico
+Os sete, com a mesma conta:
 
-
-def virada(nome):
-    # a vantagem é uma reta em cada número: duas contas resolvem
-    antes = vantagem(BASE)
-    passo = vantagem(BASE | {nome: BASE[nome] + 1}) - antes
-    return BASE[nome] - antes / passo
-
-
-print(f"vantagem do serviço hoje: {vantagem(BASE):,} por ano")
-for nome, valor in BASE.items():
-    v = virada(nome)
-    vezes = v / valor
-    print(f"{nome:24} {valor:5}  vira em {v:8.1f} {vezes:5.1f}x")
-```
+| número | hoje | vira em | quantas vezes o de hoje |
+|---|---|---|---|
+| divergências por ano | 14 | 9,2 | 0,7 |
+| pedidos por divergência | 120 | 79 | 0,7 |
+| correção por pedido, em reais | 18 | 11,9 | 0,7 |
+| operação por mês, em reais | 900 | 1.760 | 2,0 |
+| construção por ano, em reais | 4.800 | 15.120 | 3,1 |
+| minutos parados por mês | 12 | 40,7 | 3,4 |
+| perda por minuto, em reais | 30 | 101,7 | 3,4 |
 
 A última coluna diz quantas vezes o número precisa crescer ou encolher para virar a decisão. Perto de 1 é frágil. Longe de 1 é folgado.
 
@@ -243,65 +224,48 @@ A aula [aula:tradeoff] faz a conta parecida para pesos e notas. A diferença é 
 ## O gatilho dispara à toa com que frequência?
 A conta do empate usa uma **média** por mês. O gatilho olha **um mês**. As duas coisas parecem iguais e não são. Um serviço bom, com média de 20 minutos, pode ter um mês ruim.
 
-O programa supõe paradas que chegam ao acaso, 1,6 por mês em média, com duração também variável. É um modelo comum e simplificado, com números inventados.
+Para saber com que frequência, suponha paradas que chegam ao acaso, 1,6 por mês em média, com duração que também muda. É um modelo comum e simplificado, com números inventados.
 
-```python rodar
-from math import exp
-from math import factorial as fat
+Comece pelo serviço bom, com paradas de 12,5 minutos em média: 1,6 × 12,5 = 20 minutos por mês. Para cada número de paradas, multiplique a chance de o mês ter aquele número pela chance de elas somarem mais de 40 minutos.
 
-PARADAS = 1.6  # paradas por mês, em média
+| paradas no mês | chance de acontecer | chance de somarem mais de 40 | as duas juntas |
+|---|---|---|---|
+| nenhuma | 20,2% | 0% | 0% |
+| 1 | 32,3% | 4,1% | 1,3% |
+| 2 | 25,8% | 17,1% | 4,4% |
+| 3 | 13,8% | 38,0% | 5,2% |
+| 4 | 5,5% | 60,3% | 3,3% |
+| 5 ou mais | 2,4% | cerca de 81% | 1,9% |
 
+A última coluna soma 1,3 + 4,4 + 5,2 + 3,3 + 1,9 = 16,1%. Perto de 16% dos meses passam do limite. Em um ano, a chance de **nenhum** passar é 0,84 multiplicado por si mesmo 12 vezes, cerca de 12%. Logo, a chance de ao menos um alarme é de 88%.
 
-def passa_de(limite, duracao):
-    chance = 0.0
-    for n in range(1, 40):
-        vir_n = exp(-PARADAS) * PARADAS**n / fat(n)
-        x = limite / duracao
-        mais = sum(exp(-x) * x**k / fat(k) for k in range(n))
-        chance += vir_n * mais
-    return chance
+A mesma conta, com paradas duas vezes mais longas, dá a segunda linha:
 
+| média do serviço por mês | um mês acima de 40 | algum mês em 12 |
+|---|---|---|
+| 20 minutos | 16% | 88% |
+| 40 minutos | 38% | mais de 99% |
 
-print("média do mês   um mês acima de 40   algum em 12")
-for duracao in [12.5, 25.0]:
-    p = passa_de(40, duracao)
-    media = PARADAS * duracao
-    print(f"{media:8.0f} min {p:16.0%} {1 - (1 - p) ** 12:15.0%}")
-```
-
-Um serviço que para 20 minutos por mês em média, metade do limite, passa de 40 em um de cada seis meses. Em um ano, é quase certo que o alarme toque ao menos uma vez.
+Um serviço que para 20 minutos por mês em média, metade do limite, passa de 40 em um de cada seis meses. Em nove de cada dez anos, mais ou menos, o alarme toca ao menos uma vez.
 
 O gatilho está errado? Depende do que ele manda fazer. "Rever" quer dizer abrir a conta de novo, e isso custa uma hora. "Trocar de solução" seria outra história. A frase do registro precisa dizer qual das duas. Se a revisão for cara, use a média de três meses, que oscila menos. A aula [aula:discordar] calcula os dois erros de um alarme, tocar à toa e tocar tarde.
 
 ## Quanto vale a terceira opção
 Volte à regra das três opções, agora com uma conta. Suponha que as opções possíveis variem em valor e que a equipe as estime com algum erro. Ela escolhe a de maior nota. O que muda quando a lista cresce?
 
-```python rodar
-import random
+Repetimos essa escolha 40 mil vezes, por sorteio, para cada tamanho de lista. As opções valem 100 em média e diferem entre si com desvio de 10. A estimativa erra com desvio de 15. Os números são inventados, e a tabela traz as médias:
 
-ESPALHA = 10  # quanto as opções diferem de verdade
-ERRO = 15  # quanto a estimativa erra
+| opções comparadas | prometido, a nota da vencedora | entregue, o valor verdadeiro | decepção |
+|---|---|---|---|
+| 1 | 100 | 100 | 0 |
+| 2 | 110 | 103 | 7 |
+| 3 | 115 | 105 | 11 |
+| 5 | 121 | 106 | 14 |
+| 8 | 126 | 108 | 18 |
 
+A decepção foi calculada antes do arredondamento: com três opções, 115,29 − 104,75 = 10,54.
 
-def escolher(quantas, vezes=40_000):
-    sorteio = random.Random(7)
-    prometido = real = 0.0
-    for _ in range(vezes):
-        opcoes = []
-        for _ in range(quantas):
-            valor = sorteio.gauss(100, ESPALHA)
-            opcoes.append((valor + sorteio.gauss(0, ERRO), valor))
-        nota, valor = max(opcoes)
-        prometido += nota
-        real += valor
-    return prometido / vezes, real / vezes
-
-
-print("opções  prometido  entregue  decepção")
-for quantas in [1, 2, 3, 5, 8]:
-    p, r = escolher(quantas)
-    print(f"{quantas:6} {p:10.0f} {r:9.0f} {p - r:9.0f}")
-```
+Dá para ver o efeito com dados de jogo. Suponha três opções que valem exatamente 100. A nota de cada uma é 100 mais o resultado de um dado, menos 3,5, que é a média do dado. Jogue três vezes e fique com a maior nota. Repita umas vinte vezes. O maior de três dados dá perto de 5 em média, então a vencedora promete cerca de 101,5 e entrega 100.
 
 A coluna "entregue" é o valor verdadeiro da opção escolhida. Com uma opção só, vale 100 em média. Com duas, 103. Com três, 105. Com oito, 108. **Cada opção a mais ajuda, e ajuda menos do que a anterior.** Passar de uma para três rende 5 pontos. Passar de três para oito rende mais 3, com cinco análises a pagar.
 
@@ -336,7 +300,7 @@ A desigualdade fica estrita sempre que há alguma chance de a estimativa colocar
 
 O que fazer na página? Três coisas, todas baratas.
 
-**Desconte a vencedora.** No modelo do programa, há uma regra exata. O valor esperado de uma opção, dada a nota $v$, é $100 + \frac{10^2}{10^2 + 15^2}(v - 100)$. A fração vale 0,31. Uma nota 115 vira 104,6. Fora do modelo, a fração não é conhecida. A direção é: quanto pior a estimativa, mais perto da média você deve ficar.
+**Desconte a vencedora.** No modelo do sorteio, há uma regra exata. O valor esperado de uma opção, dada a nota $v$, é $100 + \frac{10^2}{10^2 + 15^2}(v - 100)$. A fração vale 0,31. Uma nota 115 vira 104,6. Fora do modelo, a fração não é conhecida. A direção é: quanto pior a estimativa, mais perto da média você deve ficar.
 
 **Escreva a consequência como faixa, e não como a nota da reunião.** "Entre 16 e 27 mil por ano" sobrevive ao primeiro ano. "Vai custar 15.600" não.
 
@@ -674,7 +638,7 @@ O registro precisa dizer **quem são** essas famílias. O custo de R\$ 40 é da 
 Quatro fornecedores foram avaliados. As notas de economia prevista, em milhares por ano, são 60, 72, 75 e 110. A experiência da empresa com estimativas desse tipo indica desvio de erro em torno de 30. A equipe acredita que fornecedores assim diferem, de verdade, com desvio de 15 em torno de uma média próxima de 80. Que valor você escreveria nas consequências para o de nota 110? A ordem muda? E se só essa estimativa tivesse sido feita com um piloto, com erro de 8?
 :::
 ::: solucao
-Com a fórmula da seção "Veja rodar", a fração é 15² ÷ (15² + 30²) = 225 ÷ 1.125 = 0,20. O valor esperado é 80 + 0,20 × 30 = **86**. Escreva "esperamos perto de 86 mil, e não 110 mil".
+Com a fórmula da seção "Veja acontecer", a fração é 15² ÷ (15² + 30²) = 225 ÷ 1.125 = 0,20. O valor esperado é 80 + 0,20 × 30 = **86**. Escreva "esperamos perto de 86 mil, e não 110 mil".
 
 A ordem não muda: com a mesma fração para todas, encolher preserva a posição. As outras viram 76, 78,4 e 79. A vantagem, que parecia de 35 mil sobre a segunda, cai para 7 mil. Diferença de prazo ou de risco pode decidir.
 
@@ -731,7 +695,7 @@ Escreva o ADR em até uma página, com três opções, e diga o que você faria 
 
 **Todas as razoáveis.** As leis ambientais falam em todas as alternativas, no caso brasileiro [@conama1986, art. 5º], ou em uma faixa razoável, no americano [@usc4332].
 
-**Em que condição cada um tem razão.** O número certo depende de três coisas: quanto as opções podem diferir em valor, quanto custa analisar mais uma e quanto dura a decisão. Um projeto público de vinte anos justifica cinco análises. Um ADR de um time, em geral, não. O modelo da seção "Veja rodar" mostra o ganho diminuindo a cada opção. Ele não diz onde parar sem os seus números. A parte em que todos concordam é mais útil do que o número: **deixar como está entra sempre**.
+**Em que condição cada um tem razão.** O número certo depende de três coisas: quanto as opções podem diferir em valor, quanto custa analisar mais uma e quanto dura a decisão. Um projeto público de vinte anos justifica cinco análises. Um ADR de um time, em geral, não. O modelo da seção "Veja acontecer" mostra o ganho diminuindo a cada opção. Ele não diz onde parar sem os seus números. A parte em que todos concordam é mais útil do que o número: **deixar como está entra sempre**.
 :::
 
 ## Conta ou conversa?

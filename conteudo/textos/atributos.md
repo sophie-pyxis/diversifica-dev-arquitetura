@@ -183,20 +183,16 @@ Aplique ao ensaio. Com dez envios, 95% exige que os dez caibam. A fila tem o pio
 A regra prática: antes de refinar o número, meça os candidatos. Se nenhum está perto do limite, feche a reunião. Se um está em 2,9 e o limite é 3, aí sim, cada décimo importa.
 
 ## Uma palavra que falta muda a espera de zero para quatro minutos
-"Quatro mil famílias entram juntas." Quanto dura "juntas"? A pergunta parece implicância. Rode a conta com três janelas. A capacidade de gravação, 13 por segundo, é inventada.
+"Quatro mil famílias entram juntas." Quanto dura "juntas"? A pergunta parece implicância. Faça a conta com quatro janelas. A capacidade de gravação, 13 por segundo, é inventada.
 
-```python rodar
-FAMILIAS = 4000
-GRAVA = 13  # gravações por segundo no banco
+Em 4 minutos há 240 segundos, e o banco grava $13 \times 240 = 3120$ envios. Faltam $4000 - 3120 = 880$, que levam mais $880 / 13 = 68$ segundos. É a espera da última pessoa.
 
-for minutos in (10, 5, 4, 1):
-    janela = minutos * 60
-    chegam = FAMILIAS / janela
-    # a fila cresce enquanto a chegada vence a gravação
-    parados = max(0, FAMILIAS - GRAVA * janela)
-    espera = parados / GRAVA
-    print(f"em {minutos} min: chegam {chegam:.1f}/s, a última espera {espera:.0f} s")
-```
+| Janela | Chegam por segundo | A última pessoa espera |
+|---|---|---|
+| 10 minutos | 6,7 | 0 segundos |
+| 5 minutos | 13,3 | 8 segundos |
+| 4 minutos | 16,7 | 68 segundos |
+| 1 minuto | 66,7 | 248 segundos |
 
 O modelo é o mais simples possível: as chegadas são uniformes, o banco grava em ritmo constante, e a fila cresce quando chega mais do que sai. Com as mesmas 4 mil famílias e o mesmo banco, a última pessoa espera nada, 8 segundos ou mais de quatro minutos. O número de famílias sozinho não descrevia a carga.
 
@@ -288,30 +284,19 @@ $$ n \ge \frac{\ln \alpha}{\ln q} $$
 Se a proporção real fosse $p < q$, a chance de ver $n$ acertos em $n$ seria $p^n < q^n$. Pedir que essa chance seja no máximo $\alpha$ para todo $p < q$ equivale a pedir $q^n \le \alpha$. Tirando o logaritmo, $n \ln q \le \ln \alpha$. Como $\ln q < 0$, dividir inverte a desigualdade: $n \ge \ln \alpha / \ln q$.
 :::
 
-Para $q = 0{,}95$ e $\alpha = 0{,}05$, dá 58,4. São 59 envios, todos dentro do limite. O programa calcula também o que acontece quando se aceita alguma falha, e mostra um lado que quase ninguém olha: a chance de **reprovar um sistema bom**.
+Para $q = 0{,}95$ e $\alpha = 0{,}05$, dá 58,4. São 59 envios, todos dentro do limite. A mesma conta, feita com a distribuição binomial, diz o que acontece quando se aceita alguma falha. Ela mostra um lado que quase ninguém olha: a chance de **reprovar um sistema bom**.
 
-```python rodar
-from math import comb
+A primeira linha sai de uma calculadora. Se o sistema cumpre 98% das vezes, a chance de 59 envios seguidos dentro do limite é $0{,}98^{59} = 30\%$. Se cumpre 99%, é $0{,}99^{59} = 55\%$.
 
+| Lentos aceitos | Envios | Passa, se cumpre 98% | Passa, se cumpre 99% |
+|---|---|---|---|
+| 0 | 59 | 30% | 55% |
+| 1 | 93 | 44% | 76% |
+| 3 | 153 | 63% | 93% |
+| 10 | 336 | 92% | 100% |
+| 38 | 991 | 100% | 100% |
 
-def aceita(n, falhas, ruim):
-    """Chance de ver até `falhas` lentos em n envios."""
-    return sum(comb(n, i) * ruim**i * (1 - ruim) ** (n - i) for i in range(falhas + 1))
-
-
-def tamanho(falhas):
-    n = falhas + 1
-    while aceita(n, falhas, 0.05) > 0.05:
-        n += 1
-    return n
-
-
-print("lentos  envios  passa se 98% real  se 99% real")
-for f in (0, 1, 3, 10, 38):
-    n = tamanho(f)
-    print(f"{f:6} {n:7} {aceita(n, f, 0.02):18.0%} {aceita(n, f, 0.01):12.0%}")
-print(f"10 de 10 com 95% real: {aceita(10, 0, 0.05):.0%}")
-```
+E o ensaio da aula, com 10 de 10? Um sistema que cumpre exatamente 95% passaria nele em $0{,}95^{10} = 60\%$ das vezes.
 
 Com 59 envios e nenhuma falha aceita, um sistema que cumpre 99% das vezes é reprovado em quase metade dos ensaios. O teste protege contra o sistema ruim e castiga o bom. Com 991 envios e até 38 lentos, os dois erros ficam raros. Um ensaio pequeno não é uma versão barata do grande. Ele responde a uma pergunta mais fraca.
 
@@ -320,7 +305,7 @@ Com 59 envios e nenhuma falha aceita, um sistema que cumpre 99% das vezes é rep
 ```
 
 ::: experimento Faça com a sua última medição
-Pegue um requisito com percentual e um relatório de teste. Conte os envios medidos e os que passaram do limite. Coloque os dois números na função `aceita`, com o último argumento igual à parte que o requisito tolera, como 0,05. Se o resultado for maior que 0,05, o ensaio não provou o que o relatório diz. Repita com o dobro de envios.
+Pegue um requisito com percentual e um relatório de teste. Conte os envios medidos e os que passaram do limite. Uma planilha tem a distribuição binomial acumulada pronta: informe quantos passaram do limite, quantos foram medidos e a parte que o requisito tolera, como 0,05. Se o resultado for maior que 0,05, o ensaio não provou o que o relatório diz. Repita com o dobro de envios.
 :::
 
 A conta supõe envios **independentes**, e essa é a suposição mais frágil. Mil envios feitos em um mesmo minuto, na mesma máquina, compartilham o mesmo soluço da rede. Valem bem menos do que mil envios espalhados em dez ensaios, em dias diferentes. Diga sempre quantos ensaios foram feitos, além de quantos envios.

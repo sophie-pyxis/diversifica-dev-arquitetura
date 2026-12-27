@@ -183,20 +183,16 @@ Apply it to the rehearsal. With ten submissions, 95% requires all ten to fit. Th
 The practical rule: before refining the number, measure the candidates. If none is close to the limit, close the meeting. If one is at 2.9 and the limit is 3, then yes, every tenth matters.
 
 ## One missing word changes the wait from zero to four minutes
-"Four thousand families arrive together." How long does "together" last? The question sounds like nitpicking. Run the sum with several windows. The writing capacity, 13 per second, is invented.
+"Four thousand families arrive together." How long does "together" last? The question sounds like nitpicking. Do the sum with four windows. The writing capacity, 13 per second, is invented.
 
-```python rodar
-FAMILIES = 4000
-WRITES = 13  # writes per second in the database
+In 4 minutes there are 240 seconds, and the database writes $13 \times 240 = 3120$ submissions. That leaves $4000 - 3120 = 880$, which take another $880 / 13 = 68$ seconds. That is how long the last person waits.
 
-for minutes in (10, 5, 4, 1):
-    window = minutes * 60
-    arrive = FAMILIES / window
-    # the line grows while arrivals beat the writes
-    waiting = max(0, FAMILIES - WRITES * window)
-    delay = waiting / WRITES
-    print(f"in {minutes} min: {arrive:.1f}/s arrive, the last one waits {delay:.0f} s")
-```
+| Window | Arrivals per second | The last person waits |
+|---|---|---|
+| 10 minutes | 6.7 | 0 seconds |
+| 5 minutes | 13.3 | 8 seconds |
+| 4 minutes | 16.7 | 68 seconds |
+| 1 minute | 66.7 | 248 seconds |
 
 The model is as plain as it can be: arrivals are uniform, the database writes at a steady pace, and the line grows when more arrives than leaves. With the same 4,000 families and the same database, the last person waits nothing, 8 seconds or more than four minutes. The number of families alone did not describe the load.
 
@@ -288,30 +284,19 @@ $$ n \ge \frac{\ln \alpha}{\ln q} $$
 If the true proportion were $p < q$, the chance of seeing $n$ successes in $n$ would be $p^n < q^n$. Asking for that chance to be at most $\alpha$ for every $p < q$ amounts to asking for $q^n \le \alpha$. Taking logarithms, $n \ln q \le \ln \alpha$. Since $\ln q < 0$, dividing reverses the inequality: $n \ge \ln \alpha / \ln q$.
 :::
 
-For $q = 0.95$ and $\alpha = 0.05$, it gives 58.4. That is 59 submissions, all within the limit. The program also works out what happens when some failures are accepted, and shows a side that hardly anyone looks at: the chance of **failing a good system**.
+For $q = 0.95$ and $\alpha = 0.05$, it gives 58.4. That is 59 submissions, all within the limit. The same sum, done with the binomial distribution, says what happens when some failures are accepted. It shows a side that hardly anyone looks at: the chance of **failing a good system**.
 
-```python rodar
-from math import comb
+The first row comes out of a calculator. If the system complies 98% of the time, the chance of 59 submissions in a row within the limit is $0.98^{59} = 30\%$. If it complies 99% of the time, it is $0.99^{59} = 55\%$.
 
+| Late ones accepted | Submissions | Passes, if 98% true | Passes, if 99% true |
+|---|---|---|---|
+| 0 | 59 | 30% | 55% |
+| 1 | 93 | 44% | 76% |
+| 3 | 153 | 63% | 93% |
+| 10 | 336 | 92% | 100% |
+| 38 | 991 | 100% | 100% |
 
-def accept(n, slow, bad):
-    """Chance of seeing up to `slow` late ones out of n."""
-    return sum(comb(n, i) * bad**i * (1 - bad) ** (n - i) for i in range(slow + 1))
-
-
-def size(slow):
-    n = slow + 1
-    while accept(n, slow, 0.05) > 0.05:
-        n += 1
-    return n
-
-
-print("  late   total  passes if 98% true  if 99% true")
-for f in (0, 1, 3, 10, 38):
-    n = size(f)
-    print(f"{f:6} {n:7} {accept(n, f, 0.02):18.0%} {accept(n, f, 0.01):12.0%}")
-print(f"10 out of 10 with 95% true: {accept(10, 0, 0.05):.0%}")
-```
+And the lesson's rehearsal, with 10 out of 10? A system that complies exactly 95% of the time would pass it in $0.95^{10} = 60\%$ of cases.
 
 With 59 submissions and no failure accepted, a system that complies 99% of the time is failed in almost half of the rehearsals. The test protects against the bad system and punishes the good one. With 991 submissions and up to 38 late ones, both mistakes become rare. A small rehearsal is not a cheap version of the large one. It answers a weaker question.
 
@@ -320,7 +305,7 @@ With 59 submissions and no failure accepted, a system that complies 99% of the t
 ```
 
 ::: experimento Do it with your latest measurement
-Take a requirement with a percentage and a test report. Count the submissions measured and those that went past the limit. Put both numbers into the function `accept`, with the last argument equal to the share the requirement tolerates, such as 0.05. If the result is above 0.05, the rehearsal did not prove what the report says. Repeat with twice as many submissions.
+Take a requirement with a percentage and a test report. Count the submissions measured and those that went past the limit. A spreadsheet has the cumulative binomial distribution ready to use: enter how many went past the limit, how many were measured and the share the requirement tolerates, such as 0.05. If the result is above 0.05, the rehearsal did not prove what the report says. Repeat with twice as many submissions.
 :::
 
 The sum assumes **independent** submissions, and that is the most fragile assumption. A thousand submissions made in the same minute, on the same machine, share the same hiccup of the network. They are worth far less than a thousand spread over ten rehearsals, on different days. Always say how many rehearsals were run, as well as how many submissions.

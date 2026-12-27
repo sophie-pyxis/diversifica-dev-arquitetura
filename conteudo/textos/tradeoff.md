@@ -156,7 +156,7 @@ O palpite natural é que gente experiente erra menos nesse tipo de julgamento. K
 
 Os números são da tabela V do estudo [@borowa2025, p. 7] e excluem dois pares do piloto. Três resultados merecem atenção. O aumento dos riscos citados não foi estatisticamente significativo. O viés de confirmação, que é procurar só o que apoia a escolha já feita, também não caiu de modo significativo. E os profissionais mostraram **mais** vieses do que os estudantes, com e sem treino. O grupo que fez o estudo sugere que o apego ao sistema em que se trabalhou por anos explique isso [@borowa2025, p. 8-9].
 
-Os limites: as pessoas eram voluntárias, a classificação das falas depende de quem as lê, e contar frases enviesadas é uma simplificação do pensamento [@borowa2025, p. 10]. Também não se mediu se as decisões ficaram melhores. O estudo mostra que o *raciocínio* muda. É menos do que gostaríamos, e já justifica a linha "Preço" que o programa desta aula imprime.
+Os limites: as pessoas eram voluntárias, a classificação das falas depende de quem as lê, e contar frases enviesadas é uma simplificação do pensamento [@borowa2025, p. 10]. Também não se mediu se as decisões ficaram melhores. O estudo mostra que o *raciocínio* muda. É menos do que gostaríamos, e já justifica escrever o ponto fraco ao lado da escolha, como a aula pede.
 
 # rodar
 ## Quanto falta para a decisão virar
@@ -172,92 +172,42 @@ De um lado de $w_k^{*}$ vence $a$; do outro, vence $b$. Portanto, ao variar um p
 Trocar $w_k$ por $w_k + t$ muda a folga para $F + t\,d_k$, porque os outros termos não se alteram. Essa função de $t$ é uma reta com inclinação $d_k \ne 0$, e uma reta assim corta o zero uma única vez, em $t = -F/d_k$. O sinal da folga é um antes desse ponto e o oposto depois.
 :::
 
-```python rodar
-PESOS = {"cadeira única": 5, "prazo": 3, "custo": 2}
-PROPRIA = {"cadeira única": 5, "prazo": 3, "custo": 5}
-SERVICO = {"cadeira única": 4, "prazo": 5, "custo": 1}
+Na aula, $a$ é a reserva própria, $b$ é o serviço, e a folga é $F = 44 - 37 = 7$.
 
+| Critério | Peso hoje | Diferença entre as notas | Peso em que empata |
+|---|---|---|---|
+| cadeira única | 5 | 5 - 4 = 1 | 5 - 7 ÷ 1 = -2 (impossível) |
+| prazo | 3 | 3 - 5 = -2 | 3 + 7 ÷ 2 = 6,5 |
+| custo | 2 | 5 - 1 = 4 | 2 - 7 ÷ 4 = 0,25 |
 
-def ponto_de_virada(criterio):
-    folga = sum(PESOS[c] * (PROPRIA[c] - SERVICO[c]) for c in PESOS)
-    ganho = PROPRIA[criterio] - SERVICO[criterio]
-    return PESOS[criterio] - folga / ganho
-
-
-for criterio, peso in PESOS.items():
-    virada = ponto_de_virada(criterio)
-    aviso = "" if virada >= 0 else " (impossível)"
-    print(f"{criterio:14} hoje {peso} empata em {virada:.1f}{aviso}")
-```
-
-Três leituras saem daqui. No prazo, a virada está em 6,5: a direção teria de dar ao prazo mais peso do que à cadeira única. No custo, está em 0,2: o serviço só venceria se o custo quase não importasse. E na cadeira única, o ponto de empate é negativo. Como peso negativo não faz sentido, **nenhum peso de cadeira única muda essa escolha**. A reunião que discutir por uma hora se esse peso deve ser 4 ou 5 está discutindo algo que não decide nada.
+Três leituras saem daqui. No prazo, a virada está em 6,5: a direção teria de dar ao prazo mais peso do que à cadeira única. No custo, está em 0,25: o serviço só venceria se o custo quase não importasse. E na cadeira única, o ponto de empate é negativo. Como peso negativo não faz sentido, **nenhum peso de cadeira única muda essa escolha**. A reunião que discutir por uma hora se esse peso deve ser 4 ou 5 está discutindo algo que não decide nada.
 
 A tabela serve, então, para decidir *o que vale a pena discutir*. É um uso melhor do que o de dar a resposta.
 
 ## Todos os pesos de uma vez
-Mexer em um peso por vez não mostra o que acontece quando dois mudam juntos. Com três critérios, dá para testar tudo. O programa experimenta todos os pesos inteiros de 1 a 10 e conta quem vence. Depois, acrescenta o critério que faltava, "aguentar o pico", com notas inventadas para a aula.
+Mexer em um peso por vez não mostra o que acontece quando dois mudam juntos. Com três critérios, dá para testar tudo. Testamos todos os pesos inteiros de 1 a 10 e contamos quem vence. Depois, acrescentamos o critério que faltava, "aguentar o pico", com notas inventadas para a aula.
 
-```python rodar
-from itertools import product
+Dá para refazer em uma planilha com mil linhas, uma por combinação. A reserva própria vence o serviço quando o peso da cadeira, mais 4 vezes o do custo, passa de 2 vezes o do prazo. No pico, as notas são 2 para a reserva própria, 5 para a fila e 4 para o serviço, e as combinações passam a ser 10 mil.
 
-OPCOES = {
-    "reserva própria": (5, 3, 5),
-    "fila": (4, 2, 4),
-    "serviço": (4, 5, 1),
-}
+| Critérios | Reserva própria | Fila | Serviço | Empate |
+|---|---|---|---|---|
+| os três da aula | 874 | 0 | 110 | 16 |
+| os três e o pico | 3.810 | 3.441 | 2.301 | 448 |
 
+Na primeira linha da tabela, a fila tem zero vitórias em mil combinações. Era de esperar: ela é dominada, e a parte "Linha a linha" prova que nenhum peso a salva. Na segunda linha, a fila vence mais de um terço das vezes. **Um critério a mais fez o que nenhum ajuste de peso faria.**
 
-def vitorias(opcoes, criterios):
-    conta = {nome: 0 for nome in opcoes} | {"empate": 0}
-    for pesos in product(range(1, 11), repeat=criterios):
-        total = {nome: sum(p * n for p, n in zip(pesos, notas)) for nome, notas in opcoes.items()}
-        maior = max(total.values())
-        donas = [nome for nome in total if total[nome] == maior]
-        conta[donas[0] if len(donas) == 1 else "empate"] += 1
-    return conta
-
-
-print("três critérios:", vitorias(OPCOES, 3))
-pico = {"reserva própria": 2, "fila": 5, "serviço": 4}
-com_pico = {nome: OPCOES[nome] + (pico[nome],) for nome in OPCOES}
-print("com o pico:", vitorias(com_pico, 4))
-```
-
-Na primeira linha, a fila tem zero vitórias em mil combinações. Era de esperar: ela é dominada, e a parte "Linha a linha" prova que nenhum peso a salva. Na segunda linha, a fila vence mais de um terço das vezes. **Um critério a mais fez o que nenhum ajuste de peso faria.**
-
-Cuidado com a leitura dessas contagens. "Vence em 87% das combinações" não é "tem 87% de chance de ser a certa". A contagem trata todos os pesos de 1 a 10 como igualmente plausíveis, e isso é uma suposição do programa. O número serve para comparar a firmeza de duas decisões, não para anunciar certeza.
+Cuidado com a leitura dessas contagens. "Vence em 87% das combinações" não é "tem 87% de chance de ser a certa". A contagem trata todos os pesos de 1 a 10 como igualmente plausíveis, e isso é uma suposição da contagem. O número serve para comparar a firmeza de duas decisões, não para anunciar certeza.
 
 ## E se as notas estiverem erradas?
-Os pesos são opinião, e as notas também. "Prazo 3" veio da estimativa de alguém. O programa deixa cada nota subir ou descer um ponto, dentro da escala, e refaz a conta com os pesos da aula.
+Os pesos são opinião, e as notas também. "Prazo 3" veio da estimativa de alguém. Deixe cada nota subir ou descer um ponto, dentro da escala, e refaça a conta com os pesos da aula.
 
-```python rodar
-from itertools import product
+As notas 5, 3 e 5 da reserva própria viram $2 \times 3 \times 2 = 12$ combinações, porque o 5 só pode descer. As notas 4, 5 e 1 do serviço viram $3 \times 2 \times 2 = 12$. Juntas, são $12 \times 12 = 144$.
 
-PESOS = (5, 3, 2)
-PROPRIA = (5, 3, 5)
-SERVICO = (4, 5, 1)
-
-
-def faixa(nota):
-    return [n for n in (nota - 1, nota, nota + 1) if 1 <= n <= 5]
-
-
-def contar():
-    vence, empata, total = 0, 0, 0
-    for a in product(*map(faixa, PROPRIA)):
-        for b in product(*map(faixa, SERVICO)):
-            folga = sum(p * (x - y) for p, x, y in zip(PESOS, a, b))
-            vence += folga > 0
-            empata += folga == 0
-            total += 1
-    return vence, empata, total
-
-
-vence, empata, total = contar()
-print(f"{total} combinações de notas")
-print(f"reserva própria vence em {vence} ({vence / total:.0%})")
-print(f"empata em {empata}, perde em {total - vence - empata}")
-```
+| Resultado | Combinações | Parte do total |
+|---|---|---|
+| a reserva própria vence | 101 | 70% |
+| empate | 12 | 8% |
+| o serviço vence | 31 | 22% |
 
 A reserva própria vence em 70% das combinações. É uma vantagem, e está longe de ser unanimidade. Quem disser à direção que a decisão é "44 a 37" está mostrando uma precisão que as notas não têm. Quem disser "ela vence, a menos que tenhamos errado duas ou três notas para o mesmo lado" está dizendo o que se sabe.
 
@@ -271,24 +221,17 @@ A soma ponderada, sozinha, não distingue os dois. Quem precisa distinguir tem d
 ## Um caso real em que a incerteza trocou a primeira colocada
 O sistema que processa dados dos satélites de observação da Terra da NASA recebia centenas de gigabytes por dia. Seu gerente tinha verba anual limitada e muitas melhorias desejadas. A equipe aplicou o CBAM: distribuiu 100 votos entre dez cenários, deu utilidade de 0 a 100 a cada nível de resposta e calculou, para dez estratégias, o benefício dividido pelo custo [@kazman2002, p. 9-15].
 
-Na primeira rodada, a campeã foi "guardar o pedido assim que ele chega", com retorno 0,79. Na segunda, a equipe listou riscos. O banco de dados escolhido podia sair de linha, a interface nova podia exigir muito mais código, e assim por diante. Com os riscos, o custo máximo dessa estratégia foi de 1.200 para cerca de 7.150 [@kazman2002, p. 17-19]. O programa refaz a comparação com cinco das dez estratégias.
+Na primeira rodada, a campeã foi "guardar o pedido assim que ele chega", com retorno 0,79. Na segunda, a equipe listou riscos. O banco de dados escolhido podia sair de linha, a interface nova podia exigir muito mais código, e assim por diante. Com os riscos, o custo máximo dessa estratégia foi de 1.200 para cerca de 7.150 [@kazman2002, p. 17-19]. A tabela refaz a comparação com cinco das dez estratégias.
 
-```python rodar
-# benefício, custo estimado, retorno mínimo e máximo com riscos
-ESTRATEGIAS = {
-    "1 guardar o pedido logo": (950, 1200, 0.119, 0.790),
-    "2 dividir pedido grande": (200, 400, 0.409, 0.611),
-    "3 juntar pedidos pequenos": (275, 400, 0.563, 0.840),
-    "8 avisar falha de verdade": (150, 300, 0.409, 0.611),
-    "9 seguir cada item": (225, 1000, 0.123, 0.275),
-}
+Sem risco, o retorno é o benefício dividido pelo custo: na primeira linha, $950 / 1200 = 0{,}79$. Com risco, a coluna final é o ponto do meio entre o pior e o melhor retorno: $(0{,}119 + 0{,}790) / 2 = 0{,}45$.
 
-print(f"{'estratégia':26} sem risco  com risco")
-for nome, (ganho, custo, pior, melhor) in ESTRATEGIAS.items():
-    antes = ganho / custo
-    depois = (pior + melhor) / 2
-    print(f"{nome:26} {antes:9.2f} {depois:10.2f}")
-```
+| Estratégia | Benefício | Custo | Sem risco | Pior | Melhor | Com risco |
+|---|---|---|---|---|---|---|
+| 1 guardar o pedido logo | 950 | 1.200 | 0,79 | 0,119 | 0,790 | 0,45 |
+| 2 dividir pedido grande | 200 | 400 | 0,50 | 0,409 | 0,611 | 0,51 |
+| 3 juntar pedidos pequenos | 275 | 400 | 0,69 | 0,563 | 0,840 | 0,70 |
+| 8 avisar falha de verdade | 150 | 300 | 0,50 | 0,409 | 0,611 | 0,51 |
+| 9 seguir cada item | 225 | 1.000 | 0,23 | 0,123 | 0,275 | 0,20 |
 
 A primeira colocada caiu para quarto lugar. A terceira estratégia, mais modesta e sem nenhum risco listado, passou a liderar. O relatório vai além e calcula a chance de cada ordem estar errada: a probabilidade de a antiga campeã ser melhor do que a nova ficou em 23%. A regra prática proposta ali é boa: se essa probabilidade entre duas opções ficar entre 40% e 60%, prefira gastar mais esforço em estimar do que escolher [@kazman2002, p. 20].
 
@@ -299,8 +242,8 @@ A primeira colocada caiu para quarto lugar. A terceira estratégia, mais modesta
 Repare em dois detalhes de método. A equipe usou votos em múltiplos de cinco, porque achou que mais precisão não se justificava [@kazman2002, p. 11]. E decidiu os pesos por consenso, conversando, em vez de votar em separado como o método pedia [@kazman2002, p. 11]. A segunda escolha tem um preço, que a parte "Quebre" discute.
 
 # linhas
-## A linha 9 por dentro
-A linha 9 do programa multiplica e soma. Tudo que é bom e tudo que é perigoso no método está ali. Esta parte prova quatro fatos sobre essa linha.
+## A conta por dentro
+A conta da aula multiplica cada nota pelo peso e soma. Tudo que é bom e tudo que é perigoso no método está ali. Esta parte prova quatro fatos sobre essa conta.
 
 ## Fato 1: opção dominada nunca ganha
 ::: lema Dominada não vence com peso nenhum
@@ -345,23 +288,15 @@ Isso importa porque o equilibrado costuma ser o que as pessoas querem. Quem acha
 ## Fato 3: um concorrente ruim pode trocar o vencedor
 As notas de 1 a 5 da aula foram dadas por pessoas. Muitas planilhas as calculam: a pior opção recebe 0, a melhor recebe 1, e o resto fica no meio, em proporção. Parece mais objetivo. Veja o que acontece quando chega uma terceira proposta, cara, que ninguém pensa em contratar.
 
-```python rodar
-CUSTO = {"A": 100, "B": 200}  # mil reais por ano; menos é melhor
-PRAZO = {"A": 9, "B": 6}  # meses; menos é melhor
+A custa 100 mil reais por ano e leva 9 meses. B custa 200 mil e leva 6. O custo pesa 0,6, e o prazo, 0,4. Chega C, que custa 600 mil e leva 8 meses.
 
+| Proposta | Custo, só A e B | Prazo, só A e B | Total | Custo, com C | Prazo, com C | Total com C |
+|---|---|---|---|---|---|---|
+| A | 1 | 0 | 0,6 | 1 | 0 | 0,6 |
+| B | 0 | 1 | 0,4 | 0,8 | 1 | 0,88 |
+| C |  |  |  | 0 | 0,33 | 0,13 |
 
-def nota(valores, quem):
-    pior, melhor = max(valores.values()), min(valores.values())
-    return (pior - valores[quem]) / (pior - melhor)
-
-
-def placar(custo, prazo):
-    return {quem: round(0.6 * nota(custo, quem) + 0.4 * nota(prazo, quem), 2) for quem in custo}
-
-
-print("só A e B:  ", placar(CUSTO, PRAZO))
-print("com C cara:", placar(CUSTO | {"C": 600}, PRAZO | {"C": 8}))
-```
+A nota que muda é a de custo de B. Com duas propostas, B é a pior e recebe 0. Com C, a faixa vai de 100 a 600, e B recebe $(600 - 200) / 500 = 0{,}8$. O total vira $0{,}6 \times 0{,}8 + 0{,}4 \times 1 = 0{,}88$.
 
 Com duas propostas, A vence por 0,6 a 0,4. Entra C, que custa seis vezes o preço de A, e B passa à frente, por 0,88 a 0,6. A e B não mudaram em nada. C não ganha de ninguém.
 
@@ -372,7 +307,7 @@ A literatura chama o fenômeno de reversão de ordem, e ele motivou uma das disp
 ::: debate Trocar de ordem é sempre defeito?
 David Zalkind separa dois casos [@zalkind2008, p. 2-5]. No primeiro, a opção nova **traz informação**. Ele recupera uma história de Luce e Raiffa: em um restaurante desconhecido, um cliente pede salmão, por precaução. O garçom volta e avisa que também há escargot e rã. O cliente detesta os dois e, mesmo assim, troca o salmão pelo filé. Faz sentido: um restaurante que serve escargot provavelmente sabe preparar um filé. No segundo caso, a troca é um **artefato da conta**, e aí é defeito.
 
-O programa acima mostra o segundo caso. Uma proposta cara de verdade poderia produzir o primeiro, se revelasse, por exemplo, que A deixou de orçar a manutenção.
+A conta acima mostra o segundo caso. Uma proposta cara de verdade poderia produzir o primeiro, se revelasse, por exemplo, que A deixou de orçar a manutenção.
 :::
 
 A defesa é fixar a escala antes de abrir as propostas: "100 mil vale 5, 600 mil vale 1". Assim, um concorrente a mais não move a régua.
@@ -382,30 +317,16 @@ Em 1979, Robyn Dawes reuniu estudos em que uma soma com pesos **iguais** previa 
 
 A tese dele não é que especialistas não servem. As pessoas são boas em escolher *o que* olhar e em codificar isso. São ruins em juntar várias informações de cabeça [@dawes1979, p. 573]. Uma boa divisão de trabalho deixa para as pessoas os critérios e as notas, e para a conta, a soma.
 
-É tentador concluir que discutir pesos em arquitetura é perda de tempo. Dois motivos impedem. O primeiro é que Dawes tinha um resultado para conferir, a avaliação posterior. Em arquitetura quase nunca se sabe o que teria acontecido com a opção recusada. O segundo está em uma ressalva do próprio artigo: a insensibilidade aos pesos parece valer enquanto as variáveis não tiverem correlação negativa entre si [@dawes1979, p. 577].
+É tentador concluir que discutir pesos em arquitetura é perda de tempo. Dois motivos impedem. O primeiro é que Dawes tinha um resultado para conferir, a avaliação posterior. Em arquitetura quase nunca se sabe o que teria acontecido com a opção recusada. O segundo está em uma ressalva do próprio artigo: a insensibilidade aos pesos parece valer enquanto as medidas não tiverem correlação negativa entre si [@dawes1979, p. 577].
 
-E é exatamente esse o caso das finalistas de uma decisão. O programa gera todas as opções com duas notas de 1 a 5 e soma até 7, para imitar um orçamento limitado. Depois descarta as dominadas.
+E é exatamente esse o caso das finalistas de uma decisão. Escreva todas as opções com duas notas de 1 a 5 e soma até 7, para imitar um orçamento limitado. Depois risque as dominadas.
 
-```python rodar
-from itertools import product
-from statistics import correlation
+| Grupo | Quantas | Quais | Correlação entre as notas |
+|---|---|---|---|
+| todas | 19 | de (1, 1) até (5, 2) | -0,38 |
+| finalistas | 4 | (2, 5), (3, 4), (4, 3) e (5, 2) | -1,00 |
 
-
-def nao_dominadas(opcoes):
-    def pior(a, b):
-        return a != b and all(x <= y for x, y in zip(a, b))
-
-    return [a for a in opcoes if not any(pior(a, b) for b in opcoes)]
-
-
-# toda opção com duas notas de 1 a 5 e soma até 7
-todas = [o for o in product(range(1, 6), repeat=2) if sum(o) <= 7]
-finalistas = nao_dominadas(todas)
-for nome, grupo in [("todas", todas), ("finalistas", finalistas)]:
-    ligacao = correlation(*zip(*grupo))
-    print(f"{nome}: {len(grupo)} opções, correlação {ligacao:.2f}")
-print("finalistas:", finalistas)
-```
+Confira as finalistas à mão: em todas, a soma é 7. Quem sobe um ponto em uma nota desce um ponto na outra.
 
 Entre todas as opções, a correlação já é negativa, por causa do limite. Entre as que sobram depois do descarte, é a pior possível: cada ponto ganho em um critério custa um ponto no outro. **Quanto melhor o trabalho de eliminar opções ruins, mais os pesos passam a decidir sozinhos.** Esta conclusão é da aula, e não de Dawes. Ela junta a ressalva dele com a definição de dominância.
 

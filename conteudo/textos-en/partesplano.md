@@ -165,40 +165,27 @@ Compare two orders that are equal in everything except two neighbouring parts, $
 
 The result is a classic in the theory of sequential testing, which also serves medical diagnosis, search and the inspection of components. Tonguç Ünlüyurt's recent review presents it as the simplest solved case of the problem [@unluyurt2025, p. 7], and the dissertation by Gürkan Işık, supervised by him, deals with cases in which the parts combine in more complicated ways [@isik2013].
 
-The index is a price: how many weeks are spent for each unit of chance of finding a mistake. **Buy the cheapest information first.** The program tries every order and shows the best and the worst.
+The index is a price: how many weeks are spent for each unit of chance of finding a mistake. **Buy the cheapest information first.** With three parts there are six possible orders, and you can work each one out on paper.
 
-```python rodar
-from itertools import permutations
+First case, with a station part of 3 weeks:
 
-parts = {  # weeks, chance that the assumption is false
-    "turnstile": (2, 0.10),
-    "station": (3, 0.40),
-    "website": (4, 0.10),
-}
+| part | weeks | chance that the assumption is false | index |
+|---|---|---|---|
+| station | 3 | 40% | 3 ÷ 0.4 = 7.5 |
+| turnstile | 2 | 10% | 2 ÷ 0.1 = 20 |
+| website | 4 | 10% | 4 ÷ 0.1 = 40 |
 
+In order of the index, the station comes first and always costs 3 weeks. The turnstile happens only if the station succeeds, with a chance of 0.6. The website happens only if both do, with a chance of 0.6 × 0.9 = 0.54. The average is 3 + 0.6 × 2 + 0.54 × 4 = 3 + 1.2 + 2.16 = **6.36 weeks**.
 
-def expected_weeks(order, data):
-    total, reached = 0.0, 1.0
-    for name in order:
-        weeks, failure = data[name]
-        total += reached * weeks
-        reached *= 1 - failure
-    return total
+Second case: the station now costs 12 weeks, and the doubt about the turnstile rises to 20%. The indices become 2 ÷ 0.2 = 10 for the turnstile, 12 ÷ 0.4 = 30 for the station and 40 for the website. The same sum, for some orders in the two cases:
 
-
-def compare(data):
-    for name, (weeks, failure) in data.items():
-        print(f"  {name:9} index {weeks / failure:5.1f}")
-    sums = [(expected_weeks(o, data), o) for o in permutations(data)]
-    for value, order in (min(sums), max(sums)):
-        print(f"  {value:5.2f} weeks: {', '.join(order)}")
-
-
-print("station takes 3 weeks")
-compare(parts)
-print("station takes 12 weeks")
-compare({**parts, "turnstile": (2, 0.20), "station": (12, 0.40)})
-```
+| case | order | weeks spent, on average |
+|---|---|---|
+| station takes 3 weeks | station, turnstile, website (the best) | 6.36 |
+| station takes 3 weeks | website, turnstile, station (the worst) | 8.23 |
+| station takes 12 weeks | turnstile, station, website (the best) | 13.52 |
+| station takes 12 weeks | station, turnstile, website (riskiest first) | 15.12 |
+| station takes 12 weeks | website, station, turnstile (the worst) | 15.88 |
 
 In the first case, the station has the smallest index and goes in front. In the second, the station assumption is still the **most fragile**, at 40%, and yet the turnstile now comes first: it costs little and reveals something. If the rule were "riskiest first", the team would spend twelve weeks before finding out something that two weeks could already show.
 
@@ -492,7 +479,7 @@ It is the order of the index applied to laboratories: before perfecting the tabl
 **The hard parts are always left for later.** A plan in which the next step is never the dangerous one looks healthy for months: everything green, everything delivered. Look at the list of assumptions, and not at the list of deliveries. If none has changed state in a month, the plan is not learning.
 
 ## What if you do not know what you are assuming?
-The whole method of this lesson starts from a list. Svenja Sommer and Christoph Loch studied the situation in which it cannot be made: **unforeseeable uncertainty**, when the team does not even know which variables matter. In that case, they say, there are two strategies. Learn by trial and error, adjusting the target to what turns up. Or run several paths at once and choose the best at the end. Their model compares the two according to the complexity of the project and the cost of each [@sommer2004].
+The whole method of this lesson starts from a list. Svenja Sommer and Christoph Loch studied the situation in which it cannot be made: **unforeseeable uncertainty**, when the team does not even know which factors matter. In that case, they say, there are two strategies. Learn by trial and error, adjusting the target to what turns up. Or run several paths at once and choose the best at the end. Their model compares the two according to the complexity of the project and the cost of each [@sommer2004].
 
 The criticism hits home. A plan with seven written assumptions gives a feeling of control that may be false: the eighth is the one that brings it down. Two defences help. Set aside part of the time for **looking without a question**, such as spending a whole day at the station only observing. And treat the first surprise as information about the list, and not only about the item. If something nobody had written down has now happened, the next question is "what else, of the same family, did we not write down either?".
 
@@ -623,7 +610,7 @@ In up to one page, tell the secretary what to do in the next four weeks, which p
 ::: debate Written hypotheses or exploration
 **In favour of writing assumptions and testing them in order.** Four trials with 759 firms show people giving up bad ideas sooner and, on average, with higher revenue [@camuffo2024]. The reasoning of the index says where to start. And a written assumption can be challenged by someone who knows more.
 
-**In favour of exploring without a list.** When not even the variables are known, the list gives false security. Sommer and Loch propose learning by trial or keeping several paths in parallel [@sommer2004]. Novelli and Spina saw the method bring more uncertainty and worse results, in the short run, to those who had not yet defined the business [@novelli2024].
+**In favour of exploring without a list.** When not even the factors are known, the list gives false security. Sommer and Loch propose learning by trial or keeping several paths in parallel [@sommer2004]. Novelli and Spina saw the method bring more uncertainty and worse results, in the short run, to those who had not yet defined the business [@novelli2024].
 
 **When each side is right.** The question that separates the two is "can you say what would make you give up?". If you can, there are hypotheses: test them in order. If you cannot, there is no plan yet, and the work of the moment is to explore, with a small deadline and budget. Most software projects in existing organisations are in the first case for the technology and in the second for people's behaviour. This last sentence is the lesson's judgement.
 :::

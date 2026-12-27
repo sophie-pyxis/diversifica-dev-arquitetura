@@ -141,32 +141,20 @@ Se $q = 0$, a espera não tem fim, seja qual for $n$.
 Até a primeira revisão passam, em média, $n/2$ dias, porque o momento do erro é uniforme em $[0, n]$. Seja $G$ o número de revisões até a correção. Como cada uma acerta com chance $q$, $G$ é geométrica e $E[G] = 1/q$. Depois da primeira, cada revisão adicional soma $n$ dias: são $G - 1$ revisões. Então $E[T] = n/2 + n(1/q - 1) = n(1/q - 1/2)$. Se $q = 0$, nenhuma revisão corrige, e $T$ é infinito.
 :::
 
-O modelo trata o tempo como contínuo; por isso, com $q = 1$, dá 5 dias para a sprint de 10, e não os 4,5 da parte curta, que contou dias inteiros. O programa confere a fórmula com sorteios.
+O modelo trata o tempo como contínuo; por isso, com $q = 1$, dá 5 dias para a sprint de 10, e não os 4,5 da parte curta, que contou dias inteiros. A tabela compara a fórmula com a média de 40 mil erros sorteados em cada caso.
 
-```python rodar
-from random import Random
+| Sprint | Chance de a revisão corrigir | Pela fórmula | Média dos sorteios |
+|---|---|---|---|
+| 10 dias | 100% | 5,0 dias | 5,0 dias |
+| 10 dias | 50% | 15,0 dias | 14,9 dias |
+| 10 dias | 25% | 35,0 dias | 35,3 dias |
+| 20 dias | 100% | 10,0 dias | 10,0 dias |
+| 20 dias | 50% | 30,0 dias | 29,8 dias |
+| 20 dias | 25% | 70,0 dias | 70,5 dias |
 
+Refaça a segunda linha: $1/q = 1/0{,}5 = 2$ revisões, em média. Tire meia sprint, porque a primeira revisão chega, em média, na metade do caminho: $2 - 0{,}5 = 1{,}5$ sprint. Vezes 10 dias, são 15.
 
-def simular(n, q, vezes=40000, semente=3):
-    sorteio = Random(semente)
-    soma = 0
-    for _ in range(vezes):
-        espera = sorteio.random() * n
-        while sorteio.random() > q:
-            espera += n
-        soma += espera
-    return soma / vezes
-
-
-print("sprint  chance   formula  simulado")
-for n in [10, 20]:
-    for q in [1.0, 0.5, 0.25]:
-        conta = n * (1 / q - 0.5)
-        real = simular(n, q)
-        print(f"{n:4} d  {q:5.0%}  {conta:6.1f} d  {real:6.1f} d")
-```
-
-Compare duas linhas da saída. A sprint de 10 dias com revisão que pega metade dos erros espera 15 dias. A de 20 dias com revisão que pega todos espera 10. **O time com a sprint duas vezes maior aprende antes**, porque a revisão dele funciona.
+Agora compare duas linhas da tabela. A sprint de 10 dias com revisão que pega metade dos erros espera 15 dias. A de 20 dias com revisão que pega todos espera 10. **O time com a sprint duas vezes maior aprende antes**, porque a revisão dele funciona.
 
 ```svg alt="Barras com a espera média: 5 e 10 dias quando a revisão corrige sempre; 15 e 30 quando corrige metade; 35 e 70 quando corrige um quarto, para sprints de 10 e 20 dias" legenda="Cada par compara sprint de 10 dias (verde) e de 20 (amarelo). O rótulo diz o tamanho da sprint e a chance de a revisão corrigir o erro. A sprint de 20 com revisão perfeita espera menos que a de 10 com revisão que acerta metade."
 <svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><text x="14" y="26" font-size="15" fill="#a9b7c6" text-anchor="start">dias, em média, até corrigir o erro</text><text x="158" y="61" font-size="15" fill="#e6edf3" text-anchor="end">10 dias, 100%</text><rect x="166" y="42" width="13" height="26" rx="5" fill="#34d399"/><text x="187.0" y="61" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">5</text><text x="158" y="97" font-size="15" fill="#e6edf3" text-anchor="end">20 dias, 100%</text><rect x="166" y="78" width="26" height="26" rx="5" fill="#facc15"/><text x="200.0" y="97" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">10</text><text x="158" y="141" font-size="15" fill="#e6edf3" text-anchor="end">10 dias, 50%</text><rect x="166" y="122" width="39" height="26" rx="5" fill="#34d399"/><text x="213.0" y="141" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">15</text><text x="158" y="177" font-size="15" fill="#e6edf3" text-anchor="end">20 dias, 50%</text><rect x="166" y="158" width="78" height="26" rx="5" fill="#facc15"/><text x="252.0" y="177" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">30</text><text x="158" y="221" font-size="15" fill="#e6edf3" text-anchor="end">10 dias, 25%</text><rect x="166" y="202" width="91" height="26" rx="5" fill="#34d399"/><text x="265.0" y="221" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">35</text><text x="158" y="257" font-size="15" fill="#e6edf3" text-anchor="end">20 dias, 25%</text><rect x="166" y="238" width="182" height="26" rx="5" fill="#facc15"/><text x="356.0" y="257" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">70</text></svg>
@@ -241,7 +229,7 @@ Para cada evento, a leitura segue a mesma ordem: a pergunta que ele responde, o 
 ### A sprint: até quando esta aposta vale?
 O guia pede duração fixa de um mês ou menos e diz que uma sprint começa logo que a anterior acaba. Só o Product Owner pode cancelá-la, e só se a meta ficou obsoleta [@guia2020].
 
-A duração fixa tem duas funções. A primeira é limitar a perda: no pior caso, joga-se fora uma sprint. A segunda é tirar da mesa a negociação diária do prazo. Quando a data é constante, a única variável que resta é o escopo, e a conversa sobre ele acontece cedo. O experimento da parte anterior sugere um terceiro efeito: o fim marcado impede que a pessoa se demore nas primeiras fases.
+A duração fixa tem duas funções. A primeira é limitar a perda: no pior caso, joga-se fora uma sprint. A segunda é tirar da mesa a negociação diária do prazo. Quando a data é constante, a única coisa que ainda pode mudar é o escopo, e a conversa sobre ele acontece cedo. O experimento da parte anterior sugere um terceiro efeito: o fim marcado impede que a pessoa se demore nas primeiras fases.
 
 **Sinal de alerta:** a sprint é esticada "só desta vez". Na pesquisa polonesa isso é raro: 28 das 42 pessoas disseram que a duração nunca varia, e 10, que raramente [@wrobel2023, p. 816]. A regra mais fácil de verificar é a mais cumprida. As que exigem julgamento, como ter uma meta, são as que falham.
 
@@ -372,37 +360,20 @@ Agora, os limites. O artigo declara vários, e a leitura das tabelas mostra outr
 - **A escala sobre revisão é a mais frágil.** Ela tem duas perguntas e a menor confiabilidade entre as do modelo, 0,69 [@verwijs2023, p. 26]. Justamente o evento que esta aula mais valoriza é o que o estudo mede pior.
 - **Quem responde se interessa pelo tema.** A divulgação foi em canais sobre Scrum, com relatório de presente.
 
-O programa mostra o tamanho do segundo problema. Nele, entregar rápido e satisfazer quem usa são **independentes**. O que varia é quem avalia: a mesma pessoa, cujo humor colore as duas notas, ou pessoas diferentes.
+Um mundo inventado mostra o tamanho do segundo problema. Nele, entregar rápido e satisfazer quem usa são **independentes**. O que varia é quem avalia: a mesma pessoa, cujo humor colore as duas notas, ou pessoas diferentes.
 
-```python rodar
-from random import Random
+| Quem avalia | O que as duas notas têm em comum | Correlação |
+|---|---|---|
+| A mesma pessoa | O humor dela, com peso 0,7 nas duas | 0,33 |
+| Pessoas diferentes | Nada | 0 |
 
+A conta da primeira linha cabe no papel. Cada nota soma uma parte verdadeira, com variância 1, e o humor, com peso 0,7.
 
-def correlacao(x, y):
-    n = len(x)
-    mx, my = sum(x) / n, sum(y) / n
-    xy = sum((a - mx) * (b - my) for a, b in zip(x, y))
-    xx = sum((a - mx) ** 2 for a in x)
-    yy = sum((b - my) ** 2 for b in y)
-    return xy / (xx * yy) ** 0.5
+1. A variância de cada nota é $1 + 0{,}7^2 = 1{,}49$.
+2. As duas só têm o humor em comum. A covariância é $0{,}7^2 = 0{,}49$.
+3. A correlação é $0{,}49 / 1{,}49 = 0{,}33$.
 
-
-def respostas(times, mesma_pessoa, humor=0.7, semente=8):
-    sorteio = Random(semente)
-    entrega, satisfeito = [], []
-    for _ in range(times):
-        h1 = sorteio.gauss(0, 1)
-        h2 = h1 if mesma_pessoa else sorteio.gauss(0, 1)
-        entrega.append(sorteio.gauss(0, 1) + humor * h1)
-        satisfeito.append(sorteio.gauss(0, 1) + humor * h2)
-    return correlacao(entrega, satisfeito)
-
-
-mesma = respostas(20000, True)
-outra = respostas(20000, False)
-print(f"A mesma pessoa avalia os dois: {mesma:.2f}")
-print(f"Pessoas diferentes avaliam: {outra:.2f}")
-```
+Um sorteio de 20 mil times inventados, feito para esta aula, deu 0,33 e 0,01.
 
 Um humor de peso 0,7 cria, do nada, uma correlação de 0,33. Os autores controlaram parte disso com uma escala de desejabilidade social, então o número não se aplica direto ao estudo deles. Ele mostra por que a pesquisa seguinte precisa ouvir quem usa. Os próprios autores recomendam isso, e em um trabalho posterior ouviram 1.841 interessados de 529 times [@verwijsescala].
 

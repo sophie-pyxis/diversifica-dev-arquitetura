@@ -40,7 +40,7 @@ In 2023 Olaf Zimmermann gathered eleven ADR anti-patterns, with memorable names 
 <svg viewBox="0 0 400 332" font-family="system-ui"><rect width="400" height="332" fill="#0f1419"/><rect x="12" y="12" width="376" height="68" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><rect x="28" y="24" width="32" height="42" rx="4" fill="none" stroke="#6aaeff" stroke-width="3" stroke-dasharray="6 5"/><text x="84" y="35" font-size="16" text-anchor="start" fill="#6aaeff" font-weight="700">Missing</text><text x="84" y="55" font-size="15" text-anchor="start" fill="#e6edf3">the field is empty</text><text x="84" y="73" font-size="15" text-anchor="start" fill="#b9c5d2">a machine finds it</text><rect x="12" y="92" width="376" height="68" rx="10" fill="#17202c" stroke="#facc15" stroke-width="2"/><rect x="28" y="104" width="32" height="42" rx="4" fill="none" stroke="#facc15" stroke-width="3"/><path d="M35 117H53M35 126H53M35 135H53" stroke="#facc15" stroke-width="2.5" stroke-dasharray="3 3"/><text x="84" y="115" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">Hollow</text><text x="84" y="135" font-size="15" text-anchor="start" fill="#e6edf3">there is text, and it says nothing</text><text x="84" y="153" font-size="15" text-anchor="start" fill="#b9c5d2">a careful reader finds it</text><rect x="12" y="172" width="376" height="68" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><rect x="28" y="184" width="32" height="42" rx="4" fill="none" stroke="#fb8b8b" stroke-width="3"/><path d="M36 205H52M46 198l7 7-7 7" transform="rotate(180 44 205)" stroke="#fb8b8b" stroke-width="3" fill="none"/><text x="84" y="195" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">Misleading</text><text x="84" y="215" font-size="15" text-anchor="start" fill="#e6edf3">the text points the wrong way</text><text x="84" y="233" font-size="15" text-anchor="start" fill="#b9c5d2">someone who knows the case finds it</text><rect x="12" y="252" width="376" height="68" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2"/><rect x="24" y="268" width="26" height="36" rx="4" fill="none" stroke="#c084fc" stroke-width="3"/><path d="M52 286H70M64 280l7 6-7 6" stroke="#c084fc" stroke-width="3" fill="none"/><text x="84" y="275" font-size="16" text-anchor="start" fill="#c084fc" font-weight="700">Misplaced</text><text x="84" y="295" font-size="15" text-anchor="start" fill="#e6edf3">it belongs in another document</text><text x="84" y="313" font-size="15" text-anchor="start" fill="#b9c5d2">someone who knows the others finds it</text></svg>
 ```
 
-The grouping is the lesson's and serves one practical purpose. **Each family calls for a different kind of review.** A program finds what is missing. An attentive person finds what is hollow. The misleading shows itself only to someone who knows the case or leaves the text to check. The university in this lesson chose to combine the first two. The section "Watch it run" works out what that lets through.
+The grouping is the lesson's and serves one practical purpose. **Each family calls for a different kind of review.** A program finds what is missing. An attentive person finds what is hollow. The misleading shows itself only to someone who knows the case or leaves the text to check. The university in this lesson chose to combine the first two. The section "Watch it unfold" works out what that lets through.
 
 ## A Brazilian law has already written a catalogue
 In 2015, Brazil's code of civil procedure did something rare. Instead of only telling judges to give reasons for their decisions, it listed the ways of **seeming** to have given them. Four of these are record anti-patterns under another name [@cpc2015, art. 489, § 1]:
@@ -123,30 +123,20 @@ The university chose a program that checks fields and a person who reads the alt
 
 Henning Femmer and colleagues built a checker for "smells" in written requirements: subjective terms, loopholes, vague comparisons. They ran it on texts from three companies and from students. On average, 59% of the warnings were right, and the program found 82% of the flaws it was looking for [@femmer2017, p. 27]. The average hides a lot. For subjective language, 96% of the warnings were right. For vague pronouns, only one in four [@femmer2017, p. 25].
 
-The program below borrows the 82% and assumes, without measurement, that 30% of good records are flagged for nothing. The question is what remains among the **approved** ones.
+The sum below borrows the 82% and assumes, without measurement, that 30% of good records are flagged for nothing. The question is what remains among the **approved** ones.
 
-```python rodar
-FINDS = 0.82  # share of real flaws the checker points out
-ALARM = 0.30  # good records it flags for nothing (invented)
+Do the sum for a folder of 100 records in which 30 are flawed. The checker points out 82% of the 30, about 25, and lets 5 slip by. Among the 70 good ones, it flags 30% for nothing, 21. That leaves 100 − 25 − 21 = 54 approved, and 5 of them are flawed: about 10%. The same sum with other folders:
 
+| flawed records, in 100 | flagged rightly | flagged for nothing | flaws that slip by | flawed share among the approved |
+|---|---|---|---|---|
+| 10 | 8 | 27 | 2 | 3% |
+| 30 | 25 | 21 | 5 | 10% |
+| 50 | 41 | 15 | 9 | 20% |
+| 80 | 66 | 6 | 14 | 51% |
 
-def screening(records, with_flaw):
-    bad = records * with_flaw
-    good = records - bad
-    right = bad * FINDS
-    false = good * ALARM
-    slip = bad - right
-    approved = records - right - false
-    return right, false, slip, slip / approved
+The percentages were worked out before the records were rounded.
 
-
-print("flawed   right  for nothing  slip by  among approved")
-for rate in [0.10, 0.30, 0.50, 0.80]:
-    r, f, s, rest = screening(100, rate)
-    print(f"{rate:6.0%} {r:7.0f} {f:12.0f} {s:8.0f} {rest:12.0%}")
-```
-
-Read the last column. With few bad records in the folder, "approved" means something: only 3% are flawed. With 80% bad records, half of the approved ones are flawed, **with the same checker**. It has not got worse. What changed was the folder.
+Read the last column of the table. With few bad records in the folder, "approved" means something: only 3% are flawed. With 80% bad records, half of the approved ones are flawed, **with the same checker**. It has not got worse. What changed was the folder.
 
 The consequence runs against custom. Many teams install the automatic check when things are at their worst, and that is when the approval stamp misleads most. At that stage it pays to read everything, or a sample. The checker gains value **after** the practice has improved, as a guard against relapse.
 
@@ -194,41 +184,18 @@ $$ \hat N = \frac{a\,b}{m} $$
 Let $q$ be the chance that Ben finds any given flaw. Among all $N$, he is expected to find $qN$, so $b \approx qN$. By independence, among the $a$ that Ana had already found he finds the same proportion, so $m \approx q\,a$. Dividing the two, $b/m \approx N/a$, and therefore $N \approx ab/m$.
 :::
 
-With the numbers in the case, 8 × 6 ÷ 4 = 12. Two would remain. The program uses a version corrected for small samples and tests the most fragile assumption, that every flaw is equally visible.
+With the numbers in the case, 8 × 6 ÷ 4 = 12. Two would remain. What remains is to use a version corrected for small samples and to test the most fragile assumption, that every flaw is equally visible.
 
-```python rodar
-import random
+The corrected version, Chapman's, adds 1 to each count: (8 + 1) × (6 + 1) ÷ (4 + 1) − 1 = 11.6, still close to 12. It does not break when the two people have nothing in common.
 
+Now take two invented records, each with 12 flaws. A plain flaw is seen by each person with a 90% chance; a hard one, with 30%. The chance that at least one of the two sees a hard flaw is 1 − 0.7 × 0.7 = 51%. For a plain one, 1 − 0.1 × 0.1 = 99%. That gives what they see together: 12 × 0.51 = 6.1 in the first record, and 6 × 0.99 + 6 × 0.51 = 9.0 in the second. The estimated total is the average of Chapman's sum over 20,000 random draws.
 
-def estimate(a, b, shared):
-    # Chapman's version, which does not break when shared is zero
-    return (a + 1) * (b + 1) / (shared + 1) - 1
+| record with 12 flaws | seen by someone | total the sum estimates | really missing | the sum says are missing |
+|---|---|---|---|---|
+| 12 hard | 6.1 | 9.9 | 5.9 | 3.8 |
+| 6 plain and 6 hard | 9.0 | 9.5 | 3.0 | 0.5 |
 
-
-def simulate(total, plain, times=20_000):
-    draw = random.Random(11)
-    found = estimated = 0.0
-    for _ in range(times):
-        a, b = set(), set()
-        for flaw in range(total):
-            chance = 0.9 if flaw < plain else 0.3
-            if draw.random() < chance:
-                a.add(flaw)
-            if draw.random() < chance:
-                b.add(flaw)
-        found += len(a | b)
-        estimated += estimate(len(a), len(b), len(a & b))
-    return found / times, estimated / times
-
-
-print(f"Ana 8, Ben 6, 4 the same: about {estimate(8, 6, 4):.0f}")
-for plain in [0, 6]:
-    seen, sums = simulate(12, plain)
-    text = f"saw {seen:.1f}, the sum says {sums:.1f}"
-    print(f"{plain} plain of 12: {text}")
-```
-
-Both rows simulate records with 12 flaws. In the first, all of them are hard, with a 30% chance of being seen by each person. The two together see half, and the sum warns that plenty is missing: 9.9. In the second, six are plain and six are hard. The two see 9, agree a great deal, and the sum says 9.5. **It assures you that almost nothing is left, when three are.**
+In the first row, Ana and Ben together see half, and the sum warns that plenty is missing: 9.9 in all. In the second, the two see 9, agree a great deal, and the sum says 9.5. **It assures you that almost nothing is left, when three are.**
 
 Plain flaws fool the estimate. Ana and Ben agree about the missing owner and about the date, and the agreement looks like coverage. Lionel Briand and colleagues tested models of this family on data from real inspections. With few reviewers none was accurate enough, and the tendency was to underestimate [@briand2000].
 
@@ -268,21 +235,21 @@ No fixed choice can hold. If the reviewer always reads, nobody hands in hollow t
 The writer varies only if the two options cost the same: $c = p\,d$, so $p = c/d$. The reviewer varies only if reading and not reading cost the same: $k = q\,L$, so $q = k/L$. The value $d$ does not appear in $q$.
 :::
 
-```python rodar
-CARE = 1.0  # extra hours to write with care
-READ = 0.5  # hours to read properly
-DAMAGE = 4.0  # hours lost through an accepted hollow record
+Put in invented numbers. Writing with care costs 1 extra hour. Reading properly costs half an hour. An accepted hollow record does 4 hours of damage. First, only being sent back gets more expensive:
 
-print("being sent back costs   readings   hollow records")
-for back in [2.0, 5.0, 10.0]:
-    reads = CARE / back
-    hollow = READ / DAMAGE
-    print(f"{back:19.0f} h {reads:10.0%} {hollow:13.0%}")
+| cost of having the record sent back | proper readings, $c/d$ | hollow records, $k/L$ |
+|---|---|---|
+| 2 hours | 1 ÷ 2 = 50% | 0.5 ÷ 4 = 12.5% |
+| 5 hours | 1 ÷ 5 = 20% | 0.5 ÷ 4 = 12.5% |
+| 10 hours | 1 ÷ 10 = 10% | 0.5 ÷ 4 = 12.5% |
 
-print("reading costs           readings   hollow records")
-for read in [1.0, 0.5, 0.2]:
-    print(f"{read:19.1f} h {CARE / 5.0:10.0%} {read / DAMAGE:13.0%}")
-```
+Then being sent back stays at 5 hours and only the price of reading changes:
+
+| cost of reading properly | proper readings, $c/d$ | hollow records, $k/L$ |
+|---|---|---|
+| 1 hour | 1 ÷ 5 = 20% | 1 ÷ 4 = 25% |
+| 30 minutes | 1 ÷ 5 = 20% | 0.5 ÷ 4 = 12.5% |
+| 12 minutes | 1 ÷ 5 = 20% | 0.2 ÷ 4 = 5% |
 
 In the first table, being sent back becomes five times more painful. Readings fall from 50% to 10%, because the threat seems to do the job on its own. Hollow records stay **the same**. In the second, reading becomes cheaper, and that is where they decline. George Tsebelis set out this reasoning in 1989, with examples from regulation and organisations: changing the penalty changes the behaviour of those who inspect [@tsebelis1989].
 
@@ -394,7 +361,7 @@ Zimmermann describes the excesses of size: the mega-record, which holds the enti
 
 The reverse exists too: recording everything. A folder with an ADR for every library hides the five that matter.
 
-**The test.** For each paragraph, ask: *if this changes, does the decision change?* If not, it belongs in the design document, the subject of [aula:docdesenho], or in the code.
+**The test.** For each paragraph, ask: *if this changes, does the decision change?* If not, it belongs in the design document, the subject of [aula:docdesenho], or next to the system itself.
 
 ## A table to take to the review
 | family | quick sign | question that repairs it | who finds it |
@@ -537,7 +504,7 @@ The second column asks for information the person **has**. The first asks them t
 ## ADR 4, before and after
 **Before.** ADR 4: adopt the new database. Owner: Noah. Reason: it is modern, fast and widely used in the market. Review in January 2027.
 
-**The conversation.** Marta, from exam co-ordination, read it and asked what they would do if the new database were forbidden. Noah answered at once: "we'd stay on the current one and add an index". Nobody had thought of that as an option. They tested the index in an afternoon.
+**The conversation.** Celina, the lecturer, read it and asked what they would do if the new database were forbidden. Noah answered at once: "we'd stay on the current one and add an index". Nobody had thought of that as an option. They tested the index in an afternoon.
 
 **After.**
 
@@ -610,10 +577,10 @@ Two people reviewed a folder. Joana found 15 flaws, Caio found 12, and 9 were th
 :::
 
 ::: exercicio Intermediate: tighten or make cheaper?
-In one team, writing with care costs 45 extra minutes. Reading properly costs 40 minutes. A record sent back costs its writer 3 hours. An accepted hollow record costs the team 5 hours on average. (a) By the model in the section "Watch it run", what share of records comes out hollow, and how often are they read? (b) The head proposes exposing the returned ones in a meeting, which would double the cost of being sent back. What does the model predict? (c) What change would bring hollow records below 5%? (d) Give one reason not to trust the model.
+In one team, writing with care costs 45 extra minutes. Reading properly costs 40 minutes. A record sent back costs its writer 3 hours. An accepted hollow record costs the team 5 hours on average. (a) By the model in the section "Watch it unfold", what share of records comes out hollow, and how often are they read? (b) The head proposes exposing the returned ones in a meeting, which would double the cost of being sent back. What does the model predict? (c) What change would bring hollow records below 5%? (d) Give one reason not to trust the model.
 :::
 ::: solucao
-(a) $q = k/L = 40/300 = 13\%$ of hollow records; $p = c/d = 45/180 = 25\%$ of proper readings. (b) Reading falls to 45/360 = 12.5%, and hollow records stay at 13%. (c) It needs $k/300 < 5\%$, that is, reading in under 15 minutes. One page with the question at the top and the losses in plain sight comes close. Choosing a reader for whom the damage is greater, the person who will run it, would also serve.
+(a) $q = k/L = 40/300 = 13\%$ of hollow records; $p = c/d = 45/180 = 25\%$ of proper readings. (b) Reading falls to 45/360 = 12.5%, and hollow records stay at 13%. (c) It needs $k/300 < 5\%$, that is, reading in under 15 minutes. One page with the question at the top and the losses in plain sight comes close. Choosing a reader for whom the damage is greater, the person who will operate it, would also serve.
 
 (d) Several will do. Rauhut's experiment found that a higher penalty also reduces offences, which the model denies. Exposing someone in a meeting has a cost the sum does not see: people start hiding their doubts, and the flaw changes family, from hollow to misleading. And the model assumes that the writer knows the text is hollow. Often they do not.
 :::
@@ -692,7 +659,7 @@ The director of technology asks: "are we ready?". Write the answer, with the fiv
 :::
 
 ## When the reader is a machine that obeys
-So far the reader could be suspicious. That is changing. In 2026, Pham The Phong and Phan Duy Hung proposed taking ADRs out of the role of documentation and using them to **control** an agent that writes code. The accepted record becomes a list of obligations and prohibitions, and what was rejected becomes an alert: if the code brings back a rejected option, a verifier points it out [@phong2026, p. 302 and 304].
+So far the reader could be suspicious. That is changing. In 2026, Pham The Phong and Phan Duy Hung proposed taking ADRs out of the role of documentation and using them to **control** an agent that writes code. The accepted record becomes a list of obligations and prohibitions, and what was rejected becomes an alert: if the agent brings back a rejected option, a verifier points it out [@phong2026, p. 302 and 304].
 
 The published test is a small pilot, with five tasks from a single project. An automatic reviewer received the records as running text or in structured form, and had to find violations. The structured form did slightly better on average, 0.746 against 0.675 on a scale up to 1, with wide variation between tasks and between repetitions [@phong2026, p. 301]. The authors themselves warn that they did not measure whether the final code improves.
 

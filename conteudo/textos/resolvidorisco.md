@@ -193,35 +193,24 @@ Perguntar custa menos quando $c + qpL < pL$. Subtraia $qpL$ dos dois lados: $c <
 
 A ideia tem mais de cinquenta anos. C. K. Chow estudou máquinas que leem caracteres e podem se recusar a responder, passando o caso para uma pessoa. Ele descreveu a melhor regra de recusa e a relação entre a taxa de erro e a taxa de recusa [@chow1970]. No caso mais simples, com um custo fixo $c$ para recusar e perda 1 por erro, a máquina só deve responder quando a sua confiança for de pelo menos $1-c$ [@mozannar2020, p. 2]. A fórmula acima é essa regra com a perda e o engano de quem responde acrescentados.
 
-O limite $p^{*}$ não depende do quanto a equipe se acha capaz. Ele depende do tamanho do estrago. Rode com os números do caso, todos inventados para a aula, em horas de trabalho.
+O limite $p^{*}$ não depende do quanto a equipe se acha capaz. Ele depende do tamanho do estrago. Veja com os números do caso, todos inventados para a aula, em horas de trabalho.
 
-```python rodar
-# custo da pergunta, em horas de trabalho da equipe
-PERGUNTA = 6
-# parte dos erros que passa mesmo com a pergunta
-RESTO = 0.2
+Perguntar custa 6 horas da equipe, e 1 em cada 5 erros passa mesmo com a pergunta. No formato do log, o limite é $6 / (0{,}8 \times 10) = 75\%$: só valeria perguntar se a equipe errasse três vezes em quatro. A chance é de 2%, então ela decide.
 
-duvidas = {
-    "formato do log": (0.02, 10),
-    "nome da fila": (0.05, 20),
-    "horário do envio": (0.25, 16),
-    "horário, com todos os clientes": (0.25, 400),
-    "CPF no texto do aviso": (0.10, 4000),
-}
-for nome, (chance, perda) in duvidas.items():
-    sozinha = chance * perda
-    limite = PERGUNTA / ((1 - RESTO) * perda)
-    acao = "perguntar" if chance > limite else "decidir"
-    print(f"{nome}: {acao}")
-    print(f"   erro esperado {sozinha:.1f} h, limite {limite:.2%}")
-```
+| Dúvida | Chance de errar | Perda | Erro esperado | Limite | Destino |
+|---|---|---|---|---|---|
+| formato do log | 2% | 10 h | 0,2 h | 75% | decidir |
+| nome da fila | 5% | 20 h | 1 h | 37,5% | decidir |
+| horário do envio | 25% | 16 h | 4 h | 46,88% | decidir |
+| horário, com todos os clientes | 25% | 400 h | 100 h | 1,88% | perguntar |
+| CPF no texto do aviso | 10% | 4 mil h | 400 h | 0,19% | perguntar |
 
 Leia a última dúvida. Com uma perda de 4 mil horas, o limite fica perto de 0,19%. A equipe só deveria decidir sozinha se tivesse mais de 99,8% de certeza. Ninguém tem essa certeza sobre um assunto em que quase nunca recebe retorno. O CPF vai para a pergunta mesmo que todas as pessoas da sala achem que está tudo bem.
 
 Agora compare as duas linhas do horário. A escolha é a mesma, e a chance de errar também. O que mudou foi o alcance. Com mil clientes, a equipe decide. Com todos, o erro derruba a plataforma de mensagens, e a mesma escolha passa a pedir conversa. Uma classificação de risco tem prazo de validade, e o que a vence quase sempre é o crescimento.
 
 ::: experimento Procure o seu ponto de virada
-Troque `PERGUNTA = 6` por 1, por 20 e por 40, e anote quais dúvidas mudam de destino. O custo da pergunta não é um dado da natureza. Uma empresa em que a resposta demora duas semanas tem um $c$ alto, e nela é racional perguntar menos, inclusive quando não devia. Depois mude `RESTO` para 0.9. Esse é o mundo em que a área consultada aprova tudo sem ler. O limite sobe oito vezes: perguntar a quem não examina vale pouco, porque compra cobertura e não compra proteção.
+Refaça a tabela em uma planilha com a pergunta custando 1, 20 e 40 horas, e anote quais dúvidas mudam de destino. O custo da pergunta não é um dado da natureza. Uma empresa em que a resposta demora duas semanas tem um $c$ alto, e nela é racional perguntar menos, inclusive quando não devia. Depois suponha que 9 em cada 10 erros passem mesmo com a pergunta. Esse é o mundo em que a área consultada aprova tudo sem ler. O limite sobe oito vezes: perguntar a quem não examina vale pouco, porque compra cobertura e não compra proteção.
 :::
 
 ```svg alt="Gráfico com duas retas: o custo de decidir sozinha sobe depressa a partir de zero, o de perguntar começa mais alto e sobe devagar, e elas se cruzam no ponto p estrela" legenda="A reta vermelha cheia é o custo de decidir. A verde tracejada é o de perguntar, que começa no custo c. À direita do ponto amarelo, perguntar custa menos."
@@ -269,34 +258,20 @@ São quatro casos. Sem risco e sem padrão, as duas chegam a "decidir e registra
 A consequência prática é incômoda. Quem adota a ordem errada acerta três dos quatro casos, e os três são os mais frequentes. Durante meses, as duas regras são indistinguíveis. A diferença aparece só no quadrado em que o erro é caro. Um teste feito com exemplos comuns aprova a regra errada. Se você for testar a triagem da sua equipe, use casos com padrão **e** com risco. Os outros não provam nada.
 
 ## A pessoa que responde "tem risco?" também erra
-Até aqui a resposta sobre o risco era dada. Na prática ela vem de alguém, e esse alguém deixa passar casos graves e dá alarmes à toa. O programa trata a pessoa como um detector.
+Até aqui a resposta sobre o risco era dada. Na prática ela vem de alguém, e esse alguém deixa passar casos graves e dá alarmes à toa. A conta trata a pessoa como um detector.
 
-O cenário é inventado: mil dúvidas por ano, 50 delas graves de verdade. Uma leitura cuidadosa reconhece 70% das graves e dá alarme falso em 10% das outras. A função calcula o que acontece quando duas pessoas leem e a dúvida sobe se qualquer uma das duas levantar a mão. O parâmetro `juntas` diz o quanto as duas erram nos mesmos casos.
+O cenário é inventado: mil dúvidas por ano, 50 delas graves de verdade. Uma leitura cuidadosa reconhece 70% das graves e dá alarme falso em 10% das outras. Depois, duas pessoas leem, e a dúvida sobe se qualquer uma das duas levantar a mão. O resultado depende do quanto as duas erram nos mesmos casos.
 
-```python rodar
-def ano(total, graves, acha, alarme, juntas=0.0):
-    """juntas: quanto as duas leituras erram iguais (0 a 1)."""
-    perde = 1 - acha
-    quieta = 1 - alarme
-    if juntas is not None:
-        perde = juntas * perde + (1 - juntas) * perde**2
-        quieta = juntas * quieta + (1 - juntas) * quieta**2
-    escapam = graves * perde
-    perguntas = (graves - escapam) + (total - graves) * (1 - quieta)
-    return perguntas, escapam
+Com uma leitura, $50 \times 0{,}7 = 35$ dúvidas graves sobem e 15 escapam. Das outras 950, sobem 95 por engano. São $35 + 95 = 130$ perguntas, e $35 / 130 = 27\%$ delas eram graves.
 
+Com duas leituras independentes, uma dúvida grave só escapa se as duas pessoas falharem: $0{,}3 \times 0{,}3 = 9\%$, ou 4,5 por ano. Uma dúvida comum só fica quieta se as duas acertarem: $0{,}9 \times 0{,}9 = 81\%$. As outras 19% das 950 viram 180,5 alarmes. Se as duas erram nos mesmos casos pela metade, o resultado fica no meio do caminho.
 
-casos = {
-    "uma leitura": None,
-    "duas, independentes": 0.0,
-    "duas, meio parecidas": 0.5,
-    "duas, idênticas": 1.0,
-}
-for nome, j in casos.items():
-    p, e = ano(1000, 50, 0.70, 0.10, j)
-    util = (50 - e) / p
-    print(f"{nome}: {p:.0f} perguntas, {e:.1f} graves escapam, {util:.0%} úteis")
-```
+| Quem lê | Perguntas por ano | Graves que escapam | Perguntas úteis |
+|---|---|---|---|
+| uma pessoa | 130 | 15 | 27% |
+| duas, independentes | 226 | 4,5 | 20% |
+| duas, meio parecidas | 178 | 9,8 | 23% |
+| duas, idênticas | 130 | 15 | 27% |
 
 Três coisas aparecem.
 
@@ -481,7 +456,7 @@ A classificação de um risco é uma afirmação sobre uma versão do sistema. Q
 ## CrowdStrike: o caminho rápido que ninguém reexaminou
 Em 19 de julho de 2024, uma atualização de um programa de segurança travou computadores com Windows no mundo inteiro. A empresa publicou a própria análise de causa.
 
-Ela entregava mudanças por duas vias. O código do sensor passava pelo ciclo completo de testes e liberação. O **conteúdo de resposta rápida**, feito de regras que o sensor lê, saía em arquivos separados, para acompanhar ameaças no ritmo delas [@crowdstrike2024, p. 7]. A segunda via era a classe "já resolvida": regra não é código, então segue o caminho curto.
+Ela entregava mudanças por duas vias. O sensor em si passava pelo ciclo completo de testes e liberação. O **conteúdo de resposta rápida**, feito de regras que o sensor lê, saía em arquivos separados, para acompanhar ameaças no ritmo delas [@crowdstrike2024, p. 7]. A segunda via era a classe "já resolvida": regra não é código, então segue o caminho curto.
 
 A regra daquele dia mandava ler o vigésimo primeiro campo de uma lista que só tinha vinte. O programa leu além do fim e derrubou a máquina. As primeiras regras do mesmo tipo tinham funcionado, porque não usavam o campo novo [@crowdstrike2024, p. 2]. Entre as correções anunciadas estão testar cada nova regra, em vez de confiar no teste do tipo, e publicar em etapas, com um grupo pequeno primeiro [@crowdstrike2024, p. 6].
 

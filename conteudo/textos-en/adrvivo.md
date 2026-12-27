@@ -170,39 +170,19 @@ Almost every badly written trigger goes wrong here. Someone takes the system's l
 ## An alarm that rings for nothing teaches people not to hear
 Measures tremble. One month has a festival and many recordings. Another has holidays. If the trigger fires in the first month above the limit, it sometimes fires by chance.
 
-The classic way out is to require the measure to pass the limit for two or three months in a row. That costs time. The program measures both. In the first test, the archive stands still at 400 and only wobbles: every alarm is false. In the second, it grows by 10 a month, and what matters is how much space was already taken when the alarm rang.
+The classic way out is to require the measure to pass the limit for two or three months in a row. That costs time. Both can be measured. In the first test, the archive stands still at 400 and only wobbles: every alarm is false. In the second, it grows by 10 a month, and what matters is how much space was already taken when the alarm rang.
 
-```python rodar
-import random
+The invented tremble has a deviation of 40 gigabytes. With the archive standing still at 400, a reading passes 500 only if chance adds more than 100, or 2.5 deviations. On a normal curve, that happens in 0.62% of months. It sounds rare. Over 60 months, the chance that it never happens is 0.9938 multiplied by itself 60 times, about 69%. That leaves 31% of schools with at least one false alarm. Two months in a row call for 0.62% of 0.62%, and the chance over five years falls to about 0.2%.
 
+We checked this with a random draw of 2,000 schools for each row, and also measured the real space on the day of the alarm, with the archive growing:
 
-def alarm_month(limit, in_a_row, growth, rng):
-    gigabytes, above = 400.0, 0
-    for month in range(1, 61):
-        gigabytes += growth
-        reading = gigabytes + rng.gauss(0, 40)
-        above = above + 1 if reading > limit else 0
-        if above == in_a_row:
-            return month, gigabytes
-    return None
+| months in a row required | schools with a false alarm in five years | space already taken when the alarm rings |
+|---|---|---|
+| 1 | 30% | 474 gigabytes |
+| 2 | under 1% | 514 gigabytes |
+| 3 | under 1% | 538 gigabytes |
 
-
-def trial(in_a_row, growth):
-    rng = random.Random(7)
-    cases = [alarm_month(500, in_a_row, growth, rng) for _ in range(2000)]
-    rang = [c for c in cases if c]
-    return len(rang) / len(cases), rang
-
-
-print("needs  false alarm  real space at alarm")
-for in_a_row in [1, 2, 3]:
-    false_rate, _ = trial(in_a_row, growth=0)
-    _, real = trial(in_a_row, growth=10)
-    mean = sum(gigabytes for _, gigabytes in real) / len(real)
-    print(f"{in_a_row:5} {false_rate:12.0%} {mean:17.0f} GB")
-```
-
-Requiring one month gives a false alarm in 30% of the simulated schools, over five years. Requiring two months removes almost all of them and costs 40 gigabytes of delay. Requiring three costs a further 24 and buys nothing. The figures are invented, and the shape of the result recurs: **the second confirmation is worth a great deal, and the third, little.**
+Requiring one month gives a false alarm in 30% of the simulated schools, over five years. Requiring two months removes almost all the false alarms and costs 40 gigabytes of delay. Requiring three costs a further 24 and buys nothing. The figures are invented, and the shape of the result recurs: **the second confirmation is worth a great deal, and the third, little.**
 
 Put the two ideas together. Each confirmation required increases the $m$ of the theorem. If you ask for two months in a row, the trigger has to come down by one more month of growth.
 
@@ -246,31 +226,21 @@ The sum assumes constant risk, the coin. For what ages like a tyre, start late a
 ## Two dates for the family's question
 The family wants to know where the video of March 2025 was. The remedy in the short part answers with one date per decision. One case is missing, and it turns up in every audit.
 
-The school started using the cloud on 15 August. The person who looks after the records wrote ADR 11 only on 10 September. On 1 September, someone deleted files from the computer, thinking they were copies. They had looked in the folder, and it said "school computer". Was that person at fault?
+Imagine the case with a delay. The school started using the cloud on 15 August, and the person who looks after the records wrote ADR 11 only on 10 September. On 1 September, someone deleted files from the computer, thinking they were copies. They had looked in the folder, and it said "school computer". Was that person at fault?
 
-There are two questions. **What was in force** on that day? And **what was written** on that day? To answer both, each decision needs two dates: since when it has held and since when it has been on file. The query below uses the two.
+There are two questions. **What was in force** on that day? And **what was written** on that day? To answer both, each decision needs two dates: since when it has held and since when it has been on file. The table below shows the two.
 
-```sql rodar
-create table decisions (
-    adr int, decision text, valid_from date, recorded_on date
-);
-insert into decisions values
-    (4, 'school computer', '2024-02-05', '2024-02-05'),
-    (11, 'cloud', '2026-08-15', '2026-09-10');
+| decision | in force since | written on |
+|---|---|---|
+| ADR 4: school computer | 5 February 2024 | 5 February 2024 |
+| ADR 11: cloud | 15 August 2026 | 10 September 2026 |
 
-with questions (question, day_of_fact, day_of_lookup) as (
-    values
-    ('was in force on 1 Sep', date '2026-09-01', date '2026-12-01'),
-    ('was on file on 1 Sep', date '2026-09-01', date '2026-09-01')
-)
-select q.question, max_by(d.decision, d.valid_from) as answer
-from questions q
-join decisions d
-  on d.valid_from <= q.day_of_fact
- and d.recorded_on <= q.day_of_lookup
-group by q.question
-order by q.question desc;
-```
+To find out **what was in force** on 1 September, look at the "in force since" column and keep the most recent date that had already arrived. To find out **what could be read** that day, first cross out the rows that had not been written yet.
+
+| question about 1 September | rows that count | answer |
+|---|---|---|
+| what was in force? | ADR 4 and ADR 11 | cloud |
+| what did the folder say? | only ADR 4, because 11 had not been written yet | school computer |
 
 On 1 September the cloud was in force, and anyone looking would have read "school computer". The person followed what was written. The fault lies in the 26 days between deciding and writing it down. Without the second date, the investigation would blame someone who did the right thing.
 
@@ -304,7 +274,7 @@ The short part mentioned three: a measure, a date and an outside event. Experien
 | people | the last person who can run the database has left | the departure is treated only as a staffing matter | the question goes into the handover |
 | exception | third request to escape the rule | each request is judged alone | count exceptions per decision |
 
-The fifth family has a Brazilian finding behind it. João Arthur Brunet Monteiro, in a doctoral thesis at the Federal University of Campina Grande, compared architecture rules with the code of real systems. In two of them, he asked the teams what to do with each violation found. **Accepted exceptions** made up 71% and 68% of them. In two versions of Eclipse, a widely used open source program, 64% and 99% of the violations were never dealt with [@monteiro2014, p. 64]. The thesis concludes that the rule, in those cases, was written too generally.
+The fifth family has a Brazilian finding behind it. João Arthur Brunet Monteiro, in a doctoral thesis at the Federal University of Campina Grande, compared architecture rules with real systems from the inside. In two of them, he asked the teams what to do with each violation found. **Accepted exceptions** made up 71% and 68% of them. In two versions of Eclipse, a widely used open source program, 64% and 99% of the violations were never dealt with [@monteiro2014, p. 64]. The thesis concludes that the rule, in those cases, was written too generally.
 
 Read the number the other way round. When most violations are exceptions, the rule has stopped describing the system. Someone has already taken a new decision, one exception at a time, and no record says so. **The third exception to the same decision is a trigger.** Three is the lesson's number. Choose your own, and do choose one.
 
@@ -463,7 +433,7 @@ The second is about the **purpose** of the date. The same two authors gave texts
 - **Those who measure.** Irene has gained a monthly task. If nobody recognises that work, it vanishes within three months, and the trigger dies without notice.
 
 ::: limite What is known and what is analogy
-We did not find, in this search, a study comparing teams with and without triggers in their records. The measurements of useful life come from medicine, in samples of 17 and 100 documents. Fukushima and the Thames are one case each, chosen for being instructive. The Campina Grande thesis examined few systems. What supports the practice is the mechanism, proved in the sums of the part "Watch it run": a well-placed alarm gives time, and an alarm with no owner gives nothing. How much that yields in a company, nobody has measured, as far as we saw.
+We did not find, in this search, a study comparing teams with and without triggers in their records. The measurements of useful life come from medicine, in samples of 17 and 100 documents. Fukushima and the Thames are one case each, chosen for being instructive. The Campina Grande thesis examined few systems. What supports the practice is the mechanism, proved in the sums of the part "Watch it unfold": a well-placed alarm gives time, and an alarm with no owner gives nothing. How much that yields in a company, nobody has measured, as far as we saw.
 :::
 
 # agora
@@ -607,7 +577,7 @@ The board asks: "does the decision still hold?". Answer in one page. Say what yo
 ## A small study that can be done
 **Question.** How often do recorded decisions lose a premise without anyone noticing?
 
-**Method.** Choose a company or an open source project with at least a hundred records. Draw forty from those "accepted". For each, two people write down separately the premises the text states. Then they check in the code, in the invoices and with the team whether each premise is still true. Note as well the record's age and the family of the premise.
+**Method.** Choose a company or an open source project with at least a hundred records. Draw forty from those "accepted". For each, two people write down separately the premises the text states. Then they check in the system, in the invoices and with the team whether each premise is still true. Note as well the record's age and the family of the premise.
 
 **Data.** The proportion of records with at least one fallen premise, by age. With forty records, a proportion of 30% carries an uncertainty of some 14 points each way. Say so in the result. If the numbers allow, draw the curve and compare it with those of medicine: tyre or coin?
 
@@ -631,7 +601,7 @@ The board asks: "does the decision still hold?". Answer in one page. Say what yo
 
 **Declared.** Automatic means that nobody gave notice. Those who trusted the paper have to find out for themselves that it has died. In that ruling, part of the court wanted the effect to count only from then on [@stf2023], because many people had acted in good faith.
 
-**Under what condition each is right.** The two positions answer different questions. *Since when has the decision stopped being good?* Since the premise fell, whether or not anyone noticed. *Since when are people responsible for not following it?* Since they were told. A record with the two dates from the part "Watch it run" keeps both answers and stops one from swallowing the other.
+**Under what condition each is right.** The two positions answer different questions. *Since when has the decision stopped being good?* Since the premise fell, whether or not anyone noticed. *Since when are people responsible for not following it?* Since they were told. A record with the two dates from the part "Watch it unfold" keeps both answers and stops one from swallowing the other.
 :::
 
 ## Predict or adapt?

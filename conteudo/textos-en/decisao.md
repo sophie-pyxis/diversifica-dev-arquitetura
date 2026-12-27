@@ -45,7 +45,7 @@ What changes in practice? Apply each one to the co-operative's four choices.
 |---|---|---|---|---|
 | button colour | no | no | no | no |
 | database | yes | depends | yes | yes |
-| order code | yes | only if someone notices | yes | yes |
+| order number | yes | only if someone notices | yes | yes |
 | date format | yes | almost never | no, it is 2 days | depends on what breaks |
 
 The last row is the one that teaches. Whoever uses the social yardstick or the one of change lets the date through. Whoever uses the one of subject catches it, but also catches dozens of interfaces that do not matter. The lesson's yardstick reaches the date by another route, that of reach. **No yardstick is neutral: each has a favourite kind of mistake**, and choosing the yardstick is choosing which mistake you would rather live with.
@@ -82,7 +82,7 @@ The two criticisms do not reach equally far. Most of a team's work is much tamer
 **Reversibility** is the property that the first column of the yardstick measures. How to adjust rigour to it, with one-way and two-way doors, is the subject of [aula:reversivel]. What matters here is the step before: finding out which choices deserve that question.
 
 # imagine
-The wall gets one thing right that often goes unnoticed. Nobody finds out that a wall holds up the floor above by looking at the wall: they find out by looking at what is **resting** on it. Software is the same. The order code has nothing special inside it. What makes it a wall is the labels, invoices and spreadsheets that rest on it.
+The wall gets one thing right that often goes unnoticed. Nobody finds out that a wall holds up the floor above by looking at the wall: they find out by looking at what is **resting** on it. Software is the same. The order number has nothing special inside it. What makes it a wall is the labels, invoices and spreadsheets that rest on it.
 
 It misleads in two ways. In the house, the wall was born structural, and the plan shows it. In software, a plasterboard partition becomes structural after it is finished, because someone in another room rested a slab on it without saying so. The classification of a choice changes over time, and nobody gets a notice.
 
@@ -118,7 +118,7 @@ Before any debate, each person writes down, alone, the answer to two questions p
 ## The same number changes the following month
 The yardstick depends on estimating days. How far can such an estimate be trusted? Stein Grimstad and Magne Jørgensen gave the same sixty tasks to seven experienced professionals, over three months. Without notice, six tasks came back, at least a month apart. The difference between the two estimates **by the same person for the same task** was 71% on average and 50% at the median. In 28 of the 42 pairs it was above 25% [@grimstad2007, p. 1, 8]. There are only seven people, and the authors themselves name that as a threat to robustness [@grimstad2007, p. 4].
 
-The common forecasting mistake is therefore double. Whoever reads "60 days" imagines a measurement, and it is a guess with a wide margin. And whoever discovers the wide margin concludes that the yardstick is useless, which is wrong too. The part "Watch it run" shows that a yardstick that is poor around the limit can be excellent far from it.
+The common forecasting mistake is therefore double. Whoever reads "60 days" imagines a measurement, and it is a guess with a wide margin. And whoever discovers the wide margin concludes that the yardstick is useless, which is wrong too. The part "Watch it unfold" shows that a yardstick that is poor around the limit can be excellent far from it.
 
 ## Whoever decides does not always hold the title
 Ask a company who makes the architecture decisions and you will be given a job title. Klara Borowa, Dominik Nowak and Mikołaj Nowak asked 54 people from different companies, most of them in Poland and other European countries. In 38 of the 54 teams there was no formal architect [@borowa2026, p. 5]. The final word usually lay with senior people or technical leads, in an informal role, sustained by the recognition of colleagues [@borowa2026, p. 13]. Among people with up to three years of experience, 26% said they never take part in these decisions [@borowa2026, p. 7].
@@ -170,26 +170,19 @@ For the co-operative, with $m = 1$ and $L^* = 10$, the "or" claims that agreeing
 There is a reason to suspect that $k$ is larger than people say. If each team is ready on the agreed date with probability 0.9, and the delays are independent, the chance that all are ready is $0.9^t$. With 3 teams, 73%. With 4, 66%. With 8, 43%. A change that has to be simultaneous does not add difficulties: it multiplies chances smaller than 1.
 
 ## The yardstick errs a lot in the middle and little at the ends
-What if the estimated days come with the noise that Grimstad and Jørgensen measured? The program supposes that the true cost exists and that the estimate multiplies it by a random factor with median 1 (a log-normal distribution). We chose the spread of 0.42 so that two estimates of the same task differ by 50% at the median, as in the study.
+What if the estimated days come with the noise that Grimstad and Jørgensen measured? The calculation supposes that the true cost exists and that the estimate multiplies it by a random factor with median 1 (a log-normal distribution). We chose the spread of 0.42 so that two estimates of the same task differ by 50% at the median, as in the study.
 
-```python rodar
-from math import log
-from statistics import NormalDist
-
-normal = NormalDist()
-limit = 10
-
-
-def chance_of_recording(days, spread):
-    return normal.cdf(log(days / limit) / spread)
-
-
-print("true cost  one estimate  mean of two")
-for days in [1, 2, 5, 8, 10, 12, 20, 40, 60]:
-    one = chance_of_recording(days, 0.42)
-    two = chance_of_recording(days, 0.42 / 2**0.42)
-    print(f"{days:4} days {one:13.0%} {two:12.0%}")
-```
+| True cost | Chance with one estimate | Chance with the mean of two |
+|---|---|---|
+| 1 day | 0% | 0% |
+| 2 days | 0% | 0% |
+| 5 days | 5% | 1% |
+| 8 days | 30% | 24% |
+| 10 days | 50% | 50% |
+| 12 days | 67% | 72% |
+| 20 days | 95% | 99% |
+| 40 days | 100% | 100% |
+| 60 days | 100% | 100% |
 
 Read the middle column. A choice that takes 40 or 60 days meets the yardstick practically every time, even with such unstable guesses. One of 1 or 2 days never does. The confusion lives between 5 and 20 days: exactly at the limit, the yardstick is a coin toss.
 
@@ -242,7 +235,7 @@ The repair is to add up by **what the choices rest on**, and not choice by choic
 | living together | how long do both exist side by side? | weeks of writing to both and checking |
 | what has left the house | what has been handed over and will not come back? | invoices issued, copies in other people's spreadsheets |
 
-The first is almost constant. The second and the third **grow with use**. No amount of work pays for the fourth: an invoice printed with the old code will go on existing.
+The first is almost constant. The second and the third **grow with use**. No amount of work pays for the fourth: an invoice printed with the old number will go on existing.
 
 This separates two choices that have the same number today. Changing a screen library may take 12 days now and 12 next year. A stored data format takes 4 now, and each month of use adds more. The first can wait. The second is getting more expensive while the team talks.
 
@@ -263,7 +256,7 @@ The idea that everything gets more expensive with time is repeated as a law. It 
 
 Does that bring down the first column of the yardstick? No, and understanding why is good reading practice. Three differences separate the study from our case.
 
-**The object.** They measured recorded defects and the time to fix them, in minutes. In one example from the paper itself, an issue introduced in the code and found in system testing took 13 minutes at the median [@menzies2016, p. 20]. Changing the identifier that four areas use does not appear in those records.
+**The object.** They measured recorded defects and the time to fix them, in minutes. In one example from the paper itself, an issue introduced while programming and found in system testing took 13 minutes at the median [@menzies2016, p. 20]. Changing the identifier that four areas use does not appear in those records.
 
 **The context.** All the projects followed the same development process, created and promoted by the institution of two of the authors, who state this clearly [@menzies2016, p. 3].
 
@@ -289,12 +282,12 @@ where $D(v)$ gathers everything that depends on $v$, directly or indirectly. It 
 
 | Decision | Depends on | Cost alone | Cost of return |
 |---|---|---|---|
-| order code | none | 10 | 10 + 25 + 6 + 8 = 49 |
-| database | order code | 25 | 25 + 6 + 8 = 39 |
+| order number | none | 10 | 10 + 25 + 6 + 8 = 49 |
+| database | order number | 25 | 25 + 6 + 8 = 39 |
 | backup routine | database | 6 | 6 |
 | monthly report | database | 8 | 8 |
 
-These are other invented numbers, for this calculation alone. Seen on its own, the order code costs less than half of the database. Seen with what it carries, it is the most expensive in the table. **That is why the order of deciding matters.** Whoever estimates each row in isolation errs on the low side, and errs most on the first decisions, the ones that will be the base for the others.
+These are other invented numbers, for this calculation alone. Seen on its own, the order number costs less than half of the database. Seen with what it carries, it is the most expensive in the table. **That is why the order of deciding matters.** Whoever estimates each row in isolation errs on the low side, and errs most on the first decisions, the ones that will be the base for the others.
 
 There are two consequences. The first is about the agenda: start with whatever has most resting on it, and not with whatever looks hardest. The second is about design: cutting one arrow in the table is worth as much as choosing well. If the report starts to read a copy with a format of its own, it leaves the database's set, and the cost of turning back on the database falls from 39 to 31 without anyone having chosen a better database. Mohamed Soliman notes that technology choices are among the most important because they implement several concepts at once, and that they are hard to change after implementation [@soliman2019, p. 146]. In the table above, that is a row with many arrows coming in.
 
@@ -327,22 +320,16 @@ In any scenario, $\max(X,Y) \ge X$ and $\max(X,Y) \ge Y$. Taking the expectation
 
 Now put the return into the sums. The co-operative can adopt a new database straight away. There is a 60% chance that it will suit, with a gain of 100 days of work saved, and a 40% chance that it will not, with a loss of 80 if they stay with it. A two-week trial, costing 10, reveals the answer. The numbers are invented. If it goes wrong after adoption, the team takes the loss or pays to turn back, whichever is smaller.
 
-```python rodar
-def value(p, good, bad, back, wait):
-    now = p * good + (1 - p) * max(bad, -back)
-    later = p * good - wait
-    return now, later
+Work out the first row by hand. If turning back costs 5 days, deciding now is worth $0.6 \times 100 - 0.4 \times 5 = 58$. Waiting is worth $0.6 \times 100 - 10 = 50$, whatever the cost of return. If turning back costs 200, the team prefers to take the loss of 80, and deciding now is worth $60 - 0.4 \times 80 = 28$.
 
-
-print("cost of return  decide now  wait  better")
-for back in [5, 15, 25, 40, 80, 200]:
-    now, later = value(0.6, 100, -80, back, 10)
-    if abs(now - later) < 1e-9:
-        better = "no difference"
-    else:
-        better = "now" if now > later else "wait"
-    print(f"{back:8} days {now:12.0f} {later:6.0f}  {better}")
-```
+| Cost of return | Decide now | Wait | Better |
+|---|---|---|---|
+| 5 days | 58 | 50 | now |
+| 15 days | 54 | 50 | now |
+| 25 days | 50 | 50 | no difference |
+| 40 days | 44 | 50 | wait |
+| 80 days | 28 | 50 | wait |
+| 200 days | 28 | 50 | wait |
 
 With a cheap return, deciding now wins: use is itself the test, and being wrong costs little. At 25 days, it makes no difference. Above that, the trial pays for itself. From 80 days on, the return stops being used, because living with the mistake is cheaper, and the value stops falling.
 
@@ -365,32 +352,32 @@ This is an engineering reading, meant to show the shape of the yardstick. To kno
 ## Ariane 501: a decision taken, agreed and invisible
 On 4 June 1996, the first flight of the Ariane 5 rocket was lost about forty seconds after the start. The report of the inquiry board is short, public and one of the best things there are to read about architecture decisions, although it never uses the expression.
 
-The system that measures the rocket's position came from Ariane 4. During that project, an analysis found seven variables whose conversion to a whole number could overflow. Protecting them all would use processor time, and there was a maximum workload target of 80%. Four were protected. Three were left unprotected, because the reasoning at the time indicated that they were physically limited or had a wide margin [@ariane1996, section 2.2].
+The system that measures the rocket's position came from Ariane 4. During that project, an analysis found seven values whose conversion to a whole number could overflow. Protecting them all would use processor time, and there was a maximum workload target of 80%. Four were protected. Three were left unprotected, because the reasoning at the time indicated that they were physically limited or had a wide margin [@ariane1996, section 2.2].
 
 Run the three through the yardstick. Cost of undoing: small, a few lines. Reach: high, since the report stresses that the choice was taken jointly by project partners at several contractual levels. It was an architecture decision, and it was treated seriously: there was analysis and there was agreement. What was missing came afterwards.
 
-**The reason was not where someone would look for it.** The code held no reference to the justification. The board observes that, given the volume of documents in a programme of that kind, the assumption, although agreed, was in effect hidden from any external review, if not on purpose [@ariane1996, section 2.2].
+**The reason was not where someone would look for it.** The software held no reference to the justification. The board observes that, given the volume of documents in a programme of that kind, the assumption, although agreed, was in effect hidden from any external review, if not on purpose [@ariane1996, section 2.2].
 
 **The assumption had a period of validity, and that validity was not written down.** The reasoning held for the trajectory of Ariane 4. That of Ariane 5 was different, and the report says it was jointly agreed not to include that trajectory's data in the system's requirements [@ariane1996, section 2.2].
 
 **A second decision, alongside, made the first one fatal.** The specification ordered the processor to shut down on any exception. That made sense for a random equipment fault, where the backup takes over. The error was one of design, and the backup ran the same program.
 
-**A third explains why the code was running at all.** The part that failed was useful only before lift-off, for a kind of countdown that Ariane 5 did not use. It was kept for reasons of commonality, according to the board, presumably on the view that it was unwise to touch what had worked well [@ariane1996, section 2.2].
+**A third explains why that part was active at all.** The part that failed was useful only before lift-off, for a kind of countdown that Ariane 5 did not use. It was kept for reasons of commonality, according to the board, presumably on the view that it was unwise to touch what had worked well [@ariane1996, section 2.2].
 
-```svg alt="Four boxes in sequence: three variables left unprotected, the equipment reused on Ariane 5, a rule to shut down on any exception, and the active and backup units stopping, which leads to the loss of the reference" legenda="From top to bottom, in each box: the choice or the fact and, in colour, the assumption that came with it. Each one was defensible on its own."
-<svg viewBox="0 0 400 334" font-family="system-ui"><rect width="400" height="334" fill="#0f1419"/><rect x="24" y="12" width="352" height="50" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="200" y="33" font-size="15" text-anchor="middle" fill="#e6edf3">three variables left unprotected</text><text x="200" y="53" font-size="15" text-anchor="middle" fill="#6aaeff">held for Ariane 4</text><rect x="24" y="84" width="352" height="50" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="200" y="105" font-size="15" text-anchor="middle" fill="#e6edf3">same equipment on Ariane 5</text><text x="200" y="125" font-size="15" text-anchor="middle" fill="#facc15">the assumption came along, unseen</text><rect x="24" y="156" width="352" height="50" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="200" y="177" font-size="15" text-anchor="middle" fill="#e6edf3">any exception shuts it down</text><text x="200" y="197" font-size="15" text-anchor="middle" fill="#c084fc">meant for random hardware faults</text><rect x="24" y="228" width="352" height="50" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="200" y="249" font-size="15" text-anchor="middle" fill="#e6edf3">active and backup both stop</text><text x="200" y="269" font-size="15" text-anchor="middle" fill="#fb8b8b">both run the same program</text><path d="M200 63V76" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 75L207 75L200 83z" fill="#94a3b8"/><path d="M200 135V148" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 147L207 147L200 155z" fill="#94a3b8"/><path d="M200 207V220" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 219L207 219L200 227z" fill="#94a3b8"/><path d="M200 279V292" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 291L207 291L200 299z" fill="#94a3b8"/><text x="200" y="320" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">the rocket loses its reference</text></svg>
+```svg alt="Four boxes in sequence: three values left unprotected, the equipment reused on Ariane 5, a rule to shut down on any exception, and the active and backup units stopping, which leads to the loss of the reference" legenda="From top to bottom, in each box: the choice or the fact and, in colour, the assumption that came with it. Each one was defensible on its own."
+<svg viewBox="0 0 400 334" font-family="system-ui"><rect width="400" height="334" fill="#0f1419"/><rect x="24" y="12" width="352" height="50" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="200" y="33" font-size="15" text-anchor="middle" fill="#e6edf3">three values left unprotected</text><text x="200" y="53" font-size="15" text-anchor="middle" fill="#6aaeff">held for Ariane 4</text><rect x="24" y="84" width="352" height="50" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="200" y="105" font-size="15" text-anchor="middle" fill="#e6edf3">same equipment on Ariane 5</text><text x="200" y="125" font-size="15" text-anchor="middle" fill="#facc15">the assumption came along, unseen</text><rect x="24" y="156" width="352" height="50" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="200" y="177" font-size="15" text-anchor="middle" fill="#e6edf3">any exception shuts it down</text><text x="200" y="197" font-size="15" text-anchor="middle" fill="#c084fc">meant for random hardware faults</text><rect x="24" y="228" width="352" height="50" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="200" y="249" font-size="15" text-anchor="middle" fill="#e6edf3">active and backup both stop</text><text x="200" y="269" font-size="15" text-anchor="middle" fill="#fb8b8b">both run the same program</text><path d="M200 63V76" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 75L207 75L200 83z" fill="#94a3b8"/><path d="M200 135V148" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 147L207 147L200 155z" fill="#94a3b8"/><path d="M200 207V220" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 219L207 219L200 227z" fill="#94a3b8"/><path d="M200 279V292" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 291L207 291L200 299z" fill="#94a3b8"/><text x="200" y="320" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">the rocket loses its reference</text></svg>
 ```
 
-It is tempting to conclude "they should have recorded it better". The case teaches something more demanding. **Reusing a component means taking again all the decisions inside it**, and nobody called a meeting for that. The lesson's yardstick, applied to the choice "use the same system in the new rocket", would find a high cost of return and an enormous reach. Applied to the conversion of the variable, years earlier, it would find a detail of code. Both classifications would be right, and the second went stale on the day the first was made.
+It is tempting to conclude "they should have recorded it better". The case teaches something more demanding. **Reusing a component means taking again all the decisions inside it**, and nobody called a meeting for that. The lesson's yardstick, applied to the choice "use the same system in the new rocket", would find a high cost of return and an enormous reach. Applied to the conversion of that value, years earlier, it would find a detail of code. Both classifications would be right, and the second went stale on the day the first was made.
 
 Two brakes are needed on that reading. The board also attributes the failure to the lack of a test with the real trajectory and to limits in the reviews; there is no single cause. And we read it knowing the ending. Among hundreds of assumptions agreed in that programme, the one that failed seems to shout today. At the time, it was one line among thousands.
 
 ::: exemplo The line that would have changed the reading
-"The conversion of the horizontal bias variable is not protected. **Valid while** the trajectory is that of Ariane 4. **Review if** the equipment is used on another launcher." Those are three sentences, the second with a deadline that is not a date. The format of the review trigger is in [aula:adrvivo].
+"The conversion of the horizontal bias value is not protected. **Valid while** the trajectory is that of Ariane 4. **Review if** the equipment is used on another launcher." Those are three sentences, the second with a deadline that is not a date. The format of the review trigger is in [aula:adrvivo].
 :::
 
 ## CNPJ: the identifier that became everybody's wall
-The co-operative's order code has a famous cousin. The CNPJ is the number that identifies legal entities in Brazil, with 14 positions. Throughout the life of the register, they were digits. That was never announced to the country's programs as an eternal promise. Even so, an unknown number of systems came to rest on it: a numeric column, a screen that accepts only digits, a check that refuses letters.
+The co-operative's order number has a famous cousin. The CNPJ is the number that identifies legal entities in Brazil, with 14 positions. Throughout the life of the register, they were digits. That was never announced to the country's programs as an eternal promise. Even so, an unknown number of systems came to rest on it: a numeric column, a screen that accepts only digits, a check that refuses letters.
 
 The numbering began to run tight. Receita Federal, the federal tax authority, decided to keep the 14 positions and allow letters in the first 12, with the two check digits at the end. The stated reason is the growing demand for numbers and the need for more combinations [@receita2026, questions 2 and 3]. The first CNPJ with letters was generated on 31 July 2026, for a branch of a bank: 00.000.000/E08G-12 [@fazenda2026].
 
@@ -403,34 +390,34 @@ What makes the case a good lesson is not its size but its care over reach. Notic
 3. **The meaning was taken out.** The letters are drawn at random, with no state or legal form embedded in them, and the suffix 0001 stops being a permanent sign of a head office [@receita2026, questions 18 and 25]. Less meaning inside the identifier is less to rest on.
 4. **The check digit sum is the same.** Each character is worth its code in the ASCII table minus 48.
 
-The fourth deserves to be seen working. The digit zero has code 48, and one has 49. Once 48 is subtracted, the digits are worth themselves, and so the new rule gives, for the old numbers, exactly the same check digit as always.
+The fourth deserves to be worked out by hand. The digit zero has code 48, and one has 49. Once 48 is subtracted, the digits are worth themselves, and so the new rule gives, for the old numbers, exactly the same check digit as always.
 
-```python rodar
-def check_digit(body):
-    total = 0
-    for position, char in enumerate(reversed(body)):
-        weight = 2 + position % 8
-        total += (ord(char) - 48) * weight
-    remainder = total % 11
-    return "0" if remainder < 2 else str(11 - remainder)
+Take the official example, `12ABC34501DE`, still without the two digits at the end. Each character becomes a value. Each value is multiplied by a weight, which goes from 2 to 9 from right to left and starts again.
 
+| Character | Value | Weight | Product |
+|---|---|---|---|
+| 1 | 1 | 5 | 5 |
+| 2 | 2 | 4 | 8 |
+| A | 17 | 3 | 51 |
+| B | 18 | 2 | 36 |
+| C | 19 | 9 | 171 |
+| 3 | 3 | 8 | 24 |
+| 4 | 4 | 7 | 28 |
+| 5 | 5 | 6 | 30 |
+| 0 | 0 | 5 | 0 |
+| 1 | 1 | 4 | 4 |
+| D | 20 | 3 | 60 |
+| E | 21 | 2 | 42 |
 
-def complete(body):
-    first = check_digit(body)
-    return body + first + check_digit(body + first)
+The products add up to 459. Divided by 11, that leaves a remainder of 8. The first check digit is $11 - 8 = 3$. (If the remainder were 0 or 1, the digit would be 0.) For the second, put the 3 at the end and repeat: the weights move along one place, the sum is 424, the remainder is 6, and the digit is $11 - 6 = 5$. Redo it in a spreadsheet if you like. Done for three numbers, the sum gives:
 
+| Case | Full number | Digits only? |
+|---|---|---|
+| old number | 00000000000191 | yes |
+| official example | 12ABC34501DE35 | no |
+| first one issued | 00000000E08G12 | no |
 
-cases = [
-    ("old number", "000000000001"),
-    ("official example", "12ABC34501DE"),
-    ("first one issued", "00000000E08G"),
-]
-for name, body in cases:
-    cnpj = complete(body)
-    print(f"{name:17} {cnpj}  digits only? {cnpj.isdigit()}")
-```
-
-The first line is a number in the old format. The second is the example in the tax authority's document, which ends in 35. The third is the first one issued, which ends in 12. The same program gets all three right. The last column shows where the wall falls: a check that asks "is it digits only?", common in registration forms, refuses the last two.
+The first line is a number in the old format. The second is the example in the tax authority's document, which ends in 35. The third is the first one issued, which ends in 12. The same sum gets all three right. The last column shows where the wall falls: a check that asks "is it digits only?", common in registration forms, refuses the last two.
 
 The lesson goes back to the co-operative. When you choose an identifier, the important choice is not "number or letter". It is **what others will be able to assume about it**. The cheap way to take the wall away is to say so from day one, and to test it: "this is a text of up to 20 characters, with no meaning, and do not do sums with it".
 
@@ -473,7 +460,7 @@ In this search we did not find a study that compared teams with and without a si
 ## When the yardstick becomes a weapon
 Every yardstick hands out power, and it is worth looking at whom it favours.
 
-**Whoever defines "significant" defines who enters the room.** If the definition is "what experienced people say matters", anyone not considered experienced has no way to point out a mistake in the list. Remember the 26% of people early in their careers who never take part [@borowa2026, p. 7]. Many of them are the ones who read the code most and who trip first over what is wrong.
+**Whoever defines "significant" defines who enters the room.** If the definition is "what experienced people say matters", anyone not considered experienced has no way to point out a mistake in the list. Remember the 26% of people early in their careers who never take part [@borowa2026, p. 7]. Many of them are the ones who most read what others wrote and who trip first over what is wrong.
 
 **Whoever pays for the mistake may not be among those who classify it.** Poort and van Vliet make a distinction worth copying: the person the concern comes from, the one who pays for the solution and the one who suffers if it goes wrong are separate roles, and can be three different people [@poort2012, p. 5]. Choosing a sign-up form that requires a mobile phone may take a day to undo, and reach a single team. Whoever has no mobile phone does not even appear on the yardstick. The question "who gets hurt?" has to be asked with the names of people from outside.
 
@@ -519,7 +506,7 @@ A team uses a limit of 8 days and says that agreeing with each neighbouring team
 :::
 
 ::: solucao
-(a) By the theorem in the part "Watch it run", they agree if, and only if, $k \ge L^* - m$, that is, $3 \ge 8 - 1 = 7$. That is false, so they disagree.
+(a) By the theorem in the part "Watch it unfold", they agree if, and only if, $k \ge L^* - m$, that is, $3 \ge 8 - 1 = 7$. That is false, so they disagree.
 
 (b) $d = 1$ and $t = 2$. The "or" records. The sum gives $1 + 3 = 4 < 8$ and does not record.
 
@@ -561,7 +548,7 @@ Classify the five choices, say what still has to be found out and write the reco
 :::
 
 ::: solucao
-**Identifier.** Both estimates are right, at different moments. The fact that matters is the distance between them: the cost grows with the cards issued. It is a decision, and it has a deadline: before the first card. What is worth discussing is what others will be able to assume about the code, and not what it looks like.
+**Identifier.** Both estimates are right, at different moments. The fact that matters is the distance between them: the cost grows with the cards issued. It is a decision, and it has a deadline: before the first card. What is worth discussing is what others will be able to assume about it, and not what it looks like.
 
 **Times.** Days of return unknown, reach of five. The problem is the minutes: "everyone agreed" was written without the only team that could disagree. This is the information only one person had. A decision, with one item pending: hear the absent city. Storing times with their zone is cheap now; two answers are defensible on how to display them.
 

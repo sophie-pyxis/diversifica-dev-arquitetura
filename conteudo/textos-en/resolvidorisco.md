@@ -193,35 +193,24 @@ Asking costs less when $c + qpL < pL$. Subtract $qpL$ from both sides: $c < pL -
 
 The idea is more than fifty years old. C. K. Chow studied machines that read characters and may refuse to answer, passing the case to a person. He described the best rule for refusing and the relation between the error rate and the refusal rate [@chow1970]. In the plainest case, with a fixed cost $c$ for refusing and a loss of 1 per mistake, the machine should answer only when its confidence is at least $1-c$ [@mozannar2020, p. 2]. The formula above is that rule with the loss and the fallibility of the person answering added.
 
-The limit $p^{*}$ does not depend on how capable the team thinks it is. It depends on the size of the damage. Run it with the numbers of the case, all invented for the lesson, in hours of work.
+The limit $p^{*}$ does not depend on how capable the team thinks it is. It depends on the size of the damage. See it with the numbers of the case, all invented for the lesson, in hours of work.
 
-```python rodar
-# cost of asking, in hours of the team's work
-QUESTION = 6
-# share of mistakes that get through even after asking
-LEFTOVER = 0.2
+Asking takes 6 hours of the team's time, and 1 mistake in 5 gets through even after asking. For the log format, the limit is $6 / (0.8 \times 10) = 75\%$: asking would pay off only if the team got it wrong three times out of four. The chance is 2%, so it decides.
 
-questions = {
-    "log format": (0.02, 10),
-    "queue name": (0.05, 20),
-    "sending time": (0.25, 16),
-    "sending time, every customer": (0.25, 400),
-    "tax number in the message": (0.10, 4000),
-}
-for name, (chance, loss) in questions.items():
-    alone = chance * loss
-    limit = QUESTION / ((1 - LEFTOVER) * loss)
-    action = "ask" if chance > limit else "decide"
-    print(f"{name}: {action}")
-    print(f"   expected loss {alone:.1f} h, limit {limit:.2%}")
-```
+| Question | Chance of error | Loss | Expected loss | Limit | Destination |
+|---|---|---|---|---|---|
+| log format | 2% | 10 h | 0.2 h | 75% | decide |
+| queue name | 5% | 20 h | 1 h | 37.5% | decide |
+| sending time | 25% | 16 h | 4 h | 46.88% | decide |
+| sending time, every customer | 25% | 400 h | 100 h | 1.88% | ask |
+| tax number in the message | 10% | 4,000 h | 400 h | 0.19% | ask |
 
 Read the last question. With a loss of 4,000 hours, the limit is close to 0.19%. The team should decide alone only if it were more than 99.8% sure. Nobody has that certainty about a subject on which feedback hardly ever arrives. The tax number goes to the question even if everyone in the room thinks it is fine.
 
 Now compare the two lines about the sending time. The choice is the same, and so is the chance of error. What changed was the reach. With a thousand customers, the team decides. With all of them, the mistake brings down the messaging platform, and the same choice now calls for a conversation. A risk classification has an expiry date, and what makes it expire is almost always growth.
 
 ::: experimento Find your own turning point
-Change `QUESTION = 6` to 1, to 20 and to 40, and note which questions change destination. The cost of asking is not a fact of nature. A company where an answer takes two weeks has a high $c$, and there it is rational to ask less, even when one should not. Then change `LEFTOVER` to 0.9. That is the world in which the area consulted approves everything unread. The limit goes up eightfold: asking someone who does not examine is worth little, because it buys cover and does not buy protection.
+Redo the table in a spreadsheet with the question costing 1, 20 and 40 hours, and note which questions change destination. The cost of asking is not a fact of nature. A company where an answer takes two weeks has a high $c$, and there it is rational to ask less, even when one should not. Then suppose that 9 mistakes in 10 get through even after asking. That is the world in which the area consulted approves everything unread. The limit goes up eightfold: asking someone who does not examine is worth little, because it buys cover and does not buy protection.
 :::
 
 ```svg alt="Chart with two straight lines: the cost of deciding alone rises fast from zero, the cost of asking starts higher and rises slowly, and they cross at the point p star" legenda="The solid red line is the cost of deciding. The dashed green line is the cost of asking, which starts at the cost c. To the right of the yellow point, asking costs less."
@@ -269,34 +258,20 @@ There are four cases. With no risk and no standard, both reach "decide and recor
 The practical consequence is uncomfortable. Whoever adopts the wrong order gets three of the four cases right, and those three are the most frequent. For months, the two rules cannot be told apart. The difference shows up only in the square where the mistake is expensive. A test made with ordinary examples passes the wrong rule. If you are going to test your team's sorting, use cases with a standard **and** a risk. The others prove nothing.
 
 ## The person answering "any risk?" makes mistakes too
-So far the answer about risk was given. In practice it comes from someone, and that someone misses serious cases and raises false alarms. The program treats the person as a detector.
+So far the answer about risk was given. In practice it comes from someone, and that someone misses serious cases and raises false alarms. The calculation treats the person as a detector.
 
-The scenario is invented: a thousand questions a year, 50 of them truly serious. A careful reading recognises 70% of the serious ones and raises a false alarm on 10% of the others. The function works out what happens when two people read and the question goes up if either of them raises a hand. The parameter `alike` says how far the two make their mistakes on the same cases.
+The scenario is invented: a thousand questions a year, 50 of them truly serious. A careful reading recognises 70% of the serious ones and raises a false alarm on 10% of the others. Then two people read, and the question goes up if either of them raises a hand. The result depends on how far the two make their mistakes on the same cases.
 
-```python rodar
-def year(total, serious, finds, alarm, alike=0.0):
-    """alike: how far both readings err together (0 to 1)."""
-    misses = 1 - finds
-    quiet = 1 - alarm
-    if alike is not None:
-        misses = alike * misses + (1 - alike) * misses**2
-        quiet = alike * quiet + (1 - alike) * quiet**2
-    escape = serious * misses
-    asked = (serious - escape) + (total - serious) * (1 - quiet)
-    return asked, escape
+With one reading, $50 \times 0.7 = 35$ serious questions go up and 15 escape. Of the other 950, 95 go up by mistake. That makes $35 + 95 = 130$ questions, and $35 / 130 = 27\%$ of them were serious.
 
+With two independent readings, a serious question escapes only if both people miss it: $0.3 \times 0.3 = 9\%$, or 4.5 a year. An ordinary question stays quiet only if both get it right: $0.9 \times 0.9 = 81\%$. The other 19% of the 950 become 180.5 alarms. If the two make half of their mistakes on the same cases, the result falls halfway between.
 
-cases = {
-    "one reading": None,
-    "two, independent": 0.0,
-    "two, half alike": 0.5,
-    "two, identical": 1.0,
-}
-for name, j in cases.items():
-    q, e = year(1000, 50, 0.70, 0.10, j)
-    useful = (50 - e) / q
-    print(f"{name}: {q:.0f} questions, {e:.1f} serious ones escape, {useful:.0%} useful")
-```
+| Who reads | Questions a year | Serious ones that escape | Useful questions |
+|---|---|---|---|
+| one person | 130 | 15 | 27% |
+| two, independent | 226 | 4.5 | 20% |
+| two, half alike | 178 | 9.8 | 23% |
+| two, identical | 130 | 15 | 27% |
 
 Three things appear.
 
@@ -481,7 +456,7 @@ A risk classification is a statement about one version of the system. When the v
 ## CrowdStrike: the fast lane that nobody re-examined
 On 19 July 2024, an update to a security program crashed Windows computers all over the world. The company published its own root cause analysis.
 
-It delivered changes by two routes. The code of the sensor went through the full cycle of testing and release. The **rapid response content**, made of rules that the sensor reads, went out in separate files, so as to keep up with threats at their own pace [@crowdstrike2024, p. 7]. The second route was the "already settled" class: a rule is not code, so it takes the short lane.
+It delivered changes by two routes. The sensor itself went through the full cycle of testing and release. The **rapid response content**, made of rules that the sensor reads, went out in separate files, so as to keep up with threats at their own pace [@crowdstrike2024, p. 7]. The second route was the "already settled" class: a rule is not code, so it takes the short lane.
 
 That day's rule asked for the twenty-first field of a list that had only twenty. The program read past the end and brought the machine down. The first rules of the same type had worked, because they did not use the new field [@crowdstrike2024, p. 2]. Among the corrections announced are testing each new rule, instead of trusting the test of its type, and releasing in stages, with a small group first [@crowdstrike2024, p. 6].
 

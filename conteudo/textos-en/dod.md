@@ -142,19 +142,16 @@ Let $q$ be the chance that a criterion has truly not been met and $d$ the chance
 
 $$ \Pr[\text{in order} \mid \text{declared done}] = \left(\frac{1-q}{1-qd}\right)^{n} $$
 
-Run the sum and change the values.
+The table gives the sum for $q = 0.10$, that is, a 10% chance of a fault on each line.
 
-```python rodar
-def in_order(n, q, d):
-    return ((1 - q) / (1 - q * d)) ** n
+| Lines on the list | Checking sees 50% of faults | Sees 70% | Sees 90% |
+|---|---|---|---|
+| 5 | 76% | 85% | 95% |
+| 10 | 58% | 72% | 90% |
+| 20 | 34% | 52% | 80% |
+| 30 | 20% | 37% | 72% |
 
-
-q = 0.10  # chance that each line has failed
-print(" lines  sees 50%  sees 70%  sees 90%")
-for n in (5, 10, 20, 30):
-    parts = [in_order(n, q, d) for d in (0.5, 0.7, 0.9)]
-    print(f"{n:6}", *(f"{p:9.0%}" for p in parts))
-```
+Redo one cell, the one for ten lines with checking that sees 70%. On each line, the chance of being in order is 0.90, and the chance of being passed is $1 - 0.10 \times 0.70 = 0.93$. The ratio is $0.90 / 0.93 = 0.968$. Ten lines need that ratio multiplied by itself ten times: $0.968^{10} = 0.72$. In a spreadsheet, replace the 10% of faults with your team's figure.
 
 With a 10% failure rate per line and checking that sees 70% of failures, a ten-line list delivers 72% of items in order among those it declares done. With twenty lines, 52%. That does **not** mean the longer list is worse: it examines more, and an item that passes it has fewer faults than it would with no checking. It means that the phrase “done, according to our twenty-line list” promises more than it can sustain.
 

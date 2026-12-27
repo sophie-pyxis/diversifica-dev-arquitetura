@@ -141,32 +141,20 @@ If $q = 0$, the wait never ends, whatever $n$ is.
 Until the first review, $n/2$ days pass on average, because the moment of the error is uniform on $[0, n]$. Let $G$ be the number of reviews until correction. As each one succeeds with chance $q$, $G$ is geometric and $E[G] = 1/q$. After the first, each further review adds $n$ days: there are $G - 1$ of them. So $E[T] = n/2 + n(1/q - 1) = n(1/q - 1/2)$. If $q = 0$, no review corrects, and $T$ is infinite.
 :::
 
-The model treats time as continuous; that is why, with $q = 1$, it gives 5 days for the 10-day sprint, not the 4.5 of the short part, which counted whole days. The program checks the formula by drawing lots.
+The model treats time as continuous; that is why, with $q = 1$, it gives 5 days for the 10-day sprint, not the 4.5 of the short part, which counted whole days. The table compares the formula with the average of 40,000 errors drawn at random in each case.
 
-```python rodar
-from random import Random
+| Sprint | Chance that the review corrects | By the formula | Average of the draws |
+|---|---|---|---|
+| 10 days | 100% | 5.0 days | 5.0 days |
+| 10 days | 50% | 15.0 days | 14.9 days |
+| 10 days | 25% | 35.0 days | 35.3 days |
+| 20 days | 100% | 10.0 days | 10.0 days |
+| 20 days | 50% | 30.0 days | 29.8 days |
+| 20 days | 25% | 70.0 days | 70.5 days |
 
+Redo the second row: $1/q = 1/0.5 = 2$ reviews, on average. Take off half a sprint, because the first review arrives, on average, half way along: $2 - 0.5 = 1.5$ sprints. Times 10 days, that is 15.
 
-def simulate(n, q, times=40000, seed=3):
-    draw = Random(seed)
-    total = 0
-    for _ in range(times):
-        wait = draw.random() * n
-        while draw.random() > q:
-            wait += n
-        total += wait
-    return total / times
-
-
-print("sprint  chance   formula  simulated")
-for n in [10, 20]:
-    for q in [1.0, 0.5, 0.25]:
-        exact = n * (1 / q - 0.5)
-        test = simulate(n, q)
-        print(f"{n:4} d  {q:5.0%}  {exact:6.1f} d  {test:6.1f} d")
-```
-
-Compare two rows of the output. The 10-day sprint whose review catches half the errors waits 15 days. The 20-day one whose review catches them all waits 10. **The team with the sprint twice as long learns first**, because its review works.
+Now compare two rows of the table. The 10-day sprint whose review catches half the errors waits 15 days. The 20-day one whose review catches them all waits 10. **The team with the sprint twice as long learns first**, because its review works.
 
 ```svg alt="Bars with the average wait: 5 and 10 days when the review always corrects; 15 and 30 when it corrects half; 35 and 70 when it corrects a quarter, for sprints of 10 and 20 days" legenda="Each pair compares a 10-day sprint (green) with a 20-day one (yellow). The label gives the sprint length and the chance that the review corrects the error. The 20-day sprint with a perfect review waits less than the 10-day one whose review gets it right half the time."
 <svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><text x="14" y="26" font-size="15" fill="#a9b7c6" text-anchor="start">days, on average, until the error is fixed</text><text x="158" y="61" font-size="15" fill="#e6edf3" text-anchor="end">10 days, 100%</text><rect x="166" y="42" width="13" height="26" rx="5" fill="#34d399"/><text x="187.0" y="61" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">5</text><text x="158" y="97" font-size="15" fill="#e6edf3" text-anchor="end">20 days, 100%</text><rect x="166" y="78" width="26" height="26" rx="5" fill="#facc15"/><text x="200.0" y="97" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">10</text><text x="158" y="141" font-size="15" fill="#e6edf3" text-anchor="end">10 days, 50%</text><rect x="166" y="122" width="39" height="26" rx="5" fill="#34d399"/><text x="213.0" y="141" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">15</text><text x="158" y="177" font-size="15" fill="#e6edf3" text-anchor="end">20 days, 50%</text><rect x="166" y="158" width="78" height="26" rx="5" fill="#facc15"/><text x="252.0" y="177" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">30</text><text x="158" y="221" font-size="15" fill="#e6edf3" text-anchor="end">10 days, 25%</text><rect x="166" y="202" width="91" height="26" rx="5" fill="#34d399"/><text x="265.0" y="221" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">35</text><text x="158" y="257" font-size="15" fill="#e6edf3" text-anchor="end">20 days, 25%</text><rect x="166" y="238" width="182" height="26" rx="5" fill="#facc15"/><text x="356.0" y="257" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">70</text></svg>
@@ -241,7 +229,7 @@ For each event, the reading follows the same order: the question it answers, wha
 ### The sprint: how long is this bet good for?
 The guide asks for a fixed length of one month or less and says a sprint starts as soon as the previous one ends. Only the Product Owner can cancel it, and only if the goal has become obsolete [@guia2020].
 
-The fixed length has two functions. The first is to limit the loss: at worst, you throw away one sprint. The second is to take the daily haggling over the deadline off the table. When the date is constant, the only variable left is scope, and the conversation about it happens early. The experiment in the previous part suggests a third effect: the set end stops people from lingering in the first phases.
+The fixed length has two functions. The first is to limit the loss: at worst, you throw away one sprint. The second is to take the daily haggling over the deadline off the table. When the date is constant, the only thing that can still change is scope, and the conversation about it happens early. The experiment in the previous part suggests a third effect: the set end stops people from lingering in the first phases.
 
 **Warning sign:** the sprint is stretched "only this once". In the Polish survey that is rare: 28 of the 42 people said the length never varies, and 10 that it rarely does [@wrobel2023, p. 816]. The rule that is simplest to check is the one most kept. Those that demand judgement, such as having a goal, are the ones that fail.
 
@@ -372,37 +360,20 @@ Now the limits. The article declares several, and a reading of the tables shows 
 - **The scale on the review is the most fragile.** It has two questions and the lowest reliability among those in the model, 0.69 [@verwijs2023, p. 26]. The very event this lesson values most is the one the study measures worst.
 - **Those who answer care about the subject.** It was advertised in channels about Scrum, with a report as a gift.
 
-The program shows the size of the second problem. In it, delivering fast and satisfying users are **independent**. What varies is who does the rating: the same person, whose mood colours both scores, or different people.
+An invented world shows the size of the second problem. In it, delivering fast and satisfying users are **independent**. What varies is who does the rating: the same person, whose mood colours both scores, or different people.
 
-```python rodar
-from random import Random
+| Who does the rating | What the two scores share | Correlation |
+|---|---|---|
+| The same person | Their mood, with weight 0.7 in both | 0.33 |
+| Different people | Nothing | 0 |
 
+The sum for the first row fits on paper. Each score adds a true part, with variance 1, and the mood, with weight 0.7.
 
-def correlation(x, y):
-    n = len(x)
-    mx, my = sum(x) / n, sum(y) / n
-    xy = sum((a - mx) * (b - my) for a, b in zip(x, y))
-    xx = sum((a - mx) ** 2 for a in x)
-    yy = sum((b - my) ** 2 for b in y)
-    return xy / (xx * yy) ** 0.5
+1. The variance of each score is $1 + 0.7^2 = 1.49$.
+2. The two share only the mood. The covariance is $0.7^2 = 0.49$.
+3. The correlation is $0.49 / 1.49 = 0.33$.
 
-
-def answers(teams, same_person, mood=0.7, seed=8):
-    draw = Random(seed)
-    delivery, satisfied = [], []
-    for _ in range(teams):
-        h1 = draw.gauss(0, 1)
-        h2 = h1 if same_person else draw.gauss(0, 1)
-        delivery.append(draw.gauss(0, 1) + mood * h1)
-        satisfied.append(draw.gauss(0, 1) + mood * h2)
-    return correlation(delivery, satisfied)
-
-
-same = answers(20000, True)
-other = answers(20000, False)
-print(f"The same person rates both: {same:.2f}")
-print(f"Different people rate them: {other:.2f}")
-```
+A draw of 20,000 invented teams, made for this lesson, gave 0.33 and 0.01.
 
 A mood with weight 0.7 creates, out of nothing, a correlation of 0.33. The authors controlled part of this with a social desirability scale, so the number does not apply directly to their study. It shows why the next piece of research needs to hear the users. The authors themselves recommend it, and in a later work they heard 1,841 stakeholders of 529 teams [@verwijsescala].
 

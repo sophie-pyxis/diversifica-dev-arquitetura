@@ -40,10 +40,10 @@ Olaf Zimmermann reuniu, em 2023, onze antipadrões de ADR, com nomes fáceis de 
 <svg viewBox="0 0 400 332" font-family="system-ui"><rect width="400" height="332" fill="#0f1419"/><rect x="12" y="12" width="376" height="68" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><rect x="28" y="24" width="32" height="42" rx="4" fill="none" stroke="#6aaeff" stroke-width="3" stroke-dasharray="6 5"/><text x="84" y="35" font-size="16" text-anchor="start" fill="#6aaeff" font-weight="700">Falta</text><text x="84" y="55" font-size="15" text-anchor="start" fill="#e6edf3">o campo está vazio</text><text x="84" y="73" font-size="15" text-anchor="start" fill="#b9c5d2">a máquina acha</text><rect x="12" y="92" width="376" height="68" rx="10" fill="#17202c" stroke="#facc15" stroke-width="2"/><rect x="28" y="104" width="32" height="42" rx="4" fill="none" stroke="#facc15" stroke-width="3"/><path d="M35 117H53M35 126H53M35 135H53" stroke="#facc15" stroke-width="2.5" stroke-dasharray="3 3"/><text x="84" y="115" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">Oco</text><text x="84" y="135" font-size="15" text-anchor="start" fill="#e6edf3">há texto, e ele não informa</text><text x="84" y="153" font-size="15" text-anchor="start" fill="#b9c5d2">quem lê com atenção acha</text><rect x="12" y="172" width="376" height="68" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><rect x="28" y="184" width="32" height="42" rx="4" fill="none" stroke="#fb8b8b" stroke-width="3"/><path d="M36 205H52M46 198l7 7-7 7" transform="rotate(180 44 205)" stroke="#fb8b8b" stroke-width="3" fill="none"/><text x="84" y="195" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">Engano</text><text x="84" y="215" font-size="15" text-anchor="start" fill="#e6edf3">o texto leva para o lado errado</text><text x="84" y="233" font-size="15" text-anchor="start" fill="#b9c5d2">quem conhece o caso acha</text><rect x="12" y="252" width="376" height="68" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2"/><rect x="24" y="268" width="26" height="36" rx="4" fill="none" stroke="#c084fc" stroke-width="3"/><path d="M52 286H70M64 280l7 6-7 6" stroke="#c084fc" stroke-width="3" fill="none"/><text x="84" y="275" font-size="16" text-anchor="start" fill="#c084fc" font-weight="700">Lugar errado</text><text x="84" y="295" font-size="15" text-anchor="start" fill="#e6edf3">pertence a outro documento</text><text x="84" y="313" font-size="15" text-anchor="start" fill="#b9c5d2">quem conhece os outros acha</text></svg>
 ```
 
-O agrupamento é da aula e serve para uma coisa prática. **Cada família pede um tipo diferente de revisão.** Um programa acha a falta. Uma pessoa atenta acha o oco. O engano só aparece para quem conhece o caso ou sai do texto para conferir. A universidade desta aula escolheu combinar os dois primeiros. A seção "Veja rodar" calcula o que isso deixa passar.
+O agrupamento é da aula e serve para uma coisa prática. **Cada família pede um tipo diferente de revisão.** Um programa acha a falta. Uma pessoa atenta acha o oco. O engano só aparece para quem conhece o caso ou sai do texto para conferir. A universidade desta aula escolheu combinar os dois primeiros. A seção "Veja acontecer" calcula o que isso deixa passar.
 
 ## Uma lei brasileira já escreveu um catálogo
-Em 2015, o Código de Processo Civil fez algo raro. Em vez de só mandar que o juiz fundamente a decisão, listou os jeitos de **parecer** que fundamentou. Quatro deles são antipadrões de registro com outro nome [@cpc2015, art. 489, § 1º]:
+Em 2015, a lei que organiza os processos civis, o novo Código de Processo Civil, fez algo raro. Em vez de só mandar que o juiz fundamente a decisão, listou os jeitos de **parecer** que fundamentou. Quatro deles são antipadrões de registro com outro nome [@cpc2015, art. 489, § 1º]:
 
 | a lei não considera fundamentada a decisão que... | em um ADR, soa como |
 |---|---|
@@ -123,30 +123,20 @@ A universidade escolheu um programa que confere campos e uma pessoa que lê as a
 
 Henning Femmer e colegas criaram um verificador de "cheiros" em requisitos escritos: termos subjetivos, brechas, comparações vagas. Aplicaram o programa a textos de três empresas e de estudantes. Em média, 59% dos avisos estavam certos, e o programa achou 82% dos defeitos que procurava [@femmer2017, p. 27]. A média esconde muito. Para linguagem subjetiva, 96% dos avisos estavam certos. Para pronomes vagos, só um em cada quatro [@femmer2017, p. 25].
 
-O programa abaixo empresta os 82% e supõe, sem medição, que 30% dos registros bons são apontados à toa. A pergunta é o que sobra entre os **aprovados**.
+A conta abaixo empresta os 82% e supõe, sem medição, que 30% dos registros bons são apontados à toa. A pergunta é o que sobra entre os **aprovados**.
 
-```python rodar
-ACHA = 0.82  # defeitos reais que o verificador aponta
-ALARME = 0.30  # registros bons que ele aponta à toa (inventado)
+Faça a conta para uma pasta de 100 registros em que 30 têm defeito. O verificador aponta 82% dos 30, cerca de 25, e deixa escapar 5. Entre os 70 bons, aponta 30% à toa, 21. Sobram aprovados 100 − 25 − 21 = 54, e 5 deles têm defeito: cerca de 10%. A mesma conta com outras pastas:
 
+| registros com defeito, em 100 | apontados com razão | apontados à toa | defeitos que escapam | parte defeituosa entre os aprovados |
+|---|---|---|---|---|
+| 10 | 8 | 27 | 2 | 3% |
+| 30 | 25 | 21 | 5 | 10% |
+| 50 | 41 | 15 | 9 | 20% |
+| 80 | 66 | 6 | 14 | 51% |
 
-def triagem(registros, com_defeito):
-    ruins = registros * com_defeito
-    bons = registros - ruins
-    certos = ruins * ACHA
-    falsos = bons * ALARME
-    passa_ruim = ruins - certos
-    aprovados = registros - certos - falsos
-    return certos, falsos, passa_ruim, passa_ruim / aprovados
+As porcentagens foram calculadas antes de arredondar os registros.
 
-
-print("defeito em  certos  à toa  escapam  entre os aprovados")
-for taxa in [0.10, 0.30, 0.50, 0.80]:
-    c, f, e, resto = triagem(100, taxa)
-    print(f"{taxa:10.0%} {c:7.0f} {f:6.0f} {e:8.0f} {resto:9.0%}")
-```
-
-Leia a última coluna. Com poucos registros ruins na pasta, "aprovado" quer dizer alguma coisa: só 3% têm defeito. Com 80% de registros ruins, metade dos aprovados tem defeito, **com o mesmo verificador**. Ele não piorou. O que mudou foi a pasta.
+Leia a última coluna da tabela. Com poucos registros ruins na pasta, "aprovado" quer dizer alguma coisa: só 3% têm defeito. Com 80% de registros ruins, metade dos aprovados tem defeito, **com o mesmo verificador**. Ele não piorou. O que mudou foi a pasta.
 
 A consequência contraria o costume. Muita equipe instala a conferência automática quando a situação está péssima, e é aí que o selo de aprovado engana mais. Nessa fase, vale ler tudo, ou uma amostra. O verificador ganha valor **depois** que a prática melhorou, como guarda contra recaída.
 
@@ -194,41 +184,18 @@ $$ \hat N = \frac{a\,b}{m} $$
 Seja $q$ a chance de Beto achar um defeito qualquer. Entre todos os $N$, espera-se que ele ache $qN$, então $b \approx qN$. Pela independência, entre os $a$ que Ana já tinha achado ele acha a mesma proporção, então $m \approx q\,a$. Dividindo as duas, $b/m \approx N/a$, e portanto $N \approx ab/m$.
 :::
 
-Com os números do caso, 8 × 6 ÷ 4 = 12. Restariam dois. O programa usa uma versão corrigida para amostras pequenas e testa a suposição mais frágil, a de que todo defeito é igualmente visível.
+Com os números do caso, 8 × 6 ÷ 4 = 12. Restariam dois. Falta usar uma versão corrigida para amostras pequenas e testar a suposição mais frágil, a de que todo defeito é igualmente visível.
 
-```python rodar
-import random
+A versão corrigida, de Chapman, soma 1 a cada contagem: (8 + 1) × (6 + 1) ÷ (4 + 1) − 1 = 11,6, ainda perto de 12. Ela não quebra quando as duas pessoas não têm nada em comum.
 
+Agora dois registros inventados, cada um com 12 defeitos. Um defeito fácil é visto por cada pessoa com 90% de chance; um difícil, com 30%. A chance de ao menos uma das duas ver um defeito difícil é 1 − 0,7 × 0,7 = 51%. Para um fácil, 1 − 0,1 × 0,1 = 99%. Daí sai o que elas veem juntas: 12 × 0,51 = 6,1 no primeiro registro, e 6 × 0,99 + 6 × 0,51 = 9,0 no segundo. O total estimado é a média da conta de Chapman em 20 mil sorteios.
 
-def estimar(a, b, comuns):
-    # versão de Chapman, que não quebra quando comuns é zero
-    return (a + 1) * (b + 1) / (comuns + 1) - 1
+| registro com 12 defeitos | vistos por alguém | total que a conta estima | faltam de verdade | a conta diz que faltam |
+|---|---|---|---|---|
+| 12 difíceis | 6,1 | 9,9 | 5,9 | 3,8 |
+| 6 fáceis e 6 difíceis | 9,0 | 9,5 | 3,0 | 0,5 |
 
-
-def simular(total, faceis, vezes=20_000):
-    sorteio = random.Random(11)
-    achados = estimados = 0.0
-    for _ in range(vezes):
-        a, b = set(), set()
-        for defeito in range(total):
-            chance = 0.9 if defeito < faceis else 0.3
-            if sorteio.random() < chance:
-                a.add(defeito)
-            if sorteio.random() < chance:
-                b.add(defeito)
-        achados += len(a | b)
-        estimados += estimar(len(a), len(b), len(a & b))
-    return achados / vezes, estimados / vezes
-
-
-print(f"Ana 8, Beto 6, 4 iguais: cerca de {estimar(8, 6, 4):.0f}")
-for faceis in [0, 6]:
-    visto, conta = simular(12, faceis)
-    texto = f"viram {visto:.1f}, a conta diz {conta:.1f}"
-    print(f"{faceis} fáceis de 12: {texto}")
-```
-
-As duas linhas simulam registros com 12 defeitos. Na primeira, todos são difíceis, com 30% de chance de serem vistos por cada pessoa. Os dois juntos veem metade, e a conta avisa que falta bastante: 9,9. Na segunda, seis são fáceis e seis são difíceis. Os dois veem 9, concordam muito, e a conta diz 9,5. **Ela garante que quase nada sobrou, quando sobraram três.**
+Na primeira linha, Ana e Beto juntos veem metade, e a conta avisa que falta bastante: 9,9 no total. Na segunda, os dois veem 9, concordam muito, e a conta diz 9,5. **Ela garante que quase nada sobrou, quando sobraram três.**
 
 Os defeitos fáceis enganam a estimativa. Ana e Beto concordam sobre a falta do dono e sobre a data, e a concordância parece cobertura. Lionel Briand e colegas testaram modelos dessa família com dados de inspeções reais. Com poucos revisores, nenhum foi preciso o bastante, e a tendência foi subestimar [@briand2000].
 
@@ -268,21 +235,21 @@ Nenhuma escolha certa se sustenta. Se a revisão lê sempre, ninguém entrega oc
 Quem escreve só varia se as duas opções custarem o mesmo: $c = p\,d$, logo $p = c/d$. Quem revisa só varia se ler e não ler custarem o mesmo: $k = q\,L$, logo $q = k/L$. O valor $d$ não aparece em $q$.
 :::
 
-```python rodar
-CUIDAR = 1.0  # horas a mais para escrever com cuidado
-LER = 0.5  # horas para ler de verdade
-ESTRAGO = 4.0  # horas perdidas por um registro oco aceito
+Ponha números inventados. Escrever com cuidado custa 1 hora a mais. Ler de verdade custa meia hora. Um registro oco aceito causa 4 horas de estrago. Primeiro, só a devolução fica mais cara:
 
-print("devolver custa   leituras   registros ocos")
-for devolver in [2.0, 5.0, 10.0]:
-    le = CUIDAR / devolver
-    oco = LER / ESTRAGO
-    print(f"{devolver:11.0f} h {le:12.0%} {oco:12.0%}")
+| custo de ter o registro devolvido | leituras de verdade, $c/d$ | registros ocos, $k/L$ |
+|---|---|---|
+| 2 horas | 1 ÷ 2 = 50% | 0,5 ÷ 4 = 12,5% |
+| 5 horas | 1 ÷ 5 = 20% | 0,5 ÷ 4 = 12,5% |
+| 10 horas | 1 ÷ 10 = 10% | 0,5 ÷ 4 = 12,5% |
 
-print("ler custa        leituras   registros ocos")
-for ler in [1.0, 0.5, 0.2]:
-    print(f"{ler:11.1f} h {CUIDAR / 5.0:12.0%} {ler / ESTRAGO:12.0%}")
-```
+Depois, a devolução fica em 5 horas e só a leitura muda de preço:
+
+| custo de ler de verdade | leituras de verdade, $c/d$ | registros ocos, $k/L$ |
+|---|---|---|
+| 1 hora | 1 ÷ 5 = 20% | 1 ÷ 4 = 25% |
+| 30 minutos | 1 ÷ 5 = 20% | 0,5 ÷ 4 = 12,5% |
+| 12 minutos | 1 ÷ 5 = 20% | 0,2 ÷ 4 = 5% |
 
 Na primeira tabela, a devolução fica cinco vezes mais dolorosa. As leituras caem de 50% para 10%, porque a ameaça parece dar conta sozinha. Os registros ocos ficam **iguais**. Na segunda, ler fica mais barato, e é aí que eles diminuem. George Tsebelis apresentou esse raciocínio em 1989, com exemplos de fiscalização e de organizações: mudar a punição muda o comportamento de quem fiscaliza [@tsebelis1989].
 
@@ -537,7 +504,7 @@ A segunda coluna pede uma informação que a pessoa **tem**. A primeira pede que
 ## O ADR 4, antes e depois
 **Antes.** ADR 4: adotar o banco de dados novo. Dono: Noé. Motivo: é moderno, rápido e muito usado no mercado. Rever em janeiro de 2027.
 
-**A conversa.** Marta, da coordenação de provas, leu e perguntou o que fariam se o banco novo fosse proibido. Noé respondeu na hora: "ficaríamos no atual e faríamos um índice". Ninguém tinha pensado nisso como opção. Fizeram o teste do índice em uma tarde.
+**A conversa.** Celina, a professora, leu e perguntou o que fariam se o banco novo fosse proibido. Noé respondeu na hora: "ficaríamos no atual e faríamos um índice". Ninguém tinha pensado nisso como opção. Fizeram o teste do índice em uma tarde.
 
 **Depois.**
 
@@ -610,7 +577,7 @@ Duas pessoas revisaram uma pasta. Joana achou 15 defeitos, Caio achou 12, e 9 er
 :::
 
 ::: exercicio Intermediário: apertar ou facilitar?
-Em um time, escrever com cuidado custa 45 minutos a mais. Ler de verdade custa 40 minutos. Um registro devolvido custa 3 horas a quem escreveu. Um registro oco aceito custa, em média, 5 horas ao time. (a) Pelo modelo da seção "Veja rodar", que parte dos registros sai oca e com que frequência se lê? (b) A chefia propõe expor os devolvidos em uma reunião, o que dobraria o custo da devolução. O que o modelo prevê? (c) Que mudança levaria os ocos a menos de 5%? (d) Dê um motivo para não confiar no modelo.
+Em um time, escrever com cuidado custa 45 minutos a mais. Ler de verdade custa 40 minutos. Um registro devolvido custa 3 horas a quem escreveu. Um registro oco aceito custa, em média, 5 horas ao time. (a) Pelo modelo da seção "Veja acontecer", que parte dos registros sai oca e com que frequência se lê? (b) A chefia propõe expor os devolvidos em uma reunião, o que dobraria o custo da devolução. O que o modelo prevê? (c) Que mudança levaria os ocos a menos de 5%? (d) Dê um motivo para não confiar no modelo.
 :::
 ::: solucao
 (a) $q = k/L = 40/300 = 13\%$ de registros ocos; $p = c/d = 45/180 = 25\%$ de leituras de verdade. (b) A leitura cai para 45/360 = 12,5%, e os ocos continuam em 13%. (c) Precisa de $k/300 < 5\%$, isto é, ler em menos de 15 minutos. Uma página com a pergunta no alto e as perdas em destaque chega perto. Também serviria escolher um leitor para quem o estrago seja maior, quem vai operar.
@@ -692,9 +659,9 @@ A diretora de tecnologia pergunta: "estamos prontos?". Escreva a resposta, com o
 :::
 
 ## Quando quem lê é uma máquina que obedece
-Até aqui, o leitor podia desconfiar. Isso está mudando. Pham The Phong e Phan Duy Hung propuseram, em 2026, tirar os ADRs do papel de documentação e usá-los para **controlar** um agente que escreve código. O registro aceito vira uma lista de obrigações e proibições, e o que foi recusado vira um alerta: se o código trouxer de volta uma opção rejeitada, um verificador aponta [@phong2026, p. 302 e 304].
+Até aqui, o leitor podia desconfiar. Isso está mudando. Pham The Phong e Phan Duy Hung propuseram, em 2026, tirar os ADRs do papel de documentação e usá-los para **controlar** um agente que escreve código. O registro aceito vira uma lista de obrigações e proibições, e o que foi recusado vira um alerta: se o agente trouxer de volta uma opção rejeitada, um verificador aponta [@phong2026, p. 302 e 304].
 
-O teste publicado é um piloto pequeno, com cinco tarefas de um só projeto. Um revisor automático recebeu os registros em texto corrido ou em forma estruturada, e devia achar violações. A forma estruturada foi um pouco melhor na média, 0,746 contra 0,675 em uma escala até 1, com variação grande entre tarefas e entre repetições [@phong2026, p. 301]. Os próprios autores avisam que não mediram se o código final melhora.
+O teste publicado é um piloto pequeno, com cinco tarefas de um só projeto. Um revisor automático recebeu os registros em texto corrido ou em forma estruturada, e devia achar violações. A forma estruturada foi um pouco melhor na média, 0,746 contra 0,675 em uma escala até 1, com variação grande entre tarefas e entre repetições [@phong2026, p. 301]. Os próprios autores avisam que não mediram se o resultado final melhora.
 
 O que interessa aqui é o que acontece com cada família de defeito quando o leitor obedece:
 

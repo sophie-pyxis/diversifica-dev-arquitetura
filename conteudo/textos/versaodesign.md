@@ -153,35 +153,19 @@ Se as fotos caem, o que se apoiava nas fotos também precisa ser olhado? E o que
 
 A saída é perceber que ser **olhada** não é o mesmo que **mudar**. Bento relê as fotos. Se concluir que a frase continua boa, ela não muda, e quem se apoiava nela não perdeu nada. A onda para ali.
 
-O programa abaixo acrescenta à orquestra um seguro, que usa as fotos como prova do estado do instrumento, e um lembrete de devolução. Primeiro calcula o teto, supondo que tudo que é olhado muda. Depois, o que acontece se as fotos forem mantidas.
+Acrescente à orquestra um seguro, que usa as fotos como prova do estado do instrumento, e um lembrete de devolução. A tabela mostra primeiro o teto, supondo que tudo que é olhado muda. Depois, o que acontece se as fotos forem mantidas.
 
-```python rodar
-APOIO = {  # o que cada aprovação supôs verdadeiro
-    "consulta": [],
-    "fotos": ["consulta"],
-    "seguro": ["fotos"],
-    "limite": [],
-    "lembrete": ["limite"],
-}
+| parte | o que a aprovação supôs | no teto, tudo que é olhado muda | se as fotos forem mantidas |
+|---|---|---|---|
+| consulta | nada | mudou | mudou |
+| fotos | a consulta | olhada, e muda | olhada, e fica |
+| seguro | as fotos | olhada, e muda | não é chamada |
+| limite | nada | não é chamada | não é chamada |
+| lembrete | o limite | não é chamada | não é chamada |
 
+Para refazer no papel, comece pela parte que mudou. Procure na segunda coluna quem se apoia nela e chame essa pessoa. Se a parte dela mudar também, repita a busca. Se ficar, pare ali.
 
-def rever(mudou, caem):
-    fila, vistas = list(mudou), []
-    while fila:
-        parte = fila.pop(0)
-        vistas.append(parte)
-        if parte in caem:
-            for outra, base in APOIO.items():
-                if parte in base and outra not in vistas:
-                    fila.append(outra)
-    return vistas
-
-
-print("teto:      ", rever(["consulta"], set(APOIO)))
-print("fotos ficam:", rever(["consulta"], {"consulta"}))
-```
-
-O teto tem três partes. O caminho real teve duas. O limite e o lembrete não entram em nenhum, e Bento não relê essas linhas.
+O teto tem três partes: consulta, fotos e seguro. O caminho real teve duas. O limite e o lembrete não entram em nenhum, e Bento não relê essas linhas.
 
 Daí sai um modo de trabalhar: **chame em ondas**. Primeiro, quem cuida do que mudou e do que se apoia direto nisso. Só avance quando alguém disser "então a minha parte muda também". Nos dados de Giffin, a maioria das ondas morreu em até quatro passos. Quando a sua passar disso, a mudança provavelmente é maior do que parecia, e vale parar e olhar o conjunto.
 
@@ -209,27 +193,18 @@ Pela desigualdade triangular, $d(v_0, v_n) \le d(v_0, v_1) + \dots + d(v_{n-1}, 
 
 Na orquestra, digamos que mudar o prazo das fotos em até 10% dispense aprovação. Alguém aumenta 8% de cada vez.
 
-```python rodar
-LIMITE = 0.10  # mudança acima disso volta para aprovação
+Comece em 30 dias e multiplique por 1,08 a cada versão: 30 × 1,08 = 32,4; 32,4 × 1,08 = 35,0. Para o total, compare sempre com os 30: 35,0 ÷ 30 = 1,17, ou 17% a mais.
 
+| versão | dias de guarda | aumento sobre a anterior | aumento sobre a aprovada | medindo pela aprovada |
+|---|---|---|---|---|
+| 2 | 32,4 | 8% | 8% | segue |
+| 3 | 35,0 | 8% | 17% | volta para Bento |
+| 4 | 37,8 | 8% | 26% | volta para Bento |
+| 5 | 40,8 | 8% | 36% | volta para Bento |
+| 6 | 44,1 | 8% | 47% | volta para Bento |
+| 7 | 47,6 | 8% | 59% | volta para Bento |
 
-def passos(tamanho, quantos):
-    base = anterior = 30.0
-    for n in range(1, quantos + 1):
-        atual = anterior * (1 + tamanho)
-        do_passo = atual / anterior - 1
-        do_total = atual / base - 1
-        aviso = "volta" if do_total > LIMITE else "segue"
-        yield n, atual, do_passo, do_total, aviso
-        anterior = atual
-
-
-print("versão  dias   passo  total  pela base")
-for n, dias, p, tudo, aviso in passos(0.08, 6):
-    print(f"{n + 1:6} {dias:5.1f} {p:7.0%} {tudo:6.0%}  {aviso}")
-```
-
-A coluna do passo mostra sempre 8%, e ninguém é chamado. A coluna do total chega a 59%. As fotos que Bento aprovou por 30 dias ficam quase 48. Comparando com a base, a segunda alteração já volta para ele.
+A coluna que compara com a versão anterior mostra sempre 8%, e ninguém é chamado. A que compara com a versão aprovada chega a 59%. As fotos que Bento aprovou por 30 dias ficam quase 48. Comparando com a base, a segunda alteração já volta para ele.
 
 ```svg alt="Barras com os dias de guarda das fotos em sete versões, de 30 a 48, e uma linha tracejada em 33 dias, ultrapassada na versão 3" legenda="Cada barra é só 8% maior que a anterior. A linha tracejada é o limite medido a partir do que Bento aprovou. Da versão 3 em diante, todas passam dela."
 <svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><path d="M44 240H390" stroke="#64748b" stroke-width="1.5"/><rect x="39" y="221" width="34" height="19" rx="3" fill="#34d399"/><text x="56" y="214" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">30</text><text x="56" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">v1</text><rect x="93" y="198" width="34" height="42" rx="3" fill="#34d399"/><text x="110" y="178" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">32</text><text x="110" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">v2</text><rect x="147" y="173" width="34" height="67" rx="3" fill="#fb8b8b"/><text x="164" y="166" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">35</text><text x="164" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">v3</text><rect x="201" y="146" width="34" height="94" rx="3" fill="#fb8b8b"/><text x="218" y="139" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">38</text><text x="218" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">v4</text><rect x="255" y="117" width="34" height="123" rx="3" fill="#fb8b8b"/><text x="272" y="110" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">41</text><text x="272" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">v5</text><rect x="309" y="86" width="34" height="154" rx="3" fill="#fb8b8b"/><text x="326" y="79" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">44</text><text x="326" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">v6</text><rect x="363" y="52" width="34" height="188" rx="3" fill="#fb8b8b"/><text x="380" y="45" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">48</text><text x="380" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">v7</text><path d="M36 192H392" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><text x="16" y="28" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">limite de 10%, medido da versão 1: 33 dias</text><text x="200" y="282" font-size="15" text-anchor="middle" fill="#a9b7c6">dias de guarda das fotos em cada versão</text></svg>
@@ -258,16 +233,14 @@ Enquanto Aisha não responde, a construção segue nas partes iguais. E na parte
 Seja $w$ o custo de um dia parado, $d$ os dias até a resposta, $p$ a chance de a aprovação voltar com mudança e $r$ o custo de refazer. Seguir custa, em média, $p\,r$. Parar custa $w\,d$. Seguir compensa quando
 $$ p < \frac{w\,d}{r} $$
 
-```python rodar
-ESPERA = 300  # custo de um dia parado (inventado)
-DIAS = 5  # dias até a resposta
+Suponha que um dia parado custe 300 e que a resposta leve 5 dias. Parar custa 300 × 5 = 1.500. Divida esse valor pelo custo de refazer:
 
-print("refazer custa   vale seguir se a chance de")
-print("                a aprovação voltar for menor que")
-for refazer in [1000, 3000, 8000, 30000]:
-    corte = min(1, ESPERA * DIAS / refazer)
-    print(f"{refazer:13}   {corte:.0%}")
-```
+| refazer custa | conta | vale seguir se a chance de a aprovação voltar for |
+|---|---|---|
+| 1.000 | 1.500 ÷ 1.000 = 1,5 | qualquer uma: refazer custa menos do que esperar |
+| 3.000 | 1.500 ÷ 3.000 = 0,50 | menor que 50% |
+| 8.000 | 1.500 ÷ 8.000 = 0,19 | menor que 19% |
+| 30.000 | 1.500 ÷ 30.000 = 0,05 | menor que 5% |
 
 Com refazer barato, siga. Com refazer caro, só siga se a chance de voltar for mínima. Os valores são inventados, e o mais útil é a coluna da esquerda: na maioria das discussões, ninguém disse quanto custa refazer.
 
@@ -320,7 +293,7 @@ E se Bento não responder até o dia 13? Decida **antes** o que o silêncio quer
 ## Quem garantiu a primeira não garante a segunda
 Existe uma pessoa cuja vida financeira depende de responder a esta pergunta: o fiador. Ele assina embaixo da dívida de outra pessoa. O que acontece se credor e devedor mudam o contrato sem chamá-lo?
 
-O Código Civil responde que ele se libera. Se as partes trocam a obrigação por uma nova sem o consenso do fiador, a fiança acaba [@codigocivil, art. 366]. Ele também fica desobrigado se o credor der mais prazo ao devedor sem o consentimento dele [@codigocivil, art. 838, I]. Repare que mais prazo parece um favor. Mesmo assim, muda o risco que ele aceitou. O Superior Tribunal de Justiça resumiu a ideia para aluguéis: o fiador não responde por obrigações resultantes de **aditamento ao qual não anuiu** [@sumula214].
+A resposta do Código Civil é que ele se libera. Se as partes trocam a obrigação por uma nova sem o consenso do fiador, a fiança acaba [@codigocivil, art. 366]. Ele também fica desobrigado se o credor der mais prazo ao devedor sem o consentimento dele [@codigocivil, art. 838, I]. Repare que mais prazo parece um favor. Mesmo assim, muda o risco que ele aceitou. O Superior Tribunal de Justiça resumiu a ideia para aluguéis: o fiador não responde por obrigações resultantes de **aditamento ao qual não anuiu** [@sumula214].
 
 Quem aprova um design está em posição parecida, sem a força da lei. Emprestou o próprio nome a um risco descrito. Se o risco muda, o nome não acompanha. Usar o "aprovado por Aisha" da versão 1 no alto da versão 2 é o equivalente a apresentar uma fiança vencida.
 

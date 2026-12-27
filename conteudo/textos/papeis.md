@@ -19,7 +19,7 @@ Dá para dividir as decisões de um time de muitas formas. Estas quatro foram es
 |---|---|---|---|
 | O que vale mais agora? (produto) | A vida do produto | O que as pessoas precisam e o negócio sustenta | Quem usa e quem paga a conta |
 | Até quando, com que dinheiro? (projeto) | Do começo ao fim de um esforço | Custos, dependências, compromissos | Quem prometeu e quem espera |
-| Como fazer dentro do time? (técnica) | Dias a meses | O código, a equipe, o que já foi tentado | O próprio time |
+| Como fazer dentro do time? (técnica) | Dias a meses | O sistema, a equipe, o que já foi tentado | O próprio time |
 | O que cruza times ou custa caro desfazer? (arquitetura) | Anos | As ligações entre sistemas e o preço de voltar | Outros times, no futuro |
 
 A ideia de que a decisão deve morar perto da informação é antiga na economia, e [aula:delegar] conta de onde ela veio. O que a tabela acrescenta é que a informação de cada pergunta mora em **lugares diferentes**. A pessoa que ouve quem usa não é a que conhece o custo de trocar o banco de dados. Por isso uma só cabeça raramente responde bem às quatro, por mais brilhante que seja.
@@ -174,28 +174,16 @@ A lição tem duas metades. Dar dono a cada pergunta é bom, e em decisões que 
 ## O outro lado: juntar tudo em uma fila única
 O exemplo da primeira passada comparou uma pessoa decidindo tudo com quatro dividindo o trabalho. A comparação é justa como alerta e tem uma falha: no segundo caso há quatro vezes mais gente decidindo. O que acontece se as **mesmas quatro pessoas** pudessem responder a qualquer pergunta, com uma fila única?
 
-A teoria das filas dá uma resposta que surpreende. Suponha que cada papel receba 3 decisões por semana e resolva até 4, com chegadas e tempos variáveis. Rode a conta.
+A teoria das filas dá uma resposta que surpreende. Suponha que cada papel receba 3 decisões por semana e resolva até 4, com chegadas e tempos que variam ao acaso. A tabela traz o resultado.
 
-```python rodar
-from math import factorial
+| Arranjo | Tempo médio, da chegada à resposta |
+|---|---|
+| Quatro filas, cada pessoa na sua | 5,0 dias úteis |
+| Fila única, todas igualmente rápidas | 1,9 |
+| Fila única, 10% mais lentas | 2,8 |
+| Fila única, 20% mais lentas | 7,0 |
 
-
-def espera(pessoas, chegam, ritmo):
-    a = chegam / ritmo  # trabalho que chega, em pessoas
-    cheia = a**pessoas / factorial(pessoas) * pessoas
-    cheia /= pessoas - a
-    livre = sum(a**k / factorial(k) for k in range(pessoas))
-    fila = cheia / (livre + cheia)  # chance de esperar
-    return fila / (pessoas * ritmo - chegam) + 1 / ritmo
-
-
-DIAS = 5  # dias úteis por semana
-sep = espera(1, 3, 4) * DIAS
-print(f"Quatro filas, cada pessoa na sua: {sep:.1f} dias")
-for perda in (0, 10, 20):
-    junta = espera(4, 12, 4 * (1 - perda / 100)) * DIAS
-    print(f"Fila única, {perda:2}% mais lentas: {junta:.1f} dias")
-```
+As duas primeiras linhas cabem no papel. Em uma fila com uma pessoa, o tempo médio é 1 dividido pela folga: $1/(4 - 3) = 1$ semana, ou 5 dias úteis. Na fila única com quatro pessoas, a chance de encontrar todo mundo ocupado é de 51%, pela fórmula de Erlang para filas com várias pessoas atendendo. Quem espera, espera $1/(16 - 12) = 0{,}25$ semana. Some a isso o quarto de semana da própria análise: $0{,}51 \times 0{,}25 + 0{,}25 = 0{,}38$ semana, ou 1,9 dia.
 
 Cada um na sua fila, a decisão leva em média 5 dias úteis entre chegar e sair. Com fila única e quatro pessoas igualmente boas em tudo, leva 1,9. O ganho vem de um desperdício que some: na separação, uma pessoa fica parada enquanto a fila da vizinha cresce. É um resultado clássico, e quanto mais gente se junta maior o efeito [@vanleeuwaarden2017, p. 2].
 
@@ -347,7 +335,7 @@ Papéis são bem descritos no nascimento e esquecidos depois. Três momentos mer
 Um bom registro tem por isso a coluna "até quando". Ela obriga a conversa que ninguém marca sozinho.
 
 ## Papel combinado sem time por trás ainda é pouco
-Melissa Valentine e Amy Edmondson estudaram a reforma de um pronto-socorro. Antes, qualquer enfermeira podia trabalhar com qualquer médico, cada pessoa com o papel bem definido. Ainda assim, a coordenação falhava: ninguém respondia a ninguém pelo andamento, e era arriscado cobrar alguém de outro ofício. A reforma criou grupos pequenos com **papéis fixos e pessoas variáveis**, responsáveis juntos por um conjunto de pacientes. O tempo de atendimento melhorou 40% [@valentine2015].
+Melissa Valentine e Amy Edmondson estudaram a reforma de um pronto-socorro. Antes, qualquer enfermeira podia trabalhar com qualquer médico, cada pessoa com o papel bem definido. Ainda assim, a coordenação falhava: ninguém respondia a ninguém pelo andamento, e era arriscado cobrar alguém de outro ofício. A reforma criou grupos pequenos com **papéis fixos e pessoas que se revezam**, responsáveis juntos por um conjunto de pacientes. O tempo de atendimento melhorou 40% [@valentine2015].
 
 As autoras chamam a estrutura de andaime. O que ela acrescentou ao papel foi uma tarefa **inteira** em comum, um limite visível e a permissão de cobrar. Para um time de produto, a tradução é direta. Definir quem decide o quê resolve uma parte. A outra é que as quatro pessoas respondam juntas por algo que se possa ver, como "vender ingresso no cinema do bairro sem fila".
 
@@ -461,7 +449,7 @@ Quando a mesma pergunta gera confusão duas vezes, escreva uma carta curta. Esta
 
 1. **A pergunta que eu respondo:** o que afeta outro sistema ou custa mais de um mês para desfazer.
 2. **O que eu escolho:** formatos trocados entre sistemas, contratação de serviço novo, onde cada dado mora.
-3. **O que eu não escolho:** ordem dos pedidos, datas, como cada pessoa escreve o código dela.
+3. **O que eu não escolho:** ordem dos pedidos, datas, como cada pessoa escreve a parte dela.
 4. **Quem eu ouço antes:** quem vai fazer e quem vai receber do outro lado. No caso do ingresso, Rui e a portaria.
 5. **Em quanto tempo:** dois dias úteis. Passou disso, quem pediu segue com a opção que propôs.
 6. **Até quando:** revisão em março, ou quando houver um segundo time.

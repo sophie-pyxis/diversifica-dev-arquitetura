@@ -76,7 +76,7 @@ Leonid Rozenblit e Frank Keil fizeram isso com objetos do dia a dia: zíper, des
 
 O detalhe que mais interessa está nas comparações. A queda foi grande para o funcionamento das coisas, bem menor para fatos e histórias, e não apareceu para procedimentos, como o passo a passo de uma receita [@rozenblit2002]. A explicação proposta combina quatro motivos. Vemos as peças e confundimos ver com saber. Entendemos o andar de cima, "o freio para o carro", e supomos que entendemos o de baixo. Uma explicação não tem um fim claro, então é difícil conferir se está completa. E quase nunca somos obrigados a dar uma.
 
-Troque "fechadura" por "sincronização entre o site e a portaria" e os quatro motivos continuam de pé. Daí sai a primeira previsão desta aula: **o maior beneficiado por um documento de design costuma ser quem o escreve, e o benefício aparece na frase que não sai.** Foi o que aconteceu com Lia no primeiro dia, na parte "Veja rodar".
+Troque "fechadura" por "sincronização entre o site e a portaria" e os quatro motivos continuam de pé. Daí sai a primeira previsão desta aula: **o maior beneficiado por um documento de design costuma ser quem o escreve, e o benefício aparece na frase que não sai.** Foi o que aconteceu com Lia no primeiro dia, na parte "Veja acontecer".
 
 ::: limite Até onde isso vai
 São objetos físicos, notas dadas pela própria pessoa e grupos pequenos por estudo. Ninguém ali projetou software. O salto para documentos de design é inferência desta aula. Ele tem um consolo: dá para testar na sua equipe em vinte minutos, com o exercício 1.
@@ -158,27 +158,17 @@ Leia o resultado devagar, porque ele contraria um costume. Segurar a obra faz se
 
 A fórmula também diz que **$K$ é o termo que manda**. Sem custo fixo de desfazer, $T^* = 0$, e quase nenhuma dúvida segura nada. O que transforma uma dúvida em impedimento é ter consequência que sai do controle da equipe.
 
-```python rodar
-def conta(dias, chance, perdida, fixo):
-    esperar = dias  # v = 1: um dia de atraso custa 1
-    comecar = chance * (perdida * dias + fixo)  # c = 1
-    limite = chance * fixo / (1 - chance * perdida)
-    return esperar, comecar, limite
+Volte às dúvidas do museu, com valores inventados em dias de trabalho. Um dia de atraso custa 1, e um dia de trabalho também: $v = c = 1$. Em cada dúvida, a chance de a resposta contrariar a equipe é de 50%.
 
+Nome de crianças: a resposta leva 5 dias, 60% do trabalho se perderia, e desfazer custa 12 dias fixos. Esperar custa 5. Começar custa, em média, 0,5 × (0,6 × 5 + 12) = 7,5. O limite é 0,5 × 12 ÷ (1 − 0,5 × 0,6) = 6 ÷ 0,7 = 8,6 dias. As três dúvidas, com a mesma conta:
 
-duvidas = {
-    "nome de crianças": (5, 0.5, 0.6, 12),
-    "acesso à rede": (3, 0.5, 0.9, 5),
-    "cancelar grupos": (10, 0.5, 0.1, 1),
-}
-print("dúvida            esperar  começar  limite  conduta")
-for nome, dados in duvidas.items():
-    esperar, comecar, limite = conta(*dados)
-    conduta = "segura" if comecar > esperar else "segue"
-    print(f"{nome:17} {esperar:6.1f} {comecar:8.2f} {limite:7.1f}  {conduta}")
-```
+| dúvida | resposta em | parte perdida | custo fixo | esperar custa | começar custa | limite | conduta |
+|---|---|---|---|---|---|---|---|
+| nome de crianças | 5 dias | 60% | 12 | 5 | 7,50 | 8,6 dias | segura |
+| acesso à rede | 3 dias | 90% | 5 | 3 | 3,85 | 4,5 dias | segura |
+| cancelar grupos | 10 dias | 10% | 1 | 10 | 1,00 | 0,5 dia | segue |
 
-Os valores são inventados, em dias de trabalho, e devolvem a classificação da primeira passada. A coluna do limite traz a novidade. Se Davi dissesse que a resposta sobre os nomes só sai em três semanas, a dúvida cruzaria o limite de 8,6 dias, e a conta mandaria começar.
+A tabela devolve a classificação da primeira passada. Refaça a segunda linha no papel para conferir. A coluna do limite traz a novidade. Se Davi dissesse que a resposta sobre os nomes só sai em três semanas, a dúvida cruzaria o limite de 8,6 dias, e a conta mandaria começar.
 
 ```svg alt="Duas retas: o custo de esperar cresce um por dia; o de começar parte de 6 e cresce devagar; elas se cruzam em 8,6 dias" legenda="Caso do nome de crianças. Suba a partir do prazo da resposta e veja qual reta está mais baixa. À esquerda do ponto verde, esperar custa menos."
 <svg viewBox="0 0 400 284" font-family="system-ui"><rect width="400" height="284" fill="#0f1419"/><path d="M52 24V212H388" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M52 212L377.5 41.5" stroke="#facc15" stroke-width="4"/><path d="M52 146L388 93" stroke="#6aaeff" stroke-width="4"/><path d="M232 118V212" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5"/><circle cx="232" cy="118" r="7" fill="#34d399"/><text x="350.2" y="45.5" font-size="15" text-anchor="end" fill="#facc15" font-weight="700">esperar</text><text x="388" y="117.19999999999999" font-size="15" text-anchor="end" fill="#6aaeff" font-weight="700">começar já</text><text x="134" y="204" font-size="15" text-anchor="middle" fill="#e6edf3">segure</text><text x="312" y="204" font-size="15" text-anchor="middle" fill="#e6edf3">siga</text><text x="52" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">0</text><text x="157" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">5</text><text x="262" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">10</text><text x="367" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">15</text><text x="231.99099999999999" y="250" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">8,6</text><text x="220" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">dias até a resposta</text></svg>
@@ -310,7 +300,7 @@ Junte os três e aparece um orçamento. Um documento de 20 páginas revisado a s
 ## Texto corrido ou modelo com seções?
 A pergunta divide equipes, e há um experimento. Neil Ernst e Martin Robillard deram a 65 participantes uma de duas versões da documentação de arquitetura do mesmo programa: um ensaio em prosa ou um documento estruturado em visões. Depois, pediram que respondessem a perguntas de entendimento [@ernst2023, p. 1].
 
-A conclusão dos autores é que o formato não teve associação relevante com a qualidade das respostas. O que mais pesou foi **já conhecer o código** [@ernst2023, p. 16]. Nas perguntas que pediam aplicar ou criar algo, as pessoas foram buscar resposta no código, e não no documento [@ernst2023, p. 17].
+A conclusão dos autores é que o formato não teve associação relevante com a qualidade das respostas. O que mais pesou foi **já conhecer o programa por dentro** [@ernst2023, p. 16]. Nas perguntas que pediam aplicar ou criar algo, as pessoas foram buscar resposta no código, e não no documento [@ernst2023, p. 17].
 
 Vale abrir as tabelas, porque elas contam uma história menos redonda. Em duas das três perguntas analisadas, o intervalo do efeito do documento estruturado fica todo abaixo de zero: de −1,78 a −0,30 em uma e de −1,84 a −0,31 na outra [@ernst2023, p. 15]. Lido ao pé da letra, quem recebeu a estrutura foi um pouco **pior** nelas. Ao mesmo tempo, mais gente achou o documento estruturado fácil de navegar, 80% contra 55% [@ernst2023, p. 18]. Os autores tratam o conjunto como ausência de padrão consistente. Nossa leitura é mais modesta que qualquer slogan: gostar de um formato e entender melhor com ele são coisas separadas.
 

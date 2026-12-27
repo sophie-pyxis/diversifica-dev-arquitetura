@@ -8,7 +8,7 @@ Pergunte a uma equipe o que está no escopo, e ela mostra uma lista. Tudo o que 
 
 A primeira condição limita a lista. O que não será feito é infinito: o sistema da biblioteca também não vai prever o tempo. Só entra na lista o que alguém esperaria. A segunda separa recusa de esquecimento. A terceira e a quarta são o que transforma um "não" em uma informação que outras pessoas podem usar.
 
-Sobra um terceiro conjunto, o do **não decidido**. Ele não é uma falha do documento. Existe sempre, porque ninguém prevê todos os pedidos. A falha é não admitir que ele existe. Por isso o caso da aula termina com uma linha que parece óbvia e quase nunca é escrita: "o que não está em nenhuma das duas listas ainda não foi decidido". A parte "Veja rodar" mostra que essa linha faz mais trabalho do que as outras.
+Sobra um terceiro conjunto, o do **não decidido**. Ele não é uma falha do documento. Existe sempre, porque ninguém prevê todos os pedidos. A falha é não admitir que ele existe. Por isso o caso da aula termina com uma linha que parece óbvia e quase nunca é escrita: "o que não está em nenhuma das duas listas ainda não foi decidido". A parte "Veja acontecer" mostra que essa linha faz mais trabalho do que as outras.
 
 ```svg alt="Três colunas: dentro, com empréstimo, devolução e busca; fora, com multa e livro digital e o motivo; e não decidido, com borda tracejada, com sala, etiquetas e uma interrogação" legenda="Procure o pedido da esquerda para a direita. A borda tracejada marca a lista que nunca está completa. Embaixo, o que fazer em cada caso."
 <svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><text x="200" y="26" font-size="15" text-anchor="middle" fill="#a9b7c6">para onde vai um pedido que chega?</text><rect x="10" y="44" width="120" height="150" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5" /><text x="70" y="68" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">dentro</text><text x="70" y="100" font-size="15" text-anchor="middle" fill="#e6edf3">empréstimo</text><text x="70" y="128" font-size="15" text-anchor="middle" fill="#e6edf3">devolução</text><text x="70" y="156" font-size="15" text-anchor="middle" fill="#e6edf3">busca</text><rect x="140" y="44" width="120" height="150" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5" /><text x="200" y="68" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">fora</text><text x="200" y="100" font-size="15" text-anchor="middle" fill="#e6edf3">multa</text><text x="200" y="128" font-size="15" text-anchor="middle" fill="#e6edf3">livro digital</text><text x="200" y="156" font-size="15" text-anchor="middle" fill="#e6edf3">e o motivo</text><rect x="270" y="44" width="120" height="150" rx="10" fill="#17202c" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><text x="330" y="68" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">não decidido</text><text x="330" y="100" font-size="15" text-anchor="middle" fill="#e6edf3">sala</text><text x="330" y="128" font-size="15" text-anchor="middle" fill="#e6edf3">etiquetas</text><text x="330" y="156" font-size="15" text-anchor="middle" fill="#e6edf3">?</text><g font-size="15" text-anchor="middle"><text x="70" y="222" fill="#34d399">já vem</text><text x="200" y="222" fill="#fb8b8b">leia o motivo</text><text x="330" y="222" fill="#facc15">pergunte</text></g><text x="200" y="254" font-size="15" text-anchor="middle" fill="#e6edf3">a terceira lista existe, escrita ou não</text></svg>
@@ -128,20 +128,15 @@ Ela é igual a $e$ quando $c = 0$, cresce com $c$ e chega a 1 quando $c = 1$.
 Pela regra de Bayes, o numerador é a chance de estar dentro e calado, $e \cdot 1$. A chance total de silêncio soma os dois modos de haver silêncio: dentro e calado, $e$, e fora e calado, $(1-e)(1-c)$. A divisão dá a fórmula. Com $c = 0$, o denominador é $e + 1 - e = 1$, e o resultado é $e$. Aumentar $c$ diminui o segundo termo do denominador, e a fração cresce. Com $c = 1$, esse termo desaparece, e a fração vale 1.
 :::
 
-```python rodar
-def chance_de_estar_dentro(esperava, completude):
-    calado_fora = (1 - esperava) * (1 - completude)
-    return esperava / (esperava + calado_fora)
+Faça um caso à mão. A pessoa esperava 50%, e a lista de fora está 80% completa. O item fora e esquecido tem chance $0{,}5 \times 0{,}2 = 0{,}1$. A fração é $0{,}5 / (0{,}5 + 0{,}1) = 83\%$. A tabela repete a conta. As colunas são a expectativa de cada pessoa antes de ler.
 
-
-print("lista    quem esperava 30%    50%    80%")
-for completude in [0.0, 0.5, 0.8, 0.95, 1.0]:
-    print(f"{completude:4.0%}", end="               ")
-    for esperava in (0.3, 0.5, 0.8):
-        chance = chance_de_estar_dentro(esperava, completude)
-        print(f"{chance:7.0%}", end="")
-    print()
-```
+| Lista completa em | Esperava 30% | Esperava 50% | Esperava 80% |
+|---|---|---|---|
+| 0% | 30% | 50% | 80% |
+| 50% | 46% | 67% | 89% |
+| 80% | 68% | 83% | 95% |
+| 95% | 90% | 95% | 99% |
+| 100% | 100% | 100% | 100% |
 
 Leia por linhas. Na primeira, não há lista de fora. O silêncio não informa nada, e cada pessoa sai com a expectativa que trouxe: é a frase da aula, "cada uma imagina a sua", em forma de conta. Nas de baixo, a lista de fora é boa. E quem não encontra o item conclui, com razão, que ele está dentro: "se estivesse fora, eles teriam escrito".
 
@@ -190,51 +185,42 @@ Quanto trabalho novo chega em projetos reais? O número mais repetido é o de Ca
 ## A condição para voltar pode ser calculada
 A aula pede que cada item recusado venha com a condição que o traria de volta. De onde tirar essa condição, quando o motivo é só "não coube"?
 
-Dê a cada item um tamanho e um valor, e procure o conjunto de maior valor que cabe nas semanas. É o problema da mochila. Anthony Bagnall e colegas o formularam para a escolha da próxima versão de um produto e mostraram que, na forma geral, ele é NP-difícil: não se conhece um método que garanta a melhor resposta em tempo razoável para qualquer lista grande [@bagnall2001]. Com seis itens, o computador testa todas as combinações. Os valores são inventados.
+Dê a cada item um tamanho e um valor, e procure o conjunto de maior valor que cabe nas semanas. É o problema da mochila. Anthony Bagnall e colegas o formularam para a escolha da próxima versão de um produto e mostraram que, na forma geral, ele é NP-difícil: não se conhece um método que garanta a melhor resposta em tempo razoável para qualquer lista grande [@bagnall2001]. Com seis itens, há 64 grupos possíveis, e uma planilha dá conta de todos. Os valores são inventados.
 
-```python rodar
-from itertools import combinations
+| Item | Semanas | Valor |
+|---|---|---|
+| empréstimo | 5 | 10 |
+| devolução | 3 | 7 |
+| busca | 3 | 5 |
+| multa | 4 | 4 |
+| livro digital | 6 | 8 |
+| sala | 2 | 2 |
 
-itens = {  # semanas, valor
-    "empréstimo": (5, 10),
-    "devolução": (3, 7),
-    "busca": (3, 5),
-    "multa": (4, 4),
-    "livro digital": (6, 8),
-    "sala": (2, 2),
-}
+O melhor grupo para cada número de semanas:
 
+| Semanas | Valor | Dentro |
+|---|---|---|
+| 12 | 22 | empréstimo, devolução, busca |
+| 13 | 24 | empréstimo, devolução, busca, sala |
+| 14 | 25 | empréstimo, devolução, livro digital |
+| 15 | 26 | empréstimo, devolução, busca, multa |
+| 16 | 27 | empréstimo, devolução, livro digital, sala |
 
-def melhor(semanas, nomes):
-    achado = (0, ())
-    for n in range(len(nomes) + 1):
-        for grupo in combinations(nomes, n):
-            valor = sum(itens[i][1] for i in grupo)
-            if sum(itens[i][0] for i in grupo) <= semanas:
-                achado = max(achado, (valor, grupo))
-    return achado
+Agora volte às 12 semanas e obrigue a multa a entrar. Ela ocupa 4, e sobram 8. Nas 8 cabem empréstimo e devolução, que valem $10 + 7 = 17$. Sem a multa, o plano valia 22. Ela só compensa se valer mais do que a diferença, $22 - 17 = 5$. A mesma conta para os três pedidos:
 
+| Pedido | Vale | Melhor uso do que sobra | Entra se valer mais de |
+|---|---|---|---|
+| multa | 4 | 8 semanas, valor 17 | 22 - 17 = 5 |
+| livro digital | 8 | 6 semanas, valor 12 | 22 - 12 = 10 |
+| sala | 2 | 10 semanas, valor 17 | 22 - 17 = 5 |
 
-for semanas in range(12, 17):
-    valor, dentro = melhor(semanas, list(itens))
-    print(f"{semanas} semanas, valor {valor}: {', '.join(dentro)}")
+A última tabela responde à pergunta. A multa vale 4 e entraria se valesse mais de 5. **Isso é uma condição para reabrir**: "volta se a direção mostrar que ela vale mais do que a busca". Está quase na fronteira, então é honesto dizer à direção que foi por pouco. O livro digital vale 8 e precisaria passar de 10. A sala está longe, com 2 para mais de 5.
 
-print()
-for nome in ["multa", "livro digital", "sala"]:
-    custo, vale = itens[nome]
-    outros = [i for i in itens if i != nome]
-    com_ele = melhor(12 - custo, outros)[0]
-    preciso = melhor(12, outros)[0] - com_ele
-    print(f"{nome}: vale {vale}, entra se valer mais de {preciso}")
-```
-
-A última parte da saída responde à pergunta. A multa vale 4 e entraria se valesse mais de 5. **Isso é uma condição para reabrir**: "volta se a direção mostrar que ela vale mais do que a busca". Está quase na fronteira, então é honesto dizer à direção que foi por pouco. O livro digital vale 8 e precisaria passar de 10. A sala está longe, com 2 para mais de 5.
-
-A primeira parte guarda uma surpresa. Com 13 semanas, a sala entra. Com 14, ela **sai**, e a busca também, para dar lugar ao livro digital. Com 15, a busca volta. Com 16, sai de novo, e a sala reaparece.
+A tabela do meio guarda uma surpresa. Com 13 semanas, a sala entra. Com 14, ela **sai**, e a busca também, para dar lugar ao livro digital. Com 15, a busca volta. Com 16, sai de novo, e a sala reaparece.
 
 A lista de fora não é uma fila. Quem escreve "a sala é a próxima, se sobrar tempo" está prometendo algo que a conta desmente: com um pouco mais de tempo ela entra, com ainda mais ela perde o lugar. Por isso, a condição deve descrever **o que precisa ser verdade**, e não a posição na espera.
 
-Três avisos sobre essa conta. Os valores são opiniões com cara de número; mude cada um em 20% e veja se a escolha resiste, como ensina [aula:tradeoff]. Os itens raramente são independentes: a devolução pode não funcionar sem uma parte da multa. E a mochila otimiza a soma dos valores sem perguntar **de quem** é o valor. Dois itens de valor 5 são iguais para o programa, ainda que um sirva a mil pessoas com pressa e o outro às dez que não têm alternativa.
+Três avisos sobre essa conta. Os valores são opiniões com cara de número; mude cada um em 20% e veja se a escolha resiste, como ensina [aula:tradeoff]. Os itens raramente são independentes: a devolução pode não funcionar sem uma parte da multa. E a mochila otimiza a soma dos valores sem perguntar **de quem** é o valor. Dois itens de valor 5 são iguais para a conta, ainda que um sirva a mil pessoas com pressa e o outro às dez que não têm alternativa.
 
 # linhas
 ## Anatomia de uma linha que aguenta a primeira discussão
@@ -308,7 +294,7 @@ As duas primeiras linhas se resolvem com uma mensagem. A terceira é perigosa po
 Meia hora com as duas listas na mesa, antes de começar, é a reunião mais barata do projeto. Repita quando uma das duas mudar.
 
 ## O que o silêncio vale na lei brasileira
-A frase "o silêncio vira promessa" tem uma versão jurídica, e ela é mais equilibrada do que o ditado "quem cala consente". O Código Civil diz que o silêncio importa anuência quando as circunstâncias ou os usos o autorizarem **e** não for necessária a declaração de vontade expressa (art. 111). Em contrato de adesão, aquele que uma parte escreve e a outra aceita em bloco, a cláusula ambígua ou contraditória se interpreta a favor de quem aderiu (art. 423) [@codigocivil].
+A frase "o silêncio vira promessa" tem uma versão jurídica, e ela é mais equilibrada do que o ditado "quem cala consente". Pelo Código Civil, o silêncio importa anuência quando as circunstâncias ou os usos o autorizarem **e** não for necessária a declaração de vontade expressa (art. 111). Em contrato de adesão, aquele que uma parte escreve e a outra aceita em bloco, a cláusula ambígua ou contraditória se interpreta a favor de quem aderiu (art. 423) [@codigocivil].
 
 Lidas por quem escreve escopo, as duas regras apontam para o mesmo cuidado. Os usos contam: se em todos os projetos anteriores a carga dos dados antigos estava incluída, calar sobre ela agora é arriscado. E quem redige o texto carrega o peso da ambiguidade em certas relações.
 
@@ -369,18 +355,12 @@ O relatório também limita a lição. Aponta falta de capacidade dos servidores
 ## O que ia ficar de fora para sempre, e entrou
 Listas de fora também erram. Um dos melhores exemplos é público e bem-humorado. Durante o projeto da versão 3 do Python, a comunidade escreveu um documento só com o que **não** mudaria, a PEP 3099. Ela tem um motivo curto, ou um endereço da discussão, ao lado de cada item. E sugere, a quem quiser reabrir um deles, sair de casa e aproveitar o dia [@pep3099].
 
-Duas linhas daquele documento dizem que não haveria um operador de atribuição alternativo como `:=`, e que `zip` não ganharia um parâmetro para impedir que ele pare na sequência mais curta. Este programa roda no Python de hoje:
+Duas linhas daquele documento dizem que não haveria um operador de atribuição alternativo como `:=`, e que `zip` não ganharia um parâmetro para impedir que ele pare na sequência mais curta. As duas coisas existem no Python de hoje, e testamos para confirmar:
 
-```python rodar
-palavras = ["não", "vai", "mudar"]
-if (quantas := len(palavras)) > 2:
-    print("operador := em uso, com", quantas, "palavras")
-
-try:
-    list(zip(["a", "b", "c"], [1, 2], strict=True))
-except ValueError as erro:
-    print("zip com strict:", type(erro).__name__)
-```
+| O que a lista recusava | O que acontece hoje |
+|---|---|
+| o operador `:=` | guarda um resultado e já o usa na mesma linha |
+| o aviso no `zip` | com `strict` ligado, duas sequências de tamanhos diferentes dão erro |
 
 O operador `:=` entrou na versão 3.8 [@pep572]. O parâmetro `strict` do `zip` entrou na 3.10 [@pep618]. O segundo faz justamente o que a lista dizia que não seria feito.
 

@@ -8,7 +8,7 @@ It is something that (1) a reasonable person who knows the goal might **expect**
 
 The first condition limits the list. What will not be done is infinite: the library system will not forecast the weather either. Only what somebody would expect goes on the list. The second separates refusal from forgetting. The third and the fourth are what turn a "no" into information other people can use.
 
-A third set remains, the **undecided**. It is not a flaw in the document. It always exists, because nobody foresees every request. The flaw is not admitting that it exists. That is why the lesson's case ends with a line that looks self-evident and is almost never written: "whatever is on neither list has not been decided yet". The part "Watch it run" shows that this line does more work than the others.
+A third set remains, the **undecided**. It is not a flaw in the document. It always exists, because nobody foresees every request. The flaw is not admitting that it exists. That is why the lesson's case ends with a line that looks self-evident and is almost never written: "whatever is on neither list has not been decided yet". The part "Watch it unfold" shows that this line does more work than the others.
 
 ```svg alt="Three columns: inside, with lending, returns and search; outside, with fines and e-books and the reason; and undecided, with a dashed border, with rooms, labels and a question mark" legenda="Look for the request from left to right. The dashed border marks the list that is never complete. Underneath, what to do in each case."
 <svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><text x="200" y="26" font-size="15" text-anchor="middle" fill="#a9b7c6">where does an arriving request go?</text><rect x="10" y="44" width="120" height="150" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5" /><text x="70" y="68" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">inside</text><text x="70" y="100" font-size="15" text-anchor="middle" fill="#e6edf3">lending</text><text x="70" y="128" font-size="15" text-anchor="middle" fill="#e6edf3">returns</text><text x="70" y="156" font-size="15" text-anchor="middle" fill="#e6edf3">search</text><rect x="140" y="44" width="120" height="150" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5" /><text x="200" y="68" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">outside</text><text x="200" y="100" font-size="15" text-anchor="middle" fill="#e6edf3">fines</text><text x="200" y="128" font-size="15" text-anchor="middle" fill="#e6edf3">e-books</text><text x="200" y="156" font-size="15" text-anchor="middle" fill="#e6edf3">and the reason</text><rect x="270" y="44" width="120" height="150" rx="10" fill="#17202c" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><text x="330" y="68" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">undecided</text><text x="330" y="100" font-size="15" text-anchor="middle" fill="#e6edf3">rooms</text><text x="330" y="128" font-size="15" text-anchor="middle" fill="#e6edf3">labels</text><text x="330" y="156" font-size="15" text-anchor="middle" fill="#e6edf3">?</text><g font-size="15" text-anchor="middle"><text x="70" y="222" fill="#34d399">on its way</text><text x="200" y="222" fill="#fb8b8b">read the reason</text><text x="330" y="222" fill="#facc15">ask</text></g><text x="200" y="254" font-size="15" text-anchor="middle" fill="#e6edf3">the third list exists, written or not</text></svg>
@@ -128,20 +128,15 @@ It equals $e$ when $c = 0$, grows with $c$ and reaches 1 when $c = 1$.
 By Bayes' rule, the numerator is the chance of being inside and silent, $e \cdot 1$. The total chance of silence adds the two ways in which there can be silence: inside and silent, $e$, and outside and silent, $(1-e)(1-c)$. The division gives the formula. With $c = 0$, the denominator is $e + 1 - e = 1$, and the result is $e$. Raising $c$ lowers the second term of the denominator, and the fraction grows. With $c = 1$, that term disappears, and the fraction is 1.
 :::
 
-```python rodar
-def chance_it_is_inside(expected, completeness):
-    silent_outside = (1 - expected) * (1 - completeness)
-    return expected / (expected + silent_outside)
+Work out one case by hand. The person expected 50%, and the outside list is 80% complete. The chance of an item being outside and forgotten is $0.5 \times 0.2 = 0.1$. The fraction is $0.5 / (0.5 + 0.1) = 83\%$. The table repeats the sum. The columns are what each person expected before reading.
 
-
-print("list     reader expected 30%    50%    80%")
-for completeness in [0.0, 0.5, 0.8, 0.95, 1.0]:
-    print(f"{completeness:4.0%}", end="                 ")
-    for expected in (0.3, 0.5, 0.8):
-        chance = chance_it_is_inside(expected, completeness)
-        print(f"{chance:7.0%}", end="")
-    print()
-```
+| List complete to | Expected 30% | Expected 50% | Expected 80% |
+|---|---|---|---|
+| 0% | 30% | 50% | 80% |
+| 50% | 46% | 67% | 89% |
+| 80% | 68% | 83% | 95% |
+| 95% | 90% | 95% | 99% |
+| 100% | 100% | 100% | 100% |
 
 Read it by rows. In the first, there is no outside list. Silence says nothing, and each person leaves with the expectation they brought: it is the lesson's sentence, "each person imagines their own", in the form of a sum. In the lower rows, the outside list is good. And whoever does not find the item concludes, reasonably, that it is inside: "if it were outside, they would have written it".
 
@@ -190,51 +185,42 @@ How much new work arrives in real projects? The number most often repeated comes
 ## The condition for coming back can be calculated
 The lesson asks for each refused item to come with the condition that would bring it back. Where do you get that condition when the only reason is "it did not fit"?
 
-Give each item a size and a value, and look for the set of highest value that fits into the weeks. This is the knapsack problem. Anthony Bagnall and colleagues formulated it for choosing a product's next release and showed that, in its general form, it is NP-hard: no method is known that guarantees the best answer in reasonable time for any large list [@bagnall2001]. With six items, the computer tests every combination. The values are invented.
+Give each item a size and a value, and look for the set of highest value that fits into the weeks. This is the knapsack problem. Anthony Bagnall and colleagues formulated it for choosing a product's next release and showed that, in its general form, it is NP-hard: no method is known that guarantees the best answer in reasonable time for any large list [@bagnall2001]. With six items there are 64 possible groups, and a spreadsheet can handle them all. The values are invented.
 
-```python rodar
-from itertools import combinations
+| Item | Weeks | Value |
+|---|---|---|
+| lending | 5 | 10 |
+| returns | 3 | 7 |
+| search | 3 | 5 |
+| fines | 4 | 4 |
+| e-books | 6 | 8 |
+| rooms | 2 | 2 |
 
-items = {  # weeks, value
-    "lending": (5, 10),
-    "returns": (3, 7),
-    "search": (3, 5),
-    "fines": (4, 4),
-    "e-books": (6, 8),
-    "rooms": (2, 2),
-}
+The best group for each number of weeks:
 
+| Weeks | Value | Inside |
+|---|---|---|
+| 12 | 22 | lending, returns, search |
+| 13 | 24 | lending, returns, search, rooms |
+| 14 | 25 | lending, returns, e-books |
+| 15 | 26 | lending, returns, search, fines |
+| 16 | 27 | lending, returns, e-books, rooms |
 
-def best(weeks, names):
-    found = (0, ())
-    for n in range(len(names) + 1):
-        for group in combinations(names, n):
-            value = sum(items[i][1] for i in group)
-            if sum(items[i][0] for i in group) <= weeks:
-                found = max(found, (value, group))
-    return found
+Now go back to 12 weeks and force fines to come in. They take 4, and 8 are left. Lending and returns fit into the 8, and are worth $10 + 7 = 17$. Without fines, the plan was worth 22. They only pay off if they are worth more than the difference, $22 - 17 = 5$. The same sum for the three requests:
 
+| Request | Worth | Best use of what is left | Comes in if worth over |
+|---|---|---|---|
+| fines | 4 | 8 weeks, value 17 | 22 - 17 = 5 |
+| e-books | 8 | 6 weeks, value 12 | 22 - 12 = 10 |
+| rooms | 2 | 10 weeks, value 17 | 22 - 17 = 5 |
 
-for weeks in range(12, 17):
-    value, inside = best(weeks, list(items))
-    print(f"{weeks} weeks, value {value}: {', '.join(inside)}")
+The last table answers the question. Fines are worth 4 and would come in if they were worth more than 5. **That is a condition for reopening**: "they come back if the board shows they are worth more than search". They are almost at the boundary, so it is honest to tell the board it was close. E-books are worth 8 and would have to pass 10. Rooms are far off, with 2 against more than 5.
 
-print()
-for name in ["fines", "e-books", "rooms"]:
-    cost, worth = items[name]
-    others = [i for i in items if i != name]
-    with_it = best(12 - cost, others)[0]
-    needed = best(12, others)[0] - with_it
-    print(f"{name}: worth {worth}, enters if worth over {needed}")
-```
-
-The last part of the output answers the question. Fines are worth 4 and would come in if they were worth more than 5. **That is a condition for reopening**: "they come back if the board shows they are worth more than search". They are almost at the boundary, so it is honest to tell the board it was close. E-books are worth 8 and would have to pass 10. Rooms are far off, with 2 against more than 5.
-
-The first part holds a surprise. With 13 weeks, rooms come in. With 14, they **leave**, and so does search, to make room for e-books. With 15, search comes back. With 16, it leaves again, and rooms reappear.
+The middle table holds a surprise. With 13 weeks, rooms come in. With 14, they **leave**, and so does search, to make room for e-books. With 15, search comes back. With 16, it leaves again, and rooms reappear.
 
 The outside list is not a queue. Whoever writes "rooms are next, if there is time left" is promising something the sums contradict: with a little more time they come in, with even more they lose their place. So the condition should describe **what has to be true**, and not a position in the waiting line.
 
-Three warnings about this calculation. The values are opinions that look like numbers; change each by 20% and see whether the choice holds, as [aula:tradeoff] teaches. The items are rarely independent: returns may not work without part of the fines. And the knapsack maximises the sum of the values without asking **whose** value it is. Two items worth 5 are equal to the program, even if one serves a thousand people in a hurry and the other the ten who have no alternative.
+Three warnings about this calculation. The values are opinions that look like numbers; change each by 20% and see whether the choice holds, as [aula:tradeoff] teaches. The items are rarely independent: returns may not work without part of the fines. And the knapsack maximises the sum of the values without asking **whose** value it is. Two items worth 5 are equal to the calculation, even if one serves a thousand people in a hurry and the other the ten who have no alternative.
 
 # linhas
 ## Anatomy of a line that survives its first argument
@@ -369,18 +355,12 @@ The report also limits the lesson. It points to servers without enough capacity,
 ## What was going to stay out for ever, and came in
 Outside lists get things wrong too. One of the best examples is public and good-humoured. During the project for version 3 of Python, the community wrote a document made only of what would **not** change, PEP 3099. It has a short reason, or an address for the discussion, next to each item. And it suggests that anyone who wants to reopen one of them should go outside and enjoy the day [@pep3099].
 
-Two lines of that document say that there would be no alternative binding operator such as `:=`, and that `zip` would not gain a parameter to stop it from ending at the shortest sequence. This program runs on today's Python:
+Two lines of that document say that there would be no alternative binding operator such as `:=`, and that `zip` would not gain a parameter to stop it from ending at the shortest sequence. Both exist in today's Python, and we tested them to confirm it:
 
-```python rodar
-words = ["will", "not", "change"]
-if (how_many := len(words)) > 2:
-    print("the := operator at work, with", how_many, "words")
-
-try:
-    list(zip(["a", "b", "c"], [1, 2], strict=True))
-except ValueError as error:
-    print("zip with strict:", type(error).__name__)
-```
+| What the list refused | What happens today |
+|---|---|
+| the `:=` operator | it stores a result and uses it on the same line |
+| the warning in `zip` | with `strict` switched on, two sequences of different lengths give an error |
 
 The `:=` operator arrived in version 3.8 [@pep572]. The `strict` parameter of `zip` arrived in 3.10 [@pep618]. The second does exactly what the list said would not be done.
 

@@ -153,35 +153,19 @@ If the photos fall, does whatever rested on the photos need to be looked at too?
 
 The way out is to see that being **looked at** is not the same as **changing**. Ben rereads the photos. If he concludes that the sentence is still good, it does not change, and whoever rested on it has lost nothing. The wave stops there.
 
-The program below adds an insurance policy to the orchestra, which uses the photos as proof of the instrument's condition, and a return reminder. First it works out the ceiling, supposing that everything looked at changes. Then, what happens if the photos are kept as they are.
+Add an insurance policy to the orchestra, which uses the photos as proof of the instrument's condition, and a return reminder. The table first shows the ceiling, supposing that everything looked at changes. Then, what happens if the photos are kept as they are.
 
-```python rodar
-RESTS_ON = {  # what each approval took to be true
-    "lookup": [],
-    "photos": ["lookup"],
-    "insurance": ["photos"],
-    "limit": [],
-    "reminder": ["limit"],
-}
+| part | what the approval assumed | at the ceiling, everything looked at changes | if the photos are kept |
+|---|---|---|---|
+| access | nothing | changed | changed |
+| photos | access | looked at, and changes | looked at, and stays |
+| insurance | the photos | looked at, and changes | not called |
+| limit | nothing | not called | not called |
+| reminder | the limit | not called | not called |
 
+To redo this on paper, start with the part that changed. Look in the second column for whoever rests on it and call that person. If their part changes too, repeat the search. If it stays, stop there.
 
-def review(changed, falls):
-    queue, seen = list(changed), []
-    while queue:
-        part = queue.pop(0)
-        seen.append(part)
-        if part in falls:
-            for other, base in RESTS_ON.items():
-                if part in base and other not in seen:
-                    queue.append(other)
-    return seen
-
-
-print("ceiling:      ", review(["lookup"], set(RESTS_ON)))
-print("photos hold:  ", review(["lookup"], {"lookup"}))
-```
-
-The ceiling has three parts. The real path had two. The limit and the reminder appear in neither, and Ben does not reread those lines.
+The ceiling has three parts: access, photos and insurance. The real path had two. The limit and the reminder appear in neither, and Ben does not reread those lines.
 
 From this comes a way of working: **call people in waves**. First, whoever looks after what changed and what rests directly on it. Move on only when someone says "then my part changes as well". In Giffin's data, most waves died within four steps. When yours goes beyond that, the change is probably bigger than it looked, and it is worth stopping to look at the whole.
 
@@ -209,27 +193,18 @@ By the triangle inequality, $d(v_0, v_n) \le d(v_0, v_1) + \dots + d(v_{n-1}, v_
 
 At the orchestra, say that altering the photo period by up to 10% needs no approval. Someone adds 8% each time.
 
-```python rodar
-LIMIT = 0.10  # a change above this goes back for approval
+Start at 30 days and multiply by 1.08 for each version: 30 × 1.08 = 32.4; 32.4 × 1.08 = 35.0. For the total, always compare with the 30: 35.0 ÷ 30 = 1.17, or 17% more.
 
+| version | days kept | increase on the previous one | increase on the approved one | measured from the approved one |
+|---|---|---|---|---|
+| 2 | 32.4 | 8% | 8% | carries on |
+| 3 | 35.0 | 8% | 17% | goes back to Ben |
+| 4 | 37.8 | 8% | 26% | goes back to Ben |
+| 5 | 40.8 | 8% | 36% | goes back to Ben |
+| 6 | 44.1 | 8% | 47% | goes back to Ben |
+| 7 | 47.6 | 8% | 59% | goes back to Ben |
 
-def steps(size, count):
-    base = previous = 30.0
-    for n in range(1, count + 1):
-        current = previous * (1 + size)
-        by_step = current / previous - 1
-        overall = current / base - 1
-        verdict = "goes back" if overall > LIMIT else "carries on"
-        yield n, current, by_step, overall, verdict
-        previous = current
-
-
-print("version  days   step  total  against base")
-for n, days, p, total, verdict in steps(0.08, 6):
-    print(f"{n + 1:7} {days:5.1f} {p:7.0%} {total:6.0%}  {verdict}")
-```
-
-The step column always shows 8%, and nobody is called. The total column reaches 59%. The photos Ben approved for 30 days are kept for almost 48. Compared with the base, the second alteration already goes back to him.
+The column that compares with the previous version always shows 8%, and nobody is called. The one that compares with the approved version reaches 59%. The photos Ben approved for 30 days are kept for almost 48. Compared with the base, the second alteration already goes back to him.
 
 ```svg alt="Bars with the days photos are kept in seven versions, from 30 to 48, and a dashed line at 33 days, crossed in version 3" legenda="Each bar is only 8% taller than the one before. The dashed line is the limit measured from what Ben approved. From version 3 on, every bar crosses it."
 <svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><path d="M44 240H390" stroke="#64748b" stroke-width="1.5"/><rect x="39" y="221" width="34" height="19" rx="3" fill="#34d399"/><text x="56" y="214" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">30</text><text x="56" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">v1</text><rect x="93" y="198" width="34" height="42" rx="3" fill="#34d399"/><text x="110" y="178" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">32</text><text x="110" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">v2</text><rect x="147" y="173" width="34" height="67" rx="3" fill="#fb8b8b"/><text x="164" y="166" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">35</text><text x="164" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">v3</text><rect x="201" y="146" width="34" height="94" rx="3" fill="#fb8b8b"/><text x="218" y="139" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">38</text><text x="218" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">v4</text><rect x="255" y="117" width="34" height="123" rx="3" fill="#fb8b8b"/><text x="272" y="110" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">41</text><text x="272" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">v5</text><rect x="309" y="86" width="34" height="154" rx="3" fill="#fb8b8b"/><text x="326" y="79" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">44</text><text x="326" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">v6</text><rect x="363" y="52" width="34" height="188" rx="3" fill="#fb8b8b"/><text x="380" y="45" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">48</text><text x="380" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">v7</text><path d="M36 192H392" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><text x="16" y="28" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">10% limit, measured from version 1: 33 days</text><text x="200" y="282" font-size="15" text-anchor="middle" fill="#a9b7c6">days the photos are kept in each version</text></svg>
@@ -258,16 +233,14 @@ While Aisha has not answered, work goes on with the parts that stayed the same. 
 Let $w$ be the cost of an idle day, $d$ the days until the answer, $p$ the chance that the approval comes back with a change, and $r$ the cost of redoing. Carrying on costs $p\,r$ on average. Stopping costs $w\,d$. It pays to carry on when
 $$ p < \frac{w\,d}{r} $$
 
-```python rodar
-WAIT = 300  # cost of one idle day (invented)
-DAYS = 5  # days until the answer
+Suppose an idle day costs 300 and the answer takes 5 days. Stopping costs 300 × 5 = 1,500. Divide that amount by the cost of redoing:
 
-print("redoing costs   carry on if the chance that")
-print("                approval bounces is below")
-for redo in [1000, 3000, 8000, 30000]:
-    cutoff = min(1, WAIT * DAYS / redo)
-    print(f"{redo:13}   {cutoff:.0%}")
-```
+| redoing costs | sum | carry on if the chance that approval bounces is |
+|---|---|---|
+| 1,000 | 1,500 ÷ 1,000 = 1.5 | anything: redoing costs less than waiting |
+| 3,000 | 1,500 ÷ 3,000 = 0.50 | below 50% |
+| 8,000 | 1,500 ÷ 8,000 = 0.19 | below 19% |
+| 30,000 | 1,500 ÷ 30,000 = 0.05 | below 5% |
 
 When redoing is cheap, carry on. When it is dear, carry on only if the chance of a bounce is tiny. The values are invented, and the most useful thing is the left-hand column: in most discussions, nobody has said what redoing would cost.
 
@@ -461,7 +434,7 @@ The study is honest about what it does not know: it identifies the drift and doe
 ## Nobody edited the approved design, and it became false all the same
 The previous cases have a change and a text. Day to day, the commoner thing is the change with no text. The team alters the system, says so in a chat and never goes back to the document.
 
-Martin Feilkas, Daniel Ratiu and Elmar Jürgens measured this in three systems of a large German reinsurer. They compared the documented architecture with the connections that existed in the code. Between 9% and 19% of the connections **did not obey the document** [@feilkas2009, p. 10]. Then they asked people which was wrong. In 70% to 90% of cases, the mistake was in the document: the system had changed on purpose, and the text had not kept up. The rest was real violation [@feilkas2009, p. 1].
+Martin Feilkas, Daniel Ratiu and Elmar Jürgens measured this in three systems of a large German reinsurer. They compared the documented architecture with the connections that existed in the systems themselves. Between 9% and 19% of the connections **did not obey the document** [@feilkas2009, p. 10]. Then they asked people which was wrong. In 70% to 90% of cases, the mistake was in the document: the system had changed on purpose, and the text had not kept up. The rest was real violation [@feilkas2009, p. 1].
 
 Think about the effect of the mixture. A newcomer sees a difference between the document and the system. Most of the time it is harmless. So they learn to ignore differences. And the real violation, which is the minority, goes through with the rest.
 
@@ -632,7 +605,7 @@ The complete answer notes that nobody dodged the original rule. Everyone followe
 **The case, fictional.** A chain of physiotherapy clinics approved, in March, a design for recording sessions on tablets. The approvers were Hector, for data security; Nora, for the clinics' routine; and Oscar, for cost. In July, with half of it built, you take over the project and find:
 
 1. The approved design says that the data stays **only on the chain's server**. Assumption written by Hector: "I approved on the assumption that the tablet keeps nothing".
-2. Three clinics have an unstable connection. In June, someone on the team started keeping the sessions on the tablet until the connection returned. It is in the code and in a chat message. Nora replied with a thumbs up.
+2. Three clinics have an unstable connection. In June, someone on the team started keeping the sessions on the tablet until the connection returned. It is in the system and in a chat message. Nora replied with a thumbs up.
 3. Hector left in May. The replacement starts in August.
 4. A team report says: "small technical change, no impact on the design".
 5. Without local storage, two of the three clinics would go back to paper. One has already lost a person's record this year.

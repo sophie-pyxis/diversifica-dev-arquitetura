@@ -76,7 +76,7 @@ Leonid Rozenblit and Frank Keil did this with everyday objects: a zip, a flush t
 
 The most interesting detail is in the comparisons. The fall was large for how things work, much smaller for facts and stories, and did not appear for procedures, such as the steps of a recipe [@rozenblit2002]. The explanation they offer combines four reasons. We see the parts and mistake seeing for knowing. We understand the upper floor, "the brake stops the car", and assume we understand the one below. An explanation has no clear end, so it is hard to check whether it is complete. And we are hardly ever made to give one.
 
-Swap "lock" for "keeping the website and the door in step" and the four reasons still stand. Out of this comes the first prediction of the lesson: **the person who gains most from a design document is usually the one who writes it, and the gain shows up in the sentence that will not come.** That is what happened to Leah on the first day, in the part "Watch it run".
+Swap "lock" for "keeping the website and the door in step" and the four reasons still stand. Out of this comes the first prediction of the lesson: **the person who gains most from a design document is usually the one who writes it, and the gain shows up in the sentence that will not come.** That is what happened to Leah on the first day, in the part "Watch it unfold".
 
 ::: limite How far this goes
 These are physical objects, ratings people gave themselves and small groups in each study. Nobody there designed software. The leap to design documents is this lesson's inference. It has one consolation: you can test it with your own team in twenty minutes, with exercise 1.
@@ -158,27 +158,17 @@ Read the result slowly, because it goes against a habit. Holding up the work mak
 
 The formula also says that **$K$ is the term in charge**. With no fixed cost of undoing, $T^* = 0$, and hardly any question holds anything up. What turns a question into a blocker is having a consequence that leaves the team's control.
 
-```python rodar
-def cost(days, chance, lost, fixed):
-    wait = days  # v = 1: one day of delay costs 1
-    start = chance * (lost * days + fixed)  # c = 1
-    limit = chance * fixed / (1 - chance * lost)
-    return wait, start, limit
+Go back to the museum's questions, with invented values in working days. A day of delay costs 1, and so does a day of work: $v = c = 1$. For each question, the chance that the answer goes against the team is 50%.
 
+Children's names: the answer takes 5 days, 60% of the work would be lost, and undoing costs a fixed 12 days. Waiting costs 5. Starting costs, on average, 0.5 × (0.6 × 5 + 12) = 7.5. The limit is 0.5 × 12 ÷ (1 − 0.5 × 0.6) = 6 ÷ 0.7 = 8.6 days. The three questions, with the same sum:
 
-questions = {
-    "children's names": (5, 0.5, 0.6, 12),
-    "network access": (3, 0.5, 0.9, 5),
-    "cancelling groups": (10, 0.5, 0.1, 1),
-}
-print("question           wait    start  limit  what to do")
-for name, data in questions.items():
-    wait, start, limit = cost(*data)
-    action = "hold" if start > wait else "carry on"
-    print(f"{name:17} {wait:5.1f} {start:8.2f} {limit:6.1f}  {action}")
-```
+| question | answer in | share lost | fixed cost | waiting costs | starting costs | limit | what to do |
+|---|---|---|---|---|---|---|---|
+| children's names | 5 days | 60% | 12 | 5 | 7.50 | 8.6 days | hold |
+| network access | 3 days | 90% | 5 | 3 | 3.85 | 4.5 days | hold |
+| cancelling groups | 10 days | 10% | 1 | 10 | 1.00 | 0.5 days | carry on |
 
-The values are invented, in working days, and give back the classification of the first pass. The limit column brings the news. If David said the answer about names would come only in three weeks, the question would cross the limit of 8.6 days, and the sum would say to start.
+The table gives back the classification of the first pass. Redo the second row on paper to check it. The limit column brings the news. If David said the answer about names would come only in three weeks, the question would cross the limit of 8.6 days, and the sum would say to start.
 
 ```svg alt="Two straight lines: the cost of waiting grows by one a day; that of starting begins at 6 and grows slowly; they cross at 8.6 days" legenda="The case of the children's names. Go up from the date of the answer and see which line is lower. To the left of the green dot, waiting costs less."
 <svg viewBox="0 0 400 284" font-family="system-ui"><rect width="400" height="284" fill="#0f1419"/><path d="M52 24V212H388" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M52 212L377.5 41.5" stroke="#facc15" stroke-width="4"/><path d="M52 146L388 93" stroke="#6aaeff" stroke-width="4"/><path d="M232 118V212" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5"/><circle cx="232" cy="118" r="7" fill="#34d399"/><text x="350.2" y="45.5" font-size="15" text-anchor="end" fill="#facc15" font-weight="700">wait</text><text x="388" y="117.19999999999999" font-size="15" text-anchor="end" fill="#6aaeff" font-weight="700">start now</text><text x="134" y="204" font-size="15" text-anchor="middle" fill="#e6edf3">hold</text><text x="312" y="204" font-size="15" text-anchor="middle" fill="#e6edf3">carry on</text><text x="52" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">0</text><text x="157" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">5</text><text x="262" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">10</text><text x="367" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">15</text><text x="231.99099999999999" y="250" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">8.6</text><text x="220" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">days until the answer</text></svg>
@@ -310,7 +300,7 @@ Put the three together and a budget appears. A 20-page document reviewed in earn
 ## Running prose or a template with sections?
 The question divides teams, and there is an experiment. Neil Ernst and Martin Robillard gave 65 participants one of two versions of the architecture documentation of the same program: an essay in prose or a document structured in views. Then they asked them to answer questions of understanding [@ernst2023, p. 1].
 
-The authors conclude that the format had no relevant association with the quality of the answers. What weighed most was **already knowing the code** [@ernst2023, p. 16]. For questions that asked people to apply or create something, they went to look for the answer in the code, and not in the document [@ernst2023, p. 17].
+The authors conclude that the format had no relevant association with the quality of the answers. What weighed most was **already knowing the program from the inside** [@ernst2023, p. 16]. For questions that asked people to apply or create something, they went to look for the answer in the source files, and not in the document [@ernst2023, p. 17].
 
 It pays to open the tables, because they tell a less tidy story. In two of the three questions analysed, the interval for the effect of the structured document lies entirely below zero: from −1.78 to −0.30 in one and from −1.84 to −0.31 in the other [@ernst2023, p. 15]. Read literally, people who received the structure did slightly **worse** on them. At the same time, more people were comfortable finding their way around the structured document, 80% against 55% [@ernst2023, p. 18]. The authors treat the whole as the absence of a consistent pattern. Our reading is more modest than any slogan: liking a format and understanding better with it are separate things.
 
@@ -609,7 +599,7 @@ Write the reply to the secretary. More than one conclusion can be defended.
 ## Should the document stay alive?
 Ubl recommends updating the text while the system has not launched, and admits that people are bad at maintaining documents [@ubl2020]. Manshreck sees in the approved document a historical record and a measure: it lets you check, on the eve of the launch, whether the goals are still those that were written [@manshreck2020].
 
-The two functions quarrel. A text that is always up to date is no use for checking the promise, because the promise was rewritten along with it. The way out we propose is to freeze the approved version, record changes in dated versions and let the description of the finished system live elsewhere, close to the code. The road between versions is the lesson [aula:versaodesign].
+The two functions quarrel. A text that is always up to date is no use for checking the promise, because the promise was rewritten along with it. The way out we propose is to freeze the approved version, record changes in dated versions and let the description of the finished system live elsewhere, close to the system itself. The road between versions is the lesson [aula:versaodesign].
 
 ## What is open
 ::: aberto Do design documents improve systems?
