@@ -76,7 +76,7 @@ The question here comes before them all: **which subjects does this team carry, 
 
 # imagine
 ## The fair gets the division right and hides who controls the socket
-The image works because each person at the fair helps the cooks in one way. The organisers leave power and water ready. The nutritionist teaches and goes home. The boiler stays with someone who knows how to run it. These are the three kinds of relief: hiding, teaching and setting apart.
+The image works because each person at the fair helps the cooks in one way. The organisers leave power and water ready. The nutritionist teaches and goes home. The boiler stays with someone who knows how to operate it. These are the three kinds of relief: hiding, teaching and setting apart.
 
 Three things are left out of the picture.
 
@@ -112,27 +112,29 @@ The authors themselves said they were surprised. We will open up that result fur
 
 # rodar
 ## When the platform's sum works out
-Counting subjects gives a first idea. To decide, exchange subjects for hours. Suppose, with invented numbers, that each team at the clinic spends 200 hours a month on servers, security and releases. Using the platform costs each team 40 hours a month. Maintaining the platform costs 450 hours, close to three people.
+Counting subjects gives a first idea. To decide, exchange subjects for hours. Suppose, with invented numbers, that each team at the clinic spends 200 hours a month on servers, security and releases. Using the platform costs each team 40 hours a month. Maintaining the platform costs 450 hours, close to three people. Each team that uses it saves $200 - 40 = 160$ hours. The balance is that saving, added up across the teams, minus the 450.
 
-```python rodar
-def balance(teams, hides=200, learning=40, upkeep=450):
-    """Hours a month left over, across all the teams."""
-    return teams * (hides - learning) - upkeep
-
-
-for n in range(1, 7):
-    print(f"{n} team(s): {balance(n):+}")
-
-for cost in (25, 40, 80, 160):
-    n = 1
-    while balance(n, learning=cost) <= 0:
-        n += 1
-    print(f"learning costs {cost:>3} h: pays with {n} teams")
-```
+| Teams using it | Sum | Left over a month |
+|---|---|---|
+| 1 | $160 - 450$ | minus 290 hours |
+| 2 | $320 - 450$ | minus 130 hours |
+| 3 | $480 - 450$ | plus 30 hours |
+| 4 | $640 - 450$ | plus 190 hours |
+| 5 | $800 - 450$ | plus 350 hours |
+| 6 | $960 - 450$ | plus 510 hours |
 
 With one or two teams, the clinic loses hours. With three, it gains a small margin. From there on, each new team adds 160 hours. The first pass's rule of thumb, "three teams or more", holds while the numbers look like these.
 
-The second part of the output shows what weighs most. If learning and using the platform costs 80 hours instead of 40, it takes four teams. If it costs 160, it takes twelve. The platform may be excellent inside and fail because it is hard to use. An hour saved **for each team** is worth more than an hour saved on upkeep, and the difference grows with the number of teams.
+It remains to see what weighs most. Redo the sum changing only the cost of learning and using.
+
+| Learning and using, per team | Saving of each team | Teams needed for a positive balance |
+|---|---|---|
+| 25 hours | 175 hours | 3 |
+| 40 hours | 160 hours | 3 |
+| 80 hours | 120 hours | 4 |
+| 160 hours | 40 hours | 12 |
+
+If learning and using the platform costs 80 hours instead of 40, it takes four teams. If it costs 160, it takes twelve. The platform may be excellent inside and fail because it is hard to use. An hour saved **for each team** is worth more than an hour saved on upkeep, and the difference grows with the number of teams.
 
 The question management will ask is still missing: when does the investment come back? Suppose three people build the platform for six months, at 150 hours a month each. That is $3 \cdot 150 \cdot 6 = 2{,}700$ hours before the first release without help. Divide by the monthly margin in the table.
 
@@ -164,39 +166,29 @@ A company may accept the draw, or even a larger total, so that the team serving 
 ## The queue explains why a central team disappoints, and why it sometimes surprises
 The first pass turned down "a central team that releases for everyone", because every change would wait in the same queue. Queueing theory has something to add, and part of it goes against intuition.
 
-Suppose 4.8 requests a day in all, and that one person settles 2 a day on average. Arrivals and durations vary at random. The program works out the mean time until the request is done, counting the wait.
+Suppose 4.8 requests a day in all, and that one person settles 2 a day on average. Arrivals and durations vary at random. We want the mean time until the request is done, counting the wait.
 
-```python rodar
-from math import factorial
+With one person serving, the sum fits on one line: divide 1 by the slack, which is what that person can settle minus what arrives. If 1.6 requests a day reach someone who settles 2, the slack is 0.4, and the time is $1/0.4 = 2.5$ days. With several people on the same queue, the sum is longer and uses the Erlang formula. The results are ready in the tables.
 
+| Arrangement | Requests a day for each group | Time until done |
+|---|---|---|
+| One specialist in each team | 1.6 for one person | 2.50 days |
+| All three together in a central team | 4.8 for three people | 1.04 days |
 
-def days(people, requests, per_person=2):
-    """Mean time until done, in days (M/M/c queue)."""
-    r = requests / per_person
-    if r >= people:
-        return float("inf")
-    tail = r**people / factorial(people)
-    tail *= people / (people - r)
-    before = sum(r**k / factorial(k) for k in range(people))
-    waiting = tail / (before + tail)
-    slack = people * per_person - requests
-    return waiting / slack + 1 / per_person
+Now suppose the platform starts to exist, and part of the requests is settled without help. The rest still goes to whoever stayed behind to serve.
 
+| Settled without help | Requests left a day | One person serves | Two people serve |
+|---|---|---|---|
+| 40% | 2.88 | the queue grows without limit | 1.04 days |
+| 60% | 1.92 | 12.50 days | 0.65 days |
+| 70% | 1.44 | 1.79 days | 0.57 days |
+| 80% | 0.96 | 0.96 days | 0.53 days |
 
-total = 4.8
-print(f"one person in each team: {days(1, total / 3):.2f}")
-print(f"three people together: {days(3, total):.2f}")
-for alone in (0.4, 0.6, 0.7, 0.8):
-    rest = total * (1 - alone)
-    one, two = days(1, rest), days(2, rest)
-    print(f"{alone:.0%} without help | one person serves: {one:.2f} | two serve: {two:.2f}")
-```
-
-Compare the first two lines. With one specialist **inside** each team, a request takes 2.5 days. With the three together, it takes close to 1 day. Same work, same people. Together, nobody stands idle while there is a queue next door. Anyone who rejects every central team "because it becomes a queue" is ignoring the advantage of pooling capacity, the same one that [aula:little] helps to measure.
+Compare the two rows of the first table. With one specialist **inside** each team, a request takes 2.5 days. With the three together, it takes close to 1 day. Same work, same people. Together, nobody stands idle while there is a queue next door. Anyone who rejects every central team "because it becomes a queue" is ignoring the advantage of pooling capacity, the same one that [aula:little] helps to measure.
 
 So why do so many people complain about the central team? The model assumes that the three people are interchangeable, that the request arrives complete and that nobody jumps the queue. In practice, the request comes back with questions, because the person releasing does not know the service. A day and a half of going back and forth wipes out the whole advantage.
 
-Now read the lower lines, which show the platform being built. Somebody has to stop serving in order to build. With 40% of the requests settled without help, leaving **one** person serving makes the queue grow without limit: `inf`, for infinite. With 60%, the time is 12.5 days, twelve times that of the central team. Only from 70% does the operation breathe.
+Now read the second table, which shows the platform being built. Somebody has to stop serving in order to build. With 40% of the requests settled without help, leaving **one** person serving makes the queue grow without limit, because 2.88 requests a day reach someone who settles 2. With 60%, the slack is 0.08 requests a day, and the time is $1/0.08 = 12.5$ days, twelve times that of the central team. Only from 70% does the operation breathe.
 
 It is the valley a platform crosses, often without having warned anyone. Two ways out appear in the sum: keep two people serving until the share without help passes 70%, or start with the most frequent request, which gets you to that share sooner. The second matches what the authors call the **thinnest viable platform**, one that offers only what is needed, with no complexity to spare [@ttconceitos].
 

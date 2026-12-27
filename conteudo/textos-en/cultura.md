@@ -152,29 +152,24 @@ Translate this to the meeting. If the directors have already decided and no resu
 The theorem also protects the other side. Not changing your mind after seeing a number can be rational. With a well-founded conviction and a weak number, the best action stays the same. Stubbornness and good sense produce the same minutes, and only the written reason separates them.
 
 ## The demand survey for the evening class, with numbers
-Go back to the group of schools. Opening the evening class brings in £30 thousand if there is demand and costs £20 thousand if there is not. The schools can survey the families, and the survey is right 80% of the time, both when it says "there is demand" and when it says "there is not". The figures are invented. The program works out how much the survey adds, on average, depending on what the directors already believed.
+Go back to the group of schools. Opening the evening class brings in £30 thousand if there is demand and costs £20 thousand if there is not. The schools can survey the families, and the survey is right 80% of the time, both when it says "there is demand" and when it says "there is not". The figures are invented. The table shows how much the survey adds, on average and in £ thousand, depending on what the directors already believed.
 
-```python rodar
-def value(p, accuracy, gain=30, loss=-20):
-    """Average gain the survey adds (£ thousand)."""
+| Chance before | After a "yes" | After a "no" | Gain without the survey | Gain with the survey | Value of the survey |
+|---|---|---|---|---|---|
+| 10% | 31% | 3% | 0 | 0 | 0 |
+| 30% | 63% | 10% | 0 | 4.4 | 4.4 |
+| 40% | 73% | 14% | 0 | 7.2 | 7.2 |
+| 60% | 86% | 27% | 10 | 12.8 | 2.8 |
+| 80% | 94% | 50% | 20 | 20 | 0 |
+| 90% | 97% | 69% | 25 | 25 | 0 |
 
-    def best(prob):
-        open_it = prob * gain + (1 - prob) * loss
-        return max(open_it, 0)  # 0 = do not open the class
+Redo the 60% row on paper. The figures are in £ thousand.
 
-    yes = p * accuracy + (1 - p) * (1 - accuracy)
-    no = 1 - yes
-    p_yes = p * accuracy / yes
-    p_no = p * (1 - accuracy) / no
-    informed = yes * best(p_yes) + no * best(p_no)
-    return informed - best(p), p_no
-
-
-for p in (0.1, 0.3, 0.4, 0.6, 0.8, 0.9):
-    v, p_no = value(p, 0.8)
-    effect = "changes" if v > 0.005 else "no change"
-    print(f"chance before {p:.0%} | after a no {p_no:.0%} | value {v:.1f} | {effect}")
-```
+1. **Without the survey.** Opening brings in, on average, 0.6 × 30 − 0.4 × 20 = 18 − 8 = 10.
+2. **The survey says "yes".** This happens with demand 0.6 × 0.8 = 0.48 of the time and without demand 0.4 × 0.2 = 0.08. The chance of demand rises to 0.48 ÷ 0.56 ≈ 86%, and the class opens.
+3. **The survey says "no".** This happens with demand 0.6 × 0.2 = 0.12 of the time and without demand 0.4 × 0.8 = 0.32. The chance falls to 0.12 ÷ 0.44 ≈ 27%, and the class does not open. The gain is zero.
+4. **With the survey.** Only a "yes" opens the class: 0.48 × 30 − 0.08 × 20 = 14.4 − 1.6 = 12.8.
+5. **Value.** 12.8 − 10 = 2.8.
 
 Read the value column. Someone in doubt, at 40%, gains £7.2 thousand from the survey. Someone who already believes 80% or 90% gains zero: even after a "no", the chance of demand is still 50% or more, above the 40% at which opening starts to pay. An initial belief of 10% also gives zero, for the opposite reason: not even a "yes" takes the chance up to 40%.
 
@@ -193,35 +188,16 @@ It assumes a single person, who says honestly what she believes and follows the 
 :::
 
 ## Two out of three is almost nothing: how much a sample of minutes lets you claim
-In the challenge of the first pass, the decision changed in 2 of the 3 meetings where the number disagreed. It is tempting to write "the school changes its mind 67% of the time". The program below works out the 95% interval by the exact method for proportions: the true rates that would not be surprising given what was seen.
+In the challenge of the first pass, the decision changed in 2 of the 3 meetings where the number disagreed. It is tempting to write "the school changes its mind 67% of the time". The table below gives the 95% interval by the exact method for proportions: the true rates that would not be surprising given what was seen.
 
-```python rodar
-from math import comb
+| Changed / disagreed | Rate in the sample | The true rate may run from | to |
+|---|---|---|---|
+| 2 of 3 | 67% | 9% | 99% |
+| 7 of 10 | 70% | 35% | 93% |
+| 20 of 30 | 67% | 47% | 83% |
+| 40 of 60 | 67% | 53% | 78% |
 
-
-def tail(k, n, p):
-    """Chance of k or more hits in n."""
-    return sum(comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(k, n + 1))
-
-
-def search(f):
-    a, b = 0.0, 1.0
-    for _ in range(60):
-        m = (a + b) / 2
-        a, b = (m, b) if f(m) else (a, m)
-    return a
-
-
-def exact(k, n):
-    low = search(lambda p: tail(k, n, p) < 0.025)
-    high = search(lambda p: 1 - tail(k + 1, n, p) > 0.025)
-    return low, high
-
-
-for k, n in ((2, 3), (7, 10), (20, 30), (40, 60)):
-    a, b = exact(k, n)
-    print(f"{k} of {n}: between {a:.0%} and {b:.0%}")
-```
+The first row fits on a pocket calculator. The lower limit is the rate at which seeing 2 or 3 changes in 3 meetings would happen only 2.5% of the time. At 9.4%, the chance of seeing exactly two is 3 × 0.094 × 0.094 × 0.906 ≈ 0.024, and of seeing three, almost 0.001. The total is 0.025. The upper limit is the rate at which seeing 2 or fewer would have that same chance: at 99.2%, seeing three in a row happens 0.992 × 0.992 × 0.992 ≈ 0.975 of the time, and 0.025 is left. For the other rows, a spreadsheet with the binomial distribution saves hours of arithmetic.
 
 With 2 out of 3, the true rate could be 9% or 99%. The sample does not separate a stubborn school from one that bows to any number. With 20 out of 30, the range is still 36 points wide. With 40 out of 60, it is 25.
 
@@ -236,20 +212,17 @@ $$ \kappa=\frac{p_o-p_e}{1-p_e} $$
 
 Here $p_o$ is the agreement observed, and $p_e$ is the agreement expected if each person marked blindly while keeping their own share of "yes".
 
-```python rodar
-both_yes, only_ana, only_beto, both_no = 10, 6, 2, 22
-n = both_yes + only_ana + only_beto + both_no
+| | Beto marked yes | Beto marked no | Ana's total |
+|---|---|---|---|
+| **Ana marked yes** | 10 | 6 | 16 |
+| **Ana marked no** | 2 | 22 | 24 |
+| **Beto's total** | 12 | 28 | 40 |
 
-agreement = (both_yes + both_no) / n
-ana = (both_yes + only_ana) / n
-beto = (both_yes + only_beto) / n
-chance = ana * beto + (1 - ana) * (1 - beto)
-kappa = (agreement - chance) / (1 - chance)
+The sum has three steps:
 
-print(f"they agreed on {agreement:.0%} of the minutes")
-print(f"by chance alone they would agree on {chance:.0%}")
-print(f"kappa = {kappa:.2f}")
-```
+1. **What was seen.** They agree on 10 + 22 = 32 sets of minutes, and 32 ÷ 40 = 80%.
+2. **What chance would give.** Ana marks yes on 16 ÷ 40 = 40% of the minutes, and Beto on 12 ÷ 40 = 30%. Marking blindly, both would say yes on 0.4 × 0.3 = 0.12 and no on 0.6 × 0.7 = 0.42. The total is 54%.
+3. **What is left.** Kappa = (0.80 − 0.54) ÷ (1 − 0.54) = 0.26 ÷ 0.46 ≈ 0.57.
 
 An agreement of 80% becomes a kappa of 0.57. No universal cut-off separates good from bad, and context rules. The most fruitful use is another one: open the 8 sets of minutes on which they differed. The discussion almost always shows that the rule was badly written. Does "preliminary data" count as a limit? Decide, rewrite the rule, read again.
 
@@ -258,35 +231,24 @@ One fact still needs explaining, and it troubles anyone who does diagnosis: two 
 
 His idea is the **threshold**: how many people must act before you act too [@granovetter1978]. Apply it to the question "what is the limit of that number?". Some people ask without waiting for anyone: threshold zero. Some ask only after seeing five colleagues ask: threshold five. Those who already ask bring in the next ones, until nobody else changes sides.
 
-The program compares two invented departments of 20 people. They differ in one person only: in North, somebody has threshold 1; in South, that same person has threshold 2.
+The table compares two invented departments of 20 people. They differ in one person only: in North, somebody has threshold 1; in South, that same person has threshold 2.
 
-```python rodar
-def how_many(thresholds):
-    """Those who already ask bring in those who wait."""
-    now = 0
-    while True:
-        new = sum(threshold <= now for threshold in thresholds)
-        if new == now:
-            return now
-        now = new
+| | North | South | South with one more person who waits for nobody |
+|---|---|---|---|
+| Thresholds | 0, 1, 2, 3, up to 19 | 0, 2, 2, 3, up to 19 | 0, 0, 2, 3, up to 19 |
+| Mean threshold | 9.50 | 9.55 | 9.45 |
+| Asking in round 1 | 1 | 1 | 2 |
+| In round 2 | 2 | 1 | 3 |
+| In round 3 | 3 | 1 | 4 |
+| At the end | 20 of 20 | 1 of 20 | 20 of 20 |
 
-
-north = list(range(20))  # 0, 1, 2, ..., 19
-south = [0, 2] + list(range(2, 20))  # one person: 1 becomes 2
-
-for name, area in (("North", north), ("South", south)):
-    mean = sum(area) / len(area)
-    print(f"{name}: mean threshold {mean:.2f}, {how_many(area)} of {len(area)} ask")
-
-south_with_help = [0, 0] + list(range(2, 20))
-print(f"South, with one more person who waits for nobody: {how_many(south_with_help)} of 20")
-```
+Follow the second round. In North, the person with threshold 1 sees one colleague asking and asks too. That brings in the one with threshold 2, who brings in the one with threshold 3, up to the last. In South, the next in line are waiting to see two people, and there is only one.
 
 The mean hardly moves, and behaviour goes from everyone to one. In South, the person with threshold zero asks alone, nobody joins, and it all stops there. A questionnaire on willingness would give the two almost the same score. A consultant would write "mature culture" about one and "resistant culture" about the other.
 
 Granovetter himself draws two lessons that work as a vaccine. Groups with similar average preferences can produce very different results, so it is hazardous to infer what people want from what the group does. And it is hazardous to assume that the behaviour came from a norm on which everyone agreed [@granovetter1978]. The second one reaches even the definition this lesson chose: sometimes what looks like a norm is only a chain that never started.
 
-The last line of the output shows the good side. One more person who asks without waiting for company can be enough to turn the department. If you run the meeting, that person can be you. The model is extreme on purpose: in real life, thresholds change with the subject, with who is in the room and with what happened to the last person who asked.
+The last column shows the good side. One more person who asks without waiting for company can be enough to turn the department. If you run the meeting, that person can be you. The model is extreme on purpose: in real life, thresholds change with the subject, with who is in the room and with what happened to the last person who asked.
 
 # linhas
 ## Each sign in the minutes needs a rule that somebody else can apply
@@ -356,7 +318,7 @@ This is legal content used as an example of design, not legal advice. If your or
 Note the limit too. The rule guarantees the artefact. If the justification turns into copied text, the consensus is on paper and the intensity is zero.
 
 ## The norm takes hold when it enters a routine, and falls when the person who kept it going leaves
-How does a norm about numbers settle in? The best experiment we found does not mention data culture, and describes exactly this. Bloom and colleagues assigned textile plants in India at random. All of them received a month of diagnosis. Some received four more months of support to put 38 management routines into practice, many of them about recording, looking at and discussing data. One of those routines was the daily meeting to review production and quality. The consultants attended the first weeks to help the managers to run it [@bloom2011, p. 9].
+How does a norm about numbers settle in? The best experiment we found does not mention data culture, and describes exactly this. Bloom and colleagues assigned textile plants in India at random. All of them received a month of diagnosis. Some received four more months of support to put 38 management routines into practice, many of them about recording, looking at and discussing data. One of those routines was the daily meeting to review production and quality. The consultants attended the first weeks to help the managers to lead it [@bloom2011, p. 9].
 
 Use of the practices went from 25.6% to 63.4% in the plants with support [@bloom2011, p. 13]. Those that received the diagnosis and the recommendations, without the follow-up, rose by 12 points [@bloom2018, p. 6]. Knowing what to do helped a little. Doing it together, in the real meeting, helped more.
 

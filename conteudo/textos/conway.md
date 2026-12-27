@@ -42,12 +42,12 @@ Outras tradições chegaram ao mesmo ponto. A tabela separa o que cada uma acres
 | Henderson e Clark, 1990 | O conhecimento sobre como as partes se encaixam fica embutido nos canais da empresa, que deixam de ver outro encaixe [@colfer2016, p. 9 e 29] | Do produto antigo para a organização, e dela para o produto novo |
 | Baldwin e Clark, 2000 | Regras de desenho permitem que grupos separados trabalhem sem se falar [@colfer2016, p. 6 e 14] | Nos dois sentidos |
 
-Na literatura de administração, o conjunto recebeu um nome neutro: **hipótese do espelhamento** (*mirroring hypothesis*). Ela afirma que os laços entre pessoas, como conversar, trabalhar no mesmo lugar ou ter o mesmo empregador, correspondem às dependências técnicas do trabalho, sem dizer quem causou o quê [@colfer2016, p. 2]. É a versão que se consegue testar, e por isso quase toda a evidência desta aula fala dela.
+Na literatura de administração, o conjunto recebeu um nome neutro: **hipótese do espelhamento** (*mirroring hypothesis*). Ela afirma que os vínculos entre pessoas, como conversar, trabalhar no mesmo lugar ou ter o mesmo empregador, correspondem às dependências técnicas do trabalho, sem dizer quem causou o quê [@colfer2016, p. 2]. É a versão que se consegue testar, e por isso quase toda a evidência desta aula fala dela.
 
 ## O espelho economiza atenção, e a novidade é o que a consome
-Por que organização e sistema acabariam parecidos sem ninguém mandar? A explicação da revisão é econômica: alinhar conversa e dependência **poupa atenção**, que é o recurso escasso de quem resolve problemas difíceis. As pessoas criam laços onde os problemas aparecem e deixam morrer os que não usam. Se a necessidade persiste, o laço persiste, e o parecido surge aos poucos, por acúmulo [@colfer2016, p. 9].
+Por que organização e sistema acabariam parecidos sem ninguém mandar? A explicação da revisão é econômica: alinhar conversa e dependência **poupa atenção**, que é o recurso escasso de quem resolve problemas difíceis. As pessoas criam vínculos onde os problemas aparecem e deixam morrer os que não usam. Se a necessidade persiste, o vínculo persiste, e o parecido surge aos poucos, por acúmulo [@colfer2016, p. 9].
 
-"Laço" cobre três coisas de força diferente. **Conversar** é o mais barato e o mais difícil de observar. **Trabalhar no mesmo lugar** facilita a conversa e serve muitas vezes de substituto quando ela não foi medida. **Ter o mesmo empregador** acrescenta algo que a conversa sozinha não dá: disposição a cooperar e alguém com autoridade para encerrar uma disputa [@colfer2016, p. 8]. Dois times podem conversar toda semana e continuar presos, porque o que falta entre eles é quem decida.
+"Vínculo" cobre três coisas de força diferente. **Conversar** é o mais barato e o mais difícil de observar. **Trabalhar no mesmo lugar** facilita a conversa e serve muitas vezes de substituto quando ela não foi medida. **Ter o mesmo empregador** acrescenta algo que a conversa sozinha não dá: disposição a cooperar e alguém com autoridade para encerrar uma disputa [@colfer2016, p. 8]. Dois times podem conversar toda semana e continuar presos, porque o que falta entre eles é quem decida.
 
 Nem toda dependência gasta atenção do mesmo jeito. Puranam, Raveendran e Knudsen propuseram separar a dependência em que preciso **prever o que você fará** para escolher bem o que eu faço. Colfer e Baldwin adotam essa ideia, com o nome de interdependência epistêmica, e dela tiram uma consequência útil: quando a ligação é bem conhecida, uma regra ou um padrão resolve; quando é nova, só a troca de informação em tempo quase real resolve [@colfer2016, p. 10 e 32-33].
 
@@ -87,7 +87,7 @@ A tabela é uma dedução da aula, e não um teste publicado. Ela tem uso práti
 Quatro ideias vizinhas se misturam com ela em reuniões.
 
 - **O custo de somar pessoas.** Quantos caminhos de conversa surgem quando o grupo cresce é o assunto de [aula:brooks]. Conway usa a mesma conta para explicar por que a conversa precisa ser restrita [@conway1968].
-- **Coesão e acoplamento.** Medem o código, e estão em [aula:coesao]. Aqui a pergunta é quem precisa combinar o quê por causa deles.
+- **Coesão e acoplamento.** Medem a estrutura dos programas, e estão em [aula:coesao]. Aqui a pergunta é quem precisa combinar o quê por causa deles.
 - **Contexto delimitado.** É uma fronteira de linguagem, em [aula:contexto2]. O nome da relação entre dois contextos está em [aula:mapa].
 - **Tipos de time.** Decidir se um grupo atende o público, oferece uma plataforma ou ensina é o assunto de [aula:topologies]. O jeito de dois times trabalharem juntos está em [aula:interacao].
 
@@ -140,42 +140,17 @@ No exemplo dos autores, se dez pares deveriam se coordenar e cinco o fazem, a co
 <svg viewBox="0 0 400 296" font-family="system-ui"><rect width="400" height="296" fill="#0f1419"/><text x="200" y="24" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">precisa combinar × combina</text><text x="161.0" y="54" fill="#a9b7c6" font-size="15" text-anchor="middle">Ensino</text><text x="120" y="98.0" fill="#a9b7c6" font-size="15" text-anchor="end">Ensino</text><rect x="130" y="62" width="58" height="58" rx="6" fill="#2a3139" stroke="#3b4652"/><rect x="192" y="62" width="58" height="58" rx="6" fill="#2a3139" stroke="#3b4652"/><rect x="254" y="62" width="58" height="58" rx="6" fill="#2a3139" stroke="#3b4652"/><text x="223.0" y="54" fill="#a9b7c6" font-size="15" text-anchor="middle">Cozinha</text><text x="120" y="160.0" fill="#a9b7c6" font-size="15" text-anchor="end">Cozinha</text><rect x="130" y="124" width="58" height="58" rx="6" fill="#17202c" stroke="#3b4652"/><path d="M147.0 141.0l24 24M171.0 141.0l-24 24" stroke="#34d399" stroke-width="4" stroke-linecap="round"/><circle cx="159.0" cy="153.0" r="22" fill="none" stroke="#34d399" stroke-width="3"/><rect x="192" y="124" width="58" height="58" rx="6" fill="#2a3139" stroke="#3b4652"/><rect x="254" y="124" width="58" height="58" rx="6" fill="#2a3139" stroke="#3b4652"/><text x="285.0" y="54" fill="#a9b7c6" font-size="15" text-anchor="middle">Frota</text><text x="120" y="222.0" fill="#a9b7c6" font-size="15" text-anchor="end">Frota</text><rect x="130" y="186" width="58" height="58" rx="6" fill="#17202c" stroke="#3b4652"/><path d="M147.0 203.0l24 24M171.0 203.0l-24 24" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><rect x="192" y="186" width="58" height="58" rx="6" fill="#17202c" stroke="#3b4652"/><path d="M209.0 203.0l24 24M233.0 203.0l-24 24" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><rect x="254" y="186" width="58" height="58" rx="6" fill="#2a3139" stroke="#3b4652"/><circle cx="24" cy="272" r="10" fill="none" stroke="#34d399" stroke-width="3"/><text x="42" y="277" fill="#e6edf3" font-size="15" text-anchor="start">há conversa</text><path d="M218 264l14 14M232 264l-14 14" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><text x="242" y="277" fill="#e6edf3" font-size="15" text-anchor="start">falta conversa</text></svg>
 ```
 
-O programa abaixo refaz a Girassol. Ele devolve dois números: pares cobertos e pares necessários.
+Refaça a Girassol no papel. Para cada situação, escreva os pares de times que têm alguma dependência entre si e marque os que conversam. O boletim não gera par, porque matrícula e boletim são do mesmo time.
 
-```python rodar
-dono = {"matrícula": "Ensino", "boletim": "Ensino", "merenda": "Cozinha", "transporte": "Frota"}
-liga = [
-    ("matrícula", "boletim"),
-    ("matrícula", "merenda"),
-    ("matrícula", "transporte"),
-    ("merenda", "transporte"),
-]
+| Situação | Pares que precisam combinar | Pares que combinam | Congruência |
+|---|---|---|---|
+| Hoje | Ensino e Cozinha, Ensino e Frota, Cozinha e Frota | 1 de 3 | 33% |
+| Reunião entre Ensino e Frota | Os mesmos três | 2 de 3 | 67% |
+| Transporte passa para a Cozinha | Só Ensino e Cozinha | 1 de 1 | 100% |
+| Todos falam com todos | Os mesmos três | 3 de 3 | 100% |
+| Um time só cuida de tudo | Nenhum | 0 de 0 | Não se define |
 
-
-def par(a, b):
-    return tuple(sorted((a, b)))
-
-
-def congruencia(dono, conversas):
-    precisa = {par(dono[a], dono[b]) for a, b in liga if dono[a] != dono[b]}
-    cobertos = precisa & conversas
-    return len(cobertos), len(precisa)
-
-
-hoje = {par("Ensino", "Cozinha")}
-reuniao = hoje | {par("Ensino", "Frota")}
-outro_dono = {**dono, "transporte": "Cozinha"}
-todos = {par("Ensino", "Cozinha"), par("Ensino", "Frota"), par("Cozinha", "Frota")}
-um_time = {m: "Ensino" for m in dono}
-
-print("hoje:", congruencia(dono, hoje))
-print("nova reunião:", congruencia(dono, reuniao))
-print("novo dono:", congruencia(outro_dono, hoje))
-print("todos falam com todos:", congruencia(dono, todos))
-print("um time só:", congruencia(um_time, set()))
-```
-
-Os três primeiros resultados confirmam o que você fez à mão. Os dois últimos são um aviso. Se todos falam com todos, a congruência é perfeita. Se existe um time só, não sobra par nenhum para cobrir, e a fração nem se define. As duas saídas "resolvem" a medida e podem arruinar o trabalho: a primeira ocupa a agenda inteira, a segunda junta tudo em um grupo que não cabe em uma sala. Uma medida que se maximiza com uma solução ruim serve de **pergunta**, e não de meta.
+As três primeiras linhas contam a mesma história da primeira passada, agora por pares de times. As duas últimas são um aviso. Se todos falam com todos, a congruência é perfeita. Se existe um time só, não sobra par nenhum para cobrir, e a fração nem se define. Os dois arranjos "resolvem" a medida e podem arruinar o trabalho: o primeiro ocupa a agenda inteira, o segundo junta tudo em um grupo que não cabe em uma sala. Uma medida que se maximiza com uma solução ruim serve de **pergunta**, e não de meta.
 
 ## Quantos sistemas a Girassol consegue desenhar
 Conway fala em alternativas que ficam fora do alcance. Dá para contá-las em um modelo pequeno. Suponha que uma ligação entre dois módulos só nasce bem quando os donos são o mesmo time ou conversam. Quatro módulos formam seis pares possíveis, e cada par pode ter ou não uma ligação. São $2^6 = 64$ sistemas imagináveis.
@@ -194,69 +169,41 @@ O modelo é uma caricatura. Na vida real, a conversa que falta torna a ligação
 Dois quadros podem combinar por sorte, sobretudo quando são pequenos. Uma equipe que diz "nossa arquitetura espelha nossos times" deveria responder: comparada a quê?
 
 ::: experimento Todas as divisões possíveis
-Oito módulos, quatro times com dois módulos cada, nove dependências. Dois pares de times conversam. Uma dependência conta como coberta quando fica dentro de um time ou entre times que conversam. Em vez de sortear, o programa examina **todas** as 2.520 maneiras de repartir os módulos e pergunta quantas cobririam tantas dependências quanto a divisão real.
+Oito módulos, quatro times com dois módulos cada, nove dependências. Dois pares de times conversam. Uma dependência conta como coberta quando fica dentro de um time ou entre times que conversam. Os módulos vão de A a H. As dependências são AB, CD, EF, GH, AC, BD, CE, EG e FH. Os times reais são AB, CD, EF e GH. O primeiro conversa com o segundo, e o terceiro com o quarto. Em vez de sortear, examinamos **todas** as maneiras de repartir os módulos e contamos quantas cobririam tantas dependências quanto a divisão real.
 :::
 
-```python rodar
-from itertools import permutations
+Comece pela divisão real. AB, CD, EF e GH ficam dentro de um time. AC e BD ligam o primeiro time ao segundo, que conversam. EG e FH ligam o terceiro ao quarto, que também conversam. Sobra CE, entre o segundo e o terceiro, sem conversa. São 8 cobertas em 9.
 
-modulos = "ABCDEFGH"
-times = (1, 1, 2, 2, 3, 3, 4, 4)
-depende = ["AB", "CD", "EF", "GH", "AC", "BD", "CE", "EG", "FH"]
-conversam = {(1, 2), (3, 4)}
+Quantas divisões existem? Oito módulos em fila podem ser ordenados de $8! = 40{.}320$ maneiras. Trocar os dois módulos de um mesmo time não muda nada, e isso acontece em quatro times, então divida por $2^4 = 16$. São 2.520. A contagem completa foi feita para esta aula.
 
+| Dependências cobertas | Divisões que chegam a esse número |
+|---|---|
+| 0 | 72 |
+| 1 | 72 |
+| 2 | 288 |
+| 3 | 288 |
+| 4 | 1.008 |
+| 5 | 720 |
+| 6 ou 7 | 0 |
+| 8 | 72 |
+| 9 | 0 |
+| Total | 2.520 |
 
-def cobertas(divisao):
-    dono = dict(zip(modulos, divisao))
-    total = 0
-    for a, b in depende:
-        x, y = sorted((dono[a], dono[b]))
-        total += x == y or (x, y) in conversam
-    return total
-
-
-def comparar():
-    real = cobertas(times)
-    outras = set(permutations(times))
-    notas = [cobertas(d) for d in outras]
-    iguais = sum(n >= real for n in notas)
-    print(f"Real: {real} de {len(depende)} cobertas")
-    print(f"Média das divisões: {sum(notas) / len(notas):.2f}")
-    print(f"Tão boas ou melhores: {iguais} de {len(notas)}")
-    print(f"Fração: {iguais / len(notas):.3f}")
-
-
-comparar()
-```
-
-A divisão real cobre 8 de 9. Uma divisão qualquer cobriria perto de 4 em média, e só 72 das 2.520 chegam a 8 ou mais, menos de 3%. Aqui o espelho é difícil de atribuir à sorte. Note o que a conta **não** diz: ela não sabe se os times foram montados em volta do sistema ou se o sistema cresceu em volta dos times. Os números são inventados para a aula, e o método se aplica aos seus.
+A média dá para conferir no papel. Fixe um módulo. O seu par na dependência pode cair em qualquer uma das 7 vagas restantes. Uma vaga é no mesmo time e duas são no time que conversa com ele: 3 chances em 7. Com nove dependências, a média é $9 \cdot 3/7 = 3{,}86$. A divisão real cobre 8, e só 72 das 2.520 chegam a tanto, menos de 3%. Para sentir o efeito, troque os módulos D e E de time e reconte: a cobertura cai de 8 para 5. Aqui o espelho é difícil de atribuir à sorte. Note o que a conta **não** diz: ela não sabe se os times foram montados em volta do sistema ou se o sistema cresceu em volta dos times. Os números são inventados para a aula, e o método se aplica aos seus.
 
 Mauerer e colegas fizeram uma versão grande desse cuidado antes de medir qualidade. Em 25 projetos abertos, mostraram primeiro que os padrões de quem mexe em arquivos dependentes e conversa são muito improváveis em redes sorteadas. Só depois perguntaram se esses padrões ajudam o software [@mauerer2021, p. 8]. São duas perguntas, e a segunda teve outra resposta.
 
 ## Quando vale mudar o dono, e quando vale conversar
 A decisão da Girassol comparou três caminhos sem pôr números. Suponha horas inventadas: cada mudança que atravessa a fronteira custa 8 horas quando ninguém combina, 3 quando há conversa e 1 quando tudo está no mesmo time. A reunião semanal custa 52 horas por mês, somadas as agendas. Passar o módulo a outro time custa 240 horas, uma vez.
 
-```python rodar
-def custo_mensal(mudancas, horas, fixo=0):
-    return mudancas * horas + fixo
+| Mudanças por mês | Aceitar os erros | Conversar | Mudar o dono | A troca se paga contra aceitar em | A troca se paga contra conversar em |
+|---|---|---|---|---|---|
+| 2 | 16 h | 58 h | 2 h | 17,1 meses | 4,3 meses |
+| 6 | 48 h | 70 h | 6 h | 5,7 meses | 3,8 meses |
+| 12 | 96 h | 88 h | 12 h | 2,9 meses | 3,2 meses |
+| 24 | 192 h | 124 h | 24 h | 1,4 mês | 2,4 meses |
 
-
-def meses_para_pagar(mudancas, passagem=240):
-    aceitar = custo_mensal(mudancas, horas=8)
-    conversar = custo_mensal(mudancas, horas=3, fixo=52)
-    mudar = custo_mensal(mudancas, horas=1)
-    return (passagem / (aceitar - mudar), passagem / (conversar - mudar), conversar < aceitar)
-
-
-for m in (2, 6, 12, 24):
-    contra_aceitar, contra_conversar, vale = meses_para_pagar(m)
-    print(
-        f"{m:>2} mudanças por mês | contra aceitar: "
-        f"{contra_aceitar:.1f} | contra conversar: "
-        f"{contra_conversar:.1f} | reunião se paga: "
-        f"{'sim' if vale else 'não'}"
-    )
-```
+As colunas do meio são horas por mês. Para doze mudanças, aceitar custa $12 \cdot 8 = 96$, conversar custa $12 \cdot 3 + 52 = 88$ e mudar o dono custa $12 \cdot 1 = 12$. A troca economiza $96 - 12 = 84$ horas por mês contra aceitar, e $240 / 84 = 2{,}9$ meses.
 
 Leia por linha. Com duas mudanças por mês, trocar o dono leva mais de 17 meses para se pagar contra aceitar os erros, e a reunião custa mais do que evita. Com 24, a troca se paga em um mês e meio. A frequência com que a fronteira muda decide mais do que a opinião sobre a estrutura ideal.
 
@@ -436,7 +383,7 @@ Os dois lados mediram coisas diferentes. Cataldo mediu **tempo** para fechar um 
 Cada lado tem razão em sua condição. Se a pergunta é quanto tempo um pedido espera quando atravessa times de uma empresa, a evidência de Cataldo é a mais próxima. Se a pergunta é se alinhar times reduz defeitos, a maior amostra disponível diz que não se vê efeito. Os próprios autores do estudo negativo deixam uma porta aberta: seus projetos tinham acoplamento mediano, e o efeito pode aparecer em sistemas muito emaranhados [@mauerer2021, p. 21].
 :::
 
-Um detalhe do primeiro estudo muda a prática. O efeito apareceu quando a dependência foi medida por **arquivos que mudam juntos**. Quando foi medida por chamadas de função, quase tudo sumiu [@cataldo2008, p. 7-9]. As dependências que pedem conversa são, em boa parte, as que o código não declara. Quem monta a lista de ligações lendo só o diagrama ou as importações monta a lista errada.
+Um detalhe do primeiro estudo muda a prática. O efeito apareceu quando a dependência foi medida por **arquivos que mudam juntos**. Quando foi medida por chamadas de função, quase tudo sumiu [@cataldo2008, p. 7-9]. As dependências que pedem conversa são, em boa parte, as que ninguém escreveu em lugar nenhum. Quem monta a lista de ligações lendo só o diagrama ou as importações monta a lista errada.
 
 Kwan, Schröter e Damian acrescentam um desconforto. Em um projeto da IBM, a relação entre congruência e sucesso na montagem do sistema existia só para alguns tipos de montagem, e em certas situações era invertida. Muitas montagens com congruência zero deram certo [@kwan2011]. Do artigo, lemos só o resumo. Uma leitura possível, que é da aula: quem conversa muito pode estar conversando **porque** a mudança é difícil. A conversa seria o termômetro da febre.
 
@@ -461,7 +408,7 @@ MacCormack usa projetos abertos como evidência **a favor** da lei. Colfer e Bal
 
 No primeiro, a organização é um rótulo (solta ou coesa) e o sistema é medido por inteiro. Uma organização solta fez um sistema solto. Espelho. No segundo, a pergunta é fina: as pessoas que mexem em partes dependentes conversam entre si? Em muitos projetos abertos, não conversam, ou os grupos se formam e se desfazem em poucos dias [@colfer2016, p. 25 e 37-38].
 
-Como trabalham sem conversar? Pelo próprio sistema. Cada pessoa olha o estado do código, muda uma parte, publica e vê o que acontece. A biologia chama de **estigmergia** esse jeito de coordenar por marcas deixadas no ambiente, como fazem as formigas. As autoras observam que ele funciona quando a tarefa pode ser feita sem prever o que o outro fará, e quando o objeto é transparente e fácil de desfazer [@colfer2016, p. 37-39].
+Como trabalham sem conversar? Pelo próprio sistema. Cada pessoa olha o estado do sistema, muda uma parte, publica e vê o que acontece. A biologia chama de **estigmergia** esse jeito de coordenar por marcas deixadas no ambiente, como fazem as formigas. As autoras observam que ele funciona quando a tarefa pode ser feita sem prever o que o outro fará, e quando o objeto é transparente e fácil de desfazer [@colfer2016, p. 37-39].
 
 Isso tem um uso imediato. Um repositório que todos podem ler, testes que acusam o erro em minutos e um histórico que permite voltar atrás **substituem** parte das conversas.
 
@@ -526,7 +473,7 @@ Em 2018, Caio Loureiro apresentou à Universidade de São Paulo uma dissertaçã
 
 O relato é equilibrado, e por isso vale mais do que uma palestra. Entre os ganhos, ele aponta o aprofundamento de cada time no seu domínio e alguém que, enfim, respondia pelo sistema. Entre as dificuldades, estão a resistência inicial, o tempo até as equipes entenderem o seu papel e a revisão constante dos domínios, que podem não ser os certos. O ponto mais instrutivo é o último: os sistemas antigos **não respeitavam os limites recém-criados**, e um mesmo sistema passou a ter mais de um time responsável [@loureiro2018, p. 89].
 
-As caixas de pessoas mudaram, e o código antigo continuou inteiro. Lido com o modelo desta aula, isso **aumentou** o número de fronteiras de time dentro daquele sistema, o contrário do que se queria. O autor participou do projeto, é um caso só e não há comparação com uma área que não mudou. Ainda assim, ele mostra uma ordem de trabalho que a manobra inversa esquece: junto com o novo time, alguém precisa receber a tarefa de cortar o código velho na mesma linha, assunto de [aula:strangler].
+As caixas de pessoas mudaram, e o sistema antigo continuou inteiro. Lido com o modelo desta aula, isso **aumentou** o número de fronteiras de time dentro daquele sistema, o contrário do que se queria. O autor participou do projeto, é um caso só e não há comparação com uma área que não mudou. Ainda assim, ele mostra uma ordem de trabalho que a manobra inversa esquece: junto com o novo time, alguém precisa receber a tarefa de cortar o sistema velho na mesma linha, assunto de [aula:strangler].
 
 ## Um serviço por time, a regra que quase ninguém cumpre em projetos abertos
 A versão de prateleira da manobra inversa diz: um microsserviço, um time. Amoroso d'Aragona e colegas foram ver se isso acontece em 38 projetos abertos com microsserviços. Em 36 deles havia pessoas trabalhando em mais de um serviço [@amoroso2023, p. 8]. Os autores lembram que projetos abertos não têm times formais, e que nenhum dos escolhidos era mantido diretamente por uma empresa [@amoroso2023, p. 11-12]. Para empresas, o estudo não responde. Ele mostra que a arquitetura de serviços **não produz** sozinha a divisão das pessoas.
@@ -645,9 +592,9 @@ A diretoria propõe juntar Circulação e Pessoas, "por causa da lei de Conway".
 ## Uma pesquisa pequena que você consegue fazer
 **Pergunta.** Em um sistema de verdade, as dependências descobertas por mudanças conjuntas são cobertas por conversas mais do que o acaso explicaria?
 
-**Dado.** O histórico de um repositório de que participam pelo menos três times, por seis meses. Duas fontes de conversa independentes do código: reuniões recorrentes entre times e comentários em pedidos de mudança. Peça autorização, use o nível de time e não guarde nomes de pessoas.
+**Dado.** O histórico de um repositório de que participam pelo menos três times, por seis meses. Duas fontes de conversa independentes dos arquivos: reuniões recorrentes entre times e comentários em pedidos de mudança. Peça autorização, use o nível de time e não guarde nomes de pessoas.
 
-**Método.** Liste os pares de pastas que mudaram juntas ao menos cinco vezes. Dê a cada pasta um time. Calcule a parte das dependências coberta por conversa. Compare com todas as divisões possíveis dos mesmos módulos, ou com dez mil sorteadas quando elas forem muitas, como no experimento da aula. Repita com as dependências declaradas no código e veja se a resposta muda, como mudou em Cataldo.
+**Método.** Liste os pares de pastas que mudaram juntas ao menos cinco vezes. Dê a cada pasta um time. Calcule a parte das dependências coberta por conversa. Compare com todas as divisões possíveis dos mesmos módulos, ou com dez mil sorteadas quando elas forem muitas, como no experimento da aula. Repita com as dependências declaradas nos arquivos e veja se a resposta muda, como mudou em Cataldo.
 
 **Ameaças à validade.** A conversa de corredor não deixa registro. Comentários em pedidos nascem da própria mudança e podem inflar o espelho. Pastas podem ter donos que não coincidem com quem trabalha nelas. Um repositório é um caso, e o resultado vale para ele.
 
@@ -683,7 +630,7 @@ Falta a comparação que separaria Conway de Thompson. Reorganizações acontece
 **Método:** comparar, antes e depois, módulos cujos times foram separados e módulos cujos times ficaram iguais, na mesma empresa. **Dado:** histórico de times e de código de uma organização grande. **Ameaça:** quem decide a reorganização pode ter escolhido justamente os módulos em pior estado. O estudo do time dividido mostra como outros eventos, como a saída de alguém experiente, se misturam ao efeito [@zabardast2024, p. 12-13].
 :::
 
-::: aberto O que muda quando parte do código é escrita por agentes de IA?
+::: aberto O que muda quando parte de um sistema é escrita por agentes de IA?
 A lei supõe que cada parte tem alguém que negociou a interface. Se um agente escreve os dois lados, a negociação some ou muda de lugar, talvez para a instrução que recebeu. Esta pergunta é da aula, e não a verificamos na literatura. Um começo viável é observar se ligações escritas por agentes cruzam fronteiras de time com mais frequência do que as escritas por pessoas.
 :::
 

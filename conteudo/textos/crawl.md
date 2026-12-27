@@ -137,44 +137,34 @@ Guarde a distinção. *Depender para existir* é raro. *Depender para ser confi�
 **Achar que o ganho do próximo nível é parecido com o do anterior.** Os dados que existem apontam para o contrário, como mostra a próxima parte.
 
 # rodar
-## Rode a fila: o valor de quem destrava
-O quarto passo marcou a alocação como a única pronta. Acrescente ao caso uma quarta capacidade, sem dependência nenhuma: detectar anomalias, um mês de trabalho, 45 por mês de valor. Agora duas podem começar. Qual?
+## A fila no papel: o valor de quem destrava
+A reunião marcou a alocação como a única pronta. Acrescente ao caso uma quarta capacidade, sem dependência nenhuma: detectar anomalias, um mês de trabalho, 45 por mês de valor. Agora duas podem começar. Qual?
 
-Uma regra comum divide o valor pelo tempo. Alocação dá $90/3 = 30$ por mês de trabalho. Anomalias dão 45. A regra manda começar pelas anomalias. O programa testa todas as ordens possíveis e soma o que a rede perde enquanto espera cada resposta.
+Uma regra comum divide o valor pelo tempo. Alocação dá $90/3 = 30$ por mês de trabalho. Anomalias dão 45. A regra manda começar pelas anomalias. Para conferir, teste todas as ordens possíveis e some o que a rede perde enquanto espera cada resposta. Os tempos são estimativas inventadas: alocação, 3 meses; desconto, 1; previsão, 2; anomalias, 1.
 
-```python rodar
-from itertools import permutations
+Tome a melhor ordem e faça a conta de uma vez. A alocação fica pronta no mês 3, e a rede perde $90 \times 3 = 270$ até lá. O desconto fica pronto no mês 4: $120 \times 4 = 480$. As anomalias, no mês 5: $45 \times 5 = 225$. A previsão, no mês 7: $40 \times 7 = 280$. Somando, $270 + 480 + 225 + 280 = 1.255$.
 
-meses = {"alocação": 3, "desconto": 1, "previsão": 2, "anomalias": 1}
-valor = {"alocação": 90, "desconto": 120, "previsão": 40, "anomalias": 45}
-base = {"desconto": "alocação", "previsão": "alocação"}
+Quatro trabalhos dão 24 ordens. Só oito respeitam as dependências, com a alocação antes do desconto e da previsão. São estas:
 
-
-def possivel(ordem):
-    return all(ordem.index(b) < ordem.index(c) for c, b in base.items())
-
-
-def espera(ordem):
-    fim = custo = 0
-    for c in ordem:
-        fim += meses[c]
-        custo += valor[c] * fim
-    return custo
-
-
-ordens = sorted(filter(possivel, permutations(meses)), key=espera)
-for ordem in ordens[:3] + ordens[-1:]:
-    print(espera(ordem), ", ".join(ordem))
-```
+| Ordem | Perda até tudo ficar pronto |
+|---|---|
+| **alocação, desconto, anomalias, previsão** | **1.255** |
+| anomalias, alocação, desconto, previsão | 1.285 |
+| alocação, desconto, previsão, anomalias | 1.305 |
+| alocação, anomalias, desconto, previsão | 1.330 |
+| anomalias, alocação, previsão, desconto | 1.485 |
+| alocação, previsão, desconto, anomalias | 1.505 |
+| alocação, anomalias, previsão, desconto | 1.530 |
+| alocação, previsão, anomalias, desconto | 1.580 |
 
 A melhor ordem começa pela alocação, que tinha a pior razão. O motivo é que ela não chega sozinha. Junto com o desconto, que vem logo atrás, ela forma um bloco: $(90+120)/(3+1) = 52{,}5$. Isso ganha de 45. A previsão, com $40/2 = 20$, fica por último.
 
 A lição é geral: **o valor de uma capacidade inclui o que ela destrava**, dividido pelo tempo do bloco inteiro. A regra certa e a prova estão na próxima parte. Repare também no tamanho da diferença. A ordem ingênua perde 1.285, contra 1.255: 2%. A pior ordem perde 1.580, 26% a mais. Evitar a ordem ruim importa muito. Polir entre as duas melhores, quase nada.
 
-Mude o valor das anomalias para 60 e rode de novo. Agora ela passa à frente. O limite é o 52,5 do bloco.
+Refaça as duas primeiras linhas com as anomalias valendo 60 por mês. A ordem que começa por elas perde $60 + 360 + 600 + 280 = 1.300$. A que começa pela alocação perde $270 + 480 + 300 + 280 = 1.330$. Agora as anomalias passam à frente. O limite é o 52,5 do bloco.
 
 ## O retorno do nível seguinte costuma ser menor
-O quinto passo combina onde parar. Há dados sobre isso, em um parente próximo: a gestão de serviços de TI, com a escala de maturidade do ITIL. A tese de Copenhague analisou de novo, por outro método, uma pesquisa com 229 respostas [@lasrado2018, p. 208].
+O fim da reunião combina onde parar. Há dados sobre isso, em um parente próximo: a gestão de serviços de TI, com a escala de maturidade do ITIL. A tese de Copenhague analisou de novo, por outro método, uma pesquisa com 229 respostas [@lasrado2018, p. 208].
 
 As organizações disseram quais benefícios tinham obtido, de uma lista. Na média:
 
@@ -251,9 +241,9 @@ Cada capacidade $i$ leva um tempo $t_i > 0$ e passa a render $v_i > 0$ por mês 
 **Passo 4.** Os números $t(S_j)$ não crescem com $j$ e não são negativos. Uma soma de $a_j$ com pesos assim é uma combinação, com coeficientes não negativos, das somas parciais do passo 3. Todas são no máximo zero, e então $\Delta \le 0$. A nova ordem não é pior do que a ótima, e portanto é ótima.
 :::
 
-Use assim: ache o melhor bloco, faça-o, risque-o e repita. No programa da parte anterior, os blocos de saída são alocação (30), anomalias (45), alocação com desconto (52,5), e outros maiores com razão menor. Ganha o de 52,5.
+Use assim: ache o melhor bloco, faça-o, risque-o e repita. Na tabela da parte anterior, os blocos de saída são alocação (30), anomalias (45), alocação com desconto (52,5), e outros maiores com razão menor. Ganha o de 52,5.
 
-Com dependências quaisquer, problemas dessa família podem ficar intratáveis para computador quando a lista cresce [@lenstra1978]. A sua lista tem oito linhas. São 40.320 ordens, e um programa testa todas em instantes. O difícil nunca foi a conta. São as entradas: valores e prazos saem de palpite, e por isso convém olhar as três melhores ordens, e não só a primeira.
+Com dependências quaisquer, problemas dessa família podem ficar intratáveis para computador quando a lista cresce [@lenstra1978]. A sua lista tem oito linhas. São 40.320 ordens no máximo, e um computador testa todas em instantes. O difícil nunca foi a conta. São as entradas: valores e prazos saem de palpite, e por isso convém olhar as três melhores ordens, e não só a primeira.
 
 ## Quanta precisão a decisão pede
 A parte "Tente prever" supôs que, depois de alocar, a rede *sabe* se o uso continua. Ninguém sabe com certeza. Seja $q$ a chance de a resposta estar certa. A rede espera três meses, compra só se a resposta for "continua", e tem nove meses pela frente. O valor, com $p = 0{,}7$, é:
@@ -341,32 +331,18 @@ Compare a rede Girassol, com notas 1, 3, 3 e 3, a uma empresa com 2, 2, 2 e 2. A
 ```
 
 ## A nota publicada, recalculada
-O estudo das empresas da Indonésia tirou exatamente essa média e publicou 1,53 de 3 [@manurung2026, p. 715]. A tabela dele é aberta. O programa refaz a conta com três réguas.
+O estudo das empresas da Indonésia tirou exatamente essa média e publicou 1,53 de 3 [@manurung2026, p. 715]. A tabela dele é aberta. Refizemos a conta com três réguas.
 
-```python rodar
-empresas = {
-    "P1": (2, 2, 2, 2, 1, 2, 2),
-    "P2": (2, 2, 2, 2, 2, 2, 2),
-    "P3": (1, 1, 2, 2, 1, 1, 1),
-    "P4": (1, 1, 2, 2, 1, 1, 1),
-    "P5": (1, 1, 2, 2, 1, 2, 1),
-    "P6": (1, 1, 2, 2, 1, 1, 1),
-}
+| Empresa | Notas nas sete práticas | Régua 1, 2, 3 | Régua 1, 2, 5 | Régua 1, 4, 5 | Pior nota |
+|---|---|---|---|---|---|
+| P1 | seis notas 2 e uma nota 1 | 1,86 | 1,86 | 3,57 | 1 |
+| P2 | sete notas 2 | 2,00 | 2,00 | 4,00 | 2 |
+| P3 | duas notas 2 e cinco notas 1 | 1,29 | 1,29 | 1,86 | 1 |
+| P4 | duas notas 2 e cinco notas 1 | 1,29 | 1,29 | 1,86 | 1 |
+| P5 | três notas 2 e quatro notas 1 | 1,43 | 1,43 | 2,29 | 1 |
+| P6 | duas notas 2 e cinco notas 1 | 1,29 | 1,29 | 1,86 | 1 |
 
-
-def media(notas, regua):
-    return sum(regua[n] for n in notas) / len(notas)
-
-
-print("      1,2,3   1,2,5   1,4,5  pior")
-for nome, notas in empresas.items():
-    m = [media(notas, dict(zip((1, 2, 3), r))) for r in ((1, 2, 3), (1, 2, 5), (1, 4, 5))]
-    print(f"{nome} {m[0]:7.2f} {m[1]:7.2f} {m[2]:7.2f} {min(notas):5}")
-
-praticas = ("alocação", "orçamento", "tamanho", "desconto", "consciência", "regras", "ferramentas")
-andam = {p: sum(n[i] >= 2 for n in empresas.values()) for i, p in enumerate(praticas)}
-print(sorted(andam.items(), key=lambda x: (-x[1], x[0])))
-```
+Confira uma casa. P1 na régua 1, 2, 3 é $(6 \times 2 + 1)/7 = 13/7 = 1{,}86$. Na régua 1, 4, 5, a nota 2 passa a valer 4: $(6 \times 4 + 1)/7 = 25/7 = 3{,}57$.
 
 Três achados. Primeiro, a *ordem* das empresas não muda com a régua. O teorema explica: ninguém chegou ao nível 3, então $b = 0$ para todas, e só $a$ conta. O estudo teve sorte, e a conclusão sobre quem está à frente se sustenta. Segundo, o *valor* muda muito: P1 vai de 1,86 para 3,57. Uma frase como "estão na metade do caminho" não quer dizer nada. Terceiro, a pior nota, última coluna, dá 1 para cinco das seis e apaga a diferença entre elas.
 

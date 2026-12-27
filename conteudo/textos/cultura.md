@@ -152,29 +152,24 @@ Traduza para a reunião. Se a diretoria já decidiu e nenhum resultado do painel
 O teorema também protege o outro lado. Não mudar de ideia depois de ver um número pode ser racional. Com uma convicção bem fundada e um número fraco, a melhor ação continua a mesma. Teimosia e bom senso produzem a mesma ata, e só o motivo escrito os separa.
 
 ## A pesquisa de demanda da turma à noite, com números
-Volte à rede de escolas. Abrir a turma à noite rende 30 mil reais se houver demanda e custa 20 mil se não houver. Dá para fazer uma pesquisa com as famílias que acerta em 80% das vezes, tanto quando diz "há demanda" quanto quando diz "não há". Os valores são inventados. O programa calcula quanto a pesquisa acrescenta, em média, conforme o que a diretoria já acreditava antes.
+Volte à rede de escolas. Abrir a turma à noite rende 30 mil reais se houver demanda e custa 20 mil se não houver. Dá para fazer uma pesquisa com as famílias que acerta em 80% das vezes, tanto quando diz "há demanda" quanto quando diz "não há". Os valores são inventados. A tabela mostra quanto a pesquisa acrescenta, em média e em mil reais, conforme o que a diretoria já acreditava antes.
 
-```python rodar
-def valor(p, acerto, ganho=30, perda=-20):
-    """Ganho médio que a pesquisa acrescenta (mil reais)."""
+| Chance antes | Depois de um "sim" | Depois de um "não" | Ganho sem pesquisa | Ganho com pesquisa | Valor da pesquisa |
+|---|---|---|---|---|---|
+| 10% | 31% | 3% | 0 | 0 | 0 |
+| 30% | 63% | 10% | 0 | 4,4 | 4,4 |
+| 40% | 73% | 14% | 0 | 7,2 | 7,2 |
+| 60% | 86% | 27% | 10 | 12,8 | 2,8 |
+| 80% | 94% | 50% | 20 | 20 | 0 |
+| 90% | 97% | 69% | 25 | 25 | 0 |
 
-    def melhor(prob):
-        abrir = prob * ganho + (1 - prob) * perda
-        return max(abrir, 0)  # 0 = não abrir a turma
+Refaça no papel a linha dos 60%. Os valores estão em mil reais.
 
-    sim = p * acerto + (1 - p) * (1 - acerto)
-    nao = 1 - sim
-    p_sim = p * acerto / sim
-    p_nao = p * (1 - acerto) / nao
-    com = sim * melhor(p_sim) + nao * melhor(p_nao)
-    return com - melhor(p), p_nao
-
-
-for p in (0.1, 0.3, 0.4, 0.6, 0.8, 0.9):
-    v, p_nao = valor(p, 0.8)
-    muda = "muda" if v > 0.005 else "não muda"
-    print(f"chance antes {p:.0%} | depois de um não {p_nao:.0%} | valor {v:.1f} | {muda}")
-```
+1. **Sem pesquisa.** Abrir rende, em média, 0,6 × 30 − 0,4 × 20 = 18 − 8 = 10.
+2. **A pesquisa diz "sim".** Isso acontece com demanda em 0,6 × 0,8 = 0,48 das vezes e sem demanda em 0,4 × 0,2 = 0,08. A chance de haver demanda sobe para 0,48 ÷ 0,56 ≈ 86%, e a turma abre.
+3. **A pesquisa diz "não".** Isso acontece com demanda em 0,6 × 0,2 = 0,12 das vezes e sem demanda em 0,4 × 0,8 = 0,32. A chance cai para 0,12 ÷ 0,44 ≈ 27%, e a turma não abre. O ganho é zero.
+4. **Com pesquisa.** Só o "sim" abre a turma: 0,48 × 30 − 0,08 × 20 = 14,4 − 1,6 = 12,8.
+5. **Valor.** 12,8 − 10 = 2,8.
 
 Leia a coluna do valor. Quem está em dúvida, com 40% de chance, ganha 7,2 mil reais com a pesquisa. Quem já acredita em 80% ou 90% ganha zero: mesmo depois de um "não", a chance de haver demanda continua em 50% ou mais, acima dos 40% a partir dos quais abrir compensa. Com 10% de crença inicial também dá zero, pelo motivo oposto: nem um "sim" leva a chance até 40%.
 
@@ -193,35 +188,16 @@ Ele supõe uma pessoa só, que diz com honestidade em que acredita e segue a con
 :::
 
 ## Duas em três é quase nada: quanto a amostra de atas permite afirmar
-No desafio da primeira passada, a decisão mudou em 2 das 3 reuniões em que o número discordou. É tentador escrever "a escola muda de ideia em 67% das vezes". O programa abaixo calcula o intervalo de 95% pelo método exato para proporções: as taxas verdadeiras que não seriam estranhas diante do que foi visto.
+No desafio da primeira passada, a decisão mudou em 2 das 3 reuniões em que o número discordou. É tentador escrever "a escola muda de ideia em 67% das vezes". A tabela abaixo traz o intervalo de 95% pelo método exato para proporções: as taxas verdadeiras que não seriam estranhas diante do que foi visto.
 
-```python rodar
-from math import comb
+| Mudou / discordou | Taxa na amostra | A taxa verdadeira pode ir de | até |
+|---|---|---|---|
+| 2 de 3 | 67% | 9% | 99% |
+| 7 de 10 | 70% | 35% | 93% |
+| 20 de 30 | 67% | 47% | 83% |
+| 40 de 60 | 67% | 53% | 78% |
 
-
-def cauda(k, n, p):
-    """Chance de k ou mais acertos em n."""
-    return sum(comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(k, n + 1))
-
-
-def procurar(f):
-    a, b = 0.0, 1.0
-    for _ in range(60):
-        m = (a + b) / 2
-        a, b = (m, b) if f(m) else (a, m)
-    return a
-
-
-def exato(k, n):
-    baixo = procurar(lambda p: cauda(k, n, p) < 0.025)
-    alto = procurar(lambda p: 1 - cauda(k + 1, n, p) > 0.025)
-    return baixo, alto
-
-
-for k, n in ((2, 3), (7, 10), (20, 30), (40, 60)):
-    a, b = exato(k, n)
-    print(f"{k} de {n}: entre {a:.0%} e {b:.0%}")
-```
+A primeira linha cabe em uma calculadora. O limite de baixo é a taxa com a qual ver 2 ou 3 mudanças em 3 reuniões aconteceria só 2,5% das vezes. Com 9,4%, a chance de ver exatamente duas é 3 × 0,094 × 0,094 × 0,906 ≈ 0,024, e a de ver três é quase 0,001. A soma dá 0,025. O limite de cima é a taxa com a qual ver 2 ou menos teria essa mesma chance: com 99,2%, ver três seguidas acontece em 0,992 × 0,992 × 0,992 ≈ 0,975 das vezes, e sobram 0,025. Para as outras linhas, uma planilha com a distribuição binomial evita horas de conta.
 
 Com 2 em 3, a taxa verdadeira pode ser 9% ou 99%. A amostra não separa uma escola teimosa de uma que se curva a qualquer número. Com 20 em 30, a faixa ainda tem 36 pontos. Com 40 em 60, tem 25.
 
@@ -236,20 +212,17 @@ $$ \kappa=\frac{p_o-p_e}{1-p_e} $$
 
 Aqui $p_o$ é a concordância observada, e $p_e$ é a que se esperaria se cada um marcasse no escuro, mantendo a própria proporção de "sim".
 
-```python rodar
-ambos_sim, so_ana, so_beto, ambos_nao = 10, 6, 2, 22
-n = ambos_sim + so_ana + so_beto + ambos_nao
+| | Beto marcou sim | Beto marcou não | Total de Ana |
+|---|---|---|---|
+| **Ana marcou sim** | 10 | 6 | 16 |
+| **Ana marcou não** | 2 | 22 | 24 |
+| **Total de Beto** | 12 | 28 | 40 |
 
-concordancia = (ambos_sim + ambos_nao) / n
-ana = (ambos_sim + so_ana) / n
-beto = (ambos_sim + so_beto) / n
-acaso = ana * beto + (1 - ana) * (1 - beto)
-kappa = (concordancia - acaso) / (1 - acaso)
+A conta tem três passos:
 
-print(f"concordaram em {concordancia:.0%} das atas")
-print(f"só por acaso concordariam em {acaso:.0%}")
-print(f"kappa = {kappa:.2f}")
-```
+1. **O que se viu.** Eles concordam em 10 + 22 = 32 atas, e 32 ÷ 40 = 80%.
+2. **O que viria do acaso.** Ana marca sim em 16 ÷ 40 = 40% das atas, e Beto em 12 ÷ 40 = 30%. No escuro, os dois marcariam sim em 0,4 × 0,3 = 0,12 e não em 0,6 × 0,7 = 0,42. A soma é 54%.
+3. **O que sobra.** Kappa = (0,80 − 0,54) ÷ (1 − 0,54) = 0,26 ÷ 0,46 ≈ 0,57.
 
 A concordância de 80% vira um kappa de 0,57. Não existe um corte universal que separe bom de ruim, e o contexto manda. O uso mais proveitoso é outro: abra as 8 atas em que eles divergiram. Quase sempre a discussão mostra que a regra estava mal escrita. "Dados preliminares" conta como limite? Decida, reescreva a regra, leia de novo.
 
@@ -258,35 +231,24 @@ Falta explicar um fato que incomoda quem faz diagnóstico: duas áreas da mesma 
 
 A ideia dele é o **limiar**: quantas pessoas precisam agir antes que você aja também [@granovetter1978]. Aplique à pergunta "qual é o limite desse número?". Há quem pergunte sem esperar ninguém: limiar zero. Há quem só pergunte depois de ver cinco colegas perguntando: limiar cinco. Quem já pergunta puxa os próximos, até ninguém mais mudar de lado.
 
-O programa compara duas áreas inventadas de 20 pessoas. Elas diferem em uma pessoa só: na Norte, alguém tem limiar 1; na Sul, essa mesma pessoa tem limiar 2.
+A tabela compara duas áreas inventadas de 20 pessoas. Elas diferem em uma pessoa só: na Norte, alguém tem limiar 1; na Sul, essa mesma pessoa tem limiar 2.
 
-```python rodar
-def quantos(limiares):
-    """Quem já pergunta puxa quem espera ver outros."""
-    agora = 0
-    while True:
-        novo = sum(limiar <= agora for limiar in limiares)
-        if novo == agora:
-            return agora
-        agora = novo
+| | Norte | Sul | Sul com uma pessoa a mais que não espera ninguém |
+|---|---|---|---|
+| Limiares | 0, 1, 2, 3, até 19 | 0, 2, 2, 3, até 19 | 0, 0, 2, 3, até 19 |
+| Limiar médio | 9,50 | 9,55 | 9,45 |
+| Perguntam na 1ª rodada | 1 | 1 | 2 |
+| Na 2ª | 2 | 1 | 3 |
+| Na 3ª | 3 | 1 | 4 |
+| No fim | 20 de 20 | 1 de 20 | 20 de 20 |
 
-
-norte = list(range(20))  # 0, 1, 2, ..., 19
-sul = [0, 2] + list(range(2, 20))  # uma pessoa: 1 vira 2
-
-for nome, area in (("Norte", norte), ("Sul", sul)):
-    media = sum(area) / len(area)
-    print(f"{nome}: limiar médio {media:.2f}, perguntam {quantos(area)} de {len(area)}")
-
-sul_com_apoio = [0, 0] + list(range(2, 20))
-print(f"Sul, com uma pessoa a mais que não espera ninguém: {quantos(sul_com_apoio)} de 20")
-```
+Siga a segunda rodada. Na Norte, a pessoa de limiar 1 vê uma colega perguntando e pergunta também. Isso puxa a de limiar 2, que puxa a de limiar 3, até a última. Na Sul, as próximas da fila esperam ver duas pessoas, e só há uma.
 
 A média quase não muda, e o comportamento vai de todos para um. Na Sul, a pessoa de limiar zero pergunta sozinha, ninguém se junta a ela, e tudo para ali. Um questionário sobre disposição daria nota praticamente igual às duas. Um consultor escreveria "cultura madura" em uma e "cultura resistente" na outra.
 
 O próprio autor tira duas lições que servem de vacina. Grupos com preferências médias parecidas podem gerar resultados muito diferentes, e por isso é arriscado deduzir o que as pessoas querem a partir do que o grupo faz. E é arriscado supor que o comportamento nasceu de uma norma com que todos concordaram [@granovetter1978]. A segunda atinge até a definição que esta aula escolheu: às vezes, o que parece norma é só uma corrente que não começou.
 
-A última linha da saída mostra o lado bom. Uma pessoa a mais que pergunte sem esperar companhia pode bastar para virar a área. Se você conduz a reunião, essa pessoa pode ser você. O modelo é extremo de propósito: na vida real, os limiares mudam com o assunto, com quem está na sala e com o que aconteceu com a última pessoa que perguntou.
+A última coluna mostra o lado bom. Uma pessoa a mais que pergunte sem esperar companhia pode bastar para virar a área. Se você conduz a reunião, essa pessoa pode ser você. O modelo é extremo de propósito: na vida real, os limiares mudam com o assunto, com quem está na sala e com o que aconteceu com a última pessoa que perguntou.
 
 # linhas
 ## Cada sinal da ata precisa de uma regra que outra pessoa consiga aplicar

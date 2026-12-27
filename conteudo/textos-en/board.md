@@ -36,7 +36,7 @@ The consequence runs against common sense. Those who want more control usually l
 The authors point to other factors that move real authority to the proposer even when formal authority stays above: urgency, a reputation for not interfering in what matters little, good performance measurement and several superiors who must agree before they intervene [@aghion1997, p. 3]. Each has an everyday version in a forum. The request that arrives with a deadline of tomorrow has already been decided by whoever brought it.
 
 ::: exemplo A case documented outside companies
-Sharma, Savarimuthu and Stanger studied twenty years of messages from the community that decides changes to the Python language. The project leader had the final word and could go against everyone. In most proposals, the authors report, he ratified a position the community had already reached; in a single recorded case, he decided against the majority [@sharma2021]. Formal authority belonged to one person. Real authority belonged, almost always, to those in the discussion.
+Sharma, Savarimuthu and Stanger studied twenty years of messages from the community that decides changes to the Python programming language. The project leader had the final word and could go against everyone. In most proposals, the authors report, he ratified a position the community had already reached; in a single recorded case, he decided against the majority [@sharma2021]. Formal authority belonged to one person. Real authority belonged, almost always, to those in the discussion.
 :::
 
 A rubber stamp therefore has two readings. It can be neglect: nobody read. It can be trust: the discussion took place earlier, in everyone's sight, and the forum confirmed it. In one of the companies studied by Reiter, the architecture board decided nothing in the meeting, because principles and decisions came ready from the communities [@reiter2019, p. 64]. A high approval rate does not tell the two apart. What does is whether an earlier discussion was recorded.
@@ -136,32 +136,29 @@ The idea can be rebuilt with a sum. Suppose that each person, alone, approves a 
 
 $$ A(n,k,p) = \sum_{j=k}^{n} \binom{n}{j} p^{j} (1-p)^{n-j} $$
 
-The sum goes through every way of having at least $k$ votes in favour. The code uses five people, $p_b = 0.8$ and $p_r = 0.3$. The numbers are invented.
+The sum goes through every way of having at least $k$ votes in favour. The table uses five people, $p_b = 0.8$ and $p_r = 0.3$. The numbers are invented.
 
-```python rodar
-from math import comb
+| Votes required | Approves the good one | Approves the bad one |
+|---|---|---|
+| 1 of 5 | 100.0% | 83.2% |
+| 2 of 5 | 99.3% | 47.2% |
+| 3 of 5 | 94.2% | 16.3% |
+| 4 of 5 | 73.7% | 3.1% |
+| 5 of 5 | 32.8% | 0.2% |
 
+Redo the middle row for the good proposal. Three votes can come from 10 trios, four votes from 5 groups of four, and five from a single group: $10 \cdot 0.8^3 \cdot 0.2^2 + 5 \cdot 0.8^4 \cdot 0.2 + 0.8^5 = 0.205 + 0.410 + 0.328 = 0.942$.
 
-def approves(n, k, p):
-    """Chance that at least k of n people say yes."""
-    return sum(comb(n, j) * p**j * (1 - p) ** (n - j) for j in range(k, n + 1))
+Each error still needs a price. Suppose that 60% of proposals are good. In the first case, refusing a good one loses 20 and approving a bad one loses 100. In the second, the two values change places. The expected loss per proposal comes out like this.
 
+| Votes required | Approving the bad one costs five times as much | Refusing the good one costs five times as much |
+|---|---|---|
+| 1 of 5 | 33.3 | 6.7 |
+| 2 of 5 | 19.0 | **4.2** |
+| 3 of 5 | 7.2 | 4.8 |
+| 4 of 5 | **4.4** | 16.0 |
+| 5 of 5 | 8.2 | 40.4 |
 
-print("votes  good passes  bad passes")
-for k in range(1, 6):
-    good, bad = approves(5, k, 0.8), approves(5, k, 0.3)
-    print(f"{k} of 5 {good:12.1%} {bad:11.1%}")
-
-print("\nexpected loss per proposal (60% are good)")
-cases = {"bad costs 5x": (20, 100), "good worth 5x": (100, 20)}
-for name, (lose_good, lose_bad) in cases.items():
-    costs = [
-        0.6 * (1 - approves(5, k, 0.8)) * lose_good + 0.4 * approves(5, k, 0.3) * lose_bad
-        for k in range(1, 6)
-    ]
-    best = costs.index(min(costs)) + 1
-    print(name, [round(c, 1) for c in costs], "best:", best)
-```
+To check one value, take 4 votes in the first case: $0.6 \cdot 0.263 \cdot 20 + 0.4 \cdot 0.031 \cdot 100 = 3.2 + 1.2 = 4.4$. Bold marks the smallest loss in each column.
 
 ```svg alt="Bars for five voting rules. From 1 to 5 votes required, good ideas refused rise from zero to 67 per cent and bad ideas approved fall from 83 to zero" legenda="Read from left to right. Requiring more votes trades one error for the other. No rule brings both to zero."
 <svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><text x="14" y="24" font-size="15" fill="#a9b7c6" text-anchor="start">errors in %</text><rect x="34" y="195.9535" width="24" height="0.0465" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="62" y="67.03999999999999" width="24" height="128.96" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="60" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">1/5</text><rect x="106" y="194.915" width="24" height="1.085" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="134" y="122.83999999999999" width="24" height="73.16000000000001" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="132" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">2/5</text><rect x="178" y="187.01" width="24" height="8.99" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="206" y="170.735" width="24" height="25.265" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="204" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">3/5</text><rect x="250" y="155.235" width="24" height="40.765" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="278" y="191.195" width="24" height="4.805000000000001" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="276" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">4/5</text><rect x="322" y="91.83999999999999" width="24" height="104.16000000000001" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="350" y="195.69" width="24" height="0.31000000000000005" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="348" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">5/5</text><path d="M20 196H388" stroke="#a9b7c6" stroke-width="2"/><rect x="150" y="30" width="14" height="14" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="170" y="43" font-size="15" fill="#e6edf3" text-anchor="start">good idea refused</text><rect x="150" y="54" width="14" height="14" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="170" y="67" font-size="15" fill="#e6edf3" text-anchor="start">bad idea approved</text><text x="200" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">votes required to approve</text></svg>
@@ -199,42 +196,22 @@ $$ (1-\alpha e)\,B = c_F\,E \qquad (1-E)\,b = e $$
 
 The first equation says that the forum reads less when it trusts the team. The second says that the team studies less when it expects to be overruled. The symbol $c_F$ is the cost of reading: it rises as the agenda swells. The quadratic cost is the lesson's choice, so that the sum fits into a few lines.
 
-```python rodar
-B, b, beta = 1.0, 0.8, 0.6  # gains and the team's congruence
+To get numbers, set $B = 1$ and $b = 0.8$, and suppose that the team receives 0.6 of its gain when the forum's favourite goes ahead. These values are invented. The **rubber stamp** is the chance that the forum has not understood and the team has found an option: $(1-E)\,e$.
 
+| Congruence $\alpha$ | Cost of reading $c_F$ | The forum reads ($E$) | The team proposes ($e$) | Rubber stamp | Forum's gain if it keeps | Forum's gain if it delegates |
+|---|---|---|---|---|---|---|
+| 0.2 | 1.5 | 0.63 | 0.30 | 0.11 | **0.35** | 0.17 |
+| 0.2 | 3 | 0.30 | 0.56 | 0.40 | **0.24** | 0.16 |
+| 0.2 | 9 | 0.10 | 0.72 | 0.66 | **0.19** | 0.16 |
+| 0.6 | 1.5 | 0.51 | 0.39 | 0.19 | 0.43 | **0.45** |
+| 0.6 | 3 | 0.21 | 0.63 | 0.50 | 0.44 | **0.47** |
+| 0.6 | 9 | 0.06 | 0.75 | 0.71 | 0.47 | **0.48** |
 
-def keep(alpha, cost):
-    """The forum keeps the final word."""
-    x, y = B / cost, b
-    e = y * (1 - x) / (1 - alpha * x * y)
-    E = x * (1 - alpha * e)
-    gain = E * B + (1 - E) * e * alpha * B - cost * E * E / 2
-    return E, e, gain
+Check the first row in the two equations. With $E = 0.63$, the team's effort is $(1 - 0.63) \cdot 0.8 = 0.30$. With $e = 0.30$, the forum's effort is $(1 - 0.2 \cdot 0.30)/1.5 = 0.63$. The two values hold each other up. The rubber stamp is $0.37 \cdot 0.30 = 0.11$. The gain is what the forum receives from the option that goes ahead, minus the cost of reading, $c_F E^2/2$. Bold marks the better choice in each row.
 
+Look at the rubber stamp column: the team found an option and the forum signed without understanding it. When reading becomes six times as expensive, it goes from 0.11 to 0.66 in the first three rows. The last two columns show what that means. With low congruence, 0.2, keeping the final word pays better, even with a full forum. With congruence of 0.6, delegating pays better in all three rows, and the difference is small.
 
-def delegate(alpha, cost):
-    """The team has the final word; the forum only suggests."""
-    x, y = B / cost, b
-    E = x * (1 - y) / (1 - beta * x * y)
-    e = y * (1 - beta * E)
-    return e * alpha * B + (1 - e) * E * B - cost * E * E / 2
-
-
-print("alpha cost | forum reads  team proposes  stamp | best")
-for alpha in (0.2, 0.6):
-    for cost in (1.5, 3, 9):
-        E, e, g = keep(alpha, cost)
-        d = delegate(alpha, cost)
-        who = "keep" if g > d else "delegate"
-        print(
-            f"{alpha:5} {cost:4} | {E:11.2f} {e:14.2f}"
-            f" {(1 - E) * e:6.2f} | {who} ({g:.2f} v {d:.2f})"
-        )
-```
-
-The middle column is the chance of a rubber stamp: the team found an option and the forum signed without understanding it. When reading becomes six times as expensive, it goes from 0.11 to 0.66 in the first block. The last column shows what that means. With low congruence, 0.2, keeping the final word pays better, even with a full forum. With congruence of 0.6, delegating pays better in every row, and the difference is small.
-
-There is one detail that common sense does not predict. In the second block, the forum that keeps the decision ends up **better off** when reading becomes expensive: from 0.43 to 0.47. Overload stops it from interfering, and the team starts to study more. Aghion and Tirole call the effect of overload ambiguous [@aghion1997, p. 11]. Anyone who improves "because there was no time" is receiving a message: that authority should belong to the team, in writing.
+There is one detail that common sense does not predict. In the last three rows, the forum that keeps the decision ends up **better off** when reading becomes expensive: from 0.43 to 0.47. Overload stops it from interfering, and the team starts to study more. Aghion and Tirole call the effect of overload ambiguous [@aghion1997, p. 11]. Anyone who improves "because there was no time" is receiving a message: that authority should belong to the team, in writing.
 
 ::: limite What the model leaves out
 One proposal at a time, one principal, one team, known gains and nobody outside who is harmed. If the team's choice hurts a third area, the forum's $\alpha$ has to include that harm, and it does so only if the area is represented. The model helps you to ask the question. It does not calculate your organisation's limit of authority.
@@ -333,21 +310,15 @@ $$ g\,S > C\,w + H \quad\Longrightarrow\quad S^{*} = \frac{C\,w + H}{g} $$
 
 Use the 3-of-5 majority from the "Watch it run" part: approval of good proposals goes from 80% to 94.2%, and of bad ones falls from 30% to 16.3%. Suppose that approving a bad one loses the whole value, that refusing a good one loses half, that 60% of proposals are good, that a week of waiting costs 1,500 pounds and the meeting, 600.
 
-```python rodar
-def cut_off(wait, week_cost, meeting, copying=0.0):
-    """Size from which the forum pays for itself."""
-    fewer_bad = 0.4 * (0.30 - 0.16308)  # loses 1 x size
-    more_good = 0.6 * (0.94208 - 0.80) * 0.5  # loses 0.5 x
-    gain = (fewer_bad + more_good) * (1 - copying)
-    return (wait * week_cost + meeting) / gain
+Start with $g$. Of the bad proposals, 40% of the total, the forum avoids $30\% - 16.3\% = 13.7\%$, and each would lose the whole value: $0.4 \cdot 0.137 = 0.055$. Of the good ones, 60% of the total, it saves $94.2\% - 80\% = 14.2\%$, and each would lose half: $0.6 \cdot 0.142 \cdot 0.5 = 0.043$. Added up, $g$ is close to 0.097. The sums below use the values before rounding.
 
+| Forum | Cost of consulting | Fraction saved | Cut-off |
+|---|---|---|---|
+| Fortnightly | $2 \cdot 1{,}500 + 600 = 3{,}600$ pounds | 0.0974 | 36,964 pounds |
+| Answer in 1 week | $1{,}500 + 600 = 2{,}100$ pounds | 0.0974 | 21,562 pounds |
+| Fortnightly, and half the time the group copies the first voice | 3,600 pounds | 0.0487 | 73,928 pounds |
 
-print("fortnightly forum:", round(cut_off(2, 1500, 600)))
-print("answer in 1 week:", round(cut_off(1, 1500, 600)))
-print("fortnightly, copying:", round(cut_off(2, 1500, 600, 0.5)))
-```
-
-The first result says that, with these numbers, only what exceeds 37,000 pounds is worth taking to the fortnightly forum. The second brings the less expected part: **the faster the forum, the lower the limit can be**, because consulting it costs less. The slow forum ought to receive fewer things, and in practice it tends to receive more. The third shows the price of a group that copies the first voice: the cut-off doubles.
+The first row says that, with these numbers, only what exceeds 37,000 pounds is worth taking to the fortnightly forum. The second brings the less expected part: **the faster the forum, the lower the limit can be**, because consulting it costs less. The slow forum ought to receive fewer things, and in practice it tends to receive more. The third shows the price of a group that copies the first voice: the cut-off doubles.
 
 Read the formula as a ruler for comparing rules. The values of $g$ and $C$ are fragile estimates, the sum ignores harm to other areas, and it treats a decision that is undone in a day the same as one that lasts five years. Reach and reversibility still come before money.
 
@@ -595,4 +566,4 @@ Csaszar and Eklund propose studying the role given to AI in the decision structu
 
 **Who is not here and will feel it?** The forum exists because of that person. If they have not spoken, its reason for being has not been met.
 
-**Which of last year's decisions has changed something?** The two Brazilian studies, with all their limits, point the same way: the committee is worth the path that comes after it. A decision that never reached the budget, the plan or the code was a good conversation.
+**Which of last year's decisions has changed something?** The two Brazilian studies, with all their limits, point the same way: the committee is worth the path that comes after it. A decision that never reached the budget, the plan or the software was a good conversation.

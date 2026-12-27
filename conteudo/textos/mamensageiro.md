@@ -120,7 +120,7 @@ Antes de seguir, faça uma previsão sobre a sua área. De cada dez problemas qu
 
 # rodar
 ## Arquivar cala tanto quanto punir: a conta de quem decide avisar
-A primeira passada usou multiplicadores inventados para mostrar uma direção. Agora construa o motivo. Uma pessoa sabe de um problema e pesa três coisas:
+A primeira passada usou números inventados para mostrar uma direção. Agora construa o motivo. Uma pessoa sabe de um problema e pesa três coisas:
 
 - a chance $c$ de o aviso levar a um conserto, vezes o valor $B$ que o conserto tem para ela;
 - a chance $k$ de sofrer algum castigo, vezes o tamanho $P$ desse castigo;
@@ -140,25 +140,15 @@ Com $k=0$, a condição de avisar vira $cB>e$, ou $c>e/B$. Se $c\le e/B$, ela fa
 Para a segunda, o saldo da chefia que pune é $cB-kP-e$. O saldo da que nunca pune, com $c'$, é $c'B-e=(c-kP/B)B-e=cB-kP-e$. Os dois são iguais, e a decisão também. A condição $c'\ge 0$ garante que $c'$ continue sendo uma chance.
 :::
 
-Em palavras: cada unidade de castigo tem uma quantidade equivalente de descaso. O programa põe números nas três chefias da primeira passada. Os valores são inventados.
+Em palavras: cada unidade de castigo tem uma quantidade equivalente de descaso. A tabela põe números nas três chefias da primeira passada. O conserto vale 10, o castigo pesa 20 e o esforço custa 1. Os valores são inventados.
 
-```python rodar
-def avisa(conserta, castigo, ganho=10, perda=20, esforco=1):
-    """Compara o que se ganha e o que custa avisar."""
-    saldo = conserta * ganho - castigo * perda - esforco
-    return saldo
+| A chefia | Chance de conserto | Chance de castigo | Saldo de quem pensa em avisar | A pessoa |
+|---|---|---|---|---|
+| Pune | 50% | 30% | 0,5 × 10 − 0,3 × 20 − 1 = −2 | cala |
+| Arquiva | 5% | 2% | 0,05 × 10 − 0,02 × 20 − 1 = −0,9 | cala |
+| Investiga | 70% | 2% | 0,7 × 10 − 0,02 × 20 − 1 = 5,6 | avisa |
 
-
-chefias = {
-    "pune": (0.5, 0.30),
-    "arquiva": (0.05, 0.02),
-    "investiga": (0.7, 0.02),
-}
-for nome, (conserta, castigo) in chefias.items():
-    saldo = avisa(conserta, castigo)
-    decisao = "avisa" if saldo > 0 else "cala"
-    print(f"{nome}: saldo {saldo:+.1f}, a pessoa {decisao}")
-```
+Troque um número por vez, no papel. Se a chefia que arquiva passasse a consertar 15% dos problemas, o saldo seria 1,5 − 0,4 − 1 = 0,1, e a pessoa começaria a avisar.
 
 A chefia que pune conserta metade dos problemas, e a pessoa cala. A que arquiva quase não castiga, e a pessoa cala também, porque o aviso leva a conserto em 5% das vezes e não paga nem o esforço. Isso muda o diagnóstico. "Aqui ninguém é punido por falar" pode ser verdade em uma empresa muda.
 
@@ -173,16 +163,13 @@ O modelo supõe uma pessoa que faz a conta. Muita gente avisa por dever, com sal
 ## Oitenta por cento em cada andar vira quarenta por cento no topo
 Agora siga o aviso para cima. Suponha que cada nível repasse o que ouviu com chance $r$, sem combinar com os outros. Depois de $n$ níveis, chega $r^n$.
 
-```python rodar
-for passa in (0.95, 0.9, 0.8):
-    linha = [f"{passa**n:.0%}" for n in (1, 2, 3, 4, 5)]
-    print(f"cada nível repassa {passa:.0%}: " + ", ".join(linha))
+| Cada nível repassa | 1 nível | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| 95% | 95% | 90% | 86% | 81% | 77% |
+| 90% | 90% | 81% | 73% | 66% | 59% |
+| 80% | 80% | 64% | 51% | 41% | 33% |
 
-quatro = 0.8**4
-direto = 0.3
-print(f"quatro níveis: {quatro:.0%} dos avisos chegam")
-print(f"com um segundo caminho que leva 30%: {1 - (1 - quatro) * (1 - direto):.0%}")
-```
+Junte agora um segundo caminho, que leva 30% dos avisos direto ao topo. Com quatro níveis a 80%, um aviso se perde pelo primeiro caminho em 59% das vezes e pelo segundo em 70%. Ele só some quando os dois falham: 0,59 × 0,70 ≈ 0,41. Nas outras 59% das vezes, chega.
 
 ```svg alt="Cinco barras empilhadas, de baixo para cima: quem sabe, 100 por cento; coordenação, 80; gerência, 64; superintendência, 51; diretoria, 41. Uma linha tracejada verde liga a base direto ao topo" legenda="Leia de baixo para cima. Cada nível repassa 80% do que ouviu, e o topo recebe 41%. A linha tracejada é um caminho que não passa pelas mesmas pessoas: com ele, mesmo fraco, a chance sobe para 59%."
 <svg viewBox="0 0 400 304" font-family="system-ui"><rect width="400" height="304" fill="#0f1419"/><text x="14" y="282" fill="#e6edf3" font-size="15" text-anchor="start" font-weight="700">Quem sabe</text><rect x="124" y="262" width="190" height="28" rx="5" fill="#6aaeff"/><text x="322" y="282" fill="#e6edf3" font-size="16" text-anchor="start">100%</text><path d="M58 256V240" stroke="#a9b7c6" stroke-width="2.5"/><path d="M52 242h12l-6 -9z" fill="#a9b7c6"/><text x="14" y="224" fill="#e6edf3" font-size="15" text-anchor="start" font-weight="700">Coordenação</text><rect x="124" y="204" width="152" height="28" rx="5" fill="#6aaeff"/><text x="284" y="224" fill="#e6edf3" font-size="16" text-anchor="start">80%</text><path d="M58 198V182" stroke="#a9b7c6" stroke-width="2.5"/><path d="M52 184h12l-6 -9z" fill="#a9b7c6"/><text x="14" y="166" fill="#e6edf3" font-size="15" text-anchor="start" font-weight="700">Gerência</text><rect x="124" y="146" width="122" height="28" rx="5" fill="#6aaeff"/><text x="254" y="166" fill="#e6edf3" font-size="16" text-anchor="start">64%</text><path d="M58 140V124" stroke="#a9b7c6" stroke-width="2.5"/><path d="M52 126h12l-6 -9z" fill="#a9b7c6"/><text x="14" y="108" fill="#e6edf3" font-size="15" text-anchor="start" font-weight="700">Superint.</text><rect x="124" y="88" width="97" height="28" rx="5" fill="#6aaeff"/><text x="229" y="108" fill="#e6edf3" font-size="16" text-anchor="start">51%</text><path d="M58 82V66" stroke="#a9b7c6" stroke-width="2.5"/><path d="M52 68h12l-6 -9z" fill="#a9b7c6"/><text x="14" y="50" fill="#e6edf3" font-size="15" text-anchor="start" font-weight="700">Diretoria</text><rect x="124" y="30" width="78" height="28" rx="5" fill="#facc15"/><text x="210" y="50" fill="#e6edf3" font-size="16" text-anchor="start">41%</text><path d="M364 276H386V44H262" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="7 5"/><path d="M264 37v14l-11 -7z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M364 276H386V44H262"/></circle><text x="388" y="22" fill="#34d399" font-size="15" text-anchor="end" font-weight="700">segundo caminho</text></svg>
@@ -190,7 +177,7 @@ print(f"com um segundo caminho que leva 30%: {1 - (1 - quatro) * (1 - direto):.0
 
 Ninguém nessa conta é desonesto. Cada gerente repassa quatro em cada cinco avisos, o que qualquer um chamaria de transparente. Com quatro níveis, a diretoria recebe 41%. O corte é maior onde a hierarquia é mais alta, sem que ninguém tenha decidido esconder nada.
 
-A última linha mostra a defesa: um segundo caminho, mesmo fraco. Um canal que leva só 30% dos avisos direto ao topo sobe a chance de 41% para 59%. O valor dele está em falhar por motivos diferentes. Se os dois caminhos passam pela mesma pessoa, a conta não vale.
+A defesa é um segundo caminho, mesmo fraco. Um canal que leva só 30% dos avisos direto ao topo sobe a chance de 41% para 59%. O valor dele está em falhar por motivos diferentes. Se os dois caminhos passam pela mesma pessoa, a conta não vale.
 
 A Comissão que investigou o Columbia comparou a NASA com o programa de reatores navais dos Estados Unidos. Entre os elementos do sucesso dos reatores, ela listou a comunicação rápida de problemas por caminhos redundantes e a insistência em ouvir a opinião minoritária [@caib2003, p. 182]. A fórmula acima é o argumento por trás do adjetivo "redundante".
 
@@ -209,20 +196,14 @@ Vale $p_0<p$ exatamente quando $s>f$. Se $s=f$, o silêncio não ensina nada, e 
 A fórmula é a regra de Bayes aplicada ao evento "nenhum aviso", com $f<1$ para que ele possa ocorrer sem problema. Divida $p_0$ por $p$ e compare com 1: $p_0<p$ equivale a $1-s<p(1-s)+(1-p)(1-f)$. Passe $p(1-s)$ para a esquerda: $(1-p)(1-s)<(1-p)(1-f)$. Como $1-p>0$, isso é $1-s<1-f$, ou $s>f$. Com igualdade em $s$ e $f$, todas as passagens viram igualdades, e $p_0=p$.
 :::
 
-O programa parte de um risco de 30% e muda só a franqueza da equipe, sem alarme falso.
+A tabela parte de um risco de 30% e muda só a franqueza da equipe, sem alarme falso.
 
-```python rodar
-def depois_do_silencio(antes, avisaria, alarme_falso=0.0):
-    com = antes * (1 - avisaria)
-    sem = (1 - antes) * (1 - alarme_falso)
-    return com / (com + sem)
-
-
-antes = 0.30
-for avisaria in (0.95, 0.60, 0.20, 0.0):
-    p = depois_do_silencio(antes, avisaria)
-    print(f"se há problema, avisariam em {avisaria:.0%}: painel verde deixa {p:.0%} de risco")
-```
+| Se há problema, a chance de alguém avisar é | Há problema e ninguém avisou | Não há problema | Risco que sobra com o painel verde |
+|---|---|---|---|
+| 95% | 0,30 × 0,05 = 0,015 | 0,70 | 0,015 ÷ 0,715 ≈ 2% |
+| 60% | 0,30 × 0,40 = 0,12 | 0,70 | 0,12 ÷ 0,82 ≈ 15% |
+| 20% | 0,30 × 0,80 = 0,24 | 0,70 | 0,24 ÷ 0,94 ≈ 26% |
+| 0% | 0,30 × 1 = 0,30 | 0,70 | 0,30 ÷ 1 = 30% |
 
 ```svg alt="Curva que desce da esquerda para a direita. Sem nenhuma franqueza, sobra o risco inicial de 30 por cento. Com 20 por cento de chance de aviso, 26. Com 60, 15. Com 95, 2" legenda="Todos os pontos têm o mesmo painel, verde. À esquerda, ele não informa nada. Só à direita, onde alguém teria avisado, o verde acalma. O risco inicial de 30% é inventado."
 <svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><path d="M56 38V222H384" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M56 222H378" stroke="#2b3a4a"/><text x="50" y="227" fill="#a9b7c6" font-size="15" text-anchor="end">0%</text><path d="M56 166H378" stroke="#2b3a4a"/><text x="50" y="171" fill="#a9b7c6" font-size="15" text-anchor="end">10%</text><path d="M56 110H378" stroke="#2b3a4a"/><text x="50" y="115" fill="#a9b7c6" font-size="15" text-anchor="end">20%</text><path d="M56 54H378" stroke="#2b3a4a"/><text x="50" y="59" fill="#a9b7c6" font-size="15" text-anchor="end">30%</text><text x="56" y="243" fill="#a9b7c6" font-size="15" text-anchor="middle">0%</text><text x="120" y="243" fill="#a9b7c6" font-size="15" text-anchor="middle">20%</text><text x="184" y="243" fill="#a9b7c6" font-size="15" text-anchor="middle">40%</text><text x="248" y="243" fill="#a9b7c6" font-size="15" text-anchor="middle">60%</text><text x="312" y="243" fill="#a9b7c6" font-size="15" text-anchor="middle">80%</text><text x="376" y="243" fill="#a9b7c6" font-size="15" text-anchor="middle">100%</text><path d="M56 54.0L62 56.4L69 58.8L75 61.2L82 63.6L88 66.1L94 68.6L101 71.2L107 73.8L114 76.4L120 79.0L126 81.7L133 84.4L139 87.2L146 89.9L152 92.8L158 95.6L165 98.5L171 101.5L178 104.4L184 107.5L190 110.5L197 113.6L203 116.8L210 119.9L216 123.2L222 126.5L229 129.8L235 133.2L242 136.6L248 140.0L254 143.6L261 147.1L267 150.8L274 154.5L280 158.2L286 162.0L293 165.9L299 169.8L306 173.7L312 177.8L318 181.9L325 186.1L331 190.3L338 194.6L344 199.0L350 203.4L357 208.0L363 212.6L370 217.2L376 222.0" fill="none" stroke="#34d399" stroke-width="4"/><circle cx="120" cy="79" r="8" fill="#fb8b8b"/><text x="132" y="71" fill="#e6edf3" font-size="16" text-anchor="start" font-weight="700">26%: quase ninguém avisa</text><circle cx="248" cy="140" r="8" fill="#facc15"/><text x="260" y="132" fill="#e6edf3" font-size="16" text-anchor="start" font-weight="700">15%</text><circle cx="360" cy="210" r="8" fill="#6aaeff"/><text x="326" y="220" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">2%</text><text x="12" y="22" fill="#e6edf3" font-size="15" text-anchor="start">risco que sobra com o painel verde</text><text x="216" y="268" fill="#e6edf3" font-size="15" text-anchor="middle">chance de avisarem, se houver problema</text></svg>
@@ -233,50 +214,20 @@ O mesmo painel verde deixa 2% de risco em uma equipe franca e 26% em uma equipe 
 Há uma regra que resume o resultado, e ela já existia na prática. No programa de reatores navais, os líderes repetem que, quando não aparece nenhuma opinião contrária, a responsabilidade de examinar com rigor passa a ser da gestão [@caib2003, p. 183]. O silêncio não encerra a pergunta. Ele muda quem tem de fazê-la.
 
 ## Quantos problemas ninguém contou? Duas listas permitem estimar
-Na primeira passada, o modelo sabia que havia dez problemas. Na vida real, a segunda coluna não aparece. Dá para estimá-la com uma técnica criada para contar animais, a de **captura e recaptura**, usando duas listas feitas de modo independente. Uma é a dos avisos da equipe. A outra vem de uma busca que não depende de aviso: uma auditoria sorteada, por exemplo.
+Na primeira passada, o caso dizia que havia dez problemas. Na vida real, ninguém conhece o total, e a parte escondida não aparece. Dá para estimá-la com uma técnica criada para contar animais, a de **captura e recaptura**, usando duas listas feitas de modo independente. Uma é a dos avisos da equipe. A outra vem de uma busca que não depende de aviso: uma auditoria sorteada, por exemplo.
 
-A ideia cabe em uma proporção. Se a auditoria achou 25 problemas e 10 deles já tinham sido avisados, a equipe avisa cerca de 10 em 25, ou 40%. Se ela avisou 40 ao todo, e isso é 40% do total, o total é perto de 100. A fórmula é $\hat N=n_1 n_2/m$, com $m$ para os que aparecem nas duas listas. O programa usa a versão corrigida de Chapman, melhor em amostras pequenas, e repete a experiência 2.000 vezes com um total conhecido.
+A ideia cabe em uma proporção. Se a auditoria achou 25 problemas e 10 deles já tinham sido avisados, a equipe avisa cerca de 10 em 25, ou 40%. Se ela avisou 40 ao todo, e isso é 40% do total, o total é perto de 100. A fórmula é $\hat N=n_1 n_2/m$, com $m$ para os que aparecem nas duas listas. A tabela usa a versão corrigida de Chapman, melhor em amostras pequenas. Para ver quanto a estimativa varia, repetimos a experiência 2.000 vezes com um total conhecido, de 100 problemas, uma equipe que avisa cada um com chance de 40% e uma auditoria que acha cada um com chance de 25%.
 
-```python rodar
-from random import Random
+| Passo | Conta | Resultado |
+|---|---|---|
+| Achados por ao menos uma lista | 40 + 25 − 10 | 55 |
+| Total estimado, com a correção | (40 + 1) × (25 + 1) ÷ (10 + 1) − 1 | cerca de 96 |
+| Fora das duas listas | 96 − 55 | cerca de 41 |
+| Faixa de 95% das 2.000 repetições, com 100 problemas de verdade | sorteio feito em computador | de 68 a 154 |
 
+Dá para sentir essa variação na mesa. Ponha 100 feijões em um pote, marque 40, misture e tire 25. Conte os marcados, faça a conta da segunda linha e repita algumas vezes.
 
-def simular(problemas, p_equipe, p_auditoria, semente):
-    sorteio = Random(semente)
-    equipe = auditoria = ambos = 0
-    for _ in range(problemas):
-        a = sorteio.random() < p_equipe
-        b = sorteio.random() < p_auditoria
-        equipe += a
-        auditoria += b
-        ambos += a and b
-    return equipe, auditoria, ambos
-
-
-def chapman(equipe, auditoria, ambos):
-    return (equipe + 1) * (auditoria + 1) / (ambos + 1) - 1
-
-
-e, a, m = 40, 25, 10
-total = chapman(e, a, m)
-print(f"equipe {e}, auditoria {a}, nas duas listas {m}")
-print(f"total estimado {total:.0f}, fora das duas listas {total - (e + a - m):.0f}")
-
-
-def repetir(vezes):
-    contas = [chapman(*simular(100, 0.4, 0.25, semente)) for semente in range(vezes)]
-    return sorted(contas)
-
-
-contas = repetir(2000)
-print(
-    f"em 2000 simulações com 100 problemas, "
-    f"95% das contas ficam entre {contas[50]:.0f} "
-    f"e {contas[1949]:.0f}"
-)
-```
-
-Leia as duas últimas linhas juntas. A conta aponta cerca de 41 problemas que não estão em nenhuma lista, e isso é uma notícia grande. A faixa vai de 68 a 154 no total, e isso pede modéstia. A técnica responde "metade está escondida" melhor do que "são 41".
+Leia as duas últimas linhas da tabela juntas. A conta aponta cerca de 41 problemas que não estão em nenhuma lista, e isso é uma notícia grande. A faixa vai de 68 a 154 no total, e isso pede modéstia. A técnica responde "metade está escondida" melhor do que "são 41".
 
 ::: limite Quando a conta mente
 Ela supõe que as duas listas são independentes. Se os problemas mais visíveis aparecem nas duas, a sobreposição cresce e a estimativa sai **baixa**: o escondido é maior do que parece. Se a auditoria procura justamente onde a equipe não olhou, sai alta. E "o mesmo problema" precisa ser reconhecido nas duas listas, o que exige alguém comparando caso a caso.
@@ -291,28 +242,19 @@ Como se tira o ruído? Se uma fração $g$ dos "não" vira "sim", a proporção 
 
 $$ t=\frac{y-g}{1-g} $$
 
-```python rodar
-from math import sqrt
+Um exemplo com números inventados: 400 pessoas, ruído de 20% nas respostas "não" e 28% de fichas gravadas com "sim".
 
+| Pergunta | Conta | Resultado |
+|---|---|---|
+| Qual é a taxa de relatos de verdade? | (0,28 − 0,20) ÷ (1 − 0,20) = 0,08 ÷ 0,80 | 10% |
+| Quantas fichas têm "sim"? | 0,28 × 400 | 112 |
+| Quantas são relatos de verdade? | 0,10 × 400 | 40 |
+| Quantas são ruído? | 20% das 360 pessoas que disseram "não" | 72 |
+| De cada 100 fichas com "sim", quantas são relatos? | 40 ÷ 112 | cerca de 36 |
 
-def taxa(sim_gravado, ruido):
-    """Tira o ruído posto de propósito nas respostas 'não'."""
-    return (sim_gravado - ruido) / (1 - ruido)
+A margem de 95% sai de $1{,}96\sqrt{0{,}28\times 0{,}72/400}\,/\,0{,}80\approx 0{,}055$, ou cerca de 6 pontos.
 
-
-ruido = 0.20
-pessoas = 400
-sim_gravado = 0.28
-real = taxa(sim_gravado, ruido)
-erro = sqrt(sim_gravado * (1 - sim_gravado) / pessoas)
-erro = erro / (1 - ruido)
-print(f"gravado como sim: {sim_gravado:.0%}")
-print(f"taxa estimada: {real:.0%}, mais ou menos {1.96 * erro:.0%}")
-suspeita = real / sim_gravado
-print(f"de cada 100 fichas com sim, {100 * suspeita:.0f} são relatos verdadeiros")
-```
-
-O preço está na margem. Com 400 pessoas, a taxa de 10% vem com 6 pontos para cada lado, mais do que teria sem ruído. E a última linha é a razão de tudo: só 36 de cada 100 fichas com "sim" são relatos verdadeiros. Nenhuma ficha acusa ninguém. Por isso o método serve para medir e para decidir onde agir em conjunto, e **não** para punir uma pessoa. Quem usar o ruído para prometer proteção e depois tratar a ficha como denúncia destrói as duas coisas.
+O preço está na margem. Com 400 pessoas, a taxa de 10% vem com 6 pontos para cada lado, mais do que teria sem ruído. E a última linha da tabela é a razão de tudo: só 36 de cada 100 fichas com "sim" são relatos verdadeiros. Nenhuma ficha acusa ninguém. Por isso o método serve para medir e para decidir onde agir em conjunto, e **não** para punir uma pessoa. Quem usar o ruído para prometer proteção e depois tratar a ficha como denúncia destrói as duas coisas.
 
 # linhas
 ## A pergunta "quem?" chega antes da pergunta "o quê?", e isso já aconteceu com registro
@@ -477,7 +419,7 @@ O arranjo tem quatro peças, e vale olhar cada uma como quem projeta um sistema:
 
 O volume cresceu de cerca de 400 relatos por mês, no início, para uns 10 mil por mês em 2025, com mais de 2,3 milhões no total [@asrs2025, p. 13-14, 16]. Cuidado com o número. Ele mostra que as pessoas usam o sistema, e não prova que o sistema reduziu acidentes, porque muita coisa mudou na aviação em cinquenta anos. E a fonte é o próprio programa.
 
-O Brasil adotou a mesma ideia em lei. Desde 2014, o Código Brasileiro de Aeronáutica diz que a informação dada à investigação de prevenção é espontânea e baseada na garantia legal de uso exclusivo para prevenir. Dados de notificação voluntária não servem como prova em processo judicial ou administrativo [@lei12970, art. 88-I]. A regra foi contestada, porque também limita o acesso de quem busca responsabilizar culpados. Em agosto de 2024, o Supremo Tribunal Federal a manteve, por maioria. O argumento registrado na ementa é o desta aula: sem o sigilo, quem opera poderia deixar de relatar situações inseguras [@stf2024].
+O Brasil adotou a mesma ideia em lei. Desde 2014, a lei da aviação civil (Código Brasileiro de Aeronáutica) diz que a informação dada à investigação de prevenção é espontânea e baseada na garantia legal de uso exclusivo para prevenir. Dados de notificação voluntária não servem como prova em processo judicial ou administrativo [@lei12970, art. 88-I]. A regra foi contestada, porque também limita o acesso de quem busca responsabilizar culpados. Em agosto de 2024, o Supremo Tribunal Federal a manteve, por maioria. O argumento registrado na ementa é o desta aula: sem o sigilo, quem opera poderia deixar de relatar situações inseguras [@stf2024].
 
 Note o que se perde. Uma família que perdeu alguém em um acidente pode querer aquela informação em um processo, e a lei põe a prevenção à frente. A lei permite outras investigações em paralelo, e o conflito de valores continua. Toda proteção ao mensageiro tem alguém do outro lado, e um bom desenho diz quem é.
 

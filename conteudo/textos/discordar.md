@@ -452,7 +452,7 @@ Para quem recebe a contestação: não levar para o lado pessoal, criar espaço,
 O guia é uma intenção escrita. Não achamos avaliação que mostre se mudou a conduta do ministério.
 
 ## Um caso do software: quando a decisão sai e a briga fica
-Nem sempre quem sofre é quem perdeu. Em 2018, a comunidade de uma linguagem de programação muito usada discutiu uma proposta de mudança na escrita, a PEP 572. O texto foi levado à discussão pública sete vezes entre fevereiro e julho [@pep572]. O criador da linguagem tinha a palavra final e a aprovou.
+Nem sempre quem sofre é quem perdeu. Em 2018, a comunidade da linguagem de programação Python discutiu uma proposta de mudança na escrita, a PEP 572. O texto foi levado à discussão pública sete vezes entre fevereiro e julho [@pep572]. O criador da linguagem tinha a palavra final e a aprovou.
 
 Dias depois, ele escreveu à lista de quem mantém o projeto. Não queria mais lutar tanto por uma proposta e descobrir que tanta gente desprezava as suas decisões. Deixava o papel de decidir e não nomeava substituto [@python2018]. A mensagem dele é uma versão da história, a de quem estava no centro, e não um estudo do que aconteceu.
 

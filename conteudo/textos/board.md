@@ -36,7 +36,7 @@ A consequência contraria o senso comum. Quem quer mais controle costuma ampliar
 Os autores apontam outros fatores que passam autoridade real a quem propõe, mesmo quando a formal fica em cima: urgência, reputação de não interferir no que importa pouco, boa medição de desempenho e várias chefias que precisam concordar para intervir [@aghion1997, p. 3]. Cada um tem versão no dia a dia de um fórum. O pedido que chega com prazo para amanhã já foi decidido por quem o trouxe.
 
 ::: exemplo Um caso documentado fora das empresas
-Sharma, Savarimuthu e Stanger estudaram vinte anos de mensagens da comunidade que decide as mudanças da linguagem Python. O líder do projeto tinha a palavra final e podia contrariar todos. Na maioria das propostas, contam os autores, ele ratificou uma posição a que a comunidade já tinha chegado; em um único caso registrado, decidiu contra a maioria [@sharma2021]. A autoridade formal era de uma pessoa. A real, quase sempre, de quem discutia.
+Sharma, Savarimuthu e Stanger estudaram vinte anos de mensagens da comunidade que decide as mudanças da linguagem de programação Python. O líder do projeto tinha a palavra final e podia contrariar todos. Na maioria das propostas, contam os autores, ele ratificou uma posição a que a comunidade já tinha chegado; em um único caso registrado, decidiu contra a maioria [@sharma2021]. A autoridade formal era de uma pessoa. A real, quase sempre, de quem discutia.
 :::
 
 Carimbar, portanto, tem duas leituras. Pode ser abandono: ninguém leu. Pode ser confiança: a discussão aconteceu antes, à vista de todos, e o fórum confirmou. Em uma das empresas estudadas por Reiter, o conselho de arquitetura não decidia nada na reunião, porque princípios e decisões vinham prontos das comunidades [@reiter2019, p. 64]. Uma taxa de aprovação alta não distingue as duas situações. O que distingue é a existência de discussão registrada antes.
@@ -136,32 +136,29 @@ Dá para refazer a ideia com uma conta. Suponha que cada pessoa, sozinha, aprove
 
 $$ A(n,k,p) = \sum_{j=k}^{n} \binom{n}{j} p^{j} (1-p)^{n-j} $$
 
-A soma percorre todas as formas de ter pelo menos $k$ votos favoráveis. O código usa cinco pessoas, $p_b = 0{,}8$ e $p_r = 0{,}3$. Os números são inventados.
+A soma percorre todas as formas de ter pelo menos $k$ votos favoráveis. A tabela usa cinco pessoas, $p_b = 0{,}8$ e $p_r = 0{,}3$. Os números são inventados.
 
-```python rodar
-from math import comb
+| Votos exigidos | Aprova a boa | Aprova a ruim |
+|---|---|---|
+| 1 de 5 | 100,0% | 83,2% |
+| 2 de 5 | 99,3% | 47,2% |
+| 3 de 5 | 94,2% | 16,3% |
+| 4 de 5 | 73,7% | 3,1% |
+| 5 de 5 | 32,8% | 0,2% |
 
+Refaça a linha do meio para a proposta boa. Três votos podem vir de 10 trios, quatro votos de 5 quartetos, e cinco de um grupo só: $10 \cdot 0{,}8^3 \cdot 0{,}2^2 + 5 \cdot 0{,}8^4 \cdot 0{,}2 + 0{,}8^5 = 0{,}205 + 0{,}410 + 0{,}328 = 0{,}942$.
 
-def aprova(n, k, p):
-    """Chance de pelo menos k de n pessoas dizerem sim."""
-    return sum(comb(n, j) * p**j * (1 - p) ** (n - j) for j in range(k, n + 1))
+Falta dar um preço a cada erro. Suponha que 60% das propostas sejam boas. No primeiro caso, recusar uma boa perde 20 e aprovar uma ruim perde 100. No segundo, os dois valores trocam de lugar. A perda esperada por proposta fica assim.
 
+| Votos exigidos | Aprovar a ruim custa cinco vezes mais | Recusar a boa custa cinco vezes mais |
+|---|---|---|
+| 1 de 5 | 33,3 | 6,7 |
+| 2 de 5 | 19,0 | **4,2** |
+| 3 de 5 | 7,2 | 4,8 |
+| 4 de 5 | **4,4** | 16,0 |
+| 5 de 5 | 8,2 | 40,4 |
 
-print("votos  boa passa  ruim passa")
-for k in range(1, 6):
-    boa, ruim = aprova(5, k, 0.8), aprova(5, k, 0.3)
-    print(f"{k} de 5 {boa:10.1%} {ruim:11.1%}")
-
-print("\nperda esperada por proposta (60% são boas)")
-casos = {"ruim custa 5x": (20, 100), "boa vale 5x": (100, 20)}
-for nome, (perde_boa, perde_ruim) in casos.items():
-    custos = [
-        0.6 * (1 - aprova(5, k, 0.8)) * perde_boa + 0.4 * aprova(5, k, 0.3) * perde_ruim
-        for k in range(1, 6)
-    ]
-    melhor = custos.index(min(custos)) + 1
-    print(nome, [round(c, 1) for c in custos], "melhor:", melhor)
-```
+Para conferir um valor, tome 4 votos no primeiro caso: $0{,}6 \cdot 0{,}263 \cdot 20 + 0{,}4 \cdot 0{,}031 \cdot 100 = 3{,}2 + 1{,}2 = 4{,}4$. O negrito marca a menor perda de cada coluna.
 
 ```svg alt="Barras para cinco regras de votação. De 1 a 5 votos exigidos, a boa ideia recusada sobe de zero para 67 por cento e a má ideia aprovada cai de 83 para zero" legenda="Leia da esquerda para a direita. Exigir mais votos troca um erro pelo outro. Nenhuma regra zera os dois."
 <svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><text x="14" y="24" font-size="15" fill="#a9b7c6" text-anchor="start">erros em %</text><rect x="34" y="195.9535" width="24" height="0.0465" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="62" y="67.03999999999999" width="24" height="128.96" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="60" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">1/5</text><rect x="106" y="194.915" width="24" height="1.085" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="134" y="122.83999999999999" width="24" height="73.16000000000001" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="132" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">2/5</text><rect x="178" y="187.01" width="24" height="8.99" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="206" y="170.735" width="24" height="25.265" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="204" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">3/5</text><rect x="250" y="155.235" width="24" height="40.765" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="278" y="191.195" width="24" height="4.805000000000001" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="276" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">4/5</text><rect x="322" y="91.83999999999999" width="24" height="104.16000000000001" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="350" y="195.69" width="24" height="0.31000000000000005" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="348" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">5/5</text><path d="M20 196H388" stroke="#a9b7c6" stroke-width="2"/><rect x="150" y="30" width="14" height="14" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="170" y="43" font-size="15" fill="#e6edf3" text-anchor="start">boa ideia recusada</text><rect x="150" y="54" width="14" height="14" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="170" y="67" font-size="15" fill="#e6edf3" text-anchor="start">má ideia aprovada</text><text x="200" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">votos exigidos para aprovar</text></svg>
@@ -199,42 +196,22 @@ $$ (1-\alpha e)\,B = c_F\,E \qquad (1-E)\,b = e $$
 
 A primeira equação diz que o fórum lê menos quando confia no time. A segunda diz que o time estuda menos quando espera ser atropelado. O símbolo $c_F$ é o custo de ler: sobe quando a pauta incha. O custo quadrático é escolha da aula, para que a conta caiba em poucas linhas.
 
-```python rodar
-B, b, beta = 1.0, 0.8, 0.6  # ganhos e congruência do time
+Para ter números, faça $B = 1$ e $b = 0{,}8$, e suponha que o time receba 0,6 do seu ganho quando vale a preferida do fórum. São valores inventados. O **carimbo** é a chance de o fórum não ter entendido e o time ter achado uma opção: $(1-E)\,e$.
 
+| Congruência $\alpha$ | Custo de ler $c_F$ | O fórum lê ($E$) | O time propõe ($e$) | Carimbo | Ganho do fórum se guarda | Ganho do fórum se delega |
+|---|---|---|---|---|---|---|
+| 0,2 | 1,5 | 0,63 | 0,30 | 0,11 | **0,35** | 0,17 |
+| 0,2 | 3 | 0,30 | 0,56 | 0,40 | **0,24** | 0,16 |
+| 0,2 | 9 | 0,10 | 0,72 | 0,66 | **0,19** | 0,16 |
+| 0,6 | 1,5 | 0,51 | 0,39 | 0,19 | 0,43 | **0,45** |
+| 0,6 | 3 | 0,21 | 0,63 | 0,50 | 0,44 | **0,47** |
+| 0,6 | 9 | 0,06 | 0,75 | 0,71 | 0,47 | **0,48** |
 
-def guarda(alfa, custo):
-    """O fórum guarda a palavra final."""
-    x, y = B / custo, b
-    e = y * (1 - x) / (1 - alfa * x * y)
-    E = x * (1 - alfa * e)
-    ganho = E * B + (1 - E) * e * alfa * B - custo * E * E / 2
-    return E, e, ganho
+Confira a primeira linha nas duas equações. Com $E = 0{,}63$, o time se esforça $(1 - 0{,}63) \cdot 0{,}8 = 0{,}30$. Com $e = 0{,}30$, o fórum se esforça $(1 - 0{,}2 \cdot 0{,}30)/1{,}5 = 0{,}63$. Os dois valores se sustentam. O carimbo é $0{,}37 \cdot 0{,}30 = 0{,}11$. O ganho é o que o fórum recebe com a opção que vale, menos o custo de ler, $c_F E^2/2$. O negrito marca a melhor escolha de cada linha.
 
+Olhe a coluna do carimbo: o time achou uma opção e o fórum assinou sem entender. Quando ler fica seis vezes mais caro, ela sai de 0,11 para 0,66 nas três primeiras linhas. As duas últimas colunas mostram o que isso significa. Com pouca congruência, 0,2, guardar a palavra final rende mais, mesmo com o fórum cheio. Com congruência de 0,6, delegar rende mais nas três linhas, e a diferença é pequena.
 
-def delega(alfa, custo):
-    """O time tem a palavra final; o fórum só sugere."""
-    x, y = B / custo, b
-    E = x * (1 - y) / (1 - beta * x * y)
-    e = y * (1 - beta * E)
-    return e * alfa * B + (1 - e) * E * B - custo * E * E / 2
-
-
-print("alfa custo | fórum lê  time propõe  carimbo | melhor")
-for alfa in (0.2, 0.6):
-    for custo in (1.5, 3, 9):
-        E, e, g = guarda(alfa, custo)
-        d = delega(alfa, custo)
-        quem = "guardar" if g > d else "delegar"
-        print(
-            f"{alfa:4} {custo:5} | {E:8.2f} {e:12.2f}"
-            f" {(1 - E) * e:8.2f} | {quem} ({g:.2f} x {d:.2f})"
-        )
-```
-
-A coluna do meio é a chance de carimbo: o time achou uma opção e o fórum assinou sem entender. Quando ler fica seis vezes mais caro, ela sai de 0,11 para 0,66 no primeiro bloco. A última coluna mostra o que isso significa. Com pouca congruência, 0,2, guardar a palavra final rende mais, mesmo com o fórum cheio. Com congruência de 0,6, delegar rende mais em todas as linhas, e a diferença é pequena.
-
-Há um detalhe que o senso comum não prevê. No segundo bloco, o fórum que guarda a decisão fica **melhor** quando ler encarece: de 0,43 para 0,47. A sobrecarga o impede de interferir, e o time passa a estudar mais. É o que Aghion e Tirole chamam de efeito ambíguo da sobrecarga [@aghion1997, p. 11]. Quem melhora "por estar sem tempo" está recebendo um recado: aquela alçada deveria ser do time, por escrito.
+Há um detalhe que o senso comum não prevê. Nas três últimas linhas, o fórum que guarda a decisão fica **melhor** quando ler encarece: de 0,43 para 0,47. A sobrecarga o impede de interferir, e o time passa a estudar mais. É o que Aghion e Tirole chamam de efeito ambíguo da sobrecarga [@aghion1997, p. 11]. Quem melhora "por estar sem tempo" está recebendo um recado: aquela alçada deveria ser do time, por escrito.
 
 ::: limite O que o modelo deixa de fora
 Uma proposta por vez, uma chefia, um time, ganhos conhecidos e ninguém de fora prejudicado. Se a escolha do time causa dano a uma terceira área, o termo $\alpha$ do fórum precisa incluir esse dano, e isso só acontece se a área estiver representada. O modelo ajuda a fazer a pergunta. Ele não calcula a alçada da sua organização.
@@ -333,21 +310,15 @@ $$ g\,S > C\,w + H \quad\Longrightarrow\quad S^{*} = \frac{C\,w + H}{g} $$
 
 Use a maioria de 3 em 5 da parte "Veja rodar": as boas passam de 80% para 94,2% de aprovação, e as ruins caem de 30% para 16,3%. Suponha que aprovar uma ruim perde o valor inteiro, que recusar uma boa perde metade, que 60% das propostas são boas, que a semana de espera custa 1.500 reais e a reunião, 600.
 
-```python rodar
-def corte(espera, custo_semana, reuniao, copia=0.0):
-    """Tamanho a partir do qual o fórum se paga."""
-    ruim_a_menos = 0.4 * (0.30 - 0.16308)  # perde 1 x tamanho
-    boa_a_mais = 0.6 * (0.94208 - 0.80) * 0.5  # perde 0,5 x
-    ganho = (ruim_a_menos + boa_a_mais) * (1 - copia)
-    return (espera * custo_semana + reuniao) / ganho
+Comece por $g$. Das propostas ruins, 40% do total, o fórum evita $30\% - 16{,}3\% = 13{,}7\%$, e cada uma perderia o valor inteiro: $0{,}4 \cdot 0{,}137 = 0{,}055$. Das boas, 60% do total, ele salva $94{,}2\% - 80\% = 14{,}2\%$, e cada uma perderia metade: $0{,}6 \cdot 0{,}142 \cdot 0{,}5 = 0{,}043$. Somando, $g$ fica perto de 0,097. As contas abaixo usam os valores sem arredondar.
 
+| Fórum | Custo de consultar | Fração salva | Corte |
+|---|---|---|---|
+| Quinzenal | $2 \cdot 1{.}500 + 600 = 3{.}600$ reais | 0,0974 | 36.964 reais |
+| Resposta em 1 semana | $1{.}500 + 600 = 2{.}100$ reais | 0,0974 | 21.562 reais |
+| Quinzenal, e metade das vezes o grupo copia a primeira voz | 3.600 reais | 0,0487 | 73.928 reais |
 
-print("fórum quinzenal:", round(corte(2, 1500, 600)))
-print("resposta em 1 semana:", round(corte(1, 1500, 600)))
-print("quinzenal, metade copia:", round(corte(2, 1500, 600, 0.5)))
-```
-
-O primeiro resultado diz que, com esses números, só vale levar ao fórum quinzenal o que passa de 37 mil reais. O segundo traz a parte menos esperada: **quanto mais rápido o fórum, mais baixo pode ser o limite**, porque a consulta custa menos. O fórum lento deveria receber menos coisas, e na prática costuma receber mais. O terceiro mostra o preço de um grupo que copia a primeira voz: o corte dobra.
+A primeira linha diz que, com esses números, só vale levar ao fórum quinzenal o que passa de 37 mil reais. A segunda traz a parte menos esperada: **quanto mais rápido o fórum, mais baixo pode ser o limite**, porque a consulta custa menos. O fórum lento deveria receber menos coisas, e na prática costuma receber mais. A terceira mostra o preço de um grupo que copia a primeira voz: o corte dobra.
 
 Leia a fórmula como uma régua para comparar regras. Os valores de $g$ e de $C$ são estimativas frágeis, a conta ignora o dano em outras áreas e trata como igual uma decisão que se desfaz em um dia e outra que dura cinco anos. O alcance e a reversibilidade continuam vindo antes do dinheiro.
 
@@ -595,4 +566,4 @@ Csaszar e Eklund propõem estudar o papel que se dá à IA na estrutura de decis
 
 **Quem não está aqui e vai sentir?** O fórum existe por causa dessa pessoa. Se ela não falou, a razão de ser dele não foi cumprida.
 
-**Que decisão nossa do ano passado já mudou alguma coisa?** Os dois estudos brasileiros, com todos os limites que têm, apontam para o mesmo ponto: o comitê vale pelo caminho que vem depois dele. Uma decisão que não chegou ao orçamento, ao plano ou ao código foi uma boa conversa.
+**Que decisão nossa do ano passado já mudou alguma coisa?** Os dois estudos brasileiros, com todos os limites que têm, apontam para o mesmo ponto: o comitê vale pelo caminho que vem depois dele. Uma decisão que não chegou ao orçamento, ao plano ou ao sistema foi uma boa conversa.

@@ -137,44 +137,34 @@ Keep the distinction. *Depending in order to exist* is rare. *Depending in order
 **Thinking the gain from the next level is like the gain from the last.** The data that exists points the other way, as the next part shows.
 
 # rodar
-## Run the queue: the value of whatever unblocks
-The fourth step marked allocation as the only one ready. Add to the case a fourth capability, with no dependency at all: detecting anomalies, one month of work, worth 45 a month. Now two can start. Which one?
+## The queue on paper: the value of whatever unblocks
+The meeting marked allocation as the only one ready. Add to the case a fourth capability, with no dependency at all: detecting anomalies, one month of work, worth 45 a month. Now two can start. Which one?
 
-A common rule divides value by time. Allocation gives $90/3 = 30$ per month of work. Anomalies give 45. The rule says to start with anomalies. The program tests every possible order and adds up what the group loses while it waits for each answer.
+A common rule divides value by time. Allocation gives $90/3 = 30$ per month of work. Anomalies give 45. The rule says to start with anomalies. To check, test every possible order and add up what the group loses while it waits for each answer. The times are made-up estimates: allocation, 3 months; discount, 1; forecasting, 2; anomalies, 1.
 
-```python rodar
-from itertools import permutations
+Take the best order and do the sum once. Allocation is ready in month 3, and the group loses $90 \times 3 = 270$ until then. The discount is ready in month 4: $120 \times 4 = 480$. Anomalies, in month 5: $45 \times 5 = 225$. Forecasting, in month 7: $40 \times 7 = 280$. Added up, $270 + 480 + 225 + 280 = 1{,}255$.
 
-months = {"allocation": 3, "discount": 1, "forecasting": 2, "anomalies": 1}
-value = {"allocation": 90, "discount": 120, "forecasting": 40, "anomalies": 45}
-needs = {"discount": "allocation", "forecasting": "allocation"}
+Four jobs make 24 orders. Only eight respect the dependencies, with allocation before the discount and before forecasting. Here they are:
 
-
-def possible(order):
-    return all(order.index(b) < order.index(c) for c, b in needs.items())
-
-
-def waiting(order):
-    end = cost = 0
-    for c in order:
-        end += months[c]
-        cost += value[c] * end
-    return cost
-
-
-orders = sorted(filter(possible, permutations(months)), key=waiting)
-for order in orders[:3] + orders[-1:]:
-    print(waiting(order), ", ".join(order))
-```
+| Order | Loss until everything is ready |
+|---|---|
+| **allocation, discount, anomalies, forecasting** | **1,255** |
+| anomalies, allocation, discount, forecasting | 1,285 |
+| allocation, discount, forecasting, anomalies | 1,305 |
+| allocation, anomalies, discount, forecasting | 1,330 |
+| anomalies, allocation, forecasting, discount | 1,485 |
+| allocation, forecasting, discount, anomalies | 1,505 |
+| allocation, anomalies, forecasting, discount | 1,530 |
+| allocation, forecasting, anomalies, discount | 1,580 |
 
 The best order starts with allocation, which had the worse ratio. The reason is that it does not arrive alone. Together with the discount, which comes right behind it, it forms a block: $(90+120)/(3+1) = 52.5$. That beats 45. Forecasting, with $40/2 = 20$, goes last.
 
 The lesson is general: **the value of a capability includes what it unblocks**, divided by the time of the whole block. The exact rule and the proof are in the next part. Notice the size of the difference too. The naive order loses 1,285, against 1,255: 2%. The worst order loses 1,580, 26% more. Avoiding the bad order matters a great deal. Polishing between the best two, hardly at all.
 
-Change the value of anomalies to 60 and run it again. Now it goes to the front. The limit is the block's 52.5.
+Redo the first two rows with anomalies worth 60 a month. The order that starts with them loses $60 + 360 + 600 + 280 = 1{,}300$. The one that starts with allocation loses $270 + 480 + 300 + 280 = 1{,}330$. Now anomalies go to the front. The limit is the block's 52.5.
 
 ## The return from the next level tends to be smaller
-The fifth step agrees where to stop. There is data on this, in a close relative: IT service management, with the ITIL maturity scale. The Copenhagen thesis analysed again, by another method, a survey with 229 responses [@lasrado2018, p. 208].
+The end of the meeting agrees where to stop. There is data on this, in a close relative: IT service management, with the ITIL maturity scale. The Copenhagen thesis analysed again, by another method, a survey with 229 responses [@lasrado2018, p. 208].
 
 The organisations said which benefits they had obtained, from a list. On average:
 
@@ -251,9 +241,9 @@ Each capability $i$ takes a time $t_i > 0$ and starts to bring in $v_i > 0$ a mo
 **Step 4.** The numbers $t(S_j)$ do not increase with $j$ and are not negative. A sum of $a_j$ with weights like that is a combination, with non-negative coefficients, of the partial sums in step 3. All of them are at most zero, and so $\Delta \le 0$. The new order is no worse than the optimal one, and is therefore optimal.
 :::
 
-Use it like this: find the best block, do it, cross it off and repeat. In the program from the previous part, the starting blocks are allocation (30), anomalies (45), allocation with discount (52.5), and other larger ones with a smaller ratio. The one at 52.5 wins.
+Use it like this: find the best block, do it, cross it off and repeat. In the table from the previous part, the starting blocks are allocation (30), anomalies (45), allocation with discount (52.5), and other larger ones with a smaller ratio. The one at 52.5 wins.
 
-With arbitrary dependencies, problems in this family can become intractable for a computer as the list grows [@lenstra1978]. Your list has eight rows. That is 40,320 orders, and a program tests them all in moments. The sum was never the difficult part. The inputs are: values and durations come from guesses, and so it pays to look at the three best orders, and not only the first.
+With arbitrary dependencies, problems in this family can become intractable for a computer as the list grows [@lenstra1978]. Your list has eight rows. That is 40,320 orders at most, and a computer tests them all in moments. The sum was never the difficult part. The inputs are: values and durations come from guesses, and so it pays to look at the three best orders, and not only the first.
 
 ## How much precision the decision needs
 The prediction part assumed that, after allocating, the group *knows* whether use continues. Nobody knows for certain. Let $q$ be the chance that the answer is right. The group waits three months, buys only if the answer is "it continues", and has nine months ahead. The value, with $p = 0.7$, is:
@@ -341,32 +331,18 @@ Compare the Sunflower group, with scores of 1, 3, 3 and 3, with a company at 2, 
 ```
 
 ## The published score, recalculated
-The study of Indonesian companies took exactly this average and published 1.53 out of 3 [@manurung2026, p. 715]. Its table is open. The program redoes the sum with three scales.
+The study of Indonesian companies took exactly this average and published 1.53 out of 3 [@manurung2026, p. 715]. Its table is open. We redid the sum with three scales.
 
-```python rodar
-firms = {
-    "P1": (2, 2, 2, 2, 1, 2, 2),
-    "P2": (2, 2, 2, 2, 2, 2, 2),
-    "P3": (1, 1, 2, 2, 1, 1, 1),
-    "P4": (1, 1, 2, 2, 1, 1, 1),
-    "P5": (1, 1, 2, 2, 1, 2, 1),
-    "P6": (1, 1, 2, 2, 1, 1, 1),
-}
+| Company | Scores in the seven practices | Scale 1, 2, 3 | Scale 1, 2, 5 | Scale 1, 4, 5 | Lowest score |
+|---|---|---|---|---|---|
+| P1 | six scores of 2 and one of 1 | 1.86 | 1.86 | 3.57 | 1 |
+| P2 | seven scores of 2 | 2.00 | 2.00 | 4.00 | 2 |
+| P3 | two scores of 2 and five of 1 | 1.29 | 1.29 | 1.86 | 1 |
+| P4 | two scores of 2 and five of 1 | 1.29 | 1.29 | 1.86 | 1 |
+| P5 | three scores of 2 and four of 1 | 1.43 | 1.43 | 2.29 | 1 |
+| P6 | two scores of 2 and five of 1 | 1.29 | 1.29 | 1.86 | 1 |
 
-
-def average(scores, scale):
-    return sum(scale[n] for n in scores) / len(scores)
-
-
-print("      1,2,3   1,2,5   1,4,5  lowest")
-for name, scores in firms.items():
-    m = [average(scores, dict(zip((1, 2, 3), r))) for r in ((1, 2, 3), (1, 2, 5), (1, 4, 5))]
-    print(f"{name} {m[0]:7.2f} {m[1]:7.2f} {m[2]:7.2f} {min(scores):5}")
-
-practices = ("allocation", "budget", "sizing", "discount", "awareness", "rules", "tools")
-walking = {p: sum(n[i] >= 2 for n in firms.values()) for i, p in enumerate(practices)}
-print(sorted(walking.items(), key=lambda x: (-x[1], x[0])))
-```
+Check one cell. P1 on the scale 1, 2, 3 is $(6 \times 2 + 1)/7 = 13/7 = 1.86$. On the scale 1, 4, 5, a score of 2 becomes worth 4: $(6 \times 4 + 1)/7 = 25/7 = 3.57$.
 
 Three findings. First, the *order* of the companies does not change with the scale. The theorem explains it: nobody reached level 3, so $b = 0$ for all of them, and only $a$ counts. The study was lucky, and its conclusion about who is ahead stands. Second, the *value* changes a lot: P1 goes from 1.86 to 3.57. A sentence such as "they are halfway there" means nothing. Third, the lowest score, in the last column, gives 1 to five of the six and erases the difference between them.
 

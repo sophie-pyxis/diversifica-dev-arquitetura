@@ -17,7 +17,7 @@ The least quoted part of the article describes a sequence. First come the limits
 
 Notice the order. The preliminary idea appears **before** anyone understands the problem in depth, and it is what creates the groups. From then on, each handing over of a task narrows what each group can investigate. If the first idea separated "pupil" from "transport", nobody is given the question "what if the boarding point were part of enrolment?". The question was not turned down. It had no owner.
 
-From this Conway draws a recommendation that rarely travels with the quotation: since the first design is almost never the best, the organisation has to be **flexible**, and those who run it should be rewarded for keeping it lean and ready to change [@conway1968]. The article's remedy is being able to change your mind. Freezing teams around a design, even a good one, goes the opposite way.
+From this Conway draws a recommendation that rarely travels with the quotation: since the first design is almost never the best, the organisation has to be **flexible**, and those who manage it should be rewarded for keeping it lean and ready to change [@conway1968]. The article's remedy is being able to change your mind. Freezing teams around a design, even a good one, goes the opposite way.
 
 ::: exemplo Girassol, three months earlier
 The school network in this lesson is fictional. Picture the first meeting of the project. Somebody draws three boxes on the whiteboard: teaching, food, buses. The boxes become three teams the following week. Three months later, the boarding point is stored in transport, the address is in enrolment, and a child with two addresses becomes a problem none of the three teams recognises as its own. The mistake was born when three words on a whiteboard became a division of people.
@@ -140,42 +140,17 @@ In the authors' own example, if ten pairs should coordinate and five do, congrue
 <svg viewBox="0 0 400 296" font-family="system-ui"><rect width="400" height="296" fill="#0f1419"/><text x="200" y="24" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">need to agree × do agree</text><text x="161.0" y="54" fill="#a9b7c6" font-size="15" text-anchor="middle">Teaching</text><text x="120" y="98.0" fill="#a9b7c6" font-size="15" text-anchor="end">Teaching</text><rect x="130" y="62" width="58" height="58" rx="6" fill="#2a3139" stroke="#3b4652"/><rect x="192" y="62" width="58" height="58" rx="6" fill="#2a3139" stroke="#3b4652"/><rect x="254" y="62" width="58" height="58" rx="6" fill="#2a3139" stroke="#3b4652"/><text x="223.0" y="54" fill="#a9b7c6" font-size="15" text-anchor="middle">Kitchen</text><text x="120" y="160.0" fill="#a9b7c6" font-size="15" text-anchor="end">Kitchen</text><rect x="130" y="124" width="58" height="58" rx="6" fill="#17202c" stroke="#3b4652"/><path d="M147.0 141.0l24 24M171.0 141.0l-24 24" stroke="#34d399" stroke-width="4" stroke-linecap="round"/><circle cx="159.0" cy="153.0" r="22" fill="none" stroke="#34d399" stroke-width="3"/><rect x="192" y="124" width="58" height="58" rx="6" fill="#2a3139" stroke="#3b4652"/><rect x="254" y="124" width="58" height="58" rx="6" fill="#2a3139" stroke="#3b4652"/><text x="285.0" y="54" fill="#a9b7c6" font-size="15" text-anchor="middle">Fleet</text><text x="120" y="222.0" fill="#a9b7c6" font-size="15" text-anchor="end">Fleet</text><rect x="130" y="186" width="58" height="58" rx="6" fill="#17202c" stroke="#3b4652"/><path d="M147.0 203.0l24 24M171.0 203.0l-24 24" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><rect x="192" y="186" width="58" height="58" rx="6" fill="#17202c" stroke="#3b4652"/><path d="M209.0 203.0l24 24M233.0 203.0l-24 24" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><rect x="254" y="186" width="58" height="58" rx="6" fill="#2a3139" stroke="#3b4652"/><circle cx="24" cy="272" r="10" fill="none" stroke="#34d399" stroke-width="3"/><text x="42" y="277" fill="#e6edf3" font-size="15" text-anchor="start">they talk</text><path d="M218 264l14 14M232 264l-14 14" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><text x="242" y="277" fill="#e6edf3" font-size="15" text-anchor="start">no conversation</text></svg>
 ```
 
-The program below redoes Girassol. It returns two numbers: pairs covered and pairs needed.
+Redo Girassol on paper. For each situation, write down the pairs of teams with a dependency between them and mark the ones that talk. School reports create no pair, because enrolment and reports belong to the same team.
 
-```python rodar
-owner = {"enrolment": "Teaching", "reports": "Teaching", "meals": "Kitchen", "transport": "Fleet"}
-links = [
-    ("enrolment", "reports"),
-    ("enrolment", "meals"),
-    ("enrolment", "transport"),
-    ("meals", "transport"),
-]
+| Situation | Pairs that need to agree | Pairs that do | Congruence |
+|---|---|---|---|
+| Today | Teaching and Kitchen, Teaching and Fleet, Kitchen and Fleet | 1 of 3 | 33% |
+| Meeting between Teaching and Fleet | The same three | 2 of 3 | 67% |
+| Transport moves to Kitchen | Only Teaching and Kitchen | 1 of 1 | 100% |
+| Everyone talks to everyone | The same three | 3 of 3 | 100% |
+| A single team looks after everything | None | 0 of 0 | Not defined |
 
-
-def pair(a, b):
-    return tuple(sorted((a, b)))
-
-
-def congruence(owner, talks):
-    needed = {pair(owner[a], owner[b]) for a, b in links if owner[a] != owner[b]}
-    covered = needed & talks
-    return len(covered), len(needed)
-
-
-today = {pair("Teaching", "Kitchen")}
-meeting = today | {pair("Teaching", "Fleet")}
-new_owner = {**owner, "transport": "Kitchen"}
-everyone = {pair("Teaching", "Kitchen"), pair("Teaching", "Fleet"), pair("Kitchen", "Fleet")}
-one_team = {m: "Teaching" for m in owner}
-
-print("today:", congruence(owner, today))
-print("new meeting:", congruence(owner, meeting))
-print("new owner:", congruence(new_owner, today))
-print("everyone talks to everyone:", congruence(owner, everyone))
-print("a single team:", congruence(one_team, set()))
-```
-
-The first three results confirm what you did by hand. The last two are a warning. If everyone talks to everyone, congruence is perfect. If there is a single team, no pair is left to cover, and the fraction is not even defined. Both ways out "solve" the measure and can ruin the work: the first fills the whole diary, the second puts everything into a group that does not fit in one room. A measure that a bad solution can maximise is good as a **question**, not as a target.
+The first three rows tell the same story as the first pass, now in pairs of teams. The last two are a warning. If everyone talks to everyone, congruence is perfect. If there is a single team, no pair is left to cover, and the fraction is not even defined. Both arrangements "solve" the measure and can ruin the work: the first fills the whole diary, the second puts everything into a group that does not fit in one room. A measure that a bad solution can maximise is good as a **question**, not as a target.
 
 ## How many systems Girassol is able to design
 Conway speaks of alternatives that stay out of reach. They can be counted in a small model. Suppose that a link between two modules is born well only when the owners are the same team or talk to each other. Four modules form six possible pairs, and each pair may or may not have a link. That makes $2^6 = 64$ imaginable systems.
@@ -194,71 +169,43 @@ The model is a caricature. In real life, the missing conversation makes the link
 Two tables may match by luck, above all when they are small. A team that says "our architecture mirrors our teams" should answer: compared with what?
 
 ::: experimento Every possible split
-Eight modules, four teams with two modules each, nine dependencies. Two pairs of teams talk. A dependency counts as covered when it stays inside a team or runs between teams that talk. Instead of drawing at random, the program examines **all** 2,520 ways of sharing out the modules and asks how many would cover as many dependencies as the actual split.
+Eight modules, four teams with two modules each, nine dependencies. Two pairs of teams talk. A dependency counts as covered when it stays inside a team or runs between teams that talk. The modules run from A to H. The dependencies are AB, CD, EF, GH, AC, BD, CE, EG and FH. The actual teams are AB, CD, EF and GH. The first talks to the second, and the third to the fourth. Instead of drawing at random, we examined **all** the ways of sharing out the modules and counted how many would cover as many dependencies as the actual split.
 :::
 
-```python rodar
-from itertools import permutations
+Start with the actual split. AB, CD, EF and GH stay inside a team. AC and BD link the first team to the second, which talk. EG and FH link the third to the fourth, which also talk. That leaves CE, between the second and the third, with no conversation. So 8 of 9 are covered.
 
-modules = "ABCDEFGH"
-teams = (1, 1, 2, 2, 3, 3, 4, 4)
-depends = ["AB", "CD", "EF", "GH", "AC", "BD", "CE", "EG", "FH"]
-talking = {(1, 2), (3, 4)}
+How many splits are there? Eight modules in a row can be ordered in $8! = 40{,}320$ ways. Swapping the two modules of the same team changes nothing, and that happens in four teams, so divide by $2^4 = 16$. That makes 2,520. The full count was done for this lesson.
 
+| Dependencies covered | Splits that reach that number |
+|---|---|
+| 0 | 72 |
+| 1 | 72 |
+| 2 | 288 |
+| 3 | 288 |
+| 4 | 1,008 |
+| 5 | 720 |
+| 6 or 7 | 0 |
+| 8 | 72 |
+| 9 | 0 |
+| Total | 2,520 |
 
-def covered(split):
-    owner = dict(zip(modules, split))
-    total = 0
-    for a, b in depends:
-        x, y = sorted((owner[a], owner[b]))
-        total += x == y or (x, y) in talking
-    return total
-
-
-def compare():
-    actual = covered(teams)
-    others = set(permutations(teams))
-    scores = [covered(d) for d in others]
-    as_good = sum(n >= actual for n in scores)
-    print(f"Actual: {actual} of {len(depends)} covered")
-    print(f"Mean over the splits: {sum(scores) / len(scores):.2f}")
-    print(f"As good or better: {as_good} of {len(scores)}")
-    print(f"Fraction: {as_good / len(scores):.3f}")
-
-
-compare()
-```
-
-The actual split covers 8 of 9. An arbitrary split would cover about 4 on average, and only 72 of the 2,520 reach 8 or more, fewer than 3%. Here the mirror is hard to put down to luck. Notice what the sum does **not** say: it does not know whether the teams were set up around the system or the system grew around the teams. The numbers are invented for the lesson, and the method applies to yours.
+You can check the average on paper. Fix one module. Its partner in the dependency may land in any of the 7 places left. One place is in the same team and two are in the team that talks to it: 3 chances in 7. With nine dependencies, the average is $9 \cdot 3/7 = 3.86$. The actual split covers 8, and only 72 of the 2,520 get that far, fewer than 3%. To feel the effect, swap modules D and E between their teams and count again: coverage falls from 8 to 5. Here the mirror is hard to put down to luck. Notice what the sum does **not** say: it does not know whether the teams were set up around the system or the system grew around the teams. The numbers are invented for the lesson, and the method applies to yours.
 
 Mauerer and colleagues took a large-scale version of this care before measuring quality. In 25 open projects, they first showed that the patterns of who touches dependent files and talks are very unlikely in randomised networks. Only then did they ask whether those patterns help the software [@mauerer2021, p. 8]. They are two questions, and the second got another answer.
 
 ## When changing the owner pays, and when talking does
 The Girassol decision compared three paths without putting numbers on them. Suppose some invented hours: each change that crosses the boundary costs 8 hours when nobody agrees it, 3 when there is a conversation and 1 when everything sits in the same team. The weekly meeting costs 52 hours a month, adding up the diaries. Handing the module to another team costs 240 hours, once.
 
-```python rodar
-def monthly_cost(changes, hours, fixed=0):
-    return changes * hours + fixed
+| Changes a month | Accepting the errors | Talking | Changing the owner | The change pays back against accepting in | The change pays back against talking in |
+|---|---|---|---|---|---|
+| 2 | 16 h | 58 h | 2 h | 17.1 months | 4.3 months |
+| 6 | 48 h | 70 h | 6 h | 5.7 months | 3.8 months |
+| 12 | 96 h | 88 h | 12 h | 2.9 months | 3.2 months |
+| 24 | 192 h | 124 h | 24 h | 1.4 months | 2.4 months |
 
+The middle columns are hours a month. For twelve changes, accepting costs $12 \cdot 8 = 96$, talking costs $12 \cdot 3 + 52 = 88$ and changing the owner costs $12 \cdot 1 = 12$. The change saves $96 - 12 = 84$ hours a month against accepting, and $240 / 84 = 2.9$ months.
 
-def months_to_pay_back(changes, handover=240):
-    accept = monthly_cost(changes, hours=8)
-    talk = monthly_cost(changes, hours=3, fixed=52)
-    move = monthly_cost(changes, hours=1)
-    return (handover / (accept - move), handover / (talk - move), talk < accept)
-
-
-for c in (2, 6, 12, 24):
-    versus_accept, versus_talk, worth_it = months_to_pay_back(c)
-    print(
-        f"{c:>2} changes a month | against accepting: "
-        f"{versus_accept:.1f} | against talking: "
-        f"{versus_talk:.1f} | meeting pays: "
-        f"{'yes' if worth_it else 'no'}"
-    )
-```
-
-Read it line by line. With two changes a month, changing the owner takes more than 17 months to pay back against accepting the errors, and the meeting costs more than it prevents. With 24, the change pays back in a month and a half. How often the boundary changes decides more than anyone's opinion of the ideal structure.
+Read it row by row. With two changes a month, changing the owner takes more than 17 months to pay back against accepting the errors, and the meeting costs more than it prevents. With 24, the change pays back in a month and a half. How often the boundary changes decides more than anyone's opinion of the ideal structure.
 
 The sum also finds the point at which the meeting starts to pay. It costs $3m + 52$ hours, and accepting costs $8m$. The meeting wins when $8m > 3m + 52$, that is, from eleven changes a month. A boundary that changes twice a month and has a weekly meeting spends more time agreeing than repairing.
 
@@ -436,7 +383,7 @@ The two sides measured different things. Cataldo measured **time** to close a re
 Each side is right under its own conditions. If the question is how long a request waits when it crosses teams in a company, Cataldo's evidence is the closest. If the question is whether aligning teams reduces defects, the largest sample available says that no effect can be seen. The authors of the negative study leave a door open themselves: their projects had middling coupling, and the effect may appear in heavily tangled systems [@mauerer2021, p. 21].
 :::
 
-One detail of the first study changes practice. The effect appeared when dependency was measured by **files that change together**. When it was measured by function calls, almost all of it vanished [@cataldo2008, p. 7-9]. The dependencies that call for conversation are, in good part, the ones the code does not declare. Anyone drawing up the list of links from the diagram or the imports alone draws up the wrong list.
+One detail of the first study changes practice. The effect appeared when dependency was measured by **files that change together**. When it was measured by function calls, almost all of it vanished [@cataldo2008, p. 7-9]. The dependencies that call for conversation are, in good part, the ones nobody has written down anywhere. Anyone drawing up the list of links from the diagram or the imports alone draws up the wrong list.
 
 Kwan, Schröter and Damian add some discomfort. In an IBM project, the relationship between congruence and a successful build existed only for certain kinds of build, and in some situations it was reversed. Many builds with zero congruence succeeded [@kwan2011]. Of that article we read only the abstract. One possible reading, which is the lesson's own: people who talk a great deal may be talking **because** the change is hard. Conversation would be the thermometer of the fever.
 
@@ -461,7 +408,7 @@ MacCormack uses open projects as evidence **for** the law. Colfer and Baldwin us
 
 In the first, the organisation is a label (loose or tight) and the system is measured as a whole. A loose organisation made a loose system. Mirror. In the second, the question is fine-grained: do the people who touch dependent parts talk to each other? In many open projects they do not, or the groups form and dissolve within days [@colfer2016, p. 25 and 37-38].
 
-How do they work without talking? Through the system itself. Each person looks at the state of the code, changes a part, publishes it and sees what happens. Biology calls this way of coordinating through marks left in the environment, as ants do, **stigmergy**. The authors note that it works when the task can be done without predicting what the other person will do, and when the object is transparent and changes are cheap to undo [@colfer2016, p. 37-39].
+How do they work without talking? Through the system itself. Each person looks at the state of the system, changes a part, publishes it and sees what happens. Biology calls this way of coordinating through marks left in the environment, as ants do, **stigmergy**. The authors note that it works when the task can be done without predicting what the other person will do, and when the object is transparent and changes are cheap to undo [@colfer2016, p. 37-39].
 
 This has an immediate use. A repository everyone can read, tests that report the error within minutes and a history that lets you go back **replace** some of the conversations.
 
@@ -645,9 +592,9 @@ Management proposes merging Circulation and People, "because of Conway's law". W
 ## A small piece of research you can do
 **Question.** In a real system, are the dependencies revealed by joint changes covered by conversation more than chance would explain?
 
-**Data.** The history of a repository in which at least three teams take part, over six months. Two sources of conversation independent of the code: recurring meetings between teams and comments on change requests. Ask for permission, work at team level and do not keep people's names.
+**Data.** The history of a repository in which at least three teams take part, over six months. Two sources of conversation independent of the source files: recurring meetings between teams and comments on change requests. Ask for permission, work at team level and do not keep people's names.
 
-**Method.** List the pairs of folders that changed together at least five times. Give each folder a team. Work out the share of dependencies covered by conversation. Compare it with every possible split of the same modules, or with ten thousand random ones when they are many, as in the lesson's experiment. Repeat with the dependencies declared in the code and see whether the answer changes, as it did in Cataldo.
+**Method.** List the pairs of folders that changed together at least five times. Give each folder a team. Work out the share of dependencies covered by conversation. Compare it with every possible split of the same modules, or with ten thousand random ones when they are many, as in the lesson's experiment. Repeat with the dependencies declared in the source files and see whether the answer changes, as it did in Cataldo.
 
 **Threats to validity.** Corridor conversation leaves no record. Comments on requests are born from the change itself and may inflate the mirror. Folders may have owners who are not the people working on them. One repository is one case, and the result holds for it.
 
@@ -683,7 +630,7 @@ What is missing is the comparison that would tell Conway from Thompson. Reorgani
 **Method:** compare, before and after, modules whose teams were separated and modules whose teams stayed the same, in the same company. **Data:** the history of teams and of code in a large organisation. **Threat:** whoever decided the reorganisation may have chosen precisely the modules in the worst state. The study of the split team shows how other events, such as an experienced person leaving, get mixed up with the effect [@zabardast2024, p. 12-13].
 :::
 
-::: aberto What changes when part of the code is written by AI agents?
+::: aberto What changes when part of a system is written by AI agents?
 The law assumes that each part has someone who negotiated the interface. If one agent writes both sides, the negotiation disappears or moves elsewhere, perhaps into the instruction it was given. This question is the lesson's own, and we have not checked it in the literature. A workable start is to observe whether links written by agents cross team boundaries more often than those written by people.
 :::
 

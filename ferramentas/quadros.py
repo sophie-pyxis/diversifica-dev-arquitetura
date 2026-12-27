@@ -140,6 +140,8 @@ def calor(d: dict) -> str:
     n = len(d["colunas"])
     # `alto_bom`: colunas (a partir de 0) em que mais bolinhas é melhor. Nelas a cor se inverte.
     bons = set(d.get("alto_bom", []))
+    # `neutro`: colunas em que nota alta não é boa nem ruim. Uma cor só, e as bolinhas contam a história.
+    neutras = set(d.get("neutro", []))
     largura = (400 - 122) / n
     saida = "".join(
         txt(118 + (k + 0.5) * largura, 24, c, 14, TINTA2, 600, "middle")
@@ -155,9 +157,10 @@ def calor(d: dict) -> str:
         for k, (nota, texto) in enumerate(lin["notas"]):
             x = 118 + k * largura
             tom = 3 - nota if k in bons else nota
-            saida += f'<rect x="{x + 2:.1f}" y="{y}" width="{largura - 4:.1f}" height="52" rx="7" fill="{cores[tom]}" stroke="{bordas[tom]}" stroke-width="1.5"/>'
+            fundo, borda = ("#1f3350", "#6aaeff") if k in neutras else (cores[tom], bordas[tom])
+            saida += f'<rect x="{x + 2:.1f}" y="{y}" width="{largura - 4:.1f}" height="52" rx="7" fill="{fundo}" stroke="{borda}" stroke-width="1.5"/>'
             saida += "".join(
-                f'<circle cx="{x + largura / 2 - 15 + 10 * q:.1f}" cy="{y + 14}" r="3.4" fill="{bordas[tom] if q <= nota else "none"}" stroke="{bordas[tom]}"/>'
+                f'<circle cx="{x + largura / 2 - 15 + 10 * q:.1f}" cy="{y + 14}" r="3.4" fill="{borda if q <= nota else "none"}" stroke="{borda}"/>'
                 for q in range(4)
             )
             saida += txt(round(x + largura / 2, 1), y + 38, texto, 14, TINTA, 600, "middle")

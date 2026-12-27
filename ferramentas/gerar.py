@@ -440,7 +440,7 @@ def decidir(caso: dict) -> str:
         f"{rico(o['leitura'])}</div></details>"
         for o in caso["opcoes"]
     )
-    return f'<div class="decida"><h3>{t("decida_h")}</h3>{rico(caso["situacao"])}<div class="pergunta">{rico(caso["pergunta"])}</div>{opcoes}{rico(caso["volta"])}</div>'
+    return f'<div class="decida"><h3>{t("decida_h")}</h3>{rico(caso["situacao"])}<div class="pergunta">{rico(caso["pergunta"])}</div>{opcoes}{rico(caso["volta"])}<p class="nota-caso">{t("decida_nota")}</p></div>'
 
 
 def ler_fundo(chave: str) -> profundo.Leitor | None:

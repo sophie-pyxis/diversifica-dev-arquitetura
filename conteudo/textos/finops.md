@@ -25,7 +25,7 @@ O termo que importa é $c_c/u$. Uma máquina própria usada a 20% custa cinco ve
 
 A promessa tem uma condição escondida: **alguém precisa devolver**. Quem liga uma máquina e a esquece recria o centro de dados mal usado, agora com preço de aluguel. FinOps nasce dessa condição. O gasto deixou de passar por uma porta com um guarda e passou a ser a soma de milhares de decisões pequenas, tomadas por quem publica programas.
 
-Há sinal de que essas pessoas sabem disso. Um estudo examinou 152.735 repositórios abertos com arquivos que descrevem infraestrutura e achou 538 mudanças e 208 discussões motivadas por custo [@feitosa2024]. Leia o número pelos dois lados. Ele prova que a preocupação existe no código. Prova também que ela raramente aparece escrita, e os autores avisam que projeto aberto pode não representar empresa.
+Há sinal de que essas pessoas sabem disso. Um estudo examinou 152.735 repositórios abertos com arquivos que descrevem infraestrutura e achou 538 mudanças e 208 discussões motivadas por custo [@feitosa2024]. Leia o número pelos dois lados. Ele prova que a preocupação existe entre quem constrói. Prova também que ela raramente aparece escrita, e os autores avisam que projeto aberto pode não representar empresa.
 
 ## A ideia é mais velha do que a nuvem
 Dividir um computador caro entre departamentos é um problema dos anos 1970. Havia centro de processamento, havia fatura interna e havia briga. Em 1985, Haim Mendelson já tratava como conhecida a pergunta de quanto cobrar de cada departamento, e registrava que a maioria dos centros estudados até ali precisava recuperar 100% do custo [@mendelson1985, p. 312]. O resultado dele, que vamos provar na parte "Linha por linha", contraria esse hábito: cobrar para cobrir a conta faz a empresa usar o computador de menos.
@@ -172,33 +172,32 @@ Barroso e Hölzle, que escreveram sobre os servidores do Google, dizem que essa 
 
 # rodar
 ## Antes de achar a sobra, descubra por que a conta mudou
-O primeiro passo da reunião começou com "a conta subiu". Subiu por quê? Toda conta de nuvem é um produto de três números: quanto se atende, quanto se usa por atendimento e quanto custa cada unidade usada.
+A reunião começou com um pedido de corte. Por trás de um pedido assim costuma haver outra frase: "a conta subiu". Subiu por quê? Toda conta de nuvem é um produto de três números: quanto se atende, quanto se usa por atendimento e quanto custa cada unidade usada.
 
 $$ C = V \times U \times P $$
 
-Uma empresa que cresceu 25% e ganhou desconto de 10% pode ver a conta subir 18% e estar melhor ou pior do que antes. O programa reparte a mudança entre as três causas.
+Uma empresa que cresceu 25% e ganhou desconto de 10% pode ver a conta subir 18% e estar melhor ou pior do que antes. Dá para repartir a mudança entre as três causas com lápis e calculadora. Os números são inventados.
 
-```python rodar
-from math import log
+| | Antes | Agora | Mudou |
+|---|---|---|---|
+| pedidos no mês | 1.000 | 1.250 | × 1,25 |
+| uso por pedido | 2,0 | 2,1 | × 1,05 |
+| preço da unidade | 1,00 | 0,90 | × 0,90 |
+| **conta** | **2.000** | **2.362,50** | **× 1,18125** |
 
-antes = {"pedidos": 1000, "uso por pedido": 2.0, "preço": 1.00}
-agora = {"pedidos": 1250, "uso por pedido": 2.1, "preço": 0.90}
+A conta subiu 362,50. Para repartir esse valor, use o logaritmo natural, a tecla **ln** da calculadora. Ele troca multiplicação por soma, e somas se repartem sem briga.
 
+1. Tire o logaritmo de cada mudança. Pedidos: $\ln 1{,}25 = 0{,}2231$. Uso: $\ln 1{,}05 = 0{,}0488$. Preço: $\ln 0{,}90 = -0{,}1054$.
+2. Some os três: 0,1666. É também o logaritmo de 1,18125, como deveria.
+3. Divida a alta por essa soma: $362{,}50 \div 0{,}1666$ dá cerca de 2.176. É quanto vale, em dinheiro, cada unidade de logaritmo.
+4. Multiplique cada logaritmo por 2.176.
 
-def total(mes):
-    return mes["pedidos"] * mes["uso por pedido"] * mes["preço"]
-
-
-inicio, fim = total(antes), total(agora)
-peso = (fim - inicio) / log(fim / inicio)
-print(f"conta: {inicio:.0f} -> {fim:.0f}, {fim / inicio - 1:+.1%}")
-soma = 0
-for causa in antes:
-    efeito = peso * log(agora[causa] / antes[causa])
-    soma += efeito
-    print(f"{causa:15} {efeito:+7.0f}")
-print(f"{'soma':15} {soma:+7.0f}")
-```
+| Causa | Conta | Efeito por mês |
+|---|---|---|
+| pedidos | 2.176 × 0,2231 | +486 |
+| uso por pedido | 2.176 × 0,0488 | +106 |
+| preço | 2.176 × (−0,1054) | −229 |
+| **soma** | | **+363** |
 
 A maior parte da alta é cliente novo. O preço ajudou. E existe uma terceira causa escondida: cada pedido passou a usar 5% a mais, o que custa 106 por mês. É a única linha que pede otimização. Quem corta 10% do total castiga o crescimento e não encosta nela.
 
@@ -212,7 +211,7 @@ Se $C_1 = C_0$, use $w = C_0$, que é o limite da fração.
 A repartição é contábil. Ela diz *quanto* cada fator pesou e não diz *por que* mudou. O uso por pedido pode ter subido por um defeito, ou porque a loja passou a mostrar fotos melhores e vende mais. Escolher a unidade certa para $V$ é a aula [aula:unitario].
 
 ## Ver muda o comportamento, menos do que se promete
-O terceiro passo da reunião supõe que mostrar o uso leva alguém a agir. Quanto disso é verdade? Sobre nuvem, não encontramos nesta busca nenhum experimento com grupo de comparação. O campo que mais testou a pergunta é o da energia elétrica em casa. A semelhança é boa: consumo invisível, conta que chega depois, decisão espalhada entre muita gente.
+A reunião supõe que mostrar o uso leva alguém a agir. Quanto disso é verdade? Sobre nuvem, não encontramos nesta busca nenhum experimento com grupo de comparação. O campo que mais testou a pergunta é o da energia elétrica em casa. A semelhança é boa: consumo invisível, conta que chega depois, decisão espalhada entre muita gente.
 
 Uma metanálise reuniu 156 ensaios de campo, de 1975 a 2012. Em média, quem recebeu informação reduziu o consumo em 7,4%. O efeito **diminuía conforme o estudo era mais rigoroso** [@delmas2013, p. 729]. A análise por tipo de informação traz três recados:
 
@@ -224,72 +223,57 @@ O terceiro recado incomoda, porque FinOps fala em dinheiro o tempo todo. Uma exp
 
 Uma diferença joga a favor da nuvem. A casa economiza com esforço repetido, como apagar a luz. Um time pode mudar uma configuração uma vez e o ganho corre sozinho, até alguém mudar de novo.
 
-## Rode o modelo: quem escolhe o tamanho vê só metade da conta
-No segundo passo, alguém escolheu quanta máquina reservar. Vamos fazer essa escolha com números. A necessidade da semana é incerta, com média 100 e desvio 20. Cada unidade reservada custa 1. Cada unidade que falta custa 20, em venda perdida e gente acordada de madrugada.
+## Quem escolhe o tamanho vê só metade da conta
+Antes da reunião, alguém escolheu quanta máquina reservar. Vamos refazer essa escolha com números inventados. A necessidade da semana é incerta, com média 100 e desvio 20. Cada unidade reservada custa 1. Cada unidade que falta custa 20, em venda perdida e gente acordada de madrugada.
 
-Quem decide sente uma parte $\alpha$ da fatura e uma parte $\beta$ da falta. A empresa sente as duas inteiras. O programa calcula a capacidade que cada pessoa escolhe em seu próprio interesse, e o que essa escolha custa **à empresa**.
+Quem decide sente uma parte $\alpha$ da fatura e uma parte $\beta$ da falta. A empresa sente as duas inteiras. A pergunta é que capacidade cada pessoa escolhe em seu próprio interesse, e o que essa escolha custa **à empresa**.
 
-```python rodar
-from statistics import NormalDist
+A conta tem três etapas. Faça a primeira linha comigo.
 
-normal = NormalDist()
-MEDIA, DESVIO = 100, 20
-PRECO, PERDA = 1, 20
+1. **O risco aceito.** Vale a pena reservar mais uma unidade enquanto a chance de ela ser necessária, vezes 20, passar do custo de 1. O ponto de parada é $1/20 = 5\%$.
+2. **A capacidade.** Em uma curva em forma de sino, 5% dos casos ficam além de 1,645 desvio acima da média. A capacidade é $100 + 1{,}645 \times 20 = 132{,}9$.
+3. **O custo para a empresa.** A fatura é de 132,9. Mesmo com essa folga, faltam em média 0,418 unidade por semana, valor que sai da tabela da curva normal. A falta custa $0{,}418 \times 20 = 8{,}4$. O total é 141,3.
 
+Para as outras pessoas, muda o risco. Quem sente um décimo da fatura e a falta inteira aceita $0{,}1/20 = 0{,}5\%$. Quem sente a fatura inteira e um quarto da falta aceita $1/5 = 20\%$.
 
-def escolher(ve_preco, ve_perda):
-    risco = ve_preco * PRECO / (ve_perda * PERDA)
-    return MEDIA + DESVIO * normal.inv_cdf(1 - risco), risco
+| Quem decide | Sente da fatura | Sente da falta | Risco aceito | Capacidade | Fatura | Falta | Total |
+|---|---|---|---|---|---|---|---|
+| a empresa inteira | tudo | tudo | 5,0% | 132,9 | 132,9 | 8,4 | 141,3 |
+| quase não vê a fatura | 10% | tudo | 0,5% | 151,5 | 151,5 | 0,6 | 152,1 |
+| só a fatura pesa | tudo | 25% | 20,0% | 116,8 | 116,8 | 44,7 | 161,5 |
+| metade de cada uma | 50% | 50% | 5,0% | 132,9 | 132,9 | 8,4 | 141,3 |
 
-
-def custo_da_empresa(capacidade):
-    z = (capacidade - MEDIA) / DESVIO
-    falta = DESVIO * (normal.pdf(z) - z * (1 - normal.cdf(z)))
-    return PRECO * capacidade, PERDA * falta
-
-
-casos = [
-    ("a empresa inteira", 1, 1),
-    ("quase não vê a fatura", 0.1, 1),
-    ("só a fatura pesa", 1, 0.25),
-    ("metade de cada uma", 0.5, 0.5),
-]
-print("quem decide             capac  risco  fatura  falta  total")
-for nome, a, b in casos:
-    q, risco = escolher(a, b)
-    fatura, falta = custo_da_empresa(q)
-    print(f"{nome:22} {q:6.1f} {risco:6.1%} {fatura:7.1f} {falta:6.1f} {fatura + falta:6.1f}")
-```
-
-Leia a coluna do total. Quem quase não vê a fatura reserva 151,5 e custa 10,8 a mais do que o melhor possível. É o desperdício de que FinOps fala. Agora a terceira linha: quem é cobrado pela fatura e sente pouco a falta reserva 116,8, e a empresa perde 20,2. **Neste caso, a cura pela metade custa quase o dobro da doença.**
+Leia a coluna do total. Quem quase não vê a fatura reserva 151,5 e custa cerca de 11 a mais do que o melhor possível. É o desperdício de que FinOps fala. Agora a terceira linha: quem é cobrado pela fatura e sente pouco a falta reserva 116,8, e a empresa perde 20,2. **Neste caso, a cura pela metade custa quase o dobro da doença.**
 
 A quarta linha é a mais útil. Quem sente metade da fatura *e* metade da falta escolhe exatamente o que a empresa escolheria. Ninguém precisa carregar o peso inteiro. As duas partes precisam ser iguais. A prova está na próxima parte.
 
-Mude `PERDA` para 3 e rode de novo. A folga certa encolhe, porque faltar passou a custar pouco. É o ambiente de testes da cooperativa.
+Refaça a primeira linha no papel com a falta custando 3, e não 20. O risco aceito sobe para $1/3$, que fica 0,431 desvio acima da média, e a capacidade cai para $100 + 0{,}431 \times 20 = 108{,}6$. A folga certa encolhe de 32,9 para 8,6, porque faltar passou a custar pouco. É o ambiente de testes da cooperativa.
 
-## Rode o modelo: o que a rotina segura
-O quinto passo deu um dono ao ganho. O programa abaixo supõe que, a cada mês, 5% da economia que resta se desfaz. Uma revisão recupera, por mês, uma fração do que se perdeu. Os 5% são inventados.
+## O que a rotina segura
+O fim da reunião deu um dono ao ganho. Quanto vale isso? Suponha que, a cada mês, 5% da economia que resta se desfaz. Uma revisão recupera, por mês, uma fração do que se perdeu. Os 5% são inventados.
 
-```python rodar
-CAMPANHA = 360
-EROSAO = 0.05
+Acompanhe os dois primeiros meses, partindo de 360.
 
+- **Sem rotina.** No mês 1 restam $360 \times 0{,}95 = 342$. No mês 2, $342 \times 0{,}95 = 324{,}9$.
+- **Com revisão de 10%.** No mês 1 também restam 342, porque ainda não havia nada a recuperar. No mês 2 vazam 17,1, e a revisão devolve um décimo dos 18 perdidos, ou 1,8. Restam 326,7.
 
-def ganho(meses, revisao):
-    valor = CAMPANHA
-    for _ in range(meses):
-        perdido = CAMPANHA - valor
-        valor = valor - EROSAO * valor + revisao * perdido
-    return valor
+Repetindo a mesma conta mês a mês, em uma folha ou em uma planilha:
 
+| Mês | Sem rotina | Revisão de 10% | Revisão de 30% |
+|---|---|---|---|
+| 0 | 360 | 360 | 360 |
+| 6 | 265 | 285 | 312 |
+| 12 | 195 | 257 | 309 |
+| 24 | 105 | 242 | 309 |
+| 48 | 31 | 240 | 309 |
 
-print("mês   sem rotina   revisão de 10%   revisão de 30%")
-for mes in (0, 6, 12, 24, 48):
-    print(f"{mes:3} {ganho(mes, 0):12.0f} {ganho(mes, 0.1):16.0f} {ganho(mes, 0.3):16.0f}")
-for revisao in (0.1, 0.3, 0.45):
-    parte = revisao / (EROSAO + revisao)
-    print(f"revisão {revisao:.0%}: sobra {parte:.0%} do ganho")
-```
+Onde a queda para? No ponto em que o que vaza é igual ao que volta. Com erosão $e$, revisão $r$ e uma fração $x$ do ganho ainda de pé, isso é $e\,x = r\,(1-x)$, e então $x = r/(e+r)$.
+
+| Revisão por mês | Conta | Parte do ganho que fica |
+|---|---|---|
+| 10% | 10 ÷ 15 | 67% |
+| 30% | 30 ÷ 35 | 86% |
+| 45% | 45 ÷ 50 | 90% |
 
 Sem rotina, metade do ganho some perto do primeiro aniversário. Com rotina, o ganho para de cair e se acomoda em um patamar. O patamar depende da corrida entre duas velocidades, e não do tamanho da campanha.
 
@@ -323,7 +307,7 @@ Derive em $\lambda$ e iguale a zero: $k/\lambda = v f'(\rho)/\mu$. Multiplique p
 
 Derive em $\mu$. A derivada de $\lambda/\mu$ é $-\lambda/\mu^2$, e então $v f'(\rho)\,\lambda/\mu^2 = b$. O lado esquerdo é $v\,\rho f'(\rho)/\mu$, que pela primeira condição vale $k/\mu$. Logo $k/\mu = b$ e $\mu = k/b$.
 
-Falta garantir que é um máximo. Troque de variável: $\lambda = \rho\mu$ dá $G = k\ln\rho - v f(\rho) + k\ln\mu - b\mu$. A função se separa em duas, uma em $\rho$ e outra em $\mu$. Com $f$ convexa, cada parte é estritamente côncava, e o ponto encontrado é o único máximo.
+Falta garantir que é um máximo. Escreva $\rho\mu$ no lugar de $\lambda$. Fica $G = k\ln\rho - v f(\rho) + k\ln\mu - b\mu$. A função se separa em duas, uma em $\rho$ e outra em $\mu$. Com $f$ convexa, cada parte é estritamente côncava, e o ponto encontrado é o único máximo.
 :::
 
 A separação guarda uma surpresa. **O uso ótimo não depende do preço da máquina.** Ele depende de $k/v$: quanto vale o serviço em relação a quanto dói esperar. Preço mais alto manda comprar menos capacidade, com o mesmo uso. O resultado vale para esta forma de valor, a do logaritmo; com outra, o preço entra.
@@ -345,7 +329,7 @@ Mendelson escreve a conclusão com todas as letras: levando em conta a espera de
 E os testes da cooperativa? Eles estão a 10%. Para esse uso ser ótimo, $x$ teria de ser 0,12, ou seja, $v$ teria de ser umas oito vezes $k$: esperar teria de doer muito mais do que o serviço vale. Para um teste que roda de madrugada, sem ninguém olhando, isso não se sustenta. A quinta linha é mesmo uma acusação, e agora há um argumento.
 
 ## A sexta linha é uma escolha sobre risco
-"A loja guarda folga de propósito." De propósito quanto? O modelo da parte "Veja rodar" responde, e a prova é curta.
+"A loja guarda folga de propósito." De propósito quanto? O modelo da parte "Veja acontecer" responde, e a prova é curta.
 
 ::: teorema Escolha alinhada
 Seja $D$ a necessidade, com distribuição contínua e crescente. Cada unidade reservada custa $c$ e cada unidade em falta custa $\ell$, com $c < \ell$. Quem decide sente $\alpha c$ e $\beta\ell$, com $0 < \alpha c < \beta \ell$. A escolha dessa pessoa coincide com a da empresa se, e somente se, $\alpha = \beta$.
@@ -374,7 +358,7 @@ O padrão existe fora da computação. Na Califórnia, moradores que pagam o pr�
 ## A partir de que gasto uma equipe se paga
 A segunda linha pede 200 por mês. Uma pessoa dedicada a achar esses 200 custaria muito mais do que isso. FinOps tem custo fixo, e a teoria da aula permite calcular quando ele compensa.
 
-Seja $F$ o custo mensal da prática, em tempo de gente e ferramenta. Seja $s$ a fração da conta que uma boa rodada consegue tirar, e $r/(e+r)$ a parte que fica de pé, com a erosão $e$ e a revisão $r$ do programa anterior. A prática se paga quando
+Seja $F$ o custo mensal da prática, em tempo de gente e ferramenta. Seja $s$ a fração da conta que uma boa rodada consegue tirar, e $r/(e+r)$ a parte que fica de pé, com a erosão $e$ e a revisão $r$ da parte "Veja acontecer". A prática se paga quando
 
 $$ G \;\ge\; \frac{F}{s}\cdot\frac{e+r}{r} $$
 
@@ -392,7 +376,7 @@ A fundação publicou seis princípios [@fofprincipios]. A versão que a Microso
 | centro | um time central *conduz* FinOps | FinOps deve ser *habilitado* pelo centro | o centro perdeu o volante |
 | dado | relatórios acessíveis e a tempo | dado acessível, a tempo e *exato* | entrou a exatidão |
 | valor | o valor de negócio *da nuvem* guia decisões | o valor de negócio guia decisões de *tecnologia* | o escopo cresceu |
-| variável | aproveite o custo variável da nuvem | igual | nada |
+| custo que varia | aproveite que a nuvem cobra pelo uso | igual | nada |
 
 A terceira linha é a mais interessante. Ela conta, em uma troca de verbo, o que a tabela dos papéis explicou por teoria: a equipe central não tem o conhecimento para conduzir. A quarta linha traz um conflito que o texto não resolve. **Rápido e exato brigam.** A fatura fecha depois do mês, com créditos e ajustes, e o dado do dia é uma estimativa. Quem exige exatidão antes de mostrar espera; quem mostra antes erra e perde confiança. A saída usual é declarar a diferença: "estimativa do dia, muda até 5% no fechamento", com o número medido na sua casa.
 

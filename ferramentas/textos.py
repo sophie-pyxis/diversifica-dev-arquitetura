@@ -110,6 +110,10 @@ TEXTOS: dict[str, dict[str, str]] = {
         "en": "The result is kept only in this browser. Nothing is sent anywhere.",
         "pt": "O resultado fica guardado só neste navegador. Nada é enviado.",
     },
+    "decida_nota": {
+        "en": "A made-up case: the people, the quotes and the numbers were created for this lesson.",
+        "pt": "Caso fictício: pessoas, falas e números foram criados para esta aula.",
+    },
     "decida_h": {"en": "You decide", "pt": "Decida você"},
     "citadas": {"en": "Works cited in the text", "pt": "Obras citadas no texto"},
     "volta_texto": {"en": "Back to the text", "pt": "Voltar ao texto"},

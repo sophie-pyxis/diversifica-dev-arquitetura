@@ -112,27 +112,29 @@ Os próprios autores se disseram surpresos. Vamos abrir esse resultado mais adia
 
 # rodar
 ## Quando a conta da plataforma fecha
-Contar assuntos dá uma primeira ideia. Para decidir, troque assunto por hora. Suponha, com números inventados, que cada time da clínica gaste 200 horas por mês com servidor, segurança e publicação. Usar a plataforma custa 40 horas por mês a cada time. Manter a plataforma custa 450 horas, perto de três pessoas.
+Contar assuntos dá uma primeira ideia. Para decidir, troque assunto por hora. Suponha, com números inventados, que cada time da clínica gaste 200 horas por mês com servidor, segurança e publicação. Usar a plataforma custa 40 horas por mês a cada time. Manter a plataforma custa 450 horas, perto de três pessoas. Cada time que usa economiza $200 - 40 = 160$ horas. O saldo é essa economia, somada em todos os times, menos as 450.
 
-```python rodar
-def saldo(times, esconde=200, aprende=40, mantem=450):
-    """Horas por mês que sobram, somando os times."""
-    return times * (esconde - aprende) - mantem
-
-
-for n in range(1, 7):
-    print(f"{n} time(s): {saldo(n):+}")
-
-for aprende in (25, 40, 80, 160):
-    n = 1
-    while saldo(n, aprende=aprende) <= 0:
-        n += 1
-    print(f"aprender custa {aprende:>3} h: compensa com {n} times")
-```
+| Times que usam | Conta | Sobra por mês |
+|---|---|---|
+| 1 | $160 - 450$ | menos 290 horas |
+| 2 | $320 - 450$ | menos 130 horas |
+| 3 | $480 - 450$ | mais 30 horas |
+| 4 | $640 - 450$ | mais 190 horas |
+| 5 | $800 - 450$ | mais 350 horas |
+| 6 | $960 - 450$ | mais 510 horas |
 
 Com um ou dois times, a clínica perde horas. Com três, ganha uma folga pequena. Daí em diante, cada time novo soma 160 horas. A regra de bolso da primeira passada, "três times ou mais", vale enquanto os números se parecerem com estes.
 
-A segunda parte da saída mostra o que mais pesa. Se aprender e usar a plataforma custar 80 horas em vez de 40, são precisos quatro times. Se custar 160, são precisos doze. A plataforma pode ser excelente por dentro e fracassar porque é difícil de usar. Uma hora poupada **a cada time** vale mais do que uma hora poupada na manutenção, e a diferença cresce com o número de times.
+Falta ver o que mais pesa. Refaça a conta mudando só o custo de aprender e usar.
+
+| Aprender e usar, por time | Economia de cada time | Times para a conta fechar no positivo |
+|---|---|---|
+| 25 horas | 175 horas | 3 |
+| 40 horas | 160 horas | 3 |
+| 80 horas | 120 horas | 4 |
+| 160 horas | 40 horas | 12 |
+
+Se aprender e usar a plataforma custar 80 horas em vez de 40, são precisos quatro times. Se custar 160, são precisos doze. A plataforma pode ser excelente por dentro e fracassar porque é difícil de usar. Uma hora poupada **a cada time** vale mais do que uma hora poupada na manutenção, e a diferença cresce com o número de times.
 
 Falta a pergunta que a diretoria vai fazer: quando o investimento volta? Suponha que três pessoas construam a plataforma por seis meses, a 150 horas por mês cada uma. São $3 \cdot 150 \cdot 6 = 2{.}700$ horas antes da primeira publicação sem ajuda. Divida pela folga mensal da tabela.
 
@@ -164,39 +166,29 @@ Uma empresa pode aceitar o empate, ou até um total maior, para que o time que a
 ## A fila explica por que um time central decepciona, e por que às vezes surpreende
 A primeira passada recusou "um time central que publica para todos", porque cada mudança esperaria na mesma fila. A teoria das filas tem algo a acrescentar, e parte dela vai contra a intuição.
 
-Suponha 4,8 pedidos por dia ao todo, e que uma pessoa resolva 2 por dia, em média. Chegadas e durações variam ao acaso. O programa calcula o tempo médio até o pedido ficar pronto, contando a espera.
+Suponha 4,8 pedidos por dia ao todo, e que uma pessoa resolva 2 por dia, em média. Chegadas e durações variam ao acaso. Queremos o tempo médio até o pedido ficar pronto, contando a espera.
 
-```python rodar
-from math import factorial
+Com uma pessoa atendendo, a conta cabe em uma linha: divida 1 pela folga, que é o que ela consegue resolver menos o que chega. Se chegam 1,6 pedidos por dia a quem resolve 2, a folga é 0,4, e o tempo é $1/0{,}4 = 2{,}5$ dias. Com várias pessoas na mesma fila, a conta é mais longa e usa a fórmula de Erlang. Os resultados estão prontos nas tabelas.
 
+| Arranjo | Pedidos por dia para cada grupo | Tempo até ficar pronto |
+|---|---|---|
+| Uma pessoa especialista em cada time | 1,6 para uma pessoa | 2,50 dias |
+| As três juntas em um time central | 4,8 para três pessoas | 1,04 dia |
 
-def dias(pessoas, pedidos, por_pessoa=2):
-    """Tempo médio até ficar pronto, em dias (fila M/M/c)."""
-    r = pedidos / por_pessoa
-    if r >= pessoas:
-        return float("inf")
-    cauda = r**pessoas / factorial(pessoas)
-    cauda *= pessoas / (pessoas - r)
-    antes = sum(r**k / factorial(k) for k in range(pessoas))
-    espera = cauda / (antes + cauda)
-    folga = pessoas * por_pessoa - pedidos
-    return espera / folga + 1 / por_pessoa
+Agora suponha que a plataforma comece a existir, e que uma parte dos pedidos se resolva sem ajuda. O resto continua indo para quem ficou atendendo.
 
+| Resolvidos sem ajuda | Pedidos que sobram por dia | Uma pessoa atende | Duas pessoas atendem |
+|---|---|---|---|
+| 40% | 2,88 | a fila cresce sem limite | 1,04 dia |
+| 60% | 1,92 | 12,50 dias | 0,65 dia |
+| 70% | 1,44 | 1,79 dia | 0,57 dia |
+| 80% | 0,96 | 0,96 dia | 0,53 dia |
 
-total = 4.8
-print(f"uma pessoa em cada time: {dias(1, total / 3):.2f}")
-print(f"três pessoas juntas: {dias(3, total):.2f}")
-for sozinhos in (0.4, 0.6, 0.7, 0.8):
-    resto = total * (1 - sozinhos)
-    um, dois = dias(1, resto), dias(2, resto)
-    print(f"{sozinhos:.0%} sem ajuda | uma pessoa atende: {um:.2f} | duas atendem: {dois:.2f}")
-```
-
-Compare as duas primeiras linhas. Com uma pessoa especialista **dentro** de cada time, o pedido leva 2,5 dias. Com as três juntas, leva perto de 1 dia. Mesmo trabalho, mesmas pessoas. Juntas, ninguém fica parado enquanto há fila ao lado. Quem recusa todo time central "porque vira fila" está ignorando a vantagem de juntar capacidade, a mesma que [aula:little] ajuda a medir.
+Compare as duas linhas da primeira tabela. Com uma pessoa especialista **dentro** de cada time, o pedido leva 2,5 dias. Com as três juntas, leva perto de 1 dia. Mesmo trabalho, mesmas pessoas. Juntas, ninguém fica parado enquanto há fila ao lado. Quem recusa todo time central "porque vira fila" está ignorando a vantagem de juntar capacidade, a mesma que [aula:little] ajuda a medir.
 
 Então por que tanta gente se queixa do time central? O modelo supõe que as três pessoas são intercambiáveis, que o pedido chega completo e que ninguém fura a fila. Na prática, o pedido volta com perguntas, porque quem publica não conhece o serviço. Um dia e meio de idas e vindas apaga a vantagem inteira.
 
-Agora leia as linhas de baixo, que mostram a plataforma sendo construída. Alguém precisa parar de atender para construir. Com 40% dos pedidos resolvidos sem ajuda, deixar **uma** pessoa atendendo faz a fila crescer sem limite: `inf`, de infinito. Com 60%, o tempo é de 12,5 dias, doze vezes o do time central. Só a partir de 70% a operação respira.
+Agora leia a segunda tabela, que mostra a plataforma sendo construída. Alguém precisa parar de atender para construir. Com 40% dos pedidos resolvidos sem ajuda, deixar **uma** pessoa atendendo faz a fila crescer sem limite, porque chegam 2,88 pedidos por dia a quem resolve 2. Com 60%, a folga é de 0,08 pedido por dia, e o tempo é de $1/0{,}08 = 12{,}5$ dias, doze vezes o do time central. Só a partir de 70% a operação respira.
 
 É o vale que uma plataforma atravessa, muitas vezes sem ter avisado ninguém. Duas saídas aparecem na conta: manter duas pessoas atendendo até a parte sem ajuda passar de 70%, ou começar pelo pedido mais frequente, que leva a essa parte mais depressa. A segunda combina com o que os autores chamam de **plataforma mínima viável**, a que oferece só o necessário, sem complexidade sobrando [@ttconceitos].
 

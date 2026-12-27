@@ -452,7 +452,7 @@ It is this lesson on a single sheet. Two differences from the NASA rule deserve 
 The guide is a written intention. We found no evaluation that shows whether it changed the ministry's conduct.
 
 ## A software case: when the decision comes and the quarrel stays
-The one who suffers is not always the one who lost. In 2018 the community of a widely used programming language discussed a proposal to change how it is written, PEP 572. The text was put to public discussion seven times between February and July [@pep572]. The creator of the language had the final word and approved it.
+The one who suffers is not always the one who lost. In 2018 the community of the Python programming language discussed a proposal to change how it is written, PEP 572. The text was put to public discussion seven times between February and July [@pep572]. The creator of the language had the final word and approved it.
 
 Days later he wrote to the list of those who maintain the project. He no longer wanted to fight so hard for a proposal and find that so many people despised his decisions. He was leaving the role of deciding and naming no successor [@python2018]. His message is one version of the story, that of the person at the centre, and not a study of what happened.
 

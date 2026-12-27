@@ -143,41 +143,27 @@ The derivative is $T'(s) = c - m - r\,\lambda(s)$, because the derivative of the
 
 The sum is the lesson's own. The reasoning of waiting while information still has value is well known in economics. What it adds is a sign that teams can **count**: how many times, in the last fortnight, the agreed definition had to change.
 
-With 20 hours of collaboration, 1 of maintenance and 40 hours per change, the cut-off is $19/40 = 0.475$ a week. Almost one change every two weeks. The program assumes that the pace starts at two changes a week and halves every so many weeks, the "half-life" of the discovery.
+With 20 hours of collaboration, 1 of maintenance and 40 hours per change, the cut-off is $19/40 = 0.475$ a week. Almost one change every two weeks. Suppose that the pace starts at two changes a week and halves every so many weeks, the "half-life" of the discovery. The horizon is one year, 52 weeks, and building costs 120 hours.
 
-```python rodar
-from math import exp, log
+With a half-life of four weeks, you can find the answer without a formula: the pace is 2 at the start, 1 in week 4 and 0.5 in week 8, already close to the cut-off. The table gives three speeds, comparing one switch with another in whole weeks.
 
-HORIZON = 52  # weeks considered
-COLLABORATE, MAINTAIN = 20, 1  # hours a week
-BUILD, REWORK = 120, 40  # hours; per contract change
+| Half-life of the discovery | Best week to switch | Changes a week at that moment | Hours in the year, switching there | Hours in the year, serving now |
+|---|---|---|---|---|
+| 2 weeks | 4 | 0.50 | 306 | 403 |
+| 4 weeks | 8 | 0.50 | 439 | 634 |
+| 8 weeks | 17 | 0.46 | 696 | 1,085 |
 
-
-def total(switch, pace, half):
-    """Hours in a year if the mode changes in a given week."""
-    tau = half / log(2)
-    changes = pace * tau * (exp(-switch / tau) - exp(-HORIZON / tau))
-    serve = BUILD + MAINTAIN * (HORIZON - switch)
-    return COLLABORATE * switch + serve + REWORK * changes
-
-
-print("half-life | best week  changes a week | hours")
-for half in (2, 4, 8):
-    hours = [total(s, 2, half) for s in range(HORIZON)]
-    s = hours.index(min(hours))
-    pace = 2 * 0.5 ** (s / half)
-    print(f"{half:9} | {s:9} {pace:15.2f} | {hours[s]:4.0f} (now: {hours[0]:.0f})")
-print("never switching:", COLLABORATE * HORIZON)
-print("cut-off:", (COLLABORATE - MAINTAIN) / REWORK, "a week")
-```
+Never switching costs $20 \cdot 52 = 1{,}040$ hours, in any of the three rows.
 
 ```svg alt="Blue curve falling from two changes a week to almost zero over twenty weeks. It crosses the red cut-off line, at 0.475, near week 8, marked switch here" legenda="Follow the blue curve. Above the red line, collaborating costs less than reworking. Below it, serving costs less."
 <svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><text x="14" y="22" font-size="15" fill="#a9b7c6" text-anchor="start">contract changes a week</text><path d="M46 34V196H392" stroke="#a9b7c6" stroke-width="2" fill="none"/><path d="M46 158.0H390" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 6"/><polyline points="46.0,36.0 63.0,61.5 80.0,82.9 97.0,100.9 114.0,116.0 131.0,128.7 148.0,139.4 165.0,148.4 182.0,156.0 199.0,162.4 216.0,167.7 233.0,172.2 250.0,176.0 267.0,179.2 284.0,181.9 301.0,184.1 318.0,186.0 335.0,187.6 352.0,188.9 369.0,190.1 386.0,191.0" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M187.0 158.0V196" stroke="#facc15" stroke-width="2.5"/><circle cx="187.0" cy="158.0" r="7" fill="#facc15"/><text x="384" y="146.0" font-size="15" fill="#fb8b8b" text-anchor="end">cut-off: 0.475</text><text x="112" y="86" font-size="15" fill="#6aaeff" text-anchor="start">the contract settles</text><text x="46" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">0</text><text x="114" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">4</text><text x="182" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">8</text><text x="250" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">12</text><text x="318" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">16</text><text x="386" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">20</text><text x="179.03199999999998" y="186" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">switch here</text><text x="218" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">weeks of collaboration</text></svg>
 ```
 
+Redo the middle row. Switching in week 8, collaborating costs $8 \cdot 20 = 160$ hours, building costs 120, maintaining for 44 weeks costs 44, and 2.9 changes are still expected at 40 hours each, close to 115. The total is 439.
+
 Compare the rows. When discovery is quick, with a half-life of two weeks, it is best to switch in week 4. When it is slow, with eight, it is best to wait until week 17. In all three cases the pace at the right moment is nearly the same, close to half a change a week. The date moves a great deal, and the sign hardly moves. That is why the card in the short part carries both: a date so that nobody forgets, and a condition to decide by.
 
-Look at the last row of the table too. With slow discovery, serving **now** costs 1,085 hours, more than collaborating for the whole year, 1,040. Publishing too early can be worse than never publishing.
+Look at the last column of the table too, in the bottom row. With slow discovery, serving **now** costs 1,085 hours, more than collaborating for the whole year, 1,040. Publishing too early can be worse than never publishing.
 
 ::: limite Where the sum misleads
 The numbers are invented, and three things were left out. The service may serve a third team, which greatly raises the value of switching. A change after going live may cost 4 or 400 hours, depending on who already relies on it. And, if nobody records the changes, the pace falls only on paper.
@@ -197,28 +183,15 @@ Two silent weeks, then, often happen by luck. For silence to be a strong sign, w
 The model has a known gap. Contract changes come in groups, because one discovery pulls another. With grouped events, silence misleads even more. One defence is to look at the reason as well as the number: if the last change came from a case that had never appeared before, there are still cases to appear. Another is to provoke the contract: before publishing it, both teams spend a morning trying to break it with last year's strangest requests.
 
 ## Teaching has a time to stop too, and it depends on the grounding
-In facilitation, the benefit comes later. Suppose that each week of teaching costs 10 hours across both teams, and that mastering the practice is worth 12 hours a week for the rest of the year. Skill grows fast at first and slowly afterwards. The speed depends on what the team already knew and on whose hands are doing the work.
+In facilitation, the benefit comes later. Suppose that each week of teaching costs 10 hours across both teams, and that mastering the practice is worth 12 hours a week for the rest of the year. Skill grows fast at first and slowly afterwards. The speed depends on what the team already knew and on whose hands are doing the work. Call that speed $a$: after $s$ weeks of practice, the skill is $1 - e^{-a\,s}$. With $a = 0.25$ and ten weeks, that is $1 - e^{-2.5}$, or 92%.
 
-```python rodar
-from math import exp
+The table compares every possible week to stop within a year and shows the one that leaves most hours gained, once the teaching hours are taken off.
 
-YEAR, COST, VALUE = 52, 10, 12  # weeks; hours a week
-
-
-def balance(weeks, learns):
-    """Hours gained in the year minus hours spent teaching."""
-    gain = 0
-    for s in range(1, YEAR + 1):
-        practice = min(s, weeks)
-        gain += VALUE * (1 - exp(-learns * practice))
-    return gain - COST * weeks
-
-
-print("learns a week    | stop at  can do it  balance")
-for name, learns in [("has basics", 0.25), ("no basics", 0.08), ("watches", 0.02)]:
-    s = max(range(YEAR + 1), key=lambda x: balance(x, learns))
-    print(f"{name:11} {learns:4} | {s:7} {1 - exp(-learns * s):10.0%} {balance(s, learns):8.0f}")
-```
+| Team | How much it learns a week | Best week to stop | Skill at that point | Balance in the year |
+|---|---|---|---|---|
+| Has the basics | 0.25 | 10 | 92% | 444 hours |
+| No basics | 0.08 | 16 | 72% | 240 hours |
+| Only watches | 0.02 | 6 | 11% | 7 hours |
 
 Three portraits. The team that **has the basics** stops in week 10, already with 92% of the skill, and the year closes with room to spare. The team with **no basics** needs 16 weeks, reaches 72% and gains little more than half as much: Szulanski's missing absorption has turned into hours. The third team only **watches**: the facilitator solves, and the team looks on. The model says to stop in week 6 with almost nothing learned and almost nothing gained.
 
@@ -232,7 +205,7 @@ Collaborating costs time on both sides, and a team has the same hours for all it
 That is why the useful limit is on **how many collaborations at a time** a team accepts. If each asks for ten hours a week from two people, three collaborations take thirty hours, and a team of five has lost almost a whole person to conversations that looked reasonable one by one. The general subject of work in progress is in [aula:wip]. Here the lesson's rule of thumb is one collaboration at a time, two in a declared case, and the third starts only when one ends.
 
 ## A service with people in the middle gets slow before it gets full
-It remains to look at the most common case of a service that is not one: the request sent to a queue and answered by a person. Suppose that requests arrive at no fixed time and that each answer takes a variable time, on average $1/\mu$. If $\lambda$ requests arrive a day, the load is $\rho = \lambda/\mu$. In the best known queue model, with one person serving and exponential arrival and answering times, the average wait before being served is
+It remains to look at the most common case of a service that is not one: the request sent to a queue and answered by a person. Suppose that requests arrive at no fixed time and that each answer takes sometimes more, sometimes less time, on average $1/\mu$. If $\lambda$ requests arrive a day, the load is $\rho = \lambda/\mu$. In the best known queue model, with one person serving and exponential arrival and answering times, the average wait before being served is
 
 $$ W_q = \frac{\rho}{1-\rho}\cdot\frac{1}{\mu} $$
 

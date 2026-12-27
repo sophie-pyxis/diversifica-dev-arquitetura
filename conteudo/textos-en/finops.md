@@ -25,7 +25,7 @@ The term that matters is $c_c/u$. Your own machine, used at 20%, costs five time
 
 The promise has a hidden condition: **somebody has to give it back**. Anyone who switches a machine on and forgets it rebuilds the badly used data centre, now at a rental price. FinOps grows out of that condition. Spending no longer goes through a door with a guard. It is the sum of thousands of small decisions made by the people who release programs.
 
-There is a sign that these people know it. One study examined 152,735 open repositories containing files that describe infrastructure and found 538 changes and 208 discussions prompted by cost [@feitosa2024]. Read the number both ways. It proves that the concern exists in the code. It also proves that it is seldom written down, and the authors warn that open projects may not represent companies.
+There is a sign that these people know it. One study examined 152,735 open repositories containing files that describe infrastructure and found 538 changes and 208 discussions prompted by cost [@feitosa2024]. Read the number both ways. It proves that the concern exists among the people who build. It also proves that it is seldom written down, and the authors warn that open projects may not represent companies.
 
 ## The idea is older than cloud
 Sharing an expensive computer between departments is a problem from the 1970s. There was a computing centre, there was an internal invoice and there were quarrels. By 1985, Haim Mendelson was treating the question of how much to charge each department as a familiar one, and noted that most of the centres studied until then had to recover 100% of their cost [@mendelson1985, p. 312]. His result, which we will prove in the line-by-line part, goes against that habit: charging enough to cover the bill makes the company use the computer too little.
@@ -172,33 +172,32 @@ Barroso and Hölzle, who wrote about the Google servers, say that this range is 
 
 # rodar
 ## Before hunting for idle capacity, find out why the bill changed
-The first step of the meeting started with "the bill went up". Why did it? Every cloud bill is a product of three numbers: how much you serve, how much you use per unit served and how much each unit of use costs.
+The meeting started with a request for a cut. Behind a request like that there is often another sentence: "the bill went up". Why did it? Every cloud bill is a product of three numbers: how much you serve, how much you use per unit served and how much each unit of use costs.
 
 $$ C = V \times U \times P $$
 
-A company that grew by 25% and won a 10% discount may see its bill rise by 18% and be better or worse off than before. The program shares the change among the three causes.
+A company that grew by 25% and won a 10% discount may see its bill rise by 18% and be better or worse off than before. You can share the change among the three causes with a pencil and a calculator. The numbers are made up.
 
-```python rodar
-from math import log
+| | Before | Now | Change |
+|---|---|---|---|
+| orders in the month | 1,000 | 1,250 | × 1.25 |
+| use per order | 2.0 | 2.1 | × 1.05 |
+| price per unit | 1.00 | 0.90 | × 0.90 |
+| **bill** | **2,000** | **2,362.50** | **× 1.18125** |
 
-before = {"orders": 1000, "use per order": 2.0, "price": 1.00}
-now = {"orders": 1250, "use per order": 2.1, "price": 0.90}
+The bill rose by 362.50. To share that amount out, use the natural logarithm, the **ln** key on a calculator. It turns multiplication into addition, and sums can be shared without a quarrel.
 
+1. Take the logarithm of each change. Orders: $\ln 1.25 = 0.2231$. Use: $\ln 1.05 = 0.0488$. Price: $\ln 0.90 = -0.1054$.
+2. Add the three: 0.1666. That is also the logarithm of 1.18125, as it should be.
+3. Divide the rise by that sum: $362.50 \div 0.1666$ gives about 2,176. That is what each unit of logarithm is worth in money.
+4. Multiply each logarithm by 2,176.
 
-def total(month):
-    return month["orders"] * month["use per order"] * month["price"]
-
-
-start, end = total(before), total(now)
-weight = (end - start) / log(end / start)
-print(f"bill: {start:.0f} -> {end:.0f}, {end / start - 1:+.1%}")
-total_sum = 0
-for cause in before:
-    effect = weight * log(now[cause] / before[cause])
-    total_sum += effect
-    print(f"{cause:15} {effect:+7.0f}")
-print(f"{'sum':15} {total_sum:+7.0f}")
-```
+| Cause | Sum | Effect per month |
+|---|---|---|
+| orders | 2,176 × 0.2231 | +486 |
+| use per order | 2,176 × 0.0488 | +106 |
+| price | 2,176 × (−0.1054) | −229 |
+| **total** | | **+363** |
 
 Most of the rise is new customers. Price helped. And there is a third, hidden cause: each order now uses 5% more, which costs 106 a month. It is the only line that calls for optimising. Anyone who cuts 10% of the total punishes growth and never touches it.
 
@@ -212,7 +211,7 @@ If $C_1 = C_0$, use $w = C_0$, which is the limit of the fraction.
 The sharing is bookkeeping. It says *how much* each factor weighed and does not say *why* it changed. Use per order may have risen because of a defect, or because the shop now shows better photographs and sells more. Choosing the right unit for $V$ is the lesson [aula:unitario].
 
 ## Seeing changes behaviour, less than people promise
-The third step of the meeting assumes that showing use leads someone to act. How true is that? For cloud, we did not find in this search any experiment with a comparison group. The field that has tested the question most is household electricity. The likeness is good: invisible consumption, a bill that arrives later, decisions spread among many people.
+The meeting assumes that showing use leads someone to act. How true is that? For cloud, we did not find in this search any experiment with a comparison group. The field that has tested the question most is household electricity. The likeness is good: invisible consumption, a bill that arrives later, decisions spread among many people.
 
 A meta-analysis gathered 156 field trials, from 1975 to 2012. On average, people who received information cut consumption by 7.4%. The effect **shrank as studies became more rigorous** [@delmas2013, p. 729]. The analysis by type of information carries three messages:
 
@@ -224,72 +223,57 @@ The third message is uncomfortable, because FinOps talks about money all the tim
 
 One difference works in cloud's favour. A household saves through repeated effort, such as turning off lights. A team can change a setting once and the gain runs by itself, until somebody changes it again.
 
-## Run the model: whoever chooses the size sees only half the sum
-In the second step, someone chose how much machine to reserve. Let us make that choice with numbers. The week's need is uncertain, with mean 100 and spread 20. Each unit reserved costs 1. Each unit short costs 20, in lost sales and people woken in the small hours.
+## Whoever chooses the size sees only half the sum
+Before the meeting, someone chose how much machine to reserve. Let us make that choice again with made-up numbers. The week's need is uncertain, with mean 100 and spread 20. Each unit reserved costs 1. Each unit short costs 20, in lost sales and people woken in the small hours.
 
-The person deciding feels a share $\alpha$ of the bill and a share $\beta$ of the shortage. The company feels both in full. The program works out the capacity each person chooses in their own interest, and what that choice costs **the company**.
+The person deciding feels a share $\alpha$ of the bill and a share $\beta$ of the shortage. The company feels both in full. The question is what capacity each person chooses in their own interest, and what that choice costs **the company**.
 
-```python rodar
-from statistics import NormalDist
+The sum has three stages. Work through the first row with me.
 
-normal = NormalDist()
-MEAN, SPREAD = 100, 20
-PRICE, LOSS = 1, 20
+1. **The risk accepted.** It is worth reserving one more unit while the chance of needing it, times 20, is more than its cost of 1. The stopping point is $1/20 = 5\%$.
+2. **The capacity.** On a bell-shaped curve, 5% of cases lie more than 1.645 spreads above the mean. The capacity is $100 + 1.645 \times 20 = 132.9$.
+3. **The cost to the company.** The bill is 132.9. Even with that margin, 0.418 units are short in an average week, a figure that comes from the table of the normal curve. The shortage costs $0.418 \times 20 = 8.4$. The total is 141.3.
 
+For the other people, the risk changes. Someone who feels a tenth of the bill and all of the shortage accepts $0.1/20 = 0.5\%$. Someone who feels all of the bill and a quarter of the shortage accepts $1/5 = 20\%$.
 
-def choose(sees_price, sees_loss):
-    risk = sees_price * PRICE / (sees_loss * LOSS)
-    return MEAN + SPREAD * normal.inv_cdf(1 - risk), risk
+| Who decides | Feels of the bill | Feels of the shortage | Risk accepted | Capacity | Bill | Shortage | Total |
+|---|---|---|---|---|---|---|---|
+| the whole company | all | all | 5.0% | 132.9 | 132.9 | 8.4 | 141.3 |
+| hardly sees the bill | 10% | all | 0.5% | 151.5 | 151.5 | 0.6 | 152.1 |
+| only the bill counts | all | 25% | 20.0% | 116.8 | 116.8 | 44.7 | 161.5 |
+| half of each | 50% | 50% | 5.0% | 132.9 | 132.9 | 8.4 | 141.3 |
 
-
-def company_cost(capacity):
-    z = (capacity - MEAN) / SPREAD
-    short = SPREAD * (normal.pdf(z) - z * (1 - normal.cdf(z)))
-    return PRICE * capacity, LOSS * short
-
-
-cases = [
-    ("the whole company", 1, 1),
-    ("hardly sees the bill", 0.1, 1),
-    ("only the bill counts", 1, 0.25),
-    ("half of each", 0.5, 0.5),
-]
-print("who decides            capac   risk    bill  short  total")
-for name, a, b in cases:
-    q, risk = choose(a, b)
-    bill, short = company_cost(q)
-    print(f"{name:22} {q:6.1f} {risk:6.1%} {bill:7.1f} {short:6.1f} {bill + short:6.1f}")
-```
-
-Read the total column. Someone who hardly sees the bill reserves 151.5 and costs 10.8 more than the best possible. That is the waste FinOps talks about. Now the third row: someone charged for the bill who feels little of the shortage reserves 116.8, and the company loses 20.2. **In this case, half the cure costs almost twice as much as the disease.**
+Read the total column. Someone who hardly sees the bill reserves 151.5 and costs about 11 more than the best possible. That is the waste FinOps talks about. Now the third row: someone charged for the bill who feels little of the shortage reserves 116.8, and the company loses 20.2. **In this case, half the cure costs almost twice as much as the disease.**
 
 The fourth row is the most useful. Someone who feels half the bill *and* half the shortage chooses exactly what the company would choose. Nobody has to carry the whole weight. The two shares have to be equal. The proof is in the next part.
 
-Change `LOSS` to 3 and run it again. The right margin shrinks, because running short now costs little. That is the cooperative's test environment.
+Redo the first row on paper with a shortage costing 3 instead of 20. The risk accepted rises to $1/3$, which lies 0.431 spreads above the mean, and the capacity falls to $100 + 0.431 \times 20 = 108.6$. The right margin shrinks from 32.9 to 8.6, because running short now costs little. That is the cooperative's test environment.
 
-## Run the model: what the routine holds on to
-The fifth step gave the gain an owner. The program below assumes that 5% of the remaining saving comes undone each month. A review recovers, each month, a fraction of what has been lost. The 5% is made up.
+## What the routine holds on to
+The end of the meeting gave the gain an owner. What is that worth? Suppose that 5% of the remaining saving comes undone each month. A review recovers, each month, a fraction of what has been lost. The 5% is made up.
 
-```python rodar
-CAMPAIGN = 360
-EROSION = 0.05
+Follow the first two months, starting from 360.
 
+- **With no routine.** In month 1, $360 \times 0.95 = 342$ is left. In month 2, $342 \times 0.95 = 324.9$.
+- **With a 10% review.** In month 1, 342 is left as well, because there was nothing to recover yet. In month 2, 17.1 leaks away, and the review brings back a tenth of the 18 lost, or 1.8. That leaves 326.7.
 
-def gain(months, review):
-    value = CAMPAIGN
-    for _ in range(months):
-        lost = CAMPAIGN - value
-        value = value - EROSION * value + review * lost
-    return value
+Repeating the same sum month by month, on paper or in a spreadsheet:
 
+| Month | No routine | 10% review | 30% review |
+|---|---|---|---|
+| 0 | 360 | 360 | 360 |
+| 6 | 265 | 285 | 312 |
+| 12 | 195 | 257 | 309 |
+| 24 | 105 | 242 | 309 |
+| 48 | 31 | 240 | 309 |
 
-print("month  no routine    10% review       30% review")
-for month in (0, 6, 12, 24, 48):
-    print(f"{month:3} {gain(month, 0):12.0f} {gain(month, 0.1):16.0f} {gain(month, 0.3):16.0f}")
-for review in (0.1, 0.3, 0.45):
-    share = review / (EROSION + review)
-    print(f"review {review:.0%}: {share:.0%} of the gain stays")
-```
+Where does the fall stop? At the point where what leaks equals what comes back. With erosion $e$, review $r$ and a fraction $x$ of the gain still standing, that is $e\,x = r\,(1-x)$, and so $x = r/(e+r)$.
+
+| Review per month | Sum | Share of the gain that stays |
+|---|---|---|
+| 10% | 10 ÷ 15 | 67% |
+| 30% | 30 ÷ 35 | 86% |
+| 45% | 45 ÷ 50 | 90% |
 
 With no routine, half the gain has gone by about the first anniversary. With a routine, the gain stops falling and settles at a plateau. The plateau depends on a race between two speeds, and not on the size of the campaign.
 
@@ -323,7 +307,7 @@ Differentiate with respect to $\lambda$ and set to zero: $k/\lambda = v f'(\rho)
 
 Differentiate with respect to $\mu$. The derivative of $\lambda/\mu$ is $-\lambda/\mu^2$, and so $v f'(\rho)\,\lambda/\mu^2 = b$. The left-hand side is $v\,\rho f'(\rho)/\mu$, which by the first condition equals $k/\mu$. Hence $k/\mu = b$ and $\mu = k/b$.
 
-It remains to check that this is a maximum. Change variables: $\lambda = \rho\mu$ gives $G = k\ln\rho - v f(\rho) + k\ln\mu - b\mu$. The function splits in two, one part in $\rho$ and the other in $\mu$. With $f$ convex, each part is strictly concave, and the point found is the only maximum.
+It remains to check that this is a maximum. Write $\rho\mu$ in place of $\lambda$. That gives $G = k\ln\rho - v f(\rho) + k\ln\mu - b\mu$. The function splits in two, one part in $\rho$ and the other in $\mu$. With $f$ convex, each part is strictly concave, and the point found is the only maximum.
 :::
 
 The split holds a surprise. **The optimal use does not depend on the price of the machine.** It depends on $k/v$: how much the service is worth compared with how much waiting hurts. A higher price tells you to buy less capacity, at the same use. The result holds for this shape of value, the logarithm; with another, price comes in.
@@ -345,7 +329,7 @@ Mendelson spells out the conclusion: once users' waiting is taken into account, 
 And the cooperative's tests? They are at 10%. For that use to be optimal, $x$ would have to be 0.12, so $v$ would have to be about eight times $k$: waiting would have to hurt far more than the service is worth. For a test that runs overnight, with nobody watching, that does not hold up. The fifth line really is an accusation, and now there is an argument behind it.
 
 ## The sixth line is a choice about risk
-"The shop keeps slack on purpose." How much is on purpose? The model in the running part answers, and the proof is short.
+"The shop keeps slack on purpose." How much is on purpose? The model in the part "Watch it unfold" answers, and the proof is short.
 
 ::: teorema Aligned choice
 Let $D$ be the need, with a continuous, increasing distribution. Each unit reserved costs $c$ and each unit short costs $\ell$, with $c < \ell$. The person deciding feels $\alpha c$ and $\beta\ell$, with $0 < \alpha c < \beta \ell$. That person's choice coincides with the company's if, and only if, $\alpha = \beta$.
@@ -374,7 +358,7 @@ The pattern exists outside computing. In California, residents who pay for their
 ## How much spending makes a team pay for itself
 The second line asks for 200 a month. A person devoted to finding that 200 would cost a great deal more. FinOps has a fixed cost, and the theory in this lesson lets you work out when it pays off.
 
-Let $F$ be the monthly cost of the practice, in people's time and tools. Let $s$ be the fraction of the bill that a good round can remove, and $r/(e+r)$ the part that stays standing, with the erosion $e$ and the review $r$ of the earlier program. The practice pays for itself when
+Let $F$ be the monthly cost of the practice, in people's time and tools. Let $s$ be the fraction of the bill that a good round can remove, and $r/(e+r)$ the part that stays standing, with the erosion $e$ and the review $r$ of the part "Watch it unfold". The practice pays for itself when
 
 $$ G \;\ge\; \frac{F}{s}\cdot\frac{e+r}{r} $$
 
@@ -392,7 +376,7 @@ The foundation published six principles [@fofprincipios]. The version Microsoft 
 | centre | a central team *drives* FinOps | FinOps should be *enabled* centrally | the centre lost the steering wheel |
 | data | accessible and timely reports | accessible, timely and *accurate* data | accuracy came in |
 | value | the business value *of cloud* guides decisions | business value guides *technology* decisions | the scope grew |
-| variable | take advantage of cloud's variable cost | the same | nothing |
+| cost that varies | take advantage of cloud charging by use | the same | nothing |
 
 The third row is the most interesting. In one change of verb it tells what the table of roles explained through theory: the central team does not have the knowledge to drive. The fourth row brings a conflict the text does not resolve. **Fast and accurate pull against each other.** The bill closes after the month ends, with credits and adjustments, and same-day data is an estimate. Whoever demands accuracy before showing anything waits; whoever shows early gets things wrong and loses trust. The usual way out is to state the difference: "same-day estimate, moves by up to 5% at closing", with the number measured in your own organisation.
 

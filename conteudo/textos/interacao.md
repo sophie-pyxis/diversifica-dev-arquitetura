@@ -143,41 +143,27 @@ A derivada é $T'(s) = c - m - r\,\lambda(s)$, porque a derivada da integral em 
 
 A conta é da aula. O raciocínio de esperar enquanto a informação ainda vale é conhecido em economia. O que ela acrescenta é um sinal que os times conseguem **contar**: quantas vezes, na última quinzena, a definição combinada precisou mudar.
 
-Com 20 horas de colaboração, 1 de manutenção e 40 horas por mudança, o corte é $19/40 = 0{,}475$ por semana. Quase uma mudança a cada duas semanas. O programa supõe que o ritmo começa em duas mudanças por semana e cai pela metade a cada certo número de semanas, a "meia-vida" da descoberta.
+Com 20 horas de colaboração, 1 de manutenção e 40 horas por mudança, o corte é $19/40 = 0{,}475$ por semana. Quase uma mudança a cada duas semanas. Suponha que o ritmo comece em duas mudanças por semana e caia pela metade a cada certo número de semanas, a "meia-vida" da descoberta. O horizonte é de um ano, 52 semanas, e construir custa 120 horas.
 
-```python rodar
-from math import exp, log
+Com meia-vida de quatro semanas, dá para achar a resposta sem fórmula: o ritmo é 2 no começo, 1 na semana 4 e 0,5 na semana 8, já perto do corte. A tabela traz três velocidades, comparando troca por troca, em semanas inteiras.
 
-HORIZONTE = 52  # semanas consideradas
-COLABORAR, MANTER = 20, 1  # horas por semana
-CONSTRUIR, REFAZER = 120, 40  # horas; por mudança de contrato
+| Meia-vida da descoberta | Melhor semana para trocar | Mudanças por semana nesse momento | Horas no ano, trocando ali | Horas no ano, servindo já |
+|---|---|---|---|---|
+| 2 semanas | 4 | 0,50 | 306 | 403 |
+| 4 semanas | 8 | 0,50 | 439 | 634 |
+| 8 semanas | 17 | 0,46 | 696 | 1.085 |
 
-
-def total(troca, ritmo, meia):
-    """Horas em um ano se a troca de modo é na semana dada."""
-    tau = meia / log(2)
-    mudancas = ritmo * tau * (exp(-troca / tau) - exp(-HORIZONTE / tau))
-    servir = CONSTRUIR + MANTER * (HORIZONTE - troca)
-    return COLABORAR * troca + servir + REFAZER * mudancas
-
-
-print("meia-vida | melhor semana  mudanças/semana | horas")
-for meia in (2, 4, 8):
-    horas = [total(s, 2, meia) for s in range(HORIZONTE)]
-    s = horas.index(min(horas))
-    ritmo = 2 * 0.5 ** (s / meia)
-    print(f"{meia:9} | {s:13} {ritmo:16.2f} | {horas[s]:4.0f} (já: {horas[0]:.0f})")
-print("nunca trocar:", COLABORAR * HORIZONTE)
-print("corte:", (COLABORAR - MANTER) / REFAZER, "por semana")
-```
+Nunca trocar custa $20 \cdot 52 = 1{.}040$ horas, em qualquer das três linhas.
 
 ```svg alt="Curva azul que cai de duas mudanças por semana até quase zero em vinte semanas. Ela cruza a linha vermelha do corte, em 0,475, perto da semana 8, onde está escrito trocar aqui" legenda="Siga a curva azul. Acima da linha vermelha, colaborar sai mais barato do que refazer. Abaixo dela, servir sai mais barato."
 <svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><text x="14" y="22" font-size="15" fill="#a9b7c6" text-anchor="start">mudanças no contrato por semana</text><path d="M46 34V196H392" stroke="#a9b7c6" stroke-width="2" fill="none"/><path d="M46 158.0H390" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 6"/><polyline points="46.0,36.0 63.0,61.5 80.0,82.9 97.0,100.9 114.0,116.0 131.0,128.7 148.0,139.4 165.0,148.4 182.0,156.0 199.0,162.4 216.0,167.7 233.0,172.2 250.0,176.0 267.0,179.2 284.0,181.9 301.0,184.1 318.0,186.0 335.0,187.6 352.0,188.9 369.0,190.1 386.0,191.0" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M187.0 158.0V196" stroke="#facc15" stroke-width="2.5"/><circle cx="187.0" cy="158.0" r="7" fill="#facc15"/><text x="384" y="146.0" font-size="15" fill="#fb8b8b" text-anchor="end">corte: 0,475</text><text x="112" y="86" font-size="15" fill="#6aaeff" text-anchor="start">o contrato se acalma</text><text x="46" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">0</text><text x="114" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">4</text><text x="182" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">8</text><text x="250" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">12</text><text x="318" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">16</text><text x="386" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">20</text><text x="179.03199999999998" y="186" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">trocar aqui</text><text x="218" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">semanas de colaboração</text></svg>
 ```
 
+Refaça a linha do meio. Trocando na semana 8, colaborar custa $8 \cdot 20 = 160$ horas, construir custa 120, manter por 44 semanas custa 44, e ainda são esperadas 2,9 mudanças a 40 horas, perto de 115. A soma dá 439.
+
 Compare as linhas. Quando a descoberta é rápida, com meia-vida de duas semanas, o melhor é trocar na semana 4. Quando é lenta, com oito, o melhor é esperar até a 17. Nos três casos o ritmo no momento certo é quase o mesmo, perto de meia mudança por semana. A data muda muito, e o sinal quase não muda. É por isso que o cartão da parte curta traz os dois: uma data para ninguém esquecer e uma condição para decidir.
 
-Olhe também a última linha da tabela. Com descoberta lenta, servir **já** custa 1.085 horas, mais do que colaborar o ano inteiro, 1.040. Publicar cedo demais pode ser pior do que nunca publicar.
+Olhe também a última coluna da tabela, na linha de baixo. Com descoberta lenta, servir **já** custa 1.085 horas, mais do que colaborar o ano inteiro, 1.040. Publicar cedo demais pode ser pior do que nunca publicar.
 
 ::: limite Onde a conta engana
 Os números são inventados, e três coisas ficaram de fora. O serviço pode atender um terceiro time, o que aumenta muito o valor de trocar. Uma mudança depois de pronto pode custar 4 ou 400 horas, conforme quem já depende dela. E, se ninguém registra as mudanças, o ritmo cai só no papel.
@@ -197,28 +183,15 @@ Duas semanas de silêncio, portanto, acontecem com frequência por sorte. Para q
 O modelo tem um furo conhecido. Mudanças de contrato vêm em grupo, porque uma descoberta puxa outra. Com eventos agrupados, o silêncio engana ainda mais. Uma defesa é olhar para o motivo além do número: se a última mudança veio de um caso que nunca tinha aparecido, ainda há casos por aparecer. Outra é provocar o contrato: antes de publicar, os dois times passam uma manhã tentando quebrá-lo com os pedidos mais estranhos do ano anterior.
 
 ## Ensinar também tem hora de parar, e ela depende da base
-Na facilitação, o benefício vem depois. Suponha que cada semana de aula custe 10 horas, somando os dois times, e que dominar a prática valha 12 horas por semana pelo resto do ano. A habilidade cresce depressa no começo e devagar depois. A velocidade depende do que o time já sabia e de quem está com a mão na massa.
+Na facilitação, o benefício vem depois. Suponha que cada semana de aula custe 10 horas, somando os dois times, e que dominar a prática valha 12 horas por semana pelo resto do ano. A habilidade cresce depressa no começo e devagar depois. A velocidade depende do que o time já sabia e de quem está com a mão na massa. Chame de $a$ essa velocidade: depois de $s$ semanas de prática, a habilidade é $1 - e^{-a\,s}$. Com $a = 0{,}25$ e dez semanas, são $1 - e^{-2{,}5}$, ou 92%.
 
-```python rodar
-from math import exp
+A tabela compara todas as semanas possíveis de parada em um ano e mostra a que deixa mais horas ganhas, já descontadas as horas de aula.
 
-ANO, CUSTO, VALOR = 52, 10, 12  # semanas; horas por semana
-
-
-def saldo(semanas, aprende):
-    """Horas ganhas no ano menos horas gastas ensinando."""
-    ganho = 0
-    for s in range(1, ANO + 1):
-        pratica = min(s, semanas)
-        ganho += VALOR * (1 - exp(-aprende * pratica))
-    return ganho - CUSTO * semanas
-
-
-print("aprende/semana | parar em  sabe fazer  saldo")
-for nome, aprende in [("com base", 0.25), ("sem base", 0.08), ("vê fazer", 0.02)]:
-    s = max(range(ANO + 1), key=lambda x: saldo(x, aprende))
-    print(f"{nome:9} {aprende:4} | {s:8} {1 - exp(-aprende * s):11.0%} {saldo(s, aprende):6.0f}")
-```
+| Time | Quanto aprende por semana | Melhor semana para parar | Habilidade nesse ponto | Saldo no ano |
+|---|---|---|---|---|
+| Com base | 0,25 | 10 | 92% | 444 horas |
+| Sem base | 0,08 | 16 | 72% | 240 horas |
+| Só vê fazer | 0,02 | 6 | 11% | 7 horas |
 
 Três retratos. O time **com base** para na semana 10, já com 92% da habilidade, e o ano fecha com folga. O time **sem base** precisa de 16 semanas, chega a 72% e ganha pouco mais da metade: a falta de absorção de Szulanski virou horas. O terceiro time só **vê fazer**: quem facilita resolve, e ele assiste. O modelo manda parar na semana 6 com quase nada aprendido e quase nada ganho.
 
@@ -232,7 +205,7 @@ Colaborar custa tempo dos dois lados, e o tempo de um time é o mesmo para todas
 Por isso o limite útil é sobre **quantas colaborações ao mesmo tempo** um time aceita. Se cada uma pede dez horas semanais de duas pessoas, três colaborações levam trinta horas, e o time de cinco pessoas perdeu quase uma pessoa inteira para conversas que, isoladas, pareciam razoáveis. O assunto geral do trabalho em andamento está em [aula:wip]. Aqui a regra de bolso da aula é uma colaboração por vez, duas em caso declarado, e a terceira só começa quando uma termina.
 
 ## Um serviço com gente no meio fica lento antes de ficar cheio
-Falta olhar o caso mais comum de serviço que não é serviço: o pedido por fila, respondido por uma pessoa. Suponha que os pedidos cheguem sem hora marcada e que cada resposta leve um tempo variável, em média $1/\mu$. Se chegam $\lambda$ pedidos por dia, a ocupação é $\rho = \lambda/\mu$. No modelo de fila mais conhecido, com uma pessoa atendendo e tempos de chegada e de resposta exponenciais, a espera média antes de ser atendido é
+Falta olhar o caso mais comum de serviço que não é serviço: o pedido por fila, respondido por uma pessoa. Suponha que os pedidos cheguem sem hora marcada e que cada resposta demore ora mais, ora menos, em média $1/\mu$. Se chegam $\lambda$ pedidos por dia, a ocupação é $\rho = \lambda/\mu$. No modelo de fila mais conhecido, com uma pessoa atendendo e tempos de chegada e de resposta exponenciais, a espera média antes de ser atendido é
 
 $$ W_q = \frac{\rho}{1-\rho}\cdot\frac{1}{\mu} $$
 

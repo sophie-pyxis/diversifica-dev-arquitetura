@@ -120,7 +120,7 @@ Before going on, make a prediction about your own area. Of every ten problems th
 
 # rodar
 ## Filing away silences as much as punishing: the sum behind the decision to speak
-The first pass used invented multipliers to show a direction. Now build the reason. A person knows about a problem and weighs three things:
+The first pass used invented numbers to show a direction. Now build the reason. A person knows about a problem and weighs three things:
 
 - the chance $c$ that the warning leads to a repair, times the value $B$ that the repair has for them;
 - the chance $k$ of suffering some punishment, times the size $P$ of that punishment;
@@ -140,24 +140,15 @@ With $k=0$, the condition for speaking becomes $cB>e$, or $c>e/B$. If $c\le e/B$
 For the second, the balance under the manager who punishes is $cB-kP-e$. The balance under the one who never punishes, with $c'$, is $c'B-e=(c-kP/B)B-e=cB-kP-e$. The two are equal, and so is the decision. The condition $c'\ge 0$ guarantees that $c'$ is still a chance.
 :::
 
-In words: each unit of punishment has an equivalent amount of neglect. The program puts numbers on the three managers of the first pass. The values are invented.
+In words: each unit of punishment has an equivalent amount of neglect. The table puts numbers on the three managers of the first pass. The repair is worth 10, the punishment weighs 20 and the effort costs 1. The values are invented.
 
-```python rodar
-def balance(repair, punish, gain=10, loss=20, effort=1):
-    """Compares what is gained with what speaking costs."""
-    return repair * gain - punish * loss - effort
+| The manager | Chance of repair | Chance of punishment | Balance for someone thinking of speaking | The person |
+|---|---|---|---|---|
+| Punishes | 50% | 30% | 0.5 × 10 − 0.3 × 20 − 1 = −2 | stays silent |
+| Files away | 5% | 2% | 0.05 × 10 − 0.02 × 20 − 1 = −0.9 | stays silent |
+| Investigates | 70% | 2% | 0.7 × 10 − 0.02 × 20 − 1 = 5.6 | speaks |
 
-
-managers = {
-    "punishes": (0.5, 0.30),
-    "files away": (0.05, 0.02),
-    "investigates": (0.7, 0.02),
-}
-for name, (repair, punish) in managers.items():
-    result = balance(repair, punish)
-    decision = "speaks" if result > 0 else "stays silent"
-    print(f"{name}: balance {result:+.1f}, the person {decision}")
-```
+Change one number at a time, on paper. If the manager who files things away began to repair 15% of the problems, the balance would be 1.5 − 0.4 − 1 = 0.1, and the person would start to speak.
 
 The manager who punishes repairs half the problems, and the person stays silent. The one who files things away hardly punishes, and the person stays silent too, because the warning leads to a repair 5% of the time and does not even pay for the effort. This changes the diagnosis. "Nobody here is punished for speaking" can be true in a mute company.
 
@@ -172,16 +163,13 @@ The model assumes a person who does the sum. Many people speak out of duty, with
 ## Eighty per cent on each floor becomes forty per cent at the top
 Now follow the warning upwards. Suppose each level passes on what it heard with chance $r$, without consulting the others. After $n$ levels, $r^n$ arrives.
 
-```python rodar
-for passes in (0.95, 0.9, 0.8):
-    row = [f"{passes**n:.0%}" for n in (1, 2, 3, 4, 5)]
-    print(f"each level passes on {passes:.0%}: " + ", ".join(row))
+| Each level passes on | 1 level | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| 95% | 95% | 90% | 86% | 81% | 77% |
+| 90% | 90% | 81% | 73% | 66% | 59% |
+| 80% | 80% | 64% | 51% | 41% | 33% |
 
-four = 0.8**4
-direct = 0.3
-print(f"four levels: {four:.0%} of the warnings arrive")
-print(f"with a second path that carries 30%: {1 - (1 - four) * (1 - direct):.0%}")
-```
+Now add a second path, which carries 30% of the warnings straight to the top. With four levels at 80%, a warning is lost on the first path 59% of the time and on the second 70% of the time. It disappears only when both fail: 0.59 × 0.70 ≈ 0.41. The other 59% of the time, it arrives.
 
 ```svg alt="Five stacked bars, from bottom to top: who knows, 100 per cent; team lead, 80; manager, 64; head of department, 51; director, 41. A dashed green line joins the base straight to the top" legenda="Read from the bottom up. Each level passes on 80% of what it heard, and the top receives 41%. The dashed line is a path that does not go through the same people: with it, even a weak one, the chance rises to 59%."
 <svg viewBox="0 0 400 304" font-family="system-ui"><rect width="400" height="304" fill="#0f1419"/><text x="14" y="282" fill="#e6edf3" font-size="15" text-anchor="start" font-weight="700">Who knows</text><rect x="124" y="262" width="190" height="28" rx="5" fill="#6aaeff"/><text x="322" y="282" fill="#e6edf3" font-size="16" text-anchor="start">100%</text><path d="M58 256V240" stroke="#a9b7c6" stroke-width="2.5"/><path d="M52 242h12l-6 -9z" fill="#a9b7c6"/><text x="14" y="224" fill="#e6edf3" font-size="15" text-anchor="start" font-weight="700">Team lead</text><rect x="124" y="204" width="152" height="28" rx="5" fill="#6aaeff"/><text x="284" y="224" fill="#e6edf3" font-size="16" text-anchor="start">80%</text><path d="M58 198V182" stroke="#a9b7c6" stroke-width="2.5"/><path d="M52 184h12l-6 -9z" fill="#a9b7c6"/><text x="14" y="166" fill="#e6edf3" font-size="15" text-anchor="start" font-weight="700">Manager</text><rect x="124" y="146" width="122" height="28" rx="5" fill="#6aaeff"/><text x="254" y="166" fill="#e6edf3" font-size="16" text-anchor="start">64%</text><path d="M58 140V124" stroke="#a9b7c6" stroke-width="2.5"/><path d="M52 126h12l-6 -9z" fill="#a9b7c6"/><text x="14" y="108" fill="#e6edf3" font-size="15" text-anchor="start" font-weight="700">Head of dept</text><rect x="124" y="88" width="97" height="28" rx="5" fill="#6aaeff"/><text x="229" y="108" fill="#e6edf3" font-size="16" text-anchor="start">51%</text><path d="M58 82V66" stroke="#a9b7c6" stroke-width="2.5"/><path d="M52 68h12l-6 -9z" fill="#a9b7c6"/><text x="14" y="50" fill="#e6edf3" font-size="15" text-anchor="start" font-weight="700">Director</text><rect x="124" y="30" width="78" height="28" rx="5" fill="#facc15"/><text x="210" y="50" fill="#e6edf3" font-size="16" text-anchor="start">41%</text><path d="M364 276H386V44H262" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="7 5"/><path d="M264 37v14l-11 -7z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M364 276H386V44H262"/></circle><text x="388" y="22" fill="#34d399" font-size="15" text-anchor="end" font-weight="700">second path</text></svg>
@@ -189,7 +177,7 @@ print(f"with a second path that carries 30%: {1 - (1 - four) * (1 - direct):.0%}
 
 Nobody in this sum is dishonest. Each manager passes on four warnings out of five, which anyone would call transparent. With four levels, the directors receive 41%. The cut is larger where the hierarchy is taller, without anybody having decided to hide anything.
 
-The last line shows the defence: a second path, even a weak one. A channel that carries only 30% of warnings straight to the top raises the chance from 41% to 59%. Its value lies in failing for different reasons. If both paths go through the same person, the sum does not hold.
+The defence is a second path, even a weak one. A channel that carries only 30% of warnings straight to the top raises the chance from 41% to 59%. Its value lies in failing for different reasons. If both paths go through the same person, the sum does not hold.
 
 The board that investigated Columbia compared NASA with the United States naval reactors programme. Among the elements of the reactors' success, it listed the timely communication of problems by redundant paths and the insistence on airing minority opinions [@caib2003, p. 182]. The formula above is the argument behind the adjective "redundant".
 
@@ -208,20 +196,14 @@ We have $p_0<p$ exactly when $s>f$. If $s=f$, silence teaches nothing, and $p_0=
 The formula is Bayes' rule applied to the event "no warning", with $f<1$ so that it can occur without a problem. Divide $p_0$ by $p$ and compare with 1: $p_0<p$ is equivalent to $1-s<p(1-s)+(1-p)(1-f)$. Move $p(1-s)$ to the left: $(1-p)(1-s)<(1-p)(1-f)$. Since $1-p>0$, this is $1-s<1-f$, or $s>f$. When $s$ and $f$ are equal, every step becomes an equality, and $p_0=p$.
 :::
 
-The program starts from a risk of 30% and changes only the team's candour, with no false alarms.
+The table starts from a risk of 30% and changes only the team's candour, with no false alarms.
 
-```python rodar
-def after_silence(before, would_warn, false_alarm=0.0):
-    problem = before * (1 - would_warn)
-    fine = (1 - before) * (1 - false_alarm)
-    return problem / (problem + fine)
-
-
-before = 0.30
-for would_warn in (0.95, 0.60, 0.20, 0.0):
-    p = after_silence(before, would_warn)
-    print(f"if there is a problem, {would_warn:.0%} would warn: green leaves {p:.0%} of risk")
-```
+| If there is a problem, the chance that somebody warns is | There is a problem and nobody warned | There is no problem | Risk left with a green dashboard |
+|---|---|---|---|
+| 95% | 0.30 × 0.05 = 0.015 | 0.70 | 0.015 ÷ 0.715 ≈ 2% |
+| 60% | 0.30 × 0.40 = 0.12 | 0.70 | 0.12 ÷ 0.82 ≈ 15% |
+| 20% | 0.30 × 0.80 = 0.24 | 0.70 | 0.24 ÷ 0.94 ≈ 26% |
+| 0% | 0.30 × 1 = 0.30 | 0.70 | 0.30 ÷ 1 = 30% |
 
 ```svg alt="Curve falling from left to right. With no candour at all, the initial risk of 30 per cent remains. With a 20 per cent chance of a warning, 26. With 60, 15. With 95, 2" legenda="Every point has the same dashboard, green. On the left, it tells you nothing. Only on the right, where somebody would have spoken, does green reassure. The initial risk of 30% is invented."
 <svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><path d="M56 38V222H384" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M56 222H378" stroke="#2b3a4a"/><text x="50" y="227" fill="#a9b7c6" font-size="15" text-anchor="end">0%</text><path d="M56 166H378" stroke="#2b3a4a"/><text x="50" y="171" fill="#a9b7c6" font-size="15" text-anchor="end">10%</text><path d="M56 110H378" stroke="#2b3a4a"/><text x="50" y="115" fill="#a9b7c6" font-size="15" text-anchor="end">20%</text><path d="M56 54H378" stroke="#2b3a4a"/><text x="50" y="59" fill="#a9b7c6" font-size="15" text-anchor="end">30%</text><text x="56" y="243" fill="#a9b7c6" font-size="15" text-anchor="middle">0%</text><text x="120" y="243" fill="#a9b7c6" font-size="15" text-anchor="middle">20%</text><text x="184" y="243" fill="#a9b7c6" font-size="15" text-anchor="middle">40%</text><text x="248" y="243" fill="#a9b7c6" font-size="15" text-anchor="middle">60%</text><text x="312" y="243" fill="#a9b7c6" font-size="15" text-anchor="middle">80%</text><text x="376" y="243" fill="#a9b7c6" font-size="15" text-anchor="middle">100%</text><path d="M56 54.0L62 56.4L69 58.8L75 61.2L82 63.6L88 66.1L94 68.6L101 71.2L107 73.8L114 76.4L120 79.0L126 81.7L133 84.4L139 87.2L146 89.9L152 92.8L158 95.6L165 98.5L171 101.5L178 104.4L184 107.5L190 110.5L197 113.6L203 116.8L210 119.9L216 123.2L222 126.5L229 129.8L235 133.2L242 136.6L248 140.0L254 143.6L261 147.1L267 150.8L274 154.5L280 158.2L286 162.0L293 165.9L299 169.8L306 173.7L312 177.8L318 181.9L325 186.1L331 190.3L338 194.6L344 199.0L350 203.4L357 208.0L363 212.6L370 217.2L376 222.0" fill="none" stroke="#34d399" stroke-width="4"/><circle cx="120" cy="79" r="8" fill="#fb8b8b"/><text x="132" y="71" fill="#e6edf3" font-size="16" text-anchor="start" font-weight="700">26%: hardly anyone reports</text><circle cx="248" cy="140" r="8" fill="#facc15"/><text x="260" y="132" fill="#e6edf3" font-size="16" text-anchor="start" font-weight="700">15%</text><circle cx="360" cy="210" r="8" fill="#6aaeff"/><text x="326" y="220" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">2%</text><text x="12" y="22" fill="#e6edf3" font-size="15" text-anchor="start">risk left when the dashboard is green</text><text x="216" y="268" fill="#e6edf3" font-size="15" text-anchor="middle">chance of a warning, if there is a problem</text></svg>
@@ -232,50 +214,20 @@ The same green dashboard leaves 2% of risk in a candid team and 26% in a team th
 One rule sums up the result, and it already existed in practice. In the naval reactors programme, leaders repeat that when no minority opinion is present, the responsibility for a thorough examination falls to management [@caib2003, p. 183]. Silence does not close the question. It changes who has to ask it.
 
 ## How many problems did nobody report? Two lists let you estimate
-In the first pass, the model knew there were ten problems. In real life, the second column does not appear. You can estimate it with a technique created to count animals, **capture and recapture**, using two lists made independently. One is the team's warnings. The other comes from a search that does not depend on warnings: an audit of a random sample, for example.
+In the first pass, the case told you there were ten problems. In real life, nobody knows the total, and the hidden part does not appear. You can estimate it with a technique created to count animals, **capture and recapture**, using two lists made independently. One is the team's warnings. The other comes from a search that does not depend on warnings: an audit of a random sample, for example.
 
-The idea fits into a proportion. If the audit found 25 problems and 10 of them had already been reported, the team reports about 10 in 25, or 40%. If it reported 40 in all, and that is 40% of the total, the total is near 100. The formula is $\hat N=n_1 n_2/m$, with $m$ for those that appear on both lists. The program uses Chapman's corrected version, better in small samples, and repeats the experiment 2,000 times with a known total.
+The idea fits into a proportion. If the audit found 25 problems and 10 of them had already been reported, the team reports about 10 in 25, or 40%. If it reported 40 in all, and that is 40% of the total, the total is near 100. The formula is $\hat N=n_1 n_2/m$, with $m$ for those that appear on both lists. The table uses Chapman's corrected version, better in small samples. To see how much the estimate varies, we repeated the experiment 2,000 times with a known total of 100 problems, a team that reports each one with a chance of 40% and an audit that finds each one with a chance of 25%.
 
-```python rodar
-from random import Random
+| Step | Sum | Result |
+|---|---|---|
+| Found by at least one list | 40 + 25 − 10 | 55 |
+| Estimated total, with the correction | (40 + 1) × (25 + 1) ÷ (10 + 1) − 1 | about 96 |
+| On neither list | 96 − 55 | about 41 |
+| Range of 95% of the 2,000 repetitions, with 100 real problems | random draws made on a computer | from 68 to 154 |
 
+You can feel this variation at a table. Put 100 beans in a jar, mark 40, mix them and take out 25. Count the marked ones, do the sum in the second row and repeat a few times.
 
-def simulate(problems, p_team, p_audit, seed):
-    draw = Random(seed)
-    team = audit = both = 0
-    for _ in range(problems):
-        a = draw.random() < p_team
-        b = draw.random() < p_audit
-        team += a
-        audit += b
-        both += a and b
-    return team, audit, both
-
-
-def chapman(team, audit, both):
-    return (team + 1) * (audit + 1) / (both + 1) - 1
-
-
-t, a, m = 40, 25, 10
-total = chapman(t, a, m)
-print(f"team {t}, audit {a}, on both lists {m}")
-print(f"estimated total {total:.0f}, on neither list {total - (t + a - m):.0f}")
-
-
-def repeat(times):
-    results = [chapman(*simulate(100, 0.4, 0.25, seed)) for seed in range(times)]
-    return sorted(results)
-
-
-results = repeat(2000)
-print(
-    f"in 2000 simulations with 100 problems, "
-    f"95% of the results lie between {results[50]:.0f} "
-    f"and {results[1949]:.0f}"
-)
-```
-
-Read the last lines together. The sum points to about 41 problems that are on neither list, and that is big news. The range runs from 68 to 154 in total, and that calls for modesty. The technique answers "half of it is hidden" better than "it is 41".
+Read the last two rows of the table together. The sum points to about 41 problems that are on neither list, and that is big news. The range runs from 68 to 154 in total, and that calls for modesty. The technique answers "half of it is hidden" better than "it is 41".
 
 ::: limite When the sum lies
 It assumes that the two lists are independent. If the most visible problems appear on both, the overlap grows and the estimate comes out **low**: more is hidden than it seems. If the audit looks precisely where the team did not, it comes out high. And "the same problem" has to be recognised on both lists, which requires somebody to compare case by case.
@@ -290,28 +242,19 @@ How do you take the noise out? If a fraction $g$ of the "no" answers becomes "ye
 
 $$ t=\frac{y-g}{1-g} $$
 
-```python rodar
-from math import sqrt
+An example with invented numbers: 400 people, noise of 20% on the "no" answers and 28% of records marked "yes".
 
+| Question | Sum | Result |
+|---|---|---|
+| What is the rate of genuine reports? | (0.28 − 0.20) ÷ (1 − 0.20) = 0.08 ÷ 0.80 | 10% |
+| How many records say "yes"? | 0.28 × 400 | 112 |
+| How many are genuine reports? | 0.10 × 400 | 40 |
+| How many are noise? | 20% of the 360 people who said "no" | 72 |
+| Of every 100 records with "yes", how many are reports? | 40 ÷ 112 | about 36 |
 
-def rate(recorded_yes, noise):
-    """Removes the noise added on purpose to 'no' answers."""
-    return (recorded_yes - noise) / (1 - noise)
+The 95% margin comes from $1.96\sqrt{0.28\times 0.72/400}\,/\,0.80\approx 0.055$, or about 6 points.
 
-
-noise = 0.20
-people = 400
-recorded_yes = 0.28
-true_rate = rate(recorded_yes, noise)
-error = sqrt(recorded_yes * (1 - recorded_yes) / people)
-error = error / (1 - noise)
-print(f"recorded as yes: {recorded_yes:.0%}")
-print(f"estimated rate: {true_rate:.0%}, plus or minus {1.96 * error:.0%}")
-genuine = true_rate / recorded_yes
-print(f"of every 100 records with yes, {100 * genuine:.0f} are genuine reports")
-```
-
-The price is in the margin. With 400 people, the rate of 10% comes with 6 points on each side, more than it would have without noise. And the last line is the reason for it all: only 36 of every 100 records with a "yes" are genuine reports. No record accuses anyone. That is why the method serves to measure and to decide where to act as a whole, and **not** to punish a person. Whoever uses the noise to promise protection and then treats the record as a complaint destroys both.
+The price is in the margin. With 400 people, the rate of 10% comes with 6 points on each side, more than it would have without noise. And the last row of the table is the reason for it all: only 36 of every 100 records with a "yes" are genuine reports. No record accuses anyone. That is why the method serves to measure and to decide where to act as a whole, and **not** to punish a person. Whoever uses the noise to promise protection and then treats the record as a complaint destroys both.
 
 # linhas
 ## The question "who?" arrives before the question "what?", and this has happened on the record
