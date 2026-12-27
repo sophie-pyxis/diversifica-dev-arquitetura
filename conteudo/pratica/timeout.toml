@@ -1,0 +1,1062 @@
+[nomes]
+prazo = "limit"
+prazos = "limits"
+responde = "responds"
+buscar = "fetch"
+resposta = "answer"
+respostas = "answers"
+nome = "name"
+servico = "service"
+servicos = "services"
+diario = "diary"
+resultado = "result"
+principal = "main"
+agora = "now"
+medidas = "measurements"
+medida = "measurement"
+gasto = "spent"
+sobra = "left"
+pedidos = "requests"
+pedido = "request"
+tarefa = "task"
+Ana = "Ana"
+turma = "course"
+notas = "marks"
+foto = "photo"
+guardado = "stored"
+'sem tempo' = "out of time"
+'sem resposta' = "no answer"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import asyncio
+
+responde = False
+prazo = 0.05
+
+async def buscar(responde):
+    if not responde:
+        await asyncio.Event().wait()
+    return "ônibus às 8h10"
+
+async def perguntar():
+    return "sem resposta"
+
+resposta = asyncio.run(perguntar())
+print(resposta)
+'''
+solucao = '''
+import asyncio
+
+responde = False
+prazo = 0.05
+
+async def buscar(responde):
+    if not responde:
+        await asyncio.Event().wait()
+    return "ônibus às 8h10"
+
+async def perguntar():
+    try:
+        async with asyncio.timeout(prazo):
+            return await buscar(responde)
+    except TimeoutError:
+        return "sem resposta"
+
+resposta = asyncio.run(perguntar())
+print(resposta)
+'''
+usa = ['asyncio.timeout(']
+nomes = { perguntar = "ask", 'ônibus às 8h10' = "bus at 8.10" }
+[[exercicios.casos]]
+espera = { resposta = '"sem resposta"' }
+[[exercicios.casos]]
+da = { responde = 'True', prazo = '10' }
+espera = { resposta = '"ônibus às 8h10"' }
+[exercicios.pt]
+titulo = "Pôr prazo em uma pergunta"
+pedido = "Quando `responde` é falso, `buscar` fica parada para sempre. Complete `perguntar`: chame `buscar(responde)` com o prazo `prazo`, em segundos. Se o prazo acabar, devolva `\"sem resposta\"`."
+dica = "O `async with asyncio.timeout(prazo):` fica dentro do `try`, e o `except TimeoutError` fica do lado de fora do bloco."
+explica = "O `return` de dentro do bloco funciona: o prazo é desligado na saída, e nada sobra rodando. Quem escreve a chamada escolhe o prazo, porque só esse lado sabe quanto pode esperar."
+[exercicios.en]
+titulo = "Putting a limit on a question"
+pedido = "When `responds` is false, `fetch` stands still for ever. Complete `ask`: call `fetch(responds)` with the time limit `limit`, in seconds. If the time runs out, return `\"no answer\"`."
+dica = "The `async with asyncio.timeout(limit):` goes inside the `try`, and the `except TimeoutError` stays outside the block."
+explica = "The `return` inside the block works: the timer is switched off on the way out, and nothing is left running. Whoever writes the call chooses the limit, because only that side knows how long it can wait."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import asyncio
+
+chamadas = 3
+conexoes = {"abertas": 0, "usadas": 0}
+
+async def buscar():
+    conexoes["abertas"] += 1
+    conexoes["usadas"] += 1
+    await asyncio.Event().wait()
+    conexoes["abertas"] -= 1
+
+async def principal():
+    for _ in range(chamadas):
+        try:
+            async with asyncio.timeout(0.02):
+                await buscar()
+        except TimeoutError:
+            pass
+
+asyncio.run(principal())
+print(conexoes)
+'''
+solucao = '''
+import asyncio
+
+chamadas = 3
+conexoes = {"abertas": 0, "usadas": 0}
+
+async def buscar():
+    conexoes["abertas"] += 1
+    conexoes["usadas"] += 1
+    try:
+        await asyncio.Event().wait()
+    finally:
+        conexoes["abertas"] -= 1
+
+async def principal():
+    for _ in range(chamadas):
+        try:
+            async with asyncio.timeout(0.02):
+                await buscar()
+        except TimeoutError:
+            pass
+
+asyncio.run(principal())
+print(conexoes)
+'''
+nomes = { chamadas = "calls", conexoes = "connections", abertas = "open_now", usadas = "used" }
+[[exercicios.casos]]
+espera = { conexoes = '{"abertas": 0, "usadas": 3}' }
+[[exercicios.casos]]
+da = { chamadas = '1' }
+espera = { conexoes = '{"abertas": 0, "usadas": 1}' }
+[[exercicios.casos]]
+da = { chamadas = '0' }
+espera = { conexoes = '{"abertas": 0, "usadas": 0}' }
+[exercicios.pt]
+titulo = "Devolver a conexão em qualquer final"
+pedido = "Cada prazo esgotado deixa uma conexão aberta. Garanta que `buscar` sempre devolva a conexão, mesmo quando é cancelada."
+dica = "O cancelamento chega ao `await` como uma exceção. Qual parte do `try` roda em qualquer saída?"
+explica = "Sem a limpeza, um serviço lento esvazia o seu conjunto de conexões, e a pane do vizinho vira a sua. Um `with` faz o mesmo papel do `finally` quando a biblioteca oferece um."
+[exercicios.en]
+titulo = "Giving the connection back at any ending"
+pedido = "Each time the limit runs out, a connection is left open. Make sure that `fetch` always gives the connection back, even when it is cancelled."
+dica = "Cancellation reaches the `await` as an exception. Which part of a `try` runs on any way out?"
+explica = "Without the clean-up, a slow service drains your connection pool, and your neighbour's outage becomes yours. A `with` plays the same part as `finally` when the library offers one."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+chegou = 100
+prazo_total = 30
+momentos = [100, 112, 130, 145]
+
+def quanto_sobra(chegou, prazo_total, agora):
+    return prazo_total
+
+sobras = [quanto_sobra(chegou, prazo_total, agora) for agora in momentos]
+print(sobras)
+'''
+solucao = '''
+chegou = 100
+prazo_total = 30
+momentos = [100, 112, 130, 145]
+
+def quanto_sobra(chegou, prazo_total, agora):
+    return max(0, chegou + prazo_total - agora)
+
+sobras = [quanto_sobra(chegou, prazo_total, agora) for agora in momentos]
+print(sobras)
+'''
+nomes = { chegou = "arrived", prazo_total = "total_limit", momentos = "moments", quanto_sobra = "time_left", sobras = "remainders" }
+[[exercicios.casos]]
+espera = { sobras = '[30, 18, 0, 0]' }
+[[exercicios.casos]]
+da = { chegou = '0', prazo_total = '5', momentos = '[4, 5, 6]' }
+espera = { sobras = '[1, 0, 0]' }
+[[exercicios.casos]]
+da = { momentos = '[]' }
+espera = { sobras = '[]' }
+[exercicios.pt]
+titulo = "Quanto tempo ainda resta?"
+pedido = "O pedido chegou no segundo `chegou` e tem `prazo_total` segundos. Faça `quanto_sobra` devolver o que resta no momento `agora`, sem nunca ficar negativo."
+dica = "Primeiro descubra a hora em que o pedido perde o sentido. Depois subtraia a hora de agora."
+explica = "`chegou + prazo_total` é o deadline, uma hora fixa. Passar essa hora adiante evita erro de conta: cada etapa calcula o que sobra sem saber quanto as anteriores gastaram. Entre máquinas diferentes, os relógios divergem, e por isso muitos sistemas enviam o tempo restante."
+[exercicios.en]
+titulo = "How much time is left?"
+pedido = "The request arrived at second `arrived` and has `total_limit` seconds. Make `time_left` return what remains at the moment `now`, never going below zero."
+dica = "First work out the time at which the request loses its purpose. Then subtract the time now."
+explica = "`arrived + total_limit` is the deadline, a fixed time. Passing it on avoids sums going wrong: each stage works out what is left without knowing how much the earlier ones spent. Clocks differ between machines, so many systems send the remaining time instead."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import asyncio
+
+responde = False
+prazo = 0.05
+guardado = {"valor": 21}
+
+async def buscar(responde):
+    if not responde:
+        await asyncio.Event().wait()
+    return 27
+
+async def temperatura():
+    try:
+        async with asyncio.timeout(prazo):
+            return await buscar(responde), "atual"
+    except TimeoutError:
+        return None, "indisponível"
+
+resultado = asyncio.run(temperatura())
+print(resultado)
+'''
+solucao = '''
+import asyncio
+
+responde = False
+prazo = 0.05
+guardado = {"valor": 21}
+
+async def buscar(responde):
+    if not responde:
+        await asyncio.Event().wait()
+    return 27
+
+async def temperatura():
+    try:
+        async with asyncio.timeout(prazo):
+            return await buscar(responde), "atual"
+    except TimeoutError:
+        if "valor" in guardado:
+            return guardado["valor"], "guardada"
+        return None, "indisponível"
+
+resultado = asyncio.run(temperatura())
+print(resultado)
+'''
+nomes = { valor = "value", temperatura = "temperature", atual = "current", guardada = "saved", 'indisponível' = "unavailable" }
+[[exercicios.casos]]
+espera = { resultado = '(21, "guardada")' }
+[[exercicios.casos]]
+da = { responde = 'True', prazo = '10' }
+espera = { resultado = '(27, "atual")' }
+[[exercicios.casos]]
+da = { guardado = '{}' }
+espera = { resultado = '(None, "indisponível")' }
+[[exercicios.casos]]
+da = { guardado = '{"valor": 0}' }
+espera = { resultado = '(0, "guardada")' }
+[exercicios.pt]
+titulo = "Usar o valor de antes"
+pedido = "Quando o prazo acaba e há um valor em `guardado`, devolva esse valor com a palavra `\"guardada\"`. Sem valor guardado, continue devolvendo `\"indisponível\"`."
+dica = "Pergunte se a chave existe, e não se o valor é verdadeiro. Zero grau é uma temperatura."
+explica = "Responder com um dado mais velho é um plano B útil para previsão do tempo, e perigoso para saldo de conta. Por isso a origem viaja junto: a tela pode escrever \"medida das 14h\" e a pessoa decide se serve."
+[exercicios.en]
+titulo = "Using the earlier value"
+pedido = "When the time runs out and there is a value in `stored`, return that value with the word `\"saved\"`. With no stored value, keep returning `\"unavailable\"`."
+dica = "Ask whether the key exists, not whether the value is true. Zero degrees is a temperature."
+explica = "Answering with older data is a useful plan B for a weather forecast, and a dangerous one for an account balance. That is why the origin travels with it: the screen can say \"measured at 2 pm\" and the person decides whether it will do."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+etapas = [("turma", 1), ("notas", 5), ("foto", 1)]
+prazo_total = 4
+limite = 2
+
+def atender(etapas, prazo_total, limite):
+    gasto = 0
+    diario = []
+    for nome, demora in etapas:
+        prazo = limite
+        if prazo <= 0:
+            diario.append((nome, "nem chama"))
+        elif demora <= prazo:
+            gasto += demora
+            diario.append((nome, "ok"))
+        else:
+            gasto += prazo
+            diario.append((nome, "sem tempo"))
+    return diario, gasto
+
+diario, gasto = atender(etapas, prazo_total, limite)
+print(diario, gasto)
+'''
+solucao = '''
+etapas = [("turma", 1), ("notas", 5), ("foto", 1)]
+prazo_total = 4
+limite = 2
+
+def atender(etapas, prazo_total, limite):
+    gasto = 0
+    diario = []
+    for nome, demora in etapas:
+        prazo = min(limite, prazo_total - gasto)
+        if prazo <= 0:
+            diario.append((nome, "nem chama"))
+        elif demora <= prazo:
+            gasto += demora
+            diario.append((nome, "ok"))
+        else:
+            gasto += prazo
+            diario.append((nome, "sem tempo"))
+    return diario, gasto
+
+diario, gasto = atender(etapas, prazo_total, limite)
+print(diario, gasto)
+'''
+nomes = { etapas = "stages", prazo_total = "total_limit", limite = "cap", atender = "serve", demora = "duration", 'nem chama' = "not called" }
+[[exercicios.casos]]
+espera = { diario = '[("turma", "ok"), ("notas", "sem tempo"), ("foto", "ok")]', gasto = '4' }
+[[exercicios.casos]]
+da = { etapas = '[("turma", 5), ("notas", 5), ("foto", 1)]' }
+espera = { diario = '[("turma", "sem tempo"), ("notas", "sem tempo"), ("foto", "nem chama")]', gasto = '4' }
+[[exercicios.casos]]
+da = { etapas = '[("turma", 2), ("notas", 2)]', prazo_total = '3' }
+espera = { diario = '[("turma", "ok"), ("notas", "sem tempo")]', gasto = '3' }
+[[exercicios.casos]]
+da = { etapas = '[]' }
+espera = { diario = '[]', gasto = '0' }
+[exercicios.pt]
+titulo = "Dois limites ao mesmo tempo"
+pedido = "O tempo aqui é simulado: `demora` diz quanto cada etapa levaria. Cada chamada pode usar até `limite` segundos, e o pedido inteiro até `prazo_total`. Mude o cálculo de `prazo` para respeitar os dois."
+dica = "Vale o menor entre o limite da chamada e o que ainda sobra do total."
+explica = "O limite por chamada impede que uma etapa gaste tudo. O total protege a pessoa que espera. Quando não sobra nada, não chamar é melhor: o outro serviço nem começa um trabalho que ninguém vai ler."
+[exercicios.en]
+titulo = "Two limits at once"
+pedido = "Time is simulated here: `duration` says how long each stage would take. Each call may use up to `cap` seconds, and the whole request up to `total_limit`. Change how `limit` is worked out so that both are respected."
+dica = "Use the smaller of the cap for the call and what is still left of the total."
+explica = "The cap per call stops one stage from spending everything. The total protects the person who is waiting. When nothing is left, not calling is better: the other service does not even start work that nobody will read."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import asyncio
+
+servicos = {"turma": True, "notas": False, "foto": True}
+prazo = 0.05
+
+async def buscar(nome, prontos):
+    if not servicos[nome]:
+        await asyncio.Event().wait()
+    prontos[nome] = f"{nome} ok"
+
+async def montar_tela():
+    prontos = {}
+    for nome in servicos:
+        if servicos[nome]:
+            await buscar(nome, prontos)
+    return prontos
+
+tela = asyncio.run(montar_tela())
+print(tela)
+'''
+solucao = '''
+import asyncio
+
+servicos = {"turma": True, "notas": False, "foto": True}
+prazo = 0.05
+
+async def buscar(nome, prontos):
+    if not servicos[nome]:
+        await asyncio.Event().wait()
+    prontos[nome] = f"{nome} ok"
+
+async def montar_tela():
+    prontos = {}
+    try:
+        async with asyncio.timeout(prazo):
+            await asyncio.gather(*[buscar(nome, prontos) for nome in servicos])
+    except TimeoutError:
+        prontos["completa"] = False
+    return prontos
+
+tela = asyncio.run(montar_tela())
+print(tela)
+'''
+usa = ['asyncio.timeout(', 'gather(']
+nomes = { prontos = "ready", montar_tela = "build_screen", tela = "screen", completa = "complete" }
+[[exercicios.casos]]
+espera = { tela = '{"turma": "turma ok", "foto": "foto ok", "completa": False}' }
+[[exercicios.casos]]
+da = { servicos = '{"turma": True, "notas": True}', prazo = '10' }
+espera = { tela = '{"turma": "turma ok", "notas": "notas ok"}' }
+[[exercicios.casos]]
+da = { servicos = '{"foto": False}' }
+espera = { tela = '{"completa": False}' }
+[exercicios.pt]
+titulo = "Um prazo para a tela inteira"
+pedido = "Na vida real, você não sabe antes quem vai responder. Troque o laço que espia `servicos` por três buscas simultâneas com um prazo só. Se o prazo acabar, acrescente `\"completa\": False` e devolva o que já chegou."
+dica = "Um `asyncio.gather` dentro de um `asyncio.timeout`. Quem termina já gravou em `prontos`."
+explica = "Quando o prazo acaba, o `gather` é cancelado e cancela as buscas que faltam. O que foi gravado no dicionário continua lá. Se você usasse só a lista que o `gather` devolve, perderia também as respostas boas."
+[exercicios.en]
+titulo = "One limit for the whole screen"
+pedido = "In real life, you do not know in advance who will answer. Replace the loop that peeks at `services` with simultaneous fetches under a single limit. If the time runs out, add `\"complete\": False` and return what has already arrived."
+dica = "One `asyncio.gather` inside one `asyncio.timeout`. Whoever finishes has already written to `ready`."
+explica = "When the time runs out, `gather` is cancelled and it cancels the remaining fetches. What was written to the dictionary stays there. If you used only the list that `gather` returns, you would lose the good answers too."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import asyncio
+
+fechou_a_tela = True
+diario = []
+
+async def baixar(liberado):
+    diario.append("começou")
+    try:
+        await liberado.wait()
+        diario.append("baixou")
+    finally:
+        diario.append("limpou")
+
+async def principal():
+    liberado = asyncio.Event()
+    tarefa = asyncio.create_task(baixar(liberado))
+    await asyncio.sleep(0)
+    if fechou_a_tela:
+        diario.append("ignorado")
+    liberado.set()
+    await tarefa
+
+asyncio.run(principal())
+print(diario)
+'''
+solucao = '''
+import asyncio
+
+fechou_a_tela = True
+diario = []
+
+async def baixar(liberado):
+    diario.append("começou")
+    try:
+        await liberado.wait()
+        diario.append("baixou")
+    finally:
+        diario.append("limpou")
+
+async def principal():
+    liberado = asyncio.Event()
+    tarefa = asyncio.create_task(baixar(liberado))
+    await asyncio.sleep(0)
+    if fechou_a_tela:
+        tarefa.cancel()
+    else:
+        liberado.set()
+    try:
+        await tarefa
+    except asyncio.CancelledError:
+        diario.append("cancelado")
+
+asyncio.run(principal())
+print(diario)
+'''
+usa = ['.cancel()']
+nomes = { fechou_a_tela = "closed_the_screen", baixar = "download", liberado = "released", 'começou' = "started", baixou = "downloaded", limpou = "cleaned", ignorado = "ignored", cancelado = "cancelled" }
+[[exercicios.casos]]
+espera = { diario = '["começou", "limpou", "cancelado"]' }
+[[exercicios.casos]]
+da = { fechou_a_tela = 'False' }
+espera = { diario = '["começou", "baixou", "limpou"]' }
+[exercicios.pt]
+titulo = "A pessoa fechou a tela"
+pedido = "Quando `fechou_a_tela` é verdadeiro, ninguém mais quer o arquivo. Cancele a tarefa com `tarefa.cancel()`, espere que ela termine a limpeza e anote `\"cancelado\"`. Quando é falso, o download segue até o fim."
+dica = "`cancel()` só pede. O `await tarefa` seguinte levanta `asyncio.CancelledError`, que você trata com `except`."
+explica = "O prazo é uma forma de cancelar; a desistência da pessoa é outra, e o caminho de limpeza é o mesmo. Esperar a tarefa depois de cancelar garante que o `finally` já rodou quando você segue adiante."
+[exercicios.en]
+titulo = "The person closed the screen"
+pedido = "When `closed_the_screen` is true, nobody wants the file any more. Cancel the task with `task.cancel()`, wait for it to finish cleaning up and note `\"cancelled\"`. When it is false, the download carries on to the end."
+dica = "`cancel()` only asks. The `await task` that follows raises `asyncio.CancelledError`, which you handle with `except`."
+explica = "A time limit is one way to cancel; a person giving up is another, and the clean-up path is the same. Waiting for the task after cancelling guarantees that the `finally` has already run by the time you move on."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import asyncio
+
+responde = False
+prazo = 0.05
+
+async def buscar(responde):
+    try:
+        if not responde:
+            await asyncio.Event().wait()
+        return ["prova na sexta"]
+    except asyncio.CancelledError:
+        return []
+
+async def avisos():
+    try:
+        async with asyncio.timeout(prazo):
+            return "ok", await buscar(responde)
+    except TimeoutError:
+        return "sem tempo", None
+
+resultado = asyncio.run(avisos())
+print(resultado)
+'''
+solucao = '''
+import asyncio
+
+responde = False
+prazo = 0.05
+
+async def buscar(responde):
+    try:
+        if not responde:
+            await asyncio.Event().wait()
+        return ["prova na sexta"]
+    except asyncio.CancelledError:
+        print("busca interrompida")
+        raise
+
+async def avisos():
+    try:
+        async with asyncio.timeout(prazo):
+            return "ok", await buscar(responde)
+    except TimeoutError:
+        return "sem tempo", None
+
+resultado = asyncio.run(avisos())
+print(resultado)
+'''
+nomes = { 'prova na sexta' = "test on Friday", 'busca interrompida' = "fetch interrupted", avisos = "notices" }
+[[exercicios.casos]]
+espera = { resultado = '("sem tempo", None)' }
+[[exercicios.casos]]
+da = { responde = 'True', prazo = '10' }
+espera = { resultado = '("ok", ["prova na sexta"])' }
+[exercicios.pt]
+titulo = "Sem avisos, ou sem resposta?"
+pedido = "O serviço não respondeu, e a tela diz `ok` com uma lista vazia, como se não houvesse provas. Conserte `buscar` sem mexer em `avisos`. Pode registrar a interrupção, mas o cancelamento precisa seguir."
+dica = "Quem captura `CancelledError` e devolve um valor engole o pedido de parar. Qual palavra sozinha passa a exceção adiante?"
+explica = "Desde o Python 3.8, `CancelledError` não é filha de `Exception`, para que um `except Exception` não a engula por acidente. O `except:` sem nome ainda engole. Se você só quer limpar, prefira `finally`."
+[exercicios.en]
+titulo = "No notices, or no answer?"
+pedido = "The service did not answer, and the screen says `ok` with an empty list, as if there were no tests. Fix `fetch` without touching `notices`. You may record the interruption, but the cancellation has to carry on."
+dica = "Whoever catches `CancelledError` and returns a value swallows the request to stop. Which single word passes the exception on?"
+explica = "Since Python 3.8, `CancelledError` is not a child of `Exception`, so that an `except Exception` does not swallow it by accident. A bare `except:` still does. If you only want to clean up, choose `finally`."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import asyncio
+
+responde = False
+prazo = 0.05
+
+async def buscar(responde):
+    if not responde:
+        await asyncio.Event().wait()
+    return "aberto"
+
+async def biblioteca():
+    async with asyncio.timeout(prazo):
+        try:
+            return await buscar(responde)
+        except TimeoutError:
+            return "não sei"
+
+resposta = asyncio.run(biblioteca())
+print(resposta)
+'''
+solucao = '''
+import asyncio
+
+responde = False
+prazo = 0.05
+
+async def buscar(responde):
+    if not responde:
+        await asyncio.Event().wait()
+    return "aberto"
+
+async def biblioteca():
+    try:
+        async with asyncio.timeout(prazo):
+            return await buscar(responde)
+    except TimeoutError:
+        return "não sei"
+
+resposta = asyncio.run(biblioteca())
+print(resposta)
+'''
+nomes = { aberto = "open", biblioteca = "library", 'não sei' = "not sure" }
+[[exercicios.casos]]
+espera = { resposta = '"não sei"' }
+[[exercicios.casos]]
+da = { responde = 'True', prazo = '10' }
+espera = { resposta = '"aberto"' }
+[exercicios.pt]
+titulo = "O except que nunca pega"
+pedido = "Há um `except TimeoutError`, e mesmo assim o programa para com `TimeoutError`. Conserte sem apagar nenhuma das partes."
+dica = "Dentro do bloco, o que chega ao `await` é `CancelledError`. Quem transforma isso em `TimeoutError`, e em que momento?"
+explica = "A troca de exceção acontece na saída do `async with`. Por isso o `try` precisa estar do lado de fora. Um teste com um serviço que nunca responde mostra o erro na hora; sem esse teste, ele aparece na primeira pane."
+[exercicios.en]
+titulo = "The except that never catches"
+pedido = "There is an `except TimeoutError`, and still the program stops with `TimeoutError`. Fix it without deleting any of the parts."
+dica = "Inside the block, what reaches the `await` is `CancelledError`. Who turns it into `TimeoutError`, and at what moment?"
+explica = "The exception changes on the way out of the `async with`. That is why the `try` has to be on the outside. A test with a service that never answers shows the error at once; without that test, it appears during the first outage."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+config = {"prazo_ms": 2000}
+demoras = [0.3, 1.9, 2.5, 60]
+
+def chamar(demora, prazo):
+    if demora <= prazo:
+        return "ok", demora
+    return "sem tempo", prazo
+
+def rodar(demoras, config):
+    prazo = config["prazo_ms"]
+    return [chamar(demora, prazo) for demora in demoras]
+
+resultado = rodar(demoras, config)
+print(resultado)
+'''
+solucao = '''
+config = {"prazo_ms": 2000}
+demoras = [0.3, 1.9, 2.5, 60]
+
+def chamar(demora, prazo):
+    if demora <= prazo:
+        return "ok", demora
+    return "sem tempo", prazo
+
+def rodar(demoras, config):
+    prazo = config["prazo_ms"] / 1000
+    return [chamar(demora, prazo) for demora in demoras]
+
+resultado = rodar(demoras, config)
+print(resultado)
+'''
+nomes = { prazo_ms = "limit_ms", demoras = "durations", chamar = "call", demora = "duration", rodar = "run_all" }
+[[exercicios.casos]]
+espera = { resultado = '[("ok", 0.3), ("ok", 1.9), ("sem tempo", 2.0), ("sem tempo", 2.0)]' }
+[[exercicios.casos]]
+da = { config = '{"prazo_ms": 500}' }
+espera = { resultado = '[("ok", 0.3), ("sem tempo", 0.5), ("sem tempo", 0.5), ("sem tempo", 0.5)]' }
+[[exercicios.casos]]
+da = { demoras = '[]' }
+espera = { resultado = '[]' }
+[exercicios.pt]
+titulo = "Um prazo de 33 minutos"
+pedido = "O tempo é simulado, em segundos. A configuração diz 2000 milissegundos, mas a chamada de 60 segundos passa sem ser cortada. Conserte em `rodar`."
+dica = "`chamar` compara `demora` com `prazo`. As duas medidas estão na mesma unidade?"
+explica = "Dois mil segundos são mais de meia hora: na prática, não há prazo. O nome `prazo_ms` ajudou a achar o defeito. Ponha a unidade no nome e converta uma vez só, na leitura da configuração. Vale o mesmo para `asyncio.timeout`, que conta em segundos, e o `setTimeout` do JavaScript, em milissegundos."
+[exercicios.en]
+titulo = "A limit of 33 minutes"
+pedido = "Time is simulated, in seconds. The configuration says 2000 milliseconds, but the 60-second call goes through without being cut. Fix it in `run_all`."
+dica = "`call` compares `duration` with `limit`. Are the two in the same unit?"
+explica = "Two thousand seconds is more than half an hour: in practice, there is no limit. The name `limit_ms` helped to find the fault. Put the unit in the name and convert only once, when reading the configuration. The same goes for `asyncio.timeout`, which counts in seconds, and JavaScript's `setTimeout`, in milliseconds."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import asyncio
+
+partes = {"produto": True, "opiniões": False, "sugestões": True}
+prazo = 0.05
+
+async def buscar(parte):
+    if not partes[parte]:
+        await asyncio.Event().wait()
+    return f"{parte} ok"
+
+async def montar():
+    return {}
+
+resultado = asyncio.run(montar())
+print(resultado)
+'''
+solucao = '''
+import asyncio
+
+partes = {"produto": True, "opiniões": False, "sugestões": True}
+prazo = 0.05
+
+async def buscar(parte):
+    if not partes[parte]:
+        await asyncio.Event().wait()
+    return f"{parte} ok"
+
+async def com_prazo(parte):
+    try:
+        async with asyncio.timeout(prazo):
+            return await buscar(parte)
+    except TimeoutError:
+        return None
+
+async def montar():
+    valores = await asyncio.gather(*[com_prazo(parte) for parte in partes])
+    pagina = dict(zip(partes, valores))
+    codigo = 504 if pagina["produto"] is None else 200
+    return codigo, pagina
+
+resultado = asyncio.run(montar())
+print(resultado)
+'''
+nomes = { partes = "parts", parte = "part", produto = "product", 'opiniões' = "reviews", 'sugestões' = "suggestions", montar = "build", com_prazo = "with_limit", valores = "values", pagina = "page", codigo = "code" }
+[[exercicios.casos]]
+espera = { resultado = '(200, {"produto": "produto ok", "opiniões": None, "sugestões": "sugestões ok"})' }
+[[exercicios.casos]]
+da = { partes = '{"produto": False, "opiniões": True}' }
+espera = { resultado = '(504, {"produto": None, "opiniões": "opiniões ok"})' }
+[[exercicios.casos]]
+da = { partes = '{"produto": True}' }
+espera = { resultado = '(200, {"produto": "produto ok"})' }
+[exercicios.pt]
+titulo = "O que é essencial e o que é enfeite"
+pedido = "Busque todas as `partes` ao mesmo tempo, cada uma com o seu prazo. Quem não responde vira `None`. Devolva `(codigo, pagina)`: o código é 504 se faltar `\"produto\"`, e 200 nos outros casos."
+dica = "Uma corrotina para uma parte com prazo, um `gather` para todas e um `zip` com os nomes."
+explica = "Separar o essencial do opcional é uma decisão de produto, escrita em uma linha de código. Sem opiniões, a loja ainda vende. O 504 diz que um serviço de trás não respondeu a tempo, uma pista diferente do 500."
+[exercicios.en]
+titulo = "What is essential and what is decoration"
+pedido = "Fetch all the `parts` at the same time, each with its own limit. Whoever does not answer becomes `None`. Return `(code, page)`: the code is 504 if `\"product\"` is missing, and 200 otherwise."
+dica = "One coroutine for one part with a limit, one `gather` for all and one `zip` with the names."
+explica = "Separating the essential from the optional is a product decision, written in one line of code. Without reviews, the shop still sells. The 504 says that a service behind yours did not answer in time, a different clue from a 500."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+from collections import deque
+
+pedidos = [("p1", 100), ("p2", 150), ("p3", 250), ("p4", 260)]
+custo = 100
+
+def trabalhar(pedidos, custo):
+    fila = deque(pedidos)
+    agora = 0
+    feitos, descartados = [], []
+    while fila:
+        nome, prazo = fila.popleft()
+        agora += custo
+        feitos.append(nome)
+    return feitos, descartados, agora
+
+feitos, descartados, agora = trabalhar(pedidos, custo)
+print(feitos, descartados, agora)
+'''
+solucao = '''
+from collections import deque
+
+pedidos = [("p1", 100), ("p2", 150), ("p3", 250), ("p4", 260)]
+custo = 100
+
+def trabalhar(pedidos, custo):
+    fila = deque(pedidos)
+    agora = 0
+    feitos, descartados = [], []
+    while fila:
+        nome, prazo = fila.popleft()
+        if agora + custo > prazo:
+            descartados.append(nome)
+            continue
+        agora += custo
+        feitos.append(nome)
+    return feitos, descartados, agora
+
+feitos, descartados, agora = trabalhar(pedidos, custo)
+print(feitos, descartados, agora)
+'''
+nomes = { custo = "cost", trabalhar = "work", fila = "queue", feitos = "finished", descartados = "discarded" }
+[[exercicios.casos]]
+espera = { feitos = '["p1", "p3"]', descartados = '["p2", "p4"]', agora = '200' }
+[[exercicios.casos]]
+da = { custo = '50' }
+espera = { feitos = '["p1", "p2", "p3", "p4"]', descartados = '[]', agora = '200' }
+[[exercicios.casos]]
+da = { pedidos = '[("p1", 99), ("p2", 100)]' }
+espera = { feitos = '["p2"]', descartados = '["p1"]', agora = '100' }
+[[exercicios.casos]]
+da = { pedidos = '[]' }
+espera = { feitos = '[]', descartados = '[]', agora = '0' }
+[exercicios.pt]
+titulo = "Não cozinhe para quem já foi embora"
+pedido = "Cada pedido traz a hora em que deixa de fazer sentido, em ms, e todo trabalho custa `custo`. Antes de começar, descarte o pedido que não ficaria pronto a tempo. Descartar não gasta tempo."
+dica = "Ele ficaria pronto em `agora + custo`. Ficar pronto exatamente no prazo ainda vale."
+explica = "Sem o descarte, o servidor cheio gasta a força toda em respostas que ninguém lê, e os pedidos novos também se atrasam. Descartar cedo é o que permite sair do congestionamento. Repare que p2 desistiu, e p3 foi salvo por isso."
+[exercicios.en]
+titulo = "Do not cook for someone who has left"
+pedido = "Each request carries the time at which it stops making sense, in ms, and every job costs `cost`. Before starting, discard any request that would not be ready in time. Discarding takes no time."
+dica = "It would be ready at `now + cost`. Being ready exactly at the limit still counts."
+explica = "Without discarding, a full server spends all its strength on answers nobody reads, and new requests are late too. Discarding early is what gets you out of the jam. Notice that p2 was dropped, and p3 was saved by that."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+prazo_total = 3000
+prazo = 800
+pausa = 200
+
+def quantas_cabem(prazo_total, prazo, pausa):
+    return prazo_total // prazo
+
+tentativas = quantas_cabem(prazo_total, prazo, pausa)
+print(tentativas)
+'''
+solucao = '''
+prazo_total = 3000
+prazo = 800
+pausa = 200
+
+def quantas_cabem(prazo_total, prazo, pausa):
+    tentativas = 0
+    gasto = prazo
+    while gasto <= prazo_total:
+        tentativas += 1
+        gasto += pausa + prazo
+    return tentativas
+
+tentativas = quantas_cabem(prazo_total, prazo, pausa)
+print(tentativas)
+'''
+nomes = { prazo_total = "total_limit", pausa = "pause", quantas_cabem = "how_many_fit", tentativas = "attempts" }
+[[exercicios.casos]]
+espera = { tentativas = '3' }
+[[exercicios.casos]]
+da = { prazo_total = '2800' }
+espera = { tentativas = '3' }
+[[exercicios.casos]]
+da = { prazo_total = '2799' }
+espera = { tentativas = '2' }
+[[exercicios.casos]]
+da = { prazo_total = '700' }
+espera = { tentativas = '0' }
+[[exercicios.casos]]
+da = { pausa = '0', prazo_total = '1600' }
+espera = { tentativas = '2' }
+[[exercicios.casos]]
+da = { pausa = '1000', prazo_total = '3400' }
+espera = { tentativas = '2' }
+[exercicios.pt]
+titulo = "Quantas tentativas cabem no prazo?"
+pedido = "No pior caso, cada tentativa gasta o prazo inteiro, e há uma pausa entre uma e outra. Calcule quantas tentativas completas cabem em `prazo_total`. Não há pausa depois da última. Tudo em ms."
+dica = "Três tentativas têm duas pausas entre elas. Some uma tentativa por vez e pare quando passar do total."
+explica = "A conta simples, que esquece a pausa, promete tentativas que não cabem. Se o total não comporta nem uma, o certo é rever os números antes de publicar, e não descobrir na pane. A próxima aula deste nível sobre repetir pedidos usa esta mesma conta."
+[exercicios.en]
+titulo = "How many attempts fit in the limit?"
+pedido = "In the worst case, each attempt spends its whole limit, and there is a pause between one and the next. Work out how many full attempts fit in `total_limit`. There is no pause after the last one. Everything is in ms."
+dica = "Three attempts have two pauses between them. Add one attempt at a time and stop when you go over the total."
+explica = "The quick sum, which forgets the pause, promises attempts that do not fit. If the total cannot hold even one, the right thing is to review the numbers before you publish, not to find out during the outage. The lesson on repeating requests, later in this level, uses this same sum."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+medidas = [40, 45, 50, 60, 80, 95, 120, 180, 210, 4000]
+corte = 10
+folga = 20
+
+
+'''
+solucao = '''
+medidas = [40, 45, 50, 60, 80, 95, 120, 180, 210, 4000]
+corte = 10
+folga = 20
+
+def escolher_prazo(medidas, corte, folga):
+    if not medidas:
+        return None
+    for medida in sorted(medidas):
+        cortadas = sum(outra > medida for outra in medidas)
+        if cortadas * 100 <= corte * len(medidas):
+            return medida * (100 + folga) // 100
+
+prazo = escolher_prazo(medidas, corte, folga)
+print(prazo, "ms")
+
+'''
+nomes = { corte = "cut", folga = "slack", escolher_prazo = "choose_limit", cortadas = "dropped", outra = "other" }
+[[exercicios.casos]]
+espera = { prazo = '252' }
+[[exercicios.casos]]
+da = { corte = '0' }
+espera = { prazo = '4800' }
+[[exercicios.casos]]
+da = { corte = '50', folga = '0' }
+espera = { prazo = '80' }
+[[exercicios.casos]]
+da = { medidas = '[30, 30, 30]' }
+espera = { prazo = '36' }
+[[exercicios.casos]]
+da = { medidas = '[]' }
+espera = { prazo = 'None' }
+[exercicios.pt]
+titulo = "Um prazo tirado das medidas"
+pedido = "Escreva `escolher_prazo(medidas, corte, folga)`: ache a menor medida que, usada como prazo, cortaria no máximo `corte` por cento das respostas. Some `folga` por cento e devolva um inteiro, arredondado para baixo. Sem medidas, devolva `None`. Guarde em `prazo` o resultado dos dados do topo."
+dica = "Percorra as medidas em ordem e conte quantas são maiores que cada uma. Pare na primeira que servir."
+explica = "Com corte zero, a resposta que travou 4 segundos decide o prazo de todo mundo. Aceitar cortar uma em dez leva a 252 ms. Dez medidas são poucas para uma decisão de verdade: use milhares e refaça a conta quando o serviço mudar."
+[exercicios.en]
+titulo = "A limit taken from measurements"
+pedido = "Write `choose_limit(measurements, cut, slack)`: find the smallest measurement that, used as the limit, would cut at most `cut` per cent of the answers. Add `slack` per cent and return an integer, rounded down. With no measurements, return `None`. Store in `limit` the result for the data at the top."
+dica = "Go through the measurements in order and count how many are greater than each one. Stop at the first that will do."
+explica = "With a cut of zero, the answer that hung for 4 seconds decides the limit for everybody. Accepting to cut one in ten leads to 252 ms. Ten measurements are few for a real decision: use thousands and redo the sum when the service changes."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import asyncio
+
+etapas = [("reservar", True), ("cobrar", False), ("avisar", True)]
+prazo = 0.05
+conexoes = {"abertas": 0}
+
+async def executar(responde):
+    conexoes["abertas"] += 1
+    try:
+        if not responde:
+            await asyncio.Event().wait()
+    finally:
+        conexoes["abertas"] -= 1
+
+
+'''
+solucao = '''
+import asyncio
+
+etapas = [("reservar", True), ("cobrar", False), ("avisar", True)]
+prazo = 0.05
+conexoes = {"abertas": 0}
+
+async def executar(responde):
+    conexoes["abertas"] += 1
+    try:
+        if not responde:
+            await asyncio.Event().wait()
+    finally:
+        conexoes["abertas"] -= 1
+
+async def fazer_tudo(etapas, prazo):
+    feitas = []
+    atual = None
+    try:
+        async with asyncio.timeout(prazo):
+            for atual, responde in etapas:
+                await executar(responde)
+                feitas.append(atual)
+    except TimeoutError:
+        return {"feitas": feitas, "parou_em": atual}
+    return {"feitas": feitas, "parou_em": None}
+
+resultado = asyncio.run(fazer_tudo(etapas, prazo))
+print(resultado, conexoes)
+
+'''
+usa = ['asyncio.timeout(']
+nomes = { etapas = "stages", reservar = "book", cobrar = "charge", avisar = "notify", conexoes = "connections", abertas = "open_now", executar = "run_stage", fazer_tudo = "do_everything", feitas = "finished", atual = "current", parou_em = "stopped_at" }
+[[exercicios.casos]]
+espera = { resultado = '{"feitas": ["reservar"], "parou_em": "cobrar"}', conexoes = '{"abertas": 0}' }
+[[exercicios.casos]]
+da = { etapas = '[("reservar", True), ("cobrar", True)]', prazo = '10' }
+espera = { resultado = '{"feitas": ["reservar", "cobrar"], "parou_em": None}' }
+[[exercicios.casos]]
+da = { etapas = '[("reservar", False)]' }
+espera = { resultado = '{"feitas": [], "parou_em": "reservar"}' }
+[[exercicios.casos]]
+da = { etapas = '[]', prazo = '10' }
+espera = { resultado = '{"feitas": [], "parou_em": None}' }
+[exercicios.pt]
+titulo = "Desafio: até onde chegou?"
+pedido = "Escreva `fazer_tudo(etapas, prazo)`: execute as etapas uma depois da outra, com um prazo só para todas. Devolva `{\"feitas\": [...], \"parou_em\": nome}`, com `None` em `parou_em` se tudo acabou. Guarde em `resultado` a execução dos dados do topo."
+dica = "O `async with` abraça o laço inteiro. As variáveis criadas antes do `try` continuam disponíveis no `except`."
+explica = "Saber onde parou não diz se a etapa interrompida teve efeito: a cobrança pode ter sido feita e a resposta não ter voltado. Por isso `parou_em` é uma dúvida a investigar, e não uma etapa que falhou. A aula sobre chave de idempotência trata dessa dúvida."
+[exercicios.en]
+titulo = "Challenge: how far did it get?"
+pedido = "Write `do_everything(stages, limit)`: run the stages one after the other, with a single limit for them all. Return `{\"finished\": [...], \"stopped_at\": name}`, with `None` in `stopped_at` if everything finished. Store in `result` the run with the data at the top."
+dica = "The `async with` wraps the whole loop. Variables created before the `try` are still available in the `except`."
+explica = "Knowing where it stopped does not tell you whether the interrupted stage took effect: the charge may have been made and the answer never came back. So `stopped_at` is a doubt to investigate, not a stage that failed. The lesson on idempotency keys deals with that doubt."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2637. Promise Time Limit"
+url = "https://leetcode.com/problems/promise-time-limit/"
+nivel = 2
+pt = "Em JavaScript: pôr prazo em qualquer função assíncrona."
+en = "In JavaScript: put a time limit on any asynchronous function."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2715. Timeout Cancellation"
+url = "https://leetcode.com/problems/timeout-cancellation/"
+nivel = 1
+pt = "Em JavaScript: agendar uma chamada e poder desistir dela a tempo."
+en = "In JavaScript: schedule a call and be able to give it up in time."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2725. Interval Cancellation"
+url = "https://leetcode.com/problems/interval-cancellation/"
+nivel = 1
+pt = "Em JavaScript: parar um trabalho que se repete."
+en = "In JavaScript: stop a job that repeats itself."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2627. Debounce"
+url = "https://leetcode.com/problems/debounce/"
+nivel = 2
+pt = "Em JavaScript: cada chamada nova cancela a anterior que ainda esperava."
+en = "In JavaScript: each new call cancels the earlier one that was still waiting."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2650. Design Cancellable Function"
+url = "https://leetcode.com/problems/design-cancellable-function/"
+nivel = 3
+pt = "Em JavaScript: o cancelamento chega como exceção dentro da função, como no `asyncio`."
+en = "In JavaScript: the cancellation arrives as an exception inside the function, as in `asyncio`."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2622. Cache With Time Limit"
+url = "https://leetcode.com/problems/cache-with-time-limit/"
+nivel = 2
+pt = "Em JavaScript: cada valor guardado tem hora para perder a validade."
+en = "In JavaScript: each stored value has a time at which it expires."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1797. Design Authentication Manager"
+url = "https://leetcode.com/problems/design-authentication-manager/"
+nivel = 2
+pt = "Prazos com um relógio que chega como argumento, sem espera real."
+en = "Time limits with a clock that arrives as an argument, with no real waiting."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "630. Course Schedule III"
+url = "https://leetcode.com/problems/course-schedule-iii/"
+nivel = 3
+pt = "Quantos cursos cabem, se cada um tem duração e data limite."
+en = "How many courses fit, if each has a duration and a last day."
+[[katas]]
+plataforma = "Kattis"
+titulo = "Server"
+url = "https://open.kattis.com/problems/server"
+nivel = 1
+pt = "Quantas tarefas da fila cabem no tempo que o servidor tem hoje."
+en = "How many tasks in the queue fit in the time the server has today."
+[[katas]]
+plataforma = "Kattis"
+titulo = "Bank Queue"
+url = "https://open.kattis.com/problems/bank"
+nivel = 3
+pt = "Cada pessoa vai embora em um horário; escolher quem atender antes disso."
+en = "Each person leaves at a certain time; choose whom to serve before that."
+[[katas]]
+plataforma = "CSES"
+titulo = "Tasks and Deadlines"
+url = "https://cses.fi/problemset/task/1630"
+nivel = 2
+pt = "Ordenar tarefas com duração e deadline para terminar com mais folga."
+en = "Order tasks with a duration and a deadline so as to finish with the most time to spare."

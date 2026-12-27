@@ -1,0 +1,864 @@
+[nomes]
+segredo-de-teste = 'test-secret'
+segredo-antigo = 'old-test-secret'
+segredo-novo = 'new-test-secret'
+segredo = 'secret'
+segredos = 'secrets'
+assinar = 'sign'
+assinatura = 'signature'
+corpo = 'body'
+receber = 'receive'
+codigo = 'code'
+codigos = 'codes'
+evento = 'event'
+eventos = 'events'
+sacas = 'sacks'
+momento = 'moment'
+agora = 'now'
+parceiro = 'partner'
+vistos = 'seen'
+total = 'total'
+fazenda = 'farm'
+tentativa = 'attempt'
+tentativas = 'attempts'
+instante = 'instant'
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import hashlib
+import hmac
+
+segredo = b"segredo-de-teste"
+
+def assinar(corpo):
+    return "sha256=" + hashlib.sha256(corpo).hexdigest()
+
+print(assinar(b'{"sacas":12}'))
+'''
+solucao = '''
+import hashlib
+import hmac
+
+segredo = b"segredo-de-teste"
+
+def assinar(corpo):
+    return "sha256=" + hmac.new(segredo, corpo, hashlib.sha256).hexdigest()
+
+print(assinar(b'{"sacas":12}'))
+'''
+casos = [
+  { espera = { 'assinar(b"{}") == "sha256=" + hmac.new(segredo, b"{}", hashlib.sha256).hexdigest()' = 'True', 'len(assinar(b"{}"))' = '71' } },
+  { da = { segredo = 'b"segredo-novo"' }, espera = { 'assinar(b"") == "sha256=" + hmac.new(b"segredo-novo", b"", hashlib.sha256).hexdigest()' = 'True' } },
+]
+[exercicios.pt]
+titulo = "Um carimbo que qualquer um faz"
+pedido = "A cooperativa manda um resumo SHA-256 do corpo como assinatura. Só que qualquer pessoa sabe calcular esse resumo. Troque por um HMAC com o `segredo`, mantendo o prefixo `sha256=`. O segredo daqui é de teste; em um serviço, ele vem da configuração e nunca do código."
+dica = "Use `hmac.new(segredo, corpo, hashlib.sha256)` e termine com `hexdigest()`."
+explica = "O resumo sozinho mostra que o corpo não mudou por acidente. Quem altera de propósito recalcula o resumo. O prefixo diz qual conta foi usada, para um dia trocar de algoritmo sem confusão."
+[exercicios.en]
+titulo = "A stamp that anyone can make"
+pedido = "The co-operative sends a SHA-256 hash of the body as the signature. But anyone can calculate that hash. Replace it with an HMAC using the `secret`, keeping the prefix `sha256=`. The secret here is for testing; in a service, it comes from the configuration and never from the code."
+dica = "Use `hmac.new(secret, body, hashlib.sha256)` and finish with `hexdigest()`."
+explica = "The hash alone shows that the body did not change by accident. Someone who alters it on purpose calculates the hash again. The prefix says which calculation was used, so that one day you can change the algorithm without confusion."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import hashlib
+import hmac
+
+segredo = b"segredo-de-teste"
+
+def assinar(corpo):
+    return hmac.new(segredo, corpo, hashlib.sha256).hexdigest()
+
+def receber(corpo, assinatura):
+    if assinar(corpo) == assinatura:
+        return 200
+    return 401
+
+corpo = b'{"sacas":12}'
+print(receber(corpo, assinar(corpo)), receber(corpo, None))
+'''
+solucao = '''
+import hashlib
+import hmac
+
+segredo = b"segredo-de-teste"
+
+def assinar(corpo):
+    return hmac.new(segredo, corpo, hashlib.sha256).hexdigest()
+
+def receber(corpo, assinatura):
+    if assinatura is None:
+        return 401
+    if hmac.compare_digest(assinar(corpo), assinatura):
+        return 200
+    return 401
+
+corpo = b'{"sacas":12}'
+print(receber(corpo, assinar(corpo)), receber(corpo, None))
+'''
+usa = ['hmac.compare_digest(']
+casos = [
+  { espera = { 'receber(corpo, assinar(corpo))' = '200', 'receber(corpo, None)' = '401', 'receber(corpo, "")' = '401' } },
+  { da = { corpo = 'b""' }, espera = { 'receber(corpo, assinar(corpo))' = '200', 'receber(b"x", assinar(corpo))' = '401' } },
+]
+[exercicios.pt]
+titulo = "Comparar sem dar pistas"
+pedido = "O programa acerta as respostas, mas compara com `==`, que pode parar na primeira letra diferente e revelar pelo tempo quanto já está certo. Use `hmac.compare_digest`. Ele não aceita `None`, então recuse antes quem não mandou assinatura. Em um serviço, ela viria de um cabeçalho do pedido."
+dica = "Primeiro um `if` para `None`, que devolve 401. Depois a comparação nova."
+explica = "Um cabeçalho ausente é a tentativa mais comum de quem testa o endereço. Sem o primeiro `if`, ela viraria um erro 500, e o remetente legítimo continuaria tentando contra um defeito seu."
+[exercicios.en]
+titulo = "Comparing without giving hints"
+pedido = "The program gets the answers right, but it compares with `==`, which may stop at the first different letter and reveal through timing how much is already right. Use `hmac.compare_digest`. It does not accept `None`, so first refuse anyone who sent no signature. In a service, it would come from a request header."
+dica = "First an `if` for `None`, which returns 401. Then the new comparison."
+explica = "A missing header is the most common attempt by someone probing the address. Without the first `if`, it would become a 500 error, and a genuine sender would keep trying against a defect of yours."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+def proximo_passo(codigo):
+    if codigo == 200:
+        return "entregue"
+    return "tentar de novo"
+
+print([proximo_passo(c) for c in (200, None, 503, 404)])
+'''
+solucao = '''
+def proximo_passo(codigo):
+    if codigo is None or codigo == 429 or codigo >= 500:
+        return "tentar de novo"
+    if 200 <= codigo < 300:
+        return "entregue"
+    return "parar"
+
+print([proximo_passo(c) for c in (200, None, 503, 404)])
+'''
+nomes = { proximo_passo = 'next_step', 'tentar de novo' = 'try again', entregue = 'delivered', parar = 'stop' }
+casos = [
+  { espera = { '[proximo_passo(c) for c in (200, None, 503, 404)]' = '["entregue", "tentar de novo", "tentar de novo", "parar"]' } },
+  { espera = { 'proximo_passo(204)' = '"entregue"', 'proximo_passo(429)' = '"tentar de novo"', 'proximo_passo(400)' = '"parar"', 'proximo_passo(302)' = '"parar"' } },
+]
+[exercicios.pt]
+titulo = "Vale a pena insistir?"
+pedido = "O remetente insiste em tudo que não é 200, até em um 204, que também é sucesso. Mude `proximo_passo`: qualquer código de 200 a 299 é `\"entregue\"`; sem resposta (`None`), 429 e 500 para cima pedem `\"tentar de novo\"`; o resto manda `\"parar\"`. Esses códigos são os que a biblioteca de HTTP devolveria."
+dica = "Trate o `None` antes de comparar números. O `or` para no primeiro verdadeiro."
+explica = "Um 400 repetido dá sempre 400. Há serviços que insistem também em 404, porque o parceiro pode estar no meio de uma publicação. O importante é a regra estar escrita e ter um limite."
+[exercicios.en]
+titulo = "Is it worth insisting?"
+pedido = "The sender insists on everything that is not 200, even a 204, which is a success too. Change `next_step`: any code from 200 to 299 is `\"delivered\"`; no response (`None`), 429 and 500 upwards call for `\"try again\"`; the rest says `\"stop\"`. These codes are what the HTTP library would return."
+dica = "Deal with `None` before comparing numbers. The `or` stops at the first true one."
+explica = "A repeated 400 always gives 400. Some services insist on 404 too, because the partner may be in the middle of a release. What matters is that the rule is written down and has a limit."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import hashlib
+import hmac
+
+segredo = b"segredo-de-teste"
+
+def assinar(momento, corpo):
+    return hmac.new(segredo, corpo, hashlib.sha256).hexdigest()
+
+def receber(corpo, momento, assinatura, agora):
+    if not hmac.compare_digest(assinar(momento, corpo), assinatura):
+        return 401
+
+    return 200
+
+print(receber(b"{}", 1000, assinar(1000, b"{}"), 1100))
+'''
+solucao = '''
+import hashlib
+import hmac
+
+segredo = b"segredo-de-teste"
+
+def assinar(momento, corpo):
+    return hmac.new(segredo, f"{momento}.".encode() + corpo, hashlib.sha256).hexdigest()
+
+def receber(corpo, momento, assinatura, agora):
+    if not hmac.compare_digest(assinar(momento, corpo), assinatura):
+        return 401
+    if abs(agora - momento) > 300:
+        return 401
+    return 200
+
+print(receber(b"{}", 1000, assinar(1000, b"{}"), 1100))
+'''
+casos = [
+  { espera = { 'receber(b"{}", 1000, assinar(1000, b"{}"), 1300)' = '200', 'receber(b"{}", 1000, assinar(1000, b"{}"), 1301)' = '401' } },
+  { espera = { 'receber(b"{}", 5000, assinar(1000, b"{}"), 5000)' = '401', 'receber(b"{}", 1000, assinar(1000, b"{}"), 600)' = '401' } },
+]
+[exercicios.pt]
+titulo = "O recado copiado da semana passada"
+pedido = "Alguém guardou uma entrega antiga e a reenvia com a assinatura certa. Assine o momento junto com o corpo, no formato `momento.corpo`, e recuse o que estiver a mais de 300 segundos de `agora`. O relógio é um parâmetro; no serviço seria `time.time()`, e o momento viajaria em um cabeçalho."
+dica = "Junte bytes com `+`: `f\"{momento}.\".encode() + corpo`. Use `abs` para a distância."
+explica = "Se o momento fosse só um cabeçalho, sem entrar na assinatura, quem copiou poderia trocá-lo por um novo. O `abs` também recusa horas do futuro, sinal de relógio errado ou de fraude."
+[exercicios.en]
+titulo = "The note copied last week"
+pedido = "Somebody kept an old delivery and sends it again with the right signature. Sign the moment together with the body, in the format `moment.body`, and refuse anything more than 300 seconds away from `now`. The clock is a parameter; in the service it would be `time.time()`, and the moment would travel in a header."
+dica = "Join bytes with `+`: `f\"{moment}.\".encode() + body`. Use `abs` for the distance."
+explica = "If the moment were only a header, left out of the signature, whoever copied it could swap it for a new one. The `abs` also refuses times in the future, a sign of a wrong clock or of fraud."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import hashlib
+import hmac
+
+segredos = [b"segredo-novo", b"segredo-antigo"]
+
+def assinar(segredo, corpo):
+    return hmac.new(segredo, corpo, hashlib.sha256).hexdigest()
+
+def confere(corpo, assinatura):
+    return hmac.compare_digest(assinar(segredos[0], corpo), assinatura)
+
+print(confere(b"{}", assinar(b"segredo-antigo", b"{}")))
+'''
+solucao = '''
+import hashlib
+import hmac
+
+segredos = [b"segredo-novo", b"segredo-antigo"]
+
+def assinar(segredo, corpo):
+    return hmac.new(segredo, corpo, hashlib.sha256).hexdigest()
+
+def confere(corpo, assinatura):
+    return any(hmac.compare_digest(assinar(s, corpo), assinatura) for s in segredos)
+
+print(confere(b"{}", assinar(b"segredo-antigo", b"{}")))
+'''
+nomes = { confere = 'matches' }
+casos = [
+  { espera = { 'confere(b"{}", assinar(b"segredo-antigo", b"{}"))' = 'True', 'confere(b"{}", assinar(b"segredo-novo", b"{}"))' = 'True', 'confere(b"{}", assinar(b"x", b"{}"))' = 'False' } },
+  { da = { segredos = '[b"segredo-novo"]' }, espera = { 'confere(b"{}", assinar(b"segredo-antigo", b"{}"))' = 'False' } },
+  { da = { segredos = '[]' }, espera = { 'confere(b"{}", assinar(b"x", b"{}"))' = 'False' } },
+]
+[exercicios.pt]
+titulo = "Trocar o segredo sem parar as entregas"
+pedido = "O segredo foi trocado, mas o remetente ainda assina algumas entregas com o antigo, e elas são recusadas. Mude `confere` para aceitar qualquer segredo da lista. Os dois são de teste; em um serviço, os segredos válidos viriam de um cofre de senhas."
+dica = "`any` com uma compreensão testa todos e devolve `True` se um servir."
+explica = "A troca tem três passos: aceitar os dois, passar a assinar com o novo, e só então tirar o antigo. Com a lista vazia, `any` dá falso, e nada entra: é a falha segura."
+[exercicios.en]
+titulo = "Changing the secret without stopping deliveries"
+pedido = "The secret was changed, but the sender still signs some deliveries with the old one, and they are refused. Change `matches` to accept any secret on the list. Both are for testing; in a service, the valid secrets would come from a secrets vault."
+dica = "`any` with a comprehension tries them all and returns `True` if one works."
+explica = "The change has three steps: accept both, start signing with the new one, and only then remove the old one. With an empty list, `any` is false and nothing gets in: that is failing safe."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+parceiros = {
+    "fazenda": {"ativo": True, "eventos": ["colheita", "chuva"]},
+    "moinho": {"ativo": True, "eventos": ["colheita"]},
+    "mercado": {"ativo": False, "eventos": ["colheita"]},
+}
+
+def destinos(tipo):
+    return [nome for nome, p in parceiros.items()]
+
+print(destinos("colheita"))
+'''
+solucao = '''
+parceiros = {
+    "fazenda": {"ativo": True, "eventos": ["colheita", "chuva"]},
+    "moinho": {"ativo": True, "eventos": ["colheita"]},
+    "mercado": {"ativo": False, "eventos": ["colheita"]},
+}
+
+def destinos(tipo):
+    return [nome for nome, p in parceiros.items() if p["ativo"] and tipo in p["eventos"]]
+
+print(destinos("colheita"))
+'''
+nomes = { parceiros = 'partners', ativo = 'active', colheita = 'harvest', chuva = 'rain', moinho = 'mill', mercado = 'market', destinos = 'targets', tipo = 'kind', nome = 'name', geada = 'frost' }
+casos = [
+  { espera = { 'destinos("colheita")' = '["fazenda", "moinho"]', 'destinos("chuva")' = '["fazenda"]', 'destinos("geada")' = '[]' } },
+  { da = { parceiros = '{}' }, espera = { 'destinos("chuva")' = '[]' } },
+]
+[exercicios.pt]
+titulo = "Cada parceiro com o seu assunto"
+pedido = "Hoje todo evento vai para todo mundo, até para o mercado, que está suspenso. Mude `destinos` para devolver só os parceiros ativos que pediram aquele tipo de evento. Em um serviço, esse cadastro seria uma tabela, com um endereço e um segredo por parceiro."
+dica = "São duas condições na mesma compreensão, ligadas por `and`."
+explica = "Mandar só o que foi pedido reduz a carga e protege dados: um parceiro não deve receber informação de que não precisa. A escolha do evento faz parte do contrato."
+[exercicios.en]
+titulo = "Each partner with its own subject"
+pedido = "Today every event goes to everybody, even to the market, which is suspended. Change `targets` to return only the active partners that asked for that kind of event. In a service, this register would be a table, with one address and one secret per partner."
+dica = "There are two conditions in the same comprehension, joined by `and`."
+explica = "Sending only what was asked for cuts the load and protects data: a partner should not receive information it does not need. The choice of events is part of the contract."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def agenda(inicio, limite):
+    instantes, espera = [inicio], 60
+    while instantes[-1] + espera <= inicio + limite:
+        instantes.append(instantes[-1] + espera)
+
+    return instantes
+
+print(agenda(0, 1000))
+'''
+solucao = '''
+def agenda(inicio, limite):
+    instantes, espera = [inicio], 60
+    while instantes[-1] + espera <= inicio + limite:
+        instantes.append(instantes[-1] + espera)
+        espera = min(espera * 2, 3600)
+    return instantes
+
+print(agenda(0, 1000))
+'''
+nomes = { agenda = 'schedule', inicio = 'start', limite = 'limit', instantes = 'instants', espera = 'delay' }
+casos = [
+  { espera = { 'agenda(0, 1000)' = '[0, 60, 180, 420, 900]', 'agenda(500, 30)' = '[500]' } },
+  { espera = { 'agenda(100, 60)' = '[100, 160]', 'agenda(0, 10800)' = '[0, 60, 180, 420, 900, 1860, 3780, 7380]' } },
+]
+[exercicios.pt]
+titulo = "O parceiro fechou para o almoço"
+pedido = "As entregas são repetidas a cada 60 segundos, e um parceiro fora do ar por horas recebe uma chuva de pedidos. Mude `agenda` para dobrar a espera a cada tentativa, sem passar de 3600 segundos. A função devolve os instantes das tentativas até o limite. Em um serviço, você somaria um sorteio e gravaria a próxima hora em uma fila."
+dica = "Depois de marcar uma tentativa, atualize `espera` com `min`."
+explica = "Com 60 segundos fixos, três horas dariam 181 tentativas; dobrando, são 8. O limite total também importa: diga ao parceiro por quanto tempo você insiste, para ele saber quando precisa buscar por conta própria."
+[exercicios.en]
+titulo = "The partner closed for lunch"
+pedido = "Deliveries are repeated every 60 seconds, and a partner that is down for hours gets a shower of requests. Change `schedule` to double the delay at each attempt, without going over 3600 seconds. The function returns the instants of the attempts up to the limit. In a service, you would add jitter and store the next time in a queue."
+dica = "After setting an attempt, update `delay` with `min`."
+explica = "With a fixed 60 seconds, three hours would give 181 attempts; doubling, there are 8. The total limit matters too: tell the partner how long you insist, so that it knows when it has to fetch things itself."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+from itertools import count
+
+respostas = [None, None, 200]
+novo_numero = count(1)
+recebidos = []
+
+def entregar(sacas):
+    for resposta in respostas:
+        numero = next(novo_numero)
+        recebidos.append((numero, sacas))
+        if resposta == 200:
+            return numero
+
+entregar(12)
+print(recebidos, len({numero for numero, sacas in recebidos}))
+'''
+solucao = '''
+from itertools import count
+
+respostas = [None, None, 200]
+novo_numero = count(1)
+recebidos = []
+
+def entregar(sacas):
+    numero = next(novo_numero)
+    for resposta in respostas:
+        recebidos.append((numero, sacas))
+        if resposta == 200:
+            return numero
+
+entregar(12)
+print(recebidos, len({numero for numero, sacas in recebidos}))
+'''
+nomes = { respostas = 'responses', resposta = 'response', novo_numero = 'new_number', recebidos = 'received', entregar = 'deliver', numero = 'number' }
+casos = [
+  { espera = { recebidos = '[(1, 12), (1, 12), (1, 12)]' } },
+  { da = { respostas = '[200]' }, espera = { recebidos = '[(1, 12)]' } },
+  { da = { respostas = '[None, None]' }, espera = { 'len({numero for numero, sacas in recebidos})' = '1' } },
+]
+[exercicios.pt]
+titulo = "Três colheitas ou uma?"
+pedido = "A resposta se perdeu duas vezes, e o parceiro registrou três colheitas, porque cada tentativa chegou com um número diferente. Conserte `entregar`. O contador imita um identificador; em um serviço, seria um UUID gravado junto com o evento."
+dica = "O número pertence ao evento, e não à tentativa. Em que linha ele deve nascer?"
+explica = "O parceiro só consegue reconhecer o repetido se o remetente mantém o identificador. Gravá-lo com o evento, antes do primeiro envio, garante o mesmo número até se o programa cair no meio."
+[exercicios.en]
+titulo = "Three harvests or one?"
+pedido = "The response was lost twice, and the partner recorded three harvests, because each attempt arrived with a different number. Fix `deliver`. The counter imitates an identifier; in a service, it would be a UUID stored together with the event."
+dica = "The number belongs to the event, not to the attempt. On which line should it be created?"
+explica = "The partner can only recognise a repeat if the sender keeps the identifier. Storing it with the event, before the first send, guarantees the same number even if the program stops halfway."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+eventos = [
+    {"id": "e-1", "fazenda": "Sol", "sacas": 10},
+    {"id": "e-2", "fazenda": "Sol", "sacas": 10},
+    {"id": "e-2", "fazenda": "Sol", "sacas": 10},
+]
+vistos = set()
+total = 0
+for evento in eventos:
+    chave = (evento["fazenda"], evento["sacas"])
+    if chave not in vistos:
+        vistos.add(chave)
+        total += evento["sacas"]
+print(total)
+'''
+solucao = '''
+eventos = [
+    {"id": "e-1", "fazenda": "Sol", "sacas": 10},
+    {"id": "e-2", "fazenda": "Sol", "sacas": 10},
+    {"id": "e-2", "fazenda": "Sol", "sacas": 10},
+]
+vistos = set()
+total = 0
+for evento in eventos:
+    chave = evento["id"]
+    if chave not in vistos:
+        vistos.add(chave)
+        total += evento["sacas"]
+print(total)
+'''
+nomes = { chave = 'key', Sol = 'Sun', Lua = 'Moon' }
+casos = [
+  { espera = { total = '20' } },
+  { da = { eventos = '[{"id": "e-1", "fazenda": "Sol", "sacas": 5}, {"id": "e-1", "fazenda": "Sol", "sacas": 5}]' }, espera = { total = '5' } },
+  { da = { eventos = '[]' }, espera = { total = '0' } },
+]
+[exercicios.pt]
+titulo = "Duas entregas iguais de verdade"
+pedido = "A fazenda Sol colheu 10 sacas de manhã e 10 à tarde. O programa reconhece repetidos pelo conteúdo e conta só uma. Conserte a chave, sem voltar a somar o `e-2` duas vezes. Em um serviço, a chave ficaria em uma coluna com restrição de unicidade."
+dica = "Qual campo é igual só quando a entrega é mesmo a mesma?"
+explica = "Conteúdo igual não prova que o fato é o mesmo: duas passagens de ônibus custam o mesmo valor. Só quem cria o evento sabe se é outro, e por isso o identificador vem do remetente."
+[exercicios.en]
+titulo = "Two deliveries that really are alike"
+pedido = "Sun farm harvested 10 sacks in the morning and 10 in the afternoon. The program recognises repeats by their content and counts only one. Fix the key, without going back to adding `e-2` twice. In a service, the key would sit in a column with a unique constraint."
+dica = "Which field is equal only when the delivery really is the same one?"
+explica = "Equal content does not prove that the fact is the same: two bus tickets cost the same amount. Only whoever creates the event knows whether it is another one, which is why the identifier comes from the sender."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import ipaddress
+from urllib.parse import urlsplit
+
+def aceita(endereco):
+    return "127.0.0.1" not in endereco and "localhost" not in endereco
+
+print(aceita("https://moinho.example/avisos"), aceita("https://10.0.0.5/admin"))
+'''
+solucao = '''
+import ipaddress
+from urllib.parse import urlsplit
+
+def aceita(endereco):
+    partes = urlsplit(endereco)
+    if partes.scheme != "https" or not partes.hostname or partes.hostname == "localhost":
+        return False
+    try:
+        return ipaddress.ip_address(partes.hostname).is_global
+    except ValueError:
+        return True
+
+print(aceita("https://moinho.example/avisos"), aceita("https://10.0.0.5/admin"))
+'''
+nomes = { aceita = 'accepts', endereco = 'address', partes = 'parts', moinho = 'mill', avisos = 'notices' }
+casos = [
+  { espera = { 'aceita("https://moinho.example/avisos")' = 'True', 'aceita("https://10.0.0.5/admin")' = 'False', 'aceita("https://169.254.169.254/")' = 'False', 'aceita("https://[::1]/")' = 'False' } },
+  { espera = { 'aceita("https://moinho.example/localhost")' = 'True', 'aceita("https://localhost/")' = 'False', 'aceita("http://moinho.example/")' = 'False', 'aceita("")' = 'False' } },
+]
+[exercicios.pt]
+titulo = "O endereço que aponta para dentro"
+pedido = "Um parceiro pode cadastrar um endereço da sua rede interna, e o seu servidor faria o pedido por ele. Procurar textos proibidos deixa passar `10.0.0.5` e recusa um caminho inocente. Conserte `aceita`: exija `https` e olhe só o nome da máquina; se for um número IP, ele precisa ser público. Nada é acessado pela rede aqui."
+dica = "`urlsplit(endereco)` dá `scheme` e `hostname`. `ipaddress.ip_address` levanta `ValueError` quando o texto não é um IP; nesse caso é um nome, e passa."
+explica = "Esta é só a primeira barreira. Um nome comum pode apontar para um IP interno, então o serviço real confere de novo o IP na hora de conectar e não segue redirecionamentos sem repetir a checagem."
+[exercicios.en]
+titulo = "The address that points inside"
+pedido = "A partner can register an address in your internal network, and your server would make the request on its behalf. Searching for forbidden texts lets `10.0.0.5` through and refuses an innocent path. Fix `accepts`: require `https` and look only at the host name; if it is an IP number, it has to be public. Nothing is contacted over the network here."
+dica = "`urlsplit(address)` gives `scheme` and `hostname`. `ipaddress.ip_address` raises `ValueError` when the text is not an IP; in that case it is a name, and it passes."
+explica = "This is only the first barrier. An ordinary name can point to an internal IP, so the real service checks the IP again when connecting and does not follow redirects without repeating the check."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import hashlib
+import hmac
+import json
+
+segredo = b"segredo-de-teste"
+vistos = set()
+sacas = []
+
+def assinar(corpo):
+    return hmac.new(segredo, corpo, hashlib.sha256).hexdigest()
+
+def receber(corpo, assinatura):
+    evento = json.loads(corpo)
+    sacas.append(evento["sacas"])
+    return 200
+
+corpos = [b'{"id":"e-9","sacas":12}', b'{"id":"e-9","sacas":12}', b'{"id":"e-8"']
+codigos = [receber(corpo, assinar(corpo)) for corpo in corpos]
+print(codigos, sum(sacas))
+'''
+solucao = '''
+import hashlib
+import hmac
+import json
+
+segredo = b"segredo-de-teste"
+vistos = set()
+sacas = []
+
+def assinar(corpo):
+    return hmac.new(segredo, corpo, hashlib.sha256).hexdigest()
+
+def receber(corpo, assinatura):
+    if not hmac.compare_digest(assinar(corpo), assinatura):
+        return 401
+    try:
+        evento = json.loads(corpo)
+    except ValueError:
+        return 400
+    if evento["id"] not in vistos:
+        sacas.append(evento["sacas"])
+        vistos.add(evento["id"])
+    return 200
+
+corpos = [b'{"id":"e-9","sacas":12}', b'{"id":"e-9","sacas":12}', b'{"id":"e-8"']
+codigos = [receber(corpo, assinar(corpo)) for corpo in corpos]
+print(codigos, sum(sacas))
+'''
+nomes = { corpos = 'bodies', lixo = 'junk' }
+casos = [
+  { espera = { codigos = '[200, 200, 400]', 'sum(sacas)' = '12', 'receber(b"lixo", "x")' = '401' } },
+  { da = { corpos = "[b'{\"id\":\"a\",\"sacas\":1}', b'{\"id\":\"b\",\"sacas\":2}', b\"\"]" }, espera = { codigos = '[200, 200, 400]', 'sum(sacas)' = '3' } },
+  { da = { corpos = '[]' }, espera = { codigos = '[]', sacas = '[]' } },
+]
+[exercicios.pt]
+titulo = "O porteiro completo"
+pedido = "Mude `receber` para fazer tudo, nesta ordem: 401 se a assinatura não confere; 400 se o corpo não é JSON; e 200 nos outros casos, somando as sacas só na primeira vez que o identificador aparece. No FastAPI, o corpo cru viria de `await request.body()`."
+dica = "`json.loads` levanta `ValueError` quando o texto está quebrado. O repetido também recebe 200."
+explica = "A ordem protege: nada de fora é interpretado antes de provar a origem. E a marca de visto vem depois do trabalho; em um serviço, as duas gravações ficam na mesma transação."
+[exercicios.en]
+titulo = "The complete doorkeeper"
+pedido = "Change `receive` to do everything, in this order: 401 if the signature does not match; 400 if the body is not JSON; and 200 in the other cases, adding the sacks only the first time the identifier appears. In FastAPI, the raw body would come from `await request.body()`."
+dica = "`json.loads` raises `ValueError` when the text is broken. The repeat gets a 200 too."
+explica = "The order protects you: nothing from outside is interpreted before proving its origin. And the seen mark comes after the work; in a service, both writes sit in the same transaction."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+def entregar_todos(respostas):
+    agenda = [(0, evento, 1) for evento in respostas]
+    historico, mortas = [], []
+    while agenda:
+        agenda.sort()
+        instante, evento, tentativa = agenda.pop(0)
+        codigo = respostas[evento][tentativa - 1]
+        historico.append((instante, evento, codigo))
+
+    return historico, mortas
+
+respostas = {"e-1": [503, 200], "e-2": [200], "e-3": [503, 503, 503]}
+historico, mortas = entregar_todos(respostas)
+print(historico, mortas)
+'''
+solucao = '''
+def entregar_todos(respostas):
+    agenda = [(0, evento, 1) for evento in respostas]
+    historico, mortas = [], []
+    while agenda:
+        agenda.sort()
+        instante, evento, tentativa = agenda.pop(0)
+        codigo = respostas[evento][tentativa - 1]
+        historico.append((instante, evento, codigo))
+        if codigo == 200:
+            continue
+        if tentativa == 3:
+            mortas.append(evento)
+        else:
+            agenda.append((instante + 10 * 2 ** (tentativa - 1), evento, tentativa + 1))
+    return historico, mortas
+
+respostas = {"e-1": [503, 200], "e-2": [200], "e-3": [503, 503, 503]}
+historico, mortas = entregar_todos(respostas)
+print(historico, mortas)
+'''
+nomes = { entregar_todos = 'deliver_all', respostas = 'responses', agenda = 'schedule', historico = 'history', mortas = 'dead' }
+casos = [
+  { espera = { historico = '[(0, "e-1", 503), (0, "e-2", 200), (0, "e-3", 503), (10, "e-1", 200), (10, "e-3", 503), (30, "e-3", 503)]', mortas = '["e-3"]' } },
+  { da = { respostas = '{"e-1": [500, 500, 200]}' }, espera = { historico = '[(0, "e-1", 500), (10, "e-1", 500), (30, "e-1", 200)]', mortas = '[]' } },
+  { da = { respostas = '{}' }, espera = { historico = '[]', mortas = '[]' } },
+]
+[exercicios.pt]
+titulo = "O mensageiro e a sua agenda"
+pedido = "A agenda guarda o instante, o evento e o número da tentativa, e o programa sempre atende o mais cedo. Complete o laço: depois de uma falha, marque a próxima tentativa para 10 segundos adiante e, na seguinte, 20; na terceira falha, o evento vai para `mortas`. O tempo é um número que salta. Em um serviço, a agenda seria uma fila com atraso."
+dica = "A espera é `10 * 2 ** (tentativa - 1)`. Se deu 200, siga com `continue`."
+explica = "Enquanto o `e-3` espera, os outros andam: ninguém dorme dentro do laço. Muitas entregas presas a um parceiro lento podem parar todos os outros, e por isso serviços separam a agenda por parceiro."
+[exercicios.en]
+titulo = "The messenger and the schedule"
+pedido = "The schedule holds the instant, the event and the attempt number, and the program always serves the earliest. Complete the loop: after a failure, set the next attempt for 10 seconds ahead and, for the following one, 20; on the third failure, the event goes to `dead`. Time is a number that jumps. In a service, the schedule would be a queue with a delay."
+dica = "The wait is `10 * 2 ** (attempt - 1)`. If it was 200, move on with `continue`."
+explica = "While `e-3` waits, the others go ahead: nobody sleeps inside the loop. Many deliveries stuck on one slow partner can stop all the others, which is why services keep a separate schedule per partner."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+class Parceiro:
+    def __init__(self):
+        self.vistos = set()
+        self.sacas = 0
+
+    def receber(self, evento):
+        if evento["id"] not in self.vistos:
+            self.vistos.add(evento["id"])
+            self.sacas += evento["sacas"]
+
+def conciliar(parceiro, enviados):
+    return []
+
+enviados = [{"id": "e-1", "sacas": 5}, {"id": "e-2", "sacas": 7}, {"id": "e-3", "sacas": 1}]
+chegaram = [0, 2]
+fazenda = Parceiro()
+for posicao in chegaram:
+    fazenda.receber(enviados[posicao])
+perdidos = conciliar(fazenda, enviados)
+print(perdidos, fazenda.sacas)
+'''
+solucao = '''
+class Parceiro:
+    def __init__(self):
+        self.vistos = set()
+        self.sacas = 0
+
+    def receber(self, evento):
+        if evento["id"] not in self.vistos:
+            self.vistos.add(evento["id"])
+            self.sacas += evento["sacas"]
+
+def conciliar(parceiro, enviados):
+    perdidos = [e["id"] for e in enviados if e["id"] not in parceiro.vistos]
+    for evento in enviados:
+        parceiro.receber(evento)
+    return perdidos
+
+enviados = [{"id": "e-1", "sacas": 5}, {"id": "e-2", "sacas": 7}, {"id": "e-3", "sacas": 1}]
+chegaram = [0, 2]
+fazenda = Parceiro()
+for posicao in chegaram:
+    fazenda.receber(enviados[posicao])
+perdidos = conciliar(fazenda, enviados)
+print(perdidos, fazenda.sacas)
+'''
+nomes = { Parceiro = 'Partner', conciliar = 'reconcile', enviados = 'sent', perdidos = 'lost', chegaram = 'arrived', posicao = 'position' }
+casos = [
+  { espera = { perdidos = '["e-2"]', 'fazenda.sacas' = '13' } },
+  { da = { chegaram = '[]' }, espera = { perdidos = '["e-1", "e-2", "e-3"]', 'fazenda.sacas' = '13' } },
+  { da = { chegaram = '[2, 0, 1, 1]' }, espera = { perdidos = '[]', 'fazenda.sacas' = '13' } },
+]
+[exercicios.pt]
+titulo = "Conferir o caderno no fim do dia"
+pedido = "Um aviso se perdeu depois de todas as tentativas. Escreva `conciliar`: devolva os identificadores que o parceiro não viu, na ordem de envio, e entregue a ele o que faltou. A lista `enviados` imita uma rota da API que o parceiro consulta de tempos em tempos."
+dica = "Calcule os perdidos antes de entregar. O `receber` do parceiro já ignora repetidos."
+explica = "Webhook para a rapidez, consulta para a certeza: a dupla cobre os dois lados. É por isso que bons serviços oferecem uma lista de eventos passados, além do aviso."
+[exercicios.en]
+titulo = "Checking the notebook at the end of the day"
+pedido = "One notice was lost after every attempt. Write `reconcile`: return the identifiers the partner has not seen, in the order they were sent, and deliver to it whatever was missing. The list `sent` stands in for an API route that the partner asks from time to time."
+dica = "Work out the lost ones before delivering. The partner's `receive` already ignores repeats."
+explica = "A webhook for speed, a query for certainty: the pair covers both sides. That is why good services offer a list of past events as well as the notice."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+def aplicar(estado, evento):
+    pass
+
+eventos = [
+    {"pedido": "p-1", "versao": 1, "situacao": "criado"},
+    {"pedido": "p-1", "versao": 3, "situacao": "entregue"},
+    {"pedido": "p-1", "versao": 2, "situacao": "a caminho"},
+]
+estado = {}
+mudou = [aplicar(estado, evento) for evento in eventos]
+print(mudou, estado)
+'''
+solucao = '''
+def aplicar(estado, evento):
+    atual = estado.get(evento["pedido"])
+    if atual and evento["versao"] <= atual["versao"]:
+        return False
+    estado[evento["pedido"]] = {"versao": evento["versao"], "situacao": evento["situacao"]}
+    return True
+
+eventos = [
+    {"pedido": "p-1", "versao": 1, "situacao": "criado"},
+    {"pedido": "p-1", "versao": 3, "situacao": "entregue"},
+    {"pedido": "p-1", "versao": 2, "situacao": "a caminho"},
+]
+estado = {}
+mudou = [aplicar(estado, evento) for evento in eventos]
+print(mudou, estado)
+'''
+nomes = { aplicar = 'apply', estado = 'state', pedido = 'order', versao = 'version', situacao = 'status', atual = 'current', criado = 'created', entregue = 'delivered', 'a caminho' = 'on its way', mudou = 'changed' }
+casos = [
+  { espera = { mudou = '[True, True, False]', estado = '{"p-1": {"versao": 3, "situacao": "entregue"}}' } },
+  { da = { eventos = '[{"pedido": "p-1", "versao": 2, "situacao": "a caminho"}, {"pedido": "p-1", "versao": 2, "situacao": "a caminho"}, {"pedido": "p-2", "versao": 1, "situacao": "criado"}]' }, espera = { mudou = '[True, False, True]', 'len(estado)' = '2' } },
+  { da = { eventos = '[]' }, espera = { estado = '{}' } },
+]
+[exercicios.pt]
+titulo = "O aviso que chegou atrasado"
+pedido = "Uma entrega antiga foi repetida depois da nova. Escreva `aplicar`, que guarda em `estado` a versão e a situação de cada pedido só quando a versão é maior que a guardada, e devolve se algo mudou. Em um banco, a mesma regra viraria um `UPDATE` com a versão no `WHERE`."
+dica = "Busque o que já está guardado com `get`. Se existe e a versão não é maior, devolva `False`."
+explica = "Reconhecer o identificador não resolve este caso, porque os três eventos são diferentes. A versão responde a outra pergunta: qual deles é o mais novo. Novas tentativas quase sempre bagunçam a ordem."
+[exercicios.en]
+titulo = "The notice that came late"
+pedido = "An old delivery was repeated after the new one. Write `apply`, which stores in `state` the version and the status of each order only when the version is greater than the stored one, and returns whether anything changed. In a database, the same rule would become an `UPDATE` with the version in the `WHERE`."
+dica = "Look up what is already stored with `get`. If it exists and the version is not greater, return `False`."
+explica = "Recognising the identifier does not solve this case, because the three events are different. The version answers another question: which of them is the newest. Fresh attempts almost always upset the order."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+class Destino:
+    pass
+
+limite = 3
+codigos = [500, None, 200, 500, 500, 500]
+moinho = Destino(limite)
+estados = [moinho.registrar(codigo) for codigo in codigos]
+moinho.reativar()
+print(estados, moinho.ativo, moinho.falhas)
+'''
+solucao = '''
+class Destino:
+    def __init__(self, limite):
+        self.limite = limite
+        self.falhas = 0
+        self.ativo = True
+
+    def registrar(self, codigo):
+        if codigo is not None and 200 <= codigo < 300:
+            self.falhas = 0
+        else:
+            self.falhas += 1
+            if self.falhas >= self.limite:
+                self.ativo = False
+        return self.ativo
+
+    def reativar(self):
+        self.falhas = 0
+        self.ativo = True
+
+limite = 3
+codigos = [500, None, 200, 500, 500, 500]
+moinho = Destino(limite)
+estados = [moinho.registrar(codigo) for codigo in codigos]
+moinho.reativar()
+print(estados, moinho.ativo, moinho.falhas)
+'''
+nomes = { Destino = 'Target', limite = 'limit', falhas = 'failures', ativo = 'active', registrar = 'record', reativar = 'reactivate', moinho = 'mill', estados = 'states' }
+casos = [
+  { espera = { estados = '[True, True, True, True, True, False]', 'moinho.ativo' = 'True', 'moinho.falhas' = '0' } },
+  { da = { limite = '1', codigos = '[204, 404]' }, espera = { estados = '[True, False]' } },
+  { da = { codigos = '[]' }, espera = { estados = '[]', 'moinho.ativo' = 'True' } },
+]
+[exercicios.pt]
+titulo = "Desafio: o moinho que fechou as portas"
+pedido = "Um parceiro sumiu há semanas e continua recebendo pedidos. Crie `Destino`, com `limite`, `falhas` e `ativo`: `registrar(codigo)` zera as falhas em um código de 200 a 299, soma uma em qualquer outro caso (`None` é sem resposta), desliga quando chega ao limite e devolve `ativo`; `reativar()` recomeça. Em um serviço, o desligamento também mandaria um e-mail ao parceiro."
+dica = "O sucesso zera a contagem, então só falhas seguidas desligam."
+explica = "Contar falhas seguidas evita punir quem falha de vez em quando. Desligar em silêncio seria pior que insistir: avise a pessoa responsável e guarde os eventos, para ela recuperar depois de reativar."
+[exercicios.en]
+titulo = "Challenge: the mill that shut its doors"
+pedido = "A partner vanished weeks ago and still gets requests. Create `Target`, with `limit`, `failures` and `active`: `record(code)` sets the failures to zero for a code from 200 to 299, adds one in any other case (`None` is no response), switches off on reaching the limit and returns `active`; `reactivate()` starts again. In a service, switching off would also send the partner an email."
+dica = "Success sets the count to zero, so only failures in a row switch it off."
+explica = "Counting failures in a row avoids punishing someone who fails now and then. Switching off in silence would be worse than insisting: tell the person in charge and keep the events, so that they can recover them after reactivating."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2015, day 4: The Ideal Stocking Stuffer"
+url = "https://adventofcode.com/2015/day/4"
+nivel = 1
+pt = "Calcular resumos de um texto secreto somado a um número."
+en = "Calculate hashes of a secret text joined to a number."
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2016, day 5: How About a Nice Game of Chess?"
+url = "https://adventofcode.com/2016/day/5"
+nivel = 2
+pt = "A mesma conta, usada para montar uma senha letra por letra."
+en = "The same calculation, used to build a password letter by letter."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Password Hashes"
+url = "https://www.codewars.com/kata/54207f9677730acd490000d1"
+nivel = 1
+pt = "Usar `hashlib` e entender por que o MD5 ficou no passado."
+en = "Use `hashlib` and see why MD5 belongs to the past."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Crack the PIN"
+url = "https://www.codewars.com/kata/5efae11e2d12df00331f91a6"
+nivel = 2
+pt = "Descobrir um código curto pelo resumo: por que o segredo precisa ser longo."
+en = "Find a short code from its hash: why the secret has to be long."
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "SHA-1 Password Cracker"
+url = "https://www.freecodecamp.org/learn/information-security/information-security-projects/sha-1-password-cracker"
+nivel = 3
+pt = "Testar uma lista de palavras contra um resumo, em Python."
+en = "Try a list of words against a hash, in Python."
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Java SHA-256"
+url = "https://www.hackerrank.com/challenges/sha-256/problem"
+nivel = 1
+pt = "O resumo do exercício 1 em outra linguagem."
+en = "The hash of exercise 1 in another language."
+[[katas]]
+plataforma = "Codewars"
+titulo = "IP Validation"
+url = "https://www.codewars.com/kata/515decfd9dcfc23bb6000006"
+nivel = 2
+pt = "Reconhecer um endereço IPv4 sem ajuda da biblioteca."
+en = "Recognise an IPv4 address without help from the library."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "468. Validate IP Address"
+url = "https://leetcode.com/problems/validate-ip-address/"
+nivel = 2
+pt = "Agora com IPv4 e IPv6, como no exercício 10."
+en = "Now with IPv4 and IPv6, as in exercise 10."
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2016, day 20: Firewall Rules"
+url = "https://adventofcode.com/2016/day/20"
+nivel = 2
+pt = "Descobrir quais endereços ficam fora das faixas proibidas."
+en = "Find out which addresses fall outside the blocked ranges."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Message Validator"
+url = "https://www.codewars.com/kata/5fc7d2d2682ff3000e1a3fbc"
+nivel = 2
+pt = "Verificar se uma mensagem bate com o tamanho que ela declara."
+en = "Check whether a message matches the length it declares."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "219. Contains Duplicate II"
+url = "https://leetcode.com/problems/contains-duplicate-ii/"
+nivel = 1
+pt = "Achar um repetido dentro de uma janela, como quem guarda os vistos por um tempo."
+en = "Find a repeat within a window, like keeping the seen ones for a while."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2637. Promise Time Limit"
+url = "https://leetcode.com/problems/promise-time-limit/"
+nivel = 2
+pt = "Desistir de esperar o parceiro depois de um prazo. Em JavaScript."
+en = "Stop waiting for the partner after a time limit. In JavaScript."
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "URL Shortener Microservice"
+url = "https://www.freecodecamp.org/learn/back-end-development-and-apis/back-end-development-and-apis-projects/url-shortener-microservice"
+nivel = 3
+pt = "Validar um endereço de fora antes de guardá-lo."
+en = "Validate an address from outside before storing it."

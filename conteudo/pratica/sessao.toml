@@ -1,0 +1,882 @@
+[nomes]
+sessoes = "sessions"
+sessao = "session"
+abrir = "open_session"
+sair = "log_out"
+quem = "who"
+codigo = "code"
+pessoa = "person"
+agora = "now"
+fim = "end"
+conteudo = "payload"
+cabecalho = "header"
+montar = "build"
+codificar = "encode_part"
+abrir_parte = "decode_part"
+texto = "text"
+parte = "part"
+dados = "data"
+token = "token"
+CHAVE = "KEY"
+CHAVES = "KEYS"
+assinar = "sign"
+assinatura = "signature"
+conferir = "check"
+esperada = "expected"
+cookie = "cookie"
+minutos = "minutes"
+PARADA = "IDLE"
+MAXIMO = "MAXIMUM"
+inicio = "start"
+ultimo = "last"
+entrar = "log_in"
+antigo = "old"
+novo = "new"
+criar = "create"
+cancelados = "cancelled"
+numero = "number"
+limpar = "clean_up"
+sair_de_todos = "log_out_everywhere"
+menos = "keep"
+apagar = "to_delete"
+ATUAL = "CURRENT"
+nome = "name"
+chave = "key"
+renovar = "renew"
+familia = "family"
+familias = "families"
+usados = "used"
+algoritmo = "algorithm"
+pronto = "ready"
+falta = "missing"
+lembrete = "note"
+feira = "market"
+ana = "ana"
+bento = "bento"
+caio = "caio"
+diretora = "headteacher"
+aparelho = "device"
+celular = "phone"
+tablet = "tablet"
+corpo = "body"
+nova = "fresh"
+'sessao-antiga' = "old-session"
+'comprar arroz' = "buy rice"
+vencido = "expired"
+cancelado = "cancelled"
+recusado = "refused"
+'sem prazo' = "no expiry"
+chute = "guess"
+entrou = "logged in"
+'abc.def' = "abc.def"
+'olá.mundo' = "hello.world"
+x9 = "x9"
+'ninguém' = "nobody"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import secrets
+
+sessoes = {}
+
+def abrir(pessoa):
+    codigo = str(len(sessoes) + 1)
+    sessoes[codigo] = pessoa
+    return codigo
+'''
+solucao = '''
+import secrets
+
+sessoes = {}
+
+def abrir(pessoa):
+    codigo = secrets.token_urlsafe(32)
+    sessoes[codigo] = pessoa
+    return codigo
+'''
+[[exercicios.casos]]
+espera = { 'len(abrir("ana")) >= 43' = 'True', 'list(sessoes.values())' = '["ana"]' }
+[[exercicios.casos]]
+espera = { 'abrir("ana") == abrir("ana")' = 'False', 'len(sessoes)' = '2' }
+[exercicios.pt]
+titulo = "Um código que ninguém adivinha"
+pedido = "As sessões são numeradas 1, 2, 3. Quem recebeu a 7 tenta a 6 e entra como outra pessoa. Troque o código por 32 bytes sorteados com `secrets.token_urlsafe`. Em produção, use as sessões do seu framework, que já sorteiam o código."
+dica = "Só muda a linha que cria `codigo`."
+explica = "O código de sessão vale tanto quanto a senha enquanto a sessão durar. Por isso ele precisa ser imprevisível, e não só diferente dos outros. São 32 bytes de sorteio escritos em 43 letras que cabem em um cookie."
+[exercicios.en]
+titulo = "A code nobody can guess"
+pedido = "The sessions are numbered 1, 2, 3. Someone who was given 7 tries 6 and gets in as another person. Replace the code with 32 random bytes from `secrets.token_urlsafe`. In production, use your framework's sessions, which already draw the code."
+dica = "Only the line that creates `code` changes."
+explica = "A session code is worth as much as the password for as long as the session lasts. So it has to be unpredictable, and not merely different from the others. It is 32 random bytes written in 43 characters that fit in a cookie."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+sessoes = {"abc": "ana", "def": "ana", "x9": "bento"}
+
+def quem(codigo):
+    return sessoes.get(codigo)
+
+def sair(codigo):
+    return "ok"
+'''
+solucao = '''
+sessoes = {"abc": "ana", "def": "ana", "x9": "bento"}
+
+def quem(codigo):
+    return sessoes.get(codigo)
+
+def sair(codigo):
+    sessoes.pop(codigo, None)
+    return "ok"
+'''
+[[exercicios.casos]]
+espera = { '[quem("abc"), sair("abc"), quem("abc")]' = '["ana", "ok", None]' }
+[[exercicios.casos]]
+espera = { '[sair("abc"), sair("abc")]' = '["ok", "ok"]', 'quem("def")' = '"ana"' }
+[[exercicios.casos]]
+espera = { '[sair("chute"), len(sessoes)]' = '["ok", 3]' }
+[exercicios.pt]
+titulo = "Sair de verdade"
+pedido = "A tela diz \"você saiu\", mas a sessão continua valendo. Faça `sair` apagar a sessão no servidor. Clicar duas vezes em sair não pode dar erro, e as outras sessões da pessoa continuam."
+dica = "`pop` aceita um segundo valor, que evita o `KeyError`."
+explica = "Apagar o cookie do navegador não encerra nada: quem copiou o código continua entrando. O fim precisa acontecer onde a sessão mora."
+[exercicios.en]
+titulo = "Really logging out"
+pedido = "The screen says \"you are logged out\", but the session is still valid. Make `log_out` delete the session on the server. Clicking log out twice must not raise an error, and the person's other sessions carry on."
+dica = "`pop` accepts a second value, which avoids the `KeyError`."
+explica = "Deleting the cookie from the browser ends nothing: whoever copied the code still gets in. The end has to happen where the session lives."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import base64
+import json
+
+def codificar(dados):
+    texto = json.dumps(dados).encode()
+    return base64.urlsafe_b64encode(texto).decode().rstrip("=")
+
+def montar(dados):
+    return ".".join([codificar({"alg": "HS256"}), codificar(dados), "x9"])
+
+def conteudo(token):
+    return token.split(".")[1]
+'''
+solucao = '''
+import base64
+import json
+
+def codificar(dados):
+    texto = json.dumps(dados).encode()
+    return base64.urlsafe_b64encode(texto).decode().rstrip("=")
+
+def montar(dados):
+    return ".".join([codificar({"alg": "HS256"}), codificar(dados), "x9"])
+
+def conteudo(token):
+    parte = token.split(".")[1]
+    parte += "=" * (-len(parte) % 4)
+    return json.loads(base64.urlsafe_b64decode(parte))
+'''
+[[exercicios.casos]]
+espera = { 'conteudo(montar({"sub": "ana"}))' = '{"sub": "ana"}', 'conteudo(montar({}))' = '{}' }
+[[exercicios.casos]]
+espera = { 'conteudo(montar({"sub": "bento", "exp": 900}))' = '{"sub": "bento", "exp": 900}' }
+[exercicios.pt]
+titulo = "O token não é secreto"
+pedido = "Escreva `conteudo(token)`: pegue a parte do meio e devolva o dicionário que está nela, sem chave nenhuma. Serve para investigar, nunca para decidir quem entrou. Em produção, quem lê e confere é uma biblioteca como a PyJWT."
+dica = "A base64 trabalha com tamanhos múltiplos de 4, e o JWT tira os `=` do fim. Devolva-os antes de abrir."
+explica = "Você leu tudo sem a chave, e qualquer pessoa com o token também lê. Por isso não entram nele senha, documento nem dado de saúde. Este token tem uma assinatura inventada, e a leitura funcionou do mesmo jeito: ler não é conferir."
+[exercicios.en]
+titulo = "A token is not secret"
+pedido = "Write `payload(token)`: take the middle part and return the dictionary inside it, with no key at all. This is for investigating, never for deciding who logged in. In production, a library such as PyJWT reads and checks it."
+dica = "Base64 works with lengths that are multiples of 4, and a JWT drops the `=` signs at the end. Put them back before opening."
+explica = "You read everything without the key, and so can anyone who has the token. That is why passwords, identity documents and health data stay out of it. This token has a made-up signature and reading worked all the same: reading is not checking."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+sessoes = {"abc": ("ana", 1000)}
+
+def quem(codigo, agora):
+    pessoa, fim = sessoes[codigo]
+    return pessoa
+'''
+solucao = '''
+sessoes = {"abc": ("ana", 1000)}
+
+def quem(codigo, agora):
+    pessoa, fim = sessoes.get(codigo, (None, 0))
+    if agora >= fim:
+        sessoes.pop(codigo, None)
+        return None
+    return pessoa
+'''
+[[exercicios.casos]]
+espera = { 'quem("abc", 999)' = '"ana"', 'quem("abc", 1000)' = 'None' }
+[[exercicios.casos]]
+espera = { '[quem("abc", 5000), len(sessoes)]' = '[None, 0]' }
+[[exercicios.casos]]
+espera = { 'quem("chute", 0)' = 'None', 'quem("abc", 0)' = '"ana"' }
+[exercicios.pt]
+titulo = "Sessão com hora para acabar"
+pedido = "Cada sessão guarda a pessoa e o segundo em que termina. Faça `quem` devolver `None` a partir desse segundo e apagar a sessão vencida. Um código desconhecido também devolve `None`."
+dica = "No segundo exato do fim, a sessão já acabou. Que sinal de comparação diz isso?"
+explica = "O prazo fica no servidor, e não só no cookie: a validade do cookie é um pedido ao navegador, e quem copiou o código não precisa obedecer. Receber `agora` como dado deixa o teste repetível."
+[exercicios.en]
+titulo = "A session with a closing time"
+pedido = "Each session stores the person and the second when it ends. Make `who` return `None` from that second on, and delete the expired session. An unknown code also returns `None`."
+dica = "At the exact second of the end, the session is already over. Which comparison sign says that?"
+explica = "The limit lives on the server, not only in the cookie: a cookie's expiry is a request to the browser, and whoever copied the code need not obey it. Taking `now` as data keeps the test repeatable."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+PARADA = 900
+MAXIMO = 3600
+sessoes = {"abc": {"pessoa": "ana", "inicio": 0, "ultimo": 0}}
+
+def quem(codigo, agora):
+    sessao = sessoes.get(codigo)
+    if sessao is None or agora - sessao["inicio"] >= PARADA:
+        return None
+    return sessao["pessoa"]
+'''
+solucao = '''
+PARADA = 900
+MAXIMO = 3600
+sessoes = {"abc": {"pessoa": "ana", "inicio": 0, "ultimo": 0}}
+
+def quem(codigo, agora):
+    sessao = sessoes.get(codigo)
+    if sessao is None:
+        return None
+    if agora - sessao["ultimo"] >= PARADA or agora - sessao["inicio"] >= MAXIMO:
+        del sessoes[codigo]
+        return None
+    sessao["ultimo"] = agora
+    return sessao["pessoa"]
+'''
+[[exercicios.casos]]
+espera = { '[quem("abc", 800), quem("abc", 1600), quem("abc", 2400)]' = '["ana", "ana", "ana"]' }
+[[exercicios.casos]]
+espera = { '[quem("abc", 800), quem("abc", 1700), quem("abc", 1701)]' = '["ana", None, None]' }
+[[exercicios.casos]]
+espera = { '[quem("abc", x) for x in range(800, 4001, 800)]' = '["ana", "ana", "ana", "ana", None]', 'quem("chute", 0)' = 'None' }
+[[exercicios.casos]]
+espera = { '[quem("abc", x) for x in (899, 1798, 2697, 3596, 3600)]' = '["ana", "ana", "ana", "ana", None]' }
+[exercicios.pt]
+titulo = "Dois relógios na mesma sessão"
+pedido = "Quem está usando o sistema não deve cair no meio do trabalho. Encerre a sessão com `PARADA` segundos sem uso, contados do último pedido, ou com `MAXIMO` segundos desde o início, mesmo em uso. Cada pedido aceito atualiza `ultimo`."
+dica = "São duas subtrações com pontos de partida diferentes. Só depois das duas o `ultimo` pode mudar."
+explica = "O primeiro relógio protege o computador esquecido aberto. O segundo limita uma cópia do código que alguém mantém viva de propósito. Banco costuma usar prazos curtos, e um site de receitas aceita prazos longos."
+[exercicios.en]
+titulo = "Two clocks in the same session"
+pedido = "Someone who is using the system should not be thrown out halfway through their work. End the session after `IDLE` seconds without use, counted from the last request, or after `MAXIMUM` seconds from the start, even when in use. Each accepted request updates `last`."
+dica = "They are two subtractions with different starting points. Only after both may `last` change."
+explica = "The first clock protects the computer left open. The second limits a copy of the code that someone keeps alive on purpose. Banks tend to use short limits, and a recipe site can accept long ones."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import hashlib
+import hmac
+import secrets
+
+CHAVE = secrets.token_bytes(32)
+
+def assinar(texto):
+    return texto + "." + hashlib.sha256(texto.encode()).hexdigest()
+
+def conferir(pronto):
+    texto, assinatura = pronto.rsplit(".", 1)
+    return texto
+'''
+solucao = '''
+import hashlib
+import hmac
+import secrets
+
+CHAVE = secrets.token_bytes(32)
+
+def assinar(texto):
+    return texto + "." + hmac.new(CHAVE, texto.encode(), hashlib.sha256).hexdigest()
+
+def conferir(pronto):
+    texto = pronto.rpartition(".")[0]
+    return texto if hmac.compare_digest(assinar(texto).encode(), pronto.encode()) else None
+'''
+[[exercicios.casos]]
+espera = { 'conferir(assinar("comprar arroz"))' = '"comprar arroz"', 'conferir(assinar("olá.mundo"))' = '"olá.mundo"' }
+[[exercicios.casos]]
+espera = { 'conferir(assinar("ana").replace("ana", "bento"))' = 'None', 'conferir("ana." + hashlib.sha256(b"ana").hexdigest())' = 'None' }
+[[exercicios.casos]]
+espera = { 'conferir("chute")' = 'None', 'conferir("")' = 'None' }
+[exercicios.pt]
+titulo = "Um selo que só o servidor faz"
+pedido = "A assinatura atual é um hash comum, que qualquer pessoa calcula. Troque por um HMAC com SHA-256 e a `CHAVE`. Faça `conferir` devolver o texto, ou `None` se o selo não bater. É para enxergar o mecanismo: em produção, use a PyJWT ou a `itsdangerous`."
+dica = "Para conferir, assine o texto de novo e compare o resultado inteiro com `hmac.compare_digest`. Passe os dois por `encode`: com texto, essa função só aceita letras sem acento."
+explica = "O HMAC mistura a chave na conta. Quem não tem a chave não refaz o selo, mesmo sabendo o método. A chave aqui nasce a cada execução; em um serviço, ela é sorteada uma vez e fica em um cofre de segredos, fora do código."
+[exercicios.en]
+titulo = "A seal only the server can make"
+pedido = "The current signature is a plain hash, which anyone can compute. Replace it with an HMAC using SHA-256 and `KEY`. Make `check` return the text, or `None` if the seal does not match. This is to see the mechanism: in production, use PyJWT or `itsdangerous`."
+dica = "To check, sign the text again and compare the whole result with `hmac.compare_digest`. Pass both through `encode`: with text, that function only accepts letters without accents."
+explica = "HMAC mixes the key into the calculation. Without the key nobody can remake the seal, even if they know the method. The key here is born on each run; in a service it is drawn once and kept in a secrets vault, outside the code."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def cookie(codigo, minutos):
+    return f"sessao={codigo}"
+'''
+solucao = '''
+def cookie(codigo, minutos):
+    partes = [f"__Host-sessao={codigo}", "Path=/", f"Max-Age={minutos * 60}", "Secure", "HttpOnly", "SameSite=Lax"]
+    return "; ".join(partes)
+'''
+nomes = { '__Host-sessao' = '__Host-session', partes = 'parts' }
+[[exercicios.casos]]
+espera = { 'cookie("abc", 15).split("; ")[0]' = '"__Host-sessao=abc"', 'sorted(cookie("abc", 15).split("; ")[1:])' = '["HttpOnly", "Max-Age=900", "Path=/", "SameSite=Lax", "Secure"]' }
+[[exercicios.casos]]
+espera = { '"Max-Age=0" in cookie("", 0).split("; ")' = 'True', '"Domain" in cookie("abc", 1)' = 'False' }
+[exercicios.pt]
+titulo = "As marcas do cookie de sessão"
+pedido = "Monte o texto do cabeçalho `Set-Cookie`. O nome é `__Host-sessao`, e as marcas são `Path=/`, `Max-Age` em segundos, `Secure`, `HttpOnly` e `SameSite=Lax`, separadas por ponto e vírgula e espaço. Em produção, use o `set_cookie` do framework, que aceita as mesmas marcas."
+dica = "Junte uma lista com `\"; \".join`. Um minuto tem 60 segundos."
+explica = "O começo `__Host-` é uma regra que o navegador cobra: ele só aceita o cookie com `Secure`, `Path=/` e sem `Domain`. Assim, um subdomínio não consegue plantar um cookie de sessão no seu site."
+[exercicios.en]
+titulo = "The marks on a session cookie"
+pedido = "Build the text of the `Set-Cookie` header. The name is `__Host-session`, and the marks are `Path=/`, `Max-Age` in seconds, `Secure`, `HttpOnly` and `SameSite=Lax`, separated by a semicolon and a space. In production, use your framework's `set_cookie`, which accepts the same marks."
+dica = "Join a list with `\"; \".join`. A minute has 60 seconds."
+explica = "The `__Host-` start is a rule the browser enforces: it only accepts the cookie with `Secure`, `Path=/` and no `Domain`. That way a subdomain cannot plant a session cookie on your site."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import base64
+import hashlib
+import hmac
+import json
+import secrets
+
+def codificar(dados):
+    texto = json.dumps(dados).encode()
+    return base64.urlsafe_b64encode(texto).decode().rstrip("=")
+
+def abrir_parte(parte):
+    return json.loads(base64.urlsafe_b64decode(parte + "=" * (-len(parte) % 4)))
+
+def assinar(texto, chave):
+    return hmac.new(chave, texto.encode(), hashlib.sha256).hexdigest()
+
+CHAVE = secrets.token_bytes(32)
+
+def montar(dados, algoritmo="HS256", chave=CHAVE):
+    texto = codificar({"alg": algoritmo}) + "." + codificar(dados)
+    return texto + "." + ("" if algoritmo == "none" else assinar(texto, chave))
+
+def conferir(token):
+    cabecalho, conteudo, assinatura = token.split(".")
+    if abrir_parte(cabecalho)["alg"] == "none":
+        return abrir_parte(conteudo)
+    esperada = assinar(cabecalho + "." + conteudo, CHAVE)
+    return abrir_parte(conteudo) if hmac.compare_digest(assinatura.encode(), esperada.encode()) else None
+'''
+solucao = '''
+import base64
+import hashlib
+import hmac
+import json
+import secrets
+
+def codificar(dados):
+    texto = json.dumps(dados).encode()
+    return base64.urlsafe_b64encode(texto).decode().rstrip("=")
+
+def abrir_parte(parte):
+    return json.loads(base64.urlsafe_b64decode(parte + "=" * (-len(parte) % 4)))
+
+def assinar(texto, chave):
+    return hmac.new(chave, texto.encode(), hashlib.sha256).hexdigest()
+
+CHAVE = secrets.token_bytes(32)
+
+def montar(dados, algoritmo="HS256", chave=CHAVE):
+    texto = codificar({"alg": algoritmo}) + "." + codificar(dados)
+    return texto + "." + ("" if algoritmo == "none" else assinar(texto, chave))
+
+def conferir(token):
+    cabecalho, conteudo, assinatura = token.split(".")
+    if abrir_parte(cabecalho)["alg"] != "HS256":
+        return None
+    esperada = assinar(cabecalho + "." + conteudo, CHAVE)
+    return abrir_parte(conteudo) if hmac.compare_digest(assinatura.encode(), esperada.encode()) else None
+'''
+[[exercicios.casos]]
+espera = { 'conferir(montar({"sub": "ana"}))' = '{"sub": "ana"}' }
+[[exercicios.casos]]
+espera = { 'conferir(montar({"sub": "diretora"}, "none"))' = 'None' }
+[[exercicios.casos]]
+espera = { 'conferir(montar({"sub": "ana"}, "HS512"))' = 'None', 'conferir(montar({"sub": "ana"}, chave=b"chute"))' = 'None' }
+[exercicios.pt]
+titulo = "O token escolhe a própria regra"
+pedido = "O cabeçalho do token diz qual método foi usado, e o programa obedece: com `none`, ele aceita um token sem assinatura. Faça `conferir` aceitar só `HS256`. A assinatura está simplificada para caber no exercício. Em produção, use a PyJWT com `algorithms=[\"HS256\"]`."
+dica = "Troque a pergunta \"é `none`?\" por \"é diferente do único que eu aceito?\"."
+explica = "Quem ataca escreve o cabeçalho. Barrar `none` pelo nome deixaria passar `None` ou o próximo método fraco. Uma lista do que se aceita não depende de adivinhar o que virá."
+[exercicios.en]
+titulo = "The token picks its own rule"
+pedido = "The token's header says which method was used, and the program obeys: with `none`, it accepts a token with no signature. Make `check` accept only `HS256`. The signature is shortened to fit the exercise. In production, use PyJWT with `algorithms=[\"HS256\"]`."
+dica = "Swap the question \"is it `none`?\" for \"is it different from the only one I accept?\"."
+explica = "The attacker writes the header. Blocking `none` by name would let through `None` or the next weak method. A list of what you accept does not depend on guessing what will come."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import secrets
+
+sessoes = {"sessao-antiga": None}
+
+def entrar(codigo, pessoa):
+    sessoes[codigo] = pessoa
+    return codigo
+'''
+solucao = '''
+import secrets
+
+sessoes = {"sessao-antiga": None}
+
+def entrar(codigo, pessoa):
+    sessoes.pop(codigo, None)
+    novo = secrets.token_urlsafe(32)
+    sessoes[novo] = pessoa
+    return novo
+'''
+[[exercicios.casos]]
+espera = { 'entrar("sessao-antiga", "ana") == "sessao-antiga"' = 'False', 'sessoes.get("sessao-antiga", "ninguém")' = '"ninguém"' }
+[[exercicios.casos]]
+espera = { 'sessoes[entrar("sessao-antiga", "ana")]' = '"ana"', 'len(sessoes)' = '1' }
+[[exercicios.casos]]
+espera = { 'sessoes[entrar("chute", "bento")]' = '"bento"', '"chute" in sessoes' = 'False' }
+[exercicios.pt]
+titulo = "O mesmo código antes e depois do login"
+pedido = "O site dá um código a quem ainda não entrou e o mantém depois do login. Quem plantou esse código no navegador de Ana passa a estar logado como ela. Faça `entrar` criar um código novo e apagar o antigo. Em produção, procure no framework a função que renova a sessão no login."
+dica = "São três passos: apagar o antigo, sortear um novo, guardar a pessoa nele."
+explica = "O nome da falha é fixação de sessão. A regra é trocar o código sempre que o poder dele aumenta: no login, e também quando a pessoa confirma a senha para uma ação delicada."
+[exercicios.en]
+titulo = "The same code before and after login"
+pedido = "The site gives a code to someone who has not logged in yet, and keeps it after login. Whoever planted that code in Ana's browser is now logged in as her. Make `log_in` create a new code and delete the old one. In production, look in your framework for the function that renews the session at login."
+dica = "There are three steps: delete the old one, draw a new one, store the person under it."
+explica = "The fault is called session fixation. The rule is to change the code whenever its power grows: at login, and also when the person confirms their password for a sensitive action."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+def conferir(dados, agora):
+    fim = dados.get("exp", agora + 1)
+    return "vencido" if agora > fim else "entrou"
+'''
+solucao = '''
+def conferir(dados, agora):
+    if "exp" not in dados:
+        return "sem prazo"
+    return "vencido" if agora >= dados["exp"] else "entrou"
+'''
+[[exercicios.casos]]
+espera = { 'conferir({"sub": "ana", "exp": 900}, 899)' = '"entrou"', 'conferir({"sub": "ana", "exp": 900}, 900)' = '"vencido"' }
+[[exercicios.casos]]
+espera = { 'conferir({"sub": "ana"}, 0)' = '"sem prazo"', 'conferir({}, 10**10)' = '"sem prazo"' }
+[[exercicios.casos]]
+espera = { 'conferir({"exp": 0}, 5)' = '"vencido"', 'conferir({"exp": 0}, 0)' = '"vencido"' }
+[exercicios.pt]
+titulo = "O token que nunca vence"
+pedido = "Esta conferência roda depois da assinatura e tem dois defeitos: um token sem `exp` vale para sempre, e no segundo exato do fim ele ainda entra. Devolva `sem prazo` no primeiro caso e conserte o limite. Em produção, a PyJWT faz isso com `options={\"require\": [\"exp\"]}`."
+dica = "O valor padrão do `get` foi escolhido para dar certo. O que deveria acontecer quando o campo falta?"
+explica = "Um valor padrão generoso transforma um esquecimento em permissão. A RFC 7519 diz que o token não pode ser aceito no momento do `exp` nem depois dele, e por isso a comparação inclui o igual."
+[exercicios.en]
+titulo = "The token that never expires"
+pedido = "This check runs after the signature and has two faults: a token with no `exp` is valid for ever, and at the exact second of the end it still gets in. Return `no expiry` in the first case and fix the limit. In production, PyJWT does this with `options={\"require\": [\"exp\"]}`."
+dica = "The default value in `get` was chosen so that things go well. What should happen when the field is missing?"
+explica = "A generous default turns an oversight into permission. RFC 7519 says the token must not be accepted at the moment of `exp` or after it, which is why the comparison includes equality."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+sessoes = {"a1": ("ana", "celular"), "a2": ("ana", "tablet"), "b1": ("bento", "celular")}
+
+def sair_de_todos(pessoa, menos=None):
+    return 0
+'''
+solucao = '''
+sessoes = {"a1": ("ana", "celular"), "a2": ("ana", "tablet"), "b1": ("bento", "celular")}
+
+def sair_de_todos(pessoa, menos=None):
+    apagar = [codigo for codigo, (nome, aparelho) in sessoes.items() if nome == pessoa and codigo != menos]
+    for codigo in apagar:
+        del sessoes[codigo]
+    return len(apagar)
+'''
+[[exercicios.casos]]
+espera = { '[sair_de_todos("ana"), sorted(sessoes)]' = '[2, ["b1"]]' }
+[[exercicios.casos]]
+espera = { '[sair_de_todos("ana", menos="a2"), sorted(sessoes)]' = '[1, ["a2", "b1"]]' }
+[[exercicios.casos]]
+espera = { '[sair_de_todos("caio"), len(sessoes)]' = '[0, 3]' }
+[[exercicios.casos]]
+espera = { '[sair_de_todos("ana", menos="b1"), sorted(sessoes)]' = '[2, ["b1"]]' }
+[exercicios.pt]
+titulo = "Sair de todos os aparelhos"
+pedido = "Ana perdeu o celular. Escreva `sair_de_todos(pessoa, menos=None)`, que apaga as sessões dela, menos a do código em `menos`, e devolve quantas apagou."
+dica = "Não apague de um dicionário enquanto o percorre: monte primeiro a lista do que sai."
+explica = "Trocar a senha deveria chamar esta função, senão quem estava dentro continua dentro. Com sessão no servidor, são poucas linhas. Com token solto, seria preciso uma lista de cancelados."
+[exercicios.en]
+titulo = "Log out of every device"
+pedido = "Ana lost her phone. Write `log_out_everywhere(person, keep=None)`, which deletes her sessions, except the one whose code is in `keep`, and returns how many it deleted."
+dica = "Do not delete from a dictionary while you go through it: first build the list of what goes."
+explica = "Changing the password should call this function, or whoever was inside stays inside. With sessions on the server it takes a few lines. With loose tokens, you would need a list of cancelled ones."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+cancelados = {"t3": 900}
+
+def sair(dados):
+    pass
+
+def entrar(dados, agora):
+    return dados["sub"]
+
+def limpar(agora):
+    pass
+'''
+solucao = '''
+cancelados = {"t3": 900}
+
+def sair(dados):
+    cancelados[dados["jti"]] = dados["exp"]
+
+def entrar(dados, agora):
+    if agora >= dados["exp"]:
+        return "vencido"
+    return "cancelado" if dados["jti"] in cancelados else dados["sub"]
+
+def limpar(agora):
+    for numero in [n for n, fim in cancelados.items() if agora >= fim]:
+        del cancelados[numero]
+'''
+[[exercicios.casos]]
+espera = { 'entrar({"sub": "ana", "jti": "t1", "exp": 900}, 10)' = '"ana"', 'entrar({"sub": "ana", "jti": "t3", "exp": 900}, 10)' = '"cancelado"', 'entrar({"sub": "ana", "jti": "t3", "exp": 900}, 900)' = '"vencido"' }
+[[exercicios.casos]]
+espera = { '[sair({"sub": "ana", "jti": "t1", "exp": 500}), entrar({"sub": "ana", "jti": "t1", "exp": 500}, 10)]' = '[None, "cancelado"]' }
+[[exercicios.casos]]
+espera = { '[sair({"sub": "ana", "jti": "t1", "exp": 500}), limpar(500), cancelados]' = '[None, None, {"t3": 900}]', '[limpar(900), cancelados]' = '[None, {}]' }
+[exercicios.pt]
+titulo = "Cancelar sem guardar para sempre"
+pedido = "Os dados já tiveram a assinatura conferida. `sair` anota o número do token (`jti`) e o fim dele (`exp`). `entrar` devolve a pessoa, `vencido` ou `cancelado`, conferindo o prazo primeiro. `limpar` tira da lista os que já venceram. Em produção, a PyJWT confere assinatura e prazo, e a lista mora em um cache com validade, como o Redis."
+dica = "Depois do `exp`, o token já é recusado pelo prazo. Então o número dele não precisa mais ocupar lugar."
+explica = "A lista só cresce até o tamanho dos cancelamentos dentro de um prazo. Com tokens de 15 minutos, ela guarda no máximo 15 minutos de saídas. O prazo curto barateia o cancelamento."
+[exercicios.en]
+titulo = "Cancel without keeping it for ever"
+pedido = "The data has already had its signature checked. `log_out` writes down the token's number (`jti`) and its end (`exp`). `log_in` returns the person, `expired` or `cancelled`, checking the time limit first. `clean_up` removes the ones that have already expired. In production, PyJWT checks the signature and the time, and the list lives in a cache with expiry, such as Redis."
+dica = "After `exp`, the token is already refused because of time. So its number no longer needs to take up room."
+explica = "The list only grows to the size of the cancellations within one lifetime. With 15-minute tokens it holds at most 15 minutes of departures. A short lifetime makes cancelling cheap."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import hashlib
+import hmac
+import secrets
+
+def assinar(texto, chave):
+    return hmac.new(chave, texto.encode(), hashlib.sha256).hexdigest()
+
+CHAVES = {"2025": secrets.token_bytes(32), "2026": secrets.token_bytes(32)}
+ATUAL = "2026"
+antigo = "2025.ana." + assinar("2025.ana", CHAVES["2025"])
+
+def criar(pessoa):
+    texto = f"{ATUAL}.{pessoa}"
+    return texto + "." + assinar(texto, CHAVES[ATUAL])
+
+def conferir(token):
+    nome, pessoa, assinatura = token.split(".")
+    esperada = assinar(f"{nome}.{pessoa}", CHAVES[ATUAL])
+    return pessoa if hmac.compare_digest(assinatura.encode(), esperada.encode()) else None
+'''
+solucao = '''
+import hashlib
+import hmac
+import secrets
+
+def assinar(texto, chave):
+    return hmac.new(chave, texto.encode(), hashlib.sha256).hexdigest()
+
+CHAVES = {"2025": secrets.token_bytes(32), "2026": secrets.token_bytes(32)}
+ATUAL = "2026"
+antigo = "2025.ana." + assinar("2025.ana", CHAVES["2025"])
+
+def criar(pessoa):
+    texto = f"{ATUAL}.{pessoa}"
+    return texto + "." + assinar(texto, CHAVES[ATUAL])
+
+def conferir(token):
+    nome, pessoa, assinatura = token.split(".")
+    if nome not in CHAVES:
+        return None
+    esperada = assinar(f"{nome}.{pessoa}", CHAVES[nome])
+    return pessoa if hmac.compare_digest(assinatura.encode(), esperada.encode()) else None
+'''
+[[exercicios.casos]]
+espera = { 'conferir(antigo)' = '"ana"', 'conferir(criar("bento"))' = '"bento"' }
+[[exercicios.casos]]
+espera = { '[CHAVES.pop("2025") and None, conferir(antigo), conferir(criar("ana"))]' = '[None, None, "ana"]' }
+[[exercicios.casos]]
+espera = { 'conferir(antigo.replace("2025", "2026"))' = 'None', 'conferir("2024.ana.abc")' = 'None' }
+[exercicios.pt]
+titulo = "Trocar a chave sem derrubar ninguém"
+pedido = "A chave nova entrou em uso, e todo mundo que estava logado caiu. Cada token traz na frente o nome da chave que o assinou. Faça `conferir` usar a chave desse nome e devolver `None` se ela não existir mais. Em produção, a PyJWT lê esse nome no campo `kid` do cabeçalho."
+dica = "O nome vem do token, então é texto de fora: procure-o no dicionário antes de usar."
+explica = "Trocar chave vira rotina em três passos: acrescentar a nova, esperar o prazo dos tokens antigos passar, retirar a velha. Quem escolhe entre as chaves é o token, mas só entre as que o servidor já aceita."
+[exercicios.en]
+titulo = "Change the key without logging everyone out"
+pedido = "The new key came into use, and everyone who was logged in was thrown out. Each token carries at the front the name of the key that signed it. Make `check` use the key with that name, and return `None` if it no longer exists. In production, PyJWT reads that name from the `kid` field in the header."
+dica = "The name comes from the token, so it is text from outside: look for it in the dictionary before using it."
+explica = "Changing a key becomes routine in three steps: add the new one, wait for the old tokens to run out, remove the old one. The token chooses among the keys, but only among those the server already accepts."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import secrets
+
+usados = {}
+familias = {}
+
+def entrar(pessoa):
+    codigo = secrets.token_urlsafe(32)
+    familias[codigo] = pessoa
+    return codigo
+
+def renovar(codigo):
+    return codigo
+'''
+solucao = '''
+import secrets
+
+usados = {}
+familias = {}
+
+def entrar(pessoa):
+    familia = secrets.token_hex(8)
+    return _novo(familia, pessoa)
+
+def _novo(familia, pessoa):
+    codigo = secrets.token_urlsafe(32)
+    familias[familia] = (codigo, pessoa)
+    usados[codigo] = familia
+    return codigo
+
+def renovar(codigo):
+    familia = usados.get(codigo)
+    if familia not in familias:
+        return None
+    atual, pessoa = familias[familia]
+    if codigo != atual:
+        del familias[familia]
+        return None
+    return _novo(familia, pessoa)
+'''
+nomes = { _novo = '_new', atual = 'current' }
+[[exercicios.casos]]
+espera = { '(lambda a: (lambda b: [a == b, renovar(b) is None])(renovar(a)))(entrar("ana"))' = '[False, False]' }
+[[exercicios.casos]]
+espera = { '(lambda a: (lambda b: [renovar(a), renovar(b)])(renovar(a)))(entrar("ana"))' = '[None, None]' }
+[[exercicios.casos]]
+espera = { '(lambda a, b: [renovar(a) is None, renovar(a), renovar(b) is None])(entrar("ana"), entrar("ana"))' = '[False, None, False]', 'renovar("chute")' = 'None' }
+[exercicios.pt]
+titulo = "Renovar uma vez só, e perceber a cópia"
+pedido = "O token de acesso dura pouco, e um código de renovação busca outro. Escreva `entrar(pessoa)`, que devolve um código, e `renovar(codigo)`, que o troca por um novo. Se um código já trocado aparecer de novo, existe uma cópia: cancele todos os que nasceram daquele login. Os outros logins da pessoa continuam. Em produção, isso é trabalho do servidor de identidade."
+dica = "Dê um nome a cada login, a família. Guarde qual é o código atual de cada família e a que família cada código pertence."
+explica = "O servidor não sabe qual dos dois é a pessoa de verdade, então encerra os dois e pede um login novo. A RFC 9700 descreve essa rotação para aplicativos que não guardam segredo."
+[exercicios.en]
+titulo = "Renew only once, and notice the copy"
+pedido = "The access token is short-lived, and a renewal code fetches another. Write `log_in(person)`, which returns a code, and `renew(code)`, which swaps it for a new one. If a code that was already swapped turns up again, there is a copy: cancel every code born from that login. The person's other logins carry on. In production, this is the identity server's job."
+dica = "Give each login a name, the family. Store the current code of each family, and which family each code belongs to."
+explica = "The server does not know which of the two is the real person, so it ends both and asks for a new login. RFC 9700 describes this rotation for apps that cannot keep a secret."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import base64
+import hashlib
+import hmac
+import json
+import secrets
+
+def codificar(dados):
+    texto = json.dumps(dados).encode()
+    return base64.urlsafe_b64encode(texto).decode().rstrip("=")
+
+def abrir_parte(parte):
+    return json.loads(base64.urlsafe_b64decode(parte + "=" * (-len(parte) % 4)))
+
+CHAVE = secrets.token_bytes(32)
+
+def assinar(texto):
+    selo = hmac.new(CHAVE, texto.encode(), hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(selo).decode().rstrip("=")
+
+def criar(pessoa, agora, minutos):
+    pass
+
+def entrar(token, agora):
+    pass
+'''
+solucao = '''
+import base64
+import hashlib
+import hmac
+import json
+import secrets
+
+def codificar(dados):
+    texto = json.dumps(dados).encode()
+    return base64.urlsafe_b64encode(texto).decode().rstrip("=")
+
+def abrir_parte(parte):
+    return json.loads(base64.urlsafe_b64decode(parte + "=" * (-len(parte) % 4)))
+
+CHAVE = secrets.token_bytes(32)
+
+def assinar(texto):
+    selo = hmac.new(CHAVE, texto.encode(), hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(selo).decode().rstrip("=")
+
+def criar(pessoa, agora, minutos):
+    dados = {"sub": pessoa, "iat": agora, "exp": agora + minutos * 60}
+    texto = codificar({"alg": "HS256", "typ": "JWT"}) + "." + codificar(dados)
+    return texto + "." + assinar(texto)
+
+def entrar(token, agora):
+    texto, _, assinatura = token.rpartition(".")
+    if not hmac.compare_digest(assinar(texto).encode(), assinatura.encode()):
+        return "recusado"
+    cabecalho, conteudo = [abrir_parte(parte) for parte in texto.split(".")]
+    if cabecalho["alg"] != "HS256":
+        return "recusado"
+    return "vencido" if agora >= conteudo["exp"] else conteudo["sub"]
+'''
+nomes = { selo = 'seal' }
+[[exercicios.casos]]
+espera = { 'entrar(criar("ana", 0, 15), 899)' = '"ana"', 'entrar(criar("ana", 0, 15), 900)' = '"vencido"' }
+[[exercicios.casos]]
+espera = { 'entrar("chute", 0)' = '"recusado"', 'entrar("", 0)' = '"recusado"', 'entrar("a.b.ç", 0)' = '"recusado"' }
+[[exercicios.casos]]
+espera = { '(lambda t: entrar(t[0] + "." + codificar({"sub": "diretora", "exp": 10**9}) + "." + t[2], 0))(criar("ana", 0, 15).split("."))' = '"recusado"', '(lambda t: abrir_parte(t[1]))(criar("ana", 60, 1).split("."))' = '{"sub": "ana", "iat": 60, "exp": 120}' }
+[exercicios.pt]
+titulo = "Desafio: um JWT de ponta a ponta"
+pedido = "Escreva `criar(pessoa, agora, minutos)`, que devolve um JWT com `sub`, `iat` e `exp` em segundos, e `entrar(token, agora)`, que devolve a pessoa, `vencido` ou `recusado`. Um texto qualquer também é `recusado`, sem erro. Montar à mão ensina o formato. Em produção, use a PyJWT, que confere muito mais."
+dica = "A assinatura cobre as duas primeiras partes com o ponto no meio. Confira-a antes de abrir qualquer coisa."
+explica = "A ordem protege: enquanto a assinatura não bate, o conteúdo é texto de um estranho, e nem o `json.loads` deveria vê-lo. O formato que você montou segue a RFC 7519, e o que falta é o que a biblioteca cobre: tipos errados, várias chaves, folga de relógio."
+[exercicios.en]
+titulo = "Challenge: a JWT from end to end"
+pedido = "Write `create(person, now, minutes)`, which returns a JWT with `sub`, `iat` and `exp` in seconds, and `log_in(token, now)`, which returns the person, `expired` or `refused`. Any old text is also `refused`, with no error. Building it by hand teaches the format. In production, use PyJWT, which checks much more."
+dica = "The signature covers the first two parts with the dot between them. Check it before opening anything."
+explica = "The order protects you: until the signature matches, the payload is a stranger's text, and not even `json.loads` should see it. The format you built follows RFC 7519, and what is missing is what the library covers: wrong types, several keys, clock drift."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Set up Passport"
+url = "https://www.freecodecamp.org/learn/quality-assurance/advanced-node-and-express/set-up-passport"
+nivel = 2
+pt = "Ligar a sessão em cookie a um aplicativo Express."
+en = "Connect a cookie session to an Express app."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Serialization of a User Object"
+url = "https://www.freecodecamp.org/learn/quality-assurance/advanced-node-and-express/serialization-of-a-user-object"
+nivel = 2
+pt = "Guardar na sessão só o código da pessoa e buscar o resto no servidor."
+en = "Keep only the person's identifier in the session and fetch the rest on the server."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Implement the Serialization of a Passport User"
+url = "https://www.freecodecamp.org/learn/quality-assurance/advanced-node-and-express/implement-the-serialization-of-a-passport-user"
+nivel = 2
+pt = "A continuação do anterior, com um banco de verdade."
+en = "The follow-up to the previous one, with a real database."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Logging a User Out"
+url = "https://www.freecodecamp.org/learn/quality-assurance/advanced-node-and-express/logging-a-user-out"
+nivel = 1
+pt = "O exercício 2 em um aplicativo completo."
+en = "Exercise 2 in a complete app."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Authentication with Socket.IO"
+url = "https://www.freecodecamp.org/learn/quality-assurance/advanced-node-and-express/authentication-with-socket-io"
+nivel = 3
+pt = "Reconhecer, pelo cookie de sessão, quem abriu uma conexão longa."
+en = "Recognise, from the session cookie, who opened a long connection."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Build JWT Protected Routes"
+url = "https://www.freecodecamp.org/learn/back-end-development-and-apis-v9/workshop-jwt-protected-routes/build-jwt-protected-routes"
+nivel = 3
+pt = "Cadastro, login, saída e rotas protegidas com token."
+en = "Sign-up, login, logout and routes protected by a token."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "What Are JSON Web Tokens?"
+url = "https://www.freecodecamp.org/learn/back-end-development-and-apis-v9/lecture-introduction-to-authentication-and-authorization/what-are-json-web-tokens"
+nivel = 1
+pt = "Leitura curta com perguntas sobre as três partes do token."
+en = "A short reading with questions on the three parts of the token."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "How Are Cookies Stored, and What Are the Security and Privacy Implications?"
+url = "https://www.freecodecamp.org/learn/back-end-development-and-apis-v9/lecture-understanding-security-and-privacy-in-web-applications/how-are-cookies-stored-and-what-are-the-security-and-privacy-implications"
+nivel = 1
+pt = "Leitura com perguntas sobre as marcas do exercício 7."
+en = "A reading with questions on the marks from exercise 7."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1797. Design Authentication Manager"
+url = "https://leetcode.com/problems/design-authentication-manager/"
+nivel = 2
+pt = "Tokens com prazo, renovação e contagem dos que ainda valem."
+en = "Tokens with a lifetime, renewal and a count of those still valid."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2622. Cache With Time Limit"
+url = "https://leetcode.com/problems/cache-with-time-limit/"
+nivel = 2
+pt = "Em JavaScript: guardar algo com prazo, como as sessões do exercício 4."
+en = "In JavaScript: store something with a time limit, like the sessions in exercise 4."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Base64 Encoding"
+url = "https://www.codewars.com/kata/5270f22f862516c686000161"
+nivel = 3
+pt = "Escrever a codificação que aparece nas partes de um JWT."
+en = "Write the encoding used in the parts of a JWT."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "PRNG Sequence Guessing"
+url = "https://www.hackerrank.com/challenges/prng-sequence-guessing/problem"
+nivel = 3
+pt = "Prever o próximo sorteio de um gerador comum. Mostra por que código de sessão vem do `secrets`."
+en = "Predict the next draw of an ordinary generator. It shows why session codes come from `secrets`."

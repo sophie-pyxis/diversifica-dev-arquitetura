@@ -1,0 +1,771 @@
+linguagem = "sql"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE leituras (medidor INTEGER, mes INTEGER, litros INTEGER);
+INSERT INTO leituras VALUES (1, 1, 900), (1, 2, 850), (2, 1, 400), (2, 2, 420), (2, 3, 410);
+'''
+inicio = '''
+SELECT count(*) AS linhas,
+       count(DISTINCT medidor) AS identificadores
+FROM leituras;
+'''
+solucao = '''
+SELECT count(*) AS linhas,
+       count(DISTINCT (medidor, mes)) AS identificadores
+FROM leituras;
+'''
+nomes = { "leituras" = "readings", "medidor" = "meter", "mes" = "month", "litros" = "litres", "linhas" = "row_count", "identificadores" = "identifiers" }
+[[exercicios.casos]]
+espera = { linhas = '[(5, 5)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO leituras VALUES (2, 3, 415);
+'''
+espera = { linhas = '[(6, 5)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM leituras;
+'''
+espera = { linhas = '[(0, 0)]' }
+[exercicios.pt]
+titulo = "Uma linha por medidor e mês?"
+pedido = "A documentação diz \"uma linha por medidor e mês\". A consulta testa só o medidor, e os números não empatam. Conte em `identificadores` os **pares** de medidor e mês diferentes."
+dica = "Ponha as duas colunas entre parênteses dentro do `count(DISTINCT ...)`."
+explica = "No primeiro teste, 5 e 5: o grão declarado confere. No segundo, 6 linhas para 5 pares: alguém leu o medidor 2 duas vezes no mês 3. O teste não diz qual das duas leituras vale, mas impede que as duas sejam somadas sem ninguém notar."
+[exercicios.en]
+titulo = "One row per meter and month?"
+pedido = "The documentation says \"one row per meter and month\". The query tests only the meter, and the numbers don't match. In `identifiers`, count the different **pairs** of meter and month."
+dica = "Put both columns in brackets inside `count(DISTINCT ...)`."
+explica = "In the first test, 5 and 5: the declared grain holds. In the second, 6 rows for 5 pairs: someone read meter 2 twice in month 3. The test doesn't say which of the two readings counts, but it stops both being added up without anyone noticing."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE refeicoes (quarto INTEGER, dia INTEGER, tipo VARCHAR);
+INSERT INTO refeicoes VALUES
+  (101, 1, 'almoço'), (101, 1, 'jantar'), (102, 1, 'almoço'), (102, 1, 'almoço'), (102, 2, 'almoço');
+'''
+inicio = '''
+SELECT quarto, dia, count(*) AS vezes
+FROM refeicoes
+GROUP BY quarto, dia
+HAVING count(*) > 1
+ORDER BY quarto, dia;
+'''
+solucao = '''
+SELECT quarto, dia, tipo, count(*) AS vezes
+FROM refeicoes
+GROUP BY quarto, dia, tipo
+HAVING count(*) > 1
+ORDER BY quarto, dia, tipo;
+'''
+nomes = { "refeicoes" = "meals", "quarto" = "room", "dia" = "day", "tipo" = "kind", "vezes" = "times", "almoço" = "lunch", "jantar" = "supper" }
+[[exercicios.casos]]
+espera = { linhas = '''[(102, 1, 'almoço', 2)]''', colunas = '''['quarto', 'dia', 'tipo', 'vezes']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO refeicoes VALUES (101, 2, 'jantar'), (101, 2, 'jantar'), (101, 2, 'jantar');
+'''
+espera = { linhas = '''[(101, 2, 'jantar', 3), (102, 1, 'almoço', 2)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM refeicoes WHERE quarto = 102;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "As linhas que quebram o grão"
+pedido = "No hospital, uma linha é **uma refeição de um quarto, em um dia, de um tipo**. A consulta acusa o quarto 101, que só almoçou e jantou. Mostre `quarto`, `dia`, `tipo` e `vezes` das combinações repetidas de verdade."
+dica = "O agrupamento precisa ter as três colunas que identificam a linha."
+explica = "Um grupo com colunas de menos acusa quem está certo: almoço e jantar são linhas diferentes. Com colunas demais acontece o contrário, e a repetição se esconde. A lista do `GROUP BY` neste teste é a declaração do grão, escrita em SQL."
+[exercicios.en]
+titulo = "The rows that break the grain"
+pedido = "In the hospital, one row is **one meal for one room, on one day, of one kind**. The query accuses room 101, which only had lunch and supper. Show `room`, `day`, `kind` and `times` for the combinations that really repeat."
+dica = "The grouping needs all three columns that identify the row."
+explica = "A group with too few columns accuses the innocent: lunch and supper are different rows. With too many columns the opposite happens, and the repetition hides. The `GROUP BY` list in this test is the statement of grain, written in SQL."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE itens (pedido INTEGER, produto VARCHAR, quantidade INTEGER, preco INTEGER);
+INSERT INTO itens VALUES (1, 'caneta', 3, 2), (1, 'caderno', 1, 15), (2, 'caneta', 10, 2);
+'''
+inicio = '''
+SELECT pedido, quantidade * preco AS total
+FROM itens
+ORDER BY pedido, total;
+'''
+solucao = '''
+SELECT pedido, sum(quantidade * preco) AS total
+FROM itens
+GROUP BY pedido
+ORDER BY pedido;
+'''
+nomes = { "itens" = "items", "pedido" = "order_no", "produto" = "product", "quantidade" = "quantity", "preco" = "price", "caneta" = "pen", "caderno" = "notebook", "borracha" = "rubber" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 21), (2, 20)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO itens VALUES (2, 'borracha', 0, 1), (3, 'borracha', 4, 1);
+'''
+espera = { linhas = '[(1, 21), (2, 20), (3, 4)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM itens;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Do item ao pedido"
+pedido = "A tabela tem uma linha por item. O caixa quer **uma linha por pedido**, com o `total` a pagar. Suba o grão."
+dica = "Multiplique dentro da linha e some por pedido."
+explica = "A ordem das contas acompanha o grão. Quantidade vezes preço só faz sentido no item, então acontece antes da soma. Somar as quantidades, somar os preços e multiplicar no fim daria 4 vezes 17, ou 68, para um pedido de 21."
+[exercicios.en]
+titulo = "From item to order"
+pedido = "The table has one row per item. The till wants **one row per order**, with the `total` to pay. Raise the grain."
+dica = "Multiply within the row and add up per order."
+explica = "The order of the sums follows the grain. Quantity times price only makes sense on the item, so it happens before the sum. Adding the quantities, adding the prices and multiplying at the end would give 4 times 17, or 68, for an order worth 21."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE catraca (pessoa VARCHAR, dia INTEGER, hora INTEGER);
+INSERT INTO catraca VALUES
+  ('Ana', 1, 9), ('Ana', 1, 14), ('Ana', 2, 10), ('Raí', 1, 8), ('Raí', 1, 12), ('Raí', 1, 18);
+'''
+inicio = '''
+SELECT pessoa, min(hora) AS primeira, count(*) AS passagens
+FROM catraca
+GROUP BY pessoa
+ORDER BY pessoa;
+'''
+solucao = '''
+SELECT pessoa, dia, min(hora) AS primeira, count(*) AS passagens
+FROM catraca
+GROUP BY pessoa, dia
+ORDER BY pessoa, dia;
+'''
+nomes = { "catraca" = "turnstile", "pessoa" = "person", "dia" = "day", "hora" = "hour_of_day", "primeira" = "first_pass", "passagens" = "passes", "Zeca" = "Zach" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Ana', 1, 9, 2), ('Ana', 2, 10, 1), ('Raí', 1, 8, 3)]''', colunas = '''['pessoa', 'dia', 'primeira', 'passagens']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO catraca VALUES ('Raí', 2, 7), ('Zeca', 2, 7);
+'''
+espera = { linhas = '''[('Ana', 1, 9, 2), ('Ana', 2, 10, 1), ('Raí', 1, 8, 3), ('Raí', 2, 7, 1), ('Zeca', 2, 7, 1)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM catraca WHERE dia = 1;
+'''
+espera = { linhas = '''[('Ana', 2, 10, 1)]''' }
+[exercicios.pt]
+titulo = "Uma linha por pessoa e dia"
+pedido = "A catraca grava cada passagem. A academia quer saber a hora da `primeira` passagem e quantas `passagens` houve, com **uma linha por pessoa e dia**. A consulta foi longe demais e perdeu o dia."
+dica = "O grão pedido tem duas colunas. As duas vão no `SELECT` e no `GROUP BY`."
+explica = "Há três grãos possíveis aqui: a passagem, a pessoa no dia e a pessoa. Quem parte da passagem chega aos outros dois. Quem parte da linha por pessoa já não sabe em que dia Ana veio duas vezes. Por isso o registro original fica guardado no grão mais fino."
+[exercicios.en]
+titulo = "One row per person and day"
+pedido = "The turnstile records every pass. The gym wants the hour of the `first_pass` and how many `passes` there were, with **one row per person and day**. The query went too far and lost the day."
+dica = "The requested grain has two columns. Both go in the `SELECT` and in the `GROUP BY`."
+explica = "There are three possible grains here: the pass, the person on a day and the person. From the pass you can reach the other two. From the row per person, you no longer know on which day Ana came twice. That's why the original record is kept at the finest grain."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE vendas (loja VARCHAR, produto VARCHAR, valor INTEGER);
+INSERT INTO vendas VALUES
+  ('Norte', 'bolo', 40), ('Norte', 'suco', 10), ('Norte', 'TODOS', 50),
+  ('Sul', 'bolo', 20), ('Sul', NULL, 5), ('Sul', 'TODOS', 25);
+'''
+inicio = '''
+SELECT loja, sum(valor) AS total
+FROM vendas
+GROUP BY loja
+ORDER BY loja;
+'''
+solucao = '''
+SELECT loja, sum(valor) AS total
+FROM vendas
+WHERE produto IS DISTINCT FROM 'TODOS'
+GROUP BY loja
+ORDER BY loja;
+'''
+nomes = { "vendas" = "sales", "loja" = "shop", "produto" = "product", "valor" = "amount", "Norte" = "North", "Sul" = "South", "bolo" = "cake", "suco" = "juice", "TODOS" = "ALL", "Leste" = "East" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Norte', 50), ('Sul', 25)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO vendas VALUES ('Sul', 'suco', 8), ('Leste', 'bolo', 7);
+'''
+espera = { linhas = '''[('Leste', 7), ('Norte', 50), ('Sul', 33)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM vendas WHERE produto <> 'TODOS';
+'''
+espera = { linhas = '''[('Sul', 5)]''' }
+[exercicios.pt]
+titulo = "A linha que já é um total"
+pedido = "A planilha importada traz uma linha `TODOS` com o total de cada loja, junto das vendas. Some só as **vendas**. Atenção: em uma venda do Sul, ninguém anotou o produto, e ela também conta."
+dica = "`<>` descarta a linha sem produto. `IS DISTINCT FROM` trata `NULL` como um valor diferente de `'TODOS'`."
+explica = "O dobro chama atenção. O perigo maior vem depois, quando alguém filtra com `<>` e o Sul fica com 20 em vez de 25: o erro ficou menor e mais difícil de ver. No último teste sobraram só a linha sem produto e os totais, e o Norte some. O total dele existia, mas as vendas que o explicam, não."
+[exercicios.en]
+titulo = "The row that is already a total"
+pedido = "The imported sheet has an `ALL` row with each shop's total, alongside the sales. Add up only the **sales**. Be careful: on one South sale nobody wrote down the product, and it counts too."
+dica = "`<>` drops the row without a product. `IS DISTINCT FROM` treats `NULL` as a value different from `'ALL'`."
+explica = "Double the amount catches the eye. The bigger danger comes next, when someone filters with `<>` and South ends up with 20 instead of 25: the mistake got smaller and harder to see. In the last test only the row without a product and the totals are left, and North disappears. Its total existed, but the sales that explain it didn't."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE itens (pedido INTEGER, produto VARCHAR, valor INTEGER, frete INTEGER);
+INSERT INTO itens VALUES
+  (1, 'vaso', 30, 12), (1, 'terra', 20, 12), (2, 'vaso', 30, 12), (3, 'adubo', 25, 9), (3, 'terra', 20, 9);
+'''
+inicio = '''
+SELECT count(*) AS pedidos, sum(frete) AS frete
+FROM itens;
+'''
+solucao = '''
+CREATE TABLE fretes AS
+SELECT DISTINCT pedido, frete
+FROM itens;
+SELECT count(*) AS pedidos, sum(frete) AS frete
+FROM fretes;
+'''
+nomes = { "itens" = "items", "pedido" = "order_no", "produto" = "product", "valor" = "amount", "frete" = "shipping", "fretes" = "shippings", "pedidos" = "orders", "vaso" = "pot", "terra" = "soil", "adubo" = "fertiliser" }
+[[exercicios.casos]]
+espera = { linhas = '[(3, 33)]', colunas = '''['pedidos', 'frete']''', "SELECT pedido, frete FROM fretes ORDER BY pedido" = '[(1, 12), (2, 12), (3, 9)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO itens VALUES (4, 'vaso', 30, 0), (4, 'adubo', 25, 0);
+'''
+espera = { linhas = '[(4, 33)]', "SELECT pedido, frete FROM fretes ORDER BY pedido" = '[(1, 12), (2, 12), (3, 9), (4, 0)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM itens WHERE pedido > 1;
+'''
+espera = { linhas = '[(1, 12)]', "SELECT pedido, frete FROM fretes ORDER BY pedido" = '[(1, 12)]' }
+[exercicios.pt]
+titulo = "O frete não mora no item"
+pedido = "O frete é do pedido, mas foi copiado em cada item, e a soma dá 54. Crie a tabela `fretes`, com **uma linha por pedido** (`pedido` e `frete`), e mostre nela a quantidade de `pedidos` e a soma do `frete`."
+dica = "`CREATE TABLE fretes AS SELECT DISTINCT ...` guarda cada par de pedido e frete uma vez."
+explica = "A soma certa é 33. O número do pedido no `DISTINCT` é o que protege a conta: os pedidos 1 e 2 pagaram os mesmos 12, e só com o valor do frete eles virariam um. Cada medida mora na tabela do seu grão: o valor no item, o frete no pedido."
+[exercicios.en]
+titulo = "Shipping doesn't live on the item"
+pedido = "Shipping belongs to the order, but it was copied onto each item, and the sum gives 54. Create the table `shippings`, with **one row per order** (`order_no` and `shipping`), and from it show the number of `orders` and the sum of `shipping`."
+dica = "`CREATE TABLE shippings AS SELECT DISTINCT ...` stores each pair of order and shipping once."
+explica = "The right sum is 33. The order number inside the `DISTINCT` is what protects it: orders 1 and 2 both paid 12, and with the shipping value alone they would become one. Each measure lives in the table of its own grain: the amount on the item, the shipping on the order."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE caixas (loja VARCHAR, dia INTEGER, valor INTEGER);
+INSERT INTO caixas VALUES ('Norte', 1, 80), ('Norte', 2, 95), ('Sul', 1, 60), ('Sul', 2, 0), ('Leste', 1, 30);
+'''
+inicio = '''
+SELECT count(*) AS linhas
+FROM caixas;
+'''
+solucao = '''
+SELECT count(*) AS linhas,
+       count(DISTINCT loja) * count(DISTINCT dia) AS esperadas,
+       count(DISTINCT loja) * count(DISTINCT dia) - count(*) AS faltam
+FROM caixas;
+'''
+nomes = { "caixas" = "tills", "loja" = "shop", "dia" = "day", "valor" = "amount", "linhas" = "row_count", "esperadas" = "expected", "faltam" = "missing", "Norte" = "North", "Sul" = "South", "Leste" = "East" }
+[[exercicios.casos]]
+espera = { linhas = '[(5, 6, 1)]', colunas = '''['linhas', 'esperadas', 'faltam']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO caixas VALUES ('Leste', 2, 45);
+'''
+espera = { linhas = '[(6, 6, 0)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM caixas;
+'''
+espera = { linhas = '[(0, 0, 0)]' }
+[exercicios.pt]
+titulo = "Quantas linhas deveria haver?"
+pedido = "Cada loja fecha o caixa todo dia, então o grão é **uma linha por loja e dia**. Mostre `linhas`, `esperadas` (lojas diferentes vezes dias diferentes) e `faltam`."
+dica = "São dois `count(DISTINCT ...)` multiplicados. `faltam` é esperadas menos linhas."
+explica = "O grão também prevê o tamanho da tabela: 3 lojas em 2 dias pedem 6 linhas, e há 5. O Sul vendeu zero no dia 2 e tem linha, enquanto o Leste não tem. Zero é uma informação, e a falta da linha é uma dúvida. O teste tem um limite: se nenhuma loja enviar um dia, ele não percebe. Para isso, compare com um calendário."
+[exercicios.en]
+titulo = "How many rows should there be?"
+pedido = "Each shop closes its till every day, so the grain is **one row per shop and day**. Show `row_count`, `expected` (different shops times different days) and `missing`."
+dica = "It takes two `count(DISTINCT ...)` multiplied together. `missing` is expected minus rows."
+explica = "The grain also predicts the size of the table: 3 shops over 2 days need 6 rows, and there are 5. South sold nothing on day 2 and has a row, while East has none. Zero is a piece of information, and a missing row is a question. The test has a limit: if no shop sends a given day, it doesn't notice. For that, compare with a calendar."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE notas (turma VARCHAR, aluno INTEGER, nota INTEGER);
+INSERT INTO notas VALUES ('A', 1, 10), ('A', 2, 10), ('B', 3, 4), ('B', 4, 4), ('B', 5, 4), ('B', 6, 4);
+'''
+inicio = '''
+SELECT avg(media) AS media_da_escola
+FROM (
+    SELECT turma, avg(nota) AS media
+    FROM notas
+    GROUP BY turma
+) AS por_turma;
+'''
+solucao = '''
+SELECT avg(nota) AS media_da_escola
+FROM notas;
+'''
+nomes = { "notas" = "marks", "turma" = "class_name", "aluno" = "student", "nota" = "mark", "media" = "average", "media_da_escola" = "school_average", "por_turma" = "per_class" }
+[[exercicios.casos]]
+espera = { linhas = '[(6.0,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO notas VALUES ('A', 7, NULL), ('C', 8, 6);
+'''
+espera = { linhas = '[(6.0,)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM notas WHERE turma = 'B';
+'''
+espera = { linhas = '[(10.0,)]' }
+[exercicios.pt]
+titulo = "A média das médias"
+pedido = "A escola quer a nota média **por aluno**. A consulta tira a média das turmas e diz 7, mas quatro dos seis alunos tiraram 4. Conserte."
+dica = "Volte ao grão mais fino: a tabela já tem uma linha por aluno."
+explica = "A média das médias dá o mesmo peso a uma turma de 2 e a uma de 4 alunos. O número certo é 6. A outra conta não é inútil: ela responde qual é a média de uma turma típica. O erro foi publicar uma com o nome da outra. Se só existisse a tabela resumida, seria preciso guardar nela também a quantidade de alunos."
+[exercicios.en]
+titulo = "The average of averages"
+pedido = "The school wants the average mark **per student**. The query averages the classes and says 7, but four of the six students got 4. Fix it."
+dica = "Go back to the finest grain: the table already has one row per student."
+explica = "The average of averages gives equal weight to a class of 2 and a class of 4 students. The right number is 6. The other sum isn't useless: it answers what a typical class averages. The mistake was publishing one under the other's name. If only the summary table existed, it would need to store the number of students too."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE contas (bloco VARCHAR, apto VARCHAR, valor INTEGER);
+INSERT INTO contas VALUES ('1', '12', 300), ('11', '2', 280), ('2', '7', 310);
+'''
+inicio = '''
+SELECT count(*) AS linhas,
+       count(DISTINCT bloco || apto) AS apartamentos
+FROM contas;
+'''
+solucao = '''
+SELECT count(*) AS linhas,
+       count(DISTINCT (bloco, apto)) AS apartamentos
+FROM contas;
+'''
+nomes = { "contas" = "bills", "bloco" = "building", "apto" = "flat", "valor" = "amount", "linhas" = "row_count", "apartamentos" = "flats" }
+[[exercicios.casos]]
+espera = { linhas = '[(3, 3)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO contas VALUES ('2', '7', 310);
+'''
+espera = { linhas = '[(4, 3)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO contas VALUES ('21', '3', 290), ('2', '13', 305), ('213', '', 300);
+'''
+espera = { linhas = '[(6, 6)]' }
+[exercicios.pt]
+titulo = "Dois apartamentos viraram um"
+pedido = "O condomínio testa se há uma linha por apartamento. O teste acusa repetição, e não há nenhuma. O operador `||` cola os textos: bloco 1 com apartamento 12 e bloco 11 com apartamento 2 viram `112`. Conserte."
+dica = "Compare o par, e não o texto colado: `(bloco, apto)`."
+explica = "Colar colunas perde a fronteira entre elas. Um separador, como `bloco || '-' || apto`, ajuda enquanto o próprio separador não aparecer nos dados. O par não tem esse problema. O mesmo defeito aparece quando alguém cria uma chave única colando várias colunas, e lá ele junta registros de pessoas diferentes."
+[exercicios.en]
+titulo = "Two flats became one"
+pedido = "The residents' association tests whether there is one row per flat. The test reports a repeat, and there isn't one. The `||` operator glues texts together: building 1 with flat 12 and building 11 with flat 2 both become `112`. Fix it."
+dica = "Compare the pair, not the glued text: `(building, flat)`."
+explica = "Gluing columns loses the border between them. A separator, as in `building || '-' || flat`, helps as long as the separator itself never appears in the data. The pair doesn't have that problem. The same fault shows up when someone builds a unique key by gluing several columns, and there it merges records of different people."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE pagamentos (pedido INTEGER, forma VARCHAR, valor INTEGER);
+INSERT INTO pagamentos VALUES (1, 'cartão', 60), (1, 'vale', 40), (2, 'dinheiro', 50);
+'''
+inicio = '''
+SELECT avg(valor) AS gasto_medio
+FROM pagamentos;
+'''
+solucao = '''
+SELECT sum(valor) / count(DISTINCT pedido) AS gasto_medio
+FROM pagamentos;
+'''
+nomes = { "pagamentos" = "payments", "pedido" = "order_no", "forma" = "method", "valor" = "amount", "gasto_medio" = "average_spend", "cartão" = "card", "vale" = "voucher", "dinheiro" = "cash" }
+[[exercicios.casos]]
+espera = { linhas = '[(75.0,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO pagamentos VALUES (3, 'cartão', 15), (3, 'dinheiro', 15);
+'''
+espera = { linhas = '[(60.0,)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM pagamentos WHERE pedido = 1;
+'''
+espera = { linhas = '[(50.0,)]' }
+[exercicios.pt]
+titulo = "O gasto médio que caiu sozinho"
+pedido = "O restaurante passou a aceitar duas formas de pagamento no mesmo pedido. No mesmo dia, o gasto médio **por pedido** caiu no painel, com as mesmas vendas. Conserte a conta."
+dica = "Uma linha agora é um pagamento. Divida a soma pela quantidade de pedidos diferentes."
+explica = "Quando a tabela tinha uma linha por pedido, `avg(valor)` estava certo. O grão mudou, e a consulta continuou rodando sem erro, com outro significado: o valor médio de um pagamento. O certo é 75, e o painel dizia 50. Um teste diário de linhas contra pedidos teria avisado no primeiro dia."
+[exercicios.en]
+titulo = "The average spend that fell on its own"
+pedido = "The restaurant started accepting two payment methods on the same order. That same day, the average spend **per order** dropped on the dashboard, with the same sales. Fix the sum."
+dica = "One row is now one payment. Divide the sum by the number of different orders."
+explica = "When the table had one row per order, `avg(amount)` was right. The grain changed, and the query went on running without an error, with another meaning: the average size of a payment. The right answer is 75, and the dashboard said 50. A daily test of rows against orders would have warned on the first day."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE extrato (nivel VARCHAR, loja VARCHAR, valor INTEGER);
+INSERT INTO extrato VALUES
+  ('venda', 'Norte', 40), ('venda', 'Norte', 10), ('total', 'Norte', 50),
+  ('venda', 'Sul', 20), ('venda', 'Sul', 5), ('total', 'Sul', 30);
+'''
+inicio = '''
+SELECT loja, sum(valor) AS somado
+FROM extrato
+GROUP BY loja
+ORDER BY loja;
+'''
+solucao = '''
+WITH detalhe AS (
+    SELECT loja, sum(valor) AS somado
+    FROM extrato
+    WHERE nivel = 'venda'
+    GROUP BY loja
+),
+resumo AS (
+    SELECT loja, valor AS informado
+    FROM extrato
+    WHERE nivel = 'total'
+)
+SELECT coalesce(d.loja, r.loja) AS loja, d.somado, r.informado
+FROM detalhe AS d
+FULL JOIN resumo AS r ON r.loja = d.loja
+WHERE d.somado IS DISTINCT FROM r.informado
+ORDER BY 1;
+'''
+nomes = { "extrato" = "statement", "nivel" = "level", "loja" = "shop", "valor" = "amount", "venda" = "sale", "detalhe" = "detail", "resumo" = "summary", "somado" = "added_up", "informado" = "reported", "Norte" = "North", "Sul" = "South", "Centro" = "Centre", "Leste" = "East" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Sul', 25, 30)]''', colunas = '''['loja', 'somado', 'informado']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO extrato VALUES ('venda', 'Centro', 7), ('total', 'Leste', 9);
+'''
+espera = { linhas = '''[('Centro', 7, None), ('Leste', None, 9), ('Sul', 25, 30)]''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE extrato SET valor = 25 WHERE nivel = 'total' AND loja = 'Sul';
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "O total confere com as vendas?"
+pedido = "O arquivo mistura vendas e totais. Separe os dois grãos e mostre `loja`, `somado` (a soma das vendas) e `informado` (o total que veio pronto) **só das lojas em que eles diferem**. Loja que só aparece de um lado também entra, com `NULL` no outro."
+dica = "Uma etapa para cada nível, `FULL JOIN` pela loja e `IS DISTINCT FROM` no filtro."
+explica = "Uma linha de total em um arquivo atrapalha a soma, mas serve de prova: ela diz quanto a origem acha que mandou. Quem recebe separa, compara e guarda só o detalhe. Resultado vazio quer dizer que tudo bateu. Se fosse `<>` no lugar de `IS DISTINCT FROM`, Centro e Leste passariam sem aviso."
+[exercicios.en]
+titulo = "Does the total match the sales?"
+pedido = "The file mixes sales and totals. Separate the two grains and show `shop`, `added_up` (the sum of the sales) and `reported` (the ready-made total) **only for the shops where they differ**. A shop that appears on one side only is included too, with `NULL` on the other."
+dica = "One step for each level, `FULL JOIN` on the shop and `IS DISTINCT FROM` in the filter."
+explica = "A total row in a file gets in the way of the sum, but it works as evidence: it says how much the source thinks it sent. The receiver separates, compares and keeps only the detail. An empty result means everything matched. With `<>` in place of `IS DISTINCT FROM`, Centre and East would pass without a warning."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE metas (loja VARCHAR, mes INTEGER, meta INTEGER);
+INSERT INTO metas VALUES ('Norte', 1, 100), ('Norte', 2, 120), ('Sul', 1, 80);
+CREATE TABLE vendas (loja VARCHAR, mes INTEGER, dia INTEGER, valor INTEGER);
+INSERT INTO vendas VALUES ('Norte', 1, 3, 70), ('Norte', 1, 9, 45), ('Sul', 1, 5, 30), ('Sul', 1, 6, 30), ('Sul', 1, 7, 10);
+'''
+inicio = '''
+SELECT m.loja, m.mes, sum(m.meta) AS meta, sum(v.valor) AS vendido
+FROM metas AS m
+JOIN vendas AS v ON v.loja = m.loja
+GROUP BY m.loja, m.mes
+ORDER BY m.loja, m.mes;
+'''
+solucao = '''
+WITH por_mes AS (
+    SELECT loja, mes, sum(valor) AS vendido
+    FROM vendas
+    GROUP BY loja, mes
+)
+SELECT m.loja, m.mes, m.meta, coalesce(v.vendido, 0) AS vendido
+FROM metas AS m
+LEFT JOIN por_mes AS v ON v.loja = m.loja AND v.mes = m.mes
+ORDER BY m.loja, m.mes;
+'''
+nomes = { "metas" = "targets", "meta" = "target", "loja" = "shop", "mes" = "month", "dia" = "day", "vendas" = "sales", "valor" = "amount", "vendido" = "sold", "por_mes" = "per_month", "Norte" = "North", "Sul" = "South" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Norte', 1, 100, 115), ('Norte', 2, 120, 0), ('Sul', 1, 80, 70)]''', colunas = '''['loja', 'mes', 'meta', 'vendido']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO vendas VALUES ('Norte', 2, 1, 60), ('Norte', 2, 2, 60), ('Sul', 2, 1, 500);
+'''
+espera = { linhas = '''[('Norte', 1, 100, 115), ('Norte', 2, 120, 120), ('Sul', 1, 80, 70)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM vendas;
+'''
+espera = { linhas = '''[('Norte', 1, 100, 0), ('Norte', 2, 120, 0), ('Sul', 1, 80, 0)]''' }
+[exercicios.pt]
+titulo = "Meta por mês, venda por dia"
+pedido = "A meta tem uma linha por loja e mês. A venda é registrada por dia. Mostre `loja`, `mes`, `meta` e `vendido` de **todas as metas**, com zero onde não houve venda."
+dica = "Leve as vendas ao grão da meta em uma etapa. Depois junte por loja **e** mês."
+explica = "Dois números só se comparam no mesmo grão, e o caminho seguro é subir o mais fino. Descer a meta para o dia exigiria inventar uma regra, como dividir por 30, e domingo não vende como sábado. Repare no segundo teste: a venda do Sul no mês 2 não tem meta e fica de fora. Se isso importar, faça a conferência no sentido contrário também."
+[exercicios.en]
+titulo = "Target per month, sales per day"
+pedido = "The target has one row per shop and month. Sales are recorded per day. Show `shop`, `month`, `target` and `sold` for **every target**, with zero where there were no sales."
+dica = "Bring the sales up to the grain of the target in one step. Then join by shop **and** month."
+explica = "Two numbers can only be compared at the same grain, and the safe path is to raise the finer one. Bringing the target down to the day would mean inventing a rule, such as dividing by 30, and Sunday doesn't sell like Saturday. Notice the second test: South's sale in month 2 has no target and is left out. If that matters, run the check in the other direction too."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE chegadas (carga INTEGER, pedido INTEGER, loja VARCHAR, valor INTEGER);
+INSERT INTO chegadas VALUES
+  (1, 1, 'Norte', 50), (1, 2, 'Norte', 30), (1, 3, 'Sul', 20), (2, 2, 'Norte', 35), (2, 3, 'Sul', 20);
+'''
+inicio = '''
+SELECT loja, count(*) AS pedidos, sum(valor) AS total
+FROM chegadas
+GROUP BY loja
+ORDER BY loja;
+'''
+solucao = '''
+WITH numeradas AS (
+    SELECT pedido, loja, valor,
+           row_number() OVER (PARTITION BY pedido ORDER BY carga DESC) AS posicao
+    FROM chegadas
+)
+SELECT loja, count(*) AS pedidos, sum(valor) AS total
+FROM numeradas
+WHERE posicao = 1
+GROUP BY loja
+ORDER BY loja;
+'''
+nomes = { "chegadas" = "arrivals", "carga" = "batch", "pedido" = "order_no", "loja" = "shop", "valor" = "amount", "pedidos" = "orders", "numeradas" = "numbered", "posicao" = "position_no", "Norte" = "North", "Sul" = "South" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Norte', 2, 85), ('Sul', 1, 20)]''', colunas = '''['loja', 'pedidos', 'total']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO chegadas VALUES (3, 3, 'Norte', 20);
+'''
+espera = { linhas = '''[('Norte', 3, 105)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM chegadas WHERE carga = 2;
+'''
+espera = { linhas = '''[('Norte', 2, 80), ('Sul', 1, 20)]''' }
+[exercicios.pt]
+titulo = "O pedido que chegou duas vezes"
+pedido = "Cada carga reenvia os pedidos que mudaram, e a tabela ficou com uma linha por pedido **e carga**. Recupere o grão de **uma linha por pedido**, com a versão da carga mais recente, e mostre `loja`, `pedidos` e `total`."
+dica = "Numere as linhas de cada pedido, da maior carga para a menor, e fique com a número 1."
+explica = "`DISTINCT` não resolveria: o pedido 2 mudou de 30 para 35, e as duas linhas são diferentes. Era preciso uma regra para escolher, e ela está escrita no `ORDER BY carga DESC`. No segundo teste, o pedido 3 mudou de loja, e o Sul some do resultado. Escolher antes de agrupar foi o que impediu o pedido de aparecer nas duas."
+[exercicios.en]
+titulo = "The order that arrived twice"
+pedido = "Each batch resends the orders that changed, and the table now has one row per order **and batch**. Get back to the grain of **one row per order**, with the version from the latest batch, and show `shop`, `orders` and `total`."
+dica = "Number the rows of each order, from the highest batch to the lowest, and keep number 1."
+explica = "`DISTINCT` wouldn't solve it: order 2 changed from 30 to 35, and the two rows are different. A rule for choosing was needed, and it is written in the `ORDER BY batch DESC`. In the second test, order 3 changed shop, and South disappears from the result. Choosing before grouping is what stopped the order appearing in both."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE batidas (pessoa VARCHAR, dia INTEGER, hora INTEGER);
+INSERT INTO batidas VALUES
+  ('Ivo', 1, 8), ('Ivo', 1, 17), ('Ivo', 1, 8), ('Luz', 1, 9), ('Luz', 1, 15), ('Luz', 2, 9);
+'''
+inicio = '''
+SELECT *
+FROM batidas;
+'''
+solucao = '''
+CREATE TABLE jornadas (
+    pessoa VARCHAR,
+    dia INTEGER,
+    entrada INTEGER,
+    saida INTEGER,
+    PRIMARY KEY (pessoa, dia)
+);
+INSERT INTO jornadas
+SELECT pessoa, dia, min(hora), max(hora)
+FROM batidas
+GROUP BY pessoa, dia;
+SELECT pessoa, dia, entrada, saida
+FROM jornadas
+ORDER BY pessoa, dia;
+'''
+usa = ["PRIMARY KEY"]
+nomes = { "batidas" = "clockings", "pessoa" = "person", "dia" = "day", "hora" = "hour_of_day", "jornadas" = "shifts", "entrada" = "time_in", "saida" = "time_out" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Ivo', 1, 8, 17), ('Luz', 1, 9, 15), ('Luz', 2, 9, 9)]''', colunas = '''['pessoa', 'dia', 'entrada', 'saida']''', "SELECT count(*) FROM jornadas" = '[(3,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO batidas VALUES ('Ivo', 2, 7), ('Ivo', 2, 12), ('Ivo', 2, 13), ('Ivo', 2, 18);
+'''
+espera = { linhas = '''[('Ivo', 1, 8, 17), ('Ivo', 2, 7, 18), ('Luz', 1, 9, 15), ('Luz', 2, 9, 9)]''', "SELECT count(*) FROM jornadas" = '[(4,)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM batidas;
+'''
+espera = { linhas = '[]', "SELECT count(*) FROM jornadas" = '[(0,)]' }
+[exercicios.pt]
+titulo = "Um grão que o banco vigia"
+pedido = "O relógio de ponto grava cada batida, às vezes repetida. Crie a tabela `jornadas` com **uma linha por pessoa e dia**: `pessoa`, `dia`, `entrada` (a primeira hora) e `saida` (a última). Declare o grão como `PRIMARY KEY`, preencha a tabela e mostre tudo, em ordem de pessoa e dia."
+dica = "A chave primária tem duas colunas. Preencha com `INSERT INTO jornadas SELECT ... GROUP BY ...`."
+explica = "O grão deixou de ser uma frase na documentação: se uma carga futura trouxer duas linhas para a mesma pessoa e dia, o comando para com erro. No dia 2, Luz tem entrada e saída às 9, porque só bateu o ponto uma vez. O modelo não inventa a saída, e esse caso merece uma pergunta a quem cuida do ponto. Vários bancos analíticos em nuvem aceitam a chave escrita e não a fiscalizam. Neles, o teste de contagem continua necessário."
+[exercicios.en]
+titulo = "A grain the database guards"
+pedido = "The time clock records every clocking, sometimes twice. Create the table `shifts` with **one row per person and day**: `person`, `day`, `time_in` (the first hour) and `time_out` (the last). Declare the grain as a `PRIMARY KEY`, fill the table and show everything, sorted by person and day."
+dica = "The primary key has two columns. Fill it with `INSERT INTO shifts SELECT ... GROUP BY ...`."
+explica = "The grain is no longer a sentence in the documentation: if a future load brings two rows for the same person and day, the command stops with an error. On day 2, Luz has time in and time out at 9, because she clocked only once. The model doesn't invent the exit, and that case deserves a question to whoever runs the time clock. Several cloud analytical databases accept the written key and don't enforce it. There, the counting test is still needed."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE sessoes (id INTEGER, filme VARCHAR, lugares INTEGER);
+INSERT INTO sessoes VALUES (1, 'Aurora', 50), (2, 'Aurora', 50), (3, 'Brisa', 40), (4, 'Cais', 30);
+CREATE TABLE ingressos (sessao_id INTEGER, cadeira INTEGER);
+INSERT INTO ingressos VALUES (1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (3, 7), (3, 8), (3, 9), (3, 10);
+'''
+inicio = '''
+SELECT *
+FROM ingressos;
+'''
+solucao = '''
+WITH por_sessao AS (
+    SELECT sessao_id, count(*) AS vendidos
+    FROM ingressos
+    GROUP BY sessao_id
+)
+SELECT s.filme,
+       sum(s.lugares) AS lugares,
+       coalesce(sum(v.vendidos), 0) AS vendidos,
+       100.0 * coalesce(sum(v.vendidos), 0) / sum(s.lugares) AS ocupacao
+FROM sessoes AS s
+LEFT JOIN por_sessao AS v ON v.sessao_id = s.id
+GROUP BY s.filme
+ORDER BY s.filme;
+'''
+nomes = { "sessoes" = "screenings", "filme" = "film", "lugares" = "seats", "ingressos" = "tickets", "sessao_id" = "screening_id", "cadeira" = "seat_no", "por_sessao" = "per_screening", "vendidos" = "sold", "ocupacao" = "occupancy", "Brisa" = "Breeze", "Cais" = "Quay" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Aurora', 100, 5, 5.0), ('Brisa', 40, 4, 10.0), ('Cais', 30, 0, 0.0)]''', colunas = '''['filme', 'lugares', 'vendidos', 'ocupacao']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO ingressos VALUES (4, 1), (4, 2), (4, 3);
+'''
+espera = { linhas = '''[('Aurora', 100, 5, 5.0), ('Brisa', 40, 4, 10.0), ('Cais', 30, 3, 10.0)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM ingressos WHERE sessao_id <> 2;
+'''
+espera = { linhas = '''[('Aurora', 100, 2, 2.0), ('Brisa', 40, 0, 0.0), ('Cais', 30, 0, 0.0)]''' }
+[exercicios.pt]
+titulo = "A ocupação de cada filme"
+pedido = "Há três grãos: o ingresso, a sessão e o filme. Mostre uma linha por **filme**, com `lugares` (a soma dos lugares das sessões), `vendidos` e `ocupacao`, a porcentagem vendida. Filme sem ingresso vendido aparece com zero. Ordene pelo filme."
+dica = "Suba um degrau por vez: ingressos por sessão em uma etapa, e só depois sessões por filme."
+explica = "Aurora tem 100 lugares em duas sessões. Juntando os ingressos direto, os 50 lugares de cada sessão entrariam uma vez por ingresso, e a conta daria 250. A porcentagem é calculada no fim, com as duas somas prontas: tirar a média da ocupação das sessões só daria o mesmo número porque as salas têm tamanhos iguais."
+[exercicios.en]
+titulo = "How full was each film?"
+pedido = "There are three grains: the ticket, the screening and the film. Show one row per **film**, with `seats` (the sum of the seats of its screenings), `sold` and `occupancy`, the percentage sold. A film with no tickets sold appears with zero. Sort by film."
+dica = "Go up one step at a time: tickets per screening in one step, and only then screenings per film."
+explica = "Aurora has 100 seats over two screenings. If you joined the tickets directly, each screening's 50 seats would go in once per ticket, and the sum would be 250. The percentage is worked out at the end, from the two finished sums: averaging the occupancy of the screenings would only give the same number because the rooms are the same size."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "182. Duplicate Emails"
+url = "https://leetcode.com/problems/duplicate-emails/"
+nivel = 1
+pt = "O teste de unicidade do exercício 2, com uma coluna só."
+en = "The uniqueness test from exercise 2, with a single column."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "596. Classes With at Least 5 Students"
+url = "https://leetcode.com/problems/classes-with-at-least-5-students/"
+nivel = 1
+pt = "De uma linha por aluno e turma para uma linha por turma."
+en = "From one row per student and class to one row per class."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1148. Article Views I"
+url = "https://leetcode.com/problems/article-views-i/"
+nivel = 1
+pt = "Uma tabela sem chave, com linhas que podem se repetir."
+en = "A table without a key, with rows that may repeat."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1141. User Activity for the Past 30 Days I"
+url = "https://leetcode.com/problems/user-activity-for-the-past-30-days-i/"
+nivel = 1
+pt = "Várias ações por pessoa e dia viram uma linha por dia."
+en = "Several actions per person and day become one row per day."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1693. Daily Leads and Partners"
+url = "https://leetcode.com/problems/daily-leads-and-partners/"
+nivel = 1
+pt = "Subir para uma linha por dia e marca, sem contar repetidos."
+en = "Go up to one row per day and make, without counting repeats."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1193. Monthly Transactions I"
+url = "https://leetcode.com/problems/monthly-transactions-i/"
+nivel = 2
+pt = "De uma linha por transação para uma por mês e país."
+en = "From one row per transaction to one per month and country."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Finding Duplicate Product Codes Across Different Groups"
+url = "https://www.codewars.com/kata/653a1edb38656500434d80ba"
+nivel = 2
+pt = "O código se repete dentro do grupo e entre grupos. O que identifica uma linha?"
+en = "The code repeats within a group and across groups. What identifies a row?"
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Customer Support System: Users with Multiple Distinct Usernames"
+url = "https://www.codewars.com/kata/655c71144a5af0c736140407"
+nivel = 2
+pt = "Uma linha por chamado, e nomes diferentes para a mesma pessoa."
+en = "One row per ticket, and different names for the same person."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Employee Weekend Work: Counting Unique Weekends and Total Days Worked"
+url = "https://www.codewars.com/kata/6614e1e887f83d3ad409571e"
+nivel = 2
+pt = "Dois grãos na mesma resposta: o dia e o fim de semana."
+en = "Two grains in the same answer: the day and the weekend."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Insights for Online Store Product Variants"
+url = "https://www.codewars.com/kata/657ad603b99c910024520826"
+nivel = 2
+pt = "A tabela tem uma linha por variante, e a pergunta é por produto."
+en = "The table has one row per variant, and the question is per product."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Contest Leaderboard"
+url = "https://www.hackerrank.com/challenges/contest-leaderboard/problem"
+nivel = 2
+pt = "Do envio ao desafio e do desafio à pessoa, um degrau por vez."
+en = "From submission to challenge and from challenge to person, one step at a time."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "New Companies"
+url = "https://www.hackerrank.com/challenges/the-company/problem"
+nivel = 2
+pt = "Uma linha por empresa, a partir de tabelas que podem ter repetição."
+en = "One row per company, from tables that may contain repeats."

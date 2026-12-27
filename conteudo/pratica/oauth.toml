@@ -1,0 +1,782 @@
+[nomes]
+dados = "data"
+audiencia = "audience"
+aceita = "accepts"
+tem_escopo = "has_scope"
+escopo = "scope"
+escopos = "scopes"
+pedido = "wanted"
+responder = "respond"
+endereco = "address"
+montar = "build"
+desafio = "challenge"
+segredo = "verifier"
+par = "pair"
+conceder = "grant"
+pedidos = "requested"
+permitidos = "allowed"
+aceitos = "approved"
+volta = "callback"
+VOLTAS = "CALLBACKS"
+codigos = "codes"
+trocar = "exchange"
+cliente = "client"
+clientes = "clients"
+pessoa = "person"
+sessao = "session"
+parametros = "params"
+problemas = "problems"
+agora = "now"
+EMISSOR = "ISSUER"
+CLIENTE = "CLIENT"
+emitir = "issue"
+emitido = "issued"
+servico = "service"
+esperado = "expected"
+codigo = "code"
+Servidor = "Server"
+autorizar = "authorise"
+fim = "end"
+Carteira = "Wallet"
+pedir = "fetch"
+folga = "margin"
+FOLGA = "MARGIN"
+PRAZO = "LIFETIME"
+chamadas = "calls"
+resposta = "response"
+lista = "found"
+relatorio = "report"
+segredo_certo = "right_secret"
+fotos = "photos"
+album = "album"
+ler = "read"
+apagar = "delete"
+pagar = "pay"
+estoque = "stock"
+precos = "prices"
+ana = "ana"
+bento = "bento"
+caio = "caio"
+jogo = "game"
+chute = "guess"
+guardado = "stored"
+notas = "notes"
+estado = "state"
+destino = "target"
+nome = "name"
+ok = "ok"
+outro = "other"
+nova = "fresh"
+perfil = "profile"
+recusado = "refused"
+emissor = "issuer"
+texto = "text"
+'app-album' = "album-app"
+'api-fotos' = "photos-api"
+'api-notas' = "notes-api"
+'ler-tudo' = "read-all"
+'app-jogo' = "game-app"
+'outro emissor' = "other issuer"
+'outro aplicativo' = "other app"
+'não autorizado' = "not authorised"
+resumo = "digest"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+def aceita(dados, audiencia):
+    return "sub" in dados
+'''
+solucao = '''
+def aceita(dados, audiencia):
+    return dados.get("aud") == audiencia
+'''
+[[exercicios.casos]]
+espera = { 'aceita({"sub": "ana", "aud": "api-fotos"}, "api-fotos")' = 'True', 'aceita({"sub": "ana", "aud": "app-album"}, "api-fotos")' = 'False' }
+[[exercicios.casos]]
+espera = { 'aceita({"sub": "ana"}, "api-fotos")' = 'False', 'aceita({"sub": "ana", "aud": "api-notas"}, "api-notas")' = 'True' }
+[exercicios.pt]
+titulo = "Este token é para mim?"
+pedido = "A API aceita qualquer token que diga quem é a pessoa. Faça `aceita` devolver `True` só quando o campo `aud` for a própria API. Considere a assinatura já conferida. Em produção, passe `audience=` ao `jwt.decode` da PyJWT."
+dica = "`get` devolve `None` quando o campo falta, e `None` não é igual a nenhuma API."
+explica = "Um token sem `aud` também é recusado. Aceitar o campo ausente seria aceitar um token que ninguém disse para quem é."
+[exercicios.en]
+titulo = "Is this token for me?"
+pedido = "The API accepts any token that says who the person is. Make `accepts` return `True` only when the `aud` field is the API itself. Take the signature as already checked. In production, pass `audience=` to PyJWT's `jwt.decode`."
+dica = "`get` returns `None` when the field is missing, and `None` equals no API."
+explica = "A token with no `aud` is refused too. Accepting a missing field would mean accepting a token when nobody has said whom it is for."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+def tem_escopo(dados, pedido):
+    return pedido in dados.get("scope", "")
+'''
+solucao = '''
+def tem_escopo(dados, pedido):
+    return pedido in dados.get("scope", "").split()
+'''
+[[exercicios.casos]]
+espera = { 'tem_escopo({"scope": "fotos:ler fotos:apagar"}, "fotos:apagar")' = 'True', 'tem_escopo({"scope": "fotos:ler"}, "fotos:apagar")' = 'False' }
+[[exercicios.casos]]
+espera = { 'tem_escopo({"scope": "fotos:ler-tudo"}, "fotos:ler")' = 'False', 'tem_escopo({}, "fotos:ler")' = 'False' }
+[[exercicios.casos]]
+espera = { 'tem_escopo({"scope": ""}, "")' = 'False' }
+[exercicios.pt]
+titulo = "Um escopo inteiro, e não um pedaço"
+pedido = "O campo `scope` é um texto com permissões separadas por espaço. O programa procura um pedaço de texto e se engana com nomes parecidos. Compare permissões inteiras."
+dica = "Separe o texto em uma lista antes de usar `in`."
+explica = "O operador `in` muda de sentido: em um texto ele procura um trecho, em uma lista ele procura um item. O escopo diz o que o aplicativo pode pedir. A API ainda confere se a foto é mesmo da pessoa."
+[exercicios.en]
+titulo = "A whole scope, not a piece of one"
+pedido = "The `scope` field is a text with permissions separated by spaces. The program looks for a piece of text and is fooled by similar names. Compare whole permissions."
+dica = "Split the text into a list before using `in`."
+explica = "The `in` operator changes meaning: in a text it looks for a fragment, in a list it looks for an item. The scope says what the app may ask for. The API still checks that the photo really belongs to the person."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+def tem_escopo(dados, escopo):
+    return escopo in dados.get("scope", "").split()
+
+def responder(dados, escopo):
+    return 200
+'''
+solucao = '''
+def tem_escopo(dados, escopo):
+    return escopo in dados.get("scope", "").split()
+
+def responder(dados, escopo):
+    if dados is None or dados.get("aud") != "api-fotos":
+        return 401
+    return 200 if tem_escopo(dados, escopo) else 403
+'''
+[[exercicios.casos]]
+espera = { 'responder({"aud": "api-fotos", "scope": "fotos:ler"}, "fotos:ler")' = '200', 'responder({"aud": "api-fotos", "scope": "fotos:ler"}, "fotos:apagar")' = '403' }
+[[exercicios.casos]]
+espera = { 'responder(None, "fotos:ler")' = '401', 'responder({"aud": "app-album", "scope": "fotos:ler"}, "fotos:ler")' = '401' }
+[[exercicios.casos]]
+espera = { 'responder({"aud": "api-fotos"}, "fotos:ler")' = '403', 'responder({}, "fotos:ler")' = '401' }
+[exercicios.pt]
+titulo = "401 ou 403?"
+pedido = "`dados` é o conteúdo do token conferido, ou `None` quando a conferência falhou. Devolva 401 se não há token aceito para a `api-fotos`, 403 se falta o escopo e 200 se está tudo certo. Em produção, a conferência é da PyJWT ou do seu framework."
+dica = "Primeiro a credencial, depois a permissão. A ordem dos `if` é a ordem das perguntas."
+explica = "O aplicativo reage de jeitos diferentes: com 401 ele busca outro token, e com 403 precisa pedir uma autorização maior à pessoa. Trocar os dois faz o aplicativo entrar em um ciclo de renovar sem sair do lugar."
+[exercicios.en]
+titulo = "401 or 403?"
+pedido = "`data` is the content of the checked token, or `None` when the check failed. Return 401 if there is no token accepted for `photos-api`, 403 if the scope is missing and 200 if all is well. In production, PyJWT or your framework does the checking."
+dica = "First the credential, then the permission. The order of the `if` blocks is the order of the questions."
+explica = "The app reacts in different ways: with 401 it fetches another token, and with 403 it needs to ask the person for a wider authorisation. Mixing them up sends the app into a loop of renewing and getting nowhere."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def aceita(dados, audiencia):
+    return dados.get("aud") == audiencia
+'''
+solucao = '''
+def aceita(dados, audiencia):
+    lista = dados.get("aud", [])
+    if isinstance(lista, str):
+        lista = [lista]
+    return audiencia in lista
+'''
+nomes = { 'api-fotos-ler' = 'photos-api-read' }
+[[exercicios.casos]]
+espera = { 'aceita({"aud": ["api-fotos", "api-notas"]}, "api-notas")' = 'True', 'aceita({"aud": "api-fotos"}, "api-fotos")' = 'True' }
+[[exercicios.casos]]
+espera = { 'aceita({"aud": "api-fotos-ler"}, "api-fotos")' = 'False', 'aceita({"aud": []}, "api-fotos")' = 'False' }
+[[exercicios.casos]]
+espera = { 'aceita({}, "api-fotos")' = 'False', 'aceita({"aud": ["app-album"]}, "api-fotos")' = 'False' }
+[exercicios.pt]
+titulo = "Um token para duas APIs"
+pedido = "O padrão permite que `aud` seja um texto ou uma lista de textos. Faça `aceita` funcionar com os dois formatos, e recusar quando o campo falta ou está vazio. Em produção, a PyJWT já trata os dois casos."
+dica = "Se for texto, ponha-o dentro de uma lista. Depois a pergunta é uma só."
+explica = "Transformar as duas formas em uma, logo na entrada, evita repetir a regra. Sem isso, `in` em cima do texto aceitaria `api-fotos` dentro de `api-fotos-ler`."
+[exercicios.en]
+titulo = "One token for two APIs"
+pedido = "The standard allows `aud` to be a text or a list of texts. Make `accepts` work with both forms, and refuse when the field is missing or empty. In production, PyJWT already handles both cases."
+dica = "If it is a text, put it inside a list. After that there is only one question."
+explica = "Turning both forms into one, right at the entrance, avoids repeating the rule. Without it, `in` on the text would accept `photos-api` inside `photos-api-read`."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+from urllib.parse import parse_qs, urlencode, urlsplit
+
+def montar(cliente, volta, escopos, estado):
+    return "https://entrar.test/authorize?client_id=" + cliente + "&redirect_uri=" + volta
+'''
+solucao = '''
+from urllib.parse import parse_qs, urlencode, urlsplit
+
+def montar(cliente, volta, escopos, estado):
+    parametros = {"response_type": "code", "client_id": cliente, "redirect_uri": volta,
+                  "scope": " ".join(escopos), "state": estado}
+    return "https://entrar.test/authorize?" + urlencode(parametros)
+'''
+nomes = { entrar = 'login', volta = 'callback' }
+[[exercicios.casos]]
+espera = { 'parse_qs(urlsplit(montar("app-album", "https://album.test/volta?a=1&b=2", ["fotos:ler"], "x9")).query)' = '{"response_type": ["code"], "client_id": ["app-album"], "redirect_uri": ["https://album.test/volta?a=1&b=2"], "scope": ["fotos:ler"], "state": ["x9"]}' }
+[[exercicios.casos]]
+espera = { 'parse_qs(urlsplit(montar("a&b", "https://album.test/volta", ["openid", "fotos:ler"], "=&=")).query)' = '{"response_type": ["code"], "client_id": ["a&b"], "redirect_uri": ["https://album.test/volta"], "scope": ["openid fotos:ler"], "state": ["=&="]}', 'urlsplit(montar("a", "b", [], "c")).netloc' = '"entrar.test"' }
+[exercicios.pt]
+titulo = "O endereço que leva ao login"
+pedido = "Monte o endereço para onde o aplicativo manda o navegador. Os parâmetros são `response_type` com o valor `code`, `client_id`, `redirect_uri`, `scope` (os escopos separados por espaço) e `state`. Os valores podem ter `&` e `=`. Em produção, use uma biblioteca de OAuth, como a Authlib."
+dica = "`urlencode` recebe um dicionário e cuida dos sinais especiais."
+explica = "Colar textos quebra quando um valor traz `&`: o que vem depois vira outro parâmetro. Quem escreve o valor poderia trocar o `redirect_uri`. É a mesma ideia da consulta com parâmetro no SQL."
+[exercicios.en]
+titulo = "The address that leads to the login"
+pedido = "Build the address the app sends the browser to. The parameters are `response_type` with the value `code`, `client_id`, `redirect_uri`, `scope` (the scopes separated by spaces) and `state`. The values may contain `&` and `=`. In production, use an OAuth library such as Authlib."
+dica = "`urlencode` takes a dictionary and looks after the special signs."
+explica = "Gluing texts together breaks when a value contains `&`: what follows becomes another parameter. Whoever writes the value could swap the `redirect_uri`. It is the same idea as the SQL query with parameters."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import base64
+import hashlib
+import hmac
+import secrets
+
+def desafio(segredo):
+    resumo = hashlib.sha256(segredo.encode()).digest()
+    return base64.urlsafe_b64encode(resumo).decode().rstrip("=")
+
+def par():
+    segredo = "album"
+    return segredo, desafio(segredo)
+'''
+solucao = '''
+import base64
+import hashlib
+import hmac
+import secrets
+
+def desafio(segredo):
+    resumo = hashlib.sha256(segredo.encode()).digest()
+    return base64.urlsafe_b64encode(resumo).decode().rstrip("=")
+
+def par():
+    segredo = secrets.token_urlsafe(32)
+    return segredo, desafio(segredo)
+'''
+[[exercicios.casos]]
+espera = { '(lambda p: desafio(p[0]) == p[1] and p[0] != p[1])(par())' = 'True', '43 <= len(par()[0]) <= 128' = 'True' }
+[[exercicios.casos]]
+espera = { 'par()[0] == par()[0]' = 'False', '[len(par()[1]), "=" in par()[1]]' = '[43, False]' }
+[[exercicios.casos]]
+espera = { 'desafio("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")' = '"E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"', 'par()[0] == "album"' = 'False' }
+[exercicios.pt]
+titulo = "Um segredo novo por login"
+pedido = "O PKCE está pronto, mas todo login usa o mesmo segredo. Faça `par` sortear um segredo de 43 a 128 caracteres e devolver o segredo e o desafio dele. O último caso usa o exemplo publicado na RFC 7636. Em produção, a biblioteca de OAuth gera esse par."
+dica = "`secrets.token_urlsafe(32)` devolve 43 caracteres, todos aceitos em um endereço."
+explica = "Com um segredo fixo, quem o descobrisse uma vez poderia trocar qualquer código roubado. O segredo nasce e morre com um login, e só o desafio passa pelo navegador."
+[exercicios.en]
+titulo = "A new secret for each login"
+pedido = "PKCE is ready, but every login uses the same secret. Make `pair` draw a secret of 43 to 128 characters and return the secret and its challenge. The code calls the secret `verifier`, the name used in the standard. The last case uses the example published in RFC 7636. In production, the OAuth library generates this pair."
+dica = "`secrets.token_urlsafe(32)` returns 43 characters, all of them accepted in an address."
+explica = "With a fixed secret, whoever found it once could exchange any stolen code. The secret is born and dies with one login, and only the challenge passes through the browser."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+permitidos = {"app-album": ["fotos:ler", "fotos:apagar", "perfil"], "app-jogo": ["perfil"]}
+
+def conceder(cliente, pedidos, aceitos):
+    return pedidos
+'''
+solucao = '''
+permitidos = {"app-album": ["fotos:ler", "fotos:apagar", "perfil"], "app-jogo": ["perfil"]}
+
+def conceder(cliente, pedidos, aceitos):
+    lista = []
+    for escopo in pedidos.split():
+        if escopo in permitidos.get(cliente, []) and escopo in aceitos and escopo not in lista:
+            lista.append(escopo)
+    return " ".join(lista)
+'''
+[[exercicios.casos]]
+espera = { 'conceder("app-album", "perfil fotos:ler fotos:apagar", {"fotos:ler", "perfil"})' = '"perfil fotos:ler"' }
+[[exercicios.casos]]
+espera = { 'conceder("app-jogo", "perfil fotos:ler", {"perfil", "fotos:ler"})' = '"perfil"', 'conceder("chute", "perfil", {"perfil"})' = '""' }
+[[exercicios.casos]]
+espera = { 'conceder("app-album", "perfil perfil", {"perfil"})' = '"perfil"', 'conceder("app-album", "", {"perfil"})' = '""' }
+[exercicios.pt]
+titulo = "Conceder só o que os três lados permitem"
+pedido = "Escreva `conceder(cliente, pedidos, aceitos)`. Um escopo entra se o aplicativo pediu, se o cadastro dele permite e se a pessoa aceitou. Devolva um texto com os escopos na ordem do pedido, sem repetir. Aplicativo desconhecido não recebe nada."
+dica = "Percorra os pedidos e use `and` nas condições. `permitidos.get(cliente, [])` cobre o desconhecido."
+explica = "O resultado pode ser menor do que o pedido, e o aplicativo precisa ler o que recebeu em vez de supor. Pedir pouco e na hora do uso também ajuda a pessoa a entender para que serve cada permissão."
+[exercicios.en]
+titulo = "Grant only what all three sides allow"
+pedido = "Write `grant(client, requested, approved)`. A scope gets in if the app asked for it, if its registration allows it and if the person approved it. Return a text with the scopes in the order requested, with no repeats. An unknown app receives nothing."
+dica = "Go through the requested ones and use `and` in the conditions. `allowed.get(client, [])` covers the unknown app."
+explica = "The result may be smaller than the request, and the app has to read what it received instead of assuming. Asking for little, at the moment of use, also helps the person understand what each permission is for."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+VOLTAS = {"app-album": ["https://album.test/volta"]}
+
+def aceita(cliente, destino):
+    return any(destino.startswith(x) for x in VOLTAS[cliente])
+'''
+solucao = '''
+VOLTAS = {"app-album": ["https://album.test/volta"]}
+
+def aceita(cliente, destino):
+    return destino in VOLTAS.get(cliente, [])
+'''
+[[exercicios.casos]]
+espera = { 'aceita("app-album", "https://album.test/volta")' = 'True', 'aceita("app-album", "https://album.test/volta.outro.test")' = 'False' }
+[[exercicios.casos]]
+espera = { 'aceita("app-album", "https://album.test/volta/../notas")' = 'False', 'aceita("app-album", "http://album.test/volta")' = 'False' }
+[[exercicios.casos]]
+espera = { 'aceita("chute", "https://album.test/volta")' = 'False', 'aceita("app-album", "")' = 'False' }
+[exercicios.pt]
+titulo = "O endereço de volta parecido"
+pedido = "O servidor manda o código para o endereço de volta. Hoje ele aceita qualquer endereço que comece igual ao cadastrado, e um aplicativo desconhecido causa `KeyError`. Conserte os dois."
+dica = "O endereço precisa ser igual, letra por letra, a um dos cadastrados."
+explica = "Quem controla o endereço de volta recebe o código da pessoa. A RFC 9700 exige comparação exata, com uma exceção para a porta em aplicativos instalados que usam `localhost`. Começo igual, fim igual e expressão regular já causaram vazamentos."
+[exercicios.en]
+titulo = "The callback address that looks similar"
+pedido = "The server sends the code to the callback address. Today it accepts any address that starts like the registered one, and an unknown app causes a `KeyError`. Fix both."
+dica = "The address must be equal, character by character, to one of those registered."
+explica = "Whoever controls the callback address receives the person's code. RFC 9700 demands an exact comparison, with one exception for the port in installed apps that use `localhost`. Same start, same ending and regular expressions have all caused leaks before."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+codigos = {"x9": ("app-album", "ana")}
+
+def trocar(codigo, cliente):
+    if codigo not in codigos:
+        return None
+    return codigos[codigo][1]
+'''
+solucao = '''
+codigos = {"x9": ("app-album", "ana")}
+
+def trocar(codigo, cliente):
+    guardado, pessoa = codigos.pop(codigo, (None, None))
+    return pessoa if guardado == cliente else None
+'''
+[[exercicios.casos]]
+espera = { '[trocar("x9", "app-album"), trocar("x9", "app-album")]' = '["ana", None]' }
+[[exercicios.casos]]
+espera = { '[trocar("x9", "app-jogo"), trocar("x9", "app-album")]' = '[None, None]' }
+[[exercicios.casos]]
+espera = { 'trocar("chute", "app-album")' = 'None', 'trocar("", "")' = 'None' }
+[exercicios.pt]
+titulo = "O código que serve duas vezes"
+pedido = "O código de autorização deveria ser trocado uma vez só, e pelo aplicativo que o recebeu. Conserte os dois defeitos. Uma tentativa do aplicativo errado também gasta o código. Em produção, quem faz isso é o servidor de identidade, como o Keycloak."
+dica = "`pop` lê e apaga em um passo. A comparação do aplicativo vem depois."
+explica = "Ler e apagar em um passo só fecha a brecha entre conferir e marcar como usado, por onde passariam dois pedidos ao mesmo tempo. A RFC 6749 pede ainda que, no segundo uso, os tokens já emitidos com aquele código sejam cancelados quando for possível."
+[exercicios.en]
+titulo = "The code that works twice"
+pedido = "The authorisation code should be exchanged only once, and by the app that received it. Fix both faults. An attempt by the wrong app also uses up the code. In production, the identity server does this, such as Keycloak."
+dica = "`pop` reads and deletes in one step. The comparison of the app comes afterwards."
+explica = "Reading and deleting in a single step closes the gap between checking and marking as used, through which two requests at once could pass. RFC 6749 also asks that, on the second use, the tokens already issued with that code be revoked when possible."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import hmac
+
+def volta(sessao, parametros):
+    if "state" not in parametros:
+        return "recusado"
+    return parametros["code"]
+'''
+solucao = '''
+import hmac
+
+def volta(sessao, parametros):
+    esperado = sessao.pop("state", None)
+    if esperado is None or not hmac.compare_digest(esperado.encode(), parametros.get("state", "").encode()):
+        return "recusado"
+    return parametros["code"]
+'''
+[[exercicios.casos]]
+espera = { 'volta({"state": "abc"}, {"state": "abc", "code": "x9"})' = '"x9"', 'volta({"state": "abc"}, {"state": "outro", "code": "x9"})' = '"recusado"' }
+[[exercicios.casos]]
+espera = { 'volta({"state": "abc"}, {"state": "é", "code": "x9"})' = '"recusado"', 'volta({}, {"state": "abc", "code": "x9"})' = '"recusado"', 'volta({"state": "abc"}, {"code": "x9"})' = '"recusado"' }
+[[exercicios.casos]]
+espera = { '(lambda s: [volta(s, {"state": "abc", "code": "x9"}), volta(s, {"state": "abc", "code": "x9"})])({"state": "abc"})' = '["x9", "recusado"]' }
+[exercicios.pt]
+titulo = "Uma volta que ninguém pediu"
+pedido = "Antes de sair para o login, o aplicativo sorteou um `state` e o guardou na sessão. Na volta, ele só confere se o campo existe. Compare com o da sessão, use `hmac.compare_digest` e não deixe o mesmo valor servir de novo. Em produção, a Authlib guarda e confere esse valor."
+dica = "Tire o valor da sessão com `pop`. Se não havia nenhum, este login não começou aqui. Compare os dois valores depois de `encode`, porque o que vem de fora pode ter acento."
+explica = "Sem a comparação, alguém envia a Ana um endereço de volta com o código de outra conta, e ela passa a usar o aplicativo como essa outra pessoa, sem notar. É um pedido forjado, como o da aula de CORS que vem adiante."
+[exercicios.en]
+titulo = "A return nobody asked for"
+pedido = "Before leaving for the login, the app drew a `state` and stored it in the session. On the way back, it only checks that the field exists. Compare it with the one in the session, use `hmac.compare_digest`, and do not let the same value work again. In production, Authlib stores and checks this value."
+dica = "Take the value out of the session with `pop`. If there was none, this login did not start here. Compare the two values after `encode`, because text from outside may contain accents."
+explica = "Without the comparison, someone sends Ana a callback address with the code of another account, and she starts using the app as that other person without noticing. It is a forged request, like the one in the CORS lesson further on."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+EMISSOR = "https://entrar.test"
+CLIENTE = "app-album"
+
+def problemas(dados, agora, nonce):
+    return []
+'''
+solucao = '''
+EMISSOR = "https://entrar.test"
+CLIENTE = "app-album"
+
+def problemas(dados, agora, nonce):
+    lista = []
+    if dados.get("iss") != EMISSOR:
+        lista.append("iss")
+    if dados.get("aud") != CLIENTE:
+        lista.append("aud")
+    if agora >= dados.get("exp", 0):
+        lista.append("exp")
+    if dados.get("nonce") != nonce:
+        lista.append("nonce")
+    return lista
+'''
+nomes = { entrar = 'login' }
+[[exercicios.casos]]
+espera = { 'problemas({"iss": "https://entrar.test", "aud": "app-album", "exp": 900, "nonce": "x9"}, 10, "x9")' = '[]', 'problemas({}, 10, "x9")' = '["iss", "aud", "exp", "nonce"]' }
+[[exercicios.casos]]
+espera = { 'problemas({"iss": "https://entrar.test", "aud": "app-jogo", "exp": 900, "nonce": "x9"}, 900, "x9")' = '["aud", "exp"]' }
+[[exercicios.casos]]
+espera = { 'problemas({"iss": "https://entrar.test.outro.test", "aud": "app-album", "exp": 900, "nonce": "abc"}, 0, "x9")' = '["iss", "nonce"]' }
+[exercicios.pt]
+titulo = "As perguntas que o ID token precisa responder"
+pedido = "A assinatura já foi conferida. Escreva `problemas(dados, agora, nonce)`, que devolve os campos com defeito, nesta ordem: `iss` diferente de `EMISSOR`, `aud` diferente de `CLIENTE`, `exp` alcançado e `nonce` diferente do que o aplicativo sorteou. Campo ausente conta como defeito. Neste exercício, `aud` é sempre um texto. Em produção, use uma biblioteca de OpenID Connect."
+dica = "Com `dados.get(\"exp\", 0)`, um token sem prazo nasce vencido."
+explica = "Cada campo fecha uma porta: outro servidor, outro aplicativo, um token velho e um token de outro login. A lista serve para o registro interno. Para a pessoa, mostre um aviso só, pedindo que entre de novo."
+[exercicios.en]
+titulo = "The questions an ID token must answer"
+pedido = "The signature has already been checked. Write `problems(data, now, nonce)`, which returns the faulty fields, in this order: `iss` different from `ISSUER`, `aud` different from `CLIENT`, `exp` reached and `nonce` different from the one the app drew. A missing field counts as a fault. In this exercise `aud` is always a text. In production, use an OpenID Connect library."
+dica = "With `data.get(\"exp\", 0)`, a token with no expiry is born expired."
+explica = "Each field closes a door: another server, another app, an old token and a token from another login. The list is for the internal log. Show the person a single message, asking them to log in again."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import base64
+import hashlib
+import hmac
+import secrets
+
+def desafio(segredo):
+    resumo = hashlib.sha256(segredo.encode()).digest()
+    return base64.urlsafe_b64encode(resumo).decode().rstrip("=")
+
+codigos = {}
+
+def emitir(cliente, pessoa, desafio_dele):
+    codigo = secrets.token_urlsafe(32)
+    codigos[codigo] = pessoa
+    return codigo
+
+def trocar(codigo, cliente, segredo):
+    return codigos.get(codigo)
+'''
+solucao = '''
+import base64
+import hashlib
+import hmac
+import secrets
+
+def desafio(segredo):
+    resumo = hashlib.sha256(segredo.encode()).digest()
+    return base64.urlsafe_b64encode(resumo).decode().rstrip("=")
+
+codigos = {}
+
+def emitir(cliente, pessoa, desafio_dele):
+    codigo = secrets.token_urlsafe(32)
+    codigos[codigo] = (cliente, pessoa, desafio_dele)
+    return codigo
+
+def trocar(codigo, cliente, segredo):
+    if codigo not in codigos:
+        return None
+    guardado, pessoa, esperado = codigos.pop(codigo)
+    confere = hmac.compare_digest(desafio(segredo), esperado)
+    return pessoa if guardado == cliente and confere else None
+'''
+nomes = { desafio_dele = 'its_challenge', confere = 'matches' }
+[[exercicios.casos]]
+espera = { 'trocar(emitir("app-album", "ana", desafio("abc")), "app-album", "abc")' = '"ana"', 'trocar(emitir("app-album", "ana", desafio("abc")), "app-album", "chute")' = 'None' }
+[[exercicios.casos]]
+espera = { 'trocar(emitir("app-album", "ana", desafio("abc")), "app-jogo", "abc")' = 'None', 'trocar("chute", "app-album", "abc")' = 'None' }
+[[exercicios.casos]]
+espera = { '(lambda c: [trocar(c, "app-album", "chute"), trocar(c, "app-album", "abc")])(emitir("app-album", "ana", desafio("abc")))' = '[None, None]', 'trocar(emitir("app-album", "ana", desafio("abc")), "app-album", desafio("abc"))' = 'None' }
+[exercicios.pt]
+titulo = "O código roubado não serve"
+pedido = "Junte tudo na troca: `emitir` guarda o aplicativo, a pessoa e o desafio; `trocar` devolve a pessoa só se o código existir, for do aplicativo certo e o segredo corresponder ao desafio. Qualquer tentativa gasta o código. Em produção, isso fica no servidor de identidade."
+dica = "Guarde uma tupla de três valores. Na troca, calcule `desafio(segredo)` e compare com o guardado."
+explica = "O último caso tenta usar o próprio desafio no lugar do segredo. Quem espiou o navegador viu o desafio, e ele não abre nada: seria preciso achar um texto cujo resumo fosse aquele."
+[exercicios.en]
+titulo = "A stolen code is no use"
+pedido = "Bring it all together in the exchange: `issue` stores the app, the person and the challenge; `exchange` returns the person only if the code exists, belongs to the right app and the verifier matches the challenge. Any attempt uses up the code. In production, this lives in the identity server."
+dica = "Store a tuple of three values. In the exchange, work out `challenge(verifier)` and compare it with the stored one."
+explica = "The last case tries to use the challenge itself in place of the verifier. Someone who spied on the browser saw the challenge, and it opens nothing: they would need to find a text with exactly that digest."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import hashlib
+import hmac
+import secrets
+
+segredo_certo = secrets.token_urlsafe(32)
+clientes = {"estoque": (hashlib.sha256(segredo_certo.encode()).hexdigest(), ["precos:ler"])}
+
+def emitir(servico, segredo, escopo):
+    return (200, {"scope": escopo})
+'''
+solucao = '''
+import hashlib
+import hmac
+import secrets
+
+segredo_certo = secrets.token_urlsafe(32)
+clientes = {"estoque": (hashlib.sha256(segredo_certo.encode()).hexdigest(), ["precos:ler"])}
+
+def emitir(servico, segredo, escopo):
+    guardado, permitidos = clientes.get(servico, ("", []))
+    resumo = hashlib.sha256(segredo.encode()).hexdigest()
+    if not hmac.compare_digest(resumo, guardado):
+        return (401, {"error": "invalid_client"})
+    if not set(escopo.split()) <= set(permitidos):
+        return (400, {"error": "invalid_scope"})
+    return (200, {"sub": servico, "scope": escopo, "expires_in": 300})
+'''
+nomes = { segredo = 'secret' }
+[[exercicios.casos]]
+espera = { 'emitir("estoque", segredo_certo, "precos:ler")' = '(200, {"sub": "estoque", "scope": "precos:ler", "expires_in": 300})' }
+[[exercicios.casos]]
+espera = { 'emitir("estoque", "chute", "precos:ler")' = '(401, {"error": "invalid_client"})', 'emitir("outro", segredo_certo, "precos:ler")' = '(401, {"error": "invalid_client"})' }
+[[exercicios.casos]]
+espera = { 'emitir("estoque", segredo_certo, "precos:ler precos:apagar")' = '(400, {"error": "invalid_scope"})', 'emitir("estoque", "", "")' = '(401, {"error": "invalid_client"})' }
+[exercicios.pt]
+titulo = "Quando não há pessoa, só serviço"
+pedido = "Um serviço de estoque roda de madrugada e precisa ler preços. Escreva `emitir(servico, segredo, escopo)` para o fluxo `client_credentials`. Serviço ou segredo errado: 401 e `invalid_client`. Escopo além do permitido: 400 e `invalid_scope`. Tudo certo: 200, com `sub`, `scope` e `expires_in` de 300. Em produção, peça o token ao servidor de identidade."
+dica = "Compare o SHA-256 do segredo recebido com o guardado. Conjuntos têm `<=`, que pergunta se um cabe no outro."
+explica = "O `sub` é o próprio serviço, porque não há pessoa envolvida. Os códigos de erro são os da RFC 6749, que as bibliotecas já entendem. O segredo é sorteado e longo, e por isso um hash rápido serve aqui. Quando a nuvem oferece identidade para o serviço, prefira-a a guardar segredo."
+[exercicios.en]
+titulo = "When there is no person, only a service"
+pedido = "A stock service runs overnight and needs to read prices. Write `issue(service, secret, scope)` for the `client_credentials` flow. Wrong service or secret: 401 and `invalid_client`. A scope beyond what is allowed: 400 and `invalid_scope`. All well: 200, with `sub`, `scope` and `expires_in` of 300. In production, ask the identity server for the token."
+dica = "Compare the SHA-256 of the received secret with the stored one. Sets have `<=`, which asks whether one fits inside the other."
+explica = "The `sub` is the service itself, because no person is involved. The error codes are the ones in RFC 6749, which libraries already understand. The secret is random and long, so a fast hash is good enough here. When the cloud offers an identity for the service, prefer that to storing a secret."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import base64
+import hashlib
+import hmac
+import secrets
+
+def desafio(segredo):
+    resumo = hashlib.sha256(segredo.encode()).digest()
+    return base64.urlsafe_b64encode(resumo).decode().rstrip("=")
+
+VOLTAS = {"app-album": "https://album.test/volta", "app-jogo": "https://jogo.test/volta"}
+PRAZO = 60
+
+class Servidor:
+    pass
+'''
+solucao = '''
+import base64
+import hashlib
+import hmac
+import secrets
+
+def desafio(segredo):
+    resumo = hashlib.sha256(segredo.encode()).digest()
+    return base64.urlsafe_b64encode(resumo).decode().rstrip("=")
+
+VOLTAS = {"app-album": "https://album.test/volta", "app-jogo": "https://jogo.test/volta"}
+PRAZO = 60
+
+class Servidor:
+    def __init__(self):
+        self.codigos = {}
+
+    def autorizar(self, cliente, volta, pessoa, desafio_dele, agora):
+        if cliente not in VOLTAS or VOLTAS[cliente] != volta:
+            return None
+        codigo = secrets.token_urlsafe(32)
+        self.codigos[codigo] = (cliente, volta, pessoa, desafio_dele, agora + PRAZO)
+        return codigo
+
+    def trocar(self, codigo, cliente, volta, segredo, agora):
+        guardado = self.codigos.pop(codigo, None)
+        if guardado is None:
+            return None
+        certo, endereco, pessoa, esperado, fim = guardado
+        if (certo, endereco) != (cliente, volta) or agora >= fim:
+            return None
+        if not hmac.compare_digest(desafio(segredo), esperado):
+            return None
+        return {"sub": pessoa, "aud": cliente}
+'''
+nomes = { desafio_dele = 'its_challenge', certo = 'owner' }
+[[exercicios.casos]]
+espera = { '(lambda s: s.trocar(s.autorizar("app-album", "https://album.test/volta", "ana", desafio("abc"), 0), "app-album", "https://album.test/volta", "abc", 59))(Servidor())' = '{"sub": "ana", "aud": "app-album"}' }
+[[exercicios.casos]]
+espera = { '(lambda s: s.trocar(s.autorizar("app-album", "https://album.test/volta", "ana", desafio("abc"), 0), "app-album", "https://album.test/volta", "abc", 60))(Servidor())' = 'None', '(lambda s: s.trocar(s.autorizar("app-album", "https://album.test/volta", "ana", desafio("abc"), 0), "app-album", "https://album.test/volta", "chute", 1))(Servidor())' = 'None' }
+[[exercicios.casos]]
+espera = { 'Servidor().autorizar("app-album", "https://jogo.test/volta", "ana", desafio("abc"), 0)' = 'None', 'Servidor().autorizar("chute", "https://album.test/volta", "ana", desafio("abc"), 0)' = 'None', 'Servidor().trocar("chute", "app-album", "https://album.test/volta", "abc", 0)' = 'None' }
+[[exercicios.casos]]
+espera = { '(lambda s: (lambda c: [s.trocar(c, "app-jogo", "https://jogo.test/volta", "abc", 1), s.trocar(c, "app-album", "https://album.test/volta", "abc", 1)])(s.autorizar("app-album", "https://album.test/volta", "ana", desafio("abc"), 0)))(Servidor())' = '[None, None]' }
+[exercicios.pt]
+titulo = "Um servidor de autorização em miniatura"
+pedido = "Crie a classe `Servidor`. `autorizar(cliente, volta, pessoa, desafio_dele, agora)` devolve um código, ou `None` se o endereço de volta não for o cadastrado. `trocar(codigo, cliente, volta, segredo, agora)` devolve `sub` e `aud`, ou `None`. O código serve uma vez, vale menos de `PRAZO` segundos e fica preso ao aplicativo, ao endereço e ao desafio. É um modelo para entender: em produção, use um servidor pronto, como o Keycloak ou o serviço da sua nuvem."
+dica = "Guarde tudo que precisará conferir junto do código. Na troca, comece por `pop`."
+explica = "Escrever a miniatura mostra quantas conferências cabem em um passo só, e por que quase nenhuma empresa escreve a sua. A RFC 6749 recomenda no máximo 10 minutos de vida para o código. Aqui foi 1."
+[exercicios.en]
+titulo = "A miniature authorisation server"
+pedido = "Create the class `Server`. `authorise(client, callback, person, its_challenge, now)` returns a code, or `None` if the callback address is not the registered one. `exchange(code, client, callback, verifier, now)` returns `sub` and `aud`, or `None`. The code works once, lasts less than `LIFETIME` seconds and is tied to the app, the address and the challenge. It is a model for understanding: in production, use a ready-made server, such as Keycloak or your cloud's service."
+dica = "Store everything you will need to check together with the code. In the exchange, start with `pop`."
+explica = "Writing the miniature shows how many checks fit in a single step, and why almost no company writes its own. RFC 6749 recommends a life of at most 10 minutes for the code. Here it was 1."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+FOLGA = 30
+chamadas = []
+
+def pedir(agora):
+    chamadas.append(agora)
+    return {"access_token": f"t{len(chamadas)}", "expires_in": 300}
+
+class Carteira:
+    def token(self, agora):
+        return pedir(agora)["access_token"]
+'''
+solucao = '''
+FOLGA = 30
+chamadas = []
+
+def pedir(agora):
+    chamadas.append(agora)
+    return {"access_token": f"t{len(chamadas)}", "expires_in": 300}
+
+class Carteira:
+    def __init__(self):
+        self.guardado = None
+        self.fim = 0
+
+    def token(self, agora):
+        if agora >= self.fim - FOLGA:
+            resposta = pedir(agora)
+            self.guardado = resposta["access_token"]
+            self.fim = agora + resposta["expires_in"]
+        return self.guardado
+'''
+[[exercicios.casos]]
+espera = { '(lambda c: [c.token(0), c.token(100), c.token(269), chamadas])(Carteira())' = '["t1", "t1", "t1", [0]]' }
+[[exercicios.casos]]
+espera = { '(lambda c: [c.token(0), c.token(270), c.token(500), chamadas])(Carteira())' = '["t1", "t2", "t2", [0, 270]]' }
+[[exercicios.casos]]
+espera = { '(lambda a, b: [a.token(0), b.token(0), a.token(1)])(Carteira(), Carteira())' = '["t1", "t2", "t1"]' }
+[exercicios.pt]
+titulo = "Desafio: não pedir um token a cada chamada"
+pedido = "O serviço pede um token novo a cada uso e sobrecarrega o servidor de identidade. Faça a `Carteira` guardar o token e pedir outro só quando faltarem `FOLGA` segundos ou menos para o fim. `pedir` imita o servidor, e `chamadas` mostra quando ele foi chamado. Em produção, a Authlib e as bibliotecas das nuvens já fazem isso."
+dica = "Guarde o token e o segundo em que ele termina. A conta do prazo usa o `expires_in` da resposta."
+explica = "A folga cobre o tempo da viagem: um token com 1 segundo de vida pode vencer antes de chegar à API. Leia o prazo na resposta, porque quem o define é o servidor, e ele pode mudar sem avisar."
+[exercicios.en]
+titulo = "Challenge: do not ask for a token on every call"
+pedido = "The service asks for a new token on every use and overloads the identity server. Make `Wallet` keep the token and ask for another only when `MARGIN` seconds or fewer remain. `fetch` imitates the server, and `calls` shows when it was called. In production, Authlib and the cloud libraries already do this."
+dica = "Store the token and the second when it ends. The time calculation uses `expires_in` from the response."
+explica = "The margin covers the travel time: a token with 1 second of life may expire before it reaches the API. Read the lifetime from the response, because the server sets it and may change it without telling you."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Authentication Strategies"
+url = "https://www.freecodecamp.org/learn/quality-assurance/advanced-node-and-express/authentication-strategies"
+nivel = 2
+pt = "Ver que senha local e login de fora são estratégias trocáveis."
+en = "See that a local password and an outside login are interchangeable strategies."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Implementation of Social Authentication"
+url = "https://www.freecodecamp.org/learn/quality-assurance/advanced-node-and-express/implementation-of-social-authentication"
+nivel = 2
+pt = "As rotas de ida e de volta do login com o GitHub."
+en = "The outward and callback routes for logging in with GitHub."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Implementation of Social Authentication II"
+url = "https://www.freecodecamp.org/learn/quality-assurance/advanced-node-and-express/implementation-of-social-authentication-ii"
+nivel = 2
+pt = "Configurar o aplicativo e guardar o segredo dele fora do código."
+en = "Set up the app and keep its secret outside the code."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Implementation of Social Authentication III"
+url = "https://www.freecodecamp.org/learn/quality-assurance/advanced-node-and-express/implementation-of-social-authentication-iii"
+nivel = 3
+pt = "Ligar o perfil que voltou a uma conta sua, criando-a se faltar."
+en = "Link the profile that came back to an account of yours, creating it if missing."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "How does Authentication and Authorization Work?"
+url = "https://www.freecodecamp.org/learn/back-end-development-and-apis-v9/lecture-introduction-to-authentication-and-authorization/how-does-authentication-and-authorization-work"
+nivel = 1
+pt = "Leitura com perguntas sobre a diferença central da aula."
+en = "A reading with questions on the central difference in the lesson."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Authentication and Authorization Quiz"
+url = "https://www.freecodecamp.org/learn/back-end-development-and-apis-v9/quiz-authentication-and-authorization/quiz-authentication-and-authorization"
+nivel = 2
+pt = "Vinte perguntas para responder de memória."
+en = "Twenty questions to answer from memory."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Get Query Parameter Input from the Client"
+url = "https://www.freecodecamp.org/learn/back-end-development-and-apis/basic-node-and-express/get-query-parameter-input-from-the-client"
+nivel = 1
+pt = "Ler parâmetros do endereço, como a rota de volta faz com `code` e `state`."
+en = "Read parameters from the address, as the callback route does with `code` and `state`."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Objectify a URL Query String"
+url = "https://www.codewars.com/kata/5286d92ec6b5a9045c000087"
+nivel = 3
+pt = "Em JavaScript: abrir os parâmetros do endereço de volta sem errar nos sinais especiais."
+en = "In JavaScript: open the callback's parameters without tripping over the special signs."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Hex to base64"
+url = "https://www.codewars.com/kata/5b360fcc9212cb0cf300001f"
+nivel = 2
+pt = "O passo de codificação do desafio do PKCE, a partir de um resumo em hexadecimal."
+en = "The encoding step of the PKCE challenge, starting from a hexadecimal digest."
+
+[[katas]]
+plataforma = "Exercism"
+titulo = "Diffie-Hellman"
+url = "https://exercism.org/tracks/python/exercises/diffie-hellman"
+nivel = 2
+pt = "Como no PKCE, um segredo fica guardado e só um valor calculado a partir dele viaja."
+en = "As in PKCE, a secret stays put and only a value worked out from it travels."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1797. Design Authentication Manager"
+url = "https://leetcode.com/problems/design-authentication-manager/"
+nivel = 2
+pt = "O lado do servidor no exercício 15: emitir, renovar e contar tokens com prazo."
+en = "The server side of exercise 15: issue, renew and count tokens with a lifetime."

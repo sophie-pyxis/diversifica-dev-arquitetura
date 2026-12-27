@@ -1,0 +1,852 @@
+linguagem = "sql"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE dim_bairro (nome VARCHAR);
+INSERT INTO dim_bairro VALUES ('Centro'), ('Lago'), ('Serra');
+CREATE TABLE vacinas (bairro VARCHAR, doses INTEGER);
+INSERT INTO vacinas VALUES ('Centro', 40), ('CENTRO', 10), ('Lagoa', 5), ('Serra', 8), ('Lagoa', 3);
+'''
+inicio = '''
+SELECT DISTINCT bairro
+FROM vacinas
+ORDER BY bairro;
+'''
+solucao = '''
+SELECT DISTINCT v.bairro
+FROM vacinas AS v
+LEFT JOIN dim_bairro AS d ON d.nome = v.bairro
+WHERE d.nome IS NULL
+ORDER BY v.bairro;
+'''
+nomes = { "dim_bairro" = "dim_district", "nome" = "name", "vacinas" = "vaccines", "bairro" = "district", "Centro" = "Centre", "CENTRO" = "CENTRE", "Lago" = "Lake", "Lagoa" = "The Lake", "Serra" = "Hill", "serra" = "hill" }
+[[exercicios.casos]]
+espera = { linhas = '''[('CENTRO',), ('Lagoa',)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO vacinas VALUES ('serra', 1);
+'''
+espera = { linhas = '''[('CENTRO',), ('Lagoa',), ('serra',)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM vacinas WHERE bairro <> 'Serra';
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Os nomes que ninguém combinou"
+pedido = "`dim_bairro` é a lista oficial. Mostre os nomes de bairro que aparecem em `vacinas` e **não estão na lista**, cada um uma vez."
+dica = "`LEFT JOIN` com a lista e filtro nas linhas que não acharam par."
+explica = "Conformar começa por medir a distância. O resultado vazio quer dizer que as duas tabelas podem ser juntadas sem perder doses. Rode este teste a cada carga: um sistema novo, ou uma pessoa nova no cadastro, sempre traz uma grafia que ninguém previu. Para o banco, uma letra maiúscula já faz outro nome."
+[exercicios.en]
+titulo = "The names nobody agreed on"
+pedido = "`dim_district` is the official list. Show the district names that appear in `vaccines` and **are not on the list**, each one once."
+dica = "A `LEFT JOIN` to the list and a filter on the rows that found no match."
+explica = "Conforming starts by measuring the distance. An empty result means the two tables can be joined without losing doses. Run this test on every load: a new system, or a new person at the desk, always brings a spelling nobody foresaw. To the database, one capital letter is enough to make another name."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE matriculas (cidade VARCHAR, alunos INTEGER);
+INSERT INTO matriculas VALUES ('BH', 30), ('Belo Horizonte', 50), ('Recife', 20), ('B. Horizonte', 5);
+CREATE TABLE de_para (escrito VARCHAR, correto VARCHAR);
+INSERT INTO de_para VALUES
+  ('BH', 'Belo Horizonte'), ('B. Horizonte', 'Belo Horizonte'),
+  ('Belo Horizonte', 'Belo Horizonte'), ('Recife', 'Recife'), ('Rcife', 'Recife');
+'''
+inicio = '''
+SELECT cidade, sum(alunos) AS alunos
+FROM matriculas
+GROUP BY cidade
+ORDER BY cidade;
+'''
+solucao = '''
+SELECT d.correto AS cidade, sum(m.alunos) AS alunos
+FROM matriculas AS m
+JOIN de_para AS d ON d.escrito = m.cidade
+GROUP BY d.correto
+ORDER BY d.correto;
+'''
+nomes = { "matriculas" = "enrolments", "cidade" = "city", "alunos" = "students", "de_para" = "mapping", "escrito" = "written", "correto" = "correct" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Belo Horizonte', 85), ('Recife', 20)]''', colunas = '''['cidade', 'alunos']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO matriculas VALUES ('Rcife', 7);
+'''
+espera = { linhas = '''[('Belo Horizonte', 85), ('Recife', 27)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM matriculas WHERE cidade = 'Belo Horizonte';
+'''
+espera = { linhas = '''[('Belo Horizonte', 35), ('Recife', 20)]''' }
+[exercicios.pt]
+titulo = "Três nomes, uma cidade"
+pedido = "Belo Horizonte aparece de três jeitos. A tabela `de_para` diz o nome correto de cada grafia. Some os `alunos` por **nome correto**, na coluna `cidade`."
+dica = "Junte pela coluna `escrito` e agrupe pela coluna `correto`."
+explica = "A tabela tem também a linha em que o nome já está certo. Sem ela, a junção interna perderia os 50 alunos escritos corretamente. A correspondência em tabela tem uma vantagem sobre o conserto escrito dentro da consulta: quem conhece as cidades pode mantê-la, e todos os relatórios usam a mesma."
+[exercicios.en]
+titulo = "Three names, one city"
+pedido = "Belo Horizonte is written in three ways. The `mapping` table gives the correct name for each spelling. Add up the `students` by **correct name**, in the `city` column."
+dica = "Join on the `written` column and group by the `correct` column."
+explica = "The table also has the row where the name is already right. Without it, the inner join would lose the 50 students written correctly. A mapping kept in a table has one advantage over a fix written inside the query: the people who know the cities can maintain it, and every report uses the same one."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE cantina (turma VARCHAR, lanches INTEGER);
+INSERT INTO cantina VALUES ('1A', 40), ('1B', 25);
+CREATE TABLE biblioteca (turma VARCHAR, livros INTEGER);
+INSERT INTO biblioteca VALUES ('1B', 12), ('2A', 30);
+'''
+inicio = '''
+SELECT turma, c.lanches, b.livros
+FROM cantina AS c
+JOIN biblioteca AS b USING (turma)
+ORDER BY turma;
+'''
+solucao = '''
+SELECT turma, c.lanches, b.livros
+FROM cantina AS c
+FULL JOIN biblioteca AS b USING (turma)
+ORDER BY turma;
+'''
+nomes = { "cantina" = "canteen", "turma" = "class_name", "lanches" = "snacks", "biblioteca" = "library", "livros" = "books" }
+[[exercicios.casos]]
+espera = { linhas = '''[('1A', 40, None), ('1B', 25, 12), ('2A', None, 30)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO cantina VALUES ('2A', 0), ('3A', 9);
+'''
+espera = { linhas = '''[('1A', 40, None), ('1B', 25, 12), ('2A', 0, 30), ('3A', 9, None)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM biblioteca;
+'''
+espera = { linhas = '''[('1A', 40, None), ('1B', 25, None)]''' }
+[exercicios.pt]
+titulo = "Ninguém some do painel"
+pedido = "Cantina e biblioteca já têm uma linha por turma, com nomes iguais. O painel mostra só a 1B. Mostre **todas** as turmas que aparecem em qualquer um dos lados."
+dica = "Troque o tipo de junção pelo que guarda os dois lados."
+explica = "No primeiro teste, a 2A tem `NULL` em lanches. No segundo, tem zero, porque a cantina passou a informar. São coisas diferentes: uma é não saber, a outra é saber que não houve. Decida com cada área o que a falta de linha significa antes de trocar `NULL` por zero."
+[exercicios.en]
+titulo = "Nobody drops off the dashboard"
+pedido = "The canteen and the library already have one row per class, with matching names. The dashboard shows only 1B. Show **every** class that appears on either side."
+dica = "Swap the join type for the one that keeps both sides."
+explica = "In the first test, 2A has `NULL` snacks. In the second it has zero, because the canteen started reporting it. They are different things: one is not knowing, the other is knowing there were none. Agree with each area what a missing row means before you turn `NULL` into zero."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE vendas (loja VARCHAR, vendido INTEGER);
+INSERT INTO vendas VALUES ('Norte', 100), ('Sul', 80);
+CREATE TABLE trocas (loja VARCHAR, trocado INTEGER);
+INSERT INTO trocas VALUES ('Sul', 7), ('Leste', 2);
+CREATE TABLE visitas (loja VARCHAR, pessoas INTEGER);
+INSERT INTO visitas VALUES ('Leste', 60), ('Norte', 300);
+'''
+inicio = '''
+SELECT loja, v.vendido, t.trocado
+FROM vendas AS v
+FULL JOIN trocas AS t USING (loja)
+ORDER BY loja;
+'''
+solucao = '''
+SELECT loja,
+       coalesce(v.vendido, 0) AS vendido,
+       coalesce(t.trocado, 0) AS trocado,
+       coalesce(p.pessoas, 0) AS pessoas
+FROM vendas AS v
+FULL JOIN trocas AS t USING (loja)
+FULL JOIN visitas AS p USING (loja)
+ORDER BY loja;
+'''
+nomes = { "vendas" = "sales", "loja" = "shop", "vendido" = "sold", "trocas" = "exchanges", "trocado" = "exchanged", "visitas" = "visits", "pessoas" = "people", "Norte" = "North", "Sul" = "South", "Leste" = "East", "Porto" = "Port" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Leste', 0, 2, 60), ('Norte', 100, 0, 300), ('Sul', 80, 7, 0)]''', colunas = '''['loja', 'vendido', 'trocado', 'pessoas']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO visitas VALUES ('Porto', 15);
+'''
+espera = { linhas = '''[('Leste', 0, 2, 60), ('Norte', 100, 0, 300), ('Porto', 0, 0, 15), ('Sul', 80, 7, 0)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM vendas; DELETE FROM trocas;
+'''
+espera = { linhas = '''[('Leste', 0, 0, 60), ('Norte', 0, 0, 300)]''' }
+[exercicios.pt]
+titulo = "Três áreas na mesma linha"
+pedido = "Junte agora a terceira área, `visitas`. Mostre `loja`, `vendido`, `trocado` e `pessoas` de toda loja que apareça em alguma das três tabelas. As áreas confirmaram que falta de linha quer dizer zero."
+dica = "Encadeie dois `FULL JOIN ... USING (loja)` e troque os vazios com `coalesce`."
+explica = "`USING (loja)` mostra uma coluna `loja` só, preenchida por quem tiver o valor. Com `ON v.loja = p.loja`, a Leste, que não vendeu, chegaria à terceira tabela com `v.loja` vazio e apareceria em duas linhas. Cada processo novo entra do mesmo jeito, desde que tenha uma linha por loja e use os mesmos nomes."
+[exercicios.en]
+titulo = "Three areas on the same row"
+pedido = "Now add the third area, `visits`. Show `shop`, `sold`, `exchanged` and `people` for every shop that appears in any of the three tables. The areas confirmed that a missing row means zero."
+dica = "Chain two `FULL JOIN ... USING (shop)` and replace the blanks with `coalesce`."
+explica = "`USING (shop)` shows a single `shop` column, filled by whoever has the value. With `ON v.shop = p.shop`, East, which sold nothing, would reach the third table with an empty `v.shop` and appear on two rows. Each new process comes in the same way, as long as it has one row per shop and uses the same names."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE loja_virtual (email VARCHAR, compras INTEGER);
+INSERT INTO loja_virtual VALUES ('ana@x.br', 3), ('Beto@X.br', 1), ('ANA@x.br ', 2);
+'''
+inicio = '''
+SELECT email, sum(compras) AS compras
+FROM loja_virtual
+GROUP BY email
+ORDER BY email;
+'''
+solucao = '''
+SELECT lower(trim(email)) AS email, sum(compras) AS compras
+FROM loja_virtual
+GROUP BY lower(trim(email))
+ORDER BY 1;
+'''
+nomes = { "loja_virtual" = "online_shop", "compras" = "purchases" }
+[[exercicios.casos]]
+espera = { linhas = '''[('ana@x.br', 5), ('beto@x.br', 1)]''', colunas = '''['email', 'compras']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO loja_virtual VALUES (' caio@x.br', 4), ('Caio@x.br', 1);
+'''
+espera = { linhas = '''[('ana@x.br', 5), ('beto@x.br', 1), ('caio@x.br', 5)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM loja_virtual WHERE compras > 1;
+'''
+espera = { linhas = '''[('beto@x.br', 1)]''' }
+[exercicios.pt]
+titulo = "O mesmo e-mail escrito de vários jeitos"
+pedido = "Ana digitou o e-mail com maiúsculas em uma compra e deixou um espaço no fim. Mostre uma linha por e-mail, sem espaços nas pontas e em **minúsculas**, com o total de `compras`."
+dica = "`trim` tira os espaços das pontas, e `lower` passa o texto para minúsculas. Use a mesma expressão no `SELECT` e no `GROUP BY`."
+explica = "Uma regra de escrita resolve maiúsculas e espaços, e não resolve `Lagoa` no lugar de `Lago`. Comece pela regra e deixe para a tabela de correspondência o que sobrar. Aplique a regra uma vez, na carga da dimensão: se cada relatório tiver a sua, um dia elas divergem."
+[exercicios.en]
+titulo = "The same email written in several ways"
+pedido = "Ana typed her email in capitals on one purchase and left a space at the end. Show one row per email, with no spaces at the ends and in **lower case**, with the total `purchases`."
+dica = "`trim` removes the spaces at the ends, and `lower` turns the text into lower case. Use the same expression in the `SELECT` and in the `GROUP BY`."
+explica = "A writing rule solves capitals and spaces, and doesn't solve `The Lake` in place of `Lake`. Start with the rule and leave whatever remains to the mapping table. Apply the rule once, when you load the dimension: if every report has its own, one day they will differ."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE matriz (processo VARCHAR, dimensao VARCHAR);
+INSERT INTO matriz VALUES
+  ('compra', 'data'), ('compra', 'produto'), ('compra', 'fornecedor'),
+  ('estoque', 'data'), ('estoque', 'produto'), ('estoque', 'loja'),
+  ('venda', 'data'), ('venda', 'produto'), ('venda', 'loja'), ('venda', 'cliente');
+'''
+inicio = '''
+SELECT a.processo AS um, b.processo AS outro, count(*) AS comuns
+FROM matriz AS a
+JOIN matriz AS b ON b.dimensao = a.dimensao
+GROUP BY a.processo, b.processo
+ORDER BY um, outro;
+'''
+solucao = '''
+SELECT a.processo AS um, b.processo AS outro, count(*) AS comuns
+FROM matriz AS a
+JOIN matriz AS b ON b.dimensao = a.dimensao AND a.processo < b.processo
+GROUP BY a.processo, b.processo
+ORDER BY um, outro;
+'''
+nomes = { "matriz" = "bus_matrix", "processo" = "process", "dimensao" = "dimension", "um" = "one", "outro" = "other", "comuns" = "shared", "compra" = "purchase", "estoque" = "stock", "venda" = "till sale", "data" = "date", "produto" = "product", "fornecedor" = "supplier", "loja" = "shop", "cliente" = "customer", "pesquisa" = "survey", "pessoa" = "person" }
+[[exercicios.casos]]
+espera = { linhas = '''[('compra', 'estoque', 2), ('compra', 'venda', 2), ('estoque', 'venda', 3)]''', colunas = '''['um', 'outro', 'comuns']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO matriz VALUES ('pesquisa', 'pessoa');
+'''
+espera = { linhas = '''[('compra', 'estoque', 2), ('compra', 'venda', 2), ('estoque', 'venda', 3)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO matriz VALUES ('pesquisa', 'data'), ('pesquisa', 'loja');
+'''
+espera = { linhas = '''[('compra', 'estoque', 2), ('compra', 'pesquisa', 1), ('compra', 'venda', 2), ('estoque', 'pesquisa', 2), ('estoque', 'venda', 3), ('pesquisa', 'venda', 2)]''' }
+[exercicios.pt]
+titulo = "Que processos podem conversar?"
+pedido = "Dois processos podem ser comparados pelas dimensões que têm em comum. Mostre cada **par** de processos uma vez, em `um` e `outro`, e quantas dimensões dividem em `comuns`. A consulta cruza cada processo com ele mesmo e repete os pares."
+dica = "Exija que o nome de um venha antes do nome do outro, com `<`."
+explica = "Estoque e venda dividem três dimensões, e por isso dá para perguntar quantos dias de estoque restam em cada loja. Compra e venda não se encontram por loja, já que a compra não registra essa dimensão. Quem não divide nada com ninguém nem aparece: no segundo teste, a pesquisa só tem `pessoa`. A matriz responde a isso antes de alguém prometer o painel."
+[exercicios.en]
+titulo = "Which processes can talk?"
+pedido = "Two processes can be compared through the dimensions they have in common. Show each **pair** of processes once, in `one` and `other`, and how many dimensions they share in `shared`. The query crosses each process with itself and repeats the pairs."
+dica = "Require one name to come before the other, with `<`."
+explica = "Stock and till sale share three dimensions, so you can ask how many days of stock are left in each shop. Purchase and till sale don't meet by shop, since the purchase doesn't record that dimension. A process that shares nothing doesn't appear at all: in the second test, the survey only has `person`. The matrix answers this before anyone promises the dashboard."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE dim_data (dia DATE, mes VARCHAR);
+INSERT INTO dim_data VALUES ('2026-01-05', '2026-01'), ('2026-01-20', '2026-01'), ('2026-02-03', '2026-02');
+CREATE TABLE gastos (dia DATE, valor INTEGER);
+INSERT INTO gastos VALUES ('2026-01-05', 300), ('2026-01-20', 250), ('2026-02-03', 90), ('2026-01-05', 50);
+CREATE TABLE orcamento (mes VARCHAR, previsto INTEGER);
+INSERT INTO orcamento VALUES ('2026-01', 500), ('2026-02', 400);
+'''
+inicio = '''
+SELECT o.mes, o.previsto, g.valor AS gasto
+FROM orcamento AS o
+JOIN dim_data AS d ON d.mes = o.mes
+JOIN gastos AS g ON g.dia = d.dia
+ORDER BY o.mes, gasto;
+'''
+solucao = '''
+WITH por_mes AS (
+    SELECT d.mes, sum(g.valor) AS gasto
+    FROM gastos AS g
+    JOIN dim_data AS d ON d.dia = g.dia
+    GROUP BY d.mes
+)
+SELECT o.mes, o.previsto, coalesce(p.gasto, 0) AS gasto
+FROM orcamento AS o
+LEFT JOIN por_mes AS p ON p.mes = o.mes
+ORDER BY o.mes;
+'''
+nomes = { "dim_data" = "dim_date", "dia" = "day", "mes" = "month", "gastos" = "expenses", "valor" = "amount", "orcamento" = "budget", "previsto" = "planned", "por_mes" = "per_month", "gasto" = "spent" }
+[[exercicios.casos]]
+espera = { linhas = '''[('2026-01', 500, 600), ('2026-02', 400, 90)]''', colunas = '''['mes', 'previsto', 'gasto']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO orcamento VALUES ('2026-03', 100);
+'''
+espera = { linhas = '''[('2026-01', 500, 600), ('2026-02', 400, 90), ('2026-03', 100, 0)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM gastos WHERE dia < '2026-02-01';
+'''
+espera = { linhas = '''[('2026-01', 500, 0), ('2026-02', 400, 90)]''' }
+[exercicios.pt]
+titulo = "O orçamento é por mês, o gasto é por dia"
+pedido = "As duas áreas se encontram no **mês**, que está na dimensão de datas. Mostre uma linha por mês do orçamento, com `mes`, `previsto` e `gasto` (zero se não houve)."
+dica = "Primeiro leve os gastos ao mês, usando `dim_data`. Depois junte ao orçamento."
+explica = "A dimensão conformada pode ter versões mais resumidas: a de meses é a de dias, encolhida. O que não pode é cada uma escrever o mês do seu jeito, `2026-01` em uma e `jan/26` na outra. Guardar o mês em `dim_data` faz com que ele seja escrito uma vez, para todo mundo. O janeiro gasto foi 600, acima dos 500 previstos."
+[exercicios.en]
+titulo = "The budget is monthly, spending is daily"
+pedido = "The two areas meet at the **month**, which lives in the date dimension. Show one row per month in the budget, with `month`, `planned` and `spent` (zero if there was nothing)."
+dica = "First bring the expenses up to the month, using `dim_date`. Then join them to the budget."
+explica = "A conformed dimension can have shorter versions: the one for months is the one for days, shrunk. What you can't have is each one writing the month its own way, `2026-01` in one and `Jan 26` in the other. Keeping the month in `dim_date` means it is written once, for everybody. January's spending was 600, above the 500 planned."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE dim_paciente (id INTEGER, bairro VARCHAR);
+INSERT INTO dim_paciente VALUES (1, 'Centro'), (2, 'Lago');
+CREATE TABLE consultas (paciente_id INTEGER, minutos INTEGER);
+INSERT INTO consultas VALUES (1, 20), (1, 30), (2, 15);
+CREATE TABLE retiradas (paciente_id INTEGER, caixas INTEGER);
+INSERT INTO retiradas VALUES (1, 2), (1, 1), (1, 4), (2, 3);
+'''
+inicio = '''
+SELECT p.bairro, sum(c.minutos) AS minutos, sum(r.caixas) AS caixas
+FROM dim_paciente AS p
+JOIN consultas AS c ON c.paciente_id = p.id
+JOIN retiradas AS r ON r.paciente_id = p.id
+GROUP BY p.bairro
+ORDER BY p.bairro;
+'''
+solucao = '''
+WITH atendimento AS (
+    SELECT p.bairro, sum(c.minutos) AS minutos
+    FROM consultas AS c
+    JOIN dim_paciente AS p ON p.id = c.paciente_id
+    GROUP BY p.bairro
+),
+farmacia AS (
+    SELECT p.bairro, sum(r.caixas) AS caixas
+    FROM retiradas AS r
+    JOIN dim_paciente AS p ON p.id = r.paciente_id
+    GROUP BY p.bairro
+)
+SELECT bairro, a.minutos, f.caixas
+FROM atendimento AS a
+FULL JOIN farmacia AS f USING (bairro)
+ORDER BY bairro;
+'''
+nomes = { "dim_paciente" = "dim_patient", "bairro" = "district", "consultas" = "visits", "paciente_id" = "patient_id", "minutos" = "minutes", "retiradas" = "pickups", "caixas" = "boxes", "atendimento" = "clinic", "farmacia" = "pharmacy", "Centro" = "Centre", "Lago" = "Lake", "Serra" = "Park" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Centro', 50, 7), ('Lago', 15, 3)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO dim_paciente VALUES (3, 'Serra'); INSERT INTO retiradas VALUES (3, 6);
+'''
+espera = { linhas = '''[('Centro', 50, 7), ('Lago', 15, 3), ('Serra', None, 6)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM retiradas WHERE paciente_id = 2;
+'''
+espera = { linhas = '''[('Centro', 50, 7), ('Lago', 15, None)]''' }
+[exercicios.pt]
+titulo = "Dois fatos juntados de frente"
+pedido = "O Centro teve 50 minutos de consulta e retirou 7 caixas. O relatório diz 150 e 14. Além disso, bairro que usou um serviço só desaparece. Conserte, mantendo `bairro`, `minutos` e `caixas`."
+dica = "Cada fato vira um resumo por bairro, na sua etapa. Os resumos se encontram com `FULL JOIN`."
+explica = "A dimensão está certa e é a mesma para os dois. O erro foi usá-la como ponte entre dois fatos: 2 consultas vezes 3 retiradas dão 6 linhas, e cada soma infla por um fator diferente. Essa armadilha tem nome em inglês: chasm trap, a armadilha do abismo. Dimensão conformada serve para alinhar resumos, e nunca para multiplicar detalhes."
+[exercicios.en]
+titulo = "Two facts joined head-on"
+pedido = "Centre had 50 minutes of visits and picked up 7 boxes. The report says 150 and 14. On top of that, a district that used only one service disappears. Fix it, keeping `district`, `minutes` and `boxes`."
+dica = "Each fact becomes a summary per district, in its own step. The summaries meet in a `FULL JOIN`."
+explica = "The dimension is right and is the same for both. The mistake was to use it as a bridge between two facts: 2 visits times 3 pickups give 6 rows, and each sum inflates by a different factor. This has a name: a chasm trap. A conformed dimension is for aligning summaries, never for multiplying detail."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE vendas (loja VARCHAR, valor DOUBLE);
+INSERT INTO vendas VALUES ('Norte', 120.5), ('Sul', 80);
+CREATE TABLE entregas (loja VARCHAR, valor INTEGER);
+INSERT INTO entregas VALUES ('Norte', 1550), ('Sul', 900), ('Sul', 1000);
+'''
+inicio = '''
+WITH frete AS (
+    SELECT loja, sum(valor) AS custo
+    FROM entregas
+    GROUP BY loja
+)
+SELECT v.loja, v.valor - coalesce(f.custo, 0) AS sobra
+FROM vendas AS v
+LEFT JOIN frete AS f ON f.loja = v.loja
+ORDER BY v.loja;
+'''
+solucao = '''
+WITH frete AS (
+    SELECT loja, sum(valor) / 100.0 AS custo
+    FROM entregas
+    GROUP BY loja
+)
+SELECT v.loja, v.valor - coalesce(f.custo, 0) AS sobra
+FROM vendas AS v
+LEFT JOIN frete AS f ON f.loja = v.loja
+ORDER BY v.loja;
+'''
+nomes = { "vendas" = "sales", "loja" = "shop", "valor" = "amount", "entregas" = "deliveries", "frete" = "shipping", "custo" = "cost", "sobra" = "left_over", "Norte" = "North", "Sul" = "South", "Leste" = "East" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Norte', 105.0), ('Sul', 61.0)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO vendas VALUES ('Leste', 10);
+'''
+espera = { linhas = '''[('Leste', 10.0), ('Norte', 105.0), ('Sul', 61.0)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO entregas VALUES ('Norte', 50);
+'''
+espera = { linhas = '''[('Norte', 104.5), ('Sul', 61.0)]''' }
+[exercicios.pt]
+titulo = "Reais de um lado, centavos do outro"
+pedido = "As duas tabelas têm uma coluna `valor`. A de vendas está em reais, e a de entregas, em **centavos**. A sobra da loja Norte aparece como -1429.5. Conserte."
+dica = "Divida a soma das entregas por `100.0` antes de comparar."
+explica = "Também as medidas precisam ser conformadas: mesmo nome deve querer dizer mesma unidade e mesma regra. Quando não dá para igualar, dê nomes diferentes, como `valor_centavos`. Aqui o absurdo denunciou o erro. Com quilos e libras, ou com imposto e sem imposto, a conta sairia plausível e errada."
+[exercicios.en]
+titulo = "Pounds on one side, pence on the other"
+pedido = "Both tables have an `amount` column. In sales it is in pounds, and in deliveries it is in **pence**. North's left over shows as -1429.5. Fix it."
+dica = "Divide the sum of the deliveries by `100.0` before you compare."
+explica = "Measures need conforming too: the same name should mean the same unit and the same rule. When you can't make them match, give them different names, such as `amount_pence`. Here the absurd number gave the mistake away. With kilos and pounds of weight, or with tax and without tax, the answer would look plausible and be wrong."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE inscritos (curso VARCHAR, inscritos INTEGER);
+INSERT INTO inscritos VALUES ('Dança', 20), ('Xilogravura', 8);
+CREATE TABLE concluintes (curso VARCHAR, concluintes INTEGER);
+INSERT INTO concluintes VALUES ('Dança', 15), ('Violão', 6);
+'''
+inicio = '''
+SELECT i.curso, i.inscritos, c.concluintes
+FROM inscritos AS i
+FULL JOIN concluintes AS c ON c.curso = i.curso
+ORDER BY i.curso;
+'''
+solucao = '''
+SELECT coalesce(i.curso, c.curso) AS curso, i.inscritos, c.concluintes
+FROM inscritos AS i
+FULL JOIN concluintes AS c ON c.curso = i.curso
+ORDER BY 1;
+'''
+usa = ["FULL JOIN"]
+nomes = { "inscritos" = "enrolled", "curso" = "course", "concluintes" = "finished", "Dança" = "Dance", "Xilogravura" = "Woodcut", "Violão" = "Guitar", "Crochê" = "Crochet", "Canto" = "Choir" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Dança', 20, 15), ('Violão', None, 6), ('Xilogravura', 8, None)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO concluintes VALUES ('Crochê', 3), ('Canto', 4);
+'''
+espera = { linhas = '''[('Canto', None, 4), ('Crochê', None, 3), ('Dança', 20, 15), ('Violão', None, 6), ('Xilogravura', 8, None)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM inscritos;
+'''
+espera = { linhas = '''[('Dança', None, 15), ('Violão', None, 6)]''' }
+[exercicios.pt]
+titulo = "O curso sem nome"
+pedido = "Seis pessoas concluíram um curso que aparece sem nome. A linha foi guardada, e o nome está na outra tabela. Conserte a coluna `curso`, mantendo a junção com `ON`."
+dica = "Pegue o nome do lado que existir, com `coalesce`."
+explica = "No `FULL JOIN` com `ON`, cada lado tem a sua coluna `curso`, e uma delas pode estar vazia. `USING (curso)` faz esse `coalesce` por você. No primeiro teste, a linha sem nome levanta outra pergunta: como alguém concluiu um curso sem inscrição? Olhar os dois processos juntos mostra falhas que cada um, sozinho, não vê."
+[exercicios.en]
+titulo = "The course without a name"
+pedido = "Six people finished a course that shows up without a name. The row was kept, and the name is in the other table. Fix the `course` column, keeping the join with `ON`."
+dica = "Take the name from whichever side exists, with `coalesce`."
+explica = "In a `FULL JOIN` with `ON`, each side has its own `course` column, and one of them may be empty. `USING (course)` does that `coalesce` for you. In the first test, the nameless row raises another question: how did anyone finish a course without enrolling? Looking at both processes together shows faults that neither can see alone."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE chamados (bairro VARCHAR, quantidade INTEGER);
+INSERT INTO chamados VALUES ('CENTRO', 12), ('Centro', 3), ('Lagoa', 4), ('V. Nova', 6), ('Vila Nva', 1);
+CREATE TABLE de_para (escrito VARCHAR, correto VARCHAR);
+INSERT INTO de_para VALUES ('CENTRO', 'Centro'), ('Centro', 'Centro'), ('Lagoa', 'Lago');
+'''
+inicio = '''
+SELECT d.correto AS bairro, sum(c.quantidade) AS chamados
+FROM chamados AS c
+JOIN de_para AS d ON d.escrito = c.bairro
+GROUP BY d.correto
+ORDER BY d.correto;
+'''
+solucao = '''
+SELECT coalesce(d.correto, 'A definir') AS bairro, sum(c.quantidade) AS chamados
+FROM chamados AS c
+LEFT JOIN de_para AS d ON d.escrito = c.bairro
+GROUP BY coalesce(d.correto, 'A definir')
+ORDER BY chamados DESC, bairro;
+'''
+nomes = { "chamados" = "calls", "bairro" = "district", "quantidade" = "quantity", "de_para" = "mapping", "escrito" = "written", "correto" = "correct", "CENTRO" = "CENTRE", "Centro" = "Centre", "Lagoa" = "The Lake", "Lago" = "Lake", "V. Nova" = "N. Town", "Vila Nva" = "New Twn", "Vila Nova" = "New Town", "A definir" = "To be decided" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Centro', 15), ('A definir', 7), ('Lago', 4)]''', colunas = '''['bairro', 'chamados']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO de_para VALUES ('V. Nova', 'Vila Nova'), ('Vila Nva', 'Vila Nova');
+'''
+espera = { linhas = '''[('Centro', 15), ('Vila Nova', 7), ('Lago', 4)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM de_para;
+'''
+espera = { linhas = '''[('A definir', 26)]''' }
+[exercicios.pt]
+titulo = "O que ainda não tem correspondência"
+pedido = "A consulta perdeu 7 chamados, porque duas grafias não estão em `de_para`. Mostre todos os chamados por bairro correto, e junte em **`A definir`** o que não tem correspondência. Do maior para o menor, com desempate pelo bairro."
+dica = "`LEFT JOIN` guarda quem não achou par, e `coalesce` dá um nome a essa linha."
+explica = "Agora o total fecha em 26 sempre, com a correspondência completa ou vazia. A linha `A definir` faz duas coisas: mantém o número honesto e mostra o tamanho do trabalho que falta. Kimball usa a mesma ideia na dimensão, com uma linha própria para o membro desconhecido, de modo que nenhum fato fique sem par."
+[exercicios.en]
+titulo = "What still has no match"
+pedido = "The query lost 7 calls, because two spellings aren't in `mapping`. Show every call by correct district, and gather under **`To be decided`** whatever has no match. From highest to lowest, with ties broken by district."
+dica = "A `LEFT JOIN` keeps the ones that found no match, and `coalesce` gives that row a name."
+explica = "Now the total always comes to 26, with the mapping complete or empty. The `To be decided` row does two things: it keeps the number honest and shows the size of the work still to do. Kimball uses the same idea in the dimension, with a row of its own for the unknown member, so that no fact is left without a match."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE matriz (processo VARCHAR, dimensao VARCHAR);
+INSERT INTO matriz VALUES
+  ('consulta', 'data'), ('consulta', 'paciente'), ('consulta', 'médico'),
+  ('farmácia', 'data'), ('farmácia', 'paciente'), ('farmácia', 'remédio'),
+  ('vacina', 'data'), ('vacina', 'paciente');
+CREATE TABLE prontas (dimensao VARCHAR);
+INSERT INTO prontas VALUES ('data'), ('paciente');
+'''
+inicio = '''
+SELECT processo, count(*) AS dimensoes
+FROM matriz
+GROUP BY processo
+ORDER BY processo;
+'''
+solucao = '''
+SELECT m.processo,
+       count(*) AS dimensoes,
+       count(*) - count(p.dimensao) AS faltam
+FROM matriz AS m
+LEFT JOIN prontas AS p ON p.dimensao = m.dimensao
+GROUP BY m.processo
+ORDER BY faltam, m.processo;
+'''
+nomes = { "matriz" = "bus_matrix", "processo" = "process", "dimensao" = "dimension", "consulta" = "appointment", "farmácia" = "pharmacy", "vacina" = "vaccine", "data" = "date", "paciente" = "patient", "médico" = "doctor", "remédio" = "medicine", "prontas" = "ready_ones", "dimensoes" = "dimensions", "faltam" = "missing" }
+[[exercicios.casos]]
+espera = { linhas = '''[('vacina', 2, 0), ('consulta', 3, 1), ('farmácia', 3, 1)]''', colunas = '''['processo', 'dimensoes', 'faltam']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO prontas VALUES ('remédio');
+'''
+espera = { linhas = '''[('farmácia', 3, 0), ('vacina', 2, 0), ('consulta', 3, 1)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM prontas;
+'''
+espera = { linhas = '''[('vacina', 2, 2), ('consulta', 3, 3), ('farmácia', 3, 3)]''' }
+[exercicios.pt]
+titulo = "Que processo entregar primeiro?"
+pedido = "A tabela `prontas` lista as dimensões já conformadas. Para cada processo, mostre `dimensoes` (quantas usa) e `faltam` (quantas ainda não estão prontas). Ponha primeiro os que têm menos trabalho pela frente, com desempate pelo nome."
+dica = "Com `LEFT JOIN`, `count(p.dimensao)` conta só as que acharam par."
+explica = "A vacina pode começar já. Ao entregar um processo, você paga pelas dimensões dele, e os seguintes as encontram prontas: é assim que a matriz vira plano de trabalho. Falta nela o valor para o negócio. Um processo com duas dimensões por fazer pode vir antes, se for o que mais importa."
+[exercicios.en]
+titulo = "Which process should you deliver first?"
+pedido = "The table `ready_ones` lists the dimensions already conformed. For each process, show `dimensions` (how many it uses) and `missing` (how many aren't ready yet). Put the ones with the least work ahead first, with ties broken by name."
+dica = "With a `LEFT JOIN`, `count(p.dimension)` counts only the ones that found a match."
+explica = "The vaccine process can start now. When you deliver a process, you pay for its dimensions, and the next ones find them ready: that is how the matrix becomes a work plan. What it lacks is the value to the business. A process with two dimensions still to do may come first, if it matters most."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE loja (documento VARCHAR, nome VARCHAR);
+INSERT INTO loja VALUES ('111', 'Ana Reis'), ('222', 'Beto Sá');
+CREATE TABLE financeiro (documento VARCHAR, nome VARCHAR);
+INSERT INTO financeiro VALUES ('222', 'ROBERTO SÁ'), ('333', 'Caio Luz');
+'''
+inicio = '''
+SELECT documento, nome
+FROM loja
+UNION ALL
+SELECT documento, nome
+FROM financeiro
+ORDER BY documento;
+'''
+solucao = '''
+CREATE TABLE dim_cliente AS
+SELECT row_number() OVER (ORDER BY documento) AS id,
+       documento,
+       coalesce(l.nome, f.nome) AS nome
+FROM loja AS l
+FULL JOIN financeiro AS f USING (documento);
+SELECT id, documento, nome
+FROM dim_cliente
+ORDER BY id;
+'''
+nomes = { "loja" = "shop", "documento" = "document", "nome" = "name", "financeiro" = "finance", "dim_cliente" = "dim_customer", "Beto" = "Bert", "ROBERTO" = "ROBERT" }
+[[exercicios.casos]]
+espera = { linhas = '''[(1, '111', 'Ana Reis'), (2, '222', 'Beto Sá'), (3, '333', 'Caio Luz')]''', colunas = '''['id', 'documento', 'nome']''', "SELECT count(*) FROM dim_cliente" = '[(3,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO loja VALUES ('333', NULL); INSERT INTO financeiro VALUES ('444', 'Duda Lima');
+'''
+espera = { linhas = '''[(1, '111', 'Ana Reis'), (2, '222', 'Beto Sá'), (3, '333', 'Caio Luz'), (4, '444', 'Duda Lima')]''', "SELECT count(*) FROM dim_cliente" = '[(4,)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM loja;
+'''
+espera = { linhas = '''[(1, '222', 'ROBERTO SÁ'), (2, '333', 'Caio Luz')]''', "SELECT count(*) FROM dim_cliente" = '[(2,)]' }
+[exercicios.pt]
+titulo = "Um cadastro a partir de dois"
+pedido = "Loja e financeiro têm cada um o seu cadastro. `UNION ALL` empilha os dois, e o cliente 222 aparece duas vezes. Crie `dim_cliente` com **uma linha por documento**: `id` de 1 em diante, na ordem do documento, `documento` e `nome`. Vale o nome da loja e, se ele faltar, o do financeiro. Mostre a tabela."
+dica = "`FULL JOIN` pelo documento e `coalesce` na ordem da preferência."
+explica = "A ordem dentro do `coalesce` é uma decisão de negócio: a loja fala com a pessoa e sabe o nome que ela usa. Essa preferência pode mudar por coluna, com o endereço de cobrança vindo do financeiro. O documento serve de ponte porque os dois sistemas o guardam. Quando não há uma chave comum confiável, ligar cadastros exige comparar nome, data e endereço, e aceitar que haverá erro."
+[exercicios.en]
+titulo = "One register out of two"
+pedido = "The shop and finance each have their own register. `UNION ALL` stacks the two, and customer 222 appears twice. Create `dim_customer` with **one row per document**: `id` from 1 upwards, in document order, `document` and `name`. The shop's name wins and, if it is missing, finance's is used. Show the table."
+dica = "A `FULL JOIN` on the document and `coalesce` in order of preference."
+explica = "The order inside `coalesce` is a business decision: the shop talks to the person and knows the name they use. That preference may change by column, with the billing address coming from finance. The document works as a bridge because both systems store it. When there is no reliable shared key, linking registers means comparing name, date and address, and accepting that there will be mistakes."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE dim_loja (id INTEGER, codigo_caixa VARCHAR, codigo_site VARCHAR, cidade VARCHAR);
+INSERT INTO dim_loja VALUES (1, 'NT1', '1001', 'Natal'), (2, 'NT2', '1002', 'Natal'), (3, 'OL1', NULL, 'Olinda'), (4, NULL, '1004', 'Patos');
+CREATE TABLE caixa (codigo VARCHAR, valor INTEGER);
+INSERT INTO caixa VALUES ('NT1', 100), ('NT2', 50), ('OL1', 70), ('NT1', 20);
+CREATE TABLE site (codigo VARCHAR, valor INTEGER);
+INSERT INTO site VALUES ('1001', 30), ('1004', 45);
+'''
+inicio = '''
+SELECT *
+FROM dim_loja;
+'''
+solucao = '''
+WITH balcao AS (
+    SELECT d.cidade, sum(c.valor) AS no_caixa
+    FROM caixa AS c
+    JOIN dim_loja AS d ON d.codigo_caixa = c.codigo
+    GROUP BY d.cidade
+),
+internet AS (
+    SELECT d.cidade, sum(s.valor) AS no_site
+    FROM site AS s
+    JOIN dim_loja AS d ON d.codigo_site = s.codigo
+    GROUP BY d.cidade
+)
+SELECT cidade,
+       coalesce(b.no_caixa, 0) AS no_caixa,
+       coalesce(i.no_site, 0) AS no_site
+FROM balcao AS b
+FULL JOIN internet AS i USING (cidade)
+ORDER BY cidade;
+'''
+nomes = { "dim_loja" = "dim_shop", "codigo_caixa" = "till_code", "codigo_site" = "web_code", "cidade" = "town", "caixa" = "till", "site" = "web_orders", "codigo" = "code", "valor" = "amount", "balcao" = "counter", "internet" = "online", "no_caixa" = "at_the_till", "no_site" = "on_the_web" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Natal', 170, 30), ('Olinda', 70, 0), ('Patos', 0, 45)]''', colunas = '''['cidade', 'no_caixa', 'no_site']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO site VALUES ('1002', 5), ('1001', 1);
+'''
+espera = { linhas = '''[('Natal', 170, 36), ('Olinda', 70, 0), ('Patos', 0, 45)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM caixa WHERE codigo <> 'OL1';
+'''
+espera = { linhas = '''[('Natal', 0, 30), ('Olinda', 70, 0), ('Patos', 0, 45)]''' }
+[exercicios.pt]
+titulo = "Dois sistemas, códigos diferentes"
+pedido = "O caixa chama a loja de `NT1`, e o site a chama de `1001`. A dimensão `dim_loja` guarda os dois códigos. Mostre uma linha por `cidade` que tenha vendido por algum dos canais, com `no_caixa` e `no_site`, e zero onde não houve venda. Ordene pela cidade."
+dica = "Cada canal junta com a dimensão pelo **seu** código. Depois do resumo por cidade, os dois se encontram."
+explica = "Nenhum sistema precisou mudar de código: a dimensão guarda a chave de cada origem e oferece a cidade igual para todos. É a tarefa mais comum quando uma empresa usa um sistema para o balcão e outro para vendas pela internet. O risco mora na manutenção: loja nova sem um dos códigos tem as vendas perdidas na junção. O próximo exercício vigia isso."
+[exercicios.en]
+titulo = "Two systems, different codes"
+pedido = "The till calls the shop `NT1`, and the website calls it `1001`. The dimension `dim_shop` stores both codes. Show one row per `town` that sold through either channel, with `at_the_till` and `on_the_web`, and zero where there were no sales. Sort by town."
+dica = "Each channel joins the dimension by **its own** code. After the summary per town, the two meet."
+explica = "No system had to change its codes: the dimension stores each source's key and offers the same town to all. It is the most common task when a company uses one system at the counter and another for online sales. The risk lies in the upkeep: a new shop missing one of the codes has its sales lost in the join. The next exercise watches for that."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE dim_produto (codigo VARCHAR, categoria VARCHAR);
+INSERT INTO dim_produto VALUES ('P1', 'Frutas'), ('P2', 'Grãos');
+CREATE TABLE compras (codigo VARCHAR, valor INTEGER);
+INSERT INTO compras VALUES ('P1', 60), ('P2', 40), ('P9', 15);
+CREATE TABLE vendas (codigo VARCHAR, valor INTEGER);
+INSERT INTO vendas VALUES ('P1', 90), ('P2', 70), ('P2', 10);
+'''
+inicio = '''
+SELECT *
+FROM compras;
+'''
+solucao = '''
+WITH tudo AS (
+    SELECT 'compras' AS processo, codigo, valor
+    FROM compras
+    UNION ALL
+    SELECT 'vendas' AS processo, codigo, valor
+    FROM vendas
+),
+na_origem AS (
+    SELECT processo, sum(valor) AS origem
+    FROM tudo
+    GROUP BY processo
+),
+na_dimensao AS (
+    SELECT t.processo, sum(t.valor) AS conformado
+    FROM tudo AS t
+    JOIN dim_produto AS d ON d.codigo = t.codigo
+    GROUP BY t.processo
+)
+SELECT o.processo, o.origem,
+       coalesce(c.conformado, 0) AS conformado,
+       o.origem - coalesce(c.conformado, 0) AS diferenca
+FROM na_origem AS o
+LEFT JOIN na_dimensao AS c ON c.processo = o.processo
+ORDER BY o.processo;
+'''
+nomes = { "dim_produto" = "dim_product", "codigo" = "code", "categoria" = "category", "compras" = "buying", "valor" = "amount", "vendas" = "selling", "tudo" = "everything", "processo" = "process", "na_origem" = "at_source", "origem" = "source_total", "na_dimensao" = "in_dimension", "conformado" = "conformed", "diferenca" = "difference", "Frutas" = "Fruit", "Grãos" = "Grains", "Cereais" = "Cereals" }
+[[exercicios.casos]]
+espera = { linhas = '''[('compras', 115, 100, 15), ('vendas', 170, 170, 0)]''', colunas = '''['processo', 'origem', 'conformado', 'diferenca']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO dim_produto VALUES ('P9', 'Frutas'), ('P2', 'Cereais');
+'''
+espera = { linhas = '''[('compras', 115, 155, -40), ('vendas', 170, 250, -80)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM dim_produto;
+'''
+espera = { linhas = '''[('compras', 115, 0, 115), ('vendas', 170, 0, 170)]''' }
+[exercicios.pt]
+titulo = "A conferência de cada carga"
+pedido = "Antes de publicar, compare o dinheiro da origem com o que passa pela dimensão. Mostre uma linha por `processo` (`'compras'` e `'vendas'`), com `origem` (a soma da tabela), `conformado` (a soma do que acha par em `dim_produto`, zero se nada achar) e `diferenca` (origem menos conformado). Ordene pelo processo."
+dica = "Empilhe os dois processos com `UNION ALL`, com o nome de cada um em uma coluna. Calcule as duas somas em etapas separadas."
+explica = "O sinal da diferença conta o defeito. Positiva, como os 15 das compras, quer dizer código que falta na dimensão. Negativa, como no segundo teste, quer dizer código **repetido** nela, que faz a venda contar duas vezes. Uma carga só deveria ser publicada com zero nas duas linhas, ou com uma explicação escrita para o que sobrou."
+[exercicios.en]
+titulo = "The check for every load"
+pedido = "Before you publish, compare the money at the source with what passes through the dimension. Show one row per `process` (`'buying'` and `'selling'`), with `source_total` (the table's sum), `conformed` (the sum of what finds a match in `dim_product`, zero if nothing does) and `difference` (source minus conformed). Sort by process."
+dica = "Stack the two processes with `UNION ALL`, with each one's name in a column. Work out the two sums in separate steps."
+explica = "The sign of the difference tells you the fault. Positive, like the 15 in buying, means a code missing from the dimension. Negative, as in the second test, means a code **repeated** in it, which makes the sale count twice. A load should only be published with zero on both rows, or with a written explanation for what is left."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1965. Employees With Missing Information"
+url = "https://leetcode.com/problems/employees-with-missing-information/"
+nivel = 1
+pt = "Dois cadastros da mesma pessoa: quem falta em um deles?"
+en = "Two registers of the same people: who is missing from one of them?"
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1378. Replace Employee ID With The Unique Identifier"
+url = "https://leetcode.com/problems/replace-employee-id-with-the-unique-identifier/"
+nivel = 1
+pt = "Uma tabela de correspondência entre dois códigos, sem perder ninguém."
+en = "A mapping table between two codes, without losing anyone."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1667. Fix Names in a Table"
+url = "https://leetcode.com/problems/fix-names-in-a-table/"
+nivel = 1
+pt = "Uma regra de escrita para todos os nomes, como no exercício 5."
+en = "One writing rule for every name, as in exercise 5."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1581. Customer Who Visited but Did Not Make Any Transactions"
+url = "https://leetcode.com/problems/customer-who-visited-but-did-not-make-any-transactions/"
+nivel = 1
+pt = "Dois processos lado a lado: visitas que não têm compra."
+en = "Two processes side by side: visits without a purchase."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1158. Market Analysis I"
+url = "https://leetcode.com/problems/market-analysis-i/"
+nivel = 2
+pt = "Um resumo de pedidos ligado à dimensão de pessoas, com zero para quem não comprou."
+en = "A summary of orders linked to the people dimension, with zero for those who didn't buy."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Consolidating Sales and Returns Data"
+url = "https://www.codewars.com/kata/64cf40ec4e8a907582e32768"
+nivel = 2
+pt = "Vendas e devoluções por produto, na mesma linha."
+en = "Sales and returns per product, on the same row."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "SQL Basics: Simple UNION ALL"
+url = "https://www.codewars.com/kata/58112f8004adbbdb500004fe"
+nivel = 1
+pt = "Duas filiais com a mesma estrutura em uma tabela só."
+en = "Two branches with the same structure in a single table."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Deduplicated Aggregation of Data from Multiple Tables in Banking Operations"
+url = "https://www.codewars.com/kata/65cde30b29ece3000fcf5429"
+nivel = 3
+pt = "Resumir cada tabela sozinha antes de juntar, como no exercício 8."
+en = "Summarise each table on its own before joining, as in exercise 8."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "One House, Many Claims: Detect Duplicate Address Applications"
+url = "https://www.codewars.com/kata/686cf5d8ebcff30d8b051b06"
+nivel = 2
+pt = "O mesmo endereço escrito de jeitos diferentes."
+en = "The same address written in different ways."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Cleaning IP Addresses: Removal of Leading Zeros"
+url = "https://www.codewars.com/kata/64ce962d7d57e3001f8521b8"
+nivel = 2
+pt = "Dar uma escrita única a valores iguais."
+en = "Give equal values a single way of being written."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Interviews"
+url = "https://www.hackerrank.com/challenges/interviews/problem"
+nivel = 3
+pt = "Várias tabelas de fatos resumidas antes de se encontrarem."
+en = "Several fact tables summarised before they meet."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Population Census"
+url = "https://www.hackerrank.com/challenges/asian-population/problem"
+nivel = 1
+pt = "Cidade e país ligados por um código que os dois usam."
+en = "City and country linked by a code they both use."

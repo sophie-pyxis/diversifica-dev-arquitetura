@@ -2,15 +2,15 @@
 
 [Read in English](README.md)
 
-# Diversifica Dev: do primeiro print à arquitetura
+# Sopa Architecture Formation
+
+**Do primeiro print à arquitetura**
 
 Curso gratuito, em português e em inglês britânico, para quem nunca programou. Começa em uma linha de Python e termina na defesa de uma arquitetura corporativa.
 
-**[Abrir o curso](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/pt/)** · [Ver o mapa das aulas](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/pt/mapa.html)
+**[Abrir o curso](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/)** · [Ver o mapa das aulas](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/mapa.html)
 
 O curso está completo: 1.246 aulas em 19 níveis, cada uma com uma primeira passada de 10 a 20 minutos. Algumas vão muito além, até a pesquisa atual, e estamos aprofundando as outras, nível por nível. Você não precisa fazer todas. Escolha o nível que combina com o que você já sabe.
-
-Continua as aulas de Python que Sophie Pyxis deu no TransDevs, programa da [DiversificaDev](https://diversifica.dev/) que forma pessoas trans para a tecnologia.
 
 ## Como estudar
 
@@ -43,12 +43,20 @@ Cada aula cita ao menos um artigo científico, uma tese ou uma norma, com DOI qu
 
 ## Leitura complementar
 
-O curso leva a [100 artigos de Sophie Pyxis](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/pt/leituras.html), publicados no DEV Community. A aula mostra os que aprofundam o assunto dela, quando há algum. A leitura é opcional.
+O curso leva a [100 artigos de Sophie Pyxis](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/leituras.html), publicados no DEV Community. A aula mostra os que aprofundam o assunto dela, quando há algum. A leitura é opcional.
 
-## As aulas originais
+## Cadernos
 
-As quatro aulas em notebook do TransDevs continuam em [`originais`](originais), com exercícios e soluções.
+Quatro cadernos curtos em [`cadernos/pt`](cadernos/pt) vão da primeira linha a funções e classes, com exercícios e respostas.
 
-## Licença e créditos
+## Autoria e direitos
 
-[MIT](LICENSE). Escrito por Sophie Pyxis. As aulas originais tiveram colaboração de [DuMilo](https://github.com/DuMilo).
+**Sophie Pyxis** escreveu este curso. É Principal Data Architect, com mais de 12 anos em dados, arquitetura e IA, em saúde, tecnologia de marketing, serviços financeiros e tecnologia jurídica.
+
+- MBA em Data & AI Management, Universität für Weiterbildung Krems, Áustria
+- MBA Executivo em Governança, Riscos e Compliance, Trevisan Escola de Negócios, em andamento
+- Bacharelado em Geofísica, Universidade de São Paulo (USP)
+
+[Portfólio](https://sophie-pyxis.github.io/) · [LinkedIn](https://www.linkedin.com/in/sophie-pyxis/) · [Artigos](https://dev.to/sophie-pyxis)
+
+© 2026 Sophie Pyxis. Todos os direitos reservados. Você pode ler o curso e fazer os exercícios para o seu próprio estudo. Qualquer outro uso pede autorização por escrito: veja a [LICENSE](LICENSE).

@@ -1,0 +1,831 @@
+linguagem = "sql"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE dim_professora (sk INTEGER, codigo INTEGER, escola VARCHAR, inicio DATE, fim DATE);
+INSERT INTO dim_professora VALUES
+  (1, 7, 'Ipê', '2023-02-01', '2025-02-01'), (2, 7, 'Jatobá', '2025-02-01', '9999-12-31'),
+  (3, 8, 'Ipê', '2024-02-01', '9999-12-31');
+'''
+inicio = '''
+SELECT codigo, escola
+FROM dim_professora
+ORDER BY codigo;
+'''
+solucao = '''
+SELECT codigo, escola
+FROM dim_professora
+WHERE fim = '9999-12-31'
+ORDER BY codigo;
+'''
+nomes = { "dim_professora" = "dim_teacher", "codigo" = "code", "escola" = "school", "Ipê" = "Elm", "Jatobá" = "Oak", "Cedro" = "Ash", "inicio" = "valid_from", "fim" = "valid_to" }
+[[exercicios.casos]]
+espera = { linhas = '''[(7, 'Jatobá'), (8, 'Ipê')]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO dim_professora VALUES (4, 9, 'Cedro', '2022-02-01', '2024-12-20');
+'''
+espera = { linhas = '''[(7, 'Jatobá'), (8, 'Ipê')]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM dim_professora WHERE codigo = 8;
+'''
+espera = { linhas = '''[(7, 'Jatobá')]''' }
+[exercicios.pt]
+titulo = "Onde ela trabalha hoje"
+pedido = "A dimensão guarda uma linha para cada versão de cada professora. A lista de hoje mostra a 7 em duas escolas. Mostre só a versão **atual**, a que tem fim em 9999."
+dica = "Filtre pela data de fim da versão que ainda vale."
+explica = "A data 9999-12-31 é uma combinação, e não uma previsão: quer dizer \"ainda vale\". No segundo teste, a professora 9 tem só uma versão encerrada, e some da lista. Ela saiu da rede, e a história dela continua na tabela. Quem precisa da lista atual todo dia costuma criar uma `VIEW` com este filtro."
+[exercicios.en]
+titulo = "Where she works today"
+pedido = "The dimension keeps one row for each version of each teacher. Today's list shows teacher 7 in two schools. Show only the **current** version, the one that ends in 9999."
+dica = "Filter by the end date of the version that still holds."
+explica = "The date 9999-12-31 is a convention, not a forecast: it means \"still valid\". In the second test, teacher 9 has only a closed version and drops off the list. She left the school network, and her history stays in the table. Anyone who needs the current list every day usually creates a `VIEW` with this filter."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE dim_plano (sk INTEGER, cliente VARCHAR, plano VARCHAR, inicio DATE, fim DATE);
+INSERT INTO dim_plano VALUES
+  (1, 'Ana', 'mensal', '2025-01-01', '2026-03-01'), (2, 'Ana', 'anual', '2026-03-01', '9999-12-31'),
+  (3, 'Beto', 'mensal', '2026-04-10', '9999-12-31');
+'''
+inicio = '''
+SELECT cliente, plano
+FROM dim_plano
+WHERE fim = '9999-12-31'
+ORDER BY cliente;
+'''
+solucao = '''
+SELECT cliente, plano
+FROM dim_plano
+WHERE inicio <= '2026-03-01' AND '2026-03-01' < fim
+ORDER BY cliente;
+'''
+nomes = { "dim_plano" = "dim_plan", "cliente" = "customer", "plano" = "plan", "mensal" = "monthly", "anual" = "yearly", "Beto" = "Bert", "inicio" = "valid_from", "fim" = "valid_to" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Ana', 'anual')]''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE dim_plano SET inicio = '2026-03-02' WHERE sk = 2; UPDATE dim_plano SET fim = '2026-03-02' WHERE sk = 1;
+'''
+espera = { linhas = '''[('Ana', 'mensal')]''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE dim_plano SET inicio = '2026-03-01' WHERE sk = 3;
+'''
+espera = { linhas = '''[('Ana', 'anual'), ('Beto', 'mensal')]''' }
+[exercicios.pt]
+titulo = "O plano em 1º de março"
+pedido = "Mostre o plano que cada cliente tinha **no dia 1º de março de 2026**, e não o de hoje. O período inclui o início e exclui o fim."
+dica = "A versão já tinha começado naquele dia e ainda não tinha terminado."
+explica = "O dia pedido é justamente o da troca de Ana, e o plano que vale é o novo. Só a regra \"início dentro, fim fora\" dá uma resposta única nesse dia. Beto não aparece porque ainda não era cliente. Isso está certo: voltar no tempo inclui voltar a não conhecer quem chegou depois."
+[exercicios.en]
+titulo = "The plan on 1 March"
+pedido = "Show the plan each customer had **on 1 March 2026**, not today's. The period includes the start and excludes the end."
+dica = "The version had already begun on that day and hadn't ended yet."
+explica = "The requested day is exactly when Ana switched, and the plan that counts is the new one. Only the rule \"start in, end out\" gives a single answer on that day. Bert doesn't appear because he wasn't a customer yet. That is right: going back in time includes going back to not knowing those who came later."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE dim_socia (sk INTEGER, codigo INTEGER, nome VARCHAR, bairro VARCHAR, inicio DATE, fim DATE);
+INSERT INTO dim_socia VALUES
+  (1, 5, 'Zulmria', 'Norte', '2024-01-01', '2025-06-01'), (2, 5, 'Zulmria', 'Sul', '2025-06-01', '9999-12-31'),
+  (3, 6, 'Odete', 'Sul', '2024-03-01', '9999-12-31');
+'''
+inicio = '''
+UPDATE dim_socia SET nome = 'Zulmira' WHERE sk = 2;
+SELECT sk, nome, bairro
+FROM dim_socia
+ORDER BY sk;
+'''
+solucao = '''
+UPDATE dim_socia SET nome = 'Zulmira' WHERE codigo = 5;
+SELECT sk, nome, bairro
+FROM dim_socia
+ORDER BY sk;
+'''
+nomes = { "dim_socia" = "dim_member", "codigo" = "code", "nome" = "name", "bairro" = "area", "Norte" = "North", "Sul" = "South", "Leste" = "East", "inicio" = "valid_from", "fim" = "valid_to" }
+[[exercicios.casos]]
+espera = { linhas = '''[(1, 'Zulmira', 'Norte'), (2, 'Zulmira', 'Sul'), (3, 'Odete', 'Sul')]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO dim_socia VALUES (4, 5, 'Zulmria', 'Leste', '2023-01-01', '2024-01-01');
+'''
+espera = { linhas = '''[(1, 'Zulmira', 'Norte'), (2, 'Zulmira', 'Sul'), (3, 'Odete', 'Sul'), (4, 'Zulmira', 'Leste')]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM dim_socia WHERE sk = 1;
+'''
+espera = { linhas = '''[(2, 'Zulmira', 'Sul'), (3, 'Odete', 'Sul')]''' }
+[exercicios.pt]
+titulo = "Um erro de digitação em todas as versões"
+pedido = "O nome certo é Zulmira, e ele nunca foi outro. Isso é um erro, e não uma mudança: pede o **tipo 1**. O `UPDATE` de partida corrige só a versão atual. Corrija **todas** as versões da sócia de código 5."
+dica = "A `sk` identifica uma versão. O `codigo` identifica a pessoa."
+explica = "A mesma dimensão pode misturar os tipos, coluna por coluna: `nome` segue o tipo 1 e `bairro`, o tipo 2. Por isso a decisão é tomada por atributo, e não por tabela. Corrigida só a versão atual, um relatório antigo por nome mostraria duas sócias, e uma delas não existe."
+[exercicios.en]
+titulo = "A typing error in every version"
+pedido = "The right name is Zulmira, and it was never anything else. This is a mistake, not a change: it calls for **type 1**. The starting `UPDATE` corrects only the current version. Correct **every** version of the member with code 5."
+dica = "The `sk` identifies a version. The `code` identifies the person."
+explica = "One dimension can mix the types, column by column: `name` follows type 1 and `area` follows type 2. That's why the decision is made per attribute, not per table. With only the current version corrected, an old report by name would show two members, and one of them doesn't exist."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE dim_preco (sk INTEGER, produto VARCHAR, preco INTEGER, inicio DATE, fim DATE);
+INSERT INTO dim_preco VALUES
+  (1, 'pão', 5, '2026-01-01', '2026-02-10'), (2, 'pão', 6, '2026-02-10', '9999-12-31'),
+  (3, 'café', 4, '2026-01-01', '9999-12-31');
+CREATE TABLE vendas (produto VARCHAR, dia DATE, quantidade INTEGER);
+INSERT INTO vendas VALUES ('pão', '2026-02-09', 10), ('pão', '2026-02-10', 10), ('café', '2026-02-10', 3);
+'''
+inicio = '''
+SELECT v.produto, sum(v.quantidade * p.preco) AS receita
+FROM vendas AS v
+JOIN dim_preco AS p
+  ON p.produto = v.produto
+ AND p.fim = '9999-12-31'
+GROUP BY v.produto
+ORDER BY v.produto;
+'''
+solucao = '''
+SELECT v.produto, sum(v.quantidade * p.preco) AS receita
+FROM vendas AS v
+JOIN dim_preco AS p
+  ON p.produto = v.produto
+ AND v.dia >= p.inicio
+ AND v.dia < p.fim
+GROUP BY v.produto
+ORDER BY v.produto;
+'''
+nomes = { "dim_preco" = "dim_price", "produto" = "product", "preco" = "price", "vendas" = "sales", "dia" = "day", "quantidade" = "quantity", "receita" = "revenue", "pão" = "tea", "café" = "cake", "inicio" = "valid_from", "fim" = "valid_to" }
+[[exercicios.casos]]
+espera = { linhas = '''[('café', 12), ('pão', 110)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO vendas VALUES ('pão', '2026-01-01', 2), ('café', '2026-01-15', 1);
+'''
+espera = { linhas = '''[('café', 16), ('pão', 120)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM vendas WHERE dia = '2026-02-10';
+'''
+espera = { linhas = '''[('pão', 50)]''' }
+[exercicios.pt]
+titulo = "A receita com o preço do dia"
+pedido = "O pão passou de 5 para 6 em 10 de fevereiro. A consulta cobra o preço de hoje também nas vendas antigas. Calcule a `receita` de cada produto com o preço que valia **no dia da venda**."
+dica = "No `ON`, o dia da venda precisa estar entre o início, incluído, e o fim, excluído."
+explica = "A receita do pão é 110, e a consulta dizia 120. A diferença de 10 é dinheiro que nunca entrou. O relatório ainda mudaria outra vez no próximo reajuste, sem nenhuma venda nova. Quando o preço cobrado é registrado na própria venda, prefira esse valor: ele inclui descontos que a tabela de preços não conhece."
+[exercicios.en]
+titulo = "Revenue at the day's price"
+pedido = "The price of tea went from 5 to 6 on 10 February. The query charges today's price on old sales as well. Work out the `revenue` for each product with the price that held **on the day of the sale**."
+dica = "In the `ON`, the day of the sale must fall between the start, included, and the end, excluded."
+explica = "The revenue from tea is 110, and the query said 120. The difference of 10 is money that never came in. The report would also change again at the next price rise, without a single new sale. When the price charged is recorded on the sale itself, prefer that value: it includes discounts the price table knows nothing about."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE dim_loja (sk INTEGER, loja VARCHAR, gerente VARCHAR, inicio DATE, fim DATE);
+INSERT INTO dim_loja VALUES (1, 'Centro', 'Rui', '2025-01-01', '9999-12-31'), (2, 'Praia', 'Eva', '2025-01-01', '9999-12-31');
+'''
+inicio = '''
+UPDATE dim_loja SET gerente = 'Nair' WHERE loja = 'Centro';
+SELECT sk, loja, gerente, inicio, fim
+FROM dim_loja
+ORDER BY sk;
+'''
+solucao = '''
+UPDATE dim_loja SET fim = '2026-05-01'
+WHERE loja = 'Centro' AND fim = '9999-12-31';
+INSERT INTO dim_loja VALUES (10, 'Centro', 'Nair', '2026-05-01', '9999-12-31');
+SELECT sk, loja, gerente, inicio, fim
+FROM dim_loja
+ORDER BY sk;
+'''
+nomes = { "dim_loja" = "dim_shop", "loja" = "shop", "gerente" = "manager", "Centro" = "Centre", "Praia" = "Beach", "inicio" = "valid_from", "fim" = "valid_to" }
+[[exercicios.casos]]
+espera = { linhas = '''[(1, 'Centro', 'Rui', '2025-01-01', '2026-05-01'), (2, 'Praia', 'Eva', '2025-01-01', '9999-12-31'), (10, 'Centro', 'Nair', '2026-05-01', '9999-12-31')]''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE dim_loja SET fim = '2025-08-01' WHERE sk = 1; INSERT INTO dim_loja VALUES (3, 'Centro', 'Ivo', '2025-08-01', '9999-12-31');
+'''
+espera = { linhas = '''[(1, 'Centro', 'Rui', '2025-01-01', '2025-08-01'), (2, 'Praia', 'Eva', '2025-01-01', '9999-12-31'), (3, 'Centro', 'Ivo', '2025-08-01', '2026-05-01'), (10, 'Centro', 'Nair', '2026-05-01', '9999-12-31')]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM dim_loja WHERE loja = 'Praia';
+'''
+espera = { linhas = '''[(1, 'Centro', 'Rui', '2025-01-01', '2026-05-01'), (10, 'Centro', 'Nair', '2026-05-01', '9999-12-31')]''' }
+[exercicios.pt]
+titulo = "A loja troca de gerente"
+pedido = "Nair assume a loja Centro em 1º de maio de 2026. O `UPDATE` de partida apaga o gerente anterior. Aplique a mudança como **tipo 2**: feche a versão atual e abra outra, com `sk` 10."
+dica = "O `UPDATE` muda só o `fim`, e só da linha que ainda vale. O `INSERT` cria a versão nova com início na mesma data."
+explica = "O filtro `fim = '9999-12-31'` importa no segundo teste, em que a loja já tem uma versão encerrada. Sem ele, as duas linhas antigas ganhariam o mesmo fim, e a gestão de Rui passaria a cobrir a de Ivo. Fechar uma versão nunca deve tocar nas que já estão fechadas."
+[exercicios.en]
+titulo = "The shop changes manager"
+pedido = "Nair takes over the Centre shop on 1 May 2026. The starting `UPDATE` erases the previous manager. Apply the change as **type 2**: close the current version and open another, with `sk` 10."
+dica = "The `UPDATE` changes only `valid_to`, and only in the row that still holds. The `INSERT` creates the new version starting on the same date."
+explica = "The filter `valid_to = '9999-12-31'` matters in the second test, where the shop already has a closed version. Without it, both old rows would get the same end, and Rui's time in charge would overlap Ivo's. Closing a version should never touch the ones already closed."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE dim_curso (codigo INTEGER, area VARCHAR, area_anterior VARCHAR);
+INSERT INTO dim_curso VALUES (1, 'Artes', NULL), (2, 'Saúde', NULL), (3, 'Artes', 'Letras');
+'''
+inicio = '''
+UPDATE dim_curso SET area = 'Cultura' WHERE area = 'Artes';
+SELECT codigo, area, area_anterior
+FROM dim_curso
+ORDER BY codigo;
+'''
+solucao = '''
+UPDATE dim_curso SET area_anterior = area, area = 'Cultura' WHERE area = 'Artes';
+SELECT codigo, area, area_anterior
+FROM dim_curso
+ORDER BY codigo;
+'''
+nomes = { "dim_curso" = "dim_course", "codigo" = "code", "area" = "field", "area_anterior" = "previous_field", "Artes" = "Arts", "Saúde" = "Health", "Letras" = "Languages", "Cultura" = "Culture" }
+[[exercicios.casos]]
+espera = { linhas = '''[(1, 'Cultura', 'Artes'), (2, 'Saúde', None), (3, 'Cultura', 'Artes')]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO dim_curso VALUES (4, 'Cultura', 'Artes');
+'''
+espera = { linhas = '''[(1, 'Cultura', 'Artes'), (2, 'Saúde', None), (3, 'Cultura', 'Artes'), (4, 'Cultura', 'Artes')]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM dim_curso WHERE codigo = 1;
+'''
+espera = { linhas = '''[(2, 'Saúde', None), (3, 'Cultura', 'Artes')]''' }
+[exercicios.pt]
+titulo = "O nome novo e o anterior"
+pedido = "A escola renomeou a área Artes para Cultura e quer comparar os dois nomes por um ano. Use o **tipo 3**: ao trocar `area`, guarde o valor antigo em `area_anterior`, sem criar linhas."
+dica = "Um `UPDATE` pode mudar duas colunas, separadas por vírgula. O lado direito lê os valores de antes."
+explica = "As duas atribuições usam a linha como ela estava, então a ordem entre elas não importa. Veja o curso 3: ele já tinha sido de Letras, e essa memória se perdeu. O tipo 3 guarda uma mudança só e não diz quando ela ocorreu. Serve para uma reorganização única, com todo mundo mudando junto."
+[exercicios.en]
+titulo = "The new name and the previous one"
+pedido = "The school renamed the Arts field to Culture and wants to compare both names for a year. Use **type 3**: when you change `field`, keep the old value in `previous_field`, without creating rows."
+dica = "One `UPDATE` can change two columns, separated by a comma. The right-hand side reads the earlier values."
+explica = "Both assignments use the row as it was, so their order doesn't matter. Look at course 3: it had once been in Languages, and that memory is gone. Type 3 keeps a single change and doesn't say when it happened. It suits a one-off reorganisation, where everyone moves together."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE dim_vendedora (sk INTEGER, codigo INTEGER, equipe VARCHAR, inicio DATE, fim DATE);
+INSERT INTO dim_vendedora VALUES
+  (1, 1, 'Azul', '2025-01-01', '2026-02-01'), (2, 1, 'Verde', '2026-02-01', '9999-12-31'),
+  (3, 2, 'Azul', '2025-01-01', '9999-12-31');
+CREATE TABLE vendas (codigo INTEGER, dia DATE, valor INTEGER);
+INSERT INTO vendas VALUES (1, '2026-01-20', 100), (1, '2026-02-20', 40), (2, '2026-01-25', 30);
+'''
+inicio = '''
+SELECT d.equipe, sum(v.valor) AS total
+FROM vendas AS v
+JOIN dim_vendedora AS d
+  ON d.codigo = v.codigo
+ AND v.dia >= d.inicio
+ AND v.dia < d.fim
+GROUP BY d.equipe
+ORDER BY d.equipe;
+'''
+solucao = '''
+SELECT d.equipe, sum(v.valor) AS total
+FROM vendas AS v
+JOIN dim_vendedora AS d
+  ON d.codigo = v.codigo
+ AND d.fim = '9999-12-31'
+GROUP BY d.equipe
+ORDER BY d.equipe;
+'''
+nomes = { "dim_vendedora" = "dim_seller", "codigo" = "code", "equipe" = "team", "vendas" = "sales", "dia" = "day", "valor" = "amount", "Azul" = "Blue", "Verde" = "Green", "inicio" = "valid_from", "fim" = "valid_to" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Azul', 30), ('Verde', 140)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO vendas VALUES (2, '2026-03-01', 5), (1, '2025-05-05', 200);
+'''
+espera = { linhas = '''[('Azul', 35), ('Verde', 340)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM vendas WHERE codigo = 2;
+'''
+espera = { linhas = '''[('Verde', 140)]''' }
+[exercicios.pt]
+titulo = "As vendas de quem está na equipe hoje"
+pedido = "A consulta soma cada venda na equipe **da época**. A chefia fez outra pergunta: quanto já venderam, desde sempre, as pessoas que **hoje** estão em cada equipe? Mude a junção."
+dica = "Ligue cada venda à versão atual da vendedora, seja qual for o dia da venda."
+explica = "O total geral é 170 nas duas leituras, e a divisão muda: o Verde vai de 40 a 140. Nenhuma está errada. A da época serve para pagar o bônus de janeiro. A de hoje serve para saber a experiência reunida em cada equipe. Ponha a regra no título, porque o número sozinho não conta qual foi usada."
+[exercicios.en]
+titulo = "Sales by the people in the team today"
+pedido = "The query adds each sale to the team **at the time**. Management asked something else: how much have the people who are in each team **today** sold, since the beginning? Change the join."
+dica = "Link each sale to the seller's current version, whatever the day of the sale."
+explica = "The grand total is 170 in both readings, and the split changes: Green goes from 40 to 140. Neither is wrong. The one from the time serves to pay January's bonus. Today's shows the experience gathered in each team. Put the rule in the title, because the number alone doesn't tell which one was used."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE dim_socio (sk INTEGER, socio VARCHAR, bairro VARCHAR, inicio DATE, fim DATE);
+INSERT INTO dim_socio VALUES
+  (1, 'Téo', 'Norte', '2024-01-10', '2026-03-15'), (2, 'Téo', 'Sul', '2026-03-15', '9999-12-31');
+CREATE TABLE doacoes (socio VARCHAR, dia DATE, valor INTEGER);
+INSERT INTO doacoes VALUES ('Téo', '2026-02-20', 50), ('Téo', '2026-03-15', 80), ('Téo', '2026-04-10', 70);
+'''
+inicio = '''
+SELECT d.bairro, sum(c.valor) AS total
+FROM doacoes AS c
+JOIN dim_socio AS d
+  ON d.socio = c.socio
+ AND c.dia BETWEEN d.inicio AND d.fim
+GROUP BY d.bairro
+ORDER BY d.bairro;
+'''
+solucao = '''
+SELECT d.bairro, sum(c.valor) AS total
+FROM doacoes AS c
+JOIN dim_socio AS d
+  ON d.socio = c.socio
+ AND c.dia >= d.inicio
+ AND c.dia < d.fim
+GROUP BY d.bairro
+ORDER BY d.bairro;
+'''
+nomes = { "dim_socio" = "dim_member", "socio" = "member", "bairro" = "area", "doacoes" = "donations", "dia" = "day", "valor" = "amount", "Norte" = "North", "Sul" = "South", "inicio" = "valid_from", "fim" = "valid_to" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Norte', 50), ('Sul', 150)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO doacoes VALUES ('Téo', '2026-03-14', 1), ('Téo', '2024-01-10', 2);
+'''
+espera = { linhas = '''[('Norte', 53), ('Sul', 150)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM doacoes WHERE dia <> '2026-03-15';
+'''
+espera = { linhas = '''[('Sul', 80)]''' }
+[exercicios.pt]
+titulo = "O dia que contou duas vezes"
+pedido = "Téo doou 200 no total, e os bairros somam 280. A doação de 80 foi no próprio dia da mudança. Conserte a junção."
+dica = "`BETWEEN` inclui as duas pontas. O fim de uma versão é o início da outra."
+explica = "Um só dia caiu em duas versões, e só apareceu porque houve doação nele. Com poucos dados, esse defeito pode levar meses até surgir. Há bancos que gravam o fim como a véspera, 14 de março, e então `BETWEEN` serve. O que não pode é misturar as duas combinações. Descubra qual a sua dimensão usa antes de juntar."
+[exercicios.en]
+titulo = "The day that counted twice"
+pedido = "Téo donated 200 in all, and the areas add up to 280. The donation of 80 was on the very day he moved. Fix the join."
+dica = "`BETWEEN` includes both ends. The end of one version is the start of the next."
+explica = "A single day fell in two versions, and it only showed because there was a donation on it. With little data, this fault can take months to surface. Some databases store the end as the day before, 14 March, and then `BETWEEN` works. What you can't do is mix the two conventions. Find out which one your dimension uses before you join."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE dim_cliente (sk INTEGER, codigo INTEGER, faixa VARCHAR, inicio DATE, fim DATE);
+INSERT INTO dim_cliente VALUES
+  (1, 1, 'prata', '2025-01-01', '2026-01-10'), (2, 1, 'ouro', '2026-01-10', NULL), (3, 2, 'prata', '2025-06-01', NULL);
+CREATE TABLE compras (codigo INTEGER, dia DATE, valor INTEGER);
+INSERT INTO compras VALUES (1, '2025-12-01', 20), (1, '2026-02-01', 90), (2, '2026-02-02', 35);
+'''
+inicio = '''
+SELECT d.faixa, sum(c.valor) AS total
+FROM compras AS c
+JOIN dim_cliente AS d
+  ON d.codigo = c.codigo
+ AND c.dia >= d.inicio
+ AND c.dia < d.fim
+GROUP BY d.faixa
+ORDER BY d.faixa;
+'''
+solucao = '''
+SELECT d.faixa, sum(c.valor) AS total
+FROM compras AS c
+JOIN dim_cliente AS d
+  ON d.codigo = c.codigo
+ AND c.dia >= d.inicio
+ AND (c.dia < d.fim OR d.fim IS NULL)
+GROUP BY d.faixa
+ORDER BY d.faixa;
+'''
+nomes = { "dim_cliente" = "dim_customer", "codigo" = "code", "faixa" = "tier", "compras" = "purchases", "dia" = "day", "valor" = "amount", "prata" = "silver", "ouro" = "gold", "inicio" = "valid_from", "fim" = "valid_to" }
+[[exercicios.casos]]
+espera = { linhas = '''[('ouro', 90), ('prata', 55)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO compras VALUES (1, '2026-01-10', 10), (1, '2025-01-01', 4);
+'''
+espera = { linhas = '''[('ouro', 100), ('prata', 59)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM compras WHERE dia < '2026-01-01';
+'''
+espera = { linhas = '''[('ouro', 90), ('prata', 35)]''' }
+[exercicios.pt]
+titulo = "As vendas recentes sumiram"
+pedido = "Esta dimensão deixa o `fim` vazio na versão atual, em vez de usar 9999. O relatório mostra só 20, e as compras somam 145. Conserte a junção."
+dica = "Comparar com `NULL` nunca dá verdadeiro. Aceite também a linha em que `fim` está vazio, entre parênteses."
+explica = "Sumiu justamente o que é mais recente, e sem mensagem de erro. Os parênteses são necessários: sem eles, o `OR` aceitaria a versão atual de **qualquer** cliente, e cada compra acharia pessoas demais. Usar 9999-12-31 na carga evita esse cuidado em toda consulta. É a razão de tantas dimensões trazerem essa data estranha."
+[exercicios.en]
+titulo = "The recent sales vanished"
+pedido = "This dimension leaves `valid_to` empty in the current version instead of using 9999. The report shows only 20, and the purchases add up to 145. Fix the join."
+dica = "Comparing with `NULL` is never true. Accept the row where `valid_to` is empty as well, in brackets."
+explica = "What vanished is precisely the most recent part, and without an error message. The brackets are needed: without them, the `OR` would accept the current version of **any** customer, and each purchase would match too many people. Using 9999-12-31 in the load spares every query that care. It is the reason so many dimensions carry that odd date."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE dim_aluno (sk INTEGER, codigo INTEGER, turma VARCHAR);
+INSERT INTO dim_aluno VALUES (1, 1, '1A'), (2, 1, '2A'), (3, 2, '1A');
+CREATE TABLE fato_emprestimo (id INTEGER, aluno_sk INTEGER, livros INTEGER);
+INSERT INTO fato_emprestimo VALUES (1, 1, 2), (2, 2, 3), (3, 3, 1);
+'''
+inicio = '''
+SELECT d.turma, sum(f.livros) AS livros
+FROM fato_emprestimo AS f
+JOIN dim_aluno AS d ON d.codigo = f.aluno_sk
+GROUP BY d.turma
+ORDER BY d.turma;
+'''
+solucao = '''
+SELECT d.turma, sum(f.livros) AS livros
+FROM fato_emprestimo AS f
+JOIN dim_aluno AS d ON d.sk = f.aluno_sk
+GROUP BY d.turma
+ORDER BY d.turma;
+'''
+nomes = { "dim_aluno" = "dim_student", "codigo" = "code", "turma" = "class_name", "fato_emprestimo" = "fact_loan", "aluno_sk" = "student_sk", "livros" = "books" }
+[[exercicios.casos]]
+espera = { linhas = '''[('1A', 3), ('2A', 3)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO dim_aluno VALUES (4, 2, '2B'); INSERT INTO fato_emprestimo VALUES (4, 4, 6);
+'''
+espera = { linhas = '''[('1A', 3), ('2A', 3), ('2B', 6)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM fato_emprestimo WHERE id = 1;
+'''
+espera = { linhas = '''[('1A', 1), ('2A', 3)]''' }
+[exercicios.pt]
+titulo = "Duas chaves parecidas"
+pedido = "O fato já guarda `aluno_sk`, a versão certa de cada aluno. A consulta liga esse número ao `codigo`, que identifica a pessoa. Os dois são inteiros, e o banco não reclama. A biblioteca emprestou 6 livros. Conserte a junção."
+dica = "Ligue `aluno_sk` com a coluna de mesmo sentido na dimensão."
+explica = "Como os números das duas chaves começam em 1, muitas linhas acham par, e o resultado parece possível. O empréstimo do `aluno_sk` 3 some, porque não há `codigo` 3. Ajuda dar nomes que digam o que a coluna é, como `aluno_sk` dos dois lados. Note também que ninguém precisou da data: ela foi usada uma vez, quando o fato foi carregado."
+[exercicios.en]
+titulo = "Two keys that look alike"
+pedido = "The fact already stores `student_sk`, the right version of each student. The query links that number to `code`, which identifies the person. Both are integers, and the database doesn't complain. The library lent 6 books. Fix the join."
+dica = "Link `student_sk` to the column with the same meaning in the dimension."
+explica = "Since the numbers of both keys start at 1, many rows find a match, and the result looks plausible. The loan for `student_sk` 3 disappears, because there is no `code` 3. It helps to use names that say what the column is, such as `student_sk` on both sides. Notice too that the date wasn't needed: it was used once, when the fact was loaded."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE dim_medico (sk INTEGER, codigo INTEGER, hospital VARCHAR, inicio DATE, fim DATE);
+INSERT INTO dim_medico VALUES
+  (1, 1, 'Leste', '2024-01-01', '2025-01-01'), (2, 1, 'Oeste', '2025-01-01', '9999-12-31'),
+  (3, 2, 'Leste', '2024-01-01', '2025-03-01'), (4, 2, 'Oeste', '2025-04-01', '9999-12-31'),
+  (5, 3, 'Leste', '2024-01-01', '2025-06-01'), (6, 3, 'Oeste', '2025-05-01', '9999-12-31');
+'''
+inicio = '''
+SELECT codigo, inicio, fim
+FROM dim_medico
+ORDER BY codigo, inicio;
+'''
+solucao = '''
+WITH versoes AS (
+    SELECT codigo, inicio,
+           lag(fim) OVER (PARTITION BY codigo ORDER BY inicio) AS fim_anterior
+    FROM dim_medico
+)
+SELECT codigo, fim_anterior, inicio
+FROM versoes
+WHERE fim_anterior <> inicio
+ORDER BY codigo, inicio;
+'''
+nomes = { "dim_medico" = "dim_doctor", "codigo" = "code", "Leste" = "East", "Oeste" = "West", "versoes" = "versions", "fim_anterior" = "previous_end", "inicio" = "valid_from", "fim" = "valid_to" }
+[[exercicios.casos]]
+espera = { linhas = '''[(2, '2025-03-01', '2025-04-01'), (3, '2025-06-01', '2025-05-01')]''', colunas = '''['codigo', 'fim_anterior', 'inicio']''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE dim_medico SET fim = '2025-04-01' WHERE sk = 3; UPDATE dim_medico SET fim = '2025-05-01' WHERE sk = 5;
+'''
+espera = { linhas = '[]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO dim_medico VALUES (7, 1, 'Leste', '2026-01-01', '9999-12-31');
+'''
+espera = { linhas = '''[(1, '9999-12-31', '2026-01-01'), (2, '2025-03-01', '2025-04-01'), (3, '2025-06-01', '2025-05-01')]''' }
+[exercicios.pt]
+titulo = "Buracos e sobreposições"
+pedido = "Em uma dimensão tipo 2, cada versão deve começar no dia em que a anterior terminou. Mostre `codigo`, `fim_anterior` e `inicio` das versões que quebram essa regra."
+dica = "`lag(fim)` por médico, na ordem do início, põe o fim da versão anterior ao lado. Compare em uma segunda etapa."
+explica = "O médico 2 tem um buraco em março, e os atendimentos desse mês ficam sem versão. O médico 3 tem um mês em duas versões, e os atendimentos de maio contam em dobro. O último teste mostra a falha mais comum: alguém inseriu a versão nova e esqueceu de fechar a antiga. Uma consulta curta pega as três. Rode-a depois de cada carga."
+[exercicios.en]
+titulo = "Gaps and overlaps"
+pedido = "In a type 2 dimension, each version should begin on the day the previous one ended. Show `code`, `previous_end` and `valid_from` for the versions that break that rule."
+dica = "`lag(valid_to)` per doctor, in order of start, puts the end of the previous version alongside. Compare in a second step."
+explica = "Doctor 2 has a gap in March, and that month's appointments have no version. Doctor 3 has one month in two versions, and the appointments in May count twice. The last test shows the most common failure: someone inserted the new version and forgot to close the old one. One short query catches all three. Run it after every load."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE dim_tarifa (sk INTEGER, linha VARCHAR, preco INTEGER, inicio DATE, fim DATE);
+INSERT INTO dim_tarifa VALUES
+  (1, '10', 4, '2026-01-01', '2026-03-01'), (2, '10', 5, '2026-03-01', '9999-12-31'),
+  (3, '20', 6, '2026-02-01', '9999-12-31');
+CREATE TABLE viagens (id INTEGER, linha VARCHAR, dia DATE);
+INSERT INTO viagens VALUES (1, '10', '2026-02-28'), (2, '10', '2026-03-01'), (3, '20', '2026-01-31'), (4, '30', '2026-03-05');
+'''
+inicio = '''
+SELECT v.id, count(*) AS versoes
+FROM viagens AS v
+JOIN dim_tarifa AS d ON d.linha = v.linha
+GROUP BY v.id
+ORDER BY v.id;
+'''
+solucao = '''
+SELECT v.id, count(d.sk) AS versoes
+FROM viagens AS v
+LEFT JOIN dim_tarifa AS d
+  ON d.linha = v.linha
+ AND v.dia >= d.inicio
+ AND v.dia < d.fim
+GROUP BY v.id
+HAVING count(d.sk) <> 1
+ORDER BY v.id;
+'''
+nomes = { "dim_tarifa" = "dim_fare", "linha" = "route", "preco" = "price", "viagens" = "trips", "dia" = "day", "versoes" = "versions", "inicio" = "valid_from", "fim" = "valid_to" }
+[[exercicios.casos]]
+espera = { linhas = '[(3, 0), (4, 0)]', colunas = '''['id', 'versoes']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO dim_tarifa VALUES (4, '10', 7, '2026-02-15', '9999-12-31');
+'''
+espera = { linhas = '[(1, 2), (2, 2), (3, 0), (4, 0)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM viagens WHERE id > 2;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Toda viagem achou uma tarifa?"
+pedido = "Cada viagem deve encontrar **exatamente uma** versão da tarifa. Mostre `id` e `versoes` (quantas encontrou) das viagens em que isso falha, contando também as que não acharam nenhuma."
+dica = "`LEFT JOIN` com a linha e o período no `ON`, contagem de `d.sk` e um `HAVING`."
+explica = "Zero e dois são defeitos com efeitos contrários: com zero, a viagem some da receita, e com dois, ela conta em dobro. Um total geral pode até fechar, com um erro escondendo o outro. A viagem 3 aconteceu um dia antes de a tarifa da linha 20 começar, o que costuma indicar uma data de início preenchida com o dia da carga."
+[exercicios.en]
+titulo = "Did every trip find a fare?"
+pedido = "Each trip should find **exactly one** version of the fare. Show `id` and `versions` (how many it found) for the trips where that fails, counting the ones that found none too."
+dica = "A `LEFT JOIN` with the route and the period in the `ON`, a count of `d.sk` and a `HAVING`."
+explica = "Zero and two are faults with opposite effects: with zero, the trip drops out of the revenue, and with two, it counts twice. A grand total may even match, with one mistake hiding the other. Trip 3 happened one day before the fare for route 20 began, which often points to a start date filled in with the day of the load."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE fotos (dia INTEGER, loja VARCHAR, horario VARCHAR);
+INSERT INTO fotos VALUES
+  (1, 'Norte', '8h'), (2, 'Norte', '8h'), (3, 'Norte', '9h'), (4, 'Norte', '8h'),
+  (1, 'Sul', '10h'), (2, 'Sul', '10h');
+'''
+inicio = '''
+SELECT loja, horario, min(dia) AS inicio
+FROM fotos
+GROUP BY loja, horario
+ORDER BY loja, inicio;
+'''
+solucao = '''
+WITH comparadas AS (
+    SELECT dia, loja, horario,
+           lag(horario) OVER (PARTITION BY loja ORDER BY dia) AS antes
+    FROM fotos
+),
+mudancas AS (
+    SELECT dia, loja, horario
+    FROM comparadas
+    WHERE horario IS DISTINCT FROM antes
+)
+SELECT loja, horario, dia AS inicio,
+       coalesce(lead(dia) OVER (PARTITION BY loja ORDER BY dia), 9999) AS fim
+FROM mudancas
+ORDER BY loja, inicio;
+'''
+nomes = { "fotos" = "snapshots", "dia" = "day", "loja" = "shop", "horario" = "opens_at", "comparadas" = "compared", "antes" = "before_that", "mudancas" = "changes", "Norte" = "North", "Sul" = "South", "8h" = "8am", "9h" = "9am", "10h" = "10am", "inicio" = "valid_from", "fim" = "valid_to" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Norte', '8h', 1, 3), ('Norte', '9h', 3, 4), ('Norte', '8h', 4, 9999), ('Sul', '10h', 1, 9999)]''', colunas = '''['loja', 'horario', 'inicio', 'fim']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO fotos VALUES (3, 'Sul', '9h'), (5, 'Norte', '8h');
+'''
+espera = { linhas = '''[('Norte', '8h', 1, 3), ('Norte', '9h', 3, 4), ('Norte', '8h', 4, 9999), ('Sul', '10h', 1, 3), ('Sul', '9h', 3, 9999)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM fotos WHERE dia > 1;
+'''
+espera = { linhas = '''[('Norte', '8h', 1, 9999), ('Sul', '10h', 1, 9999)]''' }
+[exercicios.pt]
+titulo = "De fotos diárias a versões"
+pedido = "Há uma foto por loja e dia. Transforme-as em versões do tipo 2: `loja`, `horario`, `inicio` e `fim`, com 9999 na versão atual. O `GROUP BY` de partida junta as duas vezes em que a Norte abriu às 8h, e elas são versões **separadas**."
+dica = "Uma etapa com `lag` acha os dias em que o horário mudou. Sobre eles, `lead` dá o início da próxima versão, que é o fim desta."
+explica = "Seis fotos viraram quatro versões, e nada se perdeu. Um valor que volta é uma versão nova, porque versão é um período, e não um valor. O `IS DISTINCT FROM` cuida da primeira foto de cada loja, que não tem anterior. Esse é o caminho para construir a história quando a origem só guarda o estado de hoje e alguém teve o cuidado de copiá-lo todo dia."
+[exercicios.en]
+titulo = "From daily snapshots to versions"
+pedido = "There is one snapshot per shop and day. Turn them into type 2 versions: `shop`, `opens_at`, `valid_from` and `valid_to`, with 9999 in the current version. The starting `GROUP BY` merges the two times North opened at 8am, and they are **separate** versions."
+dica = "A step with `lag` finds the days when the opening time changed. Over those, `lead` gives the start of the next version, which is the end of this one."
+explica = "Six snapshots became four versions, and nothing was lost. A value that comes back is a new version, because a version is a period, not a value. `IS DISTINCT FROM` takes care of each shop's first snapshot, which has none before it. This is the way to build the history when the source only keeps today's state and someone took care to copy it every day."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE dim_funcionaria (codigo INTEGER, cargo VARCHAR, inicio DATE, fim DATE);
+INSERT INTO dim_funcionaria VALUES
+  (1, 'caixa', '2024-05-01', '9999-12-31'), (2, 'caixa', '2025-01-01', '9999-12-31'),
+  (3, 'gerente', '2023-01-01', '9999-12-31');
+CREATE TABLE chegada (codigo INTEGER, cargo VARCHAR);
+INSERT INTO chegada VALUES (1, 'supervisora'), (2, 'caixa'), (4, 'caixa');
+'''
+inicio = '''
+INSERT INTO dim_funcionaria
+SELECT codigo, cargo, '2026-07-01', '9999-12-31'
+FROM chegada;
+SELECT codigo, cargo, inicio, fim
+FROM dim_funcionaria
+ORDER BY codigo, inicio;
+'''
+solucao = '''
+UPDATE dim_funcionaria SET fim = '2026-07-01'
+WHERE fim = '9999-12-31'
+  AND codigo IN (
+    SELECT c.codigo
+    FROM chegada AS c
+    JOIN dim_funcionaria AS d ON d.codigo = c.codigo
+    WHERE d.fim = '9999-12-31' AND c.cargo IS DISTINCT FROM d.cargo
+  );
+INSERT INTO dim_funcionaria
+SELECT c.codigo, c.cargo, '2026-07-01', '9999-12-31'
+FROM chegada AS c
+LEFT JOIN dim_funcionaria AS d
+  ON d.codigo = c.codigo AND d.fim = '9999-12-31'
+WHERE d.codigo IS NULL;
+SELECT codigo, cargo, inicio, fim
+FROM dim_funcionaria
+ORDER BY codigo, inicio;
+'''
+nomes = { "dim_funcionaria" = "dim_employee", "codigo" = "code", "cargo" = "job", "chegada" = "arrival", "caixa" = "cashier", "gerente" = "manager", "supervisora" = "supervisor", "inicio" = "valid_from", "fim" = "valid_to" }
+[[exercicios.casos]]
+espera = { linhas = '''[(1, 'caixa', '2024-05-01', '2026-07-01'), (1, 'supervisora', '2026-07-01', '9999-12-31'), (2, 'caixa', '2025-01-01', '9999-12-31'), (3, 'gerente', '2023-01-01', '9999-12-31'), (4, 'caixa', '2026-07-01', '9999-12-31')]''', colunas = '''['codigo', 'cargo', 'inicio', 'fim']''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM chegada; INSERT INTO chegada VALUES (3, NULL), (2, 'gerente');
+'''
+espera = { linhas = '''[(1, 'caixa', '2024-05-01', '9999-12-31'), (2, 'caixa', '2025-01-01', '2026-07-01'), (2, 'gerente', '2026-07-01', '9999-12-31'), (3, 'gerente', '2023-01-01', '2026-07-01'), (3, None, '2026-07-01', '9999-12-31')]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM chegada;
+'''
+espera = { linhas = '''[(1, 'caixa', '2024-05-01', '9999-12-31'), (2, 'caixa', '2025-01-01', '9999-12-31'), (3, 'gerente', '2023-01-01', '9999-12-31')]''' }
+[exercicios.pt]
+titulo = "A carga do tipo 2"
+pedido = "Em 1º de julho de 2026 chegou o arquivo `chegada`. Atualize a dimensão: quem **mudou** de cargo tem a versão atual fechada e outra aberta. Quem é **nova** ganha a primeira versão. Quem chegou igual, ou não veio no arquivo, fica como está. No fim, mostre tudo por `codigo` e `inicio`."
+dica = "Primeiro feche as que mudaram. Depois disso, quem está no arquivo e não tem versão atual é justamente quem precisa de uma linha nova."
+explica = "A ordem dos dois comandos faz o trabalho: fechar deixa sem versão atual quem mudou, e o `INSERT` trata mudança e novidade do mesmo jeito. Rodar a carga outra vez no mesmo dia não cria nada, porque todas já estão iguais. A funcionária 3 não veio no arquivo e continua ativa. Se a falta dela quer dizer que saiu, isso é uma regra para combinar com a origem, e não para adivinhar."
+[exercicios.en]
+titulo = "The type 2 load"
+pedido = "On 1 July 2026 the file `arrival` came in. Update the dimension: anyone whose job **changed** has the current version closed and another opened. Anyone **new** gets a first version. Anyone who arrived unchanged, or isn't in the file, stays as they are. At the end, show everything by `code` and `valid_from`."
+dica = "First close the ones that changed. After that, whoever is in the file without a current version is exactly who needs a new row."
+explica = "The order of the two commands does the work: closing leaves those who changed without a current version, and the `INSERT` treats a change and a newcomer the same way. Running the load again on the same day creates nothing, because they all match by then. Employee 3 wasn't in the file and is still active. If her absence means she left, that is a rule to agree with the source, not one to guess."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE dim_socio (codigo INTEGER, bairro VARCHAR, inicio DATE, fim DATE);
+INSERT INTO dim_socio VALUES
+  (1, 'Norte', '2025-01-01', '2026-02-01'), (1, 'Sul', '2026-02-01', '9999-12-31'),
+  (2, 'Sul', '2025-01-01', '2026-03-01'), (2, 'Lago', '2026-03-01', '9999-12-31');
+CREATE TABLE doacoes (codigo INTEGER, dia DATE, valor INTEGER);
+INSERT INTO doacoes VALUES (1, '2026-01-10', 50), (1, '2026-02-10', 20), (2, '2026-02-15', 30);
+'''
+inicio = '''
+SELECT *
+FROM dim_socio;
+'''
+solucao = '''
+WITH epoca AS (
+    SELECT d.bairro, sum(c.valor) AS na_epoca
+    FROM doacoes AS c
+    JOIN dim_socio AS d
+      ON d.codigo = c.codigo AND c.dia >= d.inicio AND c.dia < d.fim
+    GROUP BY d.bairro
+),
+atual AS (
+    SELECT d.bairro, sum(c.valor) AS hoje
+    FROM doacoes AS c
+    JOIN dim_socio AS d
+      ON d.codigo = c.codigo AND d.fim = '9999-12-31'
+    GROUP BY d.bairro
+)
+SELECT coalesce(e.bairro, a.bairro) AS bairro,
+       coalesce(e.na_epoca, 0) AS na_epoca,
+       coalesce(a.hoje, 0) AS hoje
+FROM epoca AS e
+FULL JOIN atual AS a ON a.bairro = e.bairro
+ORDER BY 1;
+'''
+nomes = { "dim_socio" = "dim_member", "codigo" = "code", "bairro" = "area", "doacoes" = "donations", "dia" = "day", "valor" = "amount", "epoca" = "back_then", "atual" = "right_now", "na_epoca" = "at_the_time", "hoje" = "as_of_today", "Norte" = "North", "Sul" = "South", "Lago" = "Lake", "inicio" = "valid_from", "fim" = "valid_to" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Lago', 0, 30), ('Norte', 50, 0), ('Sul', 50, 70)]''', colunas = '''['bairro', 'na_epoca', 'hoje']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO doacoes VALUES (2, '2026-03-01', 5);
+'''
+espera = { linhas = '''[('Lago', 5, 35), ('Norte', 50, 0), ('Sul', 50, 70)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM doacoes WHERE codigo = 2;
+'''
+espera = { linhas = '''[('Norte', 50, 0), ('Sul', 20, 70)]''' }
+[exercicios.pt]
+titulo = "As duas verdades lado a lado"
+pedido = "A diretoria quer comparar duas leituras. Mostre uma linha por `bairro` que receba valor em alguma delas, com `na_epoca` (o bairro no dia da doação) e `hoje` (o bairro atual de quem doou). Use zero onde não há nada, e ordene pelo bairro."
+dica = "Uma etapa para cada leitura, com a sua regra de junção. Encontre as duas com `FULL JOIN`."
+explica = "As duas colunas somam 100, e essa é a prova de que nenhuma doação se perdeu nem se repetiu. O Norte tem 50 em uma leitura e zero na outra, porque ninguém mais mora lá. Alguns modelos guardam o valor atual também em cada versão antiga, o que se chama tipo 6. Aí uma junção só entrega as duas colunas, e toda mudança obriga a atualizar as versões passadas."
+[exercicios.en]
+titulo = "Both truths side by side"
+pedido = "The board wants to compare two readings. Show one row per `area` that receives money in either of them, with `at_the_time` (the area on the day of the donation) and `as_of_today` (the donor's current area). Use zero where there is nothing, and sort by area."
+dica = "One step for each reading, each with its own join rule. Bring the two together with a `FULL JOIN`."
+explica = "Both columns add up to 100, and that is the proof that no donation was lost or repeated. North has 50 in one reading and zero in the other, because nobody lives there any more. Some models also keep the current value in every old version, which is called type 6. Then a single join delivers both columns, and every change means updating the past versions."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1164. Product Price at a Given Date"
+url = "https://leetcode.com/problems/product-price-at-a-given-date/"
+nivel = 2
+pt = "O exercício 2 com uma tabela que só guarda a data de cada mudança."
+en = "Exercise 2 with a table that only stores the date of each change."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1251. Average Selling Price"
+url = "https://leetcode.com/problems/average-selling-price/"
+nivel = 2
+pt = "Juntar cada venda ao período do preço. Aqui o fim está incluído."
+en = "Join each sale to the price period. Here the end is included."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "3421. Find Students Who Improved"
+url = "https://leetcode.com/problems/find-students-who-improved/"
+nivel = 2
+pt = "Comparar a primeira versão de uma nota com a mais recente."
+en = "Compare the first version of a mark with the latest."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "3716. Find Churn Risk Customers"
+url = "https://leetcode.com/problems/find-churn-risk-customers/"
+nivel = 3
+pt = "O plano atual sai do último evento de cada pessoa."
+en = "The current plan comes from each person's last event."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1890. The Latest Login in 2020"
+url = "https://leetcode.com/problems/the-latest-login-in-2020/"
+nivel = 1
+pt = "Um registro por acesso: ficar com o mais recente de cada pessoa."
+en = "One record per login: keep each person's most recent."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Matching Orders with Dynamic Pricing"
+url = "https://www.codewars.com/kata/65a16ae06b146a1134225b33"
+nivel = 2
+pt = "O preço que valia no momento do pedido, como no exercício 4."
+en = "The price that held when the order was placed, as in exercise 4."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Timely Product Prices and Customer Reviews at the Point of Sale"
+url = "https://www.codewars.com/kata/6617e45260963708e23558b8"
+nivel = 3
+pt = "Dois históricos para consultar no instante de cada venda."
+en = "Two histories to look up at the moment of each sale."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Market Insight: Latest Periods of Stable Prices"
+url = "https://www.codewars.com/kata/65ba28c12c779b5863c20f6f"
+nivel = 3
+pt = "De registros de preço a períodos sem mudança, como no exercício 13."
+en = "From price records to periods without change, as in exercise 13."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Forward Filling of Missing Data"
+url = "https://www.codewars.com/kata/64ba9bd0aaff1a251b1825f2"
+nivel = 2
+pt = "Repetir o último valor conhecido até que outro apareça."
+en = "Repeat the last known value until another appears."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "SQL Project Planning"
+url = "https://www.hackerrank.com/challenges/sql-projects/problem"
+nivel = 3
+pt = "Juntar dias seguidos em períodos com início e fim."
+en = "Merge consecutive days into periods with a start and an end."

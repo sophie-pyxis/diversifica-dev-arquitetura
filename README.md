@@ -2,15 +2,15 @@
 
 [Ler em português](README.pt-BR.md)
 
-# Diversifica Dev: from first print to architecture
+# Sopa Architecture Formation
+
+**From first print to architecture**
 
 A free course, in British English and Brazilian Portuguese, for people who have never programmed. It starts with one line of Python and ends with defending an enterprise architecture.
 
-**[Open the course](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/)** · [See the lesson map](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/map.html)
+**[Open the course](https://sophie-pyxis.github.io/sopa-architecture-formation/)** · [See the lesson map](https://sophie-pyxis.github.io/sopa-architecture-formation/map.html)
 
 The course is complete: 1,246 lessons in 19 levels, each one opening with a first pass of 10 to 20 minutes. Some go much further, up to current research, and we are deepening the others level by level. You do not need to take them all. Pick the level that matches what you know today.
-
-It continues the Python lessons that Sophie Pyxis taught at TransDevs, a [DiversificaDev](https://diversifica.dev/) programme that trains trans people for careers in technology.
 
 ## How to study
 
@@ -43,12 +43,20 @@ Every lesson cites at least one scientific paper, thesis or standard, with a DOI
 
 ## Further reading
 
-The course links to [100 articles by Sophie Pyxis](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/reading.html), published on DEV Community in Portuguese. A lesson lists the articles that go further into its topic, when there are any. They are optional.
+The course links to [100 articles by Sophie Pyxis](https://sophie-pyxis.github.io/sopa-architecture-formation/reading.html), published on DEV Community in Portuguese. A lesson lists the articles that go further into its topic, when there are any. They are optional.
 
-## The original lessons
+## Notebooks
 
-The four TransDevs notebook lessons, in Portuguese, are still in [`originais`](originais), with exercises and solutions.
+Four short notebooks in [`cadernos/en`](cadernos/en) go from the first line to functions and classes, with exercises and answers.
 
-## Licence and credits
+## Author and rights
 
-[MIT](LICENSE). Written by Sophie Pyxis. The original lessons had contributions from [DuMilo](https://github.com/DuMilo).
+**Sophie Pyxis** wrote this course. She is a Principal Data Architect with more than 12 years in data, architecture and AI, in healthcare, marketing technology, fintech and legal technology.
+
+- MBA in Data & AI Management, Universität für Weiterbildung Krems, Austria
+- Executive MBA in Governance, Risk and Compliance, Trevisan Escola de Negócios, Brazil, in progress
+- BSc in Geophysics, University of São Paulo (USP), Brazil
+
+[Portfolio](https://sophie-pyxis.github.io/) · [LinkedIn](https://www.linkedin.com/in/sophie-pyxis/) · [Articles](https://dev.to/sophie-pyxis)
+
+© 2026 Sophie Pyxis. All rights reserved. You may read the course and do its exercises for your own study. Any other use needs written permission: see [LICENSE](LICENSE).

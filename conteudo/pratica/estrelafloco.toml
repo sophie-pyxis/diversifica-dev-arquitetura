@@ -1,0 +1,863 @@
+linguagem = "sql"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE fato_venda (produto_id INTEGER, valor INTEGER);
+INSERT INTO fato_venda VALUES (1, 12), (2, 30), (3, 8), (1, 6), (4, 20);
+CREATE TABLE dim_produto (id INTEGER, tipo VARCHAR, corredor VARCHAR);
+INSERT INTO dim_produto VALUES (1, 'maçã', 'Feira'), (2, 'queijo', 'Frios'), (3, 'banana', 'Feira'), (4, 'iogurte', 'Frios');
+'''
+inicio = '''
+SELECT p.tipo, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN dim_produto AS p ON p.id = f.produto_id
+GROUP BY p.tipo
+ORDER BY p.tipo;
+'''
+solucao = '''
+SELECT p.corredor, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN dim_produto AS p ON p.id = f.produto_id
+GROUP BY p.corredor
+ORDER BY p.corredor;
+'''
+nomes = { "fato_venda" = "fact_sale", "produto_id" = "product_id", "valor" = "amount", "dim_produto" = "dim_product", "tipo" = "kind", "corredor" = "aisle", "maçã" = "apple", "queijo" = "cheese", "banana" = "banana", "iogurte" = "yoghurt", "Feira" = "Fresh", "Frios" = "Fridge", "Padaria" = "Pastry", "pão" = "bread" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Feira', 26), ('Frios', 50)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO dim_produto VALUES (5, 'pão', 'Padaria'); INSERT INTO fato_venda VALUES (5, 9);
+'''
+espera = { linhas = '''[('Feira', 26), ('Frios', 50), ('Padaria', 9)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM fato_venda WHERE produto_id IN (2, 4);
+'''
+espera = { linhas = '''[('Feira', 26)]''' }
+[exercicios.pt]
+titulo = "Subir um nível na estrela"
+pedido = "O painel mostra o total por tipo de produto. Mostre agora o total por **corredor**, sem acrescentar junção."
+dica = "O corredor já está na linha do produto. Troque a coluna no `SELECT`, no `GROUP BY` e no `ORDER BY`."
+explica = "Na estrela, mudar o nível da hierarquia é trocar uma palavra, e é isso que uma ferramenta de painel faz quando alguém clica em \"ver por corredor\". O `JOIN` ficou igual. No floco, o mesmo clique pediria outra junção. É esse o ganho de repetir o nome do corredor em cada produto."
+[exercicios.en]
+titulo = "Go up one level in the star"
+pedido = "The dashboard shows the total per kind of product. Now show the total per **aisle**, without adding a join."
+dica = "The aisle is already on the product row. Swap the column in the `SELECT`, the `GROUP BY` and the `ORDER BY`."
+explica = "In a star, changing the level of the hierarchy means swapping one word, and that is what a dashboard tool does when someone clicks \"view by aisle\". The `JOIN` stayed the same. In a snowflake, the same click would need another join. That is the gain from repeating the aisle's name on every product."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE fato_aula (sala_id INTEGER, horas INTEGER);
+INSERT INTO fato_aula VALUES (1, 4), (2, 6), (3, 5), (1, 2);
+CREATE TABLE floco_sala (id INTEGER, nome VARCHAR, predio_id INTEGER);
+INSERT INTO floco_sala VALUES (1, 'S1', 10), (2, 'S2', 10), (3, 'S3', 20);
+CREATE TABLE floco_predio (id INTEGER, nome VARCHAR);
+INSERT INTO floco_predio VALUES (10, 'Azul'), (20, 'Verde');
+'''
+inicio = '''
+SELECT s.predio_id AS predio, sum(f.horas) AS horas
+FROM fato_aula AS f
+JOIN floco_sala AS s ON s.id = f.sala_id
+GROUP BY s.predio_id
+ORDER BY predio;
+'''
+solucao = '''
+SELECT p.nome AS predio, sum(f.horas) AS horas
+FROM fato_aula AS f
+JOIN floco_sala AS s ON s.id = f.sala_id
+JOIN floco_predio AS p ON p.id = s.predio_id
+GROUP BY p.nome
+ORDER BY predio;
+'''
+nomes = { "fato_aula" = "fact_lesson", "sala_id" = "room_id", "horas" = "hours", "floco_sala" = "snow_room", "nome" = "name", "predio_id" = "building_id", "floco_predio" = "snow_building", "predio" = "building", "Azul" = "Blue", "Verde" = "Green" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Azul', 12), ('Verde', 5)]''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE floco_predio SET nome = 'Zilda Arns' WHERE id = 10;
+'''
+espera = { linhas = '''[('Verde', 5), ('Zilda Arns', 12)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM fato_aula WHERE sala_id < 3;
+'''
+espera = { linhas = '''[('Verde', 5)]''' }
+[exercicios.pt]
+titulo = "Mais um degrau no floco"
+pedido = "O relatório mostra o número do prédio, e ninguém sabe qual é o 10. No floco, o nome está uma tabela adiante. Mostre as `horas` por **nome** do prédio, na coluna `predio`."
+dica = "Falta uma junção, da sala para o prédio, por `predio_id`."
+explica = "No segundo teste, um prédio mudou de nome, e uma linha alterada foi suficiente para o relatório inteiro. Esse é o ganho do floco. O custo está na consulta: quem a escreve precisa saber que a sala leva ao prédio e por qual coluna. Multiplique isso por todas as pessoas que fazem relatórios."
+[exercicios.en]
+titulo = "One more step in the snowflake"
+pedido = "The report shows the building's number, and nobody knows which one 10 is. In the snowflake, the name is one table further on. Show the `hours` by the building's **name**, in the `building` column."
+dica = "One join is missing, from the room to the building, on `building_id`."
+explica = "In the second test a building changed its name, and one altered row was enough for the whole report. That is the gain of the snowflake. The cost is in the query: whoever writes it needs to know that the room leads to the building, and through which column. Multiply that by everyone who writes reports."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE dim_loja (id INTEGER, cidade VARCHAR);
+INSERT INTO dim_loja VALUES (1, 'Natal'), (2, 'Olinda'), (3, 'Natal');
+CREATE TABLE dim_produto (id INTEGER, setor VARCHAR);
+INSERT INTO dim_produto VALUES (1, 'Livros'), (2, 'Jogos');
+CREATE TABLE fato_venda (loja_id INTEGER, produto_id INTEGER, valor INTEGER);
+INSERT INTO fato_venda VALUES (1, 1, 50), (3, 1, 20), (2, 1, 35), (1, 2, 90), (2, 2, 10);
+'''
+inicio = '''
+SELECT l.cidade, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN dim_loja AS l ON l.id = f.loja_id
+GROUP BY l.cidade
+ORDER BY l.cidade;
+'''
+solucao = '''
+SELECT l.cidade, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN dim_loja AS l ON l.id = f.loja_id
+JOIN dim_produto AS p ON p.id = f.produto_id
+WHERE p.setor = 'Livros'
+GROUP BY l.cidade
+ORDER BY l.cidade;
+'''
+nomes = { "dim_loja" = "dim_shop", "cidade" = "town", "dim_produto" = "dim_product", "setor" = "department", "fato_venda" = "fact_sale", "loja_id" = "shop_id", "produto_id" = "product_id", "valor" = "amount", "Livros" = "Books", "Jogos" = "Games" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Natal', 70), ('Olinda', 35)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO dim_produto VALUES (3, 'Livros'); INSERT INTO fato_venda VALUES (2, 3, 5);
+'''
+espera = { linhas = '''[('Natal', 70), ('Olinda', 40)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM fato_venda WHERE loja_id = 2 AND produto_id = 1;
+'''
+espera = { linhas = '''[('Natal', 70)]''' }
+[exercicios.pt]
+titulo = "Duas pontas da estrela"
+pedido = "O total por cidade inclui todos os setores. Mostre o total por cidade **só do setor Livros**."
+dica = "Junte a segunda dimensão ao fato e filtre por ela no `WHERE`."
+explica = "Toda pergunta em uma estrela tem a mesma forma: o fato no centro, uma junção para cada dimensão usada, um filtro e um agrupamento. As dimensões nunca se juntam entre si, só com o fato. Uma cidade não tem setor, e o que liga os dois é a venda. Por isso Olinda some no último teste, sem ter saído da dimensão."
+[exercicios.en]
+titulo = "Two points of the star"
+pedido = "The total per town includes every department. Show the total per town **for the Books department only**."
+dica = "Join the second dimension to the fact and filter by it in the `WHERE`."
+explica = "Every question to a star has the same shape: the fact in the centre, one join for each dimension used, a filter and a grouping. The dimensions never join each other, only the fact. A town has no department, and what links the two is the sale. That's why Olinda disappears in the last test without having left the dimension."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE floco_pais (id INTEGER, nome VARCHAR);
+INSERT INTO floco_pais VALUES (1, 'Brasil'), (2, 'Peru');
+CREATE TABLE floco_cidade (id INTEGER, nome VARCHAR, pais_id INTEGER);
+INSERT INTO floco_cidade VALUES (1, 'Belém', 1), (2, 'Cusco', 2), (3, 'Lima', 2);
+CREATE TABLE floco_hotel (id INTEGER, nome VARCHAR, cidade_id INTEGER);
+INSERT INTO floco_hotel VALUES (1, 'Ver-o-Rio', 1), (2, 'Inti', 2), (3, 'Mar', 3);
+'''
+inicio = '''
+CREATE TABLE dim_hotel AS
+SELECT id, nome AS hotel, cidade_id AS cidade, NULL AS pais
+FROM floco_hotel;
+SELECT id, hotel, cidade, pais
+FROM dim_hotel
+ORDER BY id;
+'''
+solucao = '''
+CREATE TABLE dim_hotel AS
+SELECT h.id, h.nome AS hotel, c.nome AS cidade, p.nome AS pais
+FROM floco_hotel AS h
+LEFT JOIN floco_cidade AS c ON c.id = h.cidade_id
+LEFT JOIN floco_pais AS p ON p.id = c.pais_id;
+SELECT id, hotel, cidade, pais
+FROM dim_hotel
+ORDER BY id;
+'''
+nomes = { "floco_pais" = "snow_country", "nome" = "name", "floco_cidade" = "snow_city", "pais_id" = "country_id", "floco_hotel" = "snow_hotel", "cidade_id" = "city_id", "cidade" = "city", "pais" = "country", "Brasil" = "Brazil" }
+[[exercicios.casos]]
+espera = { linhas = '''[(1, 'Ver-o-Rio', 'Belém', 'Brasil'), (2, 'Inti', 'Cusco', 'Peru'), (3, 'Mar', 'Lima', 'Peru')]''', colunas = '''['id', 'hotel', 'cidade', 'pais']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO floco_hotel VALUES (4, 'Sol', NULL);
+'''
+espera = { linhas = '''[(1, 'Ver-o-Rio', 'Belém', 'Brasil'), (2, 'Inti', 'Cusco', 'Peru'), (3, 'Mar', 'Lima', 'Peru'), (4, 'Sol', None, None)]''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE floco_cidade SET nome = 'Belém do Pará' WHERE id = 1; DELETE FROM floco_hotel WHERE id > 1;
+'''
+espera = { linhas = '''[(1, 'Ver-o-Rio', 'Belém do Pará', 'Brasil')]''' }
+[exercicios.pt]
+titulo = "Achatar o floco"
+pedido = "Gere a dimensão em estrela `dim_hotel`, com `id`, `hotel`, `cidade` e `pais` escritos **por nome**. Hotel sem cidade cadastrada também entra, com os nomes vazios."
+dica = "Siga os números: do hotel à cidade, da cidade ao país. `LEFT JOIN` guarda o hotel incompleto."
+explica = "Achatar é fazer as junções uma vez, na carga, para que ninguém mais precise fazê-las. Com `JOIN`, o hotel 4 sumiria da dimensão, e as diárias dele sumiriam dos relatórios. Em vez do vazio, muitas equipes escrevem \"Não informado\", que aparece no painel como uma categoria e provoca a pergunta certa."
+[exercicios.en]
+titulo = "Flatten the snowflake"
+pedido = "Generate the star dimension `dim_hotel`, with `id`, `hotel`, `city` and `country` written **by name**. A hotel without a registered city is included too, with the names empty."
+dica = "Follow the numbers: from the hotel to the city, from the city to the country. A `LEFT JOIN` keeps the incomplete hotel."
+explica = "Flattening means doing the joins once, in the load, so that nobody else has to. With `JOIN`, hotel 4 would vanish from the dimension, and its nights would vanish from the reports. Instead of a blank, many teams write \"Not given\", which shows on the dashboard as a category and prompts the right question."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE estrela_prato (id INTEGER, prato VARCHAR, cozinha VARCHAR);
+INSERT INTO estrela_prato VALUES (1, 'acarajé', 'Baiana'), (2, 'moqueca', 'Baiana'), (3, 'tutu', 'Mineira'), (4, 'vatapá', 'Baiana');
+'''
+inicio = '''
+CREATE TABLE floco_cozinha AS
+SELECT id, cozinha AS nome
+FROM estrela_prato;
+SELECT id, nome
+FROM floco_cozinha
+ORDER BY id;
+'''
+solucao = '''
+CREATE TABLE floco_cozinha AS
+SELECT row_number() OVER (ORDER BY cozinha) AS id, cozinha AS nome
+FROM (SELECT DISTINCT cozinha FROM estrela_prato) AS unicas;
+CREATE TABLE floco_prato AS
+SELECT e.id, e.prato, c.id AS cozinha_id
+FROM estrela_prato AS e
+JOIN floco_cozinha AS c ON c.nome = e.cozinha;
+SELECT id, prato, cozinha_id
+FROM floco_prato
+ORDER BY id;
+'''
+nomes = { "estrela_prato" = "star_dish", "prato" = "dish", "cozinha" = "cuisine", "floco_cozinha" = "snow_cuisine", "nome" = "name", "floco_prato" = "snow_dish", "unicas" = "distinct_ones", "cozinha_id" = "cuisine_id", "Baiana" = "Bahian", "Mineira" = "Minas", "Amazônica" = "Amazonian" }
+[[exercicios.casos]]
+espera = { linhas = '''[(1, 'acarajé', 1), (2, 'moqueca', 1), (3, 'tutu', 2), (4, 'vatapá', 1)]''', colunas = '''['id', 'prato', 'cozinha_id']''', "SELECT id, nome FROM floco_cozinha ORDER BY id" = '''[(1, 'Baiana'), (2, 'Mineira')]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO estrela_prato VALUES (5, 'tacacá', 'Amazônica');
+'''
+espera = { linhas = '''[(1, 'acarajé', 2), (2, 'moqueca', 2), (3, 'tutu', 3), (4, 'vatapá', 2), (5, 'tacacá', 1)]''', "SELECT id, nome FROM floco_cozinha ORDER BY id" = '''[(1, 'Amazônica'), (2, 'Baiana'), (3, 'Mineira')]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM estrela_prato WHERE cozinha = 'Mineira';
+'''
+espera = { linhas = '''[(1, 'acarajé', 1), (2, 'moqueca', 1), (4, 'vatapá', 1)]''', "SELECT id, nome FROM floco_cozinha ORDER BY id" = '''[(1, 'Baiana')]''' }
+[exercicios.pt]
+titulo = "O caminho contrário"
+pedido = "Divida a estrela em duas tabelas. `floco_cozinha` tem cada cozinha uma vez, com `id` de 1 em diante em ordem alfabética, e `nome`. `floco_prato` tem `id`, `prato` e `cozinha_id`. Mostre `floco_prato` em ordem de `id`."
+dica = "Tire as cozinhas repetidas em uma subconsulta antes de numerar. Depois ligue cada prato à cozinha pelo nome."
+explica = "Repare no segundo teste: a cozinha nova entrou na frente pela ordem alfabética, e os números das outras mudaram. Se um fato guardasse `cozinha_id`, ele passaria a apontar para a cozinha errada. Em uma carga de verdade, a chave já atribuída fica para sempre, e só quem é novo recebe um número."
+[exercicios.en]
+titulo = "The way back"
+pedido = "Split the star into two tables. `snow_cuisine` has each cuisine once, with `id` from 1 upwards in alphabetical order, and `name`. `snow_dish` has `id`, `dish` and `cuisine_id`. Show `snow_dish` sorted by `id`."
+dica = "Remove the repeated cuisines in a subquery before you number them. Then link each dish to its cuisine by name."
+explica = "Notice the second test: the new cuisine went to the front in alphabetical order, and the others' numbers changed. If a fact stored `cuisine_id`, it would now point to the wrong cuisine. In a real load, a key once given stays for ever, and only a newcomer receives a number."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE fato_uso (aparelho_id INTEGER, minutos INTEGER);
+INSERT INTO fato_uso VALUES (1, 30), (2, 45), (3, 20), (4, 15);
+CREATE TABLE floco_aparelho (id INTEGER, grupo_id INTEGER);
+INSERT INTO floco_aparelho VALUES (1, 1), (2, 2), (3, 1), (4, NULL);
+CREATE TABLE floco_grupo (id INTEGER, nome VARCHAR);
+INSERT INTO floco_grupo VALUES (1, 'Cardio'), (2, 'Força');
+'''
+inicio = '''
+SELECT g.nome AS grupo, sum(f.minutos) AS minutos
+FROM fato_uso AS f
+JOIN floco_aparelho AS a ON a.id = f.aparelho_id
+JOIN floco_grupo AS g ON g.id = a.grupo_id
+GROUP BY g.nome
+ORDER BY grupo;
+'''
+solucao = '''
+SELECT coalesce(g.nome, 'Sem grupo') AS grupo, sum(f.minutos) AS minutos
+FROM fato_uso AS f
+LEFT JOIN floco_aparelho AS a ON a.id = f.aparelho_id
+LEFT JOIN floco_grupo AS g ON g.id = a.grupo_id
+GROUP BY coalesce(g.nome, 'Sem grupo')
+ORDER BY grupo;
+'''
+nomes = { "fato_uso" = "fact_use", "aparelho_id" = "machine_id", "minutos" = "minutes", "floco_aparelho" = "snow_machine", "grupo_id" = "group_id", "floco_grupo" = "snow_group", "nome" = "name", "grupo" = "machine_group", "Força" = "Strength", "Sem grupo" = "Ungrouped" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Cardio', 50), ('Força', 45), ('Sem grupo', 15)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO fato_uso VALUES (9, 5);
+'''
+espera = { linhas = '''[('Cardio', 50), ('Força', 45), ('Sem grupo', 20)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM fato_uso WHERE aparelho_id = 4;
+'''
+espera = { linhas = '''[('Cardio', 50), ('Força', 45)]''' }
+[exercicios.pt]
+titulo = "Quem cai entre dois degraus"
+pedido = "A academia registrou 110 minutos de uso, e o relatório soma 95. O aparelho 4 ainda não tem grupo. Mostre os minutos dele em **`Sem grupo`**."
+dica = "Uma junção interna em qualquer degrau derruba a linha. As duas precisam ser `LEFT JOIN`."
+explica = "Cada degrau do floco é mais um lugar para perder fatos em silêncio. Se só a primeira junção fosse trocada, a segunda ainda descartaria o aparelho 4. No segundo teste há uso de um aparelho que nem existe no cadastro, e ele cai na mesma linha. São dois problemas com donos diferentes, e um relatório de qualidade deveria separá-los."
+[exercicios.en]
+titulo = "Falling between two steps"
+pedido = "The gym recorded 110 minutes of use, and the report adds up to 95. Machine 4 doesn't have a group yet. Show its minutes under **`Ungrouped`**."
+dica = "An inner join on either step drops the row. Both need to be a `LEFT JOIN`."
+explica = "Each step of the snowflake is one more place to lose facts in silence. If only the first join were changed, the second would still throw out machine 4. In the second test there is use of a machine that isn't even registered, and it lands on the same row. These are two problems with different owners, and a quality report should separate them."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE floco_estilo (id INTEGER, nome VARCHAR);
+INSERT INTO floco_estilo VALUES (1, 'Samba'), (2, 'Forró');
+CREATE TABLE floco_disco (id INTEGER, titulo VARCHAR, estilo_id INTEGER);
+INSERT INTO floco_disco VALUES (1, 'Quintal', 1), (2, 'Poeira', 2), (3, 'Ladeira', 1);
+'''
+inicio = '''
+CREATE TABLE dim_disco AS
+SELECT d.id, d.titulo, e.nome AS estilo
+FROM floco_disco AS d
+JOIN floco_estilo AS e ON e.id = d.estilo_id;
+UPDATE floco_estilo SET nome = 'Samba de roda' WHERE id = 1;
+SELECT id, titulo, estilo
+FROM dim_disco
+ORDER BY id;
+'''
+solucao = '''
+CREATE VIEW dim_disco AS
+SELECT d.id, d.titulo, e.nome AS estilo
+FROM floco_disco AS d
+JOIN floco_estilo AS e ON e.id = d.estilo_id;
+UPDATE floco_estilo SET nome = 'Samba de roda' WHERE id = 1;
+SELECT id, titulo, estilo
+FROM dim_disco
+ORDER BY id;
+'''
+usa = ["CREATE VIEW"]
+nomes = { "floco_estilo" = "snow_style", "nome" = "name", "floco_disco" = "snow_record", "titulo" = "title", "estilo_id" = "style_id", "dim_disco" = "dim_record", "estilo" = "style", "Quintal" = "Backyard", "Poeira" = "Dust", "Ladeira" = "Hillside", "Mangue" = "Mangrove" }
+[[exercicios.casos]]
+espera = { linhas = '''[(1, 'Quintal', 'Samba de roda'), (2, 'Poeira', 'Forró'), (3, 'Ladeira', 'Samba de roda')]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO floco_disco VALUES (4, 'Mangue', 1);
+'''
+espera = { linhas = '''[(1, 'Quintal', 'Samba de roda'), (2, 'Poeira', 'Forró'), (3, 'Ladeira', 'Samba de roda'), (4, 'Mangue', 'Samba de roda')]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM floco_disco WHERE estilo_id = 2;
+'''
+espera = { linhas = '''[(1, 'Quintal', 'Samba de roda'), (3, 'Ladeira', 'Samba de roda')]''' }
+[exercicios.pt]
+titulo = "Estrela por fora, floco por dentro"
+pedido = "`dim_disco` foi gravada como tabela, e a mudança de nome do estilo não chegou nela. Faça `dim_disco` ser uma **`VIEW`**, para que quem consulta veja uma estrela sempre em dia com as tabelas do floco."
+dica = "Troque `CREATE TABLE ... AS` por `CREATE VIEW ... AS`. A consulta de dentro é a mesma."
+explica = "A `VIEW` guarda a consulta, e não o resultado. Quem escreve relatórios vê uma dimensão só, e o nome continua morando em um lugar. O preço é refazer as junções a cada leitura. Há uma diferença de sentido também: a tabela gravada conserva o nome antigo até a próxima carga, e às vezes é isso que um relatório já fechado precisa."
+[exercicios.en]
+titulo = "A star outside, a snowflake inside"
+pedido = "`dim_record` was stored as a table, and the style's change of name never reached it. Make `dim_record` a **`VIEW`**, so that anyone querying sees a star that is always up to date with the snowflake tables."
+dica = "Replace `CREATE TABLE ... AS` with `CREATE VIEW ... AS`. The query inside is the same."
+explica = "A `VIEW` stores the query, not the result. Report writers see a single dimension, and the name still lives in one place. The price is redoing the joins at every read. There is a difference in meaning too: the stored table keeps the old name until the next load, and sometimes that is what a report already closed needs."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE fato_venda (produto_id INTEGER, valor INTEGER);
+INSERT INTO fato_venda VALUES (1, 30), (2, 50), (3, 20);
+CREATE TABLE floco_produto (id INTEGER, categoria_id INTEGER);
+INSERT INTO floco_produto VALUES (1, 1), (2, 2), (3, 3);
+CREATE TABLE floco_categoria (id INTEGER, nome VARCHAR, setor_id INTEGER);
+INSERT INTO floco_categoria VALUES (1, 'Poesia', 2), (2, 'Romance', 2), (3, 'Cadernos', 1);
+CREATE TABLE floco_setor (id INTEGER, nome VARCHAR);
+INSERT INTO floco_setor VALUES (1, 'Papelaria'), (2, 'Livros');
+'''
+inicio = '''
+SELECT s.nome AS setor, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN floco_produto AS p ON p.id = f.produto_id
+JOIN floco_setor AS s ON s.id = p.categoria_id
+GROUP BY s.nome
+ORDER BY s.nome;
+'''
+solucao = '''
+SELECT s.nome AS setor, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN floco_produto AS p ON p.id = f.produto_id
+JOIN floco_categoria AS c ON c.id = p.categoria_id
+JOIN floco_setor AS s ON s.id = c.setor_id
+GROUP BY s.nome
+ORDER BY s.nome;
+'''
+nomes = { "fato_venda" = "fact_sale", "produto_id" = "product_id", "valor" = "amount", "floco_produto" = "snow_product", "categoria_id" = "category_id", "floco_categoria" = "snow_category", "nome" = "name", "setor_id" = "department_id", "floco_setor" = "snow_department", "setor" = "department", "Poesia" = "Poetry", "Romance" = "Novels", "Cadernos" = "Notebooks", "Papelaria" = "Stationery", "Livros" = "Books" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Livros', 80), ('Papelaria', 20)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO fato_venda VALUES (3, 5), (1, 1);
+'''
+espera = { linhas = '''[('Livros', 81), ('Papelaria', 25)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM fato_venda WHERE produto_id = 3;
+'''
+espera = { linhas = '''[('Livros', 80)]''' }
+[exercicios.pt]
+titulo = "O atalho que troca os setores"
+pedido = "Para economizar uma junção, alguém ligou o setor direto ao produto. O relatório diz que Livros vendeu 50 e Papelaria, 30. Conserte o caminho."
+dica = "`categoria_id` é o número de uma categoria. Só a tabela de categorias sabe o setor."
+explica = "O certo é 80 para Livros e 20 para Papelaria. O banco compara dois inteiros e não sabe que um é categoria e o outro é setor. A venda do produto 3 ainda sumiu, porque não há setor 3. Uma chave estrangeira declarada não impediria esta consulta, mas mostraria o caminho certo a quem lê o modelo. A estrela evita o problema: não há degrau para pular."
+[exercicios.en]
+titulo = "The shortcut that swaps departments"
+pedido = "To save a join, someone linked the department straight to the product. The report says Books sold 50 and Stationery, 30. Fix the path."
+dica = "`category_id` is the number of a category. Only the category table knows the department."
+explica = "The right answer is 80 for Books and 20 for Stationery. The database compares two integers and doesn't know that one is a category and the other a department. The sale of product 3 disappeared as well, because there is no department 3. A declared foreign key wouldn't stop this query, but it would show the right path to anyone reading the model. The star avoids the problem: there is no step to skip."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE fato_venda (livro_id INTEGER, valor INTEGER);
+INSERT INTO fato_venda VALUES (1, 40), (2, 25), (1, 40);
+CREATE TABLE dim_livro (id INTEGER, genero VARCHAR, autora VARCHAR);
+INSERT INTO dim_livro VALUES (1, 'Conto', 'Lia'), (1, 'Conto', 'Noé'), (2, 'Teatro', 'Lia');
+'''
+inicio = '''
+SELECT d.genero, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN dim_livro AS d ON d.id = f.livro_id
+GROUP BY d.genero
+ORDER BY d.genero;
+'''
+solucao = '''
+SELECT d.genero, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN (SELECT DISTINCT id, genero FROM dim_livro) AS d ON d.id = f.livro_id
+GROUP BY d.genero
+ORDER BY d.genero;
+'''
+nomes = { "fato_venda" = "fact_sale", "livro_id" = "book_id", "valor" = "amount", "dim_livro" = "dim_book", "genero" = "genre", "autora" = "author", "Conto" = "Stories", "Teatro" = "Theatre" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Conto', 80), ('Teatro', 25)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO dim_livro VALUES (2, 'Teatro', 'Iara'), (2, 'Teatro', 'Noé');
+'''
+espera = { linhas = '''[('Conto', 80), ('Teatro', 25)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM dim_livro WHERE autora = 'Noé';
+'''
+espera = { linhas = '''[('Conto', 80), ('Teatro', 25)]''' }
+[exercicios.pt]
+titulo = "O livro com duas autorias"
+pedido = "Ao achatar a dimensão, alguém incluiu a autoria, e o livro 1 ganhou duas linhas. Os contos venderam 80, e o relatório diz 160. Conserte a consulta, sem apagar nada."
+dica = "Para este relatório, a dimensão precisa de uma linha por livro: `id` e `genero`, sem repetição."
+explica = "Só se achata o que tem **um** valor por linha. Um livro tem um gênero e pode ter várias pessoas na autoria, então ela não é um degrau acima do livro. O lugar dela é uma tabela de ligação entre livro e autoria. A consulta contorna o defeito, e quem cuida da carga precisa saber: na dimensão, `id` deveria ser único."
+[exercicios.en]
+titulo = "The book with two authors"
+pedido = "While flattening the dimension, someone included the author, and book 1 gained two rows. The stories sold 80, and the report says 160. Fix the query without deleting anything."
+dica = "For this report, the dimension needs one row per book: `id` and `genre`, without repeats."
+explica = "You can only flatten what has **one** value per row. A book has one genre and may have several authors, so the author isn't a step above the book. It belongs in a linking table between book and author. The query works around the fault, and whoever runs the load needs to know: in the dimension, `id` should be unique."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE fato_venda (produto_id INTEGER, valor INTEGER);
+INSERT INTO fato_venda VALUES (1, 30), (2, 100), (3, 45);
+CREATE TABLE dim_produto (id INTEGER, categoria VARCHAR, setor VARCHAR);
+INSERT INTO dim_produto VALUES (1, 'Infantil', 'Livros'), (2, 'Infantil', 'Roupas'), (3, 'Esporte', 'Roupas');
+'''
+inicio = '''
+SELECT p.categoria, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN dim_produto AS p ON p.id = f.produto_id
+GROUP BY p.categoria
+ORDER BY p.categoria;
+'''
+solucao = '''
+SELECT p.setor, p.categoria, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN dim_produto AS p ON p.id = f.produto_id
+GROUP BY p.setor, p.categoria
+ORDER BY p.setor, p.categoria;
+'''
+nomes = { "fato_venda" = "fact_sale", "produto_id" = "product_id", "valor" = "amount", "dim_produto" = "dim_product", "categoria" = "category", "setor" = "department", "Infantil" = "Kids", "Livros" = "Books", "Roupas" = "Clothes", "Esporte" = "Active" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Livros', 'Infantil', 30), ('Roupas', 'Esporte', 45), ('Roupas', 'Infantil', 100)]''', colunas = '''['setor', 'categoria', 'total']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO dim_produto VALUES (4, 'Esporte', 'Livros'); INSERT INTO fato_venda VALUES (4, 7);
+'''
+espera = { linhas = '''[('Livros', 'Esporte', 7), ('Livros', 'Infantil', 30), ('Roupas', 'Esporte', 45), ('Roupas', 'Infantil', 100)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM fato_venda WHERE produto_id = 2;
+'''
+espera = { linhas = '''[('Livros', 'Infantil', 30), ('Roupas', 'Esporte', 45)]''' }
+[exercicios.pt]
+titulo = "Duas categorias chamadas Infantil"
+pedido = "Há Infantil em Livros e em Roupas, e o relatório somou as duas em 130. Mostre `setor`, `categoria` e `total`, uma linha para cada categoria **de verdade**."
+dica = "O nome da categoria só identifica dentro do setor. Agrupe pelos dois."
+explica = "No floco, as duas teriam `id` diferentes, e agrupar pelo `id` as separaria. Ao achatar, o número se perdeu e ficou só o nome. Por isso vale levar para a estrela também o código da categoria, ou um nome completo, como `Livros / Infantil`. O mesmo acontece com cidades de nome igual em estados diferentes."
+[exercicios.en]
+titulo = "Two categories called Kids"
+pedido = "There is Kids in Books and Kids in Clothes, and the report added the two into 130. Show `department`, `category` and `total`, one row for each **real** category."
+dica = "The category's name only identifies it within the department. Group by both."
+explica = "In the snowflake, the two would have different `id` values, and grouping by `id` would separate them. Flattening lost the number and kept only the name. That's why it is worth carrying the category's code into the star as well, or a full name such as `Books / Kids`. The same happens with towns that share a name in different counties."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE floco_setor (id INTEGER, nome VARCHAR);
+INSERT INTO floco_setor VALUES (1, 'Livros'), (2, 'Papelaria');
+CREATE TABLE floco_produto (id INTEGER, setor_id INTEGER);
+INSERT INTO floco_produto VALUES (1, 1), (2, 1), (3, 2), (4, 2);
+CREATE TABLE estrela_produto (id INTEGER, setor VARCHAR);
+INSERT INTO estrela_produto VALUES (1, 'Livros'), (2, 'livros'), (3, 'Papelaria'), (5, 'Livros');
+'''
+inicio = '''
+SELECT id, setor
+FROM estrela_produto
+ORDER BY id;
+'''
+solucao = '''
+WITH gerada AS (
+    SELECT p.id, s.nome AS setor
+    FROM floco_produto AS p
+    JOIN floco_setor AS s ON s.id = p.setor_id
+)
+SELECT coalesce(g.id, e.id) AS id, g.setor AS no_floco, e.setor AS na_estrela
+FROM gerada AS g
+FULL JOIN estrela_produto AS e ON e.id = g.id
+WHERE g.setor IS DISTINCT FROM e.setor
+ORDER BY 1;
+'''
+nomes = { "floco_setor" = "snow_department", "nome" = "name", "floco_produto" = "snow_product", "setor_id" = "department_id", "estrela_produto" = "star_product", "setor" = "department", "gerada" = "generated", "no_floco" = "in_snowflake", "na_estrela" = "in_star", "Livros" = "Books", "livros" = "books", "Papelaria" = "Stationery", "Escritório" = "Office" }
+[[exercicios.casos]]
+espera = { linhas = '''[(2, 'Livros', 'livros'), (4, 'Papelaria', None), (5, None, 'Livros')]''', colunas = '''['id', 'no_floco', 'na_estrela']''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE floco_setor SET nome = 'Escritório' WHERE id = 2;
+'''
+espera = { linhas = '''[(2, 'Livros', 'livros'), (3, 'Escritório', 'Papelaria'), (4, 'Escritório', None), (5, None, 'Livros')]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM estrela_produto; INSERT INTO estrela_produto VALUES (1, 'Livros'), (2, 'Livros'), (3, 'Papelaria'), (4, 'Papelaria');
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "A estrela ainda bate com a origem?"
+pedido = "Alguém editou a estrela à mão. Compare-a com a que sairia do floco e mostre **só as diferenças**: `id`, `no_floco` e `na_estrela`. Produto que só existe em um dos lados também entra, com `NULL` no outro."
+dica = "Uma etapa gera a estrela a partir do floco. Depois, `FULL JOIN` pelo `id` e `IS DISTINCT FROM`."
+explica = "Três diferenças, três causas: uma grafia editada, um produto que ainda não foi carregado e um que saiu da origem e ficou na estrela. O conserto é o mesmo para todas: gerar de novo. Guarde a consulta como teste, porque ela também mostra o que a próxima carga vai mudar, como no segundo teste, antes que alguém pergunte."
+[exercicios.en]
+titulo = "Does the star still match the source?"
+pedido = "Someone edited the star by hand. Compare it with the one the snowflake would produce and show **only the differences**: `id`, `in_snowflake` and `in_star`. A product that exists on one side only is included too, with `NULL` on the other."
+dica = "One step generates the star from the snowflake. Then a `FULL JOIN` on `id` and `IS DISTINCT FROM`."
+explica = "Three differences, three causes: an edited spelling, a product not loaded yet and one that left the source and stayed in the star. The repair is the same for all of them: generate it again. Keep the query as a test, because it also shows what the next load will change, as in the second test, before anyone asks."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE fato_venda (produto_id INTEGER, valor INTEGER);
+INSERT INTO fato_venda VALUES (1, 30), (2, 50), (3, 20), (1, 20);
+CREATE TABLE dim_produto (id INTEGER, categoria VARCHAR, setor VARCHAR);
+INSERT INTO dim_produto VALUES (1, 'Contos', 'Livros'), (2, 'Poesia', 'Livros'), (3, 'Cadernos', 'Papelaria');
+'''
+inicio = '''
+SELECT p.setor, p.categoria, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN dim_produto AS p ON p.id = f.produto_id
+GROUP BY p.setor, p.categoria
+ORDER BY p.setor, p.categoria;
+'''
+solucao = '''
+WITH por_categoria AS (
+    SELECT p.setor, p.categoria, sum(f.valor) AS total
+    FROM fato_venda AS f
+    JOIN dim_produto AS p ON p.id = f.produto_id
+    GROUP BY p.setor, p.categoria
+)
+SELECT setor, categoria, total,
+       100.0 * total / sum(total) OVER (PARTITION BY setor) AS pct
+FROM por_categoria
+ORDER BY setor, categoria;
+'''
+nomes = { "fato_venda" = "fact_sale", "produto_id" = "product_id", "valor" = "amount", "dim_produto" = "dim_product", "categoria" = "category", "setor" = "department", "por_categoria" = "per_category", "Contos" = "Novels", "Livros" = "Books", "Poesia" = "Poetry", "Cadernos" = "Notebooks", "Papelaria" = "Stationery", "Canetas" = "Pens" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Livros', 'Contos', 50, 50.0), ('Livros', 'Poesia', 50, 50.0), ('Papelaria', 'Cadernos', 20, 100.0)]''', colunas = '''['setor', 'categoria', 'total', 'pct']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO dim_produto VALUES (4, 'Canetas', 'Papelaria'); INSERT INTO fato_venda VALUES (4, 0);
+'''
+espera = { linhas = '''[('Livros', 'Contos', 50, 50.0), ('Livros', 'Poesia', 50, 50.0), ('Papelaria', 'Cadernos', 20, 100.0), ('Papelaria', 'Canetas', 0, 0.0)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM fato_venda WHERE valor = 50;
+'''
+espera = { linhas = '''[('Livros', 'Contos', 50, 100.0), ('Papelaria', 'Cadernos', 20, 100.0)]''' }
+[exercicios.pt]
+titulo = "Dois níveis na mesma linha"
+pedido = "Mostre `setor`, `categoria`, `total` e `pct`: quanto a categoria representa **dentro do setor dela**, em porcentagem."
+dica = "Some por categoria em uma etapa. Na seguinte, uma janela por setor dá o total do nível de cima."
+explica = "A estrela entrega os dois níveis da hierarquia de uma vez, porque setor e categoria estão na mesma linha. A porcentagem só faz sentido se cada categoria tiver **um** setor. Se a mesma categoria aparecesse com dois setores por erro de grafia, ela viraria duas linhas, e os dois cálculos sairiam errados com cara de certos."
+[exercicios.en]
+titulo = "Two levels on the same row"
+pedido = "Show `department`, `category`, `total` and `pct`: how much the category represents **within its department**, as a percentage."
+dica = "Add up by category in one step. In the next, a window per department gives the total of the level above."
+explica = "The star delivers both levels of the hierarchy at once, because department and category are on the same row. The percentage only makes sense if each category has **one** department. If the same category showed up with two departments through a spelling mistake, it would become two rows, and both calculations would be wrong while looking right."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE clientes (id INTEGER, cidade VARCHAR);
+INSERT INTO clientes VALUES (1, 'Natal'), (2, 'Olinda');
+CREATE TABLE pedidos (id INTEGER, cliente_id INTEGER, mes INTEGER);
+INSERT INTO pedidos VALUES (10, 1, 1), (11, 2, 1), (12, 1, 2);
+CREATE TABLE itens (pedido_id INTEGER, produto_id INTEGER, valor INTEGER);
+INSERT INTO itens VALUES (10, 7, 30), (10, 8, 15), (11, 7, 30), (12, 8, 20);
+'''
+inicio = '''
+CREATE TABLE fato_venda AS
+SELECT id AS pedido_id, cliente_id, mes
+FROM pedidos;
+SELECT mes, count(*) AS linhas
+FROM fato_venda
+GROUP BY mes
+ORDER BY mes;
+'''
+solucao = '''
+CREATE TABLE fato_venda AS
+SELECT i.pedido_id, i.produto_id, p.cliente_id, p.mes, i.valor
+FROM itens AS i
+JOIN pedidos AS p ON p.id = i.pedido_id;
+SELECT c.cidade, f.mes, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN clientes AS c ON c.id = f.cliente_id
+GROUP BY c.cidade, f.mes
+ORDER BY c.cidade, f.mes;
+'''
+nomes = { "clientes" = "customers", "cidade" = "town", "pedidos" = "orders", "cliente_id" = "customer_id", "mes" = "month", "itens" = "items", "pedido_id" = "order_id", "produto_id" = "product_id", "valor" = "amount", "fato_venda" = "fact_sale", "linhas" = "row_count" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Natal', 1, 45), ('Natal', 2, 20), ('Olinda', 1, 30)]''', colunas = '''['cidade', 'mes', 'total']''', "SELECT pedido_id, produto_id, cliente_id, mes, valor FROM fato_venda ORDER BY pedido_id, produto_id" = '[(10, 7, 1, 1, 30), (10, 8, 1, 1, 15), (11, 7, 2, 1, 30), (12, 8, 1, 2, 20)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO itens VALUES (12, 7, 30), (12, 9, 1);
+'''
+espera = { linhas = '''[('Natal', 1, 45), ('Natal', 2, 51), ('Olinda', 1, 30)]''', "SELECT pedido_id, produto_id, cliente_id, mes, valor FROM fato_venda ORDER BY pedido_id, produto_id" = '[(10, 7, 1, 1, 30), (10, 8, 1, 1, 15), (11, 7, 2, 1, 30), (12, 7, 1, 2, 30), (12, 8, 1, 2, 20), (12, 9, 1, 2, 1)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM itens WHERE pedido_id = 10;
+'''
+espera = { linhas = '''[('Natal', 2, 20), ('Olinda', 1, 30)]''', "SELECT pedido_id, produto_id, cliente_id, mes, valor FROM fato_venda ORDER BY pedido_id, produto_id" = '[(11, 7, 2, 1, 30), (12, 8, 1, 2, 20)]' }
+[exercicios.pt]
+titulo = "Da base integrada ao recorte"
+pedido = "A empresa integrou primeiro, em tabelas normalizadas. Gere delas a tabela `fato_venda`, com **uma linha por item**: `pedido_id`, `produto_id`, `cliente_id`, `mes` e `valor`. Com ela e `clientes`, mostre `cidade`, `mes` e `total`."
+dica = "O item é o grão. Do pedido vêm o cliente e o mês, copiados em cada item."
+explica = "Esse é o caminho que combina as duas escolas: a base central guarda tudo uma vez, e o recorte copia o que a pergunta precisa. Copiar o cliente e o mês em cada item é repetição planejada, feita por programa. O que não se copia é uma medida do pedido, como o frete, porque ela seria somada uma vez por item."
+[exercicios.en]
+titulo = "From the integrated base to the extract"
+pedido = "The company integrated first, in normalised tables. From them, generate the table `fact_sale`, with **one row per item**: `order_id`, `product_id`, `customer_id`, `month` and `amount`. With it and `customers`, show `town`, `month` and `total`."
+dica = "The item is the grain. The customer and the month come from the order, copied onto each item."
+explica = "This is the path that combines the two schools: the central base stores everything once, and the extract copies what the question needs. Copying the customer and the month onto each item is planned repetition, done by a program. What you don't copy is a measure of the order, such as shipping, because it would be added up once per item."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE planilha (loja VARCHAR, cidade VARCHAR, produto VARCHAR, setor VARCHAR, valor INTEGER);
+INSERT INTO planilha VALUES
+  ('L1', 'Natal', 'bola', 'Esporte', 50), ('L1', 'Natal', 'lápis', 'Escola', 3),
+  ('L2', 'Olinda', 'bola', 'Esporte', 55), ('L3', 'Natal', 'lápis', 'Escola', 4);
+'''
+inicio = '''
+SELECT *
+FROM planilha;
+'''
+solucao = '''
+CREATE TABLE dim_loja AS
+SELECT row_number() OVER (ORDER BY loja) AS id, loja, cidade
+FROM (SELECT DISTINCT loja, cidade FROM planilha) AS lojas;
+CREATE TABLE dim_produto AS
+SELECT row_number() OVER (ORDER BY produto) AS id, produto, setor
+FROM (SELECT DISTINCT produto, setor FROM planilha) AS produtos;
+CREATE TABLE fato_venda AS
+SELECT l.id AS loja_id, p.id AS produto_id, x.valor
+FROM planilha AS x
+JOIN dim_loja AS l ON l.loja = x.loja
+JOIN dim_produto AS p ON p.produto = x.produto;
+SELECT l.cidade, p.setor, sum(f.valor) AS total
+FROM fato_venda AS f
+JOIN dim_loja AS l ON l.id = f.loja_id
+JOIN dim_produto AS p ON p.id = f.produto_id
+GROUP BY l.cidade, p.setor
+ORDER BY l.cidade, p.setor;
+'''
+nomes = { "planilha" = "sheet", "loja" = "shop", "cidade" = "town", "produto" = "product", "setor" = "department", "valor" = "amount", "dim_loja" = "dim_shop", "lojas" = "shops", "dim_produto" = "dim_product", "produtos" = "products", "fato_venda" = "fact_sale", "loja_id" = "shop_id", "produto_id" = "product_id", "bola" = "ball", "lápis" = "pencil", "Esporte" = "Sport", "Escola" = "School", "apito" = "air pump" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Natal', 'Escola', 7), ('Natal', 'Esporte', 50), ('Olinda', 'Esporte', 55)]''', colunas = '''['cidade', 'setor', 'total']''', "SELECT id, loja, cidade FROM dim_loja ORDER BY id" = '''[(1, 'L1', 'Natal'), (2, 'L2', 'Olinda'), (3, 'L3', 'Natal')]''', "SELECT id, produto, setor FROM dim_produto ORDER BY id" = '''[(1, 'bola', 'Esporte'), (2, 'lápis', 'Escola')]''', "SELECT loja_id, produto_id, valor FROM fato_venda ORDER BY loja_id, produto_id, valor" = '[(1, 1, 50), (1, 2, 3), (2, 1, 55), (3, 2, 4)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO planilha VALUES ('L2', 'Olinda', 'apito', 'Esporte', 9), ('L1', 'Natal', 'bola', 'Esporte', 50);
+'''
+espera = { linhas = '''[('Natal', 'Escola', 7), ('Natal', 'Esporte', 100), ('Olinda', 'Esporte', 64)]''', "SELECT id, loja, cidade FROM dim_loja ORDER BY id" = '''[(1, 'L1', 'Natal'), (2, 'L2', 'Olinda'), (3, 'L3', 'Natal')]''', "SELECT id, produto, setor FROM dim_produto ORDER BY id" = '''[(1, 'apito', 'Esporte'), (2, 'bola', 'Esporte'), (3, 'lápis', 'Escola')]''', "SELECT loja_id, produto_id, valor FROM fato_venda ORDER BY loja_id, produto_id, valor" = '[(1, 2, 50), (1, 2, 50), (1, 3, 3), (2, 1, 9), (2, 2, 55), (3, 3, 4)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM planilha WHERE loja <> 'L2';
+'''
+espera = { linhas = '''[('Olinda', 'Esporte', 55)]''', "SELECT id, loja, cidade FROM dim_loja ORDER BY id" = '''[(1, 'L2', 'Olinda')]''', "SELECT id, produto, setor FROM dim_produto ORDER BY id" = '''[(1, 'bola', 'Esporte')]''', "SELECT loja_id, produto_id, valor FROM fato_venda ORDER BY loja_id, produto_id, valor" = '[(1, 1, 55)]' }
+[exercicios.pt]
+titulo = "Uma estrela completa"
+pedido = "Transforme a planilha em uma estrela. `dim_loja` tem `id`, `loja` e `cidade`. `dim_produto` tem `id`, `produto` e `setor`. Numere cada uma de 1 em diante, em ordem alfabética. `fato_venda` tem uma linha por venda, com `loja_id`, `produto_id` e `valor`. No fim, consulte a estrela e mostre `cidade`, `setor` e `total`, em ordem."
+dica = "Crie as dimensões a partir das combinações sem repetição. O fato troca cada nome pelo número da dimensão."
+explica = "No segundo teste há duas vendas idênticas de bola, e as duas ficam: o `DISTINCT` vale para as dimensões, e nunca para os fatos. A consulta final não usa `loja` nem `produto`, porque a pergunta mora um nível acima. A mesma estrela responde por loja, por produto ou por setor sem mudar nenhuma tabela."
+[exercicios.en]
+titulo = "A complete star"
+pedido = "Turn the sheet into a star. `dim_shop` has `id`, `shop` and `town`. `dim_product` has `id`, `product` and `department`. Number each one from 1 upwards, in alphabetical order. `fact_sale` has one row per sale, with `shop_id`, `product_id` and `amount`. At the end, query the star and show `town`, `department` and `total`, in order."
+dica = "Create the dimensions from the combinations without repeats. The fact swaps each name for the dimension's number."
+explica = "In the second test there are two identical sales of a ball, and both stay: `DISTINCT` is for the dimensions, never for the facts. The final query doesn't use `shop` or `product`, because the question lives one level up. The same star answers by shop, by product or by department without changing any table."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE fato_venda (produto_id INTEGER, valor INTEGER);
+INSERT INTO fato_venda VALUES (1, 40), (2, 25), (3, 60), (3, 10);
+CREATE TABLE dim_produto (id INTEGER, setor VARCHAR);
+INSERT INTO dim_produto VALUES (1, 'Casa'), (2, 'Casa'), (3, 'Jardim');
+CREATE TABLE floco_setor (id INTEGER, nome VARCHAR);
+INSERT INTO floco_setor VALUES (1, 'Casa'), (2, 'Jardim'), (3, 'Oficina');
+CREATE TABLE floco_produto (id INTEGER, setor_id INTEGER);
+INSERT INTO floco_produto VALUES (1, 1), (2, 3), (3, 2);
+'''
+inicio = '''
+SELECT *
+FROM dim_produto;
+'''
+solucao = '''
+WITH hoje AS (
+    SELECT d.setor, sum(f.valor) AS antes
+    FROM fato_venda AS f
+    JOIN dim_produto AS d ON d.id = f.produto_id
+    GROUP BY d.setor
+),
+proxima AS (
+    SELECT s.nome AS setor, sum(f.valor) AS depois
+    FROM fato_venda AS f
+    JOIN floco_produto AS p ON p.id = f.produto_id
+    JOIN floco_setor AS s ON s.id = p.setor_id
+    GROUP BY s.nome
+)
+SELECT setor, coalesce(h.antes, 0) AS antes, coalesce(n.depois, 0) AS depois
+FROM hoje AS h
+FULL JOIN proxima AS n USING (setor)
+WHERE h.antes IS DISTINCT FROM n.depois
+ORDER BY setor;
+'''
+nomes = { "fato_venda" = "fact_sale", "produto_id" = "product_id", "valor" = "amount", "dim_produto" = "dim_product", "setor" = "department", "floco_setor" = "snow_department", "nome" = "name", "floco_produto" = "snow_product", "setor_id" = "department_id", "hoje" = "live", "proxima" = "upcoming", "antes" = "before_load", "depois" = "after_load", "Casa" = "Decor", "Jardim" = "Garden", "Oficina" = "Workshop", "Quintal" = "Yard" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Casa', 65, 40), ('Oficina', 0, 25)]''', colunas = '''['setor', 'antes', 'depois']''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE floco_setor SET nome = 'Quintal' WHERE id = 2;
+'''
+espera = { linhas = '''[('Casa', 65, 40), ('Jardim', 70, 0), ('Oficina', 0, 25), ('Quintal', 0, 70)]''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE floco_produto SET setor_id = 1 WHERE id = 2;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "O que muda se eu gerar a estrela de novo?"
+pedido = "O painel usa `dim_produto`, gerada no mês passado. As tabelas do floco já mudaram. Antes de gerar de novo, mostre o efeito: `setor`, `antes` (o total com a dimensão atual) e `depois` (o total com a que sairia do floco), **só dos setores em que os dois diferem**, com zero onde não há nada. Ordene pelo setor."
+dica = "Calcule os dois totais em etapas separadas, por caminhos diferentes, e junte-os com `FULL JOIN`."
+explica = "O produto 2 passou para a Oficina e levou 25 com ele. O total geral não mudou, e a Casa encolheu sem vender menos. Mostrar isso antes da carga evita a reunião em que alguém pergunta o que houve com a Casa. Se o passado não pode mudar de setor, a resposta é guardar as versões do produto, com o tipo 2 que você já viu."
+[exercicios.en]
+titulo = "What changes if I generate the star again?"
+pedido = "The dashboard uses `dim_product`, generated last month. The snowflake tables have already changed. Before generating it again, show the effect: `department`, `before_load` (the total with the current dimension) and `after_load` (the total with the one the snowflake would produce), **only for the departments where the two differ**, with zero where there is nothing. Sort by department."
+dica = "Work out the two totals in separate steps, along different paths, and bring them together with a `FULL JOIN`."
+explica = "Product 2 moved to Workshop and took 25 with it. The grand total didn't change, and Decor shrank without selling less. Showing this before the load spares you the meeting where someone asks what happened to Decor. If the past mustn't change department, the answer is to keep the product's versions, with the type 2 you have already seen."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Average Population of Each Continent"
+url = "https://www.hackerrank.com/challenges/average-population-of-each-continent/problem"
+nivel = 1
+pt = "Do fato na cidade ao nível de cima, o continente."
+en = "From the fact on the city to the level above, the continent."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "African Cities"
+url = "https://www.hackerrank.com/challenges/african-cities/problem"
+nivel = 1
+pt = "Filtrar pela dimensão e mostrar o detalhe."
+en = "Filter by the dimension and show the detail."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "New Companies"
+url = "https://www.hackerrank.com/challenges/the-company/problem"
+nivel = 2
+pt = "Uma hierarquia de cinco níveis, contada em cada degrau."
+en = "A hierarchy of five levels, counted at each step."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "E-commerce: Categories with Decreased Product Stock"
+url = "https://www.codewars.com/kata/65d4985f84d6d8004b777051"
+nivel = 2
+pt = "Um floco de verdade: produto, subcategoria e categoria."
+en = "A real snowflake: product, subcategory and category."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Top Five Movie Categories Rented At Each Store"
+url = "https://www.codewars.com/kata/642d3e2c6555a30d83798f54"
+nivel = 3
+pt = "Do aluguel à categoria, passando por várias tabelas."
+en = "From the rental to the category, through several tables."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Film Category Ratings Breakdown"
+url = "https://www.codewars.com/kata/64354b5b870c66000ff7f4c5"
+nivel = 2
+pt = "A porcentagem dentro da categoria, como no exercício 12."
+en = "The percentage within the category, as in exercise 12."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Revenue Analysis with Grouping Sets in PostgreSQL"
+url = "https://www.codewars.com/kata/644e21831c0cb6566b89ad27"
+nivel = 3
+pt = "Um passo além da aula: vários níveis de total em uma consulta só."
+en = "One step beyond the lesson: several levels of total in a single query."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "SQL Basics: Simple VIEW"
+url = "https://www.codewars.com/kata/5811527d9d278b242f000006"
+nivel = 3
+pt = "Esconder as junções atrás de uma `VIEW`, como no exercício 7."
+en = "Hide the joins behind a `VIEW`, as in exercise 7."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "3564. Seasonal Sales Analysis"
+url = "https://leetcode.com/problems/seasonal-sales-analysis/"
+nivel = 2
+pt = "Fato de vendas, dimensão de produtos e a estação do ano."
+en = "A sales fact, a product dimension and the season of the year."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1327. List the Products Ordered in a Period"
+url = "https://leetcode.com/problems/list-the-products-ordered-in-a-period/"
+nivel = 1
+pt = "Uma junção, um filtro de data e um total: a forma da estrela."
+en = "One join, one date filter and one total: the shape of the star."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1407. Top Travellers"
+url = "https://leetcode.com/problems/top-travellers/"
+nivel = 1
+pt = "Fato de viagens e dimensão de pessoas, sem perder quem não viajou."
+en = "A fact of rides and a dimension of people, without losing those who didn't travel."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "3554. Find Category Recommendation Pairs"
+url = "https://leetcode.com/problems/find-category-recommendation-pairs/"
+nivel = 3
+pt = "Subir do produto à categoria antes de comparar as compras."
+en = "Go up from product to category before comparing the purchases."

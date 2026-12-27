@@ -10,7 +10,8 @@ TEXTOS: dict[str, dict[str, str]] = {
     "pagina_trilha": {"en": "index.html", "pt": "pt/index.html"},
     "pagina_leituras": {"en": "reading.html", "pt": "pt/leituras.html"},
     "pagina_mapa": {"en": "map.html", "pt": "pt/mapa.html"},
-    "site": {"en": "From first print to architecture", "pt": "Do primeiro print à arquitetura"},
+    "site": {"en": "Sopa Architecture Formation", "pt": "Sopa Architecture Formation"},
+    "lema_curso": {"en": "From first print to architecture", "pt": "Do primeiro print à arquitetura"},
     "ideia": {"en": "The idea", "pt": "A ideia"},
     "imagine": {"en": "Imagine", "pt": "Imagine"},
     "preveja": {"en": "Predict", "pt": "Preveja"},
@@ -180,8 +181,8 @@ TEXTOS: dict[str, dict[str, str]] = {
     },
     "local": {"en": "en_GB", "pt": "pt_BR"},
     "capa_alt": {
-        "en": "A lit path climbs from a small computer to a city, with the title From first print to architecture",
-        "pt": "Um caminho iluminado sobe de um computador pequeno até uma cidade, com o título Do primeiro print à arquitetura",
+        "en": "A lit path climbs from a small computer to a city, with the title Sopa Architecture Formation",
+        "pt": "Um caminho iluminado sobe de um computador pequeno até uma cidade, com o título Sopa Architecture Formation",
     },
     "credito_arte": {
         "en": "Illustration from an article by Sophie Pyxis, in Portuguese: [{titulo}]({url})",
@@ -193,8 +194,8 @@ TEXTOS: dict[str, dict[str, str]] = {
     },
     "pausar": {"en": "Pause motion", "pt": "Pausar movimento"},
     "rodape": {
-        "en": 'Written by Sophie Pyxis, with <a href="https://github.com/DuMilo">DuMilo</a> on the original material. MIT licence.',
-        "pt": 'Escrito por Sophie Pyxis, com colaboração de <a href="https://github.com/DuMilo">DuMilo</a> no material original. Licença MIT.',
+        "en": 'Sopa Architecture Formation. © 2026 <a rel="author" href="https://sophie-pyxis.github.io/">Sophie Pyxis</a>, Principal Data Architect. All rights reserved.',
+        "pt": 'Sopa Architecture Formation. © 2026 <a rel="author" href="https://sophie-pyxis.github.io/">Sophie Pyxis</a>, Principal Data Architect. Todos os direitos reservados.',
     },
     "producao": {"en": "in production", "pt": "em produção"},
     "prontas": {"en": "{feitas} of {total} ready", "pt": "{feitas} de {total} prontas"},

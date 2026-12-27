@@ -1,0 +1,1184 @@
+[nomes]
+banco = "database"
+conta = "account"
+nome = "name"
+fichas = "tokens"
+Ana = "Ana"
+Bento = "Ben"
+Benta = "Benny"
+Caio = "Cal"
+saldos = "balances"
+passar = "transfer"
+de = "giver"
+para = "receiver"
+quantia = "amount"
+falha = "failure"
+estoque = "stock"
+produto = "product"
+quantidade = "quantity"
+mover = "move"
+loja = "shop"
+deposito = "warehouse"
+lugar = "place"
+quantas = "how_many"
+pedido = "booking"
+itens = "items"
+item = "item"
+gravar = "save"
+total = "total"
+pao = "bread"
+cafe = "coffee"
+bolo = "cake"
+contar = "count"
+assento = "seat"
+livre = "free"
+reservar = "reserve"
+numero = "number"
+numeros = "numbers"
+aluno = "student"
+nota = "mark"
+notas = "marks"
+importar = "load"
+linhas = "lines"
+linha = "line"
+valor = "value"
+recusadas = "refused"
+cada_uma = "one_by_one"
+pontos = "points"
+premiar = "reward"
+nomes = "names"
+avisos = "messages"
+dias = "days"
+erro = "error"
+historico = "history"
+comprar = "buy"
+carrinho = "basket"
+vendas = "sales"
+venda = "sale"
+tarefa = "task"
+arquivo = "archive"
+titulo = "title"
+feita = "done"
+arquivar = "archive_done"
+copiadas = "copied"
+apagadas = "deleted"
+limite = "limit"
+transacao = "transaction"
+executar = "run"
+comandos = "commands"
+comando = "command"
+ensaio = "rehearsal"
+aplicar = "apply"
+mexidas = "touched"
+resultado = "result"
+lixo = "bins"
+pratos = "dishes"
+roupa = "laundry"
+tirar = "take"
+por = "add"
+Rui = "Rui"
+todos = "everyone"
+"a luz caiu" = "the power went out"
+"faltou estoque" = "not enough stock"
+"fichas insuficientes" = "not enough tokens"
+"quem recebe não existe" = "the receiver does not exist"
+"cópia incompleta" = "incomplete copy"
+"quantidade inválida" = "invalid quantity"
+"não existe" = "does not exist"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.commit()
+falha = True
+
+def saldos():
+    return dict(banco.execute("SELECT nome, fichas FROM conta ORDER BY nome"))
+
+try:
+    banco.execute("UPDATE conta SET fichas = fichas - 80 WHERE nome = 'Ana'")
+    if falha:
+        raise RuntimeError("a luz caiu")
+    banco.execute("UPDATE conta SET fichas = fichas + 80 WHERE nome = 'Bento'")
+except RuntimeError as erro:
+    print(erro)
+print(saldos())
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.commit()
+falha = True
+
+def saldos():
+    return dict(banco.execute("SELECT nome, fichas FROM conta ORDER BY nome"))
+
+try:
+    with banco:
+        banco.execute("UPDATE conta SET fichas = fichas - 80 WHERE nome = 'Ana'")
+        if falha:
+            raise RuntimeError("a luz caiu")
+        banco.execute("UPDATE conta SET fichas = fichas + 80 WHERE nome = 'Bento'")
+except RuntimeError as erro:
+    print(erro)
+print(saldos())
+'''
+[[exercicios.casos]]
+espera = { 'saldos()' = '{"Ana": 100, "Bento": 0}', 'banco.in_transaction' = 'False' }
+[[exercicios.casos]]
+da = { falha = 'False' }
+espera = { 'saldos()' = '{"Ana": 20, "Bento": 80}', 'banco.in_transaction' = 'False' }
+[exercicios.pt]
+titulo = "Um pacote só"
+pedido = "A luz cai entre as duas escritas e Ana perde 80 fichas. Ponha as duas escritas em uma transação, com `with banco:`."
+dica = "O `with` fica dentro do `try`, e as duas escritas, com a falha no meio, ficam dentro do `with`."
+explica = "Sem o `with`, o caso que dá certo também estava errado: nada era confirmado, e o rascunho sumiria ao fechar. `in_transaction` mostra isso. O `with` da conexão resolve os dois finais, o bom e o ruim."
+[exercicios.en]
+titulo = "A single package"
+pedido = "The power goes out between the two writes and Ana loses 80 tokens. Put both writes in one transaction, using `with database:`."
+dica = "The `with` goes inside the `try`, and both writes, with the failure in between, go inside the `with`."
+explica = "Without the `with`, the case that works was wrong too: nothing was confirmed, and the draft would vanish on closing. `in_transaction` shows that. The connection's `with` handles both endings, the good one and the bad one."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE estoque (lugar TEXT, quantidade INTEGER)")
+banco.execute("INSERT INTO estoque VALUES ('deposito', 10), ('loja', 2)")
+banco.commit()
+
+tirar = "UPDATE estoque SET quantidade = quantidade - ? WHERE lugar = 'deposito'"
+por = "UPDATE estoque SET quantidade = quantidade + ? WHERE lugar = 'loja'"
+
+def mover(quantidade, falha=False):
+    try:
+        banco.execute(tirar, (quantidade,))
+        if falha:
+            raise RuntimeError("a luz caiu")
+        banco.execute(por, (quantidade,))
+        return True
+    except RuntimeError:
+        return False
+
+print(mover(4))
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE estoque (lugar TEXT, quantidade INTEGER)")
+banco.execute("INSERT INTO estoque VALUES ('deposito', 10), ('loja', 2)")
+banco.commit()
+
+tirar = "UPDATE estoque SET quantidade = quantidade - ? WHERE lugar = 'deposito'"
+por = "UPDATE estoque SET quantidade = quantidade + ? WHERE lugar = 'loja'"
+
+def mover(quantidade, falha=False):
+    try:
+        banco.execute(tirar, (quantidade,))
+        if falha:
+            raise RuntimeError("a luz caiu")
+        banco.execute(por, (quantidade,))
+        banco.commit()
+        return True
+    except RuntimeError:
+        banco.rollback()
+        return False
+
+print(mover(4))
+'''
+[[exercicios.casos]]
+espera = { 'banco.in_transaction' = 'False', 'banco.execute("SELECT quantidade FROM estoque ORDER BY quantidade").fetchall()' = '[(6,), (6,)]' }
+[[exercicios.casos]]
+espera = { 'mover(1, falha=True)' = 'False', 'banco.execute("SELECT sum(quantidade) FROM estoque").fetchone()' = '(12,)', 'banco.in_transaction' = 'False' }
+[[exercicios.casos]]
+espera = { 'mover(6)' = 'True', 'banco.execute("SELECT quantidade FROM estoque ORDER BY quantidade").fetchall()' = '[(0,), (12,)]' }
+[exercicios.pt]
+titulo = "Os dois finais, à mão"
+pedido = "Desta vez sem `with`. Complete `mover`: confirme quando as duas escritas derem certo e desfaça quando houver falha."
+dica = "São duas linhas: `commit()` antes de devolver `True` e `rollback()` antes de devolver `False`."
+explica = "É o que o `with` faz por você, com uma diferença: ele desfaz diante de qualquer exceção, e este `except` só pega uma. Um erro de outro tipo deixaria o rascunho aberto. Prefira o `with` e guarde a forma manual para ler código antigo."
+[exercicios.en]
+titulo = "Both endings, by hand"
+pedido = "No `with` this time. Complete `move`: confirm when both writes work and undo when there is a failure."
+dica = "It takes two lines: `commit()` before returning `True` and `rollback()` before returning `False`."
+explica = "This is what `with` does for you, with one difference: it undoes on any exception, and this `except` catches only one. An error of another type would leave the draft open. Prefer `with`, and keep the manual form for reading old code."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE item (nome TEXT, quantidade INTEGER)")
+
+def gravar(itens):
+    try:
+        for nome, quantidade in itens:
+            if quantidade <= 0:
+                raise ValueError("quantidade inválida")
+            with banco:
+                banco.execute("INSERT INTO item VALUES (?, ?)", (nome, quantidade))
+        return "salvo"
+    except ValueError as erro:
+        return str(erro)
+
+def contar():
+    return banco.execute("SELECT count(*) FROM item").fetchone()[0]
+
+print(gravar([("pao", 2), ("cafe", 0)]), contar())
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE item (nome TEXT, quantidade INTEGER)")
+
+def gravar(itens):
+    try:
+        with banco:
+            for nome, quantidade in itens:
+                if quantidade <= 0:
+                    raise ValueError("quantidade inválida")
+                banco.execute("INSERT INTO item VALUES (?, ?)", (nome, quantidade))
+        return "salvo"
+    except ValueError as erro:
+        return str(erro)
+
+def contar():
+    return banco.execute("SELECT count(*) FROM item").fetchone()[0]
+
+print(gravar([("pao", 2), ("cafe", 0)]), contar())
+'''
+nomes = { "salvo" = "saved" }
+[[exercicios.casos]]
+espera = { 'contar()' = '0' }
+[[exercicios.casos]]
+espera = { 'gravar([("pao", 2), ("cafe", 1)])' = '"salvo"', 'contar()' = '2' }
+[[exercicios.casos]]
+espera = { 'gravar([("pao", 1), ("bolo", 1), ("cafe", -1)])' = '"quantidade inválida"', 'contar()' = '0' }
+[[exercicios.casos]]
+espera = { 'gravar([])' = '"salvo"', 'contar()' = '0' }
+[exercicios.pt]
+titulo = "O pedido inteiro ou nada"
+pedido = "Um item inválido no fim da lista deixa os anteriores gravados. Mude o lugar do `with banco:` para que o pedido inteiro seja uma transação."
+dica = "Hoje há uma transação por item. O `with` precisa abraçar o laço, não ficar dentro dele."
+explica = "O tamanho da transação é uma decisão de negócio: aqui o fato é o pedido, não o item. Conferir a lista toda antes de gravar também ajudaria, mas não protege contra uma queda no meio das escritas."
+[exercicios.en]
+titulo = "The whole order or nothing"
+pedido = "An invalid item at the end of the list leaves the earlier ones saved. Move the `with database:` so that the whole order is one transaction."
+dica = "Today there is one transaction per item. The `with` has to embrace the loop, not sit inside it."
+explica = "The size of the transaction is a business decision: here the fact is the order, not the item. Checking the whole list before saving would help too, but it does not protect you from a crash in the middle of the writes."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE assento (numero INTEGER, livre INTEGER)")
+banco.execute("INSERT INTO assento VALUES (1, 1), (2, 1), (3, 0), (4, 1)")
+banco.commit()
+
+def reservar(numeros):
+    try:
+        with banco:
+            for numero in numeros:
+                comando = "UPDATE assento SET livre = 0 WHERE numero = ? AND livre = 1"
+                banco.execute(comando, (numero,))
+        return True
+    except ValueError:
+        return False
+
+print(reservar([1, 2]))
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE assento (numero INTEGER, livre INTEGER)")
+banco.execute("INSERT INTO assento VALUES (1, 1), (2, 1), (3, 0), (4, 1)")
+banco.commit()
+
+def reservar(numeros):
+    try:
+        with banco:
+            for numero in numeros:
+                comando = "UPDATE assento SET livre = 0 WHERE numero = ? AND livre = 1"
+                if banco.execute(comando, (numero,)).rowcount != 1:
+                    raise ValueError(numero)
+        return True
+    except ValueError:
+        return False
+
+print(reservar([1, 2]))
+'''
+[[exercicios.casos]]
+espera = { 'reservar([4, 3])' = 'False', 'banco.execute("SELECT livre FROM assento WHERE numero = 4").fetchone()' = '(1,)' }
+[[exercicios.casos]]
+espera = { 'reservar([1])' = 'False', 'reservar([4])' = 'True' }
+[[exercicios.casos]]
+espera = { 'reservar([4, 99])' = 'False', 'reservar([4, 4])' = 'False', "banco.execute('SELECT sum(livre) FROM assento').fetchone()" = '(1,)' }
+[exercicios.pt]
+titulo = "Lugares lado a lado"
+pedido = "O grupo só quer ir se conseguir todos os lugares. Um `UPDATE` que não acha assento livre mexe em 0 linhas e não reclama. Faça `reservar(numeros)` desfazer tudo nesse caso."
+dica = "Confira `rowcount` depois de cada escrita e lance `ValueError` quando não for 1."
+explica = "Para o banco, mexer em nenhuma linha é um sucesso. Quem sabe que isso é um problema é a sua regra, e o erro lançado é o jeito de contar ao `with`. A condição `livre = 1` dentro do comando confere e reserva em um passo só."
+[exercicios.en]
+titulo = "Seats side by side"
+pedido = "The group only wants to go if it can get every seat. An `UPDATE` that finds no free seat touches 0 rows and does not complain. Make `reserve(numbers)` undo everything in that case."
+dica = "Check `rowcount` after each write and raise `ValueError` when it is not 1."
+explica = "For the database, touching no rows is a success. Your rule is what knows that this is a problem, and raising the error is how you tell the `with`. The condition `free = 1` inside the command checks and reserves in a single step."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE nota (aluno TEXT, valor INTEGER)")
+
+def importar(linhas):
+    for linha in linhas:
+        aluno, valor = linha.split(",")
+        if valor.isdigit():
+            banco.execute("INSERT INTO nota VALUES (?, ?)", (aluno, int(valor)))
+    banco.commit()
+    return len(linhas)
+
+def contar():
+    return banco.execute("SELECT count(*) FROM nota").fetchone()[0]
+
+print(importar(["Ana,8", "Bento,sete"]), contar())
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE nota (aluno TEXT, valor INTEGER)")
+
+def importar(linhas):
+    try:
+        with banco:
+            for linha in linhas:
+                aluno, valor = linha.split(",")
+                banco.execute("INSERT INTO nota VALUES (?, ?)", (aluno, int(valor)))
+        return len(linhas)
+    except ValueError:
+        return 0
+
+def contar():
+    return banco.execute("SELECT count(*) FROM nota").fetchone()[0]
+
+print(importar(["Ana,8", "Bento,sete"]), contar())
+'''
+nomes = { "sete" = "seven" }
+[[exercicios.casos]]
+espera = { 'contar()' = '0' }
+[[exercicios.casos]]
+espera = { 'importar(["Ana,8", "Bento,7"])' = '2', 'contar()' = '2' }
+[[exercicios.casos]]
+espera = { 'importar(["Ana,8", "Bento"])' = '0', 'contar()' = '0' }
+[[exercicios.casos]]
+espera = { 'importar([])' = '0', 'contar()' = '0' }
+[exercicios.pt]
+titulo = "Um arquivo de notas"
+pedido = "O programa pula a linha ruim em silêncio e ainda diz que importou todas. Mude para tudo ou nada: se alguma linha não puder ser lida, nenhuma nota entra e a função devolve 0."
+dica = "Tanto `int` quanto a separação em dois nomes lançam `ValueError`. Deixe o erro sair do `with` e trate do lado de fora."
+explica = "Com tudo ou nada, quem mandou o arquivo pode corrigir e mandar de novo, sem medo de duplicar as linhas boas. Com arquivos enormes o preço é alto, e outra regra pode servir melhor. O próximo exercício faz a escolha contrária."
+[exercicios.en]
+titulo = "A file of marks"
+pedido = "The program skips the bad line in silence and still says that it loaded them all. Change it to all or nothing: if any line cannot be read, no mark goes in and the function returns 0."
+dica = "Both `int` and the split into two names raise `ValueError`. Let the error leave the `with` and handle it outside."
+explica = "With all or nothing, whoever sent the file can correct it and send it again, without fear of duplicating the good lines. With huge files the price is high, and another rule may serve better. The next exercise makes the opposite choice."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE nota (aluno TEXT, valor INTEGER)")
+banco.execute("CREATE TABLE total (quantas INTEGER)")
+banco.execute("INSERT INTO total VALUES (0)")
+banco.commit()
+
+def cada_uma(notas):
+    recusadas = []
+    try:
+        with banco:
+            for aluno, valor in notas:
+                banco.execute("UPDATE total SET quantas = quantas + 1")
+                banco.execute("INSERT INTO nota VALUES (?, ?)", (aluno, int(valor)))
+    except ValueError:
+        recusadas.append(aluno)
+    return recusadas
+
+def contar():
+    return banco.execute("SELECT quantas, (SELECT count(*) FROM nota) FROM total").fetchone()
+
+print(cada_uma([("Ana", "8"), ("Bento", "x"), ("Caio", "6")]), contar())
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE nota (aluno TEXT, valor INTEGER)")
+banco.execute("CREATE TABLE total (quantas INTEGER)")
+banco.execute("INSERT INTO total VALUES (0)")
+banco.commit()
+
+def cada_uma(notas):
+    recusadas = []
+    for aluno, valor in notas:
+        try:
+            with banco:
+                banco.execute("UPDATE total SET quantas = quantas + 1")
+                banco.execute("INSERT INTO nota VALUES (?, ?)", (aluno, int(valor)))
+        except ValueError:
+            recusadas.append(aluno)
+    return recusadas
+
+def contar():
+    return banco.execute("SELECT quantas, (SELECT count(*) FROM nota) FROM total").fetchone()
+
+print(cada_uma([("Ana", "8"), ("Bento", "x"), ("Caio", "6")]), contar())
+'''
+[[exercicios.casos]]
+espera = { 'contar()' = '(2, 2)' }
+[[exercicios.casos]]
+espera = { 'cada_uma([("Rui", "x"), ("Ana", "")])' = '["Rui", "Ana"]', 'contar()' = '(2, 2)' }
+[[exercicios.casos]]
+espera = { 'cada_uma([])' = '[]', 'cada_uma([("Rui", "5")])' = '[]', 'contar()' = '(3, 3)' }
+[exercicios.pt]
+titulo = "Aproveitar as linhas boas"
+pedido = "Agora a regra é outra: cada nota é um fato independente. As boas ficam, e as ruins voltam em uma lista com os nomes. A contagem em `total` precisa continuar igual ao número de notas."
+dica = "Troque a ordem: o laço por fora, e o `try` com o `with` por dentro, um para cada nota."
+explica = "Continua havendo transação, só que menor: a nota e a contagem dela andam juntas. O preço é um `commit` por linha, que em disco custa tempo. Lotes de algumas centenas são um meio-termo comum."
+[exercicios.en]
+titulo = "Keep the good lines"
+pedido = "Now the rule is different: each mark is an independent fact. The good ones stay, and the bad ones come back as a list of names. The count in `total` has to stay equal to the number of marks."
+dica = "Swap the order: the loop outside, and the `try` with the `with` inside, one for each mark."
+explica = "There is still a transaction, only a smaller one: the mark and its count go together. The price is one `commit` per line, which costs time on disk. Batches of a few hundred are a common middle ground."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.commit()
+
+def saldos():
+    return dict(banco.execute("SELECT nome, fichas FROM conta ORDER BY nome"))
+
+def premiar(nomes, pontos):
+    antes = banco.execute("SELECT sum(fichas) FROM conta").fetchone()[0]
+    try:
+        with banco:
+            for nome in nomes:
+                comando = "UPDATE conta SET fichas = fichas + ? WHERE nome = ?"
+                banco.execute(comando, (pontos, nome))
+        return True
+    except ValueError:
+        return False
+
+print(premiar(["Ana", "Bento"], 5))
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.commit()
+
+def saldos():
+    return dict(banco.execute("SELECT nome, fichas FROM conta ORDER BY nome"))
+
+def premiar(nomes, pontos):
+    antes = banco.execute("SELECT sum(fichas) FROM conta").fetchone()[0]
+    try:
+        with banco:
+            for nome in nomes:
+                comando = "UPDATE conta SET fichas = fichas + ? WHERE nome = ?"
+                banco.execute(comando, (pontos, nome))
+            depois = banco.execute("SELECT sum(fichas) FROM conta").fetchone()[0]
+            if depois != antes + pontos * len(nomes):
+                raise ValueError("não existe")
+        return True
+    except ValueError:
+        return False
+
+print(premiar(["Ana", "Bento"], 5))
+'''
+nomes = { "antes" = "before", "depois" = "after" }
+[[exercicios.casos]]
+espera = { 'saldos()' = '{"Ana": 105, "Bento": 5}' }
+[[exercicios.casos]]
+espera = { 'premiar(["Ana", "Benta"], 5)' = 'False', 'saldos()' = '{"Ana": 105, "Bento": 5}' }
+[[exercicios.casos]]
+espera = { 'premiar([], 5)' = 'True', 'premiar(["Bento", "Bento"], 1)' = 'True', 'saldos()' = '{"Ana": 105, "Bento": 7}' }
+[exercicios.pt]
+titulo = "Conferir a soma antes de fechar"
+pedido = "Além de conferir cada linha, dá para conferir o conjunto. Antes de sair do `with`, some as fichas de novo. Se o total não for o esperado, lance `ValueError` para desfazer."
+dica = "O esperado é o total de `antes` mais os pontos vezes a quantidade de nomes. A própria transação já enxerga as novas fichas."
+explica = "Uma verdade que vale antes e depois de cada operação se chama invariante. Conferir a soma pega defeitos que ninguém previu, até em outro trecho da transação. Em uma tabela grande, somar tudo a cada vez pesa, e a conferência vira uma tarefa à parte."
+[exercicios.en]
+titulo = "Check the sum before closing"
+pedido = "As well as checking each row, you can check the whole. Before leaving the `with`, add up the tokens again. If the total is not what you expected, raise `ValueError` to undo."
+dica = "What you expect is the total from `before` plus the points times the number of names. The transaction itself already sees the new tokens."
+explica = "A truth that holds before and after every operation is called an invariant. Checking the sum catches faults nobody foresaw, even in another part of the transaction. In a large table, adding everything up each time is heavy, and the check becomes a separate task."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.commit()
+
+def saldos():
+    return dict(banco.execute("SELECT nome, fichas FROM conta ORDER BY nome"))
+
+def passar(de, para, quantia, falha=False):
+    try:
+        with banco:
+            banco.execute("UPDATE conta SET fichas = fichas - ? WHERE nome = ?", (quantia, de))
+            banco.commit()
+            if falha:
+                raise RuntimeError("a luz caiu")
+            banco.execute("UPDATE conta SET fichas = fichas + ? WHERE nome = ?", (quantia, para))
+    except RuntimeError:
+        return "desfeito"
+    return "feito"
+
+print(passar("Ana", "Bento", 30, falha=True), saldos())
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.commit()
+
+def saldos():
+    return dict(banco.execute("SELECT nome, fichas FROM conta ORDER BY nome"))
+
+def passar(de, para, quantia, falha=False):
+    try:
+        with banco:
+            banco.execute("UPDATE conta SET fichas = fichas - ? WHERE nome = ?", (quantia, de))
+            if falha:
+                raise RuntimeError("a luz caiu")
+            banco.execute("UPDATE conta SET fichas = fichas + ? WHERE nome = ?", (quantia, para))
+    except RuntimeError:
+        return "desfeito"
+    return "feito"
+
+print(passar("Ana", "Bento", 30, falha=True), saldos())
+'''
+nomes = { "desfeito" = "undone", "feito" = "done" }
+[[exercicios.casos]]
+espera = { 'saldos()' = '{"Ana": 100, "Bento": 0}' }
+[[exercicios.casos]]
+espera = { 'passar("Ana", "Bento", 30)' = '"feito"', 'saldos()' = '{"Ana": 70, "Bento": 30}' }
+[[exercicios.casos]]
+espera = { 'passar("Bento", "Ana", 0, falha=True)' = '"desfeito"', 'saldos()' = '{"Ana": 100, "Bento": 0}' }
+[exercicios.pt]
+titulo = "O commit no lugar errado"
+pedido = "Há um `with`, há um `except`, e mesmo assim as fichas somem quando a luz cai. Ache a linha que encerra a transação cedo demais e conserte `passar`."
+dica = "Dentro do `with banco:`, quem confirma é o próprio `with`, na saída."
+explica = "Depois do `commit()`, o que resta no bloco é outra transação, só com a segunda metade. Este erro costuma vir escondido em uma função auxiliar que confirma por conta própria. Uma boa regra: quem abre a transação é quem a fecha."
+[exercicios.en]
+titulo = "The commit in the wrong place"
+pedido = "There is a `with`, there is an `except`, and even so the tokens vanish when the power goes out. Find the line that ends the transaction too early and fix `transfer`."
+dica = "Inside `with database:`, the one that confirms is the `with` itself, on the way out."
+explica = "After `commit()`, what remains in the block is another transaction, holding only the second half. This mistake often hides in a helper function that confirms on its own. A good rule: whoever opens the transaction is the one who closes it."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.commit()
+
+def saldos():
+    return dict(banco.execute("SELECT nome, fichas FROM conta ORDER BY nome"))
+
+def passar(de, para, quantia):
+    with banco:
+        try:
+            banco.execute("UPDATE conta SET fichas = fichas - ? WHERE nome = ?", (quantia, de))
+            por = "UPDATE conta SET fichas = fichas + ? WHERE nome = ?"
+            if banco.execute(por, (quantia, para)).rowcount != 1:
+                raise ValueError("quem recebe não existe")
+        except ValueError as erro:
+            return str(erro)
+    return "feito"
+
+print(passar("Ana", "Benta", 30), saldos())
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.commit()
+
+def saldos():
+    return dict(banco.execute("SELECT nome, fichas FROM conta ORDER BY nome"))
+
+def passar(de, para, quantia):
+    try:
+        with banco:
+            banco.execute("UPDATE conta SET fichas = fichas - ? WHERE nome = ?", (quantia, de))
+            por = "UPDATE conta SET fichas = fichas + ? WHERE nome = ?"
+            if banco.execute(por, (quantia, para)).rowcount != 1:
+                raise ValueError("quem recebe não existe")
+    except ValueError as erro:
+        return str(erro)
+    return "feito"
+
+print(passar("Ana", "Benta", 30), saldos())
+'''
+nomes = { "feito" = "done" }
+[[exercicios.casos]]
+espera = { 'saldos()' = '{"Ana": 100, "Bento": 0}' }
+[[exercicios.casos]]
+espera = { 'passar("Ana", "Bento", 30)' = '"feito"', 'saldos()' = '{"Ana": 70, "Bento": 30}' }
+[[exercicios.casos]]
+espera = { 'passar("Bento", "Benta", 1)' = '"quem recebe não existe"', 'saldos()' = '{"Ana": 100, "Bento": 0}' }
+[exercicios.pt]
+titulo = "A exceção que o with não viu"
+pedido = "A função percebe que Benta não existe, devolve a mensagem certa e, ainda assim, Ana perde 30 fichas. Conserte `passar` sem mudar as mensagens."
+dica = "O `with` só desfaz se a exceção sair dele. Veja qual dos dois está por dentro, o `try` ou o `with`."
+explica = "Com o `try` por dentro, o erro morre antes de chegar ao `with`, que conclui que deu tudo certo e confirma. Um `return` no meio do bloco também conta como saída normal. Trate do lado de fora, ou lance de novo com `raise`."
+[exercicios.en]
+titulo = "The exception the with never saw"
+pedido = "The function notices that Benny does not exist, returns the right message and, even so, Ana loses 30 tokens. Fix `transfer` without changing the messages."
+dica = "The `with` only undoes if the exception leaves it. See which of the two is on the inside, the `try` or the `with`."
+explica = "With the `try` on the inside, the error dies before it reaches the `with`, which concludes that all went well and confirms. A `return` in the middle of the block also counts as a normal exit. Handle it outside, or raise it again with `raise`."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE pedido (nome TEXT, dias INTEGER)")
+avisos = []
+
+def reservar(nome, dias):
+    try:
+        with banco:
+            banco.execute("INSERT INTO pedido VALUES (?, ?)", (nome, dias))
+            avisos.append(nome)
+            if dias > 15:
+                raise ValueError(dias)
+    except ValueError:
+        return False
+    return True
+
+print(reservar("Ana", 7), reservar("Bento", 30), avisos)
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE pedido (nome TEXT, dias INTEGER)")
+avisos = []
+
+def reservar(nome, dias):
+    try:
+        with banco:
+            banco.execute("INSERT INTO pedido VALUES (?, ?)", (nome, dias))
+            if dias > 15:
+                raise ValueError(dias)
+    except ValueError:
+        return False
+    avisos.append(nome)
+    return True
+
+print(reservar("Ana", 7), reservar("Bento", 30), avisos)
+'''
+[[exercicios.casos]]
+espera = { avisos = '["Ana"]', 'banco.execute("SELECT nome FROM pedido").fetchall()' = '[("Ana",)]' }
+[[exercicios.casos]]
+espera = { 'reservar("Caio", 16)' = 'False', 'reservar("Caio", 15)' = 'True', avisos = '["Ana", "Caio"]' }
+[exercicios.pt]
+titulo = "O aviso que não volta atrás"
+pedido = "Bento recebeu a mensagem de reserva confirmada, mas a reserva dele foi desfeita. Aqui a lista `avisos` faz o papel do envio de mensagens. Conserte `reservar` para avisar só o que foi confirmado."
+dica = "O banco não desfaz o que acontece fora dele. Avise depois que o `with` terminar bem."
+explica = "Sobra um risco menor: o programa pode cair entre a confirmação e o aviso, e a pessoa fica sem mensagem. Para não perder nenhum, grava-se o aviso em uma tabela na mesma transação, e outro programa envia depois. Esse desenho se chama outbox."
+[exercicios.en]
+titulo = "The message that cannot be taken back"
+pedido = "Ben received the message saying his booking was confirmed, but the booking was undone. Here the `messages` list plays the part of sending messages. Fix `reserve` so that it announces only what was confirmed."
+dica = "The database does not undo what happens outside it. Send the message after the `with` has ended well."
+explica = "A smaller risk remains: the program may crash between the confirmation and the message, and the person hears nothing. To lose none, you save the message in a table within the same transaction, and another program sends it later. That design is called an outbox."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE estoque (produto TEXT, quantidade INTEGER)")
+banco.execute("CREATE TABLE venda (produto TEXT, quantidade INTEGER)")
+banco.execute("INSERT INTO estoque VALUES ('bolo', 1), ('cafe', 9), ('pao', 5)")
+banco.commit()
+
+def comprar(carrinho):
+    return "feito"
+
+def estoque():
+    return dict(banco.execute("SELECT produto, quantidade FROM estoque"))
+
+def vendas():
+    return banco.execute("SELECT count(*) FROM venda").fetchone()[0]
+
+print(comprar({"pao": 2, "cafe": 1}))
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE estoque (produto TEXT, quantidade INTEGER)")
+banco.execute("CREATE TABLE venda (produto TEXT, quantidade INTEGER)")
+banco.execute("INSERT INTO estoque VALUES ('bolo', 1), ('cafe', 9), ('pao', 5)")
+banco.commit()
+
+def comprar(carrinho):
+    tirar = "UPDATE estoque SET quantidade = quantidade - ? WHERE produto = ? AND quantidade >= ?"
+    try:
+        with banco:
+            for produto, quantas in carrinho.items():
+                if banco.execute(tirar, (quantas, produto, quantas)).rowcount != 1:
+                    raise ValueError(f"faltou estoque: {produto}")
+                banco.execute("INSERT INTO venda VALUES (?, ?)", (produto, quantas))
+        return "feito"
+    except ValueError as erro:
+        return str(erro)
+
+def estoque():
+    return dict(banco.execute("SELECT produto, quantidade FROM estoque"))
+
+def vendas():
+    return banco.execute("SELECT count(*) FROM venda").fetchone()[0]
+
+print(comprar({"pao": 2, "cafe": 1}))
+'''
+nomes = { "feito" = "done" }
+[[exercicios.casos]]
+espera = { 'estoque()' = '{"bolo": 1, "cafe": 8, "pao": 3}', 'vendas()' = '2' }
+[[exercicios.casos]]
+espera = { 'comprar({"pao": 1, "bolo": 2})' = '"faltou estoque: bolo"', 'estoque()' = '{"bolo": 1, "cafe": 8, "pao": 3}', 'vendas()' = '2' }
+[[exercicios.casos]]
+espera = { 'comprar({"bolo": 1})' = '"feito"', 'estoque()' = '{"bolo": 0, "cafe": 8, "pao": 3}', 'vendas()' = '3' }
+[[exercicios.casos]]
+espera = { 'comprar({"pizza": 1})' = '"faltou estoque: pizza"', 'comprar({})' = '"feito"', 'vendas()' = '2' }
+[exercicios.pt]
+titulo = "O carrinho da cafeteria"
+pedido = "Escreva `comprar(carrinho)`. Para cada produto, baixe o estoque e grave uma linha em `venda`. Se algum produto não tem quantidade suficiente, desfaça tudo e devolva `faltou estoque: ` seguido do nome. Se deu certo, devolva `feito`."
+dica = "Ponha a condição da quantidade no próprio `UPDATE` e confira `rowcount`. O laço inteiro fica dentro do `with`."
+explica = "Ler o estoque primeiro e decidir com `if` deixaria uma brecha entre a leitura e a escrita. Com a condição no comando, conferir e baixar são um ato só. O produto que não existe cai na mesma recusa, sem código a mais."
+[exercicios.en]
+titulo = "The café basket"
+pedido = "Write `buy(basket)`. For each product, take it out of stock and save a row in `sale`. If some product does not have enough, undo everything and return `not enough stock: ` followed by its name. If it worked, return `done`."
+dica = "Put the condition on the quantity in the `UPDATE` itself and check `rowcount`. The whole loop goes inside the `with`."
+explica = "Reading the stock first and deciding with `if` would leave a gap between the read and the write. With the condition in the command, checking and taking are a single act. A product that does not exist meets the same refusal, with no extra code."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.execute("CREATE TABLE historico (de TEXT, para TEXT, quantia INTEGER, resultado TEXT)")
+banco.commit()
+
+def saldos():
+    return dict(banco.execute("SELECT nome, fichas FROM conta ORDER BY nome"))
+
+def passar(de, para, quantia):
+    try:
+        with banco:
+            tirar = "UPDATE conta SET fichas = fichas - ? WHERE nome = ? AND fichas >= ?"
+            por = "UPDATE conta SET fichas = fichas + ? WHERE nome = ?"
+            if banco.execute(tirar, (quantia, de, quantia)).rowcount != 1:
+                raise ValueError("fichas insuficientes")
+            if banco.execute(por, (quantia, para)).rowcount != 1:
+                raise ValueError("quem recebe não existe")
+            banco.execute("INSERT INTO historico VALUES (?, ?, ?, ?)", (de, para, quantia, "feito"))
+        return "feito"
+    except ValueError as erro:
+        return str(erro)
+
+def historico():
+    return [linha[0] for linha in banco.execute("SELECT resultado FROM historico ORDER BY rowid")]
+
+print(passar("Ana", "Bento", 30))
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.execute("CREATE TABLE historico (de TEXT, para TEXT, quantia INTEGER, resultado TEXT)")
+banco.commit()
+
+def saldos():
+    return dict(banco.execute("SELECT nome, fichas FROM conta ORDER BY nome"))
+
+def passar(de, para, quantia):
+    try:
+        with banco:
+            tirar = "UPDATE conta SET fichas = fichas - ? WHERE nome = ? AND fichas >= ?"
+            por = "UPDATE conta SET fichas = fichas + ? WHERE nome = ?"
+            if banco.execute(tirar, (quantia, de, quantia)).rowcount != 1:
+                raise ValueError("fichas insuficientes")
+            if banco.execute(por, (quantia, para)).rowcount != 1:
+                raise ValueError("quem recebe não existe")
+        resultado = "feito"
+    except ValueError as erro:
+        resultado = str(erro)
+    with banco:
+        banco.execute("INSERT INTO historico VALUES (?, ?, ?, ?)", (de, para, quantia, resultado))
+    return resultado
+
+def historico():
+    return [linha[0] for linha in banco.execute("SELECT resultado FROM historico ORDER BY rowid")]
+
+print(passar("Ana", "Bento", 30))
+'''
+nomes = { "feito" = "done", "linha" = "row" }
+[[exercicios.casos]]
+espera = { 'historico()' = '["feito"]', 'saldos()' = '{"Ana": 70, "Bento": 30}' }
+[[exercicios.casos]]
+espera = { 'passar("Ana", "Benta", 10)' = '"quem recebe não existe"', 'historico()' = '["feito", "quem recebe não existe"]', 'saldos()' = '{"Ana": 70, "Bento": 30}' }
+[[exercicios.casos]]
+espera = { 'passar("Ana", "Bento", 71)' = '"fichas insuficientes"', 'passar("Ana", "Bento", 70)' = '"feito"', 'historico()' = '["feito", "fichas insuficientes", "feito"]' }
+[exercicios.pt]
+titulo = "O histórico das tentativas"
+pedido = "A equipe quer saber também das tentativas que falharam. Hoje a linha do histórico é desfeita junto com o resto. Faça `passar` gravar em `historico` toda tentativa, com o resultado, sem deixar de desfazer as fichas."
+dica = "Use duas transações. A primeira move as fichas. A segunda, fora do `try`, grava o que aconteceu."
+explica = "O registro da falha precisa sobreviver a ela, e por isso não pode morar na mesma transação. O preço aparece no sucesso: uma queda entre as duas transações move as fichas sem deixar histórico. Quando isso não é aceitável, o sucesso vai na primeira e só a falha vai à parte."
+[exercicios.en]
+titulo = "The history of attempts"
+pedido = "The team also wants to know about the attempts that failed. Today the history row is undone along with the rest. Make `transfer` save every attempt in `history`, with its result, while still undoing the tokens."
+dica = "Use two transactions. The first moves the tokens. The second, outside the `try`, saves what happened."
+explica = "The record of the failure has to outlive it, so it cannot live in the same transaction. The price shows on success: a crash between the two transactions moves the tokens and leaves no history. When that is not acceptable, the success goes in the first one and only the failure is saved apart."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE tarefa (titulo TEXT, feita INTEGER)")
+banco.execute("CREATE TABLE arquivo (titulo TEXT)")
+banco.execute("INSERT INTO tarefa VALUES ('lixo', 1), ('pratos', 0), ('roupa', 1)")
+banco.commit()
+
+def arquivar(falha=False):
+    apagadas = banco.execute("DELETE FROM tarefa WHERE feita = 1").rowcount
+    banco.commit()
+    if falha:
+        return 0
+    return apagadas
+
+def contar():
+    pergunta = "SELECT (SELECT count(*) FROM tarefa), (SELECT count(*) FROM arquivo)"
+    return banco.execute(pergunta).fetchone()
+
+print(arquivar(falha=True), contar())
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE tarefa (titulo TEXT, feita INTEGER)")
+banco.execute("CREATE TABLE arquivo (titulo TEXT)")
+banco.execute("INSERT INTO tarefa VALUES ('lixo', 1), ('pratos', 0), ('roupa', 1)")
+banco.commit()
+
+def arquivar(falha=False):
+    try:
+        with banco:
+            copiar = "INSERT INTO arquivo SELECT titulo FROM tarefa WHERE feita = 1"
+            copiadas = banco.execute(copiar).rowcount
+            if falha:
+                raise RuntimeError("a luz caiu")
+            apagadas = banco.execute("DELETE FROM tarefa WHERE feita = 1").rowcount
+            if copiadas != apagadas:
+                raise RuntimeError("cópia incompleta")
+        return apagadas
+    except RuntimeError:
+        return 0
+
+def contar():
+    pergunta = "SELECT (SELECT count(*) FROM tarefa), (SELECT count(*) FROM arquivo)"
+    return banco.execute(pergunta).fetchone()
+
+print(arquivar(falha=True), contar())
+'''
+nomes = { "copiar" = "copy", "pergunta" = "question" }
+[[exercicios.casos]]
+espera = { 'contar()' = '(3, 0)' }
+[[exercicios.casos]]
+espera = { 'arquivar()' = '2', 'contar()' = '(1, 2)', 'banco.execute("SELECT titulo FROM arquivo ORDER BY titulo").fetchall()' = "[('lixo',), ('roupa',)]" }
+[[exercicios.casos]]
+espera = { '[arquivar(), arquivar()]' = '[2, 0]', 'contar()' = '(1, 2)' }
+[exercicios.pt]
+titulo = "Mudar de gaveta sem perder nada"
+pedido = "Escreva `arquivar(falha=False)`: copie as tarefas feitas para `arquivo`, apague-as de `tarefa` e devolva quantas foram. Entre os dois passos, lance `RuntimeError` se `falha` for verdadeira. Diante de falha, ou se as quantidades não baterem, desfaça tudo e devolva 0."
+dica = "`INSERT INTO arquivo SELECT titulo FROM tarefa WHERE feita = 1` copia várias linhas de uma vez. As duas escritas têm `rowcount`."
+explica = "Sem transação, a queda no meio deixa a tarefa nas duas tabelas ou em nenhuma, conforme a ordem escolhida. Copiar antes de apagar é o hábito certo quando os dois lados não cabem na mesma transação, como entre dois bancos: repetido é melhor do que perdido."
+[exercicios.en]
+titulo = "Change drawers and lose nothing"
+pedido = "Write `archive_done(failure=False)`: copy the finished tasks into `archive`, delete them from `task` and return how many there were. Between the two steps, raise `RuntimeError` if `failure` is true. On failure, or if the quantities do not match, undo everything and return 0."
+dica = "`INSERT INTO archive SELECT title FROM task WHERE done = 1` copies several rows at once. Both writes have `rowcount`."
+explica = "Without a transaction, a crash in the middle leaves the task in both tables or in neither, depending on the order you chose. Copying before deleting is the right habit when the two sides do not fit in one transaction, as between two databases: repeated is better than lost."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import sqlite3
+from contextlib import contextmanager
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.commit()
+
+def saldos():
+    return dict(banco.execute("SELECT nome, fichas FROM conta ORDER BY nome"))
+
+@contextmanager
+def transacao(banco):
+    yield banco
+
+def executar(comandos):
+    try:
+        with transacao(banco):
+            for comando in comandos:
+                banco.execute(comando)
+        return "feito"
+    except (sqlite3.Error, RuntimeError) as erro:
+        return type(erro).__name__
+
+print(executar(["UPDATE conta SET fichas = 90 WHERE nome = 'Ana'"]))
+'''
+solucao = '''
+import sqlite3
+from contextlib import contextmanager
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.commit()
+
+def saldos():
+    return dict(banco.execute("SELECT nome, fichas FROM conta ORDER BY nome"))
+
+@contextmanager
+def transacao(banco):
+    if banco.in_transaction:
+        raise RuntimeError("já existe um rascunho aberto")
+    try:
+        yield banco
+        banco.commit()
+    except BaseException:
+        banco.rollback()
+        raise
+
+def executar(comandos):
+    try:
+        with transacao(banco):
+            for comando in comandos:
+                banco.execute(comando)
+        return "feito"
+    except (sqlite3.Error, RuntimeError) as erro:
+        return type(erro).__name__
+
+print(executar(["UPDATE conta SET fichas = 90 WHERE nome = 'Ana'"]))
+'''
+nomes = { "feito" = "done", "já existe um rascunho aberto" = "a draft is already open" }
+[[exercicios.casos]]
+espera = { 'saldos()' = '{"Ana": 90, "Bento": 0}', 'banco.in_transaction' = 'False' }
+[[exercicios.casos]]
+espera = { 'executar(["DELETE FROM conta", "SELECT x FROM y"])' = '"OperationalError"', 'saldos()' = '{"Ana": 90, "Bento": 0}', 'banco.in_transaction' = 'False' }
+[[exercicios.casos]]
+espera = { 'banco.execute("DELETE FROM conta").rowcount' = '2', 'executar(["SELECT 1"])' = '"RuntimeError"', 'banco.in_transaction' = 'True', 'banco.rollback()' = 'None', 'saldos()' = '{"Ana": 90, "Bento": 0}' }
+[exercicios.pt]
+titulo = "A sua própria transação"
+pedido = "Escreva `transacao(banco)` com `yield`, sem usar `with banco`. Confirme no sucesso. Em qualquer exceção, desfaça e deixe o erro seguir. Se já há um rascunho aberto, lance `RuntimeError` antes de começar, sem tocar nele."
+dica = "`in_transaction` diz se há rascunho. Dentro do `except`, um `raise` sozinho lança o mesmo erro de novo."
+explica = "A recusa no começo evita um defeito silencioso do `with banco:`: usado por dentro de outro, ele confirma também o trabalho do de fora. `BaseException` inclui a interrupção pelo teclado, e nesse caso desfazer também é o certo."
+[exercicios.en]
+titulo = "Your own transaction"
+pedido = "Write `transaction(database)` with `yield`, without using `with database`. Confirm on success. On any exception, undo and let the error carry on. If a draft is already open, raise `RuntimeError` before starting, without touching it."
+dica = "`in_transaction` says whether there is a draft. Inside `except`, a `raise` on its own raises the same error again."
+explica = "The refusal at the start prevents a silent fault of `with database:`: used inside another one, it also confirms the outer one's work. `BaseException` includes an interruption from the keyboard, and in that case undoing is right too."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.commit()
+
+def saldos():
+    return dict(banco.execute("SELECT nome, fichas FROM conta ORDER BY nome"))
+
+def aplicar(comandos, limite, ensaio=False):
+    return None
+
+todos = [("UPDATE conta SET fichas = fichas + ?", (1,))]
+print(aplicar(todos, limite=2, ensaio=True), saldos())
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (nome TEXT, fichas INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100), ('Bento', 0)")
+banco.commit()
+
+def saldos():
+    return dict(banco.execute("SELECT nome, fichas FROM conta ORDER BY nome"))
+
+def aplicar(comandos, limite, ensaio=False):
+    mexidas = 0
+    try:
+        for comando, valores in comandos:
+            mexidas += banco.execute(comando, valores).rowcount
+        if mexidas > limite:
+            raise ValueError(mexidas)
+    except (sqlite3.Error, ValueError):
+        banco.rollback()
+        return None
+    if ensaio:
+        banco.rollback()
+    else:
+        banco.commit()
+    return mexidas
+
+todos = [("UPDATE conta SET fichas = fichas + ?", (1,))]
+print(aplicar(todos, limite=2, ensaio=True), saldos())
+'''
+nomes = { "valores" = "params", "nada" = "nothing" }
+[[exercicios.casos]]
+espera = { 'aplicar(todos, limite=2, ensaio=True)' = '2', 'saldos()' = '{"Ana": 100, "Bento": 0}', 'banco.in_transaction' = 'False' }
+[[exercicios.casos]]
+espera = { 'aplicar(todos, limite=2)' = '2', 'saldos()' = '{"Ana": 101, "Bento": 1}', 'banco.in_transaction' = 'False' }
+[[exercicios.casos]]
+espera = { 'aplicar(todos, limite=1)' = 'None', 'aplicar([*todos, *todos], limite=3)' = 'None', 'saldos()' = '{"Ana": 100, "Bento": 0}' }
+[[exercicios.casos]]
+espera = { 'aplicar([*todos, ("DELETE FROM nada", ())], limite=9)' = 'None', 'saldos()' = '{"Ana": 100, "Bento": 0}', 'aplicar([], limite=0)' = '0' }
+[exercicios.pt]
+titulo = "Ensaio geral"
+pedido = "Escreva `aplicar(comandos, limite, ensaio=False)`. Cada comando vem com os seus valores. Execute todos e some as linhas mexidas. Erro do banco ou total acima de `limite`: desfaça e devolva `None`. No ensaio, desfaça e devolva o total. Fora dele, confirme e devolva o total."
+dica = "Todo caminho termina em `commit()` ou `rollback()`. Escreva primeiro os três finais e depois o laço."
+explica = "O ensaio roda os comandos de verdade e joga fora o resultado, por isso conta melhor do que qualquer estimativa. Ele também segura as escritas dos outros enquanto dura, e entre o ensaio e a execução os dados podem mudar. O limite protege no segundo momento."
+[exercicios.en]
+titulo = "Dress rehearsal"
+pedido = "Write `apply(commands, limit, rehearsal=False)`. Each command comes with its values. Run them all and add up the rows touched. On a database error, or a total above `limit`, undo and return `None`. In a rehearsal, undo and return the total. Otherwise, confirm and return the total."
+dica = "Every path ends in `commit()` or `rollback()`. Write the three endings first and then the loop."
+explica = "The rehearsal runs the real commands and throws the result away, so it counts better than any estimate. It also holds up other people's writes while it lasts, and between the rehearsal and the real run the data may change. The limit protects you at that second moment."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2043. Simple Bank System"
+url = "https://leetcode.com/problems/simple-bank-system/"
+nivel = 1
+pt = "Recusar a transferência inteira quando a conta não existe ou falta saldo."
+en = "Refuse the whole transfer when the account does not exist or the balance is too low."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2241. Design an ATM Machine"
+url = "https://leetcode.com/problems/design-an-atm-machine/"
+nivel = 2
+pt = "Se não dá para entregar o valor exato, nenhuma nota sai: decida antes de mexer no estado."
+en = "If the exact amount cannot be paid, no note leaves: decide before touching the state."
+[[katas]]
+plataforma = "Exercism"
+titulo = "Bank Account"
+url = "https://exercism.org/tracks/python/exercises/bank-account"
+nivel = 2
+pt = "Saldo que continua certo com recusas e com várias operações ao mesmo tempo."
+en = "A balance that stays right through refusals and several operations at once."
+[[katas]]
+plataforma = "Codewars"
+titulo = "User class for Banking System"
+url = "https://www.codewars.com/kata/5a03af9606d5b65ff7000009"
+nivel = 1
+pt = "Passar valores entre pessoas e recusar sem deixar metade feita."
+en = "Move amounts between people and refuse without leaving half done."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Cancellable Item Transactions"
+url = "https://www.codewars.com/kata/69bf57993a0061ef6d03c095"
+nivel = 2
+pt = "Ler um registro de operações em que algumas cancelam as anteriores."
+en = "Read a log of operations in which some cancel earlier ones."
+[[katas]]
+plataforma = "Codewars"
+titulo = "The Fluent Command Pattern (Transactions)"
+url = "https://www.codewars.com/kata/69f035056e97e1abab605b48"
+nivel = 3
+pt = "Em C#: juntar comandos e desfazer o que já rodou quando um deles falha."
+en = "In C#: gather commands and undo what has already run when one of them fails."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Undo/Redo"
+url = "https://www.codewars.com/kata/531489f2bb244a5b9f00077e"
+nivel = 3
+pt = "Em JavaScript: guardar o valor antigo de cada escrita para poder voltar, como faz um banco."
+en = "In JavaScript: keep the old value of each write so you can go back, as a database does."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Identify and Exclude Reversed Fuel Transactions"
+url = "https://www.codewars.com/kata/64db54b53b93ae00199bb904"
+nivel = 3
+pt = "Em SQL: o que já foi confirmado se corrige com um lançamento contrário, e não com rollback."
+en = "In SQL: what is already confirmed is corrected with an opposite entry, and not with a rollback."
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Simple Text Editor"
+url = "https://www.hackerrank.com/challenges/simple-text-editor/problem"
+nivel = 2
+pt = "Desfazer operações na ordem inversa em que aconteceram."
+en = "Undo operations in the reverse of the order in which they happened."
+[[katas]]
+plataforma = "Kattis"
+titulo = "Undo"
+url = "https://open.kattis.com/problems/undo"
+nivel = 2
+pt = "Voltar ao estado anterior sem copiar tudo a cada passo."
+en = "Return to the previous state without copying everything at each step."

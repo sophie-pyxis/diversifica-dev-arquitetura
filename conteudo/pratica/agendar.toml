@@ -1,0 +1,876 @@
+[nomes]
+caderno = "notebook"
+assinar = "sign"
+tarefa = "task"
+dia = "day"
+copia = "copy"
+tentativas = "attempts"
+resultados = "results"
+'relatório' = "report"
+limpeza = "clean-up"
+segunda = "Monday"
+'terça' = "Tuesday"
+quarta = "Wednesday"
+quinta = "Thursday"
+sexta = "Friday"
+banco = "database"
+comando = "command"
+quem = "who"
+proxima = "next_run"
+proximas = "next_runs"
+agora = "now"
+intervalo = "interval"
+deve_rodar = "should_run"
+marcado = "scheduled"
+ultimo = "last_day"
+trava = "lock"
+ate = "until"
+pegar = "take"
+prazo = "lease"
+renovar = "renew"
+soltar = "release"
+recuperar = "catch_up"
+agenda = "schedule"
+feitos = "done"
+feito = "done"
+hoje = "today"
+validade = "useful_for"
+pendentes = "pending"
+relatorios = "reports"
+de = "for"
+concluir = "finish"
+gravar = "write"
+senha = "token"
+texto = "text"
+arquivo = "storage"
+maior = "highest"
+Arquivo = "Storage"
+aceitos = "accepted"
+pedidos = "requests"
+rodar = "run"
+cai = "crashes"
+caiu = "crashed"
+fez = "did it"
+ocupada = "busy"
+historico = "log"
+minuto = "minute"
+hora = "hour"
+combina = "matches"
+campo = "field"
+roda_em = "runs_at"
+regra = "rule"
+valor = "value"
+horarios = "times"
+horario = "time"
+quantas = "how_many"
+lista = "found"
+simular = "simulate"
+chegadas = "arrivals"
+duracao = "duration"
+comecaram = "started"
+vence = "expires"
+termina = "ends"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+caderno = {}
+
+def assinar(tarefa, dia, copia):
+    caderno[tarefa] = copia
+    return True
+
+tentativas = [("relatório", "segunda", "A"), ("relatório", "segunda", "B"), ("relatório", "terça", "B")]
+resultados = [assinar(*tentativa) for tentativa in tentativas]
+print(resultados)
+'''
+solucao = '''
+caderno = {}
+
+def assinar(tarefa, dia, copia):
+    if (tarefa, dia) in caderno:
+        return False
+    caderno[(tarefa, dia)] = copia
+    return True
+
+tentativas = [("relatório", "segunda", "A"), ("relatório", "segunda", "B"), ("relatório", "terça", "B")]
+resultados = [assinar(*tentativa) for tentativa in tentativas]
+print(resultados)
+'''
+nomes = { tentativa = 'attempt' }
+[[exercicios.casos]]
+espera = { resultados = '[True, False, True]' }
+[[exercicios.casos]]
+da = { tentativas = '[("relatório", "segunda", "A"), ("limpeza", "segunda", "B")]' }
+espera = { resultados = '[True, True]' }
+[[exercicios.casos]]
+da = { tentativas = '[("limpeza", "sexta", "A")] * 3' }
+espera = { resultados = '[True, False, False]', 'len(caderno)' = '1' }
+[exercicios.pt]
+titulo = "Uma assinatura por rodada"
+pedido = "`assinar` devolve `True` para a primeira cópia que assina aquela tarefa naquele dia, e `False` para as outras. Tarefas ou dias diferentes não atrapalham uns aos outros."
+dica = "A chave do dicionário é a tupla `(tarefa, dia)`. Verifique antes de escrever."
+explica = "Este dicionário ensina a regra, mas não serve para duas cópias de verdade: cada uma teria o seu. E mesmo compartilhado, verificar e depois escrever são dois passos, e alguém pode entrar no meio. O banco faz os dois de uma vez."
+[exercicios.en]
+titulo = "One signature per round"
+pedido = "`sign` returns `True` for the first copy to sign that task on that day, and `False` for the others. Different tasks or days do not get in each other's way."
+dica = "The dictionary's key is the tuple `(task, day)`. Check before you write."
+explica = "This dictionary teaches the rule, but it does not work for two real copies: each one would have its own. And even if shared, checking and then writing are two steps, and someone can get in between. The database does both at once."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE caderno (dia TEXT, quem TEXT)")
+
+def assinar(copia, dia):
+    comando = "INSERT OR IGNORE INTO caderno VALUES (?, ?)"
+    return banco.execute(comando, (dia, copia)).rowcount == 1
+
+tentativas = [("A", "segunda"), ("B", "segunda"), ("B", "terça")]
+resultados = [assinar(copia, dia) for copia, dia in tentativas]
+print(resultados)
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE caderno (dia TEXT PRIMARY KEY, quem TEXT)")
+
+def assinar(copia, dia):
+    comando = "INSERT OR IGNORE INTO caderno VALUES (?, ?)"
+    return banco.execute(comando, (dia, copia)).rowcount == 1
+
+tentativas = [("A", "segunda"), ("B", "segunda"), ("B", "terça")]
+resultados = [assinar(copia, dia) for copia, dia in tentativas]
+print(resultados)
+'''
+[[exercicios.casos]]
+espera = { resultados = '[True, False, True]' }
+[[exercicios.casos]]
+da = { tentativas = '[("B", "sexta"), ("A", "sexta"), ("C", "sexta")]' }
+espera = { resultados = '[True, False, False]', 'banco.execute("SELECT * FROM caderno").fetchall()' = '[("sexta", "B")]' }
+[exercicios.pt]
+titulo = "A regra que faltou na tabela"
+pedido = "A função está certa, e mesmo assim as duas cópias assinam a segunda-feira. Mude só a criação da tabela."
+dica = "`INSERT OR IGNORE` só ignora quando a linha nova quebraria uma regra. Qual regra diz que o dia não se repete?"
+explica = "Sem chave, não há conflito, e sem conflito não há o que ignorar. Este defeito passa por qualquer revisão que olhe só o código Python. Quando a proteção mora no banco, revise também a tabela."
+[exercicios.en]
+titulo = "The rule missing from the table"
+pedido = "The function is right, and even so both copies sign Monday. Change only the line that creates the table."
+dica = "`INSERT OR IGNORE` only ignores when the new row would break a rule. Which rule says that the day does not repeat?"
+explica = "With no key there is no conflict, and with no conflict there is nothing to ignore. This fault gets past any review that looks only at the Python code. When the protection lives in the database, review the table too."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+def proxima(agora, intervalo):
+    return agora + intervalo
+
+print(proxima(7, 15), proxima(15, 15))
+'''
+solucao = '''
+def proxima(agora, intervalo):
+    return (agora // intervalo + 1) * intervalo
+
+print(proxima(7, 15), proxima(15, 15))
+'''
+[[exercicios.casos]]
+espera = { 'proxima(7, 15)' = '15', 'proxima(15, 15)' = '30' }
+[[exercicios.casos]]
+espera = { 'proxima(0, 15)' = '15', 'proxima(59, 60)' = '60' }
+[exercicios.pt]
+titulo = "De quinze em quinze minutos"
+pedido = "`proxima(agora, intervalo)` devolve o próximo minuto redondo em que a tarefa roda, sempre depois de `agora`. Com intervalo 15, os minutos são 0, 15, 30 e assim por diante."
+dica = "A divisão inteira diz quantos intervalos completos já passaram. O próximo é um a mais."
+explica = "Somar o intervalo ao horário em que o programa acordou acumula atraso: 7, 22, 37. E duas cópias ligadas em momentos diferentes nunca concordariam sobre qual é a rodada. Com horários redondos, as duas disputam a mesma assinatura."
+[exercicios.en]
+titulo = "Every fifteen minutes"
+pedido = "`next_run(now, interval)` returns the next round minute at which the task runs, always after `now`. With an interval of 15, the minutes are 0, 15, 30 and so on."
+dica = "Integer division says how many complete intervals have passed. The next one is one more."
+explica = "Adding the interval to the time the program woke up builds up delay: 7, 22, 37. And two copies switched on at different moments would never agree on which round it is. With round times, both compete for the same signature."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def deve_rodar(marcado, agora, dia, ultimo):
+    return agora == marcado
+
+print(deve_rodar(420, 423, 10, 9))
+'''
+solucao = '''
+def deve_rodar(marcado, agora, dia, ultimo):
+    return agora >= marcado and ultimo != dia
+
+print(deve_rodar(420, 423, 10, 9))
+'''
+[[exercicios.casos]]
+espera = { 'deve_rodar(420, 420, 10, 9)' = 'True', 'deve_rodar(420, 423, 10, 9)' = 'True' }
+[[exercicios.casos]]
+espera = { 'deve_rodar(420, 419, 10, 9)' = 'False', 'deve_rodar(420, 423, 10, 10)' = 'False' }
+[[exercicios.casos]]
+espera = { 'deve_rodar(420, 600, 1, None)' = 'True' }
+[exercicios.pt]
+titulo = "Acordou três minutos atrasado"
+pedido = "A tarefa roda uma vez por dia, a partir do minuto `marcado` (420 é 7h). O serviço reiniciou e só olhou o relógio às 7h03, e a tarefa ficou sem rodar. Use também `ultimo`, o último dia em que ela rodou, ou `None` se nunca rodou."
+dica = "São duas condições: já passou da hora, e hoje ainda não rodou."
+explica = "Comparar horário com `==` exige que o programa esteja acordado naquele minuto exato. Com `>=` sozinho, rodaria a cada verificação até meia-noite. É a memória do último dia que permite chegar atrasado sem repetir."
+[exercicios.en]
+titulo = "Woke up three minutes late"
+pedido = "The task runs once a day, from the minute `scheduled` onwards (420 is 7 am). The service restarted and only looked at the clock at 7:03, and the task did not run. Use `last_day` too, the last day on which it ran, or `None` if it never has."
+dica = "There are two conditions: the time has passed, and it has not run today."
+explica = "Comparing times with `==` requires the program to be awake in that exact minute. With `>=` alone, it would run at every check until midnight. It is the memory of the last day that lets it arrive late without repeating."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+trava = {"quem": None, "ate": 0}
+
+def pegar(copia, agora, prazo):
+    if trava["quem"] is not None:
+        return False
+    trava["quem"] = copia
+    trava["ate"] = agora + prazo
+    return True
+
+print(pegar("A", 0, 10), pegar("B", 5, 10), pegar("B", 10, 10))
+'''
+solucao = '''
+trava = {"quem": None, "ate": 0}
+
+def pegar(copia, agora, prazo):
+    if agora < trava["ate"]:
+        return False
+    trava["quem"] = copia
+    trava["ate"] = agora + prazo
+    return True
+
+print(pegar("A", 0, 10), pegar("B", 5, 10), pegar("B", 10, 10))
+'''
+[[exercicios.casos]]
+espera = { trava = '{"quem": "B", "ate": 20}', '[pegar("A", 19, 10), pegar("A", 20, 5)]' = '[False, True]' }
+[[exercicios.casos]]
+espera = { '[pegar("C", 99, 1), pegar("D", 100, 1)]' = '[True, True]' }
+[exercicios.pt]
+titulo = "A trava que vence"
+pedido = "A cópia A pegou a trava e caiu. Hoje ninguém mais consegue pegar. Faça a trava valer só até o minuto `ate`: a partir dele, outra cópia pode assumir."
+dica = "Troque a pergunta \"alguém tem?\" por \"ainda está no prazo?\"."
+explica = "O prazo é uma aposta sobre quanto a tarefa demora. Curto demais, duas cópias trabalham juntas; longo demais, uma queda deixa todos parados. Meça a duração real antes de escolher, e dê folga."
+[exercicios.en]
+titulo = "The lock that expires"
+pedido = "Copy A took the lock and crashed. Today nobody else can take it. Make the lock valid only up to the minute `until`: from then on, another copy may take over."
+dica = "Swap the question \"does someone hold it?\" for \"is it still within its time?\"."
+explica = "The lease is a bet on how long the task takes. Too short, and two copies work at once; too long, and one crash leaves everyone waiting. Measure the real duration before you choose, and leave some slack."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+trava = {"quem": None, "ate": 0}
+
+def pegar(copia, agora, prazo):
+    if agora < trava["ate"]:
+        return False
+    trava["quem"] = copia
+    trava["ate"] = agora + prazo
+    return True
+
+def renovar(copia, agora, prazo):
+    trava["ate"] = agora + prazo
+    return True
+
+pegar("A", 0, 10)
+print(renovar("A", 8, 10), trava)
+'''
+solucao = '''
+trava = {"quem": None, "ate": 0}
+
+def pegar(copia, agora, prazo):
+    if agora < trava["ate"]:
+        return False
+    trava["quem"] = copia
+    trava["ate"] = agora + prazo
+    return True
+
+def renovar(copia, agora, prazo):
+    if trava["quem"] != copia or agora >= trava["ate"]:
+        return False
+    trava["ate"] = agora + prazo
+    return True
+
+pegar("A", 0, 10)
+print(renovar("A", 8, 10), trava)
+'''
+[[exercicios.casos]]
+espera = { trava = '{"quem": "A", "ate": 18}', '[renovar("B", 9, 10), trava["ate"]]' = '[False, 18]' }
+[[exercicios.casos]]
+espera = { '[renovar("A", 18, 10), pegar("B", 18, 10), renovar("A", 19, 10)]' = '[False, True, False]' }
+[exercicios.pt]
+titulo = "Pedir mais tempo"
+pedido = "A tarefa demora mais do que o prazo. `renovar` estende a trava a partir de `agora`, mas só para quem é a dona e ainda está dentro do prazo. Nos outros casos, devolva `False` sem mudar nada."
+dica = "Duas razões para recusar: a dona é outra, ou o prazo já acabou."
+explica = "O `False` é a parte útil: ele avisa a cópia lenta que ela perdeu a vez e precisa parar. Um programa que ignora essa resposta segue trabalhando sem trava. Renovar por volta de um terço do prazo deixa tempo para uma ou duas falhas."
+[exercicios.en]
+titulo = "Ask for more time"
+pedido = "The task takes longer than the lease. `renew` extends the lock starting from `now`, but only for its owner and only while still in time. In the other cases, return `False` and change nothing."
+dica = "Two reasons to refuse: the owner is someone else, or time has already run out."
+explica = "The `False` is the useful part: it tells the slow copy that it has lost its turn and must stop. A program that ignores this answer carries on working without a lock. Renewing at around a third of the lease leaves time for one or two failures."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def recuperar(agenda, feitos, hoje, validade):
+    return [dia for dia in agenda if dia not in feitos]
+
+print(recuperar([1, 2, 3, 4, 5, 6], [1, 2], 5, 1))
+'''
+solucao = '''
+def recuperar(agenda, feitos, hoje, validade):
+    return [
+        dia for dia in agenda
+        if dia not in feitos and dia <= hoje and hoje - dia <= validade
+    ]
+
+print(recuperar([1, 2, 3, 4, 5, 6], [1, 2], 5, 1))
+'''
+[[exercicios.casos]]
+espera = { 'recuperar([1, 2, 3, 4, 5, 6], [1, 2], 5, 1)' = '[4, 5]', 'recuperar([1, 2, 3, 4, 5, 6], [1, 2], 5, 30)' = '[3, 4, 5]' }
+[[exercicios.casos]]
+espera = { 'recuperar([1, 2, 3], [], 3, 0)' = '[3]', 'recuperar([1, 2], [1, 2], 9, 30)' = '[]' }
+[exercicios.pt]
+titulo = "O que ainda vale a pena fazer"
+pedido = "O serviço voltou no dia `hoje`. Devolva os dias da agenda que não foram feitos, que já chegaram e que têm no máximo `validade` dias de atraso."
+dica = "Some duas condições à que já existe: o dia não está no futuro, e a diferença até hoje cabe na validade."
+explica = "Um relatório fiscal pode ter validade de 30 dias; um lembrete de consulta, zero. Sem essa regra, um serviço que volta depois de uma semana dispara sete avisos seguidos para a mesma pessoa."
+[exercicios.en]
+titulo = "What is still worth doing"
+pedido = "The service came back on the day `today`. Return the days on the schedule that were not done, that have already arrived and that are at most `useful_for` days late."
+dica = "Add two conditions to the one already there: the day is not in the future, and the gap up to today fits."
+explica = "A tax report may stay useful for 30 days; an appointment reminder, for zero. Without this rule, a service that comes back after a week sends seven notices in a row to the same person."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+pendentes = ["quarta", "quinta", "sexta"]
+hoje = "sexta"
+relatorios = []
+
+for dia in pendentes:
+    relatorios.append(f"relatório de {hoje}")
+print(relatorios)
+'''
+solucao = '''
+pendentes = ["quarta", "quinta", "sexta"]
+hoje = "sexta"
+relatorios = []
+
+for dia in pendentes:
+    relatorios.append(f"relatório de {dia}")
+print(relatorios)
+'''
+[[exercicios.casos]]
+espera = { relatorios = '["relatório de quarta", "relatório de quinta", "relatório de sexta"]' }
+[[exercicios.casos]]
+da = { pendentes = '["segunda"]', hoje = '"terça"' }
+espera = { relatorios = '["relatório de segunda"]' }
+[[exercicios.casos]]
+da = { pendentes = '[]' }
+espera = { relatorios = '[]' }
+[exercicios.pt]
+titulo = "Três relatórios de sexta"
+pedido = "O serviço voltou na sexta e recuperou três dias. Saíram três relatórios, todos com os dados de sexta. Conserte."
+dica = "Qual variável muda a cada volta do laço?"
+explica = "O dia é um dado da tarefa, e não uma leitura do relógio. Escrita assim, a mesma função serve para hoje, para recuperar o passado e para o teste. Procure por \"hoje\" dentro de tarefas agendadas: quase sempre é este defeito esperando um atraso."
+[exercicios.en]
+titulo = "Three reports for Friday"
+pedido = "The service came back on Friday and caught up on three days. Three reports came out, all with Friday's data. Fix it."
+dica = "Which variable changes each time round the loop?"
+explica = "The day is part of the task's data, not a reading of the clock. Written this way, the same function works for today, for catching up on the past and for the test. Search for \"today\" inside scheduled tasks: it is nearly always this fault, waiting for a delay."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+trava = {"quem": None, "ate": 0}
+
+def pegar(copia, agora, prazo):
+    if agora < trava["ate"]:
+        return False
+    trava["quem"] = copia
+    trava["ate"] = agora + prazo
+    return True
+
+def soltar(copia):
+    trava["ate"] = 0
+
+pegar("A", 0, 10)
+pegar("B", 12, 10)
+soltar("A")
+print(trava)
+'''
+solucao = '''
+trava = {"quem": None, "ate": 0}
+
+def pegar(copia, agora, prazo):
+    if agora < trava["ate"]:
+        return False
+    trava["quem"] = copia
+    trava["ate"] = agora + prazo
+    return True
+
+def soltar(copia):
+    if trava["quem"] == copia:
+        trava["ate"] = 0
+
+pegar("A", 0, 10)
+pegar("B", 12, 10)
+soltar("A")
+print(trava)
+'''
+[[exercicios.casos]]
+espera = { trava = '{"quem": "B", "ate": 22}', 'pegar("C", 15, 10)' = 'False' }
+[[exercicios.casos]]
+espera = { '[soltar("B"), pegar("C", 15, 10)]' = '[None, True]' }
+[exercicios.pt]
+titulo = "A soltou a trava de B"
+pedido = "A estava lenta, e o prazo dela venceu. B assumiu no minuto 12. Então A terminou e soltou a trava, que já era de B, e uma terceira cópia entrou. Conserte `soltar`."
+dica = "Antes de soltar, confira de quem é a trava."
+explica = "Este é um defeito clássico de trava em cache compartilhado: apagar a chave sem olhar o dono. No sistema real, conferir e apagar precisam acontecer em um comando só, como um `DELETE` com `WHERE quem = ?`."
+[exercicios.en]
+titulo = "A released B's lock"
+pedido = "A was slow, and its lease ran out. B took over at minute 12. Then A finished and released the lock, which now belonged to B, and a third copy got in. Fix `release`."
+dica = "Before releasing, check who the lock belongs to."
+explica = "This is a classic fault of locks in a shared cache: deleting the key without looking at the owner. In a real system, checking and deleting must happen in a single command, such as a `DELETE` with `WHERE who = ?`."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE caderno (dia TEXT PRIMARY KEY, quem TEXT, ate INTEGER, feito INTEGER)")
+banco.execute("INSERT INTO caderno VALUES ('segunda', '', 0, 0)")
+
+def pegar(copia, dia, agora):
+    comando = """UPDATE caderno SET quem = ?, ate = ? + 10
+                 WHERE dia = ? AND ate <= ?"""
+    return banco.execute(comando, (copia, agora, dia, agora)).rowcount == 1
+
+def concluir(copia, dia):
+    comando = "UPDATE caderno SET feito = 1 WHERE dia = ? AND quem = ?"
+    return banco.execute(comando, (dia, copia)).rowcount == 1
+
+resultados = [pegar("A", "segunda", 0), concluir("A", "segunda"), pegar("B", "segunda", 15)]
+print(resultados)
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE caderno (dia TEXT PRIMARY KEY, quem TEXT, ate INTEGER, feito INTEGER)")
+banco.execute("INSERT INTO caderno VALUES ('segunda', '', 0, 0)")
+
+def pegar(copia, dia, agora):
+    comando = """UPDATE caderno SET quem = ?, ate = ? + 10
+                 WHERE dia = ? AND ate <= ? AND feito = 0"""
+    return banco.execute(comando, (copia, agora, dia, agora)).rowcount == 1
+
+def concluir(copia, dia):
+    comando = "UPDATE caderno SET feito = 1 WHERE dia = ? AND quem = ?"
+    return banco.execute(comando, (dia, copia)).rowcount == 1
+
+resultados = [pegar("A", "segunda", 0), concluir("A", "segunda"), pegar("B", "segunda", 15)]
+print(resultados)
+'''
+[[exercicios.casos]]
+espera = { resultados = '[True, True, False]' }
+[[exercicios.casos]]
+da = { resultados = '[pegar("A", "segunda", 0), pegar("B", "segunda", 5), pegar("B", "segunda", 10), concluir("A", "segunda")]' }
+espera = { resultados = '[True, False, True, False]' }
+[[exercicios.casos]]
+da = { resultados = '[pegar("A", "segunda", 0), concluir("A", "segunda"), pegar("B", "segunda", 9), pegar("B", "terça", 9)]' }
+espera = { resultados = '[True, True, False, False]' }
+[exercicios.pt]
+titulo = "Feito, e feito de novo"
+pedido = "A cópia A fez a tarefa e marcou `feito = 1`. No minuto 15 o prazo já venceu, e B consegue pegar e repetir tudo. Conserte o comando em `pegar`."
+dica = "Falta uma condição no `WHERE`: a tarefa ainda não pode estar feita."
+explica = "Prazo vencido quer dizer duas coisas: a dona caiu, ou a dona terminou. Só a coluna `feito` separa os dois casos. Repare em `concluir`: ela confere o `quem`, então uma cópia que perdeu a vez não marca como pronto o trabalho da outra."
+[exercicios.en]
+titulo = "Done, and done again"
+pedido = "Copy A did the task and set `done = 1`. At minute 15 the lease has expired, and B manages to take it and repeat everything. Fix the command in `take`."
+dica = "A condition is missing from the `WHERE`: the task must not be done yet."
+explica = "An expired lease means one of two things: the owner crashed, or the owner finished. Only the `done` column tells them apart. Notice `finish`: it checks `who`, so an copy that lost its turn does not mark the other's work as complete."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+class Arquivo:
+    def __init__(self):
+        self.maior = 0
+        self.texto = ""
+
+    def gravar(self, senha, texto):
+        self.texto = texto
+        return True
+
+arquivo = Arquivo()
+pedidos = [(1, "A"), (2, "B"), (1, "A")]
+aceitos = [arquivo.gravar(senha, texto) for senha, texto in pedidos]
+print(aceitos, arquivo.texto)
+'''
+solucao = '''
+class Arquivo:
+    def __init__(self):
+        self.maior = 0
+        self.texto = ""
+
+    def gravar(self, senha, texto):
+        if senha < self.maior:
+            return False
+        self.maior = senha
+        self.texto = texto
+        return True
+
+arquivo = Arquivo()
+pedidos = [(1, "A"), (2, "B"), (1, "A")]
+aceitos = [arquivo.gravar(senha, texto) for senha, texto in pedidos]
+print(aceitos, arquivo.texto)
+'''
+[[exercicios.casos]]
+espera = { aceitos = '[True, True, False]', 'arquivo.texto' = '"B"' }
+[[exercicios.casos]]
+da = { pedidos = '[(5, "x"), (5, "y")]' }
+espera = { aceitos = '[True, True]', 'arquivo.texto' = '"y"' }
+[[exercicios.casos]]
+da = { pedidos = '[(3, "x"), (2, "y"), (4, "z")]' }
+espera = { aceitos = '[True, False, True]', 'arquivo.texto' = '"z"' }
+[exercicios.pt]
+titulo = "A senha que só cresce"
+pedido = "A cada vez que alguém pega a trava, recebe uma senha maior que a anterior. A cópia A pausou, perdeu a trava e acordou tentando gravar com a senha antiga. Faça `gravar` recusar qualquer senha menor que a maior já vista. A mesma senha pode gravar várias vezes."
+dica = "Guarde a maior senha em `self.maior` e compare antes de gravar."
+explica = "O nome é *fencing token*, uma senha que serve de cerca. A trava sozinha não protege, porque quem acorda de uma pausa longa ainda acredita ser a dona. Quem consegue barrar é o destino, e por isso a conferência mora nele."
+[exercicios.en]
+titulo = "The token that only grows"
+pedido = "Every time someone takes the lock, they receive a token larger than the previous one. Copy A paused, lost the lock and woke up trying to write with its old token. Make `write` refuse any token smaller than the largest seen so far. The same token may write several times."
+dica = "Keep the largest token in `self.highest` and compare before writing."
+explica = "This is called a fencing token. The lock alone does not protect you, because someone waking from a long pause still believes they own it. The one able to stop them is the destination, and that is why the check lives there."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE caderno (dia TEXT PRIMARY KEY, quem TEXT, ate INTEGER, feito INTEGER)")
+banco.execute("INSERT INTO caderno VALUES ('segunda', '', 0, 0)")
+
+historico = []
+
+def pegar(copia, dia, agora):
+    comando = """UPDATE caderno SET quem = ?, ate = ? + 10
+                 WHERE dia = ? AND feito = 0 AND ate <= ?"""
+    return banco.execute(comando, (copia, agora, dia, agora)).rowcount == 1
+
+def concluir(copia, dia):
+    banco.execute("UPDATE caderno SET feito = 1 WHERE dia = ? AND quem = ?", (dia, copia))
+
+def rodar(copia, dia, agora, cai=False):
+    historico.append(copia)
+    return "fez"
+
+tentativas = [("A", 0, True), ("B", 5, False), ("B", 15, False), ("A", 30, False)]
+resultados = [rodar(copia, "segunda", agora, cai) for copia, agora, cai in tentativas]
+print(resultados, historico)
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE caderno (dia TEXT PRIMARY KEY, quem TEXT, ate INTEGER, feito INTEGER)")
+banco.execute("INSERT INTO caderno VALUES ('segunda', '', 0, 0)")
+
+historico = []
+
+def pegar(copia, dia, agora):
+    comando = """UPDATE caderno SET quem = ?, ate = ? + 10
+                 WHERE dia = ? AND feito = 0 AND ate <= ?"""
+    return banco.execute(comando, (copia, agora, dia, agora)).rowcount == 1
+
+def concluir(copia, dia):
+    banco.execute("UPDATE caderno SET feito = 1 WHERE dia = ? AND quem = ?", (dia, copia))
+
+def rodar(copia, dia, agora, cai=False):
+    if not pegar(copia, dia, agora):
+        return "ocupada"
+    if cai:
+        return "caiu"
+    historico.append(copia)
+    concluir(copia, dia)
+    return "fez"
+
+tentativas = [("A", 0, True), ("B", 5, False), ("B", 15, False), ("A", 30, False)]
+resultados = [rodar(copia, "segunda", agora, cai) for copia, agora, cai in tentativas]
+print(resultados, historico)
+'''
+nomes = { copia = 'copy', caderno = 'notebook' }
+[[exercicios.casos]]
+espera = { resultados = '["caiu", "ocupada", "fez", "ocupada"]', historico = '["B"]' }
+[[exercicios.casos]]
+da = { tentativas = '[("A", 0, False), ("B", 0, False), ("B", 60, False)]' }
+espera = { resultados = '["fez", "ocupada", "ocupada"]', historico = '["A"]' }
+[[exercicios.casos]]
+da = { tentativas = '[("A", 0, True), ("B", 10, True), ("C", 20, False)]' }
+espera = { resultados = '["caiu", "caiu", "fez"]', historico = '["C"]' }
+[exercicios.pt]
+titulo = "Pegar, fazer, concluir"
+pedido = "Escreva `rodar`, que usa as duas funções prontas. Se não conseguir pegar, devolva `\"ocupada\"`. Se `cai` for verdadeiro, devolva `\"caiu\"` depois de pegar e antes de trabalhar. Senão, anote a cópia em `historico`, conclua e devolva `\"fez\"`."
+dica = "Siga a ordem do título. Cada saída antecipada é um `return`."
+explica = "Uma queda pode ser testada como qualquer outra entrada: aqui ela é um parâmetro. Pense também na queda entre anotar e concluir: a tarefa seria feita duas vezes. A trava reduz as repetições, e só uma tarefa que aceita repetição elimina o dano."
+[exercicios.en]
+titulo = "Take, do, finish"
+pedido = "Write `run`, which uses the two functions already there. If it cannot take the task, return `\"busy\"`. If `crashes` is true, return `\"crashed\"` after taking it and before working. Otherwise, note the copy in `log`, finish and return `\"did it\"`."
+dica = "Follow the order in the title. Each early way out is a `return`."
+explica = "A crash can be tested like any other input: here it is a parameter. Think as well about a crash between noting and finishing: the task would be done twice. The lock reduces repeats, and only a task that is safe to repeat removes the harm."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+def combina(campo, valor):
+    return campo == str(valor)
+
+def roda_em(regra, hora, minuto):
+    campo_minuto, campo_hora = regra.split()
+    return combina(campo_minuto, minuto) and combina(campo_hora, hora)
+
+print(roda_em("*/15 7", 7, 30))
+'''
+solucao = '''
+def combina(campo, valor):
+    if campo == "*":
+        return True
+    if campo.startswith("*/"):
+        return valor % int(campo[2:]) == 0
+    return str(valor) in campo.split(",")
+
+def roda_em(regra, hora, minuto):
+    campo_minuto, campo_hora = regra.split()
+    return combina(campo_minuto, minuto) and combina(campo_hora, hora)
+
+print(roda_em("*/15 7", 7, 30))
+'''
+nomes = { campo_minuto = 'minute_field', campo_hora = 'hour_field' }
+[[exercicios.casos]]
+espera = { 'roda_em("*/15 7", 7, 30)' = 'True', 'roda_em("*/15 7", 7, 31)' = 'False', 'roda_em("*/15 7", 8, 30)' = 'False' }
+[[exercicios.casos]]
+espera = { 'roda_em("0,30 *", 23, 30)' = 'True', 'roda_em("0,30 *", 23, 3)' = 'False' }
+[[exercicios.casos]]
+espera = { 'roda_em("5 0", 0, 5)' = 'True', 'roda_em("* *", 13, 59)' = 'True' }
+[exercicios.pt]
+titulo = "Ler uma regra de agenda"
+pedido = "Agendadores no estilo cron usam textos curtos. Aqui a regra tem dois campos, minuto e hora. `*` aceita qualquer valor, `*/15` aceita os múltiplos de 15, e `0,30` aceita os números da lista. Escreva `combina(campo, valor)`."
+dica = "Trate os três formatos nesta ordem: asterisco sozinho, `startswith(\"*/\")` e lista com `split(\",\")`."
+explica = "O cron completo tem cinco campos: dia do mês, mês e dia da semana também entram. Compare pedaços inteiros da lista: `\"3\" in \"0,30\"` seria verdadeiro como texto. E confira o fuso horário do servidor, porque 7h pode não ser a sua 7h."
+[exercicios.en]
+titulo = "Read a scheduling rule"
+pedido = "Cron-style schedulers use short pieces of text. Here the rule has two fields, minute and hour. `*` accepts any value, `*/15` accepts multiples of 15, and `0,30` accepts the numbers in the list. Write `matches(field, value)`."
+dica = "Deal with the three formats in this order: the asterisk alone, `startswith(\"*/\")` and a list with `split(\",\")`."
+explica = "Full cron has five fields: day of the month, month and day of the week count too. Compare whole pieces of the list: `\"3\" in \"0,30\"` would be true as text. And check the server's time zone, because its 7 am may not be your 7 am."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+horarios = ["19:00", "07:00"]
+def proximas(horarios, agora, quantas):
+    pass
+
+print(proximas(horarios, "12:00", 3))
+'''
+solucao = '''
+horarios = ["19:00", "07:00"]
+def proximas(horarios, agora, quantas):
+    lista = []
+    dia = 0
+    while horarios and len(lista) < quantas:
+        for horario in sorted(horarios):
+            if dia > 0 or horario > agora:
+                lista.append((dia, horario))
+        dia += 1
+    return lista[:quantas]
+
+print(proximas(horarios, "12:00", 3))
+'''
+[[exercicios.casos]]
+espera = { 'proximas(horarios, "12:00", 3)' = '[(0, "19:00"), (1, "07:00"), (1, "19:00")]' }
+[[exercicios.casos]]
+espera = { 'proximas(horarios, "19:00", 1)' = '[(1, "07:00")]', 'proximas(horarios, "00:00", 0)' = '[]' }
+[[exercicios.casos]]
+da = { horarios = '[]' }
+espera = { 'proximas(horarios, "12:00", 3)' = '[]' }
+[[exercicios.casos]]
+da = { horarios = '["06:30"]' }
+espera = { 'proximas(horarios, "06:29", 2)' = '[(0, "06:30"), (1, "06:30")]' }
+[exercicios.pt]
+titulo = "Quais são as próximas?"
+pedido = "`horarios` traz as horas do dia em que a tarefa roda, em qualquer ordem. Escreva `proximas(horarios, agora, quantas)`, que devolve pares `(dias a partir de hoje, horário)`, na ordem em que vão acontecer. Só valem horários depois de `agora`. Sem horários, a lista é vazia."
+dica = "Horas escritas como `\"07:00\"` podem ser comparadas como texto. Percorra dia 0, dia 1, dia 2, até juntar o bastante."
+explica = "Mostrar as próximas execuções antes de publicar uma agenda pega o erro que ninguém vê na regra. A comparação de texto só funciona porque a hora tem sempre dois dígitos: `\"7:00\"` viria depois de `\"19:00\"`."
+[exercicios.en]
+titulo = "Which ones come next?"
+pedido = "`times` holds the hours of the day at which the task runs, in any order. Write `next_runs(times, now, how_many)`, which returns pairs `(days from today, time)`, in the order in which they will happen. Only times after `now` count. With no times, the list is empty."
+dica = "Hours written as `\"07:00\"` can be compared as text. Go through day 0, day 1, day 2, until you have gathered enough."
+explica = "Showing the next runs before publishing a schedule catches the mistake nobody sees in the rule. The text comparison only works because the hour always has two digits: `\"7:00\"` would come after `\"19:00\"`."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+chegadas = [("A", 0), ("B", 5), ("C", 12)]
+def simular(chegadas, duracao, prazo):
+    pass
+
+for prazo in [4, 10, 30]:
+    print(prazo, simular(chegadas, 20, prazo))
+'''
+solucao = '''
+chegadas = [("A", 0), ("B", 5), ("C", 12)]
+def simular(chegadas, duracao, prazo):
+    comecaram = []
+    vence = 0
+    termina = None
+    for copia, agora in chegadas:
+        if termina is not None and agora >= termina:
+            break
+        if agora < vence:
+            continue
+        comecaram.append(copia)
+        vence = agora + prazo
+        if termina is None:
+            termina = agora + duracao
+    return comecaram
+
+for prazo in [4, 10, 30]:
+    print(prazo, simular(chegadas, 20, prazo))
+'''
+[[exercicios.casos]]
+espera = { 'simular(chegadas, 20, 4)' = '["A", "B", "C"]', 'simular(chegadas, 20, 10)' = '["A", "C"]', 'simular(chegadas, 20, 30)' = '["A"]' }
+[[exercicios.casos]]
+espera = { 'simular(chegadas, 8, 10)' = '["A"]', 'simular(chegadas, 5, 1)' = '["A"]' }
+[[exercicios.casos]]
+da = { chegadas = '[]' }
+espera = { 'simular(chegadas, 5, 5)' = '[]' }
+[[exercicios.casos]]
+da = { chegadas = '[("A", 0), ("B", 10)]' }
+espera = { 'simular(chegadas, 11, 10)' = '["A", "B"]' }
+[exercicios.pt]
+titulo = "Desafio: o prazo curto demais"
+pedido = "Ninguém cai, mas a tarefa leva `duracao` minutos e a trava vale `prazo` minutos, sem renovação. Cada cópia chega em um minuto, em ordem, e tenta uma vez. Ela começa se a trava estiver vencida e se a tarefa ainda não tiver sido concluída por quem começou primeiro. `simular` devolve os nomes de quem começou."
+dica = "Guarde dois minutos: quando a trava vence e quando o primeiro trabalho termina. O do término só é definido uma vez."
+explica = "Mais de um nome na lista quer dizer trabalho repetido sem nenhuma falha: a tarefa ficou mais lenta que o prazo. Isso costuma aparecer meses depois, quando os dados crescem. Vale um alerta quando a duração passa da metade do prazo."
+[exercicios.en]
+titulo = "Challenge: the lease that is too short"
+pedido = "Nobody crashes, but the task takes `duration` minutes and the lock lasts `lease` minutes, with no renewal. Each copy arrives at a given minute, in order, and tries once. It starts if the lock has expired and if the task has not yet been completed by whoever started first. `simulate` returns the names of those who started."
+dica = "Keep two minutes: when the lock expires and when the first piece of work ends. The end is set only once."
+explica = "More than one name in the list means repeated work with no failure at all: the task only had to become slower than the lease. This tends to show up months later, when the data grows. It is worth an alert when the duration goes past half of the lease."
+
+[[katas]]
+plataforma = "Kattis"
+titulo = "Assigning Workstations"
+url = "https://open.kattis.com/problems/workstations"
+nivel = 3
+pt = "Cada estação se tranca sozinha depois de um tempo sem uso: é a trava com prazo."
+en = "Each workstation locks itself after a time without use: it is the lock with an expiry."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Scheduling (Shortest Job First or SJF)"
+url = "https://www.codewars.com/kata/550cc572b9e7b563be00054f"
+nivel = 2
+pt = "Escolher a próxima tarefa pela duração, e calcular quando a sua termina."
+en = "Choose the next task by its duration, and work out when yours finishes."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Scheduling (Round-Robin)"
+url = "https://www.codewars.com/kata/550cb646b9e7b565d600048a"
+nivel = 2
+pt = "Cada tarefa ganha uma fatia de tempo e volta para o fim da fila."
+en = "Each task gets a slice of time and goes back to the end of the queue."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Operating System Scheduling #1 : FCFS scheduling"
+url = "https://www.codewars.com/kata/5f0ea61fd997db00327e6c25"
+nivel = 1
+pt = "Ordem de chegada: quanto cada tarefa esperou?"
+en = "Order of arrival: how long did each task wait?"
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1834. Single-Threaded CPU"
+url = "https://leetcode.com/problems/single-threaded-cpu/"
+nivel = 2
+pt = "Uma máquina só, tarefas que chegam em horários diferentes e uma regra de desempate."
+en = "A single machine, tasks that arrive at different times and a tie-break rule."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "621. Task Scheduler"
+url = "https://leetcode.com/problems/task-scheduler/"
+nivel = 2
+pt = "A mesma tarefa precisa descansar um intervalo antes de rodar de novo."
+en = "The same task has to rest for an interval before it runs again."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1882. Process Tasks Using Servers"
+url = "https://leetcode.com/problems/process-tasks-using-servers/"
+nivel = 3
+pt = "Várias cópias disponíveis: qual delas pega cada tarefa, e quando fica livre?"
+en = "Several copies available: which one takes each task, and when is it free again?"
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "729. My Calendar I"
+url = "https://leetcode.com/problems/my-calendar-i/"
+nivel = 2
+pt = "Aceitar um horário só se ele não bate com nenhum já marcado."
+en = "Accept a time slot only if it does not clash with one already booked."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "3408. Design Task Manager"
+url = "https://leetcode.com/problems/design-task-manager/"
+nivel = 2
+pt = "Acrescentar, mudar, remover e executar a tarefa mais importante, sem rodar uma versão antiga dela."
+en = "Add, change, remove and run the most important task, without running an old version of it."
+
+[[katas]]
+plataforma = "CSES"
+titulo = "Room Allocation"
+url = "https://cses.fi/problemset/task/1164"
+nivel = 2
+pt = "Ninguém entra enquanto o quarto está ocupado: quantos são necessários?"
+en = "Nobody goes in while the room is taken: how many are needed?"
+
+[[katas]]
+plataforma = "Exercism"
+titulo = "Swift Scheduling"
+url = "https://exercism.org/tracks/python/exercises/swift-scheduling"
+nivel = 2
+pt = "Transformar regras de prazo em datas, sempre a partir de um instante recebido."
+en = "Turn deadline rules into dates, always from a moment that you receive."
+
+[[katas]]
+plataforma = "Exercism"
+titulo = "Meetup"
+url = "https://exercism.org/tracks/python/exercises/meetup"
+nivel = 2
+pt = "Regras como \"a terceira quinta do mês\", que uma agenda precisa resolver."
+en = "Rules such as \"the third Thursday of the month\", which a schedule has to work out."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2018, day 7: The Sum of Its Parts"
+url = "https://adventofcode.com/2018/day/7"
+nivel = 3
+pt = "Na segunda parte, cinco pessoas pegam tarefas que levam tempo e dependem umas das outras."
+en = "In the second part, five people take tasks that need time and depend on one another."

@@ -1,0 +1,769 @@
+linguagem = "sql"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE foto_estoque (dia INTEGER, deposito VARCHAR, caixas INTEGER);
+INSERT INTO foto_estoque VALUES (1, 'A', 20), (1, 'B', 5), (2, 'A', 18), (2, 'B', 9), (3, 'A', 18), (3, 'B', 0);
+'''
+inicio = '''
+SELECT sum(caixas) AS caixas
+FROM foto_estoque;
+'''
+solucao = '''
+SELECT dia, sum(caixas) AS caixas
+FROM foto_estoque
+GROUP BY dia
+ORDER BY dia;
+'''
+nomes = { "foto_estoque" = "stock_snapshot", "dia" = "day", "deposito" = "warehouse", "caixas" = "boxes" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 25), (2, 27), (3, 18)]', colunas = '''['dia', 'caixas']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO foto_estoque VALUES (3, 'C', 4), (4, 'A', 0);
+'''
+espera = { linhas = '[(1, 25), (2, 27), (3, 22), (4, 0)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM foto_estoque WHERE deposito = 'B';
+'''
+espera = { linhas = '[(1, 20), (2, 18), (3, 18)]' }
+[exercicios.pt]
+titulo = "Some os depósitos, não os dias"
+pedido = "Toda noite, cada depósito conta as caixas. A consulta soma as três noites e diz 70 caixas, que nunca existiram. Mostre quantas caixas havia **em cada dia**, com `dia` e `caixas`."
+dica = "Um grupo por dia mantém separadas as fotos de noites diferentes."
+explica = "Somar A com B é seguro, porque uma caixa não está nos dois lugares na mesma noite. Somar o dia 1 com o dia 2 conta a mesma caixa duas vezes. É isso que quer dizer **semiaditiva**: a coluna soma por depósito, por produto e por cidade, e para diante do tempo."
+[exercicios.en]
+titulo = "Add up the warehouses, not the days"
+pedido = "Every night, each warehouse counts its boxes. The query adds up the three nights and says 70 boxes, which never existed. Show how many boxes there were **on each day**, with `day` and `boxes`."
+dica = "One group per day keeps the photos from different nights apart."
+explica = "Adding A to B is safe, because a box isn't in both places on the same night. Adding day 1 to day 2 counts the same box twice. That is what **semi-additive** means: the column adds up by warehouse, by product and by town, and stops at time."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE foto_conta (dia INTEGER, conta VARCHAR, saldo INTEGER);
+INSERT INTO foto_conta VALUES (1, 'luz', 90), (1, 'mercado', 200), (2, 'luz', 90), (2, 'mercado', 150), (3, 'luz', 10), (3, 'mercado', 150);
+'''
+inicio = '''
+SELECT conta, max(saldo) AS saldo
+FROM foto_conta
+GROUP BY conta
+ORDER BY conta;
+'''
+solucao = '''
+SELECT conta, saldo
+FROM foto_conta
+WHERE dia = (SELECT max(dia) FROM foto_conta)
+ORDER BY conta;
+'''
+nomes = { "foto_conta" = "account_snapshot", "dia" = "day", "conta" = "account", "saldo" = "balance", "luz" = "bills", "mercado" = "groceries" }
+[[exercicios.casos]]
+espera = { linhas = '''[('luz', 10), ('mercado', 150)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO foto_conta VALUES (4, 'luz', -5), (4, 'mercado', 320);
+'''
+espera = { linhas = '''[('luz', -5), ('mercado', 320)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM foto_conta WHERE dia > 1;
+'''
+espera = { linhas = '''[('luz', 90), ('mercado', 200)]''' }
+[exercicios.pt]
+titulo = "O saldo de agora"
+pedido = "Uma família separa o dinheiro em contas e anota o saldo toda noite. A consulta mostra o **maior** saldo que cada conta já teve. Mostre o saldo da **última** noite."
+dica = "Filtre pelo maior `dia` da tabela, com uma consulta entre parênteses."
+explica = "O maior dia e o maior saldo são perguntas diferentes, e elas empatam enquanto o saldo só cresce. Por isso esse erro passa nos primeiros testes e aparece no primeiro gasto. No segundo teste, a conta de luz fica negativa, e o maior saldo continuaria dizendo 90."
+[exercicios.en]
+titulo = "The balance right now"
+pedido = "A family splits its money into accounts and writes down the balance every night. The query shows the **highest** balance each account has ever had. Show the balance on the **last** night."
+dica = "Filter by the highest `day` in the table, with a query in brackets."
+explica = "The highest day and the highest balance are different questions, and they agree as long as the balance only grows. That's why this mistake passes the first tests and shows up at the first payment. In the second test the bills account goes negative, and the highest balance would still say 90."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE entregas (pedido INTEGER, feito INTEGER, enviado INTEGER, entregue INTEGER);
+INSERT INTO entregas VALUES (1, 1, 3, 7), (2, 2, 2, 5), (3, 4, 6, NULL), (4, 5, NULL, NULL);
+'''
+inicio = '''
+SELECT pedido, enviado - feito AS preparo, entregue - feito AS viagem
+FROM entregas
+ORDER BY pedido;
+'''
+solucao = '''
+SELECT pedido, enviado - feito AS preparo, entregue - enviado AS viagem
+FROM entregas
+ORDER BY pedido;
+'''
+nomes = { "entregas" = "deliveries", "pedido" = "order_no", "feito" = "placed", "enviado" = "sent", "entregue" = "delivered", "preparo" = "packing", "viagem" = "transit" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 2, 4), (2, 0, 3), (3, 2, None), (4, None, None)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE entregas SET enviado = 8 WHERE pedido = 4;
+'''
+espera = { linhas = '[(1, 2, 4), (2, 0, 3), (3, 2, None), (4, 3, None)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE entregas SET entregue = 6 WHERE pedido = 3;
+'''
+espera = { linhas = '[(1, 2, 4), (2, 0, 3), (3, 2, 0), (4, None, None)]' }
+[exercicios.pt]
+titulo = "Preparo e viagem"
+pedido = "Cada linha acompanha um pedido, com o dia de cada etapa. `preparo` vai de feito a enviado, e está certo. `viagem` deveria ir de **enviado** a entregue, mas conta o preparo de novo. Corrija."
+dica = "Cada duração é uma etapa menos a etapa imediatamente anterior."
+explica = "As duas durações agora somam o prazo total, e isso serve de prova: 2 mais 4 dá os 6 dias do pedido 1. O pedido 3 tem preparo conhecido e viagem `NULL`, porque ainda está na estrada. A foto acumulada mostra em que ponto cada processo parou pelo primeiro `NULL` da linha."
+[exercicios.en]
+titulo = "Packing and transit"
+pedido = "Each row follows an order, with the day of each step. `packing` goes from placed to sent, and it is right. `transit` should go from **sent** to delivered, but it counts the packing again. Correct it."
+dica = "Each duration is one step minus the step right before it."
+explica = "The two durations now add up to the total time, and that works as proof: 2 plus 4 gives the 6 days of order 1. Order 3 has a known packing time and a `NULL` transit, because it is still on the road. In an accumulating snapshot, the first `NULL` in the row shows where each process has stopped."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE foto_saldo (dia INTEGER, conta INTEGER, saldo INTEGER);
+INSERT INTO foto_saldo VALUES (1, 10, 100), (2, 10, 100), (3, 10, 400), (4, 10, 0), (1, 20, 50), (2, 20, 70);
+'''
+inicio = '''
+SELECT conta, sum(saldo) AS medio, sum(saldo) AS maior
+FROM foto_saldo
+GROUP BY conta
+ORDER BY conta;
+'''
+solucao = '''
+SELECT conta, avg(saldo) AS medio, max(saldo) AS maior
+FROM foto_saldo
+GROUP BY conta
+ORDER BY conta;
+'''
+nomes = { "foto_saldo" = "balance_snapshot", "dia" = "day", "conta" = "account", "saldo" = "balance", "medio" = "average", "maior" = "highest" }
+[[exercicios.casos]]
+espera = { linhas = '[(10, 150.0, 400), (20, 60.0, 70)]', colunas = '''['conta', 'medio', 'maior']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO foto_saldo VALUES (3, 20, 0), (4, 20, 0);
+'''
+espera = { linhas = '[(10, 150.0, 400), (20, 30.0, 70)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM foto_saldo WHERE dia <> 1;
+'''
+espera = { linhas = '[(10, 100.0, 100), (20, 50.0, 50)]' }
+[exercicios.pt]
+titulo = "Um período inteiro em uma linha"
+pedido = "A cooperativa quer resumir o saldo do período de cada conta. Somar os saldos não diz nada. Mostre `conta`, `medio` (a média dos dias) e `maior`."
+dica = "Troque cada `sum` pela função que responde à coluna."
+explica = "No primeiro teste, a conta 20 só tem dois dias, e a média dela é 60. Quando chegam dois dias com zero, a média cai para 30. O dia zerado precisa ter linha: sem ela, a média finge que o dia não existiu. É o motivo de a foto periódica gravar também os dias parados."
+[exercicios.en]
+titulo = "A whole period in one row"
+pedido = "The cooperative wants to summarise each account's balance over the period. Adding up the balances says nothing. Show `account`, `average` (across the days) and `highest`."
+dica = "Replace each `sum` with the function that answers the column."
+explica = "In the first test, account 20 has only two days, and its average is 60. When two days with zero arrive, the average falls to 30. The zero day needs its row: without it, the average pretends the day never happened. That's why a periodic snapshot records the quiet days too."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE movimentos (dia INTEGER, produto VARCHAR, quantidade INTEGER);
+INSERT INTO movimentos VALUES (1, 'arroz', 50), (1, 'feijão', 20), (2, 'arroz', -10), (3, 'arroz', -5), (3, 'feijão', 30);
+'''
+inicio = '''
+SELECT produto, sum(quantidade) AS estoque
+FROM movimentos
+WHERE dia = 2
+GROUP BY produto
+ORDER BY produto;
+'''
+solucao = '''
+SELECT produto, sum(quantidade) AS estoque
+FROM movimentos
+WHERE dia <= 2
+GROUP BY produto
+ORDER BY produto;
+'''
+nomes = { "movimentos" = "movements", "dia" = "day", "produto" = "product", "quantidade" = "quantity", "estoque" = "stock", "arroz" = "beans", "feijão" = "rice", "milho" = "sugar" }
+[[exercicios.casos]]
+espera = { linhas = '''[('arroz', 40), ('feijão', 20)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO movimentos VALUES (2, 'milho', 8), (2, 'feijão', -20);
+'''
+espera = { linhas = '''[('arroz', 40), ('feijão', 0), ('milho', 8)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM movimentos WHERE dia = 1;
+'''
+espera = { linhas = '''[('arroz', -10)]''' }
+[exercicios.pt]
+titulo = "O estoque no fim do dia 2"
+pedido = "Só existe a tabela de transações: entradas positivas e saídas negativas. Mostre quanto havia de cada produto **no fim do dia 2**. A consulta mostra só o que se moveu naquele dia."
+dica = "O estado de um dia é a soma de tudo o que aconteceu até ele."
+explica = "A foto pode ser calculada a partir das transações quando **todas** elas foram registradas. No último teste falta o dia 1, e o arroz aparece com -10, uma quantidade impossível. Um estoque negativo é um bom alarme: ou falta uma entrada, ou falta o saldo inicial."
+[exercicios.en]
+titulo = "The stock at the end of day 2"
+pedido = "Only the transaction table exists: positive for goods in, negative for goods out. Show how much there was of each product **at the end of day 2**. The query shows only what moved on that day."
+dica = "The state on a given day is the sum of everything that happened up to it."
+explica = "The snapshot can be worked out from the transactions when **all** of them were recorded. In the last test day 1 is missing, and the beans show -10, an impossible quantity. Negative stock is a good alarm: either a delivery is missing, or the opening balance is."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE candidaturas (id INTEGER, inscrita INTEGER, entrevista INTEGER, contratada INTEGER);
+INSERT INTO candidaturas VALUES (1, 1, 5, 9), (2, 1, 6, NULL), (3, 2, NULL, NULL), (4, 3, 8, NULL);
+'''
+inicio = '''
+SELECT count(*) AS inscritas, count(*) AS entrevistas, count(*) AS contratadas
+FROM candidaturas;
+'''
+solucao = '''
+SELECT count(inscrita) AS inscritas,
+       count(entrevista) AS entrevistas,
+       count(contratada) AS contratadas
+FROM candidaturas;
+'''
+nomes = { "candidaturas" = "applications", "inscrita" = "applied", "entrevista" = "interviewed", "contratada" = "hired", "inscritas" = "applications_in", "entrevistas" = "interviews", "contratadas" = "hires" }
+[[exercicios.casos]]
+espera = { linhas = '[(4, 3, 1)]', colunas = '''['inscritas', 'entrevistas', 'contratadas']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO candidaturas VALUES (5, 4, 9, 9), (6, 4, NULL, NULL);
+'''
+espera = { linhas = '[(6, 4, 2)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM candidaturas WHERE entrevista IS NOT NULL;
+'''
+espera = { linhas = '[(1, 0, 0)]' }
+[exercicios.pt]
+titulo = "Até onde cada uma chegou"
+pedido = "Cada linha é uma candidatura, com o dia de cada etapa. Mostre quantas chegaram a cada uma: `inscritas`, `entrevistas` e `contratadas`. A consulta conta as linhas nas três colunas."
+dica = "`count(coluna)` pula os `NULL`."
+explica = "Uma etapa que não aconteceu está vazia, então contar a coluna conta quem passou por ela. Esse é o ganho da foto acumulada: as três contagens saem de uma leitura só. Com uma linha por evento, seria preciso separar os eventos por tipo antes. O preço é que uma etapa nova pede uma coluna nova."
+[exercicios.en]
+titulo = "How far each one got"
+pedido = "Each row is a job application, with the day of each step. Show how many reached each one: `applications_in`, `interviews` and `hires`. The query counts the rows in all three columns."
+dica = "`count(column)` skips the `NULL` values."
+explica = "A step that hasn't happened is empty, so counting the column counts who went through it. That is the gain of the accumulating snapshot: the three counts come from a single read. With one row per event, you would have to separate the events by type first. The price is that a new step needs a new column."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE loja_dia (dia INTEGER, visitas INTEGER, compras INTEGER, taxa INTEGER);
+INSERT INTO loja_dia VALUES (1, 90, 9, 10), (2, 10, 5, 50);
+'''
+inicio = '''
+SELECT avg(taxa) AS taxa
+FROM loja_dia;
+'''
+solucao = '''
+SELECT 100.0 * sum(compras) / sum(visitas) AS taxa
+FROM loja_dia;
+'''
+nomes = { "loja_dia" = "shop_day", "dia" = "day", "visitas" = "visits", "compras" = "purchases", "taxa" = "rate" }
+[[exercicios.casos]]
+espera = { linhas = '[(14.0,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO loja_dia VALUES (3, 100, 6, 6);
+'''
+espera = { linhas = '[(10.0,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO loja_dia VALUES (3, 0, 0, NULL), (4, 100, 86, 86);
+'''
+espera = { linhas = '[(50.0,)]' }
+[exercicios.pt]
+titulo = "A taxa dos dois dias juntos"
+pedido = "De cada 100 visitas, quantas viram compra? No dia 1 foram 10, e no dia 2, 50. A média das taxas diz 30. Calcule a `taxa` do **período inteiro**, em porcentagem."
+dica = "Some as compras, some as visitas e só então divida."
+explica = "A taxa certa é 14, porque quase todas as visitas foram no dia 1. Uma taxa é **não aditiva**: nem a soma nem a média dela servem. Guarde na tabela de fatos o numerador e o denominador, que são aditivos, e deixe a divisão para a consulta. A coluna `taxa` pronta só serve para o próprio dia."
+[exercicios.en]
+titulo = "The rate for both days together"
+pedido = "Out of every 100 visits, how many become a purchase? On day 1 it was 10, and on day 2, 50. The average of the rates says 30. Work out the `rate` for the **whole period**, as a percentage."
+dica = "Add up the purchases, add up the visits and only then divide."
+explica = "The right rate is 14, because almost all the visits were on day 1. A rate is **non-additive**: neither its sum nor its average will do. Store the numerator and the denominator in the fact table, since both are additive, and leave the division to the query. The ready-made `rate` column is only good for its own day."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE foto_patio (dia INTEGER, estacao VARCHAR, bicicletas INTEGER);
+INSERT INTO foto_patio VALUES (1, 'Norte', 10), (1, 'Sul', 6), (2, 'Norte', 8), (2, 'Sul', 7), (3, 'Norte', 9);
+'''
+inicio = '''
+SELECT estacao, dia, bicicletas
+FROM foto_patio
+WHERE dia = (SELECT max(dia) FROM foto_patio)
+ORDER BY estacao;
+'''
+solucao = '''
+WITH numeradas AS (
+    SELECT estacao, dia, bicicletas,
+           row_number() OVER (PARTITION BY estacao ORDER BY dia DESC) AS posicao
+    FROM foto_patio
+)
+SELECT estacao, dia, bicicletas
+FROM numeradas
+WHERE posicao = 1
+ORDER BY estacao;
+'''
+nomes = { "foto_patio" = "dock_snapshot", "dia" = "day", "estacao" = "station", "bicicletas" = "bikes", "numeradas" = "numbered", "posicao" = "position_no", "Norte" = "North", "Sul" = "South", "Leste" = "East" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Norte', 3, 9), ('Sul', 2, 7)]''', colunas = '''['estacao', 'dia', 'bicicletas']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO foto_patio VALUES (3, 'Sul', 5), (1, 'Leste', 4);
+'''
+espera = { linhas = '''[('Leste', 1, 4), ('Norte', 3, 9), ('Sul', 3, 5)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM foto_patio WHERE estacao = 'Norte';
+'''
+espera = { linhas = '''[('Sul', 2, 7)]''' }
+[exercicios.pt]
+titulo = "A estação que sumiu do mapa"
+pedido = "A câmera da estação Sul falhou na noite 3. O painel filtra pela última noite da tabela, e a Sul desapareceu. Mostre a foto mais recente **de cada estação**, com `estacao`, `dia` e `bicicletas`."
+dica = "Numere as fotos de cada estação, da mais nova para a mais antiga, e fique com a primeira."
+explica = "Mostrar o `dia` ao lado do número faz parte do conserto: 7 bicicletas na noite 2 não é a mesma notícia que 9 na noite 3. Sem a data, o painel trocaria um buraco visível por um número velho com cara de novo. Se a foto tiver mais de um dia de atraso, talvez seja melhor avisar do que mostrar."
+[exercicios.en]
+titulo = "The station that fell off the map"
+pedido = "The camera at South station failed on night 3. The dashboard filters by the last night in the table, and South disappeared. Show the most recent photo **of each station**, with `station`, `day` and `bikes`."
+dica = "Number each station's photos, from newest to oldest, and keep the first."
+explica = "Showing the `day` next to the number is part of the repair: 7 bikes on night 2 isn't the same news as 9 on night 3. Without the date, the dashboard would swap a visible gap for an old number dressed up as new. If the photo is more than a day late, a warning may be better than a number."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE consertos (id INTEGER, entrada INTEGER, saida INTEGER);
+INSERT INTO consertos VALUES (1, 10, 14), (2, 11, 13), (3, 12, NULL);
+'''
+inicio = '''
+SELECT avg(coalesce(saida, 0) - entrada) AS dias
+FROM consertos;
+'''
+solucao = '''
+SELECT avg(saida - entrada) AS dias
+FROM consertos
+WHERE saida IS NOT NULL;
+'''
+nomes = { "consertos" = "repairs", "entrada" = "received", "saida" = "returned", "dias" = "days" }
+[[exercicios.casos]]
+espera = { linhas = '[(3.0,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO consertos VALUES (4, 13, NULL), (5, 13, 22);
+'''
+espera = { linhas = '[(5.0,)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM consertos WHERE saida IS NOT NULL;
+'''
+espera = { linhas = '[(None,)]' }
+[exercicios.pt]
+titulo = "Um conserto de -12 dias"
+pedido = "Para \"tirar os vazios\", alguém trocou a saída que falta por zero, e a duração média ficou negativa. Mostre em `dias` a duração média dos consertos **terminados**."
+dica = "Um conserto aberto não tem duração. Deixe-o fora da conta, em vez de inventar uma data."
+explica = "A média certa é 3. O `WHERE` não muda o número, porque `avg` já pula os `NULL`, mas deixa a regra escrita para quem ler. Fica um aviso: só com os terminados, a média favorece os rápidos, já que os demorados ainda estão na oficina. Mostre ao lado quantos continuam abertos."
+[exercicios.en]
+titulo = "A repair that took -12 days"
+pedido = "To \"get rid of the blanks\", someone replaced the missing return date with zero, and the average length turned negative. In `days`, show the average length of the **finished** repairs."
+dica = "An open repair has no length. Leave it out of the sum instead of inventing a date."
+explica = "The right average is 3. The `WHERE` doesn't change the number, because `avg` already skips `NULL`, but it leaves the rule in writing for the next reader. One warning remains: with only the finished ones, the average favours the quick repairs, since the slow ones are still in the workshop. Show how many are still open next to it."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE lancamentos (id INTEGER, conta VARCHAR, valor INTEGER, estorna INTEGER);
+INSERT INTO lancamentos VALUES (1, 'A', 100, NULL), (2, 'A', 70, NULL), (3, 'B', 40, NULL);
+'''
+inicio = '''
+UPDATE lancamentos SET valor = 0 WHERE id = 2;
+SELECT conta, count(*) AS linhas, sum(valor) AS total
+FROM lancamentos
+GROUP BY conta
+ORDER BY conta;
+'''
+solucao = '''
+INSERT INTO lancamentos
+SELECT id + 100, conta, -valor, id
+FROM lancamentos
+WHERE id = 2;
+SELECT conta, count(*) AS linhas, sum(valor) AS total
+FROM lancamentos
+GROUP BY conta
+ORDER BY conta;
+'''
+evita = ["UPDATE"]
+nomes = { "lancamentos" = "entries", "conta" = "account", "valor" = "amount", "estorna" = "reverses", "linhas" = "row_count" }
+[[exercicios.casos]]
+espera = { linhas = '''[('A', 3, 100), ('B', 1, 40)]''', "SELECT id, conta, valor, estorna FROM lancamentos WHERE estorna IS NOT NULL" = '''[(102, 'A', -70, 2)]''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE lancamentos SET conta = 'B', valor = 25 WHERE id = 2;
+'''
+espera = { linhas = '''[('A', 1, 100), ('B', 3, 40)]''', "SELECT id, conta, valor, estorna FROM lancamentos WHERE estorna IS NOT NULL" = '''[(102, 'B', -25, 2)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO lancamentos VALUES (4, 'A', -30, NULL);
+'''
+espera = { linhas = '''[('A', 4, 70), ('B', 1, 40)]''', "SELECT id, conta, valor, estorna FROM lancamentos WHERE estorna IS NOT NULL" = '''[(102, 'A', -70, 2)]''' }
+[exercicios.pt]
+titulo = "Desfazer sem apagar"
+pedido = "O lançamento 2 foi um engano. O `UPDATE` acerta o total e apaga a prova de que ele existiu. Em vez disso, **acrescente** uma linha que o anula: `id` do original mais 100, mesma conta, valor com o sinal trocado e o `id` original em `estorna`."
+dica = "`INSERT INTO ... SELECT` pode ler a própria linha 2 e devolver `-valor`."
+explica = "O total é o mesmo nos dois jeitos, e a quantidade de linhas mostra a diferença. A contabilidade chama essa linha de estorno. Se o relatório de ontem dizia 170, dá para explicar por que hoje ele diz 100. Em uma tabela de transação, a correção é mais um acontecimento. Mudar a linha antiga é próprio da foto acumulada."
+[exercicios.en]
+titulo = "Undo without erasing"
+pedido = "Entry 2 was a mistake. The `UPDATE` gets the total right and erases the proof that it existed. Instead, **add** a row that cancels it: the original `id` plus 100, the same account, the amount with its sign flipped and the original `id` in `reverses`."
+dica = "`INSERT INTO ... SELECT` can read row 2 itself and return `-amount`."
+explica = "The total is the same either way, and the number of rows shows the difference. Accountants call this row a reversal. If yesterday's report said 170, you can explain why today's says 100. In a transaction table, the correction is one more event. Changing the old row belongs to the accumulating snapshot."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE dias (dia INTEGER);
+INSERT INTO dias VALUES (1), (2), (3);
+CREATE TABLE produtos (nome VARCHAR);
+INSERT INTO produtos VALUES ('café'), ('chá');
+CREATE TABLE movimentos (dia INTEGER, produto VARCHAR, quantidade INTEGER);
+INSERT INTO movimentos VALUES (1, 'café', 30), (1, 'café', -5), (3, 'café', -10), (2, 'chá', 12);
+'''
+inicio = '''
+SELECT dia, produto, sum(quantidade) AS estoque
+FROM movimentos
+GROUP BY dia, produto
+ORDER BY dia, produto;
+'''
+solucao = '''
+SELECT d.dia, p.nome AS produto, coalesce(sum(m.quantidade), 0) AS estoque
+FROM dias AS d
+CROSS JOIN produtos AS p
+LEFT JOIN movimentos AS m ON m.produto = p.nome AND m.dia <= d.dia
+GROUP BY d.dia, p.nome
+ORDER BY d.dia, p.nome;
+'''
+nomes = { "dias" = "days", "dia" = "day", "produtos" = "products", "nome" = "name", "movimentos" = "movements", "produto" = "product", "quantidade" = "quantity", "estoque" = "stock", "café" = "coffee", "chá" = "tea" }
+[[exercicios.casos]]
+espera = { linhas = '''[(1, 'café', 25), (1, 'chá', 0), (2, 'café', 25), (2, 'chá', 12), (3, 'café', 15), (3, 'chá', 12)]''', colunas = '''['dia', 'produto', 'estoque']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO dias VALUES (4); INSERT INTO movimentos VALUES (4, 'chá', -12);
+'''
+espera = { linhas = '''[(1, 'café', 25), (1, 'chá', 0), (2, 'café', 25), (2, 'chá', 12), (3, 'café', 15), (3, 'chá', 12), (4, 'café', 15), (4, 'chá', 0)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM movimentos;
+'''
+espera = { linhas = '''[(1, 'café', 0), (1, 'chá', 0), (2, 'café', 0), (2, 'chá', 0), (3, 'café', 0), (3, 'chá', 0)]''' }
+[exercicios.pt]
+titulo = "Monte a foto diária"
+pedido = "Só há movimentos, e o painel precisa da foto: **uma linha por dia e produto**, com o `estoque` no fim do dia. Entram também os dias sem movimento e os produtos ainda zerados."
+dica = "`CROSS JOIN` de dias com produtos cria todas as linhas. A cada uma, junte os movimentos do produto **até** aquele dia."
+explica = "A condição `m.dia <= d.dia` repete movimentos antigos em cada dia, e aqui essa repetição é o que se quer: cada foto soma o seu próprio passado. A grade de dias e produtos vem de tabelas próprias, e não dos movimentos, senão um dia parado não teria linha. Com anos de história, essa junção pesa, e a carga costuma somar o movimento do dia à foto da véspera."
+[exercicios.en]
+titulo = "Build the daily snapshot"
+pedido = "There are only movements, and the dashboard needs the snapshot: **one row per day and product**, with the `stock` at the end of the day. Days with no movement and products still at zero are included too."
+dica = "A `CROSS JOIN` of days and products creates every row. To each one, join the product's movements **up to** that day."
+explica = "The condition `m.day <= d.day` repeats old movements on every day, and here that repetition is what you want: each photo adds up its own past. The grid of days and products comes from tables of its own, not from the movements, otherwise a quiet day would have no row. With years of history this join gets heavy, and the load usually adds the day's movement to the photo from the day before."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE fotos (dia INTEGER, saldo INTEGER);
+INSERT INTO fotos VALUES (1, 100), (2, 130), (3, 90), (4, 90);
+CREATE TABLE movimentos (dia INTEGER, valor INTEGER);
+INSERT INTO movimentos VALUES (1, 100), (2, 50), (2, -20), (3, -30);
+'''
+inicio = '''
+SELECT f.dia, f.saldo, sum(m.valor) AS movimento
+FROM fotos AS f
+JOIN movimentos AS m ON m.dia = f.dia
+GROUP BY f.dia, f.saldo
+ORDER BY f.dia;
+'''
+solucao = '''
+WITH por_dia AS (
+    SELECT dia, sum(valor) AS movimento
+    FROM movimentos
+    GROUP BY dia
+),
+lado_a_lado AS (
+    SELECT f.dia,
+           f.saldo - lag(f.saldo) OVER (ORDER BY f.dia) AS variacao,
+           coalesce(p.movimento, 0) AS movimento
+    FROM fotos AS f
+    LEFT JOIN por_dia AS p ON p.dia = f.dia
+)
+SELECT dia, variacao, movimento
+FROM lado_a_lado
+WHERE variacao <> movimento
+ORDER BY dia;
+'''
+nomes = { "fotos" = "snapshots", "dia" = "day", "saldo" = "balance", "movimentos" = "movements", "valor" = "amount", "movimento" = "movement", "por_dia" = "per_day", "lado_a_lado" = "side_by_side", "variacao" = "change_seen" }
+[[exercicios.casos]]
+espera = { linhas = '[(3, -40, -30)]', colunas = '''['dia', 'variacao', 'movimento']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO fotos VALUES (5, 95); INSERT INTO movimentos VALUES (4, 5);
+'''
+espera = { linhas = '[(3, -40, -30), (4, 0, 5), (5, 5, 0)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO movimentos VALUES (3, -10);
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "A foto confere com os lançamentos?"
+pedido = "De um dia para o outro, o saldo deve mudar exatamente o que se movimentou. Mostre `dia`, `variacao` (saldo menos o da véspera) e `movimento` (a soma do dia, zero se não houve) **só dos dias que não conferem**. O primeiro dia não tem véspera e fica de fora."
+dica = "Some os movimentos por dia em uma etapa, use `lag` para a véspera em outra e filtre no fim."
+explica = "No dia 3 o saldo caiu 40, e só há saída de 30: faltam 10 em alguma das duas tabelas. A conferência não diz qual está errada, mas diz o dia, e isso já encurta a busca. O primeiro dia sai sozinho, porque a variação dele é `NULL` e a comparação não é verdadeira."
+[exercicios.en]
+titulo = "Does the snapshot match the entries?"
+pedido = "From one day to the next, the balance should change by exactly what moved. Show `day`, `change_seen` (the balance minus the day before's) and `movement` (the day's sum, zero if there was none) **only for the days that don't match**. The first day has no day before it and is left out."
+dica = "Add up the movements per day in one step, use `lag` for the day before in another and filter at the end."
+explica = "On day 3 the balance fell by 40, and only 30 went out: 10 is missing from one of the two tables. The check doesn't say which is wrong, but it says the day, and that already shortens the search. The first day drops out by itself, because its change is `NULL` and the comparison isn't true."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE eventos (pedido INTEGER, etapa VARCHAR, dia INTEGER);
+INSERT INTO eventos VALUES
+  (1, 'feito', 1), (1, 'enviado', 3), (1, 'entregue', 6),
+  (2, 'feito', 2), (2, 'enviado', 4),
+  (3, 'feito', 5);
+'''
+inicio = '''
+SELECT f.pedido, f.dia AS feito, e.dia AS enviado, r.dia AS entregue
+FROM eventos AS f
+JOIN eventos AS e ON e.pedido = f.pedido
+JOIN eventos AS r ON r.pedido = f.pedido
+ORDER BY f.pedido;
+'''
+solucao = '''
+SELECT f.pedido, f.dia AS feito, e.dia AS enviado, r.dia AS entregue
+FROM eventos AS f
+LEFT JOIN eventos AS e ON e.pedido = f.pedido AND e.etapa = 'enviado'
+LEFT JOIN eventos AS r ON r.pedido = f.pedido AND r.etapa = 'entregue'
+WHERE f.etapa = 'feito'
+ORDER BY f.pedido;
+'''
+nomes = { "eventos" = "events", "pedido" = "order_no", "etapa" = "step", "dia" = "day", "feito" = "placed", "enviado" = "sent", "entregue" = "delivered" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 1, 3, 6), (2, 2, 4, None), (3, 5, None, None)]', colunas = '''['pedido', 'feito', 'enviado', 'entregue']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO eventos VALUES (2, 'entregue', 9), (4, 'feito', 9);
+'''
+espera = { linhas = '[(1, 1, 3, 6), (2, 2, 4, 9), (3, 5, None, None), (4, 9, None, None)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM eventos WHERE etapa <> 'feito';
+'''
+espera = { linhas = '[(1, 1, None, None), (2, 2, None, None), (3, 5, None, None)]' }
+[exercicios.pt]
+titulo = "Dos eventos à ficha"
+pedido = "A tabela de transação tem uma linha por evento. Monte a foto acumulada: **uma linha por pedido**, com `pedido`, `feito`, `enviado` e `entregue`. Etapa que não ocorreu fica `NULL`. Todo pedido tem um evento `feito`, e nenhuma etapa se repete no mesmo pedido."
+dica = "Parta dos eventos `feito`. Cada outra etapa é um `LEFT JOIN` da mesma tabela, com a etapa na condição do `ON`."
+explica = "O filtro da etapa fica no `ON`. No `WHERE`, `e.etapa = 'enviado'` eliminaria o pedido 3, que ainda não foi enviado. As duas tabelas contam a mesma história: a de eventos guarda tudo, e a ficha responde rápido quanto levou. Como a ficha sai dos eventos, ela pode ser refeita. O contrário não vale quando uma etapa acontece mais de uma vez."
+[exercicios.en]
+titulo = "From events to one row each"
+pedido = "The transaction table has one row per event. Build the accumulating snapshot: **one row per order**, with `order_no`, `placed`, `sent` and `delivered`. A step that hasn't happened is `NULL`. Every order has a `placed` event, and no step repeats within an order."
+dica = "Start from the `placed` events. Each other step is a `LEFT JOIN` of the same table, with the step in the `ON` condition."
+explica = "The filter on the step goes in the `ON`. In the `WHERE`, `e.step = 'sent'` would remove order 3, which hasn't been sent yet. Both tables tell the same story: the events keep everything, and the snapshot answers quickly how long it took. Since the snapshot comes from the events, it can be rebuilt. The reverse doesn't hold when a step happens more than once."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE dias (dia INTEGER);
+INSERT INTO dias VALUES (1), (2), (3), (4), (5);
+CREATE TABLE internacoes (id INTEGER, entrada INTEGER, alta INTEGER);
+INSERT INTO internacoes VALUES (1, 1, 3), (2, 2, 5), (3, 2, NULL), (4, 4, 4);
+'''
+inicio = '''
+SELECT *
+FROM internacoes;
+'''
+solucao = '''
+SELECT d.dia, count(i.id) AS internados
+FROM dias AS d
+LEFT JOIN internacoes AS i
+  ON i.entrada <= d.dia
+ AND (i.alta > d.dia OR i.alta IS NULL)
+GROUP BY d.dia
+ORDER BY d.dia;
+'''
+nomes = { "dias" = "days", "dia" = "day", "internacoes" = "admissions", "entrada" = "admitted", "alta" = "discharged", "internados" = "inpatients" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 1), (2, 3), (3, 2), (4, 2), (5, 1)]', colunas = '''['dia', 'internados']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO dias VALUES (0); INSERT INTO internacoes VALUES (5, 1, 6);
+'''
+espera = { linhas = '[(0, 0), (1, 2), (2, 4), (3, 3), (4, 3), (5, 2)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM internacoes;
+'''
+espera = { linhas = '[(1, 0), (2, 0), (3, 0), (4, 0), (5, 0)]' }
+[exercicios.pt]
+titulo = "Quantos leitos ocupados por noite?"
+pedido = "Cada internação é uma linha com o dia da `entrada` e o da `alta`, vazia enquanto a pessoa está no hospital. Mostre, para **cada dia** da tabela `dias`, quantas pessoas passaram a noite: `dia` e `internados`. No dia da alta a pessoa já não dorme ali. Dia vazio aparece com zero."
+dica = "Uma internação cobre o dia se a entrada é até aquele dia e a alta é depois dele, ou ainda não existe."
+explica = "Da foto acumulada saiu a foto periódica, sem ninguém contar leitos à noite. A internação 4 entrou e saiu no dia 4 e não ocupa noite nenhuma. O teste da alta vazia fica entre parênteses: sem eles, a internação 3 contaria até antes de entrar. E a contagem usa `i.id`, porque `count(*)` daria 1 a um dia vazio."
+[exercicios.en]
+titulo = "How many beds were taken each night?"
+pedido = "Each admission is one row with the day `admitted` and the day `discharged`, empty while the person is in hospital. For **each day** in the `days` table, show how many people stayed the night: `day` and `inpatients`. On the day of discharge the person no longer sleeps there. An empty day appears with zero."
+dica = "An admission covers the day if the person came in by that day and left after it, or hasn't left yet."
+explica = "The accumulating snapshot produced the periodic one, with nobody counting beds at night. Admission 4 came in and left on day 4 and takes up no night at all. The test for an empty discharge goes in brackets: without them, admission 3 would count even before it began. And the count uses `i.id`, because `count(*)` would give an empty day 1."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE saldos (conta INTEGER, dia INTEGER, saldo INTEGER);
+INSERT INTO saldos VALUES (1, 1, 100), (1, 2, 160), (1, 3, 40), (2, 1, 10), (2, 2, 10), (2, 3, 10);
+CREATE TABLE movimentos (conta INTEGER, dia INTEGER, valor INTEGER);
+INSERT INTO movimentos VALUES (1, 2, 50), (1, 2, 10), (1, 3, -120);
+'''
+inicio = '''
+SELECT *
+FROM saldos;
+'''
+solucao = '''
+WITH fotos AS (
+    SELECT conta, avg(saldo) AS saldo_medio, max(dia) AS ultimo
+    FROM saldos
+    GROUP BY conta
+),
+transacoes AS (
+    SELECT conta, count(*) AS movimentos
+    FROM movimentos
+    GROUP BY conta
+)
+SELECT f.conta, s.saldo AS saldo_final, f.saldo_medio,
+       coalesce(t.movimentos, 0) AS movimentos
+FROM fotos AS f
+JOIN saldos AS s ON s.conta = f.conta AND s.dia = f.ultimo
+LEFT JOIN transacoes AS t ON t.conta = f.conta
+ORDER BY f.conta;
+'''
+nomes = { "saldos" = "balances", "conta" = "account", "dia" = "day", "saldo" = "balance", "movimentos" = "movements", "valor" = "amount", "fotos" = "snapshots", "saldo_medio" = "average_balance", "ultimo" = "last_day", "transacoes" = "transactions", "saldo_final" = "closing_balance" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 40, 100.0, 3), (2, 10, 10.0, 0)]', colunas = '''['conta', 'saldo_final', 'saldo_medio', 'movimentos']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO saldos VALUES (2, 4, 90); INSERT INTO movimentos VALUES (2, 4, 80);
+'''
+espera = { linhas = '[(1, 40, 100.0, 3), (2, 90, 30.0, 1)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM movimentos; DELETE FROM saldos WHERE dia > 1;
+'''
+espera = { linhas = '[(1, 100, 100.0, 0), (2, 10, 10.0, 0)]' }
+[exercicios.pt]
+titulo = "O extrato resumido"
+pedido = "Junte os dois tipos de fato em **uma linha por conta**: `conta`, `saldo_final` (o do último dia **daquela conta**), `saldo_medio` e `movimentos` (quantos houve, zero se nenhum). Cada conta tem uma linha por dia em `saldos`."
+dica = "Resuma cada tabela sozinha, por conta. Com o último dia de cada conta em mãos, volte a `saldos` para buscar o saldo dele."
+explica = "A conta 2 ficou parada e mesmo assim tem saldo médio, porque a foto registrou os três dias. As transações, sozinhas, não saberiam que ela existe. E as transações sabem o que a foto esconde: no dia 2 houve dois depósitos na conta 1. Juntar os fatos direto, por conta e dia, contaria o saldo do dia 2 duas vezes, e a média subiria de 100 para 115."
+[exercicios.en]
+titulo = "The summary statement"
+pedido = "Bring the two kinds of fact together in **one row per account**: `account`, `closing_balance` (from the last day **of that account**), `average_balance` and `movements` (how many there were, zero if none). Each account has one row per day in `balances`."
+dica = "Summarise each table on its own, per account. With each account's last day in hand, go back to `balances` to fetch the balance for it."
+explica = "Account 2 stood still and has an average balance all the same, because the snapshot recorded all three days. The transactions, on their own, wouldn't know it exists. And the transactions know what the snapshot hides: on day 2 there were two deposits into account 1. Joining the facts directly, by account and day, would count day 2's balance twice, and the average would rise from 100 to 115."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1587. Bank Account Summary II"
+url = "https://leetcode.com/problems/bank-account-summary-ii/"
+nivel = 1
+pt = "O saldo calculado a partir de todas as transações, como no exercício 5."
+en = "The balance worked out from every transaction, as in exercise 5."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1393. Capital Gain/Loss"
+url = "https://leetcode.com/problems/capital-gainloss/"
+nivel = 2
+pt = "Compras e vendas como transações que somam com sinais opostos."
+en = "Buying and selling as transactions that add up with opposite signs."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1661. Average Time of Process per Machine"
+url = "https://leetcode.com/problems/average-time-of-process-per-machine/"
+nivel = 1
+pt = "Dois eventos, início e fim, viram uma duração. É o exercício 13."
+en = "Two events, start and end, become one duration. It is exercise 13."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1211. Queries Quality and Percentage"
+url = "https://leetcode.com/problems/queries-quality-and-percentage/"
+nivel = 2
+pt = "Médias de razões: pense no que cada linha pesa."
+en = "Averages of ratios: think about how much each row weighs."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "197. Rising Temperature"
+url = "https://leetcode.com/problems/rising-temperature/"
+nivel = 1
+pt = "Comparar a foto de um dia com a da véspera."
+en = "Compare one day's snapshot with the day before's."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Find Inventory Changes Between Two Dates"
+url = "https://www.codewars.com/kata/677af3cd6b3257de9c5de49e"
+nivel = 2
+pt = "Duas fotos do estoque: o que mudou entre elas?"
+en = "Two snapshots of the stock: what changed between them?"
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Daily Hospital Admissions and Discharges Report"
+url = "https://www.codewars.com/kata/66b09bedf5ca866d7ffafc8f"
+nivel = 2
+pt = "Entradas e altas viram movimento por dia e acumulado."
+en = "Admissions and discharges become movement per day and a running total."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Weekly Ticket Status Analysis: Tracking Open, Closed, and Active Tickets"
+url = "https://www.codewars.com/kata/65c1ed9eba80a60031b6770f"
+nivel = 3
+pt = "O exercício 14 por semana: abertos, fechados e em andamento."
+en = "Exercise 14 by week: opened, closed and still active."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Tracking Active Bookings Over Time"
+url = "https://www.codewars.com/kata/6776bee98d5e887886da23e9"
+nivel = 2
+pt = "Quantas reservas estavam ativas em cada data."
+en = "How many bookings were active on each date."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Flexible Sum Based on Operations"
+url = "https://www.codewars.com/kata/64ccbc785d808400292601e2"
+nivel = 2
+pt = "O tipo da transação decide se o valor soma ou subtrai."
+en = "The type of the transaction decides whether the amount adds or subtracts."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Calculate Total Downtime for Machines"
+url = "https://www.codewars.com/kata/650c1599e07084005c4465ef"
+nivel = 2
+pt = "O tempo parado entre o fim de um processo e o começo do outro."
+en = "The idle time between the end of one process and the start of the next."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "15 Days of Learning SQL"
+url = "https://www.hackerrank.com/challenges/15-days-of-learning-sql/problem"
+nivel = 3
+pt = "Eventos por dia que pedem uma resposta sobre todos os dias até ali."
+en = "Events per day that need an answer about every day so far."

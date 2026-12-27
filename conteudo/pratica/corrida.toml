@@ -1,0 +1,947 @@
+[nomes]
+lousa = "board"
+casacos = "coats"
+retirar = "hand_out"
+visto = "seen"
+Iara = "Iara"
+Bento = "Bento"
+Caio = "Caio"
+ordem = "order"
+passos = "steps"
+pessoa = "person"
+pessoas = "people"
+leram = "both_read"
+tranca = "lock"
+equipe = "team"
+banco = "database"
+estoque = "stock"
+item = "item"
+casaco = "coat"
+restam = "remaining"
+mudou = "changed"
+levaram = "served"
+Contador = "Counter"
+total = "total"
+somar = "add"
+contador = "counter"
+contar = "count"
+partes = "parts"
+parte = "part"
+aviso = "notice"
+texto = "text"
+versao = "version"
+salvar = "save"
+vagas = "places"
+inscritos = "enrolled"
+inscrever = "enrol"
+viram = "both_saw"
+urna = "box"
+votos = "votes"
+ordem_das_travas = "lock_order"
+origem = "source"
+destino = "target"
+feira = "market"
+horta = "garden"
+caixa = "till"
+valor = "amount"
+depositar = "deposit"
+recusados = "refused"
+simular = "simulate"
+perdidas = "lost"
+inicial = "initial"
+ordens = "orders"
+Caixa = "Till"
+ler = "read"
+trocar = "swap"
+esperado = "expected"
+novo = "new"
+surpresas = "surprises"
+tentativas = "attempts"
+atual = "current"
+reservas = "bookings"
+reservar = "book"
+sala = "room"
+hora = "hour"
+azul = "blue"
+Estoque = "Stock"
+quantidade = "quantity"
+registro = "log"
+quem = "who"
+acao = "action"
+leu = "read"
+gravou = "wrote"
+lidas = "read_at"
+ganhou = "won"
+saldo = "balance"
+Ana = "Ana"
+Rui = "Rui"
+Lia = "Lia"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+lousa = {"casacos": 10}
+
+def retirar():
+    visto = lousa["casacos"]
+    yield
+    lousa["casacos"] = visto - 1
+    yield
+
+pessoas = {"Iara": retirar(), "Bento": retirar()}
+ordem = ["Iara", "Iara", "Bento", "Bento"]
+for nome in ordem:
+    next(pessoas[nome])
+print(lousa["casacos"])
+'''
+solucao = '''
+lousa = {"casacos": 10}
+
+def retirar():
+    visto = lousa["casacos"]
+    yield
+    lousa["casacos"] = visto - 1
+    yield
+
+pessoas = {"Iara": retirar(), "Bento": retirar()}
+ordem = ["Iara", "Bento", "Iara", "Bento"]
+for nome in ordem:
+    next(pessoas[nome])
+print(lousa["casacos"])
+'''
+nomes = { nome = "name" }
+[[exercicios.casos]]
+espera = { "lousa[\"casacos\"]" = "9", "sorted(ordem)" = "[\"Bento\", \"Bento\", \"Iara\", \"Iara\"]" }
+[[exercicios.casos]]
+da = { lousa = "{\"casacos\": 1}" }
+espera = { "lousa[\"casacos\"]" = "0" }
+[exercicios.pt]
+titulo = "Provocar o defeito"
+pedido = "Aqui não há threads: cada pessoa é um gerador, e `ordem` diz quem dá o próximo passo. O primeiro passo lê a lousa, o segundo grava. Mude só `ordem`, com os mesmos quatro passos, para que uma retirada se perca e a lousa termine em 9."
+dica = "As duas pessoas precisam ler antes de qualquer uma gravar."
+explica = "Uma corrida é uma ordem ruim entre passos bons. Controlando a ordem, o defeito deixa de ser azar e passa a acontecer sempre, que é o que um teste precisa."
+[exercicios.en]
+titulo = "Bring the fault out"
+pedido = "There are no threads here: each person is a generator, and `order` says who takes the next step. The first step reads the board, the second one writes. Change only `order`, with the same four steps, so that one coat goes uncounted and the board ends on 9."
+dica = "Both people have to read before either of them writes."
+explica = "A race is a bad order of good steps. By controlling the order, the fault stops being bad luck and happens every time, which is what a test needs."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier, Lock
+
+lousa = {"casacos": 10}
+tranca = Lock()
+leram = Barrier(2)
+
+def retirar(pessoa):
+    visto = lousa["casacos"]
+    leram.wait(timeout=2)
+    lousa["casacos"] = visto - 1
+
+with ThreadPoolExecutor(max_workers=2) as equipe:
+    list(equipe.map(retirar, ["Iara", "Bento"]))
+print(lousa["casacos"])
+'''
+solucao = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+
+lousa = {"casacos": 10}
+tranca = Lock()
+
+def retirar(pessoa):
+    with tranca:
+        visto = lousa["casacos"]
+        lousa["casacos"] = visto - 1
+
+with ThreadPoolExecutor(max_workers=2) as equipe:
+    list(equipe.map(retirar, ["Iara", "Bento"]))
+print(lousa["casacos"])
+'''
+usa = ["with tranca:"]
+[[exercicios.casos]]
+espera = { "lousa[\"casacos\"]" = "8" }
+[[exercicios.casos]]
+da = { lousa = "{\"casacos\": 2}" }
+espera = { "lousa[\"casacos\"]" = "0" }
+[exercicios.pt]
+titulo = "Ler e gravar em um passo só"
+pedido = "O encontro `leram` força o pior caso. Ponha a leitura e a gravação dentro de `with tranca:` e tire o encontro, que não tem mais lugar."
+dica = "Se o encontro ficar dentro da trava, a primeira thread espera pela segunda, e a segunda espera pela trava."
+explica = "A trava não protege a lousa: protege o trecho de código. Se outra função mexer na lousa sem usar a mesma `tranca`, a corrida volta."
+[exercicios.en]
+titulo = "Read and write in a single step"
+pedido = "The meeting point `both_read` forces the worst case. Put the read and the write inside `with lock:` and remove the meeting point, which no longer has a place."
+dica = "If the meeting point stays inside the lock, the first thread waits for the second, and the second waits for the lock."
+explica = "The lock does not protect the board: it protects the stretch of code. If another function touches the board without using the same `lock`, the race is back."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import sqlite3
+
+pessoas = ["Iara", "Bento", "Caio"]
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE estoque (item TEXT PRIMARY KEY, restam INTEGER)")
+banco.execute("INSERT INTO estoque VALUES ('casaco', 2)")
+levaram = []
+for pessoa in pessoas:
+    mudou = banco.execute("UPDATE estoque SET restam = restam - 1 WHERE item = 'casaco'").rowcount
+    if mudou == 1:
+        levaram.append(pessoa)
+restam = banco.execute("SELECT restam FROM estoque").fetchone()[0]
+print(levaram, restam)
+'''
+solucao = '''
+import sqlite3
+
+pessoas = ["Iara", "Bento", "Caio"]
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE estoque (item TEXT PRIMARY KEY, restam INTEGER)")
+banco.execute("INSERT INTO estoque VALUES ('casaco', 2)")
+levaram = []
+for pessoa in pessoas:
+    mudou = banco.execute("UPDATE estoque SET restam = restam - 1 WHERE item = 'casaco' AND restam > 0").rowcount
+    if mudou == 1:
+        levaram.append(pessoa)
+restam = banco.execute("SELECT restam FROM estoque").fetchone()[0]
+print(levaram, restam)
+'''
+[[exercicios.casos]]
+espera = { levaram = "[\"Iara\", \"Bento\"]", restam = "0" }
+[[exercicios.casos]]
+da = { pessoas = "[\"Caio\"]" }
+espera = { levaram = "[\"Caio\"]", restam = "1" }
+[[exercicios.casos]]
+da = { pessoas = "[]" }
+espera = { levaram = "[]", restam = "2" }
+[exercicios.pt]
+titulo = "Só se ainda houver"
+pedido = "Há dois casacos e três pessoas, e o estoque termina em -1. Acrescente ao `UPDATE` a condição que falta, para que ele só diminua quando ainda houver casaco."
+dica = "Junte outra condição ao `WHERE` com `AND`."
+explica = "O banco confere e grava no mesmo comando, sem intervalo entre os dois. Isso vale até com várias cópias do serviço, onde um `Lock` do Python não alcança."
+[exercicios.en]
+titulo = "Only if there is one left"
+pedido = "There are two coats and three people, and the stock ends on -1. Add the missing condition to the `UPDATE`, so that it only goes down while there is still a coat."
+dica = "Join another condition to the `WHERE` with `AND`."
+explica = "The database checks and writes in the same command, with no gap between the two. This holds even with several copies of the service, where a Python `Lock` cannot reach."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+
+class Contador:
+    def __init__(self):
+        self.total = 0
+
+    def somar(self, valor):
+        self.total = self.total + valor
+
+contador = Contador()
+with ThreadPoolExecutor(max_workers=4) as equipe:
+    list(equipe.map(contador.somar, [1] * 100))
+print(contador.total)
+'''
+solucao = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+
+class Contador:
+    def __init__(self):
+        self.total = 0
+        self.tranca = Lock()
+
+    def somar(self, valor):
+        with self.tranca:
+            self.total = self.total + valor
+
+contador = Contador()
+with ThreadPoolExecutor(max_workers=4) as equipe:
+    list(equipe.map(contador.somar, [1] * 100))
+print(contador.total)
+'''
+usa = ["with self.tranca:"]
+[[exercicios.casos]]
+espera = { "contador.total" = "100", "contador.tranca.locked()" = "False" }
+[[exercicios.casos]]
+da = { contador = "Contador()" }
+espera = { "[contador.somar(n) for n in (5, 0, -2)]" = "[None, None, None]", "contador.total" = "103", "Contador().tranca is contador.tranca" = "False" }
+[exercicios.pt]
+titulo = "O contador que se protege"
+pedido = "Este total quase sempre sai certo, e isso engana. Crie um `Lock` em `self.tranca`, um para cada contador, e use `with self.tranca:` em volta da soma."
+dica = "A trava nasce no `__init__`, junto com o dado que ela protege."
+explica = "Guardar a trava no objeto evita que cada pessoa tenha de lembrar dela ao usá-lo. Não confie em `+=`: ele também lê, soma e grava, em passos separados."
+[exercicios.en]
+titulo = "The counter that protects itself"
+pedido = "This total almost always comes out right, and that is misleading. Create a `Lock` in `self.lock`, one for each counter, and use `with self.lock:` around the sum."
+dica = "The lock is created in `__init__`, together with the data it protects."
+explica = "Keeping the lock in the object means nobody has to remember it when using the object. Do not rely on `+=`: it also reads, adds and writes, in separate steps."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE aviso (texto TEXT, versao INTEGER)")
+banco.execute("INSERT INTO aviso VALUES ('feira', 1)")
+
+def salvar(texto, versao):
+    mudou = banco.execute("UPDATE aviso SET texto = ?", (texto,)).rowcount
+    return mudou == 1
+
+print(salvar("feira às 9h", 1), salvar("feira no sábado", 1))
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE aviso (texto TEXT, versao INTEGER)")
+banco.execute("INSERT INTO aviso VALUES ('feira', 1)")
+
+def salvar(texto, versao):
+    mudou = banco.execute(
+        "UPDATE aviso SET texto = ?, versao = versao + 1 WHERE versao = ?", (texto, versao)
+    ).rowcount
+    return mudou == 1
+
+print(salvar("feira às 9h", 1), salvar("feira no sábado", 1))
+'''
+nomes = { "feira às 9h" = "market at 9", "feira no sábado" = "market on Saturday" }
+[[exercicios.casos]]
+espera = { "banco.execute(\"SELECT * FROM aviso\").fetchall()" = "[(\"feira às 9h\", 2)]" }
+[[exercicios.casos]]
+espera = { "(salvar(\"horta\", 1), salvar(\"horta\", 2), salvar(\"casaco\", 2))" = "(False, True, False)", "banco.execute(\"SELECT * FROM aviso\").fetchall()" = "[(\"horta\", 3)]" }
+[exercicios.pt]
+titulo = "Duas pessoas editam o mesmo aviso"
+pedido = "As duas abriram a versão 1. Quem salva por último apaga a mudança da outra, sem saber. Faça `salvar` gravar só se a versão ainda for a que a pessoa leu, e aumentar a versão em 1. Ela devolve `True` ou `False`."
+dica = "A versão lida entra no `WHERE`. O `rowcount` já diz se alguma linha mudou."
+explica = "Aqui uma trava não serviria: ninguém segura uma trava enquanto uma pessoa pensa e digita. Quem recebe `False` relê o aviso e decide. O nome disso é controle otimista."
+[exercicios.en]
+titulo = "Two people edit the same notice"
+pedido = "Both opened version 1. Whoever saves last wipes the other's change without knowing. Make `save` write only if the version is still the one the person read, and raise the version by 1. It returns `True` or `False`."
+dica = "The version that was read goes into the `WHERE`. `rowcount` already tells you whether any row changed."
+explica = "A lock would not do here: nobody holds a lock while a person thinks and types. Whoever gets `False` reads the notice again and decides. This is called optimistic control."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier, Lock
+
+vagas = 1
+inscritos = []
+tranca = Lock()
+viram = Barrier(2)
+
+def inscrever(pessoa):
+    if len(inscritos) < vagas:
+        viram.wait(timeout=2)
+        inscritos.append(pessoa)
+
+with ThreadPoolExecutor(max_workers=2) as equipe:
+    list(equipe.map(inscrever, ["Iara", "Bento"]))
+print(len(inscritos))
+'''
+solucao = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+
+vagas = 1
+inscritos = []
+tranca = Lock()
+
+def inscrever(pessoa):
+    with tranca:
+        if len(inscritos) < vagas:
+            inscritos.append(pessoa)
+
+with ThreadPoolExecutor(max_workers=2) as equipe:
+    list(equipe.map(inscrever, ["Iara", "Bento"]))
+print(len(inscritos))
+'''
+usa = ["with tranca:"]
+[[exercicios.casos]]
+espera = { "len(inscritos)" = "1" }
+[[exercicios.casos]]
+da = { vagas = "2" }
+espera = { "sorted(inscritos)" = "[\"Bento\", \"Iara\"]" }
+[[exercicios.casos]]
+da = { vagas = "0" }
+espera = { inscritos = "[]" }
+[exercicios.pt]
+titulo = "A última vaga"
+pedido = "Há uma vaga, e duas pessoas entram. As duas viram a lista vazia antes de se inscrever. Conserte com a `tranca` e tire o encontro."
+dica = "A pergunta e a ação precisam ficar dentro do mesmo `with`."
+explica = "Nada foi sobrescrito desta vez: as duas gravações existem. O que envelheceu foi a resposta à pergunta \"há vaga?\". Conferir e depois agir é outra forma comum de corrida. Quem fica com a vaga pode variar; a quantidade, não."
+[exercicios.en]
+titulo = "The last place"
+pedido = "There is one place, and two people get in. Both saw the empty list before enrolling. Fix it with the `lock` and remove the meeting point."
+dica = "The question and the action have to be inside the same `with`."
+explica = "Nothing was overwritten this time: both writes are there. What went stale was the answer to the question \"is there a place?\". Checking and then acting is another common form of race. Who gets the place may vary; how many do, may not."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
+partes = [["Ana", "Rui"], ["Ana"]]
+urna = {"votos": 0}
+leram = Barrier(2)
+
+def contar(parte):
+    visto = urna["votos"]
+    leram.wait(timeout=2)
+    urna["votos"] = visto + len(parte)
+
+with ThreadPoolExecutor(max_workers=2) as equipe:
+    list(equipe.map(contar, partes))
+total = urna["votos"]
+print(total)
+'''
+solucao = '''
+from concurrent.futures import ThreadPoolExecutor
+
+partes = [["Ana", "Rui"], ["Ana"]]
+
+def contar(parte):
+    return len(parte)
+
+with ThreadPoolExecutor(max_workers=2) as equipe:
+    total = sum(equipe.map(contar, partes))
+print(total)
+'''
+evita = ["urna", "Lock("]
+[[exercicios.casos]]
+espera = { total = "3" }
+[[exercicios.casos]]
+da = { partes = "[[\"Lia\"], [\"Lia\"], [\"Lia\", \"Ana\"], []]" }
+espera = { total = "4" }
+[[exercicios.casos]]
+da = { partes = "[]" }
+espera = { total = "0" }
+[exercicios.pt]
+titulo = "Sem dado compartilhado, sem corrida"
+pedido = "As threads disputam a mesma `urna`, e votos somem. Resolva sem trava: cada uma devolve a sua contagem, e a thread principal soma. Tire a `urna`."
+dica = "`contar` pode ter uma linha, com `return`. O `map` entrega os resultados."
+explica = "Antes de proteger um dado, pergunte se ele precisa ser compartilhado. O que não é compartilhado não precisa de trava, não trava ninguém e pode ser testado sem threads."
+[exercicios.en]
+titulo = "No shared data, no race"
+pedido = "The threads compete for the same `box`, and votes vanish. Solve it without a lock: each one returns its own count, and the main thread adds them up. Remove the `box`."
+dica = "`count` can be one line long, with `return`. `map` hands over the results."
+explica = "Before protecting a piece of data, ask whether it has to be shared. What is not shared needs no lock, holds nobody up and can be tested without threads."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier, Lock
+
+lousa = {"casacos": 10}
+leram = Barrier(2)
+
+def retirar(pessoa):
+    tranca = Lock()
+    with tranca:
+        visto = lousa["casacos"]
+        leram.wait(timeout=2)
+        lousa["casacos"] = visto - 1
+
+with ThreadPoolExecutor(max_workers=2) as equipe:
+    list(equipe.map(retirar, ["Iara", "Bento"]))
+print(lousa["casacos"])
+'''
+solucao = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+
+lousa = {"casacos": 10}
+tranca = Lock()
+
+def retirar(pessoa):
+    with tranca:
+        visto = lousa["casacos"]
+        lousa["casacos"] = visto - 1
+
+with ThreadPoolExecutor(max_workers=2) as equipe:
+    list(equipe.map(retirar, ["Iara", "Bento"]))
+print(lousa["casacos"])
+'''
+usa = ["with tranca:"]
+[[exercicios.casos]]
+espera = { "lousa[\"casacos\"]" = "8" }
+[[exercicios.casos]]
+da = { lousa = "{\"casacos\": 2}" }
+espera = { "lousa[\"casacos\"]" = "0" }
+[exercicios.pt]
+titulo = "Uma trava para cada um"
+pedido = "Há uma trava, e ela cobre a leitura e a gravação. Mesmo assim, a lousa termina em 9. As duas threads se encontraram dentro do `with`, o que uma trava deveria impedir. Conserte a trava e tire o encontro."
+dica = "Quantas vezes a linha `tranca = Lock()` roda?"
+explica = "Cada chamada criava a própria trava, e uma trava que ninguém mais conhece não segura ninguém. O engano aparece também quando a trava nasce dentro de um objeto criado a cada pedido."
+[exercicios.en]
+titulo = "One lock each"
+pedido = "There is a lock, and it covers the read and the write. Even so, the board ends on 9. The two threads met inside the `with`, which a lock should prevent. Fix the lock and remove the meeting point."
+dica = "How many times does the line `lock = Lock()` run?"
+explica = "Each call created its own lock, and a lock nobody else knows about holds nobody back. The same slip appears when the lock is created inside an object created for each request."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+from threading import Lock
+
+travas = {"feira": Lock(), "horta": Lock()}
+caixa = {"feira": 50, "horta": 50}
+
+def ordem_das_travas(origem, destino):
+    return [origem, destino]
+
+def transferir(origem, destino, valor):
+    nomes = ordem_das_travas(origem, destino)
+    for nome in nomes:
+        travas[nome].acquire(timeout=1)
+    caixa[origem] -= valor
+    caixa[destino] += valor
+    for nome in nomes:
+        travas[nome].release()
+
+transferir("horta", "feira", 10)
+print(caixa)
+'''
+solucao = '''
+from threading import Lock
+
+travas = {"feira": Lock(), "horta": Lock()}
+caixa = {"feira": 50, "horta": 50}
+
+def ordem_das_travas(origem, destino):
+    return sorted({origem, destino})
+
+def transferir(origem, destino, valor):
+    nomes = ordem_das_travas(origem, destino)
+    for nome in nomes:
+        travas[nome].acquire(timeout=1)
+    caixa[origem] -= valor
+    caixa[destino] += valor
+    for nome in nomes:
+        travas[nome].release()
+
+transferir("horta", "feira", 10)
+print(caixa)
+'''
+nomes = { travas = "locks", transferir = "transfer", nomes = "names", nome = "name" }
+[[exercicios.casos]]
+espera = { caixa = "{\"feira\": 60, \"horta\": 40}", "ordem_das_travas(\"horta\", \"feira\") == ordem_das_travas(\"feira\", \"horta\")" = "True", "len(ordem_das_travas(\"horta\", \"feira\"))" = "2" }
+[[exercicios.casos]]
+espera = { "len(ordem_das_travas(\"feira\", \"feira\"))" = "1", "(transferir(\"feira\", \"feira\", 5), caixa)[1]" = "{\"feira\": 60, \"horta\": 40}" }
+[exercicios.pt]
+titulo = "Duas travas, duas ordens"
+pedido = "Uma transferência da feira para a horta pega primeiro a trava da feira. A contrária pega primeiro a da horta. Juntas, cada uma segura a trava que a outra espera, e as duas param. Faça `ordem_das_travas` devolver sempre a mesma ordem para o mesmo par, sem repetir nome quando origem e destino são iguais."
+dica = "A ordem alfabética serve: o que importa é todo mundo usar a mesma. Um conjunto tira a repetição."
+explica = "Isso se chama impasse, ou deadlock, e só acontece quando as esperas formam um círculo. Uma ordem única impede o círculo. Uma thread também pode travar sozinha: um `Lock` comum não deixa nem a própria dona entrar duas vezes."
+[exercicios.en]
+titulo = "Two locks, two orders"
+pedido = "A transfer from the market to the garden takes the market's lock first. The opposite one takes the garden's first. Together, each holds the lock the other is waiting for, and both stop. Make `lock_order` always return the same order for the same pair, without repeating a name when source and target are the same."
+dica = "Alphabetical order will do: what matters is that everyone uses the same one. A set removes the repeat."
+explica = "This is called a deadlock, and it only happens when the waits form a circle. A single order prevents the circle. A thread can also get stuck on its own: an ordinary `Lock` does not let even its own holder in twice."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+from threading import Lock
+
+tranca = Lock()
+caixa = {"total": 0}
+recusados = []
+
+def depositar(valor):
+    tranca.acquire()
+    if valor <= 0:
+        raise ValueError("valor")
+    caixa["total"] += valor
+    tranca.release()
+
+for valor in [20, -5]:
+    try:
+        depositar(valor)
+    except ValueError:
+        recusados.append(valor)
+print(caixa, recusados, tranca.locked())
+'''
+solucao = '''
+from threading import Lock
+
+tranca = Lock()
+caixa = {"total": 0}
+recusados = []
+
+def depositar(valor):
+    with tranca:
+        if valor <= 0:
+            raise ValueError("valor")
+        caixa["total"] += valor
+
+for valor in [20, -5]:
+    try:
+        depositar(valor)
+    except ValueError:
+        recusados.append(valor)
+print(caixa, recusados, tranca.locked())
+'''
+usa = ["with tranca:"]
+[[exercicios.casos]]
+espera = { "tranca.locked()" = "False", caixa = "{\"total\": 20}", recusados = "[-5]" }
+[[exercicios.casos]]
+da = { caixa = "{\"total\": 7}" }
+espera = { "tranca.locked()" = "False", caixa = "{\"total\": 27}" }
+[exercicios.pt]
+titulo = "A trava que ninguém devolveu"
+pedido = "Depois de um valor recusado, `tranca.locked()` continua `True`. O próximo depósito esperaria para sempre. Conserte para que a trava seja devolvida também quando há erro."
+dica = "O `with` devolve a trava em qualquer saída, inclusive por exceção."
+explica = "Entre `acquire` e `release` há sempre um caminho que alguém esqueceu: um `raise`, um `return`, uma chave que falta. O defeito aparece longe da causa, em outro pedido, como um serviço que parou de responder."
+[exercicios.en]
+titulo = "The lock nobody gave back"
+pedido = "After a refused amount, `lock.locked()` is still `True`. The next deposit would wait for ever. Fix it so that the lock is given back when there is an error too."
+dica = "`with` gives the lock back on every way out, including an exception."
+explica = "Between `acquire` and `release` there is always a path someone forgot: a `raise`, a `return`, a missing key. The fault shows up far from its cause, in another request, as a service that stopped answering."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+from itertools import permutations
+
+passos = "IIBB"
+
+def simular(ordem, inicial):
+    lousa, leu = inicial, {}
+    for pessoa in ordem:
+        if pessoa not in leu:
+            leu[pessoa] = lousa
+        else:
+            lousa = leu[pessoa] - 1
+    return lousa
+
+ordens = set(permutations(passos))
+perdidas = 0
+print(perdidas, "de", len(ordens))
+'''
+solucao = '''
+from itertools import permutations
+
+passos = "IIBB"
+
+def simular(ordem, inicial):
+    lousa, leu = inicial, {}
+    for pessoa in ordem:
+        if pessoa not in leu:
+            leu[pessoa] = lousa
+        else:
+            lousa = leu[pessoa] - 1
+    return lousa
+
+ordens = set(permutations(passos))
+certo = 10 - len(set(passos))
+perdidas = sum(simular(ordem, 10) != certo for ordem in ordens)
+print(perdidas, "de", len(ordens))
+'''
+nomes = { de = "of", certo = "right", leu = "seen" }
+[[exercicios.casos]]
+espera = { perdidas = "4", "len(ordens)" = "6" }
+[[exercicios.casos]]
+da = { passos = "\"II\"" }
+espera = { perdidas = "0" }
+[[exercicios.casos]]
+da = { passos = "\"IIBBCC\"" }
+espera = { perdidas = "84", "len(ordens)" = "90" }
+[exercicios.pt]
+titulo = "Todas as ordens possíveis"
+pedido = "Cada letra é uma pessoa: na primeira vez ela lê a lousa, na segunda grava o que leu menos 1. `ordens` tem todas as ordens possíveis. Guarde em `perdidas` quantas delas terminam com o número errado, começando com 10 casacos."
+dica = "O resultado certo é 10 menos a quantidade de pessoas diferentes. Compare com `simular(ordem, 10)` em cada ordem."
+explica = "Com duas pessoas, 4 das 6 ordens perdem uma retirada; com três, 84 das 90. No programa real as ordens ruins são raras, porque o intervalo é curto, mas elas estão todas lá. Ferramentas de verificação percorrem as ordens assim."
+[exercicios.en]
+titulo = "Every possible order"
+pedido = "Each letter is a person: the first time they read the board, the second time they write what they read minus 1. `orders` holds every possible order. Store in `lost` how many of them end on the wrong number, starting with 10 coats."
+dica = "The right result is 10 minus the number of different people. Compare it with `simulate(order, 10)` for each order."
+explica = "With two people, 4 of the 6 orders lose a coat; with three, 84 of the 90 do. In a real program the bad orders are rare, because the gap is short, but they are all there. Verification tools go through the orders like this."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+class Caixa:
+    def __init__(self, valor, surpresas):
+        self.valor, self.surpresas = valor, list(surpresas)
+
+    def ler(self):
+        visto = self.valor
+        if self.surpresas:
+            self.valor += self.surpresas.pop(0)
+        return visto
+
+    def trocar(self, esperado, novo):
+        if self.valor != esperado:
+            return False
+        self.valor = novo
+        return True
+
+def somar(caixa, valor):
+    caixa.trocar(caixa.ler(), caixa.ler() + valor)
+    return 1
+
+caixa = Caixa(10, [5])
+tentativas = somar(caixa, 1)
+print(caixa.valor, tentativas)
+'''
+solucao = '''
+class Caixa:
+    def __init__(self, valor, surpresas):
+        self.valor, self.surpresas = valor, list(surpresas)
+
+    def ler(self):
+        visto = self.valor
+        if self.surpresas:
+            self.valor += self.surpresas.pop(0)
+        return visto
+
+    def trocar(self, esperado, novo):
+        if self.valor != esperado:
+            return False
+        self.valor = novo
+        return True
+
+def somar(caixa, valor):
+    tentativas = 1
+    atual = caixa.ler()
+    while not caixa.trocar(atual, atual + valor):
+        tentativas += 1
+        atual = caixa.ler()
+    return tentativas
+
+caixa = Caixa(10, [5])
+tentativas = somar(caixa, 1)
+print(caixa.valor, tentativas)
+'''
+[[exercicios.casos]]
+espera = { "caixa.valor" = "16", tentativas = "2" }
+[[exercicios.casos]]
+da = { caixa = "Caixa(10, [])" }
+espera = { "caixa.valor" = "11", tentativas = "1" }
+[[exercicios.casos]]
+da = { caixa = "Caixa(0, [1, 1, 1])" }
+espera = { "caixa.valor" = "4", tentativas = "4" }
+[exercicios.pt]
+titulo = "Tentar de novo com o valor novo"
+pedido = "`trocar(esperado, novo)` só grava se o valor ainda for o esperado. Cada número em `surpresas` é alguém que mexe na caixa logo depois da sua leitura. Faça `somar` ler, tentar trocar e recomeçar até conseguir. Ela devolve o número de tentativas."
+dica = "A cada volta, leia de novo. Use a mesma leitura como valor esperado e como base da conta."
+explica = "É o controle otimista do exercício 5, agora com repetição automática. Funciona bem quando os choques são raros. Com muita disputa, as tentativas se acumulam, e uma trava ou uma fila pode custar menos."
+[exercicios.en]
+titulo = "Try again with the new value"
+pedido = "`swap(expected, new)` writes only if the value is still the expected one. Each number in `surprises` is someone who changes the till right after you read it. Make `add` read, try to swap and start again until it works. It returns the number of attempts."
+dica = "Each time round, read again. Use the same reading as the expected value and as the base of the sum."
+explica = "It is the optimistic control from exercise 5, now with automatic repeats. It works well when clashes are rare. With a lot of competition the attempts pile up, and a lock or a queue may cost less."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE reservas (sala TEXT, hora INTEGER, pessoa TEXT)")
+
+def reservar(sala, hora, pessoa):
+    banco.execute("INSERT INTO reservas VALUES (?, ?, ?)", (sala, hora, pessoa))
+    return True
+
+print(reservar("azul", 9, "Iara"), reservar("azul", 9, "Bento"))
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE reservas (sala TEXT, hora INTEGER, pessoa TEXT, UNIQUE (sala, hora))")
+
+def reservar(sala, hora, pessoa):
+    try:
+        banco.execute("INSERT INTO reservas VALUES (?, ?, ?)", (sala, hora, pessoa))
+    except sqlite3.IntegrityError:
+        return False
+    return True
+
+print(reservar("azul", 9, "Iara"), reservar("azul", 9, "Bento"))
+'''
+evita = ["SELECT"]
+[[exercicios.casos]]
+espera = { "banco.execute(\"SELECT * FROM reservas\").fetchall()" = "[(\"azul\", 9, \"Iara\")]" }
+[[exercicios.casos]]
+espera = { "(reservar(\"azul\", 9, \"Caio\"), reservar(\"azul\", 10, \"Caio\"), reservar(\"horta\", 9, \"Caio\"))" = "(False, True, True)", "reservar(\"azul\", 9, \"Iara\")" = "False" }
+[exercicios.pt]
+titulo = "A sala reservada duas vezes"
+pedido = "Duas pessoas reservam a mesma sala na mesma hora. Resolva no banco: a tabela não aceita dois registros com a mesma sala e hora, e `reservar` devolve `False` quando o banco recusa. Não use `SELECT` para conferir antes."
+dica = "`UNIQUE (sala, hora)` entra no fim da criação da tabela. A recusa chega como `sqlite3.IntegrityError`."
+explica = "Um `SELECT` antes do `INSERT` deixaria um intervalo: as duas pessoas veriam a sala livre. Com a restrição, tentar é a própria conferência, e a regra vale também para quem escrever no banco por outro programa."
+[exercicios.en]
+titulo = "The room booked twice"
+pedido = "Two people book the same room at the same hour. Solve it in the database: the table does not accept two records with the same room and hour, and `book` returns `False` when the database refuses. Do not use `SELECT` to check first."
+dica = "`UNIQUE (room, hour)` goes at the end of the table's definition. The refusal arrives as `sqlite3.IntegrityError`."
+explica = "A `SELECT` before the `INSERT` would leave a gap: both people would see the room free. With the constraint, trying is the check itself, and the rule also holds for anyone writing to the database from another program."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+'''
+solucao = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+
+class Estoque:
+    def __init__(self, total):
+        self.total = total
+        self.tranca = Lock()
+
+    def retirar(self, quantidade):
+        with self.tranca:
+            if quantidade < 1 or quantidade > self.total:
+                return False
+            self.total -= quantidade
+            return True
+
+estoque = Estoque(3)
+with ThreadPoolExecutor(max_workers=5) as equipe:
+    print(sum(equipe.map(estoque.retirar, [1] * 10)), estoque.total)
+'''
+usa = ["with self.tranca:"]
+[[exercicios.casos]]
+espera = { "(lambda e: ([e.retirar(2), e.retirar(2), e.retirar(1), e.retirar(1)], e.total))(Estoque(3))" = "([True, False, True, False], 0)", "(lambda e: (sum(ThreadPoolExecutor(5).map(e.retirar, [1] * 10)), e.total))(Estoque(3))" = "(3, 0)" }
+[[exercicios.casos]]
+espera = { "(lambda e: ([e.retirar(0), e.retirar(-4)], e.total, e.tranca.locked()))(Estoque(5))" = "([False, False], 5, False)", "Estoque(0).retirar(1)" = "False" }
+[exercicios.pt]
+titulo = "Um estoque para muitas threads"
+pedido = "Crie a classe `Estoque(total)`, com uma trava em `self.tranca`. O método `retirar(quantidade)` tira tudo ou nada: devolve `True` e diminui `total`, ou devolve `False` e não muda nada. Quantidade menor que 1 é recusada."
+dica = "A pergunta e a subtração ficam no mesmo `with self.tranca:`. Um `return` lá dentro também devolve a trava."
+explica = "Dez threads disputam três unidades e exatamente três conseguem, em qualquer ordem. Um bom teste de concorrência confere o que nunca muda, a quantidade, e não quem ganhou. A quantidade negativa merecia a recusa: ela aumentaria o estoque."
+[exercicios.en]
+titulo = "A stock for many threads"
+pedido = "Create the class `Stock(total)`, with a lock in `self.lock`. The method `hand_out(quantity)` takes all or nothing: it returns `True` and lowers `total`, or returns `False` and changes nothing. A quantity below 1 is refused."
+dica = "The question and the subtraction go in the same `with self.lock:`. A `return` in there also gives the lock back."
+explica = "Ten threads compete for three units and exactly three succeed, in any order. A good concurrency test checks what never changes, the quantity, not who won. The negative quantity deserved to be refused: it would have increased the stock."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+registro = [("Iara", "leu"), ("Bento", "leu"), ("Iara", "gravou"), ("Bento", "gravou")]
+'''
+solucao = '''
+registro = [("Iara", "leu"), ("Bento", "leu"), ("Iara", "gravou"), ("Bento", "gravou")]
+
+def perdidas(registro):
+    versao, lidas, lista = 0, {}, []
+    for quem, acao in registro:
+        if acao == "leu":
+            lidas[quem] = versao
+        else:
+            if lidas.get(quem) != versao:
+                lista.append(quem)
+            versao += 1
+    return lista
+
+print(perdidas(registro))
+'''
+nomes = { lista = "found" }
+[[exercicios.casos]]
+espera = { "perdidas(registro)" = "[\"Bento\"]", "perdidas([(\"Iara\", \"leu\"), (\"Iara\", \"gravou\"), (\"Bento\", \"leu\"), (\"Bento\", \"gravou\")])" = "[]" }
+[[exercicios.casos]]
+espera = { "perdidas([])" = "[]", "perdidas([(\"Iara\", \"leu\"), (\"Bento\", \"leu\"), (\"Bento\", \"gravou\"), (\"Bento\", \"leu\"), (\"Bento\", \"gravou\"), (\"Iara\", \"gravou\")])" = "[\"Iara\"]", "perdidas([(\"Caio\", \"gravou\")])" = "[\"Caio\"]" }
+[exercicios.pt]
+titulo = "Desafio: achar a corrida no registro"
+pedido = "Um serviço anotou quem leu e quem gravou o mesmo dado, em ordem. Escreva `perdidas(registro)`: ela devolve, em ordem, quem gravou com base em uma leitura velha, isto é, quando houve outra gravação depois da última leitura da pessoa. Quem grava sem nunca ter lido também entra."
+dica = "Conte as gravações. Anote, para cada leitura, quantas já tinham acontecido, e compare na hora de gravar."
+explica = "O contador é a coluna de versão do exercício 5, reconstruída a partir do histórico. Com ele, a investigação sai do \"às vezes some um casaco\" e aponta a gravação exata. Isso depende de um registro com a ordem certa, o que é difícil entre várias máquinas."
+[exercicios.en]
+titulo = "Challenge: find the race in the log"
+pedido = "A service noted who read and who wrote the same piece of data, in order. Write `lost(log)`: it returns, in order, whoever wrote on the basis of an old read, that is, when there was another write after that person's last read. Anyone who writes without ever having read is included too."
+dica = "Count the writes. For each read, note how many had already happened, and compare when it is time to write."
+explica = "The counter is the version column from exercise 5, rebuilt from the history. With it, the investigation moves on from \"now and then a coat goes missing\" and points at the exact write. This depends on a log in the right order, which is hard to get across several machines."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1117. Building H2O"
+url = "https://leetcode.com/problems/building-h2o/"
+nivel = 2
+pt = "Agrupar threads de dois tipos com uma barreira e semáforos."
+en = "Group threads of two kinds with a barrier and semaphores."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1226. The Dining Philosophers"
+url = "https://leetcode.com/problems/the-dining-philosophers/"
+nivel = 3
+pt = "O impasse clássico. A ordem única do exercício 9 resolve."
+en = "The classic deadlock. The single order from exercise 9 solves it."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1116. Print Zero Even Odd"
+url = "https://leetcode.com/problems/print-zero-even-odd/"
+nivel = 2
+pt = "Três threads e um estado compartilhado que decide de quem é a vez."
+en = "Three threads and one shared state that decides whose turn it is."
+[[katas]]
+plataforma = "Exercism"
+titulo = "Bank Account (Java)"
+url = "https://exercism.org/tracks/java/exercises/bank-account"
+nivel = 2
+pt = "Uma conta usada por várias threads ao mesmo tempo, em Java."
+en = "An account used by several threads at the same time, in Java."
+[[katas]]
+plataforma = "Exercism"
+titulo = "Bank Account (Python)"
+url = "https://exercism.org/tracks/python/exercises/bank-account"
+nivel = 2
+pt = "A mesma conta em Python: abrir, depositar, retirar e fechar com segurança."
+en = "The same account in Python: open, deposit, withdraw and close safely."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Threading: Boolean Flags Aren't Enough"
+url = "https://www.codewars.com/kata/5e619f2d30e9d00028d690fb"
+nivel = 2
+pt = "Uma variável de sim ou não no lugar da trava, e por que ela falha, em C."
+en = "A yes-or-no variable in place of the lock, and why it fails, in C."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Deadlock Detection"
+url = "https://www.codewars.com/kata/5424acc17b79a3f013000159"
+nivel = 3
+pt = "Escrever uma trava que percebe o impasse, em Python ou Ruby."
+en = "Write a lock that notices a deadlock, in Python or Ruby."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Scoped Lock Log"
+url = "https://www.codewars.com/kata/69dcf97f97bcbc59862ec3ec"
+nivel = 2
+pt = "Achar o primeiro erro em um registro de travas, em Python."
+en = "Find the first fault in a log of locks, in Python."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Re-entrant Mutex (aka Counting Mutex)"
+url = "https://www.codewars.com/kata/54249d91c8386d1c0d0006dd"
+nivel = 3
+pt = "A trava que deixa a própria dona entrar de novo, em Ruby."
+en = "The lock that lets its own holder in again, in Ruby."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Counting Threads"
+url = "https://www.codewars.com/kata/6a3688a1b0c765bcd2d8bd33"
+nivel = 2
+pt = "Medir quantas execuções acontecem ao mesmo tempo, com um contador protegido, em Go."
+en = "Measure how many calls run at once, with a protected counter, in Go."
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2017, day 18: Duet"
+url = "https://adventofcode.com/2017/day/18"
+nivel = 3
+pt = "Na segunda parte, dois programas esperam um pelo outro até o impasse."
+en = "In the second part, two programs wait for each other until they deadlock."

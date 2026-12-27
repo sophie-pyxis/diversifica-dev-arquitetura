@@ -1,0 +1,1065 @@
+[nomes]
+relogio = "clock"
+agora = "now"
+paginas = "pages"
+pagina = "page"
+relatorio = "report"
+consulta = "enquiry"
+espera = "wait"
+esperas = "waits"
+diario = "diary"
+nome = "name"
+nomes = "names"
+Ana = "Ana"
+Davi = "Davi"
+Lia = "Lia"
+principal = "main"
+tarefa = "task"
+tarefas = "tasks"
+resultado = "result"
+cada = "every"
+limite = "limit"
+texto = "text"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import asyncio
+
+relogio = {"agora": 1000}
+paginas = 50
+
+async def relatorio(paginas):
+    for _ in range(paginas):
+        relogio["agora"] += 10
+
+async def consulta(chegou):
+    return 0
+
+async def principal():
+    chegou = relogio["agora"]
+    _, espera = await asyncio.gather(relatorio(paginas), consulta(chegou))
+    return espera
+
+espera = asyncio.run(principal())
+print(espera, "ms")
+'''
+solucao = '''
+import asyncio
+
+relogio = {"agora": 1000}
+paginas = 50
+
+async def relatorio(paginas):
+    for _ in range(paginas):
+        relogio["agora"] += 10
+
+async def consulta(chegou):
+    return relogio["agora"] - chegou
+
+async def principal():
+    chegou = relogio["agora"]
+    _, espera = await asyncio.gather(relatorio(paginas), consulta(chegou))
+    return espera
+
+espera = asyncio.run(principal())
+print(espera, "ms")
+'''
+nomes = { chegou = "arrived" }
+[[exercicios.casos]]
+espera = { espera = '500' }
+[[exercicios.casos]]
+da = { paginas = '3' }
+espera = { espera = '30' }
+[[exercicios.casos]]
+da = { paginas = '0' }
+espera = { espera = '0' }
+[exercicios.pt]
+titulo = "Quanto a consulta esperou?"
+pedido = "O relógio é simulado: cada página soma 10 ms. Faça `consulta` devolver quanto tempo se passou entre a chegada, guardada em `chegou`, e o momento em que ela foi atendida."
+dica = "Atraso é uma diferença: a hora de agora menos a hora em que chegou."
+explica = "O relógio começa em 1000 de propósito: a hora sozinha não é um atraso. Um serviço real mede assim o atraso do laço: marca a hora, agenda uma tarefa vazia e vê quanto ela demorou para entrar."
+[exercicios.en]
+titulo = "How long did the enquiry wait?"
+pedido = "The clock is simulated: each page adds 10 ms. Make `enquiry` return how much time went by between its arrival, stored in `arrived`, and the moment it was served."
+dica = "A delay is a difference: the time now minus the time of arrival."
+explica = "The clock starts at 1000 on purpose: the time on its own is not a delay. A real service measures loop delay in this way: note the time, schedule an empty task and see how long it took to get in."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import asyncio
+
+relogio = {"agora": 0}
+paginas = 50
+
+async def relatorio(paginas):
+    for _ in range(paginas):
+        relogio["agora"] += 10
+
+async def consulta():
+    return relogio["agora"]
+
+async def principal():
+    _, espera = await asyncio.gather(relatorio(paginas), consulta())
+    return espera
+
+espera = asyncio.run(principal())
+print("esperou", espera, "ms; relatório pronto em", relogio["agora"])
+'''
+solucao = '''
+import asyncio
+
+relogio = {"agora": 0}
+paginas = 50
+
+async def relatorio(paginas):
+    for _ in range(paginas):
+        relogio["agora"] += 10
+        await asyncio.sleep(0)
+
+async def consulta():
+    return relogio["agora"]
+
+async def principal():
+    _, espera = await asyncio.gather(relatorio(paginas), consulta())
+    return espera
+
+espera = asyncio.run(principal())
+print("esperou", espera, "ms; relatório pronto em", relogio["agora"])
+'''
+nomes = { esperou = "waited", 'relatório pronto em' = "report ready at" }
+[[exercicios.casos]]
+espera = { espera = '10', 'relogio["agora"]' = '500' }
+[[exercicios.casos]]
+da = { paginas = '1' }
+espera = { espera = '10', 'relogio["agora"]' = '10' }
+[[exercicios.casos]]
+da = { paginas = '0' }
+espera = { espera = '0' }
+[exercicios.pt]
+titulo = "Uma pausa por página"
+pedido = "A consulta espera o relatório inteiro. Acrescente uma linha em `relatorio` para devolver a vez depois de cada página."
+dica = "A linha precisa ficar dentro do laço. Qual `await` devolve a vez sem esperar tempo nenhum?"
+explica = "A pausa não acelera o relatório: ele continua em 500 ms. O que muda é quem espera. Cada troca de vez tem um custo pequeno, então em trabalhos de milhões de voltas a pausa vem a cada bloco, e não a cada item."
+[exercicios.en]
+titulo = "One pause per page"
+pedido = "The enquiry waits for the whole report. Add one line to `report` so that it gives up the turn after each page."
+dica = "The line has to be inside the loop. Which `await` gives up the turn without waiting for any time?"
+explica = "The pause does not speed up the report: it still takes 500 ms. What changes is who waits. Each change of turn has a small cost, so in jobs with millions of rounds the pause comes after each block, not after each item."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import asyncio
+import threading
+
+texto = "a fila anda quando o laço anda"
+quem = {}
+
+def contar(texto):
+    quem["contou"] = threading.get_ident()
+    return len(texto.split())
+
+async def principal():
+    quem["laço"] = threading.get_ident()
+    return contar(texto)
+
+palavras = asyncio.run(principal())
+fora_do_laco = quem["contou"] != quem["laço"]
+print(palavras, fora_do_laco)
+'''
+solucao = '''
+import asyncio
+import threading
+
+texto = "a fila anda quando o laço anda"
+quem = {}
+
+def contar(texto):
+    quem["contou"] = threading.get_ident()
+    return len(texto.split())
+
+async def principal():
+    quem["laço"] = threading.get_ident()
+    return await asyncio.to_thread(contar, texto)
+
+palavras = asyncio.run(principal())
+fora_do_laco = quem["contou"] != quem["laço"]
+print(palavras, fora_do_laco)
+'''
+usa = ['to_thread(']
+nomes = { quem = "who", contar = "count", contou = "counted", 'laço' = "loop", palavras = "words", fora_do_laco = "off_the_loop", 'a fila anda quando o laço anda' = "the queue moves when the loop moves", oi = "hi" }
+[[exercicios.casos]]
+espera = { palavras = '7', fora_do_laco = 'True' }
+[[exercicios.casos]]
+da = { texto = '"oi"' }
+espera = { palavras = '1', fora_do_laco = 'True' }
+[[exercicios.casos]]
+da = { texto = '""' }
+espera = { palavras = '0', fora_do_laco = 'True' }
+[exercicios.pt]
+titulo = "Mandar a contagem para outra thread"
+pedido = "`contar` é uma função comum e segura o laço enquanto trabalha. Faça `principal` executá-la em outra thread com `asyncio.to_thread` e devolver o resultado."
+dica = "Entregue a função e o argumento separados por vírgula, e espere com `await`."
+explica = "`threading.get_ident()` diz em qual thread uma linha roda. Comparar os dois números é uma prova melhor do que medir tempo, e serve para descobrir se uma biblioteca trabalha mesmo fora do laço."
+[exercicios.en]
+titulo = "Send the count to another thread"
+pedido = "`count` is an ordinary function and holds the loop while it works. Make `main` run it in another thread with `asyncio.to_thread` and return the result."
+dica = "Hand over the function and the argument separated by a comma, and wait with `await`."
+explica = "`threading.get_ident()` tells you which thread a line runs in. Comparing the two numbers is better proof than measuring time, and it helps you find out whether a library really works outside the loop."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import asyncio
+
+relogio = {"agora": 0}
+paginas = 50
+cada = 5
+
+async def relatorio(paginas, cada):
+    for pagina in range(1, paginas + 1):
+        relogio["agora"] += 10
+        await asyncio.sleep(0)
+
+async def consulta():
+    return relogio["agora"]
+
+async def principal():
+    _, espera = await asyncio.gather(relatorio(paginas, cada), consulta())
+    return espera
+
+espera = asyncio.run(principal())
+print(espera, "ms")
+'''
+solucao = '''
+import asyncio
+
+relogio = {"agora": 0}
+paginas = 50
+cada = 5
+
+async def relatorio(paginas, cada):
+    for pagina in range(1, paginas + 1):
+        relogio["agora"] += 10
+        if pagina % cada == 0:
+            await asyncio.sleep(0)
+
+async def consulta():
+    return relogio["agora"]
+
+async def principal():
+    _, espera = await asyncio.gather(relatorio(paginas, cada), consulta())
+    return espera
+
+espera = asyncio.run(principal())
+print(espera, "ms")
+'''
+[[exercicios.casos]]
+espera = { espera = '50' }
+[[exercicios.casos]]
+da = { cada = '1' }
+espera = { espera = '10' }
+[[exercicios.casos]]
+da = { paginas = '3' }
+espera = { espera = '30' }
+[[exercicios.casos]]
+da = { cada = '20' }
+espera = { espera = '200' }
+[exercicios.pt]
+titulo = "O tamanho do pedaço decide a espera"
+pedido = "Pausar em toda página é demais para este relatório. Pause uma vez a cada `cada` páginas, para que a espera tenha um teto conhecido."
+dica = "O resto da divisão diz se a página é múltipla de `cada`."
+explica = "O teto é `cada` vezes o tempo de uma página. Quem escolhe o número parte da espera aceitável: com teto de 50 ms e 10 ms por página, são 5 páginas. Com três páginas, a pausa nunca chega, e tudo bem."
+[exercicios.en]
+titulo = "The size of the piece decides the wait"
+pedido = "Pausing after every page is too much for this report. Pause once every `every` pages, so that the wait has a known ceiling."
+dica = "The remainder of the division tells you whether the page is a multiple of `every`."
+explica = "The ceiling is `every` times the duration of one page. Whoever picks the number starts from the acceptable wait: with a ceiling of 50 ms and 10 ms per page, that is 5 pages. With three pages the pause never comes, and that is fine."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import asyncio
+
+relogio = {"agora": 0}
+paginas = [10, 10, 40, 5, 5, 60]
+limite = 30
+trechos = []
+
+async def relatorio(paginas, limite):
+    inicio = relogio["agora"]
+    for custo in paginas:
+        relogio["agora"] += custo
+        if False:
+            trechos.append(relogio["agora"] - inicio)
+            await asyncio.sleep(0)
+            inicio = relogio["agora"]
+
+asyncio.run(relatorio(paginas, limite))
+print(trechos)
+'''
+solucao = '''
+import asyncio
+
+relogio = {"agora": 0}
+paginas = [10, 10, 40, 5, 5, 60]
+limite = 30
+trechos = []
+
+async def relatorio(paginas, limite):
+    inicio = relogio["agora"]
+    for custo in paginas:
+        relogio["agora"] += custo
+        if relogio["agora"] - inicio >= limite:
+            trechos.append(relogio["agora"] - inicio)
+            await asyncio.sleep(0)
+            inicio = relogio["agora"]
+
+asyncio.run(relatorio(paginas, limite))
+print(trechos)
+'''
+nomes = { trechos = "stretches", inicio = "start", custo = "cost" }
+[[exercicios.casos]]
+espera = { trechos = '[60, 70]' }
+[[exercicios.casos]]
+da = { paginas = '[10, 10, 10, 10]' }
+espera = { trechos = '[30]' }
+[[exercicios.casos]]
+da = { paginas = '[]' }
+espera = { trechos = '[]' }
+[[exercicios.casos]]
+da = { limite = '1' }
+espera = { trechos = '[10, 10, 40, 5, 5, 60]' }
+[exercicios.pt]
+titulo = "Pausar pelo tempo, e não pela conta"
+pedido = "Aqui cada página custa um tempo diferente, em ms. Troque a condição: devolva a vez quando o trecho atual já tiver ocupado o laço por `limite` ms ou mais."
+dica = "`inicio` guarda a hora em que o trecho começou. Compare a diferença com o limite."
+explica = "Contar itens só dá um teto quando todos custam parecido. Medir o tempo se adapta, mas não corta uma página ao meio: o trecho de 70 ms existe porque a última página sozinha leva 60."
+[exercicios.en]
+titulo = "Pausing by time, not by count"
+pedido = "Here each page costs a different time, in ms. Replace the condition: give up the turn when the current stretch has held the loop for `limit` ms or more."
+dica = "`start` stores the time at which the stretch began. Compare the difference with the limit."
+explica = "Counting items only gives a ceiling when they all cost about the same. Measuring time adapts, but it does not cut a page in half: the 70 ms stretch exists because the last page alone takes 60."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import asyncio
+
+diario = []
+cada = 2
+
+async def imprimir(nome, paginas):
+    for pagina in range(1, paginas + 1):
+        diario.append(f"{nome}{pagina}")
+
+async def principal():
+    await asyncio.gather(imprimir("A", 5), imprimir("B", 3))
+
+asyncio.run(principal())
+print(diario)
+'''
+solucao = '''
+import asyncio
+
+diario = []
+cada = 2
+
+async def imprimir(nome, paginas):
+    for pagina in range(1, paginas + 1):
+        diario.append(f"{nome}{pagina}")
+        if pagina % cada == 0:
+            await asyncio.sleep(0)
+
+async def principal():
+    await asyncio.gather(imprimir("A", 5), imprimir("B", 3))
+
+asyncio.run(principal())
+print(diario)
+'''
+nomes = { imprimir = "print_job" }
+[[exercicios.casos]]
+espera = { diario = '["A1", "A2", "B1", "B2", "A3", "A4", "B3", "A5"]' }
+[[exercicios.casos]]
+da = { cada = '1' }
+espera = { diario = '["A1", "B1", "A2", "B2", "A3", "B3", "A4", "A5"]' }
+[[exercicios.casos]]
+da = { cada = '9' }
+espera = { diario = '["A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3"]' }
+[exercicios.pt]
+titulo = "Duas impressões dividem a impressora"
+pedido = "A impressão A tem 5 páginas e a B tem 3. Faça as duas se revezarem: cada uma imprime `cada` páginas e devolve a vez."
+dica = "As duas usam a mesma corrotina. Uma pausa dentro dela vale para as duas."
+explica = "Esse revezamento por turnos aparece em sistemas operacionais com o nome de round-robin. Lá, o sistema tira a vez à força. Aqui cada tarefa precisa devolver a vez por vontade própria, e por isso uma só, mal escrita, prende todas."
+[exercicios.en]
+titulo = "Two print jobs share the printer"
+pedido = "Print job A has 5 pages and B has 3. Make the two take turns: each prints `every` pages and gives up the turn."
+dica = "Both use the same coroutine. A pause inside it applies to both."
+explica = "This turn-taking appears in operating systems under the name round-robin. There, the system takes the turn away by force. Here each task has to give it up of its own accord, which is why a single badly written one holds up all the rest."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import asyncio
+
+relogio = {"agora": 0}
+blocos = [20, 180, 30]
+alarme = 100
+
+async def trabalho(blocos):
+    for duracao in blocos:
+        relogio["agora"] += duracao
+        await asyncio.sleep(0)
+
+async def vigia(voltas):
+    atrasos = []
+    for _ in range(voltas):
+        antes = relogio["agora"]
+        await asyncio.sleep(0)
+    return atrasos
+
+async def principal():
+    atrasos, _ = await asyncio.gather(vigia(len(blocos)), trabalho(blocos))
+    return atrasos
+
+atrasos = asyncio.run(principal())
+passou = False
+print(atrasos, "alarme:", passou)
+'''
+solucao = '''
+import asyncio
+
+relogio = {"agora": 0}
+blocos = [20, 180, 30]
+alarme = 100
+
+async def trabalho(blocos):
+    for duracao in blocos:
+        relogio["agora"] += duracao
+        await asyncio.sleep(0)
+
+async def vigia(voltas):
+    atrasos = []
+    for _ in range(voltas):
+        antes = relogio["agora"]
+        await asyncio.sleep(0)
+        atrasos.append(relogio["agora"] - antes)
+    return atrasos
+
+async def principal():
+    atrasos, _ = await asyncio.gather(vigia(len(blocos)), trabalho(blocos))
+    return atrasos
+
+atrasos = asyncio.run(principal())
+passou = any(atraso > alarme for atraso in atrasos)
+print(atrasos, "alarme:", passou)
+'''
+nomes = { blocos = "blocks", alarme = "alarm", trabalho = "work", duracao = "duration", vigia = "watchman", voltas = "rounds", atrasos = "delays", atraso = "delay", antes = "before", passou = "exceeded" }
+[[exercicios.casos]]
+espera = { atrasos = '[20, 180, 30]', passou = 'True' }
+[[exercicios.casos]]
+da = { blocos = '[20, 30]' }
+espera = { atrasos = '[20, 30]', passou = 'False' }
+[[exercicios.casos]]
+da = { blocos = '[100]' }
+espera = { atrasos = '[100]', passou = 'False' }
+[[exercicios.casos]]
+da = { blocos = '[]' }
+espera = { atrasos = '[]', passou = 'False' }
+[exercicios.pt]
+titulo = "Um vigia para o laço"
+pedido = "O vigia devolve a vez e, quando volta, vê quanto o relógio andou. Anote cada diferença em `atrasos` e guarde em `passou` se alguma ficou acima de `alarme`."
+dica = "A leitura de depois vem logo após o `await`. Para o alarme, `any` responde se algum item passa do valor."
+explica = "O vigia não sabe quem prendeu o laço, só que alguém prendeu, e por quanto tempo. O modo de depuração do `asyncio` completa a história: ele registra o passo que levou mais de 100 ms."
+[exercicios.en]
+titulo = "A watchman for the loop"
+pedido = "The watchman gives up the turn and, on coming back, sees how far the clock has moved. Note each difference in `delays` and store in `exceeded` whether any of them went above `alarm`."
+dica = "The second reading comes right after the `await`. For the alarm, `any` answers whether some item goes over the value."
+explica = "The watchman does not know who held the loop, only that someone did, and for how long. The debug mode of `asyncio` completes the story: it logs the step that took more than 100 ms."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import asyncio
+
+relogio = {"agora": 0}
+fotos = ["praia", "festa", "gato"]
+
+async def reduzir(fotos):
+    prontas = []
+    for foto in fotos:
+        relogio["agora"] += 200
+        prontas.append(foto + " pequena")
+    await asyncio.sleep(0)
+    return prontas
+
+async def consulta():
+    return relogio["agora"]
+
+async def principal():
+    return await asyncio.gather(reduzir(fotos), consulta())
+
+prontas, espera = asyncio.run(principal())
+print(prontas, "consulta esperou", espera)
+'''
+solucao = '''
+import asyncio
+
+relogio = {"agora": 0}
+fotos = ["praia", "festa", "gato"]
+
+async def reduzir(fotos):
+    prontas = []
+    for foto in fotos:
+        relogio["agora"] += 200
+        prontas.append(foto + " pequena")
+        await asyncio.sleep(0)
+    return prontas
+
+async def consulta():
+    return relogio["agora"]
+
+async def principal():
+    return await asyncio.gather(reduzir(fotos), consulta())
+
+prontas, espera = asyncio.run(principal())
+print(prontas, "consulta esperou", espera)
+'''
+nomes = { fotos = "photos", foto = "photo", praia = "beach", festa = "party", gato = "cat", reduzir = "shrink", prontas = "done", pequena = "small", esperou = "waited" }
+[[exercicios.casos]]
+espera = { prontas = '["praia pequena", "festa pequena", "gato pequena"]', espera = '200' }
+[[exercicios.casos]]
+da = { fotos = '["praia"]' }
+espera = { espera = '200' }
+[[exercicios.casos]]
+da = { fotos = '[]' }
+espera = { prontas = '[]' }
+[exercicios.pt]
+titulo = "A pausa está lá, e não adianta"
+pedido = "Alguém pôs a pausa, mas a consulta continua esperando as três fotos: 600 ms. Conserte movendo o menor pedaço possível."
+dica = "Conte quantas vezes a linha da pausa é executada. Uma vez por foto ou uma vez só?"
+explica = "O recuo decide tudo. Fora do laço, a pausa chega depois que o trabalho acabou. Quando revisar um código assíncrono, procure o maior trecho sem `await`, e não a presença de um `await` qualquer."
+[exercicios.en]
+titulo = "The pause is there, and it does not help"
+pedido = "Someone added the pause, but the enquiry still waits for all three photos: 600 ms. Fix it by moving the smallest possible piece."
+dica = "Count how many times the line with the pause runs. Once per photo or only once?"
+explica = "The indentation decides everything. Outside the loop, the pause arrives after the work is over. When you review asynchronous code, look for the longest stretch without an `await`, not for the presence of any `await`."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import asyncio
+import threading
+
+itens = ["pão", "bolo"]
+
+async def assar(itens, pronto):
+    forno = [item + " quente" for item in itens]
+    pronto.set()
+    return forno
+
+async def atender(pronto):
+    return pronto.wait(timeout=0.2)
+
+async def principal():
+    pronto = threading.Event()
+    return await asyncio.gather(atender(pronto), assar(itens, pronto))
+
+avisado, forno = asyncio.run(principal())
+print("avisado:", avisado, forno)
+'''
+solucao = '''
+import asyncio
+
+itens = ["pão", "bolo"]
+
+async def assar(itens, pronto):
+    forno = [item + " quente" for item in itens]
+    pronto.set()
+    return forno
+
+async def atender(pronto):
+    return await pronto.wait()
+
+async def principal():
+    pronto = asyncio.Event()
+    return await asyncio.gather(atender(pronto), assar(itens, pronto))
+
+avisado, forno = asyncio.run(principal())
+print("avisado:", avisado, forno)
+'''
+nomes = { itens = "items", item = "item", 'pão' = "bread", bolo = "cake", assar = "bake", pronto = "ready", forno = "oven", quente = "hot", atender = "serve", avisado = "notified" }
+[[exercicios.casos]]
+espera = { avisado = 'True', forno = '["pão quente", "bolo quente"]' }
+[[exercicios.casos]]
+da = { itens = '[]' }
+espera = { avisado = 'True', forno = '[]' }
+[exercicios.pt]
+titulo = "O aviso que nunca chega"
+pedido = "Quem atende espera o aviso do forno, mas desiste sem recebê-lo, e só depois o forno trabalha. Conserte para que `avisado` seja `True`, sem inverter a ordem do `gather`."
+dica = "O `Event` de `threading` faz a thread inteira esperar. Quem ligaria o aviso está em outra thread ou no mesmo laço? O `asyncio` tem um `Event` próprio."
+explica = "A espera bloqueante segura justamente quem daria o aviso. Sem o prazo de 0,2 s, o programa ficaria parado para sempre. A regra: dentro de `async def`, toda espera tem `await` na frente, e as peças de `threading` ficam para as threads."
+[exercicios.en]
+titulo = "The notice that never arrives"
+pedido = "The person at the counter waits for the oven's notice, but gives up without it, and only then does the oven work. Fix it so that `notified` is `True`, without swapping the order in `gather`."
+dica = "The `Event` from `threading` makes the whole thread wait. Is the one who would set the notice in another thread or on the same loop? `asyncio` has an `Event` of its own."
+explica = "The blocking wait holds up the very one that would give the notice. Without the 0.2 s limit, the program would stay stuck for ever. The rule: inside `async def`, every wait has `await` in front, and the pieces from `threading` are for threads."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import asyncio
+
+caixa = {"total": 0}
+vendas = [10, 20, 5]
+
+async def conferir():
+    await asyncio.sleep(0)
+
+async def registrar(valor):
+    total = caixa["total"]
+    await conferir()
+    caixa["total"] = total + valor
+
+async def principal():
+    await asyncio.gather(*[registrar(valor) for valor in vendas])
+
+asyncio.run(principal())
+print(caixa)
+'''
+solucao = '''
+import asyncio
+
+caixa = {"total": 0}
+vendas = [10, 20, 5]
+
+async def conferir():
+    await asyncio.sleep(0)
+
+async def registrar(valor):
+    await conferir()
+    total = caixa["total"]
+    caixa["total"] = total + valor
+
+async def principal():
+    await asyncio.gather(*[registrar(valor) for valor in vendas])
+
+asyncio.run(principal())
+print(caixa)
+'''
+nomes = { caixa = "till", total = "total", vendas = "sales", conferir = "check", registrar = "record", valor = "amount" }
+[[exercicios.casos]]
+espera = { caixa = '{"total": 35}' }
+[[exercicios.casos]]
+da = { vendas = '[7]' }
+espera = { caixa = '{"total": 7}' }
+[[exercicios.casos]]
+da = { vendas = '[1, 1, 1, 1]' }
+espera = { caixa = '{"total": 4}' }
+[[exercicios.casos]]
+da = { vendas = '[]' }
+espera = { caixa = '{"total": 0}' }
+[exercicios.pt]
+titulo = "Uma thread só, e a venda some"
+pedido = "Três vendas somam 35, e o caixa mostra 5. Não há threads aqui. Conserte mudando a ordem das linhas de `registrar`."
+dica = "Entre ler o total e gravar o total novo, a tarefa devolve a vez. O que as outras leem nesse intervalo?"
+explica = "É a condição de corrida que você já viu, agora no laço. A vantagem: a troca só acontece nos `await`, então ler e gravar sem `await` no meio é seguro. Quando o `await` precisa ficar no meio, use `asyncio.Lock`."
+[exercicios.en]
+titulo = "A single thread, and a sale goes missing"
+pedido = "Three sales add up to 35, and the till shows 5. There are no threads here. Fix it by changing the order of the lines in `record`."
+dica = "Between reading the total and writing the new total, the task gives up the turn. What do the others read in that gap?"
+explica = "It is the race condition you have already seen, now on the loop. The advantage: the switch only happens at an `await`, so reading and writing with no `await` in between is safe. When the `await` has to stay in the middle, use `asyncio.Lock`."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+from collections import deque
+
+diario = []
+tamanhos = {"sopa": 3, "arroz": 1, "bolo": 2}
+
+def cozinhar(nome, passos):
+    for passo in range(1, passos + 1):
+        diario.append(f"{nome} {passo}")
+        yield
+
+def rodar(tarefas):
+    fila = deque(tarefas)
+    while fila:
+        tarefa = fila.popleft()
+        for _ in tarefa:
+            pass
+
+rodar([cozinhar(nome, passos) for nome, passos in tamanhos.items()])
+print(diario)
+'''
+solucao = '''
+from collections import deque
+
+diario = []
+tamanhos = {"sopa": 3, "arroz": 1, "bolo": 2}
+
+def cozinhar(nome, passos):
+    for passo in range(1, passos + 1):
+        diario.append(f"{nome} {passo}")
+        yield
+
+def rodar(tarefas):
+    fila = deque(tarefas)
+    while fila:
+        tarefa = fila.popleft()
+        try:
+            next(tarefa)
+        except StopIteration:
+            continue
+        fila.append(tarefa)
+
+rodar([cozinhar(nome, passos) for nome, passos in tamanhos.items()])
+print(diario)
+'''
+nomes = { tamanhos = "sizes", sopa = "soup", arroz = "rice", bolo = "cake", cozinhar = "cook", passos = "steps", passo = "step", rodar = "run_all", fila = "queue" }
+[[exercicios.casos]]
+espera = { diario = '["sopa 1", "arroz 1", "bolo 1", "sopa 2", "bolo 2", "sopa 3"]' }
+[[exercicios.casos]]
+da = { tamanhos = '{"arroz": 2}' }
+espera = { diario = '["arroz 1", "arroz 2"]' }
+[[exercicios.casos]]
+da = { tamanhos = '{}' }
+espera = { diario = '[]' }
+[exercicios.pt]
+titulo = "Um laço de eventos em miniatura"
+pedido = "Cada prato é um gerador, e o `yield` faz o papel do `await`: devolve a vez. Hoje `rodar` leva um prato até o fim antes do próximo. Mude para dar um passo em cada um e mandar para o fim da fila quem ainda não acabou."
+dica = "`next(tarefa)` dá um passo. Quando o gerador acaba, ele levanta `StopIteration`, e essa tarefa não volta para a fila."
+explica = "O laço do `asyncio` parte desta ideia: uma fila de tarefas prontas e um passo de cada vez. O que ele tem a mais é saber dormir até a rede ou o relógio avisar que alguém ficou pronto."
+[exercicios.en]
+titulo = "An event loop in miniature"
+pedido = "Each dish is a generator, and `yield` plays the part of `await`: it gives up the turn. At the moment `run_all` takes one dish to the end before the next. Change it to take one step in each and send whoever has not finished to the back of the queue."
+dica = "`next(task)` takes one step. When the generator ends, it raises `StopIteration`, and that task does not go back to the queue."
+explica = "The `asyncio` loop starts from this idea: a queue of ready tasks and one step at a time. What it adds is knowing how to sleep until the network or the clock says that someone is ready."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import asyncio
+from threading import Event
+
+paginas = 50
+pessoas = ["Ana", "Davi"]
+
+def relatorio(paginas, atendidas):
+    livre = atendidas.wait(timeout=5)
+    return f"{paginas} páginas", livre
+
+async def consulta(nome, diario):
+    diario.append(nome)
+
+async def principal():
+    atendidas = Event()
+    diario = []
+    return diario, ("", False)
+
+diario, (texto, livre) = asyncio.run(principal())
+print(diario, texto, "laço livre:", livre)
+'''
+solucao = '''
+import asyncio
+from threading import Event
+
+paginas = 50
+pessoas = ["Ana", "Davi"]
+
+def relatorio(paginas, atendidas):
+    livre = atendidas.wait(timeout=5)
+    return f"{paginas} páginas", livre
+
+async def consulta(nome, diario):
+    diario.append(nome)
+
+async def principal():
+    atendidas = Event()
+    diario = []
+    trabalho = asyncio.create_task(asyncio.to_thread(relatorio, paginas, atendidas))
+    await asyncio.gather(*[consulta(nome, diario) for nome in pessoas])
+    atendidas.set()
+    return diario, await trabalho
+
+diario, (texto, livre) = asyncio.run(principal())
+print(diario, texto, "laço livre:", livre)
+'''
+usa = ['to_thread(']
+nomes = { pessoas = "people", atendidas = "served", livre = "free", 'páginas' = "pages", trabalho = "work", 'laço livre' = "loop free" }
+[[exercicios.casos]]
+espera = { diario = '["Ana", "Davi"]', texto = '"50 páginas"', livre = 'True' }
+[[exercicios.casos]]
+da = { paginas = '1', pessoas = '["Lia"]' }
+espera = { diario = '["Lia"]', texto = '"1 páginas"', livre = 'True' }
+[[exercicios.casos]]
+da = { pessoas = '[]' }
+espera = { diario = '[]', livre = 'True' }
+[exercicios.pt]
+titulo = "Atender durante o relatório"
+pedido = "Complete `principal`: inicie `relatorio` em outra thread, atenda todas as `pessoas` com `consulta`, ligue `atendidas` e só então espere o relatório. O relatório devolve `True` se foi avisado, prova de que o laço ficou livre."
+dica = "`asyncio.create_task(asyncio.to_thread(...))` inicia sem esperar. O `await` nessa tarefa vem no fim."
+explica = "Se você esperar o relatório primeiro, ele fica 5 segundos parado e devolve `False`: ninguém pôde ligar o aviso. Uma thread que espera não ocupa o laço. Uma que calcula em Python puro ainda disputa a GIL com ele."
+[exercicios.en]
+titulo = "Serving people during the report"
+pedido = "Complete `main`: start `report` in another thread, serve all the `people` with `enquiry`, set `served` and only then wait for the report. The report returns `True` if it was notified, proof that the loop was free."
+dica = "`asyncio.create_task(asyncio.to_thread(...))` starts without waiting. The `await` on that task comes at the end."
+explica = "If you wait for the report first, it stands still for 5 seconds and returns `False`: nobody was able to set the notice. A thread that waits does not hold the loop. One that computes in pure Python still competes with it for the GIL."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+trabalhos = [
+    ("somar três números", "cálculo", 1),
+    ("ler com biblioteca comum", "espera", 300),
+    ("comprimir vídeo em Python", "cálculo", 9000),
+]
+limite = 50
+
+def onde_rodar(tipo, ms):
+    return "laço"
+
+plano = {nome: onde_rodar(tipo, ms) for nome, tipo, ms in trabalhos}
+print(plano)
+'''
+solucao = '''
+trabalhos = [
+    ("somar três números", "cálculo", 1),
+    ("ler com biblioteca comum", "espera", 300),
+    ("comprimir vídeo em Python", "cálculo", 9000),
+]
+limite = 50
+
+def onde_rodar(tipo, ms):
+    if ms <= limite:
+        return "laço"
+    if tipo == "espera":
+        return "thread"
+    return "processo"
+
+plano = {nome: onde_rodar(tipo, ms) for nome, tipo, ms in trabalhos}
+print(plano)
+'''
+nomes = { trabalhos = "jobs", 'somar três números' = "add three numbers", 'ler com biblioteca comum' = "read with an ordinary library", 'comprimir vídeo em Python' = "compress video in Python", 'cálculo' = "computing", espera = "waiting", onde_rodar = "where_to_run", tipo = "kind", 'laço' = "loop", processo = "process", plano = "plan" }
+[[exercicios.casos]]
+espera = { 'list(plano.values())' = '["laço", "thread", "processo"]' }
+[[exercicios.casos]]
+da = { trabalhos = '[("a", "cálculo", 50), ("b", "cálculo", 51), ("c", "espera", 50)]' }
+espera = { plano = '{"a": "laço", "b": "processo", "c": "laço"}' }
+[[exercicios.casos]]
+da = { trabalhos = '[]' }
+espera = { plano = '{}' }
+[exercicios.pt]
+titulo = "Laço, thread ou processo?"
+pedido = "Os trabalhos usam funções comuns, sem `await`, e o número é quanto tempo prendem a thread, em ms. Até `limite`, ficam no `\"laço\"`. Acima dele, uma espera vai para `\"thread\"`, e um cálculo em Python puro vai para `\"processo\"`."
+dica = "Trate primeiro o caso curto. Depois sobra uma pergunta só: é espera ou cálculo?"
+explica = "Mandar tudo para fora também custa: criar um processo e copiar os dados leva mais do que somar três números. O limite é uma escolha do time. Muitas bibliotecas de cálculo soltam a GIL, e aí a thread já resolve."
+[exercicios.en]
+titulo = "Loop, thread or process?"
+pedido = "The jobs use ordinary functions, with no `await`, and the number is how long they hold the thread, in ms. Up to `limit`, they stay on the `\"loop\"`. Above it, a wait goes to a `\"thread\"`, and a computation in pure Python goes to a `\"process\"`."
+dica = "Deal with the short case first. Then a single question remains: is it waiting or computing?"
+explica = "Sending everything out has a cost too: creating a process and copying the data takes longer than adding three numbers. The limit is a team's choice. Many computing libraries release the GIL, and then a thread is enough."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+from collections import deque
+
+tarefas = {"relatório": [50, 50, 50], "Ana": [10], "Davi": [10, 20]}
+
+
+'''
+solucao = '''
+from collections import deque
+
+tarefas = {"relatório": [50, 50, 50], "Ana": [10], "Davi": [10, 20]}
+
+def quando_terminam(tarefas):
+    fila = deque((nome, deque(pedacos)) for nome, pedacos in tarefas.items())
+    agora = 0
+    fim = {}
+    while fila:
+        nome, pedacos = fila.popleft()
+        if pedacos:
+            agora += pedacos.popleft()
+        if pedacos:
+            fila.append((nome, pedacos))
+        else:
+            fim[nome] = agora
+    return fim
+
+fim = quando_terminam(tarefas)
+print(fim)
+
+'''
+nomes = { 'relatório' = "report", quando_terminam = "finish_times", fila = "queue", pedacos = "pieces", fim = "finish" }
+[[exercicios.casos]]
+espera = { fim = '{"Ana": 60, "Davi": 140, "relatório": 190}' }
+[[exercicios.casos]]
+da = { tarefas = '{"relatório": [150], "Ana": [10], "Davi": [10, 20]}' }
+espera = { fim = '{"relatório": 150, "Ana": 160, "Davi": 190}' }
+[[exercicios.casos]]
+da = { tarefas = '{}' }
+espera = { fim = '{}' }
+[exercicios.pt]
+titulo = "A que horas cada tarefa acaba?"
+pedido = "Cada tarefa é uma lista de pedaços em ms, com um `await` entre eles. Escreva `quando_terminam(tarefas)`: o laço executa um pedaço da primeira da fila, e ela volta para o fim se ainda tiver pedaços. Devolva um dicionário com a hora em que cada uma acaba, e guarde em `fim` o resultado para os dados do topo."
+dica = "Uma fila com nome e pedaços restantes, e um relógio que soma o pedaço executado."
+explica = "Compare os dois primeiros casos: o mesmo relatório, inteiro ou em três partes. Ana cai de 160 para 60, e o relatório sobe de 150 para 190. Dividir em pedaços não cria tempo. Ele muda de dono."
+[exercicios.en]
+titulo = "At what time does each task finish?"
+pedido = "Each task is a list of pieces in ms, with an `await` between them. Write `finish_times(tasks)`: the loop runs one piece of the first in the queue, and that task goes to the back if it still has pieces. Return a dictionary with the time each one finishes, and store in `finish` the result for the data at the top."
+dica = "A queue with name and remaining pieces, and a clock that adds the piece that was run."
+explica = "Compare the first two cases: the same report, whole or in three parts. Ana drops from 160 to 60, and the report goes up from 150 to 190. Cutting into pieces does not create time. It changes hands."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import asyncio
+
+itens = [3, 1, 4, 1, 5]
+tamanho = 2
+vistos = []
+
+async def vizinho(prontos):
+    for _ in range(3):
+        vistos.append(len(prontos))
+        await asyncio.sleep(0)
+
+
+'''
+solucao = '''
+import asyncio
+
+itens = [3, 1, 4, 1, 5]
+tamanho = 2
+vistos = []
+
+async def vizinho(prontos):
+    for _ in range(3):
+        vistos.append(len(prontos))
+        await asyncio.sleep(0)
+
+async def em_pedacos(itens, funcao, tamanho, prontos):
+    for numero, item in enumerate(itens, 1):
+        prontos.append(funcao(item))
+        if numero % tamanho == 0:
+            await asyncio.sleep(0)
+
+async def principal():
+    prontos = []
+    dobro = lambda item: item * 2
+    await asyncio.gather(em_pedacos(itens, dobro, tamanho, prontos), vizinho(prontos))
+    return prontos
+
+resultado = asyncio.run(principal())
+print(resultado, vistos)
+
+'''
+nomes = { itens = "items", item = "item", tamanho = "size", vistos = "seen", vizinho = "neighbour", prontos = "done", em_pedacos = "in_pieces", funcao = "function", numero = "number", dobro = "double" }
+[[exercicios.casos]]
+espera = { resultado = '[6, 2, 8, 2, 10]', vistos = '[2, 4, 5]' }
+[[exercicios.casos]]
+da = { tamanho = '100' }
+espera = { resultado = '[6, 2, 8, 2, 10]', vistos = '[5, 5, 5]' }
+[[exercicios.casos]]
+da = { itens = '[]' }
+espera = { resultado = '[]', vistos = '[0, 0, 0]' }
+[exercicios.pt]
+titulo = "Desafio: uma função que sabe pausar"
+pedido = "Escreva a corrotina `em_pedacos(itens, funcao, tamanho, prontos)`: aplique `funcao` a cada item, acrescente em `prontos` e devolva a vez a cada `tamanho` itens. Depois rode-a junto com `vizinho(prontos)` em um `gather`, nessa ordem, com uma função que dobra o número. Guarde a lista `prontos` em `resultado`."
+dica = "Você já escreveu a pausa a cada tantas páginas. Aqui o trabalho chega como argumento."
+explica = "`vizinho` anota quantos itens estavam prontos em cada vez que entrou: 2, 4 e 5. É o registro de que ele não ficou preso. Uma função assim serve para qualquer lista, e o time escreve a pausa em um lugar só."
+[exercicios.en]
+titulo = "Challenge: a function that knows how to pause"
+pedido = "Write the coroutine `in_pieces(items, function, size, done)`: apply `function` to each item, append to `done` and give up the turn every `size` items. Then run it together with `neighbour(done)` in a `gather`, in that order, with a function that doubles the number. Store the list `done` in `result`."
+dica = "You have already written the pause every so many pages. Here the work arrives as an argument."
+explica = "`neighbour` notes how many items were done each time it got in: 2, 4 and 5. It is the record that it was not stuck. A function like this works for any list, and the team writes the pause in a single place."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Scheduling (Round-Robin)"
+url = "https://www.codewars.com/kata/550cb646b9e7b565d600048a"
+nivel = 2
+pt = "Um pedaço de cada trabalho por vez, como no exercício 14."
+en = "One piece of each job at a time, as in exercise 14."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Scheduling (Shortest Job First or SJF)"
+url = "https://www.codewars.com/kata/550cc572b9e7b563be00054f"
+nivel = 2
+pt = "Outra regra para o mesmo problema: o trabalho curto passa na frente do longo."
+en = "Another rule for the same problem: the short job goes ahead of the long one."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Operating System Scheduling #1 :   FCFS scheduling"
+url = "https://www.codewars.com/kata/5f0ea61fd997db00327e6c25"
+nivel = 2
+pt = "Medir a espera quando cada trabalho segura a vez até o fim."
+en = "Measure the wait when each job holds the turn until the end."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Asyncio - The Beginning"
+url = "https://www.codewars.com/kata/62cc8badb88fb2b0c4d09937"
+nivel = 1
+pt = "Esperar e calcular sem prender as outras corrotinas."
+en = "Wait and compute without holding up the other coroutines."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2073. Time Needed to Buy Tickets"
+url = "https://leetcode.com/problems/time-needed-to-buy-tickets/"
+nivel = 1
+pt = "Quem compra um ingresso volta ao fim da fila, como a tarefa que devolve a vez."
+en = "Whoever buys one ticket goes back to the end of the queue, like the task that gives up the turn."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1701. Average Waiting Time"
+url = "https://leetcode.com/problems/average-waiting-time/"
+nivel = 1
+pt = "Um cozinheiro só: calcular quanto cada pessoa espera pelas anteriores."
+en = "A single chef: work out how long each person waits for those before."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1834. Single-Threaded CPU"
+url = "https://leetcode.com/problems/single-threaded-cpu/"
+nivel = 3
+pt = "Uma thread só escolhe a próxima tarefa entre as que já chegaram."
+en = "A single thread picks the next task among those that have arrived."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "636. Exclusive Time of Functions"
+url = "https://leetcode.com/problems/exclusive-time-of-functions/"
+nivel = 3
+pt = "Ler um registro e descobrir quem ocupou a thread, e por quanto tempo."
+en = "Read a log and find out who held the thread, and for how long."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2694. Event Emitter"
+url = "https://leetcode.com/problems/event-emitter/"
+nivel = 2
+pt = "Em JavaScript: guardar quem quer ser avisado e chamar cada um em ordem."
+en = "In JavaScript: store who wants to be notified and call each one in order."
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Minimum Average Waiting Time"
+url = "https://www.hackerrank.com/challenges/minimum-average-waiting-time/problem"
+nivel = 3
+pt = "Escolher a ordem que reduz a espera média quando só uma pessoa atende."
+en = "Choose the order that lowers the average wait when only one person serves."
+[[katas]]
+plataforma = "MDN"
+titulo = "Introducing workers"
+url = "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS/Introducing_workers"
+nivel = 1
+pt = "Em JavaScript: ver a página travar com um cálculo longo e mandar o cálculo para fora."
+en = "In JavaScript: watch the page freeze during a long computation and send the computation elsewhere."
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2023, day 20: Pulse Propagation"
+url = "https://adventofcode.com/2023/day/20"
+nivel = 3
+pt = "Uma fila de avisos processada na ordem de chegada, o coração de um laço de eventos."
+en = "A queue of notices processed in order of arrival, the heart of an event loop."

@@ -27,7 +27,7 @@ from textos import CONTEUDO, IDIOMAS, TEXTOS
 
 RAIZ = mapa.RAIZ
 SECOES = ("ideia", "imagine", "preveja", "rodar", "linhas", "quebre", "agora", "lembrar", "fontes")
-SITE = "https://sophie-pyxis.github.io/diversifica-dev-arquitetura/"
+SITE = "https://sophie-pyxis.github.io/sopa-architecture-formation/"
 NIVEL_DE_MARCAS = 20  # aulas que citam produtos de empresas levam a nota de marcas
 TIPOS_DE_FONTE = ("cientifica", "tese", "norma", "oficial", "tecnica", "autora")
 IDIOMA = "en"
@@ -571,6 +571,8 @@ def casca(titulo: str, descricao: str, miolo: str, raiz: str, outra: str) -> str
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(titulo)} | {t("site")}</title>
 <meta name="description" content="{e(descricao)}">
+<meta name="author" content="Sophie Pyxis">
+<meta name="copyright" content="© 2026 Sophie Pyxis">
 <meta name="color-scheme" content="dark">
 <link rel="alternate" hreflang="{codigo}" href="{raiz}{outra}">
 <meta property="og:type" content="website">
@@ -640,7 +642,7 @@ def pagina_trilha(niveis: list[mapa.Nivel], prontas: dict) -> str:
             f'<span class="conta">{conta}</span></summary><ul class="aulas">{"".join(itens)}</ul></details>'
         )
     total = sum(len(n.aulas) for n in niveis)
-    miolo = f"""<header class="abre"><h1>{t("site")}</h1>
+    miolo = f"""<header class="abre"><p class="trilho">{t("lema_curso")}</p><h1>{t("site")}</h1>
 <p class="objetivo">{t("promessa")}</p>
 <p class="meta">{t("completo" if len(prontas) == total else "situacao", feitas=numero(len(prontas)), total=numero(total), niveis=len(niveis))}</p></header>
 <div class="capa">{abertura("trilha")}</div>
