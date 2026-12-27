@@ -73,10 +73,10 @@ Brownen-Trinh, Clatworthy, Livne e Xu refizeram a conta e a estenderam para trá
 
 Há ainda um defeito de definição. A proporção é calculada por diferença: valor de mercado menos patrimônio. O que sobra recebe o nome de "intangível", e nele cabem expectativa, juros e entusiasmo. Chamar a sobra de ativo é dar um nome antes de olhar o que há dentro. O estudo é citado aqui pelo resumo da equipe do IASB.
 
-## Quem é dona do código?
+## Quem é dona do software?
 O portão do controle tem uma resposta legal no Brasil, e ela depende do vínculo. Pela Lei do Software, salvo acordo em contrário, pertencem ao empregador, ao contratante de serviços ou ao órgão público os direitos sobre o programa desenvolvido durante um contrato destinado a isso, ou em que essa atividade esteja prevista. O programa que a pessoa faz sem relação com o contrato e sem recursos da empresa pertence a ela [@lei9609, art. 4º].
 
-A palavra "salvo" importa mais do que parece. Um contrato de consultoria pode deixar o código com a fornecedora e dar à cliente uma licença. O repositório estar na empresa não resolve a questão. Antes de discutir viabilidade técnica, alguém precisa ler a cláusula de propriedade intelectual.
+A palavra "salvo" importa mais do que parece. Um contrato de consultoria pode deixar a propriedade do software com a fornecedora e dar à cliente uma licença. O repositório estar na empresa não resolve a questão. Antes de discutir viabilidade técnica, alguém precisa ler a cláusula de propriedade intelectual.
 
 Um programa também raramente é inteiro da casa. Ele usa bibliotecas abertas que qualquer pessoa pode baixar. A empresa controla o que escreveu, e não as peças públicas. O custo ativado é o do trabalho próprio, e isso costuma vir sozinho, porque a biblioteca não teve preço. O cuidado é não descrever o conjunto como exclusivo em um laudo que outras pessoas vão ler. Esta última recomendação é leitura da aula, e não texto da norma.
 
@@ -154,35 +154,38 @@ Se o projeto para na primeira parte que falha, e as chances são independentes, 
 Tome duas partes vizinhas, $a$ e depois $b$, e seja $P$ a chance de o projeto chegar até elas. O gasto esperado das duas é $P(c_a + p_a c_b)$. Trocando a ordem, é $P(c_b + p_b c_a)$. O que vem antes e depois não muda, porque o produto $p_a p_b$ é o mesmo. A primeira ordem é melhor quando $c_a + p_a c_b \le c_b + p_b c_a$, isto é, $c_a(1-p_b) \le c_b(1-p_a)$, ou $c_a/(1-p_a) \le c_b/(1-p_b)$. Enquanto houver um par vizinho fora dessa ordem, trocá-lo não piora o custo. Depois de um número finito de trocas, todas as partes estão em ordem crescente.
 :::
 
-O resultado é conhecido na área como regra para testar uma conjunção; a prova acima é da aula. O programa aplica a regra a um sistema de encomendas fictício e mede duas coisas: o gasto esperado e quanto do desenvolvimento acontece **depois** de a dúvida técnica acabar. A dúvida acaba quando nenhuma parte que falta tem chance menor que 95%. Esse corte é inventado, porque a norma não dá número.
+O resultado é conhecido na área como regra para testar uma conjunção; a prova acima é da aula. Aplique a regra a um sistema de encomendas fictício e meça duas coisas: o gasto esperado e quanto do desenvolvimento acontece **depois** de a dúvida técnica acabar. A dúvida acaba quando nenhuma parte que falta tem chance menor que 95%. Esse corte é inventado, porque a norma não dá número.
 
-```python rodar
-partes = {
-    "telas": (90, 0.99),
-    "relatórios": (60, 0.98),
-    "cálculo de frete": (40, 0.80),
-    "pagamento": (30, 0.70),
-}
+| Parte | Custo | Chance de funcionar | Custo ÷ chance de falhar |
+|---|---|---|---|
+| pagamento | 30 | 70% | 30 ÷ 0,30 = 100 |
+| cálculo de frete | 40 | 80% | 40 ÷ 0,20 = 200 |
+| relatórios | 60 | 98% | 60 ÷ 0,02 = 3.000 |
+| telas | 90 | 99% | 90 ÷ 0,01 = 9.000 |
 
+A regra manda seguir a última coluna, do menor para o maior. Agora calcule o gasto esperado nas duas ordens. O custo de cada parte é multiplicado pela chance de o projeto ainda estar de pé quando ela começa.
 
-def percorrer(ordem):
-    chegar, esperado = 1.0, 0.0
-    for nome in ordem:
-        custo, chance = partes[nome]
-        esperado += chegar * custo
-        chegar *= chance
-    dificeis = [i for i, n in enumerate(ordem) if partes[n][1] < 0.95]
-    depois = ordem[dificeis[-1] + 1 :]
-    return esperado, sum(partes[n][0] for n in depois)
+**Fácil primeiro:** telas, relatórios, frete, pagamento.
 
+| Parte | Chance de chegar até ela | Gasto esperado |
+|---|---|---|
+| telas | 100% | 90,0 |
+| relatórios | 99% | 60 × 0,99 = 59,4 |
+| cálculo de frete | 0,99 × 0,98 = 97% | 40 × 0,97 = 38,8 |
+| pagamento | 0,97 × 0,80 = 78% | 30 × 0,776 = 23,3 |
+| total | | 211 de 220 |
 
-facil = list(partes)
-risco = sorted(partes, key=lambda n: partes[n][0] / (1 - partes[n][1]))
-for titulo, ordem in [("fácil primeiro", facil), ("dúvida primeiro", risco)]:
-    esperado, ativavel = percorrer(ordem)
-    print(titulo, "->", ", ".join(ordem))
-    print(f"  gasto esperado {esperado:.0f} de 220; depois da prova {ativavel}")
-```
+**Dúvida primeiro:** pagamento, frete, relatórios, telas.
+
+| Parte | Chance de chegar até ela | Gasto esperado |
+|---|---|---|
+| pagamento | 100% | 30,0 |
+| cálculo de frete | 70% | 40 × 0,70 = 28,0 |
+| relatórios | 0,70 × 0,80 = 56% | 60 × 0,56 = 33,6 |
+| telas | 0,56 × 0,98 = 55% | 90 × 0,549 = 49,4 |
+| total | | 141 de 220 |
+
+Falta o que vem depois da prova. Na primeira ordem, a última dúvida é o pagamento, que é também a última parte: sobra 0. Na segunda, a dúvida acaba com o frete, e sobram relatórios e telas: 60 + 90 = 150.
 
 As duas ordens entregam o mesmo sistema. Começar pelas telas agrada nas demonstrações, custa 211 em média e deixa a dúvida para o fim: quando ela acaba, não sobra desenvolvimento para ativar. Começar pelo pagamento e pelo frete custa 141 em média, porque o fracasso, quando vem, vem barato. E 150 dos 220 são gastos depois da prova.
 
@@ -220,22 +223,22 @@ Oito partes quase certas formam um conjunto duvidoso. A conta supõe independên
 A arquitetura entra aqui com um argumento próprio. Se as partes têm contratos claros entre si e podem ser usadas em separado, cada uma pode ser uma unidade, com sua prova, sua data e sua vida. Se tudo depende de tudo, a contabilidade não consegue separar o que a engenharia não separou. **A fronteira do ativo segue a fronteira do sistema.** Dividir só no papel, sem que as partes tenham uso próprio, não passa: o teste é o benefício que a administração espera, e não o desenho do diagrama.
 
 ## Uma taxa única envelhece em silêncio
-Empresas com centenas de projetos pequenos procuram um atalho: descobrir uma vez que fração do gasto é desenvolvimento e aplicar a mesma taxa todo ano. O programa acompanha uma empresa que gasta 100 por ano e usa 78% para sempre. O trabalho muda: com mais sistemas para manter, a fração real de desenvolvimento cai até 58%. O valor ativado é amortizado em três anos, a partir do ano seguinte.
+Empresas com centenas de projetos pequenos procuram um atalho: descobrir uma vez que fração do gasto é desenvolvimento e aplicar a mesma taxa todo ano. A tabela acompanha uma empresa que gasta 100 por ano e usa 78% para sempre. O trabalho muda: com mais sistemas para manter, a fração real de desenvolvimento cai até 58%. O valor ativado é amortizado em três anos, a partir do ano seguinte.
 
-```python rodar
-real = [78, 74, 70, 66, 62, 58, 58, 58, 58, 58]
-taxa, prazo = 78, 3
-excessos, saldo = [], 0.0
+A conta de cada ano tem três passos. O **excesso** é 78 menos a fração real. O que **volta** como despesa é um terço dos excessos dos três anos anteriores. O **efeito no lucro** é o excesso menos o que volta. No ano 4, por exemplo: excesso de 78 − 66 = 12; voltam (0 + 4 + 8) ÷ 3 = 4; o lucro fica 8 maior do que devia.
 
-print("ano  real  a mais no ativo  efeito no lucro  saldo indevido")
-for ano, desenvolvimento in enumerate(real, start=1):
-    devolvido = sum(excessos[-prazo:]) / prazo
-    excesso = taxa - desenvolvimento
-    excessos.append(excesso)
-    efeito = excesso - devolvido
-    saldo += efeito
-    print(f"{ano:3}  {desenvolvimento:4}  {excesso:15}  {efeito:15.1f}  {saldo:14.1f}")
-```
+| Ano | Fração real | Excesso no ativo | Volta como despesa | Efeito no lucro | Saldo indevido |
+|---|---|---|---|---|---|
+| 1 | 78 | 0 | 0 | 0 | 0 |
+| 2 | 74 | 4 | 0 | 4,0 | 4,0 |
+| 3 | 70 | 8 | 1,3 | 6,7 | 10,7 |
+| 4 | 66 | 12 | 4,0 | 8,0 | 18,7 |
+| 5 | 62 | 16 | 8,0 | 8,0 | 26,7 |
+| 6 | 58 | 20 | 12,0 | 8,0 | 34,7 |
+| 7 | 58 | 20 | 16,0 | 4,0 | 38,7 |
+| 8 | 58 | 20 | 18,7 | 1,3 | 40,0 |
+| 9 | 58 | 20 | 20,0 | 0 | 40,0 |
+| 10 | 58 | 20 | 20,0 | 0 | 40,0 |
 
 ```svg alt="Dez anos. As barras do efeito no lucro sobem até 8, caem e chegam a zero no ano 9. A linha do saldo indevido sobe até 40 e fica lá" legenda="Barras: quanto o lucro do ano ficou maior do que devia. Linha: quanto o balanço tem a mais. No ano 9 o lucro já não denuncia nada, e o balanço continua errado em 40."
 <svg viewBox="0 0 400 276" font-family="system-ui"><rect width="400" height="276" fill="#0f1419"/><path d="M30 220H388" stroke="#a9b7c6" stroke-width="2"/><text x="52" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><rect x="77" y="204.8" width="22" height="15.2" rx="2" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="88" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">2</text><rect x="113" y="194.5" width="22" height="25.5" rx="2" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="124" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><rect x="149" y="189.6" width="22" height="30.4" rx="2" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="160" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><rect x="185" y="189.6" width="22" height="30.4" rx="2" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="196" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><rect x="221" y="189.6" width="22" height="30.4" rx="2" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="232" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">6</text><rect x="257" y="204.8" width="22" height="15.2" rx="2" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="268" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">7</text><rect x="293" y="215.1" width="22" height="4.9" rx="2" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="304" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">8</text><text x="340" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">9</text><text x="376" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">10</text><polyline points="52,220.0 88,204.8 124,179.3 160,148.9 196,118.5 232,88.1 268,72.9 304,68.0 340,68.0 376,68.0" fill="none" stroke="#fb8b8b" stroke-width="3.5"/><circle cx="52" cy="220.0" r="4" fill="#fb8b8b"/><circle cx="88" cy="204.8" r="4" fill="#fb8b8b"/><circle cx="124" cy="179.3" r="4" fill="#fb8b8b"/><circle cx="160" cy="148.9" r="4" fill="#fb8b8b"/><circle cx="196" cy="118.5" r="4" fill="#fb8b8b"/><circle cx="232" cy="88.1" r="4" fill="#fb8b8b"/><circle cx="268" cy="72.9" r="4" fill="#fb8b8b"/><circle cx="304" cy="68.0" r="4" fill="#fb8b8b"/><circle cx="340" cy="68.0" r="4" fill="#fb8b8b"/><circle cx="376" cy="68.0" r="4" fill="#fb8b8b"/><text x="340" y="56" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">40</text><text x="30" y="28" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">linha: saldo indevido</text><text x="30" y="50" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">barra: lucro a mais</text><text x="160" y="180" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">8</text><text x="358.0" y="206" font-size="15" fill="#6aaeff" text-anchor="middle">zero</text><text x="210" y="264" font-size="15" fill="#a9b7c6" text-anchor="middle">anos com a mesma taxa</text></svg>

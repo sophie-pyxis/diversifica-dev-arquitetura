@@ -101,51 +101,35 @@ O saldo contábil é resultado de uma convenção sobre o passado. Ele não diz 
 
 # rodar
 ## Três calendários, o mesmo dinheiro
-O programa reparte 90, que é um custo de 100 com venda de 10 no fim, por três métodos. Depois calcula quanto vale hoje a soma dos lucros de cada um, descontando de cada lucro o custo do dinheiro preso no saldo.
+Vamos repartir 90, que é um custo de 100 com venda de 10 no fim, por três métodos. Depois, ver quanto vale hoje a soma dos lucros de cada um, descontando de cada lucro o custo do dinheiro preso no saldo.
 
-```python rodar
-CUSTO, RESIDUAL, VIDA = 100, 10, 5
-CAIXA = [40, 34, 28, 22, 16 + RESIDUAL]
-TAXA = 0.10
+O caixa do projeto é 40, 34, 28, 22 e 16, mais os 10 da venda no fim. O dinheiro custa 10% ao ano. Os três calendários de despesa são estes.
 
+| Ano | Partes iguais | Soma dos dígitos | Saldo decrescente |
+|---|---|---|---|
+| 1 | 18 | 30 | 36,9 |
+| 2 | 18 | 24 | 23,3 |
+| 3 | 18 | 18 | 14,7 |
+| 4 | 18 | 12 | 9,3 |
+| 5 | 18 | 6 | 5,8 |
+| soma | 90 | 90 | 90 |
 
-def linear():
-    return [(CUSTO - RESIDUAL) / VIDA] * VIDA
+Na soma dos dígitos, 1 + 2 + 3 + 4 + 5 = 15, e o primeiro ano leva 5/15 de 90. No saldo decrescente, cada ano leva 36,9% do que ainda resta: 100 vira 63,1, depois 39,8, 25,1, 15,8 e 10.
 
+Agora a conta inteira, com partes iguais. O lucro que sobra é o caixa menos a despesa, menos 10% do saldo no começo do ano. Para trazer a hoje, divida por 1,1 uma vez por ano de espera.
 
-def soma_dos_digitos():
-    pesos = range(VIDA, 0, -1)
-    return [(CUSTO - RESIDUAL) * p / sum(pesos) for p in pesos]
+| Ano | Caixa | Despesa | Saldo no começo | Custo do dinheiro | Sobra | Sobra, hoje |
+|---|---|---|---|---|---|---|
+| 1 | 40 | 18 | 100 | 10,0 | 12,0 | 10,91 |
+| 2 | 34 | 18 | 82 | 8,2 | 7,8 | 6,45 |
+| 3 | 28 | 18 | 64 | 6,4 | 3,6 | 2,70 |
+| 4 | 22 | 18 | 46 | 4,6 | −0,6 | −0,41 |
+| 5 | 16 | 18 | 28 | 2,8 | −4,8 | −2,98 |
+| soma | | | | | | 16,67 |
 
+Com a soma dos dígitos, a mesma conta dá sobras de 0; 3,0; 5,4; 7,2 e 8,4. A ordem se inverte: começa sem nada e termina bem. Trazidas a hoje, 0 + 2,48 + 4,06 + 4,92 + 5,22 somam 16,67 outra vez, a menos do arredondamento. Com o saldo decrescente, também.
 
-def saldo_decrescente():
-    taxa = 1 - (RESIDUAL / CUSTO) ** (1 / VIDA)
-    return [CUSTO * (1 - taxa) ** k * taxa for k in range(VIDA)]
-
-
-def valor_dos_lucros(parcelas):
-    saldo, total = CUSTO, 0
-    for ano, (caixa, parcela) in enumerate(zip(CAIXA, parcelas), 1):
-        venda = RESIDUAL if ano == VIDA else 0
-        lucro = caixa - venda - parcela - TAXA * saldo
-        total += lucro / (1 + TAXA) ** ano
-        saldo -= parcela
-    return total
-
-
-METODOS = {
-    "partes iguais": linear,
-    "soma dos dígitos": soma_dos_digitos,
-    "saldo decrescente": saldo_decrescente,
-}
-for nome, metodo in METODOS.items():
-    parcelas = metodo()
-    texto = " ".join(f"{p:5.1f}" for p in parcelas)
-    valor = valor_dos_lucros(parcelas)
-    print(f"{nome:18} {texto} | soma {sum(parcelas):.0f} | {valor:.3f}")
-vpl = sum(c / (1 + TAXA) ** t for t, c in enumerate(CAIXA, 1)) - CUSTO
-print(f"valor presente líquido direto do caixa: {vpl:.3f}")
-```
+Falta a prova direta, sem depreciação nenhuma. O caixa trazido a hoje é 36,36 + 28,10 + 21,04 + 15,03 + 16,14 = 116,67, com a venda no último valor. Tire os 100 do custo e sobram 16,67.
 
 Os calendários são bem diferentes: no primeiro ano, 18, 30 ou 36,9. O valor é o mesmo, 16,67, e coincide com o valor presente líquido tirado direto do caixa. Não é coincidência dos números.
 
@@ -165,41 +149,29 @@ O resultado é antigo. Carlo Alberto Magni o apresenta como válido para qualque
 Leia o teorema como um aviso duplo. Se alguém defende um projeto porque o método de depreciação é melhor, o argumento é vazio, a menos que haja imposto. E se alguém recusa um projeto pelo lucro do primeiro ano, está olhando uma parcela de uma soma que não mudou.
 
 ## A plataforma velha que parece brilhante
-Se o valor não muda, o que muda? A fotografia de cada ano. O programa seguinte compara duas formas de depreciar: pela perda real de valor e em partes iguais. Em cada ano, divide o lucro pelo saldo do começo do ano.
+Se o valor não muda, o que muda? A fotografia de cada ano. As tabelas seguintes comparam duas formas de depreciar: pela perda real de valor e em partes iguais. Em cada ano, o lucro é dividido pelo saldo do começo do ano.
 
-```python rodar
-def valor(taxa, fluxos):
-    return sum(c / (1 + taxa) ** t for t, c in enumerate(fluxos, 1))
+**Caso 1: o bem rende 30 todo ano.** A taxa que iguala cinco entradas de 30 ao custo de 100 é 15,2% ao ano. No começo do ano 1, o caixa que falta receber vale 100. No fim, vale 85,2. A perda real de valor é 14,8, o lucro é 30 − 14,8 = 15,2, e o retorno é 15,2 ÷ 100. Em partes iguais, a despesa é 20, o lucro é 10, e o saldo cai de 20 em 20.
 
+| Ano | Perda real de valor | Retorno por ela | Lucro com partes iguais | Saldo no começo | Retorno no relatório |
+|---|---|---|---|---|---|
+| 1 | 14,8 | 15,2% | 10 | 100 | 10,0% |
+| 2 | 17,0 | 15,2% | 10 | 80 | 12,5% |
+| 3 | 19,6 | 15,2% | 10 | 60 | 16,7% |
+| 4 | 22,6 | 15,2% | 10 | 40 | 25,0% |
+| 5 | 26,0 | 15,2% | 10 | 20 | 50,0% |
 
-def retorno(fluxos, custo):
-    baixa, alta = 0.0, 1.0
-    for _ in range(60):
-        meio = (baixa + alta) / 2
-        maior = valor(meio, fluxos) > custo
-        baixa, alta = (meio, alta) if maior else (baixa, meio)
-    return baixa
+**Caso 2: o bem rende cada vez menos**, 40, 34, 28, 22 e 16. A taxa da vida toda é 14,7%.
 
+| Ano | Perda real de valor | Retorno por ela | Lucro com partes iguais | Saldo no começo | Retorno no relatório |
+|---|---|---|---|---|---|
+| 1 | 25,3 | 14,7% | 20 | 100 | 20,0% |
+| 2 | 23,0 | 14,7% | 14 | 80 | 17,5% |
+| 3 | 20,4 | 14,7% | 8 | 60 | 13,3% |
+| 4 | 17,4 | 14,7% | 2 | 40 | 5,0% |
+| 5 | 13,9 | 14,7% | −4 | 20 | −20,0% |
 
-casos = {
-    "benefício igual": [30] * 5,
-    "benefício cai": [40, 34, 28, 22, 16],
-}
-for nome, caixa in casos.items():
-    r = retorno(caixa, 100)
-    print(f"{nome}: rende {r:.1%} ao ano na vida toda")
-    print("  ano  perda de valor  retorno | partes iguais  retorno")
-    for ano in range(5):
-        antes = valor(r, caixa[ano:])
-        perda = antes - valor(r, caixa[ano + 1 :])
-        livro = 100 - 20 * ano
-        real = (caixa[ano] - perda) / antes
-        contabil = (caixa[ano] - 20) / livro
-        print(
-            f"  {ano + 1:3} {perda:15.1f} {real:8.1%}",
-            f"| {20:13} {contabil:8.1%}",
-        )
-```
+As duas últimas colunas dão para refazer de cabeça: lucro dividido por saldo.
 
 ::: teorema Retorno constante
 Seja $i$ a taxa interna do projeto e $V_t$ o valor, a essa taxa, do caixa que falta receber depois do ano $t$. Se a depreciação do ano é $V_{t-1} - V_t$, o retorno contábil é $i$ em todos os anos.
@@ -264,26 +236,17 @@ As duas empresas deram motivos técnicos, e eles apontam para lados opostos. A M
 Quando a próxima manchete anunciar uma mudança dessas, três contas de guardanapo servem de começo. Divida a despesa de depreciação da família de bens pelo prazo novo: é a ordem de grandeza do que muda por ano. Compare o resultado com o lucro do período, para saber se é detalhe ou assunto. E olhe a direção junto com o investimento: alongar o prazo enquanto se compra muito esconde, por alguns anos, uma parcela que vai crescer. A conta não diz se a mudança é justa. Diz se vale gastar uma tarde perguntando.
 
 ## O imposto é onde o calendário vale dinheiro
-O teorema tem uma saída. A depreciação reduz o lucro tributável, e pagar imposto mais tarde vale dinheiro. O programa supõe um imposto de 34% e um bem de 100, com a primeira parcela já no momento da compra.
+O teorema tem uma saída. A depreciação reduz o lucro tributável, e pagar imposto mais tarde vale dinheiro. A conta supõe um imposto de 34% e um bem de 100, com a primeira parcela já no momento da compra.
 
-```python rodar
-def valor_hoje(quotas, juros, imposto=0.34):
-    return sum(q * imposto / (1 + juros) ** t for t, q in enumerate(quotas))
+Em qualquer calendário, o imposto poupado soma 100 × 34% = 34. O que muda é quando ele chega. Com 20 por ano, são cinco parcelas de 20 × 34% = 6,8. A primeira já está em dinheiro de hoje. As outras esperam um, dois, três e quatro anos. A 15%, valem 6,80 + 5,91 + 5,14 + 4,47 + 3,89 = 26,2.
 
+| Como o bem é abatido | Imposto poupado, hoje, com dinheiro a 5% | Com dinheiro a 15% |
+|---|---|---|
+| tudo no ano 1 | 34,0 | 34,0 |
+| 50 e 50 | 33,2 | 31,8 |
+| 20 por ano | 30,9 | 26,2 |
 
-planos = {
-    "tudo no ano 1": [100],
-    "50 e 50": [50, 50],
-    "20 por ano": [20] * 5,
-}
-for juros in (0.05, 0.15):
-    print(f"custo do dinheiro: {juros:.0%}")
-    for nome, quotas in planos.items():
-        poupado = valor_hoje(quotas, juros)
-        print(f"  {nome:14} imposto poupado, hoje: {poupado:.1f}")
-```
-
-Com dinheiro a 15% ao ano, abater em dois anos em lugar de cinco vale 5,6 por cento do preço do bem. Com dinheiro a 5%, vale 2,3. O incentivo é mais forte justamente onde o crédito é caro. As condições da lei brasileira estão na parte seguinte.
+Com dinheiro a 15% ao ano, abater em dois anos em lugar de cinco vale 31,8 − 26,2 = 5,6 por cento do preço do bem. Com dinheiro a 5%, vale 2,3. O incentivo é mais forte justamente onde o crédito é caro. As condições da lei brasileira estão na parte seguinte.
 
 # linhas
 ## Ler a norma como quem opera o equipamento

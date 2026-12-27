@@ -131,37 +131,19 @@ Uma revisão sistemática da Universidade Federal de Santa Catarina, que partiu 
 
 # rodar
 ## Um ponto na taxa pesa pouco; um ano de atraso pesa muito
-O programa da aula varia só a taxa. Em um caso de verdade, tudo varia. O próximo muda uma coisa de cada vez, sempre a partir da proposta da Aurora com 10%.
+A reunião da primeira parte variou só a taxa. Em um caso de verdade, tudo varia. A tabela muda uma coisa de cada vez, sempre a partir da proposta da Aurora com 10%.
 
-```python rodar
-base = [-500, 200, 200, 200]
+| O que muda | Entradas, em dinheiro de hoje | Custo | VPL | Diferença |
+|---|---|---|---|---|
+| nada, é a proposta | 181,8 + 165,3 + 150,3 = 497,4 | 500 | −2,6 | |
+| taxa de 11% | 180,2 + 162,3 + 146,2 = 488,7 | 500 | −11,3 | −8,7 |
+| entradas 10% menores | 497,4 × 0,9 = 447,6 | 500 | −52,4 | −49,8 |
+| custo inicial 10% maior | 497,4 | 550 | −52,6 | −50,0 |
+| entradas um ano depois | 165,3 + 150,3 + 136,6 = 452,2 | 500 | −47,8 | −45,2 |
 
+Duas contas curtas dizem o que faltaria para o VPL chegar a zero. O custo teria de ser igual às entradas: 497,4. Ou cada entrada teria de crescer na proporção que falta: 200 × 500 ÷ 497,4 = 201,1 por ano.
 
-def vpl(taxa, fluxos):
-    return sum(v / (1 + taxa) ** t for t, v in enumerate(fluxos))
-
-
-def mudar(custo=1.0, entrada=1.0, atraso=0):
-    depois = [v * entrada for v in base[1:]]
-    return [base[0] * custo] + [0] * atraso + depois
-
-
-casos = {
-    "como está na proposta": (0.10, mudar()),
-    "taxa 1 ponto maior": (0.11, mudar()),
-    "entradas 10% menores": (0.10, mudar(entrada=0.9)),
-    "custo inicial 10% maior": (0.10, mudar(custo=1.1)),
-    "entradas um ano depois": (0.10, mudar(atraso=1)),
-}
-for nome, (taxa, fluxos) in casos.items():
-    print(f"{nome:<24} VPL {vpl(taxa, fluxos):6.1f}")
-
-entradas = vpl(0.10, [0] + base[1:])
-print(f"custo que zera o VPL: {entradas:.1f}")
-print(f"entrada anual que zera: {200 * 500 / entradas:.1f}")
-```
-
-Compare as linhas. Um ponto a mais na taxa custa 8,7. Dez por cento a menos nas entradas custa 49,8. Um ano de atraso custa 45,2. **Nesse projeto de três anos, a equipe ganha mais discutindo adoção e prazo do que discutindo a taxa.** As duas últimas linhas dizem o que falta para aprovar: 2,6 a menos no custo, ou 1,1 a mais por ano. Esse é o valor de virada, e vale mais em uma reunião do que o VPL sozinho, porque transforma "não passa" em uma pergunta que alguém consegue responder.
+Compare as linhas. Um ponto a mais na taxa custa 8,7. Dez por cento a menos nas entradas custa 49,8. Um ano de atraso custa 45,2. **Nesse projeto de três anos, a equipe ganha mais discutindo adoção e prazo do que discutindo a taxa.** As duas contas curtas dizem o que falta para aprovar: 2,6 a menos no custo, ou 1,1 a mais por ano. Esse é o valor de virada, e vale mais em uma reunião do que o VPL sozinho, porque transforma "não passa" em uma pergunta que alguém consegue responder.
 
 ## Por que o efeito da taxa cresce com o prazo
 Dá para prever o efeito da taxa sem recalcular tudo. O segredo é uma média de datas.
@@ -179,7 +161,7 @@ $$ \frac{d}{dr}\,F_t(1+r)^{-t} = -t\,F_t(1+r)^{-t-1} = -\frac{1}{1+r}\cdot t\,\f
 Some em $t$. A soma da direita é $D \cdot B$, pela definição de $D$. Resulta $dB/dr = -\frac{D\,B}{1+r}$.
 :::
 
-Na Aurora, as entradas valem $B = 497{,}4$ e a data média é $D = 1{,}94$ ano. Um ponto de taxa muda o valor em cerca de $1{,}94/1{,}10 \times 497{,}4 \times 0{,}01 = 8{,}8$. O programa achou 8,7. A pequena diferença existe porque a curva não é uma reta.
+Na Aurora, as entradas valem $B = 497{,}4$ e a data média é $D = 1{,}94$ ano. Um ponto de taxa muda o valor em cerca de $1{,}94/1{,}10 \times 497{,}4 \times 0{,}01 = 8{,}8$. A tabela mostra 8,7. A pequena diferença existe porque a curva não é uma reta.
 
 A fórmula responde a uma pergunta frequente: "a taxa subiu dois pontos, preciso refazer o estudo?". Multiplique a duração pela variação. Com duração de 2 anos, o valor das entradas cai perto de 4%. Com duração de 12 anos, cai mais de 20%. O primeiro estudo talvez resista; o segundo não.
 
@@ -197,40 +179,34 @@ A regra de trabalho: calcule o VPL em cada cenário e tire a média dos VPLs, co
 ## O melhor da lista decepciona, mesmo quando todos calcularam certo
 Imagine que cada área apresente um VPL honesto: às vezes acima, às vezes abaixo do verdadeiro, sem viés. A diretoria escolhe o maior. James Smith e Robert Winkler mostraram que, ainda assim, deve-se esperar que o escolhido entregue menos do que prometeu. Chamaram isso de maldição do otimizador [@smith2006].
 
-A causa é a seleção. O maior número da lista tende a ser o de um projeto bom **e** de um erro para cima. Quem errou para baixo foi descartado. O experimento a seguir inventa projetos com VPL verdadeiro em torno de 20 e dá a cada estimativa um erro sem viés.
+A causa é a seleção. O maior número da lista tende a ser o de um projeto bom **e** de um erro para cima. Quem errou para baixo foi descartado. O experimento a seguir usa projetos inventados, com VPL verdadeiro em torno de 20, e dá a cada estimativa um erro sem viés.
 
-```python rodar
-import random
+Comece com três projetos inventados, que dá para fazer no papel. O erro é o quanto a estimativa se afastou, e os três erros somam zero.
 
+| Projeto | VPL verdadeiro | Erro da estimativa | VPL estimado |
+|---|---|---|---|
+| A | 40 | −30 | 10 |
+| B | 20 | +40 | 60 |
+| C | 0 | −10 | −10 |
 
-def rodada(sorteio, quantos, media=20, entre=30, erro=40):
-    """Devolve o VPL estimado, o verdadeiro e o corrigido."""
-    reais = [sorteio.gauss(media, entre) for _ in range(quantos)]
-    notas = [r + sorteio.gauss(0, erro) for r in reais]
-    i = max(range(quantos), key=lambda k: notas[k])
-    peso = entre**2 / (entre**2 + erro**2)
-    return notas[i], reais[i], media + peso * (notas[i] - media)
+A diretoria escolhe B, porque 60 é o maior. Recebe 20. O melhor projeto era o A, que errou para baixo e foi descartado. Ninguém agiu mal.
 
+Uma lista só poderia ser azar. Por isso, para esta aula, sorteamos vinte mil listas de cada tamanho. O VPL verdadeiro varia em torno de 20, com desvio típico de 30, e o erro tem desvio típico de 40. A tabela traz a média do projeto escolhido.
 
-def medias(quantos, vezes=20_000):
-    sorteio = random.Random(18)
-    linhas = [rodada(sorteio, quantos) for _ in range(vezes)]
-    return [sum(coluna) / vezes for coluna in zip(*linhas)]
-
-
-print("projetos  prometido  entregue  corrigido")
-for quantos in (1, 3, 10, 30):
-    a, b, c = medias(quantos)
-    print(f"{quantos:8}  {a:9.0f}  {b:8.0f}  {c:9.0f}")
-```
+| Projetos na lista | Prometido pelo escolhido | Entregue por ele | Estimativa corrigida |
+|---|---|---|---|
+| 1 | 20 | 20 | 20 |
+| 3 | 62 | 35 | 35 |
+| 10 | 97 | 47 | 48 |
+| 30 | 122 | 57 | 57 |
 
 Com um projeto só, prometido e entregue coincidem. Com dez, a diretoria aprova 97 e recebe 47. Ninguém mentiu, ninguém errou a conta, e metade do valor prometido não existe.
 
 A última coluna mostra a correção, que os autores tratam com métodos bayesianos [@smith2006]. Puxe cada estimativa em direção à média histórica dos projetos parecidos. O quanto se puxa depende de quanto se confia na estimativa:
 $$ \text{corrigido} = m + \frac{\sigma_p^2}{\sigma_p^2 + \sigma_e^2}\,(\text{estimado} - m) $$
-em que $m$ é a média dos projetos já entregues, $\sigma_p$ é o quanto os projetos diferem de verdade e $\sigma_e$ é o tamanho típico do erro de estimativa. No programa, $900/(900+1600) = 0{,}36$: só um terço da empolgação sobrevive.
+em que $m$ é a média dos projetos já entregues, $\sigma_p$ é o quanto os projetos diferem de verdade e $\sigma_e$ é o tamanho típico do erro de estimativa. No sorteio, $30^2/(30^2+40^2) = 900/2500 = 0{,}36$: pouco mais de um terço da empolgação sobrevive. O projeto B, estimado em 60, seria corrigido para $20 + 0{,}36 \times 40 = 34{,}4$.
 
-```svg alt="Barras em pares. Com 1 projeto, 20 e 20. Com 3, 62 e 35. Com 10, 97 e 47. Com 30, 122 e 57" legenda="Quanto mais projetos disputam, maior a decepção com o vencedor. Amarelo é o VPL estimado do escolhido; verde, o verdadeiro, na média de 20 mil sorteios do programa. As estimativas não têm viés: a diferença nasce da escolha."
+```svg alt="Barras em pares. Com 1 projeto, 20 e 20. Com 3, 62 e 35. Com 10, 97 e 47. Com 30, 122 e 57" legenda="Quanto mais projetos disputam, maior a decepção com o vencedor. Amarelo é o VPL estimado do escolhido; verde, o verdadeiro, na média de 20 mil sorteios. As estimativas não têm viés: a diferença nasce da escolha."
 <svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><rect x="34" y="10" width="16" height="14" rx="4" fill="#3a3216" stroke="#facc15" stroke-width="2" /><text x="56" y="23" font-size="15" fill="#e6edf3" text-anchor="start">VPL prometido</text><rect x="200" y="10" width="16" height="14" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2" /><text x="222" y="23" font-size="15" fill="#e6edf3" text-anchor="start">VPL entregue</text><rect x="36" y="181" width="32" height="25" rx="4" fill="#3a3216" stroke="#facc15" stroke-width="2" /><rect x="72" y="181" width="32" height="25" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2" /><text x="52" y="175" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">20</text><text x="88" y="175" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">20</text><text x="70" y="226" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><rect x="124" y="128.5" width="32" height="77.5" rx="4" fill="#3a3216" stroke="#facc15" stroke-width="2" /><rect x="160" y="162.25" width="32" height="43.75" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2" /><text x="140" y="122.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">62</text><text x="176" y="156.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">35</text><text x="158" y="226" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><rect x="212" y="84.75" width="32" height="121.25" rx="4" fill="#3a3216" stroke="#facc15" stroke-width="2" /><rect x="248" y="147.25" width="32" height="58.75" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2" /><text x="228" y="78.75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">97</text><text x="264" y="141.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">47</text><text x="246" y="226" font-size="15" fill="#a9b7c6" text-anchor="middle">10</text><rect x="300" y="53.5" width="32" height="152.5" rx="4" fill="#3a3216" stroke="#facc15" stroke-width="2" /><rect x="336" y="134.75" width="32" height="71.25" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2" /><text x="316" y="47.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">122</text><text x="352" y="128.75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">57</text><text x="334" y="226" font-size="15" fill="#a9b7c6" text-anchor="middle">30</text><path d="M24 206H384" stroke="#a9b7c6" stroke-width="2"/><text x="204" y="248" font-size="15" fill="#a9b7c6" text-anchor="middle">projetos disputando a verba</text></svg>
 ```
 
@@ -285,7 +261,7 @@ Vale a pena ler esse documento mesmo para quem nunca verá uma concessão, porqu
 
 **A escolha do ponto é uma decisão sobre quem perde.** Taxa baixa demais pode deixar o leilão vazio e adiar a obra. Taxa alta demais encarece a tarifa ou reduz o que o Estado recebe. O texto diz que prefere errar para cima porque considera o primeiro custo social maior [@stn2018, p. 33]. Você pode discordar. O ponto é que a preferência está escrita, com motivo, e por isso pode ser contestada.
 
-A discussão continua viva. Em 2026, a agência de transportes terrestres publicou uma análise para rever a taxa das rodovias. Entre as mudanças propostas estão trocar a cotação de um único dia pela mediana do ano, tratar a dependência entre as variáveis sorteadas e ligar cada classe de risco a um ponto da distribuição, do centro até perto do percentil 80 [@antt2026, p. 3-7, 13]. Se um regulador com equipe dedicada ainda revê o método, uma planilha com "10%" sem autor merece uma pergunta.
+A discussão continua viva. Em 2026, a agência de transportes terrestres publicou uma análise para rever a taxa das rodovias. Entre as mudanças propostas estão trocar a cotação de um único dia pela mediana do ano, tratar a dependência entre os valores sorteados e ligar cada classe de risco a um ponto da distribuição, do centro até perto do percentil 80 [@antt2026, p. 3-7, 13]. Se um regulador com equipe dedicada ainda revê o método, uma planilha com "10%" sem autor merece uma pergunta.
 
 ## Uma taxa para todos aprova os projetos errados
 A média da empresa serve para projetos com o risco da empresa. Usá-la em tudo cria um viés que tem direção conhecida.
@@ -320,33 +296,33 @@ A maior parte da área seguiu outro caminho, e o CAPM virou padrão nas empresas
 Há um uso prático nessa briga. Calcule o VPL com a taxa de finanças **e** com a taxa de um título público de prazo parecido. Se o projeto reprova nas duas, a discussão sobre risco é inútil: ele perde até para emprestar ao governo. Se passa na segunda e reprova na primeira, a decisão depende inteira do prêmio de risco, e é sobre ele que a conversa deve ser.
 
 ## Somar um prêmio à taxa supõe que o risco cresce a juros compostos
-A prática comum trata risco somando pontos: 6% sem risco, 12% com risco. Parece neutro. O programa mostra o que essa soma afirma sem avisar.
+A prática comum trata risco somando pontos: 6% sem risco, 12% com risco. Parece neutro. A tabela mostra o que essa soma afirma sem avisar.
 
-```python rodar
-livre, com_risco = 0.06, 0.12
+Compare o que vale hoje um recebimento de 100 daqui a um ano. Garantido, 100 ÷ 1,06 = 94,3. Incerto, 100 ÷ 1,12 = 89,3. Quem usa 12% está dizendo que os 100 incertos valem tanto quanto 100 × 1,06 ÷ 1,12 = 94,6 garantidos. Para cada ano a mais, multiplique de novo por 1,06 ÷ 1,12.
 
-print("ano  peso implícito  desconto por risco")
-for ano in (1, 2, 3, 5, 10, 20):
-    peso = ((1 + livre) / (1 + com_risco)) ** ano
-    print(f"{ano:3}  {peso:14.3f}  {1 - peso:18.1%}")
+| Ano do recebimento | Peso implícito | Desconto por risco |
+|---|---|---|
+| 1 | 0,946 | 5,4% |
+| 2 | 0,896 | 10,4% |
+| 3 | 0,848 | 15,2% |
+| 5 | 0,759 | 24,1% |
+| 10 | 0,577 | 42,3% |
+| 20 | 0,332 | 66,8% |
 
+A segunda tabela testa a mesma ideia em um projeto com custo no fim: paga 1.000 hoje, recebe 2.300 no ano 1 e paga 1.320 no ano 2 para desmontar tudo.
 
-def vpl(taxa, fluxos):
-    return sum(v / (1 + taxa) ** t for t, v in enumerate(fluxos))
-
-
-desmonte = [-1000, 2300, -1320]
-for taxa in (0.09, 0.11, 0.15):
-    valor = vpl(taxa, desmonte)
-    print(f"desmonte, taxa {taxa:.0%}: VPL {valor:5.2f}")
-```
+| Taxa | Os 2.300, hoje | Os 1.320, hoje | VPL |
+|---|---|---|---|
+| 9% | 2.110,09 | 1.111,02 | −0,93 |
+| 11% | 2.072,07 | 1.071,34 | 0,73 |
+| 15% | 2.000,00 | 998,11 | 1,89 |
 
 O **peso implícito** é o equivalente certo: que fração de um valor incerto você aceitaria trocar por um valor garantido na mesma data. Ele sai de igualar as duas formas de descontar:
 $$ \frac{\alpha_t\,F_t}{(1+R_f)^t} = \frac{F_t}{(1+k)^t} \quad\Longrightarrow\quad \alpha_t = \left(\frac{1+R_f}{1+k}\right)^t $$
 
 Com esses números, um recebimento do ano 1 perde 5% por causa do risco. O do ano 20 perde 67%. A taxa constante supõe que a incerteza se acumula ano após ano. Isso combina com uma receita que depende do mercado. Não combina com um sistema cujo grande risco é a implantação: passado o primeiro ano, ou ele funciona e a economia é estável, ou não funciona. Nesse caso é mais honesto pôr probabilidades nos fluxos e usar uma taxa comum.
 
-A segunda parte da saída é mais estranha. O projeto de desmonte **melhora** quando a taxa sobe de 9% para 11%. William Beedles mostrou esse efeito em 1978, com um exemplo de proporções parecidas. Se o fluxo incerto é um *custo* lá na frente, aumentar a taxa "por causa do risco" encolhe o custo no papel. O projeto fica mais bonito por ser mais arriscado [@beedles1978, p. 174]. A conclusão dele é não ajustar a taxa quando há fluxos negativos no futuro [@beedles1978, p. 175].
+A segunda tabela é mais estranha. O projeto de desmonte **melhora** quando a taxa sobe de 9% para 11%. William Beedles mostrou esse efeito em 1978, com um exemplo de proporções parecidas. Se o fluxo incerto é um *custo* lá na frente, aumentar a taxa "por causa do risco" encolhe o custo no papel. O projeto fica mais bonito por ser mais arriscado [@beedles1978, p. 174]. A conclusão dele é não ajustar a taxa quando há fluxos negativos no futuro [@beedles1978, p. 175].
 
 A regra prática que sai daí: **custo futuro incerto se trata no fluxo, com um valor maior, e nunca com uma taxa maior.** Isso vale para desligar um sistema, encerrar um contrato, migrar de fornecedor e recuperar um terreno.
 
@@ -486,7 +462,7 @@ As contas estão abertas nos dois documentos [@greenbook2026desconto, itens 2.3 
 Um terceiro documento brasileiro mostra a fragilidade de uma taxa única. O Tribunal de Contas da União auditou a taxa das ferrovias e concluiu que o método não diferenciava projetos por risco. Prorrogar um contrato que já opera recebia a mesma taxa de uma obra nova. A revisão a cada três anos também podia deixar o valor velho no momento do leilão [@tcu2022]. É o teorema da taxa única, em escala nacional.
 
 ## O tribunal que trocou um percentual por um valor presente
-Uma bancária ficou incapacitada por lesão de esforço repetitivo e ganhou na Justiça do Trabalho o direito a uma pensão mensal. O Código Civil permite à vítima pedir tudo de uma vez. Quem recebe antes, porém, recebe menos. Quanto menos? O tribunal regional cortou 50%.
+Uma bancária ficou incapacitada por lesão de esforço repetitivo e ganhou na Justiça do Trabalho o direito a uma pensão mensal. Pelo Código Civil, a vítima pode pedir tudo de uma vez. Quem recebe antes, porém, recebe menos. Quanto menos? O tribunal regional cortou 50%.
 
 Em janeiro de 2022, a Primeira Turma do Tribunal Superior do Trabalho mudou o critério. Mandou calcular o valor presente das parcelas futuras, com três dados: a última remuneração, os meses que faltam segundo a tábua de mortalidade do IBGE e juros de 0,5% ao mês [@tst2022]. O relator criticou o percentual arbitrado: cada juiz teria o seu, sem fundamento jurídico nem científico [@conjur2022].
 
@@ -525,25 +501,23 @@ Seja $r$ uma taxa constante, desconhecida, com mais de um valor possível. Defin
 ::: demonstracao
 A função $x \mapsto e^{-xt}$ é estritamente convexa. Pela desigualdade de Jensen, $\mathbb{E}[e^{-rt}] > e^{-\mathbb{E}[r]t}$, e portanto $R(t) < \mathbb{E}[r]$.
 
-Para o decrescimento, tome $0 < s < t$ e a variável positiva $Z = e^{-rs}$. A função $z \mapsto z^{t/s}$ é estritamente convexa, pois $t/s > 1$. Então $\mathbb{E}[Z^{t/s}] > \mathbb{E}[Z]^{t/s}$, ou seja, $\mathbb{E}[e^{-rt}] > \mathbb{E}[e^{-rs}]^{t/s}$. Tire o logaritmo e divida por $-t$: $R(t) < R(s)$.
+Para o decrescimento, tome $0 < s < t$ e a quantidade positiva $Z = e^{-rs}$. A função $z \mapsto z^{t/s}$ é estritamente convexa, pois $t/s > 1$. Então $\mathbb{E}[Z^{t/s}] > \mathbb{E}[Z]^{t/s}$, ou seja, $\mathbb{E}[e^{-rt}] > \mathbb{E}[e^{-rs}]^{t/s}$. Tire o logaritmo e divida por $-t$: $R(t) < R(s)$.
 
 Para o limite, com um número finito de valores e menor deles $r_{\min}$, de probabilidade $p$, vale $p\,e^{-r_{\min}t} \le \mathbb{E}[e^{-rt}] \le e^{-r_{\min}t}$. Logo $r_{\min} \le R(t) \le r_{\min} - \frac{\ln p}{t}$, e o último termo vai a zero.
 :::
 
-```python rodar
-def fator_certo(ano, taxas=(0.02, 0.08)):
-    """Média dos fatores, com chance igual para cada taxa."""
-    return sum((1 + r) ** -ano for r in taxas) / len(taxas)
+Faça o ano 10 à mão. Se a taxa for 2%, um real do ano 10 vale hoje 0,8203. Se for 8%, vale 0,4632. Com chances iguais, a média é (0,8203 + 0,4632) ÷ 2 = 0,6418. A taxa única que dá esse mesmo valor em dez anos é 4,54%, e não 5%.
 
+| Ano | Valor de 1 real, a 2% | A 8% | Média das duas | Taxa equivalente | Valor com 5% fixo |
+|---|---|---|---|---|---|
+| 1 | 0,9804 | 0,9259 | 0,9532 | 4,91% | 0,9524 |
+| 10 | 0,8203 | 0,4632 | 0,6418 | 4,54% | 0,6139 |
+| 30 | 0,5521 | 0,0994 | 0,3257 | 3,81% | 0,2314 |
+| 50 | 0,3715 | 0,0213 | 0,1964 | 3,31% | 0,0872 |
+| 100 | 0,1380 | 0,0005 | 0,0692 | 2,71% | 0,0076 |
+| 200 | 0,0191 | 0,0000 | 0,0095 | 2,35% | 0,0001 |
 
-print("ano  fator médio  taxa equivalente  fator a 5%")
-for ano in (1, 10, 30, 50, 100, 200):
-    f = fator_certo(ano)
-    taxa, fixo = f ** (-1 / ano) - 1, 1.05**-ano
-    print(f"{ano:3}  {f:11.4f}  {taxa:16.2%}  {fixo:10.4f}")
-```
-
-```svg alt="Curva da taxa equivalente que cai de 4,9% no ano 1 para 4,54% no ano 10, 3,31% no 50, 2,71% no 100 e 2,35% no 200, aproximando-se de 2%" legenda="A taxa equivalente começa perto da média e desce em direção à menor. O exemplo dá chances iguais a 2% e 8%. Cada ponto verde vem do programa acima."
+```svg alt="Curva da taxa equivalente que cai de 4,9% no ano 1 para 4,54% no ano 10, 3,31% no 50, 2,71% no 100 e 2,35% no 200, aproximando-se de 2%" legenda="A taxa equivalente começa perto da média e desce em direção à menor. O exemplo dá chances iguais a 2% e 8%. Cada ponto verde vem da tabela acima."
 <svg viewBox="0 0 400 278" font-family="system-ui"><rect width="400" height="278" fill="#0f1419"/><path d="M50.0 65.0L370.0 65.0" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/><path d="M50.0 203.0L370.0 203.0" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/><path d="M51.6 68.9L53.2 70.9L54.8 72.9L56.4 74.8L58.0 76.8L59.6 78.7L61.2 80.7L62.8 82.6L64.4 84.5L66.0 86.4L67.6 88.3L69.2 90.1L70.8 92.0L72.4 93.8L74.0 95.6L75.6 97.4L77.2 99.1L78.8 100.9L80.4 102.6L82.0 104.3L83.6 105.9L85.2 107.6L86.8 109.2L88.4 110.8L90.0 112.4L91.6 113.9L93.2 115.4L94.8 116.9L96.4 118.3L98.0 119.7L99.6 121.1L101.2 122.5L102.8 123.9L104.4 125.2L106.0 126.5L107.6 127.7L109.2 129.0L110.8 130.2L112.4 131.4L114.0 132.5L115.6 133.7L117.2 134.8L118.8 135.9L120.4 136.9L122.0 138.0L123.6 139.0L125.2 140.0L126.8 140.9L128.4 141.9L130.0 142.8L131.6 143.7L133.2 144.6L134.8 145.5L136.4 146.3L138.0 147.1L139.6 147.9L141.2 148.7L142.8 149.5L144.4 150.3L146.0 151.0L147.6 151.7L149.2 152.4L150.8 153.1L152.4 153.8L154.0 154.5L155.6 155.1L157.2 155.7L158.8 156.3L160.4 156.9L162.0 157.5L163.6 158.1L165.2 158.7L166.8 159.2L168.4 159.8L170.0 160.3L171.6 160.8L173.2 161.3L174.8 161.8L176.4 162.3L178.0 162.8L179.6 163.2L181.2 163.7L182.8 164.1L184.4 164.6L186.0 165.0L187.6 165.4L189.2 165.8L190.8 166.2L192.4 166.6L194.0 167.0L195.6 167.4L197.2 167.8L198.8 168.1L200.4 168.5L202.0 168.9L203.6 169.2L205.2 169.5L206.8 169.9L208.4 170.2L210.0 170.5L211.6 170.8L213.2 171.1L214.8 171.4L216.4 171.7L218.0 172.0L219.6 172.3L221.2 172.6L222.8 172.9L224.4 173.2L226.0 173.4L227.6 173.7L229.2 173.9L230.8 174.2L232.4 174.4L234.0 174.7L235.6 174.9L237.2 175.2L238.8 175.4L240.4 175.6L242.0 175.9L243.6 176.1L245.2 176.3L246.8 176.5L248.4 176.7L250.0 176.9L251.6 177.1L253.2 177.3L254.8 177.5L256.4 177.7L258.0 177.9L259.6 178.1L261.2 178.3L262.8 178.5L264.4 178.7L266.0 178.9L267.6 179.0L269.2 179.2L270.8 179.4L272.4 179.6L274.0 179.7L275.6 179.9L277.2 180.1L278.8 180.2L280.4 180.4L282.0 180.5L283.6 180.7L285.2 180.8L286.8 181.0L288.4 181.1L290.0 181.3L291.6 181.4L293.2 181.6L294.8 181.7L296.4 181.8L298.0 182.0L299.6 182.1L301.2 182.2L302.8 182.4L304.4 182.5L306.0 182.6L307.6 182.8L309.2 182.9L310.8 183.0L312.4 183.1L314.0 183.3L315.6 183.4L317.2 183.5L318.8 183.6L320.4 183.7L322.0 183.8L323.6 183.9L325.2 184.1L326.8 184.2L328.4 184.3L330.0 184.4L331.6 184.5L333.2 184.6L334.8 184.7L336.4 184.8L338.0 184.9L339.6 185.0L341.2 185.1L342.8 185.2L344.4 185.3L346.0 185.4L347.6 185.5L349.2 185.6L350.8 185.7L352.4 185.8L354.0 185.9L355.6 185.9L357.2 186.0L358.8 186.1L360.4 186.2L362.0 186.3L363.6 186.4L365.2 186.5L366.8 186.5L368.4 186.6L370.0 186.7" fill="none" stroke="#facc15" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" /><path d="M50 34V226H374" fill="none" stroke="#a9b7c6" stroke-width="2"/><circle cx="66" cy="86.4" r="5" fill="#34d399"/><circle cx="130" cy="142.8" r="5" fill="#34d399"/><circle cx="210" cy="170.5" r="5" fill="#34d399"/><circle cx="370" cy="186.7" r="5" fill="#34d399"/><text x="76" y="84.387" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">4,54%</text><text x="138" y="134.809" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">3,31%</text><text x="214" y="160.52" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">2,71%</text><text x="370" y="174.711" font-size="16" fill="#34d399" text-anchor="end" font-weight="700">2,35%</text><text x="50" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="130" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">50</text><text x="210" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">100</text><text x="290" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">150</text><text x="370" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">200</text><text x="368" y="56" font-size="15" fill="#a9b7c6" text-anchor="end">média das taxas: 5%</text><text x="60" y="195" font-size="15" fill="#6aaeff" text-anchor="start">menor taxa possível: 2%</text><text x="212" y="268" font-size="15" fill="#a9b7c6" text-anchor="middle">anos até o recebimento</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="6s" repeatCount="indefinite" path="M51.6 68.9L53.2 70.9L54.8 72.9L56.4 74.8L58.0 76.8L59.6 78.7L61.2 80.7L62.8 82.6L64.4 84.5L66.0 86.4L67.6 88.3L69.2 90.1L70.8 92.0L72.4 93.8L74.0 95.6L75.6 97.4L77.2 99.1L78.8 100.9L80.4 102.6L82.0 104.3L83.6 105.9L85.2 107.6L86.8 109.2L88.4 110.8L90.0 112.4L91.6 113.9L93.2 115.4L94.8 116.9L96.4 118.3L98.0 119.7L99.6 121.1L101.2 122.5L102.8 123.9L104.4 125.2L106.0 126.5L107.6 127.7L109.2 129.0L110.8 130.2L112.4 131.4L114.0 132.5L115.6 133.7L117.2 134.8L118.8 135.9L120.4 136.9L122.0 138.0L123.6 139.0L125.2 140.0L126.8 140.9L128.4 141.9L130.0 142.8L131.6 143.7L133.2 144.6L134.8 145.5L136.4 146.3L138.0 147.1L139.6 147.9L141.2 148.7L142.8 149.5L144.4 150.3L146.0 151.0L147.6 151.7L149.2 152.4L150.8 153.1L152.4 153.8L154.0 154.5L155.6 155.1L157.2 155.7L158.8 156.3L160.4 156.9L162.0 157.5L163.6 158.1L165.2 158.7L166.8 159.2L168.4 159.8L170.0 160.3L171.6 160.8L173.2 161.3L174.8 161.8L176.4 162.3L178.0 162.8L179.6 163.2L181.2 163.7L182.8 164.1L184.4 164.6L186.0 165.0L187.6 165.4L189.2 165.8L190.8 166.2L192.4 166.6L194.0 167.0L195.6 167.4L197.2 167.8L198.8 168.1L200.4 168.5L202.0 168.9L203.6 169.2L205.2 169.5L206.8 169.9L208.4 170.2L210.0 170.5L211.6 170.8L213.2 171.1L214.8 171.4L216.4 171.7L218.0 172.0L219.6 172.3L221.2 172.6L222.8 172.9L224.4 173.2L226.0 173.4L227.6 173.7L229.2 173.9L230.8 174.2L232.4 174.4L234.0 174.7L235.6 174.9L237.2 175.2L238.8 175.4L240.4 175.6L242.0 175.9L243.6 176.1L245.2 176.3L246.8 176.5L248.4 176.7L250.0 176.9L251.6 177.1L253.2 177.3L254.8 177.5L256.4 177.7L258.0 177.9L259.6 178.1L261.2 178.3L262.8 178.5L264.4 178.7L266.0 178.9L267.6 179.0L269.2 179.2L270.8 179.4L272.4 179.6L274.0 179.7L275.6 179.9L277.2 180.1L278.8 180.2L280.4 180.4L282.0 180.5L283.6 180.7L285.2 180.8L286.8 181.0L288.4 181.1L290.0 181.3L291.6 181.4L293.2 181.6L294.8 181.7L296.4 181.8L298.0 182.0L299.6 182.1L301.2 182.2L302.8 182.4L304.4 182.5L306.0 182.6L307.6 182.8L309.2 182.9L310.8 183.0L312.4 183.1L314.0 183.3L315.6 183.4L317.2 183.5L318.8 183.6L320.4 183.7L322.0 183.8L323.6 183.9L325.2 184.1L326.8 184.2L328.4 184.3L330.0 184.4L331.6 184.5L333.2 184.6L334.8 184.7L336.4 184.8L338.0 184.9L339.6 185.0L341.2 185.1L342.8 185.2L344.4 185.3L346.0 185.4L347.6 185.5L349.2 185.6L350.8 185.7L352.4 185.8L354.0 185.9L355.6 185.9L357.2 186.0L358.8 186.1L360.4 186.2L362.0 186.3L363.6 186.4L365.2 186.5L366.8 186.5L368.4 186.6L370.0 186.7"/></circle></svg>
 ```
 

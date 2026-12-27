@@ -94,23 +94,23 @@ Isso não autoriza ignorar o que as pessoas dizem. Elas sabem se a ferramenta ca
 
 # rodar
 ## O tempo escolhido também escolhe o sinal
-A primeira passada manteve o período fixo em três anos e mexeu nas outras peças. O programa faz o contrário: mantém os números completos da clínica, com 120 de gasto inicial, 20 por ano de operação e 70 por ano de ganho, e varia o horizonte.
+A primeira passada manteve o período fixo em três anos e mexeu nas outras peças. Agora vamos fazer o contrário: manter os números completos da clínica, com 120 de gasto inicial, 20 por ano de operação e 70 por ano de ganho, e variar o horizonte.
 
-```python rodar
-inicial, por_ano, ganho = 120, 20, 70
+Refaça a linha dos três anos no papel. O ganho é $70 \times 3 = 210$. O custo é $120 + 20 \times 3 = 180$. O ROI é $(210 - 180)/180 = 17\%$. As outras linhas mudam só o número de anos:
 
-print("anos  ganho  custo   ROI")
-for anos in (1, 2, 3, 5, 10):
-    entra, sai = ganho * anos, inicial + por_ano * anos
-    print(f"{anos:4}  {entra:5}  {sai:5}  {(entra - sai) / sai:4.0%}")
-empate = inicial / (ganho - por_ano)
-limite = ganho / por_ano - 1
-print(f"empata em {empate:.1f} anos; nunca passa de {limite:.0%}")
-```
+| Anos | Ganho | Custo | ROI |
+|---|---|---|---|
+| 1 | 70 | 140 | −50% |
+| 2 | 140 | 160 | −12,5% |
+| 3 | 210 | 180 | 17% |
+| 5 | 350 | 220 | 59% |
+| 10 | 700 | 320 | 119% |
+
+O projeto empata quando o ganho líquido de cada ano paga o gasto inicial: $120/(70-20) = 2{,}4$ anos. E há um teto: $70/20 - 1 = 250\%$.
 
 Com um ano, −50%. Com cinco, 59%. Com dez, 119%. Quem defende o projeto pede dez anos, e quem é contra pergunta pelo primeiro. Os dois dizem a verdade.
 
-A última linha traz um limite que ajuda a desmascarar promessas. Por mais que o tempo passe, o ROI não ultrapassa $g/o - 1$, em que $g$ é o ganho anual e $o$ a operação anual. O gasto inicial se dilui; a operação, não. **Um projeto que custa 20 por ano para manter e rende 70 nunca terá ROI acima de 250%.** Se o slide mostra mais do que isso, a operação ficou de fora.
+Esse teto ajuda a desmascarar promessas. Por mais que o tempo passe, o ROI não ultrapassa $g/o - 1$, em que $g$ é o ganho anual e $o$ a operação anual. O gasto inicial se dilui; a operação, não. **Um projeto que custa 20 por ano para manter e rende 70 nunca terá ROI acima de 250%.** Se o slide mostra mais do que isso, a operação ficou de fora.
 
 Como escolher o horizonte sem escolher o resultado? Fixe-o antes da conta, pela vida provável do sistema ou do contrato, igual para todos os projetos da rodada. E mostre o ano do empate, aqui 2,4 anos, que não depende do $T$.
 
@@ -124,37 +124,20 @@ Erik Brynjolfsson, Daniel Rock e Chad Syverson propõem que tecnologias de uso g
 O perigo é óbvio: "estamos no fundo do J" serve de desculpa para qualquer projeto ruim. A defesa é escrever antes. No dia da aprovação, registre que sinais deveriam aparecer durante a descida: quantas pessoas usam, quantos processos mudaram, quanto tempo leva uma tarefa. Se os sinais não vêm, não é um J.
 
 ## O ROI de não fazer nada
-Imagine uma rede de 200 lojas com perdas de estoque. A diretoria escolhe as 20 piores para um projeto novo. Um ano depois, as perdas dessas lojas caíram bastante. O programa simula a rede com um detalhe: **o projeto não fez absolutamente nada**.
+Imagine uma rede de 200 lojas com perdas de estoque. A diretoria escolhe as 20 piores para um projeto novo. Um ano depois, as perdas dessas lojas caíram bastante. Agora um detalhe: **o projeto não fez absolutamente nada**.
 
-```python rodar
-import random
+Você pode ver isso acontecer com moedas. Imagine 16 lojas iguais, em que a perda normal é 100. Todo ano, cada loja joga uma moeda: cara, azar, a perda vai a 120; coroa, sorte, cai a 80. Escolha as que tiraram cara, cerca de oito, todas com 120. Jogue de novo só para elas. Perto de metade tira coroa, e a média do grupo volta para perto de 100. A queda foi de 20 sem que ninguém mexesse em nada. Se o projeto custou 10 por loja, o ROI é $(20-10)/10 = 100\%$.
 
+Uma rede real não é feita de lojas iguais. Por isso simulamos as 200 lojas com dois sorteios: a perda normal de cada uma, em torno de 100 e com desvio de 15, e o azar de cada ano, com desvio de 20. Os números são inventados. O resultado de um sorteio:
 
-def dois_anos(sorteio, lojas=200):
-    """Perdas de cada loja em dois anos, sem projeto nenhum."""
-    tabela = []
-    for _ in range(lojas):
-        normal = sorteio.gauss(100, 15)
-        tabela.append((normal + sorteio.gauss(0, 20), normal + sorteio.gauss(0, 20)))
-    return tabela
+| Grupo | Perda no ano 1 | Perda no ano 2 | Queda |
+|---|---|---|---|
+| Todas as 200 lojas | 100 | 99 | 1 |
+| As 20 piores do ano 1 | 144,3 | 113,8 | 30,5 |
 
+O ROI do projeto que não fez nada, com custo de 10 por loja, é $(30{,}5 - 10)/10 = 205\%$.
 
-def media(tabela, ano):
-    return sum(loja[ano] for loja in tabela) / len(tabela)
-
-
-tabela = dois_anos(random.Random(27))
-piores = sorted(tabela, reverse=True)[:20]
-antes, depois = media(piores, 0), media(piores, 1)
-custo = 10
-print(f"todas as lojas: {media(tabela, 0):.0f}", f"-> {media(tabela, 1):.0f}")
-print(f"20 piores:      {antes:.0f} -> {depois:.0f}")
-print(
-    f"ROI de um projeto que não fez nada, custo {custo}:", f"{(antes - depois - custo) / custo:.0%}"
-)
-```
-
-As 20 piores saíram de 144 para 114. A rede inteira ficou parada em 100. Com custo de 10 por loja, o ROI de um projeto inútil é de **205%**. Repetimos a simulação com 300 sorteios diferentes: o ROI de não fazer nada foi positivo em todos eles, com média de 181%.
+As 20 piores saíram de 144 para 114. A rede inteira quase não se mexeu. Com custo de 10 por loja, o ROI de um projeto inútil é de **205%**. Repetimos a simulação com 300 sorteios diferentes: o ROI de não fazer nada foi positivo em todos eles, com média de 181%.
 
 O nome disso é regressão à média. A perda de um ano tem uma parte da loja e uma parte de azar: um furto grande, uma geladeira que quebrou, um inventário mal feito. Quem está entre as piores costuma ter tido as duas coisas. No ano seguinte, a parte da loja continua, e o azar é sorteado de novo. O fenômeno geral está em [aula:lermetrica].
 
@@ -175,41 +158,16 @@ A parte mais instrutiva vem agora. A equipe fingiu que não havia sorteio e comp
 
 Quem entrava no programa já gastava menos e já se cuidava mais, antes de ele existir. A estatística de costume, com muitos controles, não removeu a diferença [@jones2019, p. 1785].
 
-O próximo programa reproduz o mecanismo com números inventados. O programa de saúde custa 60 por pessoa e poupa 20 de verdade.
+Dá para reproduzir o mecanismo com números inventados. O programa de saúde custa 60 por pessoa e poupa 20 de verdade. O ROI verdadeiro é $(20-60)/60 = -67\%$.
 
-```python rodar
-import random
+Simulamos 8 mil pessoas. Cada uma gasta em torno de 500 por ano, e quem se cuida mais gasta menos, com ou sem programa. Depois comparamos o gasto médio de quem entrou com o de quem ficou fora, de duas maneiras. Na primeira, entram as pessoas que mais se cuidam. Na segunda, uma moeda decide. O ganho aparente é a diferença entre as duas médias:
 
-CUSTO, EFEITO = 60, 20
+| Quem entra | Gasto médio de quem ficou fora | Gasto médio de quem entrou | Ganho aparente | ROI aparente |
+|---|---|---|---|---|
+| quem quer | 560,6 | 341,7 | 218,9 | 265% |
+| quem é sorteado | 494,7 | 480,7 | 14,0 | −77% |
 
-
-def gasto(sorteio, cuidado, participa):
-    """Gasto anual de uma pessoa; o programa poupa 20."""
-    base = 500 - 120 * cuidado + sorteio.gauss(0, 80)
-    return base - (EFEITO if participa else 0)
-
-
-def roi(com, sem):
-    ganho = sum(sem) / len(sem) - sum(com) / len(com)
-    return (ganho - CUSTO) / CUSTO
-
-
-def comparar(sorteio, regra, pessoas=8000):
-    grupos = {True: [], False: []}
-    for _ in range(pessoas):
-        cuidado = sorteio.gauss(0, 1)
-        entra = regra(cuidado, sorteio)
-        grupos[entra].append(gasto(sorteio, cuidado, entra))
-    return roi(grupos[True], grupos[False])
-
-
-sorteio = random.Random(5)
-livre = comparar(sorteio, lambda c, s: c > 0.5)
-moeda = comparar(sorteio, lambda c, s: s.random() < 0.5)
-print(f"ROI verdadeiro: {(EFEITO - CUSTO) / CUSTO:.0%}")
-print(f"entra quem quer: {livre:.0%}")
-print(f"entra por sorteio: {moeda:.0%}")
-```
+Confira a primeira linha: $560{,}6 - 341{,}7 = 218{,}9$, e $(218{,}9 - 60)/60 = 265\%$. Dos 218,9, o programa causou 20. O resto já existia: era a diferença entre as pessoas.
 
 Quando entra quem quer, o ROI aparente é 265%. Quando um sorteio decide, a conta fica perto dos −67% verdadeiros. O sorteio também erra um pouco, aqui dez pontos, porque há acaso. A diferença é que esse erro diminui com mais gente. O outro, não.
 

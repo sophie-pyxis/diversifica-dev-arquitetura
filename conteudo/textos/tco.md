@@ -135,37 +135,38 @@ A resposta da primeira passada foi 260 a favor de contratar. Antes de defender e
 
 A tabela ordena a conversa. A premissa mais frágil é a primeira, e quem a conhece é a equipe de operação. Discutir por uma hora se a saída custa 90 ou 120 não muda nada. Ninguém precisa concordar sobre todas as linhas: precisa concordar sobre as que ficam perto da virada.
 
-Mexer em uma por vez tem um defeito. Na vida, elas erram juntas. O programa sorteia vinte mil futuros, com faixas inventadas para cada premissa, e conta em quantos deles operar em casa sai mais barato.
+Mexer em uma por vez tem um defeito. Na vida, elas erram juntas. Para esta aula, sorteamos vinte mil futuros, com faixas inventadas para cada premissa, e contamos em quantos deles operar em casa sai mais barato. As faixas são estas.
 
-```python rodar
-import random
+| Premissa | O melhor que imaginamos | O mais provável | O pior |
+|---|---|---|---|
+| entrada, em casa | 10% abaixo dos 260 | 260 | 2,2 vezes os 260 |
+| pessoas por ano, em casa | 150 | 190 | 260 |
+| reajuste anual da assinatura | 0% | 5% | 12% |
+| pessoas por ano, contratar | 40 | 60 | 110 |
+| custo de sair do serviço | 60 | 90 | 250 |
 
+Antes do sorteio, faça à mão três futuros. O primeiro usa só valores do meio. O segundo junta tudo o que ajuda a operação em casa. O terceiro junta tudo o que a atrapalha.
 
-def futuro(r):
-    faixa = r.triangular
-    casa = 260 * faixa(0.9, 2.2, 1.0) + 5 * 20
-    casa += 5 * faixa(150, 260, 190) + 20
-    reajuste = faixa(0, 0.12, 0.05)
-    servico = 80 + sum(120 * (1 + reajuste) ** k for k in range(5))
-    servico += 5 * faixa(40, 110, 60) + faixa(60, 250, 90)
-    return casa - servico
+| Futuro | Em casa | Contratar | Diferença |
+|---|---|---|---|
+| tudo no meio | 260 + 100 + 950 + 20 = 1.330 | 80 + 663 + 300 + 90 = 1.133 | contratar ganha por 197 |
+| tudo a favor da casa | 234 + 100 + 750 + 20 = 1.104 | 80 + 762 + 550 + 250 = 1.642 | a casa ganha por 538 |
+| tudo contra a casa | 572 + 100 + 1.300 + 20 = 1.992 | 80 + 600 + 200 + 60 = 940 | contratar ganha por 1.052 |
 
+Os 663 e os 762 são as cinco assinaturas com reajuste de 5% e de 12%. Os extremos assustam, mas pedem que cinco coisas saiam do mesmo lado ao mesmo tempo. O sorteio mostra com que frequência isso acontece. Refeito vinte mil vezes, com os valores perto do meio saindo mais, ele deu isto.
 
-def simular(vezes=20_000):
-    r = random.Random(7)
-    vantagem = sorted(futuro(r) for _ in range(vezes))
-    vira = sum(v < 0 for v in vantagem) / vezes
-    return vira, [vantagem[int(vezes * q)] for q in (0.1, 0.5, 0.9)]
+| Resultado dos vinte mil futuros | Valor |
+|---|---|
+| futuros em que operar em casa ganha | 7 em cada 100 |
+| vantagem de contratar superada em 90 de cada 100 | 27 |
+| vantagem de contratar no meio da fila | 232 |
+| vantagem de contratar superada em só 10 de cada 100 | 452 |
 
-
-vira, (baixo, meio, alto) = simular()
-print(f"operar em casa ganha em {vira:.0%} dos futuros")
-print(f"vantagem de contratar: {baixo:.0f} a {alto:.0f}, no meio {meio:.0f}")
-```
+Dá para sentir o efeito com um dado comum. Jogue uma vez por premissa: 1 usa a coluna do melhor, 6 a do pior, e os outros números, a do meio. Some, anote quem ganhou e repita dez vezes. O resultado não será igual ao da tabela, porque o dado é mais grosseiro, mas os extremos juntos vão se mostrar raros.
 
 A frase para a reunião muda de "contratar economiza 260" para "contratar ganha em mais de nove de cada dez futuros que consideramos, com vantagem entre uns 30 e uns 450". A segunda é menos vistosa e mais difícil de derrubar. Ela também se expõe do jeito certo: quem discorda pode apontar qual faixa está errada.
 
-Cuidado com o que o programa **não** faz. As faixas são inventadas, e as premissas são sorteadas de forma independente. Se a equipe é pequena e inexperiente, a entrada estoura *e* a operação custa mais. Refizemos o sorteio com esses dois erros andando juntos, e as mesmas faixas. A chance de operar em casa ganhar sobe de 7% para 13%, e a vantagem de contratar passa a ir de uns −24 a uns 528. O centro quase não se move. São as pontas que se afastam, porque uma equipe boa acerta as duas coisas e uma equipe despreparada erra as duas. Nenhuma simulação conserta uma faixa que ninguém discutiu. O jeito de construir faixas está em [aula:premissas].
+Cuidado com o que o sorteio **não** faz. As faixas são inventadas, e as premissas são sorteadas de forma independente. Se a equipe é pequena e inexperiente, a entrada estoura *e* a operação custa mais. Refizemos o sorteio com esses dois erros andando juntos, e as mesmas faixas. A chance de operar em casa ganhar sobe de 7% para 13%, e a vantagem de contratar passa a ir de uns −24 a uns 528. O centro quase não se move. São as pontas que se afastam, porque uma equipe boa acerta as duas coisas e uma equipe despreparada erra as duas. Nenhuma simulação conserta uma faixa que ninguém discutiu. O jeito de construir faixas está em [aula:premissas].
 
 ## O prazo escolhe o vencedor
 Quem tem entrada alta e uso barato ganha com o tempo. A pergunta é quanto tempo. Suponha que a universidade consiga operar com 130 por ano em pessoas, dividindo a equipe com outros sistemas.
@@ -209,27 +210,18 @@ O vencedor troca três vezes sem que nenhum preço mude. Em seis anos, Q perde p
 A comparação por ano, 46 contra 50, só vale se a necessidade continuar e se cada troca repetir o preço da anterior. Para uma necessidade com fim marcado, conte as compras uma por uma. E pergunte se o equipamento que sobra serve a outro sistema. Se serve, desconte o valor que ele tem *para esse outro uso*, e não a parte do preço que falta depreciar. Por que os dois números diferem está em [aula:depreciar].
 
 ## O volume também escolhe
-A universidade tem 12 mil estudantes e fala em crescer. O programa refaz a conta para quatro tamanhos. O contrato de serviço cobra 120 por ano até 12 mil estudantes, e mais 45 por ano a cada 4 mil a mais. Em casa, cada 8 mil estudantes a mais pedem 15 por ano em servidores. As regras são inventadas e parecidas com as que aparecem em contratos.
+A universidade tem 12 mil estudantes e fala em crescer. Vamos refazer a conta para quatro tamanhos. O contrato de serviço cobra 120 por ano até 12 mil estudantes, e mais 45 por ano a cada 4 mil a mais. Em casa, cada 8 mil estudantes a mais pedem 15 por ano em servidores. As regras são inventadas e parecidas com as que aparecem em contratos.
 
-```python rodar
-from math import ceil
+Para 20 mil estudantes, por exemplo, são 8 mil além dos 12: dois degraus no contrato e um em casa. A assinatura vai a 120 + 2 × 45 = 210, e o total do serviço, a 80 + 5 × 210 + 300 + 90 = 1.520. Em casa, o apoio vai a 20 + 15 = 35, e o total, a 260 + 5 × 35 + 950 + 20 = 1.405.
 
+| Estudantes | Assinatura por ano | Contratar, 5 anos | Apoio por ano, em casa | Em casa, 5 anos | Por estudante, ao ano |
+|---|---|---|---|---|---|
+| 6 mil | 120 | 1.070 | 20 | 1.330 | 35,7 e 44,3 |
+| 12 mil | 120 | 1.070 | 20 | 1.330 | 17,8 e 22,2 |
+| 20 mil | 210 | 1.520 | 35 | 1.405 | 15,2 e 14,1 |
+| 28 mil | 300 | 1.970 | 50 | 1.480 | 14,1 e 10,6 |
 
-def contratar(mil):
-    faixas = max(0, ceil((mil - 12) / 4))
-    return 80 + 5 * (120 + 45 * faixas) + 5 * 60 + 90
-
-
-def em_casa(mil):
-    blocos = max(0, ceil((mil - 12) / 8))
-    return 260 + 5 * (20 + 15 * blocos) + 5 * 190 + 20
-
-
-print("estudantes  contratar  em casa  por estudante, ao ano")
-for mil in (6, 12, 20, 28):
-    a, b = contratar(mil), em_casa(mil)
-    print(f"{mil:7} mil {a:10} {b:8}  {a / (5 * mil):6.1f} e {b / (5 * mil):.1f}")
-```
+A última coluna está em reais: primeiro contratar, depois em casa. É o total dividido por cinco anos e pelo número de estudantes.
 
 Com 12 mil, contratar ganha por 260. Com 20 mil, perde. O serviço cobra por quem entra, e a equipe da casa custa quase o mesmo para o dobro de estudantes. Repare na linha de 6 mil: os dois totais são iguais aos de 12 mil, porque existe um mínimo dos dois lados. Uma universidade que encolhe paga por estudantes que não tem.
 

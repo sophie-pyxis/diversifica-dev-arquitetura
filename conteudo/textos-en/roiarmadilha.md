@@ -55,7 +55,7 @@ The biscuit label is right to show that a true sentence can mislead. Both sides 
 
 It misleads on two points. For the biscuit, a right answer exists: someone can put the whole packet into a machine and measure. In ROI, one of the parts is what did *not* happen, and no machine measures that. ROI's label always carries an estimate among the measurements, and it should say which one it is.
 
-The second point is who writes it. The law obliges the manufacturer to print the back, in the format the law sets. ROI has no law, and whoever chooses the portion is usually whoever sells the biscuit. The lesson proposes that your company play the part of the law: one label, the same for everyone, completed before the conversation.
+The second point is who writes it. The law obliges the manufacturer to fill in the back, in the format the law sets. ROI has no law, and whoever chooses the portion is usually whoever sells the biscuit. The lesson proposes that your company play the part of the law: one label, the same for everyone, completed before the conversation.
 
 The image also hides the fact that consumption changes the person. Whoever receives a label of 110% starts to defend the project. After that, reading the back costs more.
 
@@ -94,24 +94,23 @@ This does not give permission to ignore what people say. They know whether the t
 
 # rodar
 ## The time chosen also chooses the sign
-The first pass kept the period fixed at three years and moved the other pieces. The program does the opposite: it keeps the clinic's complete numbers, with 120 of upfront spending, 20 a year to run and 70 a year of gain, and varies the horizon.
+The first pass kept the period fixed at three years and moved the other pieces. Now let us do the opposite: keep the clinic's complete numbers, with 120 of upfront spending, 20 a year to run and 70 a year of gain, and vary the horizon.
 
-```python rodar
-upfront, per_year, gain = 120, 20, 70
+Redo the three-year row on paper. The gain is $70 \times 3 = 210$. The cost is $120 + 20 \times 3 = 180$. The ROI is $(210 - 180)/180 = 17\%$. The other rows change only the number of years:
 
-print("years  gain  cost   ROI")
-for years in (1, 2, 3, 5, 10):
-    comes_in, goes_out = gain * years, upfront + per_year * years
-    result = (comes_in - goes_out) / goes_out
-    print(f"{years:5}  {comes_in:4}  {goes_out:4}  {result:4.0%}")
-break_even = upfront / (gain - per_year)
-limit = gain / per_year - 1
-print(f"breaks even in {break_even:.1f} years;", f"never above {limit:.0%}")
-```
+| Years | Gain | Cost | ROI |
+|---|---|---|---|
+| 1 | 70 | 140 | −50% |
+| 2 | 140 | 160 | −12.5% |
+| 3 | 210 | 180 | 17% |
+| 5 | 350 | 220 | 59% |
+| 10 | 700 | 320 | 119% |
+
+The project breaks even when each year's net gain pays off the upfront spending: $120/(70-20) = 2.4$ years. And there is a ceiling: $70/20 - 1 = 250\%$.
 
 With one year, −50%. With five, 59%. With ten, 119%. Whoever defends the project asks for ten years, and whoever is against it asks about the first. Both are telling the truth.
 
-The last line brings a limit that helps to unmask promises. However much time passes, the ROI does not exceed $g/o - 1$, where $g$ is the yearly gain and $o$ the yearly running cost. The upfront spending is diluted; the running cost is not. **A project that costs 20 a year to run and earns 70 will never have an ROI above 250%.** If the slide shows more than that, the running cost was left out.
+That ceiling helps to unmask promises. However much time passes, the ROI does not exceed $g/o - 1$, where $g$ is the yearly gain and $o$ the yearly running cost. The upfront spending is diluted; the running cost is not. **A project that costs 20 a year to run and earns 70 will never have an ROI above 250%.** If the slide shows more than that, the running cost was left out.
 
 How do you choose the horizon without choosing the result? Fix it before the sum, by the likely life of the system or of the contract, the same for all projects in the round. And show the year of break-even, here 2.4 years, which does not depend on $T$.
 
@@ -125,35 +124,20 @@ It is a model applied to a whole country. Taken to a company, it is an analogy o
 The danger is plain: "we are at the bottom of the J" works as an excuse for any bad project. The defence is to write beforehand. On the day of approval, record which signs should appear during the descent: how many people use it, how many processes have changed, how long a task takes. If the signs do not come, it is not a J.
 
 ## The ROI of doing nothing
-Imagine a chain of 200 shops with stock losses. The board chooses the 20 worst for a new project. A year later, losses in those shops have fallen a good deal. The program simulates the chain with one detail: **the project did absolutely nothing**.
+Imagine a chain of 200 shops with stock losses. The board chooses the 20 worst for a new project. A year later, losses in those shops have fallen a good deal. Now one detail: **the project did absolutely nothing**.
 
-```python rodar
-import random
+You can watch this happen with coins. Imagine 16 identical shops, where the normal loss is 100. Every year, each shop tosses a coin: heads, bad luck, the loss goes up to 120; tails, good luck, it falls to 80. Choose the ones that got heads, about eight, all at 120. Toss again for those only. Close to half get tails, and the group's average goes back to around 100. The fall was 20 without anyone touching a thing. If the project cost 10 per shop, the ROI is $(20-10)/10 = 100\%$.
 
+A real chain is not made of identical shops. So we simulated the 200 shops with two draws: each shop's normal loss, around 100 with a deviation of 15, and each year's luck, with a deviation of 20. The numbers are invented. The result of one draw:
 
-def two_years(draw, shops=200):
-    """Losses of each shop in two years, with no project at all."""
-    table = []
-    for _ in range(shops):
-        normal = draw.gauss(100, 15)
-        table.append((normal + draw.gauss(0, 20), normal + draw.gauss(0, 20)))
-    return table
+| Group | Loss in year 1 | Loss in year 2 | Fall |
+|---|---|---|---|
+| All 200 shops | 100 | 99 | 1 |
+| The 20 worst in year 1 | 144.3 | 113.8 | 30.5 |
 
+The ROI of the project that did nothing, at a cost of 10 per shop, is $(30.5 - 10)/10 = 205\%$.
 
-def mean(table, year):
-    return sum(shop[year] for shop in table) / len(table)
-
-
-table = two_years(random.Random(27))
-worst = sorted(table, reverse=True)[:20]
-before, after = mean(worst, 0), mean(worst, 1)
-cost = 10
-print(f"all shops: {mean(table, 0):.0f}", f"-> {mean(table, 1):.0f}")
-print(f"20 worst:  {before:.0f} -> {after:.0f}")
-print(f"ROI of a project that did nothing, cost {cost}:", f"{(before - after - cost) / cost:.0%}")
-```
-
-The 20 worst went from 144 to 114. The chain as a whole stayed still at 100. With a cost of 10 per shop, the ROI of a useless project is **205%**. We repeated the simulation with 300 different draws: the ROI of doing nothing was positive in all of them, with an average of 181%.
+The 20 worst went from 144 to 114. The chain as a whole hardly moved. With a cost of 10 per shop, the ROI of a useless project is **205%**. We repeated the simulation with 300 different draws: the ROI of doing nothing was positive in all of them, with an average of 181%.
 
 The name for this is regression to the mean. A year's loss has a part that belongs to the shop and a part that is bad luck: one big theft, a fridge that broke down, a badly done stocktake. Whoever is among the worst has usually had both. The following year, the shop's part continues, and the luck is drawn again. The general phenomenon is in [aula:lermetrica].
 
@@ -174,41 +158,16 @@ The most instructive part comes now. The team pretended there had been no lotter
 
 People who joined the programme already spent less and already looked after themselves more, before it existed. The usual statistics, with many controls, did not remove the difference [@jones2019, p. 1785].
 
-The next program reproduces the mechanism with invented numbers. The health programme costs 60 per person and really saves 20.
+The mechanism can be reproduced with invented numbers. The health programme costs 60 per person and really saves 20. The true ROI is $(20-60)/60 = -67\%$.
 
-```python rodar
-import random
+We simulated 8 thousand people. Each one spends around 500 a year, and those who look after themselves more spend less, with or without the programme. Then we compared the average spending of those who joined with that of those who stayed out, in two ways. In the first, the people who look after themselves most are the ones who join. In the second, a coin decides. The apparent gain is the difference between the two averages:
 
-COST, EFFECT = 60, 20
+| Who joins | Average spending of those outside | Average spending of those who joined | Apparent gain | Apparent ROI |
+|---|---|---|---|---|
+| whoever wants to | 560.6 | 341.7 | 218.9 | 265% |
+| whoever is drawn | 494.7 | 480.7 | 14.0 | −77% |
 
-
-def spending(draw, care, takes_part):
-    """Yearly spending of a person; the programme saves 20."""
-    base = 500 - 120 * care + draw.gauss(0, 80)
-    return base - (EFFECT if takes_part else 0)
-
-
-def roi(with_it, without):
-    gain = sum(without) / len(without) - sum(with_it) / len(with_it)
-    return (gain - COST) / COST
-
-
-def compare(draw, rule, people=8000):
-    groups = {True: [], False: []}
-    for _ in range(people):
-        care = draw.gauss(0, 1)
-        joins = rule(care, draw)
-        groups[joins].append(spending(draw, care, joins))
-    return roi(groups[True], groups[False])
-
-
-draw = random.Random(5)
-free = compare(draw, lambda c, d: c > 0.5)
-coin = compare(draw, lambda c, d: d.random() < 0.5)
-print(f"true ROI: {(EFFECT - COST) / COST:.0%}")
-print(f"whoever wants joins: {free:.0%}")
-print(f"joining by lottery: {coin:.0%}")
-```
+Check the first row: $560.6 - 341.7 = 218.9$, and $(218.9 - 60)/60 = 265\%$. Of the 218.9, the programme caused 20. The rest was already there: it was the difference between the people.
 
 When whoever wants to joins, the apparent ROI is 265%. When a lottery decides, the sum comes close to the true −67%. The lottery is also a little off, here by ten points, because there is chance. The difference is that this error shrinks with more people. The other does not.
 

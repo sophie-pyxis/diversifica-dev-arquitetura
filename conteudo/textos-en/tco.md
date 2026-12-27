@@ -30,7 +30,7 @@ Two honest people reach different totals for the same option. The difference is 
 |---|---|---|
 | whose | a cost to the IT department, to the university or to the users? | teachers' hours learning the new platform |
 | when | three, five or ten years? does it include migration in and out? | whoever has an expensive entry gains from a long period |
-| what | cost paid in money, or also the time of people already on the payroll? | the 190 a year of those who run it |
+| what | cost paid in money, or also the time of people already on the payroll? | the 190 a year of those who operate it |
 
 The third divides economists and treasurers. For the treasury, the team is already paid: choosing an option does not change the salary. For economics, their time has another possible use, and that lost use is a cost. Both views are right, and they answer different questions: *how much leaves the account?* and *what are we giving up?*
 
@@ -45,7 +45,7 @@ The inventory has a quiet strength. It separates two decisions that are usually 
 
 | Impact | Who feels it | Subscribe | In-house | In the total? |
 |---|---|---|---|---|
-| hours of those who run it | IT department | 60 a year | 190 a year | yes |
+| hours of those who operate it | IT department | 60 a year | 190 a year | yes |
 | teachers' hours to learn | departments | the same | the same | no, it is equal |
 | waiting for help at night | students | up to 1 hour | up to 9 hours | no, not measured |
 | use with a screen reader | blind students | tested | not tested | no, needs testing first |
@@ -135,40 +135,41 @@ The answer in the first pass was 260 in favour of subscribing. Before defending 
 
 The table puts the conversation in order. The most fragile assumption is the first, and the people who know it are in operations. Arguing for an hour about whether the exit costs 90 or 120 changes nothing. Nobody needs to agree on every line: they need to agree on the ones close to the tipping point.
 
-Moving one at a time has a flaw. In life, they go wrong together. The program draws twenty thousand futures, with invented ranges for each assumption, and counts in how many of them running in-house comes out cheaper.
+Moving one at a time has a flaw. In life, they go wrong together. For this lesson, we drew twenty thousand futures, with invented ranges for each assumption, and counted in how many of them running in-house comes out cheaper. These are the ranges.
 
-```python rodar
-import random
+| Assumption | The best we imagined | The most likely | The worst |
+|---|---|---|---|
+| entry, in-house | 10% below the 260 | 260 | 2.2 times the 260 |
+| people per year, in-house | 150 | 190 | 260 |
+| yearly rise in the subscription | 0% | 5% | 12% |
+| people per year, subscribe | 40 | 60 | 110 |
+| cost of leaving the service | 60 | 90 | 250 |
 
+Before the draw, work out three futures by hand. The first uses only middle values. The second gathers everything that helps the in-house option. The third gathers everything that hurts it.
 
-def future(r):
-    spread = r.triangular
-    house = 260 * spread(0.9, 2.2, 1.0) + 5 * 20
-    house += 5 * spread(150, 260, 190) + 20
-    rise = spread(0, 0.12, 0.05)
-    service = 80 + sum(120 * (1 + rise) ** k for k in range(5))
-    service += 5 * spread(40, 110, 60) + spread(60, 250, 90)
-    return house - service
+| Future | In-house | Subscribe | Difference |
+|---|---|---|---|
+| everything in the middle | 260 + 100 + 950 + 20 = 1,330 | 80 + 663 + 300 + 90 = 1,133 | subscribing wins by 197 |
+| everything in favour of in-house | 234 + 100 + 750 + 20 = 1,104 | 80 + 762 + 550 + 250 = 1,642 | in-house wins by 538 |
+| everything against in-house | 572 + 100 + 1,300 + 20 = 1,992 | 80 + 600 + 200 + 60 = 940 | subscribing wins by 1,052 |
 
+The 663 and the 762 are the five subscriptions with a rise of 5% and of 12%. The extremes are alarming, but they need five things to fall on the same side at once. The draw shows how often that happens. Repeated twenty thousand times, with values near the middle coming up more often, it gave this.
 
-def simulate(times=20_000):
-    r = random.Random(7)
-    lead = sorted(future(r) for _ in range(times))
-    flips = sum(v < 0 for v in lead) / times
-    return flips, [lead[int(times * q)] for q in (0.1, 0.5, 0.9)]
+| Result of the twenty thousand futures | Value |
+|---|---|
+| futures in which in-house wins | 7 in every 100 |
+| lead for subscribing exceeded in 90 of every 100 | 27 |
+| lead for subscribing in the middle of the queue | 232 |
+| lead for subscribing exceeded in only 10 of every 100 | 452 |
 
-
-flips, (low, middle, high) = simulate()
-print(f"running in-house wins in {flips:.0%} of futures")
-print(f"lead for subscribing: {low:.0f} to {high:.0f}, middle {middle:.0f}")
-```
+You can feel the effect with an ordinary die. Roll it once per assumption: 1 uses the best column, 6 the worst, and the other numbers the middle one. Add up, note who won and repeat ten times. The result will not match the table, because the die is cruder, but extremes that come together will turn out to be rare.
 
 The sentence for the meeting changes from "subscribing saves 260" to "subscribing wins in more than nine out of ten of the futures we considered, with a lead between about 30 and about 450". The second is less striking and harder to knock down. It also exposes itself in the right way: whoever disagrees can point to the range that is wrong.
 
-Be careful with what the program does **not** do. The ranges are invented, and the assumptions are drawn independently. If the team is small and inexperienced, the entry overruns *and* operation costs more. We repeated the draw with those two errors moving together, and the same ranges. The chance of in-house winning rises from 7% to 13%, and the lead for subscribing now runs from about −24 to about 528. The middle hardly moves. It is the ends that drift apart, because a good team gets both things right and an unprepared one gets both wrong. No simulation repairs a range that nobody discussed. How to build ranges is in [aula:premissas].
+Be careful with what the draw does **not** do. The ranges are invented, and the assumptions are drawn independently. If the team is small and inexperienced, the entry overruns *and* operation costs more. We repeated the draw with those two errors moving together, and the same ranges. The chance of in-house winning rises from 7% to 13%, and the lead for subscribing now runs from about −24 to about 528. The middle hardly moves. It is the ends that drift apart, because a good team gets both things right and an unprepared one gets both wrong. No simulation repairs a range that nobody discussed. How to build ranges is in [aula:premissas].
 
 ## The period chooses the winner
-Whoever has a high entry and cheap use gains with time. The question is how much time. Suppose the university manages to run it with 130 a year in people, sharing the team with other systems.
+Whoever has a high entry and cheap use gains with time. The question is how much time. Suppose the university manages to operate it with 130 a year in people, sharing the team with other systems.
 
 | Horizon | Subscribe | In-house, at 130 a year | Cheaper |
 |---|---|---|---|
@@ -209,27 +210,18 @@ The winner switches three times without any price changing. At six years, Q lose
 The comparison per year, 46 against 50, holds only if the need continues and if each replacement repeats the previous price. For a need with a fixed end, count the purchases one by one. And ask whether the equipment left over serves another system. If it does, subtract the value it has *for that other use*, and not the part of the price still to be depreciated. Why the two numbers differ is in [aula:depreciar].
 
 ## Volume chooses too
-The university has 12 thousand students and talks of growing. The program redoes the sum for four sizes. The service contract charges 120 a year up to 12 thousand students, and another 45 a year for each further 4 thousand. In-house, each further 8 thousand students call for 15 a year in servers. The rules are invented and resemble those that appear in contracts.
+The university has 12 thousand students and talks of growing. Let us redo the sum for four sizes. The service contract charges 120 a year up to 12 thousand students, and another 45 a year for each further 4 thousand. In-house, each further 8 thousand students call for 15 a year in servers. The rules are invented and resemble those that appear in contracts.
 
-```python rodar
-from math import ceil
+For 20 thousand students, for example, there are 8 thousand beyond the 12: two steps in the contract and one in-house. The subscription goes to 120 + 2 × 45 = 210, and the service total to 80 + 5 × 210 + 300 + 90 = 1,520. In-house, support goes to 20 + 15 = 35, and the total to 260 + 5 × 35 + 950 + 20 = 1,405.
 
+| Students | Subscription per year | Subscribe, 5 years | Support per year, in-house | In-house, 5 years | Per student, per year |
+|---|---|---|---|---|---|
+| 6 thousand | 120 | 1,070 | 20 | 1,330 | 35.7 and 44.3 |
+| 12 thousand | 120 | 1,070 | 20 | 1,330 | 17.8 and 22.2 |
+| 20 thousand | 210 | 1,520 | 35 | 1,405 | 15.2 and 14.1 |
+| 28 thousand | 300 | 1,970 | 50 | 1,480 | 14.1 and 10.6 |
 
-def subscribe(thousand):
-    bands = max(0, ceil((thousand - 12) / 4))
-    return 80 + 5 * (120 + 45 * bands) + 5 * 60 + 90
-
-
-def in_house(thousand):
-    blocks = max(0, ceil((thousand - 12) / 8))
-    return 260 + 5 * (20 + 15 * blocks) + 5 * 190 + 20
-
-
-print("students  subscribe  in-house  per student, per year")
-for thousand in (6, 12, 20, 28):
-    a, b = subscribe(thousand), in_house(thousand)
-    print(f"{thousand:4},000 {a:10} {b:9}  {a / (5 * thousand):6.1f} and {b / (5 * thousand):.1f}")
-```
+The last column is in pounds: subscribing first, then in-house. It is the total divided by five years and by the number of students.
 
 At 12 thousand, subscribing wins by 260. At 20 thousand, it loses. The service charges for each arrival, and the in-house team costs almost the same for twice as many students. Notice the row for 6 thousand: both totals are equal to those for 12 thousand, because there is a minimum on both sides. A shrinking university pays for students it does not have.
 
@@ -332,7 +324,7 @@ The question "does the team we already pay count?" comes back in every meeting. 
 
 In new cash, running in-house wins by 390, *if* the existing team can cope. In economic cost, it loses by 260. Both rows are true. The meeting has to answer the question that separates them: does the team have real spare time?
 
-If it does, the first column decides, and it is worth recording how long the spare time will last. If it does not, the spare time is imaginary, and someone will stop doing something. Write down what. "If we run it in-house, the update to the enrolment system waits until next year" is a cost that any vice-chancellor understands, without needing a table.
+If it does, the first column decides, and it is worth recording how long the spare time will last. If it does not, the spare time is imaginary, and someone will stop doing something. Write down what. "If we run the platform in-house, the update to the enrolment system waits until next year" is a cost that any vice-chancellor understands, without needing a table.
 
 ## What an hour of someone's time costs
 "People: 190" hides a multiplication. Hours times the value of an hour, and both factors deceive.
@@ -502,7 +494,7 @@ With the three answers, multiply the hours by a value you would accept being pai
 ## A conversation about the line that rules
 The dialogue is invented. Iracema coordinates the choice, Davi leads operations, and Noemi is from finance.
 
-**Iracema:** The sum flips if you run it for less than 138 a year. You gave me 190.
+**Iracema:** The sum flips if you operate it for less than 138 a year. You gave me 190.
 
 **Davi:** I gave you one whole person and a slice of on-call. We can squeeze.
 

@@ -12,24 +12,15 @@ Equivalently, define the balance $S_0 = -f_0$ and $S_t = S_{t-1}(1+\rho) - f_t$.
 Unrolling the recurrence, $S_n = -\sum_{t=0}^{n} f_t (1+\rho)^{n-t} = -(1+\rho)^n \sum_{t=0}^{n} f_t(1+\rho)^{-t}$. Since $(1+\rho)^n > 0$, the final balance is zero exactly when the NPV is zero.
 :::
 
-Read the balance as a loan account. You hand 1,000 to the project. Each year it owes you interest on what it has not yet returned, and what it pays reduces the debt. The IRR is the interest rate that makes this account close at zero on the last day. The program shows an ordinary project, with receipts of 600 and 550, and Folha Nova's sorting line.
+Read the balance as a loan account. You hand 1,000 to the project. Each year it owes you interest on what it has not yet returned, and what it pays reduces the debt. The IRR is the interest rate that makes this account close at zero on the last day. The table shows an ordinary project, with receipts of 600 and 550, and Folha Nova's sorting line.
 
-```python rodar
-def balances(rate, flows):
-    """What the project owes you at the end of each year."""
-    owed, row = 0.0, []
-    for amount in flows:
-        owed = owed * (1 + rate) - amount
-        row.append(round(owed) + 0)
-    return row
+The new balance is the old one plus interest, minus what the project paid.
 
-
-ordinary = [-1000, 600, 550]
-dismantling = [-1000, 2300, -1320]
-print("ordinary project, at 10%:", balances(0.10, ordinary))
-print("dismantling, at 10%:     ", balances(0.10, dismantling))
-print("dismantling, at 20%:     ", balances(0.20, dismantling))
-```
+| End of year | Ordinary project, at 10% | Folha Nova, at 10% | Folha Nova, at 20% |
+|---|---|---|---|
+| today | 1,000 | 1,000 | 1,000 |
+| 1 | 1,000 + 100 − 600 = 500 | 1,000 + 100 − 2,300 = −1,200 | 1,000 + 200 − 2,300 = −1,100 |
+| 2 | 500 + 50 − 550 = 0 | −1,200 − 120 + 1,320 = 0 | −1,100 − 220 + 1,320 = 0 |
 
 In the ordinary project, the balance starts at 1,000, falls to 500 and reaches zero. The money is always *inside* the project, and 10% is its yield. Notice the base: 10% of 1,000 in the first year and 10% of **500** in the second. The IRR is not the yield on 1,000 for two years.
 
@@ -54,38 +45,18 @@ The difference looks like a historian's detail and is the key to the part "Your 
 In Brazil, every loan to a person or a small business must state its **total effective cost**, known as CET. It is an internal rate of return, seen from the side of the person who pays. National Monetary Council Resolution 4,881, from 2020, equates the amount released, net of fees charged up front, with the payments discounted by calendar days over 365, with fees, taxes and insurance included [@cmn4881, arts. 3 and 4]:
 $$ \sum_{j=1}^{N} \frac{FC_j}{(1+\mathrm{CET})^{(d_j-d_0)/365}} - FC_0 = 0 $$
 
-The program works out an invented case: 10 thousand in twelve payments, with interest of 2% a month, a fee of 350 and insurance of 25 a month.
+Here is an invented case: 10 thousand in twelve payments, with interest of 2% a month, a fee of 350 and insurance of 25 a month.
 
-```python rodar
-from datetime import date
+Take it in parts. The payment that clears 10 thousand in twelve months, at 2% a month, is 945.60. With insurance, 970.60. Because of the fee, the person does not receive 10 thousand: they receive 10,000 − 350 = 9,650. The money is released on 15 January, and the payments fall due on the 15th of each month, starting in February.
 
-released = date(2026, 1, 15)
-credit, fee, insurance = 10_000, 350, 25
-interest = 0.02
-payment = credit * interest / (1 - 1.02**-12) + insurance
-dates = [date(2026 + (m > 11), m % 12 + 1, 15) for m in range(1, 13)]
+What is missing is the rate at which the twelve payments, brought back to the day of release, add up to 9,650. The first waits 31 days: at 43.13% a year, it is worth 970.60 ÷ 1.4313 raised to 31/365, which gives 941.5. The others wait longer. The spreadsheet does this sum for each payment, and you try the rate.
 
-
-def gap(rate):
-    years = [(d - released).days / 365 for d in dates]
-    total = sum(payment / (1 + rate) ** t for t in years)
-    return total - (credit - fee)
-
-
-def find(low=0.0, high=2.0):
-    while high - low > 1e-9:
-        middle = (low + high) / 2
-        if gap(middle) > 0:
-            low = middle
-        else:
-            high = middle
-    return middle
-
-
-print(f"payment with insurance: {payment:.2f}")
-print(f"advertised interest, per year: {1.02**12 - 1:.2%}")
-print(f"total effective cost, per year: {find():.2%}")
-```
+| Rate tried, per year | Sum of the payments, on the day of release | What to conclude |
+|---|---|---|
+| 26.82%, the advertised 2% a month | 10,270 | above 9,650: the rate is higher |
+| 40% | 9,759 | still above |
+| 45% | 9,587 | below: the rate is lower |
+| 43.13% | 9,650 | we have found the effective cost |
 
 The advertisement says 2% a month, or 26.8% a year. The effective cost is 43.1%. Here the IRR shines, and it is worth understanding why: the outstanding balance has the same sign from start to finish, there is only one solution, and the offers being compared usually have the same amount and length. **The conditions that make the IRR reliable are those of an ordinary loan.** The rest of the lesson shows what happens when they are missing.
 
@@ -165,39 +136,27 @@ A medicine that reduces the risk of a heart attack from 2% to 1% can be describe
 The parallel is ours: IRR is to NPV as the relative reduction is to the absolute one. The first two hide the base; the last two show it. The same review teaches caution. None of the studies involved policy makers, and evidence was still missing on changes in *behaviour*, as opposed to impressions [@akl2011]. What you can take into the room is the practice medicine adopted to protect itself: **show both numbers together, with the base beside them.**
 
 ## How often the problem really appears
-The program draws a thousand projects with six years of life and a final cost that goes from zero to 80% of everything received. It then counts how many rates bring the NPV to zero between 0% and 200%.
+For this lesson, we drew projects with six years of life and a final cost that goes from zero to 80% of everything received. We then counted how many rates bring the NPV to zero between 0% and 200%.
 
-```python rodar
-import random
+Before the draw, see what the final cost does to a single project. It costs 1,000 and earns 300 a year for five years, 1,500 in all. The final cost arrives in year 6. The table gives the NPV.
 
+| Final cost | NPV at 0% | At 5% | At 10% | At 15% | At 20% | Rates that bring it to zero |
+|---|---|---|---|---|---|---|
+| none | 500 | 299 | 137 | 6 | −103 | one, a little above 15% |
+| 300, or 20% of receipts | 200 | 75 | −32 | −124 | −203 | one, between 5% and 10% |
+| 600, or 40% of receipts | −100 | −149 | −201 | −254 | −304 | none |
 
-def zeros(flows, points=400, ceiling=2.0):
-    """Counts how often the NPV changes sign from 0 to 200%."""
-    signs = []
-    for k in range(points + 1):
-        x = 1 / (1 + ceiling * k / points)
-        total = 0.0
-        for amount in reversed(flows):
-            total = total * x + amount
-        signs.append(total > 0)
-    return sum(a != b for a, b in zip(signs, signs[1:]))
+The whole curve falls. It crosses zero once or already starts below it. To cross twice, it would have to start negative, rise and fall again, as at Folha Nova.
 
+Now the draws: a thousand projects for each final cost, with five receipts of between 100 and 500 each.
 
-def draw(generator, end):
-    middle = [generator.uniform(100, 500) for _ in range(5)]
-    return [-1000] + middle + [-end * sum(middle)]
-
-
-def tally(end, times=1000):
-    generator = random.Random(7)
-    count = [zeros(draw(generator, end)) for _ in range(times)]
-    return [100 * count.count(n) / times for n in (0, 1, 2)]
-
-
-for end in (0.0, 0.2, 0.4, 0.6, 0.8):
-    a, b, c = tally(end)
-    print(f"final cost {end:.0%} of receipts:", f"none {a:.1f}%, one {b:.1f}%, two {c:.1f}%")
-```
+| Final cost, as a share of receipts | No rate | One rate | Two rates |
+|---|---|---|---|
+| 0% | 2.5% | 97.5% | 0% |
+| 20% | 19.2% | 80.8% | 0% |
+| 40% | 74.8% | 25.2% | 0% |
+| 60% | 100% | 0% | 0% |
+| 80% | 100% | 0% | 0% |
 
 None of the five thousand has two. The projects go from "one rate" to "no rate" as the final cost grows, without stopping in between. The design of the draws affects the result: receipts spread out, a fixed initial cost, a single cost at the end. But it agrees with what Moshe Ben-Horin and Yoram Kroll concluded by another route. For them, multiple IRRs are rare and require unrealistic swings in the flow, which may explain why practice lives well with the IRR [@benhorin2012].
 
@@ -216,33 +175,19 @@ Every proposal of the kind "spend more to receive earlier" has this shape. Any v
 
 # rodar
 ## The spreadsheet returns one of the answers and does not say there was another
-There is no general formula for the IRR of a long project. The program searches: it starts from a guess, works out the NPV and the slope of the curve, walks towards zero and repeats. Excel's function runs a search of this kind. Its documentation says that it starts from the guess, uses 10% when nobody gives one, tries 20 times and returns an error if it does not reach a stable answer [@exceltir].
+There is no general formula for the IRR of a long project. The spreadsheet searches: it starts from a guess, works out the NPV and the slope of the curve, walks towards zero and repeats. Excel's function runs a search of this kind. Its documentation says that it starts from the guess, uses 10% when nobody gives one, tries 20 times and returns an error if it does not reach a stable answer [@exceltir].
 
-```python rodar
-flows = [-1000, 2300, -1320]
+Follow the search at Folha Nova, starting from 0%. The NPV there is −20, and the curve rises by 3.4 for each point on the rate. To reach zero at that pace, 20 ÷ 3.4 = 5.9 points are missing. A search of this kind walks to 5.9%, measures again and repeats, until the step is tiny.
 
+| Guess | First steps of the search | IRR on the screen |
+|---|---|---|
+| 0% | 5.9%, 8.9%, 9.9%, 10.0% | 10% |
+| 10% | already at zero | 10% |
+| 14% | −1.2%, 5.2%, 8.6%, 9.8%, 10.0% | 10% |
+| 16% | 25.9%, 21.3%, 20.1%, 20.0% | 20% |
+| 30% | 22.6%, 20.4%, 20.0% | 20% |
 
-def npv(r):
-    return sum(v / (1 + r) ** t for t, v in enumerate(flows))
-
-
-def slope(r):
-    return sum(-t * v / (1 + r) ** (t + 1) for t, v in enumerate(flows))
-
-
-def irr(guess, attempts=20):
-    r = guess
-    for _ in range(attempts):
-        step = npv(r) / slope(r)
-        r -= step
-        if abs(step) < 1e-9:
-            return f"{r:.1%}"
-    return "not found"
-
-
-for guess in (0.0, 0.10, 0.14, 0.16, 0.30):
-    print(f"guess {guess:.0%}: IRR {irr(guess)}")
-```
+Look at the guesses of 14% and 16%. They are neighbours, and they end at different answers. Near the top the curve is almost flat, and a step taken there goes a long way.
 
 With a guess below the top of the curve, out comes 10%. Above it, 20%. The screen shows a number with decimal places, and no warning. Two people with the same spreadsheet and different guesses take different IRRs to the same meeting.
 
@@ -327,7 +272,7 @@ A project costing 100 has two equally likely futures. In the good one, it return
 
 The average of the flows is something else: −100, 75, 0, 0 and 52. Its IRR is **12.0%**. And, against a requirement of 15%, the NPV is −5.1: the project destroys value on average.
 
-The difference is not rounding. Averaging rates gives the same weight to money that stayed invested for one year and money that stayed for four. NPV does not have this defect, because it is linear: the average of the NPVs, 30.4 and −40.5, gives the same −5.1 as the average flow. In a simulation with many scenarios there is a worse problem. Some scenarios have no IRR, and the program discards them without telling you. They tend to be the worst ones.
+The difference is not rounding. Averaging rates gives the same weight to money that stayed invested for one year and money that stayed for four. NPV does not have this defect, because it is linear: the average of the NPVs, 30.4 and −40.5, gives the same −5.1 as the average flow. In a simulation with many scenarios there is a worse problem. Some scenarios have no IRR, and the spreadsheet discards them without telling you. They tend to be the worst ones.
 
 **In simulations, collect NPVs.** If someone asks for an IRR, calculate a single one, that of the average flow, and say that is what it is.
 
@@ -540,24 +485,21 @@ The explanation is in the arithmetic. Old, fast gains dominate the equation, bec
 Phalippou calculates that funds in the sector have returned, since 2006, close to what share indices returned [@phalippou2020, p. 1]. The article records replies from the industry in an appendix and is the work of a well-known critic, who declares that he receives no money from the companies cited. The argument about the IRR does not depend on that dispute: you can check it with a pencil.
 
 ## Delaying the money improves the mark
-A fund can use a short-term loan to pay for the purchase and only later ask investors for the money. Nothing changes in the company bought. The program compares the two ways.
+A fund can use a short-term loan to pay for the purchase and only later ask investors for the money. Nothing changes in the company bought. Compare the two ways, with invented amounts.
 
-```python rodar
-def irr(flows, low=0.0, high=1.0):
-    for _ in range(60):
-        r = (low + high) / 2
-        npv = sum(v / (1 + r) ** t for t, v in enumerate(flows))
-        low, high = (r, high) if npv > 0 else (low, r)
-    return r
+The purchase costs 100 and is sold for 180 at the end of year 5.
 
+**Without the credit line**, the investor pays 100 today. In five years, 100 becomes 180. The rate that does this is the fifth root of 1.80, minus 1: 12.5% a year.
 
-interest = 0.06
-no_line = [-100, 0, 0, 0, 0, 180]
-with_line = [0, 0, -100 * (1 + interest) ** 2, 0, 0, 180]
-for name, f in (("no line", no_line), ("with line", with_line)):
-    paid = -sum(v for v in f if v < 0)
-    print(f"{name}: IRR {irr(f):.1%}, gain {sum(f):.1f},", f"multiple {180 / paid:.2f}")
-```
+**With the line**, the bank pays the 100 and charges 6% a year. Two years later, the investor settles 100 × 1.06 × 1.06 = 112.4. For the investor, 112.4 becomes 180 in three years. The rate is the cube root of 180 ÷ 112.36, minus 1: 17.0% a year.
+
+| | Without the line | With the line |
+|---|---|---|
+| the investor pays | 100, today | 112.4, at the end of year 2 |
+| receives at the end of year 5 | 180 | 180 |
+| gain in money | 80 | 67.6 |
+| multiple, received over paid | 1.80 | 1.60 |
+| IRR | 12.5% | 17.0% |
 
 The investor earns **less** with the credit line, because someone paid the interest: 67.6 instead of 80. The IRR rises from 12.5% to 17.0%, because their clock started two years later.
 

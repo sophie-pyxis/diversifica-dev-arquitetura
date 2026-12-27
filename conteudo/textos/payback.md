@@ -140,35 +140,22 @@ Guarde a versão prática: **um payback curto com valor muito incerto pede que s
 
 # rodar
 ## Traduza o corte: que taxa ele está pedindo?
-"Aqui só passa projeto que se paga em dois anos." A frase parece prudência. O programa mostra que taxa de retorno ela exige, para projetos que rendem o mesmo valor todo ano.
+"Aqui só passa projeto que se paga em dois anos." A frase parece prudência. A tabela mostra que taxa de retorno ela exige, para projetos que rendem o mesmo valor todo ano.
 
-```python rodar
-def fator(taxa, anos):
-    """Quanto vale hoje receber 1 por ano."""
-    return sum(1 / (1 + taxa) ** t for t in range(1, anos + 1))
+| Payback exigido | Projeto que dura 5 anos | Que dura 10 | Que dura 20 |
+|---|---|---|---|
+| 1 ano | 97% ao ano | 100% | 100% |
+| 2 anos | 41% | 49% | 50% |
+| 3 anos | 20% | 31% | 33% |
+| 4 anos | 8% | 21% | 25% |
 
+Você pode refazer qualquer casa em uma planilha. A função que calcula a taxa de uma série de parcelas iguais se chama TAXA. Ela pede três números: quantos anos dura, quanto entra por ano e quanto custou, com sinal trocado. Para dois anos de payback e dez de duração, use 10, 1 e −2: a planilha devolve 49%.
 
-def taxa_exigida(payback, anos):
-    """Taxa em que o payback pedido deixa o VPL em zero."""
-    baixo, alto = 0.0, 20.0
-    for _ in range(80):
-        meio = (baixo + alto) / 2
-        if fator(meio, anos) > payback:
-            baixo = meio
-        else:
-            alto = meio
-    return meio
-
-
-print("payback  dura 5 anos  dura 10  dura 20")
-for pb in (1, 2, 3, 4):
-    taxas = [taxa_exigida(pb, n) for n in (5, 10, 20)]
-    print(f"{pb:7}  {taxas[0]:11.0%}  {taxas[1]:7.0%}  {taxas[2]:7.0%}")
-```
+Para conferir no papel, faça o caminho de volta. A 49% ao ano, receber 1 por ano durante dez anos vale hoje $(1 - 1{,}49^{-10})/0{,}49 = 2{,}0$. É o custo de dois anos de ganho, e o VPL dá zero.
 
 Leia a linha do 2. Para um projeto que dura dez anos, exigir payback de dois anos é exigir **49% ao ano**. Para um que dura cinco, 41%. Se a empresa tem custo de capital de 12%, ela está recusando tudo o que rende entre 12% e 49%, sem ter discutido essa faixa.
 
-A coluna da direita quase não muda de uma duração para outra, e há uma razão.
+Compare agora as duas últimas colunas. Dobrar a duração, de dez para vinte anos, quase não muda a taxa, e há uma razão.
 
 ::: teorema O inverso do payback é um teto para a taxa
 Um projeto custa $I$ e devolve $F$ por ano, durante $n$ anos. Seja $P = I/F$ o payback simples e $\rho > 0$ a TIR. Então
@@ -194,26 +181,23 @@ Antes de concluir que as fábricas erram, leia os motivos registrados. Entre os 
 A conclusão dos autores é cautelosa e nos serve: quando um projeto bom no papel é recusado, pode haver um custo que a conta não viu [@anderson2004, p. 23]. As páginas citadas são da versão para discussão, de 2002. O dado também tem um limite: custo e economia são estimativas da auditoria, e não medições.
 
 ## Um mundo em que o corte curto está certo
-Imagine que, a cada ano, exista uma chance de o projeto parar e nunca mais render nada: o contrato cai, a lei muda, a tecnologia envelhece, a patrocinadora sai. O programa repete o caso da Girassol com essa chance, sem descontar o tempo.
+Imagine que, a cada ano, exista uma chance de o projeto parar e nunca mais render nada: o contrato cai, a lei muda, a tecnologia envelhece, a patrocinadora sai. Vamos repetir o caso da Girassol com essa chance, sem descontar o tempo.
 
-```python rodar
-projetos = {"matrícula": [60, 60, 10, 0, 0], "energia solar": [30, 40, 50, 60, 60]}
+Faça primeiro uma linha à mão, com 20% de chance de parar por ano. A chance de o projeto estar vivo é 0,8 no ano 1, 0,64 no ano 2, 0,512 no ano 3, 0,41 no ano 4 e 0,33 no ano 5. Multiplique cada ganho pela chance do ano, some e tire o custo:
 
+- **Matrícula:** $60 \times 0{,}8 + 60 \times 0{,}64 + 10 \times 0{,}512 = 91{,}5$. Menos 120, dá −28,5.
+- **Energia solar:** $24 + 25{,}6 + 25{,}6 + 24{,}6 + 19{,}7 = 119{,}4$. Menos 120, dá −0,6.
 
-def esperado(ganhos, chance_de_parar, custo=120):
-    """Ganho médio, se o projeto pode parar em qualquer ano."""
-    vivo, total = 1.0, -custo
-    for ganho in ganhos:
-        vivo *= 1 - chance_de_parar
-        total += vivo * ganho
-    return total
+As outras linhas saem do mesmo jeito. Os valores são o ganho médio, em milhares de reais:
 
-
-print("chance de parar por ano   matrícula   energia solar")
-for chance in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5):
-    a, b = [esperado(g, chance) for g in projetos.values()]
-    print(f"{chance:22.0%}  {a:10.1f}  {b:14.1f}")
-```
+| Chance de parar por ano | Matrícula | Energia solar |
+|---|---|---|
+| 0% | 10,0 | 120,0 |
+| 10% | −10,1 | 50,6 |
+| 20% | −28,5 | −0,6 |
+| 30% | −45,2 | −37,8 |
+| 40% | −60,2 | −64,4 |
+| 50% | −73,8 | −83,1 |
 
 Sem risco, a energia solar ganha por 120 a 10. Com 20% de chance de parar por ano, ela ainda perde menos, e as duas já dão prejuízo em média. Entre 30% e 40%, a ordem se inverte: a matrícula, que devolve cedo, passa à frente. **O payback escolhe certo quando o futuro pode ser interrompido de uma vez.** Nesses mundos, o ganho do ano 5 é quase uma ficção.
 
@@ -348,7 +332,7 @@ Um componente compartilhado, uma biblioteca interna ou uma plataforma não rende
 A conta tem trinta anos na literatura de reúso de software. Considere que fazer uma peça comum custa 1. Fazê-la reutilizável custa $E$, maior do que 1, porque é preciso generalizar, documentar e testar mais. Integrar a peça pronta em um produto custa $b$, menor do que 1. Sem reúso, $N$ produtos pagam $N$. Com reúso, pagam $E + Nb$. O investimento se paga quando
 $$ E + Nb \le N \quad\Longleftrightarrow\quad N \ge \frac{E}{1-b} $$
 
-William Frakes e Carol Terry reuniram, em 1996, os modelos e as poucas medidas que existiam. Em um grande projeto de controle de tráfego aéreo, desenvolver para reúso custou muitas vezes o **dobro** do desenvolvimento comum [@frakes1996, p. 419]. Reaproveitar só o código, refazendo análise, desenho e testes, tem $b$ estimado em 0,85. Reaproveitar também os requisitos e o desenho, em 0,08 [@frakes1996, p. 418]. Ponha os dois na fórmula, com $E=2$:
+William Frakes e Carol Terry reuniram, em 1996, os modelos e as poucas medidas que existiam. Em um grande projeto de controle de tráfego aéreo, desenvolver para reúso custou muitas vezes o **dobro** do desenvolvimento comum [@frakes1996, p. 419]. Reaproveitar só a parte programada, refazendo análise, desenho e testes, tem $b$ estimado em 0,85. Reaproveitar também os requisitos e o desenho, em 0,08 [@frakes1996, p. 418]. Ponha os dois na fórmula, com $E=2$:
 
 | Custo de integrar, $b$ | Usos até empatar |
 |---|---|
@@ -363,28 +347,19 @@ Para voltar aos anos, divida os usos pelo ritmo de adoção. Quatro usos, com du
 O aviso dos autores merece ser repetido: nenhum dos modelos de custo e benefício que eles revisaram tinha sido derivado de dados nem validado com dados [@frakes1996, p. 417]. Os números são de outra época, de projetos em Ada. Use a fórmula, e meça o seu $b$.
 
 ## O ROI contábil melhora sozinho quando o equipamento envelhece
-O ROI de Donaldson Brown usa o capital que está no balanço. O balanço desconta a depreciação todo ano. O programa segue um projeto cujo retorno verdadeiro é de exatos 10% ao ano, do primeiro ao último dia.
+O ROI de Donaldson Brown usa o capital que está no balanço. O balanço desconta a depreciação todo ano. Vamos seguir um projeto cujo retorno verdadeiro é de exatos 10% ao ano, do primeiro ao último dia.
 
-```python rodar
-custo, anos, taxa = 1000, 5, 0.10
-fator = sum(1 / (1 + taxa) ** t for t in range(1, anos + 1))
-entrada = custo / fator
-depreciacao = custo / anos
+Ele custa 1.000, dura cinco anos e devolve 263,8 por ano. É a parcela que, a 10%, paga exatamente o custo: $263{,}8 \times 3{,}791 = 1.000$. A depreciação é de $1.000/5 = 200$ por ano, e o lucro fica em $263{,}8 - 200 = 63{,}8$, igual em todos os anos.
 
-print(f"entra {entrada:.1f} por ano; retorno verdadeiro de 10%")
-capital, valor = custo, 0.0
-for ano in range(1, anos + 1):
-    lucro = entrada - depreciacao
-    sobra = lucro - taxa * capital
-    valor += sobra / (1 + taxa) ** ano
-    print(
-        f"ano {ano}: capital {capital:6.0f}",
-        f"ROI contábil {lucro / capital:5.1%}",
-        f"lucro residual {sobra:6.1f}",
-    )
-    capital -= depreciacao
-print(f"lucros residuais trazidos para hoje: {abs(valor):.1f}")
-```
+No ano 1, o capital no balanço é 1.000. O ROI contábil é $63{,}8/1.000 = 6{,}4\%$. O capital usado custa 10% de 1.000, ou 100, e o que resta do lucro depois desse custo é $63{,}8 - 100 = -36{,}2$. Repita a conta com o capital de cada ano:
+
+| Ano | Capital no balanço | Lucro | ROI contábil | Lucro menos o custo do capital |
+|---|---|---|---|---|
+| 1 | 1.000 | 63,8 | 6,4% | −36,2 |
+| 2 | 800 | 63,8 | 8,0% | −16,2 |
+| 3 | 600 | 63,8 | 10,6% | 3,8 |
+| 4 | 400 | 63,8 | 15,9% | 23,8 |
+| 5 | 200 | 63,8 | 31,9% | 43,8 |
 
 ```svg alt="Cinco barras do ROI contábil: 6,4%, 8,0%, 10,6%, 15,9% e 31,9%. Uma linha tracejada marca o retorno verdadeiro, 10%" legenda="O equipamento envelhece e o ROI contábil melhora. Cada barra é o lucro do ano dividido pelo capital que restava no balanço. O projeto rende 10% ao ano do começo ao fim, e nenhuma barra mostra isso."
 <svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M24 210H384" stroke="#a9b7c6" stroke-width="2"/><rect x="36" y="178" width="48" height="32" rx="4" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="60" y="199" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">6,4%</text><text x="60" y="230" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><rect x="106" y="170" width="48" height="40" rx="4" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="130" y="199" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">8,0%</text><text x="130" y="230" font-size="15" fill="#a9b7c6" text-anchor="middle">2</text><rect x="176" y="157" width="48" height="53" rx="4" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="200" y="148" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">10,6%</text><text x="200" y="230" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><rect x="246" y="130.5" width="48" height="79.5" rx="4" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="270" y="121.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">15,9%</text><text x="270" y="230" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><rect x="316" y="50.5" width="48" height="159.5" rx="4" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="340" y="41.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">31,9%</text><text x="340" y="230" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><path d="M24 160H384" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 6"/><text x="26" y="128" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">retorno verdadeiro</text><text x="26" y="146" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">10%</text><text x="204" y="256" font-size="15" fill="#a9b7c6" text-anchor="middle">ano de uso do equipamento</text></svg>
@@ -405,7 +380,7 @@ Não abrimos o artigo de Fisher e McGowan. O que está aqui vem da resposta, esc
 :::
 
 ## O conserto existe há muito tempo: cobrar o aluguel do capital
-A última coluna do programa mostra uma alternativa. O **lucro residual** é o lucro do ano menos o custo do capital usado nele. É negativo nos dois primeiros anos e positivo nos três últimos. Trazido para hoje, soma zero, que é o VPL do projeto. Não é coincidência.
+A última coluna da tabela mostra uma alternativa. O **lucro residual** é o lucro do ano menos o custo do capital usado nele. É negativo nos dois primeiros anos e positivo nos três últimos. Trazido para hoje, soma zero, $-32{,}9 - 13{,}4 + 2{,}9 + 16{,}2 + 27{,}2 = 0$, que é o VPL do projeto. Não é coincidência.
 
 ::: teorema O lucro residual soma o VPL, com qualquer depreciação
 Seja $B_t$ o capital no balanço ao fim do ano $t$, com $B_0 = I$ e $B_n = 0$. A depreciação do ano é $d_t = B_{t-1}-B_t$. O lucro residual é $R_t = F_t - d_t - rB_{t-1}$. Então
@@ -481,32 +456,21 @@ Há uma saída para o otimismo que não usa o relógio: corrigir os números pel
 :::
 
 ## O aluguel que não tem payback
-Trocar compra por assinatura muda o payback sem mudar o serviço. O programa compara as duas formas de ter o mesmo sistema, com números inventados. Comprar custa 300 e economiza 120 por ano. Assinar custa 60 para implantar e, depois da mensalidade, deixa 45 por ano.
+Trocar compra por assinatura muda o payback sem mudar o serviço. A tabela compara as duas formas de ter o mesmo sistema, com números inventados. Comprar custa 300 e economiza 120 por ano. Assinar custa 60 para implantar e, depois da mensalidade, deixa 45 por ano.
 
-```python rodar
-def caminho(primeiro, por_ano, anos=5):
-    saldo, linha = -primeiro, [-primeiro]
-    for _ in range(anos):
-        saldo += por_ano
-        linha.append(saldo)
-    return linha
+| | Comprar | Assinar |
+|---|---|---|
+| Saldo no começo | −300 | −60 |
+| Fim do ano 1 | −180 | −15 |
+| Fim do ano 2 | −60 | 30 |
+| Fim do ano 3 | 60 | 75 |
+| Fim do ano 4 | 180 | 120 |
+| Fim do ano 5 | 300 | 165 |
+| Payback | 300 ÷ 120 = 2,5 anos | 60 ÷ 45 = 1,3 ano |
+| Maior exposição | 300 | 60 |
+| VPL a 10% | 154,9 | 110,6 |
 
-
-def vpl(primeiro, por_ano, anos=5, taxa=0.10):
-    hoje = sum(por_ano / (1 + taxa) ** t for t in range(1, anos + 1))
-    return hoje - primeiro
-
-
-opcoes = {"comprar": (300, 120), "assinar": (60, 45)}
-for nome, (primeiro, por_ano) in opcoes.items():
-    linha = caminho(primeiro, por_ano)
-    print(f"{nome}: saldos {linha}")
-    print(
-        f"  payback {primeiro / por_ano:.1f} anos,",
-        f"maior exposição {-min(linha)},",
-        f"VPL {vpl(primeiro, por_ano):.1f}",
-    )
-```
+O VPL usa um número só: a 10%, receber 1 por ano durante cinco anos vale hoje 3,791. Comprar dá $120 \times 3{,}791 - 300 = 154{,}9$. Assinar dá $45 \times 3{,}791 - 60 = 110{,}6$.
 
 ```svg alt="Dois saldos acumulados em cinco anos. Comprar começa em menos 300 e chega a mais 300; assinar começa em menos 60 e chega a mais 165" legenda="O ponto mais fundo diz quanto se pode perder. Cada linha é o saldo acumulado. Assinar cruza o zero antes e arrisca pouco. Comprar arrisca cinco vezes mais e termina com quase o dobro. O payback só informa onde cada linha encontra o zero."
 <svg viewBox="0 0 400 282" font-family="system-ui"><rect width="400" height="282" fill="#0f1419"/><path d="M50 128H376" stroke="#a9b7c6" stroke-width="2"/><path d="M56.0 224.0L118.0 185.6L180.0 147.2L242.0 108.8L304.0 70.4L366.0 32.0" fill="none" stroke="#6aaeff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" /><path d="M56.0 147.2L118.0 132.8L180.0 118.4L242.0 104.0L304.0 89.6L366.0 75.2" fill="none" stroke="#facc15" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" /><circle cx="56" cy="224.0" r="7" fill="#6aaeff"/><circle cx="56" cy="147.2" r="7" fill="#facc15"/><text x="70" y="230" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">comprar: fundo de 300</text><text x="362" y="28" font-size="16" fill="#6aaeff" text-anchor="end" font-weight="700">+300</text><text x="374" y="101.2" font-size="16" fill="#facc15" text-anchor="end" font-weight="700">+165</text><text x="62" y="117.2" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">assinar</text><text x="46" y="133" font-size="15" fill="#a9b7c6" text-anchor="end">0</text><text x="46" y="229" font-size="15" fill="#a9b7c6" text-anchor="end">−300</text><text x="46" y="152.2" font-size="15" fill="#a9b7c6" text-anchor="end">−60</text><text x="56" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="118" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><text x="180" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">2</text><text x="242" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><text x="304" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><text x="366" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><text x="212" y="272" font-size="15" fill="#a9b7c6" text-anchor="middle">anos</text><circle class="pulso" r="5" fill="#e6edf3"><animateMotion dur="6s" repeatCount="indefinite" path="M56.0 224.0L118.0 185.6L180.0 147.2L242.0 108.8L304.0 70.4L366.0 32.0"/></circle></svg>
@@ -525,28 +489,18 @@ Se o gasto aparece como investimento ou como despesa é outra conversa, a de [au
 
 A causa é a vida útil. O projeto preferido pela regra dura dois anos. O que ficou de fora dura oito.
 
-Mas e o argumento de que o dinheiro que volta cedo gira? Vale testá-lo no mundo mais favorável a ele. Suponha que a escola não tenha crédito nenhum, que possa repetir o mesmo projeto quantas vezes quiser, em qualquer tamanho, e que ponha nele tudo o que volta. O programa conta quantos projetos novos cada opção consegue bancar por ano.
+Mas e o argumento de que o dinheiro que volta cedo gira? Vale testá-lo no mundo mais favorável a ele. Suponha que a escola não tenha crédito nenhum, que possa repetir o mesmo projeto quantas vezes quiser, em qualquer tamanho, e que ponha nele tudo o que volta. A pergunta é quantos projetos novos cada opção consegue bancar por ano.
 
-```python rodar
-opcoes = {"matrícula": [60, 60, 10, 0, 0], "energia solar": [30, 40, 50, 60, 60]}
-custo = 120
+Os dois primeiros anos cabem no papel. No ano 1, um projeto de energia solar devolve 30, que pagam $30/120 = 0{,}25$ de projeto novo. No ano 2, o projeto original devolve 40, e o quarto de projeto devolve $0{,}25 \times 30 = 7{,}5$. São 47,5, ou 0,40 de projeto. Em uma planilha, cada ano é uma linha que soma o que os projetos dos cinco anos anteriores devolvem e divide por 120:
 
-
-def girar(ganhos, anos):
-    """Reaplica tudo o que volta em projetos iguais."""
-    feitos = [1.0]
-    for ano in range(1, anos + 1):
-        volta = sum(feitos[ano - k] * ganho for k, ganho in enumerate(ganhos, 1) if ano >= k)
-        feitos.append(volta / custo)
-    return feitos
-
-
-print("projetos novos feitos no ano, a partir de 1")
-print("ano  matrícula  energia solar")
-series = [girar(g, 20) for g in opcoes.values()]
-for ano in (1, 2, 3, 5, 10, 20):
-    print(f"{ano:3}  {series[0][ano]:9.2f}  {series[1][ano]:13.2f}")
-```
+| Ano | Projetos novos com a matrícula | Projetos novos com a energia solar |
+|---|---|---|
+| 1 | 0,50 | 0,25 |
+| 2 | 0,75 | 0,40 |
+| 3 | 0,71 | 0,60 |
+| 5 | 0,80 | 1,21 |
+| 10 | 1,03 | 3,16 |
+| 20 | 1,70 | 28,74 |
 
 A matrícula larga na frente: no segundo ano, banca 0,75 de projeto novo contra 0,40. No quinto, já perdeu a dianteira. No vigésimo, a energia solar banca quase 29 projetos por ano, e a matrícula, 1,7. **Mesmo quando o dinheiro gira para sempre, o prazo de volta não decide a corrida.** O que decide é uma taxa.
 
@@ -558,7 +512,7 @@ Um projeto custa $I$ e devolve $F_1,\dots,F_n \ge 0$, com mais de um ano de ganh
 O dinheiro que volta no ano $t$ é $\sum_k F_k x_{t-k}$, então $x_t = \sum_{k=1}^{n} \frac{F_k}{I} x_{t-k}$. Uma solução da forma $x_t = \lambda^t$ exige $\sum_k F_k\lambda^{-k} = I$, que é a equação da TIR com $\lambda = 1+\rho$. Há uma única raiz positiva, porque o lado esquerdo diminui com $\lambda$. Para outra raiz $z$, real negativa ou complexa, vale $I = \lvert\sum F_k z^{-k}\rvert \le \sum F_k \lvert z\rvert^{-k}$, logo $\lvert z\rvert \le 1+\rho$. A igualdade pediria que todos os termos $z^{-k}$ com $F_k>0$ tivessem a mesma direção, e isso, com $F_1$ e $F_2$ positivos, só acontece se $z$ for a própria raiz positiva. A raiz $1+\rho$ domina as demais. O peso dela não é zero, porque uma sequência sempre positiva não pode ser guiada por raízes que trocam de sinal ou giram. Logo, a razão $x_{t+1}/x_t$ tende a $1+\rho$.
 :::
 
-No programa, a razão entre os dois últimos anos é 1,248 para a energia solar, cuja TIR é 24,8%, e 1,051 para a matrícula, cuja TIR é 5,1%.
+Na conta feita até o ano 20, a razão entre os dois últimos anos é 1,248 para a energia solar, cuja TIR é 24,8%, e 1,051 para a matrícula, cuja TIR é 5,1%.
 
 O mundo do teorema quase não existe: ninguém instala 29 vezes o mesmo telhado solar. Ele serve para fechar uma porta. Se nem ali o payback ordena os projetos, "volta rápido e financia os próximos" precisa de outra prova. Escreva quais são os próximos, com que ganho e em que data. Se eles existem, entram na conta como um programa inteiro.
 

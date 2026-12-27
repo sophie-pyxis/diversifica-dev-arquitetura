@@ -101,51 +101,35 @@ The book balance is the result of a convention about the past. It does not say h
 
 # rodar
 ## Three calendars, the same money
-The program spreads 90, which is a cost of 100 with a sale of 10 at the end, by three methods. It then works out what the sum of each one's profits is worth today, after charging each profit with the cost of the money locked up in the balance.
+Let us spread 90, which is a cost of 100 with a sale of 10 at the end, by three methods. Then we work out what the sum of each one's profits is worth today, after charging each profit with the cost of the money locked up in the balance.
 
-```python rodar
-COST, RESIDUAL, LIFE = 100, 10, 5
-CASH = [40, 34, 28, 22, 16 + RESIDUAL]
-RATE = 0.10
+The project's cash is 40, 34, 28, 22 and 16, plus the 10 from the sale at the end. Money costs 10% a year. These are the three calendars of expense.
 
+| Year | Equal parts | Sum of the digits | Declining balance |
+|---|---|---|---|
+| 1 | 18 | 30 | 36.9 |
+| 2 | 18 | 24 | 23.3 |
+| 3 | 18 | 18 | 14.7 |
+| 4 | 18 | 12 | 9.3 |
+| 5 | 18 | 6 | 5.8 |
+| sum | 90 | 90 | 90 |
 
-def straight_line():
-    return [(COST - RESIDUAL) / LIFE] * LIFE
+In the sum of the digits, 1 + 2 + 3 + 4 + 5 = 15, and the first year takes 5/15 of 90. In the declining balance, each year takes 36.9% of what is still left: 100 becomes 63.1, then 39.8, 25.1, 15.8 and 10.
 
+Now the whole sum, with equal parts. What is left over is the cash minus the expense, minus 10% of the balance at the start of the year. To bring it back to today, divide by 1.1 once per year of waiting.
 
-def sum_of_digits():
-    weights = range(LIFE, 0, -1)
-    return [(COST - RESIDUAL) * w / sum(weights) for w in weights]
+| Year | Cash | Expense | Balance at the start | Cost of money | Left over | Left over, today |
+|---|---|---|---|---|---|---|
+| 1 | 40 | 18 | 100 | 10.0 | 12.0 | 10.91 |
+| 2 | 34 | 18 | 82 | 8.2 | 7.8 | 6.45 |
+| 3 | 28 | 18 | 64 | 6.4 | 3.6 | 2.70 |
+| 4 | 22 | 18 | 46 | 4.6 | −0.6 | −0.41 |
+| 5 | 16 | 18 | 28 | 2.8 | −4.8 | −2.98 |
+| sum | | | | | | 16.67 |
 
+With the sum of the digits, the same steps leave 0, 3.0, 5.4, 7.2 and 8.4. The order is reversed: it starts with nothing and ends well. Brought back to today, 0 + 2.48 + 4.06 + 4.92 + 5.22 add up to 16.67 once more, apart from rounding. With the declining balance, they do too.
 
-def declining_balance():
-    rate = 1 - (RESIDUAL / COST) ** (1 / LIFE)
-    return [COST * (1 - rate) ** k * rate for k in range(LIFE)]
-
-
-def value_of_profits(charges):
-    balance, total = COST, 0
-    for year, (cash, charge) in enumerate(zip(CASH, charges), 1):
-        sale = RESIDUAL if year == LIFE else 0
-        profit = cash - sale - charge - RATE * balance
-        total += profit / (1 + RATE) ** year
-        balance -= charge
-    return total
-
-
-METHODS = {
-    "equal parts": straight_line,
-    "sum of the digits": sum_of_digits,
-    "declining balance": declining_balance,
-}
-for name, method in METHODS.items():
-    charges = method()
-    text = " ".join(f"{c:5.1f}" for c in charges)
-    value = value_of_profits(charges)
-    print(f"{name:18} {text} | sum {sum(charges):.0f} | {value:.3f}")
-npv = sum(c / (1 + RATE) ** t for t, c in enumerate(CASH, 1)) - COST
-print(f"net present value straight from the cash: {npv:.3f}")
-```
+What is missing is the direct check, with no depreciation at all. The cash brought back to today is 36.36 + 28.10 + 21.04 + 15.03 + 16.14 = 116.67, with the sale in the last amount. Take off the cost of 100 and 16.67 is left.
 
 The calendars are quite different: in the first year, 18, 30 or 36.9. The value is the same, 16.67, and it matches the net present value taken straight from the cash. This is no coincidence of the numbers.
 
@@ -165,41 +149,29 @@ The result is old. Carlo Alberto Magni presents it as holding for any depreciati
 Read the theorem as a double warning. If someone defends a project because its depreciation method is better, the argument is empty, unless tax is involved. And if someone rejects a project over its first-year profit, they are looking at one instalment of a sum that has not changed.
 
 ## The old platform that looks brilliant
-If the value does not change, what does? The photograph of each year. The next program compares two ways of depreciating: by the real loss of value and in equal parts. In each year, it divides the profit by the balance at the start of the year.
+If the value does not change, what does? The photograph of each year. The next tables compare two ways of depreciating: by the real loss of value and in equal parts. In each year, the profit is divided by the balance at the start of the year.
 
-```python rodar
-def value(rate, flows):
-    return sum(c / (1 + rate) ** t for t, c in enumerate(flows, 1))
+**Case 1: the asset earns 30 every year.** The rate that makes five receipts of 30 equal to the cost of 100 is 15.2% a year. At the start of year 1, the cash still to come is worth 100. At the end, it is worth 85.2. The real loss of value is 14.8, the profit is 30 − 14.8 = 15.2, and the return is 15.2 ÷ 100. In equal parts, the expense is 20, the profit is 10, and the balance falls by 20 at a time.
 
+| Year | Real loss of value | Return based on it | Profit with equal parts | Balance at the start | Return in the report |
+|---|---|---|---|---|---|
+| 1 | 14.8 | 15.2% | 10 | 100 | 10.0% |
+| 2 | 17.0 | 15.2% | 10 | 80 | 12.5% |
+| 3 | 19.6 | 15.2% | 10 | 60 | 16.7% |
+| 4 | 22.6 | 15.2% | 10 | 40 | 25.0% |
+| 5 | 26.0 | 15.2% | 10 | 20 | 50.0% |
 
-def true_return(flows, cost):
-    low, high = 0.0, 1.0
-    for _ in range(60):
-        middle = (low + high) / 2
-        above = value(middle, flows) > cost
-        low, high = (middle, high) if above else (low, middle)
-    return low
+**Case 2: the asset earns less and less**, 40, 34, 28, 22 and 16. The rate over its whole life is 14.7%.
 
+| Year | Real loss of value | Return based on it | Profit with equal parts | Balance at the start | Return in the report |
+|---|---|---|---|---|---|
+| 1 | 25.3 | 14.7% | 20 | 100 | 20.0% |
+| 2 | 23.0 | 14.7% | 14 | 80 | 17.5% |
+| 3 | 20.4 | 14.7% | 8 | 60 | 13.3% |
+| 4 | 17.4 | 14.7% | 2 | 40 | 5.0% |
+| 5 | 13.9 | 14.7% | −4 | 20 | −20.0% |
 
-cases = {
-    "steady benefit": [30] * 5,
-    "falling benefit": [40, 34, 28, 22, 16],
-}
-for name, cash in cases.items():
-    r = true_return(cash, 100)
-    print(f"{name}: earns {r:.1%} a year over its whole life")
-    print("  year  loss of value  return | equal parts  return")
-    for year in range(5):
-        before = value(r, cash[year:])
-        loss = before - value(r, cash[year + 1 :])
-        book = 100 - 20 * year
-        real = (cash[year] - loss) / before
-        reported = (cash[year] - 20) / book
-        print(
-            f"  {year + 1:4} {loss:14.1f} {real:7.1%}",
-            f"| {20:11} {reported:7.1%}",
-        )
-```
+You can redo the last two columns in your head: profit divided by balance.
 
 ::: teorema Constant return
 Let $i$ be the project's internal rate and $V_t$ the value, at that rate, of the cash still to come after year $t$. If the year's depreciation is $V_{t-1} - V_t$, the accounting return is $i$ in every year.
@@ -264,26 +236,17 @@ Both companies gave technical reasons, and they point in opposite directions. Mi
 When the next headline announces a change like these, three sums on a napkin are enough to start. Divide the depreciation expense of that family of assets by the new period: it is the order of magnitude of what changes each year. Compare the result with the profit of the period, to know whether it is a detail or a subject. And look at the direction together with investment: lengthening the period while buying a lot hides, for some years, an instalment that is going to grow. The sum does not say whether the change is fair. It says whether it is worth spending an afternoon asking.
 
 ## Tax is where the calendar is worth money
-The theorem has a way out. Depreciation lowers taxable profit, and paying tax later is worth money. The program assumes a tax of 34% and an asset of 100, with the first instalment at the time of purchase.
+The theorem has a way out. Depreciation lowers taxable profit, and paying tax later is worth money. The sum assumes a tax of 34% and an asset of 100, with the first instalment at the time of purchase.
 
-```python rodar
-def value_today(quotas, interest, tax=0.34):
-    return sum(q * tax / (1 + interest) ** t for t, q in enumerate(quotas))
+In any calendar, the tax saved adds up to 100 × 34% = 34. What changes is when it arrives. At 20 a year, there are five amounts of 20 × 34% = 6.8. The first is already in today's money. The others wait one, two, three and four years. At 15%, they are worth 6.80 + 5.91 + 5.14 + 4.47 + 3.89 = 26.2.
 
+| How the asset is deducted | Tax saved, today, with money at 5% | With money at 15% |
+|---|---|---|
+| all in year 1 | 34.0 | 34.0 |
+| 50 and 50 | 33.2 | 31.8 |
+| 20 a year | 30.9 | 26.2 |
 
-plans = {
-    "all in year 1": [100],
-    "50 and 50": [50, 50],
-    "20 a year": [20] * 5,
-}
-for interest in (0.05, 0.15):
-    print(f"cost of money: {interest:.0%}")
-    for name, quotas in plans.items():
-        saved = value_today(quotas, interest)
-        print(f"  {name:14} tax saved, today: {saved:.1f}")
-```
-
-With money at 15% a year, deducting over two years instead of five is worth 5.6 per cent of the price of the asset. With money at 5%, it is worth 2.3. The incentive is strongest exactly where credit is expensive. The conditions of Brazilian law are in the next part.
+With money at 15% a year, deducting over two years instead of five is worth 31.8 − 26.2 = 5.6 per cent of the price of the asset. With money at 5%, it is worth 2.3. The incentive is strongest exactly where credit is expensive. The conditions of Brazilian law are in the next part.
 
 # linhas
 ## Reading the standard as someone who runs the equipment
@@ -705,7 +668,7 @@ Kežmah and Beranič treat the question as open and warn that the empirical basi
 **Method:** take systems with a complete version history and measure how much of the original code and functions survives each year.
 **Data:** repositories more than ten years old, preferably with cost recorded by version.
 **Threat:** code that survives is not the same as benefit that survives; a small old rule may be worth more than everything that changed.
-**What would change the conclusion:** if the survival of the code predicts the system's retirement date, it can serve as a basis for useful life.
+**What would change the conclusion:** if the survival of source code predicts the system's retirement date, it can serve as a basis for useful life.
 :::
 
 ::: aberto Does the yearly review really happen?

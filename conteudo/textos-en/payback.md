@@ -140,35 +140,22 @@ Keep the practical version: **a short payback with a very uncertain value calls 
 
 # rodar
 ## Translate the cut-off: what rate is it asking for?
-"Only projects that pay back in two years get through here." The sentence sounds like prudence. The program shows what rate of return it demands, for projects that earn the same amount every year.
+"Only projects that pay back in two years get through here." The sentence sounds like prudence. The table shows what rate of return it demands, for projects that earn the same amount every year.
 
-```python rodar
-def factor(rate, years):
-    """What receiving 1 a year is worth today."""
-    return sum(1 / (1 + rate) ** t for t in range(1, years + 1))
+| Payback demanded | Project lasting 5 years | Lasting 10 | Lasting 20 |
+|---|---|---|---|
+| 1 year | 97% a year | 100% | 100% |
+| 2 years | 41% | 49% | 50% |
+| 3 years | 20% | 31% | 33% |
+| 4 years | 8% | 21% | 25% |
 
+You can redo any cell in a spreadsheet. The function that works out the rate of a series of equal payments is called RATE. It asks for three numbers: how many years it lasts, how much comes in each year, and what it cost, with the sign reversed. For a two-year payback and a ten-year life, use 10, 1 and −2: the spreadsheet gives 49%.
 
-def required_rate(payback, years):
-    """Rate at which the payback demanded leaves NPV at zero."""
-    low, high = 0.0, 20.0
-    for _ in range(80):
-        middle = (low + high) / 2
-        if factor(middle, years) > payback:
-            low = middle
-        else:
-            high = middle
-    return middle
-
-
-print("payback  lasts 5 yrs  lasts 10  lasts 20")
-for pb in (1, 2, 3, 4):
-    rates = [required_rate(pb, n) for n in (5, 10, 20)]
-    print(f"{pb:7}  {rates[0]:11.0%}  {rates[1]:8.0%}  {rates[2]:8.0%}")
-```
+To check it on paper, go the other way. At 49% a year, receiving 1 a year for ten years is worth $(1 - 1.49^{-10})/0.49 = 2.0$ today. That is the cost, two years of gain, and the NPV is zero.
 
 Read the row for 2. For a project that lasts ten years, demanding a two-year payback means demanding **49% a year**. For one that lasts five, 41%. If the company's cost of capital is 12%, it is turning down everything that returns between 12% and 49%, without having discussed that range.
 
-The right-hand column hardly changes from one length to another, and there is a reason.
+Now compare the last two columns. Doubling the length, from ten to twenty years, hardly changes the rate, and there is a reason.
 
 ::: teorema The inverse of payback is a ceiling for the rate
 A project costs $I$ and gives back $F$ a year for $n$ years. Let $P = I/F$ be the simple payback and $\rho > 0$ the IRR. Then
@@ -194,26 +181,23 @@ Before concluding that the plants are mistaken, read the reasons on record. Amon
 The authors' conclusion is cautious and useful to us: when a project that looks good on paper is refused, there may be a cost the sum did not see [@anderson2004, p. 23]. The page numbers are from the discussion version of 2002. The data also have a limit: cost and savings are estimates by the audit team, not measurements.
 
 ## A world in which the short cut-off is right
-Imagine that each year there is a chance of the project stopping and never earning anything again: the contract falls through, the law changes, the technology ages, the sponsor leaves. The program repeats Girassol's case with that chance, without discounting for time.
+Imagine that each year there is a chance of the project stopping and never earning anything again: the contract falls through, the law changes, the technology ages, the sponsor leaves. Let us repeat Girassol's case with that chance, without discounting for time.
 
-```python rodar
-projects = {"enrolment": [60, 60, 10, 0, 0], "solar panels": [30, 40, 50, 60, 60]}
+First do one row by hand, with a 20% chance of stopping each year. The chance of the project being alive is 0.8 in year 1, 0.64 in year 2, 0.512 in year 3, 0.41 in year 4 and 0.33 in year 5. Multiply each gain by the chance for that year, add up and take off the cost:
 
+- **Enrolment:** $60 \times 0.8 + 60 \times 0.64 + 10 \times 0.512 = 91.5$. Minus 120, that is −28.5.
+- **Solar panels:** $24 + 25.6 + 25.6 + 24.6 + 19.7 = 119.4$. Minus 120, that is −0.6.
 
-def expected(gains, chance_of_stopping, cost=120):
-    """Average gain, if the project may stop in any year."""
-    alive, total = 1.0, -cost
-    for gain in gains:
-        alive *= 1 - chance_of_stopping
-        total += alive * gain
-    return total
+The other rows come out the same way. The values are the average gain, in thousands of pounds:
 
-
-print("chance of stopping each year   enrolment   solar panels")
-for chance in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5):
-    a, b = [expected(g, chance) for g in projects.values()]
-    print(f"{chance:27.0%}  {a:10.1f}  {b:12.1f}")
-```
+| Chance of stopping each year | Enrolment | Solar panels |
+|---|---|---|
+| 0% | 10.0 | 120.0 |
+| 10% | −10.1 | 50.6 |
+| 20% | −28.5 | −0.6 |
+| 30% | −45.2 | −37.8 |
+| 40% | −60.2 | −64.4 |
+| 50% | −73.8 | −83.1 |
 
 Without risk, the solar panels win by 120 to 10. With a 20% chance of stopping each year, they still lose less, and both already make a loss on average. Between 30% and 40%, the order flips: online enrolment, which pays back early, moves ahead. **Payback chooses correctly when the future can be cut off all at once.** In those worlds, the gain of year 5 is almost fiction.
 
@@ -348,7 +332,7 @@ A shared component, an internal library or a platform does not earn per year. It
 The sum has been in the literature on software reuse for thirty years. Suppose that making an ordinary part costs 1. Making it reusable costs $E$, more than 1, because it takes more generalising, documenting and testing. Integrating the finished part into a product costs $b$, less than 1. Without reuse, $N$ products pay $N$. With reuse, they pay $E + Nb$. The investment pays for itself when
 $$ E + Nb \le N \quad\Longleftrightarrow\quad N \ge \frac{E}{1-b} $$
 
-William Frakes and Carol Terry brought together, in 1996, the models and the few measurements that existed. In a large air traffic control project, developing for reuse often cost **twice** as much as ordinary development [@frakes1996, p. 419]. Reusing only the code, while redoing analysis, design and tests, has an estimated $b$ of 0.85. Reusing the requirements and the design as well, 0.08 [@frakes1996, p. 418]. Put both into the formula, with $E=2$:
+William Frakes and Carol Terry brought together, in 1996, the models and the few measurements that existed. In a large air traffic control project, developing for reuse often cost **twice** as much as ordinary development [@frakes1996, p. 419]. Reusing only the programmed part, while redoing analysis, design and tests, has an estimated $b$ of 0.85. Reusing the requirements and the design as well, 0.08 [@frakes1996, p. 418]. Put both into the formula, with $E=2$:
 
 | Cost of integrating, $b$ | Uses until break-even |
 |---|---|
@@ -363,28 +347,19 @@ To get back to years, divide the uses by the pace of adoption. Four uses, with t
 The authors' warning deserves repeating: none of the cost and benefit models they reviewed had been derived from data or validated with data [@frakes1996, p. 417]. The numbers are from another era, from projects in Ada. Use the formula, and measure your own $b$.
 
 ## Accounting ROI improves on its own as the equipment ages
-Donaldson Brown's ROI uses the capital on the balance sheet. The balance sheet takes off depreciation every year. The program follows a project whose true return is exactly 10% a year, from the first day to the last.
+Donaldson Brown's ROI uses the capital on the balance sheet. The balance sheet takes off depreciation every year. Let us follow a project whose true return is exactly 10% a year, from the first day to the last.
 
-```python rodar
-cost, years, rate = 1000, 5, 0.10
-factor = sum(1 / (1 + rate) ** t for t in range(1, years + 1))
-inflow = cost / factor
-depreciation = cost / years
+It costs 1,000, lasts five years and gives back 263.8 a year. That is the payment which, at 10%, exactly covers the cost: $263.8 \times 3.791 = 1{,}000$. Depreciation is $1{,}000/5 = 200$ a year, and profit is $263.8 - 200 = 63.8$, the same in every year.
 
-print(f"{inflow:.1f} comes in each year; true return of 10%")
-capital, value = cost, 0.0
-for year in range(1, years + 1):
-    profit = inflow - depreciation
-    left_over = profit - rate * capital
-    value += left_over / (1 + rate) ** year
-    print(
-        f"year {year}: capital {capital:6.0f}",
-        f"accounting ROI {profit / capital:5.1%}",
-        f"residual income {left_over:6.1f}",
-    )
-    capital -= depreciation
-print(f"residual incomes brought to today: {abs(value):.1f}")
-```
+In year 1, the capital on the balance sheet is 1,000. Accounting ROI is $63.8/1{,}000 = 6.4\%$. The capital used costs 10% of 1,000, or 100, and what is left of the profit after that cost is $63.8 - 100 = -36.2$. Repeat the sum with each year's capital:
+
+| Year | Capital on the balance sheet | Profit | Accounting ROI | Profit minus the cost of capital |
+|---|---|---|---|---|
+| 1 | 1,000 | 63.8 | 6.4% | −36.2 |
+| 2 | 800 | 63.8 | 8.0% | −16.2 |
+| 3 | 600 | 63.8 | 10.6% | 3.8 |
+| 4 | 400 | 63.8 | 15.9% | 23.8 |
+| 5 | 200 | 63.8 | 31.9% | 43.8 |
 
 ```svg alt="Five bars of accounting ROI: 6.4%, 8.0%, 10.6%, 15.9% and 31.9%. A dashed line marks the true return, 10%" legenda="The equipment ages and accounting ROI improves. Each bar is the year's profit divided by the capital left on the balance sheet. The project returns 10% a year from start to finish, and no bar shows it."
 <svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M24 210H384" stroke="#a9b7c6" stroke-width="2"/><rect x="36" y="178" width="48" height="32" rx="4" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="60" y="199" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">6.4%</text><text x="60" y="230" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><rect x="106" y="170" width="48" height="40" rx="4" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="130" y="199" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">8.0%</text><text x="130" y="230" font-size="15" fill="#a9b7c6" text-anchor="middle">2</text><rect x="176" y="157" width="48" height="53" rx="4" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="200" y="148" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">10.6%</text><text x="200" y="230" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><rect x="246" y="130.5" width="48" height="79.5" rx="4" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="270" y="121.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">15.9%</text><text x="270" y="230" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><rect x="316" y="50.5" width="48" height="159.5" rx="4" fill="#16283d" stroke="#6aaeff" stroke-width="2"/><text x="340" y="41.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">31.9%</text><text x="340" y="230" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><path d="M24 160H384" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 6"/><text x="26" y="128" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">true return</text><text x="26" y="146" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">10%</text><text x="204" y="256" font-size="15" fill="#a9b7c6" text-anchor="middle">year of use of the equipment</text></svg>
@@ -405,7 +380,7 @@ We did not open Fisher and McGowan's article. What is here comes from the reply,
 :::
 
 ## The repair has existed for a long time: charge rent on capital
-The last column of the program shows an alternative. **Residual income** is the year's profit minus the cost of the capital used in it. It is negative in the first two years and positive in the last three. Brought back to today, it adds up to zero, which is the project's NPV. That is no coincidence.
+The last column of the table shows an alternative. **Residual income** is the year's profit minus the cost of the capital used in it. It is negative in the first two years and positive in the last three. Brought back to today, it adds up to zero, $-32.9 - 13.4 + 2.9 + 16.2 + 27.2 = 0$, which is the project's NPV. That is no coincidence.
 
 ::: teorema Residual income adds up to NPV, with any depreciation
 Let $B_t$ be the capital on the balance sheet at the end of year $t$, with $B_0 = I$ and $B_n = 0$. The year's depreciation is $d_t = B_{t-1}-B_t$. Residual income is $R_t = F_t - d_t - rB_{t-1}$. Then
@@ -481,32 +456,21 @@ There is a way of dealing with optimism that does not use the clock: correcting 
 :::
 
 ## The rental that has no payback
-Swapping a purchase for a subscription changes payback without changing the service. The program compares the two ways of having the same system, with invented numbers. Buying costs 300 and saves 120 a year. Subscribing costs 60 to set up and, after the monthly fee, leaves 45 a year.
+Swapping a purchase for a subscription changes payback without changing the service. The table compares the two ways of having the same system, with invented numbers. Buying costs 300 and saves 120 a year. Subscribing costs 60 to set up and, after the monthly fee, leaves 45 a year.
 
-```python rodar
-def path(first, per_year, years=5):
-    balance, line = -first, [-first]
-    for _ in range(years):
-        balance += per_year
-        line.append(balance)
-    return line
+| | Buy | Subscribe |
+|---|---|---|
+| Balance at the start | −300 | −60 |
+| End of year 1 | −180 | −15 |
+| End of year 2 | −60 | 30 |
+| End of year 3 | 60 | 75 |
+| End of year 4 | 180 | 120 |
+| End of year 5 | 300 | 165 |
+| Payback | 300 ÷ 120 = 2.5 years | 60 ÷ 45 = 1.3 years |
+| Largest exposure | 300 | 60 |
+| NPV at 10% | 154.9 | 110.6 |
 
-
-def npv(first, per_year, years=5, rate=0.10):
-    now = sum(per_year / (1 + rate) ** t for t in range(1, years + 1))
-    return now - first
-
-
-options = {"buy": (300, 120), "subscribe": (60, 45)}
-for name, (first, per_year) in options.items():
-    line = path(first, per_year)
-    print(f"{name}: balances {line}")
-    print(
-        f"  payback {first / per_year:.1f} years,",
-        f"largest exposure {-min(line)},",
-        f"NPV {npv(first, per_year):.1f}",
-    )
-```
+The NPV needs one number only: at 10%, receiving 1 a year for five years is worth 3.791 today. Buying gives $120 \times 3.791 - 300 = 154.9$. Subscribing gives $45 \times 3.791 - 60 = 110.6$.
 
 ```svg alt="Two cumulative balances over five years. Buying starts at minus 300 and reaches plus 300; subscribing starts at minus 60 and reaches plus 165" legenda="The lowest point says how much can be lost. Each line is the cumulative balance. Subscribing crosses zero earlier and risks little. Buying risks five times as much and ends with almost twice the gain. Payback only tells you where each line meets zero."
 <svg viewBox="0 0 400 282" font-family="system-ui"><rect width="400" height="282" fill="#0f1419"/><path d="M50 128H376" stroke="#a9b7c6" stroke-width="2"/><path d="M56.0 224.0L118.0 185.6L180.0 147.2L242.0 108.8L304.0 70.4L366.0 32.0" fill="none" stroke="#6aaeff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" /><path d="M56.0 147.2L118.0 132.8L180.0 118.4L242.0 104.0L304.0 89.6L366.0 75.2" fill="none" stroke="#facc15" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" /><circle cx="56" cy="224.0" r="7" fill="#6aaeff"/><circle cx="56" cy="147.2" r="7" fill="#facc15"/><text x="70" y="230" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">buy: 300 at the bottom</text><text x="362" y="28" font-size="16" fill="#6aaeff" text-anchor="end" font-weight="700">+300</text><text x="374" y="101.2" font-size="16" fill="#facc15" text-anchor="end" font-weight="700">+165</text><text x="62" y="117.2" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">subscribe</text><text x="46" y="133" font-size="15" fill="#a9b7c6" text-anchor="end">0</text><text x="46" y="229" font-size="15" fill="#a9b7c6" text-anchor="end">−300</text><text x="46" y="152.2" font-size="15" fill="#a9b7c6" text-anchor="end">−60</text><text x="56" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="118" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><text x="180" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">2</text><text x="242" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><text x="304" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><text x="366" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><text x="212" y="272" font-size="15" fill="#a9b7c6" text-anchor="middle">years</text><circle class="pulso" r="5" fill="#e6edf3"><animateMotion dur="6s" repeatCount="indefinite" path="M56.0 224.0L118.0 185.6L180.0 147.2L242.0 108.8L304.0 70.4L366.0 32.0"/></circle></svg>
@@ -525,28 +489,18 @@ Whether the spending appears as investment or as expense is another conversation
 
 The cause is the useful life. The project preferred by the rule lasts two years. The one left out lasts eight.
 
-But what about the argument that money that comes back early goes round again? It is worth testing it in the world most favourable to it. Suppose the school has no credit at all, that it can repeat the same project as many times as it likes, at any size, and that it puts everything that comes back into it. The program counts how many new projects each option can fund each year.
+But what about the argument that money that comes back early goes round again? It is worth testing it in the world most favourable to it. Suppose the school has no credit at all, that it can repeat the same project as many times as it likes, at any size, and that it puts everything that comes back into it. The question is how many new projects each option can fund each year.
 
-```python rodar
-options = {"enrolment": [60, 60, 10, 0, 0], "solar panels": [30, 40, 50, 60, 60]}
-cost = 120
+The first two years fit on paper. In year 1, one solar project gives back 30, which pays for $30/120 = 0.25$ of a new project. In year 2, the original project gives back 40, and the quarter of a project gives back $0.25 \times 30 = 7.5$. That is 47.5, or 0.40 of a project. In a spreadsheet, each year is a row that adds up what the projects of the five previous years give back and divides it by 120:
 
-
-def recycle(gains, years):
-    """Puts everything that comes back into identical projects."""
-    done = [1.0]
-    for year in range(1, years + 1):
-        returned = sum(done[year - k] * gain for k, gain in enumerate(gains, 1) if year >= k)
-        done.append(returned / cost)
-    return done
-
-
-print("new projects done in the year, starting from 1")
-print("year  enrolment  solar panels")
-series = [recycle(g, 20) for g in options.values()]
-for year in (1, 2, 3, 5, 10, 20):
-    print(f"{year:4}  {series[0][year]:9.2f}  {series[1][year]:12.2f}")
-```
+| Year | New projects with enrolment | New projects with solar panels |
+|---|---|---|
+| 1 | 0.50 | 0.25 |
+| 2 | 0.75 | 0.40 |
+| 3 | 0.71 | 0.60 |
+| 5 | 0.80 | 1.21 |
+| 10 | 1.03 | 3.16 |
+| 20 | 1.70 | 28.74 |
 
 Online enrolment starts ahead: in the second year, it funds 0.75 of a new project against 0.40. By the fifth, it has lost the lead. In the twentieth, the solar panels fund almost 29 projects a year, and enrolment 1.7. **Even when the money goes round for ever, the payback period does not decide the race.** What decides it is a rate.
 
@@ -558,7 +512,7 @@ A project costs $I$ and gives back $F_1,\dots,F_n \ge 0$, with more than one yea
 The money that comes back in year $t$ is $\sum_k F_k x_{t-k}$, so $x_t = \sum_{k=1}^{n} \frac{F_k}{I} x_{t-k}$. A solution of the form $x_t = \lambda^t$ requires $\sum_k F_k\lambda^{-k} = I$, which is the IRR equation with $\lambda = 1+\rho$. There is a single positive root, because the left-hand side falls with $\lambda$. For another root $z$, negative or complex, $I = \lvert\sum F_k z^{-k}\rvert \le \sum F_k \lvert z\rvert^{-k}$, so $\lvert z\rvert \le 1+\rho$. Equality would require all the terms $z^{-k}$ with $F_k>0$ to point in the same direction, and that, with $F_1$ and $F_2$ positive, happens only if $z$ is the positive root itself. The root $1+\rho$ dominates the others. Its weight is not zero, because a sequence that is always positive cannot be driven by roots that change sign or rotate. So the ratio $x_{t+1}/x_t$ tends to $1+\rho$.
 :::
 
-In the program, the ratio between the last two years is 1.248 for the solar panels, whose IRR is 24.8%, and 1.051 for enrolment, whose IRR is 5.1%.
+In the sum taken as far as year 20, the ratio between the last two years is 1.248 for the solar panels, whose IRR is 24.8%, and 1.051 for enrolment, whose IRR is 5.1%.
 
 The theorem's world hardly exists: nobody installs the same solar roof 29 times. It serves to close a door. If payback does not rank the projects even there, "it comes back quickly and finances the next ones" needs other proof. Write down which the next ones are, with what gain and on what date. If they exist, they go into the sum as a whole programme.
 

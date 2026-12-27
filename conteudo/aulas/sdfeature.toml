@@ -7,92 +7,85 @@ No campo, o jogo está 2 a 1. O placar, trocado à mão, ainda mostra 1 a 1. Nin
 Trocar a cada minuto exige uma pessoa só para isso. Antes de contratar, pergunte quem decide algo olhando o placar.
 """
 
+linguagem = "texto"
+
 [preveja]
 intro = """
-**O caso.** O serviço de bicicletas Pedala, fictício, prevê onde vai faltar bicicleta. A feature principal é "bicicletas na estação agora", de 0 a 40. Com 900 estações e 3 milhões de pessoas com 60 features de 8 bytes, tudo soma cerca de 1,5 GB: o tamanho não é o problema.
+**O caso.** A pergunta do treino é sobre o serviço de bicicletas Pedala, fictício, que prevê onde vai faltar bicicleta. A **feature** principal, o valor que o modelo mais usa, é "bicicletas na estação agora".
 
-O código sorteia um dia de movimento, com semente fixa, e mede o erro médio de cada ritmo de atualização. A operação aceita errar até 2 bicicletas. Custos inventados.
+Iolanda precisa defender um ritmo de atualização. Ela recebeu a folha abaixo, com custos inventados. Os erros vêm de um dia simulado: a cada um dos 1440 minutos, uma estação ganha uma bicicleta, perde uma ou fica igual, por sorteio. O **erro** é a distância entre o número real e o número que o modelo está vendo.
 """
 codigo = '''
-import random
-
-def erro_medio(intervalo):
-    sorteio = random.Random(7)
-    real = lido = 20
-    soma = 0
-    for minuto in range(1440):
-        real = max(0, min(40, real + sorteio.choice([-1, 0, 1])))
-        if minuto % intervalo == 0:
-            lido = real
-        soma += abs(real - lido)
-    return soma / 1440
-
-for nome, intervalo, custo in [("lote diário", 1440, 900), ("a cada 15 min", 15, 4_000), ("fluxo", 1, 15_000)]:
-    erro = erro_medio(intervalo)
-    print(f"{nome}: erro de {erro:.1f}, custo {custo}, {'serve' if erro <= 2 else 'não serve'}")
+O número de bicicletas em uma estação vai de 0 a 40.
+A operação aceita errar até 2 bicicletas, em média.
+Atualizar uma vez por dia: erro médio de 11,9 bicicletas. Custa 900 por mês.
+Atualizar a cada 15 minutos: erro médio de 1,3 bicicleta. Custa 4 mil por mês.
+Atualizar em fluxo, a cada movimento: erro zero na simulação. Custa 15 mil por mês.
 '''
-pergunta = "O fluxo tem erro zero. Ele é a melhor escolha para quem aceita errar até 2 bicicletas?"
-resposta = "Não. A cada 15 minutos, o erro médio é de 1,3 e o custo é de 4 mil, contra 15 mil do fluxo. O erro zero do fluxo existe só nesta simulação, que atualiza junto com o movimento."
+pergunta = "O fluxo tem erro zero. Qual ritmo você defenderia para quem aceita errar até 2 bicicletas: uma vez por dia, a cada 15 minutos ou fluxo?"
+resposta = "A cada 15 minutos. O erro médio de 1,3 cabe no limite, por 4 mil em vez de 15 mil. O fluxo cobra 11 mil a mais por uma precisão que ninguém pediu. E o erro zero dele existe só nesta simulação, que atualiza junto com o movimento."
 
 [rodar]
-intro = "Olhe as três linhas impressas. A primeira não serve, a terceira paga por uma precisão que ninguém pediu. O movimento real tem picos de manhã e à tarde que este sorteio não imita."
+intro = "Acompanhe a conversa. Damião entrevista, e Keiko representa a operação das bicicletas. Repare em quando Keiko deixa de pedir tempo real."
+[[rodar.passos]]
+titulo = "\"Quero tudo em tempo real\""
+texto = "Keiko abre assim. Iolanda pergunta que decisão muda com o número mais novo. \"Para qual estação mando o caminhão com bicicletas.\" E quanto o número pode errar? Keiko pensa. \"Umas duas. Com mais do que isso, o caminhão vai ao lugar errado.\" O limite entra na folha antes de qualquer desenho."
+[[rodar.passos]]
+titulo = "O tamanho sai da conversa em meio minuto"
+texto = "Damião testa: \"E se não couber?\". Iolanda soma em voz alta: 3 milhões de pessoas × 60 features × 8 bytes = 1,44 GB. As 900 estações quase não mudam o total. \"Cabe em um servidor. O que custa aqui é o ritmo.\""
+[[rodar.passos]]
+titulo = "Uma vez por dia sai barato e não serve"
+texto = "O erro médio de 11,9 é quase seis vezes o limite de 2. Damião insiste no preço, 900 por mês. \"Guardo esse ritmo para o que muda devagar, como o bairro da estação\", responde Iolanda."
+[[rodar.passos]]
+titulo = "A cada 15 minutos cabe no limite, com uma ressalva"
+texto = "\"Média esconde coisa\", diz Damião. Ele tem razão. No pior minuto daquele dia simulado, a diferença chegou a 7 bicicletas. Iolanda põe os dois números na folha, 1,3 e 7, e mostra a Keiko. \"Uma vez ou outra, eu aguento\", diz ela."
+[[rodar.passos]]
+titulo = "Keiko desiste do tempo real"
+texto = "O fluxo custa 15 mil por mês e pede plantão para uma peça que não para. \"Então são 11 mil a mais por mês para tirar pouco mais de uma bicicleta de erro? Não quero.\" Iolanda lembra que o movimento de verdade tem picos de manhã e à tarde, que o sorteio não imita. Os números precisam ser medidos de novo com dados reais."
+[[rodar.passos]]
+titulo = "A pergunta que faltava"
+texto = "Damião guarda uma para o fim: \"Com qual valor você treina o modelo?\". Iolanda ia responder \"com o certo\". Ela para. Em uso, o modelo nunca verá o valor certo, e sim o de até 15 minutos antes. \"Com o atrasado, o mesmo que ele vai receber.\""
 
 [[linhas]]
 n = 1
-faz = "Traz o módulo de sorteio."
-porque = "O dia é inventado, e a semente faz ele se repetir."
+faz = "Diz o tamanho da escala."
+porque = "Sem ela, um erro de 2 não quer dizer nada. Em 40 bicicletas, 2 é pouco."
+[[linhas]]
+n = 2
+faz = "Traz o limite de quem usa a previsão."
+porque = "Ele veio da operação, e veio antes dos resultados. Um limite escolhido depois acaba servindo à opção preferida."
 [[linhas]]
 n = 3
-faz = "Cria a função que mede o erro de um ritmo."
-porque = "A mesma régua para as três opções."
+faz = "O ritmo mais barato erra por muito."
+porque = "O número lido de manhã não diz nada sobre a tarde. Para algo que quase não muda, este ritmo seria o certo."
 [[linhas]]
 n = 4
-faz = "Fixa a semente em 7."
-porque = "Os três ritmos enfrentam exatamente o mesmo dia."
+faz = "O ritmo do meio cabe no limite."
+porque = "É o mais barato entre os que servem. A média de 1,3 esconde momentos piores, e isso precisa ser dito."
 [[linhas]]
 n = 5
-faz = "Começa com 20 bicicletas, no real e no lido."
-porque = "`lido` é o que o modelo enxerga."
-[[linhas]]
-n = 6
-faz = "Zera a soma dos erros."
-porque = "Ela junta a diferença de cada minuto."
-[[linhas]]
-n = 7
-faz = "Percorre os 1440 minutos do dia."
-porque = "A estação muda o tempo todo, mesmo quando ninguém olha."
-[[linhas]]
-n = 8
-faz = "Muda o valor real em -1, 0 ou 1, entre 0 e 40."
-porque = "`max` e `min` impedem vaga negativa e estação estourada."
-[[linhas]]
-n = 9
-faz = "Confere se chegou a hora de atualizar."
-porque = "Aqui mora o custo: menor intervalo, mais execuções."
-[[linhas]]
-n = 10
-faz = "Copia o real para o lido."
-porque = "Só neste minuto os dois ficam iguais."
-[[linhas]]
-n = 11
-faz = "Soma a distância entre os dois."
-porque = "`abs` conta erro para mais e para menos."
-[[linhas]]
-n = 12
-faz = "Devolve o erro médio por minuto."
-porque = "Uma média esconde o pior minuto. Meça também o pior."
-[[linhas]]
-n = 14
-faz = "Percorre os três ritmos com o custo."
-porque = "Atraso, erro e custo aparecem juntos."
-[[linhas]]
-n = 15
-faz = "Calcula o erro do ritmo."
-porque = "O número sai da simulação, não da opinião."
-[[linhas]]
-n = 16
-faz = "Mostra se cabe no limite de 2."
-porque = "O limite veio da operação, antes do resultado."
+faz = "O ritmo mais caro não erra na simulação."
+porque = "Na vida real, o fluxo também atrasa alguns instantes. Zero é uma facilidade do exercício, e não uma promessa."
+
+[decida]
+situacao = "Damião aperta: \"São 8h, a hora de maior movimento. A atualização parou, e o último número tem **41 minutos**\". O combinado com a operação é não confiar em valor com mais de 30 minutos. O caminhão de Keiko sai logo."
+pergunta = "O que a tela de Keiko deve mostrar?"
+volta = "As três respostas têm um custo para alguém. A pergunta que as separa é: **quem dirige o caminhão sabe o que está por trás do número que está vendo?**"
+[[decida.opcoes]]
+nome = "O último número conhecido, como sempre"
+acontece = "A tela não muda. Ninguém liga para perguntar, e o caminhão sai no horário."
+efeitos = [["melhora", "nenhuma interrupção", "para quem está na rua"], ["piora", "41 minutos", "de atraso, e o erro de 1,3 só foi medido até 15"], ["piora", "ninguém", "sabe que o número está velho"]]
+leitura = "Pode até acertar. O problema é que o acerto e o erro ficam com a mesma aparência, como no placar trocado à mão."
+[[decida.opcoes]]
+nome = "A média daquele horário, com um aviso ao lado"
+acontece = "Keiko vê a marca \"estimativa\" e decide com mais cautela. O caminhão sai do mesmo jeito."
+efeitos = [["melhora", "o aviso", "diz de onde veio o número"], ["igual", "o caminhão", "sai no horário"], ["piora", "um dia incomum", "de chuva ou de festa não aparece na média"]]
+leitura = "Troca precisão por honestidade. Só funciona se alguém contar quantas vezes isso acontece: um plano B que ninguém vê vira o normal."
+[[decida.opcoes]]
+nome = "Nenhuma previsão até a atualização voltar"
+acontece = "A tela fica em branco. Keiko usa a própria experiência e telefona para as estações que mais preocupam."
+efeitos = [["melhora", "nenhum número", "errado chega ao caminhão"], ["piora", "900 estações", "são muitas para conferir por telefone"], ["igual", "o modelo", "está pronto, mas sem uso"]]
+leitura = "É a escolha certa quando errar é perigoso. Aqui, o pior caso é um caminhão na estação errada, e o silêncio custa mais do que uma estimativa marcada."
 
 [arquitetura]
 decisao = "Atualizar a cada 15 minutos, com uma única definição da feature para treino e uso. A tabela histórica guarda dois horários: quando o fato aconteceu e quando o valor ficou disponível. O custo é de 4 mil por mês. Se a atualização parar por mais de 30 minutos, o modelo usa a média daquele horário e a previsão aparece marcada."
@@ -115,46 +108,42 @@ custa = "Erro médio de 11,9 bicicletas."
 motivo = "Recusada para esta feature. Serve para as que mudam devagar, como o bairro."
 
 [quebre]
-intro = "**O treino com o valor perfeito.** O modelo aprendeu com o valor exato de cada momento: avisar falta quando houver 5 bicicletas ou menos. Em uso, ele recebe o valor de até 15 minutos antes, de uma estação que está esvaziando."
+intro = "**O treino com o valor perfeito.** Uma colega de Iolanda ensinou o modelo com o número exato de cada momento. Em uso, ele recebe o número de até 15 minutos antes, de uma estação que está esvaziando."
 codigo = '''
-real = [12, 9, 5, 2]
-servido = [14, 12, 9, 5]
-corte = 5
-avisos_no_treino = sum(v <= corte for v in real)
-avisos_em_uso = sum(v <= corte for v in servido)
-print(f"No treino: {avisos_no_treino} avisos. Em uso: {avisos_em_uso}")
+Bicicletas de verdade, em quatro momentos: 12, 9, 5 e 2.
+Regra aprendida com esses números: avisar falta quando houver 5 ou menos.
+No treino, a regra avisa 2 vezes: no terceiro e no quarto momentos.
+O que o modelo recebe em uso, com atraso: 14, 12, 9 e 5.
+Em uso, a mesma regra avisa 1 vez: só no quarto momento.
 '''
 ler = """
-O mesmo corte dá 2 avisos no treino e 1 em uso. Nenhuma linha falhou, e o modelo piorou ao entrar em produção.
+Compare a terceira linha com a quinta. A regra é igual, e um aviso sumiu. Nada quebrou, e o modelo piorou ao entrar em uso: no terceiro momento havia 5 bicicletas, e ele enxergava 9.
 
 Essa diferença entre o dado do treino e o dado do uso tem nome: **skew**. Ela costuma aparecer como "o modelo era melhor no teste".
 """
 conserto = '''
-real = [12, 9, 5, 2]
-servido = [14, 12, 9, 5]
-corte = max(s for s, r in zip(servido, real) if r <= 5)
-avisos_em_uso = sum(v <= corte for v in servido)
-print(f"Corte aprendido com o valor servido: {corte}")
-print(f"Em uso: {avisos_em_uso} avisos")
+Bicicletas de verdade, em quatro momentos: 12, 9, 5 e 2.
+O que o modelo recebe, com atraso: 14, 12, 9 e 5.
+Nos dois momentos de falta, o modelo estava vendo 9 e 5.
+Regra aprendida com o que ele recebe: avisar quando o número visto for 9 ou menos.
+Em uso, a regra avisa 2 vezes, nos dois momentos certos.
 '''
-porque = "O corte foi aprendido com o valor que o modelo de fato recebe, guardado na hora do uso. Quatro linhas não treinam um modelo; o exemplo mostra só o mecanismo. Guardar uma amostra do que foi servido já permite achar a diferença."
+porque = "A regra foi aprendida com o valor que o modelo de fato recebe, guardado na hora do uso. Quatro momentos não treinam um modelo; o exemplo mostra só o mecanismo. Guardar uma amostra do que foi servido já permite achar a diferença."
 
 [agora]
 pedido = """
-Seis leituras chegaram com estas idades, em minutos: 3, 14, 22, 41, 8 e 95. Acima de 30, o modelo deve usar a média do horário.
+Seis leituras chegaram com estas idades, em minutos: 3, 14, 22, 41, 8 e 95. Acima de 30, o modelo deve usar a média do horário, o plano B.
 
-Mostre quantas leituras caem no plano B e avise a equipe se a parcela passar de 20%.
+Que parcela das leituras cai no plano B? O combinado é avisar a equipe se passar de 20%. Escreva a mensagem que você mandaria.
 """
-dica = "Conte as idades maiores que 30 e divida pelo total."
+dica = "Conte as idades maiores que 30 e divida pelo total. Na mensagem, diga o número, o limite e o que a pessoa deve olhar primeiro."
 solucao = '''
-idades = [3, 14, 22, 41, 8, 95]
-limite = 30
-velhas = [i for i in idades if i > limite]
-parcela = len(velhas) / len(idades)
-print(f"Plano B em {len(velhas)} de {len(idades)}: {parcela:.0%}")
-print("Avisar a equipe" if parcela > 0.2 else "Dentro do normal")
+Leituras com mais de 30 minutos: a de 41 e a de 95.
+Parcela no plano B: 2 ÷ 6 = 33%.
+O limite é 20%, então a equipe é avisada.
+Mensagem: "um terço das previsões está usando a média do horário; o combinado é até 20%. A leitura mais velha tem 95 minutos. Comecem por ela".
 '''
-explica = "Um terço das previsões usaria a média, então a equipe é avisada. Sem o limite de idade, a leitura de 95 minutos entraria como atual. O plano B precisa ser contado: se ninguém olha, ele vira o normal."
+explica = "A mensagem serve porque traz o número, o limite e por onde começar. Sem o limite de idade, a leitura de 95 minutos entraria como atual. Com seis leituras, uma a mais ou a menos muda muito a parcela: em uso, conte sobre um período maior."
 
 [lembrar]
 resumo = "Meça o erro do atraso, pague pelo ritmo que cabe no limite e treine com o valor que será servido."
@@ -201,4 +190,40 @@ como = "Cada ponto é um ritmo. Para a direita custa mais; para cima erra mais. 
 alt = "Lote diário custa quase mil e erra 11,9; a cada 15 minutos custa 4 mil e erra 1,3, dentro da faixa; fluxo custa 15 mil e erra zero"
 svg = '''
 <svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M50 20V206H388" fill="none" stroke="#a9bdd3" stroke-width="2"/><rect x="51" y="179" width="337" height="27" fill="#173a30"/><text x="384" y="173" font-size="15" text-anchor="end" fill="#34d399">limite: erro de 2</text><circle cx="80" cy="45" r="8" fill="#fb8b8b"/><text x="93.55" y="50.35" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">lote diário</text><circle cx="140" cy="188" r="8" fill="#34d399"/><text x="152" y="192.45" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">15 min</text><circle cx="354" cy="206" r="8" fill="#6aaeff"/><text x="354.5" y="192" font-size="16" text-anchor="middle" fill="#6aaeff" font-weight="700">fluxo</text><text x="220" y="250" font-size="15" text-anchor="middle" fill="#b9c5d2">custo por mês, em milhares</text><text x="58" y="20" font-size="15" text-anchor="start" fill="#b9c5d2">erro, em bicicletas</text><text x="81.5" y="226" font-size="15" text-anchor="middle" fill="#b9c5d2">1</text><text x="140" y="226" font-size="15" text-anchor="middle" fill="#b9c5d2">4</text><text x="354.5" y="226" font-size="15" text-anchor="middle" fill="#b9c5d2">15</text></svg>
+'''
+[[visuais]]
+id = "pedidos"
+secao = "ideia"
+titulo = "Cada pessoa mede \"bom\" de um jeito"
+como = "Pessoas da conversa. Leia cada balão e anote a medida que está por trás: tempo, erro, dinheiro ou sono."
+alt = "Keiko quer o número mais novo; Damião pergunta o preço; Ruben faz o plantão e pensa na madrugada; Iolanda pergunta que decisão muda"
+quadro = '''
+{"tipo": "pessoas", "falas": [{"nome": "Keiko", "cabelo": "longo", "papel": "operação", "cor": "rosa", "fala": "Quero o número de agora. Mando o caminhão com base nele."}, {"nome": "Damião", "cabelo": "curto", "papel": "entrevista", "cor": "azul", "fala": "E quanto custa por mês ter o número de agora?"}, {"nome": "Ruben", "cabelo": "curto", "papel": "plantão", "cor": "verde", "fala": "Se parar às três da manhã, quem acorda sou eu."}, {"nome": "Iolanda", "cabelo": "longo", "papel": "em treino", "cor": "ouro", "fala": "Que decisão muda se o número for mais novo?"}]}
+'''
+[[visuais]]
+id = "ritmos"
+secao = "linhas"
+titulo = "Só o ritmo do meio escapa do vermelho"
+como = "Mapa de calor. Mais bolinhas cheias, pior. Leia cada linha: o erro médio, em bicicletas, e o custo por mês. Procure a linha sem nenhuma caixa vermelha."
+alt = "Uma vez por dia erra 11,9 e custa 900; a cada 15 minutos erra 1,3 e custa 4 mil; fluxo erra zero e custa 15 mil"
+quadro = '''
+{"tipo": "calor", "colunas": ["erro médio", "custo por mês"], "linhas": [{"nome": "Uma vez por dia", "notas": [[3, "11,9"], [0, "900"]]}, {"nome": "A cada 15 minutos", "notas": [[1, "1,3"], [1, "4 mil"]]}, {"nome": "Fluxo", "notas": [[0, "zero"], [3, "15 mil"]]}]}
+'''
+[[visuais]]
+id = "avisos"
+secao = "quebre"
+titulo = "No terceiro momento, faltava bicicleta e ninguém foi avisado"
+como = "Mapa de calor. Leia cada linha: quantas bicicletas havia, quantas o modelo via e o que ele fez. As caixas azuis são só contagem; na última coluna, vermelho é aviso perdido."
+alt = "Momento 1: havia 12, via 14, sem falta. Momento 2: havia 9, via 12, sem falta. Momento 3: havia 5, via 9, aviso perdido. Momento 4: havia 2, via 5, avisou"
+quadro = '''
+{"tipo": "calor", "neutro": [0, 1], "colunas": ["havia", "o modelo via", "aviso"], "linhas": [{"nome": "Momento 1", "notas": [[3, "12"], [3, "14"], [0, "sem falta"]]}, {"nome": "Momento 2", "notas": [[2, "9"], [3, "12"], [0, "sem falta"]]}, {"nome": "Momento 3", "notas": [[1, "5"], [2, "9"], [3, "perdido"]]}, {"nome": "Momento 4", "notas": [[0, "2"], [1, "5"], [0, "avisou"]]}]}
+'''
+[[visuais]]
+id = "planob"
+secao = "lembrar"
+titulo = "O plano B também precisa de um placar"
+como = "Placar do desafio. O sinal ! marca o que passou do combinado. Compare a parcela de cima com o limite ao lado."
+alt = "Duas de seis leituras no plano B, ou 33%, contra um limite de 20%; a leitura mais velha tem 95 minutos, contra um limite de 30"
+quadro = '''
+{"tipo": "indicadores", "itens": [{"rotulo": "no plano B", "valor": "33%", "nota": "2 de 6 leituras", "bom": "nao"}, {"rotulo": "limite da parcela", "valor": "20%", "nota": "o combinado", "bom": "nada"}, {"rotulo": "a mais velha", "valor": "95 min", "nota": "olhar primeiro", "bom": "nao"}, {"rotulo": "limite de idade", "valor": "30 min", "nota": "o combinado", "bom": "nada"}]}
 '''

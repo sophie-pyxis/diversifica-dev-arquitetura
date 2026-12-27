@@ -15,19 +15,26 @@ import sys
 import tomllib
 from pathlib import Path
 
+import pratica_outras
+
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA = RAIZ / "conteudo" / "pratica"
 FASES = ("fixar", "variar", "consertar", "juntar", "criar")
+# Final do arquivo e como se escreve um comentário em cada linguagem.
+ARQUIVO = {
+    "python": (".py", "# {}"), "sql": (".sql", "-- {}"), "js": (".mjs", "// {}"),
+    "shell": (".sh", "# {}"), "html": (".html", "<!-- {} -->"),
+}  # fmt: skip
 PASTA_DA_PESSOA = {"pt": "pratica", "en": "practice"}
 FALA = {
     "pt": {
-        "criado": "Criei {n} exercícios em {pasta}. Abra o 01.py, resolva e rode este comando de novo.",
+        "criado": "Criei {n} exercícios em {pasta}. Abra o primeiro, resolva e rode este comando de novo.",
         "certo": "resolvido", "falta": "ainda não", "placar": "{a} de {b} resolvidos.",
         "caso": "Com {da}, {expr} deveria ser {quer}, e foi {veio}.", "normal": "os dados do arquivo",
         "erro": "O programa parou: {erro}", "nao_ha": "Não há exercícios para '{k}'. Há para: {lista}.",
     },
     "en": {
-        "criado": "I created {n} exercises in {pasta}. Open 01.py, solve it and run this command again.",
+        "criado": "I created {n} exercises in {pasta}. Open the first one, solve it and run this command again.",
         "certo": "solved", "falta": "not yet", "placar": "{a} of {b} solved.",
         "caso": "With {da}, {expr} should be {quer}, and it was {veio}.", "normal": "the data in the file",
         "erro": "The program stopped: {erro}", "nao_ha": "There are no exercises for '{k}'. There are for: {lista}.",
@@ -56,11 +63,14 @@ def carregar(chave: str, idioma: str) -> dict | None:
             {
                 "da": {trocar(k, nomes): trocar(v, nomes) for k, v in c.get("da", {}).items()},
                 "espera": {trocar(k, nomes): trocar(v, nomes) for k, v in c["espera"].items()},
+                "preparo": trocar(c.get("preparo", ""), nomes),
             }
             for c in x["casos"]
         ]
         prontos.append(
             {"n": n, "fase": x["fase"], "casos": casos, **x[idioma]}
+            | {"linguagem": x.get("linguagem", dados.get("linguagem", "python"))}
+            | {"preparo": trocar(x.get("preparo", ""), nomes).strip("\n")}
             | {p: trocar(x[p].strip("\n"), nomes) + "\n" for p in ("inicio", "solucao")}
         )
     return {"exercicios": prontos, "katas": dados["katas"]}
@@ -91,8 +101,24 @@ json.dump(respostas, sys.stdout)
 """
 
 
-def conferir(codigo: str, casos: list[dict]) -> list[dict]:
+def conferir(
+    codigo: str, casos: list[dict], linguagem: str = "python", preparo: str = ""
+) -> list[dict]:
     """Roda o programa uma vez por caso, com dados diferentes, e compara o que ele guardou."""
+    if linguagem != "python":
+        respostas = []
+        for caso in casos:
+            da = caso["da"] | ({"preparo": caso["preparo"]} if caso.get("preparo") else {})
+            try:
+                olhados = pratica_outras.LINGUAGENS[linguagem](codigo, caso, preparo)
+            except pratica_outras.Parou as erro:
+                respostas.append({"da": da, "passou": False, "erro": str(erro)})
+                continue
+            for expr, veio, quer in olhados:
+                igual = type(veio) is type(quer) and veio == quer
+                respostas.append({"da": da, "expr": expr, "quer": caso["espera"][expr],
+                                  "veio": veio if isinstance(veio, str) else repr(veio), "passou": igual})  # fmt: skip
+        return respostas
     try:
         ast.parse(codigo)
     except SyntaxError as erro:
@@ -109,8 +135,8 @@ def conferir(codigo: str, casos: list[dict]) -> list[dict]:
     )
 
 
-def passou(codigo: str, casos: list[dict]) -> bool:
-    return all(r["passou"] for r in conferir(codigo, casos))
+def passou(codigo: str, casos: list[dict], linguagem: str = "python", preparo: str = "") -> bool:
+    return all(r["passou"] for r in conferir(codigo, casos, linguagem, preparo))
 
 
 def linha_de_comando(args: list[str]) -> int:
@@ -126,10 +152,19 @@ def linha_de_comando(args: list[str]) -> int:
     if not pasta.exists():
         pasta.mkdir(parents=True)
         for x in aula["exercicios"]:
+            final, comentario = ARQUIVO[x["linguagem"]]
             pedido = "\n".join(
-                f"# {p}" for p in [f"{x['n']}. {x['titulo']}", *x["pedido"].split("\n")]
+                comentario.format(p)
+                for p in [
+                    f"{x['n']}. {x['titulo']}",
+                    *x["pedido"].strip().split("\n"),
+                    *x["preparo"].split("\n"),
+                ]
+                if p
             )
-            (pasta / f"{x['n']:02}.py").write_text(f"{pedido}\n\n{x['inicio']}", encoding="utf-8")
+            (pasta / f"{x['n']:02}{final}").write_text(
+                f"{pedido}\n\n{x['inicio']}", encoding="utf-8"
+            )
         print(fala["criado"].format(n=len(aula["exercicios"]), pasta=pasta.relative_to(Path.cwd())))
         return 0
     so = int(soltos[1]) if len(soltos) > 1 else None
@@ -137,7 +172,10 @@ def linha_de_comando(args: list[str]) -> int:
     for x in aula["exercicios"]:
         if so and x["n"] != so:
             continue
-        respostas = conferir((pasta / f"{x['n']:02}.py").read_text(encoding="utf-8"), x["casos"])
+        arquivo = pasta / f"{x['n']:02}{ARQUIVO[x['linguagem']][0]}"
+        respostas = conferir(
+            arquivo.read_text(encoding="utf-8"), x["casos"], x["linguagem"], x["preparo"]
+        )
         ok = all(r["passou"] for r in respostas)
         certos += ok
         print(f"{x['n']:02}  {fala['certo'] if ok else fala['falta']:<10} {x['titulo']}")

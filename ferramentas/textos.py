@@ -110,6 +110,12 @@ TEXTOS: dict[str, dict[str, str]] = {
         "en": "The result is kept only in this browser. Nothing is sent anywhere.",
         "pt": "O resultado fica guardado só neste navegador. Nada é enviado.",
     },
+    "olhar_linhas": {"en": "rows", "pt": "linhas"},
+    "olhar_colunas": {"en": "columns", "pt": "colunas"},
+    "olhar_saida": {"en": "output", "pt": "saída"},
+    "olhar_codigo_de_saida": {"en": "exit code", "pt": "código de saída"},
+    "preparo_sql": {"en": "The tables you have", "pt": "As tabelas que você tem"},
+    "preparo_shell": {"en": "The folder before you start", "pt": "A pasta antes de você começar"},
     "decida_nota": {
         "en": "A made-up case: the people, the quotes and the numbers were created for this lesson.",
         "pt": "Caso fictício: pessoas, falas e números foram criados para esta aula.",

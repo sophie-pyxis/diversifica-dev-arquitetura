@@ -72,7 +72,7 @@ The adoption of international standards from 2008 brought a common rule for list
 Notice that Zanoteli and the 2021 decision push in opposite directions. One wants the balance sheet to show what creates value. The other wants it to show what is controlled. The argument about CAPEX in software is a special case of that one.
 
 ## Neighbours that are not synonyms
-**Fixed and variable** describe how a cost reacts to volume. A minimum cloud subscription is OPEX and is fixed. A machine that wears out with each piece it makes is CAPEX and is consumed variably.
+**Fixed or by use** describes how a cost reacts to volume. A minimum cloud subscription is OPEX and is fixed. A machine that wears out with each piece it makes is CAPEX and is consumed variably.
 
 **Run and change** describe the purpose. Some change projects go entirely to expense, and some routine replacements become assets. Sorting by purpose is in [aula:investir].
 
@@ -101,7 +101,7 @@ The lesson's question holds a trap: "the larger expense" sounds like "the more e
 | asset at year end | 480 | 0 | 480 |
 | debt at year end | 0 | 0 | 498 |
 
-EBITDA is earnings before interest, tax, depreciation and amortisation. The third column is a contract in which the network comes to control an identified piece of equipment: the payment is the same as for the service, and the picture is different. The "See it run" part works out each number.
+EBITDA is earnings before interest, tax, depreciation and amortisation. The third column is a contract in which the network comes to control an identified piece of equipment: the payment is the same as for the service, and the picture is different. The "Watch it unfold" part works out each number.
 
 Each line of the table picks a different winner. On the year's cash, the service wins. On the year's profit, the purchase. On EBITDA, purchase and rental tie. Whoever shows one line has already decided.
 
@@ -126,36 +126,38 @@ Whoever capitalised with enthusiasm during expansion leaves to their successors 
 
 # rodar
 ## The rental that is a purchase on credit
-The program below compares three contracts for the same capacity: buying for 600, taking a service at 150 a year, and renting an identified piece of equipment at 150 a year for five years. In all three, the network earns 300 a year before the spending.
+The sum below compares three contracts for the same capacity: buying for 600, taking a service at 150 a year, and renting an identified piece of equipment at 150 a year for five years. In all three, the network earns 300 a year before the spending.
 
-```python rodar
-def balance(rate, instalment=150, years=5):
-    return sum(instalment / (1 + rate) ** k for k in range(1, years + 1))
+First, the rate hidden in the rental. Look for the rate at which five instalments of 150, brought back to today, add up to 600. Bring each instalment back by dividing by 1 plus the rate, once per year of waiting.
 
+| Rate tried | Value today of the five instalments of 150 | What to conclude |
+|---|---|---|
+| 5% | 649 | above 600: the rate is higher |
+| 10% | 569 | below 600: the rate is lower |
+| 8% | 599 | close: a little lower |
+| 7.93% | 600 | found |
 
-def implicit_rate(price):
-    low, high = 0.0, 1.0
-    for _ in range(60):
-        middle = (low + high) / 2
-        low, high = (middle, high) if balance(middle) > price else (low, middle)
-    return low
+With the rate in hand, the debt moves year by year. Interest is 7.93% of the debt at the start of the year, and the new debt is the old one plus interest minus 150. In year 1: interest of 600 × 7.93% = 47.6 and a debt of 600 + 47.6 − 150 = 497.6.
 
+| Year | Debt at the start | Interest | Debt at the end |
+|---|---|---|---|
+| 1 | 600.0 | 47.6 | 497.6 |
+| 2 | 497.6 | 39.5 | 387.0 |
+| 3 | 387.0 | 30.7 | 267.7 |
+| 4 | 267.7 | 21.2 | 139.0 |
+| 5 | 139.0 | 11.0 | 0 |
 
-cash_earned = 300
-rate = implicit_rate(600)
-debt = 600.0
-print(f"rate hidden in the rental: {rate:.2%} a year")
-print("year | EBITDA: buy service rent | profit: buy service rent")
-for year in range(1, 6):
-    interest = debt * rate
-    debt += interest - 150
-    ebitda = (cash_earned, cash_earned - 150, cash_earned)
-    profit = (cash_earned - 120, cash_earned - 150, cash_earned - 120 - interest)
-    a, b = (" ".join(f"{v:7.1f}" for v in x) for x in (ebitda, profit))
-    print(f"{year:4} | {a} | {b}")
-```
+Now the three contracts side by side. The EBITDA of the purchase and of the rental is 300 every year; the service's is 300 − 150 = 150. Profit with the purchase is 300 − 120 = 180. With the rental it is 300 − 120 − interest.
 
-The first line deserves a pause. Paying 150 for five years is the same as borrowing 600 at 7.93% a year. This is why the leases standard requires an asset and a debt: at the start date, the liability is measured at the present value of the payments still to come [@cpc06, items 22 to 26].
+| Year | Profit when buying | Profit with the service | Profit with the rental |
+|---|---|---|---|
+| 1 | 180 | 150 | 132.4 |
+| 2 | 180 | 150 | 140.5 |
+| 3 | 180 | 150 | 149.3 |
+| 4 | 180 | 150 | 158.8 |
+| 5 | 180 | 150 | 169.0 |
+
+The rate deserves a pause. Paying 150 for five years is the same as borrowing 600 at 7.93% a year. This is why the leases standard requires an asset and a debt: at the start date, the liability is measured at the present value of the payments still to come [@cpc06, items 22 to 26].
 
 Now look at the rental's profit. It starts below the service's, 132 against 150, and ends above it, 169. The payment is equal in every year, but interest weighs more at the beginning, when the debt is larger. Over the five years, the expense of the two is the same: 750. The rental's EBITDA, on the other hand, is twice the service's in every year, because depreciation and interest stay out of it by definition.
 
@@ -212,22 +214,32 @@ It equals 1 if $g = 0$, is below 1 if $g > 0$ and above 1 if $g < 0$.
 In year $t \ge n-1$, the expense gathers one instalment of each of the last $n$ amounts: $D_t = \frac{1}{n}\sum_{k=0}^{n-1} I_{t-k}$. Dividing by $I_t$ and using $I_{t-k} = I_t(1+g)^{-k}$ gives the formula. With $g=0$, there are $n$ terms equal to 1. With $g>0$, the term $k=0$ is 1 and all the others are below 1, so the mean is below 1. With $-1<g<0$, the others are above 1.
 :::
 
-```python rodar
-def expense_per_spend(g, life):
-    return sum((1 + g) ** -k for k in range(life)) / life
+Redo the sum with growth of 30% and five years. The instalment from each earlier year is smaller than today's, divided by 1.3 once more: 1 + 0.77 + 0.59 + 0.46 + 0.35 = 3.17. Divided by 5, that is 0.63. The table repeats the sum for other speeds and periods.
 
+| Yearly growth of spending | Spread over 3 years | Over 5 years | Over 10 years |
+|---|---|---|---|
+| −20% | 1.27 | 1.64 | 3.33 |
+| −10% | 1.12 | 1.25 | 1.68 |
+| 0% | 1.00 | 1.00 | 1.00 |
+| 10% | 0.91 | 0.83 | 0.68 |
+| 30% | 0.79 | 0.63 | 0.40 |
 
-print("growth  life 3  life 5  life 10")
-for g in (-0.20, -0.10, 0.0, 0.10, 0.30):
-    row = [expense_per_spend(g, life) for life in (3, 5, 10)]
-    print(f"{g:6.0%}", *(f"{v:7.2f}" for v in row))
+The second table is a company that spends different amounts over twelve years and spreads each over five. The year's expense is the sum of the last five amounts, divided by 5. In year 7, for example: (100 + 120 + 140 + 140 + 140) ÷ 5 = 128. In the first years there are fewer than five amounts to add, but the division is still by 5.
 
-spending = [60, 80, 100, 120, 140, 140, 140, 140, 140, 100, 60, 40]
-print("\nyear  spend  expense when spread over 5 years")
-for year, spend in enumerate(spending):
-    expense = sum(spending[max(0, year - 4) : year + 1]) / 5
-    print(f"{year + 1:4} {spend:6} {expense:8.0f}")
-```
+| Year | Spending | Expense when spread over 5 years |
+|---|---|---|
+| 1 | 60 | 12 |
+| 2 | 80 | 28 |
+| 3 | 100 | 48 |
+| 4 | 120 | 72 |
+| 5 | 140 | 100 |
+| 6 | 140 | 116 |
+| 7 | 140 | 128 |
+| 8 | 140 | 136 |
+| 9 | 140 | 140 |
+| 10 | 100 | 132 |
+| 11 | 60 | 116 |
+| 12 | 40 | 96 |
 
 A company that grows 30% a year and spreads over five years shows as expense 63 of every 100 it spends. If spending shrinks 20% a year, it shows 164. The second table follows a story: spending that rises, settles and falls. In year 9 the two measures meet. In year 12, spending is 40 and the expense is 96.
 
@@ -253,22 +265,18 @@ $$ \Pr[D > K] \le \frac{c}{p} $$
 Raising $K$ by one unit costs $c$ for certain. It saves $p$ whenever demand exceeds $K$, which happens with probability $\Pr[D>K]$. It is worth doing while $p\Pr[D>K] > c$. As that probability never rises with $K$, the first time the inequality fails is the minimum.
 :::
 
-```python rodar
-scenarios = [(200, 0.2), (300, 0.5), (500, 0.3)]
-own, cloud = 1.0, 1.6
+Here is an example to do by hand. Demand may be 200 units (a 20% chance), 300 (50%) or 500 (30%). An owned unit costs 1, used or not. A rented one costs 1.6 and is paid for only when units run short.
 
+Take the purchase of 300. In the first two scenarios nothing is short. In the third, 200 are missing, with a 30% chance: on average, 200 × 0.3 = 60 rented units, which cost 60 × 1.6 = 96. The total is 300 + 96 = 396. Idle units appear only in the first scenario: 100 × 0.2 = 20 on average.
 
-def average_cost(bought):
-    extra = sum(p * max(0, d - bought) for d, p in scenarios)
-    return bought * own + extra * cloud
+| Units bought | Cost of what is owned | Average rental | Average total cost | Idle, on average |
+|---|---|---|---|---|
+| 0 | 0 | 340 × 1.6 = 544 | 544 | 0 |
+| 200 | 200 | 140 × 1.6 = 224 | 424 | 0 |
+| 300 | 300 | 60 × 1.6 = 96 | 396 | 20 |
+| 500 | 500 | 0 | 500 | 160 |
 
-
-for bought in (0, 200, 300, 500):
-    idle = sum(p * max(0, bought - d) for d, p in scenarios)
-    print(f"buy {bought:3}: cost {average_cost(bought):5.0f}, idle {idle:4.0f}")
-best = min(range(0, 501, 10), key=average_cost)
-print("best purchase:", best)
-```
+Between these points the cost moves in a straight line, so the lowest value sits at one of them: 300. Build the table in a spreadsheet and change 1.6 to 4. The purchase that pays off rises to 500.
 
 With the cloud at 1.6 times the cost of owning, it pays to buy while the chance of using the unit is above 62.5%. The best plan is to buy 300 and rent whatever goes beyond that. Buying everything costs 500; renting everything, 544; mixing, 396. **The accounting label appears nowhere in the sum.** What appears is the spread of demand and the ratio of the prices. The numbers are invented; the criterion is what you take away. How to cover the stable part with commitment contracts belongs to [aula:compromisso].
 
@@ -328,7 +336,7 @@ The table uses the Ipê network, which is fictional. The last column is what the
 | virtual machines on demand | a service, expense | the monthly metering |
 | commitment discount, paid up front | a prepayment, then expense with use | the term and rule of the commitment |
 | own appointments module | an intangible, if it meets the criteria | code under the network's control and the date feasibility was shown |
-| extra code inside the supplier's system | it depends: who controls the code? | the contract and whether it can be taken away |
+| extra code inside the supplier's system | it depends: who controls what was written? | the contract and whether it can be taken away |
 | configuration by an independent consultancy | expense when the service is performed | scope separate from the subscription |
 | configuration only the supplier can do | expense over the access period, if not distinct | what works without it |
 | training | expense | a list of hours |

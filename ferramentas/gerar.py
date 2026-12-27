@@ -397,6 +397,9 @@ def pagina_aula(
     return casca(ficha.titulo, ficha.objetivo, miolo, SUBIR[IDIOMA], outra)
 
 
+OLHAR = ("linhas", "colunas", "saida", "codigo_de_saida")
+
+
 def pratique(chave: str) -> str:
     """Os exercícios da aula, por fase, e os katas de fora. Tudo opcional e sem conta para os nossos."""
     dados = pratica.carregar(chave, IDIOMA)
@@ -406,14 +409,14 @@ def pratique(chave: str) -> str:
     for fase in pratica.FASES:
         for x in (y for y in dados["exercicios"] if y["fase"] == fase):
             casos = "".join(
-                f"<tr><td>{'<br>'.join(f'<code>{e(k)} = {e(v)}</code>' for k, v in c['da'].items()) or t('caso_do_arquivo')}</td>"
-                f"<td>{'<br>'.join(f'<code>{e(k)}</code> → <code>{e(v)}</code>' for k, v in c['espera'].items())}</td></tr>"
+                f"<tr><td>{'<br>'.join(f'<code>{e(k)} = {e(v)}</code>' for k, v in c['da'].items()) or (f'<pre><code>{e(c['preparo'].strip())}</code></pre>' if c['preparo'] else t('caso_do_arquivo'))}</td>"
+                f"<td>{'<br>'.join(f'<code>{e(t('olhar_' + k) if k in OLHAR else k)}</code> → <code>{e(v)}</code>' for k, v in c['espera'].items())}</td></tr>"
                 for c in x["casos"]
             )
             cartoes += (
                 f'<details class="esconde treino" data-n="{x["n"]}"><summary><span class="ordem">{x["n"]}</span>'
                 f'<span>{e(x["titulo"])}</span><small class="fase f-{fase}">{t("fase_" + fase)}</small></summary><div>'
-                f"{rico(x['pedido'])}{bloco_codigo(x['inicio'], t('ponto_partida'))}"
+                f"{rico(x['pedido'])}{bloco_codigo(x['preparo'], t('preparo_' + x['linguagem'])) if x['preparo'] else ''}{bloco_codigo(x['inicio'], t('ponto_partida'))}"
                 f'<div class="rola"><table><thead><tr><th scope="col">{t("se_dado")}</th><th scope="col">{t("deve_dar")}</th></tr></thead>'
                 f"<tbody>{casos}</tbody></table></div>{esconder(t('ver_dica'), rico(x['dica']))}"
                 f"{esconder(t('ver_solucao'), bloco_codigo(x['solucao'], t('solucao')) + rico(x['explica']))}"

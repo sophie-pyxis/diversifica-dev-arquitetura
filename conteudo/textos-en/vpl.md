@@ -131,37 +131,19 @@ A systematic review from the Federal University of Santa Catarina, which started
 
 # rodar
 ## One point on the rate weighs little; one year of delay weighs a lot
-The lesson's program varies only the rate. In a real case, everything varies. The next one changes one thing at a time, always starting from Aurora's proposal at 10%.
+The meeting in the first part varied only the rate. In a real case, everything varies. The table changes one thing at a time, always starting from Aurora's proposal at 10%.
 
-```python rodar
-base = [-500, 200, 200, 200]
+| What changes | Receipts, in today's money | Cost | NPV | Difference |
+|---|---|---|---|---|
+| nothing, this is the proposal | 181.8 + 165.3 + 150.3 = 497.4 | 500 | −2.6 | |
+| rate of 11% | 180.2 + 162.3 + 146.2 = 488.7 | 500 | −11.3 | −8.7 |
+| receipts 10% lower | 497.4 × 0.9 = 447.6 | 500 | −52.4 | −49.8 |
+| initial cost 10% higher | 497.4 | 550 | −52.6 | −50.0 |
+| receipts one year later | 165.3 + 150.3 + 136.6 = 452.2 | 500 | −47.8 | −45.2 |
 
+Two short sums say what is missing for the NPV to reach zero. The cost would have to equal the receipts: 497.4. Or each receipt would have to grow in the proportion that is missing: 200 × 500 ÷ 497.4 = 201.1 a year.
 
-def npv(rate, flows):
-    return sum(v / (1 + rate) ** t for t, v in enumerate(flows))
-
-
-def change(cost=1.0, receipt=1.0, delay=0):
-    later = [v * receipt for v in base[1:]]
-    return [base[0] * cost] + [0] * delay + later
-
-
-cases = {
-    "as in the proposal": (0.10, change()),
-    "rate 1 point higher": (0.11, change()),
-    "receipts 10% lower": (0.10, change(receipt=0.9)),
-    "initial cost 10% higher": (0.10, change(cost=1.1)),
-    "receipts one year later": (0.10, change(delay=1)),
-}
-for name, (rate, flows) in cases.items():
-    print(f"{name:<24} NPV {npv(rate, flows):6.1f}")
-
-receipts = npv(0.10, [0] + base[1:])
-print(f"cost that brings the NPV to zero: {receipts:.1f}")
-print(f"yearly receipt that does: {200 * 500 / receipts:.1f}")
-```
-
-Compare the lines. One more point on the rate costs 8.7. Receipts 10% lower cost 49.8. A year of delay costs 45.2. **In this three-year project, the team gains more from discussing adoption and timing than from discussing the rate.** The last two lines say what is missing for approval: 2.6 less in cost, or 1.1 more a year. This is the switching value, and in a meeting it is worth more than the NPV alone, because it turns "it does not pass" into a question someone can answer.
+Compare the lines. One more point on the rate costs 8.7. Receipts 10% lower cost 49.8. A year of delay costs 45.2. **In this three-year project, the team gains more from discussing adoption and timing than from discussing the rate.** The two short sums say what is missing for approval: 2.6 less in cost, or 1.1 more a year. This is the switching value, and in a meeting it is worth more than the NPV alone, because it turns "it does not pass" into a question someone can answer.
 
 ## Why the effect of the rate grows with time
 You can predict the effect of the rate without redoing everything. The secret is an average of dates.
@@ -179,7 +161,7 @@ $$ \frac{d}{dr}\,F_t(1+r)^{-t} = -t\,F_t(1+r)^{-t-1} = -\frac{1}{1+r}\cdot t\,\f
 Add over $t$. The sum on the right is $D \cdot B$, by the definition of $D$. The result is $dB/dr = -\frac{D\,B}{1+r}$.
 :::
 
-At Aurora, the receipts are worth $B = 497.4$ and the average date is $D = 1.94$ years. One point on the rate changes the value by about $1.94/1.10 \times 497.4 \times 0.01 = 8.8$. The program found 8.7. The small difference is there because the curve is not a straight line.
+At Aurora, the receipts are worth $B = 497.4$ and the average date is $D = 1.94$ years. One point on the rate changes the value by about $1.94/1.10 \times 497.4 \times 0.01 = 8.8$. The table shows 8.7. The small difference is there because the curve is not a straight line.
 
 The formula answers a frequent question: "the rate went up by two points, do I need to redo the study?". Multiply the duration by the change. With a duration of 2 years, the value of the receipts falls by close to 4%. With a duration of 12 years, it falls by more than 20%. The first study may survive; the second will not.
 
@@ -197,40 +179,34 @@ The working rule: calculate the NPV in each scenario and then take the weighted 
 ## The best on the list disappoints, even when everyone did the sum right
 Imagine that each department presents an honest NPV: sometimes above the true value, sometimes below, with no bias. The board chooses the highest. James Smith and Robert Winkler showed that, even so, you should expect the chosen one to deliver less than it promised. They called this the optimiser's curse [@smith2006].
 
-The cause is selection. The highest number on the list tends to belong to a good project **and** to an upward error. Those that erred downwards were discarded. The experiment below invents projects with a true NPV of around 20 and gives each estimate an unbiased error.
+The cause is selection. The highest number on the list tends to belong to a good project **and** to an upward error. Those that erred downwards were discarded. The experiment below uses invented projects, with a true NPV of around 20, and gives each estimate an unbiased error.
 
-```python rodar
-import random
+Start with three invented projects that you can work out on paper. The error is how far the estimate strayed, and the three errors add up to zero.
 
+| Project | True NPV | Error in the estimate | Estimated NPV |
+|---|---|---|---|
+| A | 40 | −30 | 10 |
+| B | 20 | +40 | 60 |
+| C | 0 | −10 | −10 |
 
-def one_round(draw, how_many, mean=20, between=30, error=40):
-    """Returns the estimated, the true and the corrected NPV."""
-    real = [draw.gauss(mean, between) for _ in range(how_many)]
-    scores = [r + draw.gauss(0, error) for r in real]
-    i = max(range(how_many), key=lambda k: scores[k])
-    weight = between**2 / (between**2 + error**2)
-    return scores[i], real[i], mean + weight * (scores[i] - mean)
+The board chooses B, because 60 is the highest. It receives 20. The best project was A, which erred downwards and was discarded. Nobody did anything wrong.
 
+A single list could be bad luck. So, for this lesson, we drew twenty thousand lists of each size. The true NPV varies around 20, with a typical deviation of 30, and the error has a typical deviation of 40. The table gives the average for the chosen project.
 
-def averages(how_many, times=20_000):
-    draw = random.Random(18)
-    rows = [one_round(draw, how_many) for _ in range(times)]
-    return [sum(column) / times for column in zip(*rows)]
-
-
-print("projects  promised  delivered  corrected")
-for how_many in (1, 3, 10, 30):
-    a, b, c = averages(how_many)
-    print(f"{how_many:8}  {a:8.0f}  {b:9.0f}  {c:9.0f}")
-```
+| Projects on the list | Promised by the chosen one | Delivered by it | Corrected estimate |
+|---|---|---|---|
+| 1 | 20 | 20 | 20 |
+| 3 | 62 | 35 | 35 |
+| 10 | 97 | 47 | 48 |
+| 30 | 122 | 57 | 57 |
 
 With a single project, promised and delivered match. With ten, the board approves 97 and receives 47. Nobody lied, nobody got the sum wrong, and half of the promised value does not exist.
 
 The last column shows the correction, which the authors handle with Bayesian methods [@smith2006]. Pull each estimate towards the historical average of similar projects. How far you pull depends on how much you trust the estimate:
 $$ \text{corrected} = m + \frac{\sigma_p^2}{\sigma_p^2 + \sigma_e^2}\,(\text{estimated} - m) $$
-where $m$ is the average of the projects already delivered, $\sigma_p$ is how much projects truly differ and $\sigma_e$ is the typical size of the estimation error. In the program, $900/(900+1600) = 0.36$: only a third of the excitement survives.
+where $m$ is the average of the projects already delivered, $\sigma_p$ is how much projects truly differ and $\sigma_e$ is the typical size of the estimation error. In the draw, $30^2/(30^2+40^2) = 900/2500 = 0.36$: little more than a third of the excitement survives. Project B, estimated at 60, would be corrected to $20 + 0.36 \times 40 = 34.4$.
 
-```svg alt="Bars in pairs. With 1 project, 20 and 20. With 3, 62 and 35. With 10, 97 and 47. With 30, 122 and 57" legenda="The more projects compete, the greater the disappointment with the winner. Yellow is the estimated NPV of the chosen project; green is the true one, averaged over the program's 20 thousand draws. The estimates have no bias: the gap comes from choosing."
+```svg alt="Bars in pairs. With 1 project, 20 and 20. With 3, 62 and 35. With 10, 97 and 47. With 30, 122 and 57" legenda="The more projects compete, the greater the disappointment with the winner. Yellow is the estimated NPV of the chosen project; green is the true one, averaged over 20 thousand draws. The estimates have no bias: the gap comes from choosing."
 <svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><rect x="34" y="10" width="16" height="14" rx="4" fill="#3a3216" stroke="#facc15" stroke-width="2" /><text x="56" y="23" font-size="15" fill="#e6edf3" text-anchor="start">promised NPV</text><rect x="200" y="10" width="16" height="14" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2" /><text x="222" y="23" font-size="15" fill="#e6edf3" text-anchor="start">delivered NPV</text><rect x="36" y="181" width="32" height="25" rx="4" fill="#3a3216" stroke="#facc15" stroke-width="2" /><rect x="72" y="181" width="32" height="25" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2" /><text x="52" y="175" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">20</text><text x="88" y="175" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">20</text><text x="70" y="226" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><rect x="124" y="128.5" width="32" height="77.5" rx="4" fill="#3a3216" stroke="#facc15" stroke-width="2" /><rect x="160" y="162.25" width="32" height="43.75" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2" /><text x="140" y="122.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">62</text><text x="176" y="156.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">35</text><text x="158" y="226" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><rect x="212" y="84.75" width="32" height="121.25" rx="4" fill="#3a3216" stroke="#facc15" stroke-width="2" /><rect x="248" y="147.25" width="32" height="58.75" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2" /><text x="228" y="78.75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">97</text><text x="264" y="141.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">47</text><text x="246" y="226" font-size="15" fill="#a9b7c6" text-anchor="middle">10</text><rect x="300" y="53.5" width="32" height="152.5" rx="4" fill="#3a3216" stroke="#facc15" stroke-width="2" /><rect x="336" y="134.75" width="32" height="71.25" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2" /><text x="316" y="47.5" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">122</text><text x="352" y="128.75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">57</text><text x="334" y="226" font-size="15" fill="#a9b7c6" text-anchor="middle">30</text><path d="M24 206H384" stroke="#a9b7c6" stroke-width="2"/><text x="204" y="248" font-size="15" fill="#a9b7c6" text-anchor="middle">projects competing for the money</text></svg>
 ```
 
@@ -285,7 +261,7 @@ The document is worth reading even if you will never see a concession, because i
 
 **The choice of point is a decision about who loses.** A rate that is too low may leave the auction empty and delay the works. A rate that is too high makes the toll dearer or reduces what the state receives. The text says that it prefers to err on the high side because it considers the first social cost greater [@stn2018, p. 33]. You may disagree. The point is that the preference is written down, with a reason, and can therefore be challenged.
 
-The discussion is still alive. In 2026, Brazil's land transport agency published an analysis to revise the rate for toll roads. The proposed changes include replacing a single day's share price with the median for the year, handling the dependence between the variables drawn, and linking each risk class to a point on the distribution, from the middle up to about the 80th percentile [@antt2026, p. 3-7, 13]. If a regulator with a dedicated team is still revising its method, a spreadsheet with "10%" and no author deserves a question.
+The discussion is still alive. In 2026, Brazil's land transport agency published an analysis to revise the rate for toll roads. The proposed changes include replacing a single day's share price with the median for the year, handling the dependence between the values drawn, and linking each risk class to a point on the distribution, from the middle up to about the 80th percentile [@antt2026, p. 3-7, 13]. If a regulator with a dedicated team is still revising its method, a spreadsheet with "10%" and no author deserves a question.
 
 ## One rate for everything approves the wrong projects
 The company average suits projects that carry the company's risk. Using it for everything creates a bias with a known direction.
@@ -320,33 +296,33 @@ Most of the field took another path, and the CAPM became standard in companies a
 There is a practical use for this dispute. Calculate the NPV at finance's rate **and** at the rate of a government bond of similar length. If the project fails both, the discussion about risk is pointless: it loses even to lending to the government. If it passes the second and fails the first, the decision depends entirely on the risk premium, and that is what the conversation should be about.
 
 ## Adding a premium to the rate assumes that risk grows at compound interest
-Common practice deals with risk by adding points: 6% without risk, 12% with it. It looks neutral. The program shows what that addition claims without telling you.
+Common practice deals with risk by adding points: 6% without risk, 12% with it. It looks neutral. The table shows what that addition claims without telling you.
 
-```python rodar
-risk_free, with_risk = 0.06, 0.12
+Compare what a receipt of 100 a year from now is worth today. Guaranteed, 100 ÷ 1.06 = 94.3. Uncertain, 100 ÷ 1.12 = 89.3. Anyone using 12% is saying that the uncertain 100 is worth as much as a guaranteed 100 × 1.06 ÷ 1.12 = 94.6. For each further year, multiply again by 1.06 ÷ 1.12.
 
-print("year  implied weight  cut for risk")
-for year in (1, 2, 3, 5, 10, 20):
-    weight = ((1 + risk_free) / (1 + with_risk)) ** year
-    print(f"{year:4}  {weight:14.3f}  {1 - weight:12.1%}")
+| Year of the receipt | Implied weight | Cut for risk |
+|---|---|---|
+| 1 | 0.946 | 5.4% |
+| 2 | 0.896 | 10.4% |
+| 3 | 0.848 | 15.2% |
+| 5 | 0.759 | 24.1% |
+| 10 | 0.577 | 42.3% |
+| 20 | 0.332 | 66.8% |
 
+The second table tests the same idea on a project with a cost at the end: it pays 1,000 today, receives 2,300 in year 1 and pays 1,320 in year 2 to dismantle everything.
 
-def npv(rate, flows):
-    return sum(v / (1 + rate) ** t for t, v in enumerate(flows))
-
-
-dismantling = [-1000, 2300, -1320]
-for rate in (0.09, 0.11, 0.15):
-    value = npv(rate, dismantling)
-    print(f"dismantling, rate {rate:.0%}: NPV {value:5.2f}")
-```
+| Rate | The 2,300, today | The 1,320, today | NPV |
+|---|---|---|---|
+| 9% | 2,110.09 | 1,111.02 | −0.93 |
+| 11% | 2,072.07 | 1,071.34 | 0.73 |
+| 15% | 2,000.00 | 998.11 | 1.89 |
 
 The **implied weight** is the certainty equivalent: what fraction of an uncertain amount you would accept in exchange for a guaranteed amount on the same date. It comes from equating the two ways of discounting:
 $$ \frac{\alpha_t\,F_t}{(1+R_f)^t} = \frac{F_t}{(1+k)^t} \quad\Longrightarrow\quad \alpha_t = \left(\frac{1+R_f}{1+k}\right)^t $$
 
 With these numbers, a receipt in year 1 loses 5% because of risk. One in year 20 loses 67%. The constant rate assumes that uncertainty builds up year after year. That fits a revenue that depends on the market. It does not fit a system whose great risk is the rollout: once the first year has passed, either it works and the savings are stable, or it does not. In that case it is more honest to put probabilities on the flows and use an ordinary rate.
 
-The second part of the output is stranger. The dismantling project **improves** when the rate rises from 9% to 11%. William Beedles showed this effect in 1978, with an example of similar proportions. If the uncertain flow is a *cost* far ahead, raising the rate "because of the risk" shrinks the cost on paper. The project looks better for being riskier [@beedles1978, p. 174]. His conclusion is not to adjust the rate when there are negative flows in the future [@beedles1978, p. 175].
+The second table is stranger. The dismantling project **improves** when the rate rises from 9% to 11%. William Beedles showed this effect in 1978, with an example of similar proportions. If the uncertain flow is a *cost* far ahead, raising the rate "because of the risk" shrinks the cost on paper. The project looks better for being riskier [@beedles1978, p. 174]. His conclusion is not to adjust the rate when there are negative flows in the future [@beedles1978, p. 175].
 
 The practical rule that follows: **an uncertain future cost is handled in the flow, with a larger amount, and never with a larger rate.** This applies to switching off a system, ending a contract, moving to another supplier and restoring a site.
 
@@ -525,25 +501,23 @@ Let $r$ be a constant, unknown rate with more than one possible value. Define $R
 ::: demonstracao
 The function $x \mapsto e^{-xt}$ is strictly convex. By Jensen's inequality, $\mathbb{E}[e^{-rt}] > e^{-\mathbb{E}[r]t}$, and therefore $R(t) < \mathbb{E}[r]$.
 
-For the decrease, take $0 < s < t$ and the positive variable $Z = e^{-rs}$. The function $z \mapsto z^{t/s}$ is strictly convex, since $t/s > 1$. Then $\mathbb{E}[Z^{t/s}] > \mathbb{E}[Z]^{t/s}$, that is, $\mathbb{E}[e^{-rt}] > \mathbb{E}[e^{-rs}]^{t/s}$. Take the logarithm and divide by $-t$: $R(t) < R(s)$.
+For the decrease, take $0 < s < t$ and the positive quantity $Z = e^{-rs}$. The function $z \mapsto z^{t/s}$ is strictly convex, since $t/s > 1$. Then $\mathbb{E}[Z^{t/s}] > \mathbb{E}[Z]^{t/s}$, that is, $\mathbb{E}[e^{-rt}] > \mathbb{E}[e^{-rs}]^{t/s}$. Take the logarithm and divide by $-t$: $R(t) < R(s)$.
 
 For the limit, with a finite number of values and the lowest of them $r_{\min}$, of probability $p$, we have $p\,e^{-r_{\min}t} \le \mathbb{E}[e^{-rt}] \le e^{-r_{\min}t}$. Hence $r_{\min} \le R(t) \le r_{\min} - \frac{\ln p}{t}$, and the last term goes to zero.
 :::
 
-```python rodar
-def certain_factor(year, rates=(0.02, 0.08)):
-    """Average of the factors, with both rates equally likely."""
-    return sum((1 + r) ** -year for r in rates) / len(rates)
+Work out year 10 by hand. If the rate is 2%, one pound from year 10 is worth 0.8203 today. If it is 8%, it is worth 0.4632. With equal chances, the average is (0.8203 + 0.4632) ÷ 2 = 0.6418. The single rate that gives the same value over ten years is 4.54%, not 5%.
 
+| Year | Value of 1 pound, at 2% | At 8% | Average of the two | Equivalent rate | Value at a fixed 5% |
+|---|---|---|---|---|---|
+| 1 | 0.9804 | 0.9259 | 0.9532 | 4.91% | 0.9524 |
+| 10 | 0.8203 | 0.4632 | 0.6418 | 4.54% | 0.6139 |
+| 30 | 0.5521 | 0.0994 | 0.3257 | 3.81% | 0.2314 |
+| 50 | 0.3715 | 0.0213 | 0.1964 | 3.31% | 0.0872 |
+| 100 | 0.1380 | 0.0005 | 0.0692 | 2.71% | 0.0076 |
+| 200 | 0.0191 | 0.0000 | 0.0095 | 2.35% | 0.0001 |
 
-print("year  average factor  equivalent rate  factor at 5%")
-for year in (1, 10, 30, 50, 100, 200):
-    f = certain_factor(year)
-    rate, fixed = f ** (-1 / year) - 1, 1.05**-year
-    print(f"{year:4}  {f:14.4f}  {rate:15.2%}  {fixed:12.4f}")
-```
-
-```svg alt="Curve of the equivalent rate falling from 4.9% in year 1 to 4.54% in year 10, 3.31% in year 50, 2.71% in year 100 and 2.35% in year 200, approaching 2%" legenda="The equivalent rate starts near the average and falls towards the lowest one. The example gives equal chances to 2% and 8%. Each green dot comes from the program above."
+```svg alt="Curve of the equivalent rate falling from 4.9% in year 1 to 4.54% in year 10, 3.31% in year 50, 2.71% in year 100 and 2.35% in year 200, approaching 2%" legenda="The equivalent rate starts near the average and falls towards the lowest one. The example gives equal chances to 2% and 8%. Each green dot comes from the table above."
 <svg viewBox="0 0 400 278" font-family="system-ui"><rect width="400" height="278" fill="#0f1419"/><path d="M50.0 65.0L370.0 65.0" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/><path d="M50.0 203.0L370.0 203.0" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/><path d="M51.6 68.9L53.2 70.9L54.8 72.9L56.4 74.8L58.0 76.8L59.6 78.7L61.2 80.7L62.8 82.6L64.4 84.5L66.0 86.4L67.6 88.3L69.2 90.1L70.8 92.0L72.4 93.8L74.0 95.6L75.6 97.4L77.2 99.1L78.8 100.9L80.4 102.6L82.0 104.3L83.6 105.9L85.2 107.6L86.8 109.2L88.4 110.8L90.0 112.4L91.6 113.9L93.2 115.4L94.8 116.9L96.4 118.3L98.0 119.7L99.6 121.1L101.2 122.5L102.8 123.9L104.4 125.2L106.0 126.5L107.6 127.7L109.2 129.0L110.8 130.2L112.4 131.4L114.0 132.5L115.6 133.7L117.2 134.8L118.8 135.9L120.4 136.9L122.0 138.0L123.6 139.0L125.2 140.0L126.8 140.9L128.4 141.9L130.0 142.8L131.6 143.7L133.2 144.6L134.8 145.5L136.4 146.3L138.0 147.1L139.6 147.9L141.2 148.7L142.8 149.5L144.4 150.3L146.0 151.0L147.6 151.7L149.2 152.4L150.8 153.1L152.4 153.8L154.0 154.5L155.6 155.1L157.2 155.7L158.8 156.3L160.4 156.9L162.0 157.5L163.6 158.1L165.2 158.7L166.8 159.2L168.4 159.8L170.0 160.3L171.6 160.8L173.2 161.3L174.8 161.8L176.4 162.3L178.0 162.8L179.6 163.2L181.2 163.7L182.8 164.1L184.4 164.6L186.0 165.0L187.6 165.4L189.2 165.8L190.8 166.2L192.4 166.6L194.0 167.0L195.6 167.4L197.2 167.8L198.8 168.1L200.4 168.5L202.0 168.9L203.6 169.2L205.2 169.5L206.8 169.9L208.4 170.2L210.0 170.5L211.6 170.8L213.2 171.1L214.8 171.4L216.4 171.7L218.0 172.0L219.6 172.3L221.2 172.6L222.8 172.9L224.4 173.2L226.0 173.4L227.6 173.7L229.2 173.9L230.8 174.2L232.4 174.4L234.0 174.7L235.6 174.9L237.2 175.2L238.8 175.4L240.4 175.6L242.0 175.9L243.6 176.1L245.2 176.3L246.8 176.5L248.4 176.7L250.0 176.9L251.6 177.1L253.2 177.3L254.8 177.5L256.4 177.7L258.0 177.9L259.6 178.1L261.2 178.3L262.8 178.5L264.4 178.7L266.0 178.9L267.6 179.0L269.2 179.2L270.8 179.4L272.4 179.6L274.0 179.7L275.6 179.9L277.2 180.1L278.8 180.2L280.4 180.4L282.0 180.5L283.6 180.7L285.2 180.8L286.8 181.0L288.4 181.1L290.0 181.3L291.6 181.4L293.2 181.6L294.8 181.7L296.4 181.8L298.0 182.0L299.6 182.1L301.2 182.2L302.8 182.4L304.4 182.5L306.0 182.6L307.6 182.8L309.2 182.9L310.8 183.0L312.4 183.1L314.0 183.3L315.6 183.4L317.2 183.5L318.8 183.6L320.4 183.7L322.0 183.8L323.6 183.9L325.2 184.1L326.8 184.2L328.4 184.3L330.0 184.4L331.6 184.5L333.2 184.6L334.8 184.7L336.4 184.8L338.0 184.9L339.6 185.0L341.2 185.1L342.8 185.2L344.4 185.3L346.0 185.4L347.6 185.5L349.2 185.6L350.8 185.7L352.4 185.8L354.0 185.9L355.6 185.9L357.2 186.0L358.8 186.1L360.4 186.2L362.0 186.3L363.6 186.4L365.2 186.5L366.8 186.5L368.4 186.6L370.0 186.7" fill="none" stroke="#facc15" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" /><path d="M50 34V226H374" fill="none" stroke="#a9b7c6" stroke-width="2"/><circle cx="66" cy="86.4" r="5" fill="#34d399"/><circle cx="130" cy="142.8" r="5" fill="#34d399"/><circle cx="210" cy="170.5" r="5" fill="#34d399"/><circle cx="370" cy="186.7" r="5" fill="#34d399"/><text x="76" y="84.387" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">4.54%</text><text x="138" y="134.809" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">3.31%</text><text x="214" y="160.52" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">2.71%</text><text x="370" y="174.711" font-size="16" fill="#34d399" text-anchor="end" font-weight="700">2.35%</text><text x="50" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="130" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">50</text><text x="210" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">100</text><text x="290" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">150</text><text x="370" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">200</text><text x="368" y="56" font-size="15" fill="#a9b7c6" text-anchor="end">average of the rates: 5%</text><text x="60" y="195" font-size="15" fill="#6aaeff" text-anchor="start">lowest possible rate: 2%</text><text x="212" y="268" font-size="15" fill="#a9b7c6" text-anchor="middle">years until the money arrives</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="6s" repeatCount="indefinite" path="M51.6 68.9L53.2 70.9L54.8 72.9L56.4 74.8L58.0 76.8L59.6 78.7L61.2 80.7L62.8 82.6L64.4 84.5L66.0 86.4L67.6 88.3L69.2 90.1L70.8 92.0L72.4 93.8L74.0 95.6L75.6 97.4L77.2 99.1L78.8 100.9L80.4 102.6L82.0 104.3L83.6 105.9L85.2 107.6L86.8 109.2L88.4 110.8L90.0 112.4L91.6 113.9L93.2 115.4L94.8 116.9L96.4 118.3L98.0 119.7L99.6 121.1L101.2 122.5L102.8 123.9L104.4 125.2L106.0 126.5L107.6 127.7L109.2 129.0L110.8 130.2L112.4 131.4L114.0 132.5L115.6 133.7L117.2 134.8L118.8 135.9L120.4 136.9L122.0 138.0L123.6 139.0L125.2 140.0L126.8 140.9L128.4 141.9L130.0 142.8L131.6 143.7L133.2 144.6L134.8 145.5L136.4 146.3L138.0 147.1L139.6 147.9L141.2 148.7L142.8 149.5L144.4 150.3L146.0 151.0L147.6 151.7L149.2 152.4L150.8 153.1L152.4 153.8L154.0 154.5L155.6 155.1L157.2 155.7L158.8 156.3L160.4 156.9L162.0 157.5L163.6 158.1L165.2 158.7L166.8 159.2L168.4 159.8L170.0 160.3L171.6 160.8L173.2 161.3L174.8 161.8L176.4 162.3L178.0 162.8L179.6 163.2L181.2 163.7L182.8 164.1L184.4 164.6L186.0 165.0L187.6 165.4L189.2 165.8L190.8 166.2L192.4 166.6L194.0 167.0L195.6 167.4L197.2 167.8L198.8 168.1L200.4 168.5L202.0 168.9L203.6 169.2L205.2 169.5L206.8 169.9L208.4 170.2L210.0 170.5L211.6 170.8L213.2 171.1L214.8 171.4L216.4 171.7L218.0 172.0L219.6 172.3L221.2 172.6L222.8 172.9L224.4 173.2L226.0 173.4L227.6 173.7L229.2 173.9L230.8 174.2L232.4 174.4L234.0 174.7L235.6 174.9L237.2 175.2L238.8 175.4L240.4 175.6L242.0 175.9L243.6 176.1L245.2 176.3L246.8 176.5L248.4 176.7L250.0 176.9L251.6 177.1L253.2 177.3L254.8 177.5L256.4 177.7L258.0 177.9L259.6 178.1L261.2 178.3L262.8 178.5L264.4 178.7L266.0 178.9L267.6 179.0L269.2 179.2L270.8 179.4L272.4 179.6L274.0 179.7L275.6 179.9L277.2 180.1L278.8 180.2L280.4 180.4L282.0 180.5L283.6 180.7L285.2 180.8L286.8 181.0L288.4 181.1L290.0 181.3L291.6 181.4L293.2 181.6L294.8 181.7L296.4 181.8L298.0 182.0L299.6 182.1L301.2 182.2L302.8 182.4L304.4 182.5L306.0 182.6L307.6 182.8L309.2 182.9L310.8 183.0L312.4 183.1L314.0 183.3L315.6 183.4L317.2 183.5L318.8 183.6L320.4 183.7L322.0 183.8L323.6 183.9L325.2 184.1L326.8 184.2L328.4 184.3L330.0 184.4L331.6 184.5L333.2 184.6L334.8 184.7L336.4 184.8L338.0 184.9L339.6 185.0L341.2 185.1L342.8 185.2L344.4 185.3L346.0 185.4L347.6 185.5L349.2 185.6L350.8 185.7L352.4 185.8L354.0 185.9L355.6 185.9L357.2 186.0L358.8 186.1L360.4 186.2L362.0 186.3L363.6 186.4L365.2 186.5L366.8 186.5L368.4 186.6L370.0 186.7"/></circle></svg>
 ```
 

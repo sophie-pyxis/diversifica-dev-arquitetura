@@ -73,10 +73,10 @@ Brownen-Trinh, Clatworthy, Livne and Xu redid the sum and took it further back. 
 
 There is also a flaw in the definition. The share is worked out as a difference: market value minus equity. Whatever is left over gets the name "intangible", and it has room for expectations, interest rates and enthusiasm. Calling the remainder an asset means naming it before looking inside. The study is cited here from the summary by the IASB staff.
 
-## Who owns the code?
+## Who owns the software?
 The control gate has a legal answer in Brazil, and it depends on the relationship. Under the Brazilian Software Act, unless otherwise agreed, the rights in a program belong to the employer, the party hiring the services or the public body when it was developed during a contract meant for that, or one in which that activity is foreseen. A program that someone writes with no link to the contract and without company resources belongs to that person [@lei9609, article 4].
 
-The word "unless" matters more than it seems. A consultancy contract may leave the code with the supplier and give the client a licence. Having the repository inside the company does not settle the question. Before discussing technical feasibility, someone needs to read the intellectual property clause.
+The word "unless" matters more than it seems. A consultancy contract may leave ownership of the software with the supplier and give the client a licence. Having the repository inside the company does not settle the question. Before discussing technical feasibility, someone needs to read the intellectual property clause.
 
 A program is also rarely home-made all the way through. It uses open libraries that anyone can download. The company controls what it wrote, and not the public parts. The capitalised cost is that of its own work, and this tends to come out right on its own, because the library had no price. The care needed is not to describe the whole as exclusive in a report that other people will read. This last recommendation is this lesson's reading, and not the text of the standard.
 
@@ -154,35 +154,38 @@ If the project stops at the first part that fails, and the chances are independe
 Take two neighbouring parts, $a$ and then $b$, and let $P$ be the chance that the project reaches them. The expected spending on both is $P(c_a + p_a c_b)$. With the order swapped, it is $P(c_b + p_b c_a)$. What comes before and after does not change, because the product $p_a p_b$ is the same. The first order is better when $c_a + p_a c_b \le c_b + p_b c_a$, that is, $c_a(1-p_b) \le c_b(1-p_a)$, or $c_a/(1-p_a) \le c_b/(1-p_b)$. As long as a neighbouring pair is out of this order, swapping it does not raise the cost. After a finite number of swaps, all the parts are in increasing order.
 :::
 
-The result is known in the field as a rule for testing a conjunction; the proof above is this lesson's. The program applies the rule to a fictional ordering system and measures two things: expected spending, and how much of the development happens **after** technical doubt has ended. Doubt ends when no remaining part has a chance below 95%. That cut-off is invented, because the standard gives no number.
+The result is known in the field as a rule for testing a conjunction; the proof above is this lesson's. Apply the rule to a fictional ordering system and measure two things: expected spending, and how much of the development happens **after** technical doubt has ended. Doubt ends when no remaining part has a chance below 95%. That cut-off is invented, because the standard gives no number.
 
-```python rodar
-parts = {
-    "screens": (90, 0.99),
-    "reports": (60, 0.98),
-    "delivery pricing": (40, 0.80),
-    "payment": (30, 0.70),
-}
+| Part | Cost | Chance of working | Cost ÷ chance of failing |
+|---|---|---|---|
+| payment | 30 | 70% | 30 ÷ 0.30 = 100 |
+| delivery pricing | 40 | 80% | 40 ÷ 0.20 = 200 |
+| reports | 60 | 98% | 60 ÷ 0.02 = 3,000 |
+| screens | 90 | 99% | 90 ÷ 0.01 = 9,000 |
 
+The rule says to follow the last column, from smallest to largest. Now work out expected spending in the two orders. The cost of each part is multiplied by the chance that the project is still standing when the part begins.
 
-def walk(order):
-    reach, expected = 1.0, 0.0
-    for name in order:
-        cost, chance = parts[name]
-        expected += reach * cost
-        reach *= chance
-    hard = [i for i, n in enumerate(order) if parts[n][1] < 0.95]
-    after = order[hard[-1] + 1 :]
-    return expected, sum(parts[n][0] for n in after)
+**Comfort first:** screens, reports, delivery pricing, payment.
 
+| Part | Chance of reaching it | Expected spending |
+|---|---|---|
+| screens | 100% | 90.0 |
+| reports | 99% | 60 × 0.99 = 59.4 |
+| delivery pricing | 0.99 × 0.98 = 97% | 40 × 0.97 = 38.8 |
+| payment | 0.97 × 0.80 = 78% | 30 × 0.776 = 23.3 |
+| total | | 211 of 220 |
 
-comfort = list(parts)
-risk = sorted(parts, key=lambda n: parts[n][0] / (1 - parts[n][1]))
-for title, order in [("comfort first", comfort), ("doubt first", risk)]:
-    expected, eligible = walk(order)
-    print(title, "->", ", ".join(order))
-    print(f"  expected spending {expected:.0f} of 220; after proof {eligible}")
-```
+**Doubt first:** payment, delivery pricing, reports, screens.
+
+| Part | Chance of reaching it | Expected spending |
+|---|---|---|
+| payment | 100% | 30.0 |
+| delivery pricing | 70% | 40 × 0.70 = 28.0 |
+| reports | 0.70 × 0.80 = 56% | 60 × 0.56 = 33.6 |
+| screens | 0.56 × 0.98 = 55% | 90 × 0.549 = 49.4 |
+| total | | 141 of 220 |
+
+What is missing is what comes after the proof. In the first order, the last doubt is payment, which is also the last part: 0 is left. In the second, doubt ends with delivery pricing, and reports and screens are left: 60 + 90 = 150.
 
 Both orders deliver the same system. Starting with the screens pleases people in demonstrations, costs 211 on average and leaves doubt to the end: when it finally goes, there is no development left to capitalise. Starting with payment and delivery pricing costs 141 on average, because failure, when it comes, comes cheap. And 150 of the 220 is spent after the proof.
 
@@ -220,22 +223,22 @@ Eight parts that are almost certain make a doubtful whole. The sum assumes indep
 Architecture enters here with an argument of its own. If the parts have clear contracts between them and can be used separately, each one can be a unit, with its own proof, its own date and its own life. If everything depends on everything, the accountants cannot separate what the engineers did not. **The boundary of the asset follows the boundary of the system.** Splitting only on paper, when the parts have no use of their own, does not pass: the test is the benefit that management expects, and not the shape of the diagram.
 
 ## A single rate ages in silence
-Companies with hundreds of small projects look for a shortcut: find out once what fraction of spending is development, and apply the same rate every year. The program follows a company that spends 100 a year and uses 78% for ever. The work changes: with more systems to maintain, the real fraction of development falls to 58%. The capitalised amount is amortised over three years, starting the year after.
+Companies with hundreds of small projects look for a shortcut: find out once what fraction of spending is development, and apply the same rate every year. The table follows a company that spends 100 a year and uses 78% for ever. The work changes: with more systems to maintain, the real fraction of development falls to 58%. The capitalised amount is amortised over three years, starting the year after.
 
-```python rodar
-real = [78, 74, 70, 66, 62, 58, 58, 58, 58, 58]
-rate, term = 78, 3
-excesses, balance = [], 0.0
+Each year's sum has three steps. The **excess** is 78 minus the real fraction. What **comes back** as an expense is a third of the excesses of the three previous years. The **effect on profit** is the excess minus what comes back. In year 4, for example: an excess of 78 − 66 = 12; (0 + 4 + 8) ÷ 3 = 4 comes back; profit is 8 higher than it should be.
 
-print("year  real  extra in asset  effect on profit  undue balance")
-for year, development in enumerate(real, start=1):
-    returned = sum(excesses[-term:]) / term
-    excess = rate - development
-    excesses.append(excess)
-    effect = excess - returned
-    balance += effect
-    print(f"{year:4}  {development:4}  {excess:14}  {effect:16.1f}  {balance:13.1f}")
-```
+| Year | Real fraction | Excess in the asset | Comes back as expense | Effect on profit | Undue balance |
+|---|---|---|---|---|---|
+| 1 | 78 | 0 | 0 | 0 | 0 |
+| 2 | 74 | 4 | 0 | 4.0 | 4.0 |
+| 3 | 70 | 8 | 1.3 | 6.7 | 10.7 |
+| 4 | 66 | 12 | 4.0 | 8.0 | 18.7 |
+| 5 | 62 | 16 | 8.0 | 8.0 | 26.7 |
+| 6 | 58 | 20 | 12.0 | 8.0 | 34.7 |
+| 7 | 58 | 20 | 16.0 | 4.0 | 38.7 |
+| 8 | 58 | 20 | 18.7 | 1.3 | 40.0 |
+| 9 | 58 | 20 | 20.0 | 0 | 40.0 |
+| 10 | 58 | 20 | 20.0 | 0 | 40.0 |
 
 ```svg alt="Ten years. The bars for the effect on profit rise to 8, fall and reach zero in year 9. The line for the undue balance rises to 40 and stays there" legenda="Bars: how much the year's profit was higher than it should have been. Line: how much extra sits on the balance sheet. By year 9 profit no longer gives anything away, and the balance sheet is still wrong by 40."
 <svg viewBox="0 0 400 276" font-family="system-ui"><rect width="400" height="276" fill="#0f1419"/><path d="M30 220H388" stroke="#a9b7c6" stroke-width="2"/><text x="52" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><rect x="77" y="204.8" width="22" height="15.2" rx="2" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="88" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">2</text><rect x="113" y="194.5" width="22" height="25.5" rx="2" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="124" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><rect x="149" y="189.6" width="22" height="30.4" rx="2" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="160" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><rect x="185" y="189.6" width="22" height="30.4" rx="2" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="196" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><rect x="221" y="189.6" width="22" height="30.4" rx="2" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="232" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">6</text><rect x="257" y="204.8" width="22" height="15.2" rx="2" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="268" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">7</text><rect x="293" y="215.1" width="22" height="4.9" rx="2" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="304" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">8</text><text x="340" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">9</text><text x="376" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">10</text><polyline points="52,220.0 88,204.8 124,179.3 160,148.9 196,118.5 232,88.1 268,72.9 304,68.0 340,68.0 376,68.0" fill="none" stroke="#fb8b8b" stroke-width="3.5"/><circle cx="52" cy="220.0" r="4" fill="#fb8b8b"/><circle cx="88" cy="204.8" r="4" fill="#fb8b8b"/><circle cx="124" cy="179.3" r="4" fill="#fb8b8b"/><circle cx="160" cy="148.9" r="4" fill="#fb8b8b"/><circle cx="196" cy="118.5" r="4" fill="#fb8b8b"/><circle cx="232" cy="88.1" r="4" fill="#fb8b8b"/><circle cx="268" cy="72.9" r="4" fill="#fb8b8b"/><circle cx="304" cy="68.0" r="4" fill="#fb8b8b"/><circle cx="340" cy="68.0" r="4" fill="#fb8b8b"/><circle cx="376" cy="68.0" r="4" fill="#fb8b8b"/><text x="340" y="56" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">40</text><text x="30" y="28" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">line: undue balance</text><text x="30" y="50" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">bar: extra profit</text><text x="160" y="180" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">8</text><text x="358.0" y="206" font-size="15" fill="#6aaeff" text-anchor="middle">zero</text><text x="210" y="264" font-size="15" fill="#a9b7c6" text-anchor="middle">years with the same rate</text></svg>
@@ -261,7 +264,7 @@ Candeia's case treated the six points as one block. In real life, each one depen
 |---|---|---|---|---|
 | (a) technical feasibility | has the hardest part already worked? | engineering | test of the risky part, with date and result | "the technology is well known" |
 | (b) intention to complete | has someone with power decided to go all the way? | sponsor | minutes of approval | a card on the task board |
-| (c) ability to use or sell | are there permissions, data, integration and people to run it? | operations, security, legal | opinions with nothing pending | "we will sort it out later" |
+| (c) ability to use or sell | are there permissions, data, integration and people to operate it? | operations, security, legal | opinions with nothing pending | "we will sort it out later" |
 | (d) probable future benefit | who will use it, and what changes? | the business | use measured in a pilot, a contract, a cost that goes away | estimated return with no source |
 | (e) resources to complete | are money and people secured to the end? | finance | budget approved for the total | approval of the first phase |
 | (f) measurable cost | can this software's spending be separated? | financial control | records by project and by nature | an allocation made in December |

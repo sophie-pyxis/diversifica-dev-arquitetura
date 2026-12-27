@@ -149,7 +149,7 @@ def calor(d: dict) -> str:
     )
     y = 36
     for lin in d["linhas"]:
-        nome = textwrap.wrap(lin["nome"], 14)
+        nome = textwrap.wrap(lin["nome"], 13)
         saida += "".join(
             txt(10, y + 32 - 9 * (len(nome) - 1) + 18 * k, s, 15, TINTA, 600)
             for k, s in enumerate(nome)

@@ -18,6 +18,7 @@ from mapa import RAIZ
 from textos import CONTEUDO
 
 DESTINO = RAIZ / "assets" / "diagramas"
+LARGURAS = Path(__file__).with_name("larguras.json")
 NOMES = {
     "person": "Pessoa", "app": "Peça em foco", "external": "Sistema antigo", "platform": "Plataforma",
     "source": "Origem", "ingestion": "Registro", "bronze": "Arquivo antigo", "silver": "Passo",
@@ -88,13 +89,7 @@ def desenhar(motor, nome: str, spec: dict, idioma: str = "pt") -> str:
     )
 
 
-def main() -> None:
-    pedidas = set(sys.argv[1:]) - {"--limpar"}
-    if "--limpar" in sys.argv:
-        usados = {destino(idioma, nome) for idioma, nome, _ in specs()}
-        for sobra in set(DESTINO.rglob("*.svg")) - usados:
-            sobra.unlink()
-        return
+def abrir_motor():
     pasta = os.environ.get("MOTOR_DIAGRAMAS")
     if not pasta:
         sys.exit("Defina MOTOR_DIAGRAMAS com a pasta do motor de diagramas.")
@@ -102,13 +97,29 @@ def main() -> None:
     import diagram as motor
 
     motor.add_key = lambda svg, *_, **__: svg  # a legenda fica no HTML da página
+    return motor
+
+
+def main() -> None:
+    pedidas = set(sys.argv[1:]) - {"--limpar"}
+    if "--limpar" in sys.argv:
+        usados = {destino(idioma, nome) for idioma, nome, _ in specs()}
+        for sobra in set(DESTINO.rglob("*.svg")) - usados:
+            sobra.unlink()
+        return
+    motor = abrir_motor()
+    larguras = json.loads(LARGURAS.read_text("utf-8")) if LARGURAS.exists() else {}
     DESTINO.mkdir(parents=True, exist_ok=True)
     (DESTINO / "en").mkdir(exist_ok=True)
     for idioma, nome, spec in specs(pedidas):
         motor.KIND_PT.update(NOMES)
         for tipo, resto in list(motor.KINDS.items()):
             motor.KINDS[tipo] = (NAMES.get(tipo, resto[0]), *resto[1:])
-        destino(idioma, nome).write_text(desenhar(motor, nome, spec, idioma), encoding="utf-8")
+        largura = larguras.get(f"{idioma}/{nome}")
+        svg = desenhar(motor, nome, {**spec, "width": largura} if largura else spec, idioma)
+        # A marca continua sendo a da ficha: a largura é escolha do desenho, e não do conteúdo.
+        svg = re.sub(r"<!-- spec \w+ -->", f"<!-- spec {impressao(spec)} -->", svg)
+        destino(idioma, nome).write_text(svg, encoding="utf-8")
         print("desenhado", nome)
 
 

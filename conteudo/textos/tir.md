@@ -12,24 +12,15 @@ De modo equivalente, defina o saldo $S_0 = -f_0$ e $S_t = S_{t-1}(1+\rho) - f_t$
 Abrindo a recorrência, $S_n = -\sum_{t=0}^{n} f_t (1+\rho)^{n-t} = -(1+\rho)^n \sum_{t=0}^{n} f_t(1+\rho)^{-t}$. Como $(1+\rho)^n > 0$, o saldo final é zero exatamente quando o VPL é zero.
 :::
 
-Leia o saldo como a conta de um empréstimo. Você entrega 1.000 ao projeto. A cada ano ele lhe deve juros sobre o que ainda não devolveu, e o que ele paga abate a dívida. A TIR é a taxa de juros que faz essa conta fechar em zero no último dia. O programa mostra um projeto comum, com entradas de 600 e 550, e a linha de triagem da Folha Nova.
+Leia o saldo como a conta de um empréstimo. Você entrega 1.000 ao projeto. A cada ano ele lhe deve juros sobre o que ainda não devolveu, e o que ele paga abate a dívida. A TIR é a taxa de juros que faz essa conta fechar em zero no último dia. A tabela mostra um projeto comum, com entradas de 600 e 550, e a linha de triagem da Folha Nova.
 
-```python rodar
-def saldos(taxa, fluxos):
-    """Quanto o projeto deve a você no fim de cada ano."""
-    devido, linha = 0.0, []
-    for valor in fluxos:
-        devido = devido * (1 + taxa) - valor
-        linha.append(round(devido) + 0)
-    return linha
+O saldo novo é o antigo mais os juros, menos o que o projeto pagou.
 
-
-comum = [-1000, 600, 550]
-desmonte = [-1000, 2300, -1320]
-print("projeto comum, a 10%:", saldos(0.10, comum))
-print("desmonte, a 10%:     ", saldos(0.10, desmonte))
-print("desmonte, a 20%:     ", saldos(0.20, desmonte))
-```
+| Fim do ano | Projeto comum, a 10% | Folha Nova, a 10% | Folha Nova, a 20% |
+|---|---|---|---|
+| hoje | 1.000 | 1.000 | 1.000 |
+| 1 | 1.000 + 100 − 600 = 500 | 1.000 + 100 − 2.300 = −1.200 | 1.000 + 200 − 2.300 = −1.100 |
+| 2 | 500 + 50 − 550 = 0 | −1.200 − 120 + 1.320 = 0 | −1.100 − 220 + 1.320 = 0 |
 
 No projeto comum, o saldo começa em 1.000, cai para 500 e zera. O dinheiro está sempre *dentro* do projeto, e 10% é o rendimento dele. Repare na base: 10% de 1.000 no primeiro ano e 10% de **500** no segundo. A TIR não é o rendimento dos 1.000 durante dois anos.
 
@@ -54,38 +45,18 @@ A diferença parece detalhe de historiador e é a chave da parte "Agora você" d
 No Brasil, todo empréstimo a uma pessoa ou a uma pequena empresa precisa informar o **custo efetivo total**, o CET. Ele é uma taxa interna de retorno, vista pelo lado de quem paga. A Resolução CMN 4.881, de 2020, manda igualar o valor liberado, já sem as tarifas cobradas na frente, às parcelas descontadas por dias corridos sobre 365, com tarifas, tributos e seguros incluídos [@cmn4881, arts. 3º e 4º]:
 $$ \sum_{j=1}^{N} \frac{FC_j}{(1+\mathrm{CET})^{(d_j-d_0)/365}} - FC_0 = 0 $$
 
-O programa calcula um caso inventado: 10 mil em doze parcelas, com juros de 2% ao mês, tarifa de 350 e seguro de 25 por mês.
+Veja um caso inventado: 10 mil em doze parcelas, com juros de 2% ao mês, tarifa de 350 e seguro de 25 por mês.
 
-```python rodar
-from datetime import date
+Vamos por partes. A parcela que paga 10 mil em doze meses, a 2% ao mês, é 945,60. Com o seguro, 970,60. Com a tarifa, a pessoa não recebe 10 mil: recebe 10.000 − 350 = 9.650. O dinheiro sai em 15 de janeiro, e as parcelas vencem no dia 15 de cada mês, a partir de fevereiro.
 
-liberado = date(2026, 1, 15)
-credito, tarifa, seguro = 10_000, 350, 25
-juros = 0.02
-parcela = credito * juros / (1 - 1.02**-12) + seguro
-datas = [date(2026 + (m > 11), m % 12 + 1, 15) for m in range(1, 13)]
+Falta achar a taxa em que as doze parcelas, trazidas ao dia da liberação, somam 9.650. A primeira espera 31 dias: a 43,13% ao ano, ela vale 970,60 ÷ 1,4313 elevado a 31/365, que dá 941,5. As outras esperam mais. A planilha faz essa conta para cada parcela, e você testa a taxa.
 
-
-def falta(taxa):
-    anos = [(d - liberado).days / 365 for d in datas]
-    total = sum(parcela / (1 + taxa) ** t for t in anos)
-    return total - (credito - tarifa)
-
-
-def achar(baixo=0.0, alto=2.0):
-    while alto - baixo > 1e-9:
-        meio = (baixo + alto) / 2
-        if falta(meio) > 0:
-            baixo = meio
-        else:
-            alto = meio
-    return meio
-
-
-print(f"parcela com seguro: {parcela:.2f}")
-print(f"juros do anúncio, ao ano: {1.02**12 - 1:.2%}")
-print(f"custo efetivo total, ao ano: {achar():.2%}")
-```
+| Taxa testada, ao ano | Soma das parcelas, no dia da liberação | O que concluir |
+|---|---|---|
+| 26,82%, os 2% ao mês do anúncio | 10.270 | passou de 9.650: a taxa é maior |
+| 40% | 9.759 | ainda passa |
+| 45% | 9.587 | ficou abaixo: a taxa é menor |
+| 43,13% | 9.650 | achamos o custo efetivo |
 
 O anúncio diz 2% ao mês, ou 26,8% ao ano. O custo efetivo é 43,1%. Aqui a TIR brilha, e vale entender por quê: o saldo devedor tem o mesmo sinal do começo ao fim, só há uma solução, e as ofertas comparadas costumam ter o mesmo valor e o mesmo prazo. **As condições que tornam a TIR confiável são as de um empréstimo comum.** O resto da aula mostra o que acontece quando elas faltam.
 
@@ -165,39 +136,27 @@ Um remédio que reduz o risco de infarto de 2% para 1% pode ser descrito de dois
 O paralelo é nosso: a TIR está para o VPL como a redução relativa está para a absoluta. As duas primeiras escondem a base; as duas últimas a mostram. A mesma revisão ensina prudência. Nenhum dos estudos envolveu quem formula políticas, e ainda faltava evidência sobre mudança de *comportamento*, e não só de impressão [@akl2011]. O que se pode levar para a sala é a prática que a medicina adotou para se proteger: **mostrar os dois números juntos, com a base ao lado.**
 
 ## Com que frequência o problema aparece de verdade
-O programa sorteia mil projetos com seis anos de vida e um custo final que vai de zero a 80% de tudo o que entrou. Depois conta quantas taxas zeram o VPL entre 0% e 200%.
+Para esta aula, sorteamos projetos com seis anos de vida e um custo final que vai de zero a 80% de tudo o que entrou. Depois contamos quantas taxas zeram o VPL entre 0% e 200%.
 
-```python rodar
-import random
+Antes do sorteio, veja o que o custo final faz com um projeto só. Ele custa 1.000 e rende 300 por ano durante cinco anos, 1.500 ao todo. O custo final chega no ano 6. A tabela traz o VPL.
 
+| Custo final | VPL a 0% | A 5% | A 10% | A 15% | A 20% | Taxas que zeram |
+|---|---|---|---|---|---|---|
+| nenhum | 500 | 299 | 137 | 6 | −103 | uma, logo acima de 15% |
+| 300, ou 20% das entradas | 200 | 75 | −32 | −124 | −203 | uma, entre 5% e 10% |
+| 600, ou 40% das entradas | −100 | −149 | −201 | −254 | −304 | nenhuma |
 
-def zeros(fluxos, pontos=400, teto=2.0):
-    """Conta quantas vezes o VPL troca de sinal entre 0 e 200%."""
-    sinais = []
-    for k in range(pontos + 1):
-        x = 1 / (1 + teto * k / pontos)
-        soma = 0.0
-        for valor in reversed(fluxos):
-            soma = soma * x + valor
-        sinais.append(soma > 0)
-    return sum(a != b for a, b in zip(sinais, sinais[1:]))
+A curva desce inteira. Ela cruza o zero uma vez ou já começa abaixo dele. Para cruzar duas vezes, precisaria começar negativa, subir e descer de novo, como na Folha Nova.
 
+Agora os sorteios: mil projetos para cada custo final, com cinco entradas entre 100 e 500 cada uma.
 
-def sortear(sorteio, fim):
-    meio = [sorteio.uniform(100, 500) for _ in range(5)]
-    return [-1000] + meio + [-fim * sum(meio)]
-
-
-def contar(fim, vezes=1000):
-    sorteio = random.Random(7)
-    conta = [zeros(sortear(sorteio, fim)) for _ in range(vezes)]
-    return [100 * conta.count(n) / vezes for n in (0, 1, 2)]
-
-
-for fim in (0.0, 0.2, 0.4, 0.6, 0.8):
-    a, b, c = contar(fim)
-    print(f"custo final {fim:.0%} das entradas:", f"nenhuma {a:.1f}%, uma {b:.1f}%, duas {c:.1f}%")
-```
+| Custo final, sobre as entradas | Nenhuma taxa | Uma taxa | Duas taxas |
+|---|---|---|---|
+| 0% | 2,5% | 97,5% | 0% |
+| 20% | 19,2% | 80,8% | 0% |
+| 40% | 74,8% | 25,2% | 0% |
+| 60% | 100% | 0% | 0% |
+| 80% | 100% | 0% | 0% |
 
 Nenhum dos cinco mil tem duas. Os projetos passam de "uma taxa" para "nenhuma taxa" conforme o custo final cresce, sem parar no meio. O desenho dos sorteios pesa no resultado: entradas espalhadas, custo inicial fixo, um custo só no fim. Mas ele concorda com o que Moshe Ben-Horin e Yoram Kroll concluíram por outro caminho. Para eles, várias TIRs são raras e exigem oscilações de fluxo pouco realistas, o que pode explicar por que a prática convive bem com a TIR [@benhorin2012].
 
@@ -216,33 +175,19 @@ Toda proposta do tipo "gaste mais para receber antes" tem esse formato. O valor 
 
 # rodar
 ## A planilha devolve uma das respostas e não conta que havia outra
-Não existe fórmula geral para a TIR de um projeto longo. O programa procura: parte de um palpite, calcula o VPL e a inclinação da curva, anda na direção do zero e repete. A função do Excel faz uma busca assim. A documentação diz que ela parte do palpite, usa 10% quando ninguém informa um, tenta 20 vezes e devolve um erro se não chegar a uma resposta estável [@exceltir].
+Não existe fórmula geral para a TIR de um projeto longo. A planilha procura: parte de um palpite, calcula o VPL e a inclinação da curva, anda na direção do zero e repete. A função do Excel faz uma busca assim. A documentação diz que ela parte do palpite, usa 10% quando ninguém informa um, tenta 20 vezes e devolve um erro se não chegar a uma resposta estável [@exceltir].
 
-```python rodar
-fluxos = [-1000, 2300, -1320]
+Acompanhe a busca na Folha Nova, partindo de 0%. O VPL ali é −20, e a curva sobe 3,4 para cada ponto de taxa. Para chegar a zero nesse ritmo, faltam 20 ÷ 3,4 = 5,9 pontos. Uma busca desse tipo anda até 5,9%, mede de novo e repete, até o passo ficar minúsculo.
 
+| Palpite | Primeiros passos da busca | TIR na tela |
+|---|---|---|
+| 0% | 5,9%, 8,9%, 9,9%, 10,0% | 10% |
+| 10% | já está no zero | 10% |
+| 14% | −1,2%, 5,2%, 8,6%, 9,8%, 10,0% | 10% |
+| 16% | 25,9%, 21,3%, 20,1%, 20,0% | 20% |
+| 30% | 22,6%, 20,4%, 20,0% | 20% |
 
-def vpl(r):
-    return sum(v / (1 + r) ** t for t, v in enumerate(fluxos))
-
-
-def inclinacao(r):
-    return sum(-t * v / (1 + r) ** (t + 1) for t, v in enumerate(fluxos))
-
-
-def tir(palpite, tentativas=20):
-    r = palpite
-    for _ in range(tentativas):
-        passo = vpl(r) / inclinacao(r)
-        r -= passo
-        if abs(passo) < 1e-9:
-            return f"{r:.1%}"
-    return "não achou"
-
-
-for palpite in (0.0, 0.10, 0.14, 0.16, 0.30):
-    print(f"palpite {palpite:.0%}: TIR {tir(palpite)}")
-```
+Olhe os palpites de 14% e 16%. São vizinhos, e terminam em respostas diferentes. Perto do topo a curva é quase plana, e um passo ali vai longe.
 
 Com palpite abaixo do topo da curva, sai 10%. Acima, 20%. A tela mostra um número com casas decimais, e nenhum aviso. Duas pessoas com a mesma planilha e palpites diferentes levam TIRs diferentes à mesma reunião.
 
@@ -327,7 +272,7 @@ Um projeto de 100 tem dois futuros igualmente prováveis. No bom, devolve 150 em
 
 A média dos fluxos é outra coisa: −100, 75, 0, 0 e 52. A TIR dela é **12,0%**. E, a 15% de exigência, o VPL é −5,1: o projeto destrói valor em média.
 
-A diferença não é arredondamento. Tirar a média de taxas dá o mesmo peso a um dinheiro que ficou um ano investido e a outro que ficou quatro. O VPL não tem esse defeito, porque é linear: a média dos VPLs, 30,4 e −40,5, dá os mesmos −5,1 do fluxo médio. Em uma simulação com muitos cenários, há ainda um problema pior. Alguns cenários não têm TIR, e o programa os descarta sem avisar. Costumam ser os piores.
+A diferença não é arredondamento. Tirar a média de taxas dá o mesmo peso a um dinheiro que ficou um ano investido e a outro que ficou quatro. O VPL não tem esse defeito, porque é linear: a média dos VPLs, 30,4 e −40,5, dá os mesmos −5,1 do fluxo médio. Em uma simulação com muitos cenários, há ainda um problema pior. Alguns cenários não têm TIR, e a planilha os descarta sem avisar. Costumam ser os piores.
 
 **Em simulações, colete VPLs.** Se alguém pedir uma TIR, calcule uma só, a do fluxo médio, e diga que é isso.
 
@@ -540,24 +485,21 @@ A explicação está na aritmética. Ganhos antigos e rápidos dominam a equaç�
 Phalippou calcula que fundos do setor renderam, desde 2006, perto do que renderam índices de ações [@phalippou2020, p. 1]. O artigo registra respostas da indústria em anexo e é obra de um crítico conhecido, que declara não receber dinheiro de empresas citadas. O argumento sobre a TIR não depende dessa disputa: ele se confere com lápis.
 
 ## Atrasar o dinheiro melhora a nota
-Um fundo pode usar um empréstimo de curto prazo para pagar a compra e só depois pedir o dinheiro aos investidores. Nada muda na empresa comprada. O programa compara os dois jeitos.
+Um fundo pode usar um empréstimo de curto prazo para pagar a compra e só depois pedir o dinheiro aos investidores. Nada muda na empresa comprada. Compare os dois jeitos, com valores inventados.
 
-```python rodar
-def tir(fluxos, baixo=0.0, alto=1.0):
-    for _ in range(60):
-        r = (baixo + alto) / 2
-        vpl = sum(v / (1 + r) ** t for t, v in enumerate(fluxos))
-        baixo, alto = (r, alto) if vpl > 0 else (baixo, r)
-    return r
+A compra custa 100 e é vendida por 180 no fim do ano 5.
 
+**Sem a linha de crédito**, o investidor paga 100 hoje. Em cinco anos, 100 viram 180. A taxa que faz isso é a raiz quinta de 1,80, menos 1: 12,5% ao ano.
 
-juros = 0.06
-direto = [-100, 0, 0, 0, 0, 180]
-linha = [0, 0, -100 * (1 + juros) ** 2, 0, 0, 180]
-for nome, f in [("sem linha", direto), ("com linha", linha)]:
-    pago = -sum(v for v in f if v < 0)
-    print(f"{nome}: TIR {tir(f):.1%}, ganho {sum(f):.1f},", f"múltiplo {180 / pago:.2f}")
-```
+**Com a linha**, o banco paga os 100 e cobra 6% ao ano. Dois anos depois, o investidor quita 100 × 1,06 × 1,06 = 112,4. Para ele, 112,4 viram 180 em três anos. A taxa é a raiz cúbica de 180 ÷ 112,36, menos 1: 17,0% ao ano.
+
+| | Sem a linha | Com a linha |
+|---|---|---|
+| o investidor paga | 100, hoje | 112,4, no fim do ano 2 |
+| recebe no fim do ano 5 | 180 | 180 |
+| ganho em dinheiro | 80 | 67,6 |
+| múltiplo, recebido sobre pago | 1,80 | 1,60 |
+| TIR | 12,5% | 17,0% |
 
 O investidor ganha **menos** com a linha de crédito, porque alguém pagou os juros: 67,6 em vez de 80. A TIR sobe de 12,5% para 17,0%, porque o relógio dele começou dois anos depois.
 

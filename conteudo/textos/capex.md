@@ -72,7 +72,7 @@ A adoção das normas internacionais, a partir de 2008, trouxe uma regra comum p
 Repare que Zanoteli e a decisão de 2021 empurram em sentidos opostos. Uma quer que o balanço mostre o que gera valor. A outra quer que ele mostre o que se controla. A discussão sobre CAPEX em software é um caso particular dessa.
 
 ## Vizinhas que não são sinônimos
-**Fixo e variável** falam de como o custo reage ao volume. Uma assinatura mínima de nuvem é OPEX e é fixa. Um equipamento que se gasta por peça produzida é CAPEX e tem consumo variável.
+**Fixo ou conforme o uso** fala de como o custo reage ao volume. Uma assinatura mínima de nuvem é OPEX e é fixa. Um equipamento que se gasta por peça produzida é CAPEX e tem consumo que acompanha o volume.
 
 **Manter e mudar** falam da finalidade. Há projeto de mudança inteiro em despesa, e há reposição de rotina que vira ativo. A classificação por finalidade está em [aula:investir].
 
@@ -101,7 +101,7 @@ A pergunta da aula tem uma armadilha: "a maior despesa no resultado" parece "a o
 | ativo no fim do ano | 480 | 0 | 480 |
 | dívida no fim do ano | 0 | 0 | 498 |
 
-EBITDA é o lucro antes de juros, impostos, depreciação e amortização. A terceira coluna é um contrato em que a rede passa a controlar um equipamento identificado: o pagamento é igual ao do serviço, e o retrato é outro. A parte "Veja rodar" calcula cada número.
+EBITDA é o lucro antes de juros, impostos, depreciação e amortização. A terceira coluna é um contrato em que a rede passa a controlar um equipamento identificado: o pagamento é igual ao do serviço, e o retrato é outro. A parte "Veja acontecer" calcula cada número.
 
 Cada linha da tabela escolhe uma vencedora diferente. Pelo caixa do ano, ganha o serviço. Pelo lucro do ano, a compra. Pelo EBITDA, compra e aluguel empatam. Quem mostra uma linha só já decidiu.
 
@@ -126,40 +126,42 @@ Quem ativou com entusiasmo na fase de expansão deixa, para quem vier depois, pa
 
 # rodar
 ## O aluguel que é uma compra a prazo
-O programa abaixo compara três contratos para a mesma capacidade: comprar por 600, contratar um serviço de 150 por ano e alugar um equipamento identificado por 150 ao ano durante cinco anos. Nos três, a rede gera 300 por ano antes do gasto.
+A conta abaixo compara três contratos para a mesma capacidade: comprar por 600, contratar um serviço de 150 por ano e alugar um equipamento identificado por 150 ao ano durante cinco anos. Nos três, a rede gera 300 por ano antes do gasto.
 
-```python rodar
-def saldo(taxa, parcela=150, anos=5):
-    return sum(parcela / (1 + taxa) ** k for k in range(1, anos + 1))
+Primeiro, a taxa escondida no aluguel. Procure a taxa em que cinco parcelas de 150, trazidas para hoje, somam 600. Traga cada parcela dividindo por 1 mais a taxa, uma vez por ano de espera.
 
+| Taxa testada | Valor hoje das cinco parcelas de 150 | O que concluir |
+|---|---|---|
+| 5% | 649 | passou de 600: a taxa é maior |
+| 10% | 569 | ficou abaixo de 600: a taxa é menor |
+| 8% | 599 | quase: um pouco menor |
+| 7,93% | 600 | achamos |
 
-def taxa_implicita(preco):
-    baixa, alta = 0.0, 1.0
-    for _ in range(60):
-        meio = (baixa + alta) / 2
-        baixa, alta = (meio, alta) if saldo(meio) > preco else (baixa, meio)
-    return baixa
+Com a taxa na mão, a dívida anda ano a ano. Os juros são 7,93% da dívida do começo do ano, e a dívida nova é a antiga mais juros menos 150. No ano 1: juros de 600 × 7,93% = 47,6 e dívida de 600 + 47,6 − 150 = 497,6.
 
+| Ano | Dívida no começo | Juros | Dívida no fim |
+|---|---|---|---|
+| 1 | 600,0 | 47,6 | 497,6 |
+| 2 | 497,6 | 39,5 | 387,0 |
+| 3 | 387,0 | 30,7 | 267,7 |
+| 4 | 267,7 | 21,2 | 139,0 |
+| 5 | 139,0 | 11,0 | 0 |
 
-caixa_gerado = 300
-taxa = taxa_implicita(600)
-divida = 600.0
-print(f"taxa escondida no aluguel: {taxa:.2%} ao ano")
-print("ano | EBITDA: compra serviço aluguel | lucro: compra serviço aluguel")
-for ano in range(1, 6):
-    juros = divida * taxa
-    divida += juros - 150
-    ebitda = (caixa_gerado, caixa_gerado - 150, caixa_gerado)
-    lucro = (caixa_gerado - 120, caixa_gerado - 150, caixa_gerado - 120 - juros)
-    a, b = (" ".join(f"{v:7.1f}" for v in x) for x in (ebitda, lucro))
-    print(f"{ano:3} | {a} | {b}")
-```
+Agora os três contratos lado a lado. O EBITDA da compra e o do aluguel são 300 todos os anos; o do serviço é 300 − 150 = 150. O lucro da compra é 300 − 120 = 180. O do aluguel é 300 − 120 − juros.
 
-A primeira linha merece uma pausa. Pagar 150 por cinco anos equivale a tomar 600 emprestados a 7,93% ao ano. É por isso que a norma de arrendamento manda registrar um ativo e uma dívida: na data de início, o passivo é medido pelo valor presente dos pagamentos que faltam [@cpc06, itens 22 a 26].
+| Ano | Lucro na compra | Lucro no serviço | Lucro no aluguel |
+|---|---|---|---|
+| 1 | 180 | 150 | 132,4 |
+| 2 | 180 | 150 | 140,5 |
+| 3 | 180 | 150 | 149,3 |
+| 4 | 180 | 150 | 158,8 |
+| 5 | 180 | 150 | 169,0 |
+
+A taxa merece uma pausa. Pagar 150 por cinco anos equivale a tomar 600 emprestados a 7,93% ao ano. É por isso que a norma de arrendamento manda registrar um ativo e uma dívida: na data de início, o passivo é medido pelo valor presente dos pagamentos que faltam [@cpc06, itens 22 a 26].
 
 Repare agora no lucro do aluguel. Ele começa menor do que o do serviço, 132 contra 150, e termina maior, 169. O pagamento é igual em todos os anos, mas os juros pesam mais no começo, quando a dívida é maior. Somados os cinco anos, a despesa dos dois é a mesma: 750. O EBITDA do aluguel, por outro lado, é o dobro do EBITDA do serviço em todos os anos, porque depreciação e juros ficam fora dele por definição.
 
-Uma empresa que troca contratos de serviço por aluguéis de equipamento, sem mudar um real do que paga, aumenta o EBITDA. **Quem usa EBITDA para comparar compra com serviço está comparando um número que inclui o custo com um número que o deixa de fora.**
+Uma empresa que troca contratos de serviço por aluguéis de equipamento, sem mudar um real do que paga, aumenta o EBITDA. **Quem usa EBITDA para comparar compra com serviço está comparando um número que deixa o custo de fora com um número que o inclui.**
 
 ## A taxa que vira a comparação
 Os mesmos 7,93% respondem a outra pergunta: comprar ou contratar? A parte curta mostrou que a compra custa 600 e o serviço, 750. Essa soma trata um real daqui a cinco anos como um real de hoje. Traga os pagamentos do serviço para o presente e o quadro muda.
@@ -212,22 +214,32 @@ Ela é igual a 1 se $g = 0$, menor que 1 se $g > 0$ e maior que 1 se $g < 0$.
 No ano $t \ge n-1$, a despesa junta uma parcela de cada um dos últimos $n$ gastos: $D_t = \frac{1}{n}\sum_{k=0}^{n-1} I_{t-k}$. Dividindo por $I_t$ e usando $I_{t-k} = I_t(1+g)^{-k}$, sai a fórmula. Com $g=0$, são $n$ termos iguais a 1. Com $g>0$, o termo $k=0$ vale 1 e todos os outros são menores que 1, logo a média é menor que 1. Com $-1<g<0$, os outros são maiores que 1.
 :::
 
-```python rodar
-def despesa_por_gasto(g, vida):
-    return sum((1 + g) ** -k for k in range(vida)) / vida
+Refaça a conta com crescimento de 30% e cinco anos. A parcela de cada ano anterior é menor que a de hoje, dividida por 1,3 mais uma vez: 1 + 0,77 + 0,59 + 0,46 + 0,35 = 3,17. Dividido por 5, dá 0,63. A tabela repete a conta para outros ritmos e prazos.
 
+| Crescimento do gasto por ano | Repartido em 3 anos | Em 5 anos | Em 10 anos |
+|---|---|---|---|
+| −20% | 1,27 | 1,64 | 3,33 |
+| −10% | 1,12 | 1,25 | 1,68 |
+| 0% | 1,00 | 1,00 | 1,00 |
+| 10% | 0,91 | 0,83 | 0,68 |
+| 30% | 0,79 | 0,63 | 0,40 |
 
-print("crescimento  vida 3  vida 5  vida 10")
-for g in (-0.20, -0.10, 0.0, 0.10, 0.30):
-    linha = [despesa_por_gasto(g, vida) for vida in (3, 5, 10)]
-    print(f"{g:10.0%}", *(f"{v:7.2f}" for v in linha))
+A segunda tabela é uma empresa que gasta valores diferentes por doze anos e reparte cada um por cinco. A despesa do ano é a soma dos últimos cinco gastos, dividida por 5. No ano 7, por exemplo: (100 + 120 + 140 + 140 + 140) ÷ 5 = 128. Nos primeiros anos há menos de cinco gastos para somar, mas a divisão continua por 5.
 
-gastos = [60, 80, 100, 120, 140, 140, 140, 140, 140, 100, 60, 40]
-print("\nano  gasto  despesa de quem ativa em 5 anos")
-for ano, gasto in enumerate(gastos):
-    despesa = sum(gastos[max(0, ano - 4) : ano + 1]) / 5
-    print(f"{ano + 1:3} {gasto:6} {despesa:9.0f}")
-```
+| Ano | Gasto | Despesa de quem ativa em 5 anos |
+|---|---|---|
+| 1 | 60 | 12 |
+| 2 | 80 | 28 |
+| 3 | 100 | 48 |
+| 4 | 120 | 72 |
+| 5 | 140 | 100 |
+| 6 | 140 | 116 |
+| 7 | 140 | 128 |
+| 8 | 140 | 136 |
+| 9 | 140 | 140 |
+| 10 | 100 | 132 |
+| 11 | 60 | 116 |
+| 12 | 40 | 96 |
 
 Uma empresa que cresce 30% ao ano e reparte por cinco anos mostra como despesa 63 de cada 100 que gasta. Se o gasto encolher 20% ao ano, mostra 164. A segunda tabela segue uma história: gasto que sobe, estabiliza e cai. No ano 9 as duas medidas se encontram. No ano 12, o gasto é 40, e a despesa, 96.
 
@@ -253,22 +265,18 @@ $$ \Pr[D > K] \le \frac{c}{p} $$
 Aumentar $K$ em uma unidade custa $c$ com certeza. E poupa $p$ sempre que a demanda passar de $K$, o que ocorre com probabilidade $\Pr[D>K]$. Vale a pena enquanto $p\Pr[D>K] > c$. Como essa probabilidade não cresce com $K$, a primeira vez em que a desigualdade falha é o mínimo.
 :::
 
-```python rodar
-cenarios = [(200, 0.2), (300, 0.5), (500, 0.3)]
-proprio, nuvem = 1.0, 1.6
+Um exemplo para fazer à mão. A demanda pode ser de 200 unidades (chance de 20%), 300 (50%) ou 500 (30%). A unidade própria custa 1, usada ou não. A alugada custa 1,6 e só é paga quando falta.
 
+Tome a compra de 300. Nos dois primeiros cenários nada falta. No terceiro faltam 200, com chance de 30%: em média, 200 × 0,3 = 60 unidades alugadas, que custam 60 × 1,6 = 96. O total é 300 + 96 = 396. As ociosas aparecem só no primeiro cenário: 100 × 0,2 = 20 em média.
 
-def custo_medio(comprada):
-    extra = sum(p * max(0, d - comprada) for d, p in cenarios)
-    return comprada * proprio + extra * nuvem
+| Unidades compradas | Custo do que é próprio | Aluguel médio | Custo total médio | Ociosas, em média |
+|---|---|---|---|---|
+| 0 | 0 | 340 × 1,6 = 544 | 544 | 0 |
+| 200 | 200 | 140 × 1,6 = 224 | 424 | 0 |
+| 300 | 300 | 60 × 1,6 = 96 | 396 | 20 |
+| 500 | 500 | 0 | 500 | 160 |
 
-
-for comprada in (0, 200, 300, 500):
-    ocioso = sum(p * max(0, comprada - d) for d, p in cenarios)
-    print(f"comprar {comprada:3}: custo {custo_medio(comprada):5.0f}, ocioso {ocioso:4.0f}")
-melhor = min(range(0, 501, 10), key=custo_medio)
-print("melhor compra:", melhor)
-```
+Entre esses pontos o custo anda em linha reta, e por isso o menor valor está em um deles: 300. Monte a tabela em uma planilha e troque 1,6 por 4. A compra que compensa sobe para 500.
 
 Com nuvem a 1,6 vez o custo próprio, vale comprar enquanto a chance de usar a unidade passar de 62,5%. O melhor é comprar 300 e alugar o que exceder. Comprar tudo custa 500; alugar tudo, 544; misturar, 396. **O rótulo contábil não aparece em nenhum lugar da conta.** Aparecem a dispersão da demanda e a razão entre os preços. Os números são inventados; o critério é o que se leva. Como cobrir a parte estável com contratos de compromisso é assunto de [aula:compromisso].
 
@@ -328,7 +336,7 @@ A tabela usa a Rede Ipê, que é fictícia. A última coluna é o que a equipe t
 | máquinas virtuais por demanda | serviço, despesa | medição mensal |
 | desconto por compromisso, pago à vista | pagamento antecipado, e despesa com o uso | prazo e regra do compromisso |
 | módulo próprio de agendamento | intangível, se cumprir os critérios | código sob controle da rede e data da viabilidade |
-| código extra dentro do sistema do fornecedor | depende: quem controla o código? | contrato e possibilidade de levar embora |
+| código extra dentro do sistema do fornecedor | depende: quem controla o que foi escrito? | contrato e possibilidade de levar embora |
 | configuração feita por consultoria independente | despesa quando o serviço é prestado | escopo separado da assinatura |
 | configuração que só o fornecedor pode fazer | despesa ao longo do acesso, se não for distinta | o que funciona sem ela |
 | treinamento | despesa | lista de horas |
