@@ -1,0 +1,798 @@
+linguagem = "python"
+
+[nomes]
+banco = "db"
+carros = "cars"
+carro = "car"
+placa = "plate"
+placas = "plates"
+cor = "colour"
+cores = "colours"
+dono = "owner"
+azul = "blue"
+verde = "green"
+preto = "black"
+procurada = "wanted"
+lidas = "rows_read"
+achadas = "found"
+achou = "found_it"
+pergunta = "question"
+filtro = "condition"
+filtros = "conditions"
+plano = "plan"
+planos = "plans"
+caminho = "route"
+passo = "step"
+passos = "steps"
+linhas = "rows"
+linha = "row"
+por_placa = "by_plate"
+por_dono = "by_owner"
+posicao = "position"
+indice = "index"
+inicio = "low"
+fim = "high"
+meio = "middle"
+cidade = "city"
+dia = "day"
+hora = "hour"
+valor = "amount"
+indices = "indexes"
+total = "total"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+placas = ["KLM", "ABC", "XYZ", "ABC"]
+procurada = "ABC"
+achadas = []
+lidas = 0
+for posicao, placa in enumerate(placas):
+    if placa == procurada:
+        achadas.append(posicao)
+print(achadas, lidas)
+'''
+solucao = '''
+placas = ["KLM", "ABC", "XYZ", "ABC"]
+procurada = "ABC"
+achadas = []
+lidas = 0
+for posicao, placa in enumerate(placas):
+    lidas += 1
+    if placa == procurada:
+        achadas.append(posicao)
+print(achadas, lidas)
+'''
+[[exercicios.casos]]
+espera = { achadas = '[1, 3]', lidas = '4' }
+[[exercicios.casos]]
+da = { procurada = '"ZZZ"' }
+espera = { achadas = '[]', lidas = '4' }
+[[exercicios.casos]]
+da = { placas = '[]' }
+espera = { achadas = '[]', lidas = '0' }
+[exercicios.pt]
+titulo = "O esforço da varredura"
+pedido = "O programa procura uma placa sem índice. Conte em `lidas` quantas linhas ele precisou olhar, tenham servido ou não."
+dica = "A conta sobe em toda volta do laço, antes do `if`."
+explica = "A placa que não existe também custa quatro leituras: sem índice, a única forma de ter certeza é olhar tudo. Contar linhas é melhor do que medir tempo, porque o número é igual em qualquer computador."
+[exercicios.en]
+titulo = "The effort of a scan"
+pedido = "The program looks for a plate without an index. Count in `rows_read` how many rows it had to look at, whether they matched or not."
+dica = "The count goes up every time round the loop, before the `if`."
+explica = "The plate that does not exist also costs four reads: without an index, the only way to be sure is to look at everything. Counting rows beats measuring time, because the number is the same on any computer."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE carros (placa TEXT, cor TEXT, dono TEXT)")
+banco.execute("CREATE INDEX por_placa ON carros (placa)")
+filtro = "placa = 'ABC'"
+pergunta = "SELECT cor FROM carros WHERE " + filtro
+plano = "?"
+caminho = plano.split()[0]
+print(caminho)
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE carros (placa TEXT, cor TEXT, dono TEXT)")
+banco.execute("CREATE INDEX por_placa ON carros (placa)")
+filtro = "placa = 'ABC'"
+pergunta = "SELECT cor FROM carros WHERE " + filtro
+plano = banco.execute("EXPLAIN QUERY PLAN " + pergunta).fetchone()[3]
+caminho = plano.split()[0]
+print(caminho)
+'''
+[[exercicios.casos]]
+espera = { caminho = '"SEARCH"' }
+[[exercicios.casos]]
+da = { filtro = "\"cor = 'azul'\"" }
+espera = { caminho = '"SCAN"' }
+[[exercicios.casos]]
+da = { filtro = "\"placa > 'M'\"" }
+espera = { caminho = '"SEARCH"' }
+[exercicios.pt]
+titulo = "Peça o plano"
+pedido = "Guarde em `plano` o texto do plano desta consulta. A primeira palavra dele vai para `caminho`."
+dica = "Ponha `EXPLAIN QUERY PLAN ` antes da consulta. O texto é o quarto item da linha devolvida."
+explica = "O mesmo índice atende a igualdade e o intervalo `>`, porque as placas estão em ordem. Já o filtro por cor varre tudo: ter um índice na tabela não ajuda uma consulta que olha outra coluna."
+[exercicios.en]
+titulo = "Ask for the plan"
+pedido = "Store in `plan` the text of this query's plan. Its first word goes into `route`."
+dica = "Put `EXPLAIN QUERY PLAN ` in front of the query. The text is the fourth item of the row that comes back."
+explica = "The same index serves equality and the range `>`, because the plates are in order. The filter by colour scans everything: an index on the table is no help to a query that looks at another column."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE carros (placa TEXT, cor TEXT, dono TEXT)")
+
+filtro = "dono = 'Rui'"
+pergunta = "EXPLAIN QUERY PLAN SELECT cor FROM carros WHERE " + filtro
+caminho = banco.execute(pergunta).fetchone()[3].split()[0]
+print(caminho)
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE carros (placa TEXT, cor TEXT, dono TEXT)")
+banco.execute("CREATE INDEX por_dono ON carros (dono)")
+
+filtro = "dono = 'Rui'"
+pergunta = "EXPLAIN QUERY PLAN SELECT cor FROM carros WHERE " + filtro
+caminho = banco.execute(pergunta).fetchone()[3].split()[0]
+print(caminho)
+'''
+[[exercicios.casos]]
+espera = { caminho = '"SEARCH"' }
+[[exercicios.casos]]
+da = { filtro = "\"placa = 'ABC'\"" }
+espera = { caminho = '"SCAN"' }
+[exercicios.pt]
+titulo = "O índice que falta"
+pedido = "A tela de atendimento busca carros pelo dono, e o plano mostra `SCAN`. Crie **um** índice que mude essa busca para `SEARCH`."
+dica = "`CREATE INDEX nome ON tabela (coluna)`. A coluna é a que aparece no filtro."
+explica = "O índice segue a pergunta, e não a tabela: olhe o `WHERE` das consultas frequentes antes de criar. A busca por placa continua em `SCAN`, e isso só é um problema se alguém fizer essa busca muitas vezes."
+[exercicios.en]
+titulo = "The missing index"
+pedido = "The front desk looks up cars by owner, and the plan shows `SCAN`. Create **one** index that turns this lookup into `SEARCH`."
+dica = "`CREATE INDEX name ON table (column)`. The column is the one in the filter."
+explica = "The index follows the question, not the table: look at the `WHERE` of the frequent queries before you create one. The lookup by plate is still a `SCAN`, and that only matters if someone runs it often."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+placas = [10, 20, 30, 40, 50, 60, 70]
+procurada = 60
+achou = False
+lidas = 0
+for placa in placas:
+    lidas += 1
+    if placa == procurada:
+        achou = True
+print(achou, lidas)
+'''
+solucao = '''
+placas = [10, 20, 30, 40, 50, 60, 70]
+procurada = 60
+achou = False
+lidas = 0
+inicio, fim = 0, len(placas) - 1
+while inicio <= fim and not achou:
+    meio = (inicio + fim) // 2
+    lidas += 1
+    if placas[meio] == procurada:
+        achou = True
+    elif placas[meio] < procurada:
+        inicio = meio + 1
+    else:
+        fim = meio - 1
+print(achou, lidas)
+'''
+[[exercicios.casos]]
+espera = { achou = 'True', 'lidas <= 3' = 'True' }
+[[exercicios.casos]]
+da = { placas = 'list(range(1000))', procurada = '777' }
+espera = { achou = 'True', 'lidas <= 10' = 'True' }
+[[exercicios.casos]]
+da = { placas = 'list(range(1000))', procurada = '-5' }
+espera = { achou = 'False', 'lidas <= 10' = 'True' }
+[[exercicios.casos]]
+da = { placas = '[]' }
+espera = { achou = 'False', lidas = '0' }
+[exercicios.pt]
+titulo = "Dez leituras em vez de mil"
+pedido = "As placas estão em ordem. Procure pela metade: olhe a do meio e descarte o lado que não serve. Com mil placas, `lidas` não pode passar de 10."
+dica = "Guarde o começo e o fim do trecho que ainda pode ter a placa. A cada leitura, um dos dois anda."
+explica = "Cada leitura corta o trecho ao meio: dobrar a tabela acrescenta uma leitura só. O índice de um banco é uma árvore com centenas de divisões por degrau, e por isso milhões de linhas cabem em três ou quatro degraus."
+[exercicios.en]
+titulo = "Ten reads instead of a thousand"
+pedido = "The plates are in order. Search by halves: look at the middle one and discard the side that cannot hold it. With a thousand plates, `rows_read` may not go over 10."
+dica = "Keep the start and the end of the stretch that may still hold the plate. With each read, one of the two moves."
+explica = "Each read cuts the stretch in half: doubling the table adds only one read. A database index is a tree with hundreds of branches per level, which is why millions of rows fit in three or four levels."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE visitas (cidade TEXT, dia TEXT, valor INTEGER)")
+banco.execute("CREATE INDEX por_dia ON visitas (dia, cidade)")
+filtro = "cidade = 'Natal'"
+pergunta = "EXPLAIN QUERY PLAN SELECT valor FROM visitas WHERE " + filtro
+caminho = banco.execute(pergunta).fetchone()[3].split()[0]
+print(caminho)
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE visitas (cidade TEXT, dia TEXT, valor INTEGER)")
+banco.execute("CREATE INDEX por_cidade ON visitas (cidade, dia)")
+filtro = "cidade = 'Natal'"
+pergunta = "EXPLAIN QUERY PLAN SELECT valor FROM visitas WHERE " + filtro
+caminho = banco.execute(pergunta).fetchone()[3].split()[0]
+print(caminho)
+'''
+nomes = { visitas = 'visits', por_dia = 'by_day', por_cidade = 'by_city', Natal = 'Leeds' }
+[[exercicios.casos]]
+espera = { caminho = '"SEARCH"' }
+[[exercicios.casos]]
+da = { filtro = "\"cidade = 'Natal' AND dia = '2026-05-01'\"" }
+espera = { caminho = '"SEARCH"' }
+[[exercicios.casos]]
+da = { filtro = "\"dia = '2026-05-01'\"" }
+espera = { caminho = '"SCAN"' }
+[exercicios.pt]
+titulo = "A ordem das colunas"
+pedido = "A equipe consulta por cidade, ou por cidade e dia. Nunca só por dia. O índice de duas colunas existe, mas a busca por cidade varre tudo. Troque o índice por outro, também de duas colunas, que sirva às duas consultas."
+dica = "Uma lista ordenada por sobrenome e depois por nome ajuda a achar um sobrenome. E um nome?"
+explica = "A coluna que aparece em todas as consultas vem primeiro. A busca só por dia passou a varrer, e foi uma troca consciente, porque ninguém a faz. O PostgreSQL recente consegue saltar a primeira coluna em certos casos; confira no plano."
+[exercicios.en]
+titulo = "The order of the columns"
+pedido = "The team queries by city, or by city and day. Never by day alone. The two-column index exists, but the lookup by city scans everything. Replace it with another two-column index that serves both queries."
+dica = "A list sorted by surname and then by first name helps you find a surname. What about a first name?"
+explica = "The column that appears in every query goes first. The lookup by day alone now scans, and that was a deliberate trade, because nobody runs it. Recent PostgreSQL can skip the first column in certain cases; check the plan."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE carros (placa TEXT, cor TEXT, dono TEXT)")
+banco.execute("CREATE INDEX por_placa ON carros (placa)")
+pergunta = "SELECT dono FROM carros WHERE placa = 'ABC'"
+plano = banco.execute("EXPLAIN QUERY PLAN " + pergunta).fetchone()[3]
+so_indice = "COVERING" in plano
+print(plano)
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE carros (placa TEXT, cor TEXT, dono TEXT)")
+banco.execute("CREATE INDEX por_placa ON carros (placa, dono)")
+pergunta = "SELECT dono FROM carros WHERE placa = 'ABC'"
+plano = banco.execute("EXPLAIN QUERY PLAN " + pergunta).fetchone()[3]
+so_indice = "COVERING" in plano
+print(plano)
+'''
+nomes = { so_indice = 'index_only' }
+[[exercicios.casos]]
+espera = { so_indice = 'True' }
+[[exercicios.casos]]
+da = { pergunta = "\"SELECT cor FROM carros WHERE placa = 'ABC'\"" }
+espera = { so_indice = 'False', 'plano.split()[0]' = '"SEARCH"' }
+[exercicios.pt]
+titulo = "Responder sem abrir a tabela"
+pedido = "O banco acha a placa no índice e depois vai à tabela buscar o dono. Mude o índice para que ele traga a resposta inteira. O plano dirá `COVERING INDEX`."
+dica = "Se o dono também estiver guardado no índice, depois da placa, não há por que ir à tabela."
+explica = "Um índice que cobre a consulta economiza uma ida à tabela por linha achada. A conta aparece no espaço e nas gravações: agora mudar o dono também mexe no índice. A consulta que pede a cor ainda usa o índice, mas precisa voltar à tabela."
+[exercicios.en]
+titulo = "Answer without opening the table"
+pedido = "The database finds the plate in the index and then goes to the table for the owner. Change the index so that it brings the whole answer. The plan will say `COVERING INDEX`."
+dica = "If the owner is stored in the index too, after the plate, there is no reason to visit the table."
+explica = "An index that covers the query saves one visit to the table for each row found. You pay in space and in writes: changing the owner now touches the index as well. The query that asks for the colour still uses the index, but has to go back to the table."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE casas (bairro TEXT, preco INTEGER, quartos INTEGER)")
+banco.execute("CREATE INDEX por_bairro ON casas (bairro)")
+ordem = "preco"
+pergunta = "SELECT quartos FROM casas WHERE bairro = 'Centro' ORDER BY " + ordem
+passos = banco.execute("EXPLAIN QUERY PLAN " + pergunta).fetchall()
+ordena = any("TEMP B-TREE" in passo[3] for passo in passos)
+print(ordena)
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE casas (bairro TEXT, preco INTEGER, quartos INTEGER)")
+banco.execute("CREATE INDEX por_bairro ON casas (bairro, preco)")
+ordem = "preco"
+pergunta = "SELECT quartos FROM casas WHERE bairro = 'Centro' ORDER BY " + ordem
+passos = banco.execute("EXPLAIN QUERY PLAN " + pergunta).fetchall()
+ordena = any("TEMP B-TREE" in passo[3] for passo in passos)
+print(ordena)
+'''
+nomes = { casas = 'houses', bairro = 'area', preco = 'price', quartos = 'rooms', por_bairro = 'by_area', ordem = 'sorting', ordena = 'must_sort', Centro = 'Centre' }
+[[exercicios.casos]]
+espera = { ordena = 'False' }
+[[exercicios.casos]]
+da = { ordem = '"quartos"' }
+espera = { ordena = 'True' }
+[[exercicios.casos]]
+da = { ordem = '"preco DESC"' }
+espera = { ordena = 'False' }
+[exercicios.pt]
+titulo = "Um índice que já vem em ordem"
+pedido = "O plano tem um passo `USE TEMP B-TREE FOR ORDER BY`: o banco acha as casas do bairro e ainda precisa ordená-las. Mude o índice para que a lista por preço já saia em ordem."
+dica = "Dentro de cada bairro, as entradas do índice podem estar ordenadas por uma segunda coluna."
+explica = "O índice guarda ordem, e ordem serve para filtrar e para ordenar. Ele também pode ser lido de trás para a frente, e por isso `DESC` não exigiu outro. Em uma página que mostra as 10 casas mais baratas, o ganho é grande: o banco lê 10 entradas e para."
+[exercicios.en]
+titulo = "An index that is already in order"
+pedido = "The plan has a step `USE TEMP B-TREE FOR ORDER BY`: the database finds the houses in the area and still has to sort them. Change the index so that the list by price already comes out in order."
+dica = "Within each area, the index entries can be sorted by a second column."
+explica = "An index stores order, and order is useful both for filtering and for sorting. It can also be read backwards, so `DESC` did not need another one. On a page that shows the 10 cheapest houses the gain is large: the database reads 10 entries and stops."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import sqlite3
+
+linhas = [("2025-12-31", 5), ("2026-01-01", 7), ("2026-12-31", 9), ("2027-01-01", 11)]
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE vendas (dia TEXT, valor INTEGER)")
+banco.executemany("INSERT INTO vendas VALUES (?, ?)", linhas)
+banco.execute("CREATE INDEX por_dia ON vendas (dia)")
+pergunta = "SELECT sum(valor) FROM vendas WHERE substr(dia, 1, 4) = '2026'"
+total = banco.execute(pergunta).fetchone()[0]
+caminho = banco.execute("EXPLAIN QUERY PLAN " + pergunta).fetchone()[3].split()[0]
+print(total, caminho)
+'''
+solucao = '''
+import sqlite3
+
+linhas = [("2025-12-31", 5), ("2026-01-01", 7), ("2026-12-31", 9), ("2027-01-01", 11)]
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE vendas (dia TEXT, valor INTEGER)")
+banco.executemany("INSERT INTO vendas VALUES (?, ?)", linhas)
+banco.execute("CREATE INDEX por_dia ON vendas (dia)")
+pergunta = "SELECT sum(valor) FROM vendas WHERE dia >= '2026-01-01' AND dia < '2027-01-01'"
+total = banco.execute(pergunta).fetchone()[0]
+caminho = banco.execute("EXPLAIN QUERY PLAN " + pergunta).fetchone()[3].split()[0]
+print(total, caminho)
+'''
+nomes = { vendas = 'sales', por_dia = 'by_day' }
+[[exercicios.casos]]
+espera = { total = '16', caminho = '"SEARCH"' }
+[[exercicios.casos]]
+da = { linhas = '[("2026-06-15", 3), ("2024-06-15", 8)]' }
+espera = { total = '3', caminho = '"SEARCH"' }
+[[exercicios.casos]]
+da = { linhas = '[]' }
+espera = { total = 'None', caminho = '"SEARCH"' }
+[exercicios.pt]
+titulo = "O filtro que esconde a coluna"
+pedido = "A soma de 2026 está certa, mas o plano diz `SCAN`, mesmo com índice em `dia`. Reescreva o filtro para dar o mesmo resultado e usar o índice que já existe."
+dica = "Deixe a coluna sozinha de um lado da comparação. Um ano é um intervalo: de quando até quando?"
+explica = "A função é aplicada a cada linha, e o índice não está ordenado pelo resultado dela. O intervalo com `>=` e `<` pega o ano todo sem depender de o último dia ter hora ou não. Vale para `date(...)`, `lower(...)` e contas como `valor * 2 > 100`."
+[exercicios.en]
+titulo = "The filter that hides the column"
+pedido = "The total for 2026 is right, but the plan says `SCAN`, even with an index on `day`. Rewrite the filter to give the same result and use the index that already exists."
+dica = "Leave the column alone on one side of the comparison. A year is a range: from when to when?"
+explica = "The function is applied to every row, and the index is not sorted by its result. The range with `>=` and `<` takes in the whole year whether or not the last day carries a time. The same goes for `date(...)`, `lower(...)` and sums such as `amount * 2 > 100`."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+carros = [("ABC", "azul"), ("KLM", "preto"), ("XYZ", "azul")]
+procurada = "azul"
+indice = {}
+for posicao, (placa, cor) in enumerate(carros):
+    indice[cor] = posicao
+achadas = []
+if procurada in indice:
+    achadas.append(carros[indice[procurada]][0])
+print(achadas)
+'''
+solucao = '''
+carros = [("ABC", "azul"), ("KLM", "preto"), ("XYZ", "azul")]
+procurada = "azul"
+indice = {}
+for posicao, (placa, cor) in enumerate(carros):
+    indice.setdefault(cor, []).append(posicao)
+achadas = []
+for posicao in indice.get(procurada, []):
+    achadas.append(carros[posicao][0])
+print(achadas)
+'''
+[[exercicios.casos]]
+espera = { achadas = '["ABC", "XYZ"]' }
+[[exercicios.casos]]
+da = { procurada = '"preto"' }
+espera = { achadas = '["KLM"]' }
+[[exercicios.casos]]
+da = { procurada = '"verde"' }
+espera = { achadas = '[]' }
+[exercicios.pt]
+titulo = "O índice que perdeu carros"
+pedido = "Há dois carros azuis, e a busca pelo índice devolve um. O índice foi montado errado: conserte a montagem e a busca."
+dica = "Quando o segundo azul chega, o que acontece com a posição do primeiro?"
+explica = "Cada valor do índice precisa apontar para todas as linhas que o têm. Um resultado incompleto é pior do que uma busca lenta, porque ninguém percebe. Quando o valor não pode se repetir, o banco oferece `UNIQUE INDEX`, que recusa o segundo em vez de apagar o primeiro."
+[exercicios.en]
+titulo = "The index that lost cars"
+pedido = "There are two blue cars, and the search through the index returns one. The index was built wrongly: fix how it is built and how it is searched."
+dica = "When the second blue car arrives, what happens to the position of the first?"
+explica = "Each value in the index has to point to every row that has it. An incomplete result is worse than a slow search, because nobody notices. When a value must not repeat, the database offers `UNIQUE INDEX`, which refuses the second one instead of wiping the first."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+placas = ["KLM", "ABC"]
+novas = ["XYZ", "DEF"]
+procurada = "DEF"
+indice = {placa: posicao for posicao, placa in enumerate(placas)}
+for placa in novas:
+    placas.append(placa)
+posicao = indice.get(procurada)
+print(posicao)
+'''
+solucao = '''
+placas = ["KLM", "ABC"]
+novas = ["XYZ", "DEF"]
+procurada = "DEF"
+indice = {placa: posicao for posicao, placa in enumerate(placas)}
+for placa in novas:
+    indice[placa] = len(placas)
+    placas.append(placa)
+posicao = indice.get(procurada)
+print(posicao)
+'''
+nomes = { novas = 'new_plates' }
+[[exercicios.casos]]
+espera = { posicao = '3', 'len(indice) == len(placas)' = 'True' }
+[[exercicios.casos]]
+da = { procurada = '"KLM"' }
+espera = { posicao = '0' }
+[[exercicios.casos]]
+da = { novas = '[]' }
+espera = { posicao = 'None', 'len(indice)' = '2' }
+[exercicios.pt]
+titulo = "A linha nova que ninguém acha"
+pedido = "`DEF` foi gravada, mas a busca devolve `None`. Conserte a gravação para que o índice acompanhe a tabela, sem remontá-lo inteiro a cada placa."
+dica = "A posição da próxima placa é o tamanho da lista antes de acrescentá-la."
+explica = "Aqui está o preço do índice: cada gravação na tabela é também uma gravação em cada índice. O banco faz isso sozinho e na mesma transação, para que os dois nunca discordem. Com dez índices, uma linha nova vira onze gravações."
+[exercicios.en]
+titulo = "The new row nobody can find"
+pedido = "`DEF` was stored, but the search returns `None`. Fix the write so that the index keeps up with the table, without rebuilding the whole index for each plate."
+dica = "The position of the next plate is the length of the list before you add it."
+explica = "Here is the price of an index: every write to the table is also a write to each index. The database does it for you, in the same transaction, so that the two never disagree. With ten indexes, one new row becomes eleven writes."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE visitas (cidade TEXT, dia TEXT, valor INTEGER)")
+banco.execute("CREATE INDEX por_cidade ON visitas (cidade, dia)")
+filtros = ["cidade = 'Natal'", "valor > 100", "cidade = 'Natal' AND valor > 100"]
+varrem = []
+print(varrem)
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE visitas (cidade TEXT, dia TEXT, valor INTEGER)")
+banco.execute("CREATE INDEX por_cidade ON visitas (cidade, dia)")
+filtros = ["cidade = 'Natal'", "valor > 100", "cidade = 'Natal' AND valor > 100"]
+varrem = []
+for filtro in filtros:
+    pergunta = "EXPLAIN QUERY PLAN SELECT * FROM visitas WHERE " + filtro
+    plano = banco.execute(pergunta).fetchone()[3]
+    if plano.startswith("SCAN"):
+        varrem.append(filtro)
+print(varrem)
+'''
+nomes = { visitas = 'visits', por_cidade = 'by_city', Natal = 'Leeds', varrem = 'scanning' }
+[[exercicios.casos]]
+espera = { varrem = '["valor > 100"]' }
+[[exercicios.casos]]
+da = { filtros = "[\"dia = '2026-01-01'\", \"cidade = 'Natal' OR valor = 1\", \"cidade > 'M'\"]" }
+espera = { varrem = "[\"dia = '2026-01-01'\", \"cidade = 'Natal' OR valor = 1\"]" }
+[[exercicios.casos]]
+da = { filtros = '[]' }
+espera = { varrem = '[]' }
+[exercicios.pt]
+titulo = "Quais filtros varrem a tabela?"
+pedido = "Monte `varrem` com os filtros cujo plano começa com `SCAN`, na ordem em que aparecem. Pergunte ao banco: não tente adivinhar pelo texto do filtro."
+dica = "Monte a consulta com cada filtro, peça o plano e olhe como ele começa."
+explica = "Com `AND`, uma condição indexada já reduz as linhas, e o resto é conferido nelas. Com `OR`, qualquer lado pode trazer linhas, e um lado sem índice obriga a ler tudo. Uma verificação assim cabe nos testes do projeto: ela avisa quando uma consulta importante perde o índice."
+[exercicios.en]
+titulo = "Which filters scan the table?"
+pedido = "Build `scanning` with the filters whose plan starts with `SCAN`, in the order they appear. Ask the database: do not try to guess from the text of the filter."
+dica = "Build the query with each filter, ask for the plan and look at how it starts."
+explica = "With `AND`, one indexed condition already cuts down the rows, and the rest is checked on those. With `OR`, either side may bring rows, and one side without an index forces a full read. A check like this belongs in the project's tests: it warns you when an important query loses its index."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+total = 1000
+achadas = 20
+degraus = 3
+custo_ida = 4
+caminho = ""
+print(caminho)
+'''
+solucao = '''
+total = 1000
+achadas = 20
+degraus = 3
+custo_ida = 4
+pelo_indice = degraus + achadas * custo_ida
+if pelo_indice < total:
+    caminho = "SEARCH"
+else:
+    caminho = "SCAN"
+print(caminho)
+'''
+nomes = { degraus = 'levels', custo_ida = 'trip_cost', pelo_indice = 'by_index' }
+[[exercicios.casos]]
+espera = { caminho = '"SEARCH"' }
+[[exercicios.casos]]
+da = { achadas = '600' }
+espera = { caminho = '"SCAN"' }
+[[exercicios.casos]]
+da = { total = '83' }
+espera = { caminho = '"SCAN"' }
+[[exercicios.casos]]
+da = { achadas = '0' }
+espera = { caminho = '"SEARCH"' }
+[exercicios.pt]
+titulo = "O banco que recusa o índice"
+pedido = "Faça a conta que o banco faz, em um modelo de papel. Pelo índice, o custo é descer os `degraus` e depois pagar `custo_ida` por linha achada. Na varredura, o custo é 1 por linha da tabela. Guarde em `caminho` o mais barato, `SEARCH` ou `SCAN`. No empate, varra."
+dica = "Calcule o custo pelo índice em uma variável e compare com `total`."
+explica = "Ir e voltar entre o índice e a tabela custa mais por linha do que ler em sequência. Neste modelo, com mil linhas, o índice perde quando o filtro devolve perto de um quarto da tabela. O banco real usa estatísticas para estimar `achadas`; se elas estão velhas, a escolha sai errada, e o remédio é atualizar as estatísticas, e não forçar o índice."
+[exercicios.en]
+titulo = "The database that turns down the index"
+pedido = "Work out the sum the database does, in a paper model. Through the index, the cost is going down the `levels` and then paying `trip_cost` for each row found. In a scan, the cost is 1 per row of the table. Store in `route` the cheaper one, `SEARCH` or `SCAN`. In a tie, scan."
+dica = "Work out the cost through the index in a variable and compare it with `total`."
+explica = "Going back and forth between the index and the table costs more per row than reading in sequence. In this model, with a thousand rows, the index loses once the filter returns about a quarter of the table. A real database uses statistics to estimate `found`; if they are out of date, the choice goes wrong, and the remedy is to refresh the statistics, not to force the index."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+indices = ["por_dia", "por_dia_hora", "por_dono"]
+planos = [
+    "SEARCH visitas USING INDEX por_dia_hora (dia=? AND hora=?)",
+    "SCAN visitas",
+]
+gravacoes = 1000
+sobram = []
+economia = 0
+print(sobram, economia)
+'''
+solucao = '''
+indices = ["por_dia", "por_dia_hora", "por_dono"]
+planos = [
+    "SEARCH visitas USING INDEX por_dia_hora (dia=? AND hora=?)",
+    "SCAN visitas",
+]
+gravacoes = 1000
+usados = set()
+for plano in planos:
+    usados.update(plano.split())
+sobram = [indice for indice in indices if indice not in usados]
+economia = len(sobram) * gravacoes
+print(sobram, economia)
+'''
+nomes = { visitas = 'visits', por_dia = 'by_day', por_dia_hora = 'by_day_hour', gravacoes = 'writes', sobram = 'spare', economia = 'saving', usados = 'used' }
+[[exercicios.casos]]
+espera = { sobram = '["por_dia", "por_dono"]', economia = '2000' }
+[[exercicios.casos]]
+da = { planos = '["SCAN visitas"]', gravacoes = '10' }
+espera = { sobram = '["por_dia", "por_dia_hora", "por_dono"]', economia = '30' }
+[[exercicios.casos]]
+da = { indices = '["por_dono"]', planos = '["SEARCH visitas USING INDEX por_dono (dono=?)"]' }
+espera = { sobram = '[]', economia = '0' }
+[exercicios.pt]
+titulo = "Os índices que só cobram"
+pedido = "`planos` traz os planos das consultas de um mês. Guarde em `sobram` os índices que nenhum plano usou e, em `economia`, quantas gravações em índice deixariam de existir sem eles. Cada gravação na tabela atualiza cada índice uma vez."
+dica = "Cuidado: o texto `por_dia` está dentro de `por_dia_hora`. Separe o plano em palavras antes de procurar."
+explica = "Procurar por pedaço de texto diria que `por_dia` está em uso, e ele ficaria cobrando para sempre. Antes de apagar um índice de verdade, olhe um período completo: o do fechamento anual pode passar onze meses parado. E um índice `UNIQUE` protege uma regra, mesmo que nenhuma consulta o use."
+[exercicios.en]
+titulo = "The indexes that only cost"
+pedido = "`plans` holds the plans of a month of queries. Store in `spare` the indexes that no plan used and, in `saving`, how many index writes would go away without them. Each write to the table updates each index once."
+dica = "Careful: the text `by_day` is inside `by_day_hour`. Split the plan into words before you search."
+explica = "Searching for a piece of text would say that `by_day` is in use, and it would go on costing you for ever. Before you drop a real index, look at a complete period: the one for the annual close may sit idle for eleven months. And a `UNIQUE` index protects a rule, even if no query uses it."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+livros = [("Torto Arado", 2019), ("Vidas Secas", 1938), ("Quarto de Despejo", 1960)]
+'''
+solucao = '''
+livros = [("Torto Arado", 2019), ("Vidas Secas", 1938), ("Quarto de Despejo", 1960)]
+indice = {}
+for posicao, (titulo, ano) in enumerate(livros):
+    indice.setdefault(titulo, []).append(posicao)
+
+
+def procurar(titulo):
+    achadas = [livros[posicao] for posicao in indice.get(titulo, [])]
+    return achadas, len(achadas)
+
+
+print(procurar("Vidas Secas"))
+'''
+nomes = { livros = 'books', titulo = 'title', ano = 'year', procurar = 'look_up' }
+[[exercicios.casos]]
+espera = { 'procurar("Vidas Secas")' = '([("Vidas Secas", 1938)], 1)', 'procurar("Dom Casmurro")' = '([], 0)' }
+[[exercicios.casos]]
+da = { livros = '[("Torto Arado", 2019), ("Vidas Secas", 1938), ("Torto Arado", 2021)]' }
+espera = { 'procurar("Torto Arado")' = '([("Torto Arado", 2019), ("Torto Arado", 2021)], 2)' }
+[[exercicios.casos]]
+da = { livros = '[]' }
+espera = { 'procurar("Torto Arado")' = '([], 0)' }
+[exercicios.pt]
+titulo = "Desafio: seu próprio índice"
+pedido = "Monte um índice por título e escreva `procurar(titulo)`. Ela devolve uma tupla: a lista de livros com aquele título, na ordem da tabela, e quantas linhas de `livros` foram lidas. A função não pode percorrer a tabela."
+dica = "O índice é um dicionário: título para lista de posições. Quem foi lido é só quem foi achado."
+explica = "Você fez um índice de dispersão, em inglês *hash index*: ótimo para igualdade e inútil para \"títulos que começam com V\", porque ele não guarda ordem. Por isso a árvore é o tipo padrão nos bancos: ela atende os dois casos."
+[exercicios.en]
+titulo = "Challenge: your own index"
+pedido = "Build an index by title and write `look_up(title)`. It returns a tuple: the list of books with that title, in table order, and how many rows of `books` were read. The function may not go through the table."
+dica = "The index is a dictionary: title to list of positions. The rows read are only the rows found."
+explica = "You made a hash index: great for equality and useless for \"titles starting with V\", because it does not keep any order. That is why a tree is the default type in databases: it handles both cases."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+from bisect import bisect_left, bisect_right
+
+produtos = [("mel", 30), ("sal", 4), ("queijo", 45), ("arroz", 28), ("feijão", 12)]
+'''
+solucao = '''
+from bisect import bisect_left, bisect_right
+
+produtos = [("mel", 30), ("sal", 4), ("queijo", 45), ("arroz", 28), ("feijão", 12)]
+indice = sorted((preco, posicao) for posicao, (nome, preco) in enumerate(produtos))
+precos = [preco for preco, posicao in indice]
+
+
+def entre(menor, maior):
+    trecho = indice[bisect_left(precos, menor):bisect_right(precos, maior)]
+    return [produtos[posicao][0] for preco, posicao in trecho], len(trecho)
+
+
+print(entre(12, 30))
+'''
+nomes = { produtos = 'products', mel = 'honey', sal = 'salt', queijo = 'cheese', arroz = 'rice', preco = 'price', precos = 'prices', nome = 'name', entre = 'between', menor = 'low_price', maior = 'high_price', trecho = 'stretch', 'feijão' = 'beans' }
+[[exercicios.casos]]
+espera = { 'entre(12, 30)' = '(["feijão", "arroz", "mel"], 3)', 'entre(5, 11)' = '([], 0)', 'entre(0, 99)[1]' = '5' }
+[[exercicios.casos]]
+da = { produtos = '[("mel", 7), ("sal", 7), ("arroz", 8)]' }
+espera = { 'entre(7, 7)' = '(["mel", "sal"], 2)' }
+[[exercicios.casos]]
+da = { produtos = '[]' }
+espera = { 'entre(0, 10)' = '([], 0)' }
+[exercicios.pt]
+titulo = "Desafio: busca por faixa de preço"
+pedido = "Escreva `entre(menor, maior)`, com as duas pontas incluídas. Ela devolve os nomes, do mais barato ao mais caro, e quantas linhas foram lidas. Monte uma vez um índice ordenado por preço e use `bisect` para achar o começo e o fim do trecho. Com preços iguais, vale a ordem da tabela."
+dica = "Ordene pares de preço e posição. `bisect_left` acha onde a faixa começa, e `bisect_right`, onde ela termina."
+explica = "Em um índice ordenado, uma faixa é um trecho contínuo: duas buscas acham as pontas, e o banco lê só o miolo. A faixa que pega tudo leu as cinco linhas, e nesse caso o índice não poupou nada. Filtro que descarta pouco é filtro que não paga o índice."
+[exercicios.en]
+titulo = "Challenge: search by price range"
+pedido = "Write `between(low_price, high_price)`, with both ends included. It returns the names, from cheapest to dearest, and how many rows were read. Build an index sorted by price once and use `bisect` to find the start and the end of the stretch. When prices are equal, keep table order."
+dica = "Sort pairs of price and position. `bisect_left` finds where the range starts, and `bisect_right` where it ends."
+explica = "In a sorted index, a range is one continuous stretch: two searches find the ends, and the database reads only what is in between. The range that takes in everything read all five rows, and there the index saved nothing. A filter that discards little does not pay for its index."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "704. Binary Search"
+url = "https://leetcode.com/problems/binary-search/"
+nivel = 1
+pt = "O exercício 4 desta página: a busca que divide ao meio."
+en = "Exercise 4 on this page: the search that divides in half."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "35. Search Insert Position"
+url = "https://leetcode.com/problems/search-insert-position/"
+nivel = 1
+pt = "Achar onde um valor novo entraria no índice ordenado."
+en = "Find where a new value would go in a sorted index."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "34. Find First and Last Position of Element in Sorted Array"
+url = "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/"
+nivel = 2
+pt = "As duas pontas de um trecho com valores iguais, como em um índice com repetição."
+en = "Both ends of a stretch of equal values, as in an index with repeats."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "700. Search in a Binary Search Tree"
+url = "https://leetcode.com/problems/search-in-a-binary-search-tree/"
+nivel = 1
+pt = "Descer uma árvore ordenada, um degrau por vez."
+en = "Go down a sorted tree, one level at a time."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "938. Range Sum of BST"
+url = "https://leetcode.com/problems/range-sum-of-bst/"
+nivel = 2
+pt = "Somar uma faixa sem visitar os ramos que ficam fora dela."
+en = "Add up a range without visiting the branches outside it."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2080. Range Frequency Queries"
+url = "https://leetcode.com/problems/range-frequency-queries/"
+nivel = 3
+pt = "Montar um índice de posições uma vez e responder muitas perguntas."
+en = "Build an index of positions once and answer many questions."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1268. Search Suggestions System"
+url = "https://leetcode.com/problems/search-suggestions-system/"
+nivel = 2
+pt = "Busca pelo começo da palavra, que a ordem do índice permite."
+en = "Search by the start of a word, which index order makes possible."
+[[katas]]
+plataforma = "Exercism"
+titulo = "Binary Search"
+url = "https://exercism.org/tracks/python/exercises/binary-search"
+nivel = 1
+pt = "A mesma busca, com testes prontos e mentoria."
+en = "The same search, with ready-made tests and mentoring."
+[[katas]]
+plataforma = "Exercism"
+titulo = "Binary Search Tree"
+url = "https://exercism.org/tracks/python/exercises/binary-search-tree"
+nivel = 2
+pt = "Construir a árvore, inserir e percorrer em ordem."
+en = "Build the tree, insert into it and walk it in order."
+[[katas]]
+plataforma = "Rosalind"
+titulo = "Binary Search"
+url = "https://rosalind.info/problems/bins/"
+nivel = 2
+pt = "Milhares de buscas na mesma lista ordenada."
+en = "Thousands of searches in the same sorted list."
+[[katas]]
+plataforma = "CSES"
+titulo = "Concert Tickets"
+url = "https://cses.fi/problemset/task/1091"
+nivel = 3
+pt = "Achar o maior preço que cabe, em uma lista que muda a cada compra."
+en = "Find the highest price that fits, in a list that changes with each purchase."
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Climbing the Leaderboard"
+url = "https://www.hackerrank.com/challenges/climbing-the-leaderboard/problem"
+nivel = 2
+pt = "Uma lista ordenada, muitas consultas: varrer a cada vez não cabe no tempo."
+en = "One sorted list, many queries: scanning each time does not fit the limit."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Binary search tree validation"
+url = "https://www.codewars.com/kata/588534713472944a9e000029"
+nivel = 2
+pt = "Conferir se a árvore está mesmo em ordem, sem o que a busca erra."
+en = "Check that the tree really is in order; without that, the search goes wrong."

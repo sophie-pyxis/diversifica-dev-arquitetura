@@ -1,0 +1,949 @@
+[nomes]
+banco = "database"
+pessoa = "person"
+pessoas = "people"
+recado = "message"
+recados = "messages"
+titulo = "title"
+texto = "text"
+ana = "ana"
+bia = "bia"
+Ana = "Ana"
+Bia = "Bia"
+Caio = "Caio"
+codigo = "code"
+codigos = "codes"
+turma = "class_group"
+vagas = "places"
+nome = "name"
+dados = "data"
+erro = "error"
+erros = "errors"
+pedido = "request"
+pedidos = "requests"
+campo = "field"
+motivo = "reason"
+agora = "now"
+responder = "respond"
+dona = "owner"
+prova = "exam"
+festa = "party"
+senha = "password"
+buscar = "search"
+pagina = "page"
+depois = "after"
+tamanho = "size"
+nota = "mark"
+notas = "marks"
+entrar = "sign_in"
+linha = "row"
+linhas = "rows"
+resultado = "result"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+notas = {1: {"dona": "ana", "valor": 9}, 2: {"dona": "bia", "valor": 6}}
+
+def responder(pessoa, numero):
+    return 200
+
+print(responder("ana", 1), responder("ana", 2), responder(None, 1))
+'''
+solucao = '''
+notas = {1: {"dona": "ana", "valor": 9}, 2: {"dona": "bia", "valor": 6}}
+
+def responder(pessoa, numero):
+    if pessoa is None:
+        return 401
+    nota = notas.get(numero)
+    if nota is None or nota["dona"] != pessoa:
+        return 404
+    return 200
+
+print(responder("ana", 1), responder("ana", 2), responder(None, 1))
+'''
+nomes = { valor = "value", numero = "number" }
+[[exercicios.casos]]
+espera = { 'responder("ana", 1)' = '200', 'responder("bia", 2)' = '200' }
+[[exercicios.casos]]
+espera = { 'responder("ana", 2)' = '404', 'responder("ana", 7)' = '404' }
+[[exercicios.casos]]
+espera = { 'responder(None, 1)' = '401', 'responder(None, 7)' = '401' }
+[exercicios.pt]
+titulo = "Qual código para cada caso?"
+pedido = "Sem pessoa conhecida, 401. Nota que não existe, ou que é de outra pessoa, 404. No resto, 200. Faça `responder` escolher."
+dica = "Pergunte primeiro quem é. Só depois procure a nota e compare a `dona`."
+explica = "A nota 7 não existe, e a 2 é de Bia, mas Ana recebe a mesma resposta: assim ela não descobre quais números existem. Quem não entrou recebe 401 até para a nota 7, pelo mesmo motivo. Assuntos: códigos do HTTP, sessão e permissão por objeto."
+[exercicios.en]
+titulo = "Which code for each case?"
+pedido = "With no known person, 401. A mark that does not exist, or that belongs to somebody else, 404. Otherwise, 200. Make `respond` choose."
+dica = "Ask first who it is. Only then look for the mark and compare the `owner`."
+explica = "Mark 7 does not exist, and mark 2 is Bia's, but Ana gets the same response: that way she cannot find out which numbers exist. Whoever has not signed in gets 401 even for mark 7, for the same reason. Topics: HTTP status codes, sessions and permission on each object."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE recado (id INTEGER PRIMARY KEY, dona TEXT, titulo TEXT)")
+banco.execute("INSERT INTO recado VALUES (1, 'ana', 'prova'), (2, 'ana', 'festa'), (3, 'bia', 'prova final')")
+
+def buscar(pessoa, texto):
+    consulta = f"SELECT titulo FROM recado WHERE dona = '{pessoa}' AND titulo LIKE '%{texto}%'"
+    linhas = banco.execute(consulta)
+    return [linha[0] for linha in linhas]
+
+print(buscar("ana", "prova"))
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE recado (id INTEGER PRIMARY KEY, dona TEXT, titulo TEXT)")
+banco.execute("INSERT INTO recado VALUES (1, 'ana', 'prova'), (2, 'ana', 'festa'), (3, 'bia', 'prova final')")
+
+def buscar(pessoa, texto):
+    consulta = "SELECT titulo FROM recado WHERE dona = ? AND titulo LIKE ? ORDER BY id"
+    linhas = banco.execute(consulta, (pessoa, f"%{texto}%"))
+    return [linha[0] for linha in linhas]
+
+print(buscar("ana", "prova"))
+'''
+nomes = { consulta = "query", final = "final", "d'água" = "o'clock" }
+[[exercicios.casos]]
+espera = { 'buscar("ana", "prova")' = '["prova"]', 'buscar("ana", "")' = '["prova", "festa"]' }
+[[exercicios.casos]]
+espera = { "buscar(\"ana\", \"' OR 1=1 --\")" = '[]' }
+[[exercicios.casos]]
+espera = { "buscar(\"bia\", \"d'água\")" = '[]' }
+[exercicios.pt]
+titulo = "A busca que mostra o que não devia"
+pedido = "Quem procura por `' OR 1=1 --` recebe os recados de todo mundo. Reescreva a consulta com `?` nos dois valores e devolva em ordem de `id`."
+dica = "O sinal de porcentagem faz parte do valor, e não da consulta: monte `f\"%{texto}%\"` e passe como parâmetro."
+explica = "O último caso é de uma pessoa sem má intenção: um apóstrofo no texto quebrava a consulta. Injeção e erro com apóstrofo são o mesmo defeito. Um detalhe que o `?` não resolve: quem digita `%` ainda usa o curinga do `LIKE`, mas só dentro dos próprios recados. Assuntos: consulta com parâmetro e permissão."
+[exercicios.en]
+titulo = "The search that shows what it should not"
+pedido = "Whoever searches for `' OR 1=1 --` gets everyone's messages. Rewrite the query with `?` for both values and return them in order of `id`."
+dica = "The percent sign is part of the value, not of the query: build `f\"%{text}%\"` and pass it as a parameter."
+explica = "The last case is a person with no bad intent: an apostrophe in the text broke the query. Injection and the apostrophe error are the same fault. One detail that `?` does not solve: whoever types `%` still uses the `LIKE` wildcard, but only within their own messages. Topics: parameterised queries and permission."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE recado (id INTEGER PRIMARY KEY)")
+banco.executemany("INSERT INTO recado VALUES (?)", [(1,), (2,), (5,), (9,)])
+
+def pagina(depois, tamanho):
+    consulta = "SELECT id FROM recado ORDER BY id LIMIT ? OFFSET ?"
+    return [linha[0] for linha in banco.execute(consulta, (tamanho, depois))]
+
+print(pagina(0, 2), pagina(2, 2))
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE recado (id INTEGER PRIMARY KEY)")
+banco.executemany("INSERT INTO recado VALUES (?)", [(1,), (2,), (5,), (9,)])
+
+def pagina(depois, tamanho):
+    consulta = "SELECT id FROM recado WHERE id > ? ORDER BY id LIMIT ?"
+    return [linha[0] for linha in banco.execute(consulta, (depois, tamanho))]
+
+print(pagina(0, 2), pagina(2, 2))
+'''
+nomes = { consulta = "query" }
+[[exercicios.casos]]
+espera = { 'pagina(0, 2)' = '[1, 2]', 'pagina(2, 2)' = '[5, 9]' }
+[[exercicios.casos]]
+espera = { 'pagina(5, 2)' = '[9]', 'pagina(9, 2)' = '[]' }
+[[exercicios.casos]]
+espera = { '(banco.execute("DELETE FROM recado WHERE id = 1"), pagina(2, 2))[1]' = '[5, 9]' }
+[exercicios.pt]
+titulo = "A próxima página, mesmo com mudança"
+pedido = "`pagina` recebe o último `id` visto e deve trazer os seguintes. Ela usa `OFFSET`, que conta linhas puladas, e falha quando os números têm buracos. Troque por um cursor."
+dica = "O cursor vira uma condição: só ids maiores que o último visto. A ordem dos parâmetros muda junto."
+explica = "No último caso, alguém apagou o recado 1 entre as duas páginas, e nada se perdeu. Com `OFFSET`, a lista andaria uma casa e o 5 seria pulado. O banco também trabalha menos: vai direto ao ponto pelo índice, sem contar o que pulou. Assuntos: paginação e consulta com parâmetro."
+[exercicios.en]
+titulo = "The next page, even when things change"
+pedido = "`page` receives the last `id` seen and should bring the following ones. It uses `OFFSET`, which counts skipped rows, and it fails when the numbers have gaps. Replace it with a cursor."
+dica = "The cursor becomes a condition: only ids greater than the last one seen. The order of the parameters changes with it."
+explica = "In the last case, somebody deleted message 1 between the two pages, and nothing was lost. With `OFFSET`, the list would shift by one and 5 would be skipped. The database also works less: it goes straight to the spot through the index, without counting what it skipped. Topics: pagination and parameterised queries."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE turma (nome TEXT PRIMARY KEY, vagas INTEGER CHECK (vagas >= 0))")
+banco.execute("INSERT INTO turma VALUES ('coral', 1), ('teatro', 0)")
+banco.commit()
+
+def trocar(sai, entra):
+    try:
+        banco.execute("UPDATE turma SET vagas = vagas + 1 WHERE nome = ?", (sai,))
+        banco.execute("UPDATE turma SET vagas = vagas - 1 WHERE nome = ?", (entra,))
+        return 200
+    except sqlite3.IntegrityError:
+        return 409
+
+def vagas():
+    return dict(banco.execute("SELECT nome, vagas FROM turma"))
+
+print(trocar("coral", "teatro"), vagas())
+'''
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE turma (nome TEXT PRIMARY KEY, vagas INTEGER CHECK (vagas >= 0))")
+banco.execute("INSERT INTO turma VALUES ('coral', 1), ('teatro', 0)")
+banco.commit()
+
+def trocar(sai, entra):
+    try:
+        with banco:
+            banco.execute("UPDATE turma SET vagas = vagas + 1 WHERE nome = ?", (sai,))
+            banco.execute("UPDATE turma SET vagas = vagas - 1 WHERE nome = ?", (entra,))
+        return 200
+    except sqlite3.IntegrityError:
+        return 409
+
+def vagas():
+    return dict(banco.execute("SELECT nome, vagas FROM turma"))
+
+print(trocar("coral", "teatro"), vagas())
+'''
+nomes = { trocar = "swap", sai = "leaves", entra = "joins", coral = "choir", teatro = "drama" }
+[[exercicios.casos]]
+espera = { 'vagas()' = '{"coral": 1, "teatro": 0}' }
+[[exercicios.casos]]
+espera = { 'trocar("teatro", "coral")' = '200', 'vagas()' = '{"coral": 0, "teatro": 1}' }
+[[exercicios.casos]]
+espera = { '[trocar("coral", "teatro") for _ in range(3)]' = '[409, 409, 409]', 'vagas()' = '{"coral": 1, "teatro": 0}' }
+[exercicios.pt]
+titulo = "Trocar de turma, ou ficar onde está"
+pedido = "Ao trocar do coral para o teatro, que está cheio, a resposta é 409, mas o coral ganha uma vaga que não existe. Faça as duas mudanças valerem juntas ou não valerem."
+dica = "O `with banco:` confirma no fim ou desfaz tudo se houver erro. Ele fica dentro do `try`."
+explica = "O `CHECK` barrou só o segundo comando, e o primeiro já estava feito. A restrição protege uma linha; a transação protege o conjunto. Com três tentativas, o defeito criaria três vagas falsas. O 409 diz que o pedido está bem escrito e bate com o estado atual. Assuntos: transação, restrição e códigos."
+[exercicios.en]
+titulo = "Swap groups, or stay where you are"
+pedido = "When swapping from the choir to drama, which is full, the response is 409, but the choir gains a place that does not exist. Make the two changes count together or not at all."
+dica = "`with database:` confirms at the end or undoes everything if there is an error. It goes inside the `try`."
+explica = "The `CHECK` stopped only the second command, and the first was already done. The constraint protects one row; the transaction protects the set. With three attempts, the fault would create three false places. 409 says that the request is well written and clashes with the current state. Topics: transactions, constraints and status codes."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+registro = []
+
+def responder(pedido, acao):
+    try:
+        return 200, acao()
+    except Exception as erro:
+        return 500, {"erro": str(erro)}
+
+def negar():
+    raise PermissionError("a tabela notas é da direção")
+
+def quebrar():
+    raise RuntimeError("senha do banco: k9")
+
+print(responder("r-1", lambda: "ok"), responder("r-2", negar))
+'''
+solucao = '''
+registro = []
+
+def responder(pedido, acao):
+    try:
+        return 200, acao()
+    except PermissionError:
+        return 403, {"erro": "sem permissão"}
+    except Exception as erro:
+        registro.append((pedido, str(erro)))
+        return 500, {"erro": "falha interna", "pedido": pedido}
+
+def negar():
+    raise PermissionError("a tabela notas é da direção")
+
+def quebrar():
+    raise RuntimeError("senha do banco: k9")
+
+print(responder("r-1", lambda: "ok"), responder("r-2", negar))
+'''
+nomes = { registro = "record", acao = "action", negar = "deny", quebrar = "break_down", "sem permissão" = "no permission", "falha interna" = "internal failure", "a tabela notas é da direção" = "the marks table belongs to the head", "senha do banco: k9" = "database password: k9" }
+[[exercicios.casos]]
+espera = { 'responder("r-1", lambda: "ok")' = '(200, "ok")', registro = '[]' }
+[[exercicios.casos]]
+espera = { 'responder("r-2", negar)' = '(403, {"erro": "sem permissão"})', registro = '[]' }
+[[exercicios.casos]]
+espera = { 'responder("r-3", quebrar)' = '(500, {"erro": "falha interna", "pedido": "r-3"})', registro = '[("r-3", "senha do banco: k9")]' }
+[exercicios.pt]
+titulo = "O erro que contava segredos"
+pedido = "A resposta de erro repete o texto da exceção para quem chamou. `PermissionError` deve virar 403 com `\"sem permissão\"`. Qualquer outro erro vira 500 com `\"falha interna\"` e o identificador do pedido, e o texto vai para `registro`."
+dica = "O `except` mais específico vem antes. No outro, guarde `(pedido, str(erro))` em `registro` antes de responder."
+explica = "Quem chama recebe um número para informar ao suporte, e a equipe acha o detalhe pelo mesmo número. O 403 cabe aqui porque a pessoa já entrou. Repare que o registro ficou com uma senha: o conserto de verdade é ela nunca entrar no texto do erro. Assuntos: erros da API, permissão e log."
+[exercicios.en]
+titulo = "The error that told secrets"
+pedido = "The error response repeats the exception text to the caller. `PermissionError` should become 403 with `\"no permission\"`. Any other error becomes 500 with `\"internal failure\"` and the request identifier, and the text goes to `record`."
+dica = "The more specific `except` comes first. In the other one, store `(request, str(error))` in `record` before responding."
+explica = "The caller gets a number to quote to support, and the team finds the detail through the same number. 403 fits here because the person has already signed in. Notice that the record ended up with a password: the real repair is that it never enters the error text. Topics: API errors, permission and logs."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import hashlib
+
+def resumir(codigo):
+    return hashlib.sha256(codigo.encode()).hexdigest()
+
+sessoes = {
+    resumir("s-ana"): {"pessoa": "ana", "vence": 100},
+    resumir("s-bia"): {"pessoa": "bia", "vence": 500},
+}
+
+def quem(codigo, agora):
+    return sessoes[resumir(codigo)]["pessoa"]
+
+print(quem("s-ana", 50), quem("s-bia", 50))
+'''
+solucao = '''
+import hashlib
+
+def resumir(codigo):
+    return hashlib.sha256(codigo.encode()).hexdigest()
+
+sessoes = {
+    resumir("s-ana"): {"pessoa": "ana", "vence": 100},
+    resumir("s-bia"): {"pessoa": "bia", "vence": 500},
+}
+
+def quem(codigo, agora):
+    sessao = sessoes.get(resumir(codigo))
+    if sessao is None or agora >= sessao["vence"]:
+        return None
+    return sessao["pessoa"]
+
+print(quem("s-ana", 50), quem("s-bia", 50))
+'''
+nomes = { resumir = "digest", sessoes = "sessions", sessao = "session", vence = "expires", quem = "who" }
+[[exercicios.casos]]
+espera = { 'quem("s-ana", 50)' = '"ana"', 'quem("s-ana", 99)' = '"ana"' }
+[[exercicios.casos]]
+espera = { 'quem("s-ana", 100)' = 'None', 'quem("s-bia", 100)' = '"bia"' }
+[[exercicios.casos]]
+espera = { 'quem("s-rui", 0)' = 'None', 'quem("", 0)' = 'None' }
+[exercicios.pt]
+titulo = "A sessão que venceu"
+pedido = "`quem` aceita sessão vencida e para com `KeyError` se o código não existe. Devolva `None` nos dois casos. No instante de `vence`, ela já não vale."
+dica = "Troque os colchetes por `get`. Depois compare `agora` com `vence`."
+explica = "Só o resumo do código fica guardado: quem copiar a tabela não consegue entrar com ela. O SHA-256 serve aqui porque o código da sessão é longo e sorteado, sem lista de palpites para testar. Para senha, escolhida por gente, ele é rápido demais. Assuntos: sessão, resumo criptográfico e prazo."
+[exercicios.en]
+titulo = "The session that expired"
+pedido = "`who` accepts an expired session and stops with `KeyError` if the code does not exist. Return `None` in both cases. At the instant of `expires`, it is no longer valid."
+dica = "Replace the square brackets with `get`. Then compare `now` with `expires`."
+explica = "Only the digest of the code is stored: whoever copies the table cannot sign in with it. SHA-256 works here because a real session code is long and random, with no list of guesses to try. For passwords, chosen by people, it is too fast. Topics: sessions, cryptographic digests and expiry."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def validar(dados):
+    erros = []
+    if not str(dados.get("nome", "")).strip():
+        return ["nome"]
+    if dados.get("nota") > 10:
+        return ["nota"]
+    return erros
+
+print(validar({"nome": "Ana", "nota": 9}))
+'''
+solucao = '''
+def validar(dados):
+    erros = []
+    if not str(dados.get("nome", "")).strip():
+        erros.append("nome")
+    nota = dados.get("nota")
+    if type(nota) not in (int, float) or not 0 <= nota <= 10:
+        erros.append("nota")
+    return erros
+
+print(validar({"nome": "Ana", "nota": 9}))
+'''
+nomes = { validar = "validate" }
+[[exercicios.casos]]
+espera = { 'validar({"nome": "Ana", "nota": 9})' = '[]', 'validar({"nome": "Ana", "nota": 0})' = '[]' }
+[[exercicios.casos]]
+espera = { 'validar({"nome": "  ", "nota": 11})' = '["nome", "nota"]', 'validar({})' = '["nome", "nota"]' }
+[[exercicios.casos]]
+espera = { 'validar({"nome": "Bia", "nota": "9"})' = '["nota"]', 'validar({"nome": "Bia", "nota": True})' = '["nota"]', 'validar({"nome": "Bia", "nota": -1})' = '["nota"]' }
+[exercicios.pt]
+titulo = "Contar todos os erros de uma vez"
+pedido = "`validar` para no primeiro erro e quebra se a nota faltar ou for texto. Devolva a lista de todos os campos com problema. A nota precisa ser `int` ou `float`, de 0 a 10."
+dica = "Em vez de `return`, acrescente a `erros` e siga em frente. Confira o tipo da nota antes de comparar o tamanho."
+explica = "Quem preenche um formulário prefere saber dos dois erros juntos. O `True` é uma armadilha do Python: ele conta como o número 1, e `isinstance(True, int)` responde sim. Por isso a solução usa `type`. O Pydantic faz esse trabalho por você, com regras declaradas. Assuntos: validação e erros da API."
+[exercicios.en]
+titulo = "Report every error at once"
+pedido = "`validate` stops at the first error and breaks if the mark is missing or is text. Return the list of all the fields with a problem. The mark must be an `int` or a `float`, from 0 to 10."
+dica = "Instead of `return`, append to `errors` and carry on. Check the type of the mark before you compare its size."
+explica = "Whoever fills in a form prefers to hear about both errors together. `True` is a Python trap: it counts as the number 1, and `isinstance(True, int)` says yes. That is why the solution uses `type`. Pydantic does this work for you, with declared rules. Topics: validation and API errors."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import asyncio
+import sqlite3
+
+pessoas = ["Ana", "Bia", "Caio"]
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE turma (vagas INTEGER)")
+banco.execute("INSERT INTO turma VALUES (1)")
+codigos = {}
+
+async def matricular(pessoa):
+    vagas = banco.execute("SELECT vagas FROM turma").fetchone()[0]
+    await asyncio.sleep(0)
+    if vagas > 0:
+        banco.execute("UPDATE turma SET vagas = ?", (vagas - 1,))
+        codigos[pessoa] = 201
+    else:
+        codigos[pessoa] = 409
+
+async def servico():
+    await asyncio.gather(*[matricular(pessoa) for pessoa in pessoas])
+
+asyncio.run(servico())
+restam = banco.execute("SELECT vagas FROM turma").fetchone()[0]
+print(codigos, restam)
+'''
+solucao = '''
+import asyncio
+import sqlite3
+
+pessoas = ["Ana", "Bia", "Caio"]
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE turma (vagas INTEGER)")
+banco.execute("INSERT INTO turma VALUES (1)")
+codigos = {}
+
+async def matricular(pessoa):
+    await asyncio.sleep(0)
+    mudou = banco.execute("UPDATE turma SET vagas = vagas - 1 WHERE vagas > 0")
+    codigos[pessoa] = 201 if mudou.rowcount == 1 else 409
+
+async def servico():
+    await asyncio.gather(*[matricular(pessoa) for pessoa in pessoas])
+
+asyncio.run(servico())
+restam = banco.execute("SELECT vagas FROM turma").fetchone()[0]
+print(codigos, restam)
+'''
+nomes = { matricular = "enrol", servico = "service", mudou = "changed", restam = "left" }
+[[exercicios.casos]]
+espera = { codigos = '{"Ana": 201, "Bia": 409, "Caio": 409}', restam = '0' }
+[[exercicios.casos]]
+da = { pessoas = '["Bia"]' }
+espera = { codigos = '{"Bia": 201}' }
+[[exercicios.casos]]
+da = { pessoas = '[]' }
+espera = { codigos = '{}', restam = '1' }
+[exercicios.pt]
+titulo = "Três pessoas na última vaga"
+pedido = "Há uma vaga, e as três recebem 201. O `await` no meio faz o papel de uma espera pela rede. Conserte com um só `UPDATE`, que confere e desconta ao mesmo tempo."
+dica = "Ponha a condição no `WHERE` do `UPDATE`. O `rowcount` do resultado diz se alguma linha mudou."
+explica = "Entre ler e gravar, as três viram a mesma vaga. O banco executa um `UPDATE` inteiro sem deixar outro entrar no meio, então a pergunta e a mudança viram uma coisa só. Uma trava em Python resolveria em um processo, e falharia com duas cópias do serviço. Assuntos: condição de corrida, banco e códigos."
+[exercicios.en]
+titulo = "Three people for the last place"
+pedido = "There is one place, and all three get 201. The `await` in the middle plays the part of waiting for the network. Fix it with a single `UPDATE`, which checks and takes away at the same time."
+dica = "Put the condition in the `WHERE` of the `UPDATE`. The `rowcount` of the result says whether any row changed."
+explica = "Between reading and writing, all three saw the same place. The database runs a whole `UPDATE` without letting another in halfway, so the question and the change become a single thing. A lock in Python would work within one process, and would fail with two copies of the service. Topics: race conditions, databases and status codes."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import hashlib
+import hmac
+import os
+
+VOLTAS = 1000
+
+def guardar(senha, sal=None):
+    sal = sal or os.urandom(16)
+    return sal, hashlib.pbkdf2_hmac("sha256", senha.encode(), sal, VOLTAS)
+
+def conferir(senha, guardado):
+    return guardar(senha) == guardado
+
+guardado = guardar("caju com sal")
+print(conferir("caju com sal", guardado))
+'''
+solucao = '''
+import hashlib
+import hmac
+import os
+
+VOLTAS = 1000
+
+def guardar(senha, sal=None):
+    sal = sal or os.urandom(16)
+    return sal, hashlib.pbkdf2_hmac("sha256", senha.encode(), sal, VOLTAS)
+
+def conferir(senha, guardado):
+    sal, esperado = guardado
+    return hmac.compare_digest(guardar(senha, sal)[1], esperado)
+
+guardado = guardar("caju com sal")
+print(conferir("caju com sal", guardado))
+'''
+nomes = { VOLTAS = "ROUNDS", guardar = "store", conferir = "check", guardado = "stored", sal = "salt", esperado = "expected", "caju com sal" = "salted cashew", caju = "cashew" }
+[[exercicios.casos]]
+espera = { 'conferir("caju com sal", guardado)' = 'True', 'conferir("caju", guardado)' = 'False' }
+[[exercicios.casos]]
+espera = { 'conferir("", guardado)' = 'False' }
+[[exercicios.casos]]
+espera = { 'guardar("caju") == guardar("caju")' = 'False', 'conferir("caju", guardar("caju"))' = 'True' }
+[exercicios.pt]
+titulo = "Ninguém consegue entrar"
+pedido = "A senha está certa, e `conferir` responde `False` para todo mundo. Descubra o que muda a cada chamada de `guardar` e conserte só `conferir`."
+dica = "Cada chamada sorteia um sal novo. Para comparar, use o sal que está em `guardado`."
+explica = "Tirar o sal faria o teste passar e deixaria duas pessoas com a mesma senha com o mesmo resumo. O `hmac.compare_digest` compara sem revelar, pelo tempo, quantos bytes combinaram. As mil voltas são só para o exercício rodar depressa: no serviço, use Argon2 ou scrypt, com o custo recomendado hoje. Assuntos: senha e sal."
+[exercicios.en]
+titulo = "Nobody can sign in"
+pedido = "The password is right, and `check` answers `False` to everyone. Find out what changes at each call of `store` and fix only `check`."
+dica = "Each call draws a new salt. To compare, use the salt that is in `stored`."
+explica = "Removing the salt would make the test pass and would leave two people with the same password with the same digest. `hmac.compare_digest` compares without revealing, through timing, how many bytes matched. The thousand rounds are only so that the exercise runs quickly: in the service, use Argon2 or scrypt, at the cost recommended today. Topics: passwords and salt."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+PERMITIDOS = {"nome", "apelido"}
+
+def atualizar(pessoa, dados):
+    return 200, pessoa | dados
+
+ana = {"id": 1, "nome": "Ana", "papel": "aluna"}
+print(atualizar(ana, {"apelido": "Aninha"}))
+'''
+solucao = '''
+PERMITIDOS = {"nome", "apelido"}
+
+def atualizar(pessoa, dados):
+    recusados = sorted(set(dados) - PERMITIDOS)
+    if recusados:
+        return 422, recusados
+    return 200, pessoa | dados
+
+ana = {"id": 1, "nome": "Ana", "papel": "aluna"}
+print(atualizar(ana, {"apelido": "Aninha"}))
+'''
+nomes = { PERMITIDOS = "ALLOWED", apelido = "nickname", atualizar = "update", recusados = "refused", papel = "role", aluna = "student", "direção" = "head", Aninha = "Annie" }
+[[exercicios.casos]]
+espera = { 'atualizar(ana, {"apelido": "Aninha"})' = '(200, {"id": 1, "nome": "Ana", "papel": "aluna", "apelido": "Aninha"})' }
+[[exercicios.casos]]
+espera = { 'atualizar(ana, {"papel": "direção"})' = '(422, ["papel"])', 'atualizar(ana, {"nome": "Bia", "papel": "direção", "id": 2})' = '(422, ["id", "papel"])' }
+[[exercicios.casos]]
+espera = { 'atualizar(ana, {})' = '(200, {"id": 1, "nome": "Ana", "papel": "aluna"})' }
+[exercicios.pt]
+titulo = "A aluna que virou diretora"
+pedido = "Ana edita o próprio perfil e envia também o campo `papel`. O serviço grava tudo. Aceite só os campos de `PERMITIDOS`. Se vier outro, devolva 422 e a lista dos recusados, em ordem alfabética, sem mudar nada."
+dica = "As chaves de um dicionário viram conjunto com `set(dados)`. A diferença entre conjuntos usa o sinal de menos."
+explica = "O login estava certo e a pessoa era a dona do perfil: a falha estava em qual campo ela podia mudar. O nome comum disso é atribuição em massa. Prefira uma lista do que é permitido: um campo novo nasce protegido. Com uma lista do que é proibido, ele nasce aberto. Assuntos: atualização, permissão e validação."
+[exercicios.en]
+titulo = "The student who became head"
+pedido = "Ana edits her own profile and also sends the `role` field. The service saves everything. Accept only the fields in `ALLOWED`. If another one comes, return 422 and the list of refused fields, in alphabetical order, changing nothing."
+dica = "The keys of a dictionary become a set with `set(data)`. The difference between sets uses the minus sign."
+explica = "The login was right and the person owned the profile: the fault was in which field she could change. The usual name for this is mass assignment. Prefer a list of what is allowed: a new field is born protected. With a list of what is forbidden, it is born open. Topics: updating, permission and validation."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+sessoes = {"s-1": "ana", "s-2": "bia"}
+notas = {1: {"dona": "ana", "valor": 9}, 2: {"dona": "bia", "valor": 6}}
+
+def ver(cabecalhos, numero):
+    return 200, notas[int(numero)]["valor"]
+
+print(ver({"Authorization": "Bearer s-1"}, "1"))
+'''
+solucao = '''
+sessoes = {"s-1": "ana", "s-2": "bia"}
+notas = {1: {"dona": "ana", "valor": 9}, 2: {"dona": "bia", "valor": 6}}
+
+def ver(cabecalhos, numero):
+    tipo, _, codigo = cabecalhos.get("Authorization", "").partition(" ")
+    pessoa = sessoes.get(codigo) if tipo == "Bearer" else None
+    if pessoa is None:
+        return 401, None
+    if not (numero.isascii() and numero.isdigit()):
+        return 422, None
+    nota = notas.get(int(numero))
+    if nota is None or nota["dona"] != pessoa:
+        return 404, None
+    return 200, nota["valor"]
+
+print(ver({"Authorization": "Bearer s-1"}, "1"))
+'''
+nomes = { sessoes = "sessions", valor = "value", numero = "number", ver = "view", cabecalhos = "headers", tipo = "scheme" }
+[[exercicios.casos]]
+espera = { 'ver({"Authorization": "Bearer s-1"}, "1")' = '(200, 9)', 'ver({"Authorization": "Bearer s-1"}, "2")' = '(404, None)' }
+[[exercicios.casos]]
+espera = { 'ver({}, "1")' = '(401, None)', 'ver({"Authorization": "s-1"}, "1")' = '(401, None)', 'ver({"Authorization": "Bearer s-9"}, "abc")' = '(401, None)' }
+[[exercicios.casos]]
+espera = { 'ver({"Authorization": "Bearer s-2"}, "abc")' = '(422, None)', 'ver({"Authorization": "Bearer s-2"}, "-1")' = '(422, None)', 'ver({"Authorization": "Bearer s-2"}, "7")' = '(404, None)' }
+[exercicios.pt]
+titulo = "A rota inteira, sem framework"
+pedido = "`numero` chega como texto, do endereço. Confira nesta ordem: sessão no cabeçalho `Authorization`, no formato `Bearer código` (401), número só com algarismos (422), nota existente e da pessoa (404). Devolva o código e o valor, ou `None`."
+dica = "O `partition(\" \")` separa a palavra `Bearer` do código. Para o número, combine `isascii` e `isdigit`."
+explica = "Aqui está o que o FastAPI fez por você na aula. Lá, a validação de `abc` acontece antes da sua função, então a ordem pode ser outra. A escolha do exercício revela menos: quem não entrou não aprende nem o formato aceito. Assuntos: cabeçalhos, sessão, validação, permissão e códigos."
+[exercicios.en]
+titulo = "The whole route, with no framework"
+pedido = "`number` arrives as text, from the address. Check in this order: a session in the `Authorization` header, in the format `Bearer code` (401), a number made only of digits (422), a mark that exists and belongs to the person (404). Return the code and the value, or `None`."
+dica = "`partition(\" \")` separates the word `Bearer` from the code. For the number, combine `isascii` and `isdigit`."
+explica = "Here is what FastAPI did for you in the lesson. There, `abc` is validated before your function, so the order may be different. The choice in this exercise reveals less: whoever has not signed in does not even learn the accepted format. Topics: headers, sessions, validation, permission and status codes."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import sqlite3
+
+MUDANCAS = [
+    "CREATE TABLE aluna (nome TEXT)",
+    "INSERT INTO aluna VALUES ('Ana')",
+    "ALTER TABLE aluna ADD COLUMN ativa INTEGER NOT NULL DEFAULT 1",
+]
+banco = sqlite3.connect(":memory:")
+
+def migrar(banco):
+    for comando in MUDANCAS:
+        banco.execute(comando)
+    return len(MUDANCAS)
+
+print(migrar(banco))
+'''
+solucao = '''
+import sqlite3
+
+MUDANCAS = [
+    "CREATE TABLE aluna (nome TEXT)",
+    "INSERT INTO aluna VALUES ('Ana')",
+    "ALTER TABLE aluna ADD COLUMN ativa INTEGER NOT NULL DEFAULT 1",
+]
+banco = sqlite3.connect(":memory:")
+
+def migrar(banco):
+    feitas = banco.execute("PRAGMA user_version").fetchone()[0]
+    for numero, comando in enumerate(MUDANCAS[feitas:], feitas + 1):
+        banco.execute(comando)
+        banco.execute(f"PRAGMA user_version = {numero}")
+        banco.commit()
+    return len(MUDANCAS) - feitas
+
+print(migrar(banco))
+'''
+nomes = { MUDANCAS = "CHANGES", aluna = "student", ativa = "active", migrar = "migrate", comando = "command", feitas = "done", numero = "number", paga = "paid" }
+[[exercicios.casos]]
+espera = { 'banco.execute("SELECT * FROM aluna").fetchall()' = '[("Ana", 1)]', 'migrar(banco)' = '0', 'banco.execute("SELECT count(*) FROM aluna").fetchone()[0]' = '1' }
+[[exercicios.casos]]
+espera = { '(MUDANCAS.append("ALTER TABLE aluna ADD COLUMN paga INTEGER"), migrar(banco))[1]' = '1', 'banco.execute("PRAGMA user_version").fetchone()[0]' = '4' }
+[exercicios.pt]
+titulo = "Rodar as migrações duas vezes"
+pedido = "O serviço chama `migrar` toda vez que liga, e a segunda partida quebra porque a tabela já existe. Use o número que o SQLite guarda em `PRAGMA user_version` para rodar só o que falta. Devolva quantas mudanças rodou."
+dica = "Leia o número e percorra `MUDANCAS` a partir dele. Depois de cada comando, grave o número novo."
+explica = "O `PRAGMA` não aceita `?`, e a f-string aqui é aceitável porque o número nasce no seu código, sem texto de fora. Uma mudança publicada nunca é editada: acrescenta-se outra no fim. A coluna nova tem valor padrão, então a aluna antiga continua válida. Assuntos: migração, SQLite e injeção."
+[exercicios.en]
+titulo = "Run the migrations twice"
+pedido = "The service calls `migrate` every time it starts, and the second start breaks because the table already exists. Use the number that SQLite keeps in `PRAGMA user_version` to run only what is missing. Return how many changes it ran."
+dica = "Read the number and go through `CHANGES` from there. After each command, save the new number."
+explica = "`PRAGMA` does not accept `?`, and the f-string is acceptable here because the number is born in your code, with no outside text. A published change is never edited: you add another at the end. The new column has a default, so the old student is still valid. Topics: migrations, SQLite and injection."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import sqlite3
+
+MAXIMO = 3
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE recado (id INTEGER PRIMARY KEY, dona TEXT)")
+banco.executemany("INSERT INTO recado VALUES (?, ?)", [(n, "bia" if n == 4 else "ana") for n in range(1, 8)])
+
+def listar(pessoa, depois=0, tamanho=MAXIMO):
+    consulta = "SELECT id FROM recado"
+    ids = [linha[0] for linha in banco.execute(consulta)]
+    return {"itens": ids, "proximo": None}
+
+print(listar("ana"))
+'''
+solucao = '''
+import sqlite3
+
+MAXIMO = 3
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE recado (id INTEGER PRIMARY KEY, dona TEXT)")
+banco.executemany("INSERT INTO recado VALUES (?, ?)", [(n, "bia" if n == 4 else "ana") for n in range(1, 8)])
+
+def listar(pessoa, depois=0, tamanho=MAXIMO):
+    tamanho = max(1, min(tamanho, MAXIMO))
+    consulta = "SELECT id FROM recado WHERE dona = ? AND id > ? ORDER BY id LIMIT ?"
+    ids = [linha[0] for linha in banco.execute(consulta, (pessoa, depois, tamanho + 1))]
+    itens = ids[:tamanho]
+    return {"itens": itens, "proximo": itens[-1] if len(ids) > tamanho else None}
+
+print(listar("ana"))
+'''
+nomes = { MAXIMO = "MAXIMUM", listar = "list_messages", consulta = "query", itens = "items", proximo = "next", caio = "caio" }
+[[exercicios.casos]]
+espera = { 'listar("ana")' = '{"itens": [1, 2, 3], "proximo": 3}', 'listar("ana", 3)' = '{"itens": [5, 6, 7], "proximo": None}' }
+[[exercicios.casos]]
+espera = { 'listar("bia")' = '{"itens": [4], "proximo": None}', 'listar("caio")' = '{"itens": [], "proximo": None}' }
+[[exercicios.casos]]
+espera = { 'listar("ana", 0, 1000)' = '{"itens": [1, 2, 3], "proximo": 3}', 'listar("ana", 0, 0)' = '{"itens": [1], "proximo": 1}' }
+[exercicios.pt]
+titulo = "Uma lista pronta para publicar"
+pedido = "`listar` devolve os recados de todos, sem limite. Traga só os da pessoa, depois do cursor. O tamanho fica entre 1 e `MAXIMO`. Em `proximo`, ponha o último `id` da página se houver mais, ou `None` se acabou."
+dica = "Peça ao banco um item a mais que o tamanho. Se ele vier, existe outra página, e esse item não aparece."
+explica = "O item extra evita um `COUNT` a cada página e evita o botão \"próxima\" que leva a uma página vazia, como na segunda página de Ana, que termina bem no fim. O limite máximo fica no servidor porque quem chama pode pedir um milhão. Assuntos: paginação, permissão, parâmetro e limite."
+[exercicios.en]
+titulo = "A list ready to publish"
+pedido = "`list_messages` returns everyone's messages, with no limit. Bring only the person's, after the cursor. The size stays between 1 and `MAXIMUM`. In `next`, put the last `id` of the page if there are more, or `None` if it is finished."
+dica = "Ask the database for one item more than the size. If it comes, there is another page, and that item is not shown."
+explica = "The extra item avoids a `COUNT` at each page and avoids the \"next\" button that leads to an empty page, as on Ana's second page, which ends exactly at the end. The maximum lives on the server because the caller can ask for a million. Topics: pagination, permission, parameters and limits."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+recados = {}
+
+def atender(metodo, caminho, pessoa, corpo=None):
+    return 501, None
+
+print(atender("POST", "/recados", "ana", "prova na sexta"))
+'''
+solucao = '''
+recados = {}
+
+def atender(metodo, caminho, pessoa, corpo=None):
+    if pessoa is None:
+        return 401, None
+    partes = caminho.strip("/").split("/")
+    if partes[0] != "recados" or len(partes) > 2:
+        return 404, None
+    if len(partes) == 1:
+        if metodo == "GET":
+            return 200, [numero for numero, x in recados.items() if x["dona"] == pessoa]
+        if metodo == "POST":
+            if not corpo:
+                return 422, None
+            numero = str(len(recados) + 1)
+            recados[numero] = {"dona": pessoa, "texto": corpo}
+            return 201, numero
+        return 405, None
+    recado = recados.get(partes[1])
+    if recado is None or recado["dona"] != pessoa:
+        return 404, None
+    if metodo == "GET":
+        return 200, recado["texto"]
+    return 405, None
+
+print(atender("POST", "/recados", "ana", "prova na sexta"))
+'''
+nomes = { atender = "handle", metodo = "method", caminho = "path", corpo = "body", partes = "parts", numero = "number", "prova na sexta" = "exam on Friday", oi = "hello" }
+[[exercicios.casos]]
+espera = { 'atender("GET", "/recados/1", "ana")' = '(200, "prova na sexta")', 'atender("GET", "/recados", "ana")' = '(200, ["1"])', 'atender("GET", "/recados", "bia")' = '(200, [])' }
+[[exercicios.casos]]
+espera = { 'atender("GET", "/recados/1", "bia")' = '(404, None)', 'atender("GET", "/recados/9", "ana")' = '(404, None)', 'atender("GET", "/oi", "ana")' = '(404, None)' }
+[[exercicios.casos]]
+espera = { 'atender("POST", "/recados", None, "oi")' = '(401, None)', 'atender("POST", "/recados", "bia", "")' = '(422, None)', 'atender("PUT", "/recados", "bia")' = '(405, None)', 'atender("DELETE", "/recados/1", "ana")' = '(405, None)' }
+[exercicios.pt]
+titulo = "Uma API de recados em uma função"
+pedido = "Escreva `atender(metodo, caminho, pessoa, corpo)`. `GET /recados` lista os números dos recados da pessoa, `POST /recados` cria e devolve 201 com o número em texto, `GET /recados/1` mostra o texto. Sem pessoa, 401. Corpo vazio, 422. Recado de outra pessoa ou caminho desconhecido, 404. Outro método, 405."
+dica = "Separe o caminho em partes pela barra. Uma parte é a coleção, duas partes são um recado. Confira a pessoa antes de tudo."
+explica = "O 405 diz que o endereço existe e aquele método não, e o HTTP pede que a resposta traga também o cabeçalho `Allow`. Contar o dicionário para numerar só funciona porque nada é apagado: com `DELETE`, dois recados poderiam ganhar o mesmo número. O banco resolve isso com a chave primária. Assuntos: métodos, códigos, recursos e permissão."
+[exercicios.en]
+titulo = "A messages API in one function"
+pedido = "Write `handle(method, path, person, body)`. `GET /messages` lists the numbers of the person's messages, `POST /messages` creates one and returns 201 with the number as text, `GET /messages/1` shows the text. With no person, 401. Empty body, 422. Somebody else's message or an unknown path, 404. Another method, 405."
+dica = "Split the path into parts at the slash. One part is the collection, two parts are one message. Check the person before anything else."
+explica = "405 says that the address exists and that method does not, and HTTP asks the response to carry the `Allow` header too. Counting the dictionary to number the messages only works because nothing is deleted: with `DELETE`, two messages could get the same number. The database solves this with the primary key. Topics: methods, status codes, resources and permission."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import sqlite3
+
+def preparar():
+    banco = sqlite3.connect(":memory:")
+    banco.executescript("""
+        CREATE TABLE sessao (codigo TEXT PRIMARY KEY, pessoa TEXT);
+        CREATE TABLE livro (id INTEGER PRIMARY KEY, titulo TEXT);
+        CREATE TABLE emprestimo (livro INTEGER UNIQUE, pessoa TEXT);
+        INSERT INTO sessao VALUES ('s-1', 'ana'), ('s-2', 'bia');
+        INSERT INTO livro VALUES (1, 'Vidas'), (2, 'Mapas'), (3, 'Rios');
+    """)
+    return banco
+
+def emprestar(banco, codigo, livro):
+    return 501
+
+def rodar(pedidos):
+    banco = preparar()
+    codigos = [emprestar(banco, codigo, livro) for codigo, livro in pedidos]
+    return codigos, banco.execute("SELECT livro, pessoa FROM emprestimo ORDER BY livro").fetchall()
+
+print(rodar([("s-1", 1), ("s-2", 1)]))
+'''
+solucao = '''
+import sqlite3
+
+def preparar():
+    banco = sqlite3.connect(":memory:")
+    banco.executescript("""
+        CREATE TABLE sessao (codigo TEXT PRIMARY KEY, pessoa TEXT);
+        CREATE TABLE livro (id INTEGER PRIMARY KEY, titulo TEXT);
+        CREATE TABLE emprestimo (livro INTEGER UNIQUE, pessoa TEXT);
+        INSERT INTO sessao VALUES ('s-1', 'ana'), ('s-2', 'bia');
+        INSERT INTO livro VALUES (1, 'Vidas'), (2, 'Mapas'), (3, 'Rios');
+    """)
+    return banco
+
+def emprestar(banco, codigo, livro):
+    sessao = banco.execute("SELECT pessoa FROM sessao WHERE codigo = ?", (codigo,)).fetchone()
+    if sessao is None:
+        return 401
+    if banco.execute("SELECT 1 FROM livro WHERE id = ?", (livro,)).fetchone() is None:
+        return 404
+    try:
+        with banco:
+            banco.execute("INSERT INTO emprestimo VALUES (?, ?)", (livro, sessao[0]))
+            consulta = "SELECT count(*) FROM emprestimo WHERE pessoa = ?"
+            if banco.execute(consulta, sessao).fetchone()[0] > 2:
+                raise ValueError("limite de dois livros")
+    except (sqlite3.IntegrityError, ValueError):
+        return 409
+    return 201
+
+def rodar(pedidos):
+    banco = preparar()
+    codigos = [emprestar(banco, codigo, livro) for codigo, livro in pedidos]
+    return codigos, banco.execute("SELECT livro, pessoa FROM emprestimo ORDER BY livro").fetchall()
+
+print(rodar([("s-1", 1), ("s-2", 1)]))
+'''
+nomes = { preparar = "set_up", sessao = "session", livro = "book", emprestimo = "loan", Vidas = "Lives", Mapas = "Maps", Rios = "Rivers", emprestar = "lend", consulta = "query", "limite de dois livros" = "limit of two books", rodar = "run" }
+[[exercicios.casos]]
+espera = { 'rodar([("s-1", 1), ("s-2", 1)])' = '([201, 409], [(1, "ana")])' }
+[[exercicios.casos]]
+espera = { 'rodar([("s-9", 1), ("s-1", 8)])' = '([401, 404], [])' }
+[[exercicios.casos]]
+espera = { 'rodar([("s-1", 1), ("s-1", 2), ("s-1", 3), ("s-2", 3)])' = '([201, 201, 409, 201], [(1, "ana"), (2, "ana"), (3, "bia")])' }
+[[exercicios.casos]]
+espera = { 'rodar([("s-1", 1), ("s-1", 1)])' = '([201, 409], [(1, "ana")])' }
+[exercicios.pt]
+titulo = "A biblioteca da escola"
+pedido = "Escreva `emprestar(banco, codigo, livro)`. Sessão desconhecida, 401. Livro que não existe, 404. Livro já emprestado, ou pessoa que passaria de dois livros, 409, sem deixar nada gravado. Se der certo, grave o empréstimo e devolva 201."
+dica = "Descubra a pessoa pela sessão. Deixe o `UNIQUE` recusar o livro repetido. Para o limite, conte dentro da transação e levante um erro se passar."
+explica = "O livro repetido é barrado pelo banco, mesmo com dois pedidos no mesmo instante. O limite de dois depende de várias linhas, e o `UNIQUE` não alcança isso. Aqui ele vale porque o SQLite aceita uma escrita por vez; em outros bancos, seria preciso travar a linha da pessoa. Assuntos: sessão, parâmetro, transação, restrição e códigos."
+[exercicios.en]
+titulo = "The school library"
+pedido = "Write `lend(database, code, book)`. Unknown session, 401. A book that does not exist, 404. A book already on loan, or a person who would go over two books, 409, leaving nothing saved. If it works, save the loan and return 201."
+dica = "Find the person through the session. Let `UNIQUE` refuse the repeated book. For the limit, count inside the transaction and raise an error if it goes over."
+explica = "The repeated book is stopped by the database, even with two requests at the same instant. The limit of two depends on several rows, and `UNIQUE` does not reach that far. It holds here because SQLite accepts one write at a time; in other databases, you would need to lock the person's row. Topics: sessions, parameters, transactions, constraints and status codes."
+
+[[katas]]
+plataforma = "Exercism"
+titulo = "REST API"
+url = "https://exercism.org/tracks/python/exercises/rest-api"
+nivel = 3
+pt = "API: rotas `GET` e `POST` sobre dados guardados, com contas entre pessoas."
+en = "API: `GET` and `POST` routes over stored data, with sums between people."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Issue Tracker"
+url = "https://www.freecodecamp.org/learn/quality-assurance/quality-assurance-projects/issue-tracker"
+nivel = 3
+pt = "API e banco: criar, filtrar, mudar e apagar, com testes seus. Pode ser feito com FastAPI."
+en = "API and database: create, filter, change and delete, with your own tests. You can build it with FastAPI."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Build JWT Protected Routes"
+url = "https://www.freecodecamp.org/learn/back-end-development-and-apis-v9/workshop-jwt-protected-routes/build-jwt-protected-routes"
+nivel = 2
+pt = "Identidade: rotas que só respondem a quem entrou. Em JavaScript."
+en = "Identity: routes that only answer people who have signed in. In JavaScript."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1797. Design Authentication Manager"
+url = "https://leetcode.com/problems/design-authentication-manager/"
+nivel = 2
+pt = "Identidade: sessões que vencem, com o relógio recebido como parâmetro, como no exercício 6."
+en = "Identity: sessions that expire, with the clock received as a parameter, as in exercise 6."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2043. Simple Bank System"
+url = "https://leetcode.com/problems/simple-bank-system/"
+nivel = 2
+pt = "Banco: a transferência que não pode ficar pela metade, como a troca do exercício 4."
+en = "Database: the transfer that must not stop halfway, like the swap in exercise 4."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1517. Find Users With Valid E-Mails"
+url = "https://leetcode.com/problems/find-users-with-valid-e-mails/"
+nivel = 1
+pt = "Validação, desta vez dentro da consulta. Em SQL."
+en = "Validation, this time inside the query. In SQL."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "182. Duplicate Emails"
+url = "https://leetcode.com/problems/duplicate-emails/"
+nivel = 1
+pt = "Banco: achar os repetidos que um `UNIQUE` teria barrado. Em SQL."
+en = "Database: find the repeats that a `UNIQUE` would have stopped. In SQL."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1410. HTML Entity Parser"
+url = "https://leetcode.com/problems/html-entity-parser/"
+nivel = 2
+pt = "Injeção: desfazer a troca de sinais que protege uma página."
+en = "Injection: undo the replacement of symbols that protects a page."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "PaginationHelper"
+url = "https://www.codewars.com/kata/515bb423de843ea99400000a"
+nivel = 2
+pt = "API: a conta das páginas, com índices que não existem."
+en = "API: the arithmetic of pages, with indexes that do not exist."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Roles and Permissions"
+url = "https://www.codewars.com/kata/53640a429c51d5d89f000770"
+nivel = 2
+pt = "Identidade: um papel que herda as permissões de outros. Em Ruby."
+en = "Identity: a role that inherits the permissions of others. In Ruby."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Validating UID"
+url = "https://www.hackerrank.com/challenges/validating-uid/problem"
+nivel = 1
+pt = "Validação: várias regras sobre o mesmo identificador."
+en = "Validation: several rules on the same identifier."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2020, day 4: Passport Processing"
+url = "https://adventofcode.com/2020/day/4"
+nivel = 2
+pt = "Validação: campos obrigatórios, um opcional e, na segunda parte, a regra de cada campo."
+en = "Validation: required fields, one optional and, in the second part, the rule for each field."

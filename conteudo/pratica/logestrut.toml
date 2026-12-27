@@ -1,0 +1,887 @@
+[nomes]
+pedido = "request"
+pedidos = "requests"
+sem-pedido = "no-request"
+mensagem = "message"
+linha = "line"
+linhas = "lines"
+campos = "fields"
+campo = "field"
+registrar = "record"
+atender = "handle"
+identificador = "identifier"
+identificadores = "identifiers"
+servico = "service"
+chegou = "arrived"
+respondeu = "responded"
+turma = "group"
+codigo = "code"
+historia = "story"
+passos = "steps"
+passo = "step"
+"não" = "not"
+achou = "found"
+disse = "said"
+oi = "hello"
+turmas = "groups"
+duracao = "duration"
+recebido = "received"
+recebidos = "received_headers"
+criar = "create"
+novo = "new"
+novos = "new_headers"
+nome = "name"
+valor = "value"
+rota = "route"
+consultou = "queried"
+texto = "text"
+cabecalhos = "headers"
+notas = "marks"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import json
+
+def registrar(pedido, mensagem, **campos):
+    linha = {"mensagem": mensagem} | campos
+    return json.dumps(linha, ensure_ascii=False)
+
+print(registrar("r-1", "chegou", turma="7A"))
+'''
+solucao = '''
+import json
+
+def registrar(pedido, mensagem, **campos):
+    linha = {"pedido": pedido, "mensagem": mensagem} | campos
+    return json.dumps(linha, ensure_ascii=False)
+
+print(registrar("r-1", "chegou", turma="7A"))
+'''
+[[exercicios.casos]]
+espera = { 'registrar("r-1", "chegou", turma="7A")' = "'{\"pedido\": \"r-1\", \"mensagem\": \"chegou\", \"turma\": \"7A\"}'" }
+[[exercicios.casos]]
+espera = { 'registrar("r-2", "não achou")' = "'{\"pedido\": \"r-2\", \"mensagem\": \"não achou\"}'" }
+[[exercicios.casos]]
+espera = { "json.loads(registrar(\"r-3\", 'disse \"oi\"\\noi'))" = "{\"pedido\": \"r-3\", \"mensagem\": 'disse \"oi\"\\noi'}", "registrar(\"r-3\", 'disse \"oi\"\\noi').count(\"\\n\")" = '0' }
+[exercicios.pt]
+titulo = "Etiqueta em toda linha"
+pedido = "`registrar` devolve uma linha de log em JSON, mas ninguém sabe de qual pedido ela é. Acrescente o campo `pedido`, antes de `mensagem`."
+dica = "O dicionário `linha` já tem um campo. Falta o outro, com o valor que a função recebeu."
+explica = "O último caso tem aspas e uma quebra de linha na mensagem, e ainda assim sai uma linha só. O `json.dumps` escreve a quebra como `\\n`. Com uma f-string, as aspas estragariam o formato e a quebra viraria duas linhas de log."
+[exercicios.en]
+titulo = "A label on every line"
+pedido = "`record` returns a log line in JSON, but nobody knows which request it belongs to. Add the `request` field, before `message`."
+dica = "The dictionary `line` already has one field. The other is missing, with the value the function received."
+explica = "The last case has quotes and a line break in the message, and it still comes out as a single line. `json.dumps` writes the break as `\\n`. With an f-string, the quotes would spoil the format and the break would turn into two log lines."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import asyncio
+from contextvars import ContextVar
+
+identificadores = ["r-1", "r-2"]
+pedido = ContextVar("pedido", default="sem-pedido")
+linhas = []
+
+def registrar(mensagem):
+    linhas.append(f"{pedido.get()} {mensagem}")
+
+async def atender(identificador):
+    registrar("chegou")
+    await asyncio.sleep(0)
+    registrar("respondeu")
+
+async def servico():
+    await asyncio.gather(*[atender(x) for x in identificadores])
+
+asyncio.run(servico())
+print(linhas)
+'''
+solucao = '''
+import asyncio
+from contextvars import ContextVar
+
+identificadores = ["r-1", "r-2"]
+pedido = ContextVar("pedido", default="sem-pedido")
+linhas = []
+
+def registrar(mensagem):
+    linhas.append(f"{pedido.get()} {mensagem}")
+
+async def atender(identificador):
+    pedido.set(identificador)
+    registrar("chegou")
+    await asyncio.sleep(0)
+    registrar("respondeu")
+
+async def servico():
+    await asyncio.gather(*[atender(x) for x in identificadores])
+
+asyncio.run(servico())
+print(linhas)
+'''
+[[exercicios.casos]]
+espera = { linhas = '["r-1 chegou", "r-2 chegou", "r-1 respondeu", "r-2 respondeu"]' }
+[[exercicios.casos]]
+da = { identificadores = '["r-7"]' }
+espera = { linhas = '["r-7 chegou", "r-7 respondeu"]', 'pedido.get()' = '"sem-pedido"' }
+[[exercicios.casos]]
+da = { identificadores = '[]' }
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Colar a etiqueta na entrada"
+pedido = "Todas as linhas saem com `sem-pedido`. Faça `atender` guardar o identificador no `ContextVar` antes da primeira linha de log."
+dica = "Uma linha resolve, no começo de `atender`. O `ContextVar` tem o método `set`."
+explica = "O valor inicial `sem-pedido` cobre as linhas escritas fora de um pedido, como as da partida do programa. Sem ele, `get` pararia com `LookupError`, e o log derrubaria o que devia observar. No segundo caso, a etiqueta continua `sem-pedido` do lado de fora: o `set` ficou dentro da tarefa."
+[exercicios.en]
+titulo = "Stick the label on at the entrance"
+pedido = "Every line comes out as `no-request`. Make `handle` store the identifier in the `ContextVar` before the first log line."
+dica = "One line does it, at the start of `handle`. A `ContextVar` has the `set` method."
+explica = "The starting value `no-request` covers lines written outside a request, such as those from when the program starts. Without it, `get` would stop with `LookupError`, and the log would bring down what it should observe. In the second case, the label is still `no-request` on the outside: the `set` stayed inside the task."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+def historia(linhas, pedido):
+    passos = linhas
+    return [x["mensagem"] for x in passos]
+
+linhas = [
+    {"ms": 0, "pedido": "r-1", "mensagem": "chegou"},
+    {"ms": 9, "pedido": "r-1", "mensagem": "respondeu"},
+    {"ms": 2, "pedido": "r-2", "mensagem": "chegou"},
+    {"ms": 5, "pedido": "r-1", "mensagem": "consultou"},
+]
+print(historia(linhas, "r-1"))
+'''
+solucao = '''
+def historia(linhas, pedido):
+    passos = sorted((x for x in linhas if x["pedido"] == pedido), key=lambda x: x["ms"])
+    return [x["mensagem"] for x in passos]
+
+linhas = [
+    {"ms": 0, "pedido": "r-1", "mensagem": "chegou"},
+    {"ms": 9, "pedido": "r-1", "mensagem": "respondeu"},
+    {"ms": 2, "pedido": "r-2", "mensagem": "chegou"},
+    {"ms": 5, "pedido": "r-1", "mensagem": "consultou"},
+]
+print(historia(linhas, "r-1"))
+'''
+[[exercicios.casos]]
+espera = { 'historia(linhas, "r-1")' = '["chegou", "consultou", "respondeu"]' }
+[[exercicios.casos]]
+espera = { 'historia(linhas, "r-2")' = '["chegou"]' }
+[[exercicios.casos]]
+espera = { 'historia(linhas, "r-9")' = '[]' }
+[exercicios.pt]
+titulo = "A história de um pedido"
+pedido = "`historia` devolve as mensagens de todo mundo. Faça a função ficar só com as linhas do pedido escolhido, em ordem de tempo."
+dica = "Primeiro filtre pelo campo `pedido`. Depois ordene pelo campo `ms`."
+explica = "A linha dos 5 ms chegou depois da linha dos 9 ms. Isso é comum quando cada serviço envia o próprio log: a ordem de chegada não é a ordem dos fatos. Um pedido desconhecido devolve lista vazia, e quem investiga entende que não há registro."
+[exercicios.en]
+titulo = "The story of one request"
+pedido = "`story` returns everyone's messages. Make the function keep only the lines of the chosen request, in order of time."
+dica = "First filter by the `request` field. Then sort by the `ms` field."
+explica = "The line for 5 ms arrived after the line for 9 ms. That is common when each service sends its own log: the order of arrival is not the order of events. An unknown request returns an empty list, and whoever is investigating understands that there is no record."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def duracao(linhas, pedido):
+    tempos = {x["mensagem"]: x["ms"] for x in linhas if x["pedido"] == pedido}
+    return tempos["respondeu"] - tempos["chegou"]
+
+linhas = [
+    {"ms": 10, "pedido": "r-1", "mensagem": "chegou"},
+    {"ms": 12, "pedido": "r-2", "mensagem": "chegou"},
+    {"ms": 250, "pedido": "r-1", "mensagem": "respondeu"},
+]
+print(duracao(linhas, "r-1"))
+'''
+solucao = '''
+def duracao(linhas, pedido):
+    tempos = {x["mensagem"]: x["ms"] for x in linhas if x["pedido"] == pedido}
+    if "chegou" not in tempos or "respondeu" not in tempos:
+        return None
+    return tempos["respondeu"] - tempos["chegou"]
+
+linhas = [
+    {"ms": 10, "pedido": "r-1", "mensagem": "chegou"},
+    {"ms": 12, "pedido": "r-2", "mensagem": "chegou"},
+    {"ms": 250, "pedido": "r-1", "mensagem": "respondeu"},
+]
+print(duracao(linhas, "r-1"))
+'''
+nomes = { tempos = "times" }
+[[exercicios.casos]]
+espera = { 'duracao(linhas, "r-1")' = '240' }
+[[exercicios.casos]]
+espera = { 'duracao(linhas, "r-2")' = 'None' }
+[[exercicios.casos]]
+espera = { 'duracao(linhas, "r-9")' = 'None' }
+[[exercicios.casos]]
+espera = { 'duracao([{"ms": 3, "pedido": "r-4", "mensagem": "chegou"}, {"ms": 3, "pedido": "r-4", "mensagem": "respondeu"}], "r-4")' = '0' }
+[exercicios.pt]
+titulo = "Um pedido que ainda não terminou"
+pedido = "A conta funciona para `r-1` e quebra para `r-2`, que chegou e não respondeu. Devolva `None` quando faltar uma das duas pontas."
+dica = "Antes da subtração, confira se as duas mensagens estão em `tempos`."
+explica = "Zero e `None` dizem coisas diferentes: zero é um pedido muito rápido, `None` é um pedido sem fim conhecido. Trocar o segundo por zero deixaria a média de tempo mais bonita justamente quando o serviço trava."
+[exercicios.en]
+titulo = "A request that has not finished yet"
+pedido = "The sum works for `r-1` and breaks for `r-2`, which arrived and did not respond. Return `None` when either end is missing."
+dica = "Before the subtraction, check that both messages are in `times`."
+explica = "Zero and `None` say different things: zero is a very quick request, `None` is a request with no known end. Replacing the second with zero would make the average time look better exactly when the service hangs."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import re
+
+def escolher(recebido, criar):
+    return recebido or criar()
+
+def criar():
+    return "novo-1"
+
+print(escolher("r-7", criar), escolher(None, criar))
+'''
+solucao = '''
+import re
+
+def escolher(recebido, criar):
+    if recebido and re.fullmatch(r"[a-z0-9-]{1,20}", recebido):
+        return recebido
+    return criar()
+
+def criar():
+    return "novo-1"
+
+print(escolher("r-7", criar), escolher(None, criar))
+'''
+nomes = { escolher = "choose" }
+[[exercicios.casos]]
+espera = { 'escolher("r-7", criar)' = '"r-7"', 'escolher(None, criar)' = '"novo-1"' }
+[[exercicios.casos]]
+espera = { 'escolher("r-1\nr-2", criar)' = '"novo-1"', 'escolher("r-1\n", criar)' = '"novo-1"' }
+[[exercicios.casos]]
+espera = { 'escolher("a" * 20, criar)' = '"a" * 20', 'escolher("a" * 21, criar)' = '"novo-1"', 'escolher("", criar)' = '"novo-1"' }
+[exercicios.pt]
+titulo = "Aceitar a etiqueta de fora, com regra"
+pedido = "O cliente pode mandar o próprio identificador. Aceite só de 1 a 20 caracteres, entre letras minúsculas sem acento, números e hífen. No resto dos casos, use `criar()`."
+dica = "Uma expressão regular descreve a regra inteira. `re.fullmatch` exige que o texto todo combine."
+explica = "Com uma quebra de linha no meio, quem envia o identificador escreve linhas falsas no seu log de texto. O caso `\"r-1\\n\"` pega um descuido comum: `re.match` com `$` no fim aceita uma quebra final, e `re.fullmatch` recusa."
+[exercicios.en]
+titulo = "Accept a label from outside, with a rule"
+pedido = "The client may send its own identifier. Accept only 1 to 20 characters, made of lower-case letters without accents, digits and hyphens. In every other case, use `create()`."
+dica = "One regular expression describes the whole rule. `re.fullmatch` requires the entire text to match."
+explica = "With a line break in the middle, whoever sends the identifier writes false lines in your text log. The case `\"r-1\\n\"` catches a common slip: `re.match` with `$` at the end accepts a final line break, and `re.fullmatch` refuses it."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def propagar(recebidos, novos):
+    return novos | {"X-Request-Id": recebidos["X-Request-Id"]}
+
+print(propagar({"X-Request-Id": "r-1"}, {"Accept": "application/json"}))
+'''
+solucao = '''
+def propagar(recebidos, novos):
+    for nome, valor in recebidos.items():
+        if nome.lower() == "x-request-id":
+            return novos | {"X-Request-Id": valor}
+    return novos
+
+print(propagar({"X-Request-Id": "r-1"}, {"Accept": "application/json"}))
+'''
+nomes = { propagar = "pass_on" }
+[[exercicios.casos]]
+espera = { 'propagar({"X-Request-Id": "r-1"}, {"Accept": "application/json"})' = '{"Accept": "application/json", "X-Request-Id": "r-1"}' }
+[[exercicios.casos]]
+espera = { 'propagar({"x-request-id": "r-2", "Host": "notas"}, {})' = '{"X-Request-Id": "r-2"}' }
+[[exercicios.casos]]
+espera = { 'propagar({}, {"Accept": "text/html"})' = '{"Accept": "text/html"}' }
+[exercicios.pt]
+titulo = "Levar a etiqueta ao próximo serviço"
+pedido = "`propagar` copia o identificador do pedido recebido para a chamada seguinte. Faça funcionar também quando o nome do cabeçalho vier em minúsculas e quando ele não vier."
+dica = "Percorra os cabeçalhos recebidos e compare os nomes em minúsculas. Se nenhum servir, devolva `novos` sem mudança."
+explica = "No HTTP, o nome do cabeçalho não diferencia maiúscula de minúscula, e o HTTP/2 envia tudo em minúsculas. Os frameworks resolvem isso com um dicionário próprio. Note que só um cabeçalho segue adiante: copiar todos levaria junto o `Host` e até credenciais."
+[exercicios.en]
+titulo = "Carry the label to the next service"
+pedido = "`pass_on` copies the identifier of the incoming request to the next call. Make it work when the header name comes in lower case too, and when it does not come at all."
+dica = "Go through the received headers and compare the names in lower case. If none fits, return `new_headers` unchanged."
+explica = "In HTTP, header names are not case sensitive, and HTTP/2 sends them all in lower case. Frameworks handle this with a dictionary of their own. Notice that only one header moves on: copying them all would take `Host` along, and even credentials."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import re
+
+def ler_rastro(texto):
+    versao, rastro, chamada, marcas = texto.split("-")
+    return {"rastro": rastro, "chamada": chamada}
+
+print(ler_rastro("00-" + "ab" * 16 + "-" + "12" * 8 + "-01"))
+'''
+solucao = '''
+import re
+
+def ler_rastro(texto):
+    partes = re.fullmatch(r"00-([0-9a-f]{32})-([0-9a-f]{16})-[0-9a-f]{2}", texto)
+    if partes is None or set(partes[1]) == {"0"} or set(partes[2]) == {"0"}:
+        return None
+    return {"rastro": partes[1], "chamada": partes[2]}
+
+print(ler_rastro("00-" + "ab" * 16 + "-" + "12" * 8 + "-01"))
+'''
+nomes = { ler_rastro = "read_trace", rastro = "trace", chamada = "call", versao = "version", marcas = "flags", partes = "parts" }
+[[exercicios.casos]]
+espera = { 'ler_rastro("00-" + "ab" * 16 + "-" + "12" * 8 + "-01")' = '{"rastro": "ab" * 16, "chamada": "12" * 8}' }
+[[exercicios.casos]]
+espera = { 'ler_rastro("00-abc-12-01")' = 'None', 'ler_rastro("oi")' = 'None' }
+[[exercicios.casos]]
+espera = { 'ler_rastro("00-" + "0" * 32 + "-" + "12" * 8 + "-01")' = 'None', 'ler_rastro("00-" + "ab" * 16 + "-" + "0" * 16 + "-01")' = 'None' }
+[exercicios.pt]
+titulo = "Ler o `traceparent`"
+pedido = "O formato do W3C é `00-`, 32 dígitos hexadecimais do rastro, 16 da chamada e 2 de marcas, separados por hífen. Devolva `None` se o texto não seguir isso, ou se o rastro ou a chamada tiverem só zeros."
+dica = "Use `re.fullmatch` com um grupo para o rastro e outro para a chamada. `set(texto) == {\"0\"}` descobre se só há zeros."
+explica = "O rastro é igual em todos os serviços do caminho; a chamada muda a cada passo. A norma manda ignorar um cabeçalho inválido e começar um rastro novo, em vez de recusar o pedido: uma etiqueta ruim não pode impedir o atendimento."
+[exercicios.en]
+titulo = "Read the `traceparent`"
+pedido = "The W3C format is `00-`, 32 hexadecimal digits for the trace, 16 for the call and 2 for flags, separated by hyphens. Return `None` if the text does not follow this, or if the trace or the call is all zeros."
+dica = "Use `re.fullmatch` with one group for the trace and another for the call. `set(text) == {\"0\"}` finds out whether there are only zeros."
+explica = "The trace is the same in every service along the way; the call changes at each step. The standard says to ignore an invalid header and start a new trace, rather than refuse the request: a bad label must not stop the service from answering."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import asyncio
+from contextvars import ContextVar
+
+turmas = ["7A", "8B"]
+campos = ContextVar("campos", default={})
+linhas = []
+
+def anotar(nome, valor):
+    campos.get()[nome] = valor
+
+async def atender(turma):
+    anotar("turma", turma)
+    await asyncio.sleep(0)
+    linhas.append(dict(campos.get()))
+
+async def servico():
+    await asyncio.gather(*[atender(turma) for turma in turmas])
+
+asyncio.run(servico())
+print(linhas)
+'''
+solucao = '''
+import asyncio
+from contextvars import ContextVar
+
+turmas = ["7A", "8B"]
+campos = ContextVar("campos", default={})
+linhas = []
+
+def anotar(nome, valor):
+    campos.set({**campos.get(), nome: valor})
+
+async def atender(turma):
+    anotar("turma", turma)
+    await asyncio.sleep(0)
+    linhas.append(dict(campos.get()))
+
+async def servico():
+    await asyncio.gather(*[atender(turma) for turma in turmas])
+
+asyncio.run(servico())
+print(linhas)
+'''
+nomes = { anotar = "note" }
+[[exercicios.casos]]
+espera = { linhas = '[{"turma": "7A"}, {"turma": "8B"}]' }
+[[exercicios.casos]]
+da = { turmas = '["9C"]' }
+espera = { linhas = '[{"turma": "9C"}]', 'campos.get()' = '{}' }
+[[exercicios.casos]]
+da = { turmas = '[]' }
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "O `ContextVar` que mistura mesmo assim"
+pedido = "Este código usa `ContextVar` e as duas linhas saem com a turma 8B. Descubra o que as tarefas ainda dividem e conserte `anotar`."
+dica = "O contexto é copiado, mas o dicionário dentro dele é o mesmo objeto. Crie um dicionário novo e guarde com `set`."
+explica = "Cada tarefa recebe uma cópia do contexto, e a cópia aponta para os mesmos objetos. Mudar o dicionário por dentro aparece para todos, e ainda suja o valor inicial, como mostra o segundo caso. Em um `ContextVar`, guarde valores que ninguém altera e troque o valor inteiro."
+[exercicios.en]
+titulo = "The `ContextVar` that still mixes things up"
+pedido = "This code uses a `ContextVar` and both lines come out with group 8B. Find out what the tasks still share and fix `note`."
+dica = "The context is copied, but the dictionary inside it is the same object. Create a new dictionary and store it with `set`."
+explica = "Each task receives a copy of the context, and the copy points to the same objects. Changing the dictionary on the inside shows up for everyone, and even dirties the starting value, as the second case shows. In a `ContextVar`, keep values that nobody alters and replace the whole value."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+linhas = []
+
+def registrar(pedido, mensagem, codigo=None):
+    linhas.append((pedido, mensagem, codigo))
+
+def atender(pedido, rota):
+    registrar(pedido, "chegou")
+    codigo = rota()
+    registrar(pedido, "respondeu", codigo)
+    return codigo
+
+print(atender("r-1", lambda: 200), linhas)
+'''
+solucao = '''
+linhas = []
+
+def registrar(pedido, mensagem, codigo=None):
+    linhas.append((pedido, mensagem, codigo))
+
+def atender(pedido, rota):
+    registrar(pedido, "chegou")
+    try:
+        codigo = rota()
+    except Exception as erro:
+        registrar(pedido, type(erro).__name__)
+        codigo = 500
+    registrar(pedido, "respondeu", codigo)
+    return codigo
+
+print(atender("r-1", lambda: 200), linhas)
+'''
+nomes = { erro = "error" }
+[[exercicios.casos]]
+espera = { linhas = '[("r-1", "chegou", None), ("r-1", "respondeu", 200)]' }
+[[exercicios.casos]]
+espera = { 'atender("r-2", lambda: 1 / 0)' = '500', 'linhas[2:]' = '[("r-2", "chegou", None), ("r-2", "ZeroDivisionError", None), ("r-2", "respondeu", 500)]' }
+[[exercicios.casos]]
+espera = { 'atender("r-3", lambda: {}["turma"])' = '500', 'linhas[3]' = '("r-3", "KeyError", None)' }
+[exercicios.pt]
+titulo = "O pedido que sumiu do log"
+pedido = "Quando a rota falha, o log para em `chegou`. Registre o nome do tipo do erro, com o mesmo pedido, e termine com `respondeu` e o código 500."
+dica = "Cerque só a chamada `rota()` com `try`. O nome do tipo é `type(erro).__name__`."
+explica = "O pedido que falha é o que mais precisa de registro, e era o único sem final. O tipo do erro cabe no log com pouco risco. A mensagem do erro pode carregar o que a pessoa digitou, então pense antes de gravá-la inteira."
+[exercicios.en]
+titulo = "The request that vanished from the log"
+pedido = "When the route fails, the log stops at `arrived`. Record the name of the error type, with the same request, and finish with `responded` and the code 500."
+dica = "Wrap only the call `route()` in a `try`. The name of the type is `type(error).__name__`."
+explica = "The request that fails is the one that most needs a record, and it was the only one with no ending. The error type fits in the log at little risk. The error message may carry what the person typed, so think before you record the whole of it."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+linhas = ["240 r-1 consultou", "9 r-1 chegou", "1000 r-1 respondeu"]
+
+def em_ordem(linhas):
+    return sorted(linhas)
+
+ordenadas = em_ordem(linhas)
+print(ordenadas)
+'''
+solucao = '''
+linhas = ["240 r-1 consultou", "9 r-1 chegou", "1000 r-1 respondeu"]
+
+def em_ordem(linhas):
+    return sorted(linhas, key=lambda linha: int(linha.split()[0]))
+
+ordenadas = em_ordem(linhas)
+print(ordenadas)
+'''
+nomes = { em_ordem = "in_order", ordenadas = "ordered" }
+[[exercicios.casos]]
+espera = { ordenadas = '["9 r-1 chegou", "240 r-1 consultou", "1000 r-1 respondeu"]' }
+[[exercicios.casos]]
+da = { linhas = '["10 r-2 respondeu", "10 r-1 chegou", "2 r-2 chegou"]' }
+espera = { ordenadas = '["2 r-2 chegou", "10 r-2 respondeu", "10 r-1 chegou"]' }
+[[exercicios.casos]]
+da = { linhas = '[]' }
+espera = { ordenadas = '[]' }
+[exercicios.pt]
+titulo = "Respondeu antes de chegar?"
+pedido = "As linhas são texto, com o tempo em milissegundos no começo. A ordenação mostra a resposta antes da chegada. Ordene pelo tempo como número. Em caso de empate, mantenha a ordem original."
+dica = "`linha.split()[0]` é o tempo, ainda como texto. Converta dentro da função passada em `key`."
+explica = "Como texto, \"1000\" vem antes de \"240\", porque a comparação vai letra por letra. O `sorted` mantém a ordem de quem empata, então a sequência escrita pelo próprio serviço não se perde. Uma data no formato `2026-12-27T09:00:00Z`, sempre com o mesmo tamanho, ordena bem até como texto."
+[exercicios.en]
+titulo = "Responded before arriving?"
+pedido = "The lines are text, with the time in milliseconds at the start. The sort shows the response before the arrival. Sort by the time as a number. When times are equal, keep the original order."
+dica = "`line.split()[0]` is the time, still as text. Convert it inside the function passed to `key`."
+explica = "As text, \"1000\" comes before \"240\", because the comparison goes character by character. `sorted` keeps the order of equal items, so the sequence written by the service itself is not lost. A date in the format `2026-12-27T09:00:00Z`, always the same length, sorts well even as text."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import json
+
+def agrupar(textos):
+    grupos, quebradas = {}, 0
+    return grupos, quebradas
+
+textos = [
+    '{"pedido": "r-1", "mensagem": "chegou"}',
+    '{"mensagem": "partida"}',
+    '{"pedido": "r-1", "mens',
+    '{"pedido": "r-1", "mensagem": "respondeu"}',
+]
+print(agrupar(textos))
+'''
+solucao = '''
+import json
+
+def agrupar(textos):
+    grupos, quebradas = {}, 0
+    for texto in textos:
+        try:
+            linha = json.loads(texto)
+        except json.JSONDecodeError:
+            quebradas += 1
+            continue
+        pedido = linha.get("pedido", "sem-pedido")
+        grupos.setdefault(pedido, []).append(linha["mensagem"])
+    return grupos, quebradas
+
+textos = [
+    '{"pedido": "r-1", "mensagem": "chegou"}',
+    '{"mensagem": "partida"}',
+    '{"pedido": "r-1", "mens',
+    '{"pedido": "r-1", "mensagem": "respondeu"}',
+]
+print(agrupar(textos))
+'''
+nomes = { agrupar = "gather", grupos = "batches", quebradas = "broken", textos = "texts", partida = "started", mens = "mess" }
+[[exercicios.casos]]
+espera = { 'agrupar(textos)' = '({"r-1": ["chegou", "respondeu"], "sem-pedido": ["partida"]}, 1)' }
+[[exercicios.casos]]
+espera = { 'agrupar(["", "oi"])' = '({}, 2)' }
+[[exercicios.casos]]
+espera = { 'agrupar([])' = '({}, 0)' }
+[exercicios.pt]
+titulo = "Ler o log inteiro, até as linhas ruins"
+pedido = "Cada texto deveria ser um JSON. Junte as mensagens por pedido, na ordem. Linha sem o campo `pedido` vai para `sem-pedido`. Linha que não é JSON só aumenta `quebradas`."
+dica = "Dentro do laço, proteja só o `json.loads` com `try`. Depois use `get` com valor padrão e `setdefault` com uma lista."
+explica = "Uma linha cortada aparece quando o disco enche ou o programa cai no meio da escrita. Parar a leitura ali esconderia o resto da história. Contar as quebradas também importa: pular em silêncio faria a investigação confiar em um log incompleto."
+[exercicios.en]
+titulo = "Read the whole log, bad lines included"
+pedido = "Each text should be JSON. Gather the messages by request, in order. A line without the `request` field goes to `no-request`. A line that is not JSON only increases `broken`."
+dica = "Inside the loop, protect only `json.loads` with a `try`. Then use `get` with a default value and `setdefault` with a list."
+explica = "A line that is cut short appears when the disk fills up or the program crashes while writing. Stopping there would hide the rest of the story. Counting the broken ones matters too: skipping them in silence would make the investigation trust an incomplete log."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+def maior_espera(linhas, pedido):
+    return None
+
+linhas = [
+    {"ms": 0, "pedido": "r-1", "mensagem": "chegou"},
+    {"ms": 4, "pedido": "r-2", "mensagem": "chegou"},
+    {"ms": 246, "pedido": "r-1", "mensagem": "respondeu"},
+    {"ms": 240, "pedido": "r-1", "mensagem": "consultou"},
+]
+print(maior_espera(linhas, "r-1"))
+'''
+solucao = '''
+def maior_espera(linhas, pedido):
+    passos = sorted((x for x in linhas if x["pedido"] == pedido), key=lambda x: x["ms"])
+    esperas = [
+        (depois["ms"] - antes["ms"], antes["mensagem"], depois["mensagem"])
+        for antes, depois in zip(passos, passos[1:])
+    ]
+    return max(esperas, key=lambda x: x[0], default=None)
+
+linhas = [
+    {"ms": 0, "pedido": "r-1", "mensagem": "chegou"},
+    {"ms": 4, "pedido": "r-2", "mensagem": "chegou"},
+    {"ms": 246, "pedido": "r-1", "mensagem": "respondeu"},
+    {"ms": 240, "pedido": "r-1", "mensagem": "consultou"},
+]
+print(maior_espera(linhas, "r-1"))
+'''
+nomes = { maior_espera = "longest_wait", esperas = "waits", antes = "before", depois = "after" }
+[[exercicios.casos]]
+espera = { 'maior_espera(linhas, "r-1")' = '(240, "chegou", "consultou")' }
+[[exercicios.casos]]
+espera = { 'maior_espera(linhas, "r-2")' = 'None' }
+[[exercicios.casos]]
+espera = { 'maior_espera([{"ms": 5 * n, "pedido": "r-3", "mensagem": f"passo {n}"} for n in range(3)], "r-3")' = '(5, "passo 0", "passo 1")' }
+[exercicios.pt]
+titulo = "Onde o tempo foi gasto"
+pedido = "Devolva a maior espera entre dois passos seguidos do pedido: `(ms, mensagem antes, mensagem depois)`. Em empate, fica a primeira. Com menos de dois passos, devolva `None`."
+dica = "Ordene os passos do pedido e junte cada um com o próximo usando `zip(passos, passos[1:])`. O `max` aceita `default`."
+explica = "Saber que o pedido levou 246 ms ainda não diz o que consertar. A maior espera aponta o trecho. Repare que o tempo entre duas linhas pertence ao que aconteceu entre elas: sem uma linha antes e outra depois da consulta, a demora ficaria sem dono."
+[exercicios.en]
+titulo = "Where the time went"
+pedido = "Return the longest wait between two consecutive steps of the request: `(ms, message before, message after)`. If there is a tie, keep the first. With fewer than two steps, return `None`."
+dica = "Sort the steps of the request and pair each one with the next using `zip(steps, steps[1:])`. `max` accepts `default`."
+explica = "Knowing that the request took 246 ms does not yet say what to fix. The longest wait points to the stretch. Notice that the time between two lines belongs to what happened between them: without one line before and one after the query, nobody would own the delay."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+linhas = []
+
+def registrar(servico, pedido, mensagem):
+    linhas.append(f"{servico} {pedido} {mensagem}")
+
+def notas(cabecalhos):
+    registrar("notas", "sem-pedido", "chegou")
+    return 200, {}
+
+def api(cabecalhos, criar):
+    registrar("api", "sem-pedido", "chegou")
+    codigo, _ = notas({})
+    registrar("api", "sem-pedido", "respondeu")
+    return codigo, {}
+
+resposta = api({}, lambda: "novo-1")
+print(resposta, linhas)
+'''
+solucao = '''
+linhas = []
+
+def registrar(servico, pedido, mensagem):
+    linhas.append(f"{servico} {pedido} {mensagem}")
+
+def notas(cabecalhos):
+    pedido = cabecalhos.get("X-Request-Id", "sem-pedido")
+    registrar("notas", pedido, "chegou")
+    return 200, {"X-Request-Id": pedido}
+
+def api(cabecalhos, criar):
+    pedido = cabecalhos.get("X-Request-Id") or criar()
+    etiqueta = {"X-Request-Id": pedido}
+    registrar("api", pedido, "chegou")
+    codigo, _ = notas(etiqueta)
+    registrar("api", pedido, "respondeu")
+    return codigo, etiqueta
+
+resposta = api({}, lambda: "novo-1")
+print(resposta, linhas)
+'''
+nomes = { resposta = "response", etiqueta = "label" }
+[[exercicios.casos]]
+espera = { resposta = '(200, {"X-Request-Id": "novo-1"})', linhas = '["api novo-1 chegou", "notas novo-1 chegou", "api novo-1 respondeu"]' }
+[[exercicios.casos]]
+espera = { 'api({"X-Request-Id": "r-5"}, lambda: "novo-2")' = '(200, {"X-Request-Id": "r-5"})', 'linhas[3:]' = '["api r-5 chegou", "notas r-5 chegou", "api r-5 respondeu"]' }
+[[exercicios.casos]]
+espera = { 'notas({})' = '(200, {"X-Request-Id": "sem-pedido"})' }
+[exercicios.pt]
+titulo = "Um pedido, dois serviços"
+pedido = "As funções `api` e `notas` fazem o papel de dois serviços. A `api` usa o identificador recebido, ou cria um. Ele precisa aparecer em todas as linhas, seguir para `notas` e voltar no cabeçalho `X-Request-Id` da resposta das duas."
+dica = "Resolva o identificador no começo da `api` e use a mesma variável nos três lugares. Em `notas`, sem cabeçalho, use `sem-pedido`."
+explica = "Devolver o identificador na resposta ajuda no suporte: a pessoa informa o código que viu, e você acha a história dela em uma busca. O segundo serviço não cria outro número. Se criasse, a história se partiria em duas."
+[exercicios.en]
+titulo = "One request, two services"
+pedido = "The functions `api` and `marks` play the part of two services. `api` uses the identifier it received, or creates one. It must appear on every line, travel on to `marks` and come back in the `X-Request-Id` header of both responses."
+dica = "Settle the identifier at the start of `api` and use the same variable in all three places. In `marks`, with no header, use `no-request`."
+explica = "Returning the identifier in the response helps support: the person quotes the code they saw, and you find their story with one search. The second service does not create another number. If it did, the story would split in two."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+def resumo(linhas):
+    return []
+
+linhas = [
+    {"ms": 0, "pedido": "r-1"},
+    {"ms": 3, "pedido": "r-2"},
+    {"ms": 8, "pedido": "r-2", "codigo": 404},
+    {"ms": 90, "pedido": "r-1", "codigo": 200},
+    {"ms": 95, "pedido": "r-3"},
+]
+print(resumo(linhas))
+'''
+solucao = '''
+def resumo(linhas):
+    pedidos = {}
+    for x in linhas:
+        pedidos.setdefault(x["pedido"], []).append(x)
+    prontos = []
+    for pedido, passos in pedidos.items():
+        tempos = [x["ms"] for x in passos]
+        codigos = [x["codigo"] for x in passos if "codigo" in x]
+        prontos.append((pedido, max(tempos) - min(tempos), codigos[-1] if codigos else None))
+    return sorted(prontos, key=lambda x: (-x[1], x[0]))
+
+linhas = [
+    {"ms": 0, "pedido": "r-1"},
+    {"ms": 3, "pedido": "r-2"},
+    {"ms": 8, "pedido": "r-2", "codigo": 404},
+    {"ms": 90, "pedido": "r-1", "codigo": 200},
+    {"ms": 95, "pedido": "r-3"},
+]
+print(resumo(linhas))
+'''
+nomes = { resumo = "summary", prontos = "ready", tempos = "times", codigos = "codes" }
+[[exercicios.casos]]
+espera = { 'resumo(linhas)' = '[("r-1", 90, 200), ("r-2", 5, 404), ("r-3", 0, None)]' }
+[[exercicios.casos]]
+espera = { 'resumo([{"ms": 7, "pedido": "r-b", "codigo": 200}, {"ms": 7, "pedido": "r-a", "codigo": 500}])' = '[("r-a", 0, 500), ("r-b", 0, 200)]' }
+[[exercicios.casos]]
+espera = { 'resumo([])' = '[]' }
+[exercicios.pt]
+titulo = "Uma linha por pedido"
+pedido = "Escreva `resumo(linhas)`. Para cada pedido, devolva `(pedido, duração, código)`, do mais lento ao mais rápido, com empate pelo nome do pedido. A duração vai da primeira à última linha. Sem código, use `None`."
+dica = "Agrupe com um dicionário de listas. Depois, uma volta por grupo calcula os três valores. A chave da ordenação pode ser uma tupla com a duração negativa."
+explica = "Muitas equipes gravam essa linha já pronta no fim de cada pedido: uma linha larga, com duração, código e identificador. Ela responde a quase toda pergunta de operação sem juntar nada. O `r-3`, com `None`, mostra o que ela não conta: o pedido que morreu antes do fim."
+[exercicios.en]
+titulo = "One line per request"
+pedido = "Write `summary(lines)`. For each request, return `(request, duration, code)`, from slowest to quickest, with ties in order of request name. The duration runs from the first line to the last. With no code, use `None`."
+dica = "Group with a dictionary of lists. Then one pass per group works out the three values. The sort key can be a tuple with the negative duration."
+explica = "Many teams write this line ready-made at the end of each request: one wide line, with duration, code and identifier. It answers almost every operational question without joining anything. `r-3`, with `None`, shows what that line cannot tell you: the request that died before the end."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+def desenhar(chamadas):
+    return []
+
+chamadas = [
+    {"id": "a", "mae": None, "nome": "api", "ms": 246},
+    {"id": "b", "mae": "a", "nome": "notas", "ms": 240},
+    {"id": "c", "mae": "b", "nome": "banco", "ms": 231},
+    {"id": "d", "mae": "a", "nome": "cache", "ms": 2},
+]
+print("\n".join(desenhar(chamadas)))
+'''
+solucao = '''
+def desenhar(chamadas):
+    conhecidas = {x["id"] for x in chamadas}
+    filhas = {}
+    for x in chamadas:
+        mae = x["mae"] if x["mae"] in conhecidas else None
+        filhas.setdefault(mae, []).append(x)
+
+    def descer(mae, nivel):
+        saida = []
+        for x in filhas.get(mae, []):
+            saida.append("  " * nivel + f"{x['nome']} {x['ms']}")
+            saida += descer(x["id"], nivel + 1)
+        return saida
+
+    return descer(None, 0)
+
+chamadas = [
+    {"id": "a", "mae": None, "nome": "api", "ms": 246},
+    {"id": "b", "mae": "a", "nome": "notas", "ms": 240},
+    {"id": "c", "mae": "b", "nome": "banco", "ms": 231},
+    {"id": "d", "mae": "a", "nome": "cache", "ms": 2},
+]
+print("\n".join(desenhar(chamadas)))
+'''
+nomes = { desenhar = "draw", chamadas = "calls", conhecidas = "known", filhas = "children", mae = "parent", descer = "go_down", nivel = "level", saida = "output", banco = "database", perdida = "lost", fila = "queue" }
+[[exercicios.casos]]
+espera = { 'desenhar(chamadas)' = '["api 246", "  notas 240", "    banco 231", "  cache 2"]' }
+[[exercicios.casos]]
+espera = { 'desenhar([{"id": "z", "mae": "perdida", "nome": "fila", "ms": 5}, {"id": "y", "mae": "z", "nome": "email", "ms": 4}])' = '["fila 5", "  email 4"]' }
+[[exercicios.casos]]
+espera = { 'desenhar([])' = '[]' }
+[exercicios.pt]
+titulo = "A árvore de um rastro"
+pedido = "Cada chamada sabe quem a chamou, no campo `mae`. Escreva `desenhar(chamadas)`, que devolve uma linha por chamada, com nome e tempo e dois espaços por nível. Se a chamada mãe não estiver na lista, trate a filha como início."
+dica = "Monte um dicionário que leva de cada mãe às suas filhas. Depois, uma função recursiva escreve uma chamada e desce para as filhas dela."
+explica = "É assim que as ferramentas de rastreamento montam aquela tela em escada. A mãe ausente é comum: um dos serviços não enviou os dados, ou ainda vai enviar. Mostrar a filha solta é melhor que escondê-la. E a leitura fica clara: dos 246 ms da `api`, 231 estão no banco."
+[exercicios.en]
+titulo = "The tree of a trace"
+pedido = "Each call knows who called it, in the `parent` field. Write `draw(calls)`, which returns one line per call, with name and time and two spaces per level. If the parent call is not in the list, treat the child as a starting point."
+dica = "Build a dictionary that goes from each parent to its children. Then a recursive function writes one call and goes down to its children."
+explica = "This is how tracing tools build that staircase view. A missing parent is common: one of the services did not send its data, or has yet to send it. Showing the child on its own is better than hiding it. And the reading is clear: of the 246 ms in `api`, 231 are in the database."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1396. Design Underground System"
+url = "https://leetcode.com/problems/design-underground-system/"
+nivel = 2
+pt = "Juntar a entrada e a saída pelo identificador e calcular quanto durou, como nos exercícios 4 e 14."
+en = "Join the entry and the exit by their identifier and work out how long it took, as in exercises 4 and 14."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1661. Average Time of Process per Machine"
+url = "https://leetcode.com/problems/average-time-of-process-per-machine/"
+nivel = 1
+pt = "Começo e fim estão em linhas separadas, ligadas por dois identificadores. Em SQL."
+en = "Start and end are on separate lines, linked by two identifiers. In SQL."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "636. Exclusive Time of Functions"
+url = "https://leetcode.com/problems/exclusive-time-of-functions/"
+nivel = 3
+pt = "Quanto tempo foi de cada função, sem contar as que ela chamou: a continuação do exercício 15."
+en = "How much time belonged to each function, leaving out the ones it called: the sequel to exercise 15."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "23. Merge k Sorted Lists"
+url = "https://leetcode.com/problems/merge-k-sorted-lists/"
+nivel = 3
+pt = "Cada serviço tem o próprio log em ordem. Juntar todos em uma ordem só é este problema."
+en = "Each service has its own log in order. Merging them all into a single order is this problem."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2631. Group By"
+url = "https://leetcode.com/problems/group-by/"
+nivel = 1
+pt = "Agrupar por uma chave calculada, o passo central da busca por pedido. Em JavaScript."
+en = "Group by a computed key, the central step in searching by request. In JavaScript."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1817. Finding the Users Active Minutes"
+url = "https://leetcode.com/problems/finding-the-users-active-minutes/"
+nivel = 2
+pt = "Um log de pares com identificador e minuto, com repetições para descontar."
+en = "A log of pairs with identifier and minute, with repeats to discount."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Parse the log"
+url = "https://www.codewars.com/kata/558ecd6398ae4ed3350000c2"
+nivel = 2
+pt = "Tirar campos com nome de uma linha escrita como frase. Mostra o trabalho que o JSON evita."
+en = "Get named fields out of a line written as a sentence. It shows the work that JSON saves you."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Smart Log Formatter"
+url = "https://www.codewars.com/kata/6ab3da4db0d8c965cd93923e"
+nivel = 1
+pt = "Juntar linhas iguais e seguidas em uma só, com contagem."
+en = "Fold equal consecutive lines into one, with a count."
+
+[[katas]]
+plataforma = "Exercism"
+titulo = "Parsing Log Files (Go)"
+url = "https://exercism.org/tracks/go/exercises/parsing-log-files"
+nivel = 2
+pt = "Conferir e transformar linhas de log com expressões regulares. Em Go."
+en = "Check and transform log lines with regular expressions. In Go."
+
+[[katas]]
+plataforma = "Exercism"
+titulo = "Log Analysis (C#)"
+url = "https://exercism.org/tracks/csharp/exercises/log-analysis"
+nivel = 1
+pt = "Separar o nível e a mensagem de uma linha. Em C#."
+en = "Separate the level and the message of a line. In C#."
+
+[[katas]]
+plataforma = "Kattis"
+titulo = "Secure Doors"
+url = "https://open.kattis.com/problems/securedoors"
+nivel = 1
+pt = "Um log de entradas e saídas, com linhas que não combinam com a história da pessoa."
+en = "A log of entries and exits, with lines that do not fit the person's story."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2018, day 4: Repose Record"
+url = "https://adventofcode.com/2018/day/4"
+nivel = 2
+pt = "Linhas fora de ordem, e o identificador só aparece na primeira de cada turno."
+en = "Lines out of order, and the identifier only appears on the first of each shift."

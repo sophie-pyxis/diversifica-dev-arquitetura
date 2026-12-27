@@ -1,0 +1,874 @@
+linguagem = "python"
+
+[nomes]
+pasta = "folder"
+arquivo = "file_name"
+escrita = "writer"
+leitura = "reader"
+vagas = "slots"
+livres = "free"
+visto = "seen"
+pergunta = "question"
+versoes = "versions"
+versao = "version"
+instante = "moment"
+valor = "value"
+foto = "photo"
+fotos = "photos"
+abertas = "open_photos"
+mudancas = "changes"
+mudanca = "change"
+gravada = "written"
+total = "total"
+linhas = "rows"
+linha = "row"
+novo = "new_value"
+presas = "held"
+nome = "name"
+mais_antiga = "oldest"
+limite = "limit"
+pendente = "pending"
+nova = "new"
+antes = "before"
+depois = "after"
+posto = "clinic"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import os
+import sqlite3
+import tempfile
+
+antes = 10
+depois = 9
+pasta = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+arquivo = os.path.join(pasta.name, "posto.db")
+escrita = sqlite3.connect(arquivo, isolation_level=None, timeout=0)
+escrita.execute("PRAGMA journal_mode = WAL")
+escrita.execute("CREATE TABLE vagas (livres INTEGER)")
+escrita.execute("INSERT INTO vagas VALUES (?)", (antes,))
+leitura = sqlite3.connect(arquivo, isolation_level=None)
+pergunta = "SELECT livres FROM vagas"
+visto = []
+visto.append(leitura.execute(pergunta).fetchone()[0])
+escrita.execute("UPDATE vagas SET livres = ?", (depois,))
+visto.append(leitura.execute(pergunta).fetchone()[0])
+visto.append(leitura.execute(pergunta).fetchone()[0])
+print(visto)
+'''
+solucao = '''
+import os
+import sqlite3
+import tempfile
+
+antes = 10
+depois = 9
+pasta = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+arquivo = os.path.join(pasta.name, "posto.db")
+escrita = sqlite3.connect(arquivo, isolation_level=None, timeout=0)
+escrita.execute("PRAGMA journal_mode = WAL")
+escrita.execute("CREATE TABLE vagas (livres INTEGER)")
+escrita.execute("INSERT INTO vagas VALUES (?)", (antes,))
+leitura = sqlite3.connect(arquivo, isolation_level=None)
+pergunta = "SELECT livres FROM vagas"
+visto = []
+leitura.execute("BEGIN")
+visto.append(leitura.execute(pergunta).fetchone()[0])
+escrita.execute("UPDATE vagas SET livres = ?", (depois,))
+visto.append(leitura.execute(pergunta).fetchone()[0])
+leitura.execute("COMMIT")
+visto.append(leitura.execute(pergunta).fetchone()[0])
+print(visto)
+'''
+[[exercicios.casos]]
+espera = { visto = '[10, 10, 9]' }
+[[exercicios.casos]]
+da = { antes = '3', depois = '0' }
+espera = { visto = '[3, 3, 0]' }
+[[exercicios.casos]]
+da = { antes = '5', depois = '5' }
+espera = { visto = '[5, 5, 5]' }
+[exercicios.pt]
+titulo = "A foto do relatório"
+pedido = "As duas primeiras leituras são do mesmo relatório, e a terceira é de um relatório novo. Hoje `visto` termina em `[10, 9, 9]`. Faça as duas primeiras verem a mesma fotografia. O banco fica em uma pasta temporária."
+dica = "Abra a transação de leitura antes da primeira consulta e feche-a depois da segunda."
+explica = "Sem `BEGIN`, cada consulta é uma transação e tira a própria foto. Com ele, o relatório fica coerente do começo ao fim, e a gravação não esperou. Fechar também é parte do trabalho: se o `COMMIT` faltar, a terceira leitura mostra um número velho."
+[exercicios.en]
+titulo = "The report's photo"
+pedido = "The first two reads belong to the same report, and the third to a new report. Today `seen` ends up as `[10, 9, 9]`. Make the first two see the same photograph. The database lives in a temporary folder."
+dica = "Open the read transaction before the first query and close it after the second."
+explica = "Without `BEGIN`, each query is a transaction and takes its own photo. With it, the report is consistent from start to finish, and the write did not wait. Closing is part of the job too: if `COMMIT` is missing, the third read shows an old number."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+versoes = [(1, 10), (4, 9), (7, 8)]
+foto = 5
+visto = None
+for gravada, valor in versoes:
+    visto = valor
+print(visto)
+'''
+solucao = '''
+versoes = [(1, 10), (4, 9), (7, 8)]
+foto = 5
+visto = None
+for gravada, valor in versoes:
+    if gravada <= foto:
+        visto = valor
+print(visto)
+'''
+[[exercicios.casos]]
+espera = { visto = '9' }
+[[exercicios.casos]]
+da = { foto = '7' }
+espera = { visto = '8' }
+[[exercicios.casos]]
+da = { foto = '0' }
+espera = { visto = 'None' }
+[exercicios.pt]
+titulo = "Qual versão esta foto vê?"
+pedido = "Em um modelo de papel, cada versão guarda o instante em que foi gravada e o valor, da mais antiga à mais nova. Guarde em `visto` o valor que uma foto tirada no instante `foto` enxerga: o último gravado até ali, inclusive."
+dica = "Uma versão gravada depois da foto não existe para ela."
+explica = "A foto não copia o banco: ela é um número, e cada versão se compara com ele. Por isso abrir uma transação custa pouco. A foto 0 devolve `None` porque a linha ainda não tinha nascido."
+[exercicios.en]
+titulo = "Which version does this photo see?"
+pedido = "In a paper model, each version keeps the moment it was written and the value, from oldest to newest. Store in `seen` the value that a photo taken at the moment `photo` sees: the last one written up to then, inclusive."
+dica = "A version written after the photo does not exist for it."
+explica = "The photo does not copy the database: it is a number, and each version is compared with it. That is why opening a transaction costs little. Photo 0 returns `None` because the row had not been born yet."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+mudancas = [("segunda", 9), ("terça", 4), ("segunda", 8)]
+versoes = {"segunda": [10], "terça": [5]}
+for nome, valor in mudancas:
+    versoes[nome] = [valor]
+total = sum(len(guardadas) for guardadas in versoes.values())
+print(versoes, total)
+'''
+solucao = '''
+mudancas = [("segunda", 9), ("terça", 4), ("segunda", 8)]
+versoes = {"segunda": [10], "terça": [5]}
+for nome, valor in mudancas:
+    versoes[nome].append(valor)
+total = sum(len(guardadas) for guardadas in versoes.values())
+print(versoes, total)
+'''
+nomes = { segunda = 'Monday', guardadas = 'stored', 'terça' = 'Tuesday' }
+[[exercicios.casos]]
+espera = { versoes = '{"segunda": [10, 9, 8], "terça": [5, 4]}', total = '5' }
+[[exercicios.casos]]
+da = { mudancas = '[]' }
+espera = { total = '2' }
+[[exercicios.casos]]
+da = { mudancas = '[("terça", 5)]' }
+espera = { versoes = '{"segunda": [10], "terça": [5, 5]}', total = '3' }
+[exercicios.pt]
+titulo = "Gravar é acrescentar"
+pedido = "O programa apaga o valor antigo a cada mudança. Em um banco com versões, mudar é criar uma versão nova ao lado das outras. Corrija a gravação."
+dica = "A lista de cada dia cresce no fim."
+explica = "O último teste gravou 5 por cima de 5, e mesmo assim nasceu uma versão. No PostgreSQL, um `UPDATE` que não muda nada também custa. Vale pôr no `WHERE` a condição de que o valor seja diferente."
+[exercicios.en]
+titulo = "To write is to add"
+pedido = "The program wipes the old value on every change. In a database with versions, changing means creating a new version next to the others. Correct the write."
+dica = "Each day's list grows at the end."
+explica = "The last test wrote 5 over 5, and a version was born all the same. In PostgreSQL, an `UPDATE` that changes nothing costs you too. It is worth adding to the `WHERE` the condition that the value is different."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+versoes = [(1, 10), (4, 9), (7, 8)]
+comandos = [2, 5, 9]
+nivel = "Repeatable Read"
+
+
+def ler(foto):
+    visto = None
+    for gravada, valor in versoes:
+        if gravada <= foto:
+            visto = valor
+    return visto
+
+
+visto = [ler(instante) for instante in comandos]
+print(visto)
+'''
+solucao = '''
+versoes = [(1, 10), (4, 9), (7, 8)]
+comandos = [2, 5, 9]
+nivel = "Repeatable Read"
+
+
+def ler(foto):
+    visto = None
+    for gravada, valor in versoes:
+        if gravada <= foto:
+            visto = valor
+    return visto
+
+
+if nivel == "Repeatable Read":
+    visto = [ler(comandos[0]) for instante in comandos]
+else:
+    visto = [ler(instante) for instante in comandos]
+print(visto)
+'''
+nomes = { comandos = 'commands', nivel = 'level', ler = 'read_at' }
+[[exercicios.casos]]
+espera = { visto = '[10, 10, 10]' }
+[[exercicios.casos]]
+da = { nivel = '"Read Committed"' }
+espera = { visto = '[10, 9, 8]' }
+[[exercicios.casos]]
+da = { comandos = '[8]' }
+espera = { visto = '[8]' }
+[[exercicios.casos]]
+da = { comandos = '[]' }
+espera = { visto = '[]' }
+[exercicios.pt]
+titulo = "Dois níveis, duas respostas"
+pedido = "Uma transação roda três comandos, nos instantes de `comandos`. No PostgreSQL, em `Read Committed` cada comando tira a sua foto; em `Repeatable Read`, vale a foto do primeiro. O programa só conhece o primeiro caso. Faça-o obedecer a `nivel`."
+dica = "O que muda entre os dois é só o instante passado para `ler`."
+explica = "`Read Committed` é o padrão do PostgreSQL. Um relatório com três consultas pode, então, mostrar um total que não bate com os itens. Peça `Repeatable Read` quando as consultas precisam contar a mesma história."
+[exercicios.en]
+titulo = "Two levels, two answers"
+pedido = "A transaction runs three commands, at the moments in `commands`. In PostgreSQL, under `Read Committed` each command takes its own photo; under `Repeatable Read`, the first one's photo counts. The program only knows the first case. Make it obey `level`."
+dica = "All that changes between the two is the moment passed to `read_at`."
+explica = "`Read Committed` is PostgreSQL's default. A report with three queries can therefore show a total that does not match its items. Ask for `Repeatable Read` when the queries have to tell the same story."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+linhas = [("Ana", 1, 6), ("Rui", 2, None), ("Lia", 5, None)]
+foto = 5
+visto = []
+for nome, criada, apagada in linhas:
+    if criada <= foto:
+        visto.append(nome)
+print(visto)
+'''
+solucao = '''
+linhas = [("Ana", 1, 6), ("Rui", 2, None), ("Lia", 5, None)]
+foto = 5
+visto = []
+for nome, criada, apagada in linhas:
+    if criada <= foto and (apagada is None or apagada > foto):
+        visto.append(nome)
+print(visto)
+'''
+nomes = { criada = 'created', apagada = 'deleted' }
+[[exercicios.casos]]
+espera = { visto = '["Ana", "Rui", "Lia"]' }
+[[exercicios.casos]]
+da = { foto = '6' }
+espera = { visto = '["Rui", "Lia"]' }
+[[exercicios.casos]]
+da = { foto = '1' }
+espera = { visto = '["Ana"]' }
+[[exercicios.casos]]
+da = { linhas = '[("Bia", 3, 3)]' }
+espera = { visto = '[]' }
+[exercicios.pt]
+titulo = "Apagada, mas ainda visível"
+pedido = "Cada linha guarda quando foi criada e quando foi apagada, ou `None` se continua viva. Monte `visto` com os nomes que a foto enxerga. Uma linha apagada depois da foto ainda aparece; apagada no mesmo instante ou antes, não."
+dica = "São duas perguntas: já existia? E ainda não tinha sido apagada?"
+explica = "Apagar também não remove nada na hora: só marca o fim da versão. O PostgreSQL guarda as duas marcas em cada linha, com os nomes `xmin` e `xmax`. É por isso que um `DELETE` enorme não devolve espaço em disco no mesmo instante."
+[exercicios.en]
+titulo = "Deleted, but still visible"
+pedido = "Each row keeps when it was created and when it was deleted, or `None` if it is still alive. Build `seen` with the names the photo can see. A row deleted after the photo still shows up; deleted at the same moment or earlier, it does not."
+dica = "There are two questions: did it already exist? And had it not yet been deleted?"
+explica = "Deleting does not remove anything straight away either: it only marks the end of the version. PostgreSQL keeps both marks on each row, under the names `xmin` and `xmax`. That is why a huge `DELETE` does not give disk space back at once."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+mudancas = [3, 5, 8, 8, 12]
+abertas = [6, 10]
+presas = len(mudancas)
+print(presas)
+'''
+solucao = '''
+mudancas = [3, 5, 8, 8, 12]
+abertas = [6, 10]
+presas = 0
+if abertas:
+    mais_antiga = min(abertas)
+    presas = sum(instante > mais_antiga for instante in mudancas)
+print(presas)
+'''
+[[exercicios.casos]]
+espera = { presas = '3' }
+[[exercicios.casos]]
+da = { abertas = '[]' }
+espera = { presas = '0' }
+[[exercicios.casos]]
+da = { abertas = '[1, 12]' }
+espera = { presas = '5' }
+[[exercicios.casos]]
+da = { abertas = '[12]' }
+espera = { presas = '0' }
+[exercicios.pt]
+titulo = "Quantas versões a leitura segura?"
+pedido = "Cada item de `mudancas` é o instante em que uma versão antiga foi substituída. A limpeza só pode levar as que foram substituídas até o instante da foto aberta **mais antiga**. Conte em `presas` as que ficam. Sem foto aberta, nada fica preso."
+dica = "Ache a menor das fotos e conte as mudanças que vieram depois dela."
+explica = "Uma só foto esquecida no instante 1 prendeu as cinco versões, mesmo com outra bem recente ao lado. O PostgreSQL usa uma regra parecida, a do horizonte mais antigo. Por isso o número a vigiar é a idade da transação mais velha, e não a quantidade de transações."
+[exercicios.en]
+titulo = "How many versions does the read hold?"
+pedido = "Each item in `changes` is the moment an old version was replaced. The clean-up may only take those replaced up to the moment of the **oldest** open photo. Count in `held` the ones that stay. With no open photo, nothing is held."
+dica = "Find the smallest of the photos and count the changes that came after it."
+explica = "A single photo forgotten at moment 1 held all five versions, even with a very recent one beside it. PostgreSQL uses a similar rule, the oldest horizon. So the number to watch is the age of the oldest transaction, not how many transactions there are."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import os
+import sqlite3
+import tempfile
+
+mudancas = 50
+pasta = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+arquivo = os.path.join(pasta.name, "posto.db")
+escrita = sqlite3.connect(arquivo, isolation_level=None, timeout=0)
+escrita.execute("PRAGMA journal_mode = WAL")
+escrita.execute("CREATE TABLE vagas (livres INTEGER)")
+escrita.execute("INSERT INTO vagas VALUES (10)")
+leitura = sqlite3.connect(arquivo, isolation_level=None)
+leitura.execute("BEGIN")
+visto = leitura.execute("SELECT livres FROM vagas").fetchone()[0]
+for novo in range(mudancas):
+    escrita.execute("UPDATE vagas SET livres = ?", (novo,))
+pendente = escrita.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]
+leitura.execute("COMMIT")
+print(visto, pendente, os.path.getsize(arquivo + "-wal"))
+'''
+solucao = '''
+import os
+import sqlite3
+import tempfile
+
+mudancas = 50
+pasta = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+arquivo = os.path.join(pasta.name, "posto.db")
+escrita = sqlite3.connect(arquivo, isolation_level=None, timeout=0)
+escrita.execute("PRAGMA journal_mode = WAL")
+escrita.execute("CREATE TABLE vagas (livres INTEGER)")
+escrita.execute("INSERT INTO vagas VALUES (10)")
+leitura = sqlite3.connect(arquivo, isolation_level=None)
+leitura.execute("BEGIN")
+visto = leitura.execute("SELECT livres FROM vagas").fetchone()[0]
+for novo in range(mudancas):
+    escrita.execute("UPDATE vagas SET livres = ?", (novo,))
+leitura.execute("COMMIT")
+pendente = escrita.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]
+print(visto, pendente, os.path.getsize(arquivo + "-wal"))
+'''
+[[exercicios.casos]]
+espera = { visto = '10', pendente = '0', 'os.path.getsize(arquivo + "-wal")' = '0' }
+[[exercicios.casos]]
+da = { mudancas = '1' }
+espera = { visto = '10', pendente = '0', 'os.path.getsize(arquivo + "-wal")' = '0' }
+[exercicios.pt]
+titulo = "A limpeza que não termina"
+pedido = "O relatório já tem o número de que precisa, mas a limpeza do `WAL` responde 1: não conseguiu terminar. Mude a ordem dos passos para que ela termine e o arquivo fique vazio. `visto` continua 10."
+dica = "Quem ainda segura a foto na hora da limpeza?"
+explica = "A leitura acabou na segunda linha do relatório, e a transação seguiu aberta à toa. É o caso mais comum na vida real: o programa lê, vai gerar um PDF ou chamar outro serviço e só depois fecha. Leia, feche e então trabalhe."
+[exercicios.en]
+titulo = "The clean-up that never finishes"
+pedido = "The report already has the number it needs, but the `WAL` clean-up answers 1: it could not finish. Change the order of the steps so that it finishes and the file ends up empty. `seen` is still 10."
+dica = "Who is still holding the photo when the clean-up runs?"
+explica = "The reading was over by the report's second line, and the transaction stayed open for nothing. It is the most common case in real life: the program reads, goes off to build a PDF or call another service and only then closes. Read, close and then work."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import sqlite3
+
+livres = 10
+banco = sqlite3.connect(":memory:", isolation_level=None)
+banco.execute("CREATE TABLE vagas (livres INTEGER)")
+banco.execute("INSERT INTO vagas VALUES (?)", (livres,))
+pergunta = "SELECT livres FROM vagas"
+visto_ana = banco.execute(pergunta).fetchone()[0]
+visto_rui = banco.execute(pergunta).fetchone()[0]
+banco.execute("UPDATE vagas SET livres = ?", (visto_ana - 1,))
+banco.execute("UPDATE vagas SET livres = ?", (visto_rui - 1,))
+total = banco.execute(pergunta).fetchone()[0]
+print(total)
+'''
+solucao = '''
+import sqlite3
+
+livres = 10
+banco = sqlite3.connect(":memory:", isolation_level=None)
+banco.execute("CREATE TABLE vagas (livres INTEGER)")
+banco.execute("INSERT INTO vagas VALUES (?)", (livres,))
+pergunta = "SELECT livres FROM vagas"
+banco.execute("UPDATE vagas SET livres = livres - 1 WHERE livres > 0")
+banco.execute("UPDATE vagas SET livres = livres - 1 WHERE livres > 0")
+total = banco.execute(pergunta).fetchone()[0]
+print(total)
+'''
+nomes = { banco = 'db', visto_ana = 'seen_ana', visto_rui = 'seen_rui' }
+[[exercicios.casos]]
+espera = { total = '8' }
+[[exercicios.casos]]
+da = { livres = '2' }
+espera = { total = '0' }
+[[exercicios.casos]]
+da = { livres = '1' }
+espera = { total = '0' }
+[exercicios.pt]
+titulo = "A vaga que voltou"
+pedido = "Ana e Rui marcaram uma consulta cada, e o banco ainda mostra 9 vagas, em vez de 8. Conserte as duas gravações para que nenhuma apague a outra. As vagas também não podem ficar negativas."
+dica = "Deixe o banco fazer a conta com o valor de agora: `livres = livres - 1`. O limite cabe no `WHERE`."
+explica = "Ler, calcular no programa e gravar o resultado abre espaço para a atualização perdida. Com a conta dentro do `UPDATE`, quem chega depois parte do valor já gravado. Em um programa real, confira quantas linhas mudaram: zero quer dizer que a vaga acabou, e a pessoa precisa saber."
+[exercicios.en]
+titulo = "The slot that came back"
+pedido = "Ana and Rui booked one appointment each, and the database still shows 9 slots instead of 8. Fix the two writes so that neither wipes out the other. The slots may not go below zero either."
+dica = "Let the database do the sum with the current value: `free = free - 1`. The limit fits in the `WHERE`."
+explica = "Reading, working it out in the program and storing the result leaves room for a lost update. With the sum inside the `UPDATE`, whoever comes later starts from the value already stored. In a real program, check how many rows changed: zero means the slots ran out, and the person needs to know."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+versoes = [(1, 10), (4, 9), (7, 8)]
+abertas = [5]
+versoes = versoes[-1:]
+print(versoes)
+'''
+solucao = '''
+versoes = [(1, 10), (4, 9), (7, 8)]
+abertas = [5]
+if abertas:
+    mais_antiga = min(abertas)
+    vistas = [n for n, (gravada, valor) in enumerate(versoes) if gravada <= mais_antiga]
+    primeira = vistas[-1] if vistas else 0
+else:
+    primeira = len(versoes) - 1
+versoes = versoes[primeira:]
+print(versoes)
+'''
+nomes = { vistas = 'visible', primeira = 'first' }
+[[exercicios.casos]]
+espera = { versoes = '[(4, 9), (7, 8)]' }
+[[exercicios.casos]]
+da = { abertas = '[]' }
+espera = { versoes = '[(7, 8)]' }
+[[exercicios.casos]]
+da = { abertas = '[9, 2]' }
+espera = { versoes = '[(1, 10), (4, 9), (7, 8)]' }
+[[exercicios.casos]]
+da = { abertas = '[7]' }
+espera = { versoes = '[(7, 8)]' }
+[exercicios.pt]
+titulo = "A limpeza que apagou demais"
+pedido = "A limpeza guarda só a versão mais nova, e o relatório aberto no instante 5 ficou sem o seu 9. Conserte: guarde da versão vista pela foto aberta mais antiga em diante. Sem foto aberta, só a mais nova."
+dica = "A foto 5 vê a última versão gravada até o instante 5. Tudo antes dessa versão pode ir embora."
+explica = "A versão 10 era lixo de verdade: nenhuma foto aberta chega até ela. Alguns bancos escolhem apagar mesmo assim, para limitar o espaço, e a consulta longa termina em erro: o Oracle chama isso de `snapshot too old`. Ou se guarda, ou se cancela."
+[exercicios.en]
+titulo = "The clean-up that deleted too much"
+pedido = "The clean-up keeps only the newest version, and the report opened at moment 5 lost its 9. Fix it: keep everything from the version seen by the oldest open photo onwards. With no open photo, keep only the newest."
+dica = "Photo 5 sees the last version written up to moment 5. Everything before that version can go."
+explica = "Version 10 really was rubbish: no open photo reaches it. Some databases choose to delete anyway, to limit the space used, and the long query ends in an error: Oracle calls it `snapshot too old`. Either you keep it, or you cancel."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import os
+import sqlite3
+import tempfile
+
+livres = 10
+outra = 8
+pasta = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+arquivo = os.path.join(pasta.name, "posto.db")
+escrita = sqlite3.connect(arquivo, isolation_level=None, timeout=0)
+escrita.execute("PRAGMA journal_mode = WAL")
+escrita.execute("CREATE TABLE vagas (livres INTEGER)")
+escrita.execute("INSERT INTO vagas VALUES (?)", (livres,))
+leitura = sqlite3.connect(arquivo, isolation_level=None)
+pergunta = "SELECT livres FROM vagas"
+leitura.execute("BEGIN")
+visto = leitura.execute(pergunta).fetchone()[0]
+escrita.execute("UPDATE vagas SET livres = ?", (outra,))
+try:
+    leitura.execute("UPDATE vagas SET livres = ?", (visto - 1,))
+    leitura.execute("COMMIT")
+except sqlite3.OperationalError:
+    leitura.execute("ROLLBACK")
+    leitura.execute("UPDATE vagas SET livres = ?", (visto - 1,))
+total = leitura.execute(pergunta).fetchone()[0]
+print(total)
+'''
+solucao = '''
+import os
+import sqlite3
+import tempfile
+
+livres = 10
+outra = 8
+pasta = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+arquivo = os.path.join(pasta.name, "posto.db")
+escrita = sqlite3.connect(arquivo, isolation_level=None, timeout=0)
+escrita.execute("PRAGMA journal_mode = WAL")
+escrita.execute("CREATE TABLE vagas (livres INTEGER)")
+escrita.execute("INSERT INTO vagas VALUES (?)", (livres,))
+leitura = sqlite3.connect(arquivo, isolation_level=None)
+pergunta = "SELECT livres FROM vagas"
+leitura.execute("BEGIN")
+visto = leitura.execute(pergunta).fetchone()[0]
+escrita.execute("UPDATE vagas SET livres = ?", (outra,))
+try:
+    leitura.execute("UPDATE vagas SET livres = ?", (visto - 1,))
+    leitura.execute("COMMIT")
+except sqlite3.OperationalError:
+    leitura.execute("ROLLBACK")
+    leitura.execute("BEGIN IMMEDIATE")
+    visto = leitura.execute(pergunta).fetchone()[0]
+    leitura.execute("UPDATE vagas SET livres = ?", (visto - 1,))
+    leitura.execute("COMMIT")
+total = leitura.execute(pergunta).fetchone()[0]
+print(total)
+'''
+nomes = { outra = 'other' }
+[[exercicios.casos]]
+espera = { total = '7' }
+[[exercicios.casos]]
+da = { livres = '5', outra = '4' }
+espera = { total = '3' }
+[[exercicios.casos]]
+da = { livres = '3', outra = '20' }
+espera = { total = '19' }
+[exercicios.pt]
+titulo = "Repetir só metade"
+pedido = "O banco recusa a gravação feita com a foto velha, e o programa tenta de novo. Mesmo assim, a mudança para 8 se perde: o total fica 9, e deveria ser 7. Conserte a nova tentativa."
+dica = "Repita a transação inteira: comece outra, leia de novo e só então faça a conta."
+explica = "A recusa avisou que o número lido está velho. Repetir a gravação com ele joga o aviso fora. No PostgreSQL, o erro de serialização pede o mesmo cuidado. Em um programa real, ponha também um limite de tentativas."
+[exercicios.en]
+titulo = "Repeating only half"
+pedido = "The database refuses the write made with an old photo, and the program tries again. Even so, the change to 8 is lost: the total is 9, and it should be 7. Fix the new attempt."
+dica = "Repeat the whole transaction: start another one, read again and only then do the sum."
+explica = "The refusal warned you that the number you read is out of date. Repeating the write with it throws the warning away. In PostgreSQL, the serialisation error calls for the same care. In a real program, set a limit on the attempts too."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+contas = {
+    "Ana": [(1, 100), (5, 70)],
+    "Rui": [(1, 50), (5, 80)],
+}
+
+
+def total(foto):
+    return 0
+
+
+print(total(3), total(5))
+'''
+solucao = '''
+contas = {
+    "Ana": [(1, 100), (5, 70)],
+    "Rui": [(1, 50), (5, 80)],
+}
+
+
+def ler(versoes, foto):
+    visto = 0
+    for gravada, valor in versoes:
+        if gravada <= foto:
+            visto = valor
+    return visto
+
+
+def total(foto):
+    return sum(ler(versoes, foto) for versoes in contas.values())
+
+
+print(total(3), total(5))
+'''
+nomes = { contas = 'accounts', ler = 'read_at' }
+[[exercicios.casos]]
+espera = { 'total(3)' = '150', 'total(5)' = '150', 'total(0)' = '0' }
+[[exercicios.casos]]
+da = { contas = '{"Lia": [(2, 40)], "Caio": [(4, 10), (6, 0)]}' }
+espera = { 'total(3)' = '40', 'total(4)' = '50', 'total(6)' = '40' }
+[[exercicios.casos]]
+da = { contas = '{}' }
+espera = { 'total(9)' = '0' }
+[exercicios.pt]
+titulo = "O dinheiro não some no meio"
+pedido = "Ana passou 30 para Rui no instante 5. Escreva `total(foto)`: a soma das contas como estavam naquela foto. Conta que ainda não existia vale zero. Com uma foto só, o total é 150 antes e depois."
+dica = "Faça uma função que lê uma conta em um instante. Depois some todas com a **mesma** foto."
+explica = "Somar Ana antes da transferência e Rui depois daria 180, um dinheiro que nunca existiu. É esse o relatório de quem lê conta por conta sem transação. Um bom teste para qualquer relatório: a soma que devia ser constante continua constante?"
+[exercicios.en]
+titulo = "Money does not vanish halfway"
+pedido = "Ana passed 30 to Rui at moment 5. Write `total(photo)`: the sum of the accounts as they were in that photo. An account that did not exist yet is worth zero. With a single photo, the total is 150 before and after."
+dica = "Write a function that reads one account at one moment. Then add them all up with the **same** photo."
+explica = "Adding Ana before the transfer and Rui after it would give 180, money that never existed. That is the report you get by reading account by account with no transaction. A good test for any report: does the sum that should be constant stay constant?"
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+sessoes = [("painel", 2), ("folha", 95), ("cadastro", 1), ("esquecida", 640)]
+limite = 60
+culpada = None
+fechar = []
+print(culpada, fechar)
+'''
+solucao = '''
+sessoes = [("painel", 2), ("folha", 95), ("cadastro", 1), ("esquecida", 640)]
+limite = 60
+culpada = None
+maior = 0
+fechar = []
+for nome, minutos in sessoes:
+    if minutos > maior:
+        culpada, maior = nome, minutos
+    if minutos > limite:
+        fechar.append(nome)
+fechar.sort()
+print(culpada, fechar)
+'''
+nomes = { sessoes = 'sessions', painel = 'dashboard', folha = 'payroll', cadastro = 'records', esquecida = 'forgotten', culpada = 'culprit', fechar = 'to_close', maior = 'greatest', minutos = 'minutes' }
+[[exercicios.casos]]
+espera = { culpada = '"esquecida"', fechar = '["esquecida", "folha"]' }
+[[exercicios.casos]]
+da = { limite = '1000' }
+espera = { culpada = '"esquecida"', fechar = '[]' }
+[[exercicios.casos]]
+da = { sessoes = '[("a", 60), ("b", 60)]' }
+espera = { culpada = '"a"', fechar = '[]' }
+[[exercicios.casos]]
+da = { sessoes = '[]' }
+espera = { culpada = 'None', fechar = '[]' }
+[exercicios.pt]
+titulo = "Quem está segurando a limpeza?"
+pedido = "Cada sessão traz o nome e há quantos minutos a transação está aberta. Guarde em `culpada` a mais antiga (no empate, a primeira) e em `fechar`, em ordem alfabética, as que passaram do limite."
+dica = "Percorra uma vez só: lembre a maior idade e, na mesma volta, compare com o limite."
+explica = "Fechar a `folha` antes da `esquecida` não liberaria nada, porque o que vale é a mais antiga. No PostgreSQL, a visão `pg_stat_activity` mostra essa idade, e `idle_in_transaction_session_timeout` encerra a sessão que abriu uma transação e parou."
+[exercicios.en]
+titulo = "Who is holding up the clean-up?"
+pedido = "Each session has a name and how many minutes its transaction has been open. Store in `culprit` the oldest one (in a tie, the first) and in `to_close`, in alphabetical order, those over the limit."
+dica = "Go through it once: remember the greatest age and, in the same round, compare it with the limit."
+explica = "Closing `payroll` before `forgotten` would free nothing, because the oldest one is what counts. In PostgreSQL, the view `pg_stat_activity` shows this age, and `idle_in_transaction_session_timeout` ends a session that opened a transaction and stopped."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+de_plantao = ["Ana", "Rui"]
+pedidos = [("Ana", 1, 3), ("Rui", 2, 4)]
+aceitos = []
+for nome, foto, instante in pedidos:
+    if len(de_plantao) >= 2:
+        aceitos.append(nome)
+restam = [nome for nome in de_plantao if nome not in aceitos]
+print(aceitos, restam)
+'''
+solucao = '''
+de_plantao = ["Ana", "Rui"]
+pedidos = [("Ana", 1, 3), ("Rui", 2, 4)]
+aceitos = []
+ultima = 0
+for nome, foto, instante in pedidos:
+    livres = len(de_plantao) - len(aceitos)
+    if ultima <= foto and livres >= 2:
+        aceitos.append(nome)
+        ultima = instante
+restam = [nome for nome in de_plantao if nome not in aceitos]
+print(aceitos, restam)
+'''
+nomes = { de_plantao = 'on_call', pedidos = 'requests', aceitos = 'accepted', restam = 'left', ultima = 'last', livres = 'available' }
+[[exercicios.casos]]
+espera = { aceitos = '["Ana"]', restam = '["Rui"]' }
+[[exercicios.casos]]
+da = { de_plantao = '["Ana", "Rui", "Lia"]', pedidos = '[("Ana", 1, 3), ("Rui", 4, 5)]' }
+espera = { aceitos = '["Ana", "Rui"]', restam = '["Lia"]' }
+[[exercicios.casos]]
+da = { de_plantao = '["Ana", "Rui", "Lia"]' }
+espera = { aceitos = '["Ana"]', restam = '["Rui", "Lia"]' }
+[[exercicios.casos]]
+da = { pedidos = '[]' }
+espera = { aceitos = '[]', restam = '["Ana", "Rui"]' }
+[exercicios.pt]
+titulo = "O plantão vazio"
+pedido = "A regra: alguém precisa ficar de plantão. Ana e Rui pedem para sair ao mesmo tempo, cada um vê dois nomes na própria foto, e os dois saem. Cada pedido traz nome, instante da foto e instante da gravação. Aceite um pedido só se ninguém gravou depois da foto dele **e** se sobra alguém."
+dica = "Lembre o instante da última gravação aceita e compare com a foto de quem chega."
+explica = "Os dois gravaram linhas diferentes, então não houve atualização perdida: a regra quebrou na soma dos dois. O nome disso é *write skew*. A fotografia não o evita, e `Serializable` sim. O terceiro teste mostra o preço: Rui poderia sair, foi recusado por cautela e precisa pedir de novo."
+[exercicios.en]
+titulo = "The empty shift"
+pedido = "The rule: someone has to stay on call. Ana and Rui ask to leave at the same time, each sees two names in their own photo, and both leave. Each request has a name, the moment of the photo and the moment of the write. Accept a request only if nobody wrote after its photo **and** someone is left."
+dica = "Remember the moment of the last accepted write and compare it with the photo of whoever arrives."
+explica = "The two wrote to different rows, so there was no lost update: the rule broke when you put the two together. This is called write skew. A photograph does not prevent it, and `Serializable` does. The third test shows the price: Rui could have left, was refused out of caution and has to ask again."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+acoes = [("gravar", "sala", 1), ("foto", "relatório"), ("gravar", "sala", 2), ("ler", "relatório", "sala")]
+'''
+solucao = '''
+acoes = [("gravar", "sala", 1), ("foto", "relatório"), ("gravar", "sala", 2), ("ler", "relatório", "sala")]
+
+
+def executar(acoes):
+    versoes, fotos, respostas, relogio = {}, {}, [], 0
+    for tipo, *resto in acoes:
+        if tipo == "gravar":
+            relogio += 1
+            versoes.setdefault(resto[0], []).append((relogio, resto[1]))
+        elif tipo == "foto":
+            fotos[resto[0]] = relogio
+        else:
+            nome, chave = resto
+            visto = None
+            for gravada, valor in versoes.get(chave, []):
+                if gravada <= fotos[nome]:
+                    visto = valor
+            respostas.append(visto)
+    return respostas
+
+
+print(executar(acoes))
+'''
+nomes = { acoes = 'actions', gravar = 'write', sala = 'room', ler = 'read', executar = 'run', respostas = 'answers', relogio = 'clock', tipo = 'kind', resto = 'rest', chave = 'key', 'relatório' = 'report' }
+[[exercicios.casos]]
+espera = { 'executar(acoes)' = '[1]' }
+[[exercicios.casos]]
+da = { acoes = '[("foto", "a"), ("gravar", "x", 5), ("foto", "b"), ("ler", "a", "x"), ("ler", "b", "x"), ("ler", "b", "y")]' }
+espera = { 'executar(acoes)' = '[None, 5, None]' }
+[[exercicios.casos]]
+da = { acoes = '[("gravar", "x", 1), ("foto", "a"), ("gravar", "x", 2), ("foto", "a"), ("ler", "a", "x")]' }
+espera = { 'executar(acoes)' = '[2]' }
+[[exercicios.casos]]
+da = { acoes = '[]' }
+espera = { 'executar(acoes)' = '[]' }
+[exercicios.pt]
+titulo = "Desafio: um banco com fotos"
+pedido = "Escreva `executar(acoes)`, que devolve a lista das respostas de `ler`. As ações são `(\"gravar\", chave, valor)`, `(\"foto\", nome)` e `(\"ler\", nome, chave)`. A leitura usa a foto com aquele nome; chave que ela não vê dá `None`. Tirar outra foto com o mesmo nome troca a antiga."
+dica = "Um relógio que sobe a cada gravação resolve: a foto guarda só o valor do relógio."
+explica = "A foto custou um número, por maior que fosse o banco. O trabalho foi para a leitura, que procura a versão certa, e para a limpeza, que ainda não existe aqui. Bancos de verdade fazem essa mesma troca."
+[exercicios.en]
+titulo = "Challenge: a database with photos"
+pedido = "Write `run(actions)`, which returns the list of answers to `read`. The actions are `(\"write\", key, value)`, `(\"photo\", name)` and `(\"read\", name, key)`. The read uses the photo with that name; a key it cannot see gives `None`. Taking another photo with the same name replaces the old one."
+dica = "A clock that goes up with each write is enough: the photo keeps only the clock's value."
+explica = "The photo cost one number, however large the database. The work moved to the read, which looks for the right version, and to the clean-up, which does not exist here yet. Real databases make the same trade."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+versoes = {"segunda": [(1, 10), (4, 9), (7, 8)], "terça": [(2, 5)]}
+abertas = [5]
+'''
+solucao = '''
+versoes = {"segunda": [(1, 10), (4, 9), (7, 8)], "terça": [(2, 5)]}
+abertas = [5]
+
+
+def limpar(versoes, abertas):
+    limpas, removidas = {}, 0
+    for nome, lista in versoes.items():
+        uteis = {len(lista) - 1}
+        for foto in abertas:
+            vistas = [n for n, (gravada, valor) in enumerate(lista) if gravada <= foto]
+            uteis.update(vistas[-1:])
+        limpas[nome] = [lista[n] for n in sorted(uteis)]
+        removidas += len(lista) - len(uteis)
+    return limpas, removidas
+
+
+print(limpar(versoes, abertas))
+'''
+nomes = { segunda = 'Monday', limpar = 'clean', limpas = 'cleaned', removidas = 'removed', uteis = 'useful', vistas = 'visible', lista = 'history', 'terça' = 'Tuesday' }
+[[exercicios.casos]]
+espera = { 'limpar(versoes, abertas)' = '({"segunda": [(4, 9), (7, 8)], "terça": [(2, 5)]}, 1)' }
+[[exercicios.casos]]
+da = { abertas = '[2, 9]' }
+espera = { 'limpar(versoes, abertas)' = '({"segunda": [(1, 10), (7, 8)], "terça": [(2, 5)]}, 1)' }
+[[exercicios.casos]]
+da = { abertas = '[]' }
+espera = { 'limpar(versoes, abertas)' = '({"segunda": [(7, 8)], "terça": [(2, 5)]}, 2)' }
+[[exercicios.casos]]
+da = { versoes = '{}' }
+espera = { 'limpar(versoes, abertas)' = '({}, 0)' }
+[exercicios.pt]
+titulo = "Desafio: a limpeza exata"
+pedido = "Escreva `limpar(versoes, abertas)`. Para cada dia, guarde a versão mais nova e as que alguma foto aberta enxerga. Devolva uma tupla: o dicionário limpo e quantas versões saíram."
+dica = "Para cada foto, a versão útil é a última gravada até ela. Junte as posições úteis em um conjunto."
+explica = "Com fotos em 2 e 9, a versão do meio foi embora, coisa que a regra do horizonte não faria. A exatidão custa comparar cada versão com cada foto. Por isso muitos bancos preferem a regra mais grossa, que guarda um pouco a mais e decide rápido."
+[exercicios.en]
+titulo = "Challenge: the exact clean-up"
+pedido = "Write `clean(versions, open_photos)`. For each day, keep the newest version and those that some open photo can see. Return a tuple: the clean dictionary and how many versions went."
+dica = "For each photo, the useful version is the last one written up to it. Gather the useful positions in a set."
+explica = "With photos at 2 and 9, the version in the middle went away, which the horizon rule would not do. Being exact means comparing every version with every photo. That is why many databases prefer the coarser rule, which keeps a little more and decides quickly."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1146. Snapshot Array"
+url = "https://leetcode.com/problems/snapshot-array/"
+nivel = 2
+pt = "O exercício 14 desta página: fotos que não copiam os dados."
+en = "Exercise 14 on this page: photos that do not copy the data."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "981. Time Based Key-Value Store"
+url = "https://leetcode.com/problems/time-based-key-value-store/"
+nivel = 2
+pt = "Várias versões por chave, e a leitura pede a que valia em um instante."
+en = "Several versions per key, and the read asks for the one valid at a given moment."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1164. Product Price at a Given Date"
+url = "https://leetcode.com/problems/product-price-at-a-given-date/"
+nivel = 2
+pt = "A mesma pergunta em SQL: qual era o preço naquele dia?"
+en = "The same question in SQL: what was the price on that day?"
+[[katas]]
+plataforma = "LeetCode"
+titulo = "911. Online Election"
+url = "https://leetcode.com/problems/online-election/"
+nivel = 2
+pt = "Responder sobre um instante do passado sem refazer a contagem."
+en = "Answer about a moment in the past without counting again."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2034. Stock Price Fluctuation"
+url = "https://leetcode.com/problems/stock-price-fluctuation/"
+nivel = 3
+pt = "Correções que chegam depois e mudam uma versão já gravada."
+en = "Corrections that arrive late and change a version already stored."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1797. Design Authentication Manager"
+url = "https://leetcode.com/problems/design-authentication-manager/"
+nivel = 2
+pt = "Decidir o que ainda está vivo em cada instante e o que já pode sair."
+en = "Decide what is still alive at each moment and what can go."
+[[katas]]
+plataforma = "CSES"
+titulo = "Range Queries and Copies"
+url = "https://cses.fi/problemset/task/1737"
+nivel = 3
+pt = "Copiar uma lista inteira sem copiar: as versões dividem o que não mudou."
+en = "Copy a whole list without copying it: versions share what did not change."
+[[katas]]
+plataforma = "Exercism"
+titulo = "Bank Account"
+url = "https://exercism.org/tracks/python/exercises/bank-account"
+nivel = 2
+pt = "Depósitos e saques ao mesmo tempo, sem perder nenhuma atualização."
+en = "Deposits and withdrawals at the same time, without losing an update."
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Simple Text Editor"
+url = "https://www.hackerrank.com/challenges/simple-text-editor/problem"
+nivel = 2
+pt = "Guardar versões antigas para poder desfazer."
+en = "Keep old versions so that you can undo."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Counting overlapping events"
+url = "https://www.codewars.com/kata/5977b6641e250a661a0000f0"
+nivel = 3
+pt = "Quantas sessões estão abertas ao mesmo tempo, em SQL."
+en = "How many sessions are open at the same time, in SQL."
