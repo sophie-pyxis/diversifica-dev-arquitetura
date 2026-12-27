@@ -12,12 +12,18 @@
     entra: ' The loop goes round again.', sai: ' The loop has ended.', linha: 'Line', nada: 'Nothing has run yet. Memory is empty.',
     passo: (i, n) => `step ${i} of ${n}`, tocar: '▶ Play', parar: '❚❚ Pause', dentro: 'in the table', fora: 'out of the table',
     feita: 'Done. Undo', marcar: 'Mark as done', progresso: (a, b) => `You have finished ${a} of ${b} lessons.`,
+    respondidas: (a, b) => `${a} of ${b} answered`, faltam: (n) => `${n} questions have no answer yet. Hand in anyway?`, passou: 'You passed', nao: 'Not yet',
+    nota: (r, a, b, c) => `${r}: ${a} points out of ${b}. The pass mark is ${c}.`,
+    treino: (a, b) => (a === b ? `All ${b} solved. Well done.` : `You have solved ${a} of ${b}.`), resolvi: 'I solved it', desfaz: 'Solved. Undo',
     achou: (n) => (n === 1 ? '1 lesson found.' : `${n} lessons found.`), nenhuma: 'No lessons found. Try a shorter word.',
   } : {
     ligar: 'Ligar movimento', pausar: 'Pausar movimento', dica: 'Arraste para o lado para ver o desenho inteiro.',
     entra: ' O laço entra em mais uma volta.', sai: ' O laço terminou.', linha: 'Linha', nada: 'Nada rodou ainda. A memória está vazia.',
     passo: (i, n) => `passo ${i} de ${n}`, tocar: '▶ Tocar', parar: '❚❚ Pausar', dentro: 'na tabela', fora: 'fora da tabela',
     feita: 'Concluída. Desmarcar', marcar: 'Marcar como concluída', progresso: (a, b) => `Você concluiu ${a} de ${b} aulas.`,
+    respondidas: (a, b) => `${a} de ${b} respondidas`, faltam: (n) => `${n} questões ainda sem resposta. Entregar assim mesmo?`, passou: 'Você passou', nao: 'Ainda não',
+    nota: (r, a, b, c) => `${r}: ${a} pontos de ${b}. Para passar são ${c}.`,
+    treino: (a, b) => (a === b ? `Todos os ${b} resolvidos. Muito bem.` : `Você resolveu ${a} de ${b}.`), resolvi: 'Resolvi', desfaz: 'Resolvido. Desmarcar',
     achou: (n) => (n === 1 ? '1 aula encontrada.' : `${n} aulas encontradas.`), nenhuma: 'Nenhuma aula encontrada. Tente uma palavra mais curta.',
   };
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -138,6 +144,74 @@
     };
     pintar();
   }
+
+  // Exercícios resolvidos ficam guardados só neste navegador.
+  $$('[data-pratique]').forEach((area) => {
+    const nome = `curso-treino-${area.dataset.pratique}`;
+    const certos = new Set(guarda.ler(nome, []));
+    const placar = area.querySelector('.placar');
+    const pintar = () => {
+      $$('.treino', area).forEach((d) => d.classList.toggle('feito', certos.has(d.dataset.n)));
+      $$('[data-treino]', area).forEach((b) => { b.textContent = certos.has(b.dataset.treino) ? T.desfaz : T.resolvi; });
+      placar.textContent = T.treino(certos.size, +placar.dataset.total);
+    };
+    area.addEventListener('click', (ev) => {
+      const n = ev.target.dataset && ev.target.dataset.treino;
+      if (!n) return;
+      certos.has(n) ? certos.delete(n) : certos.add(n);
+      guarda.gravar(nome, [...certos]);
+      pintar();
+    });
+    pintar();
+  });
+
+  // Prova: tempo, nota por assunto e correção só depois de entregar.
+  $$('form[data-prova]').forEach((prova) => {
+    const { minutos, corte, total } = prova.dataset;
+    const [comecar, barra, nota, caderno] = ['[data-comecar]', '.barra-prova', '.nota', '.caderno'].map((s) => prova.querySelector(s));
+    const questoes = $$('fieldset', prova), relogio = prova.querySelector('.relogio');
+    let fim = 0, tique = null;
+    const marcada = (q) => q.querySelector('input:checked');
+    const contar = () => { prova.querySelector('.respondidas').textContent = T.respondidas(questoes.filter(marcada).length, questoes.length); };
+    caderno.hidden = true;
+    comecar.hidden = false;
+    $$('.gabarito', prova).forEach((g) => { g.hidden = true; });
+    const entregar = () => {
+      clearInterval(tique);
+      const soma = (qs) => qs.reduce((s, q) => s + Number(marcada(q)?.value || 0), 0);
+      const pontos = soma(questoes), passou = pontos >= corte, cheio = total / questoes.length;
+      nota.querySelector('.lema').textContent = T.nota(passou ? T.passou : T.nao, pontos, total, corte);
+      $$('.dominio', nota).forEach((d) => {
+        const qs = questoes.filter((q) => q.dataset.dominio === d.dataset.dominio), parte = soma(qs) / (qs.length * cheio);
+        d.querySelector('i').style.width = `${parte * 100}%`;
+        d.classList.toggle('baixo', parte < corte / total);
+        d.querySelector('output').textContent = `${soma(qs)}/${qs.length * cheio}`;
+      });
+      questoes.forEach((q) => { $$('input', q).forEach((i) => { i.disabled = true; }); const g = q.querySelector('.gabarito'); g.hidden = false; g.open = true; });
+      const nome = `curso-prova-${prova.dataset.prova}`, antes = guarda.ler(nome, { pontos: -1 });
+      if (pontos > antes.pontos) guarda.gravar(nome, { pontos, passou, dia: new Date().toISOString().slice(0, 10) });
+      barra.hidden = true;
+      nota.hidden = false;
+      nota.focus();
+    };
+    comecar.onclick = () => {
+      comecar.hidden = true; barra.hidden = false; caderno.hidden = false;
+      fim = Date.now() + minutos * 60000;
+      const pintar = () => {
+        const s = Math.max(0, Math.round((fim - Date.now()) / 1000));
+        relogio.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+        if (!s) entregar();
+      };
+      tique = setInterval(pintar, 1000);
+      pintar(); contar();
+    };
+    prova.addEventListener('change', contar);
+    prova.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const faltam = questoes.filter((q) => !marcada(q)).length;
+      if (!faltam || confirm(T.faltam(faltam))) entregar();
+    });
+  });
 
   const busca = document.getElementById('busca');
   if (busca) {

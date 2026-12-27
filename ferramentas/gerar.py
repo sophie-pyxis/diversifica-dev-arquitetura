@@ -19,7 +19,9 @@ from pathlib import Path
 
 import desenhar
 import mapa
+import pratica
 import profundo
+import quadros
 from executar import executar
 from textos import CONTEUDO, IDIOMAS, TEXTOS
 
@@ -189,6 +191,10 @@ def visual(aula: dict, v: dict) -> str:
         arte = f'<img src="{SUBIR[IDIOMA]}assets/{e(v["imagem"])}" alt="{e(v["alt"])}"{medida} loading="lazy">'
     elif "svg" in v:
         arte = v["svg"].strip().replace("<svg ", f'<svg role="img" aria-label="{e(v["alt"])}" ', 1)
+    elif "quadro" in v:
+        arte = quadros.desenhar(json.loads(v["quadro"])).replace(
+            "<svg ", f'<svg role="img" aria-label="{e(v["alt"])}" ', 1
+        )
     else:
         arte = desenhar.destino(IDIOMA, nome).read_text(encoding="utf-8")
     titulo = f"<strong>{linha_rica(v['titulo'])}</strong>" if v.get("titulo") else ""
@@ -335,6 +341,9 @@ def pagina_aula(
     tempo, tudo = t("minutos", n=aula["minutos"]), ""
     if aula.get("lab"):
         corpo["agora"] = laboratorio(aula) + corpo["agora"]
+    if "decida" in aula:
+        corpo["rodar"] += decidir(aula["decida"])
+    corpo["agora"] += pratique(ficha.chave)
     if caso := aula.get("arquitetura"):
         linhas = "".join(
             f'<tr{" class=escolhida" if o.get("escolhida") else ""}><th scope="row">{linha_rica(o["nome"])}</th>'
@@ -385,6 +394,52 @@ def pagina_aula(
 <div class="fecha"><button type="button" class="principal" data-concluir>{t("concluir")}</button></div>
 {navegar}</div>"""
     return casca(ficha.titulo, ficha.objetivo, miolo, SUBIR[IDIOMA], outra)
+
+
+def pratique(chave: str) -> str:
+    """Os exercícios da aula, por fase, e os katas de fora. Tudo opcional e sem conta para os nossos."""
+    dados = pratica.carregar(chave, IDIOMA)
+    if not dados:
+        return ""
+    cartoes = ""
+    for fase in pratica.FASES:
+        for x in (y for y in dados["exercicios"] if y["fase"] == fase):
+            casos = "".join(
+                f"<tr><td>{'<br>'.join(f'<code>{e(k)} = {e(v)}</code>' for k, v in c['da'].items()) or t('caso_do_arquivo')}</td>"
+                f"<td>{'<br>'.join(f'<code>{e(k)}</code> → <code>{e(v)}</code>' for k, v in c['espera'].items())}</td></tr>"
+                for c in x["casos"]
+            )
+            cartoes += (
+                f'<details class="esconde treino" data-n="{x["n"]}"><summary><span class="ordem">{x["n"]}</span>'
+                f'<span>{e(x["titulo"])}</span><small class="fase f-{fase}">{t("fase_" + fase)}</small></summary><div>'
+                f"{rico(x['pedido'])}{bloco_codigo(x['inicio'], t('ponto_partida'))}"
+                f'<div class="rola"><table><thead><tr><th scope="col">{t("se_dado")}</th><th scope="col">{t("deve_dar")}</th></tr></thead>'
+                f"<tbody>{casos}</tbody></table></div>{esconder(t('ver_dica'), rico(x['dica']))}"
+                f"{esconder(t('ver_solucao'), bloco_codigo(x['solucao'], t('solucao')) + rico(x['explica']))}"
+                f'<button type="button" data-treino="{x["n"]}">{t("resolvi")}</button></div></details>'
+            )
+    katas = "".join(
+        f'<li><a href="{e(k["url"])}">{e(k["titulo"])}</a> <span class="rotulo">{e(k["plataforma"])} · {t("dificuldade")} '
+        f"{'●' * k['nivel']}{'○' * (3 - k['nivel'])}</span><small>{linha_rica(k[IDIOMA])}</small></li>"
+        for k in dados["katas"]
+    )
+    comando = f"python praticar.py {chave}" + (" --pt" if IDIOMA == "pt" else "")
+    return (
+        f'<div class="pratique" data-pratique="{chave}"><h3>{t("pratique_h", n=len(dados["exercicios"]))}</h3>{rico(t("pratique_p"))}'
+        f'{terminal(comando, t("no_terminal"))}<p class="placar" aria-live="polite" data-total="{len(dados["exercicios"])}"></p>{cartoes}'
+        f'<h3>{t("katas_h", n=len(dados["katas"]))}</h3>{rico(t("katas_p"))}<ul class="fontes katas">{katas}</ul></div>'
+    )
+
+
+def decidir(caso: dict) -> str:
+    """Uma decisão com consequência: a pessoa escolhe e vê o que acontece com cada indicador."""
+    opcoes = "".join(
+        f'<details class="esconde escolha" name="decida"><summary>{linha_rica(o["nome"])}</summary><div>{rico(o["acontece"])}'
+        f'<ul class="efeitos">{"".join(f"<li class={chr(34)}ef-{x[0]}{chr(34)}><strong>{linha_rica(x[1])}</strong> {linha_rica(x[2])}</li>" for x in o["efeitos"])}</ul>'
+        f"{rico(o['leitura'])}</div></details>"
+        for o in caso["opcoes"]
+    )
+    return f'<div class="decida"><h3>{t("decida_h")}</h3>{rico(caso["situacao"])}<div class="pergunta">{rico(caso["pergunta"])}</div>{opcoes}{rico(caso["volta"])}</div>'
 
 
 def ler_fundo(chave: str) -> profundo.Leitor | None:
@@ -568,6 +623,12 @@ def pagina_trilha(niveis: list[mapa.Nivel], prontas: dict) -> str:
             feitas=feitas,
             total=len(n.aulas),
         )
+        for prova in provas():
+            if n.numero == max(prova["niveis"]):
+                alvo = f"{t('pasta_provas').split('/')[-1]}/{prova[IDIOMA]['arquivo']}.html"
+                itens.append(
+                    f'<li class="bloco">{t("prova")}</li><li><a href="{alvo}">{e(prova[IDIOMA]["titulo"])}: {e(prova[IDIOMA]["resumo"])}</a></li>'
+                )
         blocos.append(
             f'<details class="nivel" id="n{n.numero}"{" open" if n.numero == 1 else ""}><summary><span class="ordem">{n.numero}</span>'
             f"<span><strong>{e(n.titulo)}</strong><small>{e(n.promessa)}</small></span>"
@@ -584,6 +645,54 @@ def pagina_trilha(niveis: list[mapa.Nivel], prontas: dict) -> str:
 {"".join(blocos)}"""
     raiz = "" if IDIOMA == "en" else "../"
     return casca(t("trilha"), t("promessa"), miolo, raiz, OUTRA["trilha"][IDIOMA])
+
+
+def provas() -> list[dict]:
+    pasta = RAIZ / "conteudo" / "provas"
+    return [
+        tomllib.loads(p.read_text(encoding="utf-8")) | {"chave": p.stem}
+        for p in sorted(pasta.glob("*.toml"))
+    ]
+
+
+def pagina_prova(prova: dict, prontas: dict) -> str:
+    """Prova com tempo, nota por domínio e correção comentada. Sem JavaScript, vira um caderno com gabarito."""
+    fala, aulas = prova[IDIOMA], t("pasta_aulas").split("/")[-1]
+    ligar = lambda c: f'<a href="../{aulas}/{prontas[c].arquivo}">{e(prontas[c].titulo)}</a>'  # noqa: E731
+    questoes, total = "", len(prova["questoes"]) * max(prova["pontos"])
+    for n, q in enumerate(prova["questoes"], 1):
+        x = q[IDIOMA]
+        opcoes = "".join(
+            f'<label><input type="radio" name="q{n}" value="{pontos}"><span>{linha_rica(texto)}</span></label>'
+            for texto, pontos, _ in x["opcoes"]
+        )
+        comentarios = "".join(
+            f"<li><strong>{t('pontos_n', n=pontos)}</strong> {linha_rica(texto)}<small>{linha_rica(motivo)}</small></li>"
+            for texto, pontos, motivo in sorted(x["opcoes"], key=lambda o: -o[1])
+        )
+        questoes += (
+            f'<fieldset data-dominio="{q["dominio"]}"><legend>{n}. {e(x["titulo"])}</legend>{rico(x["caso"])}'
+            f'<div class="pergunta">{rico(x["pergunta"])}</div>{opcoes}'
+            f'<details class="esconde gabarito"><summary>{t("ver_correcao")}</summary><div><ul class="fontes">{comentarios}</ul>'
+            f"<p>{t('para_rever')}: {', '.join(ligar(c) for c in q['aulas'])}</p></div></details></fieldset>"
+        )
+    dominios = "".join(
+        f'<div class="dominio" data-dominio="{k}"><span>{e(v)}</span><div><i></i></div><output></output></div>'
+        for k, v in prova["dominios"][IDIOMA].items()
+    )
+    formato = t("ver_formato", data=data(prova["conferido"]))
+    miolo = f"""<header class="abre"><p class="trilho">{t("prova")}</p><h1>{e(fala["titulo"])}</h1>
+<p class="objetivo">{e(fala["resumo"])}.</p>{rico(fala["calibre"])}
+<p class="meta"><a href="{e(prova["modelo"])}">{formato}</a></p>{rico(t("como_prova"))}</header>
+<form class="prova" data-prova="{prova["chave"]}" data-minutos="{prova["minutos"]}" data-corte="{prova["corte"]}" data-total="{total}">
+<button type="button" class="principal" data-comecar hidden>{t("comecar", n=prova["minutos"])}</button>
+<div class="barra-prova" hidden><span class="relogio" role="timer"></span><span class="respondidas" aria-live="polite"></span>
+<button type="submit" class="principal">{t("entregar")}</button></div>
+<section class="nota" hidden tabindex="-1"><h2>{t("sua_nota")}</h2><p class="lema"></p>{dominios}<p class="meta">{t("so_aqui")}</p></section>
+<div class="caderno">{questoes}</div></form>"""
+    outra = "en" if IDIOMA == "pt" else "pt"
+    caminho = f"{TEXTOS['pasta_provas'][outra]}/{prova[outra]['arquivo']}.html"
+    return casca(fala["titulo"], fala["resumo"], miolo, SUBIR[IDIOMA], caminho)
 
 
 def numero(n: int) -> str:
@@ -676,6 +785,10 @@ def paginas() -> dict[Path, str]:
         saida[RAIZ / t("pagina_trilha")] = pagina_trilha(NIVEIS[idioma], prontas)
         saida[RAIZ / t("pagina_mapa")] = pagina_mapa(NIVEIS[idioma], prontas)
         saida[RAIZ / t("pagina_leituras")] = pagina_leituras(prontas)
+        for prova in provas():
+            saida[RAIZ / t("pasta_provas") / f"{prova[IDIOMA]['arquivo']}.html"] = pagina_prova(
+                prova, prontas
+            )
         for i, f in enumerate(ordem):
             viz = (ordem[i - 1] if i else None, ordem[i + 1] if i + 1 < len(ordem) else None)
             outra = (
@@ -696,7 +809,7 @@ def main() -> None:
             p.name for p, x in novas.items() if not p.exists() or p.read_text(encoding="utf-8") != x
         ]
         sys.exit(f"Desatualizadas: {velhas}" if velhas else 0)
-    for pasta in TEXTOS["pasta_aulas"].values():
+    for pasta in (*TEXTOS["pasta_aulas"].values(), *TEXTOS["pasta_provas"].values()):
         for sobra in set((RAIZ / pasta).glob("*.html")) - set(novas):
             sobra.unlink()
     for caminho, texto in novas.items():

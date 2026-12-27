@@ -20,7 +20,9 @@ import desenhar  # noqa: E402
 import fontes as banco  # noqa: E402
 import gerar  # noqa: E402
 import mapa  # noqa: E402
+import pratica  # noqa: E402
 import profundo  # noqa: E402
+import quadros  # noqa: E402
 from executar import executar  # noqa: E402
 from textos import CONTEUDO, TEXTOS  # noqa: E402
 
@@ -34,7 +36,7 @@ AULAS = [
 ]
 PAGINAS = [
     p
-    for chave in ("pagina_trilha", "pagina_mapa", "pagina_leituras", "pasta_aulas")
+    for chave in ("pagina_trilha", "pagina_mapa", "pagina_leituras", "pasta_aulas", "pasta_provas")
     for alvo in TEXTOS[chave].values()
     for p in ([RAIZ / alvo] if alvo.endswith(".html") else sorted((RAIZ / alvo).glob("*.html")))
 ]
@@ -349,3 +351,82 @@ def test_ilustracoes_da_autora():
             assert all(texto[campo].strip() for campo in ("titulo", "como", "alt"))
             assert not re.findall(PROIBIDAS[lingua], " ".join(texto.values()), re.I), x["id"]
     assert usadas == {p.name for p in (RAIZ / "assets" / "artigos").glob("*.webp")}
+
+
+PRATICAS = sorted((RAIZ / "conteudo" / "pratica").glob("*.toml"))
+PROVAS = sorted((RAIZ / "conteudo" / "provas").glob("*.toml"))
+PLATAFORMAS = {
+    "Exercism": "exercism.org", "Codewars": "codewars.com", "HackerRank": "hackerrank.com", "LeetCode": "leetcode.com",
+    "Rosalind": "rosalind.info", "Advent of Code": "adventofcode.com", "Kattis": "open.kattis.com", "CSES": "cses.fi",
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("idioma_", ["pt", "en"])
+@pytest.mark.parametrize("caminho", PRATICAS, ids=lambda p: p.stem)
+def test_exercicios(caminho, idioma_):
+    """A solução passa em todos os casos, e o ponto de partida não: o exercício pede algo de verdade."""
+    aula = pratica.carregar(caminho.stem, idioma_)
+    exercicios = aula["exercicios"]
+    assert caminho.stem in mapa.todas() and len(exercicios) >= 15
+    assert [pratica.FASES.index(x["fase"]) for x in exercicios] == sorted(
+        pratica.FASES.index(x["fase"]) for x in exercicios
+    )
+    assert {x["fase"] for x in exercicios} == set(pratica.FASES)
+    for x in exercicios:
+        onde = f"{idioma_} {x['n']}. {x['titulo']}"
+        assert len(x["casos"]) >= 2, onde
+        erros = [r for r in pratica.conferir(x["solucao"], x["casos"]) if not r["passou"]]
+        assert not erros, f"{onde}: {erros}"
+        assert not pratica.passou(x["inicio"], x["casos"]), f"{onde}: já vem resolvido"
+        prosa_ = " ".join(x[c] for c in ("titulo", "pedido", "dica", "explica"))
+        assert not re.findall(PROIBIDAS[idioma_], prosa_, re.I), onde
+    katas = aula["katas"]
+    assert len(katas) >= 10 and len({k["url"] for k in katas}) == len(katas)
+    assert len({k["plataforma"] for k in katas}) >= 3
+    for k in katas:
+        assert PLATAFORMAS[k["plataforma"]] in k["url"] and k["nivel"] in (1, 2, 3) and k[idioma_]
+
+
+@pytest.mark.parametrize("caminho", PROVAS, ids=lambda p: p.stem)
+def test_prova(caminho):
+    """Prova difícil não se acerta pela forma: nem pela posição, nem pelo tamanho da resposta."""
+    prova = tomllib.loads(caminho.read_text(encoding="utf-8"))
+    questoes, melhor = prova["questoes"], max(prova["pontos"])
+    for lingua in ("pt", "en"):
+        longas, lugares = 0, []
+        for q in questoes:
+            x = q[lingua]
+            assert sorted(o[1] for o in x["opcoes"]) == sorted(prova["pontos"]), x["titulo"]
+            assert all(motivo for *_, motivo in x["opcoes"])
+            assert (
+                set(q["aulas"]) <= set(mapa.todas()) and q["dominio"] in prova["dominios"][lingua]
+            )
+            certa = next(i for i, o in enumerate(x["opcoes"]) if o[1] == melhor)
+            lugares.append(certa)
+            longas += len(x["opcoes"][certa][0]) == max(len(o[0]) for o in x["opcoes"])
+            texto = " ".join(
+                [
+                    x["titulo"],
+                    x["caso"],
+                    x["pergunta"],
+                    *(p for o in x["opcoes"] for p in (o[0], o[2])),
+                ]
+            )
+            assert not re.findall(PROIBIDAS[lingua], texto, re.I), x["titulo"]
+        assert longas <= len(questoes) * 0.4, (
+            f"{lingua}: a melhor resposta é a mais longa em {longas}"
+        )
+        assert max(lugares.count(i) for i in range(4)) <= len(questoes) / 2 + 1, lugares
+    assert [[o[1] for o in q["pt"]["opcoes"]] for q in questoes] == [
+        [o[1] for o in q["en"]["opcoes"]] for q in questoes
+    ]
+
+
+def test_quadros_tem_letra_que_se_le():
+    for caminho in AULAS:
+        for v in tomllib.loads(caminho.read_text(encoding="utf-8"))["visuais"]:
+            if "quadro" in v:
+                svg = quadros.desenhar(json.loads(v["quadro"]))
+                assert min(int(x) for x in re.findall(r'font-size="(\d+)"', svg)) >= 14, (
+                    f"{caminho.stem} {v['id']}"
+                )
