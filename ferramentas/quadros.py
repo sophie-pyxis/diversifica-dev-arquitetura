@@ -73,13 +73,15 @@ def indicadores(d: dict) -> str:
     saida, itens = "", d["itens"]
     # Com `mesma_escala`, as linhas podem ser comparadas entre si.
     todos = [v for x in itens for v in x.get("serie", [])] if d.get("mesma_escala") else []
+    # Sem nenhuma linha de tendência, o quadro encolhe.
+    alto = 136 if any(len(x.get("serie") or []) > 1 for x in itens) else 96
     for i, x in enumerate(itens):
-        cx, cy = 10 + (i % 2) * 193, 10 + (i // 2) * 146
+        cx, cy = 10 + (i % 2) * 193, 10 + (i // 2) * (alto + 10)
         cor, sinal = {"sim": (COR["verde"], "✓"), "nao": (COR["vermelho"], "!")}.get(
             x.get("bom"), (COR["ouro"], "●")
         )
-        saida += f'<rect x="{cx}" y="{cy}" width="187" height="136" rx="10" fill="{PAINEL}" stroke="{LINHA}"/>'
-        saida += f'<rect x="{cx}" y="{cy}" width="5" height="136" rx="2" fill="{cor}"/>'
+        saida += f'<rect x="{cx}" y="{cy}" width="187" height="{alto}" rx="10" fill="{PAINEL}" stroke="{LINHA}"/>'
+        saida += f'<rect x="{cx}" y="{cy}" width="5" height="{alto}" rx="2" fill="{cor}"/>'
         saida += txt(cx + 16, cy + 24, x["rotulo"], 15, TINTA2)
         saida += txt(cx + 16, cy + 57, x["valor"], 27, TINTA, 700)
         saida += txt(cx + 16, cy + 80, f"{sinal} {x['nota']}", 14, cor)
@@ -94,7 +96,7 @@ def indicadores(d: dict) -> str:
             saida += (
                 f'<circle cx="{pontos[-1][0]:.1f}" cy="{pontos[-1][1]:.1f}" r="4" fill="{cor}"/>'
             )
-    return folha(10 + 146 * -(-len(itens) // 2), saida)
+    return folha(10 + (alto + 10) * -(-len(itens) // 2), saida)
 
 
 def multidao(d: dict) -> str:
@@ -132,6 +134,8 @@ def calor(d: dict) -> str:
     cores = ("#1d3b30", "#3a3a1c", "#54341f", "#5b2a30")
     bordas = (COR["verde"], COR["ouro"], "#fdba74", COR["vermelho"])
     n = len(d["colunas"])
+    # `alto_bom`: colunas (a partir de 0) em que mais bolinhas é melhor. Nelas a cor se inverte.
+    bons = set(d.get("alto_bom", []))
     largura = (400 - 122) / n
     saida = "".join(
         txt(118 + (k + 0.5) * largura, 24, c, 14, TINTA2, 600, "middle")
@@ -146,9 +150,10 @@ def calor(d: dict) -> str:
         )
         for k, (nota, texto) in enumerate(lin["notas"]):
             x = 118 + k * largura
-            saida += f'<rect x="{x + 2:.1f}" y="{y}" width="{largura - 4:.1f}" height="52" rx="7" fill="{cores[nota]}" stroke="{bordas[nota]}" stroke-width="1.5"/>'
+            tom = 3 - nota if k in bons else nota
+            saida += f'<rect x="{x + 2:.1f}" y="{y}" width="{largura - 4:.1f}" height="52" rx="7" fill="{cores[tom]}" stroke="{bordas[tom]}" stroke-width="1.5"/>'
             saida += "".join(
-                f'<circle cx="{x + largura / 2 - 15 + 10 * q:.1f}" cy="{y + 14}" r="3.4" fill="{bordas[nota] if q <= nota else "none"}" stroke="{bordas[nota]}"/>'
+                f'<circle cx="{x + largura / 2 - 15 + 10 * q:.1f}" cy="{y + 14}" r="3.4" fill="{bordas[tom] if q <= nota else "none"}" stroke="{bordas[tom]}"/>'
                 for q in range(4)
             )
             saida += txt(round(x + largura / 2, 1), y + 38, texto, 14, TINTA, 600, "middle")

@@ -15,6 +15,7 @@ TEXTOS: dict[str, dict[str, str]] = {
     "imagine": {"en": "Imagine", "pt": "Imagine"},
     "preveja": {"en": "Predict", "pt": "Preveja"},
     "rodar": {"en": "Watch it run", "pt": "Veja rodar"},
+    "rodar_texto": {"en": "Watch it unfold", "pt": "Veja acontecer"},
     "linhas": {"en": "Line by line", "pt": "Linha a linha"},
     "quebre": {"en": "Break it on purpose", "pt": "Quebre de propósito"},
     "agora": {"en": "Your turn", "pt": "Agora você"},

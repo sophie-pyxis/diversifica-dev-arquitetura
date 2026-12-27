@@ -366,8 +366,9 @@ def pagina_aula(
         total = f"{minutos // 60} h {minutos % 60:02d} min" if minutos >= 60 else f"{minutos} min"
         tempo = t("tempo_longo", curto=aula["minutos"], total=total)
         tudo = indice_completo(fundo)
+    nome = lambda i: t("rodar_texto" if i == "rodar" and lingua == "texto" else i)  # noqa: E731
     secoes = "".join(
-        f'<section id="{i}" class="passo s-{i}"><h2><span class="ordem" aria-hidden="true">{n}</span>{t(i)}</h2>{corpo[i]}</section>'
+        f'<section id="{i}" class="passo s-{i}"><h2><span class="ordem" aria-hidden="true">{n}</span>{nome(i)}</h2>{corpo[i]}</section>'
         for n, i in enumerate(SECOES, 1)
     )
     pre = ", ".join(
@@ -382,7 +383,7 @@ def pagina_aula(
         if x
         else "<span></span>"
     )
-    menu = "".join(f'<li><a href="#{i}">{t(i)}</a></li>' for i in SECOES)
+    menu = "".join(f'<li><a href="#{i}">{nome(i)}</a></li>' for i in SECOES)
     navegar = f'<nav class="vizinhas" aria-label="{t("vizinhas")}">{seta(ant, t("volta"), "a")}{seta(prox, t("segue"), "p")}</nav>'
     miolo = f"""<div class="aula" data-aula="{ficha.chave}">
 <header class="abre"><p class="trilho"><a href="../index.html#n{nivel.numero}">{t("nivel")} {nivel.numero}: {e(nivel.titulo)}</a></p>

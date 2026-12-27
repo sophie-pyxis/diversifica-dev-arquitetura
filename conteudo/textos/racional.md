@@ -122,27 +122,23 @@ Imagine alguém que usa o sistema de tempos em tempos, a cada $T$ dias. Você n�
 
 $$ p(w) = \min\left(1, \frac{w}{T}\right) $$
 
-O programa calcula essa chance para três ciclos e depois faz uma segunda conta. Ela começa com um palpite: 30% de chance de existir um uso anual que ninguém mencionou. A cada janela sem sinal, o palpite é corrigido pela regra de Bayes, que diz quanto uma observação deve mudar uma crença.
+A tabela traz essa chance para três ciclos. Cada casa é a espera dividida pelo ciclo, com teto de 100%.
 
-```python rodar
-ciclos = {"mensal": 30, "trimestral": 91, "anual": 365}
+| Quem usa | Ciclo | 30 dias | 60 dias | 90 dias | 365 dias |
+|---|---|---|---|---|---|
+| Uma vez por mês | 30 dias | 100% | 100% | 100% | 100% |
+| Uma vez por trimestre | 91 dias | 33% | 66% | 99% | 100% |
+| Uma vez por ano | 365 dias | 8% | 16% | 25% | 100% |
 
+A segunda conta começa com um palpite: 30% de chance de existir um uso anual que ninguém mencionou. A cada janela sem sinal, o palpite é corrigido pela regra de Bayes, que diz quanto uma observação deve mudar uma crença. O silêncio tem duas explicações: o uso existe e escapou, ou o uso não existe. O palpite novo é a parte da primeira explicação no total das duas.
 
-def chance_de_ver(ciclo, janela):
-    return min(1, janela / ciclo)
+| Dias de silêncio | Chance de um uso anual escapar | Existe e escapou | Não existe | Palpite corrigido |
+|---|---|---|---|---|
+| 60 | 83,6% | 30% de 83,6% = 25,1% | 70% | 25,1 ÷ 95,1 = 26% |
+| 180 | 50,7% | 30% de 50,7% = 15,2% | 70% | 15,2 ÷ 85,2 = 18% |
+| 365 | 0% | 0% | 70% | 0 ÷ 70 = 0% |
 
-
-print("dias de espera:      30    60    90   365")
-for nome, ciclo in ciclos.items():
-    linha = [chance_de_ver(ciclo, d) for d in (30, 60, 90, 365)]
-    print(f"{nome:<16}", *[f"{p:5.0%}" for p in linha])
-
-antes = 0.30  # palpite: existe alguém com uso anual?
-for janela in (60, 180, 365):
-    calado = 1 - chance_de_ver(365, janela)
-    depois = antes * calado / (antes * calado + 1 - antes)
-    print(f"{janela} dias de silêncio: palpite cai a {depois:.0%}")
-```
+Refaça a primeira linha no papel, com o seu próprio palpite no lugar dos 30%.
 
 Sessenta dias quase não ensinam nada sobre quem aparece uma vez por ano: o palpite sai de 30% e chega a 26%. A janela serve bem para o uso mensal e deixa passar um terço dos trimestrais.
 
@@ -150,7 +146,7 @@ Sessenta dias quase não ensinam nada sobre quem aparece uma vez por ano: o palp
 <svg viewBox="0 0 400 284" font-family="system-ui"><rect width="400" height="284" fill="#0f1419"/><text x="200" y="28" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">O mesmo tamanho, outra data</text><text x="20" y="60" font-size="15" text-anchor="start" fill="#a9b7c6">60 dias a partir de março</text><path d="M20 96H380" stroke="#64748b" stroke-width="3"/><rect x="79" y="76" width="59" height="40" rx="5" fill="#6aaeff" fill-opacity=".35" stroke="#6aaeff" stroke-width="2"/><text x="35" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">J</text><text x="65" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">F</text><text x="95" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">M</text><text x="125" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">A</text><text x="155" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">M</text><text x="185" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">J</text><text x="215" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">J</text><text x="245" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">A</text><text x="275" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">S</text><text x="305" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">O</text><text x="335" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">N</text><text x="365" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">D</text><circle cx="34" cy="96" r="9" fill="#facc15"/><text x="250" y="86" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">não viu ninguém</text><text x="20" y="156" font-size="15" text-anchor="start" fill="#a9b7c6">60 dias que cruzam a virada do ano</text><path d="M20 192H380" stroke="#64748b" stroke-width="3"/><rect x="350" y="172" width="30" height="40" rx="5" fill="#6aaeff" fill-opacity=".35" stroke="#6aaeff" stroke-width="2"/><rect x="20" y="172" width="30" height="40" rx="5" fill="#6aaeff" fill-opacity=".35" stroke="#6aaeff" stroke-width="2"/><text x="35" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">J</text><text x="65" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">F</text><text x="95" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">M</text><text x="125" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">A</text><text x="155" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">M</text><text x="185" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">J</text><text x="215" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">J</text><text x="245" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">A</text><text x="275" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">S</text><text x="305" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">O</text><text x="335" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">N</text><text x="365" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">D</text><circle cx="34" cy="192" r="9" fill="#facc15"/><text x="190" y="182" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">viu o uso anual</text><circle cx="34" cy="262" r="8" fill="#facc15"/><text x="50" y="267" font-size="15" text-anchor="start" fill="#e6edf3">uso anual, em janeiro</text><rect x="230" y="252" width="22" height="18" rx="3" fill="#6aaeff" fill-opacity=".35" stroke="#6aaeff" stroke-width="2"/><text x="260" y="267" font-size="15" text-anchor="start" fill="#e6edf3">observação</text></svg>
 ```
 
-Há uma saída que não exige esperar um ano inteiro: escolher **quando** observar. A fórmula supõe que a data do uso raro é desconhecida. Em um banco, muitas não são. Fechamento do ano, declaração de imposto, auditoria e campanha têm lugar no calendário. Sessenta dias que incluem dezembro e janeiro valem muito mais que sessenta dias a partir de março. O programa não sabe disso, e você sabe.
+Há uma saída que não exige esperar um ano inteiro: escolher **quando** observar. A fórmula supõe que a data do uso raro é desconhecida. Em um banco, muitas não são. Fechamento do ano, declaração de imposto, auditoria e campanha têm lugar no calendário. Sessenta dias que incluem dezembro e janeiro valem muito mais que sessenta dias a partir de março. A fórmula não sabe disso, e você sabe.
 
 ## Esperar pela metade costuma ser a pior escolha
 Observar custa: enquanto o sistema fica no ar, a licença de 90 mil por ano continua sendo paga, 7,5 mil por mês. Desligar cedo demais também custa, se alguém ficar sem o que precisa. Quantos dias compensa esperar?
@@ -171,25 +167,16 @@ $$ C(w) = qD + \left(c - \frac{qD}{T}\right) w $$
 É uma reta. Se a inclinação $c - qD/T$ é positiva, o menor valor está na ponta esquerda, $w = 0$. Se é negativa, está na ponta direita, $w = T$. A inclinação é positiva exatamente quando $qD < cT$. Se for zero, todas as esperas empatam. Esperar mais que $T$ só acrescenta custo, porque a chance de escapar já é zero.
 :::
 
-```python rodar
-CUSTO_DIA = 7.5 / 30  # mil reais por dia de licença mantida
-CICLO = 365  # o uso raro acontece uma vez por ano
-CHANCE = 0.30  # palpite de que esse uso exista
+Ponha os números do relatório. A licença custa $c = 7{,}5/30 = 0{,}25$ mil por dia, o palpite é $q = 0{,}30$ e o ciclo é $T = 365$. A virada fica em $D = cT/q = 91{,}25/0{,}30 \approx 304$ mil. A tabela compara três esperas, em milhares de reais.
 
+| Dano $D$ | Desligar já | Esperar 60 dias | Esperar 365 dias | Mais barato |
+|---|---|---|---|---|
+| 50 | 15,00 | 27,53 | 91,25 | Desligar já |
+| 304 | 91,20 | 91,21 | 91,25 | Desligar já, por pouco |
+| 305 | 91,50 | 91,46 | 91,25 | Esperar o ano, por pouco |
+| 1.000 | 300,00 | 265,68 | 91,25 | Esperar o ano |
 
-def custo_total(dias, dano):
-    escapou = CHANCE * (1 - min(1, dias / CICLO))
-    return CUSTO_DIA * dias + escapou * dano
-
-
-for dano in (50, 304, 305, 1000):
-    melhor = min(range(0, 366), key=lambda d: custo_total(d, dano))
-    print(
-        f"dano {dano:>4} mil: espere {melhor:>3} dias,",
-        f"custo esperado {custo_total(melhor, dano):.1f} mil",
-        f"(com 60 dias: {custo_total(60, dano):.1f})",
-    )
-```
+Para conferir a coluna do meio com dano de 50: a espera custa $60 \times 0{,}25 = 15$; o uso escapa com chance $0{,}30 \times 0{,}836 = 0{,}251$, que vezes 50 dá 12,53; a soma é 27,53.
 
 A virada acontece em torno de 304 mil. Com dano menor, desligue já e resolva a reclamação. Com dano maior, espere o ciclo completo. O meio-termo de 60 dias, que soa prudente em qualquer reunião, perde nos dois casos: paga parte da espera e quase não reduz o risco.
 
@@ -202,43 +189,23 @@ O caminho mais barato costuma ser mexer em $D$, e não em $w$. Se o relatório p
 ## O rateio ajuda a dividir a conta e atrapalha a escolher
 Agora o servidor. O Alameda paga dois servidores, S1 por 360 mil ao ano e S2 por 60 mil. O S1 abriga o relatório antigo, a agenda de salas e um programa de etiquetas; repartido em três, dá os 120 mil que o slide atribuiu ao relatório. O S2 abriga um portal e uma fila. Um servidor só deixa de ser pago quando **todos** os inquilinos saem.
 
-Aposentar cada sistema tem um custo líquido por ano, já somando o que se gasta para sair, o valor que as pessoas perdem e a licença que acaba. O do relatório é negativo: tirar esse sistema já dá lucro. Os números são inventados. O programa compara três jeitos de decidir.
+Aposentar cada sistema tem um custo líquido por ano, já somando o que se gasta para sair, o valor que as pessoas perdem e a licença que acaba. O do relatório é negativo: tirar esse sistema já dá lucro. Os números são inventados e estão em milhares de reais por ano. A primeira tabela traz os dados. A segunda compara três jeitos de decidir.
 
-```python rodar
-from itertools import combinations
+| Sistema | Servidor | Custo líquido de aposentar | Parte no rateio | Economia segundo o rateio |
+|---|---|---|---|---|
+| Relatório | S1 | −40 | 120 | 120 + 40 = 160 |
+| Agenda | S1 | 25 | 120 | 120 − 25 = 95 |
+| Etiquetas | S1 | 30 | 120 | 120 − 30 = 90 |
+| Portal | S2 | 15 | 30 | 30 − 15 = 15 |
+| Fila | S2 | 70 | 30 | 30 − 70 = −40 |
 
-# custo líquido por ano de aposentar cada sistema, em mil reais
-# (saída diluída + valor perdido - licença que acaba)
-custo = {"Relatório": -40, "Agenda": 25, "Etiquetas": 30, "Portal": 15, "Fila": 70}
-# o servidor só deixa de ser pago se TODOS os inquilinos saírem
-servidores = {
-    "S1": (360, {"Relatório", "Agenda", "Etiquetas"}),
-    "S2": (60, {"Portal", "Fila"}),
-}
+| Jeito de decidir | Quem sai | Prometido | O que acontece | Realizado |
+|---|---|---|---|---|
+| Um por um | Relatório | 160 | Nenhum servidor desliga | 0 + 40 = 40 |
+| Pelo rateio | Relatório, Agenda, Etiquetas e Portal | 360 | Só o S1 desliga | 360 − 30 = 330 |
+| Em conjunto | Relatório, Agenda e Etiquetas | 345 | O S1 desliga | 360 − 15 = 345 |
 
-
-def ganho(grupo):
-    livre = sum(v for v, quem in servidores.values() if quem <= grupo)
-    return livre - sum(custo[s] for s in grupo)
-
-
-def todos_os_grupos():
-    nomes = sorted(custo)
-    for n in range(len(nomes) + 1):
-        for g in combinations(nomes, n):
-            yield set(g)
-
-
-sozinhos = {s for s in custo if ganho({s}) > 0}
-melhor = max(todos_os_grupos(), key=ganho)
-rateio = {s: v / len(q) for v, q in servidores.values() for s in q}
-planilha = {s for s in custo if rateio[s] - custo[s] > 0}
-
-for nome, grupo in [("um por um", sozinhos), ("pelo rateio", planilha), ("em conjunto", melhor)]:
-    dito = sum(rateio[s] - custo[s] for s in grupo)
-    print(f"{nome}: {', '.join(sorted(grupo))}")
-    print(f"   prometido {dito:.0f}, realizado {ganho(grupo)}")
-```
+Em cada linha, o realizado é o preço dos servidores que desligam menos a soma dos custos líquidos de quem saiu. No rateio, essa soma é −40 + 25 + 30 + 15 = 30. Esvaziar também o S2 pioraria o resultado em 25, porque libera 60 e custa 15 + 70 = 85.
 
 Três métodos, três listas. Olhar **um por um** aposenta só o relatório e deixa o servidor inteiro ligado. O **rateio** reparte o preço do servidor em partes iguais entre os inquilinos e trata cada parte como economia: manda aposentar também o portal, promete 360 e entrega 330, porque a fila continua e o S2 não desliga. A escolha **em conjunto** esvazia o S1, não toca no S2 e entrega os 345 que prometeu.
 
@@ -268,7 +235,7 @@ O custo $c_i$ aparece igual nos dois lados. Compare os recursos liberados. Ao ju
 Essa propriedade, a supermodularidade, tem duas consequências práticas. A primeira é um aviso: **avaliar um por um sempre subestima o conjunto**, e nunca o contrário. Uma equipe que testa cada sistema isolado e conclui "não vale a pena desligar nada" pode ter errado por causa do método. A segunda é uma boa notícia. O número de grupos possíveis dobra a cada sistema, e com 100 deles nenhum computador testa todos. Mesmo assim, o problema tem solução rápida: ele se transforma em achar um corte mínimo em uma rede, coisa que se resolve em tempo razoável [@hochbaum2004, p. 710]. Muita gente supõe que seria intratável, porque ele se parece com o problema da mochila, que é.
 
 ::: limite O que quebra a solução rápida
-A solução depende de duas suposições. Os custos de saída se somam, sem desconto por fazer juntos, e não há teto de orçamento. Com um limite de dinheiro ou de gente, a mochila volta, e com ela a dificuldade. Para uma dúzia de sistemas, testar todos os grupos, como o programa fez, resolve sem teoria nenhuma.
+A solução depende de duas suposições. Os custos de saída se somam, sem desconto por fazer juntos, e não há teto de orçamento. Com um limite de dinheiro ou de gente, a mochila volta, e com ela a dificuldade. Para os cinco sistemas daqui são $2^5 = 32$ grupos, e dá para conferir no papel. Para uma dúzia são 4.096, e uma planilha testa todos sem teoria nenhuma.
 :::
 
 # linhas
@@ -449,7 +416,7 @@ No navegador Chrome, uma função pode ser candidata à retirada quando aparece 
 A média escondeu um grupo. Em uma carteira de banco, o grupo pode ser a agência do interior com internet ruim, quem usa leitor de tela, a pessoa idosa que só confia no extrato impresso, o cliente que recebe por ordem judicial. Um sistema com 0,5% de uso pode ser 100% do atendimento de alguém.
 
 ::: exemplo Uma pergunta a mais no portão 2
-Ao lado de "quantos usam", escreva "**quem** usa e o que essa pessoa faz se isto acabar". Se a resposta for "vai à agência", pergunte a que distância fica a agência. A lei brasileira de inclusão e o código do consumidor podem ter o que dizer sobre a alternativa oferecida, e essa leitura é da área jurídica.
+Ao lado de "quantos usam", escreva "**quem** usa e o que essa pessoa faz se isto acabar". Se a resposta for "vai à agência", pergunte a que distância fica a agência. A lei brasileira de inclusão e a de defesa do consumidor podem ter o que dizer sobre a alternativa oferecida, e essa leitura é da área jurídica.
 :::
 
 ## Voltar atrás faz parte do método

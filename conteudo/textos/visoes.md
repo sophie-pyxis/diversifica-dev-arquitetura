@@ -85,7 +85,7 @@ Os estudos usam frases isoladas, sem conversa de volta. Uma reunião permite per
 ## O formato pesa menos do que a discussão sobre ele
 Equipes gastam horas escolhendo entre texto, desenho e slides. A pesquisa recomenda gastar menos.
 
-Neil Ernst e Martin Robillard deram a 65 pessoas a documentação de um mesmo sistema em dois formatos, narrativa corrida ou documento estruturado, e fizeram perguntas sobre a arquitetura. Não encontraram associação significativa entre formato e qualidade da resposta. O que mais pesou foi a pessoa já ter visto o código do sistema [@ernst2023, p. 1]. Participaram estudantes de duas universidades canadenses, com um editor de diagramas.
+Neil Ernst e Martin Robillard deram a 65 pessoas a documentação de um mesmo sistema em dois formatos, narrativa corrida ou documento estruturado, e fizeram perguntas sobre a arquitetura. Não encontraram associação significativa entre formato e qualidade da resposta. O que mais pesou foi a pessoa já conhecer o sistema por dentro, por ter visto seu código-fonte [@ernst2023, p. 1]. Participaram estudantes de duas universidades canadenses, com um editor de diagramas.
 
 Rodi Jolak e colegas compararam desenho e texto em quatro experimentos com 240 estudantes. O desenho provocou mais discussão ativa e ajudou a lembrar dos detalhes. No **entendimento**, a diferença global não foi significativa [@jolak2020, p. 1 e 24]. Quando o texto foi reescrito com boa organização e com os motivos das escolhas, as pessoas passaram a lembrar mais e a discutir mais do que com o texto original.
 
@@ -127,49 +127,25 @@ $$ V(\omega) = V(\omega') \;\Rightarrow\; d(\omega) = d(\omega') $$
 
 Lido ao contrário, o critério vira um teste que cabe em uma conversa. Tente imaginar dois mundos em que a folha sairia **igual** e a escolha certa seria **diferente**. Se conseguir, falta um fato.
 
-A D-12 tem quatro fatos que podem ir para um lado ou para o outro: o custo cabe no orçamento, o risco de parada é baixo, a volta foi ensaiada, o cartão antigo já saiu de circulação. As regras de decisão abaixo são inventadas. A diretoria aprova se o custo cabe **e** se o risco é baixo ou, sendo alto, a volta foi ensaiada. O programa experimenta todos os recortes possíveis e fica com os menores que servem.
+A D-12 tem quatro fatos que podem ir para um lado ou para o outro: o custo cabe no orçamento, o risco de parada é baixo, a volta foi ensaiada, o cartão antigo já saiu de circulação. As regras de decisão abaixo são inventadas. A diretoria aprova se o custo cabe **e** se o risco é baixo ou, sendo alto, a volta foi ensaiada. Dá para experimentar os recortes no papel e ficar com os menores que servem.
 
-```python rodar
-from itertools import combinations, product
+Comece pela diretoria e escreva os mundos que a regra distingue. O cartão antigo não entra na regra dela, então pode ficar fora da lista.
 
-FATOS = ["custo", "risco", "volta", "cartão"]
+| Custo | Risco | Volta | Escolha certa da diretoria |
+|---|---|---|---|
+| Cabe | Baixo | Ensaiada | Aprovar |
+| Cabe | Baixo | Não ensaiada | Aprovar |
+| Cabe | Alto | Ensaiada | Aprovar |
+| Cabe | Alto | Não ensaiada | Adiar |
+| Não cabe | Qualquer um | Qualquer uma | Adiar |
 
-# cada público decide de um jeito, olhando o mundo inteiro
-REGRAS = {
-    "diretoria": lambda m: "aprovar" if m["custo"] and (m["risco"] or m["volta"]) else "adiar",
-    "operação": lambda m: (
-        "escala normal" if m["risco"] else "plantão com volta" if m["volta"] else "não começar"
-    ),
-    "engenharia": lambda m: "um formato" if m["cartão"] else "dois formatos",
-}
-# True é a versão tranquila do fato: custo cabe, risco é baixo,
-# volta foi ensaiada, cartão antigo já não circula
-MUNDOS = [dict(zip(FATOS, v)) for v in product([True, False], repeat=4)]
+Suponha uma folha só com o custo. As quatro primeiras linhas chegam iguais à mesa, com a palavra "cabe", e a quarta pede outra escolha. O custo sozinho não decide. Junte o risco: a terceira e a quarta ainda chegam iguais. Só a volta separa as duas. Repita o exercício para cada público e o resultado é este.
 
-
-def suficiente(visao, regra):
-    visto = {}
-    for m in MUNDOS:
-        chave = tuple(m[f] for f in visao)
-        if visto.setdefault(chave, regra(m)) != regra(m):
-            return False
-    return True
-
-
-def menores(regra):
-    achadas = []
-    for n in range(len(FATOS) + 1):
-        for v in combinations(FATOS, n):
-            if suficiente(v, regra) and not any(set(a) <= set(v) for a in achadas):
-                achadas.append(v)
-    return achadas
-
-
-for publico, regra in REGRAS.items():
-    print(f"{publico}: {menores(regra)}")
-so_custo = suficiente(["custo"], REGRAS["diretoria"])
-print("custo sozinho decide pela diretoria?", "sim" if so_custo else "não")
-```
+| Público | Regra inventada | Menor folha que serve | O que acontece com um fato a menos |
+|---|---|---|---|
+| Diretoria | Aprova se o custo cabe e se o risco é baixo ou a volta foi ensaiada | Custo, risco e volta | Sem a volta, aprovar e adiar ficam com a mesma folha |
+| Operação | Risco baixo: escala normal. Risco alto com volta ensaiada: plantão com volta. Senão, não começa | Risco e volta | Sem a volta, plantão e não começar ficam com a mesma folha |
+| Engenharia | Um formato se o cartão antigo já saiu; dois, se ainda circula | Cartão | Sem ele, não há como escolher |
 
 Olhe a linha da diretoria. A folha dela na primeira passada tinha dois fatos, o custo e a parada de um dia. Pela regra, ela precisa também saber se a volta foi ensaiada, um fato que todo mundo classificaria como "da operação". O desafio da primeira passada mostrou que faltava o risco. O teste mostra que, mesmo com o risco, ainda faltaria um. A fronteira entre "assunto de diretoria" e "assunto técnico" não segue o organograma. Segue a regra de decisão.
 
@@ -194,27 +170,17 @@ Ele supõe que você conhece a regra de decisão do público. Quase sempre ela n
 ## Quando só cabem três linhas, qual delas vale mais?
 O teste de suficiência responde sim ou não. A folha real tem tamanho, e alguma coisa vai ficar de fora. Para escolher, dê a cada fato um preço: quanto se espera perder se ele for ruim e quem decide não souber.
 
-É uma conta de duas parcelas, a chance e a perda. Os números abaixo são palpites inventados para a D-12, em milhares de reais.
+É uma multiplicação de dois números, a chance e a perda. Os números abaixo são palpites inventados para a D-12, em milhares de reais.
 
-```python rodar
-# (chance de o fato ser ruim, perda se ele for ruim e
-#  a diretoria não souber, em mil reais)
-FATOS = {
-    "volta não ensaiada": (0.30, 400),
-    "outros sistemas atrasam": (0.40, 200),
-    "fornecedor encerra suporte": (0.90, 50),
-    "marca do aparelho muda": (0.50, 0),
-    "greve na semana da troca": (0.05, 600),
-}
-ordem = sorted(FATOS, key=lambda f: -FATOS[f][0] * FATOS[f][1])
-total = sum(c * p for c, p in FATOS.values())
-restante = total
-print(f"sem nenhuma linha: perda esperada {total:.0f}")
-for n, fato in enumerate(ordem, 1):
-    chance, perda = FATOS[fato]
-    restante -= chance * perda
-    print(f"linha {n}: {fato:<27} vale {chance * perda:3.0f}, sobra {restante:3.0f}")
-```
+| Linha da folha | Fato | Chance de ser ruim | Perda se ninguém avisar | Quanto vale a linha | Perda que ainda sobra |
+|---|---|---|---|---|---|
+| 1 | Volta não ensaiada | 30% | 400 | 120 | 155 |
+| 2 | Outros sistemas atrasam | 40% | 200 | 80 | 75 |
+| 3 | Fornecedor encerra o suporte | 90% | 50 | 45 | 30 |
+| 4 | Greve na semana da troca | 5% | 600 | 30 | 0 |
+| 5 | Marca do aparelho muda | 50% | 0 | 0 | 0 |
+
+Quanto vale a linha é a chance vezes a perda. Sem folha nenhuma, a perda esperada é 120 + 80 + 45 + 30 + 0 = 275 mil. Cada linha escrita desconta a sua parte.
 
 Três linhas eliminam 245 dos 275 mil. A quarta vale 30. A quinta, a marca do aparelho, não vale nada para esta decisão, mesmo que renda a conversa mais animada da reunião: se mudar a marca não muda a escolha, a linha é decoração.
 
@@ -227,24 +193,16 @@ Até aqui, quem fez a folha queria que o outro decidisse bem. Suponha agora que 
 
 Emir Kamenica e Matthew Gentzkow mostraram em 2011 até onde isso vai. No exemplo que abre o artigo, uma promotora precisa apresentar o resultado completo da investigação que escolheu. A juíza sabe que ela quer condenar e raciocina corretamente. Sabe também que 30% das pessoas acusadas são culpadas. Com a investigação bem desenhada, 60% são condenadas [@kamenica2011, p. 2591].
 
-Leve isso para a viação. Diga que 40% dos planos como este são seguros e que a diretoria aprova quando a chance de o plano ser seguro chega a 70%. Um ensaio perfeito separaria os bons dos ruins, e ela aprovaria 40% das vezes. Um ensaio mais "generoso", que sempre passa os planos seguros e também passa alguns inseguros, aprova mais. O programa calcula o melhor ensaio para quem quer o sim.
+Leve isso para a viação. Diga que 40% dos planos como este são seguros e que a diretoria aprova quando a chance de o plano ser seguro chega a 70%. Um ensaio perfeito separaria os bons dos ruins, e ela aprovaria 40% das vezes. Um ensaio mais "generoso", que sempre passa os planos seguros e também passa alguns inseguros, aprova mais. A tabela traz o melhor ensaio para quem quer o sim, em quatro situações.
 
-```python rodar
-def melhor_ensaio(seguro, exigido):
-    """Ensaio honesto que mais aprova: todo plano seguro passa,
-    e uma parte dos inseguros também."""
-    if seguro >= exigido:
-        return 1.0, 1.0
-    passa_inseguro = seguro * (1 - exigido) / (exigido * (1 - seguro))
-    aprovacao = seguro + passa_inseguro * (1 - seguro)
-    return passa_inseguro, aprovacao
+| Planos seguros | Chance exigida | Inseguros que passam | Aprovação com esse ensaio | Aprovação com ensaio perfeito |
+|---|---|---|---|---|
+| 40% | 70% | 29% | 57% | 40% |
+| 40% | 90% | 7% | 44% | 40% |
+| 60% | 70% | 64% | 86% | 60% |
+| 30% | 50% | 43% | 60% | 30% |
 
-
-print(" seguro  exigido  inseguro passa  aprova  ensaio perfeito")
-for seguro, exigido in [(0.40, 0.70), (0.40, 0.90), (0.60, 0.70), (0.30, 0.50)]:
-    p, a = melhor_ensaio(seguro, exigido)
-    print(f"{seguro:7.0%} {exigido:8.0%} {p:15.0%} {a:7.0%} {seguro:16.0%}")
-```
+Refaça a primeira linha com 100 planos. Os 40 seguros passam. Para que eles sejam 70% dos aprovados, os aprovados precisam ser 40 ÷ 0,70, cerca de 57. Então cabem 17 inseguros entre os 60, ou 29%. A última linha é a da juíza: 30% viram 60%.
 
 Na primeira linha, a aprovação sobe de 40% para 57%. A diretoria recebe um resultado verdadeiro, sabe como o ensaio foi feito e ainda assim aprova planos que não aprovaria se visse tudo. Existe um teto para essa manobra, e ele cabe em uma fração.
 
@@ -318,7 +276,7 @@ Guardar o fato uma vez impede a data errada. Não impede que duas folhas, ambas 
 
 | Regra | Como conferir na D-12 | O que ela pega |
 |---|---|---|
-| Todo fato citado em duas folhas tem o mesmo número e a mesma certeza | Buscar o código do fato nas três folhas | "40 minutos" sem dizer que foi um ônibus só |
+| Todo fato citado em duas folhas tem o mesmo número e a mesma certeza | Buscar a etiqueta do fato, como F3, nas três folhas | "40 minutos" sem dizer que foi um ônibus só |
 | Toda promessa da folha da diretoria aponta para quem a cumpre em outra folha | "Volta garantida" tem horário e nome na folha do plantão? | Promessa sem dono |
 | Todo limite técnico que muda uma ação aparece na folha de quem age | O limite de quatro ônibus está na folha do plantão? | O dado que existia e não chegou |
 | Todo risco escrito em qualquer folha aparece na lista comum | Comparar a lista comum com as três folhas | O risco que só a engenharia conhece |

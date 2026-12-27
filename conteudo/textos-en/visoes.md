@@ -48,7 +48,7 @@ Outside technology, other fields arrived at the same place out of need. Medicine
 ## One decision with several views by law: the medicine box
 There is a Brazilian example that almost everyone in the country has held in their hand. The registration of a medicine is a single decision, taken by the health regulator, Anvisa, on the basis of a body of evidence. Different documents for different audiences come out of it, and the rule says how.
 
-Resolution RDC 47, of 2009, separates the leaflet **for the patient**, with summarised content and suitable language, from the leaflet **for the health professional**, with technical detail. The difference reaches the lettering: at least 10 points in the first and 8 in the second. There are also versions in Braille and in large print, at 24 points, and the package sold over the counter carries the patient's leaflet, while the one restricted to hospitals carries the professional's [@rdc47, art. 4, 5, 27 and 28]. The text read is the one republished in 2010, and the rule was amended later; anyone working in the field should check the current wording.
+Resolution RDC 47, of 2009, separates the leaflet **for the patient**, with summarised content and suitable language, from the leaflet **for the health professional**, with technical detail. The difference reaches the lettering: at least 10 points in the first and 8 in the second. There are also versions in Braille and in large type, at 24 points, and the package sold over the counter carries the patient's leaflet, while the one restricted to hospitals carries the professional's [@rdc47, art. 4, 5, 27 and 28]. The text read is the one republished in 2010, and the rule was amended later; anyone working in the field should check the current wording.
 
 Note four design choices that would fit any company. There is a single source, the approved dossier. Each view has its **audience declared in the title**. The form changes with the moment of use: someone reading at home needs larger letters. And the right view travels with the object, without depending on the person looking for it.
 
@@ -85,7 +85,7 @@ The studies use isolated sentences, with no conversation in return. A meeting le
 ## The format weighs less than the argument about it
 Teams spend hours choosing between text, drawing and slides. The research recommends spending fewer.
 
-Neil Ernst and Martin Robillard gave 65 people the documentation of the same system in one of two formats, a running narrative or a structured document, and asked questions about the architecture. They found no significant association between format and quality of answer. What weighed most was whether the person had already seen the system's code [@ernst2023, p. 1]. The participants were students at two Canadian universities, working with a diagram editor.
+Neil Ernst and Martin Robillard gave 65 people the documentation of the same system in one of two formats, a running narrative or a structured document, and asked questions about the architecture. They found no significant association between format and quality of answer. What weighed most was whether the person already knew the system from the inside, having seen its source code [@ernst2023, p. 1]. The participants were students at two Canadian universities, working with a diagram editor.
 
 Rodi Jolak and colleagues compared drawing and text in four experiments with 240 students. The drawing prompted more active discussion and helped people remember details. In **understanding**, the overall difference was not significant [@jolak2020, p. 1 and 24]. When the text was rewritten with good organisation and with the reasons for the choices, people remembered more and discussed more than with the original text.
 
@@ -127,49 +127,25 @@ $$ V(\omega) = V(\omega') \;\Rightarrow\; d(\omega) = d(\omega') $$
 
 Read the other way round, the criterion becomes a test that fits into a conversation. Try to imagine two worlds in which the sheet would come out **the same** and the right choice would be **different**. If you can, a fact is missing.
 
-D-12 has four facts that could go either way: the cost fits the budget, the risk of an outage is low, the rollback has been rehearsed, the old card is out of circulation. The decision rules below are invented. The board approves if the cost fits **and** if the risk is low or, when it is high, the rollback has been rehearsed. The program tries every possible cut and keeps the smallest ones that work.
+D-12 has four facts that could go either way: the cost fits the budget, the risk of an outage is low, the rollback has been rehearsed, the old card is out of circulation. The decision rules below are invented. The board approves if the cost fits **and** if the risk is low or, when it is high, the rollback has been rehearsed. You can try the cuts on paper and keep the smallest ones that work.
 
-```python rodar
-from itertools import combinations, product
+Start with the board and write down the worlds its rule tells apart. The old card is not part of that rule, so it can stay off the list.
 
-FACTS = ["cost", "risk", "rollback", "card"]
+| Cost | Risk | Rollback | The board's right choice |
+|---|---|---|---|
+| Fits | Low | Rehearsed | Approve |
+| Fits | Low | Not rehearsed | Approve |
+| Fits | High | Rehearsed | Approve |
+| Fits | High | Not rehearsed | Postpone |
+| Does not fit | Either | Either | Postpone |
 
-# each audience decides in its own way, looking at the whole world
-RULES = {
-    "board": lambda w: "approve" if w["cost"] and (w["risk"] or w["rollback"]) else "postpone",
-    "operations": lambda w: (
-        "normal rota" if w["risk"] else "shift with rollback" if w["rollback"] else "do not start"
-    ),
-    "engineering": lambda w: "one format" if w["card"] else "two formats",
-}
-# True is the calm version of the fact: cost fits, risk is low,
-# rollback was rehearsed, old card is out of circulation
-WORLDS = [dict(zip(FACTS, v)) for v in product([True, False], repeat=4)]
+Suppose a sheet with only the cost. The first four rows reach the table looking the same, with the word "fits", and the fourth calls for another choice. Cost alone does not decide. Add the risk: the third and fourth still look the same. Only the rollback separates them. Repeat the exercise for each audience and this is the result.
 
-
-def sufficient(view, rule):
-    seen = {}
-    for w in WORLDS:
-        key = tuple(w[f] for f in view)
-        if seen.setdefault(key, rule(w)) != rule(w):
-            return False
-    return True
-
-
-def smallest(rule):
-    found = []
-    for n in range(len(FACTS) + 1):
-        for v in combinations(FACTS, n):
-            if sufficient(v, rule) and not any(set(a) <= set(v) for a in found):
-                found.append(v)
-    return found
-
-
-for audience, rule in RULES.items():
-    print(f"{audience}: {smallest(rule)}")
-cost_only = sufficient(["cost"], RULES["board"])
-print("does cost alone decide for the board?", "yes" if cost_only else "no")
-```
+| Audience | Invented rule | Smallest sheet that works | What happens with one fact fewer |
+|---|---|---|---|
+| Board | Approves if the cost fits and if the risk is low or the rollback was rehearsed | Cost, risk and rollback | Without the rollback, approve and postpone share the same sheet |
+| Operations | Low risk: normal rota. High risk with a rehearsed rollback: shift with rollback. Otherwise, do not start | Risk and rollback | Without the rollback, shift and do not start share the same sheet |
+| Engineering | One format if the old card has gone; two if it is still in use | Card | Without it, there is no way to choose |
 
 Look at the board's line. Its sheet in the first pass had two facts, the cost and the day off the road. By the rule, it also needs to know whether the rollback was rehearsed, a fact that everyone would file under "operations". The challenge in the first pass showed that the risk was missing. The test shows that, even with the risk, one more would be. The border between "a matter for the board" and "a technical matter" does not follow the organisation chart. It follows the decision rule.
 
@@ -194,27 +170,17 @@ It assumes that you know the audience's decision rule. It is almost never writte
 ## When only three lines fit, which is worth most?
 The test of sufficiency answers yes or no. The real sheet has a size, and something will be left out. To choose, give each fact a price: how much you expect to lose if it is bad and the person deciding does not know.
 
-It is a sum with two parts, the chance and the loss. The numbers below are invented guesses for D-12, in thousands of pounds.
+It is a multiplication of two numbers, the chance and the loss. The numbers below are invented guesses for D-12, in thousands of pounds.
 
-```python rodar
-# (chance of the fact being bad, loss if it is bad and
-#  the board does not know, in thousands of pounds)
-FACTS = {
-    "rollback not rehearsed": (0.30, 400),
-    "other systems are late": (0.40, 200),
-    "supplier ends support": (0.90, 50),
-    "device brand changes": (0.50, 0),
-    "strike in the change week": (0.05, 600),
-}
-order = sorted(FACTS, key=lambda f: -FACTS[f][0] * FACTS[f][1])
-total = sum(c * p for c, p in FACTS.values())
-left = total
-print(f"with no lines: expected loss {total:.0f}")
-for n, fact in enumerate(order, 1):
-    chance, loss = FACTS[fact]
-    left -= chance * loss
-    print(f"line {n}: {fact:<25} worth {chance * loss:3.0f}, leaves {left:3.0f}")
-```
+| Line on the sheet | Fact | Chance of being bad | Loss if nobody says so | What the line is worth | Loss still left |
+|---|---|---|---|---|---|
+| 1 | Rollback not rehearsed | 30% | 400 | 120 | 155 |
+| 2 | Other systems are late | 40% | 200 | 80 | 75 |
+| 3 | Supplier ends support | 90% | 50 | 45 | 30 |
+| 4 | Strike in the change week | 5% | 600 | 30 | 0 |
+| 5 | Device brand changes | 50% | 0 | 0 | 0 |
+
+What the line is worth is the chance times the loss. With no sheet at all, the expected loss is 120 + 80 + 45 + 30 + 0 = 275 thousand. Each line you write takes its share away.
 
 Three lines remove 245 of the 275 thousand. The fourth is worth 30. The fifth, the device brand, is worth nothing for this decision, even if it provides the liveliest conversation of the meeting: if changing the brand does not change the choice, the line is decoration.
 
@@ -227,24 +193,16 @@ So far, the person making the sheet wanted the other to decide well. Now suppose
 
 Emir Kamenica and Matthew Gentzkow showed in 2011 how far this goes. In the example that opens the article, a prosecutor must present the full result of the investigation he has chosen. The judge knows that he wants a conviction and reasons correctly. She also knows that 30% of the accused are guilty. With a well-designed investigation, 60% are convicted [@kamenica2011, p. 2591].
 
-Take this to the bus company. Say that 40% of plans like this one are safe and that the board approves when the chance of the plan being safe reaches 70%. A perfect trial would separate the good from the bad, and the board would approve 40% of the time. A more "generous" trial, which always passes safe plans and also passes some unsafe ones, wins more approvals. The program works out the best trial for someone who wants a yes.
+Take this to the bus company. Say that 40% of plans like this one are safe and that the board approves when the chance of the plan being safe reaches 70%. A perfect trial would separate the good from the bad, and the board would approve 40% of the time. A more "generous" trial, which always passes safe plans and also passes some unsafe ones, wins more approvals. The table gives the best trial for someone who wants a yes, in four situations.
 
-```python rodar
-def best_trial(safe, required):
-    """The honest trial that wins most approvals: every safe plan
-    passes, and some of the unsafe ones do too."""
-    if safe >= required:
-        return 1.0, 1.0
-    unsafe_passes = safe * (1 - required) / (required * (1 - safe))
-    approval = safe + unsafe_passes * (1 - safe)
-    return unsafe_passes, approval
+| Safe plans | Chance required | Unsafe ones that pass | Approval with this trial | Approval with a perfect trial |
+|---|---|---|---|---|
+| 40% | 70% | 29% | 57% | 40% |
+| 40% | 90% | 7% | 44% | 40% |
+| 60% | 70% | 64% | 86% | 60% |
+| 30% | 50% | 43% | 60% | 30% |
 
-
-print("   safe required  unsafe passes approves  perfect trial")
-for safe, required in [(0.40, 0.70), (0.40, 0.90), (0.60, 0.70), (0.30, 0.50)]:
-    p, a = best_trial(safe, required)
-    print(f"{safe:7.0%} {required:8.0%} {p:14.0%} {a:8.0%} {safe:14.0%}")
-```
+Redo the first row with 100 plans. The 40 safe ones pass. For them to be 70% of those approved, the approved plans must number 40 ÷ 0.70, about 57. So there is room for 17 unsafe ones out of the 60, or 29%. The last row is the judge's: 30% becomes 60%.
 
 In the first row, approval rises from 40% to 57%. The board receives a true result, knows how the trial was done and still approves plans it would not approve if it saw everything. There is a ceiling to this manoeuvre, and it fits into a fraction.
 
@@ -311,14 +269,14 @@ The list of facts for D-12 had the text and the audiences. To stand up to a real
 | Certainty | Measured, estimated or agreed | "You promised" |
 | The audience's verb | Board decides; night shift acts | "Why did you send me this?" |
 
-The certainty field is the most often forgotten. "Each bus is off the road for 1 day" may be the average of a trial with three buses or the supplier's promise. On the engineer's sheet, the difference appears in a note. On the board's, it vanishes, and the estimate becomes a commitment. The best-known case of this erasure is the slide about the space shuttle Columbia, told in [aula:mamensageiro]: the sentence that gave the size of the ignorance was there, at the bottom of the page and in small print.
+The certainty field is the most often forgotten. "Each bus is off the road for 1 day" may be the average of a trial with three buses or the supplier's promise. On the engineer's sheet, the difference appears in a note. On the board's, it vanishes, and the estimate becomes a commitment. The best-known case of this erasure is the slide about the space shuttle Columbia, told in [aula:mamensageiro]: the sentence that gave the size of the ignorance was there, at the bottom of the page and in small type.
 
 ## Four rules that tie the sheets together
 Keeping the fact once prevents the wrong date. It does not prevent two sheets, both up to date, from saying incompatible things. The standard calls the relations between parts of the description **correspondences**, and the sentences they have to satisfy correspondence rules. Write few of them, in plain words, and check them before publishing.
 
 | Rule | How to check it in D-12 | What it catches |
 |---|---|---|
-| Every fact quoted on two sheets has the same number and the same certainty | Look up the fact's code on all three sheets | "40 minutes" without saying it was a single bus |
+| Every fact quoted on two sheets has the same number and the same certainty | Look for the fact's label, such as F3, on all three sheets | "40 minutes" without saying it was a single bus |
 | Every promise on the board's sheet points to whoever keeps it on another sheet | Does "rollback guaranteed" have a time and a name on the night shift's sheet? | A promise with no owner |
 | Every technical limit that changes an action appears on the sheet of whoever acts | Is the limit of four buses on the night shift's sheet? | Data that existed and never arrived |
 | Every risk written on any sheet appears in the common list | Compare the common list with the three sheets | The risk only engineering knows about |
@@ -416,7 +374,7 @@ Reading is not testing. Ask for an action: "what would you do with this card on 
 ## The sheet has to work without colour, without pictures and without anyone to explain it
 A view that depends on a projected slide and on someone talking exists only during the meeting. People who were absent, who use a screen reader or who open it on a phone at 4 am receive something else.
 
-The plain language law asks for language accessible to people with disabilities and refers to the Brazilian disability statute [@lei15263, art. 5]. The rule on medicine leaflets, cited at the beginning, goes into detail and provides for Braille and large print. For a project sheet, four precautions deal with most of it:
+The plain language law asks for language accessible to people with disabilities and refers to the Brazilian disability statute [@lei15263, art. 5]. The rule on medicine leaflets, cited at the beginning, goes into detail and provides for Braille and large type. For a project sheet, four precautions deal with most of it:
 
 - **Colour repeats what the word has already said.** "Late", in red. Never the red alone.
 - **Every drawing has a sentence that states the conclusion.** People who cannot see the figure receive the same message, and people who can know what to look for.
@@ -459,7 +417,7 @@ The failure had many causes besides this one, and the committee discusses severa
 ## Years later, the patient's leaflet is still hard to read
 The two-version leaflet got the design right. Measurement tells a more modest story, and it matters to anyone who thinks that creating a view per audience closes the subject.
 
-For a master's degree at the Federal University of Rio Grande do Sul, Juliana Didonet asked older people to read the leaflet of a blood pressure medicine. One group of 47 read the version written under the 1997 rule, and another, of 41, the version under the 2003 rule. The average comprehension score went from 66 to 68 points. In general, people understood. The obstacle came earlier: many said that they did not even read it, because of the small print, the excess of information and the technical terms [@didonet2007].
+For a master's degree at the Federal University of Rio Grande do Sul, Juliana Didonet asked older people to read the leaflet of a blood pressure medicine. One group of 47 read the version written under the 1997 rule, and another, of 41, the version under the 2003 rule. The average comprehension score went from 66 to 68 points. In general, people understood. The obstacle came earlier: many said that they did not even read it, because of the small type, the excess of information and the technical terms [@didonet2007].
 
 Danillo Roseno returned to the subject in 2024, in a doctoral thesis at the same university, with the 2009 rule already in force. He applied reading-difficulty formulas to the leaflets of 53 widely sold medicines. The section on how to use the medicine came out among the simplest. The one on the harm it may cause was the hardest on one of the tools. The conclusion is that the text remains out of reach for much of the population [@roseno2024].
 
@@ -512,7 +470,7 @@ The defence is inexpensive. Every D-12 sheet has, in the same place, a box that 
 ## The language model writes nicely and understands the reader less
 Generating a sheet per audience from one source looks like a task made for a language model. Two recent studies call for calm, each for its own reason.
 
-Miryala Sathvika, Rudra Dhar and Karthik Vaidhyanathan generated 4,137 architecture views from the code of 340 open repositories. The views came out valid in form. They got the **level** wrong: they stayed at the level of the code when the audience needed the architecture. The best approach still failed on clarity in 22.6% of cases and got the level of detail right in half [@sathvika2026, p. 1].
+Miryala Sathvika, Rudra Dhar and Karthik Vaidhyanathan generated 4,137 architecture views from the source code of 340 open repositories. The views came out valid in form. They got the **level** wrong: they stayed at source-code level when the audience needed the architecture. The best approach still failed on clarity in 22.6% of cases and got the level of detail right in half [@sathvika2026, p. 1].
 
 Yue Guo and colleagues tested plain language summaries of health texts with 150 people. In the impression ratings, the model's summaries looked the same as those written by people. In the comprehension test, those written by people led to significantly better understanding. The automatic metrics did not follow human judgement [@guo2025].
 
@@ -567,7 +525,7 @@ Two lines are hard work and worth the effort. The **main reason against** carrie
 ## The other two sheets, taken from the same source
 Compare the sheet above with these. The shared facts have the same code, F3 for the rollback and F4 for the old card.
 
-**The night shift's sheet, one page, large print.**
+**The night shift's sheet, one page, large type.**
 
 | Step | What to do |
 |---|---|
@@ -715,7 +673,7 @@ Legitimate influence, and the point at which it becomes manipulation, is the sub
 :::
 
 ::: aberto Who reviews the level of generated text?
-**Why it is open:** Sathvika and colleagues found views that were valid in form and stuck at the level of the code, and call for metrics that assess abstraction, stakeholders' comprehension and coverage of concerns [@sathvika2026, p. 9].
+**Why it is open:** Sathvika and colleagues found views that were valid in form and stuck at source-code level, and call for metrics that assess abstraction, stakeholders' comprehension and coverage of concerns [@sathvika2026, p. 9].
 **Method:** generate sheets for three audiences from the same source and measure what readers do, instead of asking for a rating.
 **Threat:** the models change faster than the studies. Record version, instruction and date, and publish the sheets.
 **What would change the conclusion:** if people act in the same way with sheets that were generated and reviewed in two minutes, the review can shrink.

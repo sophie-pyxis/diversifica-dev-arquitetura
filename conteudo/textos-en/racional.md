@@ -122,27 +122,23 @@ Imagine someone who uses the system from time to time, every $T$ days. You do no
 
 $$ p(w) = \min\left(1, \frac{w}{T}\right) $$
 
-The program works out that chance for three cycles and then does a second sum. It starts with a hunch: a 30% chance that there is a yearly use nobody mentioned. After each window with no sign, the hunch is corrected by Bayes' rule, which says how far an observation should shift a belief.
+The table gives that chance for three cycles. Each cell is the wait divided by the cycle, capped at 100%.
 
-```python rodar
-cycles = {"monthly": 30, "quarterly": 91, "yearly": 365}
+| Who uses it | Cycle | 30 days | 60 days | 90 days | 365 days |
+|---|---|---|---|---|---|
+| Once a month | 30 days | 100% | 100% | 100% | 100% |
+| Once a quarter | 91 days | 33% | 66% | 99% | 100% |
+| Once a year | 365 days | 8% | 16% | 25% | 100% |
 
+The second sum starts with a hunch: a 30% chance that there is a yearly use nobody mentioned. After each window with no sign, the hunch is corrected by Bayes' rule, which says how far an observation should shift a belief. Silence has two explanations: the use exists and was missed, or the use does not exist. The new hunch is the share of the first explanation in the total of the two.
 
-def chance_of_seeing(cycle, window):
-    return min(1, window / cycle)
+| Days of silence | Chance of missing a yearly use | Exists and was missed | Does not exist | Corrected hunch |
+|---|---|---|---|---|
+| 60 | 83.6% | 30% of 83.6% = 25.1% | 70% | 25.1 ÷ 95.1 = 26% |
+| 180 | 50.7% | 30% of 50.7% = 15.2% | 70% | 15.2 ÷ 85.2 = 18% |
+| 365 | 0% | 0% | 70% | 0 ÷ 70 = 0% |
 
-
-print("days watched:        30    60    90   365")
-for name, cycle in cycles.items():
-    row = [chance_of_seeing(cycle, d) for d in (30, 60, 90, 365)]
-    print(f"{name:<16}", *[f"{p:5.0%}" for p in row])
-
-before = 0.30  # hunch: does anyone have a yearly use?
-for window in (60, 180, 365):
-    silent = 1 - chance_of_seeing(365, window)
-    after = before * silent / (before * silent + 1 - before)
-    print(f"{window} days of silence: hunch falls to {after:.0%}")
-```
+Redo the first row on paper, with your own hunch in place of the 30%.
 
 Sixty days teach almost nothing about someone who turns up once a year: the hunch starts at 30% and reaches 26%. The window works well for monthly use and misses a third of the quarterly ones.
 
@@ -150,7 +146,7 @@ Sixty days teach almost nothing about someone who turns up once a year: the hunc
 <svg viewBox="0 0 400 284" font-family="system-ui"><rect width="400" height="284" fill="#0f1419"/><text x="200" y="28" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">Same length, different date</text><text x="20" y="60" font-size="15" text-anchor="start" fill="#a9b7c6">60 days starting in March</text><path d="M20 96H380" stroke="#64748b" stroke-width="3"/><rect x="79" y="76" width="59" height="40" rx="5" fill="#6aaeff" fill-opacity=".35" stroke="#6aaeff" stroke-width="2"/><text x="35" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">J</text><text x="65" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">F</text><text x="95" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">M</text><text x="125" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">A</text><text x="155" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">M</text><text x="185" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">J</text><text x="215" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">J</text><text x="245" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">A</text><text x="275" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">S</text><text x="305" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">O</text><text x="335" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">N</text><text x="365" y="136" font-size="15" text-anchor="middle" fill="#a9b7c6">D</text><circle cx="34" cy="96" r="9" fill="#facc15"/><text x="250" y="86" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">saw nobody</text><text x="20" y="156" font-size="15" text-anchor="start" fill="#a9b7c6">60 days across the turn of the year</text><path d="M20 192H380" stroke="#64748b" stroke-width="3"/><rect x="350" y="172" width="30" height="40" rx="5" fill="#6aaeff" fill-opacity=".35" stroke="#6aaeff" stroke-width="2"/><rect x="20" y="172" width="30" height="40" rx="5" fill="#6aaeff" fill-opacity=".35" stroke="#6aaeff" stroke-width="2"/><text x="35" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">J</text><text x="65" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">F</text><text x="95" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">M</text><text x="125" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">A</text><text x="155" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">M</text><text x="185" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">J</text><text x="215" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">J</text><text x="245" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">A</text><text x="275" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">S</text><text x="305" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">O</text><text x="335" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">N</text><text x="365" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">D</text><circle cx="34" cy="192" r="9" fill="#facc15"/><text x="190" y="182" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">saw the yearly use</text><circle cx="34" cy="262" r="8" fill="#facc15"/><text x="50" y="267" font-size="15" text-anchor="start" fill="#e6edf3">yearly use, in January</text><rect x="230" y="252" width="22" height="18" rx="3" fill="#6aaeff" fill-opacity=".35" stroke="#6aaeff" stroke-width="2"/><text x="260" y="267" font-size="15" text-anchor="start" fill="#e6edf3">watching</text></svg>
 ```
 
-There is a way out that does not mean waiting a whole year: choosing **when** to watch. The formula assumes that the date of the rare use is unknown. In a bank, many of them are not. The year-end close, tax returns, audits and campaigns have a place in the calendar. Sixty days that include December and January are worth far more than sixty days starting in March. The program does not know that, and you do.
+There is a way out that does not mean waiting a whole year: choosing **when** to watch. The formula assumes that the date of the rare use is unknown. In a bank, many of them are not. The year-end close, tax returns, audits and campaigns have a place in the calendar. Sixty days that include December and January are worth far more than sixty days starting in March. The formula does not know that, and you do.
 
 ## Waiting half the time is usually the worst choice
 Watching costs money: while the system stays up, the licence of £90 thousand a year is still being paid, £7.5 thousand a month. Switching off too early costs money too, if someone is left without what they need. How many days is it worth waiting?
@@ -171,25 +167,16 @@ $$ C(w) = qD + \left(c - \frac{qD}{T}\right) w $$
 This is a straight line. If the slope $c - qD/T$ is positive, the lowest value is at the left end, $w = 0$. If it is negative, it is at the right end, $w = T$. The slope is positive exactly when $qD < cT$. If it is zero, every wait ties. Waiting longer than $T$ only adds cost, because the chance of missing the use is already zero.
 :::
 
-```python rodar
-COST_DAY = 7.5 / 30  # thousands of pounds a day, licence kept
-CYCLE = 365  # the rare use happens once a year
-CHANCE = 0.30  # hunch that this use exists
+Put in the report's numbers. The licence costs $c = 7.5/30 = 0.25$ thousand a day, the hunch is $q = 0.30$ and the cycle is $T = 365$. The switch comes at $D = cT/q = 91.25/0.30 \approx 304$ thousand. The table compares three waits, in thousands of pounds.
 
+| Harm $D$ | Switch off now | Wait 60 days | Wait 365 days | Cheapest |
+|---|---|---|---|---|
+| 50 | 15.00 | 27.53 | 91.25 | Switch off now |
+| 304 | 91.20 | 91.21 | 91.25 | Switch off now, by a whisker |
+| 305 | 91.50 | 91.46 | 91.25 | Wait the year, by a whisker |
+| 1,000 | 300.00 | 265.68 | 91.25 | Wait the year |
 
-def total_cost(days, harm):
-    missed = CHANCE * (1 - min(1, days / CYCLE))
-    return COST_DAY * days + missed * harm
-
-
-for harm in (50, 304, 305, 1000):
-    best = min(range(0, 366), key=lambda d: total_cost(d, harm))
-    print(
-        f"harm £{harm:>4}k: wait {best:>3} days,",
-        f"expected cost £{total_cost(best, harm):.1f}k",
-        f"(with 60 days: {total_cost(60, harm):.1f})",
-    )
-```
+To check the middle column with a harm of 50: the wait costs $60 \times 0.25 = 15$; the use is missed with chance $0.30 \times 0.836 = 0.251$, which times 50 gives 12.53; the total is 27.53.
 
 The switch happens at around £304 thousand. With less harm, switch off now and deal with the complaint. With more, wait for the full cycle. The middle course of 60 days, which sounds prudent in any meeting, loses in both cases: it pays part of the wait and barely reduces the risk.
 
@@ -202,43 +189,23 @@ The cheaper path is usually to change $D$ rather than $w$. If the report can be 
 ## Cost allocation helps to split the bill and hinders the choice
 Now the server. Alameda pays for two servers, S1 at £360 thousand a year and S2 at £60 thousand. S1 houses the old report, room booking and a label program; split three ways, it gives the £120 thousand that the slide charged to the report. S2 houses a portal and a queue. A server stops being paid for only when **all** its tenants leave.
 
-Retiring each system has a net cost per year, already combining what is spent on leaving, the value people lose and the licence that ends. The report's is negative: removing it already pays. The numbers are invented. The program compares three ways of deciding.
+Retiring each system has a net cost per year, already combining what is spent on leaving, the value people lose and the licence that ends. The report's is negative: removing it already pays. The numbers are invented and in thousands of pounds a year. The first table holds the data. The second compares three ways of deciding.
 
-```python rodar
-from itertools import combinations
+| System | Server | Net cost of retiring | Share by allocation | Saving according to the allocation |
+|---|---|---|---|---|
+| Report | S1 | −40 | 120 | 120 + 40 = 160 |
+| Room booking | S1 | 25 | 120 | 120 − 25 = 95 |
+| Labels | S1 | 30 | 120 | 120 − 30 = 90 |
+| Portal | S2 | 15 | 30 | 30 − 15 = 15 |
+| Queue | S2 | 70 | 30 | 30 − 70 = −40 |
 
-# net cost per year of retiring each system, in thousands of pounds
-# (spread exit cost + value lost - licence that ends)
-cost = {"Report": -40, "Room booking": 25, "Labels": 30, "Portal": 15, "Queue": 70}
-# the server stops being paid for only if ALL its tenants leave
-servers = {
-    "S1": (360, {"Report", "Room booking", "Labels"}),
-    "S2": (60, {"Portal", "Queue"}),
-}
+| Way of deciding | Who leaves | Promised | What happens | Delivered |
+|---|---|---|---|---|
+| One by one | Report | 160 | No server is switched off | 0 + 40 = 40 |
+| By allocation | Report, Room booking, Labels and Portal | 360 | Only S1 is switched off | 360 − 30 = 330 |
+| Together | Report, Room booking and Labels | 345 | S1 is switched off | 360 − 15 = 345 |
 
-
-def gain(group):
-    freed = sum(v for v, who in servers.values() if who <= group)
-    return freed - sum(cost[s] for s in group)
-
-
-def every_group():
-    names = sorted(cost)
-    for n in range(len(names) + 1):
-        for g in combinations(names, n):
-            yield set(g)
-
-
-alone = {s for s in cost if gain({s}) > 0}
-best = max(every_group(), key=gain)
-share = {s: v / len(w) for v, w in servers.values() for s in w}
-sheet = {s for s in cost if share[s] - cost[s] > 0}
-
-for name, group in [("one by one", alone), ("by allocation", sheet), ("together", best)]:
-    said = sum(share[s] - cost[s] for s in group)
-    print(f"{name}: {', '.join(sorted(group))}")
-    print(f"   promised {said:.0f}, delivered {gain(group)}")
-```
+In each row, what is delivered is the price of the servers switched off minus the sum of the net costs of whoever left. By allocation, that sum is −40 + 25 + 30 + 15 = 30. Emptying S2 as well would make the result worse by 25, because it frees 60 and costs 15 + 70 = 85.
 
 Three methods, three lists. Looking **one by one** retires only the report and leaves the whole server running. The **allocation** splits the price of the server equally among its tenants and treats each share as a saving: it says to retire the portal too, promises 360 and delivers 330, because the queue stays and S2 is not switched off. Choosing **together** empties S1, leaves S2 alone and delivers the 345 it promised.
 
@@ -268,7 +235,7 @@ The cost $c_i$ appears equally on both sides. Compare the resources released. Ad
 This property, supermodularity, has two practical consequences. The first is a warning: **assessing one by one always underestimates the set**, and never the opposite. A team that tests each system in isolation and concludes "nothing is worth switching off" may have gone wrong because of the method. The second is good news. The number of possible groups doubles with each system, and with 100 of them no computer tests them all. Even so, the problem has a fast solution: it turns into finding a minimum cut in a network, which can be solved in reasonable time [@hochbaum2004, p. 710]. Many people assume it would be intractable, because it resembles the knapsack problem, which is.
 
 ::: limite What breaks the fast solution
-The solution rests on two assumptions. Exit costs add up, with no discount for doing things together, and there is no budget ceiling. With a limit on money or people, the knapsack returns, and the difficulty with it. For a dozen systems, testing every group, as the program did, settles the matter with no theory at all.
+The solution rests on two assumptions. Exit costs add up, with no discount for doing things together, and there is no budget ceiling. With a limit on money or people, the knapsack returns, and the difficulty with it. For the five systems here there are $2^5 = 32$ groups, and you can check them on paper. For a dozen there are 4,096, and a spreadsheet tests them all with no theory at all.
 :::
 
 # linhas
