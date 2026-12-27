@@ -1,0 +1,782 @@
+linguagem = "sql"
+
+[nomes]
+"nome" = "name"
+"valor" = "amount"
+"total" = "total"
+"dia" = "day"
+"loja" = "shop"
+"vendas" = "sales"
+"acumulado" = "running"
+"posicao" = "place"
+"ordem" = "pos"
+"diferenca" = "change"
+"marcados" = "numbered"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE cofre (dia INTEGER, valor INTEGER);
+INSERT INTO cofre VALUES (1, 10), (2, 5), (3, -4), (4, 20);
+'''
+inicio = '''
+SELECT dia, valor, sum(valor) OVER () AS acumulado
+FROM cofre
+ORDER BY dia;
+'''
+solucao = '''
+SELECT dia, valor, sum(valor) OVER (ORDER BY dia) AS acumulado
+FROM cofre
+ORDER BY dia;
+'''
+nomes = { "cofre" = "piggy_bank" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 10, 10), (2, 5, 15), (3, -4, 11), (4, 20, 31)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO cofre VALUES (0, 100);
+'''
+espera = { linhas = '[(0, 100, 100), (1, 10, 110), (2, 5, 115), (3, -4, 111), (4, 20, 131)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM cofre WHERE dia > 1;
+'''
+espera = { linhas = '[(1, 10, 10)]' }
+[exercicios.pt]
+titulo = "Quanto há no cofrinho"
+pedido = "Cada linha é uma entrada ou uma retirada do cofrinho. Hoje a coluna `acumulado` repete o total final, 31, em todas as linhas. Faça-a mostrar **quanto havia no fim de cada dia**."
+dica = "Com `OVER ()` vazio, a janela é a tabela inteira. Diga dentro dele a ordem em que a soma anda."
+explica = "O `ORDER BY` dentro do `OVER` muda o resultado, e não só a arrumação: ele define quais linhas já entraram na soma. No segundo teste, uma linha do dia 0 chega por último na tabela e mesmo assim entra primeiro na conta, porque a janela segue a coluna `dia`."
+[exercicios.en]
+titulo = "How much is in the piggy bank"
+pedido = "Each row is money in or money out of the piggy bank. At the moment the `running` column repeats the final total, 31, on every row. Make it show **how much there was at the end of each day**."
+dica = "With an empty `OVER ()`, the window is the whole table. Say inside it in which order the sum moves."
+explica = "The `ORDER BY` inside `OVER` changes the result, not only the layout: it defines which rows have already gone into the sum. In the second test, a row for day 0 arrives last in the table and still goes first in the sum, because the window follows the `day` column."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE vendas (id INTEGER, loja VARCHAR, valor INTEGER);
+INSERT INTO vendas VALUES (1, 'A', 30), (2, 'B', 50), (3, 'A', 70), (4, 'B', 10), (5, 'C', 8);
+'''
+inicio = '''
+SELECT loja, sum(valor) AS total_loja
+FROM vendas
+GROUP BY loja
+ORDER BY loja;
+'''
+solucao = '''
+SELECT id, loja, valor,
+       sum(valor) OVER (PARTITION BY loja) AS total_loja
+FROM vendas
+ORDER BY id;
+'''
+nomes = { "total_loja" = "shop_total" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, "A", 30, 100), (2, "B", 50, 60), (3, "A", 70, 100), (4, "B", 10, 60), (5, "C", 8, 8)]', colunas = '["id", "loja", "valor", "total_loja"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO vendas VALUES (6, 'C', 2), (7, 'C', NULL);
+'''
+espera = { linhas = '[(1, "A", 30, 100), (2, "B", 50, 60), (3, "A", 70, 100), (4, "B", 10, 60), (5, "C", 8, 10), (6, "C", 2, 10), (7, "C", None, 10)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM vendas WHERE loja <> 'B';
+'''
+espera = { linhas = '[(2, "B", 50, 60), (4, "B", 10, 60)]' }
+[exercicios.pt]
+titulo = "A venda e o total da loja"
+pedido = "Mostre **cada venda** com `id`, `loja`, `valor` e, ao lado, o total da loja dela em `total_loja`. Ordene por `id`. O `GROUP BY` de partida junta as linhas e perde o detalhe."
+dica = "Tire o `GROUP BY` e use `OVER (PARTITION BY loja)` na soma."
+explica = "Sem `ORDER BY` na janela, todas as linhas da partição entram na soma, e o total é igual para a loja toda. A mesma resposta sairia de uma etapa com `GROUP BY` e uma junção de volta. A janela faz isso sem o risco de errar a junção."
+[exercicios.en]
+titulo = "The sale and the shop total"
+pedido = "Show **each sale** with `id`, `shop`, `amount` and, next to it, the total for its shop in `shop_total`. Sort by `id`. The starting `GROUP BY` merges the rows and loses the detail."
+dica = "Remove the `GROUP BY` and use `OVER (PARTITION BY shop)` on the sum."
+explica = "Without an `ORDER BY` in the window, every row of the partition goes into the sum, and the total is the same for the whole shop. The same answer would come from a step with `GROUP BY` and a join back. The window does it without the risk of getting the join wrong."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE medidas (semana INTEGER, altura INTEGER);
+INSERT INTO medidas VALUES (1, 12), (2, 15), (3, 15), (4, 21);
+'''
+inicio = '''
+SELECT semana, altura, lag(altura) OVER (ORDER BY semana) AS cresceu
+FROM medidas
+ORDER BY semana;
+'''
+solucao = '''
+SELECT semana, altura, altura - lag(altura) OVER (ORDER BY semana) AS cresceu
+FROM medidas
+ORDER BY semana;
+'''
+nomes = { "medidas" = "readings", "semana" = "week", "altura" = "height", "cresceu" = "grew" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 12, None), (2, 15, 3), (3, 15, 0), (4, 21, 6)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO medidas VALUES (5, 19);
+'''
+espera = { linhas = '[(1, 12, None), (2, 15, 3), (3, 15, 0), (4, 21, 6), (5, 19, -2)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM medidas WHERE semana <> 3;
+'''
+espera = { linhas = '[(3, 15, None)]' }
+[exercicios.pt]
+titulo = "Quanto a planta cresceu"
+pedido = "A coluna `cresceu` mostra a altura da semana anterior. Faça-a mostrar **quantos centímetros** a planta cresceu desde a semana anterior."
+dica = "`lag(altura)` já busca o valor de trás. Falta a subtração."
+explica = "Na primeira semana o resultado é `NULL`, e está certo: não há com o que comparar. Trocar por zero diria que a planta foi medida duas vezes e não cresceu, como aconteceu de verdade na semana 3. São situações diferentes, e o relatório deve mostrar as duas de forma diferente."
+[exercicios.en]
+titulo = "How much the plant grew"
+pedido = "The `grew` column shows the height of the week before. Make it show **how many centimetres** the plant grew since the week before."
+dica = "`lag(height)` already fetches the value behind. The subtraction is missing."
+explica = "In the first week the result is `NULL`, and that is right: there is nothing to compare with. Swapping it for zero would say that the plant was measured twice and didn't grow, which is what really happened in week 3. They are different situations, and the report should show them differently."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE provas (modalidade VARCHAR, atleta VARCHAR, segundos INTEGER);
+INSERT INTO provas VALUES ('nado', 'Ana', 62), ('nado', 'Bia', 58), ('nado', 'Caio', 62), ('nado', 'Davi', 70), ('trilha', 'Ana', 300), ('trilha', 'Edu', 280);
+'''
+inicio = '''
+SELECT modalidade, atleta,
+       rank() OVER (ORDER BY segundos DESC) AS posicao
+FROM provas
+ORDER BY modalidade, posicao, atleta;
+'''
+solucao = '''
+SELECT modalidade, atleta,
+       rank() OVER (PARTITION BY modalidade ORDER BY segundos) AS posicao
+FROM provas
+ORDER BY modalidade, posicao, atleta;
+'''
+nomes = { "provas" = "races", "modalidade" = "sport", "atleta" = "athlete", "segundos" = "seconds", "nado" = "swim", "trilha" = "trail" }
+[[exercicios.casos]]
+espera = { linhas = '[("nado", "Bia", 1), ("nado", "Ana", 2), ("nado", "Caio", 2), ("nado", "Davi", 4), ("trilha", "Edu", 1), ("trilha", "Ana", 2)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO provas VALUES ('trilha', 'Fred', 280), ('trilha', 'Gil', 281);
+'''
+espera = { linhas = '[("nado", "Bia", 1), ("nado", "Ana", 2), ("nado", "Caio", 2), ("nado", "Davi", 4), ("trilha", "Edu", 1), ("trilha", "Fred", 1), ("trilha", "Gil", 3), ("trilha", "Ana", 4)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM provas WHERE modalidade = 'nado';
+'''
+espera = { linhas = '[("trilha", "Edu", 1), ("trilha", "Ana", 2)]' }
+[exercicios.pt]
+titulo = "O pódio de cada modalidade"
+pedido = "A classificação mistura nado com trilha e põe o mais lento na frente. Dê a posição de cada atleta **dentro da sua modalidade**, com o menor tempo em primeiro. Quem empata divide a posição, e a seguinte é pulada."
+dica = "São duas mudanças dentro do `OVER`: separar as modalidades e tirar o `DESC`."
+explica = "No nado, Ana e Caio ficam em segundo, e Davi em quarto: três pessoas chegaram antes dele. É assim que `rank` conta, e é a regra comum em corridas. Antes de escolher a função, pergunte o que o número quer dizer para quem vai lê-lo."
+[exercicios.en]
+titulo = "The podium for each sport"
+pedido = "The ranking mixes swimming with trail running and puts the slowest first. Give each athlete's position **within their sport**, with the shortest time in first place. Ties share a position, and the next one is skipped."
+dica = "There are two changes inside `OVER`: separate the sports and remove the `DESC`."
+explica = "In the swim, Ana and Caio are second, and Davi is fourth: three people arrived before him. That is how `rank` counts, and it is the usual rule in races. Before you choose the function, ask what the number means to whoever will read it."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE produtos (nome VARCHAR, preco INTEGER);
+INSERT INTO produtos VALUES ('caneta', 3), ('caderno', 20), ('mochila', 150), ('estojo', 20), ('lápis', 2);
+'''
+inicio = '''
+SELECT nome, preco,
+       rank() OVER (ORDER BY preco DESC) AS faixa
+FROM produtos
+ORDER BY faixa, nome;
+'''
+solucao = '''
+SELECT nome, preco,
+       dense_rank() OVER (ORDER BY preco DESC) AS faixa
+FROM produtos
+ORDER BY faixa, nome;
+'''
+nomes = { "produtos" = "products", "preco" = "price", "caneta" = "pen", "caderno" = "notebook", "mochila" = "rucksack", "estojo" = "pencil case", "lápis" = "pencil", "faixa" = "tier", "borracha" = "eraser", "cola" = "glue" }
+[[exercicios.casos]]
+espera = { linhas = '[("mochila", 150, 1), ("caderno", 20, 2), ("estojo", 20, 2), ("caneta", 3, 3), ("lápis", 2, 4)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO produtos VALUES ('borracha', 3), ('cola', 2);
+'''
+espera = { linhas = '[("mochila", 150, 1), ("caderno", 20, 2), ("estojo", 20, 2), ("borracha", 3, 3), ("caneta", 3, 3), ("cola", 2, 4), ("lápis", 2, 4)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM produtos WHERE preco > 3;
+'''
+espera = { linhas = '[("caneta", 3, 1), ("lápis", 2, 2)]' }
+[exercicios.pt]
+titulo = "Faixas de preço sem buraco"
+pedido = "A papelaria numera as faixas de preço, da mais cara para a mais barata. Hoje a numeração é 1, 2, 2, 4, 5, e a faixa 3 não existe. Faça as faixas serem 1, 2, 2, 3, 4."
+dica = "Existe uma função parecida com `rank` que não pula número depois de um empate."
+explica = "`dense_rank` conta **valores diferentes**, e `rank` conta **linhas** que vieram antes. \"O terceiro maior preço\" pede `dense_rank`: com `rank`, a pergunta ficaria sem resposta sempre que houvesse empate em segundo. No último teste, só com itens baratos, a faixa volta a começar em 1."
+[exercicios.en]
+titulo = "Price tiers without a gap"
+pedido = "The stationery shop numbers its price tiers, from the most expensive to the cheapest. At the moment the numbers are 1, 2, 2, 4, 5, and there is no tier 3. Make the tiers 1, 2, 2, 3, 4."
+dica = "There is a function similar to `rank` that doesn't skip a number after a tie."
+explica = "`dense_rank` counts **different values**, and `rank` counts **rows** that came before. \"The third highest price\" needs `dense_rank`: with `rank`, the question would have no answer whenever there was a tie for second. In the last test, with only the cheap items, the tiers start again at 1."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE sono (dia INTEGER, horas INTEGER);
+INSERT INTO sono VALUES (1, 6), (2, 9), (3, 6), (4, 3), (5, 9);
+'''
+inicio = '''
+SELECT dia, avg(horas) OVER (ORDER BY dia) AS media_3
+FROM sono
+ORDER BY dia;
+'''
+solucao = '''
+SELECT dia,
+       avg(horas) OVER (
+           ORDER BY dia
+           ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+       ) AS media_3
+FROM sono
+ORDER BY dia;
+'''
+nomes = { "sono" = "sleep_log", "horas" = "hours", "media_3" = "avg_3" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 6.0), (2, 7.5), (3, 7.0), (4, 6.0), (5, 6.0)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO sono VALUES (6, 0), (7, 0);
+'''
+espera = { linhas = '[(1, 6.0), (2, 7.5), (3, 7.0), (4, 6.0), (5, 6.0), (6, 4.0), (7, 3.0)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM sono WHERE dia > 2;
+'''
+espera = { linhas = '[(1, 6.0), (2, 7.5)]' }
+[exercicios.pt]
+titulo = "Média das três últimas noites"
+pedido = "Mostre a média de horas de sono das **três últimas noites**: a atual e as duas anteriores. Hoje a média usa todas as noites desde o começo."
+dica = "Diga quais linhas entram: `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`."
+explica = "Três linhas são 2 anteriores mais a atual. Escrever 3 ali daria quatro noites, um engano comum. `ROWS` conta linhas, e não dias: se a noite 4 não tivesse registro, a janela da 5 buscaria a 2. Quando podem faltar datas, complete o calendário antes."
+[exercicios.en]
+titulo = "Average of the last three nights"
+pedido = "Show the average hours of sleep over the **last three nights**: the current one and the two before. At the moment the average uses every night since the start."
+dica = "Say which rows go in: `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`."
+explica = "Three rows are 2 preceding plus the current one. Writing 3 there would give four nights, a common mistake. `ROWS` counts rows, not days: if night 4 had no record, the window for night 5 would reach back to night 2. When dates may be missing, fill in the calendar first."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE partidas (linha VARCHAR, minuto INTEGER);
+INSERT INTO partidas VALUES ('10', 0), ('10', 12), ('10', 40), ('25', 5), ('25', 35);
+'''
+inicio = '''
+SELECT linha, minuto,
+       minuto - lag(minuto) OVER (PARTITION BY linha ORDER BY minuto) AS espera
+FROM partidas
+ORDER BY linha, minuto;
+'''
+solucao = '''
+SELECT linha, minuto,
+       lead(minuto) OVER (PARTITION BY linha ORDER BY minuto) - minuto AS espera
+FROM partidas
+ORDER BY linha, minuto;
+'''
+nomes = { "partidas" = "departures", "linha" = "route", "minuto" = "minute_number", "espera" = "wait" }
+[[exercicios.casos]]
+espera = { linhas = '[("10", 0, 12), ("10", 12, 28), ("10", 40, None), ("25", 5, 30), ("25", 35, None)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO partidas VALUES ('10', 20), ('30', 7);
+'''
+espera = { linhas = '[("10", 0, 12), ("10", 12, 8), ("10", 20, 20), ("10", 40, None), ("25", 5, 30), ("25", 35, None), ("30", 7, None)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM partidas WHERE linha = '10';
+'''
+espera = { linhas = '[("25", 5, 30), ("25", 35, None)]' }
+[exercicios.pt]
+titulo = "Quem perde o ônibus espera quanto?"
+pedido = "Ao lado de cada partida, mostre em `espera` quantos minutos faltam para o **próximo** ônibus da mesma linha. A consulta de partida olha para trás, para o ônibus anterior."
+dica = "`lead` é o par de `lag`: busca a linha da frente. Inverta também a subtração."
+explica = "Os números são os mesmos, mas mudam de lugar: 12 minutos agora ficam ao lado da partida do minuto 0, e não da do 12. O último ônibus de cada linha tem `NULL`, porque não há próximo hoje. `lag` com a ordem invertida daria o mesmo valor que `lead`. Escolha a forma que se lê como a pergunta."
+[exercicios.en]
+titulo = "Miss the bus, wait how long?"
+pedido = "Next to each departure, show in `wait` how many minutes there are until the **next** bus on the same route. The starting query looks back, at the previous bus."
+dica = "`lead` is the partner of `lag`: it fetches the row ahead. Turn the subtraction round as well."
+explica = "The numbers are the same, but they move: 12 minutes now sit next to the departure at minute 0, not the one at 12. The last bus on each route has `NULL`, because there is no next one today. `lag` with the order reversed would give the same value as `lead`. Choose the form that reads like the question."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE fotos (autor VARCHAR, foto INTEGER, votos INTEGER);
+INSERT INTO fotos VALUES ('Gal', 1, 9), ('Gal', 2, 15), ('Hélio', 3, 4), ('Hélio', 4, 4), ('Iris', 5, 0);
+'''
+inicio = '''
+SELECT autor, foto, votos
+FROM fotos
+WHERE row_number() OVER (PARTITION BY autor ORDER BY votos DESC) = 1
+ORDER BY autor;
+'''
+solucao = '''
+WITH marcados AS (
+    SELECT autor, foto, votos,
+           row_number() OVER (PARTITION BY autor ORDER BY votos DESC, foto) AS ordem
+    FROM fotos
+)
+SELECT autor, foto, votos
+FROM marcados
+WHERE ordem = 1
+ORDER BY autor;
+'''
+nomes = { "fotos" = "photos", "autor" = "author", "foto" = "photo", "votos" = "votes" }
+[[exercicios.casos]]
+espera = { linhas = '[("Gal", 2, 15), ("Hélio", 3, 4), ("Iris", 5, 0)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO fotos VALUES ('Iris', 6, 1), ('Gal', 7, 15);
+'''
+espera = { linhas = '[("Gal", 2, 15), ("Hélio", 3, 4), ("Iris", 6, 1)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM fotos WHERE votos > 4;
+'''
+espera = { linhas = '[("Hélio", 3, 4), ("Iris", 5, 0)]' }
+[exercicios.pt]
+titulo = "A foto mais votada de cada pessoa"
+pedido = "A consulta para, porque o `WHERE` não aceita função de janela. Conserte e mostre **uma** foto por pessoa: a mais votada e, no empate, a de menor número."
+dica = "Calcule a posição em uma etapa e filtre na consulta final. Acrescente `foto` à ordem da janela."
+explica = "Sem o desempate, as fotos 3 e 4 de Hélio têm o mesmo direito ao primeiro lugar, e o banco escolhe uma. A escolha pode mudar entre execuções, e aí um relatório muda sem que os dados mudem. Termine a ordem de `row_number` com uma coluna que não se repete dentro do grupo."
+[exercicios.en]
+titulo = "Each person's most voted photo"
+pedido = "The query stops, because `WHERE` doesn't accept a window function. Fix it and show **one** photo per person: the most voted and, in a tie, the one with the lowest number."
+dica = "Calculate the position in one step and filter in the final query. Add `photo` to the window's order."
+explica = "Without the tie-breaker, Hélio's photos 3 and 4 have an equal claim to first place, and the database picks one. The choice may change between runs, and then a report changes without the data changing. End the order of `row_number` with a column that doesn't repeat within the group."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE extrato (id INTEGER, dia INTEGER, valor INTEGER);
+INSERT INTO extrato VALUES (1, 1, 100), (2, 2, -30), (3, 2, -20), (4, 3, 10);
+'''
+inicio = '''
+SELECT id, dia, valor, sum(valor) OVER (ORDER BY dia) AS saldo
+FROM extrato
+ORDER BY id;
+'''
+solucao = '''
+SELECT id, dia, valor, sum(valor) OVER (ORDER BY dia, id) AS saldo
+FROM extrato
+ORDER BY id;
+'''
+nomes = { "extrato" = "statement_lines", "saldo" = "balance" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 1, 100, 100), (2, 2, -30, 70), (3, 2, -20, 50), (4, 3, 10, 60)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO extrato VALUES (5, 3, 5), (6, 3, 5);
+'''
+espera = { linhas = '[(1, 1, 100, 100), (2, 2, -30, 70), (3, 2, -20, 50), (4, 3, 10, 60), (5, 3, 5, 65), (6, 3, 5, 70)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE extrato SET dia = 1;
+'''
+espera = { linhas = '[(1, 1, 100, 100), (2, 1, -30, 70), (3, 1, -20, 50), (4, 1, 10, 60)]' }
+[exercicios.pt]
+titulo = "O saldo que pula"
+pedido = "No dia 2 houve duas saídas, de 30 e de 20. O extrato mostra saldo 50 nas **duas** linhas, quando a primeira deveria mostrar 70. Conserte: cada linha mostra o saldo logo depois dela, na ordem do `id` dentro do dia."
+dica = "As duas linhas do dia 2 empatam na ordem da janela, e a soma inclui todas as empatadas. Desempate."
+explica = "A janela padrão com `ORDER BY` vai até a última linha **empatada** com a atual. O saldo do fim do dia sai certo, e só o do meio está errado, o que esconde o defeito. No último teste, com tudo no mesmo dia, a consulta antiga mostraria 60 em todas as linhas. Desempatar deixa cada linha com o seu lugar."
+[exercicios.en]
+titulo = "The balance that jumps"
+pedido = "On day 2 there were two payments out, of 30 and 20. The statement shows a balance of 50 on **both** rows, when the first should show 70. Fix it: each row shows the balance right after it, in `id` order within the day."
+dica = "The two rows for day 2 tie in the window's order, and the sum includes all the tied ones. Break the tie."
+explica = "The default window with `ORDER BY` runs up to the last row **tied** with the current one. The end-of-day balance comes out right, and only the one in the middle is wrong, which hides the fault. In the last test, with everything on the same day, the old query would show 60 on every row. Breaking the tie gives each row its own place."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE leituras (casa INTEGER, mes INTEGER, medidor INTEGER);
+INSERT INTO leituras VALUES (1, 1, 500), (1, 2, 540), (2, 1, 80), (2, 2, 95), (2, 3, 99);
+'''
+inicio = '''
+SELECT casa, mes,
+       medidor - lag(medidor) OVER (ORDER BY casa, mes) AS consumo
+FROM leituras
+ORDER BY casa, mes;
+'''
+solucao = '''
+SELECT casa, mes,
+       medidor - lag(medidor) OVER (PARTITION BY casa ORDER BY mes) AS consumo
+FROM leituras
+ORDER BY casa, mes;
+'''
+nomes = { "leituras" = "readings", "casa" = "house", "mes" = "month_number", "medidor" = "meter", "consumo" = "used" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 1, None), (1, 2, 40), (2, 1, None), (2, 2, 15), (2, 3, 4)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO leituras VALUES (3, 1, 7), (1, 3, 600);
+'''
+espera = { linhas = '[(1, 1, None), (1, 2, 40), (1, 3, 60), (2, 1, None), (2, 2, 15), (2, 3, 4), (3, 1, None)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM leituras WHERE casa = 1;
+'''
+espera = { linhas = '[(2, 1, None), (2, 2, 15), (2, 3, 4)]' }
+[exercicios.pt]
+titulo = "Consumo de água negativo"
+pedido = "O consumo do mês é a leitura do medidor menos a do mês anterior. A casa 2 aparece em janeiro com consumo de -460. Conserte."
+dica = "A linha de trás da primeira leitura da casa 2 é a última da casa 1. Cada casa precisa da sua própria fila."
+explica = "Aqui o erro gritou, porque saiu negativo. Se o medidor da casa 1 estivesse em 60, o resultado seria 20, um consumo comum que ninguém estranharia. Com `lag`, pergunte sempre: a linha de trás é da mesma pessoa, casa ou conta? Se pode não ser, falta `PARTITION BY`."
+[exercicios.en]
+titulo = "Negative water use"
+pedido = "The month's use is the meter reading minus the one for the month before. House 2 appears in January with a use of -460. Fix it."
+dica = "The row behind house 2's first reading is house 1's last one. Each house needs a queue of its own."
+explica = "Here the mistake shouted, because it came out negative. If house 1's meter had been at 60, the result would be 20, an ordinary amount that nobody would question. With `lag`, always ask: does the row behind belong to the same person, house or account? If it might not, `PARTITION BY` is missing."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE pratos (bairro VARCHAR, prato VARCHAR, pedidos INTEGER);
+INSERT INTO pratos VALUES ('Lapa', 'bolo', 10), ('Lapa', 'caldo', 40), ('Lapa', 'pizza', 25), ('Sé', 'caldo', 7), ('Sé', 'pizza', 7), ('Sé', 'suco', 7);
+'''
+inicio = '''
+SELECT bairro, prato, pedidos
+FROM pratos
+ORDER BY bairro, pedidos DESC
+LIMIT 2;
+'''
+solucao = '''
+WITH marcados AS (
+    SELECT bairro, prato, pedidos,
+           row_number() OVER (PARTITION BY bairro ORDER BY pedidos DESC, prato) AS ordem
+    FROM pratos
+)
+SELECT bairro, prato, pedidos
+FROM marcados
+WHERE ordem <= 2
+ORDER BY bairro, ordem;
+'''
+nomes = { "pratos" = "dishes", "bairro" = "area", "prato" = "dish", "pedidos" = "orders", "bolo" = "cake", "caldo" = "curry", "suco" = "smoothie" }
+[[exercicios.casos]]
+espera = { linhas = '[("Lapa", "caldo", 40), ("Lapa", "pizza", 25), ("Sé", "caldo", 7), ("Sé", "pizza", 7)]', colunas = '["bairro", "prato", "pedidos"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO pratos VALUES ('Tijuca', 'bolo', 1), ('Lapa', 'suco', 99);
+'''
+espera = { linhas = '[("Lapa", "suco", 99), ("Lapa", "caldo", 40), ("Sé", "caldo", 7), ("Sé", "pizza", 7), ("Tijuca", "bolo", 1)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM pratos WHERE bairro = 'Lapa';
+'''
+espera = { linhas = '[("Sé", "caldo", 7), ("Sé", "pizza", 7)]' }
+[exercicios.pt]
+titulo = "Os dois mais pedidos por bairro"
+pedido = "Mostre os **dois** pratos mais pedidos de **cada** bairro. No empate, vale a ordem alfabética do prato. O `LIMIT` de partida corta a tabela inteira, e não cada bairro."
+dica = "Numere os pratos dentro do bairro em uma etapa. Depois fique com as posições até 2."
+explica = "Este é o padrão \"os N primeiros de cada grupo\", um dos usos mais frequentes de janela. Na Sé, três pratos empatam com 7 pedidos, e a regra alfabética deixa um deles de fora. Se isso for injusto para o seu caso, use `rank`: ele traria os três."
+[exercicios.en]
+titulo = "The two most ordered in each area"
+pedido = "Show the **two** most ordered dishes in **each** area. In a tie, the dish's alphabetical order decides. The starting `LIMIT` cuts the whole table, not each area."
+dica = "Number the dishes within the area in one step. Then keep the positions up to 2."
+explica = "This is the \"first N of each group\" pattern, one of the most frequent uses of windows. In Sé, three dishes tie with 7 orders, and the alphabetical rule leaves one of them out. If that is unfair in your case, use `rank`: it would bring all three."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE gastos (categoria VARCHAR, valor INTEGER);
+INSERT INTO gastos VALUES ('aluguel', 800), ('comida', 300), ('comida', 200), ('lazer', 100), ('ônibus', 200);
+'''
+inicio = '''
+SELECT categoria, sum(valor) AS total
+FROM gastos
+GROUP BY categoria
+ORDER BY total DESC, categoria;
+'''
+solucao = '''
+WITH totais AS (
+    SELECT categoria, sum(valor) AS total
+    FROM gastos
+    GROUP BY categoria
+)
+SELECT categoria, total,
+       round(100 * total / sum(total) OVER (), 1) AS pct
+FROM totais
+ORDER BY total DESC, categoria;
+'''
+nomes = { "gastos" = "expenses", "categoria" = "category", "aluguel" = "rent", "comida" = "food", "lazer" = "fun", "ônibus" = "bus", "totais" = "totals" }
+[[exercicios.casos]]
+espera = { linhas = '[("aluguel", 800, 50.0), ("comida", 500, 31.3), ("ônibus", 200, 12.5), ("lazer", 100, 6.3)]', colunas = '["categoria", "total", "pct"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO gastos VALUES ('lazer', 400);
+'''
+espera = { linhas = '[("aluguel", 800, 40.0), ("comida", 500, 25.0), ("lazer", 500, 25.0), ("ônibus", 200, 10.0)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM gastos WHERE categoria <> 'lazer';
+'''
+espera = { linhas = '[("lazer", 100, 100.0)]' }
+[exercicios.pt]
+titulo = "Para onde vai o dinheiro"
+pedido = "Mostre cada categoria com o `total` e a porcentagem do gasto geral em `pct`, com uma casa decimal. Da maior para a menor."
+dica = "Some por categoria em uma etapa. Na final, `sum(total) OVER ()` é a soma de todas as linhas."
+explica = "Na aula de CTE, a soma geral pedia uma segunda etapa e um `CROSS JOIN`. `OVER ()` faz o mesmo em uma expressão. O agrupamento vem antes da janela, então a janela já vê uma linha por categoria. Se faltasse o `ORDER BY` do fim, a ordem das linhas não teria garantia."
+[exercicios.en]
+titulo = "Where the money goes"
+pedido = "Show each category with its `total` and its percentage of all spending in `pct`, with one decimal place. From highest to lowest."
+dica = "Add up per category in one step. In the final query, `sum(total) OVER ()` is the sum of all the rows."
+explica = "In the CTE lesson, the overall sum needed a second step and a `CROSS JOIN`. `OVER ()` does the same in one expression. The grouping comes before the window, so the window already sees one row per category. Without the `ORDER BY` at the end, the order of the rows would have no guarantee."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE enderecos (id INTEGER, pessoa VARCHAR, cidade VARCHAR, dia INTEGER);
+INSERT INTO enderecos VALUES (1, 'Lia', 'Natal', 3), (2, 'Lia', 'Olinda', 8), (3, 'Moa', 'Belém', 5), (4, 'Lia', 'Recife', 8);
+'''
+inicio = '''
+SELECT pessoa, max(cidade) AS cidade
+FROM enderecos
+GROUP BY pessoa
+ORDER BY pessoa;
+'''
+solucao = '''
+WITH marcados AS (
+    SELECT pessoa, cidade,
+           row_number() OVER (PARTITION BY pessoa ORDER BY dia DESC, id DESC) AS ordem
+    FROM enderecos
+)
+SELECT pessoa, cidade
+FROM marcados
+WHERE ordem = 1
+ORDER BY pessoa;
+'''
+nomes = { "enderecos" = "addresses", "pessoa" = "person", "cidade" = "city" }
+[[exercicios.casos]]
+espera = { linhas = '[("Lia", "Recife"), ("Moa", "Belém")]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO enderecos VALUES (5, 'Moa', 'Acará', 9), (6, 'Lia', 'Zabelê', 1);
+'''
+espera = { linhas = '[("Lia", "Recife"), ("Moa", "Acará")]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM enderecos WHERE dia = 8;
+'''
+espera = { linhas = '[("Lia", "Natal"), ("Moa", "Belém")]' }
+[exercicios.pt]
+titulo = "O endereço que vale agora"
+pedido = "Cada mudança de endereço virou uma linha nova. Mostre a cidade **atual** de cada pessoa: a do maior `dia` e, no mesmo dia, a do maior `id`."
+dica = "Numere as linhas de cada pessoa da mais nova para a mais antiga e fique com a número 1."
+explica = "`max(cidade)` devolve a última cidade em ordem alfabética, que acerta por sorte nos primeiros dados: Recife vem depois de Natal e de Olinda. O segundo teste desfaz a coincidência. Este padrão, ficar com a versão mais nova de cada chave, aparece sempre que um sistema manda o mesmo registro mais de uma vez."
+[exercicios.en]
+titulo = "The address that counts now"
+pedido = "Each change of address became a new row. Show each person's **current** city: the one with the highest `day` and, on the same day, the one with the highest `id`."
+dica = "Number each person's rows from newest to oldest and keep number 1."
+explica = "`max(city)` returns the last city in alphabetical order, which is right by luck in the first data: Recife comes after Natal and Olinda. The second test undoes the coincidence. This pattern, keeping the newest version of each key, appears whenever a system sends the same record more than once."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE visitas (cliente VARCHAR, dia INTEGER);
+INSERT INTO visitas VALUES ('Ada', 1), ('Ada', 20), ('Ada', 75), ('Beto', 5), ('Beto', 35), ('Cida', 10), ('Ada', 120);
+'''
+inicio = '''
+SELECT *
+FROM visitas;
+'''
+solucao = '''
+WITH intervalos AS (
+    SELECT cliente,
+           dia - lag(dia) OVER (PARTITION BY cliente ORDER BY dia) AS intervalo
+    FROM visitas
+)
+SELECT cliente, max(intervalo) AS maior_intervalo
+FROM intervalos
+GROUP BY cliente
+HAVING max(intervalo) > 30
+ORDER BY cliente;
+'''
+nomes = { "visitas" = "visits", "cliente" = "customer", "intervalos" = "gaps", "intervalo" = "gap", "maior_intervalo" = "longest_gap" }
+[[exercicios.casos]]
+espera = { linhas = '[("Ada", 55)]', colunas = '["cliente", "maior_intervalo"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO visitas VALUES ('Beto', 66), ('Cida', 10);
+'''
+espera = { linhas = '[("Ada", 55), ("Beto", 31)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM visitas WHERE cliente = 'Ada';
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Quem sumiu e voltou"
+pedido = "O salão quer os clientes que já ficaram **mais de 30 dias** entre duas visitas seguidas. Mostre `cliente` e `maior_intervalo`, o maior desses espaços, em ordem de cliente. Quem veio uma vez só não tem intervalo."
+dica = "Em uma etapa, subtraia de cada visita o dia da visita anterior do mesmo cliente. Depois agrupe."
+explica = "O intervalo é um fato **entre** duas linhas, e nenhuma linha sozinha o contém. É para isso que serve a janela. Depois dela, o problema vira um agrupamento comum. Beto tem exatamente 30 dias e fica de fora: combine sempre se o limite entra ou não."
+[exercicios.en]
+titulo = "Gone and back again"
+pedido = "The salon wants the customers who have gone **more than 30 days** between two visits in a row. Show `customer` and `longest_gap`, the longest of those gaps, in customer order. Anyone who came only once has no gap."
+dica = "In one step, subtract from each visit the day of the same customer's previous visit. Then group."
+explica = "The gap is a fact **between** two rows, and no single row contains it. That is what the window is for. After it, the problem becomes an ordinary grouping. Beto has exactly 30 days and is left out: always agree whether the limit itself is included."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE campanhas (nome VARCHAR, meta INTEGER);
+INSERT INTO campanhas VALUES ('Livros', 100), ('Muda', 50), ('Teto', 500);
+CREATE TABLE doacoes (campanha VARCHAR, dia INTEGER, valor INTEGER);
+INSERT INTO doacoes VALUES ('Livros', 1, 60), ('Livros', 3, 30), ('Livros', 4, 10), ('Livros', 6, 80), ('Muda', 2, 70), ('Teto', 1, 90);
+'''
+inicio = '''
+SELECT *
+FROM doacoes;
+'''
+solucao = '''
+WITH andamento AS (
+    SELECT campanha, dia,
+           sum(valor) OVER (PARTITION BY campanha ORDER BY dia) AS acumulado
+    FROM doacoes
+)
+SELECT c.nome, min(a.dia) AS dia
+FROM campanhas AS c
+LEFT JOIN andamento AS a ON a.campanha = c.nome AND a.acumulado >= c.meta
+GROUP BY c.nome
+ORDER BY c.nome;
+'''
+nomes = { "campanhas" = "campaigns", "campanha" = "campaign", "meta" = "target", "doacoes" = "donations", "Livros" = "Books", "Muda" = "Seedlings", "Teto" = "Shelter", "andamento" = "progress", "a" = "p" }
+[[exercicios.casos]]
+espera = { linhas = '[("Livros", 4), ("Muda", 2), ("Teto", None)]', colunas = '["nome", "dia"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO doacoes VALUES ('Teto', 5, 200), ('Teto', 5, 210), ('Livros', 2, 40);
+'''
+espera = { linhas = '[("Livros", 2), ("Muda", 2), ("Teto", 5)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM doacoes;
+'''
+espera = { linhas = '[("Livros", None), ("Muda", None), ("Teto", None)]' }
+[exercicios.pt]
+titulo = "O dia em que a meta foi batida"
+pedido = "Para **cada** campanha, mostre `nome` e `dia`: o primeiro dia em que o acumulado das doações chegou à meta ou passou dela. Se ainda não chegou, `dia` é `NULL`. Ordene pelo nome."
+dica = "Calcule o acumulado por campanha em uma etapa. Junte com as campanhas pelos dias em que a meta já foi atingida e pegue o menor."
+explica = "Livros chegou a exatamente 100 no dia 4, e por isso a comparação é `>=`. A condição da meta fica no `ON`: no `WHERE`, a campanha Teto sumiria. No segundo teste há duas doações no mesmo dia, e aqui a janela padrão, que soma os empates, é a que serve, porque a pergunta é sobre o dia."
+[exercicios.en]
+titulo = "The day the target was reached"
+pedido = "For **each** campaign, show `name` and `day`: the first day on which the running total of donations reached the target or passed it. If it hasn't got there yet, `day` is `NULL`. Sort by name."
+dica = "Calculate the running total per campaign in one step. Join it to the campaigns on the days when the target has already been met and take the lowest."
+explica = "Books reached exactly 100 on day 4, which is why the comparison is `>=`. The target condition goes in the `ON`: in the `WHERE`, the Shelter campaign would vanish. In the second test there are two donations on the same day, and here the default window, which adds up ties, is the right one, because the question is about the day."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Calculating Running Total"
+url = "https://www.codewars.com/kata/589cf45835f99b2909000115"
+nivel = 1
+pt = "O acumulado do exercício 1, com uma contagem por dia antes."
+en = "The running total in exercise 1, with a count per day first."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Using Window Functions To Get Top N per Group"
+url = "https://www.codewars.com/kata/582001237a3a630ce8000a41"
+nivel = 2
+pt = "Os dois primeiros de cada grupo, como no exercício 11."
+en = "The first two of each group, as in exercise 11."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Calculating Month-Over-Month Percentage Growth Rate"
+url = "https://www.codewars.com/kata/589e0837e10c4a1018000028"
+nivel = 3
+pt = "O valor do mês anterior com `lag`, em porcentagem."
+en = "The previous month's value with `lag`, as a percentage."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Time difference between consecutive transactions for a specific customer"
+url = "https://www.codewars.com/kata/644f780d5017ed1da1cf6b7f"
+nivel = 2
+pt = "O intervalo até o aluguel anterior da mesma pessoa."
+en = "The gap since the same person's previous rental."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Calculating Daily Registrations and 8-Day Running Averages"
+url = "https://www.codewars.com/kata/64ae84cc9957c3003159fbe1"
+nivel = 2
+pt = "Média móvel sobre uma contagem diária."
+en = "A moving average over a daily count."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Occupations"
+url = "https://www.hackerrank.com/challenges/occupations/problem"
+nivel = 3
+pt = "Numerar cada grupo com `row_number` para alinhar as colunas."
+en = "Number each group with `row_number` to line up the columns."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Weather Observation Station 20"
+url = "https://www.hackerrank.com/challenges/weather-observation-station-20/problem"
+nivel = 2
+pt = "Achar o valor do meio com a posição de cada linha."
+en = "Find the middle value from each row's position."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "SQL Project Planning"
+url = "https://www.hackerrank.com/challenges/sql-projects/problem"
+nivel = 3
+pt = "Descobrir onde uma sequência de dias termina e outra começa."
+en = "Find where one run of days ends and another begins."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "178. Rank Scores"
+url = "https://leetcode.com/problems/rank-scores/"
+nivel = 1
+pt = "A posição sem buracos do exercício 5."
+en = "The position without gaps from exercise 5."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1204. Last Person to Fit in the Bus"
+url = "https://leetcode.com/problems/last-person-to-fit-in-the-bus/"
+nivel = 2
+pt = "Um acumulado de peso com um limite."
+en = "A running weight with a limit."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "180. Consecutive Numbers"
+url = "https://leetcode.com/problems/consecutive-numbers/"
+nivel = 2
+pt = "Comparar cada linha com as duas anteriores."
+en = "Compare each row with the two before it."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1321. Restaurant Growth"
+url = "https://leetcode.com/problems/restaurant-growth/"
+nivel = 3
+pt = "Janela de sete dias, só quando os sete existem."
+en = "A seven-day window, only when all seven exist."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "185. Department Top Three Salaries"
+url = "https://leetcode.com/problems/department-top-three-salaries/"
+nivel = 3
+pt = "Os três maiores valores de cada grupo, com empates."
+en = "The three highest values in each group, with ties."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2021, Day 1: Sonar Sweep"
+url = "https://adventofcode.com/2021/day/1"
+nivel = 2
+pt = "A primeira parte pede `lag`; a segunda, uma soma móvel de três linhas."
+en = "The first part needs `lag`; the second, a moving sum of three rows."

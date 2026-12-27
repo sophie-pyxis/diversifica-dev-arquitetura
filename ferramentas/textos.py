@@ -206,9 +206,13 @@ TEXTOS: dict[str, dict[str, str]] = {
         "en": '{feitas} of {total} lessons are ready. The others are marked "in production".',
         "pt": '{feitas} de {total} aulas prontas. As outras aparecem como "em produção".',
     },
+    "marcas": {
+        "en": "SAP, SAP S/4HANA and ABAP are trademarks or registered trademarks of SAP SE or its affiliates in Germany and other countries. Salesforce is a trademark of Salesforce, Inc. TOTVS and Protheus are names used by TOTVS S.A. This course is independent: it has no link with these companies, and none of them sponsors or approves it. The files in this level are invented.",
+        "pt": "SAP, SAP S/4HANA e ABAP são marcas ou marcas registradas da SAP SE ou de suas afiliadas na Alemanha e em outros países. Salesforce é marca da Salesforce, Inc. TOTVS e Protheus são nomes usados pela TOTVS S.A. Este curso é independente: não tem vínculo com essas empresas, e nenhuma delas o patrocina nem o aprova. Os arquivos deste nível são inventados.",
+    },
     "completo": {
-        "en": "{total} lessons in 19 levels. Each one opens with a first pass of 10 to 20 minutes. Start with lesson 1 or go to your level.",
-        "pt": "{total} aulas em 19 níveis. Cada uma abre com uma primeira passada de 10 a 20 minutos. Comece pela aula 1 ou vá até o seu nível.",
+        "en": "{total} lessons in {niveis} levels. Each one opens with a first pass of 10 to 20 minutes. Start with lesson 1 or go to your level.",
+        "pt": "{total} aulas em {niveis} níveis. Cada uma abre com uma primeira passada de 10 a 20 minutos. Comece pela aula 1 ou vá até o seu nível.",
     },
     "aulas_total": {"en": "{total} lessons", "pt": "{total} aulas"},
     "buscar": {"en": "Search for a lesson", "pt": "Buscar uma aula"},

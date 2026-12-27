@@ -1,0 +1,779 @@
+linguagem = "sql"
+
+[nomes]
+"nome" = "name"
+"cidade" = "city"
+"produto" = "product"
+"produtos" = "products"
+"preco" = "price"
+"qtd" = "qty"
+"itens" = "items"
+"pedido" = "order_number"
+"telefone" = "phone"
+"telefones" = "phones"
+"clientes" = "customers"
+"cliente" = "customer"
+"curso" = "course"
+"cursos" = "courses"
+"contatos" = "contacts"
+"pessoa" = "person"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE receitas (prato VARCHAR, ingredientes VARCHAR);
+INSERT INTO receitas VALUES ('bolo', 'ovo;leite;farinha'), ('omelete', 'ovo');
+'''
+inicio = '''
+SELECT prato, ingredientes AS ingrediente
+FROM receitas
+ORDER BY prato, ingrediente;
+'''
+solucao = '''
+SELECT prato, unnest(string_split(ingredientes, ';')) AS ingrediente
+FROM receitas
+ORDER BY prato, ingrediente;
+'''
+nomes = { "receitas" = "recipes", "prato" = "dish", "ingredientes" = "ingredients", "ingrediente" = "ingredient", "bolo" = "cake", "ovo" = "milk", "leite" = "honey", "farinha" = "egg", "omelete" = "milkshake", "sopa" = "soup", "sal" = "salt", "alho" = "garlic" }
+[[exercicios.casos]]
+espera = { linhas = '[("bolo", "farinha"), ("bolo", "leite"), ("bolo", "ovo"), ("omelete", "ovo")]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO receitas VALUES ('sopa', 'sal;alho');
+'''
+espera = { linhas = '[("bolo", "farinha"), ("bolo", "leite"), ("bolo", "ovo"), ("omelete", "ovo"), ("sopa", "alho"), ("sopa", "sal")]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM receitas WHERE prato = 'bolo';
+'''
+espera = { linhas = '[("omelete", "ovo")]' }
+[exercicios.pt]
+titulo = "Um ingrediente por linha"
+pedido = "A coluna `ingredientes` guarda uma lista em uma célula só. Devolva uma linha para cada par de prato e ingrediente, em ordem."
+dica = "`string_split(texto, ';')` parte o texto, e `unnest` transforma cada pedaço em uma linha."
+explica = "Com um valor por célula, \"quais pratos levam sal?\" vira um `WHERE` com igualdade. Na lista em texto, a busca por `sal` acharia também `salsa`. A chave da tabela nova é o par, porque o mesmo prato aparece em várias linhas."
+[exercicios.en]
+titulo = "One ingredient per row"
+pedido = "The `ingredients` column stores a list in a single cell. Return one row for each pair of dish and ingredient, in order."
+dica = "`string_split(text, ';')` splits the text, and `unnest` turns each piece into a row."
+explica = "With one value per cell, \"which dishes use honey?\" becomes a `WHERE` with an equality. In the list as text, a search for `honey` would also find `honeydew`. The key of the new table is the pair, because the same dish appears in several rows."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE pedidos (id INTEGER, cliente VARCHAR, cidade VARCHAR);
+INSERT INTO pedidos VALUES (1, 'Ana', 'Natal'), (2, 'Ana', 'Natal'), (3, 'Bento', 'Recife'), (4, 'Ana', 'Natal');
+'''
+inicio = '''
+CREATE TABLE clientes AS
+SELECT cliente, cidade
+FROM pedidos;
+
+SELECT cliente, cidade
+FROM clientes
+ORDER BY cliente;
+'''
+solucao = '''
+CREATE TABLE clientes AS
+SELECT DISTINCT cliente, cidade
+FROM pedidos;
+
+SELECT cliente, cidade
+FROM clientes
+ORDER BY cliente;
+'''
+nomes = { "pedidos" = "orders" }
+[[exercicios.casos]]
+espera = { linhas = '[("Ana", "Natal"), ("Bento", "Recife")]', "SELECT count(*) FROM clientes" = '[(2,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO pedidos VALUES (5, 'Caio', 'Natal');
+'''
+espera = { linhas = '[("Ana", "Natal"), ("Bento", "Recife"), ("Caio", "Natal")]', "SELECT count(*) FROM clientes" = '[(3,)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM pedidos;
+'''
+espera = { linhas = '[]', "SELECT count(*) FROM clientes" = '[(0,)]' }
+[exercicios.pt]
+titulo = "A cidade é de quem?"
+pedido = "A cidade depende do cliente, e não do pedido, mas está escrita em cada pedido. A tabela `clientes` foi criada com repetição. Faça-a ter **uma linha por cliente**. Aqui cada cliente tem um nome só dele."
+dica = "Pegue cada par diferente uma vez."
+explica = "Antes de separar, pergunte: se eu mudar esta coluna, o que mais precisa mudar junto? A cidade de Ana mudaria em três pedidos, e esse é o sinal de que ela mora no lugar errado. Um limite do `DISTINCT`: se Ana tivesse duas cidades diferentes gravadas, ela sairia duas vezes."
+[exercicios.en]
+titulo = "Whose city is it?"
+pedido = "The city depends on the customer, not on the order, but it is written on every order. The `customers` table was created with repeats. Make it have **one row per customer**. Here each customer has a name of their own."
+dica = "Take each different pair once."
+explica = "Before you separate, ask: if I change this column, what else has to change with it? Ana's city would change in three orders, and that is the sign that it lives in the wrong place. One limit of `DISTINCT`: if Ana had two different cities stored, she would come out twice."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE coordenadores (nome VARCHAR PRIMARY KEY, telefone VARCHAR);
+INSERT INTO coordenadores VALUES ('Rita', '1111'), ('Saulo', '2222');
+CREATE TABLE turnos (turno VARCHAR PRIMARY KEY, coordenador VARCHAR);
+INSERT INTO turnos VALUES ('manhã', 'Rita'), ('noite', 'Rita'), ('tarde', 'Saulo');
+'''
+inicio = '''
+SELECT t.turno, c.telefone
+FROM turnos AS t
+JOIN coordenadores AS c ON c.nome = t.coordenador
+ORDER BY t.turno;
+'''
+solucao = '''
+UPDATE coordenadores SET telefone = '5555' WHERE nome = 'Rita';
+
+SELECT t.turno, c.telefone
+FROM turnos AS t
+JOIN coordenadores AS c ON c.nome = t.coordenador
+ORDER BY t.turno;
+'''
+nomes = { "c" = "l", "coordenadores" = "leads", "turnos" = "shifts", "turno" = "shift", "coordenador" = "lead_name", "manhã" = "early", "noite" = "late", "tarde" = "middle", "extra" = "spare" }
+[[exercicios.casos]]
+espera = { linhas = '[("manhã", "5555"), ("noite", "5555"), ("tarde", "2222")]', "SELECT nome, telefone FROM coordenadores ORDER BY nome" = '[("Rita", "5555"), ("Saulo", "2222")]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM turnos WHERE turno = 'noite';
+'''
+espera = { linhas = '[("manhã", "5555"), ("tarde", "2222")]', "SELECT nome, telefone FROM coordenadores ORDER BY nome" = '[("Rita", "5555"), ("Saulo", "2222")]' }
+[exercicios.pt]
+titulo = "Trocar em um lugar só"
+pedido = "O telefone de Rita passou a ser `5555`. Escreva o `UPDATE` **antes** do `SELECT`, que já está certo, e veja a mudança aparecer em todos os turnos dela."
+dica = "O telefone mora na tabela de coordenadores. Não se esqueça do `WHERE`, para não mudar o de Saulo."
+explica = "Uma linha mudou, e dois turnos mostram o número novo. Na tabela única da aula, seria preciso achar todas as linhas de Rita, e esquecer uma criaria duas verdades. Sem o `WHERE`, todos ficariam com `5555`, e o banco não reclamaria."
+[exercicios.en]
+titulo = "Change it in one place"
+pedido = "Rita's phone is now `5555`. Write the `UPDATE` **before** the `SELECT`, which is already right, and watch the change appear in all her shifts."
+dica = "The phone lives in the leads table. Don't forget the `WHERE`, or you will change Saulo's too."
+explica = "One row changed, and two shifts show the new number. In the lesson's single table, you would have to find all of Rita's rows, and forgetting one would create two truths. Without the `WHERE`, everyone would end up with `5555`, and the database wouldn't complain."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE vendas (pedido INTEGER, produto INTEGER, nome_produto VARCHAR, qtd INTEGER);
+INSERT INTO vendas VALUES (1, 10, 'fita', 2), (1, 20, 'cola', 1), (2, 10, 'fita', 5);
+'''
+inicio = '''
+CREATE TABLE itens AS
+SELECT *
+FROM vendas;
+
+SELECT * FROM itens ORDER BY pedido, produto;
+'''
+solucao = '''
+CREATE TABLE produtos AS
+SELECT DISTINCT produto, nome_produto
+FROM vendas;
+
+CREATE TABLE itens AS
+SELECT pedido, produto, qtd
+FROM vendas;
+
+SELECT * FROM itens ORDER BY pedido, produto;
+'''
+nomes = { "vendas" = "sales", "nome_produto" = "product_name", "fita" = "tape", "cola" = "glue", "papel" = "paper" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 10, 2), (1, 20, 1), (2, 10, 5)]', "SELECT produto, nome_produto FROM produtos ORDER BY produto" = '[(10, "fita"), (20, "cola")]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO vendas VALUES (3, 30, 'papel', 1), (3, 20, 'cola', 4);
+'''
+espera = { linhas = '[(1, 10, 2), (1, 20, 1), (2, 10, 5), (3, 20, 4), (3, 30, 1)]', "SELECT produto, nome_produto FROM produtos ORDER BY produto" = '[(10, "fita"), (20, "cola"), (30, "papel")]' }
+[exercicios.pt]
+titulo = "Metade da chave"
+pedido = "A chave de `vendas` é o par `(pedido, produto)`. O `nome_produto` depende **só do produto**, metade da chave. Crie `produtos`, com `produto` e `nome_produto`, e deixe em `itens` o `pedido`, o `produto` e a `qtd`."
+dica = "Dois `CREATE TABLE ... AS`. O de `produtos` precisa de `DISTINCT`; o de `itens`, não."
+explica = "É a segunda forma normal: nada depende de um pedaço da chave. A quantidade passa no teste, porque só faz sentido com o pedido e o produto juntos. Uma tabela cuja chave tem uma coluna só já nasce livre deste problema, porque não existe meia chave."
+[exercicios.en]
+titulo = "Half of the key"
+pedido = "The key of `sales` is the pair `(order_number, product)`. The `product_name` depends **only on the product**, half of the key. Create `products`, with `product` and `product_name`, and leave `order_number`, `product` and `qty` in `items`."
+dica = "Two `CREATE TABLE ... AS` statements. The one for `products` needs `DISTINCT`; the one for `items` doesn't."
+explica = "This is second normal form: nothing depends on a piece of the key. The quantity passes the test, because it makes sense only with the order and the product together. A table whose key has a single column is born free of this problem, because there is no half key."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE contatos (pessoa VARCHAR, telefone_1 VARCHAR, telefone_2 VARCHAR);
+INSERT INTO contatos VALUES ('Lia', '1111', '9999'), ('Max', '2222', NULL), ('Nei', NULL, NULL);
+'''
+inicio = '''
+SELECT pessoa, telefone_1 AS telefone
+FROM contatos
+ORDER BY pessoa, telefone;
+'''
+solucao = '''
+SELECT pessoa, telefone_1 AS telefone
+FROM contatos
+WHERE telefone_1 IS NOT NULL
+UNION ALL
+SELECT pessoa, telefone_2 AS telefone
+FROM contatos
+WHERE telefone_2 IS NOT NULL
+ORDER BY pessoa, telefone;
+'''
+nomes = { "telefone_1" = "phone_1", "telefone_2" = "phone_2" }
+[[exercicios.casos]]
+espera = { linhas = '[("Lia", "1111"), ("Lia", "9999"), ("Max", "2222")]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE contatos SET telefone_2 = '3333' WHERE pessoa = 'Nei';
+'''
+espera = { linhas = '[("Lia", "1111"), ("Lia", "9999"), ("Max", "2222"), ("Nei", "3333")]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM contatos WHERE pessoa = 'Lia';
+'''
+espera = { linhas = '[("Max", "2222")]' }
+[exercicios.pt]
+titulo = "Telefone 1, telefone 2"
+pedido = "Colunas numeradas são uma lista disfarçada. Devolva uma linha por telefone que **existe**, com `pessoa` e `telefone`, em ordem de pessoa e telefone."
+dica = "Escreva uma consulta para cada coluna e una as duas com `UNION ALL`, que põe as linhas de uma embaixo das da outra. O `ORDER BY` vem uma vez, no fim."
+explica = "Quem tem três telefones não cabia nesta tabela, e quem não tem nenhum ocupava duas células vazias. Com uma linha por telefone, os dois casos se resolvem sozinhos. Nei some do resultado, e tudo bem: esta é a tabela de telefones, e a pessoa continua existindo na tabela de pessoas."
+[exercicios.en]
+titulo = "Phone 1, phone 2"
+pedido = "Numbered columns are a list in disguise. Return one row for each phone that **exists**, with `person` and `phone`, sorted by person and phone."
+dica = "Write one query for each column and combine them with `UNION ALL`, which puts the rows of one below the rows of the other. The `ORDER BY` comes once, at the end."
+explica = "Anyone with three phones didn't fit in this table, and anyone with none took up two empty cells. With one row per phone, both cases take care of themselves. Nei drops out of the result, and that is fine: this is the table of phones, and the person still exists in the table of people."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE escala (voluntario VARCHAR, turno VARCHAR, coordenador VARCHAR, telefone VARCHAR);
+INSERT INTO escala VALUES ('Ana', 'manhã', 'Rita', '5555'), ('Ana', 'noite', 'Rita', '1111'), ('Caio', 'tarde', 'Saulo', '2222'), ('Duda', 'tarde', 'Saulo', '2222');
+'''
+inicio = '''
+SELECT coordenador, count(*) AS versoes
+FROM escala
+GROUP BY coordenador
+HAVING count(*) > 1
+ORDER BY coordenador;
+'''
+solucao = '''
+SELECT coordenador, count(DISTINCT telefone) AS versoes
+FROM escala
+GROUP BY coordenador
+HAVING count(DISTINCT telefone) > 1
+ORDER BY coordenador;
+'''
+nomes = { "escala" = "rota", "voluntario" = "volunteer", "turno" = "shift", "coordenador" = "lead_name", "manhã" = "early", "noite" = "late", "tarde" = "middle", "versoes" = "versions" }
+[[exercicios.casos]]
+espera = { linhas = '[("Rita", 2)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE escala SET telefone = '7777' WHERE voluntario = 'Duda';
+'''
+espera = { linhas = '[("Rita", 2), ("Saulo", 2)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE escala SET telefone = '1111' WHERE coordenador = 'Rita';
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Quem tem duas verdades?"
+pedido = "Antes de separar a tabela, descubra quais coordenadores têm **mais de um telefone diferente** gravado, e quantos (`versoes`). Aparecer em várias linhas não é problema; discordar entre elas é."
+dica = "Conte os telefones diferentes de cada coordenador, na coluna e no `HAVING`."
+explica = "Esta consulta testa uma dependência: \"o telefone depende só do coordenador\". Se ela não devolve nada, os dados respeitam a regra hoje. Isso não prova que a regra existe no mundo. Talvez Rita tenha mesmo dois números, e aí o telefone precisa de uma tabela própria. Só quem conhece o trabalho sabe."
+[exercicios.en]
+titulo = "Who has two truths?"
+pedido = "Before you split the table, find out which leads have **more than one different phone** stored, and how many (`versions`). Appearing in several rows is no problem; disagreeing between them is."
+dica = "Count the different phones of each lead, in the column and in the `HAVING`."
+explica = "This query tests a dependency: \"the phone depends only on the lead\". If it returns nothing, the data obeys the rule today. That doesn't prove the rule exists in the world. Perhaps Rita really does have two numbers, and then the phone needs a table of its own. Only someone who knows the work can tell."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE filmes (titulo VARCHAR, idiomas VARCHAR);
+INSERT INTO filmes VALUES ('Aurora', 'inglês, libras'), ('Brisa', 'português,  inglês, '), ('Cais', '');
+'''
+inicio = '''
+SELECT titulo, unnest(string_split(idiomas, ',')) AS idioma
+FROM filmes
+ORDER BY titulo, idioma;
+'''
+solucao = '''
+WITH pedacos AS (
+    SELECT titulo, trim(unnest(string_split(idiomas, ','))) AS idioma
+    FROM filmes
+)
+SELECT titulo, idioma
+FROM pedacos
+WHERE idioma <> ''
+ORDER BY titulo, idioma;
+'''
+nomes = { "filmes" = "films", "titulo" = "title", "idiomas" = "languages", "idioma" = "language", "inglês" = "English", "libras" = "Libras", "português" = "Portuguese", "pedacos" = "pieces", "pedaco" = "piece", "Brisa" = "Breeze", "Cais" = "Quay", "Aurora" = "Aurora", "guarani" = "Guarani" }
+[[exercicios.casos]]
+espera = { linhas = '[("Aurora", "inglês"), ("Aurora", "libras"), ("Brisa", "inglês"), ("Brisa", "português")]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO filmes VALUES ('Duna', '  guarani  ');
+'''
+espera = { linhas = '[("Aurora", "inglês"), ("Aurora", "libras"), ("Brisa", "inglês"), ("Brisa", "português"), ("Duna", "guarani")]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM filmes WHERE titulo <> 'Cais';
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Espaços e vírgulas sobrando"
+pedido = "A lista de idiomas foi digitada à mão: há espaços a mais, uma vírgula no fim e um filme sem idioma. Devolva uma linha por idioma, **sem espaços nas pontas e sem textos vazios**."
+dica = "`trim(texto)` tira os espaços das pontas. Parta o texto em uma CTE e filtre os vazios na consulta final."
+explica = "Sem o `trim`, `inglês` e ` inglês` contariam como dois idiomas. É por isso que a limpeza acontece no momento de separar, e uma vez só. Partir um texto vazio devolve um pedaço vazio, e não nenhum: é daí que viria uma linha fantasma para o filme Cais."
+[exercicios.en]
+titulo = "Stray spaces and commas"
+pedido = "The list of languages was typed by hand: there are extra spaces, a comma at the end and a film with no language. Return one row per language, **with no spaces at the ends and no empty text**."
+dica = "`trim(text)` removes the spaces at both ends. Split the text in a CTE and filter out the empty pieces in the final query."
+explica = "Without `trim`, `English` and ` English` would count as two languages. That is why the cleaning happens at the moment of splitting, and only once. Splitting an empty text returns one empty piece, not none: that is where a ghost row for the film Quay would come from."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE cadastro (animal VARCHAR, tutor VARCHAR, telefone VARCHAR);
+INSERT INTO cadastro VALUES ('Bidu', 'Rui', '1111'), ('Mel', 'Rui', '1111'), ('Pipa', 'Sol', '2222');
+'''
+inicio = '''
+UPDATE cadastro SET telefone = '5555' WHERE animal = 'Bidu';
+
+SELECT DISTINCT tutor, telefone
+FROM cadastro
+ORDER BY tutor, telefone;
+'''
+solucao = '''
+UPDATE cadastro SET telefone = '5555' WHERE tutor = 'Rui';
+
+SELECT DISTINCT tutor, telefone
+FROM cadastro
+ORDER BY tutor, telefone;
+'''
+nomes = { "cadastro" = "register", "animal" = "pet", "tutor" = "pet_owner" }
+[[exercicios.casos]]
+espera = { linhas = '[("Rui", "5555"), ("Sol", "2222")]', "SELECT count(*) FROM cadastro WHERE telefone = '5555'" = '[(2,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO cadastro VALUES ('Zeca', 'Rui', '1111');
+'''
+espera = { linhas = '[("Rui", "5555"), ("Sol", "2222")]', "SELECT count(*) FROM cadastro WHERE telefone = '5555'" = '[(3,)]' }
+[exercicios.pt]
+titulo = "Só na ficha do Bidu"
+pedido = "Rui avisou, na consulta do Bidu, que o telefone **dele** mudou. A recepção corrigiu só a ficha do Bidu, e Rui ficou com dois telefones. Conserte o `UPDATE`."
+dica = "O fato que mudou é do tutor. O `WHERE` precisa falar do tutor."
+explica = "O comando errado não deu erro: mudou uma linha, como pedido. O conserto muda todas as de Rui, e funciona enquanto ninguém esquecer. Uma tabela de tutores tornaria o esquecimento impossível, porque haveria uma linha só. Até separar a tabela, combine que o `WHERE` cita sempre o dono do fato."
+[exercicios.en]
+titulo = "Only on Bidu's form"
+pedido = "During Bidu's appointment, Rui said that **his** phone had changed. The front desk corrected only Bidu's form, and Rui ended up with two phones. Fix the `UPDATE`."
+dica = "The fact that changed belongs to the owner. The `WHERE` must talk about the owner."
+explica = "The wrong statement gave no error: it changed one row, as asked. The fix changes all of Rui's, and it works as long as nobody forgets. A table of owners would make forgetting impossible, because there would be a single row. Until you split the table, agree that the `WHERE` always names whoever the fact belongs to."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE produtos (id INTEGER PRIMARY KEY, preco INTEGER);
+INSERT INTO produtos VALUES (10, 12), (20, 5);
+CREATE TABLE itens (pedido INTEGER, produto_id INTEGER, qtd INTEGER, preco_cobrado INTEGER);
+INSERT INTO itens VALUES (1, 10, 2, 10), (1, 20, 1, 5), (2, 10, 1, 12);
+'''
+inicio = '''
+SELECT i.pedido, sum(i.qtd * p.preco) AS total
+FROM itens AS i
+JOIN produtos AS p ON p.id = i.produto_id
+GROUP BY i.pedido
+ORDER BY i.pedido;
+'''
+solucao = '''
+SELECT i.pedido, sum(i.qtd * i.preco_cobrado) AS total
+FROM itens AS i
+GROUP BY i.pedido
+ORDER BY i.pedido;
+'''
+nomes = { "i" = "i", "p" = "p", "produto_id" = "product_id", "preco_cobrado" = "price_charged", "total" = "total" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 25), (2, 12)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE produtos SET preco = 99;
+'''
+espera = { linhas = '[(1, 25), (2, 12)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO itens VALUES (3, 20, 4, 0);
+'''
+espera = { linhas = '[(1, 25), (2, 12), (3, 0)]' }
+[exercicios.pt]
+titulo = "Nem toda repetição é erro"
+pedido = "Alguém \"normalizou\" o relatório e passou a usar o preço da tabela de produtos. O pedido 1 foi cobrado a 10 por unidade, antes do aumento, e o total dele mudou de 25 para 29. Conserte."
+dica = "O preço de hoje e o preço cobrado naquele dia são dois fatos. Qual deles o pedido pede?"
+explica = "As duas colunas podem ter o mesmo número e mesmo assim dizer coisas diferentes. O preço cobrado depende do pedido e do produto: é da chave inteira, e está no lugar certo. O teste é imaginar o preço de tabela mudando amanhã. Se o pedido antigo não deve mudar junto, a coluna guarda história, e precisa ficar."
+[exercicios.en]
+titulo = "Not every repeat is a mistake"
+pedido = "Someone \"tidied up\" the report and started using the price from the products table. Order 1 was charged at 10 per unit, before the increase, and its total moved from 25 to 29. Fix it."
+dica = "Today's price and the price charged that day are two facts. Which one does the order need?"
+explica = "The two columns may hold the same number and still say different things. The price charged depends on the order and the product: on the whole key, so it is in the right place. The test is to imagine the list price changing tomorrow. If the old order mustn't change with it, the column holds history, and has to stay."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE turmas (aluno VARCHAR, curso VARCHAR, sala VARCHAR);
+INSERT INTO turmas VALUES ('Ivo', 'canto', 'S1'), ('Jade', 'canto', 'S1'), ('Kim', 'xadrez', 'S9');
+'''
+inicio = '''
+DELETE FROM turmas WHERE aluno = 'Kim';
+
+CREATE TABLE cursos AS
+SELECT DISTINCT curso, sala
+FROM turmas;
+
+SELECT curso, sala FROM cursos ORDER BY curso;
+'''
+solucao = '''
+CREATE TABLE cursos AS
+SELECT DISTINCT curso, sala
+FROM turmas;
+
+DELETE FROM turmas WHERE aluno = 'Kim';
+
+SELECT curso, sala FROM cursos ORDER BY curso;
+'''
+nomes = { "turmas" = "classes", "aluno" = "student", "sala" = "room", "canto" = "art", "xadrez" = "chess", "dança" = "ballet", "inscritos" = "enrolled" }
+[[exercicios.casos]]
+espera = { linhas = '[("canto", "S1"), ("xadrez", "S9")]', "SELECT aluno FROM turmas ORDER BY aluno" = '[("Ivo",), ("Jade",)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO turmas VALUES ('Lu', 'dança', 'S3'), ('Kim', 'dança', 'S3');
+'''
+espera = { linhas = '[("canto", "S1"), ("dança", "S3"), ("xadrez", "S9")]', "SELECT aluno FROM turmas ORDER BY aluno" = '[("Ivo",), ("Jade",), ("Lu",)]' }
+[exercicios.pt]
+titulo = "O curso que saiu com a aluna"
+pedido = "Kim saiu da escola, e o curso de xadrez, com a sala S9, desapareceu do sistema junto com ela. Conserte: Kim precisa sair de `turmas`, e **todos** os cursos precisam estar em `cursos`."
+dica = "O curso só existia dentro da linha de Kim. Guarde os cursos antes de apagar."
+explica = "Isso se chama **anomalia de exclusão**: apagar um fato leva outro embora. Existe também a de inserção: na tabela única, não dá para abrir um curso antes do primeiro aluno. As duas têm a mesma causa, dois assuntos na mesma linha, e a mesma cura."
+[exercicios.en]
+titulo = "The course that left with the student"
+pedido = "Kim left the school, and the chess course, with its room S9, disappeared from the system along with her. Fix it: Kim has to leave `classes`, and **all** the courses have to be in `courses`."
+dica = "The course existed only inside Kim's row. Save the courses before you delete."
+explica = "This is called a **deletion anomaly**: deleting one fact takes another with it. There is an insertion one too: in the single table, you can't open a course before its first student. Both have the same cause, two subjects in the same row, and the same cure."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE escala (voluntario VARCHAR, turno VARCHAR, coordenador VARCHAR);
+INSERT INTO escala VALUES ('Ana', 'manhã', 'Rita'), ('Beto', 'manhã', 'Rita'), ('Ana', 'noite', 'Rita'), ('Caio', 'tarde', 'Saulo');
+'''
+inicio = '''
+CREATE TABLE turnos AS
+SELECT DISTINCT coordenador, turno FROM escala;
+CREATE TABLE inscritos AS
+SELECT voluntario, coordenador FROM escala;
+
+SELECT i.voluntario, t.turno, t.coordenador
+FROM inscritos AS i
+JOIN turnos AS t ON t.coordenador = i.coordenador
+ORDER BY i.voluntario, t.turno;
+'''
+solucao = '''
+CREATE TABLE turnos AS
+SELECT DISTINCT coordenador, turno FROM escala;
+CREATE TABLE inscritos AS
+SELECT voluntario, turno FROM escala;
+
+SELECT i.voluntario, t.turno, t.coordenador
+FROM inscritos AS i
+JOIN turnos AS t ON t.turno = i.turno
+ORDER BY i.voluntario, t.turno;
+'''
+nomes = { "escala" = "rota", "voluntario" = "volunteer", "turno" = "shift", "turnos" = "shifts", "coordenador" = "lead_name", "manhã" = "early", "noite" = "late", "tarde" = "middle", "inscritos" = "signups", "i" = "s", "t" = "h", "original" = "original_rows", "refeita" = "rebuilt_rows", "n" = "n", "o" = "o", "r" = "r" }
+[[exercicios.casos]]
+espera = { linhas = '[("Ana", "manhã", "Rita"), ("Ana", "noite", "Rita"), ("Beto", "manhã", "Rita"), ("Caio", "tarde", "Saulo")]', "SELECT count(*) FROM inscritos" = '[(4,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO escala VALUES ('Duda', 'tarde', 'Saulo'), ('Duda', 'noite', 'Rita');
+'''
+espera = { linhas = '[("Ana", "manhã", "Rita"), ("Ana", "noite", "Rita"), ("Beto", "manhã", "Rita"), ("Caio", "tarde", "Saulo"), ("Duda", "noite", "Rita"), ("Duda", "tarde", "Saulo")]', "SELECT count(*) FROM inscritos" = '[(6,)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM escala WHERE coordenador = 'Rita';
+'''
+espera = { linhas = '[("Caio", "tarde", "Saulo")]', "SELECT count(*) FROM inscritos" = '[(1,)]' }
+[exercicios.pt]
+titulo = "Separar sem perder"
+pedido = "Depois de separar uma tabela, a junção das partes precisa devolver **exatamente** as linhas de antes. Aqui a escala tinha 4 linhas e voltou com 7: Beto aparece à noite, e ele só vai de manhã. Corrija a tabela `inscritos` e a junção."
+dica = "As partes precisam se ligar por uma coluna que é chave em uma delas. O coordenador se repete em `turnos`. E o turno?"
+explica = "Linhas a mais também são perda: não se sabe mais quais são verdadeiras. A regra prática é que a coluna em comum seja chave de uma das tabelas novas. Compare sempre a quantidade de linhas e, melhor ainda, o conteúdo, antes de apagar a tabela original."
+[exercicios.en]
+titulo = "Split without losing"
+pedido = "After you split a table, joining the parts must return **exactly** the rows from before. Here the rota had 4 rows and came back with 7: Beto appears on the late shift, and he only comes early. Correct the `signups` table and the join."
+dica = "The parts must connect through a column that is a key in one of them. The lead repeats in `shifts`. Does the shift?"
+explica = "Extra rows are a loss too: you no longer know which ones are true. The rule of thumb is that the shared column should be a key of one of the new tables. Always compare the number of rows and, better still, the content, before you delete the original table."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE fichas (cliente INTEGER, telefone VARCHAR, dia INTEGER);
+INSERT INTO fichas VALUES (1, '1111', 5), (1, '5555', 9), (2, '2222', 3), (1, '1111', 2);
+'''
+inicio = '''
+CREATE TABLE clientes (id INTEGER PRIMARY KEY, telefone VARCHAR);
+INSERT INTO clientes
+SELECT DISTINCT cliente, telefone FROM fichas;
+
+SELECT id, telefone FROM clientes ORDER BY id;
+'''
+solucao = '''
+CREATE TABLE clientes (id INTEGER PRIMARY KEY, telefone VARCHAR);
+INSERT INTO clientes
+WITH marcadas AS (
+    SELECT cliente, telefone,
+           row_number() OVER (PARTITION BY cliente ORDER BY dia DESC) AS ordem
+    FROM fichas
+)
+SELECT cliente, telefone
+FROM marcadas
+WHERE ordem = 1;
+
+SELECT id, telefone FROM clientes ORDER BY id;
+'''
+nomes = { "fichas" = "forms", "dia" = "day", "marcadas" = "numbered", "ordem" = "pos" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, "5555"), (2, "2222")]', "INSERT OR IGNORE INTO clientes VALUES (1, '0000')" = '[(0,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO fichas VALUES (2, '8888', 10), (3, '3333', 1);
+'''
+espera = { linhas = '[(1, "5555"), (2, "8888"), (3, "3333")]', "INSERT OR IGNORE INTO clientes VALUES (3, '0000')" = '[(0,)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM fichas WHERE cliente = 1;
+'''
+espera = { linhas = '[(2, "2222")]', "INSERT OR IGNORE INTO clientes VALUES (2, '0000')" = '[(0,)]' }
+[exercicios.pt]
+titulo = "Qual telefone vale?"
+pedido = "A carga para, porque o cliente 1 tem dois telefones diferentes nas fichas. A regra combinada é: vale o da ficha **mais recente**, pelo `dia`. Carregue uma linha por cliente e mantenha a chave primária. Um cliente tem no máximo uma ficha por dia."
+dica = "Numere as fichas de cada cliente, da mais nova para a mais antiga, com `row_number()`, e carregue só a número 1."
+explica = "Normalizar obriga a decidir: a tabela antiga deixava as duas versões conviverem, e a nova não deixa. O erro da chave apareceu na hora certa. A regra \"vale o mais recente\" é uma escolha, e não uma verdade técnica. Anote quem a aprovou, e guarde as versões descartadas se alguém puder precisar delas."
+[exercicios.en]
+titulo = "Which phone counts?"
+pedido = "The load stops, because customer 1 has two different phones on the forms. The agreed rule is: the one on the **most recent** form counts, by `day`. Load one row per customer and keep the primary key. A customer has at most one form per day."
+dica = "Number each customer's forms, from newest to oldest, with `row_number()`, and load only number 1."
+explica = "Splitting tables forces you to decide: the old table let both versions live side by side, and the new one doesn't. The key's error appeared at the right moment. The rule \"the most recent counts\" is a choice, not a technical truth. Write down who approved it, and keep the discarded versions if someone might need them."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE textos (id INTEGER, etiquetas VARCHAR);
+INSERT INTO textos VALUES (1, 'sql,dados,sql'), (2, 'dados'), (3, 'python,dados'), (4, NULL);
+'''
+inicio = '''
+SELECT etiquetas AS etiqueta, count(*) AS textos
+FROM textos
+GROUP BY etiquetas
+ORDER BY textos DESC, etiqueta;
+'''
+solucao = '''
+CREATE TABLE ligacoes AS
+SELECT DISTINCT id AS texto_id, unnest(string_split(etiquetas, ',')) AS etiqueta
+FROM textos;
+
+SELECT etiqueta, count(*) AS textos
+FROM ligacoes
+GROUP BY etiqueta
+ORDER BY textos DESC, etiqueta;
+'''
+nomes = { "textos" = "posts", "etiquetas" = "tags", "etiqueta" = "tag", "dados" = "data", "ligacoes" = "post_tags", "texto_id" = "post_id" }
+[[exercicios.casos]]
+espera = { linhas = '[("dados", 3), ("python", 1), ("sql", 1)]', "SELECT count(*) FROM ligacoes" = '[(5,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO textos VALUES (5, 'sql'), (6, 'sql,python');
+'''
+espera = { linhas = '[("dados", 3), ("sql", 3), ("python", 2)]', "SELECT count(*) FROM ligacoes" = '[(8,)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM textos WHERE id < 4;
+'''
+espera = { linhas = '[]', "SELECT count(*) FROM ligacoes" = '[(0,)]' }
+[exercicios.pt]
+titulo = "Etiquetas mais usadas"
+pedido = "Crie a tabela `ligacoes`, com `texto_id` e `etiqueta`, **sem par repetido**. Depois mostre cada `etiqueta` e em quantos `textos` ela aparece, da mais usada para a menos; no empate, em ordem alfabética."
+dica = "Parta a lista com `string_split` e `unnest`. O texto 1 repete `sql`: o `DISTINCT` cuida disso."
+explica = "A relação é de muitos para muitos: um texto tem várias etiquetas, e uma etiqueta serve a vários textos. A lista na célula escondia essa tabela do meio. O texto 4, sem etiqueta, não gera linha nenhuma, porque abrir uma lista `NULL` não devolve nada."
+[exercicios.en]
+titulo = "Most used tags"
+pedido = "Create the table `post_tags`, with `post_id` and `tag`, **with no repeated pair**. Then show each `tag` and how many `posts` it appears in, from most to least used; in a tie, in alphabetical order."
+dica = "Split the list with `string_split` and `unnest`. Post 1 repeats `sql`: `DISTINCT` takes care of that."
+explica = "The relationship is many to many: a post has several tags, and a tag serves several posts. The list in the cell was hiding that middle table. Post 4, with no tags, produces no row at all, because opening a `NULL` list returns nothing."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE notas (pedido INTEGER, cliente INTEGER, nome VARCHAR, produto INTEGER, descricao VARCHAR, qtd INTEGER);
+INSERT INTO notas VALUES (1, 7, 'Ada', 10, 'vela', 2), (1, 7, 'Ada', 20, 'fita', 1), (2, 8, 'Beto', 10, 'vela', 4), (3, 7, 'Ada', 10, 'vela', 1);
+'''
+inicio = '''
+SELECT *
+FROM notas;
+'''
+solucao = '''
+CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome VARCHAR);
+CREATE TABLE produtos (id INTEGER PRIMARY KEY, descricao VARCHAR);
+CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER REFERENCES clientes (id));
+CREATE TABLE itens (
+    pedido_id INTEGER REFERENCES pedidos (id),
+    produto_id INTEGER REFERENCES produtos (id),
+    qtd INTEGER,
+    PRIMARY KEY (pedido_id, produto_id)
+);
+INSERT INTO clientes SELECT DISTINCT cliente, nome FROM notas;
+INSERT INTO produtos SELECT DISTINCT produto, descricao FROM notas;
+INSERT INTO pedidos SELECT DISTINCT pedido, cliente FROM notas;
+INSERT INTO itens SELECT pedido, produto, qtd FROM notas;
+SELECT c.nome, sum(i.qtd) AS total
+FROM itens AS i
+JOIN pedidos AS p ON p.id = i.pedido_id
+JOIN clientes AS c ON c.id = p.cliente_id
+GROUP BY c.id, c.nome
+ORDER BY c.nome;
+'''
+nomes = { "notas" = "receipts", "descricao" = "description", "vela" = "candle", "fita" = "tape", "laço" = "bow", "pedidos" = "orders", "cliente_id" = "customer_id", "pedido_id" = "order_id", "produto_id" = "product_id", "total" = "total" }
+[[exercicios.casos]]
+espera = { linhas = '[("Ada", 4), ("Beto", 4)]', "SELECT id, nome FROM clientes ORDER BY id" = '[(7, "Ada"), (8, "Beto")]', "SELECT id, descricao FROM produtos ORDER BY id" = '[(10, "vela"), (20, "fita")]', "SELECT id, cliente_id FROM pedidos ORDER BY id" = '[(1, 7), (2, 8), (3, 7)]', "SELECT pedido_id, produto_id, qtd FROM itens ORDER BY pedido_id, produto_id" = '[(1, 10, 2), (1, 20, 1), (2, 10, 4), (3, 10, 1)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO notas VALUES (4, 9, 'Ciro', 30, 'laço', 6);
+'''
+espera = { linhas = '[("Ada", 4), ("Beto", 4), ("Ciro", 6)]', "SELECT count(*) FROM clientes" = '[(3,)]', "SELECT count(*) FROM itens" = '[(5,)]', "INSERT OR IGNORE INTO clientes VALUES (9, 'Eva')" = '[(0,)]' }
+[exercicios.pt]
+titulo = "Uma nota, quatro assuntos"
+pedido = "Leve `notas` até a terceira forma normal, em quatro tabelas com chave primária: `clientes` (`id`, `nome`), `produtos` (`id`, `descricao`), `pedidos` (`id`, `cliente_id`) e `itens` (`pedido_id`, `produto_id`, `qtd`). No fim, mostre `nome` e o `total` de unidades de cada cliente, em ordem de nome."
+dica = "Pergunte de cada coluna: de quem ela depende? `nome` depende do cliente, e o cliente depende do pedido. Crie e carregue primeiro quem não aponta para ninguém."
+explica = "`nome` passava por dois degraus: o pedido leva ao cliente, e o cliente leva ao nome. Parar no primeiro deixaria `nome` dentro de `pedidos`, na segunda forma. O preço aparece na consulta: duas junções para uma pergunta simples. Você troca leitura mais curta por gravação sem contradição."
+[exercicios.en]
+titulo = "One receipt, four subjects"
+pedido = "Take `receipts` to third normal form, in four tables with a primary key: `customers` (`id`, `name`), `products` (`id`, `description`), `orders` (`id`, `customer_id`) and `items` (`order_id`, `product_id`, `qty`). At the end, show the `name` and the `total` units for each customer, in name order."
+dica = "Ask of each column: what does it depend on? `name` depends on the customer, and the customer depends on the order. Create and load first whatever points to nothing."
+explica = "`name` went through two steps: the order leads to the customer, and the customer leads to the name. Stopping at the first would leave `name` inside `orders`, in second normal form. The price shows in the query: two joins for a plain question. You trade shorter reading for writing without contradictions."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome VARCHAR, cidade VARCHAR);
+INSERT INTO clientes VALUES (1, 'Ada', 'Natal'), (2, 'Beto', 'Recife');
+CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER, valor INTEGER);
+INSERT INTO pedidos VALUES (100, 1, 40), (101, 2, 15), (102, 1, 5);
+'''
+inicio = '''
+SELECT *
+FROM pedidos;
+'''
+solucao = '''
+CREATE VIEW painel AS
+SELECT c.cidade, sum(p.valor) AS total
+FROM pedidos AS p
+JOIN clientes AS c ON c.id = p.cliente_id
+GROUP BY c.cidade;
+
+SELECT cidade, total FROM painel ORDER BY cidade;
+'''
+nomes = { "pedidos" = "orders", "cliente_id" = "customer_id", "valor" = "amount", "painel" = "dashboard", "total" = "total", "p" = "o" }
+[[exercicios.casos]]
+espera = { linhas = '[("Natal", 45), ("Recife", 15)]', "UPDATE clientes SET cidade = 'Olinda' WHERE id = 1" = '[(1,)]', "SELECT cidade, total FROM painel ORDER BY cidade" = '[("Olinda", 45), ("Recife", 15)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO clientes VALUES (3, 'Caio', 'Natal'); INSERT INTO pedidos VALUES (103, 3, 60);
+'''
+espera = { linhas = '[("Natal", 105), ("Recife", 15)]', "INSERT INTO pedidos VALUES (104, 2, 100)" = '[(1,)]', "SELECT cidade, total FROM painel ORDER BY cidade" = '[("Natal", 105), ("Recife", 115)]' }
+[exercicios.pt]
+titulo = "Leitura pronta, sem cópia velha"
+pedido = "Quem usa o painel não quer escrever junções. Crie `painel`, com `cidade` e o `total` dos pedidos, de um jeito que **acompanhe** as tabelas: a conferência muda os dados depois e olha o painel outra vez. No fim, mostre o painel em ordem de cidade."
+dica = "`CREATE TABLE ... AS` tiraria uma foto, que envelhece. Você já usou, na aula de CTE, um objeto que guarda a consulta e não o resultado."
+explica = "A view junta as duas vantagens: os dados moram em um lugar só, e a leitura vem pronta. Ela refaz a conta a cada consulta, o que pesa quando há muitos dados. Nesse caso se grava uma tabela de leitura, refeita por programa em horário combinado. O que não se faz é corrigir essa cópia à mão."
+[exercicios.en]
+titulo = "Ready to read, with no stale copy"
+pedido = "People who use the dashboard don't want to write joins. Create `dashboard`, with `city` and the `total` of the orders, in a way that **keeps up** with the tables: the check changes the data afterwards and looks at the dashboard again. At the end, show the dashboard in city order."
+dica = "`CREATE TABLE ... AS` would take a photo, which goes stale. In the CTE lesson you already used an object that stores the query and not the result."
+explica = "A view combines both advantages: the data lives in one place only, and the reading comes ready-made. It redoes the sum at every query, which weighs when there is a lot of data. In that case you store a table for reading, rebuilt by a program at an agreed time. What you don't do is correct that copy by hand."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "First Normal Form"
+url = "https://www.codewars.com/kata/62b0da0e58e471000f28ce99"
+nivel = 1
+pt = "Um valor por célula, como no exercício 1."
+en = "One value per cell, as in exercise 1."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Extracting and Ranking Unique Tags"
+url = "https://www.codewars.com/kata/64ce83357d57e3005885204c"
+nivel = 2
+pt = "Etiquetas em uma lista com vírgulas: o exercício 13 com posição."
+en = "Tags in a list with commas: exercise 13 with a ranking."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Database Normalization #1 - 1NF"
+url = "https://www.hackerrank.com/challenges/database-normalization-1-1nf/problem"
+nivel = 1
+pt = "Contar as linhas depois de separar uma lista em duas tabelas."
+en = "Count the rows after splitting a list into two tables."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Database Normalization #4"
+url = "https://www.hackerrank.com/challenges/database-normalization-4/problem"
+nivel = 2
+pt = "Da segunda para a terceira forma, quando só há uma coluna fora da chave."
+en = "From second to third form, when there is only one column outside the key."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Database Normalization #5"
+url = "https://www.hackerrank.com/challenges/database-normalization-5/problem"
+nivel = 3
+pt = "Dizer a forma normal a partir das dependências. O 3.5 é a de Boyce-Codd, uma versão mais rígida da terceira."
+en = "Name the normal form from the dependencies. The 3.5 is Boyce-Codd, a stricter version of the third."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Database Normalization #6"
+url = "https://www.hackerrank.com/challenges/database-normalization-6/problem"
+nivel = 3
+pt = "Uma locadora de filmes: em que forma normal ela está?"
+en = "A film library: which normal form is it in?"
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Database Normalization #7"
+url = "https://www.hackerrank.com/challenges/database-normalization-7/problem"
+nivel = 3
+pt = "A mesma locadora depois de separar uma tabela."
+en = "The same library after one table has been split."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Database Normalization #8"
+url = "https://www.hackerrank.com/challenges/database-normalization-8/problem"
+nivel = 2
+pt = "Achar a dependência que não parte da chave."
+en = "Find the dependency that doesn't start from the key."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Database Normalization #10"
+url = "https://www.hackerrank.com/challenges/database-normalization-10/problem"
+nivel = 3
+pt = "Um passo além da aula, a quarta forma: duas listas independentes na mesma tabela."
+en = "One step beyond the lesson, fourth normal form: two independent lists in the same table."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1795. Rearrange Products Table"
+url = "https://leetcode.com/problems/rearrange-products-table/"
+nivel = 2
+pt = "Colunas que são uma lista disfarçada, como no exercício 5."
+en = "Columns that are a list in disguise, as in exercise 5."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "196. Delete Duplicate Emails"
+url = "https://leetcode.com/problems/delete-duplicate-emails/"
+nivel = 2
+pt = "Ficar com um registro por e-mail antes de criar a chave."
+en = "Keep one record per email before creating the key."

@@ -1,0 +1,1120 @@
+linguagem = "python"
+
+[nomes]
+"pasta" = "folder"
+"consulta" = "query"
+"banco" = "db"
+"resposta" = "answer"
+"produto" = "product"
+"quilos" = "kilos"
+"nome" = "name"
+"valor" = "amount"
+"total" = "total"
+"dia" = "day"
+"arquivo" = "file_name"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+feira = "produto,quilos\nkiwi,3.5\nuva,2.0\nkiwi,1.5"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("feira.csv").write_text(feira, encoding="utf-8")
+
+consulta = """
+SELECT produto, quilos
+FROM 'feira.csv'
+ORDER BY produto;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+solucao = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+feira = "produto,quilos\nkiwi,3.5\nuva,2.0\nkiwi,1.5"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("feira.csv").write_text(feira, encoding="utf-8")
+
+consulta = """
+SELECT produto, sum(quilos) AS quilos
+FROM 'feira.csv'
+GROUP BY produto
+ORDER BY produto;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+nomes = { "feira" = "market", "uva" = "plum", "pera" = "fig" }
+[[exercicios.casos]]
+espera = { resposta = '[("kiwi", 5.0), ("uva", 2.0)]' }
+[[exercicios.casos]]
+da = { feira = '"produto,quilos\npera,1.25\nuva,2.0\npera,1.25"' }
+espera = { resposta = '[("pera", 2.5), ("uva", 2.0)]' }
+[[exercicios.casos]]
+da = { feira = '"produto,quilos\nuva,0.0"' }
+espera = { resposta = '[("uva", 0.0)]' }
+[exercicios.pt]
+titulo = "O arquivo no lugar da tabela"
+pedido = "O programa grava `feira.csv` em uma pasta temporária e faz uma pergunta em SQL a ele. Mude **só a consulta** para somar os quilos de cada produto, em ordem de produto. Você precisa do pacote: `python -m pip install duckdb`."
+dica = "O nome do arquivo, entre aspas simples, fica depois do `FROM`. O resto é um `GROUP BY` comum."
+explica = "`banco.execute(...)` roda o SQL, e `fetchall()` devolve uma lista de tuplas. Não há servidor: o banco vive dentro do seu programa e acaba com ele. A pasta temporária também some no fim, e assim nada fica espalhado no seu computador."
+[exercicios.en]
+titulo = "A file in place of a table"
+pedido = "The program writes `market.csv` to a temporary folder and asks it a question in SQL. Change **only the query** to add up the kilos of each product, in product order. You need the package: `python -m pip install duckdb`."
+dica = "The file name, in single quotes, goes after `FROM`. The rest is an ordinary `GROUP BY`."
+explica = "`db.execute(...)` runs the SQL, and `fetchall()` returns a list of tuples. There is no server: the database lives inside your program and ends with it. The temporary folder disappears at the end too, so nothing is left lying around on your computer."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+sensores = "sala,graus\nA,21.5\nB,falhou\nA,22.5\nC,19.0"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("sensores.csv").write_text(sensores, encoding="utf-8")
+
+consulta = """
+SELECT avg(graus) AS media
+FROM 'sensores.csv';
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+solucao = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+sensores = "sala,graus\nA,21.5\nB,falhou\nA,22.5\nC,19.0"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("sensores.csv").write_text(sensores, encoding="utf-8")
+
+consulta = """
+SELECT avg(graus) AS media
+FROM read_csv('sensores.csv', nullstr = 'falhou');
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+nomes = { "sensores" = "sensors", "sala" = "room", "graus" = "degrees", "falhou" = "failed", "media" = "average" }
+[[exercicios.casos]]
+espera = { resposta = '[(21.0,)]' }
+[[exercicios.casos]]
+da = { sensores = '"sala,graus\nA,falhou\nB,falhou\nC,30.0"' }
+espera = { resposta = '[(30.0,)]' }
+[[exercicios.casos]]
+da = { sensores = '"sala,graus\nA,10.0\nB,20.0"' }
+espera = { resposta = '[(15.0,)]' }
+[exercicios.pt]
+titulo = "O sensor que falhou"
+pedido = "Um sensor escreve `falhou` quando não consegue medir, e a média para com erro. Leia esse texto como ausência de valor, sem editar o arquivo."
+dica = "Troque o nome do arquivo por `read_csv(...)` e use a opção `nullstr`."
+explica = "A média ignora o `NULL` e divide só pelas medidas que existem: três, nos primeiros dados. No último teste ninguém falhou, e a opção não atrapalha. Ela é uma declaração sobre a origem, e não um remendo. Declare só os textos que quem gera o arquivo confirmou."
+[exercicios.en]
+titulo = "The sensor that failed"
+pedido = "A sensor writes `failed` when it can't take a reading, and the average stops with an error. Read that text as a missing value, without editing the file."
+dica = "Replace the file name with `read_csv(...)` and use the `nullstr` option."
+explica = "The average ignores the `NULL` and divides only by the readings that exist: three, in the first data. In the last test nothing failed, and the option does no harm. It is a statement about the source, not a patch. Declare only the texts that whoever produces the file has confirmed."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+dia_1 = "cliente,valor\nAna,10\nBeto,25"
+dia_2 = "cliente,valor\nAna,5"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("dia_1.csv").write_text(dia_1, encoding="utf-8")
+Path("dia_2.csv").write_text(dia_2, encoding="utf-8")
+
+consulta = """
+SELECT cliente, sum(valor) AS total
+FROM 'dia_1.csv'
+GROUP BY cliente
+ORDER BY cliente;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+solucao = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+dia_1 = "cliente,valor\nAna,10\nBeto,25"
+dia_2 = "cliente,valor\nAna,5"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("dia_1.csv").write_text(dia_1, encoding="utf-8")
+Path("dia_2.csv").write_text(dia_2, encoding="utf-8")
+
+consulta = """
+SELECT cliente, sum(valor) AS total
+FROM 'dia_*.csv'
+GROUP BY cliente
+ORDER BY cliente;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+nomes = { "dia_1" = "day_1", "dia_2" = "day_2", "dia_" = "day_", "cliente" = "customer" }
+[[exercicios.casos]]
+espera = { resposta = '[("Ana", 15), ("Beto", 25)]' }
+[[exercicios.casos]]
+da = { dia_2 = '"cliente,valor\nCaio,7\nBeto,1"' }
+espera = { resposta = '[("Ana", 10), ("Beto", 26), ("Caio", 7)]' }
+[[exercicios.casos]]
+da = { dia_1 = '"cliente,valor\nAna,1"', dia_2 = '"cliente,valor\nAna,1"' }
+espera = { resposta = '[("Ana", 2)]' }
+[exercicios.pt]
+titulo = "Todos os dias de uma vez"
+pedido = "Há um arquivo por dia, e a consulta só lê o primeiro. Some o valor de cada cliente em **todos** os arquivos de dia, de modo que um `dia_3.csv` futuro entre sozinho."
+dica = "O asterisco vale por qualquer texto no nome do arquivo."
+explica = "Com o asterisco, amanhã a mesma consulta lê um arquivo a mais sem ninguém mexer nela. O outro lado disso é que ela também lê o que não devia, se alguém salvar uma cópia com nome parecido. Combine o padrão dos nomes com quem grava os arquivos."
+[exercicios.en]
+titulo = "Every day at once"
+pedido = "There is one file per day, and the query reads only the first. Add up each customer's amount across **all** the day files, so that a future `day_3.csv` gets in by itself."
+dica = "The asterisk stands for any text in the file name."
+explica = "With the asterisk, tomorrow the same query reads one more file and nobody has to touch it. The other side is that it also reads what it shouldn't, if someone saves a copy with a similar name. Agree the naming pattern with whoever writes the files."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+precos = "produto;preco\ncaderno;12,50\ncaneta;3,25\nrégua;4,25"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("precos.csv").write_text(precos, encoding="utf-8")
+
+consulta = """
+SELECT sum(preco) AS total
+FROM 'precos.csv';
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+solucao = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+precos = "produto;preco\ncaderno;12,50\ncaneta;3,25\nrégua;4,25"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("precos.csv").write_text(precos, encoding="utf-8")
+
+consulta = """
+SELECT sum(preco) AS total
+FROM read_csv('precos.csv', delim = ';', decimal_separator = ',');
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+nomes = { "precos" = "prices", "preco" = "price", "caderno" = "notebook", "caneta" = "pen", "régua" = "ruler" }
+[[exercicios.casos]]
+espera = { resposta = '[(20.0,)]' }
+[[exercicios.casos]]
+da = { precos = '"produto;preco\ncaderno;0,50\ncaneta;1000,00"' }
+espera = { resposta = '[(1000.5,)]' }
+[[exercicios.casos]]
+da = { precos = '"produto;preco\ncaneta;7,75"' }
+espera = { resposta = '[(7.75,)]' }
+[exercicios.pt]
+titulo = "Doze vírgula cinquenta"
+pedido = "Uma planilha brasileira salva o CSV com ponto e vírgula entre as colunas e vírgula nos decimais. O DuckDB achou as colunas, mas leu o preço como texto. Some os preços."
+dica = "O `read_csv` aceita `delim` para o separador de colunas e `decimal_separator` para o dos decimais."
+explica = "A dedução acertou o `;` sozinha e parou no `12,50`, que não parece um número para quem espera ponto. Escrever as duas opções deixa a leitura igual em qualquer arquivo dessa origem. Trocar vírgula por ponto com um editor de texto seria pior: os separadores de milhar entrariam na troca."
+[exercicios.en]
+titulo = "Twelve comma fifty"
+pedido = "A spreadsheet set up for Brazil, or for much of Europe, saves its CSV with semicolons between columns and commas for decimals. DuckDB found the columns but read the price as text. Add up the prices."
+dica = "`read_csv` accepts `delim` for the column separator and `decimal_separator` for the decimal one."
+explica = "Detection got the `;` right by itself and stopped at `12,50`, which doesn't look like a number if you expect a point. Writing both options makes reading the same for every file from that source. Swapping commas for points in a text editor would be worse: thousands separators would get swept up in the swap."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+norte = "hora,graus\n8,21\n9,22"
+sul = "hora,graus\n8,19\n9,210\n10,20"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("posto_norte.csv").write_text(norte, encoding="utf-8")
+Path("posto_sul.csv").write_text(sul, encoding="utf-8")
+
+consulta = """
+SELECT hora, graus
+FROM 'posto_*.csv'
+WHERE graus > 50
+ORDER BY hora;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+solucao = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+norte = "hora,graus\n8,21\n9,22"
+sul = "hora,graus\n8,19\n9,210\n10,20"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("posto_norte.csv").write_text(norte, encoding="utf-8")
+Path("posto_sul.csv").write_text(sul, encoding="utf-8")
+
+consulta = """
+SELECT filename, hora, graus
+FROM read_csv('posto_*.csv', filename = true)
+WHERE graus > 50
+ORDER BY filename, hora;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+nomes = { "norte" = "north", "sul" = "south", "posto_norte" = "station_north", "posto_sul" = "station_south", "posto_" = "station_", "hora" = "hour_number", "graus" = "degrees", "filename" = "filename" }
+[[exercicios.casos]]
+espera = { resposta = '[("posto_sul.csv", 9, 210)]' }
+[[exercicios.casos]]
+da = { norte = '"hora,graus\n8,99\n9,98"' }
+espera = { resposta = '[("posto_norte.csv", 8, 99), ("posto_norte.csv", 9, 98), ("posto_sul.csv", 9, 210)]' }
+[[exercicios.casos]]
+da = { sul = '"hora,graus\n8,50"' }
+espera = { resposta = '[]' }
+[exercicios.pt]
+titulo = "De qual arquivo veio?"
+pedido = "Uma medida de 210 graus apareceu entre os arquivos dos postos. Mostre `filename`, `hora` e `graus` das medidas acima de 50, em ordem de arquivo e hora, para saber com quem falar."
+dica = "`read_csv` tem a opção `filename = true`, que cria uma coluna com o nome do arquivo."
+explica = "Provavelmente alguém digitou 210 no lugar de 21,0. Com o nome do arquivo, a pergunta vai para o posto certo. Guardar a origem em cada linha não custa quase nada na leitura e não dá para recuperar depois que os dados foram misturados."
+[exercicios.en]
+titulo = "Which file did it come from?"
+pedido = "A reading of 210 degrees turned up among the station files. Show `filename`, `hour_number` and `degrees` for the readings above 50, in file and hour order, so that you know whom to talk to."
+dica = "`read_csv` has the option `filename = true`, which creates a column with the file's name."
+explica = "Someone probably typed 210 instead of 21.0. With the file name, the question goes to the right station. Keeping the origin on each row costs almost nothing when you read, and you can't recover it once the data has been mixed."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+notas = "id,aluno,nota,comentario\n1,Ivo,8,ok\n2,Jade,3,rever\n3,Kim,6,ok"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("notas.csv").write_text(notas, encoding="utf-8")
+
+consulta = """
+COPY (SELECT * FROM 'notas.csv')
+TO 'aprovados.parquet';
+
+SELECT *
+FROM 'aprovados.parquet'
+ORDER BY id;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+solucao = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+notas = "id,aluno,nota,comentario\n1,Ivo,8,ok\n2,Jade,3,rever\n3,Kim,6,ok"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("notas.csv").write_text(notas, encoding="utf-8")
+
+consulta = """
+COPY (SELECT id, nota FROM 'notas.csv' WHERE nota >= 6)
+TO 'aprovados.parquet';
+
+SELECT *
+FROM 'aprovados.parquet'
+ORDER BY id;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+nomes = { "notas" = "marks", "aluno" = "student", "nota" = "mark", "comentario" = "comment_text", "rever" = "redo", "aprovados" = "passed" }
+[[exercicios.casos]]
+espera = { resposta = '[(1, 8), (3, 6)]', "banco.execute(\"SELECT typeof(nota) FROM 'aprovados.parquet' LIMIT 1\").fetchall()" = '[("BIGINT",)]' }
+[[exercicios.casos]]
+da = { notas = '"id,aluno,nota,comentario\n1,Ivo,5.9,rever\n2,Jade,6.0,ok"' }
+espera = { resposta = '[(2, 6.0)]', "banco.execute(\"SELECT typeof(nota) FROM 'aprovados.parquet' LIMIT 1\").fetchall()" = '[("DOUBLE",)]' }
+[exercicios.pt]
+titulo = "Só o necessário no Parquet"
+pedido = "Grave em `aprovados.parquet` só as colunas `id` e `nota` de quem tirou 6 ou mais. Deixe o segundo comando como está: ele lê o arquivo novo e confere."
+dica = "Mude a consulta que está dentro do `COPY (...)`. Ela aceita colunas e `WHERE`, como qualquer outra."
+explica = "O nome do aluno e o comentário ficaram de fora, e isso é bom também para a privacidade: o que não foi copiado não vaza. O tipo da nota foi escrito dentro do Parquet, inteiro nos primeiros dados e decimal nos segundos, então quem ler depois não precisa deduzir nada."
+[exercicios.en]
+titulo = "Only what you need in Parquet"
+pedido = "Write to `passed.parquet` only the `id` and `mark` columns for those who got 6 or more. Leave the second statement as it is: it reads the new file and checks."
+dica = "Change the query inside `COPY (...)`. It accepts columns and `WHERE`, like any other."
+explica = "The student's name and the comment were left out, and that is good for privacy too: what was never copied can't leak. The type of the mark was written inside the Parquet file, whole number in the first data and decimal in the second, so whoever reads it later has nothing to guess."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+socios = "id,idade,cidade\n1,30,Natal\n2,41,Olinda"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("socios.csv").write_text(socios, encoding="utf-8")
+
+consulta = """
+SELECT *
+FROM 'socios.csv';
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+solucao = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+socios = "id,idade,cidade\n1,30,Natal\n2,41,Olinda"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("socios.csv").write_text(socios, encoding="utf-8")
+
+consulta = """
+SELECT column_name, column_type
+FROM (DESCRIBE SELECT * FROM 'socios.csv');
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+nomes = { "socios" = "members", "idade" = "age", "cidade" = "city", "trinta" = "thirty" }
+[[exercicios.casos]]
+espera = { resposta = '[("id", "BIGINT"), ("idade", "BIGINT"), ("cidade", "VARCHAR")]' }
+[[exercicios.casos]]
+da = { socios = '"id,idade,cidade\n1,30,Natal\n2,trinta,Olinda"' }
+espera = { resposta = '[("id", "BIGINT"), ("idade", "VARCHAR"), ("cidade", "VARCHAR")]' }
+[[exercicios.casos]]
+da = { socios = '"id,idade,cidade\n1,30.5,Natal"' }
+espera = { resposta = '[("id", "BIGINT"), ("idade", "DOUBLE"), ("cidade", "VARCHAR")]' }
+[exercicios.pt]
+titulo = "O que ele deduziu?"
+pedido = "Antes de fazer contas com um arquivo novo, veja os tipos. Devolva o nome (`column_name`) e o tipo (`column_type`) de cada coluna de `socios.csv`."
+dica = "`DESCRIBE SELECT * FROM 'arquivo'` descreve o resultado sem mostrá-lo. Ele pode ficar entre parênteses depois de um `FROM`."
+explica = "Uma única idade escrita por extenso muda o tipo da coluna inteira para `VARCHAR`. Se você esperava um número, este é o sinal de que há sujeira, e ele aparece antes de qualquer conta. Guardar a lista de tipos esperada e comparar a cada entrega é um teste barato e útil."
+[exercicios.en]
+titulo = "What did it detect?"
+pedido = "Before doing sums with a new file, look at the types. Return the name (`column_name`) and the type (`column_type`) of each column in `members.csv`."
+dica = "`DESCRIBE SELECT * FROM 'file'` describes the result without showing it. It can go in brackets after a `FROM`."
+explica = "A single age written out in words changes the type of the whole column to `VARCHAR`. If you expected a number, this is the sign that something is dirty, and it shows up before any sums. Keeping the list of expected types and comparing it at every delivery is a cheap and useful test."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+chuva = "1,20\n2,35\n3,0"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("chuva.csv").write_text(chuva, encoding="utf-8")
+
+consulta = """
+SELECT sum(mm) AS total
+FROM 'chuva.csv';
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+solucao = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+chuva = "1,20\n2,35\n3,0"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("chuva.csv").write_text(chuva, encoding="utf-8")
+
+consulta = """
+SELECT sum(mm) AS total
+FROM read_csv('chuva.csv', header = false, names = ['dia', 'mm']);
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+nomes = { "chuva" = "rain", "mm" = "mm" }
+[[exercicios.casos]]
+espera = { resposta = '[(55,)]' }
+[[exercicios.casos]]
+da = { chuva = '"1,5\n2,5"' }
+espera = { resposta = '[(10,)]' }
+[[exercicios.casos]]
+da = { chuva = '"7,12"' }
+espera = { resposta = '[(12,)]' }
+[exercicios.pt]
+titulo = "O arquivo sem cabeçalho"
+pedido = "O pluviômetro grava só números: o dia e os milímetros de chuva, sem uma linha de títulos. A consulta não acha a coluna `mm`. Dê nome às colunas na leitura."
+dica = "`read_csv` aceita `header = false` e `names = ['dia', 'mm']`."
+explica = "A mensagem ajuda: ela sugere `column0`, o nome que o DuckDB inventou. Você poderia usar esse nome, mas ele não diz nada a quem lê. Há também um caso mais traiçoeiro: em um arquivo só de textos, a primeira linha de dados pode ser tomada por títulos e sumir da contagem. Confira a quantidade de linhas."
+[exercicios.en]
+titulo = "The file without a header"
+pedido = "The rain gauge records only numbers: the day and the millimetres of rain, with no line of titles. The query can't find the `mm` column. Name the columns when you read."
+dica = "`read_csv` accepts `header = false` and `names = ['day', 'mm']`."
+explica = "The message helps: it suggests `column0`, the name DuckDB made up. You could use that name, but it tells the reader nothing. There is also a trickier case: in a file made only of text, the first line of data may be taken for titles and vanish from the count. Check the number of rows."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+mes_1 = "id,valor\n1,40\n2,60"
+mes_2 = "id,valor,gorjeta\n3,50,5\n4,20,2"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("mes_1.csv").write_text(mes_1, encoding="utf-8")
+Path("mes_2.csv").write_text(mes_2, encoding="utf-8")
+
+consulta = """
+SELECT *
+FROM 'mes_*.csv'
+ORDER BY id;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+solucao = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+mes_1 = "id,valor\n1,40\n2,60"
+mes_2 = "id,valor,gorjeta\n3,50,5\n4,20,2"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("mes_1.csv").write_text(mes_1, encoding="utf-8")
+Path("mes_2.csv").write_text(mes_2, encoding="utf-8")
+
+consulta = """
+SELECT *
+FROM read_csv('mes_*.csv', union_by_name = true)
+ORDER BY id;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+nomes = { "mes_1" = "month_1", "mes_2" = "month_2", "mes_" = "month_", "gorjeta" = "tip" }
+[[exercicios.casos]]
+espera = { resposta = '[(1, 40, None), (2, 60, None), (3, 50, 5), (4, 20, 2)]' }
+[[exercicios.casos]]
+da = { mes_2 = '"id,gorjeta,valor\n3,9,90"' }
+espera = { resposta = '[(1, 40, None), (2, 60, None), (3, 90, 9)]' }
+[[exercicios.casos]]
+da = { mes_1 = '"id,valor\n8,1"', mes_2 = '"id,valor,gorjeta\n9,2,0"' }
+espera = { resposta = '[(8, 1, None), (9, 2, 0)]' }
+[exercicios.pt]
+titulo = "A coluna que sumiu calada"
+pedido = "A partir do segundo mês, o arquivo ganhou a coluna `gorjeta`. A consulta lê os dois meses sem erro nenhum, e a gorjeta não aparece. Faça a leitura **unir as colunas pelo nome**, com `NULL` onde o arquivo não tinha a coluna."
+dica = "`read_csv` tem a opção `union_by_name = true`."
+explica = "O primeiro arquivo serviu de modelo, e a coluna a mais foi descartada em silêncio. Se a ordem fosse a contrária, com uma coluna faltando depois, o DuckDB pararia com um erro. O caso sem erro é o mais perigoso. Repare no `NULL` do primeiro mês: ninguém registrava gorjeta, o que é diferente de gorjeta zero."
+[exercicios.en]
+titulo = "The column that vanished quietly"
+pedido = "From the second month on, the file gained a `tip` column. The query reads both months with no error at all, and the tip doesn't appear. Make the read **match columns by name**, with `NULL` where the file didn't have the column."
+dica = "`read_csv` has the option `union_by_name = true`."
+explica = "The first file served as the model, and the extra column was dropped in silence. In the opposite order, with a column missing later on, DuckDB would stop with an error. The case without an error is the more dangerous one. Notice the `NULL` in the first month: nobody was recording tips, which is different from a tip of zero."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+loja_a = "produto,qtd\npão,4\nleite,6"
+loja_b = "produto,qtd\npão,1"
+geral = "produto,qtd\npão,5\nleite,6"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("loja_a.csv").write_text(loja_a, encoding="utf-8")
+Path("loja_b.csv").write_text(loja_b, encoding="utf-8")
+Path("geral.csv").write_text(geral, encoding="utf-8")
+
+consulta = """
+SELECT produto, sum(qtd) AS total
+FROM '*.csv'
+GROUP BY produto
+ORDER BY total DESC, produto;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+solucao = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+loja_a = "produto,qtd\npão,4\nleite,6"
+loja_b = "produto,qtd\npão,1"
+geral = "produto,qtd\npão,5\nleite,6"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("loja_a.csv").write_text(loja_a, encoding="utf-8")
+Path("loja_b.csv").write_text(loja_b, encoding="utf-8")
+Path("geral.csv").write_text(geral, encoding="utf-8")
+
+consulta = """
+SELECT produto, sum(qtd) AS total
+FROM 'loja_*.csv'
+GROUP BY produto
+ORDER BY total DESC, produto;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+nomes = { "loja_a" = "shop_a", "loja_b" = "shop_b", "loja_" = "shop_", "geral" = "overall", "qtd" = "qty", "pão" = "bun", "leite" = "apple" }
+[[exercicios.casos]]
+espera = { resposta = '[("leite", 6), ("pão", 5)]' }
+[[exercicios.casos]]
+da = { loja_b = '"produto,qtd\nleite,10"', geral = '"produto,qtd\nleite,16\npão,4"' }
+espera = { resposta = '[("leite", 16), ("pão", 4)]' }
+[[exercicios.casos]]
+da = { loja_a = '"produto,qtd\npão,1"', geral = '"produto,qtd\npão,2"' }
+espera = { resposta = '[("pão", 2)]' }
+[exercicios.pt]
+titulo = "Tudo em dobro"
+pedido = "As lojas venderam 6 leites e 5 pães, e a consulta mostra 12 e 10. Na pasta há também um `geral.csv`, um resumo que alguém salvou ali. Conserte a leitura."
+dica = "O padrão `*.csv` pega todos os arquivos. Escolha um que só case com os das lojas."
+explica = "O resultado saiu exatamente em dobro, e um dobro perfeito costuma ser um arquivo contado duas vezes, ou uma junção que repete. Apagar o `geral.csv` resolveria até alguém salvá-lo de novo. Um padrão de nome mais estreito resolve sempre. Melhor ainda é guardar resumos em outra pasta."
+[exercicios.en]
+titulo = "Everything doubled"
+pedido = "The shops sold 6 apples and 5 buns, and the query shows 12 and 10. The folder also holds an `overall.csv`, a summary that someone saved there. Fix the read."
+dica = "The pattern `*.csv` picks up every file. Choose one that matches only the shop files."
+explica = "The result came out exactly doubled, and a perfect double is usually a file counted twice, or a join that repeats. Deleting `overall.csv` would work until someone saved it again. A narrower name pattern always works. Better still, keep summaries in a different folder."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+itens = "codigo,qtd\n10,2\n20,1\n10,3\n99,4"
+cadastro = "codigo,nome\n10,arroz\n20,feijão\n30,sal"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("itens.csv").write_text(itens, encoding="utf-8")
+Path("cadastro.csv").write_text(cadastro, encoding="utf-8")
+
+consulta = """
+SELECT codigo, qtd
+FROM 'itens.csv'
+ORDER BY codigo;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+solucao = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+itens = "codigo,qtd\n10,2\n20,1\n10,3\n99,4"
+cadastro = "codigo,nome\n10,arroz\n20,feijão\n30,sal"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("itens.csv").write_text(itens, encoding="utf-8")
+Path("cadastro.csv").write_text(cadastro, encoding="utf-8")
+
+consulta = """
+SELECT i.codigo, c.nome, sum(i.qtd) AS total
+FROM 'itens.csv' AS i
+LEFT JOIN 'cadastro.csv' AS c ON c.codigo = i.codigo
+GROUP BY i.codigo, c.nome
+ORDER BY i.codigo;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+nomes = { "itens" = "items", "cadastro" = "register", "codigo" = "code", "qtd" = "qty", "arroz" = "rice", "feijão" = "beans", "sal" = "salt" }
+[[exercicios.casos]]
+espera = { resposta = '[(10, "arroz", 5), (20, "feijão", 1), (99, None, 4)]' }
+[[exercicios.casos]]
+da = { itens = '"codigo,qtd\n30,1\n30,1"' }
+espera = { resposta = '[(30, "sal", 2)]' }
+[[exercicios.casos]]
+da = { cadastro = '"codigo,nome\n20,feijão"' }
+espera = { resposta = '[(10, None, 5), (20, "feijão", 1), (99, None, 4)]' }
+[exercicios.pt]
+titulo = "Dois arquivos, uma resposta"
+pedido = "Um arquivo tem as vendas e outro tem os nomes. Mostre `codigo`, `nome` e a quantidade `total` de **todos** os códigos vendidos, em ordem de código. Código sem cadastro fica com nome `NULL`."
+dica = "Um arquivo aceita apelido, como uma tabela: `'itens.csv' AS i`."
+explica = "O código 99 foi vendido e não está no cadastro, e o `LEFT JOIN` deixa isso à vista. Os arquivos podem até ter formatos diferentes: um CSV se junta a um Parquet no mesmo `FROM`. Para o DuckDB, cada um é uma fonte de linhas e colunas."
+[exercicios.en]
+titulo = "Two files, one answer"
+pedido = "One file has the sales and another has the names. Show `code`, `name` and the `total` quantity for **all** the codes sold, in code order. A code that isn't in the register gets a `NULL` name."
+dica = "A file accepts an alias, like a table: `'items.csv' AS i`."
+explica = "Code 99 was sold and isn't in the register, and the `LEFT JOIN` leaves that in plain sight. The files may even have different formats: a CSV joins a Parquet in the same `FROM`. To DuckDB, each one is a source of rows and columns."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+fichas = "id,idade\n1,30\n2,-\n3,25\n3,25"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("fichas.csv").write_text(fichas, encoding="utf-8")
+
+consulta = """
+SELECT count(*) AS linhas
+FROM 'fichas.csv';
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+solucao = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+fichas = "id,idade\n1,30\n2,-\n3,25\n3,25"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("fichas.csv").write_text(fichas, encoding="utf-8")
+
+consulta = """
+SELECT count(*) AS linhas,
+       count(DISTINCT id) AS distintos,
+       count(*) - count(idade) AS sem_idade
+FROM read_csv('fichas.csv', nullstr = '-');
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+nomes = { "fichas" = "forms", "idade" = "age", "linhas" = "row_count", "distintos" = "different", "sem_idade" = "no_age" }
+[[exercicios.casos]]
+espera = { resposta = '[(4, 3, 1)]' }
+[[exercicios.casos]]
+da = { fichas = '"id,idade\n1,-\n2,-\n3,-"' }
+espera = { resposta = '[(3, 3, 3)]' }
+[[exercicios.casos]]
+da = { fichas = '"id,idade\n1,50\n2,60"' }
+espera = { resposta = '[(2, 2, 0)]' }
+[exercicios.pt]
+titulo = "O laudo de chegada"
+pedido = "Todo arquivo que chega recebe um laudo de **uma linha**: a quantidade de linhas, a de `id` diferentes e a de fichas sem idade. Neste arquivo, a ausência é escrita como `-`."
+dica = "`count(*)` conta linhas e `count(idade)` conta só as preenchidas. Declare o texto da ausência na leitura."
+explica = "Se as duas primeiras colunas forem iguais, o `id` não se repete. Nos primeiros dados são 4 linhas e 3 ids: a ficha 3 veio duas vezes. Sem o `nullstr`, o `-` seria um texto como outro qualquer, e o laudo diria que nenhuma idade falta. Rode o laudo antes de qualquer análise."
+[exercicios.en]
+titulo = "The arrival report"
+pedido = "Every file that arrives gets a **one-row** report: the number of rows, the number of different `id` values and the number of forms without an age. In this file, a missing value is written as `-`."
+dica = "`count(*)` counts rows and `count(age)` counts only the filled ones. Declare the text for a missing value when you read."
+explica = "If the first two columns are equal, the `id` doesn't repeat. In the first data there are 4 rows and 3 ids: form 3 came twice. Without `nullstr`, the `-` would be text like any other, and the report would say that no age is missing. Run the report before any analysis."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+dia_1 = "loja,valor\nA,100\nB,50"
+dia_2 = "loja,valor\nA,120\nB,20"
+dia_3 = "loja,valor\nA,10"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("dia_1.csv").write_text(dia_1, encoding="utf-8")
+Path("dia_2.csv").write_text(dia_2, encoding="utf-8")
+Path("dia_3.csv").write_text(dia_3, encoding="utf-8")
+
+consulta = """
+SELECT filename, sum(valor) AS total
+FROM read_csv('dia_*.csv', filename = true)
+GROUP BY filename
+ORDER BY filename;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+solucao = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+dia_1 = "loja,valor\nA,100\nB,50"
+dia_2 = "loja,valor\nA,120\nB,20"
+dia_3 = "loja,valor\nA,10"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("dia_1.csv").write_text(dia_1, encoding="utf-8")
+Path("dia_2.csv").write_text(dia_2, encoding="utf-8")
+Path("dia_3.csv").write_text(dia_3, encoding="utf-8")
+
+consulta = """
+WITH totais AS (
+    SELECT filename, sum(valor) AS total
+    FROM read_csv('dia_*.csv', filename = true)
+    GROUP BY filename
+)
+SELECT filename, total,
+       total - lag(total) OVER (ORDER BY filename) AS diferenca
+FROM totais
+ORDER BY filename;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+nomes = { "dia_1" = "day_1", "dia_2" = "day_2", "dia_3" = "day_3", "dia_" = "day_", "loja" = "shop", "diferenca" = "change", "totais" = "totals" }
+[[exercicios.casos]]
+espera = { resposta = '[("dia_1.csv", 150, None), ("dia_2.csv", 140, -10), ("dia_3.csv", 10, -130)]' }
+[[exercicios.casos]]
+da = { dia_2 = '"loja,valor\nA,150"' }
+espera = { resposta = '[("dia_1.csv", 150, None), ("dia_2.csv", 150, 0), ("dia_3.csv", 10, -140)]' }
+[[exercicios.casos]]
+da = { dia_1 = '"loja,valor\nA,0"', dia_3 = '"loja,valor\nA,140\nB,0"' }
+espera = { resposta = '[("dia_1.csv", 0, None), ("dia_2.csv", 140, 140), ("dia_3.csv", 140, 0)]' }
+[exercicios.pt]
+titulo = "Um arquivo menor do que o de ontem"
+pedido = "Mostre, para cada arquivo, o `total` e a `diferenca` para o arquivo **anterior**. O primeiro fica com `NULL`."
+dica = "Ponha o resumo por arquivo em uma CTE. Na consulta final, use `lag` na ordem de `filename`."
+explica = "O dia 3 caiu 130, e só a loja A mandou dados. Uma queda brusca costuma ser um arquivo incompleto, e não uma venda ruim. A ordem aqui é a do **texto** do nome: `dia_10` viria antes de `dia_2`. Nomes com a data no formato 2026-03-01 ordenam certo."
+[exercicios.en]
+titulo = "A file smaller than yesterday's"
+pedido = "Show, for each file, the `total` and the `change` from the **previous** file. The first one gets `NULL`."
+dica = "Put the summary per file in a CTE. In the final query, use `lag` in `filename` order."
+explica = "Day 3 fell by 130, and only shop A sent data. A sharp drop is usually an incomplete file, not poor sales. The order here is that of the name's **text**: `day_10` would come before `day_2`. Names with the date in the form 2026-03-01 sort correctly."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+pesagens = "lote,quilos\n1,12.5\n2,doze\n3,\n4,8\n5,9kg"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("pesagens.csv").write_text(pesagens, encoding="utf-8")
+
+consulta = """
+SELECT *
+FROM 'pesagens.csv';
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+solucao = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+pesagens = "lote,quilos\n1,12.5\n2,doze\n3,\n4,8\n5,9kg"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("pesagens.csv").write_text(pesagens, encoding="utf-8")
+
+consulta = """
+SELECT lote, quilos
+FROM read_csv('pesagens.csv', all_varchar = true)
+WHERE quilos IS NOT NULL
+  AND TRY_CAST(quilos AS DOUBLE) IS NULL
+ORDER BY lote;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+nomes = { "pesagens" = "weighings", "lote" = "batch", "doze" = "twelve" }
+[[exercicios.casos]]
+espera = { resposta = '[("2", "doze"), ("5", "9kg")]' }
+[[exercicios.casos]]
+da = { pesagens = '"lote,quilos\n1,3\n2,4.5"' }
+espera = { resposta = '[]' }
+[[exercicios.casos]]
+da = { pesagens = '"lote,quilos\n1,??\n2,\n3,1.000.5"' }
+espera = { resposta = '[("1", "??"), ("3", "1.000.5")]' }
+[exercicios.pt]
+titulo = "A lista para corrigir"
+pedido = "Alguém vai corrigir à mão as pesagens que não são números. Devolva `lote` e `quilos`, **como texto, do jeito que vieram**, só das linhas em que há algo escrito e isso não vira número. Ordene pelo lote."
+dica = "Leia tudo como texto com `all_varchar = true`. `TRY_CAST(quilos AS DOUBLE)` tenta converter e devolve `NULL` quando não consegue."
+explica = "Há três situações, e cada uma pede um destino: o número segue adiante, o vazio é ausência e o texto estranho vai para revisão. `CAST` sem `TRY` pararia na primeira linha ruim. Com o texto original na mão, quem corrige vê que `9kg` é 9, coisa que um `NULL` não contaria."
+[exercicios.en]
+titulo = "The list to correct"
+pedido = "Someone will correct by hand the weighings that aren't numbers. Return `batch` and `kilos`, **as text, the way they came**, only for rows where something is written and it doesn't turn into a number. Sort by batch."
+dica = "Read everything as text with `all_varchar = true`. `TRY_CAST(kilos AS DOUBLE)` tries to convert and returns `NULL` when it can't."
+explica = "There are three situations, and each needs its own destination: the number goes ahead, the blank is a missing value and the odd text goes to review. `CAST` without `TRY` would stop at the first bad row. With the original text to hand, whoever corrects it sees that `9kg` is 9, which a `NULL` wouldn't tell them."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+turno_1 = "linha,peças\nA,100\nB,sem dado\nA,20"
+turno_2 = "linha,peças\nB,70\nC,sem dado"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("turno_1.csv").write_text(turno_1, encoding="utf-8")
+Path("turno_2.csv").write_text(turno_2, encoding="utf-8")
+
+consulta = """
+SELECT *
+FROM 'turno_*.csv';
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+solucao = '''
+import os
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+turno_1 = "linha,peças\nA,100\nB,sem dado\nA,20"
+turno_2 = "linha,peças\nB,70\nC,sem dado"
+
+pasta = tempfile.TemporaryDirectory()
+os.chdir(pasta.name)
+Path("turno_1.csv").write_text(turno_1, encoding="utf-8")
+Path("turno_2.csv").write_text(turno_2, encoding="utf-8")
+
+consulta = """
+COPY (
+    SELECT linha, sum(peças) AS total
+    FROM read_csv('turno_*.csv', nullstr = 'sem dado')
+    GROUP BY linha
+) TO 'resumo.parquet';
+
+SELECT linha, total
+FROM 'resumo.parquet'
+ORDER BY linha;
+"""
+banco = duckdb.connect()
+resposta = banco.execute(consulta).fetchall()
+'''
+nomes = { "turno_1" = "shift_1", "turno_2" = "shift_2", "turno_" = "shift_", "linha" = "line_code", "peças" = "parts", "sem" = "no", "dado" = "data", "resumo" = "summary" }
+[[exercicios.casos]]
+espera = { resposta = '[("A", 120.0), ("B", 70.0), ("C", None)]', "banco.execute(\"SELECT linha, total FROM 'resumo.parquet' ORDER BY linha\").fetchall()" = '[("A", 120.0), ("B", 70.0), ("C", None)]', "banco.execute(\"SELECT count(*) FROM information_schema.tables\").fetchall()" = '[(0,)]' }
+[[exercicios.casos]]
+da = { turno_2 = '"linha,peças\nA,1\nB,2"' }
+espera = { resposta = '[("A", 121.0), ("B", 2.0)]', "banco.execute(\"SELECT linha, total FROM 'resumo.parquet' ORDER BY linha\").fetchall()" = '[("A", 121.0), ("B", 2.0)]' }
+[exercicios.pt]
+titulo = "Dos arquivos ao resumo"
+pedido = "A fábrica grava um CSV por turno e escreve `sem dado` quando o contador falha. Grave em `resumo.parquet` uma linha por `linha` de produção com o `total` de peças. Depois leia esse arquivo, em ordem de `linha`. **Não crie nenhuma tabela.**"
+dica = "Dois comandos: um `COPY (SELECT ...) TO 'resumo.parquet'` e um `SELECT` do arquivo novo. As opções de leitura vão dentro do `COPY`."
+explica = "Este é um pequeno pipeline: ler, limpar, resumir, gravar e conferir, sem servidor. A linha C ficou com total `NULL`, porque nunca houve medida, e isso é mais honesto do que zero. Rodar o programa de novo refaz o arquivo do começo, sem somar duas vezes."
+[exercicios.en]
+titulo = "From files to a summary"
+pedido = "The factory writes one CSV per shift and puts `no data` when the counter fails. Write to `summary.parquet` one row per production line (`line_code`) with the `total` number of parts. Then read that file, in `line_code` order. **Don't create any table.**"
+dica = "Two statements: a `COPY (SELECT ...) TO 'summary.parquet'` and a `SELECT` from the new file. The reading options go inside the `COPY`."
+explica = "This is a small pipeline: read, clean, summarise, write and check, with no server. Line C got a `NULL` total, because there was never a reading, and that is more honest than zero. Running the program again rebuilds the file from scratch, without adding twice."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2024, Day 1: Historian Hysteria"
+url = "https://adventofcode.com/2024/day/1"
+nivel = 2
+pt = "Salve a sua entrada como arquivo e leia as duas colunas com `read_csv`."
+en = "Save your input as a file and read the two columns with `read_csv`."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2021, Day 2: Dive!"
+url = "https://adventofcode.com/2021/day/2"
+nivel = 1
+pt = "Um arquivo com palavra e número separados por espaço: `delim` e `GROUP BY`."
+en = "A file with a word and a number separated by a space: `delim` and `GROUP BY`."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2018, Day 1: Chronal Calibration"
+url = "https://adventofcode.com/2018/day/1"
+nivel = 1
+pt = "Um número por linha, sem cabeçalho, como no exercício 8."
+en = "One number per line, with no header, as in exercise 8."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2016, Day 3: Squares With Three Sides"
+url = "https://adventofcode.com/2016/day/3"
+nivel = 2
+pt = "Três números por linha com espaços irregulares: confira o que foi deduzido."
+en = "Three numbers per line with uneven spaces: check what was detected."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2022, Day 4: Camp Cleanup"
+url = "https://adventofcode.com/2022/day/4"
+nivel = 2
+pt = "O CSV tem duas colunas de texto que ainda precisam ser partidas."
+en = "The CSV has two text columns that still need splitting."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Demographic Data Analyzer"
+url = "https://www.freecodecamp.org/learn/data-analysis-with-python/data-analysis-with-python-projects/demographic-data-analyzer"
+nivel = 3
+pt = "Um CSV de pessoas e nove perguntas. Responda antes com DuckDB. O projeto pede pandas, que é a próxima aula."
+en = "A CSV of people and nine questions. Answer them with DuckDB first. The project asks for pandas, which is the next lesson."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Page View Time Series Visualizer"
+url = "https://www.freecodecamp.org/learn/data-analysis-with-python/data-analysis-with-python-projects/page-view-time-series-visualizer"
+nivel = 3
+pt = "Faça com DuckDB a limpeza e o resumo por mês. O gráfico é a parte com pandas."
+en = "Do the cleaning and the monthly summary with DuckDB. The chart is the pandas part."
+
+[[katas]]
+plataforma = "freeCodeCamp"
+titulo = "Medical Data Visualizer"
+url = "https://www.freecodecamp.org/learn/data-analysis-with-python/data-analysis-with-python-projects/medical-data-visualizer"
+nivel = 3
+pt = "O CSV de exames: filtre e conte com DuckDB antes de desenhar."
+en = "The CSV of medical exams: filter and count with DuckDB before drawing."
+
+[[katas]]
+plataforma = "Rosalind"
+titulo = "Working with Files"
+url = "https://rosalind.info/problems/ini5/"
+nivel = 2
+pt = "Ler um arquivo de texto e ficar com as linhas pares: numere com `row_number`."
+en = "Read a text file and keep the even lines: number them with `row_number`."
+
+[[katas]]
+plataforma = "Rosalind"
+titulo = "Dictionaries"
+url = "https://rosalind.info/problems/ini6/"
+nivel = 2
+pt = "Contar palavras de um arquivo. Compare o dicionário com um `GROUP BY`."
+en = "Count the words in a file. Compare the dictionary with a `GROUP BY`."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "192. Word Frequency"
+url = "https://leetcode.com/problems/word-frequency/"
+nivel = 2
+pt = "O arquivo `words.txt` no terminal. Confira a resposta com DuckDB."
+en = "The file `words.txt` in the terminal. Check the answer with DuckDB."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "195. Tenth Line"
+url = "https://leetcode.com/problems/tenth-line/"
+nivel = 1
+pt = "Ler só a parte pedida de um arquivo, no terminal."
+en = "Read only the part you need from a file, in the terminal."

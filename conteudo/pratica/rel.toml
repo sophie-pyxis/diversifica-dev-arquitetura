@@ -1,0 +1,814 @@
+linguagem = "sql"
+
+[nomes]
+"nome" = "name"
+"dia" = "day"
+"curso" = "course"
+"cursos" = "courses"
+"alunos" = "students"
+"aluno_id" = "student_id"
+"curso_id" = "course_id"
+"matriculas" = "enrolments"
+"fichas" = "forms"
+"numero" = "number_id"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE fichas (numero INTEGER, nome VARCHAR);
+INSERT INTO fichas VALUES (1, 'Nina'), (2, 'Omar'), (3, 'Nina');
+'''
+inicio = '''
+CREATE TABLE socios (id INTEGER, nome VARCHAR);
+INSERT INTO socios SELECT numero, nome FROM fichas;
+SELECT id, nome FROM socios ORDER BY id;
+'''
+solucao = '''
+CREATE TABLE socios (id INTEGER PRIMARY KEY, nome VARCHAR);
+INSERT INTO socios SELECT numero, nome FROM fichas;
+SELECT id, nome FROM socios ORDER BY id;
+'''
+nomes = { "socios" = "members", "Outra" = "Other" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, "Nina"), (2, "Omar"), (3, "Nina")]', "INSERT OR IGNORE INTO socios VALUES (1, 'Outra')" = '[(0,)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM fichas WHERE numero = 1; INSERT INTO fichas VALUES (9, 'Outra');
+'''
+espera = { linhas = '[(2, "Omar"), (3, "Nina"), (9, "Outra")]', "INSERT OR IGNORE INTO socios VALUES (9, 'Outra')" = '[(0,)]' }
+[exercicios.pt]
+titulo = "Um número para cada sócio"
+pedido = "As fichas do clube foram copiadas para `socios`, mas nada impede dois sócios com o mesmo número. Faça de `id` a **chave primária**. A conferência tenta gravar um número repetido e espera que nenhuma linha entre."
+dica = "A garantia fica na definição da coluna, no `CREATE TABLE`."
+explica = "Há duas sócias chamadas Nina, e isso é permitido: o nome descreve, a chave identifica. A conferência usa `INSERT OR IGNORE`, que pula a linha recusada e devolve quantas entraram: zero. Sem chave nenhuma na tabela, o DuckDB nem aceita esse comando, porque não teria como saber o que é repetido."
+[exercicios.en]
+titulo = "A number for each member"
+pedido = "The club's forms were copied into `members`, but nothing prevents two members with the same number. Make `id` the **primary key**. The check tries to store a repeated number and expects no row to go in."
+dica = "The guarantee goes in the column's definition, in `CREATE TABLE`."
+explica = "There are two members called Nina, and that is allowed: the name describes, the key identifies. The check uses `INSERT OR IGNORE`, which skips the refused row and returns how many went in: zero. With no key at all on the table, DuckDB doesn't even accept that statement, because it would have no way to know what counts as repeated."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE autores (id INTEGER PRIMARY KEY, nome VARCHAR);
+INSERT INTO autores VALUES (1, 'Conceição'), (2, 'Machado');
+CREATE TABLE lista (id INTEGER, titulo VARCHAR, autor INTEGER);
+INSERT INTO lista VALUES (10, 'Olhos', 1), (11, 'Dom', 2), (12, 'Becos', 1);
+'''
+inicio = '''
+CREATE TABLE livros (
+    id INTEGER PRIMARY KEY,
+    titulo VARCHAR,
+    autor_id INTEGER
+);
+INSERT INTO livros SELECT id, titulo, autor FROM lista;
+SELECT l.titulo, a.nome
+FROM livros AS l
+JOIN autores AS a ON a.id = l.autor_id
+ORDER BY l.id;
+'''
+solucao = '''
+CREATE TABLE livros (
+    id INTEGER PRIMARY KEY,
+    titulo VARCHAR,
+    autor_id INTEGER REFERENCES autores (id)
+);
+INSERT INTO livros SELECT id, titulo, autor FROM lista;
+SELECT l.titulo, a.nome
+FROM livros AS l
+JOIN autores AS a ON a.id = l.autor_id
+ORDER BY l.id;
+'''
+nomes = { "a" = "a", "l" = "b", "autores" = "authors", "lista" = "booklist", "titulo" = "title", "autor" = "author_number", "livros" = "books", "autor_id" = "author_id", "Olhos" = "Eyes", "Becos" = "Alleys", "Dom" = "Lord", "Poemas" = "Poems" }
+[[exercicios.casos]]
+espera = { linhas = '[("Olhos", "Conceição"), ("Dom", "Machado"), ("Becos", "Conceição")]', "SELECT constraint_column_names FROM duckdb_constraints() WHERE constraint_type = 'FOREIGN KEY'" = '[(["autor_id"],)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO lista VALUES (13, 'Poemas', NULL);
+'''
+espera = { linhas = '[("Olhos", "Conceição"), ("Dom", "Machado"), ("Becos", "Conceição")]', "SELECT count(*) FROM livros" = '[(4,)]', "SELECT constraint_column_names FROM duckdb_constraints() WHERE constraint_type = 'FOREIGN KEY'" = '[(["autor_id"],)]' }
+[exercicios.pt]
+titulo = "O livro aponta para o autor"
+pedido = "A coluna `autor_id` guarda um número qualquer, e o banco aceitaria um autor 77 que não existe. Declare que ela é uma **chave estrangeira** para `autores`."
+dica = "Depois do tipo da coluna, escreva `REFERENCES` e a tabela com a coluna entre parênteses."
+explica = "No segundo teste entra um livro sem autor conhecido, e a chave estrangeira o aceita: ela recusa um número errado, e não a ausência de número. Para exigir um autor sempre, some `NOT NULL`. O livro sem autor está na tabela, mas não sai na lista, porque a junção interna o deixa de fora."
+[exercicios.en]
+titulo = "The book points to the author"
+pedido = "The `author_id` column stores any number, and the database would accept an author 77 who doesn't exist. Declare it as a **foreign key** to `authors`."
+dica = "After the column's type, write `REFERENCES` and the table with the column in brackets."
+explica = "In the second test a book with no known author goes in, and the foreign key accepts it: it refuses a wrong number, not a missing one. To require an author every time, add `NOT NULL`. The book without an author is in the table, but it isn't in the list, because the inner join leaves it out."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE atores (id INTEGER PRIMARY KEY, nome VARCHAR NOT NULL);
+CREATE TABLE pecas (id INTEGER PRIMARY KEY, titulo VARCHAR NOT NULL);
+CREATE TABLE elenco (ator_id INTEGER REFERENCES atores (id), peca_id INTEGER REFERENCES pecas (id), PRIMARY KEY (ator_id, peca_id));
+INSERT INTO atores VALUES (1, 'Lia'), (2, 'Moa'), (3, 'Noé');
+INSERT INTO pecas VALUES (10, 'Aurora'), (20, 'Maré');
+INSERT INTO elenco VALUES (1, 10), (1, 20), (2, 20);
+'''
+inicio = '''
+SELECT e.ator_id, e.peca_id
+FROM elenco AS e
+ORDER BY e.ator_id, e.peca_id;
+'''
+solucao = '''
+SELECT a.nome, p.titulo
+FROM elenco AS e
+JOIN atores AS a ON a.id = e.ator_id
+JOIN pecas AS p ON p.id = e.peca_id
+ORDER BY a.nome, p.titulo;
+'''
+nomes = { "a" = "a", "p" = "p", "e" = "c", "atores" = "actors", "pecas" = "plays", "titulo" = "title", "elenco" = "cast_list", "ator_id" = "actor_id", "peca_id" = "play_id", "Aurora" = "Dawn", "Maré" = "Tide" }
+[[exercicios.casos]]
+espera = { linhas = '[("Lia", "Aurora"), ("Lia", "Maré"), ("Moa", "Maré")]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO elenco VALUES (3, 10), (3, 20);
+'''
+espera = { linhas = '[("Lia", "Aurora"), ("Lia", "Maré"), ("Moa", "Maré"), ("Noé", "Aurora"), ("Noé", "Maré")]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM elenco;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "De números a nomes"
+pedido = "O elenco do teatro guarda só pares de números. Mostre o nome de cada ator e o `titulo` da peça, em ordem de nome e título."
+dica = "A tabela do meio aponta para as duas pontas. São duas junções, uma por chave."
+explica = "Saem tantas linhas quantas houver em `elenco`: as duas junções procuram por chave primária, que acha uma linha e nunca duas. Noé não aparece nos primeiros dados porque não está em peça nenhuma. Isso é uma resposta correta à pergunta \"quem atua em quê\"."
+[exercicios.en]
+titulo = "From numbers to names"
+pedido = "The theatre's cast list stores only pairs of numbers. Show each actor's name and the play's `title`, sorted by name and title."
+dica = "The table in the middle points to both ends. There are two joins, one per key."
+explica = "As many rows come out as there are in `cast_list`: both joins look up a primary key, which finds one row and never two. Noé doesn't appear in the first data because he isn't in any play. That is a correct answer to the question \"who acts in what\"."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE lista (pessoa INTEGER, oficina INTEGER);
+INSERT INTO lista VALUES (1, 10), (1, 20), (2, 10), (1, 10);
+'''
+inicio = '''
+CREATE TABLE inscricoes (
+    pessoa INTEGER,
+    oficina INTEGER
+);
+INSERT INTO inscricoes SELECT DISTINCT pessoa, oficina FROM lista;
+SELECT pessoa, oficina FROM inscricoes ORDER BY pessoa, oficina;
+'''
+solucao = '''
+CREATE TABLE inscricoes (
+    pessoa INTEGER,
+    oficina INTEGER,
+    PRIMARY KEY (pessoa, oficina)
+);
+INSERT INTO inscricoes SELECT DISTINCT pessoa, oficina FROM lista;
+SELECT pessoa, oficina FROM inscricoes ORDER BY pessoa, oficina;
+'''
+nomes = { "lista" = "signup_sheet", "pessoa" = "person", "oficina" = "workshop", "inscricoes" = "signups" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 10), (1, 20), (2, 10)]', "INSERT OR IGNORE INTO inscricoes VALUES (1, 10)" = '[(0,)]', "INSERT OR IGNORE INTO inscricoes VALUES (2, 20)" = '[(1,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO lista VALUES (3, 10), (3, 10);
+'''
+espera = { linhas = '[(1, 10), (1, 20), (2, 10), (3, 10)]', "INSERT OR IGNORE INTO inscricoes VALUES (3, 10)" = '[(0,)]', "INSERT OR IGNORE INTO inscricoes VALUES (3, 20)" = '[(1,)]' }
+[exercicios.pt]
+titulo = "A mesma pessoa, duas oficinas"
+pedido = "Uma pessoa pode fazer várias oficinas, e uma oficina recebe várias pessoas. O que não pode é a **mesma** pessoa se inscrever duas vezes na **mesma** oficina. Ponha essa regra na tabela."
+dica = "A chave é o par. Ela vai em uma linha própria, depois das colunas: `PRIMARY KEY (coluna, coluna)`."
+explica = "A conferência tenta os dois casos: repetir um par (entra 0) e formar um par novo com uma pessoa já conhecida (entra 1). O `DISTINCT` limpou a lista de hoje. A chave impede a repetição de amanhã. Uma coisa não substitui a outra."
+[exercicios.en]
+titulo = "The same person, two workshops"
+pedido = "A person may take several workshops, and a workshop takes several people. What can't happen is the **same** person signing up twice for the **same** workshop. Put that rule in the table."
+dica = "The key is the pair. It goes on a line of its own, after the columns: `PRIMARY KEY (column, column)`."
+explica = "The check tries both cases: repeating a pair (0 go in) and forming a new pair with a person already known (1 goes in). `DISTINCT` cleaned up today's sheet. The key prevents tomorrow's repeat. One doesn't replace the other."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE tutores (id INTEGER PRIMARY KEY, nome VARCHAR NOT NULL);
+INSERT INTO tutores VALUES (1, 'Rui'), (2, 'Sol'), (3, 'Téo');
+CREATE TABLE cadastro (animal INTEGER, nome VARCHAR, tutor INTEGER);
+INSERT INTO cadastro VALUES (100, 'Bidu', 1), (101, 'Mel', 1), (102, 'Pipa', 2);
+'''
+inicio = '''
+CREATE TABLE animais (
+    id INTEGER PRIMARY KEY,
+    nome VARCHAR
+);
+INSERT INTO animais SELECT animal, nome FROM cadastro;
+SELECT nome, 0 AS qtd FROM tutores ORDER BY nome;
+'''
+solucao = '''
+CREATE TABLE animais (
+    id INTEGER PRIMARY KEY,
+    nome VARCHAR,
+    tutor_id INTEGER REFERENCES tutores (id)
+);
+INSERT INTO animais SELECT animal, nome, tutor FROM cadastro;
+SELECT t.nome, count(a.id) AS qtd
+FROM tutores AS t
+LEFT JOIN animais AS a ON a.tutor_id = t.id
+GROUP BY t.id, t.nome
+ORDER BY t.nome;
+'''
+nomes = { "t" = "o", "a" = "p", "tutores" = "owners", "cadastro" = "register", "animal" = "pet_number", "tutor" = "owner_number", "animais" = "pets", "tutor_id" = "owner_id", "qtd" = "qty" }
+[[exercicios.casos]]
+espera = { linhas = '[("Rui", 2), ("Sol", 1), ("Téo", 0)]', "SELECT constraint_column_names FROM duckdb_constraints() WHERE constraint_type = 'FOREIGN KEY'" = '[(["tutor_id"],)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO cadastro VALUES (103, 'Zeca', 3), (104, 'Lua', NULL);
+'''
+espera = { linhas = '[("Rui", 2), ("Sol", 1), ("Téo", 1)]', "SELECT count(*) FROM animais WHERE tutor_id IS NULL" = '[(1,)]' }
+[exercicios.pt]
+titulo = "De que lado fica a ligação?"
+pedido = "Na clínica, cada animal tem um tutor, e um tutor pode ter vários animais. Guarde essa relação com uma chave estrangeira chamada `tutor_id` e mostre `nome` e `qtd` de animais de **cada** tutor, inclusive quem não tem nenhum."
+dica = "A chave estrangeira mora no lado \"muitos\". Na carga, traga também a coluna `tutor` do cadastro."
+explica = "Se a ligação ficasse em `tutores`, Rui precisaria de uma coluna para Bidu e outra para Mel, e o terceiro animal não caberia. Do lado \"muitos\" há sempre um valor só para guardar. A lista do tutor não fica gravada em lugar nenhum: ela é calculada na hora da pergunta."
+[exercicios.en]
+titulo = "Which side holds the link?"
+pedido = "At the clinic, each pet has one owner, and an owner may have several pets. Store that relationship with a foreign key called `owner_id` and show the `name` and `qty` of pets for **each** owner, including anyone with none."
+dica = "The foreign key lives on the \"many\" side. When you load the data, bring the `owner_number` column from the register as well."
+explica = "If the link sat in `owners`, Rui would need one column for Bidu and another for Mel, and a third pet wouldn't fit. On the \"many\" side there is always a single value to store. The owner's list isn't stored anywhere: it is worked out when you ask."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE fichas (numero INTEGER, email VARCHAR);
+INSERT INTO fichas VALUES (1, 'ana@exemplo.org'), (2, 'bia@exemplo.org');
+'''
+inicio = '''
+CREATE TABLE contas (
+    id INTEGER PRIMARY KEY,
+    email VARCHAR
+);
+INSERT INTO contas SELECT numero, email FROM fichas;
+SELECT id, email FROM contas ORDER BY id;
+'''
+solucao = '''
+CREATE TABLE contas (
+    id INTEGER PRIMARY KEY,
+    email VARCHAR NOT NULL UNIQUE
+);
+INSERT INTO contas SELECT numero, email FROM fichas;
+SELECT id, email FROM contas ORDER BY id;
+'''
+nomes = { "contas" = "accounts", "exemplo" = "example" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, "ana@exemplo.org"), (2, "bia@exemplo.org")]', "INSERT OR IGNORE INTO contas VALUES (50, 'ana@exemplo.org')" = '[(0,)]', "SELECT is_nullable FROM information_schema.columns WHERE table_name = 'contas' ORDER BY column_name" = '[("NO",), ("NO",)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE fichas SET email = 'caio@exemplo.org' WHERE numero = 1;
+'''
+espera = { linhas = '[(1, "caio@exemplo.org"), (2, "bia@exemplo.org")]', "INSERT OR IGNORE INTO contas VALUES (50, 'caio@exemplo.org')" = '[(0,)]', "INSERT OR IGNORE INTO contas VALUES (51, 'ana@exemplo.org')" = '[(1,)]' }
+[exercicios.pt]
+titulo = "Um e-mail, uma conta"
+pedido = "A chave da conta é um número sem significado, e o e-mail pode mudar. Mesmo assim, duas contas não podem ter o **mesmo** e-mail, e toda conta precisa de um. Acrescente as duas regras à coluna `email`."
+dica = "`UNIQUE` proíbe a repetição e `NOT NULL` proíbe a ausência. As duas podem vir juntas depois do tipo."
+explica = "Por que não usar o e-mail como chave primária? Porque ele seria copiado em cada tabela que aponta para a conta, e trocá-lo exigiria mudar todas. Com o número, a troca acontece em uma linha. `UNIQUE` sozinho aceitaria várias contas sem e-mail, porque um `NULL` não é igual a outro."
+[exercicios.en]
+titulo = "One email, one account"
+pedido = "The account's key is a number without meaning, and the email can change. Even so, two accounts can't have the **same** email, and every account needs one. Add both rules to the `email` column."
+dica = "`UNIQUE` forbids repeats and `NOT NULL` forbids missing values. Both can go together after the type."
+explica = "Why not use the email as the primary key? Because it would be copied into every table that points to the account, and changing it would mean changing them all. With the number, the change happens in one row. `UNIQUE` alone would accept several accounts with no email, because one `NULL` isn't equal to another."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE pedidos (id INTEGER PRIMARY KEY);
+INSERT INTO pedidos VALUES (1), (2);
+CREATE TABLE produtos (id INTEGER PRIMARY KEY, preco INTEGER);
+INSERT INTO produtos VALUES (10, 5), (20, 8);
+CREATE TABLE papel (pedido INTEGER, produto INTEGER, vezes INTEGER);
+INSERT INTO papel VALUES (1, 10, 3), (1, 20, 1), (2, 20, 2);
+'''
+inicio = '''
+CREATE TABLE itens (
+    pedido_id INTEGER REFERENCES pedidos (id),
+    produto_id INTEGER REFERENCES produtos (id),
+    PRIMARY KEY (pedido_id, produto_id)
+);
+INSERT INTO itens SELECT pedido, produto FROM papel;
+SELECT i.pedido_id, sum(p.preco) AS total
+FROM itens AS i
+JOIN produtos AS p ON p.id = i.produto_id
+GROUP BY i.pedido_id
+ORDER BY i.pedido_id;
+'''
+solucao = '''
+CREATE TABLE itens (
+    pedido_id INTEGER REFERENCES pedidos (id),
+    produto_id INTEGER REFERENCES produtos (id),
+    qtd INTEGER NOT NULL,
+    PRIMARY KEY (pedido_id, produto_id)
+);
+INSERT INTO itens SELECT pedido, produto, vezes FROM papel;
+SELECT i.pedido_id, sum(p.preco * i.qtd) AS total
+FROM itens AS i
+JOIN produtos AS p ON p.id = i.produto_id
+GROUP BY i.pedido_id
+ORDER BY i.pedido_id;
+'''
+nomes = { "i" = "i", "p" = "p", "pedidos" = "orders", "produtos" = "products", "preco" = "price", "papel" = "paper", "pedido" = "order_number", "produto" = "product_number", "vezes" = "times", "itens" = "items", "pedido_id" = "order_id", "produto_id" = "product_id", "qtd" = "qty", "total" = "total" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 23), (2, 16)]', "SELECT sum(qtd) FROM itens" = '[(6,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO papel VALUES (2, 10, 10);
+'''
+espera = { linhas = '[(1, 23), (2, 66)]', "SELECT sum(qtd) FROM itens" = '[(16,)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM papel WHERE pedido = 1;
+'''
+espera = { linhas = '[(2, 16)]', "SELECT sum(qtd) FROM itens" = '[(2,)]' }
+[exercicios.pt]
+titulo = "A ligação também tem dados"
+pedido = "O pedido 1 levou **três** unidades do produto 10, e a tabela `itens` não tem onde guardar isso. Acrescente a coluna `qtd`, obrigatória, traga o valor de `vezes` e corrija o total de cada pedido."
+dica = "A quantidade não é do pedido nem do produto: é do par. Ela entra na tabela de ligação e multiplica o preço."
+explica = "Quando você não sabe onde pôr uma coluna, pergunte de quem é o fato. O preço de tabela é do produto. A quantidade só existe quando os dois se encontram. Uma tabela de ligação com dados próprios costuma ganhar nome de coisa, como item, matrícula ou contrato."
+[exercicios.en]
+titulo = "The link has data too"
+pedido = "Order 1 took **three** units of product 10, and the `items` table has nowhere to store that. Add the column `qty`, required, bring in the value from `times` and correct each order's total."
+dica = "The quantity doesn't belong to the order or to the product: it belongs to the pair. It goes in the linking table and multiplies the price."
+explica = "When you don't know where to put a column, ask whose fact it is. The list price belongs to the product. The quantity exists only where the two meet. A linking table with data of its own usually earns the name of a thing, such as item, enrolment or contract."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE novas (aluno INTEGER, nome VARCHAR, curso VARCHAR);
+INSERT INTO novas VALUES (7, 'Rosa', 'canto'), (8, 'Saul', 'flauta');
+'''
+inicio = '''
+CREATE TABLE alunos (id INTEGER PRIMARY KEY, nome VARCHAR NOT NULL);
+CREATE TABLE matriculas (aluno_id INTEGER REFERENCES alunos (id), curso VARCHAR);
+INSERT INTO matriculas SELECT aluno, curso FROM novas;
+INSERT INTO alunos SELECT DISTINCT aluno, nome FROM novas;
+SELECT a.nome, m.curso
+FROM matriculas AS m
+JOIN alunos AS a ON a.id = m.aluno_id
+ORDER BY a.nome, m.curso;
+'''
+solucao = '''
+CREATE TABLE alunos (id INTEGER PRIMARY KEY, nome VARCHAR NOT NULL);
+CREATE TABLE matriculas (aluno_id INTEGER REFERENCES alunos (id), curso VARCHAR);
+INSERT INTO alunos SELECT DISTINCT aluno, nome FROM novas;
+INSERT INTO matriculas SELECT aluno, curso FROM novas;
+SELECT a.nome, m.curso
+FROM matriculas AS m
+JOIN alunos AS a ON a.id = m.aluno_id
+ORDER BY a.nome, m.curso;
+'''
+nomes = { "novas" = "new_forms", "aluno" = "student", "canto" = "dance", "flauta" = "flute", "violão" = "guitar", "m" = "e", "a" = "s" }
+[[exercicios.casos]]
+espera = { linhas = '[("Rosa", "canto"), ("Saul", "flauta")]', "SELECT count(*) FROM duckdb_constraints() WHERE constraint_type = 'FOREIGN KEY'" = '[(1,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO novas VALUES (7, 'Rosa', 'violão');
+'''
+espera = { linhas = '[("Rosa", "canto"), ("Rosa", "violão"), ("Saul", "flauta")]', "SELECT count(*) FROM alunos" = '[(2,)]' }
+[exercicios.pt]
+titulo = "A matrícula chegou antes da aluna"
+pedido = "A carga para com `Constraint Error`: a chave 7 não existe em `alunos`. Conserte **sem tirar** a chave estrangeira."
+dica = "O banco lê de cima para baixo. No momento da matrícula, quem ainda não foi gravado?"
+explica = "Primeiro as entidades, depois as ligações. Para apagar, a ordem é a contrária: primeiro as ligações. Quando há muitas tabelas, desenhe as setas das chaves estrangeiras e carregue a partir de quem não aponta para ninguém. É a mesma ordem que uma ferramenta de carga precisa seguir."
+[exercicios.en]
+titulo = "The enrolment arrived before the student"
+pedido = "The load stops with a `Constraint Error`: key 7 doesn't exist in `students`. Fix it **without removing** the foreign key."
+dica = "The database reads from top to bottom. When the enrolment goes in, who hasn't been stored yet?"
+explica = "Entities first, links afterwards. To delete, the order is the opposite: links first. When there are many tables, draw the arrows of the foreign keys and load starting from whatever points to nothing. It is the same order that a loading tool has to follow."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE papel (medico INTEGER, sala INTEGER, turno VARCHAR);
+INSERT INTO papel VALUES (1, 5, 'manhã'), (1, 6, 'tarde'), (2, 5, 'tarde');
+'''
+inicio = '''
+CREATE TABLE plantoes (
+    medico INTEGER PRIMARY KEY,
+    sala INTEGER,
+    turno VARCHAR
+);
+INSERT INTO plantoes SELECT medico, sala, turno FROM papel;
+SELECT medico, count(*) AS plantoes FROM plantoes GROUP BY medico ORDER BY medico;
+'''
+solucao = '''
+CREATE TABLE plantoes (
+    medico INTEGER,
+    sala INTEGER,
+    turno VARCHAR,
+    PRIMARY KEY (medico, turno)
+);
+INSERT INTO plantoes SELECT medico, sala, turno FROM papel;
+SELECT medico, count(*) AS plantoes FROM plantoes GROUP BY medico ORDER BY medico;
+'''
+nomes = { "papel" = "paper", "medico" = "doctor", "sala" = "room", "turno" = "shift", "manhã" = "morning", "tarde" = "afternoon", "noite" = "evening", "plantoes" = "duties" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 2), (2, 1)]', "INSERT OR IGNORE INTO plantoes VALUES (1, 9, 'manhã')" = '[(0,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO papel VALUES (2, 5, 'noite'), (2, 6, 'manhã');
+'''
+espera = { linhas = '[(1, 2), (2, 3)]', "INSERT OR IGNORE INTO plantoes VALUES (2, 9, 'noite')" = '[(0,)]', "INSERT OR IGNORE INTO plantoes VALUES (1, 5, 'noite')" = '[(1,)]' }
+[exercicios.pt]
+titulo = "Chave apertada demais"
+pedido = "A escala do posto não carrega: a médica 1 tem dois plantões, e a chave só aceita um. A regra verdadeira é: **no mesmo turno, uma pessoa está em uma sala só**. Conserte a chave."
+dica = "Leia a regra e procure o que não pode se repetir junto: a pessoa e o turno."
+explica = "Uma chave é uma frase sobre o mundo. `medico` diz \"cada pessoa tem um plantão\". O trio inteiro diria \"a mesma linha não se repete\" e deixaria a médica 1 em duas salas pela manhã. O par `(medico, turno)` diz a regra certa. Escreva a frase antes de escrever a chave."
+[exercicios.en]
+titulo = "A key that is too tight"
+pedido = "The clinic's schedule won't load: doctor 1 has two duties, and the key accepts only one. The real rule is: **in the same shift, a person is in one room only**. Fix the key."
+dica = "Read the rule and look for what can't repeat together: the person and the shift."
+explica = "A key is a sentence about the world. `doctor` says \"each person has one duty\". The whole trio would say \"the same row doesn't repeat\" and would let doctor 1 be in two rooms in the morning. The pair `(doctor, shift)` states the right rule. Write the sentence before you write the key."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome VARCHAR);
+INSERT INTO clientes VALUES (1, 'Ada'), (2, 'Beto');
+CREATE TABLE arquivo (pedido INTEGER, cliente INTEGER);
+INSERT INTO arquivo VALUES (100, 1), (101, 2), (102, 9), (103, 1);
+'''
+inicio = '''
+CREATE TABLE pedidos (
+    id INTEGER PRIMARY KEY,
+    cliente_id INTEGER REFERENCES clientes (id)
+);
+INSERT INTO pedidos
+SELECT pedido, cliente FROM arquivo;
+SELECT id, cliente_id FROM pedidos ORDER BY id;
+'''
+solucao = '''
+CREATE TABLE pedidos (
+    id INTEGER PRIMARY KEY,
+    cliente_id INTEGER REFERENCES clientes (id)
+);
+CREATE TABLE orfaos AS
+SELECT a.pedido, a.cliente
+FROM arquivo AS a
+LEFT JOIN clientes AS c ON c.id = a.cliente
+WHERE c.id IS NULL;
+INSERT INTO pedidos
+SELECT a.pedido, a.cliente
+FROM arquivo AS a
+JOIN clientes AS c ON c.id = a.cliente;
+SELECT id, cliente_id FROM pedidos ORDER BY id;
+'''
+nomes = { "clientes" = "customers", "arquivo" = "old_file", "pedido" = "order_number", "cliente" = "customer", "pedidos" = "orders", "cliente_id" = "customer_id", "orfaos" = "orphans", "a" = "f", "c" = "c" }
+[[exercicios.casos]]
+espera = { linhas = '[(100, 1), (101, 2), (103, 1)]', "SELECT pedido, cliente FROM orfaos ORDER BY pedido" = '[(102, 9)]', "SELECT count(*) FROM duckdb_constraints() WHERE constraint_type = 'FOREIGN KEY'" = '[(1,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO arquivo VALUES (104, 8);
+'''
+espera = { linhas = '[(100, 1), (101, 2), (103, 1)]', "SELECT pedido, cliente FROM orfaos ORDER BY pedido" = '[(102, 9), (104, 8)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM arquivo WHERE cliente = 9;
+'''
+espera = { linhas = '[(100, 1), (101, 2), (103, 1)]', "SELECT pedido, cliente FROM orfaos ORDER BY pedido" = '[]' }
+[exercicios.pt]
+titulo = "O pedido sem dono"
+pedido = "Uma linha do arquivo antigo aponta para o cliente 9, que não existe, e a carga inteira para. Carregue em `pedidos` só o que tem cliente e guarde o resto em uma tabela `orfaos`, com as colunas `pedido` e `cliente`. A chave estrangeira fica."
+dica = "Para os órfãos, `LEFT JOIN` com `clientes` e `IS NULL`. Para os bons, a junção interna. `CREATE TABLE ... AS SELECT ...` guarda um resultado como tabela."
+explica = "Repare que o banco recusou as quatro linhas, e não só a ruim: um comando entra inteiro ou não entra. Separar os órfãos mantém o serviço andando sem esconder o problema. Descartá-los calado seria perder um pedido de verdade. A soma das duas tabelas precisa dar a quantidade de linhas do arquivo."
+[exercicios.en]
+titulo = "The order with no owner"
+pedido = "One row of the old file points to customer 9, who doesn't exist, and the whole load stops. Load into `orders` only what has a customer and keep the rest in a table called `orphans`, with the columns `order_number` and `customer`. The foreign key stays."
+dica = "For the orphans, `LEFT JOIN` with `customers` and `IS NULL`. For the good ones, the inner join. `CREATE TABLE ... AS SELECT ...` stores a result as a table."
+explica = "Notice that the database refused all four rows, not only the bad one: a statement goes in whole or not at all. Setting the orphans aside keeps the service running without hiding the problem. Dropping them in silence would lose a real order. The two tables together must add up to the number of rows in the file."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE medicos (id INTEGER PRIMARY KEY, nome VARCHAR);
+INSERT INTO medicos VALUES (1, 'Ana'), (2, 'Ana'), (3, 'Davi');
+CREATE TABLE consultas (id INTEGER PRIMARY KEY, medico_id INTEGER REFERENCES medicos (id), medico_nome VARCHAR);
+INSERT INTO consultas VALUES (1, 1, 'Ana'), (2, 2, 'Ana'), (3, 1, 'Ana'), (4, 3, 'Davi');
+'''
+inicio = '''
+SELECT m.nome, count(*) AS qtd
+FROM consultas AS c
+JOIN medicos AS m ON m.nome = c.medico_nome
+GROUP BY m.nome
+ORDER BY m.nome;
+'''
+solucao = '''
+SELECT m.id, m.nome, count(c.id) AS qtd
+FROM medicos AS m
+LEFT JOIN consultas AS c ON c.medico_id = m.id
+GROUP BY m.id, m.nome
+ORDER BY m.id;
+'''
+nomes = { "m" = "d", "c" = "v", "medicos" = "doctors", "consultas" = "appointments", "medico_id" = "doctor_id", "medico_nome" = "doctor_name", "qtd" = "qty" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, "Ana", 2), (2, "Ana", 1), (3, "Davi", 1)]', colunas = '["id", "nome", "qtd"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO medicos VALUES (4, 'Davi');
+'''
+espera = { linhas = '[(1, "Ana", 2), (2, "Ana", 1), (3, "Davi", 1), (4, "Davi", 0)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM consultas WHERE medico_id = 1;
+'''
+espera = { linhas = '[(1, "Ana", 0), (2, "Ana", 1), (3, "Davi", 1)]' }
+[exercicios.pt]
+titulo = "Duas pessoas chamadas Ana"
+pedido = "O relatório junta pelo nome e diz que Ana fez 6 consultas. São duas médicas diferentes, com 3 consultas no total. Mostre `id`, `nome` e `qtd` de **cada** médico, em ordem de `id`, inclusive quem não atendeu."
+dica = "Junte pela chave, `medico_id`. Agrupe pelo `id` também, para não fundir as duas."
+explica = "O nome errou duas vezes: na junção, cada consulta de uma Ana achou as duas, e no agrupamento as duas viraram uma. A coluna `medico_nome` ainda é uma cópia que ficará velha se alguém corrigir o cadastro. Quando o relatório mostra nomes iguais, mostre também a chave, para que a pessoa saiba distinguir."
+[exercicios.en]
+titulo = "Two people called Ana"
+pedido = "The report joins by name and says that Ana had 6 appointments. They are two different doctors, with 3 appointments in total. Show the `id`, `name` and `qty` for **each** doctor, in `id` order, including anyone who saw nobody."
+dica = "Join by the key, `doctor_id`. Group by the `id` as well, so that you don't merge the two."
+explica = "The name went wrong twice: in the join, each appointment for one Ana found both, and in the grouping the two became one. The `doctor_name` column is also a copy that will go stale if someone corrects the register. When a report shows equal names, show the key too, so that people can tell them apart."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE pessoas (id INTEGER PRIMARY KEY, nome VARCHAR NOT NULL, chefe_id INTEGER REFERENCES pessoas (id));
+INSERT INTO pessoas VALUES (1, 'Vera', NULL);
+INSERT INTO pessoas VALUES (2, 'Wil', 1), (3, 'Xênia', 1);
+INSERT INTO pessoas VALUES (4, 'Yuri', 2);
+'''
+inicio = '''
+SELECT p.nome, p.chefe_id AS chefe
+FROM pessoas AS p
+ORDER BY p.nome;
+'''
+solucao = '''
+WITH equipes AS (
+    SELECT chefe_id, count(*) AS qtd
+    FROM pessoas
+    GROUP BY chefe_id
+)
+SELECT p.nome, c.nome AS chefe, coalesce(e.qtd, 0) AS equipe
+FROM pessoas AS p
+LEFT JOIN pessoas AS c ON c.id = p.chefe_id
+LEFT JOIN equipes AS e ON e.chefe_id = p.id
+ORDER BY p.nome;
+'''
+nomes = { "p" = "p", "c" = "b", "e" = "t", "chefe" = "boss", "pessoas" = "people", "chefe_id" = "boss_id", "equipes" = "teams", "equipe" = "team", "qtd" = "qty" }
+[[exercicios.casos]]
+espera = { linhas = '[("Vera", None, 2), ("Wil", "Vera", 1), ("Xênia", "Vera", 0), ("Yuri", "Wil", 0)]', colunas = '["nome", "chefe", "equipe"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO pessoas VALUES (5, 'Zoé', 4), (6, 'Abel', 1);
+'''
+espera = { linhas = '[("Abel", "Vera", 0), ("Vera", None, 3), ("Wil", "Vera", 1), ("Xênia", "Vera", 0), ("Yuri", "Wil", 1), ("Zoé", "Yuri", 0)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM pessoas WHERE id = 4;
+'''
+espera = { linhas = '[("Vera", None, 2), ("Wil", "Vera", 0), ("Xênia", "Vera", 0)]' }
+[exercicios.pt]
+titulo = "Quem chefia quem"
+pedido = "Chefe também é pessoa, e por isso `chefe_id` aponta para a **própria** tabela `pessoas`. Mostre `nome`, o **nome** de quem chefia em `chefe` e, em `equipe`, quantas pessoas respondem direto a ela. Vera não tem chefe e aparece com `NULL`; quem não chefia ninguém tem zero."
+dica = "Siga a chave nos dois sentidos: de `p.chefe_id` para o `id` do chefe, e do `id` da pessoa para quem aponta para ela. Conte a equipe em uma CTE."
+explica = "Criar uma tabela `chefes` obrigaria Wil a existir em duas, porque ele tem chefe e chefia Yuri. Chefiar é uma relação, e não um tipo de pessoa. Veja no preparo que as pessoas entram em três comandos: o DuckDB só aceita uma chefe que já esteja gravada antes do comando começar."
+[exercicios.en]
+titulo = "Who reports to whom"
+pedido = "A boss is a person too, which is why `boss_id` points to the `people` table **itself**. Show `name`, the boss's **name** in `boss` and, in `team`, how many people report directly to that person. Vera has no boss and appears with `NULL`; anyone who is nobody's boss has zero."
+dica = "Follow the key both ways: from `p.boss_id` to the boss's `id`, and from the person's `id` to whoever points to them. Count the team in a CTE."
+explica = "Creating a `bosses` table would force Wil to exist in both, because he has a boss and is Yuri's boss. Being a boss is a relationship, not a kind of person. See in the setup that the people go in with three statements: DuckDB only accepts a boss who is already stored before the statement starts."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE alunos (id INTEGER PRIMARY KEY, nome VARCHAR);
+INSERT INTO alunos VALUES (1, 'Ana'), (2, 'Bo'), (3, 'Cadu');
+CREATE TABLE cursos (id INTEGER PRIMARY KEY, nome VARCHAR, vagas INTEGER);
+INSERT INTO cursos VALUES (10, 'bordado', 2), (20, 'cerâmica', 3), (30, 'dança', 1);
+CREATE TABLE matriculas (aluno_id INTEGER REFERENCES alunos (id), curso_id INTEGER REFERENCES cursos (id), PRIMARY KEY (aluno_id, curso_id));
+INSERT INTO matriculas VALUES (1, 10), (2, 10), (3, 20);
+'''
+inicio = '''
+SELECT c.nome, c.vagas AS livres
+FROM cursos AS c
+JOIN matriculas AS m ON m.curso_id = c.id
+ORDER BY c.nome;
+'''
+solucao = '''
+SELECT c.nome, c.vagas - count(m.aluno_id) AS livres
+FROM cursos AS c
+LEFT JOIN matriculas AS m ON m.curso_id = c.id
+GROUP BY c.id, c.nome, c.vagas
+ORDER BY c.nome;
+'''
+nomes = { "m" = "e", "c" = "c", "vagas" = "places", "bordado" = "art", "cerâmica" = "ceramics", "dança" = "dance", "livres" = "places_left" }
+[[exercicios.casos]]
+espera = { linhas = '[("bordado", 0), ("cerâmica", 2), ("dança", 1)]', colunas = '["nome", "livres"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO matriculas VALUES (1, 30), (1, 20), (2, 20);
+'''
+espera = { linhas = '[("bordado", 0), ("cerâmica", 0), ("dança", 0)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM matriculas;
+'''
+espera = { linhas = '[("bordado", 2), ("cerâmica", 3), ("dança", 1)]' }
+[exercicios.pt]
+titulo = "Vagas livres"
+pedido = "Mostre `nome` e `livres`, a quantidade de vagas que ainda restam em **cada** curso, em ordem de nome. Curso sem matrícula tem todas as vagas livres."
+dica = "Parta de `cursos`, traga as matrículas sem perder curso nenhum e desconte a contagem."
+explica = "Não existe uma coluna \"vagas livres\" no modelo, de propósito. Ela é uma consequência das matrículas, e uma cópia gravada teria de ser atualizada a cada entrada e saída. Conte uma coluna da matrícula, e não `count(*)`: o curso sem ninguém contaria 1."
+[exercicios.en]
+titulo = "Places left"
+pedido = "Show `name` and `places_left`, the number of places still free on **each** course, in name order. A course with no enrolments has all its places free."
+dica = "Start from `courses`, bring in the enrolments without losing any course and subtract the count."
+explica = "There is no \"places left\" column in the model, on purpose. It follows from the enrolments, and a stored copy would have to be updated at every arrival and departure. Count a column from the enrolment, not `count(*)`: the course with nobody would count 1."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE leitores (id INTEGER PRIMARY KEY, nome VARCHAR);
+INSERT INTO leitores VALUES (1, 'Gil'), (2, 'Hana');
+CREATE TABLE livros (id INTEGER PRIMARY KEY, titulo VARCHAR);
+INSERT INTO livros VALUES (10, 'Atlas'), (20, 'Bestiário');
+CREATE TABLE caderno (leitor INTEGER, livro INTEGER, dia INTEGER);
+INSERT INTO caderno VALUES (1, 10, 3), (2, 10, 15), (1, 10, 40), (1, 20, 40);
+'''
+inicio = '''
+SELECT *
+FROM caderno;
+'''
+solucao = '''
+CREATE TABLE emprestimos (
+    leitor_id INTEGER REFERENCES leitores (id),
+    livro_id INTEGER REFERENCES livros (id),
+    dia INTEGER,
+    PRIMARY KEY (livro_id, dia)
+);
+INSERT INTO emprestimos SELECT leitor, livro, dia FROM caderno;
+SELECT l.titulo, count(e.dia) AS vezes
+FROM livros AS l
+LEFT JOIN emprestimos AS e ON e.livro_id = l.id
+GROUP BY l.id, l.titulo
+ORDER BY l.titulo;
+'''
+nomes = { "e" = "n", "leitores" = "readers", "livros" = "books", "titulo" = "title", "caderno" = "notebook", "leitor" = "reader", "livro" = "book", "emprestimos" = "loans", "leitor_id" = "reader_id", "livro_id" = "book_id", "vezes" = "times", "Bestiário" = "Bestiary", "l" = "b" }
+[[exercicios.casos]]
+espera = { linhas = '[("Atlas", 3), ("Bestiário", 1)]', "SELECT count(*) FROM duckdb_constraints() WHERE constraint_type = 'FOREIGN KEY'" = '[(2,)]', "INSERT OR IGNORE INTO emprestimos VALUES (2, 10, 3)" = '[(0,)]', "INSERT OR IGNORE INTO emprestimos VALUES (2, 10, 90)" = '[(1,)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM caderno WHERE livro = 20;
+'''
+espera = { linhas = '[("Atlas", 3), ("Bestiário", 0)]', "INSERT OR IGNORE INTO emprestimos VALUES (1, 10, 15)" = '[(0,)]' }
+[exercicios.pt]
+titulo = "O mesmo livro outra vez"
+pedido = "Passe o caderno para uma tabela `emprestimos`, com as colunas `leitor_id`, `livro_id` e `dia`, nesta ordem, e chaves estrangeiras para as duas pontas. A regra: há **um exemplar** de cada livro, e ele sai no máximo **uma vez por dia**. Depois mostre `titulo` e `vezes` de cada livro, em ordem de título, com zero para quem nunca saiu."
+dica = "Gil levou o Atlas duas vezes, então o par leitor e livro não serve de chave. Leia a regra: o que não pode se repetir junto?"
+explica = "A chave `(livro_id, dia)` diz a regra do exemplar único. Quando a relação acontece várias vezes, o tempo entra na chave, porque cada empréstimo é um acontecimento. Muitos sistemas dariam ao empréstimo um `id` próprio e deixariam esta regra em um `UNIQUE (livro_id, dia)`. Os dois desenhos valem, desde que a regra esteja escrita."
+[exercicios.en]
+titulo = "The same book again"
+pedido = "Move the notebook into a table called `loans`, with the columns `reader_id`, `book_id` and `day`, in that order, and foreign keys to both ends. The rule: there is **one copy** of each book, and it goes out at most **once a day**. Then show the `title` and `times` for each book, in title order, with zero for any that never went out."
+dica = "Gil borrowed the Atlas twice, so the pair of reader and book won't do as a key. Read the rule: what can't repeat together?"
+explica = "The key `(book_id, day)` states the rule of the single copy. When a relationship happens several times, time goes into the key, because each loan is an event. Many systems would give the loan its own `id` and put this rule in a `UNIQUE (book_id, day)`. Both designs work, as long as the rule is written down."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE planilha (aluno VARCHAR, curso VARCHAR);
+INSERT INTO planilha VALUES ('Nina', 'canto'), ('Nina', 'violão'), ('Omar', 'canto'), ('Nina', 'canto');
+'''
+inicio = '''
+SELECT *
+FROM planilha;
+'''
+solucao = '''
+CREATE TABLE alunos (id INTEGER PRIMARY KEY, nome VARCHAR NOT NULL);
+CREATE TABLE cursos (id INTEGER PRIMARY KEY, nome VARCHAR NOT NULL);
+CREATE TABLE matriculas (
+    aluno_id INTEGER REFERENCES alunos (id),
+    curso_id INTEGER REFERENCES cursos (id),
+    PRIMARY KEY (aluno_id, curso_id)
+);
+INSERT INTO alunos
+SELECT row_number() OVER (ORDER BY aluno), aluno
+FROM (SELECT DISTINCT aluno FROM planilha);
+INSERT INTO cursos
+SELECT row_number() OVER (ORDER BY curso), curso
+FROM (SELECT DISTINCT curso FROM planilha);
+INSERT INTO matriculas
+SELECT DISTINCT a.id, c.id
+FROM planilha AS p
+JOIN alunos AS a ON a.nome = p.aluno
+JOIN cursos AS c ON c.nome = p.curso;
+SELECT a.nome, c.nome AS curso
+FROM matriculas AS m
+JOIN alunos AS a ON a.id = m.aluno_id
+JOIN cursos AS c ON c.id = m.curso_id
+ORDER BY a.nome, c.nome;
+'''
+nomes = { "planilha" = "sheet", "aluno" = "student", "canto" = "dance", "violão" = "guitar", "flauta" = "flute", "p" = "p", "a" = "s", "c" = "c", "qtd" = "qty", "m" = "e" }
+[[exercicios.casos]]
+espera = { linhas = '[("Nina", "canto"), ("Nina", "violão"), ("Omar", "canto")]', "SELECT id, nome FROM alunos ORDER BY id" = '[(1, "Nina"), (2, "Omar")]', "SELECT count(*) FROM cursos" = '[(2,)]', "SELECT count(*) FROM matriculas" = '[(3,)]', "SELECT count(*) FROM duckdb_constraints() WHERE constraint_type = 'FOREIGN KEY'" = '[(2,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO planilha VALUES ('Lia', 'flauta'), ('Omar', 'violão');
+'''
+espera = { linhas = '[("Lia", "flauta"), ("Nina", "canto"), ("Nina", "violão"), ("Omar", "canto"), ("Omar", "violão")]', "SELECT id, nome FROM alunos ORDER BY id" = '[(1, "Lia"), (2, "Nina"), (3, "Omar")]', "SELECT count(*) FROM cursos" = '[(3,)]', "SELECT count(*) FROM matriculas" = '[(5,)]' }
+[exercicios.pt]
+titulo = "Da planilha ao modelo"
+pedido = "Transforme a planilha em três tabelas: `alunos` e `cursos`, com `id` e `nome`, e `matriculas`, com `aluno_id` e `curso_id`, chaves e tudo. Numere cada entidade a partir de 1, em ordem alfabética. Aqui cada nome é uma pessoa só. No fim, mostre o nome do aluno e o do curso, em ordem."
+dica = "`row_number() OVER (ORDER BY aluno)` sobre os nomes distintos cria os números. Para as matrículas, junte a planilha com as duas tabelas novas pelo nome, com `DISTINCT`."
+explica = "O nome serviu para fazer a ligação uma vez, na carga. Dali em diante quem liga é o número. Se a planilha tivesse duas Ninas diferentes, elas teriam virado uma, e nenhuma consulta conseguiria separá-las depois. Por isso, pergunte ao dono da planilha o que distingue uma pessoa da outra antes de carregar."
+[exercicios.en]
+titulo = "From spreadsheet to model"
+pedido = "Turn the sheet into three tables: `students` and `courses`, with `id` and `name`, and `enrolments`, with `student_id` and `course_id`, keys and all. Number each entity from 1, in alphabetical order. Here each name is a single person. At the end, show the student's name and the course's, in order."
+dica = "`row_number() OVER (ORDER BY student)` over the distinct names creates the numbers. For the enrolments, join the sheet to the two new tables by name, with `DISTINCT`."
+explica = "The name was used to make the link once, during the load. From then on, the number does the linking. If the sheet had two different Ninas, they would have become one, and no query could separate them afterwards. So ask the sheet's owner what tells one person from another before you load it."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Databases - Keys"
+url = "https://www.hackerrank.com/challenges/databases-keys/problem"
+nivel = 1
+pt = "Escolher a coluna que pode ser chave primária."
+en = "Choose the column that can be the primary key."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Database Normalization #3"
+url = "https://www.hackerrank.com/challenges/database-normalization-3/problem"
+nivel = 1
+pt = "Alunos e cursos: quantas tabelas pede uma relação de muitos para muitos?"
+en = "Students and courses: how many tables does a many-to-many relationship need?"
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Basics of Sets and Relations #7"
+url = "https://www.hackerrank.com/challenges/basics-of-sets-and-relational-algebra-7/problem"
+nivel = 1
+pt = "Prever quantas linhas saem de uma junção por chave."
+en = "Predict how many rows come out of a join by key."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Finding Products Matching All Selected Tags"
+url = "https://www.codewars.com/kata/67741444c77444b19e8b5223"
+nivel = 2
+pt = "Produto e etiqueta: muitos para muitos, consultado pela tabela de ligação."
+en = "Product and tag: many to many, queried through the linking table."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Relational division: Find all movies two actors cast in together"
+url = "https://www.codewars.com/kata/5817b124e7f4576fd00020a2"
+nivel = 3
+pt = "Filmes e atores, com a ligação no meio. Quem aparece nos dois lados?"
+en = "Films and actors, with the link in the middle. What appears on both sides?"
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Sibling Count based on Common Parent"
+url = "https://www.codewars.com/kata/650c5aa70b7009a1640c9596"
+nivel = 2
+pt = "Uma relação de cada criança com dois responsáveis."
+en = "A relationship between each child and two parents."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1068. Product Sales Analysis I"
+url = "https://leetcode.com/problems/product-sales-analysis-i/"
+nivel = 1
+pt = "Seguir a chave estrangeira da venda até o produto."
+en = "Follow the foreign key from the sale to the product."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1075. Project Employees I"
+url = "https://leetcode.com/problems/project-employees-i/"
+nivel = 1
+pt = "Projeto e pessoa ligados por uma tabela de chave dupla."
+en = "Project and person linked by a table with a two-column key."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1789. Primary Department for Each Employee"
+url = "https://leetcode.com/problems/primary-department-for-each-employee/"
+nivel = 2
+pt = "A ligação entre pessoa e departamento guarda um atributo próprio."
+en = "The link between person and department holds an attribute of its own."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1633. Percentage of Users Attended a Contest"
+url = "https://leetcode.com/problems/percentage-of-users-attended-a-contest/"
+nivel = 2
+pt = "A tabela de inscrições tem o par como chave primária."
+en = "The registration table has the pair as its primary key."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1731. The Number of Employees Which Report to Each Employee"
+url = "https://leetcode.com/problems/the-number-of-employees-which-report-to-each-employee/"
+nivel = 2
+pt = "Uma tabela que aponta para ela mesma, como no exercício 12."
+en = "A table that points to itself, as in exercise 12."

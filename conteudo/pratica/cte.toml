@@ -1,0 +1,896 @@
+linguagem = "sql"
+
+[nomes]
+"nome" = "name"
+"valor" = "amount"
+"total" = "total"
+"dia" = "day"
+"totais" = "totals"
+"vendas" = "sales"
+"mes" = "month_number"
+"maior" = "highest"
+"topo" = "top_total"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE vendas (dia INTEGER, valor INTEGER);
+INSERT INTO vendas VALUES (1, 80), (1, 40), (2, 60), (3, 100), (3, 5);
+'''
+inicio = '''
+SELECT t.dia, t.total
+FROM (
+    SELECT dia, sum(valor) AS total
+    FROM vendas
+    GROUP BY dia
+) AS t
+WHERE t.total >= 100
+ORDER BY t.dia;
+'''
+solucao = '''
+WITH totais AS (
+    SELECT dia, sum(valor) AS total
+    FROM vendas
+    GROUP BY dia
+)
+SELECT t.dia, t.total
+FROM totais AS t
+WHERE t.total >= 100
+ORDER BY t.dia;
+'''
+usa = ["WITH totais AS ("]
+evita = ["FROM ("]
+[[exercicios.casos]]
+espera = { linhas = '[(1, 120), (3, 105)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO vendas VALUES (2, 40), (4, 99);
+'''
+espera = { linhas = '[(1, 120), (2, 100), (3, 105)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM vendas;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Dê nome à etapa"
+pedido = "A consulta mostra os dias em que a padaria vendeu 100 ou mais, e o resultado já está certo. Reescreva-a para que a parte entre parênteses vire uma CTE: comece com `WITH totais AS (`, em maiúsculas, e não deixe nenhum `FROM (`."
+dica = "Recorte o que está entre parênteses, cole no alto depois de `WITH totais AS` e, embaixo, leia de `totais`."
+explica = "As duas formas devolvem as mesmas linhas. A diferença está na ordem de leitura: antes, o olho precisava entrar no meio da consulta e voltar. Trocar a escrita sem trocar o resultado se chama refatorar, e comparar as linhas de antes e de depois é a prova de que nada mudou."
+[exercicios.en]
+titulo = "Name the step"
+pedido = "The query shows the days when the bakery sold 100 or more, and the result is already right. Rewrite it so that the part in brackets becomes a CTE: start with `WITH totals AS (`, in capitals, and leave no `FROM (`."
+dica = "Cut what is inside the brackets, paste it at the top after `WITH totals AS` and, below, read from `totals`."
+explica = "Both forms return the same rows. The difference is the reading order: before, your eye had to dive into the middle of the query and come back. Changing how code is written without changing its result is called refactoring, and comparing the rows before and after is the proof that nothing changed."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE notas (aluno VARCHAR, nota INTEGER);
+INSERT INTO notas VALUES ('Ari', 5), ('Ari', 8), ('Bia', 4), ('Bia', 5), ('Cauê', 6);
+'''
+inicio = '''
+WITH medias AS (
+    SELECT aluno, avg(nota) AS media
+    FROM notas
+    GROUP BY aluno
+)
+SELECT aluno, nota
+FROM notas
+ORDER BY aluno;
+'''
+solucao = '''
+WITH medias AS (
+    SELECT aluno, avg(nota) AS media
+    FROM notas
+    GROUP BY aluno
+)
+SELECT aluno, media
+FROM medias
+WHERE media >= 6
+ORDER BY aluno;
+'''
+nomes = { "notas" = "marks", "aluno" = "student", "nota" = "mark", "medias" = "averages", "media" = "average" }
+[[exercicios.casos]]
+espera = { linhas = '[("Ari", 6.5), ("Cauê", 6.0)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO notas VALUES ('Bia', 9), ('Duda', NULL);
+'''
+espera = { linhas = '[("Ari", 6.5), ("Bia", 6.0), ("Cauê", 6.0)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM notas WHERE aluno <> 'Bia';
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "A etapa que ninguém usou"
+pedido = "A etapa `medias` está pronta, mas a consulta final lê a tabela `notas`. Use a etapa e mostre `aluno` e `media` só de quem tem média 6 ou mais."
+dica = "Na consulta final, troque a origem do `FROM`. O apelido `media` já é uma coluna, e o `WHERE` pode usá-lo."
+explica = "Depois que a média vira coluna de uma etapa, o filtro volta a ser um `WHERE` comum, e não um `HAVING`. Repare também que o banco aceitou uma etapa que ninguém lia, sem avisar. Ao revisar uma consulta longa, confira se cada nome criado no alto aparece de novo embaixo."
+[exercicios.en]
+titulo = "The step nobody used"
+pedido = "The `averages` step is ready, but the final query reads the `marks` table. Use the step and show `student` and `average` only for those with an average of 6 or more."
+dica = "In the final query, change where the `FROM` reads from. The alias `average` is already a column, and `WHERE` can use it."
+explica = "Once the average becomes a column of a step, the filter goes back to being an ordinary `WHERE`, not a `HAVING`. Notice too that the database accepted a step nobody read, without a warning. When you review a long query, check that every name created at the top appears again below."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE vendas (dia INTEGER, valor INTEGER);
+INSERT INTO vendas VALUES (1, 30), (1, 40), (2, 90), (3, 50);
+'''
+inicio = '''
+WITH totais AS (
+    SELECT dia, sum(valor) AS total
+    FROM vendas
+    GROUP BY dia
+)
+SELECT dia, total
+FROM totais
+ORDER BY dia;
+'''
+solucao = '''
+WITH totais AS (
+    SELECT dia, sum(valor) AS total
+    FROM vendas
+    GROUP BY dia
+),
+maior AS (
+    SELECT max(total) AS topo
+    FROM totais
+)
+SELECT t.dia, t.total
+FROM totais AS t
+JOIN maior AS m ON m.topo = t.total
+ORDER BY t.dia;
+'''
+nomes = { "m" = "h" }
+[[exercicios.casos]]
+espera = { linhas = '[(2, 90)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO vendas VALUES (3, 40);
+'''
+espera = { linhas = '[(2, 90), (3, 90)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM vendas;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "O melhor dia, com empate"
+pedido = "Mostre o dia de maior venda e o total dele. Se dois dias empatarem no topo, **os dois** aparecem. Crie uma segunda etapa, `maior`, que lê a primeira."
+dica = "Depois do `)` da primeira etapa vem uma vírgula e o nome da segunda, sem repetir `WITH`. Junte as duas pelo valor."
+explica = "Ordenar e pegar uma linha com `LIMIT 1` daria a mesma resposta até o dia do empate, e então esconderia um dos dois sem avisar. A etapa com o maior valor trata um, dois ou dez empatados do mesmo jeito. No terceiro teste, sem vendas, o resultado fica vazio, porque nada é igual a `NULL`."
+[exercicios.en]
+titulo = "The best day, with a tie"
+pedido = "Show the day with the highest sales and its total. If two days tie at the top, **both** appear. Create a second step, `highest`, that reads the first."
+dica = "After the `)` of the first step comes a comma and the name of the second, without repeating `WITH`. Join the two on the value."
+explica = "Sorting and taking one row with `LIMIT 1` would give the same answer until the day of a tie, and then it would hide one of the two without telling you. The step with the highest value treats one, two or ten tied days the same way. In the third test, with no sales, the result is empty, because nothing equals `NULL`."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE emprestimos (mes INTEGER, genero VARCHAR);
+INSERT INTO emprestimos VALUES (1, 'poesia'), (1, 'conto'), (1, 'conto'), (1, 'ensaio'), (2, 'conto'), (3, 'poesia'), (3, 'conto'), (3, 'ensaio');
+'''
+inicio = '''
+SELECT mes, count(*) AS qtd
+FROM emprestimos
+GROUP BY mes
+HAVING count(*) > 3
+ORDER BY mes;
+'''
+solucao = '''
+WITH totais AS (
+    SELECT mes, count(*) AS qtd
+    FROM emprestimos
+    GROUP BY mes
+),
+media AS (
+    SELECT avg(qtd) AS media
+    FROM totais
+)
+SELECT t.mes, t.qtd
+FROM totais AS t
+CROSS JOIN media AS m
+WHERE t.qtd > m.media
+ORDER BY t.mes;
+'''
+nomes = { "emprestimos" = "loans", "genero" = "genre", "poesia" = "poetry", "conto" = "fiction", "ensaio" = "essay", "qtd" = "qty", "media" = "average" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 4), (3, 3)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM emprestimos WHERE genero = 'ensaio';
+'''
+espera = { linhas = '[(1, 3)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM emprestimos WHERE mes <> 2;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Meses acima da média"
+pedido = "A biblioteca quer os meses com **mais empréstimos do que a média mensal**. Alguém escreveu 3 à mão no filtro. Calcule a média dentro da consulta e mostre `mes` e `qtd`."
+dica = "A média é sobre as contagens de cada mês. Faça uma etapa que conta e outra que tira `avg(qtd)` da primeira."
+explica = "A média dos três meses é 8 dividido por 3, perto de 2,67, e por isso março entra. Um número escrito à mão estava certo no dia em que alguém o digitou e envelhece calado. Com um mês só, ninguém fica acima da média, porque ela é igual ao próprio valor."
+[exercicios.en]
+titulo = "Months above average"
+pedido = "The library wants the months with **more loans than the monthly average**. Someone typed 3 by hand in the filter. Work out the average inside the query and show `month_number` and `qty`."
+dica = "The average is over the counts for each month. Write one step that counts and another that takes `avg(qty)` from the first."
+explica = "The average of the three months is 8 divided by 3, about 2.67, which is why March gets in. A number typed by hand was right on the day someone typed it, and it goes stale in silence. With a single month, nobody is above average, because the average equals the value itself."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE projetos (id INTEGER, nome VARCHAR);
+INSERT INTO projetos VALUES (1, 'Horta'), (2, 'Mural'), (3, 'Rádio');
+CREATE TABLE doacoes (projeto_id INTEGER, valor INTEGER);
+INSERT INTO doacoes VALUES (1, 100), (1, 50), (2, 80);
+CREATE TABLE gastos (projeto_id INTEGER, valor INTEGER);
+INSERT INTO gastos VALUES (1, 30), (1, 20), (2, 90), (3, 15);
+'''
+inicio = '''
+SELECT p.nome, sum(d.valor) - sum(g.valor) AS saldo
+FROM projetos AS p
+JOIN doacoes AS d ON d.projeto_id = p.id
+JOIN gastos AS g ON g.projeto_id = p.id
+GROUP BY p.nome
+ORDER BY p.nome;
+'''
+solucao = '''
+WITH entradas AS (
+    SELECT projeto_id, sum(valor) AS total
+    FROM doacoes
+    GROUP BY projeto_id
+),
+saidas AS (
+    SELECT projeto_id, sum(valor) AS total
+    FROM gastos
+    GROUP BY projeto_id
+)
+SELECT p.nome, coalesce(d.total, 0) - coalesce(g.total, 0) AS saldo
+FROM projetos AS p
+LEFT JOIN entradas AS d ON d.projeto_id = p.id
+LEFT JOIN saidas AS g ON g.projeto_id = p.id
+ORDER BY p.nome;
+'''
+nomes = { "p" = "p", "d" = "d", "g" = "e", "projetos" = "projects", "Horta" = "Garden", "Rádio" = "Radio", "doacoes" = "donations", "projeto_id" = "project_id", "gastos" = "expenses", "entradas" = "money_in", "saidas" = "money_out", "saldo" = "balance" }
+[[exercicios.casos]]
+espera = { linhas = '[("Horta", 100), ("Mural", -10), ("Rádio", -15)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO doacoes VALUES (3, 15), (2, 10);
+'''
+espera = { linhas = '[("Horta", 100), ("Mural", 0), ("Rádio", 0)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM gastos;
+'''
+espera = { linhas = '[("Horta", 150), ("Mural", 80), ("Rádio", 0)]' }
+[exercicios.pt]
+titulo = "Uma etapa para cada tabela"
+pedido = "Mostre o saldo de **todos** os projetos: doações menos gastos. Duas tabelas de muitos na mesma junção multiplicam linhas, e o projeto Rádio, sem doação, some. Resuma cada uma em uma etapa com nome."
+dica = "Crie `entradas` e `saidas`, cada uma com uma linha por projeto. Depois use `LEFT JOIN` e `coalesce`."
+explica = "É o mesmo cuidado da aula sobre junções que duplicam dinheiro, agora com nomes. Cada etapa pode ser rodada e conferida sozinha. Quem lê a consulta final vê `entradas` e `saidas` e entende a conta sem abrir as definições."
+[exercicios.en]
+titulo = "One step for each table"
+pedido = "Show the balance of **all** the projects: donations minus expenses. Two tables on the many side in the same join multiply rows, and the Radio project, with no donations, vanishes. Summarise each one in a named step."
+dica = "Create `money_in` and `money_out`, each with one row per project. Then use `LEFT JOIN` and `coalesce`."
+explica = "It is the same care as in the lesson on joins that duplicate money, now with names. Each step can be run and checked on its own. Whoever reads the final query sees `money_in` and `money_out` and understands the sum without opening the definitions."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE pedidos (cliente VARCHAR, dia INTEGER);
+INSERT INTO pedidos VALUES ('Lu', 1), ('Lu', 2), ('Max', 1), ('Nei', 2), ('Max', 3), ('Olga', 3), ('Nei', 3);
+'''
+inicio = '''
+SELECT dia, count(DISTINCT cliente) AS novos
+FROM pedidos
+GROUP BY dia
+ORDER BY dia;
+'''
+solucao = '''
+WITH estreias AS (
+    SELECT cliente, min(dia) AS dia
+    FROM pedidos
+    GROUP BY cliente
+)
+SELECT dia, count(*) AS novos
+FROM estreias
+GROUP BY dia
+ORDER BY dia;
+'''
+nomes = { "pedidos" = "orders", "cliente" = "customer", "estreias" = "first_orders", "novos" = "new_customers" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 2), (2, 1), (3, 1)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO pedidos VALUES ('Olga', 1), ('Pri', 4), ('Pri', 4);
+'''
+espera = { linhas = '[(1, 3), (2, 1), (4, 1)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM pedidos WHERE cliente <> 'Lu';
+'''
+espera = { linhas = '[(1, 1)]' }
+[exercicios.pt]
+titulo = "Clientes novos por dia"
+pedido = "Mostre quantos clientes fizeram o **primeiro** pedido em cada dia, na coluna `novos`. A consulta de partida conta quem pediu no dia, inclusive quem já era cliente."
+dica = "A primeira etapa acha o menor `dia` de cada cliente. A consulta final conta essas estreias por dia."
+explica = "São dois agrupamentos diferentes, um por cliente e outro por dia, e um `GROUP BY` só não dá conta dos dois. A soma da coluna `novos` é sempre igual à quantidade de clientes diferentes. Essa igualdade serve de teste. Repare ainda que um dia sem estreia não aparece na lista."
+[exercicios.en]
+titulo = "New customers per day"
+pedido = "Show how many customers placed their **first** order on each day, in the column `new_customers`. The starting query counts whoever ordered that day, including existing customers."
+dica = "The first step finds each customer's lowest `day`. The final query counts those first orders per day."
+explica = "These are two different groupings, one by customer and one by day, and a single `GROUP BY` can't do both. The sum of the `new_customers` column always equals the number of different customers. That equality works as a test. Notice too that a day with no first orders doesn't appear in the list."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE socios (id INTEGER, nome VARCHAR);
+INSERT INTO socios VALUES (1, 'Ana'), (2, 'Bo'), (3, 'Cris'), (4, 'Davi');
+CREATE TABLE treinos (socio_id INTEGER, dia INTEGER);
+INSERT INTO treinos VALUES (1, 1), (1, 2), (2, 1), (2, 5), (3, 4);
+'''
+inicio = '''
+SELECT socio_id, count(*) AS vezes
+FROM treinos
+GROUP BY socio_id
+ORDER BY socio_id;
+'''
+solucao = '''
+WITH contagem AS (
+    SELECT s.id, count(t.dia) AS vezes
+    FROM socios AS s
+    LEFT JOIN treinos AS t ON t.socio_id = s.id
+    GROUP BY s.id
+)
+SELECT vezes, count(*) AS pessoas
+FROM contagem
+GROUP BY vezes
+ORDER BY vezes;
+'''
+nomes = { "s" = "m", "t" = "w", "socios" = "members", "treinos" = "workouts", "socio_id" = "member_id", "contagem" = "counts", "vezes" = "times", "pessoas" = "people" }
+[[exercicios.casos]]
+espera = { linhas = '[(0, 1), (1, 1), (2, 2)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO treinos VALUES (4, 1), (4, 2);
+'''
+espera = { linhas = '[(1, 1), (2, 3)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM treinos;
+'''
+espera = { linhas = '[(0, 4)]' }
+[exercicios.pt]
+titulo = "Quantas pessoas treinaram quantas vezes"
+pedido = "A academia quer a distribuição: uma linha por quantidade de treinos (`vezes`) e quantas pessoas têm aquela quantidade (`pessoas`). Quem nunca treinou conta como zero."
+dica = "Primeiro conte os treinos de cada sócio, sem perder ninguém. Depois agrupe por essa contagem."
+explica = "Contar contagens é uma pergunta comum: quantos clientes compraram uma vez, duas, três. Ela mostra o que a média esconde. Aqui a média é 1,25 treino por pessoa, e nenhuma pessoa treinou 1,25 vez. A soma da coluna `pessoas` precisa dar a quantidade de sócios."
+[exercicios.en]
+titulo = "How many people trained how many times"
+pedido = "The gym wants the distribution: one row per number of workouts (`times`) and how many people have that number (`people`). Anyone who never trained counts as zero."
+dica = "First count each member's workouts, without losing anyone. Then group by that count."
+explica = "Counting counts is a common question: how many customers bought once, twice, three times. It shows what the average hides. Here the average is 1.25 workouts per person, and nobody trained 1.25 times. The sum of the `people` column must equal the number of members."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE corridas (motorista VARCHAR, km INTEGER);
+INSERT INTO corridas VALUES ('Aldo', 10), ('Aldo', 14), ('Bete', 40), ('Ciro', 3);
+'''
+inicio = '''
+WITH totais AS (
+    SELECT motorista, sum(km) AS total
+    FROM corridas
+    GROUP BY motorista
+)
+WITH geral AS (
+    SELECT sum(total) AS soma
+    FROM totais
+)
+SELECT t.motorista, t.total, g.soma
+FROM totais AS t
+CROSS JOIN geral AS g
+ORDER BY t.motorista;
+'''
+solucao = '''
+WITH totais AS (
+    SELECT motorista, sum(km) AS total
+    FROM corridas
+    GROUP BY motorista
+),
+geral AS (
+    SELECT sum(total) AS soma
+    FROM totais
+)
+SELECT t.motorista, t.total, g.soma
+FROM totais AS t
+CROSS JOIN geral AS g
+ORDER BY t.motorista;
+'''
+nomes = { "corridas" = "rides", "motorista" = "driver", "geral" = "overall", "soma" = "grand", "parte" = "part" }
+[[exercicios.casos]]
+espera = { linhas = '[("Aldo", 24, 67), ("Bete", 40, 67), ("Ciro", 3, 67)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO corridas VALUES ('Dora', 5), ('Bete', 1);
+'''
+espera = { linhas = '[("Aldo", 24, 73), ("Bete", 41, 73), ("Ciro", 3, 73), ("Dora", 5, 73)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM corridas WHERE motorista <> 'Ciro';
+'''
+espera = { linhas = '[("Ciro", 3, 3)]' }
+[exercicios.pt]
+titulo = "WITH duas vezes"
+pedido = "A consulta mostra os quilômetros de cada motorista ao lado do total da frota. Ela para com `syntax error`. Conserte sem mudar o que ela calcula."
+dica = "Olhe o que separa a primeira etapa da segunda. A palavra `WITH` aparece uma vez por comando."
+explica = "A mensagem aponta para o segundo `WITH`, e o problema está ali mesmo: depois da primeira etapa, o banco esperava uma vírgula ou a consulta final. O erro contrário também acontece: uma vírgula sobrando depois da última etapa. Nos dois casos, leia o que vem logo antes do ponto indicado."
+[exercicios.en]
+titulo = "WITH twice"
+pedido = "The query shows each driver's kilometres next to the fleet total. It stops with a `syntax error`. Fix it without changing what it calculates."
+dica = "Look at what separates the first step from the second. The word `WITH` appears once per statement."
+explica = "The message points at the second `WITH`, and that is where the problem is: after the first step, the database expected a comma or the final query. The opposite mistake happens too: a comma left over after the last step. In both cases, read what comes right before the spot it points to."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE ingressos (sessao VARCHAR, qtd INTEGER);
+INSERT INTO ingressos VALUES ('A', 20), ('A', 15), ('B', 50), ('C', 8);
+'''
+inicio = '''
+WITH totais AS (
+    SELECT sessao, sum(qtd) AS total
+    FROM ingressos
+    GROUP BY sessao
+)
+SELECT max(total) AS topo
+FROM totais;
+
+SELECT sessao, total
+FROM totais
+ORDER BY sessao;
+'''
+solucao = '''
+CREATE VIEW totais AS
+SELECT sessao, sum(qtd) AS total
+FROM ingressos
+GROUP BY sessao;
+
+SELECT max(total) AS topo
+FROM totais;
+
+SELECT sessao, total
+FROM totais
+ORDER BY sessao;
+'''
+nomes = { "ingressos" = "tickets", "sessao" = "showing", "qtd" = "qty" }
+[[exercicios.casos]]
+espera = { linhas = '[("A", 35), ("B", 50), ("C", 8)]', "SELECT max(total) FROM totais" = '[(50,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO ingressos VALUES ('C', 60), ('D', NULL);
+'''
+espera = { linhas = '[("A", 35), ("B", 50), ("C", 68), ("D", None)]', "SELECT max(total) FROM totais" = '[(68,)]' }
+[exercicios.pt]
+titulo = "Dois comandos, uma regra"
+pedido = "O cinema roda dois comandos seguidos, e o segundo não acha `totais`. A mesma soma vai servir a **vários** comandos, hoje e amanhã. Guarde-a no banco com o nome `totais` e deixe os dois `SELECT` como estão."
+dica = "Uma etapa acaba no ponto e vírgula. O que fica guardado no catálogo é uma view: `CREATE VIEW totais AS`."
+explica = "A view guarda a consulta, e não o resultado: se chegar um ingresso novo, a próxima leitura já o soma. A sessão D, no segundo teste, tem total `NULL`, e `max` a ignora. Views demais também atrapalham, porque ficam no banco depois que todos esquecem delas. Para uma consulta só, prefira a CTE."
+[exercicios.en]
+titulo = "Two statements, one rule"
+pedido = "The cinema runs two statements in a row, and the second can't find `totals`. The same sum will serve **several** statements, today and tomorrow. Store it in the database under the name `totals` and leave both `SELECT` statements as they are."
+dica = "A step ends at the semicolon. What stays in the catalogue is a view: `CREATE VIEW totals AS`."
+explica = "A view stores the query, not the result: if a new ticket arrives, the next read already adds it. Showing D, in the second test, has a `NULL` total, and `max` ignores it. Too many views get in the way as well, because they stay in the database after everyone has forgotten them. For a single query, prefer a CTE."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE avaliacoes (loja VARCHAR, estrelas INTEGER);
+INSERT INTO avaliacoes VALUES ('Centro', 5), ('Centro', 5), ('Centro', 4), ('Centro', 4), ('Praia', 1);
+'''
+inicio = '''
+WITH por_loja AS (
+    SELECT loja, avg(estrelas) AS media
+    FROM avaliacoes
+    GROUP BY loja
+)
+SELECT avg(media) AS media_geral
+FROM por_loja;
+'''
+solucao = '''
+WITH por_loja AS (
+    SELECT loja, sum(estrelas) AS soma, count(estrelas) AS qtd
+    FROM avaliacoes
+    GROUP BY loja
+)
+SELECT sum(soma) / sum(qtd) AS media_geral
+FROM por_loja;
+'''
+usa = ["por_loja"]
+nomes = { "avaliacoes" = "reviews", "loja" = "shop", "estrelas" = "stars", "Centro" = "Centre", "Praia" = "Beach", "por_loja" = "per_shop", "media" = "average", "media_geral" = "overall_average", "qtd" = "qty", "soma" = "summed" }
+[[exercicios.casos]]
+espera = { linhas = '[(3.8,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO avaliacoes VALUES ('Praia', 3), ('Praia', NULL), ('Praia', 2);
+'''
+espera = { linhas = '[(3.4285714285714284,)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM avaliacoes WHERE loja = 'Praia';
+'''
+espera = { linhas = '[(4.5,)]' }
+[exercicios.pt]
+titulo = "A média das médias"
+pedido = "O painel diz que a média geral das avaliações é 2.75. As cinco avaliações são 5, 5, 4, 4 e 1, e a média delas é 3.8. Conserte **mantendo a etapa** `por_loja`, que outros cálculos usam."
+dica = "Uma loja com uma avaliação pesa tanto quanto uma com quatro. Leve para a etapa a soma e a quantidade, e divida só no fim."
+explica = "Média não se combina com média: falta saber quantos valores há em cada uma. Soma e quantidade se combinam. Guarde sempre as duas quando um resumo vai alimentar outro. O erro some quando as lojas têm a mesma quantidade de avaliações, e por isso passa despercebido em testes com dados arrumados."
+[exercicios.en]
+titulo = "The average of averages"
+pedido = "The dashboard says the overall average review is 2.75. The five reviews are 5, 5, 4, 4 and 1, and their average is 3.8. Fix it **while keeping the step** `per_shop`, which other calculations use."
+dica = "A shop with one review weighs as much as a shop with four. Carry the sum and the quantity in the step, and divide only at the end."
+explica = "Averages don't combine with averages: you are missing how many values there are in each. Sums and quantities do combine. Always keep both when one summary will feed another. The error disappears when the shops have the same number of reviews, which is why it goes unnoticed in tests with tidy data."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE aulas (id INTEGER);
+INSERT INTO aulas VALUES (1), (2), (3), (4);
+CREATE TABLE alunos (id INTEGER, nome VARCHAR);
+INSERT INTO alunos VALUES (1, 'Ivo'), (2, 'Jade'), (3, 'Kim');
+CREATE TABLE presencas (aluno_id INTEGER, aula_id INTEGER);
+INSERT INTO presencas VALUES (1, 1), (1, 2), (1, 3), (2, 1), (2, 4);
+'''
+inicio = '''
+SELECT a.nome, count(*) AS pct
+FROM alunos AS a
+JOIN presencas AS p ON p.aluno_id = a.id
+GROUP BY a.id, a.nome
+ORDER BY a.nome;
+'''
+solucao = '''
+WITH dadas AS (
+    SELECT count(*) AS qtd
+    FROM aulas
+),
+vistas AS (
+    SELECT aluno_id, count(*) AS qtd
+    FROM presencas
+    GROUP BY aluno_id
+)
+SELECT a.nome, 100 * coalesce(p.qtd, 0) / d.qtd AS pct
+FROM alunos AS a
+CROSS JOIN dadas AS d
+LEFT JOIN vistas AS p ON p.aluno_id = a.id
+ORDER BY a.nome;
+'''
+nomes = { "a" = "s", "p" = "a", "d" = "g", "aulas" = "lessons", "alunos" = "students", "presencas" = "attendances", "aluno_id" = "student_id", "aula_id" = "lesson_id", "dadas" = "given", "vistas" = "attended", "pct" = "pct", "qtd" = "qty" }
+[[exercicios.casos]]
+espera = { linhas = '[("Ivo", 75.0), ("Jade", 50.0), ("Kim", 0.0)]', colunas = '["nome", "pct"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO aulas VALUES (5); INSERT INTO presencas VALUES (3, 5), (1, 5);
+'''
+espera = { linhas = '[("Ivo", 80.0), ("Jade", 40.0), ("Kim", 20.0)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM presencas;
+'''
+espera = { linhas = '[("Ivo", 0.0), ("Jade", 0.0), ("Kim", 0.0)]' }
+[exercicios.pt]
+titulo = "Frequência da turma"
+pedido = "Mostre `nome` e `pct`, a porcentagem de aulas a que cada aluno foi. Todos aparecem, inclusive quem faltou a todas, com zero. A quantidade de aulas dadas sai da tabela `aulas`."
+dica = "Uma etapa conta as aulas dadas e tem uma linha só. Outra conta as presenças por aluno. A final junta as duas aos alunos."
+explica = "As duas etapas têm formatos diferentes: uma linha no total, e uma linha por aluno. Por isso uma entra com `CROSS JOIN` e a outra com `LEFT JOIN`. Ao ler uma consulta em etapas, pergunte de cada uma: o que é uma linha aqui? A resposta decide a junção."
+[exercicios.en]
+titulo = "Class attendance"
+pedido = "Show `name` and `pct`, the percentage of lessons each student attended. Everyone appears, including anyone who missed them all, with zero. The number of lessons given comes from the `lessons` table."
+dica = "One step counts the lessons given and has a single row. Another counts the attendances per student. The final query joins both to the students."
+explica = "The two steps have different shapes: one row overall, and one row per student. That's why one comes in with `CROSS JOIN` and the other with `LEFT JOIN`. When you read a query in steps, ask of each one: what is a row here? The answer decides the join."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE contas (mes INTEGER, valor INTEGER);
+INSERT INTO contas VALUES (1, 80), (1, 20), (2, 130), (3, 60), (3, 30), (5, 70);
+'''
+inicio = '''
+SELECT mes, sum(valor) AS total
+FROM contas
+GROUP BY mes
+ORDER BY mes;
+'''
+solucao = '''
+WITH totais AS (
+    SELECT mes, sum(valor) AS total
+    FROM contas
+    GROUP BY mes
+)
+SELECT t.mes, t.total, t.total - a.total AS diferenca
+FROM totais AS t
+LEFT JOIN totais AS a ON a.mes = t.mes - 1
+ORDER BY t.mes;
+'''
+nomes = { "contas" = "bills", "anterior" = "previous", "diferenca" = "difference", "a" = "p" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 100, None), (2, 130, 30), (3, 90, -40), (5, 70, None)]', colunas = '["mes", "total", "diferenca"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO contas VALUES (4, 90);
+'''
+espera = { linhas = '[(1, 100, None), (2, 130, 30), (3, 90, -40), (4, 90, 0), (5, 70, -20)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM contas WHERE mes > 1;
+'''
+espera = { linhas = '[(1, 100, None)]' }
+[exercicios.pt]
+titulo = "A conta subiu ou desceu?"
+pedido = "Mostre `mes`, `total` e `diferenca`, o total do mês menos o total do **mês anterior**. Sem mês anterior nos dados, a diferença é `NULL`."
+dica = "Use a etapa `totais` duas vezes, com dois apelidos. O par é o mês e o mês menos 1."
+explica = "A etapa está escrita uma vez e serve aos dois lados da junção. Com parênteses, a soma teria de ser copiada, e uma correção poderia entrar em uma cópia só. O mês 5 ficou com `NULL` porque o 4 não existe: a consulta não compara maio com março fingindo que são vizinhos."
+[exercicios.en]
+titulo = "Did the bill go up or down?"
+pedido = "Show `month_number`, `total` and `difference`, the month's total minus the total of the **previous month**. With no previous month in the data, the difference is `NULL`."
+dica = "Use the `totals` step twice, with two aliases. The match is the month and the month minus 1."
+explica = "The step is written once and serves both sides of the join. With brackets, the sum would have to be copied, and a correction might go into only one copy. Month 5 got `NULL` because month 4 doesn't exist: the query doesn't compare May with March pretending they are neighbours."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE comandas (casa VARCHAR, prato VARCHAR, qtd INTEGER);
+INSERT INTO comandas VALUES ('Lapa', 'sopa', 2), ('Lapa', 'torta', 3), ('Lapa', 'sopa', 2), ('Sé', 'arroz', 1), ('Sé', 'torta', 1);
+'''
+inicio = '''
+SELECT casa, prato, sum(qtd) AS total
+FROM comandas
+GROUP BY casa, prato
+ORDER BY casa, prato;
+'''
+solucao = '''
+WITH totais AS (
+    SELECT casa, prato, sum(qtd) AS total
+    FROM comandas
+    GROUP BY casa, prato
+),
+maiores AS (
+    SELECT casa, max(total) AS topo
+    FROM totais
+    GROUP BY casa
+)
+SELECT t.casa, t.prato, t.total
+FROM totais AS t
+JOIN maiores AS m ON m.casa = t.casa AND m.topo = t.total
+ORDER BY t.casa, t.prato;
+'''
+nomes = { "m" = "h", "comandas" = "tabs", "casa" = "place", "prato" = "dish", "qtd" = "qty", "sopa" = "soup", "torta" = "tart", "arroz" = "rice", "maiores" = "highest_totals" }
+[[exercicios.casos]]
+espera = { linhas = '[("Lapa", "sopa", 4), ("Sé", "arroz", 1), ("Sé", "torta", 1)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO comandas VALUES ('Sé', 'arroz', 4), ('Lapa', 'torta', 1);
+'''
+espera = { linhas = '[("Lapa", "sopa", 4), ("Lapa", "torta", 4), ("Sé", "arroz", 5)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM comandas WHERE casa = 'Lapa';
+'''
+espera = { linhas = '[("Sé", "arroz", 1), ("Sé", "torta", 1)]' }
+[exercicios.pt]
+titulo = "O prato campeão de cada casa"
+pedido = "Mostre o prato mais pedido em **cada** restaurante, com o total. Empate mostra todos os empatados."
+dica = "A primeira etapa soma por casa e prato. A segunda acha o maior total de cada casa. Junte pelas duas colunas."
+explica = "A junção precisa da casa e do valor. Só pelo valor, um prato com 4 pedidos na Lapa poderia casar com o máximo da Sé. Este desenho, somar, achar o topo e juntar de volta, funciona em qualquer banco. Na próxima aula você verá uma função que dá a posição de cada linha e encurta o caminho."
+[exercicios.en]
+titulo = "Each place's winning dish"
+pedido = "Show the most ordered dish in **each** restaurant, with its total. A tie shows every dish that tied."
+dica = "The first step adds up by place and dish. The second finds the highest total for each place. Join on both columns."
+explica = "The join needs the place and the value. On the value alone, a dish with 4 orders in Lapa might match the maximum for Sé. This pattern, add up, find the top and join back, works in any database. In the next lesson you will meet a function that gives each row its position and shortens the path."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE pessoas (nome VARCHAR);
+INSERT INTO pessoas VALUES ('Eli'), ('Fábio'), ('Gina'), ('Hugo');
+CREATE TABLE pagamentos (nome VARCHAR, valor INTEGER);
+INSERT INTO pagamentos VALUES ('Eli', 90), ('Gina', 20), ('Gina', 10);
+'''
+inicio = '''
+SELECT *
+FROM pagamentos;
+'''
+solucao = '''
+WITH pagos AS (
+    SELECT nome, sum(valor) AS total
+    FROM pagamentos
+    GROUP BY nome
+),
+geral AS (
+    SELECT coalesce(sum(valor), 0) AS total
+    FROM pagamentos
+),
+cota AS (
+    SELECT g.total / count(*) AS valor
+    FROM pessoas
+    CROSS JOIN geral AS g
+    GROUP BY g.total
+)
+SELECT p.nome, coalesce(x.total, 0) - c.valor AS saldo
+FROM pessoas AS p
+CROSS JOIN cota AS c
+LEFT JOIN pagos AS x ON x.nome = p.nome
+ORDER BY p.nome;
+'''
+nomes = { "pessoas" = "people", "pagamentos" = "payments", "pagos" = "paid_totals", "cota" = "share_each", "saldo" = "balance", "geral" = "overall", "g" = "t" }
+[[exercicios.casos]]
+espera = { linhas = '[("Eli", 60.0), ("Fábio", -30.0), ("Gina", 0.0), ("Hugo", -30.0)]', colunas = '["nome", "saldo"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO pagamentos VALUES ('Hugo', 40);
+'''
+espera = { linhas = '[("Eli", 50.0), ("Fábio", -40.0), ("Gina", -10.0), ("Hugo", 0.0)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM pagamentos;
+'''
+espera = { linhas = '[("Eli", 0.0), ("Fábio", 0.0), ("Gina", 0.0), ("Hugo", 0.0)]' }
+[exercicios.pt]
+titulo = "A conta do churrasco"
+pedido = "Os gastos do churrasco são divididos em partes iguais entre **todas** as pessoas. Mostre `nome` e `saldo`: o que a pessoa pagou menos a parte dela. Saldo positivo recebe, negativo deve. Ordene pelo nome."
+dica = "Pense em três perguntas: quanto cada pessoa pagou, qual foi o total e quanto é a parte de cada uma. Cada resposta é uma etapa."
+explica = "O total foi 120 e a parte é 30. Gina pagou 30 em duas vezes e está quite. A soma dos saldos é sempre zero, a menos do arredondamento, e isso serve de prova da consulta inteira. Você pode ter escrito etapas diferentes destas: o que conta é cada nome responder a uma pergunta."
+[exercicios.en]
+titulo = "Splitting the barbecue bill"
+pedido = "The barbecue costs are split equally among **all** the people. Show `name` and `balance`: what the person paid minus their share. A positive balance is owed money, a negative one owes it. Sort by name."
+dica = "Think of three questions: how much each person paid, what the total was and how much each share is. Each answer is a step."
+explica = "The total was 120 and the share is 30. Gina paid 30 in two goes and is even. The balances always add up to zero, apart from rounding, and that proves the whole query. You may have written different steps from these: what matters is that each name answers one question."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE provas (aluno VARCHAR, dia INTEGER, nota INTEGER);
+INSERT INTO provas VALUES ('Lena', 1, 5), ('Lena', 9, 8), ('Lena', 4, 3), ('Milo', 2, 7), ('Milo', 8, 6), ('Nara', 3, 9);
+'''
+inicio = '''
+SELECT *
+FROM provas;
+'''
+solucao = '''
+WITH limites AS (
+    SELECT aluno, min(dia) AS primeiro, max(dia) AS ultimo
+    FROM provas
+    GROUP BY aluno
+)
+SELECT l.aluno, p.nota AS antes, u.nota AS depois
+FROM limites AS l
+JOIN provas AS p ON p.aluno = l.aluno AND p.dia = l.primeiro
+JOIN provas AS u ON u.aluno = l.aluno AND u.dia = l.ultimo
+WHERE u.nota > p.nota
+ORDER BY l.aluno;
+'''
+nomes = { "provas" = "tests", "aluno" = "student", "nota" = "mark", "limites" = "limits", "primeiro" = "first_day", "ultimo" = "last_day", "antes" = "before_mark", "depois" = "after_mark", "l" = "x", "u" = "f" }
+[[exercicios.casos]]
+espera = { linhas = '[("Lena", 5, 8)]', colunas = '["aluno", "antes", "depois"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO provas VALUES ('Milo', 10, 10), ('Nara', 5, 9);
+'''
+espera = { linhas = '[("Lena", 5, 8), ("Milo", 7, 10)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM provas WHERE dia > 3;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Quem melhorou"
+pedido = "Compare a **primeira** e a **última** prova de cada aluno, pelo dia. Mostre `aluno`, `antes` e `depois` só de quem terminou com nota maior do que começou. Cada aluno faz no máximo uma prova por dia."
+dica = "Uma etapa guarda o primeiro e o último dia de cada aluno. A consulta final volta à tabela duas vezes para buscar as notas."
+explica = "Usar `min(nota)` e `max(nota)` seria um engano: a menor nota de Lena é 3, do meio do caminho, e não a primeira. A etapa guarda **onde** procurar, e a junção busca o valor. Nara fez uma prova só, a primeira é também a última, e por isso ela não aparece."
+[exercicios.en]
+titulo = "Who improved"
+pedido = "Compare each student's **first** and **last** test, by day. Show `student`, `before_mark` and `after_mark` only for those who finished with a higher mark than they started with. Each student takes at most one test a day."
+dica = "One step stores each student's first and last day. The final query goes back to the table twice to fetch the marks."
+explica = "Using `min(mark)` and `max(mark)` would be a mistake: Lena's lowest mark is 3, from halfway through, not her first. The step stores **where** to look, and the join fetches the value. Nara took a single test, her first is also her last, and that's why she doesn't appear."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Customer Rebates Based on Total Orders for September 2023"
+url = "https://www.codewars.com/kata/64fededdee2e8b02b1149642"
+nivel = 2
+pt = "Uma etapa soma as compras de cada cliente; a final acha a faixa de desconto."
+en = "One step adds up each customer's orders; the final one finds the rebate band."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Deduplicated Aggregation of Data from Multiple Tables in Banking Operations"
+url = "https://www.codewars.com/kata/65cde30b29ece3000fcf5429"
+nivel = 3
+pt = "Um resumo com nome para cada tabela, e só depois a junção."
+en = "One named summary per table, and only then the join."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Most Common Words in Team Retrospectives"
+url = "https://www.codewars.com/kata/695ab2c033095ab4afafbbed"
+nivel = 3
+pt = "Partir o texto, tirar palavras e contar: três etapas em sequência."
+en = "Split the text, remove words and count: three steps in sequence."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Challenges"
+url = "https://www.hackerrank.com/challenges/challenges/problem"
+nivel = 3
+pt = "A contagem por pessoa é usada duas vezes. Escreva-a uma vez só."
+en = "The count per person is used twice. Write it only once."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "15 Days of Learning SQL"
+url = "https://www.hackerrank.com/challenges/15-days-of-learning-sql/problem"
+nivel = 3
+pt = "Uma consulta grande que só se lê bem quando cada etapa tem nome."
+en = "A large query that only reads well when each step has a name."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "550. Game Play Analysis IV"
+url = "https://leetcode.com/problems/game-play-analysis-iv/"
+nivel = 2
+pt = "O primeiro dia de cada pessoa em uma etapa, como no exercício 6."
+en = "Each person's first day in one step, as in exercise 6."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1174. Immediate Food Delivery II"
+url = "https://leetcode.com/problems/immediate-food-delivery-ii/"
+nivel = 2
+pt = "Separe o primeiro pedido de cada cliente antes de calcular a porcentagem."
+en = "Set aside each customer's first order before working out the percentage."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "570. Managers with at Least 5 Direct Reports"
+url = "https://leetcode.com/problems/managers-with-at-least-5-direct-reports/"
+nivel = 1
+pt = "Conte em uma etapa e busque o nome na outra."
+en = "Count in one step and fetch the name in the other."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1341. Movie Rating"
+url = "https://leetcode.com/problems/movie-rating/"
+nivel = 3
+pt = "Duas perguntas diferentes, com uma etapa para cada uma."
+en = "Two different questions, with one step for each."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "602. Friend Requests II: Who Has the Most Friends"
+url = "https://leetcode.com/problems/friend-requests-ii-who-has-the-most-friends/"
+nivel = 2
+pt = "Conte os pedidos enviados em uma etapa e os recebidos em outra."
+en = "Count the requests sent in one step and those received in another."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1907. Count Salary Categories"
+url = "https://leetcode.com/problems/count-salary-categories/"
+nivel = 2
+pt = "As categorias em uma etapa garantem que a de contagem zero apareça."
+en = "Putting the categories in a step makes sure the one with a zero count appears."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2022, Day 1: Calorie Counting"
+url = "https://adventofcode.com/2022/day/1"
+nivel = 3
+pt = "Marcar o grupo de cada linha, somar por grupo e pegar o maior."
+en = "Mark each line's group, add up per group and take the largest."

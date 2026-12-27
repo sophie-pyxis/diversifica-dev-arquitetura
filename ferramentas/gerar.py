@@ -28,6 +28,7 @@ from textos import CONTEUDO, IDIOMAS, TEXTOS
 RAIZ = mapa.RAIZ
 SECOES = ("ideia", "imagine", "preveja", "rodar", "linhas", "quebre", "agora", "lembrar", "fontes")
 SITE = "https://sophie-pyxis.github.io/diversifica-dev-arquitetura/"
+NIVEL_DE_MARCAS = 20  # aulas que citam produtos de empresas levam a nota de marcas
 TIPOS_DE_FONTE = ("cientifica", "tese", "norma", "oficial", "tecnica", "autora")
 IDIOMA = "en"
 
@@ -335,7 +336,7 @@ def pagina_aula(
         + (
             f'<li><span class="rotulo">{t("base")}</span>{t("manual", secoes=e(", ".join(ficha.secoes)))}</li>'
             if ficha.secoes else ""
-        ) + "</ul>" + leituras(ficha, aula["fontes"]),
+        ) + "</ul>" + (f"<p><small>{t('marcas')}</small></p>" if ficha.nivel == NIVEL_DE_MARCAS else "") + leituras(ficha, aula["fontes"]),
     }  # fmt: skip
     fundo = ler_fundo(ficha.chave)
     tempo, tudo = t("minutos", n=aula["minutos"]), ""
@@ -641,7 +642,7 @@ def pagina_trilha(niveis: list[mapa.Nivel], prontas: dict) -> str:
     total = sum(len(n.aulas) for n in niveis)
     miolo = f"""<header class="abre"><h1>{t("site")}</h1>
 <p class="objetivo">{t("promessa")}</p>
-<p class="meta">{t("completo" if len(prontas) == total else "situacao", feitas=numero(len(prontas)), total=numero(total))}</p></header>
+<p class="meta">{t("completo" if len(prontas) == total else "situacao", feitas=numero(len(prontas)), total=numero(total), niveis=len(niveis))}</p></header>
 <div class="capa">{abertura("trilha")}</div>
 <div class="busca"><label for="busca">{t("buscar")}</label>
 <input id="busca" type="search" placeholder="{t("exemplo_busca")}" autocomplete="off">
