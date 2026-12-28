@@ -201,7 +201,7 @@ Apply the test to the national case. The report compares Brazil's turnover time,
 The sum is this lesson's; it supposes a constant pace and ignores the fact that countries count cases in different ways. Castelliano and Guimaraes reach a similar conclusion by another route: to reach the European average, Brazilian courts would have to close more than they receive for several years running, and the pressure that sustains that pace eases as the stock falls [@castelliano2023, conclusions]. **The law does not say whether the target is a good one. It says what else has to change for the target to be possible.**
 
 ## Six weeks of counts leave a wide margin
-The office used six weeks. How far would the result move with a different six? The simulation below creates a board with a true average time of four weeks. Requests always arrive on Monday, six on average, and each needs one, two, three or ten whole weeks. The program draws two thousand histories of six weeks and applies Ravi's division to each. The numbers are invented for the lesson.
+The office used six weeks. How far would the result move with a different six? The simulation below creates a board with a true average time of four weeks. Requests always arrive on Monday, six on average, and each needs one, two, three or ten whole weeks. The program draws two hundred histories of six weeks and applies Ravi's division to each. The numbers are invented for the lesson.
 
 ```python rodar
 from random import Random
@@ -229,9 +229,9 @@ def board(seed, counting_day):
 
 
 def summary(counting_day):
-    cases = [board(s, counting_day) for s in range(2000)]
+    cases = [board(s, counting_day) for s in range(200)]
     cases.sort()
-    return cases[100], sum(cases) / 2000, cases[1900]
+    return cases[10], sum(cases) / 200, cases[190]
 
 
 print("true time: 4.0 weeks")
@@ -240,7 +240,7 @@ for name, day in (("Monday", 0), ("Friday", 4)):
     print(f"counting on {name}: mean {middle:.1f}, from {low:.1f} to {high:.1f} in 90% of cases")
 ```
 
-There are two lessons here. The first is the size of the margin: counting on Monday, in 90% of the histories the estimate fell between 3.1 and 5.2 weeks. The office's 4.1 deserves to be stated as "between three and five".
+There are two lessons here. The first is the size of the margin: counting on Monday, in 90% of the histories the estimate fell between 3.2 and 5.1 weeks. The office's 4.1 deserves to be stated as "between three and five".
 
 The second is the bias. Someone who counts on Friday afternoon, after the completions and before the arrivals, sees the board at its emptiest. The estimate comes out a week short, *every time*, and six more weeks of data do not correct it. The case was exaggerated on purpose, with everything arriving on Monday and leaving on Friday. The remedy is well known: count every day, or vary the day. The office's sheet records the end of each week, so its 24.8 may be below the true average.
 

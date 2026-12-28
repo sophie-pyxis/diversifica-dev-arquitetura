@@ -201,7 +201,7 @@ Aplique o teste ao caso nacional. O relatório compara o tempo de giro do Brasil
 A conta é desta aula, supõe ritmo constante e ignora que os países contam processos de modos diferentes. Castelliano e Guimaraes chegam a uma conclusão parecida por outro caminho: para alcançar a média europeia, os tribunais brasileiros teriam de baixar mais do que recebem por vários anos seguidos, e a pressão que sustenta esse ritmo diminui conforme o acervo cai [@castelliano2023, conclusões]. **A lei não diz se a meta é boa. Ela diz o que mais precisa mudar para que a meta seja possível.**
 
 ## Seis semanas de contagem deixam uma margem larga
-A secretaria usou seis semanas. Quanto o resultado balançaria se fossem outras seis? A simulação abaixo cria um quadro com tempo médio verdadeiro de quatro semanas. Os pedidos chegam sempre na segunda-feira, seis em média, e cada um precisa de uma, duas, três ou dez semanas completas. O programa sorteia duas mil histórias de seis semanas e aplica a divisão de Ravi a cada uma. Os números são inventados para a aula.
+A secretaria usou seis semanas. Quanto o resultado balançaria se fossem outras seis? A simulação abaixo cria um quadro com tempo médio verdadeiro de quatro semanas. Os pedidos chegam sempre na segunda-feira, seis em média, e cada um precisa de uma, duas, três ou dez semanas completas. O programa sorteia duzentas histórias de seis semanas e aplica a divisão de Ravi a cada uma. Os números são inventados para a aula.
 
 ```python rodar
 from random import Random
@@ -229,9 +229,9 @@ def quadro(semente, dia_da_contagem):
 
 
 def resumo(dia_da_contagem):
-    casos = [quadro(s, dia_da_contagem) for s in range(2000)]
+    casos = [quadro(s, dia_da_contagem) for s in range(200)]
     casos.sort()
-    return casos[100], sum(casos) / 2000, casos[1900]
+    return casos[10], sum(casos) / 200, casos[190]
 
 
 print("tempo verdadeiro: 4.0 semanas")
@@ -240,7 +240,7 @@ for nome, dia in (("segunda", 0), ("sexta", 4)):
     print(f"contagem na {nome:7}: média {meio:.1f}, de {baixo:.1f} a {alto:.1f} em 90% dos casos")
 ```
 
-Há duas lições. A primeira é o tamanho da margem: com a contagem na segunda, em 90% das histórias a estimativa ficou entre 3,1 e 5,2 semanas. O 4,1 da secretaria merece ser dito como "entre três e cinco".
+Há duas lições. A primeira é o tamanho da margem: com a contagem na segunda, em 90% das histórias a estimativa ficou entre 3,2 e 5,1 semanas. O 4,1 da secretaria merece ser dito como "entre três e cinco".
 
 A segunda é o viés. Quem conta na sexta à tarde, depois das entregas e antes das chegadas, vê o quadro no seu momento mais vazio. A estimativa sai uma semana menor, *sempre*, e mais seis semanas de dados não corrigem. O caso foi exagerado de propósito, com tudo chegando na segunda e saindo na sexta. O remédio é conhecido: conte todo dia ou alterne o dia. A folha da secretaria registra o fim de cada semana, então o seu 24,8 pode estar abaixo da média verdadeira.
 
