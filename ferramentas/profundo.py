@@ -153,6 +153,8 @@ class Leitor:
                 self.ordem.append(nome)
             n = self.ordem.index(nome) + 1
             self.voltas[nome] = self.voltas.get(nome, 0) + 1
+            if onde and self.idioma == "en":  # a página citada é a mesma; muda só o "e"
+                onde = re.sub(r"(?<=\d) e (?=\d)", " and ", onde)
             local = f", {html.escape(onde)}" if onde else ""
             itens.append(f'<a href="#ref-{n}" id="cit-{n}-{self.voltas[nome]}">{n}</a>{local}')
         return f'<span class="cita">[{"; ".join(itens)}]</span>'
