@@ -194,7 +194,9 @@ for name in names:
 print("read to count schools on day 200")
 for label in ("tidy", "loose"):
     read = size(label + ".parquet", ["day", "school"], 200)
-    print(f"  {label:<7}{100 * read / whole:5.2f}%")
+    share = 100 * read / whole
+    places = 1 if share > 1 else 2  # the rest varies by computer
+    print(f"  {label:<7}{round(share, places):5}%")
 ```
 
 **The comments column is 95% of the file.** If Gil asked for that one alone, "reading one column in five" would save 5%. As he asks for the day and the school mark, he reads less than 1%. The number that counts is the weight of the columns *requested*, not how many there are. Ask for the size per column before promising a saving.

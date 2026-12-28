@@ -194,7 +194,9 @@ for nome in nomes:
 print("lido para contar escolas no dia 200")
 for rotulo in ("certo", "solto"):
     lido = tamanho(rotulo + ".parquet", ["dia", "escola"], 200)
-    print(f"  {rotulo:<7}{100 * lido / tudo:5.2f}%")
+    parte = 100 * lido / tudo
+    casas = 1 if parte > 1 else 2  # o resto varia com o computador
+    print(f"  {rotulo:<7}{round(parte, casas):5}%")
 ```
 
 **A coluna de comentários é 95% do arquivo.** Se Gil pedisse só ela, a "leitura de uma coluna em cinco" economizaria 5%. Como ele pede o dia e a marca de escola, lê menos de 1%. O número que vale é o peso das colunas *pedidas*, e não a quantidade delas. Peça o tamanho por coluna antes de prometer economia.
