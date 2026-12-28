@@ -26,6 +26,11 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 BANCO = RAIZ / "conteudo" / "fontes.json"
 TRAVA = RAIZ / ".cache" / "fontes.trava"
+BLOQUEIO = re.compile(
+    r"\b404\b|not found|não encontrad|just a moment|access denied|request rejected"
+    r"|not a bot|bloqueio tempor|attention required",
+    re.I,
+)
 API = "https://api.crossref.org/works"
 RECUSADAS = ("wikipedia.", "wikimedia.", "medium.com", "stackoverflow.", "stackexchange.", "reddit.",
              "quora.", "w3schools.", "geeksforgeeks.", "youtube.", "towardsdatascience.",
@@ -144,7 +149,7 @@ def conferir_url(url: str) -> dict:
         texto = corpo.decode("utf-8", "replace")
         achado = re.search(r"<title[^>]*>(.*?)</title>", texto, re.S | re.I)
         titulo = html.unescape(" ".join(achado[1].split())) if achado else ""
-        if re.search(r"\b404\b|not found|não encontrad|just a moment|access denied", titulo, re.I):
+        if BLOQUEIO.search(titulo):
             raise SystemExit(f"A página não mostrou o conteúdo: {titulo!r}")
         ficha = {"titulo": titulo[:200], "tipo": "pagina"}
         if final.rstrip("/") != url.rstrip("/"):
