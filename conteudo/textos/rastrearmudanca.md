@@ -435,7 +435,7 @@ O terceiro item é o que mais se esquece. Depois de misturados, os dois tipos fi
 ## Elo certo também envelhece
 Um elo correto hoje pode estar errado em dois anos, sem que ninguém o toque. A tarefa é renomeada, o sistema é trocado, o requisito muda e o software segue apontando para a versão antiga. A manutenção de elos aparece na pesquisa como trabalhosa, sujeita a erro e cara, e um elo velho derruba a prova de segurança que se apoiava nele [@antoniol2017, p. 33].
 
-Ponha um número para sentir o tamanho. Se 2% dos elos deixam de valer por mês, ao acaso, sobram $0{,}98^{12} pprox 78\%$ em um ano e $0{,}98^{24} pprox 62\%$ em dois. A taxa é inventada. Meça a sua com a mesma amostra de trinta, relida um ano depois.
+Ponha um número para sentir o tamanho. Se 2% dos elos deixam de valer por mês, ao acaso, sobram $0{,}98^{12} \approx 78\%$ em um ano e $0{,}98^{24} \approx 62\%$ em dois. A taxa é inventada. Meça a sua com a mesma amostra de trinta, relida um ano depois.
 
 A conta muda o conselho conforme o tipo de elo. O do commit para a tarefa é um **fato histórico**: naquele dia, a mudança serviu àquele pedido. Fatos assim quase não envelhecem, se o destino continuar legível. O do requisito para o software **em vigor** é uma afirmação sobre o presente, e apodrece a cada mudança dos dois lados. Um time pequeno que mantém bem os do primeiro tipo está em situação melhor que um time grande que criou os do segundo em um mutirão e nunca mais olhou.
 

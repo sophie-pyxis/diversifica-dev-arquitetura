@@ -331,7 +331,7 @@ O mapa convida a outro erro na hora de prometer. A média do prazo é a soma das
 ::: exemplo Três esperas de até um dia
 Cada espera pode durar de 0 a 24 horas, com todos os valores igualmente prováveis, e uma não depende da outra. Em cada uma, nove em cada dez pedidos esperam até 21,6 horas. A soma dá 64,8.
 
-O total verdadeiro é menor. A chance de a soma de três esperas passar de $24y$ horas, para $y$ entre 2 e 3, é $(3 - y)^3/6$. Igualando a 0,1, vem $3 - y = \sqrt[3]{0{,}6} pprox 0{,}843$, e $y pprox 2{,}157$. Nove em cada dez pedidos esperam até $24 	imes 2{,}157 pprox 51{,}8$ horas.
+O total verdadeiro é menor. A chance de a soma de três esperas passar de $24y$ horas, para $y$ entre 2 e 3, é $(3 - y)^3/6$. Igualando a 0,1, vem $3 - y = \sqrt[3]{0{,}6} \approx 0{,}843$, e $y \approx 2{,}157$. Nove em cada dez pedidos esperam até $24 \times 2{,}157 \approx 51{,}8$ horas.
 :::
 
 Somar os piores casos de cada área produz uma promessa 13 horas mais longa que o necessário, porque raramente tudo dá errado no mesmo pedido. O erro contrário aparece quando as esperas andam juntas. Se um feriado atinge as três áreas, o total ruim é quase a soma dos ruins. A saída é a de sempre: meça o prazo do caso inteiro, com um relógio só, e prometa a partir dele.
