@@ -30,7 +30,7 @@ Chris Richardson deu ao conjunto a forma que hoje se ensina, com nome, forças, 
 A escolha tem consequência prática. Na versão de Richardson, o serviço lê o que acabou de gravar, porque o banco é dele. Na versão do log, o próprio banco do serviço pode estar atrasado. O outbox é popular porque muda pouco do que a equipe já sabe fazer.
 
 ## Vizinhos que parecem iguais
-**Captura de mudanças (CDC)** lê o log do banco e publica toda alteração de uma tabela. É uma forma de *transportar*. O outbox é uma forma de *escrever*. Os dois combinam, e a parte "Linha por linha" mostra como.
+**Captura de mudanças (CDC)** lê o log do banco e publica toda alteração de uma tabela. É uma forma de *transportar*. O outbox é uma forma de *escrever*. Os dois combinam, e a parte "Linha a linha" mostra como.
 
 **Event sourcing** guarda os eventos como estado principal. No outbox, a linha é um aviso sobre o estado e pode ser apagada depois de entregue.
 

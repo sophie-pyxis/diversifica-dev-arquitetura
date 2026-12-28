@@ -296,7 +296,7 @@ O governo dos Estados Unidos respondeu por escrito. Quando um regulamento federa
 A terceira linha é a sugestão desta aula. Ela aceita que o mundo muda e mantém a decisão dentro de casa. A escolha pesa mais quando a política serve de prova a uma auditoria ou a um regulador: ali, a remissão aberta deixa sem resposta a pergunta "o que valia no dia do fato?". Em contrato ou norma de verdade, quem redige essa frase é o jurídico.
 
 ## A regra da melhor ordem de leitura
-A comparação da parte "Veja rodar" sugeriu dividir a chance pelo número de páginas. A prova usa um argumento de troca, comum em problemas de ordenação.
+A comparação da parte "Veja acontecer" sugeriu dividir a chance pelo número de páginas. A prova usa um argumento de troca, comum em problemas de ordenação.
 
 ::: teorema Ordem ótima de inspeção
 Há $n$ documentos. O documento $i$ tem $c_i > 0$ páginas e contém a resposta com probabilidade $p_i$. No máximo um deles a contém. Lê-se um por vez, inteiro, até achar. O número esperado de páginas é mínimo quando os documentos são lidos em ordem decrescente de $p_i / c_i$.
@@ -589,7 +589,7 @@ Uma resposta defensável, entre outras:
 
 **Dado.** Acerto conforme gabarito feito por duas pessoas independentes, tempo e a confiança que a pessoa declara. O cruzamento entre confiança e acerto testa se quem erra percebe que errou.
 
-**Ameaças.** Quem escreve os apelidos não pode conhecer as perguntas, ou o resultado se repete por construção, como na comparação da parte "Veja rodar". Estudantes não são arquitetas em exercício. O acesso ao texto depende de licença, que precisa ser obtida antes.
+**Ameaças.** Quem escreve os apelidos não pode conhecer as perguntas, ou o resultado se repete por construção, como na comparação da parte "Veja acontecer". Estudantes não são arquitetas em exercício. O acesso ao texto depende de licença, que precisa ser obtida antes.
 
 **Um primeiro passo sem experimento.** Repetir a tarefa de Chequer com mais pessoas e medir a concordância entre elas. Ele viu a divergência e deixou a hipótese para um trabalho futuro [@chequer2013, p. 94]. Um número para essa concordância já seria contribuição.
 

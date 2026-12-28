@@ -80,7 +80,7 @@ A aula [aula:togaf] mostrou o que é o ciclo, de onde veio, quando o retrabalho 
 
 # imagine
 ## O ensaio acerta na dependência
-O ensaio de teatro acerta no principal: a carta liga a cena 2 às cenas 3 e 4, e não à cena 1. Quem dirige não recomeça a peça nem conserta só o ponto em que o problema apareceu. Segue o objeto. Guarde a pergunta "por onde passa a carta?", porque ela vira método na parte "Veja rodar".
+O ensaio de teatro acerta no principal: a carta liga a cena 2 às cenas 3 e 4, e não à cena 1. Quem dirige não recomeça a peça nem conserta só o ponto em que o problema apareceu. Segue o objeto. Guarde a pergunta "por onde passa a carta?", porque ela vira método na parte "Veja acontecer".
 
 Também acerta na data. O ensaio tem fim: a estreia está vendida. Isso obriga a escolher que defeito fica. Trabalho de arquitetura sem estreia marcada tende a ensaiar a mesma cena para sempre.
 

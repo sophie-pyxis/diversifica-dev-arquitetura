@@ -72,7 +72,7 @@ for nome, passos in roteiros.items():
     print(f"    divergentes: {ruins}")
 ```
 
-Os dois primeiros roteiros têm o mesmo defeito com sinais trocados. O terceiro não tem corte possível no meio, porque só tem um passo. É a única linha sem estado divergente, e nenhuma ordem de passos separados chega lá. A parte "Linha por linha" prova que isso não é azar destes três exemplos.
+Os dois primeiros roteiros têm o mesmo defeito com sinais trocados. O terceiro não tem corte possível no meio, porque só tem um passo. É a única linha sem estado divergente, e nenhuma ordem de passos separados chega lá. A parte "Linha a linha" prova que isso não é azar destes três exemplos.
 
 # rodar
 ## Quantos avisos se perdem: a conta da janela

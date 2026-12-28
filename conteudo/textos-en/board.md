@@ -308,7 +308,7 @@ Taking a request to the forum costs waiting and meeting hours. In return, it avo
 
 $$ g\,S > C\,w + H \quad\Longrightarrow\quad S^{*} = \frac{C\,w + H}{g} $$
 
-Use the 3-of-5 majority from the "Watch it run" part: approval of good proposals goes from 80% to 94.2%, and of bad ones falls from 30% to 16.3%. Suppose that approving a bad one loses the whole value, that refusing a good one loses half, that 60% of proposals are good, that a week of waiting costs 1,500 pounds and the meeting, 600.
+Use the 3-of-5 majority from the "Watch it unfold" part: approval of good proposals goes from 80% to 94.2%, and of bad ones falls from 30% to 16.3%. Suppose that approving a bad one loses the whole value, that refusing a good one loses half, that 60% of proposals are good, that a week of waiting costs 1,500 pounds and the meeting, 600.
 
 Start with $g$. Of the bad proposals, 40% of the total, the forum avoids $30\% - 16.3\% = 13.7\%$, and each would lose the whole value: $0.4 \cdot 0.137 = 0.055$. Of the good ones, 60% of the total, it saves $94.2\% - 80\% = 14.2\%$, and each would lose half: $0.6 \cdot 0.142 \cdot 0.5 = 0.043$. Added up, $g$ is close to 0.097. The sums below use the values before rounding.
 
@@ -467,7 +467,7 @@ Today: $W = 20/2 + \frac{0.5}{0.5} \times 20 = 10 + 20 = 30$ working days. With 
 :::
 
 ::: exercicio 3. The right rule for each type
-With the table in the "Watch it run" part, how many votes out of five would you ask for in (a) a three-week, reversible experiment, in which losing a good idea costs 100 and approving a bad one costs 20; (b) a five-year contract, with the costs swapped? Then work out the loss if both use 3 of 5.
+With the table in the "Watch it unfold" part, how many votes out of five would you ask for in (a) a three-week, reversible experiment, in which losing a good idea costs 100 and approving a bad one costs 20; (b) a five-year contract, with the costs swapped? Then work out the loss if both use 3 of 5.
 :::
 
 ::: solucao

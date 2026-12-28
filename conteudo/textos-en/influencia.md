@@ -145,7 +145,7 @@ The bread story gets the essentials right. The neighbour brought proof (the slic
 
 It misleads on three points.
 
-**Bread does not depend on other people's bread.** If only one home changes the recipe, its breakfast improves all the same. A single registration template is different: it is worth more the more teams use it. The first team to join gains almost nothing, and may even lose. That creates a problem the street did not have, the problem of who goes first, and the "Watch it run" part deals with it using a model.
+**Bread does not depend on other people's bread.** If only one home changes the recipe, its breakfast improves all the same. A single registration template is different: it is worth more the more teams use it. The first team to join gains almost nothing, and may even lose. That creates a problem the street did not have, the problem of who goes first, and the "Watch it unfold" part deals with it using a model.
 
 **The new recipe was better for everyone.** Nobody on the street lost by it. In an organisation, changes that are good in total tend to have losers with names. The "Break it" part of the short lesson shows two of them.
 

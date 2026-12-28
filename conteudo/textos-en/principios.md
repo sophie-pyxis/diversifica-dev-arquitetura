@@ -20,7 +20,7 @@ The table shows the same intention of the council of Vale do Ipê in five forms.
 A lasting preference, stated before the cases, that restricts the acceptable options in a set of decisions. It comes with the **rationale**, which makes it open to discussion, and with the **implication**, which says who will have to change and what that costs. A set of principles is useful when two reasonable people, faced with the same proposal, often arrive at the same answer.
 :::
 
-The last sentence is this lesson's choice. It turns "a good principle" into something that can be measured, and the part *Watch it run* shows how.
+The last sentence is this lesson's choice. It turns "a good principle" into something that can be measured, and the part *Watch it unfold* shows how.
 
 ## Who defines it, and what changes from one definition to another
 Borgers and Harmsen gathered 27 years of publications and found 15 different definitions of an architecture principle [@borgers2018, p. 614]. The differences have consequences.
@@ -79,7 +79,7 @@ The council in this lesson is invented, and its principle has a legal version. I
 
 The first two rows and the third are in the Digital Government law [@lei14129], and the last is in the decree that simplified federal services, as worded in 2020 [@decreto9094]. The decree applies to the federal executive. A local council has to check which norms bind it with whoever looks after its legal affairs.
 
-Brazil's federal audit court points out that Estonia follows the same idea [@tcu2021, p. 6]. The part *Watch it run* tells what it cost, in Brazil, to go from the sentence to the service.
+Brazil's federal audit court points out that Estonia follows the same idea [@tcu2021, p. 6]. The part *Watch it unfold* tells what it cost, in Brazil, to go from the sentence to the service.
 
 # imagine
 ## What the shoe rack teaches and what it hides

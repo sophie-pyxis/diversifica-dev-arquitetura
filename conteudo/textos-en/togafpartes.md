@@ -296,7 +296,7 @@ The United States government answered in writing. When a federal regulation inco
 The third row is this lesson's suggestion. It accepts that the world changes and keeps the decision in house. The choice weighs more when the policy serves as evidence to an auditor or a regulator: there, the open reference leaves unanswered the question "what was in force on the day it happened?". In a real contract or regulation, it is the lawyers who write that sentence.
 
 ## The rule for the best reading order
-The comparison in "Watch it run" suggested dividing the chance by the number of pages. The proof uses an exchange argument, common in ordering problems.
+The comparison in "Watch it unfold" suggested dividing the chance by the number of pages. The proof uses an exchange argument, common in ordering problems.
 
 ::: teorema Best inspection order
 There are $n$ documents. Document $i$ has $c_i > 0$ pages and holds the answer with probability $p_i$. At most one of them holds it. They are read one at a time, in full, until the answer is found. The expected number of pages is smallest when the documents are read in decreasing order of $p_i / c_i$.
@@ -589,7 +589,7 @@ One answer that can be defended, among others:
 
 **Data.** Correctness against an answer key made by two independent people, time, and the confidence the person declares. Crossing confidence with correctness tests whether those who are wrong notice it.
 
-**Threats.** Whoever writes the aliases must not know the questions, or the result repeats itself by construction, as in the comparison in "Watch it run". Students are not practising architects. Access to the text depends on a licence, which has to be obtained first.
+**Threats.** Whoever writes the aliases must not know the questions, or the result repeats itself by construction, as in the comparison in "Watch it unfold". Students are not practising architects. Access to the text depends on a licence, which has to be obtained first.
 
 **A first step without an experiment.** Repeat Chequer's task with more people and measure the agreement between them. He saw the divergence and left the hypothesis for future work [@chequer2013, p. 94]. A number for that agreement would already be a contribution.
 

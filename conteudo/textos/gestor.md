@@ -121,12 +121,12 @@ As 8 horas travadas de cada pessoa são a premissa que decide o caso, e quase ni
 ### "Um time bom não precisa de alguém à frente"
 Uma tese de doutorado de Munique comparou palpite com resultado. Três mil profissionais de recursos humanos tiveram de apostar qual de dois times resolveria mais depressa um desafio de salas de fuga. Havia como conferir, porque 1.062 times já tinham passado por ele. Acertaram 75% das comparações. O maior erro foi sobre liderança: apostavam no time com uma líder mulher na razão de 1,89 para 1, quando os dados indicavam 7,9 para 1. Para um líder homem, 1,81 contra 3,95 [@grothe2023, p. 67-69].
 
-Profissionais do assunto subestimam o efeito de alguém assumir a frente, e subestimam mais quando esse alguém é mulher. O número vale para sessenta minutos de enigma. A parte "Linha por linha" conta o experimento que o produziu.
+Profissionais do assunto subestimam o efeito de alguém assumir a frente, e subestimam mais quando esse alguém é mulher. O número vale para sessenta minutos de enigma. A parte "Linha a linha" conta o experimento que o produziu.
 
 ### "Mudança de gestão não dura"
 Aqui a intuição errou para baixo, e com registro. Em 2008, uma consultoria melhorou as práticas de fábricas de tecido na Índia, sorteadas para receber a ajuda. Antes de voltar, em 2017, sete pessoas da equipe de pesquisa e da consultoria escreveram, em separado, quanto esperavam encontrar de pé. As previsões ficaram abaixo do que havia: metade das práticas caiu, e o resto seguia ali [@bloom2018, p. 10-11].
 
-As duas metades importam. Melhorar a gestão rendeu por quase uma década. E não se sustentou sozinho, como mostra a parte "Linha por linha".
+As duas metades importam. Melhorar a gestão rendeu por quase uma década. E não se sustentou sozinho, como mostra a parte "Linha a linha".
 
 ::: exemplo Previsão que se confere
 Antes de gastar as 20 horas, Marina escreve em um papel: "acho que o time perde 8 horas por pessoa, e que a maior causa é acesso a dados". Duas semanas de anotação depois, encontra 5 horas, e a maior causa é decisão de prioridade, que só ela pode dar. O valor do papel está em impedir que ela diga "eu já sabia". Os números são inventados.
@@ -538,7 +538,7 @@ Resposta defensável: A como caminho, com B por tempo limitado se a espera de ho
 ::: solucao
 **Explicações rivais.** Times que já iam bem dão notas melhores à chefia, e a seta aponta ao contrário. A mesma pessoa que está contente dá nota alta e fica, por salário, projeto ou colegas. As gerentes experientes podem ter recebido os times mais estáveis. E, se as notas vieram depois de algumas saídas, quem estava descontente já não respondeu.
 
-**Desenho melhor.** Usar trocas de gerente que não partiram do time: rodízio, licença, aposentadoria. Comparar o mesmo time antes e depois, com times que trocaram na mesma época por alguém de avaliação parecida. É a lógica dos estudos com rodízio da parte "Linha por linha". Medir a avaliação da gerente com dados de times *anteriores*, para que a nota não venha das mesmas pessoas cujo resultado se quer explicar.
+**Desenho melhor.** Usar trocas de gerente que não partiram do time: rodízio, licença, aposentadoria. Comparar o mesmo time antes e depois, com times que trocaram na mesma época por alguém de avaliação parecida. É a lógica dos estudos com rodízio da parte "Linha a linha". Medir a avaliação da gerente com dados de times *anteriores*, para que a nota não venha das mesmas pessoas cujo resultado se quer explicar.
 
 **O que ainda falta.** Mesmo que o efeito exista, a análise diz quem faz diferença, e não o quê. Copiar comportamentos exige outra etapa, de preferência com sorteio de quem recebe o treinamento primeiro.
 

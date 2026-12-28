@@ -281,7 +281,7 @@ A regra de parada fica mais honesta assim: **pare quando o limite de baixo da fa
 
 # linhas
 ## Por que as voltas convergem ou não
-A parte "Veja rodar" afirmou que um número, o raio, decide se o retrabalho acaba. O resultado é clássico e aparece em Smith e Eppinger com outra redação [@smith1997, p. 12-14]. A demonstração a seguir é nossa e cobre os dois lados.
+A parte "Veja acontecer" afirmou que um número, o raio, decide se o retrabalho acaba. O resultado é clássico e aparece em Smith e Eppinger com outra redação [@smith1997, p. 12-14]. A demonstração a seguir é nossa e cobre os dois lados.
 
 ::: teorema Convergência do retrabalho
 Seja $A$ uma matriz quadrada com entradas maiores ou iguais a zero e seja $u_0$ um vetor com todas as entradas positivas. O trabalho total $U = \sum_{t \ge 0} A^t u_0$ é finito se, e somente se, o raio espectral $\rho(A)$ é menor que 1. Nesse caso, $U = (I - A)^{-1} u_0$.
@@ -639,7 +639,7 @@ Restam 4 semanas de folga, declaradas. **A melhor alternativa contrária** põe 
 ::: aberto Três perguntas e como atacá-las
 **1. O ADM causa algum benefício?** Método: comparar unidades de uma mesma organização que adotam em datas sorteadas, com a medida colhida antes. Dado: tempo, custo ou erro de um processo real. Ameaça: as unidades conversam entre si, e o efeito vaza. **O que mudaria nossa conclusão:** duas ou mais replicações com efeito parecido.
 
-**2. Qual fase paga o próprio custo?** Método: registrar horas por fase e a decisão que cada produto mudou. Dado: agenda e registro de decisões. Ameaça: decisões importantes são poucas, e a amostra será pequena. O modelo de retrabalho da parte "Veja rodar" pode ser estimado com esses mesmos dados.
+**2. Qual fase paga o próprio custo?** Método: registrar horas por fase e a decisão que cada produto mudou. Dado: agenda e registro de decisões. Ameaça: decisões importantes são poucas, e a amostra será pequena. O modelo de retrabalho da parte "Veja acontecer" pode ser estimado com esses mesmos dados.
 
 **3. Declarar um método muda o comportamento de quem?** Método: entrevistas e observação antes e depois da certificação de uma equipe. Base teórica: o estudo das modas de gestão, que Kotusev sugere para explicar a curva de publicações da área [@kotusev2017, p. 11]. Ameaça: quem se certifica já queria mudar.
 :::

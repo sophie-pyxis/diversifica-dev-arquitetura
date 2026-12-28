@@ -97,7 +97,7 @@ Peter Bailis e colegas examinaram 67 aplicações abertas escritas em Ruby on Ra
 
 As que não resistem têm algo em comum: *precisam olhar outros registros*. "O nome não pode ser vazio" olha para um registro e está segura. "O nome não pode se repetir" olha para todos. Em um teste de esforço, com 64 pedidos simultâneos para a mesma chave, a validação reduziu as duplicatas de 6.300 para menos de 700. Só o índice único no banco levou a zero [@bailis2015feral, p. 8].
 
-O estudo olhou programas abertos e um único ambiente, e os próprios autores avisam que sistemas comerciais grandes podem se comportar de outro jeito [@bailis2015feral, p. 4]. O raciocínio sobre as regras não depende da amostra: é lógica, e a parte "Linha por linha" o demonstra.
+O estudo olhou programas abertos e um único ambiente, e os próprios autores avisam que sistemas comerciais grandes podem se comportar de outro jeito [@bailis2015feral, p. 4]. O raciocínio sobre as regras não depende da amostra: é lógica, e a parte "Linha a linha" o demonstra.
 
 ## O palpite sobre igualdade
 Outro erro comum aparece quando a entidade vai parar em um conjunto ou vira chave de dicionário. O programa testa três classes: um valor congelado, uma entidade comparada pelo código e uma classe mutável comparada por todos os campos.
@@ -208,7 +208,7 @@ Restam quatro saídas para um agregado quente, e nenhuma é gratuita:
 - **Encurtar $d$.** Ler e gravar em um comando só, sem esperar a pessoa pensar no meio. Costuma ser o maior ganho.
 - **Pôr em fila.** Uma cópia do programa cuida daquele agregado, um pedido por vez. Sem recusas, com espera. O teto é $1/d$ pedidos por segundo, porque transações que disputam o mesmo dado não andam juntas [@bailis2014, p. 2].
 - **Enfraquecer a regra.** Aceitar vender 2% a mais e indenizar.
-- **Repartir a quantidade.** Dar a cada ponto de venda uma cota. A parte "Linha por linha" mostra até onde isso vai.
+- **Repartir a quantidade.** Dar a cada ponto de venda uma cota. A parte "Linha a linha" mostra até onde isso vai.
 
 ## O custo de carregar
 O segundo preço é memória e tempo de leitura. Vernon conta o caso de um produto com listas de itens, versões e ciclos: para acrescentar *um* item, o sistema carregava milhares [@vernon2011a, p. 4]. O exemplo é fictício, criado para o ensaio, e a conta que ele faz depois é um bom modelo a imitar. A equipe estima 12 tarefas com 12 registros cada, 144 objetos. Em seguida pergunta quantos são carregados *em uma operação*, e chega a 25: o item, suas 12 tarefas e os 12 registros de uma delas [@vernon2011c, p. 12-13]. Vinte e cinco é pouco. A equipe decide não dividir.

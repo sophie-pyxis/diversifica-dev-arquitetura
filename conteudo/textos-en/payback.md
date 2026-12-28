@@ -29,7 +29,7 @@ Orthodox economists noticed, and protested. After a long controversy the method 
 
 Three lessons from this story hold for any investment committee.
 
-**A payback cut-off is an interest rate in disguise.** Whoever writes "up to two years" has chosen a rate, even without knowing which. The part "Watch it run" does the translation.
+**A payback cut-off is an interest rate in disguise.** Whoever writes "up to two years" has chosen a rate, even without knowing which. The part "Watch it unfold" does the translation.
 
 **The cut-off carries politics.** Whoever sets different periods for different areas is handing out money. That may be right, as long as it is said.
 
@@ -75,7 +75,7 @@ People who study solar power calculate the **energy payback**: how long a system
 
 The question in carbon is identical. Replacing a server with a more economical one emits carbon when the new one is made and avoids emissions during use. If the replacement comes before the saving has made up for the manufacture, the energy bill improves and the climate's gets worse. Anyone proposing the replacement for environmental reasons should show that period, and not only the financial one.
 
-Medicine has the most serious version, in which the currency is people's lives. It appears in the part "Watch it run".
+Medicine has the most serious version, in which the currency is people's lives. It appears in the part "Watch it unfold".
 
 ## Neighbours that lend out their name
 **Operating break-even.** This is the quantity sold that covers the month's costs. A company can break even every month and never recover what it invested at the start.
@@ -421,7 +421,7 @@ Two opposite mistakes are born there. The first is to say that the project got w
 
 Notice who stands in each column. Those who already have 20 thousand reais buy outright. Those who do not, borrow. The same technology, on the same roof, gives the money back later to those who have less. When someone says that a family "does not understand that it pays for itself in five years", it is worth asking which of the two columns they are in.
 
-The study also records the effect of a law. Brazil's Law 14,300, of 2022, began to charge gradually for the use of the grid by those who generate their own energy. With the full charge, the same system bought outright comes to pay for itself in 7 years [@sousa2023, p. 76]. Those who applied for the connection by January 2023 kept the earlier rules for many years [@sousa2023, p. 37]. It is the chance of interruption from the part "Watch it run", in a gentle version: the rule changes along the way, and having got in early becomes an asset. The study uses projections, and the regulation goes on changing. Check the current rule with the distributor and with whoever designs the system.
+The study also records the effect of a law. Brazil's Law 14,300, of 2022, began to charge gradually for the use of the grid by those who generate their own energy. With the full charge, the same system bought outright comes to pay for itself in 7 years [@sousa2023, p. 76]. Those who applied for the connection by January 2023 kept the earlier rules for many years [@sousa2023, p. 37]. It is the chance of interruption from the part "Watch it unfold", in a gentle version: the rule changes along the way, and having got in early becomes an asset. The study uses projections, and the regulation goes on changing. Check the current rule with the distributor and with whoever designs the system.
 
 ## Who gains from the hurry
 If a short payback were only prudence, it would appear where there is risk. Economics offers another explanation, a less comfortable one.

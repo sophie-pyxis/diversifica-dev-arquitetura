@@ -161,7 +161,7 @@ Foorthuis and colleagues asked the same things of those who **create** the archi
 The last row deserves attention. Those who wrote the norm think it is clear. Those who have to follow it see ambiguity almost twice as often. The study points out that neither side is neutral: creators are committed to their own work, and users feel the local effort without seeing the gain for the whole [@foorthuis2010, p. 12].
 
 ## Four predictions that tend to fail
-**"If coordination matters, centralising is best."** It sounds self-evident and does not always hold. The part *Watch it run* shows a model in which leaving the decision with the areas wins even when coordination matters a great deal, provided that they care a little about one another.
+**"If coordination matters, centralising is best."** It sounds self-evident and does not always hold. The part *Watch it unfold* shows a model in which leaving the decision with the areas wins even when coordination matters a great deal, provided that they care a little about one another.
 
 **"More maturity brings more results."** The article on Commerzbank summarises an MIT survey in which high levels of maturity did not correlate with achieving business objectives [@beese2022, p. 93]. An earlier report from the same centre described benefit ratings rising with the stage [@rossweill2005, p. 2-3]. The lesson [aula:maturidadeea] returns to this conflict.
 

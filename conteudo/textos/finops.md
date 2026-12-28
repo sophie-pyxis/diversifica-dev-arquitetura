@@ -28,7 +28,7 @@ A promessa tem uma condição escondida: **alguém precisa devolver**. Quem liga
 Há sinal de que essas pessoas sabem disso. Um estudo examinou 152.735 repositórios abertos com arquivos que descrevem infraestrutura e achou 538 mudanças e 208 discussões motivadas por custo [@feitosa2024]. Leia o número pelos dois lados. Ele prova que a preocupação existe entre quem constrói. Prova também que ela raramente aparece escrita, e os autores avisam que projeto aberto pode não representar empresa.
 
 ## A ideia é mais velha do que a nuvem
-Dividir um computador caro entre departamentos é um problema dos anos 1970. Havia centro de processamento, havia fatura interna e havia briga. Em 1985, Haim Mendelson já tratava como conhecida a pergunta de quanto cobrar de cada departamento, e registrava que a maioria dos centros estudados até ali precisava recuperar 100% do custo [@mendelson1985, p. 312]. O resultado dele, que vamos provar na parte "Linha por linha", contraria esse hábito: cobrar para cobrir a conta faz a empresa usar o computador de menos.
+Dividir um computador caro entre departamentos é um problema dos anos 1970. Havia centro de processamento, havia fatura interna e havia briga. Em 1985, Haim Mendelson já tratava como conhecida a pergunta de quanto cobrar de cada departamento, e registrava que a maioria dos centros estudados até ali precisava recuperar 100% do custo [@mendelson1985, p. 312]. O resultado dele, que vamos provar na parte "Linha a linha", contraria esse hábito: cobrar para cobrir a conta faz a empresa usar o computador de menos.
 
 O que é novo, então?
 
@@ -109,7 +109,7 @@ A necessidade de dar dono, essa sim, tem apoio amplo entre praticantes. Em uma d
 
 **Gestão financeira de TI**, chamada ITFM ou TBM, cuida do orçamento inteiro da área, com pessoas, prédios e licenças. Os autores de um estudo na Indonésia a descrevem como pensada para sistemas estáveis, e veem FinOps como a resposta para o gasto que varia depressa [@manurung2026, p. 711]. É uma distinção de origem, e a ampliação de escopo a está apagando.
 
-**Engenharia de confiabilidade** cuida de não cair. É a vizinha com quem FinOps mais precisa conversar, porque a mesma máquina parada é desperdício para uma e proteção para a outra. A parte "Linha por linha" põe as duas na mesma conta.
+**Engenharia de confiabilidade** cuida de não cair. É a vizinha com quem FinOps mais precisa conversar, porque a mesma máquina parada é desperdício para uma e proteção para a outra. A parte "Linha a linha" põe as duas na mesma conta.
 
 # imagine
 ## A horta já foi medida de verdade

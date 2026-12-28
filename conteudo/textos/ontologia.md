@@ -98,7 +98,7 @@ Ela engana em três pontos.
 
 **A família está toda na sala.** A arquiteta ouve quem vai morar ali. Em uma empresa, quem fará a pergunta difícil daqui a dois anos ainda não foi contratado. Veremos que duas especialistas, lendo o mesmo pedido, escrevem listas de perguntas quase sem repetição entre si.
 
-**A planta proíbe; o axioma nem sempre.** Uma parede impede a passagem. Um axioma de ontologia pode fazer o contrário do que se espera: em vez de barrar um registro estranho, tira conclusões dele. A parte "Linha por linha" mostra isso acontecendo.
+**A planta proíbe; o axioma nem sempre.** Uma parede impede a passagem. Um axioma de ontologia pode fazer o contrário do que se espera: em vez de barrar um registro estranho, tira conclusões dele. A parte "Linha a linha" mostra isso acontecendo.
 
 **Falta na planta é visível.** Olhando o papel, percebe-se que não há banheiro. Em uma ontologia, a ausência não tem forma. Ela aparece quando alguém faz a pergunta que ninguém escreveu.
 

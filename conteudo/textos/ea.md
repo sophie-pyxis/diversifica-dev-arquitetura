@@ -161,7 +161,7 @@ Foorthuis e colegas perguntaram a mesma coisa a quem **cria** a arquitetura e a 
 A última linha merece atenção. Quem escreveu a norma acha que ela está clara. Quem precisa cumpri-la enxerga ambiguidade com quase o dobro da frequência. O estudo lembra que nenhum dos lados é neutro: quem cria está comprometido com a própria obra, e quem usa sente o esforço local sem ver o ganho do conjunto [@foorthuis2010, p. 12].
 
 ## Quatro previsões que costumam falhar
-**"Se coordenar é importante, o melhor é centralizar."** Parece óbvio e não vale sempre. A parte *Veja rodar* mostra um modelo em que deixar a decisão com as áreas ganha mesmo quando coordenar importa muito, desde que elas se preocupem um pouco umas com as outras.
+**"Se coordenar é importante, o melhor é centralizar."** Parece óbvio e não vale sempre. A parte *Veja acontecer* mostra um modelo em que deixar a decisão com as áreas ganha mesmo quando coordenar importa muito, desde que elas se preocupem um pouco umas com as outras.
 
 **"Mais maturidade traz mais resultado."** O artigo sobre o Commerzbank resume um levantamento do MIT em que níveis altos de maturidade não se correlacionavam com o alcance dos objetivos de negócio [@beese2022, p. 93]. Um relatório anterior do mesmo centro descrevia notas de benefício subindo com o estágio [@rossweill2005, p. 2-3]. A aula [aula:maturidadeea] retoma o conflito.
 

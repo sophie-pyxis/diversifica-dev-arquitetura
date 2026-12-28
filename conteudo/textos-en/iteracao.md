@@ -80,7 +80,7 @@ The lesson [aula:togaf] showed what the cycle is, where it came from, when rewor
 
 # imagine
 ## The rehearsal is right about dependency
-The rehearsal gets the main thing right: the letter links scene 2 to scenes 3 and 4, and not to scene 1. The director neither starts the play again nor repairs only the spot where the problem appeared. They follow the object. Keep the question "where does the letter go?", because it becomes a method in "Watch it run".
+The rehearsal gets the main thing right: the letter links scene 2 to scenes 3 and 4, and not to scene 1. The director neither starts the play again nor repairs only the spot where the problem appeared. They follow the object. Keep the question "where does the letter go?", because it becomes a method in "Watch it unfold".
 
 It is also right about the date. The rehearsal has an end: opening night is sold. That forces a choice about which flaw stays. Architecture work with no opening night tends to rehearse the same scene for ever.
 

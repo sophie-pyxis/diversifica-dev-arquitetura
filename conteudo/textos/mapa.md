@@ -460,5 +460,5 @@ No estudo de Lercher, as 17 pessoas relataram canais informais, e 7 não sabiam 
 ::: aberto As pessoas reconhecem as relações do mapa?
 A revisão de Özkan e colegas pede mais pesquisa sobre os padrões estratégicos, entre eles as relações de cima para baixo [@ozkan2025, p. 47]. Kapferer e Zimmermann dizem que não há consenso sobre como se combinam [@kapferer2020, p. 302]. Se nem as pessoas da área concordam, um mapa pode dar uma falsa sensação de precisão.
 
-**O que mudaria a conclusão desta aula.** Um estudo em que times diferentes, diante dos mesmos casos, escolhessem nomes quase ao acaso. Nesse caso, valeria trocar os nomes pelas quatro frases da parte "Linha por linha", que perguntam por fatos. O roteiro de pesquisa acima é um primeiro passo.
+**O que mudaria a conclusão desta aula.** Um estudo em que times diferentes, diante dos mesmos casos, escolhessem nomes quase ao acaso. Nesse caso, valeria trocar os nomes pelas quatro frases da parte "Linha a linha", que perguntam por fatos. O roteiro de pesquisa acima é um primeiro passo.
 :::

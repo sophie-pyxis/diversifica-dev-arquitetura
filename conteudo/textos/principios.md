@@ -20,7 +20,7 @@ A tabela mostra a mesma intenção da prefeitura de Vale do Ipê em cinco formas
 É uma preferência durável, declarada antes dos casos, que restringe as opções aceitáveis de um conjunto de decisões. Vem acompanhada do **motivo**, que permite discuti-la, e da **implicação**, que diz quem precisará mudar e quanto isso custa. Um conjunto de princípios é útil quando duas pessoas razoáveis, diante da mesma proposta, chegam com frequência à mesma resposta.
 :::
 
-A última frase é uma escolha desta aula. Ela transforma "bom princípio" em algo que se mede, e a parte *Veja rodar* mostra como.
+A última frase é uma escolha desta aula. Ela transforma "bom princípio" em algo que se mede, e a parte *Veja acontecer* mostra como.
 
 ## Quem define, e o que muda de uma definição para outra
 Borgers e Harmsen reuniram 27 anos de publicações e encontraram 15 definições diferentes de princípio de arquitetura [@borgers2018, p. 614]. As diferenças têm consequência.
@@ -79,7 +79,7 @@ A prefeitura da aula é inventada, e o princípio dela tem versão jurídica. Va
 
 As duas primeiras linhas e a terceira estão na lei do Governo Digital [@lei14129], e a última, no decreto que simplificou o atendimento federal, com a redação de 2020 [@decreto9094]. O decreto vale para o Poder Executivo federal. Uma prefeitura precisa conferir a que normas está sujeita com quem cuida da área jurídica.
 
-O tribunal de contas federal lembra que a Estônia segue a mesma ideia, com o nome de regra do "apenas uma vez" [@tcu2021, p. 6]. A parte *Veja rodar* conta quanto custou, no Brasil, sair da frase e chegar ao serviço.
+O tribunal de contas federal lembra que a Estônia segue a mesma ideia, com o nome de regra do "apenas uma vez" [@tcu2021, p. 6]. A parte *Veja acontecer* conta quanto custou, no Brasil, sair da frase e chegar ao serviço.
 
 # imagine
 ## O que a sapateira ensina e o que ela esconde

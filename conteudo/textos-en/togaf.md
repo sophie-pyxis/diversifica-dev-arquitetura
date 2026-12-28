@@ -281,7 +281,7 @@ The stopping rule becomes more honest like this: **stop when the lower end of th
 
 # linhas
 ## Why the rounds converge or do not
-"Watch it run" claimed that one number, the radius, decides whether rework ends. The result is a classic and appears in Smith and Eppinger in different words [@smith1997, p. 12-14]. The proof below is ours and covers both sides.
+"Watch it unfold" claimed that one number, the radius, decides whether rework ends. The result is a classic and appears in Smith and Eppinger in different words [@smith1997, p. 12-14]. The proof below is ours and covers both sides.
 
 ::: teorema Convergence of rework
 Let $A$ be a square matrix with entries greater than or equal to zero and let $u_0$ be a vector with all entries positive. The total work $U = \sum_{t \ge 0} A^t u_0$ is finite if, and only if, the spectral radius $\rho(A)$ is less than 1. In that case, $U = (I - A)^{-1} u_0$.
@@ -639,7 +639,7 @@ That leaves 4 weeks of slack, declared as such. **The best opposing alternative*
 ::: aberto Three questions and how to attack them
 **1. Does the ADM cause any benefit?** Method: compare units of the same organisation that adopt it on dates drawn by lot, with the measurement taken beforehand. Data: the time, cost or error of a real process. Threat: the units talk to each other, and the effect leaks. **What would change our conclusion:** two or more replications with a similar effect.
 
-**2. Which phase pays its own cost?** Method: record hours per phase and the decision that each product changed. Data: calendars and decision records. Threat: important decisions are few, and the sample will be small. The rework model in "Watch it run" can be estimated with the same data.
+**2. Which phase pays its own cost?** Method: record hours per phase and the decision that each product changed. Data: calendars and decision records. Threat: important decisions are few, and the sample will be small. The rework model in "Watch it unfold" can be estimated with the same data.
 
 **3. Whose behaviour changes when a method is declared?** Method: interviews and observation before and after a team is certified. Theoretical basis: the study of management fashions, which Kotusev suggests to explain the curve of publications in the field [@kotusev2017, p. 11]. Threat: people who get certified already wanted to change.
 :::

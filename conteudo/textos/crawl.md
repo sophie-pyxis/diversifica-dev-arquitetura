@@ -27,7 +27,7 @@ Leia a descrição oficial de cada nível e separe o que está misturado nela [@
 
 São quatro eixos comprimidos em um. Uma empresa pequena pode ter **todos** os times seguindo uma regra feita **à mão**, com meta básica. Em que nível ela está? O texto não responde, porque supõe que os quatro sobem juntos. Quando eles se separam, duas pessoas honestas dão notas diferentes, e a parte "Quebre de propósito" mostra que isso acontece até com avaliadores treinados.
 
-Os números que acompanham os níveis são amostras da comunidade: alocar 50%, 80% ou mais de 90% do gasto; errar a previsão em 20%, 15% ou 12% [@fofmaturidade]. A página não apresenta estudo que ligue essas marcas a um resultado. Trate-as como o que são, uma conversa entre praticantes que ficou registrada. A parte "Linha por linha" mostra como tirar a sua própria marca de uma pergunta.
+Os números que acompanham os níveis são amostras da comunidade: alocar 50%, 80% ou mais de 90% do gasto; errar a previsão em 20%, 15% ou 12% [@fofmaturidade]. A página não apresenta estudo que ligue essas marcas a um resultado. Trate-as como o que são, uma conversa entre praticantes que ficou registrada. A parte "Linha a linha" mostra como tirar a sua própria marca de uma pergunta.
 
 ## O mesmo nome, em lugares diferentes
 Falta um quinto eixo, que o texto trata à parte: o **escopo**. A prática pode cobrir nuvem pública, centro de dados próprio, software por assinatura e serviços, e cada empresa escolhe o recorte [@msfinops]. Uma capacidade tem nível *em um escopo*, e não em geral.
@@ -246,7 +246,7 @@ Use assim: ache o melhor bloco, faça-o, risque-o e repita. Na tabela da parte a
 Com dependências quaisquer, problemas dessa família podem ficar intratáveis para computador quando a lista cresce [@lenstra1978]. A sua lista tem oito linhas. São 40.320 ordens no máximo, e um computador testa todas em instantes. O difícil nunca foi a conta. São as entradas: valores e prazos saem de palpite, e por isso convém olhar as três melhores ordens, e não só a primeira.
 
 ## Quanta precisão a decisão pede
-A parte "Tente prever" supôs que, depois de alocar, a rede *sabe* se o uso continua. Ninguém sabe com certeza. Seja $q$ a chance de a resposta estar certa. A rede espera três meses, compra só se a resposta for "continua", e tem nove meses pela frente. O valor, com $p = 0{,}7$, é:
+A parte "Preveja" supôs que, depois de alocar, a rede *sabe* se o uso continua. Ninguém sabe com certeza. Seja $q$ a chance de a resposta estar certa. A rede espera três meses, compra só se a resposta for "continua", e tem nove meses pela frente. O valor, com $p = 0{,}7$, é:
 
 $$ W(q) = 1080\,p\,q - 1800\,(1-p)(1-q) = 1296\,q - 540 $$
 
@@ -348,7 +348,7 @@ Três achados. Primeiro, a *ordem* das empresas não muda com a régua. O teorem
 
 Um detalhe de conferência: a média do grupo com todas as casas dá 1,524, e o 1,53 publicado vem de arredondar antes de somar. Não muda nada, e mostra que a segunda casa decimal é enfeite.
 
-O resumo honesto da tabela é a lista de práticas da parte "Tente prever": todas fazem desconto e ajuste, uma tem consciência de custo na engenharia. Ela diz onde agir. A média não diz.
+O resumo honesto da tabela é a lista de práticas da parte "Preveja": todas fazem desconto e ajuste, uma tem consciência de custo na engenharia. Ela diz onde agir. A média não diz.
 
 ## Trocar pela pior nota também não resolve
 Se a média esconde a fraqueza, parece natural usar o mínimo: a corrente quebra no elo mais fraco. A tese de Copenhague testou a ideia. Pegou os mesmos dados de 85 organizações dinamarquesas, sobre uso de redes sociais, calculou a maturidade por métodos diferentes e viu qual deles acompanhava o valor de negócio relatado [@lasrado2018, p. 178].

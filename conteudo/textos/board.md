@@ -308,7 +308,7 @@ Levar um pedido ao fórum custa espera e horas de reunião. Em troca, evita part
 
 $$ g\,S > C\,w + H \quad\Longrightarrow\quad S^{*} = \frac{C\,w + H}{g} $$
 
-Use a maioria de 3 em 5 da parte "Veja rodar": as boas passam de 80% para 94,2% de aprovação, e as ruins caem de 30% para 16,3%. Suponha que aprovar uma ruim perde o valor inteiro, que recusar uma boa perde metade, que 60% das propostas são boas, que a semana de espera custa 1.500 reais e a reunião, 600.
+Use a maioria de 3 em 5 da parte "Veja acontecer": as boas passam de 80% para 94,2% de aprovação, e as ruins caem de 30% para 16,3%. Suponha que aprovar uma ruim perde o valor inteiro, que recusar uma boa perde metade, que 60% das propostas são boas, que a semana de espera custa 1.500 reais e a reunião, 600.
 
 Comece por $g$. Das propostas ruins, 40% do total, o fórum evita $30\% - 16{,}3\% = 13{,}7\%$, e cada uma perderia o valor inteiro: $0{,}4 \cdot 0{,}137 = 0{,}055$. Das boas, 60% do total, ele salva $94{,}2\% - 80\% = 14{,}2\%$, e cada uma perderia metade: $0{,}6 \cdot 0{,}142 \cdot 0{,}5 = 0{,}043$. Somando, $g$ fica perto de 0,097. As contas abaixo usam os valores sem arredondar.
 
@@ -467,7 +467,7 @@ Hoje: $W = 20/2 + \frac{0{,}5}{0{,}5} \times 20 = 10 + 20 = 30$ dias úteis. Com
 :::
 
 ::: exercicio 3. A regra certa para cada tipo
-Com a tabela da parte "Veja rodar", quantos votos de cinco você pediria para (a) um experimento de três semanas, reversível, em que perder uma boa ideia custa 100 e aprovar uma ruim custa 20; (b) um contrato de cinco anos, com os custos trocados? Depois, calcule a perda se as duas usarem 3 de 5.
+Com a tabela da parte "Veja acontecer", quantos votos de cinco você pediria para (a) um experimento de três semanas, reversível, em que perder uma boa ideia custa 100 e aprovar uma ruim custa 20; (b) um contrato de cinco anos, com os custos trocados? Depois, calcule a perda se as duas usarem 3 de 5.
 :::
 
 ::: solucao

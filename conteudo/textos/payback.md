@@ -29,7 +29,7 @@ Os economistas ortodoxos perceberam e protestaram. Depois de uma longa contrové
 
 Três lições dessa história valem para qualquer comitê de investimento.
 
-**Um corte de payback é uma taxa de juros disfarçada.** Quem escreve "até dois anos" escolheu uma taxa, mesmo que não saiba qual. A parte "Veja rodar" faz a tradução.
+**Um corte de payback é uma taxa de juros disfarçada.** Quem escreve "até dois anos" escolheu uma taxa, mesmo que não saiba qual. A parte "Veja acontecer" faz a tradução.
 
 **O corte carrega política.** Quem define prazos diferentes para áreas diferentes está distribuindo dinheiro. Isso pode ser certo, desde que seja dito.
 
@@ -75,7 +75,7 @@ Quem estuda energia solar calcula o **payback energético**: quanto tempo um sis
 
 A pergunta em carbono é igual. Trocar um servidor por outro mais econômico emite carbono na fabricação do novo e evita emissão durante o uso. Se a troca acontece antes de a economia compensar a fabricação, a conta de energia melhora e a do clima piora. Quem propõe a troca por motivo ambiental deve mostrar esse prazo, e não só o financeiro.
 
-A medicina tem a versão mais séria, em que a moeda é a vida das pessoas. Ela aparece na parte "Veja rodar".
+A medicina tem a versão mais séria, em que a moeda é a vida das pessoas. Ela aparece na parte "Veja acontecer".
 
 ## Vizinhos que emprestam o nome
 **Ponto de equilíbrio da operação.** É a quantidade vendida que cobre os custos do mês. Uma empresa pode estar em equilíbrio todo mês e nunca recuperar o que investiu no começo.
@@ -421,7 +421,7 @@ Dois erros opostos nascem daí. O primeiro é dizer que o projeto piorou. O proj
 
 Repare em quem fica em cada coluna. À vista compra quem já tem 20 mil reais. Financia quem não tem. A mesma tecnologia, no mesmo telhado, devolve o dinheiro mais tarde para quem tem menos. Quando alguém diz que uma família "não entende que se paga em cinco anos", vale perguntar em qual das duas colunas ela está.
 
-O estudo registra também o efeito de uma lei. A Lei 14.300, de 2022, passou a cobrar gradualmente pelo uso da rede de quem gera a própria energia. Com a cobrança cheia, o mesmo sistema à vista passa a se pagar em 7 anos [@sousa2023, p. 76]. Quem pediu a ligação até janeiro de 2023 manteve a regra anterior por muitos anos [@sousa2023, p. 37]. É a chance de interrupção da parte "Veja rodar", em versão suave: a regra muda no meio do caminho, e ter entrado antes vira um ativo. O estudo usa projeções, e a regulação continua mudando. Confira a regra vigente com a distribuidora e com quem projeta o sistema.
+O estudo registra também o efeito de uma lei. A Lei 14.300, de 2022, passou a cobrar gradualmente pelo uso da rede de quem gera a própria energia. Com a cobrança cheia, o mesmo sistema à vista passa a se pagar em 7 anos [@sousa2023, p. 76]. Quem pediu a ligação até janeiro de 2023 manteve a regra anterior por muitos anos [@sousa2023, p. 37]. É a chance de interrupção da parte "Veja acontecer", em versão suave: a regra muda no meio do caminho, e ter entrado antes vira um ativo. O estudo usa projeções, e a regulação continua mudando. Confira a regra vigente com a distribuidora e com quem projeta o sistema.
 
 ## Quem ganha com a pressa
 Se o payback curto fosse só prudência, ele apareceria onde há risco. A economia oferece outra explicação, menos confortável.

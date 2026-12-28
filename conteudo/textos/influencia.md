@@ -146,7 +146,7 @@ A história do pão acerta no essencial. A vizinha levou uma prova (a fatia), ti
 
 Ela engana em três pontos.
 
-**Pão não depende do pão dos outros.** Se só uma casa muda a receita, o café da manhã dela melhora do mesmo jeito. Um cadastro único é diferente: ele vale mais quanto mais times o usam. O primeiro time a entrar quase não ganha, e pode até perder. Isso cria um problema que a rua não tinha, o de quem vai primeiro, e a parte "Veja rodar" o trata com um modelo.
+**Pão não depende do pão dos outros.** Se só uma casa muda a receita, o café da manhã dela melhora do mesmo jeito. Um cadastro único é diferente: ele vale mais quanto mais times o usam. O primeiro time a entrar quase não ganha, e pode até perder. Isso cria um problema que a rua não tinha, o de quem vai primeiro, e a parte "Veja acontecer" o trata com um modelo.
 
 **A receita nova era melhor para todo mundo.** Ninguém na rua perdia com ela. Em uma organização, mudanças boas no total costumam ter perdedores com nome. A parte "Quebre" da lição curta mostra dois deles.
 
