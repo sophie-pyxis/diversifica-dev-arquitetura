@@ -6,6 +6,13 @@
 
 **Do primeiro print à arquitetura**
 
+<!-- portfolio:top -->
+[![Abrir o curso](https://img.shields.io/badge/Abrir%20o%20curso-14181b?style=for-the-badge&logo=html5&logoColor=b8f5d0)](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/)
+[![In English](https://img.shields.io/badge/In%20English-14181b?style=for-the-badge&logo=googletranslate&logoColor=8fd3ff)](https://sophie-pyxis.github.io/sopa-architecture-formation/)
+[![Testes](https://img.shields.io/github/actions/workflow/status/sophie-pyxis/sopa-architecture-formation/ci.yml?branch=main&style=for-the-badge&label=testes&labelColor=14181b)](https://github.com/sophie-pyxis/sopa-architecture-formation/actions/workflows/ci.yml)
+[![Livre para estudar](https://img.shields.io/badge/Livre%20para%20estudar-14181b?style=for-the-badge)](LICENSE)
+<!-- /portfolio:top -->
+
 Curso gratuito, em português e em inglês britânico, para quem nunca programou. Começa em uma linha de Python e termina na defesa de uma arquitetura corporativa.
 
 **[Abrir o curso](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/)** · [Ver o mapa das aulas](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/mapa.html)
@@ -48,6 +55,18 @@ O curso leva a [100 artigos de Sophie Pyxis](https://sophie-pyxis.github.io/sopa
 ## Cadernos
 
 Quatro cadernos curtos em [`cadernos/pt`](cadernos/pt) vão da primeira linha a funções e classes, com exercícios e respostas.
+
+<!-- portfolio:bottom -->
+## Mais deste portfólio
+
+<table><tr>
+<td width="33%" valign="top"><a href="https://github.com/sophie-pyxis/adr_hub/blob/main/README.pt-BR.md"><img src="https://raw.githubusercontent.com/sophie-pyxis/adr_hub/main/docs/img/pt/hero.svg" width="100%" alt="À noite, um observatório ilumina a única ficha em vigor, acima de uma parede de gavetas"></a><br><b><a href="https://github.com/sophie-pyxis/adr_hub/blob/main/README.pt-BR.md">ADR Hub</a></b></td>
+<td width="33%" valign="top"><a href="https://github.com/sophie-pyxis/azure-architecture-reference/blob/main/README.pt-BR.md"><img src="https://raw.githubusercontent.com/sophie-pyxis/azure-architecture-reference/main/docs/img/pt/hero.svg" width="100%" alt="Quatro ilhas flutuantes, uma por arquitetura; o porto se apaga e volta"></a><br><b><a href="https://github.com/sophie-pyxis/azure-architecture-reference/blob/main/README.pt-BR.md">Arquiteturas de referência na Azure</a></b></td>
+<td width="33%" valign="top"><a href="https://github.com/sophie-pyxis/sopa-ontology-graph/blob/main/README.pt-BR.md"><img src="https://raw.githubusercontent.com/sophie-pyxis/sopa-ontology-graph/main/docs/img/pt/hero.svg" width="100%" alt="À noite, à beira de um porto, papéis caem numa panela acesa de sopa de letrinhas, e o vapor vira uma constelação de fatos ligados"></a><br><b><a href="https://github.com/sophie-pyxis/sopa-ontology-graph/blob/main/README.pt-BR.md">SOPA Ontology Graph</a></b></td>
+</tr></table>
+
+[Todos os projetos](https://github.com/sophie-pyxis/sophie-pyxis/blob/main/README.pt-BR.md#projetos-em-destaque) · [Site](https://sophie-pyxis.github.io/?lang=pt) · [LinkedIn](https://www.linkedin.com/in/sophie-pyxis/) · [Artigos](https://dev.to/sophie-pyxis)
+<!-- /portfolio:bottom -->
 
 ## Autoria e direitos
 
