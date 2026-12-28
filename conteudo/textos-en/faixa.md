@@ -338,7 +338,7 @@ The table also settles a frequent quarrel. People who distrust ranges say "the p
 ## Combining several people's ranges means pushing the ends out
 Four people give four ranges. Averaging the ends looks fair. Saemi Park and David Budescu reanalysed two data sets and tested several recipes. The average hardly improves the hit rate. When all the ranges are narrow and circle the wrong place, the average is narrow and circles the wrong place.
 
-The recipe that best balanced hits and width was the **quartiles**: the first quartile of the minimums and the third quartile of the maximums [@park2015, p. 130 e 134]. In shop-counter English: put the maximums in order and choose a high one, without taking the highest. Using the smallest minimum and the largest maximum overshoots and yields ranges that are too wide.
+The recipe that best balanced hits and width was the **quartiles**: the first quartile of the minimums and the third quartile of the maximums [@park2015, p. 130 and 134]. In shop-counter English: put the maximums in order and choose a high one, without taking the highest. Using the smallest minimum and the largest maximum overshoots and yields ranges that are too wide.
 
 The authors add the caveat that prevents mechanical use: the advantage appeared in data with a great deal of overconfidence. With people who are already almost calibrated, the picture changes [@park2015, p. 140]. The right order, then, is to count first and choose the recipe later.
 
@@ -366,7 +366,7 @@ The prudent reading, which is this lesson's and not a court's: the range informs
 ## Denver: what a range that deserves the name looks like
 It is worth seeing the thing work. In Murphy and Winkler's experiment, two weather service forecasters gave, each time, a 50% range and a 75% range. They did not say "50%" off the top of their heads. They answered five questions about even bets: first the temperature at which they would bet equally on above and below, then the middle of each half, and so on [@murphy1974, p. 12-13].
 
-There were 132 forecasts. The 50% ranges contained the temperature 45.5% of the time, and the 75% ones, 73.5%. And they were useful: the average 50% range was 6.2 degrees Fahrenheit wide, against 14.8 for the range taken only from the month's history [@murphy1974, p. 23 e 26]. Knowing what is in the sky today cut the width to less than half, without breaking the promise.
+There were 132 forecasts. The 50% ranges contained the temperature 45.5% of the time, and the 75% ones, 73.5%. And they were useful: the average 50% range was 6.2 degrees Fahrenheit wide, against 14.8 for the range taken only from the month's history [@murphy1974, p. 23 and 26]. Knowing what is in the sky today cut the width to less than half, without breaking the promise.
 
 | Ingredient in Denver | Does your team have it? |
 |---|---|
@@ -461,7 +461,7 @@ Since 2009 NASA has required large projects to be budgeted at **70% joint confid
 
 **The result as told by the audit.** In 2015 the agency's inspector general examined the 22 projects with the analysis done. Ten had launched. Four cost less than planned, one came in on the figure and five went over; two of those by more than 10%. In the decade before the rule, 85% of projects had overrun, by 53% on average [@nasaoig2015, p. 9-10].
 
-**What the sum allows.** Five in ten within cost, for a promise of at least 70%. If the promise were exact, five hits or fewer would appear 15% of the time. It is not possible to convict the rule or to acquit it. The audit itself asks for caution: the sample is small, the first projects were generally smaller, and three of the forecasts were made at the restart of projects that had already burst their original plan [@nasaoig2015, p. 9 e 11].
+**What the sum allows.** Five in ten within cost, for a promise of at least 70%. If the promise were exact, five hits or fewer would appear 15% of the time. It is not possible to convict the rule or to acquit it. The audit itself asks for caution: the sample is small, the first projects were generally smaller, and three of the forecasts were made at the restart of projects that had already burst their original plan [@nasaoig2015, p. 9 and 11].
 
 **What came later.** In 2020 the congressional audit office reported cost growth of about 31% across the portfolio and an average launch delay of 12 months, in the third year running of worsening cost [@gao2020, p. ii]. In 2026 the same office reported that a single spacecraft, Orion, accounted for almost 75% of the current portfolio's cumulative overrun [@gao2026]. A portfolio figure can be dominated by one case, and a count of hits does not see the size of the miss. That is one more reason to use the score, which charges for the days outside, together with the count.
 

@@ -234,7 +234,7 @@ In formal projects, the same stage has a name: needs analysis. A German group th
 
 **The trap of its own.** Those who resigned and those who were dismissed are added together. The rate can stay the same while the two parts move in opposite directions.
 
-**The care.** In the Brazilian data protection law, the LGPD, personal data is information about a natural person who is identified **or identifiable**. Processing must have a stated purpose and keep to what is necessary [@lgpd2018, art. 5º e 6º]. A rate over 200 people does not usually identify anyone. A rate over one person is that person's file under another name. The section "Break it on purpose" shows that hiding the line does not always solve it.
+**The care.** In the Brazilian data protection law, the LGPD, personal data is information about a natural person who is identified **or identifiable**. Processing must have a stated purpose and keep to what is necessary [@lgpd2018, art. 5º and 6º]. A rate over 200 people does not usually identify anyone. A rate over one person is that person's file under another name. The section "Break it on purpose" shows that hiding the line does not always solve it.
 
 There is a next step, and a more delicate one. If the spreadsheet starts giving each person a "risk of leaving" score, and the score alone decides promotion or dismissal, the conversation changes in kind. The law gives the person assessed the right to request a review of decisions taken solely by automated processing, and names the professional profile among its examples [@lgpd2018, art. 20]. The HR workshop needs to say so, even when nobody has asked. The subject continues in [aula:lgpdpapeis].
 

@@ -474,9 +474,9 @@ The result depends on when you look:
 
 Source: [@eliasson2024, p. 12].
 
-At the time of the formal decision, the numbers were good. The growth happened **before**, and only in some projects: the most common change was close to zero, with a long tail [@eliasson2024, p. 2 e 10]. So why did the public remember burst promises? Because the real decision was not the formal one. Once a project enters the plan, it is almost never cancelled. The choice is tied to a number made when almost nothing was known.
+At the time of the formal decision, the numbers were good. The growth happened **before**, and only in some projects: the most common change was close to zero, with a long tail [@eliasson2024, p. 2 and 10]. So why did the public remember burst promises? Because the real decision was not the formal one. Once a project enters the plan, it is almost never cancelled. The choice is tied to a number made when almost nothing was known.
 
-Eliasson draws two conclusions. The first repeats the curse theorem: if projects are chosen on uncertain estimates, the chosen ones will cost more than planned, on average, **even if no estimate is biased**. Observing error on one side only in the projects carried out proves neither optimism nor lying [@eliasson2024, p. 4]. The second accuses something else: the decision that is never revisited. Correcting every number by a factor erases the average overrun and leaves the larger defect standing, which is having chosen the wrong projects [@eliasson2024, p. 3 e 14].
+Eliasson draws two conclusions. The first repeats the curse theorem: if projects are chosen on uncertain estimates, the chosen ones will cost more than planned, on average, **even if no estimate is biased**. Observing error on one side only in the projects carried out proves neither optimism nor lying [@eliasson2024, p. 4]. The second accuses something else: the decision that is never revisited. Correcting every number by a factor erases the average overrun and leaves the larger defect standing, which is having chosen the wrong projects [@eliasson2024, p. 3 and 14].
 
 In 2026, Chapman and Eliasson published the direct test, with all the Swedish road and rail works completed from 1998 to 2025. Only 3% of roads and 6% of railways fitted the planning fallacy story, with higher cost and lower benefit than planned. More than half of the roads and 40% of the railways ended well on both counts [@chapman2026].
 
@@ -496,7 +496,7 @@ In 2007 the city of Edinburgh approved the final plan for a tram line. Cost of 4
 
 The case matters because **nobody can say a method was missing**. The British government already asked for the optimism adjustment. The project knew that, ran a risk analysis by simulation and stated 90% confidence. The schedule risk, at 90%, came to 21 days, about 2% [@budzier2018, p. 24]. The delay was more than three years.
 
-What happened between the guidance and the number? By the account of Flyvbjerg and Alexander Budzier, expert witnesses to the inquiry, the project argued that the risks had been identified and dealt with, and so the adjustment was no longer needed. The simulation confirmed what the team already thought, because the team had fed it. The document concludes that the quantitative analysis seems to have **increased** the optimism, by giving it a look of precision [@budzier2018, p. 4 e 23-26].
+What happened between the guidance and the number? By the account of Flyvbjerg and Alexander Budzier, expert witnesses to the inquiry, the project argued that the risks had been identified and dealt with, and so the adjustment was no longer needed. The simulation confirmed what the team already thought, because the team had fed it. The document concludes that the quantitative analysis seems to have **increased** the optimism, by giving it a look of precision [@budzier2018, p. 4 and 23-26].
 
 Read this story also through the interest of the teller. Flyvbjerg is one of the authors of the adjustment guidance the project failed to apply. That does not make the account false; the dates and amounts are public. It does make predictable the conclusion that the guidance should have been followed. We could not open the chapter on risk in the inquiry's official report, which heard many more people; anyone using the case in a decision should start there.
 
@@ -680,7 +680,7 @@ Write, in no more than two pages, what the vaccination team should decide and wh
 
 **Outside correction or inside repair?** Correcting the deadline with the record improves the promise. Mending the handover, the waiting and the badly made design improves the work. The British report argues for combining the two views [@dft2020, p. 6]. In practice, the first is quicker to buy, and the second harder to show in a presentation.
 
-**Does planning backwards help?** Jessica Wiese, Buehler and Griffin asked people to build the plan starting from the end. In four experiments, forecasts got longer, with an average effect of about 0.4 standard deviations, and people thought more about obstacles. Only one of the four measured the actual outcome [@wiese2016, p. 147 e 162]. It is cheap to test, and not yet proof that your project's deadline will improve.
+**Does planning backwards help?** Jessica Wiese, Buehler and Griffin asked people to build the plan starting from the end. In four experiments, forecasts got longer, with an average effect of about 0.4 standard deviations, and people thought more about obstacles. Only one of the four measured the actual outcome [@wiese2016, p. 147 and 162]. It is cheap to test, and not yet proof that your project's deadline will improve.
 
 ## Questions still without a good answer
 ::: aberto Does correction by the record work when everyone knows about it?

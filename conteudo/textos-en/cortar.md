@@ -260,7 +260,7 @@ In Brazil, in December 2026, there are at least three rules that touch the case,
 
 - **Keep for a long time.** A medical record may be eliminated only after, at the least, 20 years from the last entry, in any form of storage [@lei13787, art. 6º]. An access record is not a medical record. The doubt about who saw a medical record, though, can arise for as long as the record exists.
 - **Keep for a short period.** Companies that offer internet applications professionally, for economic ends, must keep the records of access to them for 6 months, in confidence [@marcocivil, art. 15]. A booking app belonging to the network may fall here.
-- **Do not keep for ever.** Personal data must be deleted when the processing ends, with exceptions, among them complying with a legal obligation [@lgpd13709, art. 16]. And whoever processes data has to adopt security measures and keep a record of the operations [@lgpd13709, art. 37 e 46].
+- **Do not keep for ever.** Personal data must be deleted when the processing ends, with exceptions, among them complying with a legal obligation [@lgpd13709, art. 16]. And whoever processes data has to adopt security measures and keep a record of the operations [@lgpd13709, art. 37 and 46].
 
 Neither "delete" nor "keep" is safe by definition. The record that protects the network today may be, ten years from now, a store of personal data with no purpose. The texts were read on 28 December 2026 and do not exhaust the subject: there are rules from the medical council, state rules and contracts with health insurers. The decision belongs to those who answer for legal matters and data protection. What technology brings to the table is the list of what exists, why it exists and what it costs.
 

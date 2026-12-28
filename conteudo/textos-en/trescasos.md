@@ -17,11 +17,11 @@ The retailer, the bank and the factory of the first pass were invented. They ser
 Mixing the types is a common vice in presentations. "A large retailer cut by half..." carries no name, year or source. Treat it as an illustration, even when it comes with a percentage.
 
 ## Comparing three places is a method, and its author warned that it would fail here
-In 1843, John Stuart Mill described two ways of finding a cause by comparing cases. In the **method of agreement**, you gather cases in which the effect appears and look for the single circumstance they share. In the **method of difference**, you take two cases alike in everything but one circumstance, one with the effect and the other without it [@mill1843, livro III, cap. VIII].
+In 1843, John Stuart Mill described two ways of finding a cause by comparing cases. In the **method of agreement**, you gather cases in which the effect appears and look for the single circumstance they share. In the **method of difference**, you take two cases alike in everything but one circumstance, one with the effect and the other without it [@mill1843, livro III, ch. VIII].
 
 The bus company does this without knowing it. "All three improved, and all three named someone responsible" is agreement. "The bank improved and we did not; the bank created the fast lane" is difference.
 
-Mill also wrote what is hardly ever quoted. He imagines someone trying to find out whether a trade policy enriches a country, by comparing two nations. To use the method of difference, one would have to find two nations alike in everything but that policy. He calls the supposition absurd, and gives the reason: two nations alike in everything else would also have the same policy [@mill1843, livro VI, cap. VII].
+Mill also wrote what is hardly ever quoted. He imagines someone trying to find out whether a trade policy enriches a country, by comparing two nations. To use the method of difference, one would have to find two nations alike in everything but that policy. He calls the supposition absurd, and gives the reason: two nations alike in everything else would also have the same policy [@mill1843, livro VI, ch. VII].
 
 That sentence is worth a pause. The difference between the bank and the buses did not fall from the sky. The bank created the fast lane **because** it had a forty-day queue. The cause you want to test is the consequence of other differences, and it is those that decide whether the remedy will serve.
 
@@ -44,7 +44,7 @@ The choice of the case, then, is half of the argument. Flyvbjerg tells of the ch
 The three of the first pass were chosen for another reason: **variety**. They are three distinct causes, to show that the same symptom has several origins. They are typical of nothing, nor are they critical. Whoever reads them as "that is what retail is like" is swapping the reason for the choice.
 
 ## Those who judge by cases learned to say where a case does not serve
-There is a craft that has decided by comparing cases for centuries: the law. Brazil's civil procedure code wrote the rule down. A court decision does not count as reasoned when it merely invokes a precedent without identifying its determining grounds and without demonstrating that the case at hand fits them. Nor does it when it declines to follow a precedent that was invoked, without showing the distinction [@cpc2015, art. 489, § 1º, V e VI].
+There is a craft that has decided by comparing cases for centuries: the law. Brazil's civil procedure code wrote the rule down. A court decision does not count as reasoned when it merely invokes a precedent without identifying its determining grounds and without demonstrating that the case at hand fits them. Nor does it when it declines to follow a precedent that was invoked, without showing the distinction [@cpc2015, art. 489, § 1º, V and VI].
 
 Replace "precedent" with "success story" and the rule fits any meeting:
 
@@ -616,7 +616,7 @@ Criterion: whoever stops at (b) has solved the first part. The mark is in (c).
 Three companies improved, and the only practice common to all three was a weekly meeting. (a) Build an example in which the meeting caused none of the improvements. (b) Which data, outside the three, would dismantle or strengthen the hypothesis? (c) Connect the answer to the sample of survivors.
 :::
 ::: solucao
-(a) The first improved through a single definition, the second through a fast lane, the third through teaching hours. All three had a weekly meeting, as almost every company does. The common circumstance is common to everybody. Mill devotes a chapter to the possibility that the same effect has several causes [@mill1843, livro III, cap. X]. That is what weakens the method of agreement here. (b) Companies with a weekly meeting that did **not** improve. If there are many, the hypothesis loses its support. Companies that improved without a meeting also help. (c) Whoever visits only success stories never finds the data in (b), because they live in the companies that are not invited to speak.
+(a) The first improved through a single definition, the second through a fast lane, the third through teaching hours. All three had a weekly meeting, as almost every company does. The common circumstance is common to everybody. Mill devotes a chapter to the possibility that the same effect has several causes [@mill1843, livro III, ch. X]. That is what weakens the method of agreement here. (b) Companies with a weekly meeting that did **not** improve. If there are many, the hypothesis loses its support. Companies that improved without a meeting also help. (c) Whoever visits only success stories never finds the data in (b), because they live in the companies that are not invited to speak.
 :::
 
 ::: exercicio 7. The queue that was not full
