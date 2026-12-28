@@ -109,7 +109,7 @@ def test_partes_da_aula(caminho):
 FORA_DO_TEXTO = {"codigo", "conserto", "solucao", "preparo", "svg", "spec", "url", "fontes", "id"}
 PROIBIDAS = {
     "pt": r"é fácil|é simples|\bbasta\b|\bsimplesmente\b|\bobviamente\b|—",
-    "en": r"\b(?:easy|easily|simply|obviously|just)\b|—"
+    "en": r"\b(?:easy|easily|simply|obviously|just(?! culture))\b|—"
     r"|\b(?:colors?|behaviors?|favorites?|centers?|(?:organiz|recogniz|summariz|prioritiz|normaliz|optimiz)\w*"
     r"|analyz\w*|labeled|canceled|modeling|fulfill|catalogs?|dialog)\b",
 }
